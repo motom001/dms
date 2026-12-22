@@ -4,6 +4,12 @@ Under **Workbench → Build the Library → Demo data** you load consistent, inv
 
 ![Workbench → Demo data](bilder/werkbank-demodaten.png)
 
+## Look first, then fetch { #abrufen }
+
+On opening, the page says what to expect: all families, companies and addresses are invented, about 550 documents from seven personas, published on GitHub in the project [dms-grundlagen](https://github.com/motom001/dms-grundlagen). The list is smaller than 1 MB, a persona is about 2 to 10 MB depending on its size, and you can [remove everything again](#wieder-entfernen) at any time. The help shows what the documents look like under [Demo data](https://help.ablago.app/en/demodaten/ausprobieren/).
+
+Ablago only goes online when you click **Fetch available demo data**. It fetches the list by itself on opening only if, under [**What may Ablago do?**](was-ablago-darf.md), you allow packages with access to the internet and Ablago may do everything by itself.
+
 ## Personas and life stories
 
 The demo data tells of the everyday life of invented people, for example Lena with her family in a rented flat, Petra, who looks after her mother, or the Brandt joinery. Each **persona** has a card with one sentence about who that is and the number of documents. Opened, it shows their **life stories**, such as “Mobile contract” or “Washing machine”: a piece of story with the letters, invoices and emails that belong to it.
@@ -22,7 +28,7 @@ As long as demo data is there, the [Overview](uebersicht.md) reminds you of it, 
 
 ## Without internet
 
-If Ablago cannot reach the list, the page says so. Then download the ZIP file of a persona or life story on another device (link on the page) and choose it under **Without internet: upload a ZIP file**. **Check** shows which packages come along, **Load demo data** creates everything. Without internet, packages can only be installed if the catalogue is reachable; what is already installed is enough for the matching folders.
+**Without internet: upload a ZIP file** is on the page from the start, also before you fetch anything or when Ablago cannot reach the list. Download the ZIP file of a persona or life story on another device (link on the page) and choose it there. **Check** shows which packages come along, **Load demo data** creates everything. Without internet, packages can only be installed if the catalogue is reachable; what is already installed is enough for the matching folders.
 
 ## Try email
 

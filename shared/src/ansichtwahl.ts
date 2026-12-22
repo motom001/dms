@@ -1,4 +1,4 @@
-import { kinderVon, type Sicht } from './sichten';
+import { kinderVon, mitNachkommen, type Sicht } from './sichten';
 import { t } from './texte';
 
 /**
@@ -109,6 +109,12 @@ export function ansichtAbschnitte(
       eintraege: weitere,
     });
   return { meine, zuletzt, gruppen, treffer: null, ausgeblendet: weg.size };
+}
+
+/** Ansichten der Ablage ohne abgeschaltete (#2314) und deren Unteransichten; die gerade geöffnete bleibt stehen. */
+export function ohneAbgeschaltete(sichten: Sicht[], aktiv?: string): Sicht[] {
+  const weg = new Set(sichten.filter((s) => s.aus).flatMap((s) => mitNachkommen(sichten, s.id).map((x) => x.id)));
+  return weg.size ? sichten.filter((s) => s.id === aktiv || !weg.has(s.id)) : sichten;
 }
 
 /**

@@ -283,7 +283,7 @@ Bringt das Update ein Feld mit einer Kennung, die du am Mappentyp schon selbst v
 
 ### Alle Pakete aktualisieren { #alle-pakete-aktualisieren }
 
-Gibt es für mehrere Pakete Neues, steht im Reiter **Neue Versionen** der Knopf **Alle aktualisieren (3)**. Er öffnet **ein großes Fenster** über der Seite mit einer gemeinsamen Vorschau in Schritten:
+Gibt es für mehrere Pakete Neues, steht im Reiter **Neue Versionen** der Knopf **Alle aktualisieren (3)**. Er öffnet **ein großes Fenster** über der Seite. Zuerst lädt Ablago die Vorschau der Pakete und zeigt, wie weit es ist („Vorschau 3 von 8 …“, je Paket zum Aufklappen). Danach steht dort eine gemeinsame Vorschau in Schritten:
 
 - **Ohne Rückfrage** – die Pakete, die nichts von dir brauchen, in einem Schritt zusammengefasst. „Alle anzeigen“ listet sie; ein Klick auf ein Paket zeigt, was sich ändert, wie in der einzelnen Vorschau.
 - **Braucht deine Zustimmung** – je Paket eine Karte mit Nummer, mit dem, was du entscheiden oder bestätigen musst: dieselben Bestätigungen wie beim einzelnen Update, also neue [Rechte](#rechte-eines-pakets), ein [Umbau](#umbau) mit seinen Rückfragen, ein erstmals gesetzter [Herausgeber](#herausgeber), die Herkunft bei Paketen außerhalb des offiziellen Katalogs und Namen, die es schon gibt. Gefragt wird nur, was über das hinausgeht, was die installierte Version schon durfte; ein Update mit denselben Rechten läuft ohne Rückfrage.

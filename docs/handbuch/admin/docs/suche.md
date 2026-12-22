@@ -45,7 +45,7 @@ Am Handy stehen Liste und Gruppe nacheinander; **← Zur Liste** führt zurück.
 
 Gruppen gelten für einfache Suchen. Wer Anführungszeichen oder ein Minus benutzt (siehe [Suchsyntax](https://help.ablago.app/benutzer/aktuell/ablage/#im-text-der-dokumente-suchen)), sucht genau das Eingegebene.
 
-**Gruppen aus Paketen:** [Pakete](pakete.md) können fertige Gruppen mitbringen (Wortlisten), z. B. für Fahrzeuge oder Vermietung. Sie stehen mit dem Namen des Pakets in derselben Liste, lassen sich aber nur ansehen: Sie ändern sich mit einem Update des Pakets und verschwinden, wenn du das Paket entfernst. Mit **Als eigene Gruppe übernehmen** legst du eine Kopie an, die du ändern kannst; die Gruppe des Pakets bleibt daneben bestehen.
+**Gruppen aus Paketen:** [Pakete](pakete.md) können fertige Gruppen mitbringen (Wortlisten), z. B. für Fahrzeuge oder Vermietung. Sie stehen mit dem Namen des Pakets in derselben Liste, lassen sich aber nur ansehen: Sie ändern sich mit einem Update des Pakets und verschwinden, wenn du das Paket entfernst. Passt dir eine nicht, schaltest du sie mit **Aktiv** aus: Sie bleibt mit dem Vermerk *aus* in der Liste stehen, die Suche nutzt sie aber nicht mehr. Aus bleibt sie auch nach Updates des Pakets, selbst wenn es einzelne Wörter ergänzt oder streicht. Mit **Als eigene Gruppe übernehmen** legst du eine Kopie an, die du ändern kannst; beim Speichern schaltet Ablago die Gruppe des Pakets ab, damit nur deine gilt.
 
 **Wer darf:** Der Bereich lässt sich wie jeder andere einzeln als [Verwaltungsrecht](benutzer.md) vergeben. Wer vor dem Update *Suche und Volltext* verwalten durfte, darf auch *Gleichbedeutende Wörter*; wer *Suche und Volltext* in der Leiste ein- oder ausgeblendet hatte, für den gilt das auch für den neuen Bereich.
 

@@ -45,7 +45,7 @@ On a phone the list and the group come one after the other; **← To the list** 
 
 Groups apply to simple searches. Whoever uses quotation marks or a minus (see [search syntax](https://help.ablago.app/benutzer/aktuell/en/ablage/#im-text-der-dokumente-suchen)) searches for exactly what was entered.
 
-**Groups from packages:** [packages](pakete.md) can bring ready-made groups (word lists), e.g. for vehicles or letting. They are in the same list with the package's name but can only be viewed: they change with an update of the package and disappear when you remove the package. **Copy as your own group** creates a copy you can change; the package's group stays alongside.
+**Groups from packages:** [packages](pakete.md) can bring ready-made groups (word lists), e.g. for vehicles or letting. They are in the same list with the package's name but can only be viewed: they change with an update of the package and disappear when you remove the package. If one does not suit you, switch it off with **Active**: it stays in the list, marked *off*, but the search no longer uses it. It stays off after updates of the package too, even if the package adds or drops single words. **Copy as your own group** creates a copy you can change; when you save it, Ablago switches the package's group off so that only yours applies.
 
 **Who may:** like any other area, this one can be granted on its own as a [management right](benutzer.md). Whoever was allowed to manage *Search and full text* before the update may also manage *Synonyms*; if you had shown or hidden *Search and full text* in the bar, the same applies to the new area.
 

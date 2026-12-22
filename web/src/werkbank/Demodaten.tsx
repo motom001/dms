@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEMODATEN_REPO,
+  demodatenHilfe,
   type DemodatenEintrag,
   type DemodatenLadenErgebnis,
   type DemodatenPlan,
@@ -11,6 +12,7 @@ import { werkbankApi } from '../api/werkbank';
 import { Aufklapper, Etikett, Feld, HakenFeld, Knopf, type KnopfErgebnis } from '../bausteine';
 import { useDaten } from '../daten';
 import { Link } from '../ort';
+import { sprache } from '../../../shared/src/sprache';
 import { t, tn } from '../sprache';
 import { groesse } from './Eingangsordner';
 import { Kopf } from './Kopf';
@@ -23,6 +25,9 @@ const BEISPIEL_EMAIL = '/demodaten/beispiel-email.eml';
  * dms-grundlagen. Eine Karte je Persona, aufklappbar ihre Lebensläufe; mehrere wählbar. Vor dem Laden steht da, welche
  * Pakete mitkommen – ohne eigene Wahl, wie beim Installieren. Ohne Internet: die ZIP selbst hochladen. Entfernen nimmt
  * nur Unverändertes weg.
+ *
+ * Aus dem Netz kommt nichts ungefragt (#2313): Die Seite erklärt erst, woher die Demo-Daten kommen und wie groß sie sind;
+ * das Verzeichnis holt der Knopf. Von selbst geht das nur, wenn „Was Ablago darf“ es erlaubt.
  */
 export function DemodatenPanel() {
   const d = useDaten();
@@ -31,17 +36,31 @@ export function DemodatenPanel() {
   const [wahl, setWahl] = useState<string[]>([]);
   const [plan, setPlan] = useState<DemodatenPlan | null>(null);
   const [planFehler, setPlanFehler] = useState<string>();
-  const neu = useCallback(async () => {
+  const [ruftAb, setRuftAb] = useState(false);
+  // Einmal abgerufen, bleibt die Auswahl nach dem Laden und Entfernen stehen (der Server merkt sie sich nur kurz).
+  const abgerufen = useRef(false);
+  const neu = useCallback(async (abrufen = abgerufen.current) => {
     try {
-      setStand(await werkbankApi.demodaten());
+      const s = await werkbankApi.demodaten(abrufen);
+      abgerufen.current = !!s.verzeichnis;
+      setStand(s);
       setFehler(undefined);
+      return s;
     } catch (e) {
       setFehler((e as Error).message);
+      return null;
     }
   }, []);
-  useEffect(() => {
-    void neu();
+  const abrufen = useCallback(async () => {
+    setRuftAb(true);
+    await neu(true);
+    setRuftAb(false);
   }, [neu]);
+  useEffect(() => {
+    void neu().then((s) => {
+      if (s?.vonSelbst && !s.verzeichnis) void abrufen();
+    });
+  }, [neu, abrufen]);
 
   // Plan zur Auswahl: welche Pakete mitkommen. Bei jeder Änderung neu, die letzte Antwort gilt.
   useEffect(() => {
@@ -153,9 +172,7 @@ export function DemodatenPanel() {
               {t('werkbank.demodaten.waehlen')}
             </h2>
             {!v ? (
-              <div className="hinweis info">
-                <p>{t('werkbank.demodaten.offline')}</p>
-              </div>
+              <Vorstellung fehler={stand.fehler} ruftAb={ruftAb} abrufen={abrufen} />
             ) : (
               <>
                 <p>{t('werkbank.demodaten.waehlen.text')}</p>
@@ -177,7 +194,7 @@ export function DemodatenPanel() {
             )}
           </section>
 
-          <ZipHochladen neu={neu} />
+          <ZipHochladen neu={neu} offenAmAnfang={!v} />
 
           <section className="blatt stapel" aria-labelledby="demodaten-email">
             <h2 className="h3" id="demodaten-email">
@@ -229,6 +246,48 @@ export function DemodatenPanel() {
         </>
       )}
     </div>
+  );
+}
+
+/** Bevor etwas aus dem Netz kommt (#2313): was die Demo-Daten sind, woher sie kommen, wie groß – und der Knopf zum Abrufen. */
+function Vorstellung({ fehler, ruftAb, abrufen }: { fehler: string | null; ruftAb: boolean; abrufen: () => Promise<void> }) {
+  return (
+    <>
+      <ul>
+        <li>{t('werkbank.demodaten.vorher.inhalt')}</li>
+        <li>
+          {tn('werkbank.demodaten.vorher.herkunft', {
+            link: (
+              <a className="verweis" href={DEMODATEN_REPO} target="_blank" rel="noreferrer">
+                dms-grundlagen
+              </a>
+            ),
+          })}
+        </li>
+        <li>{t('werkbank.demodaten.vorher.groesse')}</li>
+        <li>{t('werkbank.demodaten.vorher.entfernen')}</li>
+      </ul>
+      <p>
+        <a className="verweis" href={demodatenHilfe(sprache())} target="_blank" rel="noreferrer">
+          {t('werkbank.demodaten.vorher.ansehen')}
+        </a>
+      </p>
+      {fehler && !ruftAb && (
+        <div className="hinweis info" role="alert">
+          <p>{t('werkbank.demodaten.offline')}</p>
+        </div>
+      )}
+      {ruftAb && (
+        <p className="leise" role="status">
+          {t('werkbank.demodaten.abrufen.laeuft')}
+        </p>
+      )}
+      <div className="knoepfe">
+        <Knopf art="haupt" gesperrt={ruftAb ? t('werkbank.demodaten.abrufen.laeuft') : false} onClick={abrufen}>
+          {t('werkbank.demodaten.abrufen')}
+        </Knopf>
+      </div>
+    </>
   );
 }
 
@@ -343,9 +402,9 @@ function PlanAnzeige({ plan, fehler }: { plan: DemodatenPlan | null; fehler?: st
 }
 
 /** Ohne Internet: eine heruntergeladene ZIP hochladen – erst zeigen, was mitkommt, dann laden. */
-function ZipHochladen({ neu }: { neu: () => Promise<void> }) {
+function ZipHochladen({ neu, offenAmAnfang }: { neu: () => Promise<unknown>; offenAmAnfang: boolean }) {
   const d = useDaten();
-  const [offen, setOffen] = useState(false);
+  const [offen, setOffen] = useState(offenAmAnfang);
   const [datei, setDatei] = useState<File | null>(null);
   const [plan, setPlan] = useState<DemodatenPlan | null>(null);
   async function pruefen(): Promise<KnopfErgebnis | void> {

@@ -207,6 +207,8 @@ export interface RepoMappen {
    * (`geaendert`); bloßes Umnummerieren unter Geschwistern lässt den Stand, damit offene Bearbeitungen weiter gelten.
    */
   setzeSichtOrt(id: string, elternId: string | null, position: number): Promise<void>;
+  /** Ansicht ein- oder abschalten (#2314); keine Änderung der Ansicht selbst – ihr Stand (#917) und ihre Fassungen bleiben. */
+  schalteSicht(id: string, aktiv: boolean): Promise<boolean>;
   loescheSicht(id: string): Promise<void>;
   /** problem null = passt. */
   setzePassung(liste: Array<{ id: string; problem: string | null }>): Promise<void>;
