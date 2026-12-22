@@ -4,6 +4,11 @@
  */
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { nachweisjournal } from '../protokoll/nachweisjournal';
+import { AKTUALISIERUNGSLOG } from './aktualisierungslog';
+import { neuigkeitenStand } from './neuigkeiten';
 import { eigeneVersion, uebersicht, versionsabgleich } from './system';
 import { zwischenspeicherAus } from '../zwischenspeicher/zaehlerspeicher';
 import type { Prozessstand } from '../prozesse/aufteilung';
@@ -414,7 +419,31 @@ async function entsperre(konten: Konten, rumpf: Record<string, unknown>, von: st
 }
 
 export function systemzustandRouten(k: RoutenKontext): Route[] {
-  return [...externRouten(k), ...laufwerkRouten(k), ...auslastungRouten(k), ...lastRouten(k)];
+  return [...neuigkeitenRouten(k), ...externRouten(k), ...laufwerkRouten(k), ...auslastungRouten(k), ...lastRouten(k)];
+}
+
+/** Was ist neu seit der vorigen Version und der Verlauf der Updates (#2384). */
+function neuigkeitenRouten(k: RoutenKontext): Route[] {
+  return [
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/system/neuigkeiten',
+      zugang: 'admin',
+      handler: async () => {
+        const pakete = await k.pakete.installierte().catch(() => []);
+        const datei = k.x.sicherung ? join(k.x.sicherung.ordner, AKTUALISIERUNGSLOG) : null;
+        return ok(
+          await neuigkeitenStand({
+            einst: k.dienst.kern.einstellungen,
+            journal: nachweisjournal(),
+            namen: new Map(pakete.map((p) => [p.id, p.name])),
+            version: eigeneVersion(),
+            datei: datei && existsSync(datei) ? datei : null,
+          }),
+        );
+      },
+    },
+  ];
 }
 
 /** Externe Dienste (#565): Laufzeit, Datenmenge, Fehler; KI-Kosten und Budget. */

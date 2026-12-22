@@ -821,9 +821,17 @@ See also: [Storage space](#speicherplatz), [Limits and warnings](#grenzen-und-wa
 <a id="probe-wiederherstellung"></a>**Test restore** (*Probe-Wiederherstellung*) · ~ with explanation · administration  
 Checks a backup without touching the real data.
 
+<a id="verlauf-der-updates"></a>**Update history** (*Verlauf der Updates*) · ✓ everyday word · administration  
+When Ablago and the packages changed from which version to which (Workbench → System health). The same is in the file “aktualisierungen.log” in the backup folder.  
+See also: [What’s new](#was-ist-neu), [System health](#systemzustand).
+
 <a id="version-von-ablago"></a>**Version of Ablago** (*Version von Ablago*) · ✓ everyday word · everyone  
 The state of the program, e.g. 0.73. An update brings a new version of Ablago; it changes nothing about documents and their versions. What's new is listed under "New in this version".  
 See also: [Version](#version).
+
+<a id="was-ist-neu"></a>**What’s new** (*Was ist neu*) · ✓ everyday word · administration  
+Everything added since the previous version of Ablago, even across several versions (Workbench → System health). After an update, the notice “New since version …” in the overview leads there.  
+See also: [Update history](#verlauf-der-updates), [System health](#systemzustand).
 
 ## Open questions and words to avoid {#noch-offen}
 

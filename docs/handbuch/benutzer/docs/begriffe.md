@@ -802,6 +802,10 @@ Siehe auch: [Systemzustand](#systemzustand).
 Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration; eingestellt wird unter „Grenzen und Warnungen“.  
 Siehe auch: [Speicherplatz](#speicherplatz), [Grenzen und Warnungen](#grenzen-und-warnungen).
 
+<a id="verlauf-der-updates"></a>**Verlauf der Updates** · ✓ Alltagswort · Verwaltung  
+Wann Ablago und die Pakete von welcher auf welche Version gewechselt sind (Werkbank → Systemzustand). Dasselbe steht in der Datei „aktualisierungen.log“ im Ordner der Sicherungen.  
+Siehe auch: [Was ist neu](#was-ist-neu), [Systemzustand](#systemzustand).
+
 <a id="version-von-ablago"></a>**Version von Ablago** · ✓ Alltagswort · alle  
 Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.  
 Siehe auch: [Version](#version).
@@ -814,6 +818,10 @@ Eine vorübergehende Sperre für Benutzer mit Ankündigung, z. B. während einer
 
 <a id="wartungsoperationen"></a>**Wartungsoperationen** · ✗ Fachwort · Verwaltung  
 Einmalige Pflegearbeiten, z. B. Nummern nachträglich vergeben.
+
+<a id="was-ist-neu"></a>**Was ist neu** · ✓ Alltagswort · Verwaltung  
+Alles, was seit der vorigen Version von Ablago dazugekommen ist, auch über mehrere Versionen hinweg (Werkbank → Systemzustand). Der Hinweis „Neu seit Version …“ in der Übersicht führt nach einem Update dorthin.  
+Siehe auch: [Verlauf der Updates](#verlauf-der-updates), [Systemzustand](#systemzustand).
 
 <a id="wiederherstellen"></a>**Wiederherstellen** · ✓ Alltagswort · Verwaltung  
 Eine Sicherung in Ablago zurückspielen.
@@ -1048,6 +1056,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Vorlage | – | `inhalt/vorlagen/*.md` |
 | Vorschaubild | Thumbnail, Miniatur | `vorschau` |
 | Was Ablago darf | Vertrauensstufe, Stufe 1/2/3, Sicherheitsstufe | `darf, DarfStand, PAKETE_GRENZEN, SELBST_STUFEN (intern Vertrauensstufen)` |
+| Was ist neu | Changelog, Änderungsprotokoll | – |
 | Was mitkommt | – | `Mitkommt` |
 | Wenn-Karte eines Pakets | Trigger, Paket-Ereignis, Custom Event | `WennPaket, art: paket, code.wenn_karten, /api/v1/pakete/wenn/{karte}` |
 | Werkbank anpassen | – | `WerkbankAnsicht, VORLAGEN` |

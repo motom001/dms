@@ -3,6 +3,7 @@ import type { Konfigurationsbefunde } from '../../../shared/src/betriebszustand'
 import type { Dienstbenutzer } from '../../../shared/src/dienstbenutzer';
 import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariablen';
 import type { Akzeptiert, Schwere } from '../../../shared/src/meldungen';
+import type { NeuigkeitenHinweis, NeuigkeitenStand } from '../../../shared/src/neuigkeiten';
 import type { Darf, DarfStand } from '../../../shared/src/darf';
 import type { EmpfohlenesPaket } from '../../../shared/src/pakete';
 import type { GehaeufteFehler } from '../../../shared/src/paketreiter';
@@ -10,10 +11,11 @@ import type { Auftrag } from '../../../shared/src/auftrag';
 import type { BudgetStand, KostenEinstellung } from '../../../shared/src/extern';
 import type { Notfallkontakt, NotfallkontaktEingabe, NotfallkontakteStand, NotfallMailStand } from '../../../shared/src/notfallkontakte';
 import { anfrage } from './anfrage';
+import { vollexportApi } from './vollexport';
 /** Sicherungen im Ordner haben sich geändert (#2270): wer eine Liste zeigt, lädt sie neu. */
 export const SICHERUNGEN_GEAENDERT = 'dms:sicherungen-geaendert';
 import { beobachte } from '../auftrag-fertig';
-import type { ExportUmzug, KontaktZuordnung, VollexportStand, WartungOeffentlich } from './konto';
+import type { ExportUmzug, WartungOeffentlich } from './konto';
 import type { EinrichtungStand, MailSuche, SicherungSchlank, SicherungsMeta, Verbindung, WhLauf } from './einrichtung';
 import type { WerkzeugArt, Werkzeuge } from '../../../shared/src/werkzeuge';
 import type { Zaehler } from '../../../shared/src/werkbankansicht';
@@ -452,6 +454,8 @@ export interface WerkbankUebersicht {
   darf?: DarfStand;
   /** Einmal nach dem Update (#1562): „Neu: Was Ablago darf – bitte einmal ansehen“. */
   darfNeu?: boolean;
+  /** Neu seit der vorigen Version (#2384), bis jemand den Hinweis ausblendet. */
+  neuigkeiten?: NeuigkeitenHinweis | null;
   /** Region Deutschland (#2333): anbieten oder sagen, dass Ablago es installiert hat. */
   regionspaket?: 'anbieten' | 'installieren' | 'installiert' | null;
   /** Die Installation kommt von einer älteren Version (#1511): nur dann Umstiegs-Hinweise. */
@@ -737,6 +741,8 @@ export const betriebApi = {
     anfrage<ExternKosten>('GET', `/api/werkbank/system/extern/kosten${monat ? `?monat=${encodeURIComponent(monat)}` : ''}`),
   setzeExternKosten: (e: KostenEinstellung) => anfrage<ExternKosten>('PUT', '/api/werkbank/system/extern/kosten', e),
   system: (werkzeugeNeu = false) => anfrage<Systemuebersicht>('GET', `/api/werkbank/system${werkzeugeNeu ? '?neu' : ''}`),
+  /** Was ist neu seit der vorigen Version, Verlauf der Updates (#2384). */
+  neuigkeiten: () => anfrage<NeuigkeitenStand>('GET', '/api/werkbank/system/neuigkeiten'),
   speicherplatz: () => anfrage<SpeicherplatzStand>('GET', '/api/werkbank/speicherplatz'),
   /** Auslastung (#409): CPU, Arbeitsspeicher, Netzwerk, Wartezeit der Ereignisschleife (#477). */
   systemlast: () => anfrage<SystemlastAntwort>('GET', '/api/werkbank/systemlast'),
@@ -801,23 +807,7 @@ export const betriebApi = {
   mailOAuthAbmelden: () => anfrage<BetriebAnsicht>('POST', '/api/werkbank/betrieb/mail/oauth/abmelden'),
   /* Vollexport (#254) */
   daten: () => anfrage<DatenStand>('GET', '/api/werkbank/daten'),
-  vollexport: () => anfrage<VollexportStand>('GET', '/api/werkbank/export'),
-  vollexportStarten: (o: {
-    passwoerter: boolean;
-    passwoerterBestaetigt: boolean;
-    protokolle: boolean;
-    kontakte: Record<string, KontaktZuordnung>;
-  }) => anfrage<Auftrag>('POST', '/api/werkbank/export', o),
-  vollexportPruefen: (name: string) =>
-    anfrage<{ ok: boolean; dateien: number; fehlend: string[]; abweichend: string[] }>(
-      'POST',
-      `/api/werkbank/export/${encodeURIComponent(name)}/pruefen`,
-    ),
-  /** SHA256SUMS eines Exports (#1195), auch nach dem Herunterladen der ZIP. */
-  vollexportPruefsummenUrl: (name: string) => `/api/werkbank/export/${encodeURIComponent(name)}/pruefsummen`,
-  vollexportZipUrl: (name: string) => `/api/werkbank/export/${encodeURIComponent(name)}/zip`,
-  vollexportLoeschen: (name: string) => anfrage<null>('DELETE', `/api/werkbank/export/${encodeURIComponent(name)}`),
-  vollexportUmzugGesehen: () => anfrage<null>('POST', '/api/werkbank/export/umzug-gesehen'),
+  ...vollexportApi,
   persoenlicherExport: (erlaubt: boolean) => anfrage<{ erlaubt: boolean }>('PUT', '/api/werkbank/export/persoenlich', { erlaubt }),
   dateienPruefen: () => anfrage<Auftrag>('POST', '/api/werkbank/wartung/dateien'),
   dateienPruefplan: () => anfrage<DateienPruefplanStand>('GET', '/api/werkbank/wartung/dateien/plan'),

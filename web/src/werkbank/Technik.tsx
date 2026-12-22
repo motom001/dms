@@ -1,5 +1,6 @@
 import { Etikett, etikettArt, Feld, Knopf } from '../bausteine';
 import { Kopf } from './Kopf';
+import { NeuigkeitenAbschnitte } from './Neuigkeiten';
 import { ohneAdressen } from './technik-kopie';
 import { abschirmungZeile, werkzeugZeilen } from './Werkzeuge';
 import { version as reactVersion } from 'react';
@@ -277,6 +278,7 @@ export function TechnikPanel({ t: eintrag, abschnitt }: { t: TechnikZustand; abs
           })}
         </p>
       </Kopf>
+      <NeuigkeitenAbschnitte />
       <div className="blatt">
         <h2 className="h3">{t('werkbank.technik.fuer-den-support')}</h2>
         <div className="knoepfe">

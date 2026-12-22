@@ -14,6 +14,8 @@ import { schreibeAnbindung } from '../datenbank/anbindung';
 import { istUuid } from '../repo';
 import { protokolliereKennungsUmzug } from '../mappentypen/index';
 import { pgEinstellungen } from '../einstellungen/einstellungen';
+import { versionVorDemStart } from '../protokoll/nachweisjournal';
+import { eigeneVersion } from '../system/system';
 import { pgKurzzustand, lebenszeichen } from '../zwischenspeicher/kurzzustand';
 import type { bindeDatenbankAn } from './anbindung';
 import type { teileVerbindungen } from './verbindungen';
@@ -24,7 +26,7 @@ import type { liesUmgebung } from './umgebung';
 /** Was verbindeDatenbank von früher braucht. */
 type Bisher = Pick<Awaited<ReturnType<typeof bindeDatenbankAn>>, 'datenbankUrl' | 'db'> &
   Pick<Awaited<ReturnType<typeof teileVerbindungen>>, 'eigeneVerbindungen' | 'verbindungsteile' | 'verbindungsZahl'> &
-  Pick<Awaited<ReturnType<typeof vorbereiten>>, 'leiter' | 'cfg' | 'verbund' | 'log' | 'ordner'> &
+  Pick<Awaited<ReturnType<typeof vorbereiten>>, 'leiter' | 'cfg' | 'verbund' | 'log' | 'ordner' | 'updates'> &
   Pick<Awaited<ReturnType<typeof oeffneStartseite>>, 'start'> &
   Pick<Awaited<ReturnType<typeof liesUmgebung>>, 'einrichtungscode'> & { env: NodeJS.ProcessEnv };
 
@@ -44,6 +46,7 @@ export async function verbindeDatenbank(bisher: Bisher) {
     log,
     ordner,
     einrichtungscode,
+    updates,
   } = bisher;
   // Sperrverbindung (#1198): Sitzungssperren laufen über eine eigene Verbindung außerhalb des Pools. Im Leiter (er hält
   // immer das Lebenszeichen) zählt sie zu seinem Anteil; weitere Prozesse öffnen sie nur kurz (Pakete installieren).
@@ -54,14 +57,26 @@ export async function verbindeDatenbank(bisher: Bisher) {
   if (leiter) await pruefePgVersion(sql, (h) => log.warn(h));
   // Datenbank von einer neueren Version (#714) oder fehlgeschlagene Migration: Grund auf der Startseite (beimStartfehler).
   // Mehrere Prozesse (#745): nur der Leiter – die anderen starten erst, wenn er fertig ist.
-  if (leiter)
+  if (leiter) {
+    updates.beginne(
+      await versionVorDemStart(sql).catch((e: Error) => {
+        log.warn('Vorige Version nicht lesbar', { fehler: e.message });
+        return null;
+      }),
+      eigeneVersion(),
+    );
     await migriere(
       sql,
       cfg.migrationen,
       (m) => protokoll.modul('datenbank').info(m),
-      (nr, von, datei) => start.schritt('migration', { nr, von, datei }),
+      (nr, von, datei) => {
+        updates.schritt(nr, datei);
+        start.schritt('migration', { nr, von, datei });
+      },
       () => start.schritt('sperre'),
     );
+    updates.migriert();
+  }
   start.schritt('schluessel');
   const [{ server_version: pgVersion }] = await sql`SHOW server_version`;
   if (leiter)

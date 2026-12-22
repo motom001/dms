@@ -7,8 +7,9 @@ import { pgRepo } from '../repo/pg';
 import { mitPruefung, ordnerSpeicher, beiFehlenderDatei } from '../dateien/dateispeicher';
 import { pgBetriebSpeicher } from '../einstellungen/betrieb';
 import { pgEinstellungen } from '../einstellungen/einstellungen';
-import { pgJournal, setzeNachweisjournal, Nachweisjournal, merkeVersion, SAMMELN_MS } from '../protokoll/nachweisjournal';
+import { pgJournal, setzeNachweisjournal, setzeMitschrift, Nachweisjournal, merkeVersion, SAMMELN_MS } from '../protokoll/nachweisjournal';
 import { eigeneVersion } from '../system/system';
+import { merkeNeuigkeiten } from '../system/neuigkeiten';
 import { Konten } from '../konten';
 import { pgKontoRepo } from '../konten/konto-repo';
 import { Sprachpakete } from '../sprache/sprachpakete';
@@ -21,11 +22,11 @@ import type { vorbereiten } from './vorbereiten';
 /** Was baueDienst von früher braucht. */
 type Bisher = Pick<Awaited<ReturnType<typeof richteBetriebEin>>, 'messung' | 'hochladen' | 'tresor' | 'betrieb' | 'sprachen' | 'spDeps'> &
   Pick<Awaited<ReturnType<typeof verbindeDatenbank>>, 'sql' | 'zustandDb'> &
-  Pick<Awaited<ReturnType<typeof vorbereiten>>, 'cfg' | 'ordner' | 'log'>;
+  Pick<Awaited<ReturnType<typeof vorbereiten>>, 'cfg' | 'ordner' | 'log' | 'updates'>;
 
 /** Dienst, Konten, Sprachpakete und Wartung. */
 export async function baueDienst(bisher: Bisher) {
-  const { messung, sql, cfg, ordner, hochladen, tresor, zustandDb, log, betrieb, sprachen, spDeps } = bisher;
+  const { messung, sql, cfg, ordner, hochladen, tresor, zustandDb, log, betrieb, sprachen, spDeps, updates } = bisher;
   const dienst = new Dienst(
     messung.umhuelle(pgRepo(sql, cfg.haushalt), 'mappen'),
     mitPruefung(ordnerSpeicher(ordner.dateien, cfg.haushalt), hochladen),
@@ -42,9 +43,14 @@ export async function baueDienst(bisher: Bisher) {
   const nachweisSpeicher = pgJournal(sql, cfg.haushalt);
   void nachweisSpeicher.uebernimm();
   setzeNachweisjournal(new Nachweisjournal(nachweisSpeicher, undefined, SAMMELN_MS));
-  void merkeVersion(nachweisEinstellungen, eigeneVersion()).catch((e) =>
-    log.warn('Version für die Nachweise nicht gemerkt', { fehler: (e as Error).message }),
-  );
+  // Verlauf der Updates als Datei (#2384): Ablago selbst schreibt der Start hinein, die Pakete kommen von hier.
+  setzeMitschrift((art, daten) => {
+    if (art === 'betrieb.paket') updates.paket(daten);
+  });
+  void merkeVersion(nachweisEinstellungen, eigeneVersion())
+    // „Neu seit Version X“ (#2384) in der Übersicht der Werkbank.
+    .then((alt) => (alt ? merkeNeuigkeiten(nachweisEinstellungen, alt, eigeneVersion()) : undefined))
+    .catch((e) => log.warn('Version für die Nachweise nicht gemerkt', { fehler: (e as Error).message }));
   // Eine neue Version erkennt vielleicht anders (#2348): Vorberechnetes gilt nur für die Version, die es gerechnet hat.
   dienst.erkennung.vorberechnung.fassung = eigeneVersion();
   // Fehlende Dokumentdatei (#877): einmal je Datei mit Mappe ins Protokoll und als Hinweis in die Werkbank-Übersicht.

@@ -1400,6 +1400,19 @@ begriffe:
     beschreibung: Eine vorübergehende Sperre für Benutzer mit Ankündigung, z. B. während einer Wiederherstellung.
     einsteiger: erklaeren
     begegnet: admin
+  - begriff: Was ist neu
+    bereich: betrieb
+    beschreibung: Alles, was seit der vorigen Version von Ablago dazugekommen ist, auch über mehrere Versionen hinweg (Werkbank → Systemzustand). Der Hinweis „Neu seit Version …“ in der Übersicht führt nach einem Update dorthin.
+    einsteiger: alltag
+    begegnet: admin
+    nicht_verwenden: [Changelog, Änderungsprotokoll]
+    verwandt: [Verlauf der Updates, Systemzustand]
+  - begriff: Verlauf der Updates
+    bereich: betrieb
+    beschreibung: Wann Ablago und die Pakete von welcher auf welche Version gewechselt sind (Werkbank → Systemzustand). Dasselbe steht in der Datei „aktualisierungen.log“ im Ordner der Sicherungen.
+    einsteiger: alltag
+    begegnet: admin
+    verwandt: [Was ist neu, Systemzustand]
   - begriff: Wartungsoperationen
     bereich: betrieb
     beschreibung: Einmalige Pflegearbeiten, z. B. Nummern nachträglich vergeben.
