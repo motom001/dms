@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { WerkzeugeHinweis } from './Werkzeuge';
 import { OCR_STAENDE } from '../../../shared/src/model';
 import type { OcrStatus } from '../api/suche';
@@ -16,7 +17,8 @@ import { Trefferquote } from './texterkennung/Trefferquote';
 import { Schwelle } from './texterkennung/Schwelle';
 import { PaketVorschlag } from './texterkennung/PaketVorschlag';
 import type { TexterkennungZustand } from './texterkennung/zustand';
-import { KnopfLink } from '../bausteine';
+import { Aufklapper, KnopfLink } from '../bausteine';
+import { SprachDokumente } from './texterkennung/SprachDokumente';
 
 /**
  * Werkbank → Texterkennung (#45, #459): Übersicht – welches Paket die Texterkennung übernimmt, woher der Text der
@@ -337,6 +339,8 @@ function ErkannteSprachen({ s }: { s: OcrStatus }) {
   const liste = Object.entries(erkannt).sort((a, b) => b[1] - a[1]);
   const da = s.paket?.sprachen;
   const vorschlaege = da ? sprachvorschlaege(erkannt, da) : [];
+  /** Sprache, deren Dokumente gerade zu sehen sind (#2346). */
+  const [offen, setOffen] = useState<string | null>(null);
   return (
     <section className="blatt" id="sprachen">
       <h2 className="h3">{t('werkbank.texterkennung.erkannte-sprachen')}</h2>
@@ -355,7 +359,15 @@ function ErkannteSprachen({ s }: { s: OcrStatus }) {
             {liste.map(([k, n]) => (
               <tr key={k}>
                 <td>
-                  {sprachname(k)} <span className="leise mono">{k}</span>
+                  <Aufklapper
+                    form="zeile"
+                    offen={offen === k}
+                    steuert="sprachdokumente"
+                    umschalten={() => setOffen(offen === k ? null : k)}>
+                    <span>
+                      {sprachname(k)} <span className="leise mono">{k}</span>
+                    </span>
+                  </Aufklapper>
                 </td>
                 <td className="zahlzelle">{zahl(n)}</td>
                 {da && (
@@ -372,6 +384,7 @@ function ErkannteSprachen({ s }: { s: OcrStatus }) {
           </tbody>
         </table>
       )}
+      {offen && erkannt[offen] && <SprachDokumente key={offen} sprache={offen} />}
       {vorschlaege.map((v) => (
         <div key={v.sprache} className="hinweis info hinweiszeile">
           <p>

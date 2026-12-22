@@ -1,0 +1,10 @@
+art: minor
+
+## Neu
+
+- **Dokumente je Sprache sehen** (#2346): Unter Werkbank → Pakete → Text aus PDF und Texterkennung → Erkannte Sprachen zeigt ein Klick auf die Sprache, welche Dokumente gemeint sind. So siehst du, ob sich eine vorgeschlagene Zusatzsprache lohnt.
+
+## Behoben
+
+- **„Neu starten“ liest Scans wirklich neu** (#2345): Lief Ablago mit mehreren Prozessen, ging der Wunsch „neu lesen“ oft verloren, und der Text aus dem Scanner blieb stehen. Dasselbe galt für „Neu erzeugen“ am Dokument und nach einem Neustart von Ablago.
+- **Deutsche Briefe gelten nicht mehr als Portugiesisch oder Polnisch** (#2346): Einzelne Buchstaben, die ein Scanner aus Lochung, Falz und Rand liest, zählen nicht mehr als Wörter. Ablago prüft die erkannten Fremdsprachen deiner Dokumente nach dem Update einmal selbst; die Suche nimmt danach die richtigen Wortstämme.

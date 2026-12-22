@@ -312,8 +312,6 @@ export class Texterkennung {
    * Hochladen), oder es kam im Wartungsmodus an. Ohne Nachsehen bliebe es bis zum nächsten Start auf „wartet“.
    */
   nachsehenMs = 30_000;
-  /** Dokumente in der Warteschlange, die ausdrücklich neu erkannt werden sollen (#458; nur im Speicher). */
-  private neuMarken = new Set<string>();
   /** Nach jedem Ergebnis (#338, #458: Ereignis für Pakete – auch ohne Text). */
   nachher: ((d: Dokument, e: OcrErgebnis, k: KernErgebnis) => void) | null = null;
   /** Im aktiven Wartungsmodus (#102) keine neuen Aufträge; danach anstossen(). */
@@ -400,15 +398,15 @@ export class Texterkennung {
     while (!this.aus && this.laufend < o.auftraege) {
       // Platz vor dem Warten reservieren, sonst nehmen sich zwei Durchläufe zu viele Aufträge.
       this.laufend++;
-      const d = await this.repo.ocrNaechster().catch((e) => {
+      const n = await this.repo.ocrNaechster().catch((e) => {
         this.laufend--;
         throw e;
       });
-      if (!d) {
+      if (!n) {
         this.laufend--;
         return;
       }
-      void this.verarbeite(d).finally(() => {
+      void this.verarbeite(n.dokument, n.neu).finally(() => {
         this.laufend--;
         this.anstossen();
       });
@@ -490,7 +488,6 @@ export class Texterkennung {
     let e: OcrErgebnis;
     const abbruch = new AbortController();
     this.laeufe.set(d.id, abbruch);
-    if (this.neuMarken.delete(d.id)) neu = true;
     try {
       const r = await this.mitZeitgrenze(d, abbruch, neu);
       e =
@@ -514,6 +511,9 @@ export class Texterkennung {
     // Hat inzwischen ein Paket den Volltext geschrieben (#338), bleibt der stehen – außer bei „neu“ (#458).
     const jetzt = await this.repo.holeDokument(d.id).catch(() => undefined);
     if (!jetzt) return;
+    // Während des Laufs wieder eingereiht (#2345, z. B. „Neu starten“ in einem anderen Prozess): Der neue Auftrag gilt,
+    // dieses Ergebnis nähme ihn aus der Warteschlange.
+    if (jetzt.ocr?.stand === 'wartet') return;
     if (!neu && jetzt.ocr?.stand === 'fertig' && istPaketText(jetzt.ocr.info)) {
       log.info('Texterkennung verworfen: Volltext kam schon von einem Paket', { dokument: d.name, id: d.id });
       return;
@@ -547,7 +547,7 @@ export class Texterkennung {
     // Inzwischen entsperrt (#827, z. B. mit einem gemerkten Passwort, während der Kern noch das Original las): gleich
     // noch einmal – diesmal aus der entsperrten Fassung.
     if (e.stand === 'ausgelassen' && e.info === INFO_PASSWORT && this.entsperrt && (await this.entsperrt(d.sha256).catch(() => null))) {
-      await this.repo.ocrEinreihen([d.id]);
+      await this.repo.ocrEinreihen([d.id], { neu });
       return;
     }
     const daten = {
@@ -821,18 +821,19 @@ export class Texterkennung {
 
   /** Für die Werkbank: Stand der Warteschlange und der Werkzeuge. */
   /** Liste der Aufträge eines Stands für die Werkbank (#61). */
-  auftraege(q: { stand?: unknown; von?: unknown; anzahl?: unknown }) {
+  auftraege(q: { stand?: unknown; von?: unknown; anzahl?: unknown; sprache?: unknown }) {
     const stand = (typeof q.stand === 'string' && q.stand in OCR_STAENDE ? q.stand : 'fehler') as OcrStandArt;
     const von = Math.max(0, Math.floor(Number(q.von) || 0));
     const anzahl = Math.min(200, Math.max(1, Math.floor(Number(q.anzahl) || 100)));
-    return this.repo.ocrAuftraege({ stand, von, anzahl });
+    // Dokumente einer erkannten Sprache (#2346); Unbekanntes filtert nicht.
+    const sprache = istTextsprache(q.sprache) ? q.sprache : undefined;
+    return this.repo.ocrAuftraege({ stand, von, anzahl, ...(sprache ? { sprache } : {}) });
   }
 
   /** Ein Dokument ausdrücklich neu erkennen lassen (#458): in die Warteschlange, das Paket bekommt `neu`. */
   async neuErkennen(id: string) {
     this.laeufe.get(id)?.abort();
-    this.neuMarken.add(id);
-    await this.repo.ocrEinreihen([id]);
+    await this.repo.ocrEinreihen([id], { neu: true });
     this.anstossen();
   }
 
@@ -841,11 +842,10 @@ export class Texterkennung {
     const liste = Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : [];
     if (!liste.length) throw new Fachfehler(422, t('meldungen.texterkennung.keine-dokumente-gewaehlt'));
     for (const id of liste) this.laeufe.get(id)?.abort();
-    for (const id of liste) this.neuMarken.add(id);
     // Wartet ein Dokument auf das Paket, kommt sein Ereignis gleich neu – das alte fällt weg.
     await this.repo.loescheOffeneEreignisse('volltext.fertig', liste).catch(() => 0);
     await this.repo.loescheOffeneEreignisse('datei.volltext', liste).catch(() => 0);
-    await this.repo.ocrEinreihen(liste);
+    await this.repo.ocrEinreihen(liste, { neu: true });
     log.info('Texterkennung neu gestartet', { dokumente: liste.length, von });
     this.anstossen();
     return { eingereiht: liste.length };

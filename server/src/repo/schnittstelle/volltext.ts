@@ -70,10 +70,14 @@ export interface RepoVolltext {
   mitVolltext(): Promise<number>;
 
   /* ---------- Texterkennung (#45) ---------- */
-  /** Dokumente in die Warteschlange stellen. */
-  ocrEinreihen(ids: string[]): Promise<void>;
-  /** Nimmt das älteste wartende Dokument und setzt es auf „läuft“. */
-  ocrNaechster(): Promise<Dokument | undefined>;
+  /**
+   * Dokumente in die Warteschlange stellen. Mit `neu` ausdrücklich neu erkennen (#458): Der Wunsch steht am Dokument
+   * (#2345), damit ihn auch ein anderer Prozess oder ein Neustart kennt. Er gilt bis zum Ergebnis (`ocrSetze`); wer
+   * ohne `neu` einreiht, nimmt ihn nicht zurück.
+   */
+  ocrEinreihen(ids: string[], o?: { neu?: boolean }): Promise<void>;
+  /** Nimmt das älteste wartende Dokument und setzt es auf „läuft“; `neu`: ausdrücklich neu erkennen. */
+  ocrNaechster(): Promise<{ dokument: Dokument; neu: boolean } | undefined>;
   ocrSetze(id: string, e: OcrErgebnis): Promise<void>;
   /** Fertiger Volltext eines anderen Dokuments mit derselben Datei. */
   ocrVonSha(
@@ -107,8 +111,16 @@ export interface RepoVolltext {
   /** Nach einem Neustart: „läuft“ → „wartet“. */
   ocrZurueckstellen(): Promise<number>;
   ocrZaehler(): Promise<OcrZaehler>;
-  /** Aufträge der Texterkennung für die Werkbank (#61): Dokumente eines Stands mit Mappe, neueste zuerst. */
-  ocrAuftraege(f: { stand: OcrStandArt; von: number; anzahl: number }): Promise<{ gesamt: number; eintraege: OcrAuftrag[] }>;
+  /**
+   * Aufträge der Texterkennung für die Werkbank (#61): Dokumente eines Stands mit Mappe, neueste zuerst. Mit `sprache`
+   * (#2346) nur die in dieser Sprache, gezählt wie `ocrSprachen`.
+   */
+  ocrAuftraege(f: {
+    stand: OcrStandArt;
+    von: number;
+    anzahl: number;
+    sprache?: string;
+  }): Promise<{ gesamt: number; eintraege: OcrAuftrag[] }>;
   /** Dokumente ohne Volltext (noch nie erkannt) mit Typ und Register ihrer Mappe. */
   ocrOhneVolltext(): Promise<Array<{ id: string; typId: string; registerKey: string }>>;
   /**

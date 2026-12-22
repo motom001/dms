@@ -192,6 +192,40 @@ rauchtest('Werkbank: Gleichbedeutende Wörter – Liste mit Suche, Wörter einze
 
 /* ---------- Suche und Volltext aufgeräumt (#1189, #1190) ---------- */
 
+// #2346: Welche Dokumente gelten als Portugiesisch? Sprache und Liste umgeschrieben – die Beispiele sind deutsch.
+rauchtest('Werkbank: Erkannte Sprachen zeigen ihre Dokumente (#2346)', { als: LENA }, async (s) => {
+  await s.route(/\/api\/werkbank\/texterkennung(\?.*)?$/, async (r) => {
+    if (r.request().method() !== 'GET') return r.fallback();
+    const echt = await (await r.fetch()).json();
+    await r.fulfill({ json: { ...echt, erkannteSprachen: { deu: 12, por: 2 } } });
+  });
+  const dokument = (id, name) => ({ id, mappeId: id, registerKey: 'dokumente', name, mime: 'application/pdf', groesse: 1000 });
+  await s.route(/\/api\/werkbank\/texterkennung\/auftraege\?.*sprache=por/, (r) =>
+    r.fulfill({
+      json: {
+        gesamt: 2,
+        eintraege: [
+          { dokument: dokument('a1', 'Fatura outubro.pdf'), mappeTitel: 'Ferienhaus Algarve', typId: 'x' },
+          { dokument: dokument('a2', 'Contrato.pdf'), mappeTitel: 'Mietwagen', typId: 'x' },
+        ],
+      },
+    }),
+  );
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/texterkennung');
+  const sprachen = s.locator('#sprachen');
+  const knopf = sprachen.getByRole('button', { name: /^Portugiesisch/ });
+  assert.equal(await knopf.getAttribute('aria-expanded'), 'false');
+  await knopf.click();
+  await sprachen.getByRole('heading', { name: 'Dokumente auf Portugiesisch' }).waitFor();
+  await sprachen.getByText('Fatura outubro.pdf').waitFor();
+  assert.equal(await sprachen.getByRole('link', { name: 'Ferienhaus Algarve' }).getAttribute('href'), '/ablage/x/a1');
+  if (process.env.BILD_SPRACHEN) await sprachen.screenshot({ path: process.env.BILD_SPRACHEN });
+  await knopf.click();
+  await sprachen.getByText('Fatura outubro.pdf').waitFor({ state: 'detached' });
+});
+
 /** Antworten der Werkbank so umschreiben, als fehle Poppler (#1189) – im Image ist es immer da. */
 async function ohnePoppler(s) {
   const zaehler = { neu: 0 };

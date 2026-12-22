@@ -63,7 +63,7 @@ export interface ErkannteSprache {
 
 /* Häufige Funktionswörter je Sprache – bewusst kurz und selbst zusammengestellt. */
 const WOERTER: Record<string, string> = {
-  deu: 'der die das und ist nicht ein eine einen einem dem den des mit von zu auf für im sie wir ich es bitte ihre ihr sehr sind wird werden auch oder bei nach aus über wie als vom zum zur noch nur haben hat wurde unter diese dieser sich',
+  deu: 'der die das und ist nicht ein eine einen einem dem den des mit von zu auf für im sie wir ich es bitte ihre ihr sehr sind wird werden auch oder bei nach aus über wie als vom zum zur noch nur haben hat wurde unter diese dieser sich am um da an in bis so uns unser unsere kann können durch wenn dass alle',
   eng: 'the and of to is for on with that this you your are be by from at we our it not have has will please or was were dear any which their there been would should these thank',
   fra: 'le la les et des du un une est pour dans que qui sur pas avec vous nous au aux ce cette sont par ne plus votre vos il elle être merci madame monsieur nos leur été avez sera',
   spa: 'el la los las y de del que en un una es por para con no se su sus al lo como más pero usted muy gracias este esta señor estimado nuestro hemos tiene están',
@@ -114,15 +114,29 @@ export function schriftVon(text: string): Schrift | null {
 const woerter = (text: string) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
 
 /**
+ * Text ohne Zeilen, die nur aus Wörtern mit ein oder zwei Buchstaben bestehen (#2346): So liest ein Scanner Lochung,
+ * Falz und Rand („o“, „O a“, „i“). Als Wörter gezählt wären sie Portugiesisch oder Polnisch.
+ */
+const ohneRandreste = (text: string) =>
+  text
+    .split(/[\n\r\f]+/)
+    .filter((z) => /\p{L}{3}/u.test(z))
+    .join('\n');
+
+/** So viele verschiedene Funktionswörter ab zwei Buchstaben braucht eine Sprache mindestens (#2346). */
+const MIN_VERSCHIEDENE = 3;
+
+/**
  * Sprache eines Texts. null, wenn der Text zu kurz oder zu uneindeutig ist
  * (z. B. nur Zahlen, Namen oder einzelne Wörter).
  */
 export function erkenneSprache(text: string): ErkannteSprache | null {
   // Lange Texte reichen in Auszügen: Anfang und Mitte, zusammen höchstens ~20 000 Zeichen.
-  const probe =
+  const auszug =
     text.length > 20_000
       ? text.slice(0, 12_000) + ' ' + text.slice(Math.floor(text.length / 2), Math.floor(text.length / 2) + 8_000)
       : text;
+  const probe = ohneRandreste(auszug);
   const schrift = schriftVon(probe);
   if (!schrift) return null;
   if (schrift === 'arabisch') return { sprache: 'ara', konfidenz: 0.6, schrift };
@@ -133,16 +147,18 @@ export function erkenneSprache(text: string): ErkannteSprache | null {
   const klein = probe.toLowerCase();
   const punkte = kandidaten
     .map((s) => {
-      let p = 0;
-      for (const w of liste) if (LISTEN[s].has(w)) p++;
+      const treffer = liste.filter((w) => LISTEN[s].has(w));
+      const lang = schrift === 'latein' ? treffer.filter((w) => w.length > 1) : treffer;
+      // Einzelne lateinische Buchstaben („o“, „a“, „i“, „w“) belegen keine Sprache: Sie zählen höchstens so viel wie die Wörter.
+      const p = Math.min(treffer.length, lang.length * 2);
       let z = 0;
       for (const c of ZEICHEN[s] ?? '') z += klein.split(c.toLowerCase()).length - 1;
       // Buchstaben zählen halb und höchstens so viel wie die Wörter – sie entscheiden nur knappe Fälle.
-      return { s, p: p + Math.min(z * 0.5, Math.max(p, 2)), woerter: p };
+      return { s, p: p + Math.min(z * 0.5, Math.max(p, 2)), woerter: p, verschiedene: new Set(lang).size };
     })
     .sort((a, b) => b.p - a.p);
   const [erste, zweite] = punkte;
-  if (erste.woerter < 3) return null;
+  if (erste.woerter < 3 || erste.verschiedene < MIN_VERSCHIEDENE) return null;
   // Eindeutigkeit: Abstand zur zweitbesten Sprache, gewichtet mit dem Anteil erkannter Funktionswörter
   // (bei Briefen etwa 30–50 %, bei Rechnungen weniger; ab 15 % gilt das als voll).
   const abstand = (erste.p - (zweite?.p ?? 0)) / erste.p;

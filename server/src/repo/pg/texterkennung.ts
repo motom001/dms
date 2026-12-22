@@ -19,18 +19,18 @@ export function pgTexterkennung(k: PgKontext) {
   const { sql, haushaltId, DOK, DOK_RUECK, stand } = k;
   return {
     /* ---------- Texterkennung (#45) ---------- */
-    async ocrEinreihen(ids) {
+    async ocrEinreihen(ids, o = {}) {
       const gueltig = ids.filter(istUuid);
       if (!gueltig.length) return;
-      await sql`UPDATE dokumente SET ocr_stand = 'wartet', ocr_info = NULL WHERE haushalt_id = ${haushaltId} AND id = ANY(${gueltig}::uuid[])`;
+      await sql`UPDATE dokumente SET ocr_stand = 'wartet', ocr_info = NULL, ocr_neu = ocr_neu OR ${o.neu === true} WHERE haushalt_id = ${haushaltId} AND id = ANY(${gueltig}::uuid[])`;
     },
     async ocrNaechster() {
       // SKIP LOCKED: mehrere Aufträge nehmen sich nie dasselbe Dokument.
       const [r] = await sql`
         UPDATE dokumente SET ocr_stand = 'laeuft', ocr_zeit = now()
         WHERE id = (SELECT id FROM dokumente WHERE haushalt_id = ${haushaltId} AND ocr_stand = 'wartet' ORDER BY erstellt, id LIMIT 1 FOR UPDATE SKIP LOCKED)
-        RETURNING ${DOK_RUECK}`;
-      return r ? alsDokument(r) : undefined;
+        RETURNING ${DOK_RUECK}, ocr_neu`;
+      return r ? { dokument: alsDokument(r), neu: r.ocr_neu === true } : undefined;
     },
     async ocrSetze(id, e) {
       // Bricht PostgreSQL das Speichern wegen einer Verklemmung ab (#575), noch einmal versuchen – in einer eigenen
@@ -39,7 +39,7 @@ export function pgTexterkennung(k: PgKontext) {
         () =>
           sql.begin(
             (tx) => tx`
-        UPDATE dokumente SET ocr_stand = ${e.stand}, ocr_info = ${e.info ?? null}, ocr_seiten = ${e.seiten ?? null}, ocr_zeit = now()
+        UPDATE dokumente SET ocr_stand = ${e.stand}, ocr_info = ${e.info ?? null}, ocr_seiten = ${e.seiten ?? null}, ocr_zeit = now(), ocr_neu = ocr_neu AND ${e.stand === 'laeuft'}
           ${e.text !== undefined ? tx`, volltext = ${e.text}, beiblaetter = ${beiblattSeiten(e.text)}` : tx``}${e.sprache !== undefined ? tx`, sprache = ${e.sprache}` : tx``}
           ${e.text !== undefined || e.weitere !== undefined ? tx`, weitere_sprachen = ${e.weitere?.length ? e.weitere : null}` : tx``}
           ${e.text !== undefined || e.seitensprachen !== undefined ? tx`, seitensprachen = ${e.seitensprachen?.length ? tx.json(e.seitensprachen as unknown as postgres.JSONValue) : null}, teilen_hinweis_aus = NULL` : tx``}
@@ -83,8 +83,9 @@ export function pgTexterkennung(k: PgKontext) {
       }
       return z;
     },
-    async ocrAuftraege({ stand, von, anzahl }) {
-      const bed = stand === 'keiner' ? sql`coalesce(d.ocr_stand, 'keiner') = 'keiner'` : sql`d.ocr_stand = ${stand}`;
+    async ocrAuftraege({ stand, von, anzahl, sprache }) {
+      const imStand = stand === 'keiner' ? sql`coalesce(d.ocr_stand, 'keiner') = 'keiner'` : sql`d.ocr_stand = ${stand}`;
+      const bed = sprache ? sql`${imStand} AND substring(d.ocr_info from ${SPRACHE_SQL_MUSTER}::text) = ${sprache}` : imStand;
       const [{ n }] =
         await sql`SELECT count(*)::int AS n FROM dokumente d JOIN mappen m ON m.id = d.mappe_id WHERE d.haushalt_id = ${haushaltId} AND ${bed}`;
       const r = await sql`

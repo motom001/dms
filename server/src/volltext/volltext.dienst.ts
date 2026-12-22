@@ -19,7 +19,15 @@ import {
   SPRACHEN_JE_SEITE,
   zeichenzahl,
 } from '../../../shared/src/seitensprachen';
-import { erkenneSprache, istTextsprache, SPRACHE_MARKE, spracheZuInfo, sprachname, TEXTSPRACHEN } from '../../../shared/src/textsprache';
+import {
+  erkenneSprache,
+  istTextsprache,
+  SPRACHE_MARKE,
+  spracheAusInfo,
+  spracheZuInfo,
+  sprachname,
+  TEXTSPRACHEN,
+} from '../../../shared/src/textsprache';
 import { INFO_TEXTEBENE, infoWartet, NICHT_GESPEICHERT } from '../../../shared/src/volltext';
 import { istVerklemmung } from '../datenbank/db';
 import type { DokumentArchivfassung, DokumenteDienst, DokumentUmwandlung } from '../dokumente';
@@ -32,6 +40,9 @@ import { t } from '../sprache/sprache';
 
 /** Obergrenze für geschriebenen Volltext (Zeichen). */
 export const VOLLTEXT_MAX = VOLLTEXT_ZEICHEN_MAX;
+
+/** Einstellung: Der Bestand hat die Sprachen der verbesserten Erkennung (#2346). */
+const SPRACHEN_GEPRUEFT = 'volltext_sprachen_geprueft';
 
 /** Ereignis „Volltext fertig“ (#458): wer den Volltext geliefert hat und ob es Text gibt. */
 export interface VolltextMeldung {
@@ -209,6 +220,36 @@ export class VolltextDienst {
   static volltextAn(typ: Mappentyp | undefined, registerKey: string) {
     const r = typ?.register.find((x) => x.key === registerKey);
     return !r || r.art !== 'dokumente' || r.volltext !== false;
+  }
+
+  /**
+   * Einmalig nach dem Update (#2346): Bis dahin zählten einzelne Buchstaben aus Scanrändern als Wörter, deutsche Briefe
+   * galten als Portugiesisch oder Polnisch. Prüft Dokumente mit einer von Ablago erkannten Fremdsprache am vorhandenen
+   * Text neu; von Hand oder von einem Paket angegebene Sprachen (ohne Prozentwert im Hinweis) bleiben. Liefert, wie viele
+   * jetzt eine andere Sprache haben, oder null (schon erledigt).
+   */
+  async sprachenNachlauf(): Promise<number | null> {
+    const e = this.kern.einstellungen;
+    if (!e || (await e.lies(SPRACHEN_GEPRUEFT))) return null;
+    const pruefen: Array<{ id: string; sprache: string }> = [];
+    for (const sprache of Object.keys(await this.repo.ocrSprachen())) {
+      if (sprache === 'deu' || !istTextsprache(sprache)) continue;
+      for (let von = 0; ; von += 200) {
+        const r = await this.repo.ocrAuftraege({ stand: 'fertig', von, anzahl: 200, sprache });
+        for (const { dokument: d } of r.eintraege) if (spracheAusInfo(d.ocr?.info)?.konfidenz != null) pruefen.push({ id: d.id, sprache });
+        if (r.eintraege.length < 200) break;
+      }
+    }
+    let anders = 0;
+    for (const { id, sprache } of pruefen) {
+      const neu = erkenneSprache((await this.repo.volltext(id)) ?? '')?.sprache ?? null;
+      if (neu === sprache) continue;
+      if (await this.repo.setzeDokumentSprache(id, neu)) anders++;
+    }
+    await e.schreibe(SPRACHEN_GEPRUEFT, new Date().toISOString());
+    if (pruefen.length)
+      protokoll.modul('texterkennung').info('Erkannte Sprachen des Bestands neu geprüft', { geprueft: pruefen.length, anders });
+    return anders;
   }
 
   /** Volltext für vorhandene Dokumente nachholen (Werkbank → Wartungsoperationen). */

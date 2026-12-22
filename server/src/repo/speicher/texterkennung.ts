@@ -9,22 +9,27 @@ import type { SpeicherKontext } from './kontext';
 /** Aufträge der Texterkennung: einreihen, holen, Ergebnis setzen, zählen. */
 export function speicherTexterkennung(sp: SpeicherKontext) {
   const { mappen, dokumente, seitenSpr, texte } = sp;
+  /** Ausdrücklich neu zu erkennen (#2345; in PostgreSQL die Spalte `ocr_neu`). */
+  const neuGewuenscht = new Set<string>();
   return {
-    async ocrEinreihen(ids) {
+    async ocrEinreihen(ids, o = {}) {
       for (const id of ids) {
         const d = dokumente.get(id);
-        if (d) d.ocr = { stand: 'wartet' };
+        if (!d) continue;
+        d.ocr = { stand: 'wartet' };
+        if (o.neu) neuGewuenscht.add(id);
       }
     },
     async ocrNaechster() {
       const d = [...dokumente.values()].filter((x) => x.ocr?.stand === 'wartet').sort((a, b) => a.erstellt.localeCompare(b.erstellt))[0];
       if (!d) return undefined;
       d.ocr = { ...d.ocr!, stand: 'laeuft', zeit: jetzt() };
-      return kopie(d);
+      return { dokument: kopie(d), neu: neuGewuenscht.has(d.id) };
     },
     async ocrSetze(id, e) {
       const d = dokumente.get(id);
       if (!d) return;
+      if (e.stand !== 'laeuft') neuGewuenscht.delete(id);
       d.ocr = { stand: e.stand, info: e.info ?? null, seiten: e.seiten ?? null, zeit: jetzt() };
       if (e.text !== undefined) texte.set(id, e.text);
       if (e.sprache !== undefined) d.sprache = e.sprache;
@@ -64,9 +69,10 @@ export function speicherTexterkennung(sp: SpeicherKontext) {
       for (const d of dokumente.values()) z[d.ocr?.stand ?? 'keiner']++;
       return z;
     },
-    async ocrAuftraege({ stand, von, anzahl }) {
+    async ocrAuftraege({ stand, von, anzahl, sprache }) {
       const alle = [...dokumente.values()]
         .filter((d) => (d.ocr?.stand ?? 'keiner') === stand && mappen.has(d.mappeId))
+        .filter((d) => !sprache || spracheAusInfo(d.ocr?.info)?.sprache === sprache)
         .sort((a, b) => (b.ocr?.zeit ?? b.erstellt).localeCompare(a.ocr?.zeit ?? a.erstellt));
       return {
         gesamt: alle.length,

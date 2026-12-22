@@ -78,6 +78,17 @@ function starteNachsehenAufraeumen(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiede
   });
 }
 
+/** Erkannte Sprachen (#2346): einmalig nach dem Update am vorhandenen Text neu prüfen; danach nur ein Blick in die Einstellung. */
+function starteSprachenNachlauf(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiederherstellung' | 'nurEiner' | 'log'>) {
+  const { dienst, wartung, wiederherstellung, nurEiner, log } = b;
+  wiederkehrend('sprachen-nachlauf', 10 * 60_000, () => {
+    if (wartung.aktiv || wiederherstellung.laeuft()) return;
+    void nurEiner('sprachen-nachlauf', () => dienst.volltexte.sprachenNachlauf()).catch((e) =>
+      log.warn('Erkannte Sprachen des Bestands nicht geprüft', { fehler: (e as Error).message }),
+    );
+  });
+}
+
 /**
  * Debug-Modus (#1528): in jedem Prozess mit der Datenbank abgleichen – gleich und dann jede Minute. Bis hierher galt
  * die Stufe aus ABLAGO_LOG_LEVEL, damit Fehler beim Start vollständig im Protokoll stehen.
@@ -194,6 +205,7 @@ export async function starteHintergrund(bisher: Bisher) {
         async () => (await dienst.dokumentArchiv.schriftNachlauf()) ?? (await dienst.dokumentArchiv.breitenNachlauf()),
       ).catch((e) => log.warn('PDFs mit nicht eingebetteten Schriften nicht neu erzeugt', { fehler: (e as Error).message }));
     });
+    starteSprachenNachlauf({ dienst, wartung, wiederherstellung, nurEiner, log });
     starteNachsehenAufraeumen({ dienst, wartung, wiederherstellung, nurEiner, log });
     // Abgelaufenes aus dem Kurzzustand (#744) wegräumen – Fehlversuche, Tickets, Merker.
     wiederkehrend(

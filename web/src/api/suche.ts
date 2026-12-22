@@ -231,10 +231,11 @@ export const sucheApi = {
   fragenStand: () => anfrage<FragenStand>('GET', '/api/werkbank/fragen'),
   fragenGrenzen: (g: FragenGrenzen) => anfrage<FragenStand>('PUT', '/api/werkbank/fragen', g),
   // Aufträge der Texterkennung (#61)
-  ocrAuftraege: (stand: string, von = 0) =>
+  /** Mit `sprache` (#2346) nur Dokumente in dieser erkannten Sprache. */
+  ocrAuftraege: (stand: string, von = 0, sprache?: string) =>
     anfrage<{ gesamt: number; eintraege: Array<{ dokument: Dokument; mappeTitel: string; typId: string }> }>(
       'GET',
-      `/api/werkbank/texterkennung/auftraege?stand=${stand}&von=${von}&anzahl=100`,
+      `/api/werkbank/texterkennung/auftraege?stand=${stand}&von=${von}&anzahl=100${sprache ? `&sprache=${sprache}` : ''}`,
     ),
   ocrNeu: (ids: string[]) => anfrage<{ eingereiht: number }>('POST', '/api/werkbank/texterkennung/auftraege/neu', { ids }),
   ocrFehlerNeu: () => anfrage<{ eingereiht: number }>('POST', '/api/werkbank/texterkennung/auftraege/fehler-neu'),
