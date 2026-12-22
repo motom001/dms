@@ -348,6 +348,61 @@ for (const pg of [false, true]) {
         assert.deepEqual(await sicht('gibt-es-nicht'), []);
       });
 
+      it('#2404: nur in einer neuen Post – alle ihre Dokumente; Rechte und „Darf an Dienste im Netz gehen“ gelten auch dort', async () => {
+        const x = await aufbau();
+        const typ = (await x.d.kern.repo.listeTypen()).find((y) => y.system === 'post')!;
+        const register = typ.register.find((r) => r.art === 'dokumente')!.key;
+        const post = async (betreff: string, texte: string[]) => {
+          const { id } = await x.d.post.legePostAn({ betreff }, { id: x.lena.id, name: 'Lena' });
+          const doks: string[] = [];
+          for (const [i, text] of texte.entries()) {
+            const name = `${betreff}-${i + 1}.pdf`;
+            const inhalt = Buffer.from(`%PDF-1.4 ${name}`);
+            const { dokument } = await x.d.dokumente.ladeHoch(id, { register, name, typ: 'application/pdf' }, inhalt, x.lena.id);
+            await x.d.volltexte.schreibeVolltext(dokument.id, { text }, { id: x.lena.id, herkunft: 'Test', paket: false });
+            doks.push(dokument.id);
+          }
+          return { id, doks };
+        };
+        const offen = await post('Musterwerke', ['Der Abschlag steigt auf 80 Euro.', 'Anlage: Preise ab Januar.']);
+        await post('Stadtbad', ['Der Eintritt steigt auf 6 Euro.']);
+        const a = attrappe('{"text":"Auf 80 Euro [1]","quellen":[1]}');
+        x.d.fragen.anbieter = a.anbieter;
+        const body = { frage: 'Was steigt?', bereich: { art: 'mappe', id: offen.id } };
+        const zeilen: FrageZeile[] = [];
+        await x.d.fragen.frage(x.L, body, (z) => zeilen.push(z));
+        const { ausschnitte } = zeilen[0] as Extract<FrageZeile, { art: 'ausschnitte' }>;
+        assert.ok(
+          ausschnitte.every((y) => y.mappe.id === offen.id),
+          'nichts aus der anderen Post',
+        );
+        const ausDoks = ausschnitte.flatMap((y) => (y.quelle.art === 'dokument' ? [y.quelle.id] : []));
+        assert.deepEqual(ausDoks.sort(), [...offen.doks].sort(), 'alle Dokumente der Post, auch ohne passendes Wort');
+
+        // Bleibt der Mappentyp in Ablago, geht nichts hinaus – auch nicht die Frage – und der Grund steht da.
+        const sperre = x.d.ki.kiSperreFuer;
+        x.d.ki.kiSperreFuer = async () => (id) => id === typ.id;
+        await assert.rejects(
+          x.d.fragen.frage(x.L, body, () => {}),
+          (e) => e instanceof Fachfehler && e.status === 409 && /nicht an Dienste im Netz/.test(e.message),
+        );
+        await assert.rejects(
+          x.d.fragen.frage(x.L, { frage: 'Was steigt?', bereich: { art: 'dokument', id: offen.doks[0] } }, () => {}),
+          (e) => e instanceof Fachfehler && e.status === 409,
+        );
+        assert.equal(a.eingaenge.length, 1, 'das Paket wurde nicht gefragt');
+        x.d.ki.kiSperreFuer = sperre;
+
+        // Wer Post nicht lesen darf, kann auch nicht nach ihr fragen.
+        await x.d.berechtigungen.setzeBerechtigungen(typ.id, { grund: { ...NICHTS }, regeln: [] }, true);
+        const J = await x.d.rechtepruefung.zugriff({ id: x.jonas.id, rolle: 'mitglied' });
+        await assert.rejects(
+          x.d.fragen.frage(J, body, () => {}),
+          (e) => e instanceof Fachfehler && e.status === 404,
+        );
+        assert.equal(a.eingaenge.length, 1);
+      });
+
       it('„In der allgemeinen Suche zeigen: nein“ (#1220): Mappen des Typs sind keine Quelle', async () => {
         const x = await aufbau();
         const frage = () => x.d.fragen.ausschnitte(x.L, 'Was steht zum Gartenhaus und zur Versicherung?', [], FRAGEN_STANDARD);

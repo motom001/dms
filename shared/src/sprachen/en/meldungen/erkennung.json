@@ -35,6 +35,7 @@
   "fragen.bitte-eine-frage-eingeben": "Please enter a question.",
   "fragen.es-ist-kein-paket": "No package that answers questions is installed.",
   "fragen.bereich-fehlt": "This folder, document or view doesn’t exist or you may not read it.",
+  "fragen.bereich-gesperrt": "“{typ}” may not go to services on the network. Nothing went to “{name}”. Whoever manages Ablago decides this.",
   "fragen.deine-vorige-frage-laeuft": "Your previous question is still running. Please wait for the answer.",
   "fragen.gerade-werden-schon-mehrere": "Several questions are already being answered. Please try again in a moment.",
   "fragen.angaben-der-mappe": "Folder details",

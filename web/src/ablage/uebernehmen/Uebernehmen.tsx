@@ -7,6 +7,8 @@ import { useDaten } from '../../daten';
 import { t } from '../../sprache';
 import { AufgabenHinweis } from '../Aufgaben';
 import { BrueckeKontext } from '../bruecke';
+import { useAlsFragbereich } from '../fragbereich';
+import { titelOder } from '../../seiten';
 import { useLeerseiten } from '../Leerseiten';
 import { useBrueckeZustand } from './bruecke-zustand';
 import { useErkannt, useKlassifizierung, useMarken, useVorschlagStart, useWoerter } from './erkennung';
@@ -55,6 +57,13 @@ export function Uebernehmen({
   const doks = useMemo(
     () => (post ? postDokumente({ dokumente: details.dokumente }) : gelesen ? [] : alleDoks.filter((x) => x.id === dokId)),
     [post, details.dokumente, alleDoks, dokId, gelesen],
+  );
+  // „Frag deine Ablage“ (#2404): bei Post nur in ihr, mit allen Dokumenten; an einer Mappe im gewählten Dokument.
+  const [gewaehltesDok] = post ? [] : doks;
+  useAlsFragbereich(
+    gewaehltesDok
+      ? { art: 'dokument', id: gewaehltesDok.id, name: gewaehltesDok.name }
+      : { art: 'mappe', id: m.id, name: titelOder(m.titel), post },
   );
   const erkennDoks = erkennungsDokumente(doks);
   // Original-E-Mail (#999): geht mit dem Dokument, an dem sie hängt (Vorgabe). Sie enthält alle Anhänge der Mail –

@@ -15,6 +15,8 @@ import { kopfsuche, useKopfsuche } from './kopfsuche';
  * - **In einer Ansicht** zeigt das Feld den Bereich als Chip; Tippen filtert die Liste in der Mitte sofort (Stand in
  *   `kopfsuche.ts`). „Suchen in ▾“: Titel und Felder (immer), Text der Dokumente und Notizen – gemerkt wie bisher
  *   (`suche_volltext`, `suche_notizen`); darunter „Mehr Filter …“ in die erweiterte Suche mit dem Mappentyp der Ansicht.
+ * - Auf der Seite **„Dokument übernehmen“** (#2404) steht der Bereich genauso da; die Liste ist dort nicht zu sehen,
+ *   deshalb öffnet Enter sie mit dem Suchtext.
  * - Eine **Archivnummer** mit Enter springt wie bisher zum Dokument (#345).
  */
 const istArchivnummer = (x: string) => !!x && !/\s/.test(x) && /\d/.test(x) && x.replace(/^DMS-ASN:/i, '').length <= 40;
@@ -45,6 +47,12 @@ export function SucheOben() {
       } catch {
         /* keine Archivnummer: weiter wie sonst */
       }
+    }
+    // Die Liste ist gerade nicht zu sehen (#2404, „Dokument übernehmen“): mit dem Suchtext dorthin.
+    if (b?.liste) {
+      kopfsuche.mitnehmen();
+      geheZu(b.liste);
+      return;
     }
     if (b) return;
     // In der erweiterten Suche bleiben Mappentypen, Bedingungen und „in“; sonst beginnt sie neu.
