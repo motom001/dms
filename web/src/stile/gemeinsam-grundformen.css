@@ -157,8 +157,9 @@ a.marke:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
 .spalte.liste:has(> .listenrumpf) { overflow: hidden; padding-bottom: 0; }
 /* Listen der Werkbank: Kopf mit „+ Neu“ bleibt oben stehen. */
 .spalte.liste > .listenkopf { position: sticky; top: -18px; z-index: var(--ebene-leiste); background: var(--flaeche); margin: -18px -16px 0; padding: 18px 16px 8px; }
-/* Werkbank am Handy (#1204): Über dem Kopf der Liste steht die Zeile mit dem Weg zurück – der Kopf rückt nicht darüber. */
-.spalte.liste > .wb-handykopf + .listenkopf { margin-top: 0; padding-top: 6px; }
+/* Werkbank am Handy (#1204): Über dem Kopf der Liste steht die Zeile mit dem Weg zurück – der Kopf rückt nicht darüber
+   (auch nicht, wenn wie im Papierkorb der Breitenmesser dazwischen steht, #2173). */
+.spalte.liste > .wb-handykopf ~ .listenkopf { margin-top: 0; padding-top: 6px; }
 @media (max-width: 820px) {
   /* Am Handy (#1213) steht die Liste unter den Bereichen und hat oft nur wenig Höhe: ein haftender Kopf deckte dort
    das Suchfeld und die Filter zu. Schmal rollt der Kopf deshalb mit. Nicht in der Werkbank: Dort steht die Liste am

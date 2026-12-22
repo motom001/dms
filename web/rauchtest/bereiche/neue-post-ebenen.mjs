@@ -110,6 +110,64 @@ async function anlegen(mappe, key, typ) {
 /** Die Brotkrümel als Texte (die Zeichen „›“ dazwischen setzt das Stylesheet). */
 const kruemel = async (wo) => (await wo.getByRole('listitem').allInnerTexts()).map((x) => x.trim());
 
+rauchtest(
+  'Neue Post: Klick in einer offenen Auswahlliste gilt auch, wenn genau dann der Text fertig wird (#2326)',
+  { als: LENA },
+  async (s) => {
+    await ebenenTypen();
+    const cookie = await sitzung(LENA);
+    const betreff = 'Lieferschein L-2326';
+    const brief = (await api('POST', '/api/post', { cookie, body: { betreff } })).daten;
+    await api(
+      'POST',
+      `/api/mappen/${brief.id}/dokumente?register=dokumente&name=${encodeURIComponent(`${betreff}.pdf`)}&typ=application/pdf`,
+      { cookie, body: beispielPdf(`${betreff}\nNummer: 4711\nNiederlassung Nord · Musterweg 1 · 01234 Musterstadt`), roh: true },
+    );
+    await textGelesen(brief.id, cookie);
+    // Für die Seite läuft die Texterkennung noch, bis `fertig` gilt; die Vorschläge warten, bis die Maustaste gedrückt ist.
+    let fertig = false;
+    let freigeben;
+    const gedrueckt = new Promise((ok) => (freigeben = ok));
+    await s.route(new RegExp(`/api/mappen/${brief.id}$`), async (route) => {
+      const antwort = await route.fetch();
+      const json = await antwort.json();
+      if (!fertig) for (const x of json.dokumente) if (x.ocr) x.ocr.stand = 'laeuft';
+      await route.fulfill({ response: antwort, json });
+    });
+    await s.route(/\/api\/typen\/[^/]+\/vorschlaege$/, async (route) => {
+      await gedrueckt;
+      await route.continue();
+    });
+    await s.goto(BASIS + `/ablage/eingang/${brief.id}`);
+    const mappe = s.getByRole('region', { name: 'Mappe' });
+    await mappe.getByRole('combobox', { name: 'Mappentyp suchen …' }).click();
+    await mappe.getByRole('option', { name: /^Lieferschein/ }).click();
+    // Schon eingegeben: bleibt stehen.
+    const nummer = mappe.locator('[data-anker="mappe.feld:nummer"]').getByRole('textbox');
+    await nummer.fill('von Hand');
+    const lieferant = mappe.locator('[data-anker="mappe.feld:lieferant"]');
+    const anfrage = s.waitForRequest(/\/api\/typen\/[^/]+\/vorschlaege$/);
+    fertig = true;
+    await anfrage;
+    await lieferant.getByRole('combobox').click();
+    const eintrag = lieferant.getByRole('option', { name: '+ Niederlassung anlegen …' });
+    await eintrag.hover();
+    await s.mouse.down();
+    const antwort = s.waitForResponse(/\/api\/typen\/[^/]+\/vorschlaege$/);
+    freigeben();
+    await (await antwort).finished();
+    // Zwei Bilder: Käme die Antwort sofort ins Formular, wäre es jetzt neu gezeichnet.
+    await s.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    await s.mouse.up();
+    await mappe.getByText('Neue Mappe für „Lieferant“ in „Lieferschein“. Nach dem Speichern geht es dorthin zurück.').waitFor();
+    // Zurück im Lieferschein: die Eingabe steht noch da, und die Vorschläge sind dazugekommen.
+    await mappe.getByRole('navigation', { name: 'Wo du gerade bist' }).getByRole('button', { name: 'Lieferschein' }).click();
+    await mappe.getByRole('alert').getByRole('button', { name: 'Entwürfe verwerfen' }).click();
+    await mappe.getByText('Verstanden – 1 Alternative zu ausgefüllten Feldern.', { exact: false }).waitFor();
+    assert.equal(await nummer.inputValue(), 'von Hand');
+  },
+);
+
 rauchtest('Neue Post: drei Ebenen in der rechten Spalte, auf der dritten gesperrt (#1596)', { als: LENA }, async (s) => {
   const { mappe, dokument } = await lieferschein(s, 'Lieferschein L-1');
   const wo = mappe.getByRole('navigation', { name: 'Wo du gerade bist' });
