@@ -60,12 +60,12 @@ describe('Beigelegtes „Region Deutschland“ (#2333)', () => {
       }
   });
 
-  it('nur bei deutscher Sprache und nicht ohne gespeicherte Antworten', async () => {
+  it('nur bei deutscher Sprache; ohne gespeicherte Antworten gelten die Werte für das Update: anbieten', async () => {
     const en = await installation();
     await en.einst.schreibe('sprachen', { standard: 'en', erlaubt: ['de', 'en'] });
     assert.equal(await en.lage(), null);
     const einst = speicherEinstellungen();
-    assert.equal(await regionspaketLage(einst, async () => []), null);
+    assert.equal(await regionspaketLage(einst, async () => []), 'anbieten');
   });
 
   it('ein Klick installiert ohne Internet; Herkunft ist der Katalog, danach gibt es keinen Hinweis mehr', async () => {

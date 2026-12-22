@@ -12,12 +12,13 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DARF_EINSTELLUNG, erlaubt, liesDarf } from '../../../shared/src/darf';
+import { erlaubt } from '../../../shared/src/darf';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { liesRegion } from '../../../shared/src/region';
 import { regionspaketFuer } from '../../../shared/src/regionspaket';
 import { liesSpracheinstellung } from '../../../shared/src/sprachwahl';
 import type { Einstellungen } from '../einstellungen/einstellungen';
+import { darfStand } from './darf';
 
 /** Das beigelegte Paket. */
 export const REGIONSPAKET = {
@@ -74,9 +75,9 @@ export async function regionspaketLage(
   if (!einst) return null;
   const stand = (await einst.lies(REGIONSPAKET_EINSTELLUNG)) as Stand | null;
   if (stand) return stand.entschieden === 'installiert' && stand.hinweis ? 'installiert' : null;
-  const darf = liesDarf(await einst.lies(DARF_EINSTELLUNG));
-  // Ohne gespeicherte Antworten: vor der Einrichtung, oder der Server leitet sie nach dem Update erst noch ab.
-  if (!darf || !erlaubt(darf.pakete, 'vorlagen') || darf.selbst === 'nichts') return null;
+  // Leitet die Antworten beim ersten Lesen nach dem Update ab (#1562): „Erkennen und vorlegen“, also anbieten.
+  const darf = await darfStand(einst);
+  if (!erlaubt(darf.pakete, 'vorlagen') || darf.selbst === 'nichts') return null;
   if (liesRegion(await einst.lies('region')).land !== REGIONSPAKET.land) return null;
   if (liesSpracheinstellung(await einst.lies('sprachen')).standard !== REGIONSPAKET.sprache) return null;
   if (regionspaketFuer(await pakete(), REGIONSPAKET.land)) return null;
