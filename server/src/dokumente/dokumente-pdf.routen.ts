@@ -219,6 +219,13 @@ function archivnummernRouten(k: RoutenKontext): Route[] {
       },
     },
     {
+      // Nächste Nummern und Hinweis, wenn der Platz der Ablageorte nicht reicht (#2283).
+      methode: 'GET',
+      pfad: '/api/werkbank/archivnummern/vorschau',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.mappenArchiv.aufkleberVorschau(a.query, await zg(a))),
+    },
+    {
       methode: 'POST',
       pfad: '/api/werkbank/archivnummern/aufkleber',
       zugang: 'admin',

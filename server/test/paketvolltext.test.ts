@@ -369,8 +369,10 @@ describe('Volltext aus Paketen (#614): API für Pakete', () => {
       .body as {
       text: string;
       textOhneKopf?: string;
+      textOhneBeiblaetter?: string;
     };
     assert.equal(ohne.textOhneKopf, TEXT);
+    assert.equal(ohne.textOhneBeiblaetter, TEXT, 'ohne Beiblätter (#2231)');
     const mit = (await rufe('office_email', 'GET', '/api/v1/dokumente/:id/volltext', { id: word }, undefined)).body as {
       textOhneKopf?: string;
     };

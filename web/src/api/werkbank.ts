@@ -52,6 +52,8 @@ export interface TypVorschlaege {
   /** Womit erkannt wurde (#511). */
   engine?: { art: 'eingebaut' } | { art: 'paket'; id: string; name: string };
   hinweis?: string;
+  /** Kein Ablageort vorgeschlagen, weil die Archivnummern an verschiedenen Orten liegen (#2283). */
+  ablageort?: string;
   /** Das Paket hat nur einen Teil des Dokumenttexts gelesen (#564). */
   gekuerzt?: true;
   /** Angebote von Paketen zu einem Code auf dem Dokument (#1724): Knopf im Hinweis, Abruf erst nach Klick. */
@@ -158,6 +160,20 @@ export interface NummernkreisEingabe {
   name: string;
   muster: string;
   start: number;
+}
+/** Nummernkreis zur Auswahl am Ablageort (#2283). */
+export type NummernkreisWahl = Pick<Nummernkreis, 'schluessel' | 'name' | 'muster'> & { naechste: string };
+/** Was der nächste Aufkleberbogen enthält, und ob die Ablageorte dafür reichen (#2283). */
+export interface AufkleberVorschau {
+  erste: string;
+  letzte: string;
+  ohneAblageort: {
+    ab: string;
+    anzahl: number;
+    bis: string;
+    ort?: { mappeId: string; titel: string };
+    neu?: { typId: string; werte: Record<string, string> };
+  } | null;
 }
 export interface NummernkreisAnsicht extends Nummernkreis {
   naechste: string;
@@ -290,6 +306,9 @@ export const werkbankApi = {
     }),
   /* Nummernkreise (#171) */
   nummernkreise: () => anfrage<NummernkreisAnsicht[]>('GET', '/api/werkbank/nummernkreise'),
+  nummernkreisAuswahl: () => anfrage<NummernkreisWahl[]>('GET', '/api/nummernkreise/auswahl'),
+  aufkleberVorschau: (kreis: string, anzahl: number) =>
+    anfrage<AufkleberVorschau>('GET', `/api/werkbank/archivnummern/vorschau?kreis=${encodeURIComponent(kreis)}&anzahl=${anzahl}`),
   /* Paketverwaltung (#188, #189) */
   // Ansicht der Werkbank (#281)
   werkbankAnsicht: () => anfrage<WerkbankAnsichtStand>('GET', '/api/werkbank/ansicht'),

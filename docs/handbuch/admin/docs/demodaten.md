@@ -36,7 +36,7 @@ Unter **E-Mail ausprobieren** liegt eine Beispiel-E-Mail (`.eml`) zum Herunterla
 
 ## Wieder entfernen
 
-**Demo-Daten entfernen** nimmt nach einer Rückfrage alle **unveränderten** Demo-Mappen und die Post, die noch unberührt in Neue Post liegt, samt Dokumenten endgültig weg, ohne Papierkorb, mit Eintrag im Löschprotokoll. **Deine eigenen Daten bleiben unberührt.** Was du geändert hast oder worauf eine eigene Mappe verweist, bleibt ebenfalls und wird in der Meldung genannt.
+**Demo-Daten entfernen** nimmt nach einer Rückfrage alle **unveränderten** Demo-Mappen und die Post, die noch unberührt in Neue Post liegt, samt Dokumenten endgültig weg, ohne Papierkorb, mit Eintrag im Löschprotokoll. **Deine eigenen Daten bleiben unberührt.** Was du geändert hast, bleibt ebenfalls und wird in der Meldung genannt, samt den Mappen, auf die es oder eine eigene Mappe verweist. Werte, die ein Paket berechnet, etwa „Kündigen bis“, zählen nicht als Änderung.
 
 Beispiel-Mappen aus Paketen, die eine frühere Version als „Beispiel-Ablage“ angelegt hat, zeigt die Seite in einem eigenen Abschnitt, ebenfalls zum Entfernen.
 

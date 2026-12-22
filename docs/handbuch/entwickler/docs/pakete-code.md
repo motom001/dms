@@ -164,7 +164,7 @@ Seit 0.139.0 (#579) kann ein Dokument mehrere Sprachen haben – etwa ein deutsc
 
 Was Ablago daraus macht:
 
-- **Text:** gespeichert wie bisher, Seiten durch eine Leerzeile getrennt (ohne `\f`). Wo jede Seite beginnt, merkt es sich getrennt.
+- **Text:** gespeichert mit Leerzeile und Seitenvorschub (`\n\n\f\n`) zwischen den Seiten, eine leere Seite zählt mit (dms #2231; vorher nur die Leerzeile). So steht auch in `GET /dokumente/{id}/volltext`, wo eine Seite aufhört. Für die Sprachen merkt sich Ablago den Anfang jeder Seite getrennt.
 - **Hauptsprache und weitere Sprachen** am Dokument (`sprache`, `weitereSprachen`). Steht alles in einer Sprache, speichert es keine Seiten – das Dokument ist dann einsprachig wie bisher.
 - **Suchindex:** je Sprache die Seiten in ihren Wortstämmen (eine Mischseite in beiden).
 - **Hinweis „Post teilen?“** (`teilenAb` am Dokument): die erste Seite, deren Sprachen mit denen der Seite davor (mit Text) nichts gemeinsam haben. Eine Mischseite verbindet beide Seiten – kein Hinweis.
@@ -473,12 +473,36 @@ code:
     hilfe: Zeigt, wo Trennblätter erkannt werden und welche Seiten leer sind.
 ```
 
-- Dein Paket bekommt das genannte Ereignis wie sonst (`dms_ereignis`), dazu **`"probe": true`**. Unter `daten` stehen `dokument` (Id der Probedatei), `name`, `mime` und `groesse`; `einstellungen` sind die **gerade im Formular eingetragenen**, noch nicht gespeicherten Werte.
-- Die Datei liest es mit `GET /dokumente/<id>`, ab 0.357.0 auch `/volltext` und `/erechnung` – wie bei [Aktionen im Menü „Mappe“](#aktionen-im-menue-mappe). **Sonst nichts:** Im Probemodus gibt es weder das Dienstkonto noch Mappen oder andere Dokumente (403 bzw. 404), der eigene Speicher ist nur lesbar. Netz wie immer.
+- Dein Paket bekommt das genannte Ereignis wie sonst (`dms_ereignis`), dazu **`"probe": true`**. Unter `daten` stehen `dokument` (Id der Probedatei), `name`, `mime` und `groesse`; `einstellungen` sind die **gerade im Formular eingetragenen**, noch nicht gespeicherten Werte – ohne Änderung im Formular die gespeicherten.
+- Die Datei liest es mit `GET /dokumente/<id>`, ab 0.357.0 auch `/volltext` und `/erechnung` – wie bei [Aktionen im Menü „Mappe“](#aktionen-im-menue-mappe). Dazu kommen ihre Seiten (seit 0.357.0, #1275): `GET /dokumente/<id>/seiten`, `…/seiten/<nr>/scan?dpi=…` (bei PDFs) und `…/wortpositionen` (die Textebene der Datei; Seiten ohne Text haben die `quelle` `keine`, die Texterkennung läuft nicht). **Sonst nichts:** Im Probemodus gibt es weder das Dienstkonto noch Mappen oder andere Dokumente (403 bzw. 404), der eigene Speicher ist nur lesbar. Netz wie immer.
 - **Ergebnis zum Anzeigen** über `ergebnis`: `{"zeilen": ["2 leere Seiten entfernt"], "seiten": [{"seite": 1, "text": "Barcode ABLAGO-TRENNEN"}]}` (auch unter `"ergebnis": {…}`); jede andere Antwort zeigt Ablago als Textzeilen. Höchstens 200 Zeilen bzw. Seiten, je 500 Zeichen.
 - **Erzeugte Datei** (z. B. die Archivfassung) mit `POST /dateien?name=…&typ=…` ablegen – höchstens 3 Dateien je 10 MB. Ablago bietet sie zum Ansehen und Herunterladen an; gespeichert wird nichts.
 - Dauer und Speicher zeigt Ablago mit; die Grenzen des Läufers gelten wie immer. Im Verlauf steht nur „ausprobiert von …“.
 - Ältere Ablago-Versionen ignorieren `code.ausprobieren`.
+
+## Druckvorlagen { #druckvorlagen }
+
+Mit `code.druckvorlagen` (seit 0.357.0, dms-registry #151) bringt dein Paket Blätter zum Ausdrucken mit, die einen Barcode aus seinen Einstellungen tragen – z. B. das Trennblatt. Ablago erzeugt das PDF selbst; dein Code läuft dafür nicht.
+
+```yaml
+code:
+  druckvorlagen:                    # 1 bis 4 Vorlagen
+    - schluessel: trennblaetter
+      name: Trennblätter drucken    # Text des Knopfs, höchstens 60 Zeichen
+      hilfe: Ein PDF mit Trennblatt und Anlagen-Trennblatt.
+      beschriftungen: { en: { name: Print separator sheets } }
+      seiten:                       # 1 bis 6 Blätter, A4
+        - titel: Trennblatt         # groß in der Mitte, höchstens 24 Zeichen
+          text: Ab hier beginnt ein neues Dokument.   # höchstens 400 Zeichen
+          barcode: barcode          # Schlüssel eines Textfelds aus code.einstellungen
+          beschriftungen: { en: { titel: Separator sheet, text: A new document starts here. } }
+        - { titel: ANLAGE, barcode: barcode_anlage, rahmen: true }   # doppelter Rahmen
+```
+
+- Auf jedem Blatt stehen das Logo, der Titel, der Text und oben und unten der Barcode (Code 128) mit dem **gespeicherten** Wert des Felds, sonst seiner Vorgabe. Alles ist schwarz auf weiß, ohne gefüllte Flächen.
+- Der Knopf steht in den Einstellungen im Abschnitt mit dem Barcode der ersten Seite und auf der Übersicht des Pakets. Ist der Barcode im Formular geändert, bittet Ablago erst ums Speichern.
+- Die Blätter kommen in der Sprache der Ablage, wenn das Paket sie unter `beschriftungen` mitbringt, sonst auf Deutsch.
+- Ältere Ablago-Versionen übergehen `code.druckvorlagen`.
 
 ## Aktionen im Menü „Mappe“ { #aktionen-im-menue-mappe }
 
@@ -660,6 +684,7 @@ code:
 1. Ereignis `volltext.fertig` → Volltext holen (`GET /dokumente/{id}/volltext`), Vektor rechnen, ablegen: `PUT /dokumente/{id}/vektor` mit `{ "modell": "mein-modell/256", "vektor": [0.01, …] }`. Ablago normiert den Vektor; alle Vektoren eines Modells haben dieselbe Länge (8 bis 4096 Zahlen).
 2. **Suchbegriff:** Die Suche ruft `dms_aktion` mit `{ "aktion": "dms:vektor", "text": "Rechnung Heizung", … }`. Das Paket antwortet mit `ergebnis` als JSON: `{ "modell": "mein-modell/256", "vektor": [ … ], "schwelle": 0.45 }`. `schwelle` (optional, Kosinus) sagt, ab wann ein Dokument als ähnlich gilt (Standard 0,5). Mit leerem `text` genügt `{ "modell": "…" }` – so erfragt Ablago das aktuelle Modell. **`art`** (ab Ablago 0.331.0, dms #1706) sagt, was kommt: `"suche"` für Suchbegriffe und Fragen an die Ablage, `"dokument"` für den Text eines Dokuments (z. B. bei „Wohin gehört das?“). Modelle wie multilingual-e5 setzen davor `query: ` bzw. `passage: `. Dokumente aus dem Ereignis `volltext.fertig` sind immer Dokumente. Fehlt `art` (ältere Ablago), behandelt das Paket den Text am besten als Dokument und nur kurze Texte als Suchbegriff. Die Suche wartet höchstens **1,5 s** (der Aufruf kommt vor die wartenden); antwortet das Paket nicht, sucht sie ohne Ähnlichkeit.
    **Text ohne Kopf** (ab dieser Version, dms #1712): Mit `GET /dokumente/{id}/volltext?fuer=vektor` steht neben `text` auch `textOhneKopf` – derselbe Text ohne Namen und Anschriftfeld der Personen des Haushalts und der eigenen Organisation, ohne Absenderzeile und ohne Briefkopf und Fußzeile des Absenders (Name mit Rechtsform, Anschrift, Telefon, E-Mail, Internet, Bank, Register, Geschäftsführung). Gesucht wird nur in den ersten 15 und letzten 8 Zeilen jeder Seite; bleibt fast nichts übrig, ist er gleich `text`. Ebenso bekommt `dms:vektor` mit `art: "dokument"` zusätzlich `textOhneKopf`. Ein Paket, das ihn nimmt, sollte es überall tun (Ereignis und Aktion), sonst passen die Vektoren nicht zueinander; ältere Ablago-Versionen schicken ihn nicht – dann zählt `text`.
+   **Text ohne Beiblätter** (dms #2231): In `textOhneKopf` fehlen auch die Seiten, die wie ein Beiblatt aussehen (Geschäftsbedingungen, Widerrufsbelehrung, Datenschutzhinweise …). Wer den Kopf behalten will, nimmt mit `?fuer=vektor` das Feld `textOhneBeiblaetter`; `dms:vektor` mit `art: "dokument"` schickt `text` schon ohne Beiblätter.
 3. **Bestand:** Hat das Paket keine offenen Ereignisse, schickt Ablago alle 30 s bis zu 50 Ereignisse `volltext.fertig` mit `nachberechnung: true` für Dokumente ohne Vektor des aktuellen Modells.
 4. **Modellwechsel:** Meldet das Paket ein anderes `modell` (z. B. nach einem Update), löscht Ablago dessen alte Vektoren und lässt sie wie unter 3. neu berechnen.
 5. **Mehrere Pakete mit `dms:vektoren`** (#1707): Die Vektoren liefert genau eins – ohne Wahl das erste nach Id, sonst das unter **Vektoren von** gewählte (Werkbank, Seite des Pakets). Nur dieses bekommt die Nachberechnung unter 3. und `dms:vektor` für Suchbegriffe. Ist eins gewählt, bekommen die anderen Pakete mit `dms:vektoren` auch **kein** `volltext.fertig` mehr – außer während eines Wechsels das bisherige. Ein Paket mit `dms:vektoren` sollte `volltext.fertig` also nur für Vektoren nutzen. Nach einem Wechsel entfernt Ablago die Vektoren des bisherigen Pakets; der Kern vergleicht nie Vektoren verschiedener Pakete oder Modelle.
@@ -1357,11 +1382,11 @@ code:
 
 Ist die Antwort ungültig oder bleibt kein Eintrag übrig, zeigt Ablago „*Paket* hat nichts Brauchbares geliefert“; ein Fehlercode oder keine Antwort nach **45 s**: „*Paket* hat nicht geantwortet“. In beiden Fällen gelten die übrigen Wege. Verworfenes steht mit Grund im Protokoll, ohne Werte; die Werkbank zeigt beim Paket nur „Mappentyp vorgeschlagen“ und die Länge.
 
-**Verbunden:** Ablago rechnet je Typ die Sicherheit aller Wege zusammen (1 − Π(1 − s), je Weg höchstens 0,95; die Überschrift zählt 0,6; steht keine da, der Name in einem zusammengesetzten Wort am Zeilenanfang oder in einer kurzen Zeile 0,4, #1794). Eingebaut sind außerdem der **Absender** (#1680: in welchen Typen die Post des erkannten Absenders bisher lag, höchstens 0,7) und **Woran man ihn erkennt** (#1673: ab zwei Angaben und 40 % davon im Dokument, höchstens 0,5; eine Aufzählung mit „oder“ zählt als eine Angabe, und nennt sich das Dokument selbst wie eine der Dokumentarten vom Anfang, also als Überschrift, reicht das allein für 0,3, #1793). Ab 0,3 ist der beste Typ der Vorschlag.
+**Verbunden:** Ablago rechnet je Typ die Sicherheit aller Wege zusammen (1 − Π(1 − s), je Weg höchstens 0,95; die Überschrift zählt 0,6; steht keine da, der Name in einem zusammengesetzten Wort am Zeilenanfang oder in einer kurzen Zeile 0,4, #1794). Eingebaut sind außerdem der **Absender** (#1680: in welchen Typen die Post des erkannten Absenders bisher lag, höchstens 0,7; spricht der Text für einen Typ, zählen nur Briefe derselben Art, das eigene Konto ist nie der Absender, und erst ab drei früheren Briefen macht er einen Typ „sicher“, #2013) und **Woran man ihn erkennt** (#1673: ab zwei Angaben und 40 % davon im Dokument, höchstens 0,5; eine Aufzählung mit „oder“ zählt als eine Angabe, und nennt sich das Dokument selbst wie eine der Dokumentarten vom Anfang, also als Überschrift, reicht das allein für 0,3, #1793). Ab 0,3 ist der beste Typ der Vorschlag.
 
 **Nähe statt Menge (#1672):** Den Beleg eines Pakets mit `aehnliche` begrenzt Ablago selbst: Je Typ zählen nur ähnliche Mappen ab 0,5, höchstens die drei nächsten, gewichtet mit ihrer Ähnlichkeit; ist die nächste Mappe eines Typs nicht sehr ähnlich (unter 0,8), sinkt die Grenze. Zehn mäßig ähnliche Kontoauszüge machen so kein „sicher“.
 
-**Gegenanzeichen (#1672):** Danach senkt Ablago die Sicherheit je Typ: Name (auch Mehrzahl oder ein gleichbedeutendes Wort) nicht als Überschrift, ein Pflicht-Verweisfeld ohne bekannte Mappe im Dokument, kaum Wörter aus *Woran man ihn erkennt* (unter 30 %, ab drei Wörtern). Ein Gegenanzeichen: × 0,8; mehrere: unter die Schwelle (*unsicher*). Fehlt das Pflicht-Merkmal oder gibt es noch keine Mappe des Typs, bleibt er unter 0,75 (nie *sicher*). Ein Paket mit Netz gilt als Weg *KI*, eines ohne Netz als *Ähnlichkeit*. Die API liefert alles unter `POST /api/v1/klassifizieren`.
+**Gegenanzeichen (#1672):** Danach senkt Ablago die Sicherheit je Typ: Name (auch Mehrzahl oder ein gleichbedeutendes Wort) nicht als Überschrift, ein Pflicht-Verweisfeld ohne bekannte Mappe im Dokument, kaum Wörter aus *Woran man ihn erkennt* (unter 30 %, ab drei Wörtern). Ein Gegenanzeichen: × 0,8; mehrere: unter die Schwelle (*unsicher*). Fehlt das Pflicht-Merkmal oder gibt es noch keine Mappe des Typs, bleibt er unter 0,75 (nie *sicher*) – ebenso, wenn für ein Pflichtfeld mit Datum, Zeitraum, Betrag, Nummer oder IBAN nichts im Dokument steht (#1693). Ein Paket mit Netz gilt als Weg *KI*, eines ohne Netz als *Ähnlichkeit*. Die API liefert alles unter `POST /api/v1/klassifizieren`.
 
 **Was das Paket nicht darf:** nichts schreiben – das Ergebnis ist nur ein Vorschlag, und `dms:klassifizieren` gibt keine Rechte an Mappen. Netzaufrufe protokolliert der Läufer wie immer ([Netzaufrufe im Protokoll](#netzprotokoll)).
 

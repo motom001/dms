@@ -1,4 +1,5 @@
 /** Dokumente (PostgreSQL): lesen, anlegen, verschieben, Anlagen, Versionen (#194) und Dateien. */
+import { beiblattSeiten } from '../../../../shared/src/erkennung';
 import { istUuid, type RepoTeil } from '..';
 import type { PgKontext } from './kontext';
 import { alsDokument, alsVersion } from './zeilen';
@@ -160,7 +161,7 @@ export function pgVersionen(k: PgKontext) {
         const [r] = await tx`
           UPDATE dokumente SET name = ${neu.name}, mime = ${neu.mime}, groesse = ${neu.groesse}, sha256 = ${neu.sha256}, anzeigbar = ${neu.anzeigbar},
             erstellt = now(), erstellt_von = ${neu.erstelltVon}, herkunft = ${neu.herkunft}, version = ${nummer + 1},
-            volltext = ${uebernehmen ? (neu.volltext ?? null) : null}, ocr_stand = ${uebernehmen && neu.volltext != null ? 'fertig' : 'keiner'},
+            volltext = ${uebernehmen ? (neu.volltext ?? null) : null}, beiblaetter = ${uebernehmen ? beiblattSeiten(neu.volltext) : null}, ocr_stand = ${uebernehmen && neu.volltext != null ? 'fertig' : 'keiner'},
             ocr_info = NULL, ocr_seiten = NULL, ocr_zeit = ${uebernehmen && neu.volltext != null ? sql`now()` : null},
             weitere_sprachen = NULL, seitensprachen = NULL, teilen_hinweis_aus = NULL, leerseiten = NULL
           WHERE haushalt_id = ${haushaltId} AND id = ${id}

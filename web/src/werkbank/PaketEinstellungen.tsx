@@ -17,6 +17,7 @@ import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
+import { PaketDruckvorlagen } from './PaketDruckvorlagen';
 import { kernBestaetigen, kernWerte, ladeKern, speichereKern, type KernDaten } from './PaketKernfelder';
 import { Block, type Werte } from './paket-einstellungen/block';
 
@@ -80,7 +81,7 @@ export function PaketEinstellungen({
   paket,
   gespeichert,
 }: {
-  paket: Pick<InstalliertesPaket, 'id' | 'name' | 'mappenaktionen'>;
+  paket: Pick<InstalliertesPaket, 'id' | 'name' | 'mappenaktionen' | 'laeufer'>;
   gespeichert?: () => void;
 }) {
   const id = paket.id;
@@ -153,8 +154,10 @@ export function PaketEinstellungen({
           setze={setWerte}
           fehler={fehler}
           auswahl={stand.auswahl}
-          kern={{ paket, d: kern }}
-        />
+          kern={{ paket, d: kern }}>
+          {/* Druckvorlagen (dms-registry #151) im Abschnitt mit ihrem Barcode. */}
+          <Drucken paket={paket} blk={blk} ungespeichert={(k) => werte[k] !== gespeichertWerte?.[k]} />
+        </Block>
       ))}
       <Speicherleiste
         ent={ent}
@@ -178,6 +181,23 @@ export function PaketEinstellungen({
       />
     </div>
   );
+}
+
+/** Druckvorlagen, deren erster Barcode in diesem Abschnitt steht. */
+function Drucken({
+  paket,
+  blk,
+  ungespeichert,
+}: {
+  paket: Pick<InstalliertesPaket, 'id' | 'laeufer'>;
+  blk: Einstellungsbeschreibung['bloecke'][number];
+  ungespeichert(schluessel: string): boolean;
+}) {
+  const vorlagen = (paket.laeufer?.reiter?.druckvorlagen ?? []).filter(
+    (v) => blk.art === 'abschnitt' && blk.felder.some((f) => f.schluessel === v.seiten[0].barcode),
+  );
+  if (!vorlagen.length) return null;
+  return <PaketDruckvorlagen paket={paket.id} vorlagen={vorlagen} ungespeichert={(v) => v.seiten.some((s) => ungespeichert(s.barcode))} />;
 }
 
 type Meldung = { art: 'gut' | 'schlecht' | 'info'; text: string };

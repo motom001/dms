@@ -25,6 +25,7 @@ import { VektorStandBlock } from '../../ablage/Aehnlich';
 import { KlassifizierenBlock } from '../ErkennungPaket';
 import { KiTypenZeile } from '../KiTypen';
 import { PaketAblauf } from '../PaketAblauf';
+import { PaketDruckvorlagen } from '../PaketDruckvorlagen';
 import { PaketAnzeigen } from '../PaketAnzeigen';
 import { PaketDatenZeile } from '../PaketDaten';
 import type { PaketeZustand } from '../paketeZustand';
@@ -232,6 +233,7 @@ function Zusaetze({ x }: { x: DetailZustand }) {
   const l = inst.laeufer;
   return (
     <>
+      {!!l?.reiter?.druckvorlagen && <PaketDruckvorlagen paket={inst.id} vorlagen={l.reiter.druckvorlagen} />}
       {l && <LaeuferUebersicht inst={inst} zumVerlauf={() => r.zu('verlauf')} />}
       {/* Nur, wenn das Paket etwas meldet (code.anzeigen) oder einen Statusbereich hat (Einstellungen im Manifest). */}
       {(!!l?.reiter?.anzeigen?.length || !!inst.einstellungen) && <PaketAnzeigen paket={inst.id} />}

@@ -115,6 +115,10 @@ function grundText(g: Typgrund, typ: Mappentyp, typVon: (id: string) => Mappenty
       return t('ablage.uebernehmen.sicher.aehnlich', { anzahl: g.anzahl, typ: typName(typ) });
     case 'ohne-beispiele':
       return t('ablage.uebernehmen.sicher.ohne-beispiele', { typ: typName(typ) });
+    case 'pflicht-fehlt': {
+      const f = typ.felder.find((x) => x.key === g.feld);
+      return f ? t('ablage.uebernehmen.sicher.pflicht-fehlt', { feld: feldLabel(f) }) : null;
+    }
     case 'gesenkt':
       return t('ablage.uebernehmen.sicher.gesenkt');
     case 'werbung':

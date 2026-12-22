@@ -245,6 +245,47 @@ export function vorschlaegeAus(
   return v;
 }
 
+/** Angaben, die ein Dokument klar nennt – fehlt so ein Pflichtfeld, passt der Typ wohl nicht (#1693). Namen und Orte nicht. */
+const PFLICHT_ARTEN: readonly Erkennungsart[] = ['datum', 'zeitraum', 'betrag', 'nummer', 'iban'];
+
+/**
+ * Pflichtfelder eines Typs, für die im Dokument nichts steht (#1693), z. B. der Betrag einer Rechnung: Ist es wirklich
+ * dieser Typ, müssten sie sich ausfüllen lassen. Gilt nur für Felder, die Ablago aus dem Dokument füllt; Verweise prüft
+ * „Wohin gehört das?“ eigens (`merkmal-fehlt`).
+ */
+export function fehlendePflichtfelder(
+  t: Pick<Mappentyp, 'felder'> & { name?: string; register?: Mappentyp['register'] },
+  text: string,
+  a: Angaben,
+  opt: VorschlagOptionen = {},
+): Feld[] {
+  const pflicht = fuellfelder(t).filter(({ feld, art }) => feld.pflicht && PFLICHT_ARTEN.includes(art));
+  if (!pflicht.length) return [];
+  const v = vorschlaegeAus(t, text, a, opt);
+  return pflicht.map((x) => x.feld).filter((f) => !v[f.key]);
+}
+
+/**
+ * Plausibilität (#1693) für Vorschläge, die nicht aus der eingebauten Erkennung kommen (Antwort eines Pakets): dieselben
+ * Prüfungen wie dort. Ändert `v`; Hinweise nur aus der Prüfung, nie vom Paket.
+ */
+export function pruefeAntwort(t: Pick<Mappentyp, 'felder'>, v: Vorschlaege, text: string, a: Angaben, opt: VorschlagOptionen = {}): void {
+  const felder = fuellfelder(t);
+  for (const x of Object.values(v)) delete x.hinweis;
+  pruefePlausibel(v, {
+    text,
+    felder,
+    erstesBetrag: felder.find((x) => x.art === 'betrag')?.feld.key,
+    briefdatum: a.datum?.wert,
+    paare: datumsPaare(
+      t,
+      felder.map((x) => x.feld),
+    ),
+    gruppen: opt.gruppen ?? [],
+    heute: opt.heute ?? new Date(),
+  });
+}
+
 /** Vorschläge aus einem Text (ohne Rücksicht auf Beiblätter). */
 function vorschlaegeImText(
   t: Pick<Mappentyp, 'felder'> & { name?: string },

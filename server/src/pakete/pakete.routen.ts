@@ -402,6 +402,16 @@ export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await pakete.anzeigen(a.params.id)),
     },
+    // Druckvorlage (dms-registry #151): PDF mit den gespeicherten Barcodes, öffnet im Browser zum Drucken.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/pakete/:id/druckvorlagen/:schluessel',
+      zugang: 'admin',
+      handler: async (a) => {
+        const r = await pakete.druckvorlage(a.params.id, a.params.schluessel);
+        return { datei: { inhalt: r.pdf, name: r.name, mime: 'application/pdf', anzeigen: true, groesse: r.pdf.length } };
+      },
+    },
     // Verlauf und Auslastung (#1003): nur lesen; Mappen nur mit Titel, wenn die Person sie lesen darf.
     {
       methode: 'GET',

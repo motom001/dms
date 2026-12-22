@@ -314,7 +314,7 @@ If you keep paper originals, the **archive number** connects the paper with the 
     Whoever administers Ablago prints the stickers (Workbench → number sequences → *Archive number*). The number's field belongs to the **document**, not to the folder: a folder can have several papers.
 
     ??? tip "Together with the storage location"
-        The [storage location](original.md) says **where** the paper is ("Box 2026"), the archive number **which** sheet. Write on the box which numbers are in it – e.g. "Box 2026: A-000100 to A-000180" – then you find every original in one go.
+        The [storage location](original.md) says **where** the paper is ("Box 2026"), the archive number **which** sheet. At the storage location, enter which numbers are in it under **Numbers at this location** – e.g. *A-000100* to *A-000180* – and write them on the box. If a document has one of these numbers, Ablago suggests the location when you file it, and you find every original in one go.
 
 ## Removing { #entfernen }
 

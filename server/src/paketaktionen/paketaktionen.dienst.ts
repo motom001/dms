@@ -39,6 +39,7 @@ import {
 } from '../../../shared/src/paketaktionen';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import type { Rechte } from '../../../shared/src/rechte';
+import { liesProbedatei } from '../dateien/probedatei';
 import { Fachfehler } from '../grundlagen/fehler';
 import { AKTION_DATEI_MAX, AKTION_DATEIEN_MAX, AKTION_LAUF_MS, AKTION_ZEIT_MS, MB } from '../grundlagen/grenzen';
 import type { Kern, Zugriff } from '../kern';
@@ -122,6 +123,17 @@ async function dokumentAntwort(
   return sha ? { status: 200, body: await liesGanz(sha) } : jsonAntwort(404, { fehler: t('meldungen.paketaktionen.zugang-dokument') });
 }
 
+/** Seiten, Seitenbilder und Wortpositionen – nur der Probedatei (dms #1275); Fehler wie von der API. */
+async function probeSeiten(probe: Probedatei, teil: string, query: URLSearchParams): Promise<{ status: number; body: Buffer } | null> {
+  try {
+    const r = await liesProbedatei(probe, teil, query);
+    return r && (Buffer.isBuffer(r) ? { status: 200, body: r } : jsonAntwort(200, r));
+  } catch (e) {
+    if (e instanceof Fachfehler) return jsonAntwort(e.status, { fehler: e.message });
+    return jsonAntwort(422, { fehler: t('meldungen.paketaktionen.probe-unlesbar') });
+  }
+}
+
 /**
  * Was der Läufer aus einem Dokument lesen kann (dms-registry #162): den Volltext und die E-Rechnung. `probe` ist die
  * Probedatei beim Ausprobieren – sie steht nicht in der Ablage.
@@ -161,9 +173,26 @@ async function dokumentGelesen(
   return jsonAntwort(200, { ...er, positionen: er.positionen.map((p) => (p.einheit ? { ...p, einheit: einheitText(p.einheit) } : p)) });
 }
 
+/** Der lesende Teil von `beantworteZugang`; null = diesen Pfad gibt es nicht (dann 403). */
+async function gelesenerZugang(
+  zugang: Zugang,
+  pfad: string,
+  query: URLSearchParams,
+  liesGanz: (sha256: string) => Promise<Buffer>,
+  leser?: DokumentLeser,
+): Promise<{ status: number; body: Buffer } | null> {
+  if (pfad === '/mappe') return jsonAntwort(200, zugang.mappe);
+  const dok = /^\/dokumente\/([0-9a-f-]{36})(?:\/(volltext|erechnung))?$/.exec(pfad);
+  if (dok && !dok[2]) return dokumentAntwort(zugang, dok[1], liesGanz);
+  if (dok && leser) return dokumentGelesen(zugang, dok[1], dok[2] as 'volltext' | 'erechnung', liesGanz, leser);
+  const vorne = zugang.probe && `/dokumente/${zugang.probe.id}/`;
+  return zugang.probe && vorne && pfad.startsWith(vorne) ? probeSeiten(zugang.probe, pfad.slice(vorne.length), query) : null;
+}
+
 /**
  * Anfrage des Pakets während eines Schritts beantworten (im Läufer): `GET /mappe`, `GET /dokumente/<id>` (nur die aus
- * `zugang.dokumente`), dazu `…/volltext` und `…/erechnung` (dms-registry #162), `POST /dateien?name=…&typ=…` (höchstens AKTION_DATEIEN_MAX, je AKTION_DATEI_MAX). Alles andere 403.
+ * `zugang.dokumente`), dazu `…/volltext` und `…/erechnung` (dms-registry #162), beim Ausprobieren auch `…/seiten`,
+ * `…/seiten/<nr>/scan` und `…/wortpositionen` der Probedatei, `POST /dateien?name=…&typ=…` (höchstens AKTION_DATEIEN_MAX, je AKTION_DATEI_MAX). Alles andere 403.
  */
 export async function beantworteZugang(
   zugang: Zugang,
@@ -173,14 +202,12 @@ export async function beantworteZugang(
   leser?: DokumentLeser,
 ): Promise<{ status: number; body: Buffer }> {
   const pfad = q.pfad.split('?')[0];
-  if (q.methode === 'GET' && pfad === '/mappe') return jsonAntwort(200, zugang.mappe);
-  const dok = /^\/dokumente\/([0-9a-f-]{36})$/.exec(pfad);
-  if (q.methode === 'GET' && dok) return dokumentAntwort(zugang, dok[1], liesGanz);
-  const gelesen = /^\/dokumente\/([0-9a-f-]{36})\/(volltext|erechnung)$/.exec(pfad);
-  if (q.methode === 'GET' && gelesen && leser)
-    return dokumentGelesen(zugang, gelesen[1], gelesen[2] as 'volltext' | 'erechnung', liesGanz, leser);
-  if (q.methode !== 'POST' || pfad !== '/dateien') return jsonAntwort(403, { fehler: t('meldungen.paketaktionen.zugang-verboten') });
   const query = new URLSearchParams(q.pfad.includes('?') ? q.pfad.slice(q.pfad.indexOf('?') + 1) : '');
+  if (q.methode === 'GET') {
+    const r = await gelesenerZugang(zugang, pfad, query, liesGanz, leser);
+    if (r) return r;
+  }
+  if (q.methode !== 'POST' || pfad !== '/dateien') return jsonAntwort(403, { fehler: t('meldungen.paketaktionen.zugang-verboten') });
   if (dateien.length >= AKTION_DATEIEN_MAX)
     return jsonAntwort(413, { fehler: t('meldungen.paketaktionen.zugang-dateien', { max: AKTION_DATEIEN_MAX }) });
   const inhalt = q.body ?? Buffer.alloc(0);

@@ -26,6 +26,13 @@ export function wartungRouten(k: RoutenKontext): Route[] {
   const { dienst, konten, wartung } = k;
   return [
     {
+      // Auswahl für das Feld „Archivnummern“ am Ablageort (#2283): Ablageorte pflegt nicht nur, wer die Werkbank darf.
+      methode: 'GET',
+      pfad: '/api/nummernkreise/auswahl',
+      zugang: 'angemeldet',
+      handler: async () => ok(await dienst.nummernkreise.auswahl()),
+    },
+    {
       methode: 'GET',
       pfad: '/api/werkbank/nummernkreise',
       zugang: 'admin',

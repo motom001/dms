@@ -37,6 +37,7 @@
   "paketeinstellungen.schreibt-nur-das-paket": "Only the package itself writes this.",
   "paketeinstellungen.letzter-lauf": "Last run",
   "paketeinstellungen.noch-keine-meldungen": "No reports yet.",
+  "paketeinstellungen.druck-erst-speichern": "The barcode has changed. Please save first, then print.",
   "paketeinstellungen.noch-keine-eintraege": "No entries yet.",
   "paketeinstellungen.nach-oben": "Move {eintrag} {wert} up",
   "paketeinstellungen.nach-unten": "Move {eintrag} {wert} down",

@@ -162,7 +162,7 @@ Since 0.139.0 (#579) a document can have several languages – for instance a Ge
 
 What Ablago makes of it:
 
-- **Text:** stored as before, pages separated by a blank line (without `\f`). Where every page begins it remembers separately.
+- **Text:** stored with a blank line and a form feed (`\n\n\f\n`) between the pages, an empty page counts too (dms #2231; before that only the blank line). So `GET /dokumente/{id}/volltext` also shows where a page ends. For the languages Ablago remembers the start of every page separately.
 - **Main language and further languages** on the document (`sprache`, `weitereSprachen`). If everything is in one language, it stores no pages – the document is then single-language as before.
 - **Search index:** per language the pages in their word stems (a mixed page in both).
 - **Notice "Split post?"** (`teilenAb` on the document): the first page whose languages have nothing in common with those of the page before (with text). A mixed page connects both pages – no notice.
@@ -472,12 +472,36 @@ code:
     hilfe: Shows where separator sheets are recognised and which pages are blank.
 ```
 
-- Your package gets the named event as usual (`dms_ereignis`), plus **`"probe": true`**. Under `daten` there are `dokument` (id of the trial file), `name`, `mime` and `groesse`; `einstellungen` are the values **currently entered in the form**, not yet saved.
-- It reads the file with `GET /dokumente/<id>`, from 0.357.0 also `/volltext` and `/erechnung` – as with [actions in the “Folder” menu](#aktionen-im-menue-mappe). **Nothing else:** in trial mode there is neither the service account nor folders or other documents (403 or 404), its own storage is read-only. Network as always.
+- Your package gets the named event as usual (`dms_ereignis`), plus **`"probe": true`**. Under `daten` there are `dokument` (id of the trial file), `name`, `mime` and `groesse`; `einstellungen` are the values **currently entered in the form**, not yet saved – without changes in the form, the saved ones.
+- It reads the file with `GET /dokumente/<id>`, from 0.357.0 also `/volltext` and `/erechnung` – as with [actions in the “Folder” menu](#aktionen-im-menue-mappe). Its pages are available too (since 0.357.0, #1275): `GET /dokumente/<id>/seiten`, `…/seiten/<nr>/scan?dpi=…` (for PDFs) and `…/wortpositionen` (the file's text layer; pages without text have the `quelle` `keine`, text recognition doesn't run). **Nothing else:** in trial mode there is neither the service account nor folders or other documents (403 or 404), its own storage is read-only. Network as always.
 - **Result to display** via `ergebnis`: `{"zeilen": ["2 blank pages removed"], "seiten": [{"seite": 1, "text": "Barcode ABLAGO-TRENNEN"}]}` (also under `"ergebnis": {…}`); Ablago shows any other answer as lines of text. At most 200 lines or pages, 500 characters each.
 - Put a **created file** (e.g. the archive version) with `POST /dateien?name=…&typ=…` – at most 3 files of 10 MB each. Ablago offers them to view and download; nothing is stored.
 - Ablago shows duration and memory as well; the runner's limits apply as always. The activity only records “tried out by …”.
 - Older Ablago versions ignore `code.ausprobieren`.
+
+## Print templates { #druckvorlagen }
+
+With `code.druckvorlagen` (since 0.357.0, dms-registry #151) your package brings sheets to print that carry a barcode from its settings – e.g. the separator sheet. Ablago creates the PDF itself; your code doesn't run for it.
+
+```yaml
+code:
+  druckvorlagen:                    # 1 to 4 templates
+    - schluessel: trennblaetter
+      name: Trennblätter drucken    # text of the button, up to 60 characters
+      hilfe: Ein PDF mit Trennblatt und Anlagen-Trennblatt.
+      beschriftungen: { en: { name: Print separator sheets } }
+      seiten:                       # 1 to 6 sheets, A4
+        - titel: Trennblatt         # large in the middle, up to 24 characters
+          text: Ab hier beginnt ein neues Dokument.   # up to 400 characters
+          barcode: barcode          # key of a text field in code.einstellungen
+          beschriftungen: { en: { titel: Separator sheet, text: A new document starts here. } }
+        - { titel: ANLAGE, barcode: barcode_anlage, rahmen: true }   # double frame
+```
+
+- Every sheet shows the logo, the title, the text and, at the top and bottom, the barcode (Code 128) with the field's **saved** value, otherwise its default. Everything is black on white, without filled areas.
+- The button is in the settings, in the section with the barcode of the first page, and on the package's overview. If the barcode has been changed in the form, Ablago asks you to save first.
+- The sheets come in the Library's language if the package brings it under `beschriftungen`, otherwise in German.
+- Older Ablago versions ignore `code.druckvorlagen`.
 
 ## Actions in the “Folder” menu { #aktionen-im-menue-mappe }
 
@@ -659,6 +683,7 @@ code:
 1. Event `volltext.fertig` → fetch the full text (`GET /dokumente/{id}/volltext`), compute the vector, store it: `PUT /dokumente/{id}/vektor` with `{ "modell": "my-model/256", "vektor": [0.01, …] }`. Ablago normalises the vector; all vectors of a model have the same length (8 to 4096 numbers).
 2. **Search term:** the search calls `dms_aktion` with `{ "aktion": "dms:vektor", "text": "Rechnung Heizung", … }`. The package answers with `ergebnis` as JSON: `{ "modell": "my-model/256", "vektor": [ … ], "schwelle": 0.45 }`. `schwelle` (optional, cosine) says from when a document counts as similar (default 0.5). With empty `text`, `{ "modell": "…" }` is enough – that way Ablago asks for the current model. **`art`** (from Ablago 0.331.0, dms #1706) says what comes: `"suche"` for search terms and questions to the archive, `"dokument"` for the text of a document (e.g. for "Where does this belong?"). Models like multilingual-e5 prefix `query: ` or `passage: `. Documents from the event `volltext.fertig` are always documents. Without `art` (older Ablago), the package should treat the text as a document and only short texts as a search term. The search waits at most **1.5 s** (the call goes ahead of the waiting ones); if the package doesn't answer, it searches without similarity.
    **Text without letterhead** (from this version, dms #1712): with `GET /dokumente/{id}/volltext?fuer=vektor` the answer carries `textOhneKopf` beside `text` – the same text without the names and address block of the household's people and of your own organisation, without the sender line and without the sender's letterhead and footer (name with legal form, address, phone, e-mail, web, bank, register, management). Only the first 15 and last 8 lines of each page are searched; if almost nothing would remain, it equals `text`. Likewise `dms:vektor` with `art: "dokument"` also gets `textOhneKopf`. A package that uses it should do so everywhere (event and action), otherwise the vectors don't match; older Ablago versions don't send it – then `text` counts.
+   **Text without enclosures** (dms #2231): `textOhneKopf` also lacks the pages that look like an enclosure (terms and conditions, cancellation policy, privacy notices …). To keep the letterhead, use the field `textOhneBeiblaetter` with `?fuer=vektor`; `dms:vektor` with `art: "dokument"` already sends `text` without enclosures.
 3. **Existing stock:** if the package has no open events, Ablago sends up to 50 events `volltext.fertig` with `nachberechnung: true` every 30 s for documents without a vector of the current model.
 4. **Change of model:** if the package reports another `modell` (e.g. after an update), Ablago deletes its old vectors and has them recalculated as under 3.
 5. **Several packages with `dms:vektoren`** (#1707): exactly one supplies the vectors – without a choice the first by id, otherwise the one chosen under **Vectors from** (workbench, the package's page). Only that one gets the recalculation under 3. and `dms:vektor` for search terms. Once one is chosen, the other packages with `dms:vektoren` get **no** `volltext.fertig` any more either – except the previous one during a switch. So a package with `dms:vektoren` should use `volltext.fertig` only for vectors. After a switch Ablago removes the previous package's vectors; the core never compares vectors of different packages or models.
@@ -1356,11 +1381,11 @@ code:
 
 If the answer is invalid or no entry is left, Ablago shows "*Package* didn’t deliver anything usable"; an error code or no answer after **45 s**: "*Package* didn’t answer". In both cases the other sources apply. What was dropped is in the log with the reason, without values; the Workbench only shows "Folder type suggested" and the length for the package.
 
-**Combined:** per type, Ablago combines the confidence of all sources (1 − Π(1 − s), at most 0.95 per source; the heading counts 0.6; without one, the name inside a compound word at the start of a line or in a short line counts 0.4, #1794). Built in are also the **sender** (#1680: in which types the post of the recognised sender was filed so far, at most 0.7) and **How to recognise it** (#1673: from two items and 40 % of them in the document, at most 0.5; a list joined with “oder” counts as one item, and if the document calls itself like one of the document kinds at the start, as a heading, that alone gives 0.3, #1793). From 0.3 the best type is the suggestion.
+**Combined:** per type, Ablago combines the confidence of all sources (1 − Π(1 − s), at most 0.95 per source; the heading counts 0.6; without one, the name inside a compound word at the start of a line or in a short line counts 0.4, #1794). Built in are also the **sender** (#1680: in which types the post of the recognised sender was filed so far, at most 0.7; if the text points to a type, only letters of the same kind count, your own account is never the sender, and only from three earlier letters on can it make a type “certain”, #2013) and **How to recognise it** (#1673: from two items and 40 % of them in the document, at most 0.5; a list joined with “oder” counts as one item, and if the document calls itself like one of the document kinds at the start, as a heading, that alone gives 0.3, #1793). From 0.3 the best type is the suggestion.
 
 **Closeness instead of quantity (#1672):** Ablago itself limits the evidence of a package with `aehnliche`: per type only similar folders from 0.5 count, at most the three closest, weighted by their similarity; if the closest folder of a type is not very similar (below 0.8), the limit drops. Ten moderately similar bank statements thus don't make "sure".
 
-**Counter-indications (#1672):** Afterwards Ablago lowers the confidence per type: name (also plural or a synonym) not a heading, a required reference field without a known folder in the document, hardly any words from *How to recognise it* (below 30 %, from three words). One counter-indication: × 0.8; several: below the threshold (*unsure*). If the required feature is missing or there is no folder of the type yet, it stays below 0.75 (never *sure*). A package with network access counts as the source *AI*, one without as *similarity*. The API returns everything under `POST /api/v1/klassifizieren`.
+**Counter-indications (#1672):** Afterwards Ablago lowers the confidence per type: name (also plural or a synonym) not a heading, a required reference field without a known folder in the document, hardly any words from *How to recognise it* (below 30 %, from three words). One counter-indication: × 0.8; several: below the threshold (*unsure*). If the required feature is missing or there is no folder of the type yet, it stays below 0.75 (never *sure*) – the same if the document has nothing for a required field with a date, period, amount, number or IBAN (#1693). A package with network access counts as the source *AI*, one without as *similarity*. The API returns everything under `POST /api/v1/klassifizieren`.
 
 **What the package may not do:** write anything – the result is only a suggestion, and `dms:klassifizieren` grants no permissions on folders. The runner logs network calls as always ([Network calls in the log](#netzprotokoll)).
 

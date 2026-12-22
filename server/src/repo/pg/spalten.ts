@@ -71,3 +71,10 @@ export const VERSION_SPALTEN = 'dokument_id, haushalt_id, nummer, name, mime, gr
  * Dokuments, Umlauten gefaltet und Wörtern mit Bindestrich auch zusammengeschrieben; ein Trigger hält ihn aktuell.
  */
 export const SUCHINDEX_TEXT = 'd.suchindex';
+/**
+ * Beiblätter (#2231, Migration 138): Ihre Wörter tragen im Suchindex das Gewicht C, alle übrigen D. `GEWICHTE` für
+ * ts_rank ({D, C, B, A}) wertet C mit einem Fünftel von D; A und B kommen nicht vor.
+ */
+export const GEWICHTE = '{0.1, 0.02, 0.4, 1.0}';
+/** Der Suchindex ohne Beiblätter – trifft die Anfrage hier, steht sie im Brief selbst (ohne Beiblätter: der ganze). */
+export const SUCHINDEX_BRIEF_TEXT = `(CASE WHEN d.beiblaetter IS NULL THEN ${SUCHINDEX_TEXT} ELSE ts_filter(${SUCHINDEX_TEXT}, '{d}') END)`;

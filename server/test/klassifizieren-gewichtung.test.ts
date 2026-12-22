@@ -263,6 +263,30 @@ describe('„Wohin gehört das?“ im Kern (#1672, #1673, #1682)', () => {
     assert.equal(r.wege.find((w) => w.weg === 'erkennbar')?.stand, 'ok');
   });
 
+  it('Pflichtfeld ohne Wert im Dokument (#1693): höchstens „wahrscheinlich“, mit Grund; Verweise und Texte zählen nicht', async () => {
+    const x = await aufbau();
+    const typ = await x.d.mappentypen.legeTypAn({
+      name: 'Bescheid',
+      felder: [
+        { key: 'titel', label: 'Titel', typ: 'text', pflicht: true },
+        { key: 'betrag', label: 'Betrag', typ: 'betrag', pflicht: true, erkennung: {} },
+        { key: 'datum', label: 'Datum', typ: 'datum', erkennung: {} },
+      ],
+      register: [{ ...FELDER, felder: ['titel', 'betrag', 'datum'] }, DOKS],
+    });
+    await x.d.mappen.legeMappeAn({ typId: typ.id, werte: { titel: 'Alt', betrag: { betrag: 1, waehrung: 'EUR' } } });
+    const A = await x.d.rechtepruefung.zugriff({ id: x.lena.id, rolle: 'admin' });
+    const fehlt = async (text: string) => {
+      const { dok } = await x.brief(text);
+      const r = await x.d.erkennung.klassifizierung.klassifiziere({ dokumente: [dok] }, A);
+      return r.gruende![typ.id].filter((g) => g.art === 'pflicht-fehlt');
+    };
+    assert.deepEqual(await fehlt('Musteramt\n\nBescheid\n\nIhr Antrag ist eingegangen.'), [{ art: 'pflicht-fehlt', feld: 'betrag' }]);
+    assert.deepEqual(await fehlt('Musteramt\n\nBescheid\n\nGesamtbetrag 84,00 EUR'), []);
+    assert.ok(daempfe(0.95, [{ art: 'pflicht-fehlt', feld: 'betrag' }], SCHWELLE_STANDARD) < SICHER_AB);
+    assert.equal(daempfe(0.6, [{ art: 'pflicht-fehlt', feld: 'betrag' }], SCHWELLE_STANDARD), 0.6, 'senkt sonst nicht');
+  });
+
   it('„Woran man ihn erkennt“ geht ganz an das Paket, nicht nur 200 Zeichen (#1652)', async () => {
     const x = await aufbau();
     const lang = `${'Kontostand, Buchungen und Saldo stehen oben. '.repeat(6)}ENDE`.slice(0, 290);
@@ -315,6 +339,18 @@ describe('Absender als Beleg (#1680)', () => {
 
 describe('Textwege zählen zusammen wie einer (Prüfstand 26.11.)', () => {
   const s = (belege: Array<{ weg: Weg; sicherheit: number }>) => verbindeWege(belege.map((b) => ({ typId: 't', ...b })))[0].sicherheit;
+
+  it('Ein Absender mit einem oder zwei früheren Briefen macht nicht „sicher“, ab drei schon (#2013)', () => {
+    const mit = (anzahl: number, dazu: Weg[] = []) =>
+      verbindeWege([
+        { typId: 't', weg: 'kern', sicherheit: 0.6 },
+        { typId: 't', weg: 'absender', sicherheit: 0.61, anzahl },
+        ...dazu.map((weg) => ({ typId: 't', weg, sicherheit: 0.8 })),
+      ])[0].sicherheit;
+    assert.equal(mit(2), 0.74);
+    assert.ok(mit(3) >= SICHER_AB);
+    assert.ok(mit(1, ['code']) >= SICHER_AB, 'andere Wege machen weiter sicher');
+  });
 
   it('Überschrift im Kern und „Woran man ihn erkennt“ machen zusammen nicht „sicher“, auch nicht mit schwachem Abgleich', () => {
     assert.ok(

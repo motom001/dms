@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { liesBeschreibung, pruefeWerte, textFehler } from '../../shared/src/paketeinstellungen';
 import { hatEinstellungen, kernFelderVon, mitKern } from '../../shared/src/paketkern';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { druckvorlagenFelder } from '../../shared/src/druckvorlagen';
 import { ampelVon, anzeigeWert, dateiartPasst, liesProbeErgebnis, liesReiterAngaben, summeVon } from '../../shared/src/paketreiter';
 import { beantworteZugang, type AktionsDatei } from '../src/paketaktionen/index';
 import type { InstalliertesPaket, PaketCode } from '../../shared/src/pakete';
@@ -455,6 +457,67 @@ describe('Ausprobieren (#1004)', () => {
     assert.equal(dateien[0].name, 'archiv.pdf');
   });
 
+  it('Probemodus: Seitenzahl, Seitenbild und Wortpositionen – nur der Probedatei (dms #1275)', async () => {
+    const doc = await PDFDocument.create();
+    const schrift = await doc.embedFont(StandardFonts.Helvetica);
+    doc.addPage([200, 100]).drawText('Rechnung 4711 über Dachrinnen', { x: 5, y: 50, size: 12, font: schrift });
+    doc.addPage([200, 100]);
+    const probe = { ...PROBE, daten: Buffer.from(await doc.save()).toString('base64') };
+    const lies = async () => {
+      throw new Error('keine Datei aus der Ablage');
+    };
+    const hole = (pfad: string, methode = 'GET', p = probe) =>
+      beantworteZugang({ mappe: {}, dokumente: {}, probe: p }, [], { methode, pfad }, lies);
+    const json = (r: { body: Buffer }) => JSON.parse(r.body.toString());
+    const D = `/dokumente/${PROBE.id}`;
+    assert.equal(json(await hole(`${D}/seiten`)).anzahl, 2);
+    const grau = await hole(`${D}/seiten/1/scan?dpi=72`);
+    assert.equal(grau.status, 200);
+    assert.match(grau.body.toString('latin1', 0, 15), /^P5\s200 100\s255/);
+    assert.match((await hole(`${D}/seiten/2/scan?dpi=72&farbe=1`)).body.toString('latin1', 0, 2), /^P6/);
+    const w = json(await hole(`${D}/wortpositionen`));
+    assert.deepEqual(
+      w.seiten.map((s: { quelle: string }) => s.quelle),
+      ['textebene', 'keine'],
+    );
+    assert.equal(w.seiten[0].woerter[0][0], 'Rechnung');
+    assert.equal((await hole(`${D}/seiten/3/scan`)).status, 404);
+    assert.equal((await hole(`${D}/seiten/1/scan?dpi=5000`)).status, 422);
+    assert.equal((await hole(`${D}/seiten`, 'GET', { ...PROBE, typ: 'text/plain' })).status, 422);
+    assert.equal((await hole(`${D}/archivfassung`)).status, 403);
+    assert.equal((await hole(`${D}/seiten`, 'PUT')).status, 403);
+    assert.equal((await hole('/dokumente/00000000-0000-4000-8000-0000000000bb/seiten')).status, 403);
+  });
+
+  it('Druckvorlagen (dms-registry #151): Manifest, gespeicherter Barcode, Sprache der Installation', async () => {
+    const seite = { titel: 'Trennblatt', text: 'Neues Dokument.', barcode: 'code', beschriftungen: { en: { titel: 'Separator' } } };
+    const vorlage = { schluessel: 'blatt', name: 'Trennblätter drucken', seiten: [seite, { ...seite, titel: 'ANLAGE', rahmen: true }] };
+    const gelesen = liesReiterAngaben({ druckvorlagen: [vorlage] });
+    assert.deepEqual(gelesen, { angaben: { druckvorlagen: [vorlage] }, fehler: [] });
+    const falsch = liesReiterAngaben({
+      druckvorlagen: [
+        vorlage,
+        vorlage,
+        { schluessel: 'leer', name: 'x', seiten: [] },
+        { schluessel: 'ohne', name: 'x', seiten: [{ titel: 'x' }] },
+      ],
+    });
+    assert.equal(falsch.fehler.length, 3);
+    const b = liesBeschreibung({
+      einstellungen: [{ abschnitt: 'A', felder: [{ schluessel: 'code', name: 'Code', typ: 'text', standard: 'ABLAGO-TRENNEN' }] }],
+    }).beschreibung!;
+    assert.deepEqual(druckvorlagenFelder([vorlage as never], b), []);
+    assert.equal(druckvorlagenFelder([vorlage as never], null).length, 2);
+    const { p, installiere } = await aufbau({ aktion: async () => '' });
+    await installiere('trennblatt', { laeufer: code({ reiter: gelesen.angaben! }), einstellungen: b });
+    const r = await p.druckvorlage('trennblatt', 'blatt');
+    assert.equal(r.name, 'Trennblätter drucken.pdf');
+    assert.equal((await PDFDocument.load(r.pdf)).getPageCount(), 2);
+    await p.speichereEinstellungen('trennblatt', { werte: { code: 'MÜLL' } }, ICH);
+    await assert.rejects(p.druckvorlage('trennblatt', 'blatt'), (x) => x instanceof Fachfehler && x.status === 422);
+    await assert.rejects(p.druckvorlage('trennblatt', 'anders'), (x) => x instanceof Fachfehler && x.status === 404);
+  });
+
   it('Paketverwaltung: Dateiart, ungespeicherte Einstellungen (Geheimnis behalten = gespeicherter Wert), Verlauf ohne Inhalt, nichts in der Ablage', async () => {
     const gesehen: Array<{ eingang: Record<string, unknown>; probe: { name: string } }> = [];
     const laeufer: PaketLaeufer = {
@@ -512,6 +575,9 @@ describe('Ausprobieren (#1004)', () => {
     assert.equal(e.probe, true);
     assert.deepEqual(e.einstellungen, { code: 'TRENNER-2', token: 'gespeichert-1' }, 'ungespeicherte Werte, Geheimnis aus dem Speicher');
     assert.equal((await p.einstellungen('trennblatt')).werte.code, 'ABLAGO-TRENNEN', 'gespeichert bleibt, was gespeichert war');
+    // Ohne Entwurf schickt die Oberfläche keine Werte: Es gelten die gespeicherten.
+    await p.ausprobieren('trennblatt', { name: 'scan.pdf', typ: 'application/pdf', daten: PROBE.daten, werte: null }, ICH);
+    assert.deepEqual(gesehen[1].eingang.einstellungen, { code: 'ABLAGO-TRENNEN', token: 'gespeichert-1' });
     const v = await p.verlauf('trennblatt', {}, { lesen: null } as never);
     assert.equal(v.eintraege[0].art, 'ausprobiert');
     assert.equal(v.eintraege[0].wer, 'admin@example.org');

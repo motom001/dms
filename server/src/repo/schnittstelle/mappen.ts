@@ -39,6 +39,11 @@ export interface RepoMappen {
    */
   mappenMitDatum(typId: string, felder: string[], von: string, bis: string): Promise<Mappe[]>;
   /**
+   * Die zuletzt angelegten Mappen eines Typs mit einem Wert im Feld, neueste zuerst; mit `bezug` nur die, deren
+   * Verweisfeld auf diese Mappe zeigt (#2283: wo lagen Unterlagen dieses Absenders zuletzt?).
+   */
+  letzteMappenMit(typId: string, feldKey: string, max: number, bezug?: { feldKey: string; id: string }): Promise<Mappe[]>;
+  /**
    * Termine (#918): Mappen des Typs, die im Zeitraum ab … bis (je einschließlich) einen Termin haben **können** – ein
    * Datum im Zeitraum in einem der Felder oder, bei wiederkehrenden Feldern (`monate`), einen Folgetermin (Datum +
    * k · monate Monate, k ≥ 1). Vorfilter: Es dürfen mehr kommen, nie weniger; entschieden wird beim Rechnen. Nur Id,

@@ -4,7 +4,8 @@
  *
  * - **Mappentyp:** Wählt jemand bei „Wohin gehört das?“ einen anderen Typ als vorgeschlagen (oder bestätigt einen, bei
  *   dem Ablago nicht sicher war), merkt sich Ablago den Typ je Absender. Beim nächsten Dokument dieses Absenders ist das
- *   ein starker Beleg.
+ *   ein starker Beleg – aber nur für dieselbe Art Brief (#2013): Eine gelernte Rechnung sagt nichts über den Vertrag
+ *   derselben Firma.
  * - **Feld:** Korrigiert jemand einen Wert aus „Aus Dokument ausfüllen“ oder holt ihn vom Dokument (Ziehen, Klicken,
  *   Markieren), merkt sich Ablago je Absender und Feld das Kennwort davor (z. B. „Vertragskonto:“). Beim nächsten Brief
  *   dieses Absenders sucht Ablago zuerst dahinter.
@@ -24,7 +25,7 @@ const GELERNTES_MAX = 2000;
 /** So oft in Folge abgelehnt, dann nimmt Ablago das Gelernte zurück. */
 export const VERLERNEN_NACH = 2;
 /** So viel zählt ein gelernter Typ bei „Wohin gehört das?“ (ein starker Beleg); jede Ablehnung halbiert ihn. */
-export const GELERNT_SICHERHEIT = 0.8;
+const GELERNT_SICHERHEIT = 0.8;
 /** Kennwort: höchstens so lang (Zeichen). */
 const KENNWORT_MAX = 40;
 
@@ -36,6 +37,8 @@ export interface Gelernt {
   absender: string;
   /** Typ: der gelernte Mappentyp; Feld: der Mappentyp des Felds. */
   typId: string;
+  /** Typ: Art des Briefs, aus dem gelernt wurde (#2013, `briefart` der Erkennung); fehlt bei Einträgen von früher. */
+  briefart?: string;
   /** Feld: Schlüssel und Kennwort davor. */
   feld?: string;
   kennwort?: string;
@@ -72,6 +75,19 @@ export function liesGelerntes(v: unknown): Gelernt[] {
 /** Aktiv (nicht zurückgenommen). */
 export const aktiv = (g: Gelernt) => !g.zurueck;
 
+/** Gilt ein gelernter Typ für diese Art Brief (#2013)? Ist eine der beiden nicht bekannt, ja. */
+const giltFuer = (g: Gelernt, briefart: string | null | undefined) => !g.briefart || !briefart || g.briefart === briefart;
+
+/**
+ * So viel zählt ein gelernter Typ für einen Brief dieser Art; 0 = gar nicht. Weiß Ablago nicht mehr, aus welcher Art Brief
+ * gelernt wurde, und der Text sieht nach einem anderen Typ aus, zählt es nur halb – allein nie „sicher“ (#2013).
+ */
+export function gelerntSicherheit(g: Gelernt, briefart: string | null): number {
+  if (!giltFuer(g, briefart)) return 0;
+  const unklar = !g.briefart && !!briefart && briefart !== g.typId;
+  return Math.round(GELERNT_SICHERHEIT * 0.5 ** (g.abgelehnt + (unklar ? 1 : 0)) * 100) / 100;
+}
+
 /** Abgelehnt: zählt hoch; nach `VERLERNEN_NACH` in Folge zurückgenommen. */
 function ablehnen(g: Gelernt, am: string): Gelernt {
   const abgelehnt = g.abgelehnt + 1;
@@ -91,6 +107,8 @@ function gekuerzt(liste: Gelernt[]): Gelernt[] {
 /** Was beim Zuordnen einer Post in eine neue Mappe gelernt wird. */
 export interface Lernanlass {
   absender: string;
+  /** Art des Briefs (#2013); null = der Text sprach für keinen Typ. */
+  briefart?: string | null;
   typId: string;
   post: string;
   von: string | null;
@@ -104,13 +122,15 @@ export interface Lernanlass {
 }
 
 /**
- * Lernen (#1681): Gelernte Typen dieses Absenders zählen als bestätigt (gewählter Typ) bzw. abgelehnt (anderer Typ). Ist
+ * Lernen (#1681): Gelernte Typen dieses Absenders zählen für dieselbe Art Brief als bestätigt (gewählter Typ) bzw.
+ * abgelehnt (anderer Typ). Ist
  * die Wahl eine Korrektur und der Typ noch nicht aktiv gelernt, kommt er dazu. Je korrigiertem Feld: ein anderes
  * Kennwort lehnt das bisherige ab und wird gelernt; dasselbe bestätigt. Übernommene Vorschläge bestätigen.
  */
 export function lerne(liste: Gelernt[], l: Lernanlass): Gelernt[] {
   let neu = liste.map((g) => {
     if (!aktiv(g) || g.absender !== l.absender) return g;
+    if (g.art === 'typ' && !giltFuer(g, l.briefart)) return g;
     if (g.art === 'typ') return g.typId === l.typId ? { ...g, abgelehnt: 0 } : ablehnen(g, l.am);
     if (g.typId !== l.typId) return g;
     if (l.bestaetigt?.includes(g.feld!)) return { ...g, abgelehnt: 0 };
@@ -119,8 +139,9 @@ export function lerne(liste: Gelernt[], l: Lernanlass): Gelernt[] {
     return gleichesKennwort(k.kennwort, g.kennwort) ? { ...g, abgelehnt: 0 } : ablehnen(g, l.am);
   });
   const basis = { absender: l.absender, typId: l.typId, post: l.post, von: l.von, am: l.am, abgelehnt: 0 };
-  if (l.korrektur && !neu.some((g) => aktiv(g) && g.art === 'typ' && g.absender === l.absender && g.typId === l.typId))
-    neu.push({ id: l.neueId(), art: 'typ', ...basis });
+  const art = l.briefart ?? undefined;
+  const bekannt = neu.some((g) => aktiv(g) && g.art === 'typ' && g.absender === l.absender && g.typId === l.typId && g.briefart === art);
+  if (l.korrektur && !bekannt) neu.push({ id: l.neueId(), art: 'typ', ...basis, ...(art ? { briefart: art } : {}) });
   for (const f of l.felder ?? []) {
     const da = neu.some(
       (g) =>

@@ -34,6 +34,8 @@ import {
   eigeneAngaben,
   type Vergleichsmappe,
   merkmalsfelder,
+  beiblaetter,
+  ohneBeiblaetter,
   textOhneKopf,
 } from '../../../shared/src/erkennung';
 import { type Mappentyp, type Feld, auswahlText, type Werte, type Mappe, geschuetzteFelder } from '../../../shared/src/model';
@@ -70,7 +72,7 @@ export interface SelbsttestAuftraege {
  * bekommt ihn herein.
  */
 export interface ErkennungDienst {
-  readonly kern: Pick<Kern, 'liesGanz' | 'ereignis' | 'leistung'>;
+  readonly kern: Pick<Kern, 'liesGanz' | 'ereignis' | 'leistung' | 'ablageortId'>;
   readonly rechtepruefung: Pick<ZugriffDienst, 'pruefeRecht' | 'rechteAn' | 'lesbare'>;
   readonly mappentypen: Pick<MappentypenDienst, 'ausDokumentVon' | 'ausPostZiele'>;
   readonly mappenEingaben: Pick<MappenEingaben, 'vorbelegenVorschlaege' | 'folgeVorschlaege' | 'ausDatumVorschlaege' | 'lesbareQuelle'>;
@@ -256,13 +258,13 @@ export abstract class ErkennungBasis {
   private eigeneNamen: { bis: number; namen: Promise<Array<{ namen: string[] }>> } | null = null;
 
   /**
-   * Der Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile (#1712) – für Pakete mit Vektoren, über
-   * `GET /dokumente/{id}/volltext?fuer=vektor` und `dms:vektor` mit `art: dokument`.
+   * Der Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile (#1712) und ohne Beiblätter wie AGB (#2231) – für
+   * Pakete mit Vektoren, über `GET /dokumente/{id}/volltext?fuer=vektor` und `dms:vektor` mit `art: dokument`.
    */
   async textOhneKopf(text: string): Promise<string> {
     if (!this.eigeneNamen || this.eigeneNamen.bis < Date.now())
       this.eigeneNamen = { bis: Date.now() + 60_000, namen: this.eigeneLage().then((l) => l.angaben.map((e) => ({ namen: e.namen }))) };
-    return textOhneKopf(text, await this.eigeneNamen.namen);
+    return textOhneKopf(ohneBeiblaetter(text, beiblaetter(text)), await this.eigeneNamen.namen);
   }
 
   /**

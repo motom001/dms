@@ -1,8 +1,12 @@
 /**
- * Bildschirmfotos für den Paketkatalog: je Vorlagen-Paket mit Beispielen zwei Bilder, automatisch aus seinen
- * Beispiel-Mappen – die Liste des ersten Mappentyps mit Beispielen und eine Beispiel-Mappe darin.
+ * Bildschirmfotos für den Paketkatalog: je Paket mit Mappentypen zwei Bilder – die Liste des ersten Mappentyps, zu dem
+ * es Mappen gibt, und eine Mappe darin. Die Daten kommen aus dem Demo-Satz in motom001/dms-grundlagen (dms-registry
+ * #328): je Paket die Persona, zu der es passt (PERSONA). Die Personas werden nacheinander geladen und wieder entfernt,
+ * damit in jedem Bild nur eine Ablage steht. Ein Paket, zu dem der Demo-Satz nichts hat, nimmt seine eigenen
+ * Beispiel-Mappen, wenn es welche mitbringt.
  *
  *   ABLAGO_URL=http://localhost:3000 ABLAGO_KATALOG=<Ordner mit katalog.json und archive/> \
+ *     ABLAGO_DEMODATEN=<Ordner mit den ZIPs der Personas, z. B. lena.zip> \
  *     node docs/handbuch/screenshots/pakete-aufnehmen.mjs <zielordner>
  *
  * Erwartet ein frisch gestartetes Ablago mit Datenbank-Anbindung (ABLAGO_DB_PASSWORT), aber ohne Einrichtung. Die Pakete
@@ -25,9 +29,31 @@ const HOEHE = 1024;
 const SCHAERFE = 1.25;
 const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
 const KATALOG = process.env.ABLAGO_KATALOG;
+const DEMODATEN = process.env.ABLAGO_DEMODATEN;
 const ZIEL = process.argv[2] ?? 'bilder/pakete';
 // Persona und Beispiel-Domain wie im Handbuch.
 const ADMIN = { email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'handbuch-passwort-1' };
+
+/** Wessen Ablage ein Paket zeigt. Andere Pakete nehmen die erste Persona, die etwas dazu hat. */
+const PERSONA = {
+  aemter: 'lena',
+  auskunft: 'brandt',
+  basis: 'lena',
+  compliance: 'brandt',
+  fahrzeuge: 'markus',
+  finanzen: 'lena',
+  gesundheit: 'petra',
+  haus: 'markus',
+  haushalt: 'lena',
+  kontierung: 'brandt',
+  nachlass: 'petra',
+  rechnung_bestellung: 'katrin',
+  verfuegungen: 'petra',
+  vermietung: 'oezdemir',
+  vertraege: 'lena',
+  vollmachten: 'petra',
+};
+const PERSONAS = ['lena', 'petra', 'markus', 'katrin', 'oezdemir', 'brandt', 'jonas'];
 
 let cookie = '';
 async function api(methode, pfad, body, roh) {
@@ -94,15 +120,22 @@ async function einrichten() {
   await api('POST', '/api/konto/anmelden', { email: ADMIN.email, passwort: ADMIN.passwort });
   // Die Werkbank braucht den Verwaltungsmodus (#819); direkt nach der Anmeldung ohne erneute Abfrage.
   await api('POST', '/api/konto/verwaltung', {});
+  // Einrichtung abschließen – sonst steht der Assistent vor jeder Seite („Einrichtung unterbrochen“, #2276).
+  // Das geht erst, wenn das Notfallblatt geladen ist.
+  await api('POST', '/api/werkbank/tresor/erzeugen');
+  const blatt = await fetch(`${BASIS}/api/werkbank/notfallblatt`, { headers: { 'x-dms': '1', cookie } });
+  await blatt.arrayBuffer();
+  if (!blatt.ok) throw new Error(`Notfallblatt: ${blatt.status}`);
+  await api('POST', '/api/werkbank/einrichtung/schritt', { schritt: 'fertig' });
 }
 
-/** Vorlagen-Pakete mit Beispielen und alles, was sie brauchen – je Paket die aktuelle Version aus dem Katalog. */
+/** Pakete mit Mappentypen und alles, was sie brauchen – je Paket die aktuelle Version aus dem Katalog. */
 function auswahl(katalog) {
   const nachId = new Map(katalog.pakete.map((p) => [p.id, p]));
   const aktuell = (p) => p.versionen.find((v) => v.version === p.aktuell) ?? p.versionen[0];
   const mitBildern = katalog.pakete.filter((p) => {
     const v = aktuell(p);
-    return !v.code && (v.inhalt?.mappentypen?.length ?? 0) > 0 && (v.inhalt?.beispiele ?? 0) > 0;
+    return (v.inhalt?.mappentypen?.length ?? 0) > 0;
   });
   const alle = new Map();
   const nimm = (id) => {
@@ -123,6 +156,8 @@ function auswahl(katalog) {
     for (const d of Object.keys(v.abhaengigkeiten ?? {})) nimm(d);
   };
   for (const p of mitBildern) nimm(p.id);
+  // Liest Mails und Office-Dateien des Demo-Satzes; fehlt es, sucht Ablago es beim Laden im Internet.
+  if (nachId.has('office_email')) nimm('office_email');
   return { alle: [...alle.values()], mitBildern: mitBildern.map((p) => p.id) };
 }
 
@@ -166,7 +201,7 @@ async function sammeldatei(pakete, gewaehlt) {
   return daten;
 }
 
-async function installieren(pakete, gewaehlt) {
+async function installieren(pakete, gewaehlt, mitBeispielen) {
   const r = await api('POST', '/api/werkbank/pakete/hochladen', await sammeldatei(pakete, gewaehlt), true);
   if (!r.sammeldatei) throw new Error('Ablago hat die Sammeldatei nicht als solche erkannt');
   const pruefung = r.sammeldatei.datei.pruefung;
@@ -177,7 +212,7 @@ async function installieren(pakete, gewaehlt) {
   const ids = plan.pakete.map((p) => p.id);
   const erg = await api('POST', '/api/werkbank/pakete/ablauf/installieren', {
     uploads,
-    beispiele: ids,
+    beispiele: ids.filter((id) => mitBeispielen.includes(id)),
     bestaetigt: true,
     rechteStand: plan.rechte?.stand,
     spaeter: ids,
@@ -190,17 +225,31 @@ async function installieren(pakete, gewaehlt) {
   return new Set((erg.installiert ?? []).map((p) => p.id));
 }
 
+/** Eine Persona laden: die ZIP hochladen wie „ohne Internet“ – die Pakete sind schon da, es kommt keins mit. */
+async function lade(persona) {
+  const zip = await readFile(join(DEMODATEN, `${persona}.zip`));
+  const { ergebnis } = await api('POST', '/api/werkbank/demodaten/datei?rechteStand=', zip, true);
+  console.log(`${persona}: ${ergebnis.mappen} Mappen, ${ergebnis.post} Post`);
+  for (const h of ergebnis.hinweise) console.log(`  ${h}`);
+}
+
 async function main() {
   if (!KATALOG) throw new Error('ABLAGO_KATALOG fehlt (Ordner mit katalog.json und archive/)');
+  if (!DEMODATEN) throw new Error('ABLAGO_DEMODATEN fehlt (Ordner mit den ZIPs der Personas)');
   await mkdir(ZIEL, { recursive: true });
   const katalog = JSON.parse(await readFile(join(KATALOG, 'katalog.json'), 'utf8'));
   const { alle, mitBildern } = auswahl(katalog);
-  console.log(`${mitBildern.length} Pakete mit Beispielen, ${alle.length} Pakete zu installieren`);
+  console.log(`${mitBildern.length} Pakete mit Mappentypen, ${alle.length} Pakete zu installieren`);
 
   await warteAufServer();
   await einrichten();
+  // Eigene Beispiele nur von Paketen ohne feste Persona – sie bleiben während aller Personas in der Ablage.
+  const installiert = await installieren(
+    alle,
+    mitBildern,
+    mitBildern.filter((id) => !PERSONA[id]),
+  );
   // Rundgänge beim ersten Besuch lägen sonst über jedem Bild – auch die der Pakete.
-  const installiert = await installieren(alle, mitBildern);
   const entdecken = await api('GET', '/api/entdecken').catch(() => null);
   const rundgaenge = new Set(['ablago', 'werkbank', 'mappe', 'konto']);
   for (const r of entdecken?.rundgaenge ?? []) if (r?.schluessel) rundgaenge.add(r.schluessel);
@@ -233,16 +282,22 @@ async function main() {
   };
 
   const index = { erstellt: new Date().toISOString(), breite: BREITE, hoehe: HOEHE, schaerfe: SCHAERFE, pakete: {} };
-  for (const id of mitBildern) {
-    if (!installiert.has(id)) continue;
+  // Was Pakete mit fester Persona schon mitbringen (z. B. Vertragsarten), ist kein gutes Bild – es zählt nur der Demo-Satz.
+  const vorher = new Set();
+  for (const t of typen) {
+    if (!PERSONA[t.schluessel?.split(':')[0]]) continue;
+    for (const m of await api('GET', `/api/mappen?typ=${encodeURIComponent(t.id)}`)) vorher.add(m.id);
+  }
+
+  /** Zwei Bilder eines Pakets; false, wenn gerade keine Mappe seiner Typen da ist. */
+  const nimmAuf = async (id) => {
     const p = alle.find((x) => x.id === id);
-    // Mappentypen in der Reihenfolge des Pakets; der erste mit einer Beispiel-Mappe kommt ins Bild.
+    // Mappentypen in der Reihenfolge des Pakets; der erste, zu dem es Mappen gibt, kommt ins Bild.
     const kandidaten = (p.inhalt.mappentypen ?? []).map((m) => typen.find((t) => t.schluessel === `${id}:${m.schluessel}`)).filter(Boolean);
-    let fertig = false;
     for (const t of kandidaten) {
-      // Die Beispiel-Mappen dieses Typs; die mit den meisten Werten zeigt am meisten.
-      const mappen = await api('GET', `/api/mappen?typ=${encodeURIComponent(t.id)}`);
-      if (!Array.isArray(mappen) || mappen.length === 0) continue;
+      // Die Mappe mit den meisten Werten zeigt am meisten.
+      const mappen = (await api('GET', `/api/mappen?typ=${encodeURIComponent(t.id)}`)).filter((m) => !vorher.has(m.id));
+      if (!mappen.length) continue;
       const werte = (m) => Object.values(m.werte ?? {}).filter((x) => x !== null && x !== '' && !(Array.isArray(x) && !x.length)).length;
       const mappe = [...mappen].sort((a, b) => werte(b) - werte(a))[0];
       await geheZu(`/ablage/${t.id}`);
@@ -251,11 +306,19 @@ async function main() {
       await s.screenshot({ path: join(ZIEL, `${id}.png`) });
       index.pakete[id] = { version: p.version, mappentyp: t.name, bilder: [`${id}.png`, `${id}-liste.png`] };
       console.log(`  ${id} ${p.version}: ${t.name}`);
-      fertig = true;
-      break;
+      return true;
     }
-    if (!fertig) console.log(`::warning title=Paketbilder::${id}: keine Beispiel-Mappe gefunden`);
+    return false;
+  };
+  const offen = new Set(mitBildern.filter((id) => installiert.has(id)));
+  for (const persona of PERSONAS) {
+    const dran = [...offen].filter((id) => (PERSONA[id] ?? persona) === persona);
+    if (!dran.length) continue;
+    await lade(persona);
+    for (const id of dran) if (await nimmAuf(id)) offen.delete(id);
+    await api('DELETE', '/api/werkbank/demodaten');
   }
+  for (const id of offen) console.log(`::warning title=Paketbilder::${id}: keine Mappe im Demo-Satz und keine eigenen Beispiele`);
   await browser.close();
   await writeFile(join(ZIEL, 'index.json'), JSON.stringify(index, null, 2) + '\n');
   console.log(`${Object.keys(index.pakete).length} von ${mitBildern.length} Paketen mit Bildern`);

@@ -73,6 +73,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Namensregel | `namensregel`, `dokumentnameAus` | Naming rule |
 | Niederlassung | `basis:niederlassung` | Branch |
 | Notiz | `Notiz` | Note |
+| Nummern an diesem Ort | `archivnummern`, `format: nummernbereich` | Numbers at this location |
 | Nummernkreis | `Nummernkreis` | Number sequence |
 | Organisation | `basis:organisation` | Organisation |
 | Original-E-Mail | `Dokument.originalEmail` | Original email |

@@ -1464,6 +1464,7 @@
   "uebernehmen.sicher.aehnlich-sehr": "Sehr ähnlich zu {sehr} von {anzahl} ähnlichen abgelegten Mappen vom Typ „{typ}“.",
   "uebernehmen.sicher.aehnlich-entfernt": "Nur entfernt ähnlich zu {anzahl} abgelegten Mappen vom Typ „{typ}“.",
   "uebernehmen.sicher.ohne-beispiele": "Es gibt noch keine Mappe vom Typ „{typ}“ – deshalb höchstens „wahrscheinlich“.",
+  "uebernehmen.sicher.pflicht-fehlt": "Für das Pflichtfeld „{feld}“ steht nichts im Dokument – deshalb höchstens „wahrscheinlich“.",
   "uebernehmen.sicher.gesenkt": "Weil etwas dagegen spricht, ist Ablago hier vorsichtiger.",
   "uebernehmen.dorthin-legen": "Zu „{titel}“ legen",
   "uebernehmen.vorhanden-aufloesen": "Dokumente und Historie der Post wandern dorthin, die Post kommt in den Papierkorb.",
@@ -1895,5 +1896,10 @@
   "notfall.drucken": "Drucken",
   "notfall.schliessen": "Schließen",
   "notfall.verborgen_one": "Einen weiteren Eintrag darfst du nicht sehen.",
-  "notfall.verborgen_other": "{anzahl} weitere Einträge darfst du nicht sehen."
+  "notfall.verborgen_other": "{anzahl} weitere Einträge darfst du nicht sehen.",
+  "nummernbereich.keine": "Keine",
+  "nummernbereich.von": "Erste Nummer",
+  "nummernbereich.bis": "Letzte Nummer",
+  "nummernbereich.ganzer-kreis": "Alle Nummern dieses Nummernkreises liegen hier.",
+  "nummernbereich.naechste": "Nächste freie Nummer: {nummer}"
 }

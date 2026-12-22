@@ -163,6 +163,7 @@ export async function messeDokument(api, bau, satz, d, o) {
         weg: w.weg,
         stand: w.stand,
         paket: w.paket?.id,
+        ...(w.unfertig ? { unfertig: true } : {}),
         ...(w.verworfen ? { verworfen: w.verworfen } : {}),
       }));
     })

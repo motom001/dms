@@ -9,6 +9,7 @@ import type { DokumenteDienst, DokumentVersionen } from '../dokumente';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
 import { bereinigeWerte, type MappenEingaben, type MappenHistorie, type MappenTitel } from '../mappen';
+import { briefartVon, gemerkterAbsender } from '../../../shared/src/erkennung';
 import type { MappentypenDienst } from '../mappentypen';
 import { protokoll } from '../protokoll/protokoll';
 import { istUuid, type Repo } from '../repo';
@@ -294,7 +295,8 @@ export class PostDienst {
     const post = z ? await this.pruefeRecht(z, postId, 'U') : await this.repo.holeMappe(postId);
     if (!post) throw new Fachfehler(404, t('meldungen.dienst.diese-post-gibt-es'));
     // Absender (#2013) vor dem Zuordnen lesen: Wird die Post aufgelöst, ist ihre Erkennung danach weg.
-    const [typ, absender] = await Promise.all([this.repo.holeTyp(post.typId), this.absenderVon(postId)]);
+    const [typ, gemerkt] = await Promise.all([this.repo.holeTyp(post.typId), this.repo.erkennungLies(postId)]);
+    const absender = { mappeId: gemerkterAbsender(gemerkt?.ergebnis), briefart: briefartVon(gemerkt?.ergebnis) };
     if (typ?.system !== 'post') throw new Fachfehler(422, t('meldungen.dienst.zuordnen-geht-nur-mit'));
     const e = (eingabe ?? {}) as Record<string, unknown>;
     const zielId = text(e.ziel);
@@ -408,20 +410,18 @@ export class PostDienst {
    * übernommen wird, wird sie vorher zum eigenen Dokument der Post (wie „Zum eigenen Dokument machen“) und bleibt dort.
    * Die übrigen Anlagen rücken auf. Gibt zurück, ob sich etwas geändert hat.
    */
-  /** Eindeutig erkannter Absender der Post (#336); ohne Erkennung null. */
-  private async absenderVon(postId: string): Promise<string | null> {
-    const e = (await this.repo.erkennungLies(postId))?.ergebnis as { eindeutig?: unknown } | undefined;
-    return typeof e?.eindeutig === 'string' ? e.eindeutig : null;
-  }
-
   /**
-   * Wohin Post dieses Absenders ging (#2013) – für „Wohin gehört das?“ und die Zielvorschläge beim nächsten Brief. Ein
+   * Wohin Post dieses Absenders ging (#2013), mit der Art des Briefs – für „Wohin gehört das?“ und die Zielvorschläge beim nächsten. Ein
    * Fehler hier hält das Zuordnen nicht auf.
    */
-  private async merkeAbsenderZiel(absender: string | null, postId: string, zielId: string): Promise<void> {
-    if (!absender) return;
+  private async merkeAbsenderZiel(
+    absender: { mappeId: string | null; briefart: string | null },
+    postId: string,
+    zielId: string,
+  ): Promise<void> {
+    if (!absender.mappeId) return;
     await this.repo
-      .merkeAbsenderZiel(absender, postId, zielId)
+      .merkeAbsenderZiel(absender.mappeId, postId, zielId, absender.briefart)
       .catch((x: Error) =>
         protokoll.modul('ablage').warn('Absender und Zielmappe nicht gemerkt', { post: postId, fehler: x.message.slice(0, 200) }),
       );
@@ -585,7 +585,7 @@ export class PostDienst {
             aufgabe: null,
           },
         },
-        gespeichert.eindeutig,
+        gemerkterAbsender(gespeichert),
       );
       return ziel;
     });
@@ -654,7 +654,7 @@ export class PostDienst {
             aufgabe: aufgabe.id,
           },
         },
-        e.eindeutig,
+        gemerkterAbsender(e),
       );
     });
     log.info('Post automatisch zugeordnet', { post: post.id, ziel: ziel.id, empfaenger, dokumente: dokumente.length });
@@ -724,7 +724,7 @@ export class PostDienst {
       await this.repo.erkennungSchreibe(
         post.id,
         { ...gespeichert, auto: { ...auto, rueckgaengig: { zeit: new Date().toISOString(), von: ich.id } } },
-        gespeichert.eindeutig,
+        gemerkterAbsender(gespeichert),
       );
       await this.postAufgaben(post.id, ich.id);
     });

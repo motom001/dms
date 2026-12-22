@@ -5,6 +5,7 @@
  */
 import { mappenPdfZeichnen } from '../pdf/export';
 import { aufkleberbogenPdf } from '../pdf/aufkleber';
+import { druckvorlagePdf } from '../pdf/druckvorlage';
 import { notfallblattPdf } from '../pdf/notfallblatt';
 import { liesPdfA, textebeneWoerter } from '../pdf/archiv';
 import { bereinigePdf } from '../pdf/anzeige';
@@ -82,6 +83,7 @@ export const VORGAENGE = {
   textdokumentPdf,
   mappenPdfZeichnen,
   aufkleberbogenPdf,
+  druckvorlagePdf,
   notfallblattPdf,
   briefPdf,
   liesPdfA,

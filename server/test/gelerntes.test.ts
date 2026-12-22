@@ -93,7 +93,7 @@ async function aufbau() {
   const A = await d.rechtepruefung.zugriff({ id: lena.id, rolle: 'admin' });
   const werke = await d.mappen.legeMappeAn({ typId: firma.id, werte: { name: 'Stadtwerke Beispielstadt' } }, lena.id);
   /** Neue Post dieses Absenders mit einem Brief. */
-  const post = async (inhalt: string) => {
+  const post = async (inhalt: string, briefart?: string) => {
     const p = await d.post.legePostAn({ betreff: 'Brief' }, { id: lena.id, name: 'Lena Muster' });
     const dok = (
       await d.dokumente.ladeHoch(
@@ -104,7 +104,7 @@ async function aufbau() {
       )
     ).dokument;
     await d.volltexte.schreibeVolltext(dok.id, { text: inhalt }, { id: lena.id, herkunft: 'Test', paket: false });
-    await d.kern.repo.erkennungSchreibe(p.id, { eindeutig: werke.id }, werke.id);
+    await d.kern.repo.erkennungSchreibe(p.id, { eindeutig: werke.id, briefart }, werke.id);
     return { post: p, dok: dok.id };
   };
   /** Wie die Oberfläche: neue Mappe anlegen, Post zuordnen und auflösen, dabei lernen. */
@@ -149,6 +149,28 @@ describe('Gelerntes im Kern (#1681)', () => {
     // Nur Kennwort, kein Wert aus dem Dokument im Gelernten. Die ganzen Werte, denn „8800“ allein steckt auch mal
     // in einer zufälligen UUID.
     assert.doesNotMatch(JSON.stringify(await x.d.erkennung.gelerntes.alle()), /8800-(123|456)/);
+  });
+
+  it('gilt nur für dieselbe Art Brief (#2013); ohne bekannte Art allein nie „sicher“, wenn der Text anders aussieht', async () => {
+    const x = await aufbau();
+    const lernen = { vorgeschlagen: { typId: x.rechnung.id, sicherheit: 0.4 }, felder: [], bestaetigt: [] };
+    const beleg = async (art?: string) => {
+      const p = await x.post(BRIEF('9'), art);
+      const k = await x.d.erkennung.klassifizierung.klassifiziere({ dokumente: [p.dok] }, x.A);
+      return k.typen.find((t) => t.typId === x.abschlag.id)?.belege.find((y) => y.weg === 'gelernt')?.sicherheit;
+    };
+    // Aus einem Brief, dessen Text für keinen Typ sprach (wie Gelerntes von früher).
+    await x.zuordnen(await x.post(BRIEF('1')), x.abschlag.id, {}, lernen);
+    assert.equal(await beleg(), 0.8);
+    assert.equal(await beleg(x.abschlag.id), 0.8);
+    assert.equal(await beleg(x.rechnung.id), 0.4, 'sieht nach Rechnung aus: nur halb');
+    // Aus einem Brief, der nach Rechnung aussah: gilt für genau solche Briefe voll.
+    await x.zuordnen(await x.post(BRIEF('1'), x.rechnung.id), x.abschlag.id, {}, lernen);
+    assert.equal(await beleg(x.rechnung.id), 0.8);
+    assert.equal((await x.d.erkennung.gelerntes.alle()).filter((g) => g.art === 'typ').length, 2);
+    // Eine andere Art Brief lehnt es weder ab, noch zählt es dort.
+    await x.zuordnen(await x.post(BRIEF('1'), x.werke.typId), x.rechnung.id, { nr: 'R-9' }, lernen);
+    assert.equal(await beleg(x.rechnung.id), 0.8);
   });
 
   it('verlernt von selbst nach zwei Ablehnungen in Folge; Übersicht, Löschen und „Alles vergessen“', async () => {

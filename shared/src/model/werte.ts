@@ -13,6 +13,7 @@ import type { Feld } from './felder';
 import { optionText } from '../beschriftung';
 import { alsText } from '../markdown';
 import { ibanGruppen } from '../feldformate';
+import { nummernbereichText } from '../nummernbereich';
 import { telefonanzeige } from '../telefon-anzeige';
 import { genauText, ohneTag } from '../monatsdatum';
 
@@ -339,6 +340,7 @@ export function formatiere(
     // bleibt die Eingabe – eine nicht erkannte Nummer erscheint, wie sie eingegeben ist.
     case 'text':
       if (f.format === 'telefon' && typeof v === 'string') return telefonanzeige().anzeige(v).text;
+      if (f.format === 'nummernbereich' && typeof v === 'string') return nummernbereichText(v);
       return f.format === 'iban' && typeof v === 'string' && /^[A-Za-z]{2}\d{2}[A-Za-z0-9 ]+$/.test(v.trim()) ? ibanGruppen(v) : String(v);
     default:
       return String(v);

@@ -39,6 +39,7 @@ import {
   schemaFuer,
   findeAngaben,
   ENGINE_EINGEBAUT,
+  pruefeAntwort,
   pruefeVorschlaege,
   vorschlaegeAus,
   type Vorschlag,
@@ -61,6 +62,7 @@ import { ohneRueckfrageJeTyp, type OhneRueckfrage } from '../../../shared/src/oh
 import { liesSelbsttest, SELBSTTEST_EINSTELLUNG } from '../../../shared/src/selbsttest';
 import { stammdatenFuerZiel, stammdatenHinweise } from './stammdaten';
 import { pruefeZaehlerstaende } from './zaehlerstand';
+import { ablageortVorschlaege } from '../mappen';
 
 export { sichereZuordnung, type PostErkennung } from './erkennung-hilfen';
 
@@ -337,6 +339,29 @@ export class Erkennung extends ErkennungPost {
     return schemaFuer(typ, this.erlaubteFelder(typ));
   }
 
+  /** Vorberechnete Vorschläge (#1567) mit frischem Ablageort (#2283) – das Gespeicherte bleibt, wie es ist. */
+  async mitAblageort(typId: string, v: TypVorschlaege, eingabe: unknown, z?: Zugriff): Promise<TypVorschlaege> {
+    const typ = z ? z.typen.get(typId) : await this.repo().holeTyp(typId);
+    if (!typ) return v;
+    const r = { ...v, vorschlaege: { ...v.vorschlaege }, bezuege: { ...v.bezuege }, neu: { ...v.neu } };
+    await this.ergaenzeAblageort(typ, r, { dokumente: (eingabe as { dokumente?: unknown } | null)?.dokumente, z });
+    return r;
+  }
+
+  /** Vorschlag für „Verbleib Original“ (#2283); ein Fehler kostet nur diesen Vorschlag. */
+  private async ergaenzeAblageort(
+    typ: Mappentyp,
+    v: Pick<TypVorschlaege, 'vorschlaege' | 'bezuege' | 'neu' | 'ablageort'>,
+    x: { dokumente: unknown; mappe?: Mappe; z?: Zugriff },
+  ): Promise<void> {
+    const dokumente = (Array.isArray(x.dokumente) ? x.dokumente : []).filter((y): y is string => typeof y === 'string').slice(0, 10);
+    await ablageortVorschlaege({ repo: this.repo(), rechte: this.d.rechtepruefung, kern: this.d.kern }, typ, v, {
+      ...x,
+      dokumente,
+      erlaubt: this.erlaubteFelder(typ, x.mappe),
+    }).catch(leise('Ablageort vorschlagen', 'ablage'));
+  }
+
   /**
    * „Aus Dokument ausfüllen“ (#391, Stufe 1): eingebaute Erkennung gegen die Felder des Typs. Text aus `text`
    * (z. B. von Fotos, die gerade gelesen wurden) und den Volltexten der Dokumente `dokumente` (muss man lesen
@@ -403,6 +428,9 @@ export class Erkennung extends ErkennungPost {
     let hinweis: string | undefined;
     let ausPaket: Record<string, unknown> | null = null;
     let gekuerzt = false;
+    let verworfenPaket: ReturnType<typeof pruefeVorschlaege>['verworfen'] = [];
+    // Gleichbedeutende Wörter (#1657): „Rechnung“ und „Beleg“ – weitere Wörter, hinter denen eine Nummer steht.
+    const gruppen = await this.d.suche.gleichbedeutendeWoerter().catch(() => []);
     const wahl = text.trim() && !zusatz?.eingebaut ? await this.wahlFuer(typ.id) : { engine: ENGINE_EINGEBAUT, abfluss: false };
     const netzSparen = (id: string) => !!zusatz?.ohneNetz && !!this.anbieter?.pakete().find((x) => x.id === id)?.netz;
     if (wahl.engine !== ENGINE_EINGEBAUT && !netzSparen(wahl.engine)) {
@@ -420,7 +448,11 @@ export class Erkennung extends ErkennungPost {
           const r = await this.perPaket(p, typ, text, dokIds, erlaubt);
           // Geantwortet, aber nichts, was die Prüfung übersteht (#564): wie bei einem Fehler die eingebaute Erkennung.
           if (r.ohneFelder || Object.keys(pruefeVorschlaege(typ, r.vorschlaege, erlaubt).vorschlaege).length) {
-            ausPaket = ohneFremdeFundstellen(r.vorschlaege, text, typ.name, p.id);
+            // Dieselbe Plausibilität wie in der eingebauten Erkennung (#1693): Prüfziffer, Datum, netto + Steuer = brutto …
+            const antwort = pruefeVorschlaege(typ, ohneFremdeFundstellen(r.vorschlaege, text, typ.name, p.id), erlaubt);
+            verworfenPaket = antwort.verworfen;
+            pruefeAntwort(typ, antwort.vorschlaege, text, angaben, { gruppen });
+            ausPaket = { ...antwort.vorschlaege };
             gekuerzt = r.gekuerzt;
             engine = { art: 'paket', id: p.id, name: p.name };
           } else {
@@ -437,14 +469,12 @@ export class Erkennung extends ErkennungPost {
         }
       }
     }
-    // Gleichbedeutende Wörter (#1657): „Rechnung“ und „Beleg“ – weitere Wörter, hinter denen eine Nummer steht.
-    const gruppen = ausPaket ? [] : await this.d.suche.gleichbedeutendeWoerter().catch(() => []);
     // Beiblätter (#2188): ohne sie gerechnet mit denselben Angaben-Optionen (Geburtstage, #1890).
     const roh: Record<string, unknown> =
       ausPaket ?? vorschlaegeAus(typ, text, angaben, { gruppen, angaben: (x) => findeAngaben(x, { keineDaten: eigen.geburtstage }) });
-    // Hinweise am Vorschlag kommen nur aus dem Kern (eingebaute Erkennung, E-Rechnung, Verweise) – nie aus einem Paket.
+    // Hinweise am Vorschlag kommen nur aus dem Kern (eingebaute Erkennung, Plausibilität, E-Rechnung, Verweise) – nie aus einem Paket.
     const hinweise = new Map<string, string>();
-    if (!ausPaket) for (const [k, v] of Object.entries(roh)) if ((v as Vorschlag).hinweis) hinweise.set(k, (v as Vorschlag).hinweis!);
+    for (const [k, v] of Object.entries(roh)) if ((v as Vorschlag).hinweis) hinweise.set(k, (v as Vorschlag).hinweis!);
     // E-Rechnung (#1043): Ihre Werte stehen exakt in den Daten und gehen vor – geprüft wird danach wie bei allen.
     const ausER = er ? vorschlaegeAusERechnung(typ, er) : {};
     for (const [k, v] of Object.entries(ausER)) {
@@ -512,7 +542,8 @@ export class Erkennung extends ErkennungPost {
     // Exakt gelesen (#1567): E-Rechnung und Codes – keine Deutung. Alles andere ist ein Vorschlag.
     const exakt = new Set([...Object.keys(ausER), ...ausGiro, ...Object.keys(roh).filter((k) => roh[k] !== vorCodes[k])]);
     // Jede Antwort – eingebaut oder vom Paket – geht durch die Prüfung gegen die Feldtypen; verworfen wird mit Grund protokolliert (ohne Werte).
-    const { vorschlaege, verworfen } = pruefeVorschlaege(typ, roh, erlaubt);
+    const { vorschlaege, verworfen: verworfenZuletzt } = pruefeVorschlaege(typ, roh, erlaubt);
+    const verworfen = [...verworfenPaket, ...verworfenZuletzt];
     for (const [k, v] of Object.entries(vorschlaege)) {
       const h = hinweise.get(k);
       if (h) v.hinweis = h;
@@ -556,6 +587,9 @@ export class Erkennung extends ErkennungPost {
     });
     // Standard (#1903): etwa das Standardkonto für Überweisungen – nur, wenn sonst nichts dasteht.
     await this.standardVorschlaege(typ, { vorschlaege, bezuege }, { text, a: angaben, eigen, abgleich: abgl, erlaubt, mappe, z });
+    // Verbleib Original (#2283): der Ablageort zur Archivnummer, sonst wo Unterlagen dieses Absenders oder Typs zuletzt lagen.
+    const ort: Pick<TypVorschlaege, 'vorschlaege' | 'bezuege' | 'neu' | 'ablageort'> = { vorschlaege, bezuege, neu };
+    await this.ergaenzeAblageort(typ, ort, { dokumente: e.dokumente, mappe, z });
     if (verworfen.length)
       log.warn('Vorschläge der Erkennung verworfen', {
         typ: typ.name,
@@ -588,6 +622,7 @@ export class Erkennung extends ErkennungPost {
       zeichen: text.length,
       engine,
       ...(hinweis ? { hinweis } : {}),
+      ...(ort.ablageort ? { ablageort: ort.ablageort } : {}),
       ...(gekuerzt ? { gekuerzt: true as const } : {}),
       ...(er
         ? {
