@@ -129,11 +129,13 @@ function knopfWaechter() {
   const text = (el) => (el.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
   const pruefe = () => {
     const funde = [];
+    // Der gezeichnete Bereich, nicht die Adresse: Beim Wechsel aus der Ablage ändert sich zuerst die Adresse, und auf einer
+    // langsamen Maschine steht „+ Neu“ aus der Kopfzeile der Ablage dann noch kurz da.
+    const werkbank = !!document.querySelector('nav.bereiche a.an[href^="/werkbank"]');
     for (const el of document.querySelectorAll('[data-knopf="anlegen"]')) {
       if (sichtbar(el) && !text(el).startsWith('+')) funde.push(['anlegen-ohne-plus', el]);
       // #1296: In der Werkbank nennt jeder Anlegen-Knopf den Gegenstand („+ Mappentyp“), nie nur „+ Neu“.
-      else if (sichtbar(el) && location.pathname.startsWith('/werkbank') && /^\+ (Neu|New)/.test(text(el)))
-        funde.push(['anlegen-ohne-gegenstand', el]);
+      else if (sichtbar(el) && werkbank && /^\+ (Neu|New)/.test(text(el))) funde.push(['anlegen-ohne-gegenstand', el]);
     }
     for (const el of document.querySelectorAll('[data-knopf="gefahr"]')) {
       const gesperrt = el.disabled || el.getAttribute('aria-disabled') === 'true';
