@@ -94,7 +94,7 @@ test('Nachfrage nennt die erste Version nach dem Merge, deren Notiz das Issue ne
   ];
   const { text } = await lauf('fragen', { closer, releases });
   assert.ok(text.startsWith('Hallo @melder,'));
-  assert.ok(text.includes('[1.2.1](https://github.com/o/r/releases/tag/v1.2.1)'));
+  assert.match(text, /\[1\.2\.1\]\(https:\/\/github\.com\/o\/r\/releases\/tag\/v1\.2\.1\)/);
   for (const ohne of [{ closer, releases: releases.slice(2) }, { releases }])
     assert.match((await lauf('fragen', ohne)).text, /in der neuen Version/);
 });
@@ -109,7 +109,7 @@ test('1 und 2 schließen, 3 geht zurück', async () => {
   assert.deepEqual(eins.rest, ZU);
   const zwei = await lauf('antwort', { kommentare: [kommentar('2')] });
   assert.deepEqual(zwei.rest, ZU);
-  assert.ok(zwei.text.includes('https://github.com/o/r/issues/new/choose'));
+  assert.match(zwei.text, /\]\(https:\/\/github\.com\/o\/r\/issues\/new\/choose\)/);
   const drei = await lauf('antwort', { kommentare: [kommentar('1', 1.5), kommentar('3')] });
   assert.deepEqual(drei.rest, ['DELETE labels/abnahme: angefragt', 'PATCH {"status":"Backlog"}']);
 });
