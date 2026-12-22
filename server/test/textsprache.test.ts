@@ -9,9 +9,11 @@ import { erkenneSprache, schriftVon, spracheAusInfo, spracheZuInfo, sprachvorsch
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
+import type { Repo } from '../src/repo';
 import { speicherRepo } from '../src/repo/speicher';
 import { Texterkennung, type Engine } from '../src/volltext/texterkennung';
 import { dreheGraubild, lesePgm, schreibePgm } from '../src/dateien/graubild';
+import { eigeneDatenbank } from './hilfe-db';
 import { pdfMitText } from './hilfen';
 import { PAKET_TEXT } from '../../shared/src/pakete';
 
@@ -49,6 +51,27 @@ describe('Spracherkennung (#395)', () => {
     assert.equal(erkenneSprache('Rechnung'), null);
     assert.equal(erkenneSprache('Pos 1 Druckerpapier 9,99 Pos 2 Toner 49,00 Summe 58,99 MwSt 19 % Gesamt 70,20'), null);
     assert.equal(schriftVon('ab'), null);
+  });
+
+  it('Reste vom Scanrand sind keine Sprache (#2346)', () => {
+    const rand = (n: number) => Array.from({ length: n }, (_, i) => ['o', 'O a', 'i', 'o', 'e', 'w', 'do', 'as'][i % 8]).join('\n');
+    const tabelle = 'Pos 1 Druckerpapier 9,99 Pos 2 Toner 49,00 Summe 58,99 MwSt 19 % Gesamt 70,20 Rechnungsnummer 12 Lieferdatum 3. Mai';
+    for (const n of [5, 10, 40, 200]) {
+      assert.equal(erkenneSprache(`${rand(n)}\n${tabelle}`), null, `Tabelle mit ${n} Resten`);
+      assert.equal(erkenneSprache(`${rand(n)}\n${BEISPIELE.deu}\n${rand(n)}`)?.sprache, 'deu', `Brief mit ${n} Resten`);
+    }
+    // Auch in einer Zeile mit richtigen Wörtern belegen einzelne Buchstaben keine Sprache.
+    assert.equal(erkenneSprache(`${tabelle} o a o e o i o a w z i`), null);
+  });
+
+  it('erkennt Portugiesisch, Italienisch und Polnisch mit ihren kurzen Wörtern weiter (#2346)', () => {
+    const por =
+      'Prezado cliente, enviamos em anexo a fatura do mês de outubro. O valor deve ser pago até o dia 15 de novembro. Se você tiver dúvidas, entre em contato com a nossa equipe.';
+    const ita =
+      'Gentile cliente, in allegato trova la fattura del mese di ottobre. Il pagamento è dovuto entro 14 giorni. Per domande non esiti a contattare il nostro ufficio.';
+    assert.equal(erkenneSprache(por)?.sprache, 'por');
+    assert.equal(erkenneSprache(ita)?.sprache, 'ita');
+    assert.equal(erkenneSprache(BEISPIELE.pol)?.sprache, 'pol');
   });
 
   it('kennzeichnet die Sprache im Hinweis und liest sie wieder aus', () => {
@@ -127,6 +150,51 @@ describe('Einstellung und Werkbank (#395)', () => {
     assert.equal(spracheAusInfo(doc.ocr!.info)?.sprache, 'tur');
     assert.match(doc.ocr!.info!, / · Sprache: tur \(\d+ %\)$/);
     assert.deepEqual(await repo.ocrSprachen(), { tur: 1 });
+  });
+});
+
+/** Bestand mit falsch erkannten Sprachen (#2346): Liste je Sprache und einmalige Prüfung nach dem Update. */
+async function pruefeBestand(repo: Repo) {
+  const d = new Dienst(repo, speicherDateien(), { einstellungen: speicherEinstellungen() });
+  const typ = await d.mappentypen.legeTypAn({
+    name: 'Beleg',
+    felder: [{ key: 'nr', label: 'Nr', typ: 'text', pflicht: true }],
+    register: [
+      { key: 'allgemein', name: 'Allgemein', art: 'felder', felder: ['nr'] },
+      { key: 'dokumente', name: 'Dokumente', art: 'dokumente' },
+    ],
+  });
+  const m = await d.mappen.legeMappeAn({ typId: typ.id, werte: { nr: '1' } });
+  const lege = async (name: string, text: string, sprache: string, marke: string) => {
+    const { id } = (
+      await d.dokumente.ladeHoch(m.id, { register: 'dokumente', name: `${name}.pdf`, typ: 'application/pdf' }, pdfMitText([name]), null)
+    ).dokument;
+    await repo.ocrSetze(id, { stand: 'fertig', text, info: `Textebene des PDFs · Sprache: ${sprache}${marke}`, sprache });
+    return id;
+  };
+  const falsch = await lege('falsch', `o\nO\na\n${BEISPIELE.deu}`, 'por', ' (62 %)');
+  const richtig = await lege('richtig', BEISPIELE.fra, 'fra', ' (90 %)');
+  const vonHand = await lege('von-hand', BEISPIELE.deu, 'por', '');
+  const liste = async (sprache: string) =>
+    (await repo.ocrAuftraege({ stand: 'fertig', von: 0, anzahl: 10, sprache })).eintraege.map((e) => e.dokument.id).sort();
+  assert.deepEqual(await liste('por'), [falsch, vonHand].sort());
+  assert.equal(await d.volltexte.sprachenNachlauf(), 1);
+  assert.equal((await repo.holeDokument(falsch))!.sprache, 'deu');
+  assert.equal((await repo.holeDokument(richtig))!.sprache, 'fra');
+  assert.equal((await repo.holeDokument(vonHand))!.sprache, 'por', 'angegebene Sprache bleibt');
+  assert.deepEqual(await liste('por'), [vonHand]);
+  assert.deepEqual(await repo.ocrSprachen(), { deu: 1, fra: 1, por: 1 });
+  assert.equal(await d.volltexte.sprachenNachlauf(), null, 'nur einmal');
+}
+
+describe('Bestand mit falsch erkannter Sprache (#2346)', () => {
+  it('Dokumente je Sprache, einmalige Prüfung nach dem Update', () => pruefeBestand(speicherRepo()));
+  it('PostgreSQL', { skip: process.env.TEST_DATABASE_URL ? false : 'TEST_DATABASE_URL nicht gesetzt' }, async () => {
+    const { pgRepo } = await import('../src/repo/pg');
+    const haushalt = '00000000-0000-4000-8000-000000000001';
+    const { sql } = await eigeneDatenbank('textsprache');
+    await sql`INSERT INTO haushalte (id, name) VALUES (${haushalt}, 'Test') ON CONFLICT DO NOTHING`;
+    await pruefeBestand(pgRepo(sql, haushalt));
   });
 });
 

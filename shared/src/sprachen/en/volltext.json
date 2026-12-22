@@ -1,4 +1,7 @@
 {
+  "herkunft.scantext-schlecht": "scanner text is poor – with the package Text recognition Ablago reads it again",
+  "herkunft.scantext-neu": "scanner text was poor, recognised again",
+  "herkunft.scantext-bleibt": "recognised again, scanner text was better",
   "herkunft.pdf": "Text from the PDF",
   "herkunft.paket": "Text recognition by package {paket}",
   "herkunft.paket-ausgelesen": "Full text by package {paket}",
@@ -53,6 +56,8 @@
   "werkbank.sprachdaten.fehlt": "missing",
   "werkbank.sprachdaten.vorschlag_one": "{anzahl} document in {sprache} – the Text recognition package reads it better with “Text recognition – additional language {sprache}” ({paket}). Then “Recreate full text”.",
   "werkbank.sprachdaten.vorschlag_other": "{anzahl} documents in {sprache} – the Text recognition package reads them better with “Text recognition – additional language {sprache}” ({paket}). Then “Recreate full text”.",
+  "werkbank.sprachdokumente": "Documents in {sprache}",
+  "werkbank.sprachdokumente.hinweis": "Here you can see whether an additional language is worthwhile for these documents.",
   "werkbank.sprachdaten.paket": "Go to the additional language",
   "uebersicht.fehlt": "Text recognition is now a package.",
   "uebersicht.fehlt.text": "Scans and photos only get text again with the Text recognition package.",

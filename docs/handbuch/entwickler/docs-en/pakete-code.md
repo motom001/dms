@@ -120,7 +120,7 @@ Since 0.133.0 (#458) the core only reads the **text layer** of PDFs (poppler); a
 | `quelle` | `kern` (text layer; up to 0.133 also the built-in text recognition), `paket` (a package wrote the full text – which one is in `paket`), `api` (via `PUT /dokumente/{id}/volltext` by a user), `kopie` (taken over, e.g. when shrinking) |
 | `text` | `true` if there is significant text (at least 20 characters without whitespace), otherwise `false` |
 | `mime`, `seiten` | file type and page count (as far as known) |
-| `seitenOhneText` | only for mixed PDFs (text pages and scanned pages, `text: true`): the pages without a text layer (from 1). A text recognition only recognises these and appends its text to the existing one. |
+| `seitenOhneText` | only for mixed PDFs (text pages and scanned pages, `text: true`): the pages without a text layer (from 1), plus scanned pages whose scanner text is poor. A text recognition only recognises these and replaces them in the existing text (`seiten` from `GET /dokumente/{id}/volltext`); for poorly read pages Ablago keeps the better text. |
 | `neu` | `true` if someone has the full text **explicitly regenerated** (Workbench → Maintenance → Maintenance operations → *Regenerate full text → For all documents*, *Regenerate* on the document, *Restart* in the jobs). A text recognition then also re-recognises documents with text. |
 | `fassung`, `original` | Since 0.137.0: the document is a file the core doesn't read itself; it read its [converted version](#dateien-umwandeln). Then `fassung: true`, `mime` is the version's type (PDF, PNG or JPEG) and `original` the document's type (e.g. `image/tiff`). Pages (`/seiten/{nr}/scan`) come from the version – a text recognition needn't take anything further into account. |
 

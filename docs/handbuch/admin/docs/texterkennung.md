@@ -21,6 +21,16 @@ Das Paket **Texterkennung** (Tesseract als WebAssembly im [Paket-Läufer](pakete
 
 Ohne Paket bleiben Scans und Fotos ohne Text („wartet auf Texterkennung – kein Paket installiert“); PDFs mit Text sind trotzdem durchsuchbar.
 
+### Schlechter Text vom Scanner { #scannertext }
+
+Viele Scanner schreiben ihren eigenen Text ins PDF, und der ist oft schlecht: „lhre“ statt „Ihre“, zerrissene Wörter, Zeichensalat aus Rand und Strichcode. Ablago prüft deshalb bei gescannten Seiten – ein Bild über die ganze Seite mit Text darüber –, wie gut dieser Text ist. Ist er schlecht, liest das Paket Texterkennung **nur diese Seiten** neu, und **der bessere Text bleibt**. Unter *Über dieses Dokument* steht dann „Text vom Scanner war schlecht, neu erkannt“ oder „neu erkannt, Text vom Scanner war besser“.
+
+- PDFs aus Programmen und gut gelesene Scans behalten ihren Text.
+- Du musst nichts einstellen. Alles geschieht auf deinem Gerät, ohne Sprachmodell.
+- Was schon in **Neue Post** liegt, prüft Ablago einmal im Hintergrund. Einsortierte Dokumente bleiben, wie sie sind; einzelne liest *Neu erzeugen* am Dokument neu.
+- Beurteilt werden deutsche und englische Texte. In anderen Sprachen erkennt Ablago nur Zeichensalat.
+- Ohne das Paket bleibt der Text stehen, und am Dokument steht „Text vom Scanner schlecht“.
+
 **Wie schnell?** Das Paket ist etwas langsamer als die frühere eingebaute Texterkennung, weil es als WebAssembly abgeschottet läuft: Auf einem Rechner mit 2 Kernen (amd64) brauchte es für 10 gescannte Seiten etwa 31–35 Sekunden, die eingebaute dort 25–26 Sekunden; eine einzelne Seite dauert vom Hochladen bis zum Text etwa 4–6 Sekunden. Erkannt hat es dabei genauso gut. Lange Dokumente erkennt es abschnittsweise, die Zeitgrenze des Paket-Läufers greift nicht. Mehr Messwerte stehen im README des Pakets.
 
 ![Werkbank → Pakete → Text aus PDF und Texterkennung](bilder/werkbank-texterkennung.png)
@@ -73,7 +83,7 @@ Die Seite ist eine **Übersicht**; Einstellungen der Erkennung gibt es hier nich
 
 - **Texterkennung für Scans und Bilder:** welches Paket die Texterkennung übernimmt, mit Link zu seinen Einstellungen, und wie viele Dokumente gerade darauf warten. Fehlt das Paket, steht hier der Hinweis mit **Jetzt installieren**.
 - **Woher der Text kommt:** wie viele Dokumente ihren Text aus dem PDF haben, vom Paket, von der früheren eingebauten Texterkennung, ohne Text sind, auf die Texterkennung warten oder einen Fehler hatten.
-- **Erkannte Sprachen** mit dem Hinweis, wenn dem Paket Sprachdaten fehlen (siehe [Weitere Sprachen](#weitere-sprachen)).
+- **Erkannte Sprachen** mit ihren Dokumenten und dem Hinweis, wenn dem Paket Sprachdaten fehlen (siehe [Weitere Sprachen](#weitere-sprachen)).
 - **Warteschlange** und **Aufträge** (siehe unten).
 - Darunter **Suche: Tippfehler** – ähnliche Schreibweisen und wann „Meintest du …?“ kommt (siehe [Suche](suche.md#tippfehler-und-meintest-du)) – und der Weg zu den gleichbedeutenden Wörtern.
 
@@ -112,7 +122,7 @@ Im Paket **Texterkennung (Deutsch und Englisch)** stecken Deutsch, Englisch und 
 
 **Ob mehr Sprachen die Erkennung bremsen:** Welche Sprache eine Seite hat, erkennt das Paket am gelesenen Text anhand kurzer Wortlisten für alle oben genannten Sprachen – immer für alle, ob ihre Sprachdaten installiert sind oder nicht. Mehr Zusatzsprachen machen diese Erkennung also weder langsamer noch ungenauer. Eine Zusatzsprache kostet nur dort Zeit, wo sie gebraucht wird: Erkennt das Paket eine Seite als Französisch und ist Französisch installiert, liest es die Seite ein zweites Mal auf Französisch und nimmt die sicherere Lesung.
 
-Unter **Werkbank → Pakete → Text aus PDF und Texterkennung → Erkannte Sprachen** siehst du, wie viele Dokumente in welcher Sprache vorliegen und ob das Paket ihre Sprachdaten hat. Fehlen sie, macht die Seite einen Vorschlag, z. B. „12 Dokumente auf Französisch – das Paket Texterkennung liest sie besser mit ‚Texterkennung – Zusatzsprache Französisch‘ (texterkennung.fra)“, mit Link zu diesem Paket. Fehlende Sprachdaten nennt das Paket außerdem im Ergebnis und im Protokoll des Paket-Läufers („Sprachdaten fehlen: fra (Zusatzpaket texterkennung.fra)“).
+Unter **Werkbank → Pakete → Text aus PDF und Texterkennung → Erkannte Sprachen** siehst du, wie viele Dokumente in welcher Sprache vorliegen und ob das Paket ihre Sprachdaten hat. Ein Klick auf die Sprache zeigt, welche Dokumente gemeint sind, mit Link zur Mappe. Fehlen Sprachdaten, macht die Seite einen Vorschlag, z. B. „12 Dokumente auf Französisch – das Paket Texterkennung liest sie besser mit ‚Texterkennung – Zusatzsprache Französisch‘ (texterkennung.fra)“, mit Link zu diesem Paket. Fehlende Sprachdaten nennt das Paket außerdem im Ergebnis und im Protokoll des Paket-Läufers („Sprachdaten fehlen: fra (Zusatzpaket texterkennung.fra)“).
 
 Nach dem Installieren einer Zusatzsprache erkennt **Volltext neu erzeugen → Für alle Dokumente** (siehe unten) die vorhandenen Dokumente neu – oder du startest einzelne unter **Aufträge → fertig** neu.
 
@@ -169,6 +179,7 @@ Das Protokoll speichert **nur Kennungen** (Mappentyp, Mappe, Feld), die Stufe un
 Bleibt viel Post in **Neue Post** liegen – etwa, wenn du alte Akten auf einmal einscannst –, zeigt dieser Abschnitt, **woran es hängt**. Ablago geht jede Post in *Neue Post* durch, als würdest du sie gerade zuordnen, und hält je Post die Gründe fest:
 
 - **Dokument ohne Text:** Die Texterkennung fehlt oder ist noch nicht fertig.
+- **Text vom Scanner schlecht:** Der Text im PDF hat viele Lesefehler, und es ist kein sicherer Mappentyp erkannt. Mit dem Paket Texterkennung liest Ablago solche Seiten [selbst neu](#scannertext).
 - **Kein Mappentyp erkannt**, **nur wahrscheinlich** oder **zwei Mappentypen fast gleich**.
 - **Passender Mappentyp nur in einem Paket:** Der Brief passt zu einem Mappentyp eines Pakets, das noch nicht installiert ist (etwa *Zählerstand* aus *Haus*). Dafür ruft Ablago beim Start einmal den [Katalog](pakete.md) ab – wie beim Öffnen des Katalogs; aus deiner Ablage geht dabei nichts hinaus.
 - **Nummer erkannt, aber keine Mappe dazu:** Im Brief steht z. B. eine Vertrags- oder Versicherungsnummer, aber es gibt keine Mappe, in der sie steht.

@@ -29,6 +29,7 @@ import {
   type DiagnoseRoh,
   type KatalogTyp,
 } from '../../../shared/src/postdiagnose';
+import { textVomScannerSchlecht } from '../../../shared/src/scantext';
 import { sicherAb } from '../../../shared/src/selbsttest';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -259,9 +260,12 @@ export class PostDiagnose {
     const repo = this.repo();
     const doks = (await repo.listeDokumente(post.id)).filter((x) => !ohneErkennung(x));
     const texte: Array<{ id: string; text: string }> = [];
+    let textSchlecht = false;
     for (const x of doks.slice(0, DOKS_MAX)) {
       const text = (await repo.volltext(x.id))?.trim();
-      if (text) texte.push({ id: x.id, text });
+      if (!text) continue;
+      texte.push({ id: x.id, text });
+      textSchlecht ||= textVomScannerSchlecht(x, text);
     }
     // Gespeicherte Erkennung der Post (#336): Absender, Datum, Nummern, direkt gefundene Mappen – nur lesen, nie neu rechnen.
     const pe = ausErkennung((await repo.erkennungLies(post.id))?.ergebnis as PostErkennung | undefined);
@@ -269,6 +273,7 @@ export class PostDiagnose {
     const leer = {
       dokumente: doks.length,
       mitText: texte.length,
+      textSchlecht,
       schwelle,
       sicherAb: sicherAb(schwelle),
       typen: [],

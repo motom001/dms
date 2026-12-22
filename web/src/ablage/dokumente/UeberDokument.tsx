@@ -1,7 +1,7 @@
 /** „Über dieses Dokument“ (#1211, #1279): Text, Archivfassung, Archivnummer, ursprünglicher Name (#1594), Eingang, Versionen. */
 import { OCR_STAENDE, type Dokument, type OcrStand } from '../../../../shared/src/model';
 import { spracheAusInfo } from '../../../../shared/src/textsprache';
-import { volltextHerkunft } from '../../../../shared/src/volltext';
+import { scantextAusInfo, volltextHerkunft } from '../../../../shared/src/volltext';
 import { fassungAusInfo } from '../../../../shared/src/dateiumwandlung';
 import { pdfaName } from '../../../../shared/src/archivfassung';
 import { herkunftText } from '../../volltext';
@@ -33,6 +33,7 @@ function textAngabe(x: Dokument, s?: OcrStand) {
 /** Text des Dokuments: was erkannt ist, die umgewandelte Fassung mit Link (#577); Text zeigen und neu erkennen. */
 function TextWert({ x, s, textOffen, text, neu }: { x: Dokument; s?: OcrStand; textOffen: boolean; text(): void; neu?: () => void }) {
   const fassung = s?.stand === 'fertig' ? fassungAusInfo(s.info) : null;
+  const scantext = s?.stand === 'fertig' ? scantextAusInfo(s.info) : null;
   return (
     <dd>
       {textAngabe(x, s)}
@@ -45,6 +46,8 @@ function TextWert({ x, s, textOffen, text, neu }: { x: Dokument; s?: OcrStand; t
           </a>
         </>
       )}
+      {/* Schlechter Text vom Scanner (#2335): woher der Text kommt und warum. */}
+      {scantext && <> · {t(`volltext.herkunft.scantext-${scantext}`)}</>}
       {/* Scan über 300 dpi (#1600): intern verkleinert, das Original bleibt. */}
       {x.verkleinertDpi && <> · {t('ablage.dokumente.ueber.verkleinert', { von: x.verkleinertDpi, auf: 300 })}</>}
       {s?.stand === 'fertig' && (

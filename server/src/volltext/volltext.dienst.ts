@@ -6,7 +6,7 @@
 import { pruefeWoerter } from '../../../shared/src/archivfassung';
 import type { Auftrag, Fortschritt, PhasenPlan } from '../../../shared/src/auftrag';
 import { infoFassung, kernTyp } from '../../../shared/src/dateiumwandlung';
-import type { Mappentyp } from '../../../shared/src/model';
+import type { Dokument, Mappentyp } from '../../../shared/src/model';
 import { hatSchnittstelle, PAKET_TEXT, PAKET_VOLLTEXT } from '../../../shared/src/pakete';
 import { INFO_VOLLTEXT_PAKET, infoVolltextPaket, VOLLTEXT_ZEICHEN_MAX } from '../../../shared/src/paketvolltext';
 import {
@@ -19,8 +19,17 @@ import {
   SPRACHEN_JE_SEITE,
   zeichenzahl,
 } from '../../../shared/src/seitensprachen';
-import { erkenneSprache, istTextsprache, SPRACHE_MARKE, spracheZuInfo, sprachname, TEXTSPRACHEN } from '../../../shared/src/textsprache';
-import { INFO_TEXTEBENE, infoWartet, NICHT_GESPEICHERT } from '../../../shared/src/volltext';
+import {
+  erkenneSprache,
+  istTextsprache,
+  SPRACHE_MARKE,
+  spracheAusInfo,
+  spracheZuInfo,
+  sprachname,
+  TEXTSPRACHEN,
+} from '../../../shared/src/textsprache';
+import { bessererText, schlechtGelesen, textVomScannerSchlecht } from '../../../shared/src/scantext';
+import { INFO_SCANTEXT_BLEIBT, INFO_SCANTEXT_NEU, INFO_TEXTEBENE, infoWartet, NICHT_GESPEICHERT } from '../../../shared/src/volltext';
 import { istVerklemmung } from '../datenbank/db';
 import type { DokumentArchivfassung, DokumenteDienst, DokumentUmwandlung } from '../dokumente';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -32,6 +41,11 @@ import { t } from '../sprache/sprache';
 
 /** Obergrenze für geschriebenen Volltext (Zeichen). */
 export const VOLLTEXT_MAX = VOLLTEXT_ZEICHEN_MAX;
+
+/** Einstellung: Der Bestand hat die Sprachen der verbesserten Erkennung (#2346). */
+const SPRACHEN_GEPRUEFT = 'volltext_sprachen_geprueft';
+/** Einstellung: Schlechter Text vom Scanner in „Neue Post“ (#2335) ist einmal geprüft. */
+const SCANTEXT_GEPRUEFT = 'volltext_scantext_geprueft';
 
 /** Ereignis „Volltext fertig“ (#458): wer den Volltext geliefert hat und ob es Text gibt. */
 export interface VolltextMeldung {
@@ -209,6 +223,88 @@ export class VolltextDienst {
   static volltextAn(typ: Mappentyp | undefined, registerKey: string) {
     const r = typ?.register.find((x) => x.key === registerKey);
     return !r || r.art !== 'dokumente' || r.volltext !== false;
+  }
+
+  /**
+   * Einmalig nach dem Update (#2346): Bis dahin zählten einzelne Buchstaben aus Scanrändern als Wörter, deutsche Briefe
+   * galten als Portugiesisch oder Polnisch. Prüft Dokumente mit einer von Ablago erkannten Fremdsprache am vorhandenen
+   * Text neu; von Hand oder von einem Paket angegebene Sprachen (ohne Prozentwert im Hinweis) bleiben. Liefert, wie viele
+   * jetzt eine andere Sprache haben, oder null (schon erledigt).
+   */
+  async sprachenNachlauf(): Promise<number | null> {
+    const e = this.kern.einstellungen;
+    if (!e || (await e.lies(SPRACHEN_GEPRUEFT))) return null;
+    const pruefen: Array<{ id: string; sprache: string }> = [];
+    for (const sprache of Object.keys(await this.repo.ocrSprachen())) {
+      if (sprache === 'deu' || !istTextsprache(sprache)) continue;
+      for (let von = 0; ; von += 200) {
+        const r = await this.repo.ocrAuftraege({ stand: 'fertig', von, anzahl: 200, sprache });
+        for (const { dokument: d } of r.eintraege) if (spracheAusInfo(d.ocr?.info)?.konfidenz != null) pruefen.push({ id: d.id, sprache });
+        if (r.eintraege.length < 200) break;
+      }
+    }
+    let anders = 0;
+    for (const { id, sprache } of pruefen) {
+      const neu = erkenneSprache((await this.repo.volltext(id)) ?? '')?.sprache ?? null;
+      if (neu === sprache) continue;
+      if (await this.repo.setzeDokumentSprache(id, neu)) anders++;
+    }
+    await e.schreibe(SPRACHEN_GEPRUEFT, new Date().toISOString());
+    if (pruefen.length)
+      protokoll.modul('texterkennung').info('Erkannte Sprachen des Bestands neu geprüft', { geprueft: pruefen.length, anders });
+    return anders;
+  }
+
+  /**
+   * Einmalig nach dem Update (#2335): Post, deren PDF nur schlechten Text vom Scanner hat, noch einmal lesen lassen. Wartet,
+   * bis ein Paket für die Texterkennung da ist. Einsortierte Dokumente bleiben unberührt. Liefert die Zahl der Dokumente
+   * oder null (schon erledigt, noch kein Paket).
+   */
+  async scantextNachlauf(): Promise<number | null> {
+    const e = this.kern.einstellungen;
+    if (!e || (await e.lies(SCANTEXT_GEPRUEFT)) || !(await this.texterkennungPaket())) return null;
+    const post = new Set((await this.repo.listeTypen()).filter((x) => x.system === 'post').map((x) => x.id));
+    const ids: string[] = [];
+    for (let von = 0; ; von += 200) {
+      const r = await this.repo.ocrAuftraege({ stand: 'fertig', von, anzahl: 200 });
+      for (const { dokument: d, typId } of r.eintraege)
+        if (post.has(typId) && textVomScannerSchlecht(d, (await this.repo.volltext(d.id)) ?? '')) ids.push(d.id);
+      if (r.eintraege.length < 200) break;
+    }
+    // Wie neue Dokumente: Der Kern prüft jede Seite, das Paket liest nur die schlechten.
+    if (ids.length) {
+      await this.repo.ocrEinreihen(ids);
+      this.ocr?.anstossen();
+      protokoll.modul('texterkennung').info('Schlechter Text vom Scanner: Post wird neu gelesen', { dokumente: ids.length });
+    }
+    await e.schreibe(SCANTEXT_GEPRUEFT, new Date().toISOString());
+    return ids.length;
+  }
+
+  /**
+   * Schlechter Text vom Scanner (#2335): Seiten, die das Paket deshalb neu gelesen hat, gegen den Text des Scanners halten.
+   * Der bessere bleibt; bleibt der alte, gehören Sprache und Wortpositionen des Pakets nicht dazu.
+   */
+  private async bessereSeiten(d: Dokument, teile: string[], sprachen: Array<string[] | null> | null, woerter: unknown) {
+    const alt = d.ocr?.stand === 'paket' ? await this.repo.volltext(d.id) : null;
+    if (!alt) return '';
+    const s = await this.repo.seitensprachen(d.id);
+    const seiten = s ? seitentexte(alt, s) : [alt.trim()];
+    if (seiten.length !== teile.length) return '';
+    let neu = 0;
+    let bleibt = 0;
+    for (const [i, vorher] of seiten.entries()) {
+      if (vorher === teile[i].trim() || !schlechtGelesen(vorher)) continue;
+      if (bessererText(vorher, teile[i]) === 'neu') {
+        neu++;
+        continue;
+      }
+      bleibt++;
+      teile[i] = vorher;
+      if (sprachen) sprachen[i] = null;
+      if (Array.isArray(woerter)) woerter[i] = null;
+    }
+    return neu ? ` – ${INFO_SCANTEXT_NEU}` : bleibt ? ` – ${INFO_SCANTEXT_BLEIBT}` : '';
   }
 
   /** Volltext für vorhandene Dokumente nachholen (Werkbank → Wartungsoperationen). */
@@ -441,6 +537,7 @@ export class VolltextDienst {
     let mehr: { weitere?: string[]; seitensprachen?: Seitensprache[] } = {};
     let haupt: string | null = null;
     let seitenzahl = seiten;
+    let scantext = '';
     if (seitenAngabe || text.includes(SEITENVORSCHUB)) {
       const teile = text.split(SEITENVORSCHUB);
       if (seitenAngabe && seitenAngabe.length !== teile.length)
@@ -449,6 +546,7 @@ export class VolltextDienst {
           t('meldungen.dienst.seitensprachen-eintraege-der-text', { seitenAngabe: seitenAngabe.length, teile: teile.length }),
         );
       if (teile.length > MAX_SEITENSPRACHEN) throw new Fachfehler(422, t('meldungen.dienst.hoechstens-seiten', { MAX_SEITENSPRACHEN }));
+      if (von.paket) scantext = await this.bessereSeiten(d, teile, seitenAngabe ?? null, e.woerter);
       const z = seitenZusammensetzen(teile.map((t, i) => ({ text: t, sprachen: seitenAngabe?.[i] ?? null })));
       text = z.text;
       seitenzahl ??= teile.length;
@@ -483,7 +581,7 @@ export class VolltextDienst {
         stand: 'fertig',
         text,
         seiten: seitenzahl ?? d.ocr?.seiten ?? null,
-        info: info + vermerk,
+        info: info + scantext + vermerk,
         sprache: sprache && istTextsprache(sprache.sprache) ? sprache.sprache : null,
         ...mehr,
       });

@@ -78,6 +78,21 @@ function starteNachsehenAufraeumen(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiede
   });
 }
 
+/** Erkannte Sprachen (#2346): einmalig nach dem Update am vorhandenen Text neu prüfen; danach nur ein Blick in die Einstellung. */
+function starteSprachenNachlauf(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiederherstellung' | 'nurEiner' | 'log'>) {
+  const { dienst, wartung, wiederherstellung, nurEiner, log } = b;
+  wiederkehrend('sprachen-nachlauf', 10 * 60_000, () => {
+    if (wartung.aktiv || wiederherstellung.laeuft()) return;
+    void nurEiner('sprachen-nachlauf', () => dienst.volltexte.sprachenNachlauf()).catch((e) =>
+      log.warn('Erkannte Sprachen des Bestands nicht geprüft', { fehler: (e as Error).message }),
+    );
+    // Schlechter Text vom Scanner (#2335): ebenso einmalig, sobald ein Paket für die Texterkennung da ist.
+    void nurEiner('scantext-nachlauf', () => dienst.volltexte.scantextNachlauf()).catch((e) =>
+      log.warn('Text vom Scanner nicht geprüft', { fehler: (e as Error).message }),
+    );
+  });
+}
+
 /**
  * Vorberechnete Erkennung auffrischen (#2348): Nach einer geänderten Einstellung, einem Paket oder einem Update gilt sie
  * nicht mehr. Wartende Post rechnet Ablago dann Brief für Brief neu, mit Pausen und ohne KI-Dienst. Nur im Leiter.
@@ -218,6 +233,7 @@ export async function starteHintergrund(bisher: Bisher) {
         async () => (await dienst.dokumentArchiv.schriftNachlauf()) ?? (await dienst.dokumentArchiv.breitenNachlauf()),
       ).catch((e) => log.warn('PDFs mit nicht eingebetteten Schriften nicht neu erzeugt', { fehler: (e as Error).message }));
     });
+    starteSprachenNachlauf({ dienst, wartung, wiederherstellung, nurEiner, log });
     starteNachsehenAufraeumen({ dienst, wartung, wiederherstellung, nurEiner, log });
     starteAuffrischen({ dienst, wartung, wiederherstellung, nurEiner, log });
     // Abgelaufenes aus dem Kurzzustand (#744) wegräumen – Fehlversuche, Tickets, Merker.

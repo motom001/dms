@@ -272,6 +272,7 @@
   "texterkennung.neuepost.loeschen": "Ergebnis löschen",
   "texterkennung.neuepost.grund.ohne-dokument": "Post ohne Dokument",
   "texterkennung.neuepost.grund.ohne-text": "Dokument ohne Text",
+  "texterkennung.neuepost.grund.text-schlecht": "Text vom Scanner schlecht",
   "texterkennung.neuepost.grund.paket-passt": "Passender Mappentyp nur in einem Paket",
   "texterkennung.neuepost.grund.kein-typ": "Kein Mappentyp erkannt",
   "texterkennung.neuepost.grund.bezug-fehlt": "Nummer erkannt, aber keine Mappe dazu",

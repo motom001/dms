@@ -71,7 +71,7 @@ async function aufbau(repo: Repo) {
     return dokument;
   };
   const stand = async (id: string) => (await repo.holeDokument(id))?.ocr?.stand;
-  return { d, t, hochladen, stand };
+  return { d, t, dateien, hochladen, stand };
 }
 
 describe('Warteschlange der Texterkennung (#1525)', () => {
@@ -101,6 +101,74 @@ describe('Warteschlange der Texterkennung (#1525)', () => {
     t.stop();
     const a = await hochladen('Spaet.pdf');
     assert.equal(await warte(async () => (await stand(a.id)) !== 'wartet', 300), false);
+  });
+
+  /** Zwei Prozesse auf einem Bestand (#2345): `klick` nimmt „Neu starten“ entgegen, `leiter` arbeitet die Warteschlange ab. */
+  async function neuStartenImAnderenProzess(repo: Repo) {
+    const { t: klick, dateien, hochladen, stand } = await aufbau(repo);
+    const leiter = new Texterkennung(
+      repo,
+      dateien,
+      speicherEinstellungen(),
+      async () => ({ text: 'Text, den der Scanner in das PDF geschrieben hat', seiten: 1, info: 'Ersatz' }),
+      async () => ({ pdftotext: true, pdftoppm: true }),
+    );
+    angehalten.push(leiter);
+    leiter.paket = async () => ({ id: 'texterkennung', name: 'Texterkennung', version: '3.0.0', sprachen: ['deu', 'eng'] });
+    const gemeldet: boolean[] = [];
+    leiter.nachher = (_d, _e, k) => gemeldet.push(k.neu === true);
+    const a = await hochladen('Scan.pdf', { pausiert: true });
+    leiter.anstossen();
+    assert.ok(await warte(async () => (await stand(a.id)) === 'fertig', 5_000), 'Text aus dem PDF genügt');
+    await klick.neuStarten([a.id], 'lena@example.org');
+    assert.equal(await stand(a.id), 'wartet');
+    leiter.anstossen();
+    assert.ok(await warte(async () => (await stand(a.id)) === 'paket', 5_000), `an das Paket, nicht „${await stand(a.id)}“`);
+    assert.ok(await warte(async () => gemeldet.length === 2, 5_000));
+    assert.deepEqual(gemeldet, [false, true], 'das Paket erfährt, dass es neu lesen soll');
+    // Der Wunsch gilt nur für diesen einen Auftrag.
+    await repo.ocrEinreihen([a.id]);
+    leiter.anstossen();
+    assert.ok(await warte(async () => (await stand(a.id)) === 'fertig', 5_000), 'danach wieder wie jedes Dokument');
+  }
+
+  it('„Neu starten“ in einem anderen Prozess: das Dokument wird wirklich neu gelesen (#2345)', () =>
+    neuStartenImAnderenProzess(speicherRepo()));
+
+  it('während des Laufs neu gestartet: das alte Ergebnis nimmt den neuen Auftrag nicht weg (#2345)', async () => {
+    const repo = speicherRepo();
+    const { t, dateien, hochladen, stand } = await aufbau(repo);
+    const a = await hochladen('Lang.pdf', { pausiert: true });
+    let weiter = () => {};
+    const haelt = new Promise<void>((ok) => (weiter = ok));
+    let laeuft = () => {};
+    const gestartet = new Promise<void>((ok) => (laeuft = ok));
+    const lauf = new Texterkennung(
+      repo,
+      dateien,
+      speicherEinstellungen(),
+      async () => {
+        laeuft();
+        await haelt;
+        return { text: 'altes Ergebnis des ersten Laufs', seiten: 1, info: 'Ersatz' };
+      },
+      async () => ({ pdftotext: true, pdftoppm: true }),
+    );
+    angehalten.push(lauf);
+    lauf.anstossen();
+    await gestartet;
+    lauf.pause = () => true;
+    await t.neuStarten([a.id], 'lena@example.org');
+    weiter();
+    assert.equal(await warte(async () => (await stand(a.id)) !== 'wartet', 300), false, 'wartet weiter auf den neuen Lauf');
+  });
+
+  it('PostgreSQL: „Neu starten“ in einem anderen Prozess (#2345)', { skip: url ? false : 'TEST_DATABASE_URL nicht gesetzt' }, async () => {
+    const { pgRepo } = await import('../src/repo/pg');
+    const { sql } = await eigeneDatenbank('ocr_neu', { jeTest: true });
+    offen.push(sql);
+    await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Test') ON CONFLICT DO NOTHING`;
+    await neuStartenImAnderenProzess(pgRepo(sql, HAUSHALT));
   });
 
   it(

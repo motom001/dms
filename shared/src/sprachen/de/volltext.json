@@ -1,4 +1,7 @@
 {
+  "herkunft.scantext-schlecht": "Text vom Scanner schlecht – mit dem Paket Texterkennung liest Ablago ihn neu",
+  "herkunft.scantext-neu": "Text vom Scanner war schlecht, neu erkannt",
+  "herkunft.scantext-bleibt": "neu erkannt, Text vom Scanner war besser",
   "herkunft.pdf": "Text aus dem PDF",
   "herkunft.paket": "Texterkennung durch Paket {paket}",
   "herkunft.paket-ausgelesen": "Volltext durch Paket {paket}",
@@ -53,6 +56,8 @@
   "werkbank.sprachdaten.fehlt": "fehlen",
   "werkbank.sprachdaten.vorschlag_one": "{anzahl} Dokument auf {sprache} – das Paket Texterkennung liest es besser mit „Texterkennung – Zusatzsprache {sprache}“ ({paket}). Danach „Volltext neu erzeugen“.",
   "werkbank.sprachdaten.vorschlag_other": "{anzahl} Dokumente auf {sprache} – das Paket Texterkennung liest sie besser mit „Texterkennung – Zusatzsprache {sprache}“ ({paket}). Danach „Volltext neu erzeugen“.",
+  "werkbank.sprachdokumente": "Dokumente auf {sprache}",
+  "werkbank.sprachdokumente.hinweis": "Hier siehst du, ob sich eine Zusatzsprache für diese Dokumente lohnt.",
   "werkbank.sprachdaten.paket": "Zur Zusatzsprache",
   "uebersicht.fehlt": "Texterkennung ist jetzt ein Paket.",
   "uebersicht.fehlt.text": "Scans und Fotos bekommen erst mit dem Paket Texterkennung wieder Text.",

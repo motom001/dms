@@ -78,8 +78,10 @@ describe('Leistung mit PostgreSQL (#367)', { skip: url ? false : 'TEST_DATABASE_
     assert.ok(!(DOKUMENT_SPALTEN as readonly string[]).includes('codes'));
     // Seiten der Beiblätter (#2231) braucht nur die Suche.
     assert.ok(!(DOKUMENT_SPALTEN as readonly string[]).includes('beiblaetter'));
+    // „Neu lesen“ (#2345) braucht nur die Warteschlange der Texterkennung.
+    assert.ok(!(DOKUMENT_SPALTEN as readonly string[]).includes('ocr_neu'));
     const spalten = (
-      await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'dokumente' AND column_name NOT IN ('volltext', 'suchindex', 'codes', 'beiblaetter')`
+      await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'dokumente' AND column_name NOT IN ('volltext', 'suchindex', 'codes', 'beiblaetter', 'ocr_neu')`
     ).map((z) => z.column_name as string);
     assert.deepEqual([...spalten].sort(), [...DOKUMENT_SPALTEN].sort());
   });
