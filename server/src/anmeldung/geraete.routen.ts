@@ -11,7 +11,7 @@ import { ueberlastBereich } from '../http/ueberlast';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { t } from '../sprache/sprache';
-import { brauchtBestaetigung, type ApiSchluessel } from './apischluessel';
+import { brauchtBestaetigung, EINLIEFERN, type ApiSchluessel } from './apischluessel';
 import { Koppeln } from '.';
 
 const TAG_MS = 24 * 60 * 60 * 1000;
@@ -92,6 +92,10 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         ohneVertretung(a);
         const e = b(a) as { code?: unknown; erlauben?: unknown };
+        // #2369: Was mehr darf als „Post einliefern“ (die iPhone-App), braucht eine frische Anmeldung. Vor dem Entscheiden,
+        // sonst wäre der Code verbraucht.
+        if (e.erlauben === true && (await kop().pruefe(ich(a), e.code)).art.recht !== EINLIEFERN)
+          verlangeFrisch(konten, a, 'api-schluessel');
         const r = await kop().entscheide(ich(a), e.code, e.erlauben === true);
         if (e.erlauben === true) {
           L.konto.info('Gerät erlaubt', { art: r.art.kennung, herkunft: r.herkunft });

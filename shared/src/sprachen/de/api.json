@@ -39,7 +39,7 @@
   "schluessel.nur-einliefern": "Dieser Schlüssel gehört zu einem Mailprogramm und darf nur E-Mails in „Neue Post“ einliefern (POST /api/v1/post/maildatei). Für alles andere brauchst du einen Schlüssel „nur lesen“ oder „lesen und schreiben“.",
   "schluessel.nur-einliefern-laufwerk": "Dieser Schlüssel gehört zu einem Mailprogramm und öffnet das Laufwerk nicht.",
   "stufe.einliefern": "Post einliefern",
-  "geraete.unbekannt": "Dieses Gerät kennt Ablago nicht. Möglich ist: thunderbird.",
+  "geraete.unbekannt": "Dieses Gerät kennt Ablago nicht. Möglich sind: thunderbird, iphone.",
   "geraete.zu-viele": "Gerade wollen sich zu viele Geräte verbinden. Versuch es in ein paar Minuten noch einmal.",
   "geraete.zu-viele-versuche": "Zu viele falsche Codes. Warte ein paar Minuten und lass dir im Gerät einen neuen Code zeigen.",
   "geraete.code-unbekannt": "Diesen Code kennt Ablago nicht, oder er ist abgelaufen. Ein Code gilt 10 Minuten. Lass dir im Gerät einen neuen zeigen.",
