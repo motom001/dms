@@ -812,7 +812,11 @@ USt-IdNr. DE123456789`;
   async function mitKonto(x: Awaited<ReturnType<typeof aufbau>>) {
     const konto = await x.d.mappentypen.legeTypAn({
       name: 'Konto',
-      felder: [feld('bank', 'Bank', 'text'), feld('iban', 'IBAN', 'text', { erkennung: { art: 'iban' }, wiederfinden: true })],
+      felder: [
+        feld('bank', 'Bank', 'text'),
+        feld('iban', 'IBAN', 'text', { erkennung: { art: 'iban' }, wiederfinden: true }),
+        feld('eroeffnet_am', 'Eröffnet am', 'datum', { erkennung: { art: 'datum' } }),
+      ],
       register: [{ key: 'allgemein', name: 'Allgemein', art: 'felder' }],
     });
     const rechnung = await x.d.mappentypen.legeTypAn({
@@ -847,6 +851,22 @@ USt-IdNr. DE123456789`;
     const abbuchung = `${KOPF}\nDer Betrag wird von Ihrem Konto IBAN ${IBAN_LENA} abgebucht.`;
     const s = await x.d.erkennung.fuerTyp(rechnung.id, { text: abbuchung }, await x.z());
     assert.equal(s.neu.konto?.werte.iban, IBAN_LENA);
+  });
+
+  it('kein „Konto neu anlegen“ aus dem Datum oder dem Absender der Rechnung (#2364)', async () => {
+    const x = await aufbau();
+    const { rechnung } = await mitKonto(x);
+    const ohne = await x.d.erkennung.fuerTyp(rechnung.id, { text: KOPF }, await x.z());
+    assert.equal(ohne.vorschlaege.datum?.wert, '2026-11-05');
+    assert.equal(ohne.neu.konto, undefined, 'ohne IBAN kein Konto');
+    const fremd = await x.d.erkennung.fuerTyp(rechnung.id, { text: `${KOPF}\nIBAN ${IBAN_AUSSTELLER}` }, await x.z());
+    assert.equal(fremd.neu.konto, undefined, 'die IBAN im Fuß gehört dem Aussteller');
+    const eigen = await x.d.erkennung.fuerTyp(
+      rechnung.id,
+      { text: `${KOPF}\nWir buchen von Ihrem Konto IBAN ${IBAN_LENA} ab.` },
+      await x.z(),
+    );
+    assert.deepEqual(eigen.neu.konto?.werte, { iban: IBAN_LENA }, 'das Rechnungsdatum ist nicht „Eröffnet am“');
   });
 
   it('eine IBAN, die schon zu einer anderen Mappe gehört, wird nie ein neues Konto (#1892)', async () => {

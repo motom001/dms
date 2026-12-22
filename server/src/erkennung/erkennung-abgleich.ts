@@ -294,23 +294,7 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
         .filter(([k, v]) => typeof v.wert === 'string' && ziel.felder.some((x) => x.key === k && x.typ !== 'referenz'))
         .map(([k, v]) => [k, v.wert as string]),
     );
-    // IBAN (#1892): Eine IBAN gehört entweder dem Leser („von Ihrem Konto“, „Ihre IBAN“) oder der Gegenseite – fast immer
-    // dem Aussteller („auf unser Konto“). Ein neues Konto (Typ ohne Namen) nur mit einer IBAN des Lesers, die noch zu
-    // keiner anderen Mappe gehört; eine neue Organisation oder Person nie mit der IBAN des Lesers. Bleibt dann nichts
-    // übrig, lieber kein Vorschlag als das Konto des Ausstellers.
-    const ibanFelder = ziel.felder.filter((x) => artVon(x) === 'iban' && x.key in werte);
-    if (ibanFelder.length) {
-      const konto = !ziel.felder.some((x) => ['name', 'vorname', 'nachname'].includes(artVon(x) ?? ''));
-      const fremd = konto ? await this.fremdeIbans(ziel.id, ctx.eigen) : new Set<string>();
-      const norm = (x: string) => x.replace(/\s/g, '').toUpperCase();
-      for (const x of ibanFelder) {
-        const iban = norm(String(werte[x.key]));
-        const fund = a.ibans.find((y) => norm(y.wert) === iban);
-        const desLesers = !!fund && EIGENES_KONTO.test(fund.fundstelle);
-        if (konto ? !desLesers || fremd.has(iban) : desLesers) delete werte[x.key];
-      }
-      if (!Object.keys(werte).length) return null;
-    }
+    if (!(await this.ibanUndKonto(ziel, werte, a, ctx.eigen))) return null;
     if (!Object.keys(werte).length) {
       const n = ziel.felder.find((x) => x.typ === 'text');
       if (n) werte[n.key] = firma;
@@ -320,6 +304,34 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
       fundstelle: a.briefkopf?.fundstelle ?? a.person?.fundstelle ?? '',
       neu: { typId: ziel.id, werte, fundstelle: a.briefkopf?.fundstelle ?? a.person?.fundstelle ?? firma },
     };
+  }
+
+  /**
+   * IBAN (#1892): Eine IBAN gehört entweder dem Leser („von Ihrem Konto“, „Ihre IBAN“) oder der Gegenseite – fast immer
+   * dem Aussteller („auf unser Konto“). Ein neues Konto (IBAN, aber kein Name) nur mit einer IBAN des Lesers, die noch zu
+   * keiner anderen Mappe gehört; eine neue Organisation oder Person nie mit der IBAN des Lesers. Nimmt aus `werte`, was
+   * nicht passt; false: nichts vorschlagen.
+   *
+   * Ein Konto ist nur, was eine IBAN oder Kontonummer hat (#2364): Das Datum des Briefs sagt nichts darüber, wann es
+   * eröffnet wurde, und der Absender ist nicht sein Name.
+   */
+  private async ibanUndKonto(ziel: Mappentyp, werte: Record<string, string>, a: Angaben, eigen: EigeneLage): Promise<boolean> {
+    const ibanFelder = ziel.felder.filter((x) => artVon(x) === 'iban');
+    if (!ibanFelder.length) return true;
+    const konto = !ziel.felder.some((x) => ['name', 'vorname', 'nachname'].includes(artVon(x) ?? ''));
+    const gefunden = ibanFelder.filter((x) => x.key in werte);
+    const fremd = konto && gefunden.length ? await this.fremdeIbans(ziel.id, eigen) : new Set<string>();
+    const norm = (x: string) => x.replace(/\s/g, '').toUpperCase();
+    for (const x of gefunden) {
+      const iban = norm(werte[x.key]);
+      const fund = a.ibans.find((y) => norm(y.wert) === iban);
+      const desLesers = !!fund && EIGENES_KONTO.test(fund.fundstelle);
+      if (konto ? !desLesers || fremd.has(iban) : desLesers) delete werte[x.key];
+    }
+    if (!konto) return !gefunden.length || Object.keys(werte).length > 0;
+    for (const x of ziel.felder) if (x.typ === 'datum') delete werte[x.key];
+    const kennungen = new Set([...ibanFelder, ...merkmalsfelder(ziel).map((x) => x.feld)].map((x) => x.key));
+    return Object.keys(werte).some((k) => kennungen.has(k));
   }
 
   /**
