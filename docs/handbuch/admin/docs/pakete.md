@@ -226,7 +226,9 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 **Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert jedes installierte Paket, für das es Neueres gibt, mit der neuen Version; der Reiter **Neue Versionen** zeigt nur diese. Im Paket öffnet **Auf … aktualisieren …** ein großes Fenster mit der Vorschau: was dazukommt, und ein Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
 
-**Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Installiert wird nichts von selbst, denn manche Ergänzungen holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
+**Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Solche Ergänzungen installiert Ablago nie von selbst, denn manche holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
+
+**Zusatzsprachen** (Texterkennung, Übersetzen) stehen dort nur, wenn du Dokumente in dieser Sprache hast, z. B. „Zusatzsprache Französisch (12 Dokumente)“. Alle anderen findest du beim Hauptpaket unter **Dazu passend**. Bei **Alles erledigen, ich prüfe danach** installiert Ablago passende Sprachen der Texterkennung bei der Suche gleich selbst, siehe [Was Ablago darf](was-ablago-darf.md#zusatzsprachen).
 
 Das Update läuft **in Schritten wie das Installieren**: oben die Schrittleiste, unten **Zurück** und **Weiter: …**, zuletzt **Aktualisieren**. Es gibt nur die Schritte, die das Update braucht:
 
@@ -291,7 +293,7 @@ Gibt es für mehrere Pakete Neues, steht im Reiter **Neue Versionen** der Knopf 
 
 Unten im Fenster stehen die Knöpfe nebeneinander, darüber ein Satz, warum. Fehlt noch eine Zustimmung, musst du nicht warten: **13 aktualisieren, Trennblatt später** aktualisiert alle anderen, das offene Paket bleibt auf seiner Version (und mit ihm, was davon abhängt). **Alle 14 aktualisieren** geht, sobald alles bestätigt ist. Die Reihenfolge legt Ablago fest: erst die Pakete, von denen andere abhängen, Ergänzungen (z. B. Zusatzsprachen der Texterkennung) nach ihrem Hauptpaket; braucht ein Paket eine neuere Version eines anderen aus derselben Runde, ist das kein Hindernis.
 
-Danach zeigt das Fenster den **Fortschritt je Paket**; solange es läuft, lässt es sich nicht schließen. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
+Danach zeigt das Fenster den **Fortschritt je Paket** und rollt mit, damit das laufende Paket im Blick bleibt (rollst du selbst, bleibt die Liste, wo du bist); solange es läuft, lässt es sich nicht schließen. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
 
 ## Umbau: Mappentypen ziehen in ein anderes Paket { #umbau }
 

@@ -226,7 +226,9 @@ The deletion log records removed presets as "unused package presets removed".
 
 **Look for new versions** queries the catalogues (at the push of a button) and marks every installed package for which there is something newer, with the new version; the tab **New versions** shows only those. In the package, **Update to … …** opens a large window with the preview: what is added, and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
 
-**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Nothing is installed by itself, because some add-ons fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Ablago never installs such add-ons by itself, because some fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+
+**Additional languages** (text recognition, translation) are only listed there if you have documents in that language, e.g. "additional language French (12 documents)". You find all others at the main package under **Goes with it**. With **Do everything, I check afterwards**, Ablago installs fitting languages for text recognition itself during the search, see [What Ablago may do](was-ablago-darf.md#zusatzsprachen).
 
 The update runs **in steps like installing**: the step bar at the top, **Back** and **Next: …** at the bottom, **Update** last. There are only the steps the update needs:
 
@@ -292,7 +294,7 @@ If there is something new for several packages, the button **Update all (3)** ap
 
 At the bottom of the window the buttons sit side by side, with a sentence above them saying why. If a consent is still missing, you do not have to wait: **Update 13, Divider later** updates all others; the open package stays on its version (and so does whatever depends on it). **Update all 14** works once everything is confirmed. Ablago sets the order: first the packages others depend on, add-ons (e.g. additional languages of text recognition) after their main package; if a package needs a newer version of another one in the same round, that is no obstacle.
 
-Then the window shows the **progress per package**; while it runs it cannot be closed. If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
+Then the window shows the **progress per package** and scrolls along so that the package being updated stays in view (if you scroll yourself, the list stays where you are); while it runs it cannot be closed. If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
 
 ## Conversion: folder types move to another package { #umbau }
 
