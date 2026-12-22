@@ -16,7 +16,7 @@ The following depend on the region:
 
 Below the settings you see the **public holidays of the current year** as they are stored.
 
-**Public holidays from a package**: if a region package for the country is installed (such as “Region Deutschland”), Ablago takes its public holidays and its list of states; below the preview it then says *The public holidays come from the package “…”*. Otherwise it says that Ablago calculates them itself. The chosen state is kept on installation – you don’t need to set anything again.
+**Public holidays from a package**: if a region package for the country is installed (such as “Region Deutschland”), Ablago takes its public holidays and its list of states; below the preview it then says *The public holidays come from the package “…”*. Otherwise it says that Ablago calculates them itself. The chosen state is kept on installation – you don’t need to set anything again. “Region Deutschland” comes with Ablago; whether Ablago offers it or installs it itself depends on [What Ablago may do](was-ablago-darf.md#region-deutschland).
 
 ## Formats {#formate}
 

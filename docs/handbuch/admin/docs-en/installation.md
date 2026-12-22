@@ -111,7 +111,8 @@ Installation only happens with **Set up now**; here you only see what is coming.
 
 - Ablago only chooses **during setup** and **only from the official, validly signed catalogue**. If the catalogue is not validly signed, it chooses nothing on its own.
 - **Never beyond the first question:** a package above the limit does not get into the choice; the server does not install it either.
-- **No packages are added on their own later**, even if the catalogue recommends new ones.
+- With German as the language, **Region Deutschland** is included: public holidays of the federal states and hints for advertising in new post. You can deselect it under “Choose yourself”.
+- **No packages from the catalogue are added on their own later**, even if it recommends new ones. For existing installations there is one exception: [Region Deutschland](was-ablago-darf.md#region-deutschland).
 - The list of installed packages and who chose them (Ablago or you) is recorded in the evidence journal (operation, packages).
 
 **With "Recommended"** everything is on this one page, below the selection one line each:

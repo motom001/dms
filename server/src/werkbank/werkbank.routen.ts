@@ -25,7 +25,7 @@ import { L, ok, leer, b, ich, grenzenUndEngpaesse, ZWEITE_ABGELEHNT, nurEigeneBe
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Anfrage, Route } from '../http/routen-typen';
 import { darfHinweisGesehen, darfUebersicht } from './darf.routen';
-import { DARF_HINWEIS } from '../pakete/index';
+import { DARF_HINWEIS, merkeRegionspaket, REGIONSPAKET_ANGEBOT, REGIONSPAKET_INSTALLIERT, regionspaketLage } from '../pakete/index';
 import { liesDateienErgebnis } from '../mappen';
 import { liesLauf, liesPruefplan, speicherePruefplan } from './dateien-pruefplan';
 import { betriebszustandRouten } from './betriebszustand.routen';
@@ -561,6 +561,8 @@ async function uebersichtBetrieb(k: RoutenKontext, sicher: Sicher, anb: Anbindun
           ? { pakete: k.pakete.map((p) => ({ id: p.id, name: p.name })), bisher: k.typen.filter((x) => x.zugelassen).map((x) => x.name) }
           : null;
       })) ?? null,
+    // Region Deutschland (#2333): je nach „Was Ablago darf“ anbieten bzw. sagen, dass es installiert wurde.
+    regionspaket: (await sicher(() => regionspaketLage(dienst.kern.einstellungen, () => dienst.kern.repo.listePakete()))) ?? null,
     // Post automatisch zuordnen (#1639): Ausnahmen am Mappentyp (Karte „Was Ablago darf“) und einmal „alle angleichen?“.
     zuordnen: (await sicher(() => dienst.mappentypen.zuordnenAusnahmen())) ?? null,
     // Zahlen für die linke Spalte (#375), bis der Bereich selbst geladen ist.
@@ -638,6 +640,13 @@ function meldungenRouten(k: RoutenKontext): Route[] {
           if (!darfBereich(ich(a), 'pakete')) throw new Fachfehler(403, t('konten.verwaltung.fehler.vergeben'));
           await dienst.ki.kiHinweisGelesen();
           L.werkbank.info('Hinweis „Bisher gehen nur diese Bereiche hinaus“ ausgeblendet', { von: ich(a).email });
+          return leer;
+        }
+        // Region Deutschland (#2333): „Nein, danke“ zum Angebot bzw. „Ausblenden“ nach dem Installieren.
+        if (k === REGIONSPAKET_ANGEBOT || k === REGIONSPAKET_INSTALLIERT) {
+          if (!darfBereich(ich(a), 'pakete')) throw new Fachfehler(403, t('konten.verwaltung.fehler.vergeben'));
+          await merkeRegionspaket(dienst.kern.einstellungen, k === REGIONSPAKET_ANGEBOT ? 'abgelehnt' : 'installiert');
+          L.werkbank.info('Hinweis zu „Region Deutschland“ abgeschlossen', { meldung: k, von: ich(a).email });
           return leer;
         }
         // Post automatisch zuordnen (#1639): „Ausblenden“ – die bisherigen Ausnahmen bleiben.

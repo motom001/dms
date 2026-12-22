@@ -54,6 +54,7 @@ interface H {
   knopf: string;
   text: React.ReactNode;
   erledigen?: string;
+  handlung?: () => Promise<unknown>;
 }
 const stand = (x: Record<string, unknown>) => ({
   aufgaben: { offen: 0, ohneEmpfaenger: 0 },
@@ -144,6 +145,19 @@ describe('Werkbank-Übersicht: Empfohlene Pakete (#1511)', () => {
     assert.ok(!l.some((x) => x.knopf === 'Verstanden' || x.erledigen === 'Verstanden'));
     const darf = l.find((x) => x.schluessel === 'darf.neu')!;
     assert.ok(text(darf).includes('Neu: Was Ablago darf – bitte einmal ansehen.'));
+  });
+
+  it('Region Deutschland (#2333): Angebot mit Installieren gleich hier und „Nein, danke“, danach ein Hinweis zum Ausblenden', () => {
+    const region = (l: ReturnType<typeof hinweise>) => l.filter((x) => x.schluessel.startsWith('region.'));
+    assert.deepEqual(region(hinweise({ ...NEU, regionspaket: null })), []);
+    const [angebot] = region(hinweise({ ...NEU, regionspaket: 'anbieten' }));
+    assert.equal(angebot.schluessel, 'region.angebot');
+    assert.deepEqual([angebot.knopf, angebot.erledigen, typeof angebot.handlung], ['Installieren', 'Nein, danke', 'function']);
+    // „Alles erledigen“ erst nach dem Start gewählt: Bis zum nächsten Start bleibt es beim Angebot.
+    assert.equal(region(hinweise({ ...NEU, regionspaket: 'installieren' }))[0].schluessel, 'region.angebot');
+    const [da] = region(hinweise({ ...NEU, regionspaket: 'installiert' }));
+    assert.deepEqual([da.schluessel, da.ziel, da.erledigen], ['region.installiert', '/werkbank/pakete/region_de', 'Ausblenden']);
+    assert.equal(da.handlung, undefined);
   });
 });
 

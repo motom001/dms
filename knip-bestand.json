@@ -1321,11 +1321,6 @@
       "Bild"
     ]
   },
-  "shared/src/erechnung.ts": {
-    "exports": [
-      "einheitText"
-    ]
-  },
   "shared/src/ereignisse.ts": {
     "exports": [
       "OHNE_WENN"

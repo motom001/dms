@@ -39,7 +39,9 @@ import { ersetzenAus, herkunftFehler, installierteErsetzt, meldungen, sammelKenn
 import { type Handelnder, log, type Quelle } from './optionen';
 import { type InstallierenEingabe, type UmbauEingabe, type Vorschau } from './plan';
 import { PaketEntfernen } from './entfernen';
-import { darfStand, ueberGrenze } from '../index';
+import { beigelegtesRegionspaket, darfStand, merkeRegionspaket, regionspaketLage, ueberGrenze } from '../index';
+import { liesPaket } from './lesen';
+import { liesZip } from './zip-lesen';
 
 /** Plan und Pakete eines Ablaufs, wie ablaufIntern sie liefert. */
 type AblaufIntern = Awaited<ReturnType<Paketverwaltung['ablaufIntern']>>;
@@ -133,6 +135,27 @@ export class Paketverwaltung extends PaketEntfernen {
         rechte: rechteZeilen(plan.laeufer.rechte),
       });
     }
+  }
+
+  /**
+   * Das beigelegte „Region Deutschland“ installieren (#2333), ohne Internet: dieselbe Prüfung und Grenze wie sonst. Es
+   * stammt aus dem offiziellen Katalog (Prüfsumme im Programm), deshalb kommen auch Updates von dort. `vonSelbst`: nur,
+   * wenn „Was Ablago darf“ das vorsieht; die Übersicht sagt es danach.
+   */
+  async installiereRegionspaket(von: Handelnder, vonSelbst = false): Promise<InstalliertesPaket | null> {
+    const einst = this.d.kern.einstellungen;
+    const lage = await regionspaketLage(einst, () => this.d.kern.repo.listePakete());
+    if (vonSelbst ? lage !== 'installieren' : lage !== 'installieren' && lage !== 'anbieten') return null;
+    const paket = liesPaket(liesZip(beigelegtesRegionspaket()));
+    const herkunft: InstalliertesPaket['herkunft'] = { art: 'katalog', url: this.katalogUrl };
+    const pruefung = { art: 'projekt', offiziell: true, bestaetigen: false } as const;
+    const vorschau = await this.plane(paket, undefined, undefined, {}, {}, { quelle: { herkunft, pruefung } });
+    if (vorschau.probleme.length) throw new Fachfehler(409, vorschau.probleme[0], { gruende: vorschau.probleme });
+    const p = await this.lege(paket, herkunft, undefined, vorschau, false, von, null);
+    await merkeRegionspaket(einst, 'installiert', vonSelbst);
+    log.info('Beigelegtes Regionspaket installiert', { von: von.email, paket: p.id, version: p.version, vonSelbst });
+    void nachweis('betrieb.paket', { aktion: 'installiert', paket: p.id, version: p.version, vorher: null, von: von.email });
+    return p;
   }
 
   /**

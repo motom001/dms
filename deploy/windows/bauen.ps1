@@ -61,7 +61,7 @@ if (-not $Stufe) {
   try { npm ci --omit=dev --workspace server --no-audit --no-fund --loglevel=error; Pruefe 'npm ci' } finally { Pop-Location }
   bash (Join-Path $Wurzel 'deploy/image/abhaengigkeiten-verschlanken.sh').Replace('\', '/') ((Join-Path $Stufe 'node_modules').Replace('\', '/'))
   Pruefe 'abhaengigkeiten-verschlanken.sh'
-  foreach ($d in 'dist', 'migrations', 'schriften', 'lizenzen') { Copy-Item -Recurse (Join-Path $Wurzel "server\$d") (Join-Path $Stufe 'server') }
+  foreach ($d in 'dist', 'migrations', 'schriften', 'lizenzen', 'beigelegt') { Copy-Item -Recurse (Join-Path $Wurzel "server\$d") (Join-Path $Stufe 'server') }
   Copy-Item -Recurse (Join-Path $Wurzel 'shared\entdecken') (Join-Path $Stufe 'shared')
   Copy-Item -Recurse (Join-Path $Wurzel 'web\dist') (Join-Path $Stufe 'web')
   Copy-Item (Join-Path $Wurzel 'LICENSE'), (Join-Path $Wurzel 'NOTICE') $Stufe

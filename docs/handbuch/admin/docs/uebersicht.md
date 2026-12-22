@@ -202,6 +202,8 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Bisher gehen nur diese Bereiche an Dienste im Netz – alle erlauben? (einmal, bei bestehenden Installationen mit „Auch Helfer, die Dienste im Netz nutzen“ und ihrer bisherigen Liste; „Ausblenden“) | Hinweis | `ki.typen` |
 | Post automatisch zuordnen richtet sich jetzt nach „Was Ablago darf“ (einmal, bei bestehenden Installationen mit Mappentypen, deren Schalter aus war; „Ausnahmen ansehen“, „Ausblenden“) | Hinweis | `post.zuordnen` |
 | Neu: Was Ablago darf – bitte einmal ansehen (einmal nach dem Update; „Ausblenden“) | Hinweis | `darf.neu` |
+| Region Deutschland dazunehmen? ([je nach „Was Ablago darf“](was-ablago-darf.md#region-deutschland); „Installieren“, „Nein, danke“) | Hinweis | `region.angebot` |
+| Region Deutschland ist jetzt dabei (Ablago hat es nach dem Update installiert; „Paket ansehen“, „Ausblenden“) | Hinweis | `region.installiert` |
 | Aus der Einrichtung übersprungen (Adresse und E-Mail-Versand; Pakete stehen unter „Empfohlene Pakete“) | Hinweis | `einrichtung` |
 | Gut, wenn noch jemand verwalten kann – nur eine Person darf verwalten | Hinweis | `verwaltung.zweite-person` |
 | Umgebungsvariablen, die nicht mehr nötig sind (je mit Grund) | Hinweis | `variablen` |

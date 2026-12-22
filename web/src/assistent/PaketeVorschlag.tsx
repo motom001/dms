@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import type { AblaufPlan, Katalog, KatalogStufe } from '../../../shared/src/pakete';
 import type { PaketeGrenze } from '../../../shared/src/darf';
+import { sprache } from '../../../shared/src/sprache';
 import { Knopf } from '../bausteine';
 import type { PaketVorschau } from '../api/pakete';
 import { einrichtungApi } from '../api/einrichtung';
@@ -40,6 +41,7 @@ async function ladeVorschlag(pa: PaketApi, s: Sammlung, darf: PaketeGrenze): Pro
     organisation: !!s.organisation,
     dms: st.dms,
     installiert: st.installiert,
+    sprache: sprache(),
   });
   const lage: Lage = { katalog: k.katalog, stufen: einordnung.pakete, signiert: einordnung.signiert, plan: null, nicht: [...v.nicht] };
   // Nur aus dem offiziellen, signierten Katalog wählt Ablago selbst.

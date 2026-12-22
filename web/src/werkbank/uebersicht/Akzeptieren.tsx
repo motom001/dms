@@ -59,6 +59,32 @@ export function Akzeptieren({ h, u }: { h: Hinweis; u: UebersichtZustand }) {
   );
 }
 
+/** Hauptknopf, der gleich hier handelt (#2333), z. B. ein Paket installiert; danach lädt die Übersicht neu. */
+export function Handlung({ h, u }: { h: Hinweis; u: UebersichtZustand }) {
+  const [fehler, setFehler] = useState<string>();
+  const [sendet, setSendet] = useState(false);
+  return (
+    <>
+      <Knopf
+        groesse="klein"
+        art="haupt"
+        laeuft={sendet}
+        onClick={() => {
+          setSendet(true);
+          setFehler(undefined);
+          return h
+            .handlung?.()
+            .then(u.laden)
+            .catch((x) => setFehler((x as Error).message))
+            .finally(() => setSendet(false));
+        }}>
+        {h.knopf}
+      </Knopf>
+      {fehler && <p className="fehlertext klein">{fehler}</p>}
+    </>
+  );
+}
+
 /** So lange steht „Rückgängig“ nach dem Zur-Kenntnis-Nehmen (#1587); mit offener Begründung bleibt es stehen. */
 const RUECKGAENGIG_MS = 8000;
 

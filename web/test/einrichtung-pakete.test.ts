@@ -88,6 +88,17 @@ describe('Ablago wählt die Pakete (#1566)', () => {
     assert.deepEqual(ohne.ids, ['basis', 'texterkennung']);
   });
 
+  it('„Region Deutschland“ ist bei deutscher Sprache dabei, sonst nicht und nie über der Grenze (#2333)', () => {
+    const mitRegion = { ...katalog, pakete: [...katalog.pakete, paket('region_de', false)] } as Katalog;
+    const st = (erlaubtSein: boolean): KatalogStufe[] => [
+      ...stufen('netz'),
+      { id: 'region_de', stufe: 'vorlagen', erlaubt: erlaubtSein, ...(erlaubtSein ? {} : { grund: 'geht nicht' }), netz: [], adressen: [] },
+    ];
+    assert.ok(vorschlag(mitRegion, st(true), { ...o, sprache: 'de' }).ids.includes('region_de'));
+    assert.ok(!vorschlag(mitRegion, st(true), { ...o, sprache: 'en' }).ids.includes('region_de'));
+    assert.ok(!vorschlag(mitRegion, st(false), { ...o, sprache: 'de' }).ids.includes('region_de'));
+  });
+
   it('ohne Einordnung schlägt Ablago nichts vor – lieber zu wenig als zu viel', () => {
     assert.deepEqual(vorschlag(katalog, [], o), { ids: [], nicht: [] });
   });

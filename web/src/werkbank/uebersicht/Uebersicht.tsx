@@ -5,7 +5,7 @@ import { t, tn } from '../../sprache';
 import { useHandbuch } from '../../Hilfe';
 import { Listenkopf } from '../../Listenkopf';
 import { Kachel, Kacheln, Knopf, KnopfLink } from '../../bausteine';
-import { Akzeptieren, BewusstAkzeptiert, ZuletztAkzeptiert } from './Akzeptieren';
+import { Akzeptieren, BewusstAkzeptiert, Handlung, ZuletztAkzeptiert } from './Akzeptieren';
 import { WasAblagoDarf } from './WasAblagoDarf';
 import { bytes, datum, zahl } from './hilfen';
 import type { UebersichtZustand } from './zustand';
@@ -72,9 +72,13 @@ function Hinweise({ u }: { u: UebersichtZustand }) {
                 {x.text}
               </p>
               <div className="knoepfe">
-                <KnopfLink to={x.ziel} groesse="klein" art="haupt">
-                  {x.knopf}
-                </KnopfLink>
+                {x.handlung ? (
+                  <Handlung h={x} u={u} />
+                ) : (
+                  <KnopfLink to={x.ziel} groesse="klein" art="haupt">
+                    {x.knopf}
+                  </KnopfLink>
+                )}
                 <Akzeptieren h={x} u={u} />
               </div>
             </li>

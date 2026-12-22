@@ -1,5 +1,5 @@
 import { t, tn } from '../../sprache';
-import type { WerkbankUebersicht } from '../../api/betrieb';
+import { betriebApi, type WerkbankUebersicht } from '../../api/betrieb';
 import { variablenHinweis } from '../../../../shared/src/umgebungsvariablen';
 import { TEXTERKENNUNG_PAKET } from '../../../../shared/src/volltext';
 import { gebietsschema } from '../../../../shared/src/sprache';
@@ -339,6 +339,27 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
       knopf: t('werkbank.darf.hinweis.neu.knopf'),
       erledigen: t('werkbank.uebersicht.ausblenden'),
     });
+  regionspaketHinweis(u, h);
+}
+
+/** Region Deutschland (#2333): je nach „Was Ablago darf“ angeboten – ein Klick installiert – oder schon installiert. */
+function regionspaketHinweis(u: WerkbankUebersicht, h: Hinweis[]) {
+  if (!u.regionspaket) return;
+  const da = u.regionspaket === 'installiert';
+  h.push({
+    schluessel: da ? 'region.installiert' : 'region.angebot',
+    art: 'info',
+    text: (
+      <>
+        <strong>{da ? t('werkbank.uebersicht.region.installiert') : t('werkbank.uebersicht.region.angebot')}</strong>{' '}
+        {da ? t('werkbank.uebersicht.region.installiert.text') : t('werkbank.uebersicht.region.angebot.text')}
+      </>
+    ),
+    ziel: da ? '/werkbank/pakete/region_de' : '/werkbank/pakete',
+    knopf: da ? t('werkbank.uebersicht.region.installiert.knopf') : t('werkbank.uebersicht.empfohlen.installieren'),
+    erledigen: da ? t('werkbank.uebersicht.ausblenden') : t('werkbank.uebersicht.zweite.nein'),
+    ...(da ? {} : { handlung: () => betriebApi.regionspaketInstallieren() }),
+  });
 }
 
 /** E-Mail-Versand, Fehlermeldungen, Texterkennung (#459), Ersatzschriften (#1329). */

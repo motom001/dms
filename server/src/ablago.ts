@@ -538,6 +538,11 @@ const app = await baueApp(dienst, konten, {
   prozessEinstellung,
 });
 await zieheNach({ betrieb, leiter, log, start, dienst, konten, wartung, wiederherstellung, automatisierungen, version });
+// Region Deutschland (#2333): bei „Alles erledigen, ich prüfe danach“ nach dem Update von selbst; hält den Start nie auf.
+if (leiter && !einrichtungNoetig && !wartung.aktiv)
+  await pakete
+    .mitSperre(() => pakete.installiereRegionspaket({ id: null, email: null }, true))
+    .catch((e: Error) => log.warn('Region Deutschland nicht installiert', { fehler: e.message }));
 const { papierkorbLauf, abwesenheiten, fristen } = richteZeitplaeneEin({
   wartung,
   dienst,

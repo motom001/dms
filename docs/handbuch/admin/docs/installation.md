@@ -111,7 +111,8 @@ Installiert wird erst mit **Jetzt einrichten**; hier siehst du nur, was kommt. E
 
 - Ablago wählt **nur bei der Einrichtung** und **nur aus dem offiziellen, gültig signierten Katalog**. Ist der Katalog nicht gültig signiert, wählt es nichts von selbst.
 - **Nie über die erste Frage hinaus:** Ein Paket über der Grenze kommt nicht in die Auswahl; auch der Server installiert es nicht.
-- **Später kommen keine Pakete von selbst dazu**, auch wenn der Katalog neue empfiehlt.
+- Bei deutscher Sprache ist **Region Deutschland** dabei: Feiertage der Bundesländer und Hinweise auf Werbung in neuer Post. Unter „Selbst auswählen“ kannst du es abwählen.
+- **Später kommen aus dem Katalog keine Pakete von selbst dazu**, auch wenn er neue empfiehlt. Für bestehende Installationen gibt es eine Ausnahme: [Region Deutschland](was-ablago-darf.md#region-deutschland).
 - Die Liste der installierten Pakete und wer sie gewählt hat (Ablago oder du) steht im Nachweis-Journal (Betrieb, Pakete).
 
 **Mit „Empfohlen“** steht alles auf dieser einen Seite, unter der Auswahl je eine Zeile:

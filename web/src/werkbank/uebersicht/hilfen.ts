@@ -26,4 +26,6 @@ export interface Hinweis {
    * echten Ja/Nein-Frage (#821), „Gelesen“ (#815), sonst „Zur Kenntnis nehmen“ (#1511: ein Hinweis, der nur einmal kommt).
    */
   erledigen?: string;
+  /** Die Handlung läuft gleich hier (#2333), statt mit dem Hauptknopf zu `ziel` zu führen; danach lädt die Übersicht neu. */
+  handlung?: () => Promise<unknown>;
 }

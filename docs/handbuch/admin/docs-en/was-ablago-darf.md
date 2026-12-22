@@ -55,6 +55,22 @@ Before you raise to **Do everything, I check afterwards**, Ablago shows what wil
 
 If *New post* still holds post that arrived before the change, the card offers to handle it the same way now – with the number of letters. **Process … letters** runs in the background; what happens is listed under [To review](https://help.ablago.app/benutzer/aktuell/nachsehen/). For a single post, **Recognise again** does the same.
 
+### Region Deutschland { #region-deutschland }
+
+The package **Region Deutschland** (Germany) comes with Ablago. It keeps the public holidays of the federal states up to date and helps to recognise advertising in new post. Installations with the country Germany and German as the default language that do not have it yet get it after the update depending on your answers:
+
+| Answer | What happens with the package |
+| --- | --- |
+| Question 1: **None – only Ablago itself** | Nothing, not even a notice. |
+| Question 2: **Nothing on its own** | Nothing, not even a notice. |
+| Question 2: **Recognise and propose** | The overview offers it. **Install** is enough; after **No, thanks** Ablago does not ask again. |
+| Question 2: **Do everything, I check afterwards** | Ablago installs it itself when it starts. The overview says so afterwards until you hide the notice. |
+
+- Your federal state and the due dates of your deadlines stay as they are.
+- No internet connection is needed for this.
+- If you decline or remove the package, it is not offered again. You can still install it under [Packages](pakete.md).
+- If you only switch to “Do everything, I check afterwards” later, Ablago installs the package at the next start unless you have already declined it.
+
 ### Assign post automatically { #post-zuordnen }
 
 The answer applies to **all folder types** – you do not have to switch on “Do everything” again per folder type. Ablago assigns post when recognition is certain (sender unambiguous, exactly one fitting folder); the recipient gets the task **Assigned automatically – please check** with **Undo**. If exactly one folder links to the sender – such as their contract – the post goes there, otherwise to the sender itself. With **Nothing on its own** and **Recognise and propose**, Ablago does not assign by itself but proposes in **Where does this belong?**.
@@ -79,7 +95,7 @@ With every answer, Ablago still asks separately about:
 
 ## During setup { #einrichtung }
 
-The setup assistant asks both questions in the step [What may Ablago do?](installation.md#was-darf-ablago), before the packages. Afterwards Ablago chooses the packages itself – matching the first answer, the use and the recommendation in the official, signed catalogue; what is not allowed is shown next to it with the reason. This only happens during setup: no packages are added on their own later.
+The setup assistant asks both questions in the step [What may Ablago do?](installation.md#was-darf-ablago), before the packages. Afterwards Ablago chooses the packages itself – matching the first answer, the use and the recommendation in the official, signed catalogue; what is not allowed is shown next to it with the reason. This only happens during setup: no packages from the catalogue are added on their own later. The only exception comes with Ablago: [Region Deutschland](#region-deutschland).
 
 ## Provider and setup file { #anbieter }
 

@@ -247,6 +247,13 @@ function installierenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await pakete.mitSperre(() => pakete.installiere(mitRecht<InstallierenEingabe>(a), wer(a)))),
     },
+    // „Region Deutschland“ liegt bei (#2333): ein Klick in der Übersicht, ohne Internet.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/regionspaket',
+      zugang: 'admin',
+      handler: async (a) => ok(await pakete.mitSperre(() => pakete.installiereRegionspaket(wer(a)))),
+    },
     // Mehrere Pakete in einem Ablauf (#405): Plan (nichts wird gespeichert) und Installation mit allen Antworten.
     {
       methode: 'POST',
