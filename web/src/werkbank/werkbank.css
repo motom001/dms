@@ -115,7 +115,7 @@
 /* Was Ablago darf (#1562, #2385): Knopfreihe, darunter die Erklärung der gewählten Antwort in lesbarer Breite. */
 .darf-karte > h2 { margin: 0; }
 .darf-karte > p { margin: 0; }
-.darf-erklaerung { margin: 0; max-width: 80ch; }
+.darf-erklaerung { margin: 6px 0 0; max-width: 80ch; }
 .akzeptieren input { width: 100%; max-width: 32em; }
 .akzeptieren p { flex: none; margin: 0; }
 .akzeptiertliste { list-style: none; margin: 0; }

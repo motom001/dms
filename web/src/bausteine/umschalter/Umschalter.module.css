@@ -14,8 +14,10 @@
 /* Gewählt: nicht nur durch Farbe – gefüllt, fett und mit Rahmen in der Akzentfarbe (auch im hohen Kontrast sichtbar). */
 .an { background: var(--akzent-zart); color: var(--tinte); font-weight: 600; box-shadow: inset 0 0 0 1px var(--akzent); cursor: default; }
 
-/* Hauptfrage einer Seite (#2385): Schrift und Höhe wie ein Feld; ein Zusatz (Etikett) steht hinter dem Text. */
+/* Hauptfrage einer Seite (#2385): Schrift und Höhe wie ein Feld; ein Zusatz (Etikett) steht hinter dem Text. Wird es eng,
+   bricht der Text um, statt abgeschnitten zu werden. */
 .gross { border-radius: 12px; }
+.gross .wahl, .gross .text { white-space: normal; }
 .gross .wahl { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px 14px; border-radius: 10px; font-size: calc(14px * var(--skala, 1)); }
 
 /* Am Handy (#1027, D6): jede Wahl mindestens 44 × 44 px, nur bei (pointer: coarse). */
