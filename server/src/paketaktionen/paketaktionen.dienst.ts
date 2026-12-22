@@ -21,6 +21,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { zeigtAn } from '../../../shared/src/anzeige';
+import { type ERechnung, einheitText } from '../../../shared/src/erechnung';
 import { typKennung } from '../../../shared/src/kennungen';
 import type { Dokument, Mappe, Mappentyp } from '../../../shared/src/model';
 import { sprache } from '../../../shared/src/sprache';
@@ -122,19 +123,62 @@ async function dokumentAntwort(
 }
 
 /**
+ * Was der Läufer aus einem Dokument lesen kann (dms-registry #162): den Volltext und die E-Rechnung. `probe` ist die
+ * Probedatei beim Ausprobieren – sie steht nicht in der Ablage.
+ */
+export interface DokumentLeser {
+  volltext(id: string, probe?: Probedatei): Promise<string>;
+  /** Angaben und Positionen der E-Rechnung (XRechnung, ZUGFeRD); null = das Dokument ist keine. */
+  erechnung(d: { id: string; name: string; mime: string; groesse?: number; lies: () => Promise<Buffer> }): Promise<ERechnung | null>;
+}
+
+/**
+ * `GET /dokumente/<id>/volltext` und `/erechnung` (dms-registry #162): derselbe Kreis wie beim Inhalt – nur Dokumente
+ * dieser Mappe bzw. die Probedatei. Einheiten der Positionen kommen lesbar („Stk“ statt „C62“).
+ */
+async function dokumentGelesen(
+  zugang: Zugang,
+  id: string,
+  was: 'volltext' | 'erechnung',
+  liesGanz: (sha256: string) => Promise<Buffer>,
+  leser: DokumentLeser,
+): Promise<{ status: number; body: Buffer }> {
+  const probe = zugang.probe?.id === id ? zugang.probe : undefined;
+  const sha = Object.hasOwn(zugang.dokumente, id) ? zugang.dokumente[id] : undefined;
+  if (!probe && !sha) return jsonAntwort(404, { fehler: t('meldungen.paketaktionen.zugang-dokument') });
+  if (was === 'volltext') return jsonAntwort(200, { text: await leser.volltext(id, probe) });
+  const eintrag = ((zugang.mappe.dokumente ?? []) as Array<{ id: string; name: string; mime: string; groesse?: number }>).find(
+    (d) => d.id === id,
+  );
+  const er = await leser.erechnung({
+    id,
+    name: probe?.name ?? eintrag?.name ?? '',
+    mime: probe?.typ ?? eintrag?.mime ?? '',
+    ...(eintrag?.groesse != null ? { groesse: eintrag.groesse } : {}),
+    lies: async () => (probe ? Buffer.from(probe.daten, 'base64') : liesGanz(sha!)),
+  });
+  if (!er) return jsonAntwort(404, { fehler: t('meldungen.paketaktionen.zugang-keine-erechnung') });
+  return jsonAntwort(200, { ...er, positionen: er.positionen.map((p) => (p.einheit ? { ...p, einheit: einheitText(p.einheit) } : p)) });
+}
+
+/**
  * Anfrage des Pakets während eines Schritts beantworten (im Läufer): `GET /mappe`, `GET /dokumente/<id>` (nur die aus
- * `zugang.dokumente`), `POST /dateien?name=…&typ=…` (höchstens AKTION_DATEIEN_MAX, je AKTION_DATEI_MAX). Alles andere 403.
+ * `zugang.dokumente`), dazu `…/volltext` und `…/erechnung` (dms-registry #162), `POST /dateien?name=…&typ=…` (höchstens AKTION_DATEIEN_MAX, je AKTION_DATEI_MAX). Alles andere 403.
  */
 export async function beantworteZugang(
   zugang: Zugang,
   dateien: AktionsDatei[],
   q: Zugangsanfrage,
   liesGanz: (sha256: string) => Promise<Buffer>,
+  leser?: DokumentLeser,
 ): Promise<{ status: number; body: Buffer }> {
   const pfad = q.pfad.split('?')[0];
   if (q.methode === 'GET' && pfad === '/mappe') return jsonAntwort(200, zugang.mappe);
   const dok = /^\/dokumente\/([0-9a-f-]{36})$/.exec(pfad);
   if (q.methode === 'GET' && dok) return dokumentAntwort(zugang, dok[1], liesGanz);
+  const gelesen = /^\/dokumente\/([0-9a-f-]{36})\/(volltext|erechnung)$/.exec(pfad);
+  if (q.methode === 'GET' && gelesen && leser)
+    return dokumentGelesen(zugang, gelesen[1], gelesen[2] as 'volltext' | 'erechnung', liesGanz, leser);
   if (q.methode !== 'POST' || pfad !== '/dateien') return jsonAntwort(403, { fehler: t('meldungen.paketaktionen.zugang-verboten') });
   const query = new URLSearchParams(q.pfad.includes('?') ? q.pfad.slice(q.pfad.indexOf('?') + 1) : '');
   if (dateien.length >= AKTION_DATEIEN_MAX)

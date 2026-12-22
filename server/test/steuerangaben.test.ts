@@ -38,7 +38,17 @@ describe('Steuerangaben (#1905)', () => {
     assert.deepEqual(werte('Umsatzsteuerfrei nach § 4 Nr. 14 UStG'), ['befreiung']);
     assert.deepEqual(werte('Die Leistung ist steuerfrei.'), ['befreiung']);
     assert.deepEqual(werte('Steuerfreie innergemeinschaftliche Lieferung'), ['befreiung']);
-    assert.deepEqual(werte('Zwischensumme 100,00 € zzgl. 19 % MwSt.'), []);
+  });
+
+  it('Umsatzsteuersätze: vor oder hinter dem Wort, höchster zuerst, nie Versicherungsteuer oder 0 %', () => {
+    assert.deepEqual(werte('zzgl. 19 % MwSt. 19,00 €'), ['satz: 19']);
+    assert.deepEqual(werte('MwSt. 7% 1,40\nMwSt. 19% 24,70'), ['satz: 19', 'satz: 7']);
+    assert.deepEqual(werte('Umsatzsteuer (19,0 %): 38,00 €'), ['satz: 19']);
+    assert.deepEqual(werte('inkl. 19 % gesetzlicher USt'), ['satz: 19']);
+    assert.deepEqual(werte('inkl. 19 % Versicherungsteuer'), []);
+    assert.deepEqual(werte('0 % USt'), []);
+    assert.deepEqual(werte('3 % Skonto bei Zahlung in 8 Tagen'), []);
+    assert.equal(feld('Steuernummer 12/345/67890\n19 % USt 19,00 €'), 'steuernummer: 12/345/67890; satz: 19');
   });
 
   it('Feldwert: USt-IdNr., Steuernummer, Hinweise – in fester Reihenfolge, sonst nichts', () => {

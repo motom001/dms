@@ -124,6 +124,10 @@ See also: [Link (field)](#verweis).
 The tab that shows all folders linking to this folder – the opposite direction of the link.  
 See also: [Link (field)](#verweis).
 
+<a id="pflichtangaben"></a>**Mandatory invoice details** (*Pflichtangaben*) · ~ with explanation · everyone  
+What an invoice must contain so that the VAT on it can be deducted as input tax (§ 14 of the German VAT Act), e.g. invoice number, supply date and tax number of the issuer. With professional use, a note on the invoice names what may be missing. Ablago only checks whether the details are there; this is not tax advice.  
+See also: [Note from a package](#hinweis-von-paketen), [Used for work](#beruflich-genutzt).
+
 <a id="mein-konto"></a>**My account** (*Mein Konto*) · ✓ everyday word · everyone  
 The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → Passkeys".
 

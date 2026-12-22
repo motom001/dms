@@ -12,7 +12,7 @@ import { senkePrioritaet, senkeProzess } from '../prozesse/hintergrund';
 import { t, t as tx } from '../sprache/sprache';
 import type { Hostantwort } from './arbeiter';
 import { PAKET_SPEICHER_MAX as SPEICHER_MAX, KB } from '../grundlagen/grenzen';
-import { beantworteZugang } from '../paketaktionen';
+import { beantworteZugang, type DokumentLeser } from '../paketaktionen';
 import { benutzerFrage } from './benutzer-fragen';
 
 export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
@@ -321,8 +321,21 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
         ...(a.typ ? { typ: String(a.typ) } : {}),
       },
       (sha) => this.o.dienst.kern.liesGanz(sha),
+      this.dokumentLeser(),
     );
     return { status: r.status, body: new Uint8Array(r.body) };
+  }
+
+  /** Volltext und E-Rechnung für Aktionen und Ausprobieren (dms-registry #162) – dieselben Stellen wie beim Ausfüllen. */
+  private dokumentLeser(): DokumentLeser {
+    const { kern, dokumente, erkennung } = this.o.dienst;
+    return {
+      volltext: async (id, probe) =>
+        probe
+          ? (await dokumente.textAusDatei(Buffer.from(probe.daten, 'base64'), probe.name, probe.typ)).text
+          : ((await kern.repo.volltext(id)) ?? ''),
+      erechnung: (d) => erkennung.erechnungAus(d.lies, d.name, d.mime, d.groesse),
+    };
   }
 }
 

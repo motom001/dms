@@ -6,6 +6,7 @@ export {
   beantworteZugang,
   type AktionsDatei,
   type AktionsLaeufer,
+  type DokumentLeser,
   type Handelnde,
   type PaketAktionenAnschluss,
   type Probedatei,

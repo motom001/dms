@@ -220,6 +220,7 @@ function ausCii(w: XmlKnoten): ERechnung {
     referenz: text(textAm(ag, 'BuyerReference')),
     leistungVon: datum(textAm(st, 'BillingSpecifiedPeriod/StartDateTime/DateTimeString')),
     leistungBis: datum(textAm(st, 'BillingSpecifiedPeriod/EndDateTime/DateTimeString')),
+    lieferdatum: datum(textAm(lf, 'ActualDeliverySupplyChainEvent/OccurrenceDateTime/DateTimeString')),
     positionen,
     weiterePositionen: weitere,
   });
@@ -290,6 +291,7 @@ function ausUbl(w: XmlKnoten): ERechnung {
     referenz: text(textAm(w, 'BuyerReference')),
     leistungVon: datum(textAm(w, 'InvoicePeriod/StartDate')),
     leistungBis: datum(textAm(w, 'InvoicePeriod/EndDate')),
+    lieferdatum: datum(textAm(w, 'Delivery/ActualDeliveryDate')),
     positionen,
     weiterePositionen: weitere,
   });

@@ -122,6 +122,11 @@ If you have a **business card**, a till receipt or a letter in front of you, you
 
     **Notes from packages:** Above the tabs there may be a yellow note from a package, for example "Rechnungen · The items add up to €118.40, the invoice says €120.80". The name of the package is always in front. Such a note never stops you saving; the package removes it again as soon as it no longer applies.
 
+    <span id="pflichtangaben"></span>
+    **Mandatory invoice details:** If you also use Ablago professionally, the package *Rechnungen und Bestellungen* (from 1.13.0) checks whether the invoices you receive carry the details you need to deduct input tax (§ 14 of the German VAT Act). If something is missing, a note above the tabs says, for example, "Possibly missing for input tax deduction: supply date, tax number or VAT ID of the issuer". Then look at the invoice and enter the detail – or ask the issuer for a corrected invoice. Up to €250 gross, fewer details are enough. Invoices without VAT, insurance premiums, credit notes and invoices you wrote yourself are not checked. Ablago only checks whether the details are there, not whether they are correct. This is not tax advice. The administration can switch it off in the settings of the package.
+
+    **Read the items from the invoice:** In the **Folder** menu of an invoice, **Read out invoice items** (from package 1.13.0) reads article, quantity and price from the document. Ablago first shows what it found and whether the sum matches the invoice amount; only the lines you leave ticked are added. Existing items stay as they are. With an e-invoice the values are exact; with a scan, give them a quick check.
+
 <span id="formatierter-text"></span>
 ??? info "Formatted text"
     Some longer texts can be formatted. Above the field there is a small **toolbar**: select text and click **B** (bold), *I* (italic), a heading, a list, a numbered list, a quote or a link. With **Write** and **Preview** you switch between input and the finished view. The field then contains a simple notation, e.g. `**bold**` – that's correct. **Preview** shows what it looks like.

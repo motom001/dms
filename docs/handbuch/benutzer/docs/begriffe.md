@@ -155,6 +155,10 @@ Gelöschte Mappen. Sie lassen sich wiederherstellen, bis die eingestellte Zahl a
 Ein Mensch, mit dem man zu tun hat – Ansprechpartnerin, Arzt, Vermieter, Verwandte. Mappentyp aus dem Paket Basis. Eine Person ist **kein Benutzer** und kann sich nicht anmelden.  
 Siehe auch: [Benutzer](#benutzer), [Organisation](#organisation), [Niederlassung](#niederlassung).
 
+<a id="pflichtangaben"></a>**Pflichtangaben** · ~ mit Erklärung · alle  
+Was auf einer Rechnung stehen muss, damit man die Umsatzsteuer als Vorsteuer abziehen darf (§ 14 UStG), z. B. Rechnungsnummer, Leistungsdatum und Steuernummer des Ausstellers. Bei beruflicher Nutzung nennt ein Hinweis an der Rechnung, was vielleicht fehlt. Ablago prüft nur, ob die Angaben da sind, das ist keine Steuerberatung.  
+Siehe auch: [Hinweis von Paketen](#hinweis-von-paketen), [Beruflich genutzt](#beruflich-genutzt).
+
 <a id="pflichtfeld"></a>**Pflichtfeld** · ✓ Alltagswort · alle  
 Ein Feld, das ausgefüllt sein muss, bevor die Mappe gespeichert werden kann.  
 Siehe auch: [Eindeutig](#eindeutig).
@@ -983,6 +987,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Paketkatalog | – | `Katalog, OFFIZIELLER_KATALOG` |
 | Passkey | Passschlüssel, Zugangsschlüssel, FIDO2-Schlüssel, WebAuthn (in der Oberfläche) | `Passkeys, passkeys_<Konto>` |
 | Person | Kontakt (als Mappentyp), Benutzer (für Kontakte) | `basis:person` |
+| Pflichtangaben | Pflichtfelder | – |
 | Plakette | – | `plaketten` |
 | Platzhalter | – | `Platzhalter (Baustein), platzhalterFuer, {feld}` |
 | Post | Posteingang, Inbox | – |
