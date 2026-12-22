@@ -21,14 +21,7 @@
  * Netzaufrufe der Pakete protokolliert der Paket-Läufer (#807).
  */
 import { leise } from '../protokoll/protokoll';
-import {
-  beiblaetter,
-  fehlendePflichtfelder,
-  findeAngaben,
-  merkmalsfelder,
-  ohneBeiblaetter,
-  typAusText,
-} from '../../../shared/src/erkennung';
+import { beiblaetter, findeAngaben, merkmalsfelder, ohneBeiblaetter, typAusText } from '../../../shared/src/erkennung';
 import {
   aehnlichkeitJeTyp,
   daempfe,
@@ -53,6 +46,7 @@ import {
   type Wegstand,
   werbungImText,
 } from '../../../shared/src/klassifizierung';
+import type { SteckbriefFund } from '../../../shared/src/steckbriefe';
 import { werbungAusPaketen } from '../../../shared/src/regionspaket';
 import { ERKENNBAR_AN_MAX, zieleVon, type MappenBezug, type Mappentyp } from '../../../shared/src/model';
 import type { ErkennungDienst } from './erkennung-basis';
@@ -74,6 +68,7 @@ import {
   perErkennbar,
   type Kurzform,
 } from './klassifizierung-wege';
+import { gruendeMitBrief, ohneWert, steckbriefBeleg, steckbriefFuer } from './klassifizierung-steckbrief';
 import type { FehlendePakete } from './fehlendes-paket';
 import type { Gelerntes } from './gelerntes';
 import type { DokumentCodes } from './codes';
@@ -195,8 +190,13 @@ export class Klassifizierung {
     // Nennt sich das Dokument selbst wie eine Dokumentart aus „Woran man ihn erkennt“ (#1793)? Für Beleg und Gründe gleich.
     const nenntSich = nenntSichPruefer(text);
     const erkennbar = perErkennbar(text, ziele, nenntSich);
+    // Steckbrief (#2331): ein Standardbrief, den ein Paket genau beschreibt.
+    const pakete = await this.repo().listePakete();
+    const steckbrief = steckbriefFuer(text, pakete, ziele);
+    const brief = steckbriefBeleg(steckbrief);
     // Code auf dem Dokument (#1728): nur gemerkte Codes – fehlen sie, liest Ablago im Hintergrund nach und rechnet die Vorberechnung neu.
     const code = await this.perCode(ziele, ids);
+    const kern = typAusText(text, [...namen.values()].flat(), { schwach: true });
     const belege: Array<Klassbeleg & { typId: string }> = [
       ...paketWege.belege,
       ...abgleich.belege,
@@ -205,29 +205,28 @@ export class Klassifizierung {
       ...gelernt.belege,
       ...auswahl.belege,
       ...code,
+      ...brief,
+      ...kernBeleg(kern),
     ];
-    const kern = typAusText(text, [...namen.values()].flat(), { schwach: true });
-    if (kern)
-      belege.push({
-        typId: kern.typId,
-        weg: 'kern',
-        sicherheit: kern.schwach ? KERN_SCHWACH : KERN_SICHERHEIT,
-        wort: kern.wort,
-        fundstelle: kern.fundstelle,
-      });
     const wege: Wegstand[] = [
       ...paketWege.wege,
       { weg: 'kern', stand: stand(kern) },
       { weg: 'abgleich', stand: stand(abgleich.belege.length) },
       { weg: 'absender', stand: stand(absender.belege.length) },
       { weg: 'erkennbar', stand: stand(erkennbar.length) },
-      ...nurMitBelegen({ gelernt: gelernt.belege.length, auswahl: auswahl.belege.length, code: code.length }),
+      ...nurMitBelegen({
+        gelernt: gelernt.belege.length,
+        auswahl: auswahl.belege.length,
+        code: code.length,
+        steckbrief: brief.length,
+      }),
     ];
     const schwelle = await this.erkennung.schwelle();
     // Wie sicher ist Ablago? (#1645): je möglichem Typ, was fehlte – nur Kennungen und Zahlen, nichts davon ins Protokoll.
     // Hinweise auf Werbung (#1694): nur aus Regionspaketen, der Kern kennt keine.
-    const werbung = werbungImText(werbungAusPaketen(await this.repo().listePakete()), text);
+    const werbung = werbungImText(werbungAusPaketen(pakete), text);
     const gruende = await this.gruende(text, ziele, {
+      steckbrief,
       gefunden: abgleich.gefunden,
       naehe: paketWege.naehe,
       namen,
@@ -299,6 +298,8 @@ export class Klassifizierung {
       /** Typen mit einem Beleg: nur für sie prüft Ablago die Pflichtfelder (#1693). */
       mitBeleg: ReadonlySet<string>;
       gruppen: readonly (readonly string[])[];
+      /** Passender Steckbrief (#2331): Seine Werte und Wörter füllen Pflichtfelder. */
+      steckbrief: SteckbriefFund | null;
     },
   ): Promise<Record<string, Typgrund[]>> {
     const alle = new Map((await this.repo().listeTypen()).map((x) => [x.id, x] as const));
@@ -322,10 +323,9 @@ export class Klassifizierung {
       // Noch keine Mappe dieses Typs (#1673): höchstens „wahrscheinlich“.
       if ((await this.repo().zaehleMappen(zt.id)) - (zt.id === o.ohneTyp ? 1 : 0) <= 0) g.push({ art: 'ohne-beispiele' });
       // Pflichtfelder ohne Wert im Dokument (#1693): höchstens „wahrscheinlich“.
-      if (o.mitBeleg.has(zt.id))
-        for (const f of fehlendePflichtfelder(zt, text, angaben, { gruppen: o.gruppen })) g.push({ art: 'pflicht-fehlt', feld: f.key });
+      if (o.mitBeleg.has(zt.id)) for (const f of ohneWert(zt, text, angaben, o)) g.push({ art: 'pflicht-fehlt', feld: f.key });
       if (o.werbung) g.push({ art: 'werbung', gefunden: o.werbung });
-      erg[zt.id] = g;
+      erg[zt.id] = gruendeMitBrief(g, zt.id, o.steckbrief);
     }
     return erg;
   }
@@ -541,8 +541,8 @@ const mitKeinTyp = (k: KeinTyp | null): { keinTyp?: KeinTyp } => (k ? { keinTyp:
 const ohneVon = (o?: KlassOptionen) => ({ mappe: o?.ohne, id: o?.ohne?.id, typId: o?.ohne?.typId, netz: !!o?.ohneNetz });
 
 /** Wege, die nur mit Belegen erscheinen (Gelerntes #1681, Auswahllisten #1689) – ohne bleiben sie unsichtbar. */
-const nurMitBelegen = (n: Partial<Record<'gelernt' | 'auswahl' | 'code', number>>): Wegstand[] =>
-  (['gelernt', 'auswahl', 'code'] as const).filter((w) => n[w]).map((weg) => ({ weg, stand: 'ok' as const }));
+const nurMitBelegen = (n: Partial<Record<'gelernt' | 'auswahl' | 'code' | 'steckbrief', number>>): Wegstand[] =>
+  (['gelernt', 'auswahl', 'code', 'steckbrief'] as const).filter((w) => n[w]).map((weg) => ({ weg, stand: 'ok' as const }));
 
 /** Stand eines eingebauten Wegs: etwas gefunden oder leer. */
 const stand = (x: unknown): Wegstand['stand'] => (x ? 'ok' : 'leer');
@@ -564,3 +564,17 @@ function alsKandidat(x: Mappentyp, auswahl?: string): Kandidat {
     ...(auswahl ? { auswahl } : {}),
   };
 }
+
+/** Weg `kern`: der Name eines Typs als Überschrift. */
+const kernBeleg = (k: ReturnType<typeof typAusText>): Array<Klassbeleg & { typId: string }> =>
+  k
+    ? [
+        {
+          typId: k.typId,
+          weg: 'kern',
+          sicherheit: k.schwach ? KERN_SCHWACH : KERN_SICHERHEIT,
+          wort: k.wort,
+          fundstelle: k.fundstelle,
+        },
+      ]
+    : [];

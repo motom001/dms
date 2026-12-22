@@ -47,11 +47,17 @@ export function belegText(b: Klassbeleg, bezuege: Bezuege): string {
     // Code auf dem Dokument (#1728): „Erkannt an QR-Code auf Seite 1 (passt zu „Digitaler Bericht“)“.
     case 'code':
       return codeBeleg(b);
+    case 'steckbrief': // ein Standardbrief, den ein Paket genau beschreibt (#2331)
+      return steckbriefText(b);
     default:
       // Absender, „Woran man ihn erkennt“, Gelerntes, Auswahlliste.
       return belegNeu(b, bezuege);
   }
 }
+
+/** Steckbrief (#2331) als Satz: Name des Standardbriefs und gefundene Merkmale. */
+const steckbriefText = (b: Klassbeleg): string =>
+  t('ablage.uebernehmen.beleg-steckbrief', { name: b.wort ?? '', gefunden: b.gefunden ?? 0 });
 
 /** Absender (#1680), „Woran man ihn erkennt“ (#1673), Gelerntes (#1681) und Auswahllisten (#1689) als Satz. */
 function belegNeu(b: Klassbeleg, bezuege: Bezuege): string {

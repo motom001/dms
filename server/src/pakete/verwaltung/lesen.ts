@@ -17,6 +17,7 @@ import {
   liesEntdecken,
   liesNotfall,
   liesRegionsregeln,
+  liesSteckbriefe,
   liesVorgabenUndUmbau,
   liesWortlisten,
   pruefeKennungen,
@@ -46,6 +47,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
   const entdecken = liesEntdecken(l, typen);
   const region = liesRegionsregeln(l);
   const notfall = liesNotfall(l, typen);
+  const steckbriefe = liesSteckbriefe(l, typen);
   pruefeKennungen(l, typen, sichten);
   const { einst, ma, code } = liesCodeTeil(l, typen, zeitplanKarten);
   if (fehler.length) throw new Fachfehler(422, t('meldungen.pakete.das-paket-ist-ungueltig'), { gruende: fehler });
@@ -92,5 +94,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
     ...region,
     // Notfall-Übersicht (#2279): was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt.
     ...notfall,
+    // Steckbriefe (#2331): Kennzeichen verbreiteter Standardbriefe.
+    ...steckbriefe,
   };
 }

@@ -189,7 +189,7 @@ export const SCHEMAS_POST: Record<string, Schema> = {
           properties: {
             weg: {
               type: 'string',
-              enum: ['ki', 'aehnlichkeit', 'kern', 'abgleich', 'absender', 'erkennbar', 'gelernt', 'auswahl', 'code'],
+              enum: ['ki', 'aehnlichkeit', 'kern', 'abgleich', 'absender', 'erkennbar', 'gelernt', 'auswahl', 'code', 'steckbrief'],
             },
             stand: {
               type: 'string',
@@ -283,7 +283,7 @@ export const SCHEMAS_POST: Record<string, Schema> = {
           properties: {
             weg: {
               type: 'string',
-              enum: ['ki', 'aehnlichkeit', 'kern', 'abgleich', 'absender', 'erkennbar', 'gelernt', 'auswahl', 'code'],
+              enum: ['ki', 'aehnlichkeit', 'kern', 'abgleich', 'absender', 'erkennbar', 'gelernt', 'auswahl', 'code', 'steckbrief'],
             },
             sicherheit: { type: 'number' },
             paket: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' } } },

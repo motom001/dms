@@ -1466,6 +1466,7 @@
   "uebernehmen.sicher.aehnlich": "Similar to {anzahl} filed folders of type “{typ}”.",
   "uebernehmen.beleg-absender": "Post from “{absender}” was filed in this folder type {anzahl} times so far.",
   "uebernehmen.beleg-absender-ohne": "Post from this sender was filed in this folder type {anzahl} times so far.",
+  "uebernehmen.beleg-steckbrief": "Standard letter “{name}”: title, sender and {gefunden} typical details match.",
   "uebernehmen.beleg-erkennbar": "Fits “How to recognise it”: {gefunden} of {von} words are in the document.",
   "uebernehmen.beleg-gelernt": "Learned from a correction on {datum} (“{titel}”). See and delete it in the workbench under “Learned”.",
   "uebernehmen.beleg-gelernt-ohne": "Learned from a correction on {datum}. See and delete it in the workbench under “Learned”.",

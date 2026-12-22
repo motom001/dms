@@ -12,6 +12,8 @@
  * - **Absender** (#1680) – in welchen Mappentypen die Post des erkannten Absenders bisher lag.
  * - **Gelernt** (#1681) – aus einer Korrektur bei Post desselben Absenders (shared/src/gelerntes.ts).
  * - **Code** (#1728) – ein gemerkter Code passt auf das Code-Muster eines Felds (shared/src/klassifizierung-code.ts).
+ * - **Steckbrief** (#2331) – ein Standardbrief, den ein Paket genau beschreibt (shared/src/steckbriefe.ts); passt er ganz,
+ *   reicht das für „sicher“, auch ohne abgelegte Mappe.
  * - **Woran man ihn erkennt** (#1673) – viele Wörter daraus im Dokument; so kommt auch ein Typ ohne abgelegte Mappen in
  *   die Vorschläge.
  *
@@ -238,7 +240,7 @@ export interface Typvorschlag {
 }
 
 /** Woher ein Beleg kommt. */
-export type Weg = 'aehnlichkeit' | 'ki' | 'kern' | 'abgleich' | 'absender' | 'erkennbar' | 'gelernt' | 'auswahl' | 'code';
+export type Weg = 'aehnlichkeit' | 'ki' | 'kern' | 'abgleich' | 'absender' | 'erkennbar' | 'gelernt' | 'auswahl' | 'code' | 'steckbrief';
 
 /** Ein Beleg für einen Typ, wie die Oberfläche ihn zeigt. */
 export interface Klassbeleg {
@@ -477,7 +479,7 @@ export function einzeilig(s: string): string {
  * zählen sie deshalb wie ein Weg, der stärkste ganz, jeder weitere nur zu `TEXT_WEITERE` – zwei Textwege allein machen
  * keinen Typ „sicher“ (Prüfstand 26.11.: 10 Dokumente „sicher, aber falsch“ aus Kern 0,6 + „Woran man ihn erkennt“).
  */
-const TEXTWEGE: ReadonlySet<Weg> = new Set<Weg>(['kern', 'erkennbar', 'auswahl']);
+const TEXTWEGE: ReadonlySet<Weg> = new Set<Weg>(['kern', 'erkennbar', 'auswahl', 'steckbrief']);
 const TEXT_WEITERE = 0.25;
 
 /**
@@ -689,6 +691,14 @@ export function gegenanzeichen(g: readonly Typgrund[]): { zahl: number; pflicht:
   const kaum = g.some((x) => x.art === 'erkennbar' && !x.dokumentart && x.von >= 3 && erkennbarStufe(x.gefunden, x.von) === 'kaum');
   const werbung = g.some((x) => x.art === 'werbung' && x.gefunden >= WERBUNG_AB);
   return { zahl: [pflicht, ueberschrift, kaum, werbung].filter(Boolean).length, pflicht, werbung };
+}
+
+/**
+ * Passt ein Steckbrief (#2331), kennt Ablago den Brief genau: Fehlende Überschrift, unbekannter Bezug, wenige Wörter aus
+ * „Woran man ihn erkennt“ und fehlende Beispiele sprechen dann nicht mehr dagegen – Werbung und leere Pflichtfelder schon.
+ */
+export function mitSteckbriefGruende(g: readonly Typgrund[]): Typgrund[] {
+  return g.filter((x) => x.art === 'pflicht-fehlt' || x.art === 'werbung');
 }
 
 /**

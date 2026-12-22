@@ -474,6 +474,8 @@ export interface InstalliertesPaket {
    * geprüft beim Installieren; Mappentypen als Kennung `paket:schluessel`.
    */
   notfall?: import('../notfalluebersicht').NotfallAngabe[];
+  /** Steckbriefe verbreiteter Standardbriefe (#2331, `inhalt.steckbriefe`), geprüft beim Installieren; Typen als Schlüssel dieses Pakets. */
+  steckbriefe?: import('../steckbrief').Steckbrief[];
 }
 
 /**

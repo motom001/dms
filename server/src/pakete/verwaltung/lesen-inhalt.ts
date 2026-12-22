@@ -51,6 +51,8 @@ import { verknuepftFehler } from './automatisierungen';
 import { liste, objekt, type LeseLauf } from './lesen-lauf';
 import { pruefeRegionsregeln, REGION_DATEI_MAX, type Regionsregeln } from '../../../../shared/src/regionspaket';
 import { pruefeNotfall, type NotfallAngabe } from '../../../../shared/src/notfalluebersicht';
+import type { Steckbrief } from '../../../../shared/src/steckbrief';
+import { pruefeSteckbriefe } from '../../../../shared/src/steckbriefe';
 
 /** Beispiele mit ihren Dokumenten; danach Dokumentenregister und Verweise zwischen den Beispielen. */
 export function liesBeispiele(l: LeseLauf, typen: PaketTyp[]) {
@@ -396,12 +398,23 @@ export function liesRegionsregeln(l: LeseLauf): { region?: Regionsregeln } {
 export function liesNotfall(l: LeseLauf, typen: PaketTyp[]): { notfall?: NotfallAngabe[] } {
   if (!l.inhalt.notfall) return {};
   const roh = liste(l, 'notfall');
-  const felder = new Map(
+  const { angaben, fehler } = pruefeNotfall(roh, felderJeTyp(typen));
+  l.fehler.push(...fehler.map((f) => `${str(l.inhalt.notfall)}: ${f}`));
+  return angaben.length ? { notfall: angaben.map((a) => ({ ...a, typ: `${l.id}:${a.typ}` })) } : {};
+}
+
+/** Felder je eigenem Mappentyp, wie die Prüfungen in shared/ sie brauchen. */
+const felderJeTyp = (typen: PaketTyp[]) =>
+  new Map(
     typen.map(
       (ty) => [ty.schluessel, ty.felder.map((f) => ({ key: str(f.key), typ: str(f.typ), optionen: f.optionen?.map(String) }))] as const,
     ),
   );
-  const { angaben, fehler } = pruefeNotfall(roh, felder);
-  l.fehler.push(...fehler.map((f) => `${str(l.inhalt.notfall)}: ${f}`));
-  return angaben.length ? { notfall: angaben.map((a) => ({ ...a, typ: `${l.id}:${a.typ}` })) } : {};
+
+/** Steckbriefe (#2331, `inhalt.steckbriefe`): Kennzeichen verbreiteter Standardbriefe, streng geprüft gegen die eigenen Mappentypen. */
+export function liesSteckbriefe(l: LeseLauf, typen: PaketTyp[]): { steckbriefe?: Steckbrief[] } {
+  if (!l.inhalt.steckbriefe) return {};
+  const { steckbriefe, fehler } = pruefeSteckbriefe(liste(l, 'steckbriefe'), felderJeTyp(typen));
+  l.fehler.push(...fehler.map((f) => `${str(l.inhalt.steckbriefe)}: ${f}`));
+  return steckbriefe.length ? { steckbriefe } : {};
 }

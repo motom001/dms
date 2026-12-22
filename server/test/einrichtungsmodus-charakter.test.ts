@@ -9,8 +9,10 @@
  * Unterschied prüfen.
  */
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdtemp, readFile } from 'node:fs/promises';
+import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -21,7 +23,15 @@ import { einrichtungsmodus } from '../src/einrichtung/einrichtungsmodus';
 
 const DATEI = fileURLToPath(new URL('./charakter/einrichtungsmodus.json', import.meta.url));
 const ordner = () => mkdtemp(join(tmpdir(), 'dms-einrichtungsmodus-'));
-const port = () => 4800 + Math.floor(Math.random() * 1000);
+/** Ein freier Port vom Betriebssystem: Zufall traf in der CI den Port von PostgreSQL (5433). */
+const port = async () => {
+  const s = createServer().listen(0, '127.0.0.1');
+  await once(s, 'listening');
+  const { port: p } = s.address() as AddressInfo;
+  s.close();
+  await once(s, 'close');
+  return p;
+};
 const OK: Pruefung = { ok: true, postgres: '17', eingerichtet: false, benutzer: 0 } as Pruefung;
 const NEIN = { ok: false, art: 'verbindung', text: 'Keine Verbindung.' } as unknown as Pruefung;
 
@@ -53,7 +63,7 @@ describe('Einrichtungsmodus (#1278, Schritt 6b-1)', async () => {
     const o = await ordner();
     const web = await ordner();
     writeFileSync(join(web, 'index.html'), '<!doctype html><title>Einrichtung</title>');
-    const p = port();
+    const p = await port();
     const url = `http://127.0.0.1:${p}`;
     const vorbelegt: Anbindung = { host: 'alt', port: 5432, datenbank: 'dms', benutzer: 'dms', passwort: 'p', mandant: 'm1' } as Anbindung;
     const geprueft: unknown[] = [];
@@ -114,7 +124,7 @@ describe('Einrichtungsmodus (#1278, Schritt 6b-1)', async () => {
   // Vorhandene Anbindung aus ABLAGO_DATABASE_URL: im Hintergrund weiter versuchen, bis die Datenbank antwortet.
   {
     const o = await ordner();
-    const p = port();
+    const p = await port();
     let versuche = 0;
     const kandidat: Anbindung = { host: 'spaet', port: 5432, datenbank: 'dms', benutzer: 'dms', passwort: 'p' } as Anbindung;
     const a = await einrichtungsmodus({

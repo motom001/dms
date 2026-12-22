@@ -21,7 +21,18 @@ const QUOTE_TAGE = 30;
 /** Höchstens so viele Felder je Eintrag. */
 const FELDER_MAX = 100;
 
-const WEGE: readonly Weg[] = ['aehnlichkeit', 'ki', 'kern', 'abgleich', 'absender', 'erkennbar', 'gelernt', 'auswahl', 'code'];
+const WEGE: readonly Weg[] = [
+  'aehnlichkeit',
+  'ki',
+  'kern',
+  'abgleich',
+  'absender',
+  'erkennbar',
+  'gelernt',
+  'auswahl',
+  'code',
+  'steckbrief',
+];
 const STUFEN: readonly Sicherheit[] = ['hoch', 'mittel', 'niedrig'];
 const FELD_ERGEBNISSE = ['uebernommen', 'geaendert', 'abgelehnt'] as const;
 type FeldErgebnis = (typeof FELD_ERGEBNISSE)[number];
