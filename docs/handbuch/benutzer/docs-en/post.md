@@ -237,7 +237,8 @@ If you create a folder from a post – or put it into an **existing** one –, t
 - The **documents** are in the folder's documents tab.
 - The **whole history of the post** is in the folder's [history](zusammenarbeit.md#historie) – receipt, origin (mailbox, inbox folder, filing …), changes, notes and tasks, each marked *from post*. On top comes the entry "Created from post “…”", or "Post “…” moved in" for an existing folder. Notes, tasks and reminders of the post now belong to the folder; the task *Post for you* is done.
 - The post itself goes to the [Bin](ablage.md#papierkorb). There it says "Turned into *Invoice* “…”" with a link to the folder. It **can’t be restored** – if the folder was newly created, delete it to undo this. If the Bin is switched off, the empty post is deleted straight away.
-- The page then shows the **next post** from *New post*, with a link to the folder at the top; the number next to *New post* goes down by one. If there is no more post, the folder opens.
+- The page then shows the **next post** in the order of *New post*, with a link to the folder at the top; the number next to *New post* goes down by one. After the last one it continues from the start. If there is no more post, the folder opens.
+- You don't have to wait: while you check one post, Ablago already loads the following one, with page image, suggestion and recognised fields. If **Nothing on its own** is chosen under *What Ablago may do*, it only recognises it when you open it.
 
 ??? info "When the post stays"
     If only some of the documents go along via the interface (API), the rest go to *New post* as a **new post** – subject with "(split off)", date, *From* and *To* as before, with a link to its origin in its history.

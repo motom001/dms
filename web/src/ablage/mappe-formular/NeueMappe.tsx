@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { feldLabel, typName } from '../../../../shared/src/beschriftung';
 import { istVersendet, type Mappentyp, type Werte } from '../../../../shared/src/model';
-import { mappenApi, type Bezuege } from '../../api/mappen';
+import { mappenApi, type Bezuege, type MappeDetails } from '../../api/mappen';
 import type { TypVorschlaege } from '../../api/werkbank';
 import { t } from '../../sprache';
 import { standardRoh, zuRoh, type RohWerte } from '../../werte';
@@ -12,32 +12,33 @@ import { belegeVor, type ZuordnenNachher } from './werte';
  * Lässt sich die Post beim Speichern auflösen (#936)? Nicht mit „Kopie in der Post behalten“ und nicht bei versendeten
  * E-Mails (dann wie bisher zuordnen, ohne Hinweis); ohne Recht zum Löschen bleibt sie zugeordnet – mit Hinweis.
  */
-function useAufloesung(z: ZuordnenNachher | undefined) {
-  const [x, setX] = useState<{ aufloesen?: boolean; gesperrt: boolean; dokumente: number } | null>(null);
+function useAufloesung(z: ZuordnenNachher | undefined): Aufloesung | null {
+  const [geladen, setGeladen] = useState<MappeDetails | null>(null);
+  const holen = z && !z.kopieren && !z.details ? z.post : undefined;
   useEffect(() => {
-    // Mit „Kopie in der Post behalten“ wird nicht aufgelöst (#936) – auch wenn der Haken erst später gesetzt wird (#934).
-    if (!z || z.kopieren) {
-      setX(null);
-      return;
-    }
+    setGeladen(null);
+    if (!holen) return;
     let aktuell = true;
-    mappenApi.mappe(z.post).then(
-      (p) => {
-        if (!aktuell) return;
-        if (istVersendet(p.mappe.werte)) {
-          setX({ gesperrt: false, dokumente: p.dokumente.length });
-          return;
-        }
-        const gesperrt = p.rechte?.D === false || p.loeschbar?.ok === false;
-        setX({ aufloesen: !gesperrt, gesperrt, dokumente: p.dokumente.length });
-      },
+    mappenApi.mappe(holen).then(
+      (p) => aktuell && setGeladen(p),
       () => {},
     );
     return () => {
       aktuell = false;
     };
-  }, [z?.post, z?.kopieren]); // eslint-disable-line react-hooks/exhaustive-deps -- nur bei anderer Post neu laden
-  return x;
+  }, [holen]);
+  // Mit „Kopie in der Post behalten“ wird nicht aufgelöst (#936) – auch wenn der Haken erst später gesetzt wird (#934).
+  const p = z && !z.kopieren ? (z.details ?? geladen) : null;
+  return p && aufloesungVon(p);
+}
+interface Aufloesung {
+  aufloesen?: boolean;
+  dokumente: number;
+}
+function aufloesungVon(p: MappeDetails): Aufloesung {
+  const dokumente = p.dokumente.length;
+  if (istVersendet(p.mappe.werte)) return { dokumente };
+  return { aufloesen: p.rechte?.D !== false && p.loeschbar?.ok !== false, dokumente };
 }
 
 export function NeueMappe({

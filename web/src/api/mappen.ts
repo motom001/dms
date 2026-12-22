@@ -287,7 +287,10 @@ export const mappenApi = {
     ),
   /** Stand der Ablage (#919): ein Fingerabdruck ohne Inhalt; ändert er sich, lädt die Oberfläche Zahlen und Startseite neu. */
   ablageStand: () => stilleAnfrage<{ stand: string }>('/api/ablage/stand').then((x) => x.stand),
-  mappe: (id: string) => anfrage<MappeDetails>('GET', `/api/mappen/${id}`),
+  /** `voraus` (#2348): im Voraus geladen, noch nicht geöffnet – zählt nicht als „Zuletzt geöffnet“ oder gesehen. */
+  mappe: (id: string, voraus = false) => anfrage<MappeDetails>('GET', `/api/mappen/${id}${voraus ? '?voraus=1' : ''}`),
+  /** Kommt gleich an die Reihe (#2348): Der Server rechnet, was fehlt; `erkennen` false bei „Nichts von sich aus“. */
+  vorbereiten: (id: string) => anfrage<{ erkennen: boolean }>('POST', `/api/mappen/${id}/vorbereiten`),
   /* Berechtigungen (#123–#127) */
   rechteVorschau: (id: string, werte: unknown) => anfrage<Rechte>('POST', `/api/mappen/${id}/rechte-vorschau`, { werte }),
   /** Verweisende Mappen eines Typs über ein Feld, vollständig (Tabelle im Verknüpfungsregister, #75). */

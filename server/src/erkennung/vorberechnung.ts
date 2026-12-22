@@ -5,9 +5,15 @@
  * Oberfläche es nur noch; die Wartezeit hängt damit nicht mehr an einem Paket oder der Größe eines KI-Modells.
  *
  * Gültig ist ein Ergebnis nur für dieselben Dokumente und solange sich nichts geändert hat, was die Rechnung bestimmt:
- * Mappentypen, installierte Pakete, Gelerntes und die Einstellungen der Erkennung (`schluessel`). Neue Stammdaten (z. B. eine
- * eben angelegte Organisation) zählen bewusst nicht – sonst wäre beim Abarbeiten eines Stapels jede Post veraltet.
- * Dafür gibt es „Erkennung neu starten“ (POST /api/mappen/:id/erkennung), das auch hier neu rechnet.
+ * Mappentypen, installierte Pakete, Gelerntes, die Einstellungen der Erkennung und die Version von Ablago (`schluessel`).
+ * Neue Stammdaten (z. B. eine eben angelegte Organisation) machen „Wohin gehört das?“ bewusst nicht ungültig – sonst wäre
+ * beim Abarbeiten eines Stapels jede Post veraltet. Felder und Abgleich (#2348) sehen dagegen nach, ob es seitdem neue oder
+ * geänderte Mappen in den Typen gibt, auf die sie verweisen: Dann rechnet Ablago sie ohne KI-Dienst neu, und was die KI
+ * im Text gelesen hat, bleibt. So wird die eben angelegte Organisation im nächsten Brief gefunden, statt noch einmal
+ * angeboten.
+ *
+ * Veraltetes erneuert Ablago im Hintergrund (`frischeAuf`, #2348), Brief für Brief mit Pausen und ohne KI-Dienst; Briefe,
+ * die ihn brauchen, rechnet es erst, wenn sie an der Reihe sind (`bereiteVor`: die Oberfläche meldet die nächsten Briefe).
  *
  * Gerechnet wird ohne Person (volle Sicht). Deshalb bekommt das Ergebnis nur, wer ohnehin alles sieht: Verwaltung ohne
  * Lesefilter, kein Paket, kein Systemkonto. Alle anderen rechnen beim Öffnen wie bisher – kein Vorschlag nennt so eine
@@ -30,7 +36,8 @@ import {
   type KiWann,
 } from '../../../shared/src/klassifizierung';
 import { t } from '../sprache/sprache';
-import type { MappenBezug } from '../../../shared/src/model';
+import type { MappenBezug, Mappentyp } from '../../../shared/src/model';
+import { zieleVon } from '../../../shared/src/verweisziele';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { Zugriff } from '../kern';
@@ -54,6 +61,8 @@ export interface Vorberechnet {
   schluessel: string;
   dokumente: string[];
   zeit: string;
+  /** Beginn der Rechnung (#2348): Mappen, die danach entstanden, kennt sie vielleicht nicht. Fehlt bei älteren Ergebnissen. */
+  von?: string;
   ms: number;
   klass: Klass;
   /**
@@ -81,6 +90,18 @@ export interface Rechner {
   kiSchwelle(): Promise<number>;
 }
 
+/** Auffrischen (#2348): so viele Briefe je Lauf; nach jedem eine Pause, mindestens so lang wie die Rechnung selbst. */
+const FRISCH_JE_LAUF = 15;
+const FRISCH_PAUSE_MS = 500;
+
+interface RechneOptionen {
+  auchWennAus?: boolean;
+  /** Nur rechnen und speichern, nichts von selbst ablegen (`danach`): Der Brief wartet schon, eine Person kommt gleich zu ihm. */
+  nurRechnen?: boolean;
+  /** Bräuchte der Brief einen KI-Dienst, nicht rechnen – sonst fragte jede geänderte Einstellung ihn für alle wartenden Briefe. */
+  ohneKi?: boolean;
+}
+
 const prozent = (x: number) => Math.round(x * 100);
 
 const gleich = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
@@ -88,6 +109,17 @@ const ids = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter((
 
 /** Darf diese Person das ohne Person gerechnete Ergebnis bekommen? Nur, wer ohnehin alles sieht. */
 export const volleSicht = (z?: Zugriff): boolean => !z || (z.admin && !z.lesen && !z.paket && !z.systemkonto);
+
+/** Sicher genug ohne KI-Dienst (#1933): In „Wohin gehört das?“ steht bei ihm, warum er nicht gefragt wurde. */
+function kiGespart(klass: Klass, schwelle: number): Klass {
+  const sicher = prozent(klass.typen[0]?.sicherheit ?? 0);
+  const wege = klass.wege.map((w) =>
+    w.weg === 'ki' && w.stand === 'aus' && w.paket
+      ? { ...w, hinweis: t('meldungen.erkennung.ki-gespart', { name: w.paket.name, prozent: sicher, schwelle: prozent(schwelle) }) }
+      : w,
+  );
+  return { ...klass, wege };
+}
 
 export class Vorberechnung {
   constructor(
@@ -99,17 +131,87 @@ export class Vorberechnung {
   /** Danach (#1568, „Alles erledigen“): die Erkennung legt bei sicherem Mappentyp eine Mappe an. Fehler hier kosten nichts. */
   danach?: (postId: string, v: Vorberechnet) => Promise<void>;
 
+  /** Version von Ablago: Eine neue erkennt vielleicht besser, Vorberechnetes gilt dann nicht mehr (gesetzt beim Start). */
+  fassung = '';
+
   /** Laufende Rechnungen je Post – im Hintergrund, damit Texterkennung und Volltext nicht auf ein KI-Paket warten. */
   private laeuft = new Map<string, Promise<boolean>>();
 
   /** Im Hintergrund anstoßen (nach dem Volltext); läuft für diese Post schon eine, rechnet die danach noch einmal. */
   anstossen(postId: string): void {
+    void this.reiheEin(postId, () => this.rechne(postId));
+  }
+
+  /** Je Post nur eine Rechnung zugleich; die nächste wartet auf die laufende. */
+  private reiheEin(postId: string, tu: () => Promise<boolean>): Promise<boolean> {
     const vorher = this.laeuft.get(postId) ?? Promise.resolve(false);
-    const p = vorher.then(() => this.rechne(postId));
+    const p = vorher.then(tu);
     this.laeuft.set(postId, p);
     void p.finally(() => {
       if (this.laeuft.get(postId) === p) this.laeuft.delete(postId);
     });
+    return p;
+  }
+
+  /** Liegt an der Post ein Ergebnis, das noch gilt? */
+  private async istGueltig(postId: string, schluessel: string): Promise<boolean> {
+    const v = await this.gespeichert(postId);
+    return !!v && v.schluessel === schluessel && gleich(v.dokumente, (await this.dokumenteVon(postId)) ?? []);
+  }
+
+  private async gespeichert(postId: string): Promise<Vorberechnet | undefined> {
+    return ((await this.repo().erkennungLies(postId))?.ergebnis as { vorberechnet?: Vorberechnet } | undefined)?.vorberechnet;
+  }
+
+  /**
+   * Diese Post kommt gleich an die Reihe (#2348): Fehlt ein gültiges Ergebnis, jetzt rechnen – auch mit KI-Dienst, wie beim
+   * Öffnen, aber bevor jemand wartet. Nichts wird abgelegt. false: Ablago soll nichts von selbst tun; die Oberfläche fragt
+   * dann auch die Erkennung nicht im Voraus.
+   */
+  async bereiteVor(postId: string, z?: Zugriff): Promise<boolean> {
+    if (!(await this.an())) return false;
+    if (!volleSicht(z)) return true;
+    await this.reiheEin(postId, async () =>
+      (await this.istGueltig(postId, await this.schluessel())) ? true : this.rechne(postId, { nurRechnen: true }),
+    );
+    return true;
+  }
+
+  /** Stand beim letzten Lauf und der Stand, für den schon alles nachgesehen ist. */
+  private zuletzt = '';
+  private aufgefrischt = '';
+  private nachgesehen = new Set<string>();
+
+  /**
+   * Veraltete Ergebnisse wartender Post erneuern (#2348), wiederkehrend im Leiter: erst, wenn sich seit dem vorigen Lauf
+   * nichts mehr geändert hat (mehrere Pakete nacheinander), dann je Lauf ein kleiner Stapel mit Pausen. Gibt zurück, wie
+   * viele Briefe neu gerechnet sind.
+   */
+  async frischeAuf(
+    wartende: () => Promise<string[]>,
+    opt: { abbrechen?: () => boolean; pause?: (ms: number) => Promise<void> } = {},
+  ): Promise<number> {
+    if (!(await this.an())) return 0;
+    const schluessel = await this.schluessel();
+    if (schluessel !== this.zuletzt) {
+      this.zuletzt = schluessel;
+      this.nachgesehen.clear();
+      return 0;
+    }
+    if (schluessel === this.aufgefrischt) return 0;
+    const pause = opt.pause ?? ((ms: number) => new Promise<void>((ok) => setTimeout(ok, ms)));
+    let neu = 0;
+    for (const id of await wartende()) {
+      if (this.nachgesehen.has(id)) continue;
+      if (neu >= FRISCH_JE_LAUF || opt.abbrechen?.()) return neu;
+      this.nachgesehen.add(id);
+      if (this.laeuft.has(id) || (await this.istGueltig(id, schluessel))) continue;
+      const start = Date.now();
+      if (await this.reiheEin(id, () => this.rechne(id, { nurRechnen: true, ohneKi: true }))) neu++;
+      await pause(Math.max(FRISCH_PAUSE_MS, Date.now() - start));
+    }
+    this.aufgefrischt = schluessel;
+    return neu;
   }
 
   /**
@@ -138,6 +240,7 @@ export class Vorberechnung {
       Promise.all(EINSTELLUNGEN.map(async (k) => (await this.einst()?.lies(k)) ?? null)),
     ]);
     const h = createHash('sha256');
+    h.update(`v:${this.fassung}\n`);
     for (const t of [...typen].sort((a, b) => a.id.localeCompare(b.id))) h.update(`t:${t.id}:${t.geaendert}\n`);
     for (const p of [...pakete].sort((a, b) => a.id.localeCompare(b.id)))
       h.update(`p:${p.id}:${p.version}:${p.aktualisiert ?? ''}:${p.angehalten ? 1 : 0}\n`);
@@ -162,14 +265,16 @@ export class Vorberechnung {
    * Für eine Post rechnen und speichern (nach dem Volltext bzw. bei „Erkennung neu starten“). Leise: Ein Fehler kostet nur
    * die Vorberechnung, beim Öffnen rechnet Ablago dann wie bisher.
    */
-  async rechne(postId: string, opt: { auchWennAus?: boolean } = {}): Promise<boolean> {
+  async rechne(postId: string, opt: RechneOptionen = {}): Promise<boolean> {
     try {
       if (!opt.auchWennAus && !(await this.an())) return false;
       const dokumente = await this.dokumenteVon(postId);
       if (!dokumente) return false;
       const start = Date.now();
       const schluessel = await this.schluessel();
-      const { klass, ki, kiFelder } = await this.klassMitStufen(dokumente);
+      const stufen = await this.klassMitStufen(dokumente, opt.ohneKi);
+      if (!stufen) return false;
+      const { klass, ki, kiFelder } = stufen;
       const je: Vorberechnet['je'] = {};
       for (const [i, x] of klass.typen.slice(0, VORBERECHNET_TYPEN).entries()) je[x.typId] = await this.jeTyp(dokumente, x, i, kiFelder);
       const da = await this.repo().erkennungLies(postId);
@@ -179,6 +284,7 @@ export class Vorberechnung {
         schluessel,
         dokumente,
         zeit: new Date().toISOString(),
+        von: new Date(start).toISOString(),
         ms: Date.now() - start,
         klass,
         je,
@@ -186,6 +292,7 @@ export class Vorberechnung {
       };
       await this.repo().erkennungSchreibe(postId, { ...ergebnis, vorberechnet }, gemerkterAbsender(ergebnis));
       log.info('Erkennung vorberechnet', { post: postId, typen: Object.keys(je).length, ki: ki ?? '', ms: vorberechnet.ms });
+      if (opt.nurRechnen) return true;
       await this.danach?.(postId, vorberechnet).catch((x: Error) =>
         log.warn('Nach der Vorberechnung nichts erledigt', { post: postId, fehler: x.message.slice(0, 300) }),
       );
@@ -230,33 +337,35 @@ export class Vorberechnung {
 
   /**
    * „Wohin gehört das?“ in Stufen (#1933). Standard: erst ohne KI-Dienst; nur unter der KI-Schwelle noch einmal mit ihm.
-   * `kiFelder`: Darf „Aus Dokument ausfüllen“ für den besten Typ einen KI-Dienst fragen?
+   * `kiFelder`: Darf „Aus Dokument ausfüllen“ für den besten Typ einen KI-Dienst fragen? Mit `ohneKi` null, sobald einer
+   * zu fragen wäre.
    */
-  private async klassMitStufen(dokumente: string[]): Promise<{ klass: Klass; ki?: 'gefragt' | 'gespart'; kiFelder: boolean }> {
+  private async klassMitStufen(
+    dokumente: string[],
+    ohneKi = false,
+  ): Promise<{ klass: Klass; ki?: 'gefragt' | 'gespart'; kiFelder: boolean } | null> {
     const [wann, kiKlass] = await Promise.all([
       this.rechner.kiWann(),
       this.rechner.kiKlassifiziert().catch((x: unknown) => (leise('KI-Dienst für „Wohin gehört das?“', 'ablage')(x), false)),
     ]);
-    if (wann === 'immer') {
-      const klass = await this.rechner.klassifiziere({ dokumente });
-      const kiTyp = await this.kiName(klass.typen[0]?.typId);
-      return { klass, kiFelder: true, ...(kiKlass || kiTyp ? { ki: 'gefragt' as const } : {}) };
-    }
+    if (wann === 'immer') return ohneKi && kiKlass ? null : this.klassMitKi(dokumente, ohneKi, kiKlass);
     const lokal = await this.rechner.klassifiziere({ dokumente }, undefined, { ohneNetz: true });
     const beste = lokal.typen[0];
     const unsicher = (beste?.sicherheit ?? 0) < (await this.rechner.kiSchwelle());
+    if (ohneKi && unsicher && kiKlass) return null;
     const klass = unsicher && kiKlass ? await this.rechner.klassifiziere({ dokumente }) : lokal;
     const kiTyp = await this.kiName(klass.typen[0]?.typId);
     if (!kiKlass && !kiTyp) return { klass, kiFelder: false };
-    if (unsicher) return { klass, ki: 'gefragt', kiFelder: true };
-    // Sicher genug: In „Wohin gehört das?“ steht beim KI-Dienst, warum er nicht gefragt wurde.
-    const schwelle = prozent(await this.rechner.kiSchwelle());
-    const wege = klass.wege.map((w) =>
-      w.weg === 'ki' && w.stand === 'aus' && w.paket
-        ? { ...w, hinweis: t('meldungen.erkennung.ki-gespart', { name: w.paket.name, prozent: prozent(beste!.sicherheit), schwelle }) }
-        : w,
-    );
-    return { klass: { ...klass, wege }, ki: 'gespart', kiFelder: false };
+    if (unsicher) return ohneKi ? null : { klass, ki: 'gefragt', kiFelder: true };
+    return { klass: kiGespart(klass, await this.rechner.kiSchwelle()), ki: 'gespart', kiFelder: false };
+  }
+
+  /** KI-Dienst „immer“ (#1933): ohne Stufen, für „Wohin gehört das?“ und die Felder. */
+  private async klassMitKi(dokumente: string[], ohneKi: boolean, kiKlass: boolean) {
+    const klass = await this.rechner.klassifiziere({ dokumente });
+    const kiTyp = await this.kiName(klass.typen[0]?.typId);
+    if (ohneKi && kiTyp) return null;
+    return { klass, kiFelder: true, ...(kiKlass || kiTyp ? { ki: 'gefragt' as const } : {}) };
   }
 
   /**
@@ -274,7 +383,9 @@ export class Vorberechnung {
     if (!dokumente.length || !volleSicht(z)) return null;
     const d = await this.repo().holeDokument(dokumente[0]);
     if (!d) return null;
-    const v = ((await this.repo().erkennungLies(d.mappeId))?.ergebnis as { vorberechnet?: Vorberechnet } | undefined)?.vorberechnet;
+    // Rechnet Ablago diese Post gerade (#2348), darauf warten – sonst rechnete es sie zweimal zugleich.
+    await this.laeuft.get(d.mappeId);
+    const v = await this.gespeichert(d.mappeId);
     if (!v || !gleich(v.dokumente, dokumente)) return null;
     return v.schluessel === (await this.schluessel()) ? v : null;
   }
@@ -284,19 +395,51 @@ export class Vorberechnung {
     return (await this.gueltig(ids((eingabe as { dokumente?: unknown } | null)?.dokumente), z))?.klass ?? null;
   }
 
-  /** „Aus Dokument ausfüllen“ für einen Typ aus der Vorberechnung – nur für Dokumente, ohne Text, Mappe oder Positionen. */
-  async felder(typId: string, eingabe: unknown, z?: Zugriff): Promise<TypVorschlaege | null> {
-    const e = (eingabe ?? {}) as Record<string, unknown>;
-    if (e.text || e.mappe || e.positionen) return null;
-    const je = (await this.gueltig(ids(e.dokumente), z))?.je[typId];
-    // Im Hintergrund ohne KI-Dienst gerechnet, obwohl er für diesen Typ gewählt ist (#1933): jetzt live, mit ihm.
-    return je && !je.live ? je.vorschlaege : null;
+  /** Gibt es seit der Rechnung neue oder geänderte Mappen dieses Typs oder der Typen, auf die er verweist (#2348)? */
+  private async neueMappen(v: Vorberechnet, typId: string): Promise<boolean> {
+    const typ: Mappentyp | undefined = await this.repo().holeTyp(typId);
+    if (!typ) return true;
+    const typen = new Set([typId, ...typ.felder.filter((f) => f.typ === 'referenz').flatMap(zieleVon)]);
+    return this.repo().mappenGeaendertSeit([...typen], v.von ?? v.zeit);
   }
 
-  /** Abgleich für einen Typ aus der Vorberechnung. */
+  /**
+   * „Aus Dokument ausfüllen“ für einen Typ aus der Vorberechnung – nur für Dokumente, ohne Text und ohne Mappe. Positionen
+   * einer E-Rechnung stehen mit im Ergebnis; ob sie ausdrücklich verlangt sind (`positionen`), zählt nur an einer Mappe,
+   * die schon welche hat.
+   */
+  async felder(typId: string, eingabe: unknown, z?: Zugriff): Promise<TypVorschlaege | null> {
+    const e = (eingabe ?? {}) as Record<string, unknown>;
+    if (e.text || e.mappe) return null;
+    const v = await this.gueltig(ids(e.dokumente), z);
+    const je = v?.je[typId];
+    // Im Hintergrund ohne KI-Dienst gerechnet, obwohl er für diesen Typ gewählt ist (#1933): jetzt live, mit ihm.
+    if (!v || !je?.vorschlaege || je.live) return null;
+    if (!(await this.neueMappen(v, typId))) return je.vorschlaege;
+    return mitNeuenMappen(je.vorschlaege, await this.rechner.fuerTyp(typId, { dokumente: v.dokumente }, z, { ohneNetz: true }));
+  }
+
+  /** Abgleich für einen Typ aus der Vorberechnung; mit neuen Mappen seitdem (#2348) nicht mehr – sonst fehlte eine Dublette. */
   async abgleich(eingabe: unknown, z?: Zugriff): Promise<unknown> {
     const e = (eingabe ?? {}) as Record<string, unknown>;
     if (typeof e.typ !== 'string') return null;
-    return (await this.gueltig(ids(e.dokumente), z))?.je[e.typ]?.abgleich ?? null;
+    const v = await this.gueltig(ids(e.dokumente), z);
+    const abgleich = v?.je[e.typ]?.abgleich;
+    return v && abgleich && !(await this.neueMappen(v, e.typ)) ? abgleich : null;
   }
+}
+
+/**
+ * Felder mit den Mappen von jetzt (#2348): Hat ein Paket den Text gelesen, bleiben seine Werte, und nur, was die neue Rechnung
+ * zusätzlich weiß (Verweise, „neu anlegen“), kommt von ihr. Sonst gilt die neue Rechnung ganz.
+ */
+function mitNeuenMappen(alt: TypVorschlaege, neu: TypVorschlaege): TypVorschlaege {
+  if (alt.engine?.art !== 'paket') return { ...neu, ...(alt.hinweis && !neu.hinweis ? { hinweis: alt.hinweis } : {}) };
+  const vorschlaege = { ...neu.vorschlaege, ...alt.vorschlaege };
+  return {
+    ...alt,
+    vorschlaege,
+    bezuege: { ...alt.bezuege, ...neu.bezuege },
+    neu: Object.fromEntries(Object.entries({ ...alt.neu, ...neu.neu }).filter(([k]) => !(k in vorschlaege))),
+  };
 }

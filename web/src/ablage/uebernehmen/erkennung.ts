@@ -11,6 +11,7 @@ import type { Marke } from '../bruecke';
 import { vorschlagFuer } from '../Post';
 import { alsSeiten, HAEPPCHEN_MS, type Woerter } from './hilfen';
 import { markenSchritte } from './rahmen';
+import { ausVorrat, schluessel } from './vorausladen';
 import { useWennRuhig } from './ruhig';
 
 /** Erkennung für den gewählten Typ: Vorschläge der Felder und Abgleich (Belege, Verweise, Doppelte). */
@@ -36,7 +37,7 @@ export function useKlassifizierung(post: boolean, typ: Mappentyp, erkennKey: str
       return;
     }
     let aktuell = true;
-    mappenApi.klassifizieren({ dokumente: erkennKey.split(',') }).then(
+    ausVorrat(schluessel.klass(erkennKey), () => mappenApi.klassifizieren({ dokumente: erkennKey.split(',') })).then(
       (r) =>
         wennRuhig(() => {
           if (!aktuell) return;
@@ -69,8 +70,11 @@ export function useErkannt(zielTyp: Mappentyp | undefined, erkennKey: string, po
     setErkannt(null);
     const ids = erkennKey.split(',');
     void Promise.allSettled([
-      werkbankApi.vorschlaege(zielTyp.id, { dokumente: ids, ...(post ? {} : { mappe: mappeId }) }),
-      mappenApi.abgleich({ dokumente: ids, typ: zielTyp.id }),
+      // An einer Mappe hängen die Vorschläge an ihr – nur bei Post kann eine Antwort im Voraus da sein (#2348).
+      post
+        ? ausVorrat(schluessel.felder(zielTyp.id, erkennKey), () => werkbankApi.vorschlaege(zielTyp.id, { dokumente: ids }))
+        : werkbankApi.vorschlaege(zielTyp.id, { dokumente: ids, mappe: mappeId }),
+      ausVorrat(schluessel.abgleich(zielTyp.id, erkennKey), () => mappenApi.abgleich({ dokumente: ids, typ: zielTyp.id })),
     ]).then(([v, a]) =>
       wennRuhig(() => {
         if (aktuell)
@@ -101,7 +105,7 @@ export function useWoerter(doks: Dokument[]) {
         setWoerter((w) => ({ ...w, [x.id]: 'keine' }));
         continue;
       }
-      dokumenteApi.wortpositionen(x.id, archiv).then(
+      ausVorrat(schluessel.woerter(x, archiv), () => dokumenteApi.wortpositionen(x.id, archiv)).then(
         (r) =>
           aktuell &&
           setWoerter((w) => ({

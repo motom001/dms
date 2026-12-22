@@ -289,6 +289,11 @@ export function pgSystemmappen(k: PgKontext) {
     async mappenstand() {
       return liesStand(sql, haushaltId, 'mappen');
     },
+    async mappenGeaendertSeit(typIds, seit) {
+      const [r] = await sql`SELECT EXISTS (SELECT 1 FROM mappen WHERE haushalt_id = ${haushaltId}
+        AND typ_id = ANY(${typIds.filter(istUuid)}::uuid[]) AND geaendert > ${seit}::timestamptz) AS da`;
+      return r.da as boolean;
+    },
     async erhoeheMappenstand() {
       return erhoeheMappenstand(sql);
     },

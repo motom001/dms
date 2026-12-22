@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { darfErstellen, kannAusPost, type Mappentyp, type Wert, type Werte } from '../../../../shared/src/model';
-import { eingangsreihenfolge, gruppiere, nurHauptdokumente } from '../../../../shared/src/anlagen';
 import { staerksterWeg } from '../../../../shared/src/korrekturen';
 import type { Bezuege, MappeDetails } from '../../api/mappen';
 import { Dreiteilung } from '../../bereiche';
@@ -13,13 +12,13 @@ import { useBrueckeZustand } from './bruecke-zustand';
 import { useErkannt, useKlassifizierung, useMarken, useVorschlagStart, useWoerter } from './erkennung';
 import { BereichOben, useBereich } from './bereich';
 import { EbenenRahmen, ebenenKlassen, useEbenen } from './ebenen';
-import { DOKS_MAX } from './hilfen';
+import { erkennungsDokumente, postDokumente } from './hilfen';
 import { MitteDokumente, MitteKopf } from './Mitte';
 import { usePostWege } from './post-wege';
 import { Rechts } from './Rechts';
 import { GelesenVorschau, NeuesDokument, QuellenWahl, useVerknuepfteDokumente, type NurGelesen } from './quellen';
 import { NeuKopf } from './teile';
-import { useFolge, useReihe, useWohin } from './wohin';
+import { useFolge, useReihe, useVorausladen, useWohin } from './wohin';
 
 /**
  * Die Seite „Dokument übernehmen“ (#934) mit geladener Mappe (Post an eine Rolle, #2245: oben die Aufgabe mit „Übernehmen“): links die Ansichten, in der Mitte die Dokumente mit
@@ -52,22 +51,12 @@ export function Uebernehmen({
   const fremde = useVerknuepfteDokumente(details, typ, !post);
   const [gelesen, setGelesen] = useState<NurGelesen | null>(null);
   const alleDoks = useMemo(() => [...details.dokumente, ...fremde.flatMap((q) => q.dokumente)], [details.dokumente, fremde]);
-  // Post: in der Reihenfolge, in der sie abgelegt wurden (Seite 1 zuerst) – „Ab hier abtrennen“ meint die folgenden.
-  // Anlagen (#998) stehen eingeklappt hinter ihrem Hauptdokument; Erkennung, Klassifizieren und KI lesen sie nie.
-  // Eingangsreihenfolge (#999): bei einer E-Mail so, wie die Anhänge in ihr stehen.
   // Gemerkt (#1255): Ein neues Array je Darstellung ließ die Rahmen bei jedem Tastendruck neu suchen.
   const doks = useMemo(
-    () =>
-      post
-        ? gruppiere(eingangsreihenfolge(details.dokumente)).flatMap((g) => [g.haupt, ...g.anlagen])
-        : gelesen
-          ? []
-          : alleDoks.filter((x) => x.id === dokId),
+    () => (post ? postDokumente({ dokumente: details.dokumente }) : gelesen ? [] : alleDoks.filter((x) => x.id === dokId)),
     [post, details.dokumente, alleDoks, dokId, gelesen],
   );
-  const erkennDoks = nurHauptdokumente(doks)
-    .filter((x) => x.ocr?.stand === 'fertig')
-    .slice(0, DOKS_MAX);
+  const erkennDoks = erkennungsDokumente(doks);
   // Original-E-Mail (#999): geht mit dem Dokument, an dem sie hängt (Vorgabe). Sie enthält alle Anhänge der Mail –
   // abgewählt bleibt sie als eigenes Dokument in der Post.
   const [eml, setEml] = useState(true);
@@ -103,6 +92,8 @@ export function Uebernehmen({
   const wohin = useWohin(details, post, erkennKey);
   const folge = useFolge(post, doks, dokKey, zielId, ziele);
   const reihe = useReihe(post, m.id);
+  // Der nächste Brief steht beim Weiterklicken schon bereit (#2348); der offene geht vor.
+  useVorausladen(reihe.reihe, m.id, !!erkannt, d.typen);
   // Verknüpfte Mappe in der rechten Spalte anlegen (#1596): nur bei Post mit „Neue Mappe“ und gewähltem Mappentyp.
   const ebenen = useEbenen(m.id, zielTyp, post && wohin.ziel === 'neu' && !!zielTyp);
   const klassen = ebenenKlassen(ebenen);
@@ -121,11 +112,12 @@ export function Uebernehmen({
       dokumente: mitDoks,
       kopieren: false,
       vorschlag: {} as Record<string, Wert>,
+      details,
       ...(eml ? {} : { originalEmail: false as const }),
       // Was „Wohin gehört das?“ vorgeschlagen hat (#1681): Daraus lernt die Erkennung, wenn du einen anderen Typ wählst.
       ...(vorgeschlagen ? { vorgeschlagen } : {}),
     };
-  }, [m.id, mitDoks, zielTyp, eml, vorgeschlagen]);
+  }, [m.id, mitDoks, zielTyp, eml, vorgeschlagen, details]);
   // Original herunterladen, wenn es sich nicht anzeigen lässt (#1211): mit Exportrecht, ohne Pflicht-Stempel.
   const herunterladen = details.exportierbar !== false && typ.stempel?.modus !== 'pflicht';
 

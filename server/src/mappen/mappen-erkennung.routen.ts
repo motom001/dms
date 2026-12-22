@@ -86,6 +86,18 @@ export function erkennungRouten(k: RoutenKontext): Route[] {
         return ok({ ...r, vorberechnung: await dienst.erkennung.vorberechnung.stand(a.params.id) });
       },
     },
+    // Kommt gleich an die Reihe (#2348): Die Oberfläche meldet die nächsten Briefe, Ablago rechnet, was fehlt.
+    {
+      methode: 'POST',
+      pfad: '/api/mappen/:id/vorbereiten',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => {
+        const z = await zg(a);
+        await dienst.rechtepruefung.pruefeRecht(z, a.params.id, 'R');
+        return ok({ erkennen: await dienst.erkennung.vorberechnung.bereiteVor(a.params.id, z) });
+      },
+    },
     // Stammdatenabgleich beim schnellen Zuordnen (#2176): Dokumente der Post gegen die gewählte vorhandene Mappe.
     {
       methode: 'POST',

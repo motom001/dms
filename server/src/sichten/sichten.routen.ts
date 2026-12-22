@@ -258,9 +258,11 @@ function mappeUndStartseiteRouten(k: RoutenKontext): Route[] {
         const danach: Array<() => Promise<unknown>> = [];
         // Startseite (#334): „Zuletzt geöffnet“ – nur in der Oberfläche, nicht über API-Schlüssel. Nach der Antwort (#741).
         const b = a.benutzer;
-        if (!a.apiSchluessel && b) danach.push(() => konten.merkeGeoeffnet(b, a.params.id));
+        // Im Voraus geladen (#2348) ist noch nicht geöffnet; öffnet die Person die Mappe, fragt die Oberfläche ohne `voraus`.
+        const geoeffnet = !a.apiSchluessel && a.query.voraus !== '1';
+        if (geoeffnet && b) danach.push(() => konten.merkeGeoeffnet(b, a.params.id));
         // Favorit = Abo (#422): geöffnet = gesehen – Hervorhebung weg, offene „Geändert“-Benachrichtigung erledigt.
-        if (!a.apiSchluessel && b && !a.sitzungsDaten?.vertretungId) danach.push(() => dienst.mappen.gesehen(b, a.params.id, d.aufgaben));
+        if (geoeffnet && b && !a.sitzungsDaten?.vertretungId) danach.push(() => dienst.mappen.gesehen(b, a.params.id, d.aufgaben));
         return {
           ...ok(
             klartext

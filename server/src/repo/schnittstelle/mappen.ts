@@ -30,6 +30,8 @@ export interface RepoMappen {
   aendereTyp(id: string, d: MappentypDaten, erwartet?: string): Promise<Mappentyp>;
   loescheTyp(id: string): Promise<void>;
   zaehleMappen(typId: string): Promise<number>;
+  /** Gibt es Mappen dieser Typen, die nach `seit` (ISO) angelegt oder geändert wurden (#2348)? */
+  mappenGeaendertSeit(typIds: string[], seit: string): Promise<boolean>;
 
   /** Älteste zuerst; mit `max` nur so viele (#2319) – sonst lädt jede erkannte Post den ganzen Bestand. */
   listeMappen(typId?: string, max?: number): Promise<Mappe[]>;

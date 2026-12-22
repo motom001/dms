@@ -144,10 +144,13 @@ export function beiEigenerAenderung(f: () => void): () => void {
   aenderungHoerer.add(f);
   return () => void aenderungHoerer.delete(f);
 }
+/** POST, die nur lesen (Erkennung und Abgleich, #2348): keine Änderung, die Zahlen bleiben gültig. */
+const NUR_LESEND =
+  /^\/api\/(klassifizieren|abgleich|typen\/[^/]+\/vorschlaege|mappen\/[^/]+\/(stammdaten|vorbereiten|rechte-vorschau))(\?|$)/;
 /** Nach einer erfolgreichen Anfrage: Aktivität merken und eigene Änderungen melden (#1878). */
 function nachErfolg(methode: string, url: string, gesendetAktiv: boolean, still: boolean) {
   if (gesendetAktiv) aktivMerken(url);
-  if (methode !== 'GET' && !still) for (const f of aenderungHoerer) f();
+  if (methode !== 'GET' && !still && !NUR_LESEND.test(url)) for (const f of aenderungHoerer) f();
 }
 function aktivMerken(url: string) {
   if (/^\/api\/konto\/verwaltung/.test(url)) return;
