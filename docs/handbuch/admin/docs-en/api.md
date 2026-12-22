@@ -185,9 +185,16 @@ Deleted folders are in the [Bin](papierkorb.md): `GET /api/v1/papierkorb` (own),
 
 With `If-None-Match` and the `ETag` of the last request you get `304 Not Modified` without content, as with the [counters](#zaehler). The system status reads the same data as the Workbench overview; querying every few minutes (e.g. every 5 minutes) is fine.
 
-## Pairing devices: email programs and “Deliver post” { #koppeln }
+## Pairing devices: email programs and the iPhone app { #koppeln }
 
-Email programs don't get their key by hand but through **pairing with a code** (today the Thunderbird extension “To Ablago”). The person never sees a key, and Ablago chooses the level:
+Some programs don't get their key by hand but through **pairing with a code**. The person never sees a key, and Ablago chooses the level:
+
+| `art` | Device | Level |
+| --- | --- | --- |
+| `thunderbird` | Thunderbird extension “To Ablago” | *Deliver post* |
+| `iphone` | Ablago app for iPhone and iPad | *read and write*, without "Read passwords"; allowing needs a fresh sign-in |
+
+This is how it works:
 
 1. The device requests a code without signing in: `POST /api/v1/geraete/koppeln` with `{"art": "thunderbird"}`. Response `201` with `code` (to display, e.g. `K7PX-3MNA`), `abholen` (secret, stays on the device), `gueltigBis` and `intervall`.
 2. The person enters the code in Ablago under **My account → My devices → Connect a new device** and allows it.

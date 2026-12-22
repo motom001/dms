@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
+  appLink,
   CUSTOSHOME,
   HOME_ASSISTANT,
   HOMEY,
+  IPHONE,
+  koppelArt,
   schluesselArt,
   THUNDERBIRD,
   zeigeKoppelcode,
   koppelcodeAus,
+  type KoppelArt,
   type SchluesselArt,
 } from '../../../shared/src/geraete';
 import { gebietsschema } from '../../../shared/src/sprache';
@@ -24,6 +28,7 @@ import { t, tn } from '../sprache';
  *   /profil/meine-geraete                         die Liste
  *   /profil/meine-geraete/verbinden               „Was möchtest du verbinden?“
  *   /profil/meine-geraete/verbinden/thunderbird   Thunderbird in drei Schritten, Koppeln per Code (#1921)
+ *   /profil/meine-geraete/verbinden/iphone        die Ablago-App auf iPhone und iPad, ebenso per Code (#2369)
  *   /profil/meine-geraete/verbinden/homey         Homey, Home Assistant, CustosHome: Schlüssel zum Eintragen (#2197)
  *
  * Seit #2197 steht jeder eigene Schlüssel in der Liste, auch einer, den die Person unter Schnittstellen selbst angelegt
@@ -36,7 +41,8 @@ const BASIS = '/profil/meine-geraete';
 export function MeineGeraeteSeite() {
   const { pfad } = useOrt();
   const teile = pfad.split('/').filter(Boolean);
-  if (teile[2] === 'verbinden' && teile[3] === THUNDERBIRD.kennung) return <ThunderbirdVerbinden />;
+  const perCode = teile[2] === 'verbinden' ? koppelArt(teile[3]) : undefined;
+  if (perCode) return <PerCodeVerbinden key={perCode.kennung} art={perCode} />;
   const art = teile[2] === 'verbinden' ? schluesselArt(teile[3]) : undefined;
   if (art) return <SchluesselVerbinden art={art} />;
   if (teile[2] === 'verbinden') return <WasVerbinden />;
@@ -158,9 +164,14 @@ function GeraeteListe() {
   );
 }
 
-/** „Was möchtest du verbinden?“ – Kacheln je Art: Mailprogramm, Zuhause, Assistent und „für Fachleute“ (#2197). */
+/** „Was möchtest du verbinden?“ – Kacheln je Art: Handy, Mailprogramm, Zuhause, Assistent und „für Fachleute“ (#2197). */
 function WasVerbinden() {
   const wahl = [
+    {
+      to: `${BASIS}/verbinden/${IPHONE.kennung}`,
+      titel: t('profil.geraete.kachel.handy'),
+      unter: t('profil.geraete.kachel.handy.unter'),
+    },
     {
       to: `${BASIS}/verbinden/${THUNDERBIRD.kennung}`,
       titel: t('profil.geraete.kachel.mailprogramm'),
@@ -286,20 +297,69 @@ function SchluesselVerbinden({ art }: { art: SchluesselArt }) {
   );
 }
 
-/** Thunderbird verbinden (#1921): Erweiterung holen, Adresse eintragen, Code bestätigen. */
-function ThunderbirdVerbinden() {
+/** Die Texte je Gerät, das sich per Code verbindet: gleicher Weg, andere Worte. */
+function koppelTexte(art: KoppelArt) {
+  if (art.kennung === IPHONE.kennung)
+    return {
+      titel: t('profil.geraete.ip.titel'),
+      darf: t('profil.geraete.ip.darf'),
+      schrittHolen: t('profil.geraete.ip.schritt.app'),
+      holen: t('profil.geraete.ip.app.text'),
+      holenKnopf: t('profil.geraete.ip.anleitung'),
+      adresse: t('profil.geraete.ip.adresse.text'),
+      codeEingeben: t('profil.geraete.ip.code.text'),
+      code: t('profil.geraete.ip.code'),
+      frage: (code: string) => t('profil.geraete.ip.frage', { name: art.name, code }),
+      vonAussen: t('profil.geraete.ip.frage.aussen'),
+      recht: t('profil.geraete.ip.frage.recht'),
+      verbunden: t('profil.geraete.ip.verbunden'),
+      verbundenText: t('profil.geraete.ip.verbunden.text'),
+      abgelehnt: t('profil.geraete.ip.abgelehnt'),
+    };
+  return {
+    titel: t('profil.geraete.tb.titel'),
+    darf: t('profil.geraete.tb.darf'),
+    schrittHolen: t('profil.geraete.tb.schritt.installieren'),
+    holen: t('profil.geraete.tb.installieren.text'),
+    holenKnopf: t('profil.geraete.tb.herunterladen'),
+    adresse: t('profil.geraete.tb.adresse.text'),
+    codeEingeben: t('profil.geraete.tb.code.text'),
+    code: t('profil.geraete.tb.code'),
+    frage: (code: string) => t('profil.geraete.tb.frage', { name: art.name, code }),
+    vonAussen: t('profil.geraete.tb.frage.aussen'),
+    recht: t('profil.geraete.tb.frage.recht', { name: art.name }),
+    verbunden: t('profil.geraete.tb.verbunden'),
+    verbundenText: t('profil.geraete.tb.verbunden.text'),
+    abgelehnt: t('profil.geraete.tb.abgelehnt'),
+  };
+}
+
+/** QR-Code mit dem Link in die App (#2369). Der Browser zeichnet ihn selbst; `qrcode` lädt erst hier. */
+function AppQrCode({ link }: { link: string }) {
+  const bild = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    void import('qrcode').then((q) => bild.current && q.default.toCanvas(bild.current, link, { margin: 2, width: 200 }));
+  }, [link]);
+  return (
+    <div className="link-qr-bild">
+      <canvas ref={bild} role="img" aria-label={t('profil.geraete.ip.qr')} />
+    </div>
+  );
+}
+
+/** Per Code verbinden (#1921, #2369): Erweiterung oder App holen, Adresse eintragen, Code bestätigen. */
+function PerCodeVerbinden({ art }: { art: KoppelArt }) {
+  const texte = koppelTexte(art);
   const [schritt, setSchritt] = useState(0);
   const [code, setCode] = useState('');
   const [anfrage, setAnfrage] = useState<(Kopplung & { code: string }) | null>(null);
   const [fehler, setFehler] = useState<string>();
   const [fertig, setFertig] = useState<boolean | null>(null);
   const [kopiert, setKopiert] = useState(false);
+  // Was gefragt wird, richtet sich nach dem Gerät hinter dem Code – auch wenn jemand hier einen Code aus einem anderen eingibt.
+  const gefragt = koppelTexte(koppelArt(anfrage?.art) ?? art);
   const adresse = location.origin;
-  const schritte = [
-    t('profil.geraete.tb.schritt.installieren'),
-    t('profil.geraete.tb.schritt.adresse'),
-    t('profil.geraete.tb.schritt.code'),
-  ];
+  const schritte = [texte.schrittHolen, t('profil.geraete.tb.schritt.adresse'), t('profil.geraete.tb.schritt.code')];
 
   async function pruefen(e: FormEvent) {
     e.preventDefault();
@@ -332,9 +392,9 @@ function ThunderbirdVerbinden() {
       <div className="blatt" data-anker="konto.geraete.fertig">
         <div className={fertig ? 'hinweis gut' : 'hinweis'} role="status">
           <p>
-            <strong>{fertig ? t('profil.geraete.tb.verbunden') : t('profil.geraete.tb.abgelehnt')}</strong>
+            <strong>{fertig ? texte.verbunden : texte.abgelehnt}</strong>
           </p>
-          {fertig && <p>{t('profil.geraete.tb.verbunden.text')}</p>}
+          {fertig && <p>{texte.verbundenText}</p>}
         </div>
         <div className="knoepfe">
           <Knopf art="haupt" onClick={() => geheZu(BASIS)}>
@@ -345,21 +405,21 @@ function ThunderbirdVerbinden() {
     );
 
   return (
-    <div className="blatt" data-anker="konto.geraete.thunderbird">
+    <div className="blatt" data-anker={`konto.geraete.${art.kennung}`}>
       <p>
         <Link to={`${BASIS}/verbinden`} className="verweis">
           {t('profil.geraete.zurueck-wahl')}
         </Link>
       </p>
-      <h2 className="h3">{t('profil.geraete.tb.titel')}</h2>
-      <p className="leise">{t('profil.geraete.tb.darf')}</p>
+      <h2 className="h3">{texte.titel}</h2>
+      <p className="leise">{texte.darf}</p>
       <Schrittleiste schritte={schritte} aktiv={schritt} klick={(i) => (i < schritt ? () => setSchritt(i) : null)} />
       {schritt === 0 && (
         <>
-          <p>{t('profil.geraete.tb.installieren.text')}</p>
+          <p>{texte.holen}</p>
           <div className="knoepfe">
-            <KnopfLink href={THUNDERBIRD.download} neuesFenster>
-              {t('profil.geraete.tb.herunterladen')}
+            <KnopfLink href={art.download} neuesFenster>
+              {texte.holenKnopf}
             </KnopfLink>
             <Knopf art="haupt" onClick={() => setSchritt(1)}>
               {t('profil.geraete.weiter')}
@@ -369,7 +429,8 @@ function ThunderbirdVerbinden() {
       )}
       {schritt === 1 && (
         <>
-          <p>{t('profil.geraete.tb.adresse.text')}</p>
+          <p>{texte.adresse}</p>
+          {art.kennung === IPHONE.kennung && <AppQrCode link={appLink(adresse)} />}
           <Feld beschriftung={t('profil.geraete.tb.adresse')}>
             <input className="mono" readOnly value={adresse} onFocus={(e) => e.target.select()} />
           </Feld>
@@ -383,6 +444,7 @@ function ThunderbirdVerbinden() {
               }>
               {kopiert ? t('profil.apischluessel.kopiert') : t('profil.apischluessel.kopieren')}
             </Knopf>
+            {art.kennung === IPHONE.kennung && <KnopfLink href={appLink(adresse)}>{t('profil.geraete.ip.oeffnen')}</KnopfLink>}
             <Knopf art="haupt" onClick={() => setSchritt(2)}>
               {t('profil.geraete.weiter')}
             </Knopf>
@@ -391,8 +453,8 @@ function ThunderbirdVerbinden() {
       )}
       {schritt === 2 && !anfrage && (
         <form onSubmit={(e) => void pruefen(e)}>
-          <p>{t('profil.geraete.tb.code.text')}</p>
-          <Feld beschriftung={t('profil.geraete.tb.code')} fehler={fehler} hinweis={t('profil.geraete.tb.code.hinweis')}>
+          <p>{texte.codeEingeben}</p>
+          <Feld beschriftung={texte.code} fehler={fehler} hinweis={t('profil.geraete.tb.code.hinweis')}>
             <input
               className="mono"
               value={code}
@@ -414,10 +476,10 @@ function ThunderbirdVerbinden() {
       {schritt === 2 && anfrage && (
         <div className={anfrage.herkunft === 'aussen' ? 'hinweis warn stapel' : 'hinweis stapel'}>
           <p>
-            <strong>{t('profil.geraete.tb.frage', { name: anfrage.name, code: zeigeKoppelcode(anfrage.code) })}</strong>
+            <strong>{gefragt.frage(zeigeKoppelcode(anfrage.code))}</strong>
           </p>
-          <p>{t.frei(`profil.geraete.tb.frage.${anfrage.herkunft}`)}</p>
-          <p className="leise">{t('profil.geraete.tb.frage.recht', { name: anfrage.name })}</p>
+          <p>{anfrage.herkunft === 'aussen' ? gefragt.vonAussen : t('profil.geraete.tb.frage.heimnetz')}</p>
+          <p className="leise">{gefragt.recht}</p>
           {fehler && <p className="fehlertext">{fehler}</p>}
           <div className="knoepfe">
             <Knopf art="haupt" onClick={() => entscheiden(true)}>

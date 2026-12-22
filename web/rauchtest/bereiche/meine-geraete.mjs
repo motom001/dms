@@ -21,11 +21,11 @@ const EML = [
 ].join('\r\n');
 
 /** Das Gerät: fragt ohne Anmeldung einen Code an. */
-async function codeAnfragen() {
+async function codeAnfragen(art = 'thunderbird') {
   const r = await fetch(`${BASIS}/api/v1/geraete/koppeln`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ art: 'thunderbird' }),
+    body: JSON.stringify({ art }),
   });
   assert.equal(r.status, 201);
   return r.json();
@@ -90,4 +90,40 @@ rauchtest('Meine Geräte: Thunderbird per Code verbinden, Mail einliefern, trenn
     body: EML,
   });
   assert.equal(danach.status, 401, 'Trennen wirkt sofort');
+});
+
+rauchtest('Meine Geräte: iPhone mit QR-Code und Code verbinden (#2369)', { als: LENA }, async (s) => {
+  await s.goto(`${BASIS}/profil/meine-geraete/verbinden`);
+  await s.getByRole('link', { name: /^iPhone und iPad/ }).click();
+  await s.getByRole('heading', { name: 'iPhone oder iPad verbinden' }).waitFor();
+  assert.ok(await s.getByRole('link', { name: 'Anleitung zur App' }).isVisible());
+  await s.getByRole('button', { name: 'Weiter' }).click();
+  await s.getByRole('img', { name: 'QR-Code mit der Adresse deines Ablago' }).waitFor();
+  const link = await s.getByRole('link', { name: 'App auf diesem Gerät öffnen' }).getAttribute('href');
+  assert.equal(link, `ablago://verbinden?adresse=${encodeURIComponent(BASIS)}`);
+  await s.waitForFunction(() => {
+    const c = document.querySelector('.link-qr-bild canvas');
+    return c instanceof HTMLCanvasElement && c.width > 190 && c.width === c.height;
+  });
+  assert.deepEqual(await axePruefen(s, ['.konto-formular']), []);
+  if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-iphone-adresse.png` });
+  await s.getByRole('button', { name: 'Weiter' }).click();
+  const { code, abholen } = await codeAnfragen('iphone');
+  await s.getByLabel('Code aus der App').fill(code);
+  await s.getByRole('button', { name: 'Weiter' }).click();
+  await s.getByText(`iPhone möchte lesen und ändern, was du in Ablago darfst (Code ${code}). Erlauben?`).waitFor();
+  if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-iphone-erlauben.png` });
+  await s.getByRole('button', { name: 'Erlauben' }).click();
+  await s.getByText('Dein iPhone ist verbunden.').waitFor();
+  const abgeholt = await fetch(`${BASIS}/api/v1/geraete/koppeln/abholen`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ abholen }),
+  });
+  assert.equal((await abgeholt.json()).recht, 'schreiben');
+  await s.getByRole('button', { name: 'Zu meinen Geräten' }).click();
+  const zeile = s.locator('.sitzungsliste li', { hasText: 'iPhone' });
+  await zeile.getByRole('button', { name: 'Trennen' }).click();
+  await s.getByRole('alertdialog').getByRole('button', { name: 'Trennen' }).click();
+  await s.getByText('iPhone ist getrennt.').waitFor();
 });
