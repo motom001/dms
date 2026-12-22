@@ -353,7 +353,7 @@ describe('KI-Dienste (#796): Sperre im Kern', () => {
     assert.deepEqual(zielGesperrt.engine, { art: 'eingebaut' });
     assert.equal(gerufen.length, 0, 'nichts ging an das Paket');
     const ok = await x.d.erkennung.fuerTyp(x.vertrag.id, { dokumente: [x.stromrechnung] }, x.L);
-    assert.deepEqual(ok.engine, { art: 'paket', id: 'wolke', name: 'KI Wolke' });
+    assert.deepEqual(ok.engine, { art: 'paket', id: 'wolke', name: 'KI Wolke', netz: true });
     assert.equal(gerufen.length, 1);
   });
 

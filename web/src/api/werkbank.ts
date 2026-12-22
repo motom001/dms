@@ -50,7 +50,7 @@ export interface TypVorschlaege {
   verworfen: number;
   zeichen: number;
   /** Womit erkannt wurde (#511). */
-  engine?: { art: 'eingebaut' } | { art: 'paket'; id: string; name: string };
+  engine?: { art: 'eingebaut' } | { art: 'paket'; id: string; name: string; netz?: true };
   hinweis?: string;
   /** Kein Ablageort vorgeschlagen, weil die Archivnummern an verschiedenen Orten liegen (#2283). */
   ablageort?: string;

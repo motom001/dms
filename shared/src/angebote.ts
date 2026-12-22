@@ -45,6 +45,8 @@ export interface AngebotBeimAusfuellen {
   beschriftungen?: AusfuellAngebot['beschriftungen'];
   /** Das Dokument mit dem passenden Code. */
   dokument: string;
+  /** Das Paket holt die Daten bei einem Dienst im Netz (#2347). */
+  netz?: true;
 }
 
 const istObjekt = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);

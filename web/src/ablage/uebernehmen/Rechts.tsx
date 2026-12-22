@@ -34,6 +34,9 @@ export interface RechtsLage {
   ohneMappe(): Promise<void>;
 }
 
+/** Ausgelesene Felder, sobald sie zum gewählten Typ gehören (#2347) – nach einem Wechsel stehen dort kurz die des vorigen. */
+const felderZu = ({ erkannt, zielTyp }: RechtsLage) => (erkannt?.typId === zielTyp?.id ? erkannt?.vorschlaege : null);
+
 /** Rechte Spalte der Seite „Dokument übernehmen“ (#934, #1217). */
 export function Rechts(l: RechtsLage) {
   const { details, typ, wohin, zielTyp } = l;
@@ -49,7 +52,7 @@ export function Rechts(l: RechtsLage) {
         <WohinGehoert ziel={ziel} setZiel={wohin.setZiel}>
           {/* Fehlendes Paket (#1920): warum der Brief in „Neue Post“ liegt – für alle, die ihn sehen. */}
           <FehlendesPaket treffer={l.klass?.fehlendesPaket} postId={m.id} />
-          {ziel === 'neu' && <NeueMappeWahl ziele={l.ziele} zielTyp={zielTyp} klass={l.klass} waehle={l.typWaehlen} />}
+          {ziel === 'neu' && <NeueMappeWahl ziele={l.ziele} zielTyp={zielTyp} klass={l.klass} felder={felderZu(l)} waehle={l.typWaehlen} />}
           {ziel === 'vorhanden' && <Vorhanden wohin={wohin} />}
           {ziel === 'erledigen' && <NurErledigen />}
         </WohinGehoert>

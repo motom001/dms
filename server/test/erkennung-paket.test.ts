@@ -183,6 +183,7 @@ describe('Aus Dokument ausfüllen per Paket (#511)', () => {
       art: 'paket',
       id: 'wolke',
       name: 'Erkennung wolke',
+      netz: true,
     });
     // Am Typ: eingebaut – überschreibt den Standard.
     await x.d.mappentypen.aendereTyp(x.person.id, { ...x.person, ausDokument: { engine: 'eingebaut' } });
