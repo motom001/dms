@@ -502,10 +502,12 @@ function werte(jeWeg: ReadonlyMap<Weg, number>): number[] {
   return [text.slice(1).reduce((v, x) => v + TEXT_WEITERE * x * (1 - v), text[0]), ...andere];
 }
 
+const verbunden = (jeWeg: ReadonlyMap<Weg, number>) => 1 - werte(jeWeg).reduce((p, x) => p * (1 - x), 1);
+
 /**
  * Wege verbinden: je Typ die Belege sammeln und die Sicherheit zusammenrechnen – unabhängige Hinweise stärken sich
  * (1 − Π(1 − s)), jeder Weg zählt höchstens `WEG_HOECHSTENS`, die Textwege zusammen wie einer (`werte`). `anpassen` senkt
- * danach je Typ (Gegenanzeichen, #1672).
+ * danach je Typ (Gegenanzeichen, #1672). Ein Absender mit wenigen Briefen macht allein nicht „sicher“ (`ABSENDER_SICHER_AB`).
  * Bester Typ zuerst, höchstens `KLASSIFIZIEREN_MAX`. Bei Gleichstand gewinnt der Typ mit mehr Wegen, dann der Name.
  */
 export function verbindeWege(
@@ -523,7 +525,13 @@ export function verbindeWege(
     // Je Weg zählt der stärkste Beleg (zwei Belege desselben Abgleichs sind kein zweiter Weg).
     const jeWeg = new Map<Weg, number>();
     for (const b of liste) jeWeg.set(b.weg, Math.max(jeWeg.get(b.weg) ?? 0, b.sicherheit));
-    const s = anpassen(typId, 1 - werte(jeWeg).reduce((p, x) => p * (1 - x), 1));
+    let roh = verbunden(jeWeg);
+    const absender = liste.find((b) => b.weg === 'absender');
+    if (absender?.anzahl !== undefined && absender.anzahl < ABSENDER_SICHER_AB) {
+      const ohne = verbunden(new Map([...jeWeg].filter(([w]) => w !== 'absender')));
+      roh = Math.min(roh, Math.max(ohne, SICHER_AB - 0.01));
+    }
+    const s = anpassen(typId, roh);
     erg.push({ typId, sicherheit: Math.round(s * 100) / 100, belege: [...liste].sort((a, b) => b.sicherheit - a.sicherheit) });
   }
   const wege = (e: Einschaetzung) => new Set(e.belege.map((b) => b.weg)).size;
@@ -607,6 +615,11 @@ const ABSENDER_HOECHSTENS = 0.7;
 /** Was nach einem Brief noch zum vollen Gewicht fehlt; bei Briefen derselben Art (#2013) weniger. */
 const ABSENDER_REST = 0.5;
 const ABSENDER_REST_GLEICHE_ART = 0.35;
+/**
+ * So viele frühere Briefe braucht der Absender, um einen Typ „sicher“ zu machen (#2013): Der Text bestimmt auch, mit welchen
+ * Briefen verglichen wird – irrt er, irren ein oder zwei frühere Briefe leicht mit.
+ */
+const ABSENDER_SICHER_AB = 3;
 
 /**
  * Sicherheit je Typ aus der bisherigen Post eines Absenders (#1680): nach Anteil (lag sie in mehreren Typen, teilt sich

@@ -340,6 +340,18 @@ describe('Absender als Beleg (#1680)', () => {
 describe('Textwege zählen zusammen wie einer (Prüfstand 26.11.)', () => {
   const s = (belege: Array<{ weg: Weg; sicherheit: number }>) => verbindeWege(belege.map((b) => ({ typId: 't', ...b })))[0].sicherheit;
 
+  it('Ein Absender mit einem oder zwei früheren Briefen macht nicht „sicher“, ab drei schon (#2013)', () => {
+    const mit = (anzahl: number, dazu: Weg[] = []) =>
+      verbindeWege([
+        { typId: 't', weg: 'kern', sicherheit: 0.6 },
+        { typId: 't', weg: 'absender', sicherheit: 0.61, anzahl },
+        ...dazu.map((weg) => ({ typId: 't', weg, sicherheit: 0.8 })),
+      ])[0].sicherheit;
+    assert.equal(mit(2), 0.74);
+    assert.ok(mit(3) >= SICHER_AB);
+    assert.ok(mit(1, ['code']) >= SICHER_AB, 'andere Wege machen weiter sicher');
+  });
+
   it('Überschrift im Kern und „Woran man ihn erkennt“ machen zusammen nicht „sicher“, auch nicht mit schwachem Abgleich', () => {
     assert.ok(
       s([
