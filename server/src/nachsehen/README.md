@@ -10,7 +10,8 @@ Rückgängig über den normalen Änderungsweg. Schicht 3 der Zielaufteilung – 
   `passtAusAufgabe` und `rueckgaengigAusAufgabe` (Aufgabe „Automatisch zugeordnet – bitte prüfen“, #337).
 - `speicher.ts` – `Nachsehspeicher` und die Fassung im Arbeitsspeicher (Tests); `pg.ts` – Tabelle `nachsehen`
   (Migration 128), angebunden in `start/dokumente.ts`.
-- `nachsehen.routen.ts` – `/api/nachsehen` (Liste, Anzahl, Bewertung, Rückgängig); `http/routen.ts` holt sie direkt.
+- `allesPasst` und `wiederOffen` (#2392): genau die mitgeschickten Einträge bestätigen bzw. die eigene Bestätigung zurücknehmen.
+- `nachsehen.routen.ts` – `/api/nachsehen` (Liste, Anzahl, Bewertung, Alles passt, Rückgängig); `http/routen.ts` holt sie direkt.
 - `index.ts` – die einzige Tür.
 
 **Abhängigkeiten**
@@ -21,6 +22,8 @@ Rückgängig über den normalen Änderungsweg. Schicht 3 der Zielaufteilung – 
 
 **Regeln**
 
+- Von sich aus zeigt und zählt die Liste nur, was zählt (#2392, `aktuell`): offen, höchstens `NACHSEHEN_TAGE` alt und nicht nur
+  Von, Datum oder Betreff am Brief (`nurAmBrief`). `?alles=1` zeigt den Rest. Der Grund nennt die Quelle, nie die Einstellung.
 - Ablago überschreibt nie: Rückgängig setzt nur Felder zurück, die noch den Wert von Ablago haben; was bleibt, steht
   in Worten im Hinweis.
 - Das Nachweis-Journal zählt je Tag (`betrieb.automatisch`), nicht je Eintrag. Der Vollexport enthält die Einträge

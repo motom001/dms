@@ -40,7 +40,7 @@ export interface NachsehenEintrag {
   post: string | null;
   /** Gesetzte Felder (`angelegt`, `ausgefuellt`). */
   felder: NachsehenFeld[];
-  /** Warum, in Worten (z. B. „Absender „Stadtwerke“ eindeutig über die Kundennummer“). */
+  /** Warum und woher, in Worten (z. B. „Absender „Stadtwerke“ eindeutig über die Kundennummer“, „Angaben aus dem Dokument gelesen“). */
   grund: string;
   /** Aufgabe „Automatisch zugeordnet – bitte prüfen“ (#337), die mit diesem Eintrag erledigt wird. */
   aufgabe: string | null;
@@ -61,8 +61,16 @@ export interface NachsehenAnsicht extends NachsehenEintrag {
   darf: boolean;
 }
 
+/**
+ * Nur Angaben am Brief selbst (Von, Datum, Betreff, #2186), keine andere Mappe berührt: steht nicht von sich aus in der
+ * Liste und zählt nicht mit (#2392).
+ */
+export const nurAmBrief = (e: Pick<NachsehenEintrag, 'art' | 'mappe' | 'post'>) => e.art === 'ausgefuellt' && e.mappe === e.post;
+
 /** Höchstens so viele Einträge je Abruf. */
 export const NACHSEHEN_SEITE = 200;
+/** So lange steht ein offener Eintrag von sich aus in der Liste (#2392). Danach gilt er als gesehen; geändert wird nichts. */
+export const NACHSEHEN_TAGE = 30;
 /** Ist der Eintrag noch offen (weder bewertet noch rückgängig)? */
 export const offen = (e: Pick<NachsehenEintrag, 'bewertung' | 'rueckgaengig'>) => !e.bewertung && !e.rueckgaengig;
 
