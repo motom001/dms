@@ -62,6 +62,19 @@ async function ebenenTypen() {
   await api('POST', '/api/konto/verwaltung/beenden', { cookie, body: {} });
 }
 
+/**
+ * Wartet, bis der Text des Briefs gelesen ist. Wird er erst fertig, während eine Auswahlliste offen ist, baut die Seite
+ * das Formular mit den Vorschlägen neu auf und der Klick auf den Eintrag geht verloren.
+ */
+async function textGelesen(id, cookie) {
+  let stand;
+  for (const bis = Date.now() + 60_000; Date.now() < bis; await new Promise((r) => setTimeout(r, 200))) {
+    stand = (await api('GET', `/api/mappen/${id}`, { cookie })).daten.dokumente[0]?.ocr?.stand;
+    if (stand === 'fertig') return;
+  }
+  assert.fail(`Text des Briefs nicht gelesen: ${stand}`);
+}
+
 /** Post mit einem Lieferschein öffnen und „Lieferschein“ als neue Mappe wählen; gibt die rechte Spalte zurück. */
 async function lieferschein(s, betreff, zeilen = `${betreff}\nNiederlassung Nord · Musterweg 1 · 01234 Musterstadt`) {
   await ebenenTypen();
@@ -76,6 +89,7 @@ async function lieferschein(s, betreff, zeilen = `${betreff}\nNiederlassung Nord
       roh: true,
     },
   );
+  await textGelesen(brief.id, cookie);
   await s.goto(BASIS + `/ablage/eingang/${brief.id}`);
   await s.waitForURL(new RegExp(`/${brief.id}/uebernehmen$`));
   const mappe = s.getByRole('region', { name: 'Mappe' });
