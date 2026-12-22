@@ -21,6 +21,7 @@ import {
   ohneEmailAdresse,
   KENNWORTHINWEIS,
   zaehltAlsKonto,
+  sicherheitslog,
 } from './hilfen';
 import { hatEchteEmail, hinweisVerraetPasswort, istLeicht } from '../../../shared/src/schutzart';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -71,8 +72,8 @@ export abstract class KontenAnmeldung extends KontenBasis {
       verwaltungAktiv: jetzt,
       verwaltungBestaetigt: jetzt,
     });
-    log.warn('Verwaltungsmodus begonnen', { person: benutzer.email, imVerwaltungsmodus: true, anmeldung: 'Einrichtung' });
-    log.info('Schutzart der Anmeldung beim Einrichten gewählt', { schutzart });
+    sicherheitslog.info('Verwaltungsmodus begonnen', { person: benutzer.email, imVerwaltungsmodus: true, anmeldung: 'Einrichtung' });
+    sicherheitslog.info('Schutzart der Anmeldung beim Einrichten gewählt', { schutzart });
     return { benutzer, schluessel };
   }
 
@@ -173,7 +174,7 @@ export abstract class KontenAnmeldung extends KontenBasis {
     const s = await this.schutzart();
     if (s !== 'ohne' || (await this.konten()).length === 1) return s;
     await this.schreibeSchutzart('passwort');
-    log.warn('Passwort wieder eingeschaltet: es gibt jetzt mehr als ein Konto', { schutzart: 'passwort' });
+    sicherheitslog.warn('Passwort wieder eingeschaltet: es gibt jetzt mehr als ein Konto', { schutzart: 'passwort' });
     return 'passwort' as const;
   }
 
@@ -264,9 +265,9 @@ export abstract class KontenAnmeldung extends KontenBasis {
       const neu = gruppeAdmin ? [GESAMT] : [];
       const r = await this.repo.aendereGeschuetzt(b.id, { verwaltung: neu }, schutzGesamt);
       if ('grund' in r)
-        log.warn('Verwaltungsrecht nicht aus der Gruppe übernommen: letzte Person mit „Gesamte Verwaltung“', { email: b.email });
+        sicherheitslog.warn('Verwaltungsrecht nicht aus der Gruppe übernommen: letzte Person mit „Gesamte Verwaltung“', { email: b.email });
       else {
-        log.warn('Verwaltungsrecht aus der Gruppe des Anbieters übernommen', {
+        sicherheitslog.warn('Verwaltungsrecht aus der Gruppe des Anbieters übernommen', {
           person: b.email,
           vorher: verwaltungText(b.verwaltung),
           nachher: verwaltungText(neu),

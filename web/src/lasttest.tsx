@@ -16,6 +16,7 @@ import { platz } from './werkbank/Speicherplatz';
 import { useLasttest } from './lasttestseite/useLasttest';
 import { Angaben, Ende, Ergebnis, ergaenzenAus, LaufStand, zahl } from './lasttestseite/teile';
 import { Ablauf } from './lasttestseite/ablauf';
+import { useLasttestTab } from './lasttestseite/tab';
 
 /**
  * Lasttest-Modus (#612): die einzige Seite, die ein mit ABLAGO_LASTTEST gestartetes DMS zeigt. Fortschritt und Restdauer,
@@ -183,7 +184,11 @@ function Kopf({ stand }: { stand: LasttestStand }) {
 export function LasttestSeite() {
   const l = useLasttest();
   const { stand, fehler, geraet, speicher, kopiert, beendet, gesichert, senden, geholt } = l;
-  if (!stand) {
+  const jetzt = stand ? stand.jetzt + (Date.now() - geholt.current) : 0;
+  const rest = stand && restMinuten({ ...stand, jetzt });
+  const zustand = beendet ? 'beendet' : stand?.zustand;
+  useLasttestTab(stand, zustand, rest);
+  if (!stand || !zustand) {
     return (
       <div className="kartenseite">
         <div className="karte breit">
@@ -210,9 +215,6 @@ export function LasttestSeite() {
   };
   const block = stand.ergebnis ? fuelleErgebnis(stand.ergebnis.vorlage, angaben, stand.speicherErkannt) : '';
   const zeile = fuelleErgebnis(`${PLATZHALTER.geraet}\n${PLATZHALTER.speicher}`, angaben, stand.speicherErkannt).split('\n');
-  const jetzt = stand.jetzt + (Date.now() - geholt.current);
-  const rest = restMinuten({ ...stand, jetzt });
-  const zustand = beendet ? 'beendet' : stand.zustand;
   // Ein Ergebnis (#1452): Block oben, Bericht darunter – so wird es gezeigt, kopiert und heruntergeladen.
   const text = stand.ergebnis ? ganzesErgebnis(block, stand.ergebnis.bericht) : '';
   async function herunterfahren() {

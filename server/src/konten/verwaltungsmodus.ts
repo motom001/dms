@@ -8,11 +8,19 @@ import { KontenPasskeys } from './passkeys';
 import { type Benutzer, type Systemkonto, SYSTEMKONTEN, istPerson } from '../../../shared/src/model';
 import type { SitzungIntern } from './konto-repo';
 import { darfVerwalten, MODUS_MINUTEN, FRISCH_MINUTEN, type Verwaltungsstand, hatGesamt } from '../../../shared/src/verwaltungsrecht';
-import { MINUTE, tagVon, log, type Bestaetigung, BERUEHREN_MS } from './hilfen';
+import { MINUTE, tagVon, log, sicherheitslog, type Bestaetigung, BERUEHREN_MS } from './hilfen';
 import { hasheSchluessel } from '../anmeldung/passwort';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { istLeicht } from '../../../shared/src/schutzart';
+
+/** Wie jemand in den Verwaltungsmodus kommt – und wie das Protokoll es nennt. */
+type Einstieg = 'bestaetigt' | 'frisch' | 'wieder';
+const EINSTIEG_TEXT: Record<Einstieg, string> = {
+  bestaetigt: 'erneut angemeldet',
+  frisch: 'Anmeldung vor höchstens 10 Minuten',
+  wieder: 'heute schon bestätigt',
+};
 
 /** Verwaltungsmodus, Abmelden und Nachschlagen von Konten. */
 export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
@@ -81,7 +89,7 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
       await this.repo.setzeSitzungsVerwaltung(hash, { verwaltungSeit: null, verwaltungAktiv: null });
       s.verwaltungSeit = null;
       s.verwaltungAktiv = null;
-      log.info(darfVerwalten(b) ? 'Verwaltungsmodus abgelaufen' : 'Verwaltungsmodus beendet: kein Verwaltungsrecht mehr', {
+      sicherheitslog.info(darfVerwalten(b) ? 'Verwaltungsmodus abgelaufen' : 'Verwaltungsmodus beendet: kein Verwaltungsrecht mehr', {
         person: b.email,
         imVerwaltungsmodus: true,
       });
@@ -110,7 +118,7 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
         await this.pk().pruefeAnmeldung(p.kennung, p.antwort, { zweck: 'bestaetigen', benutzerId: b.id });
       } catch (x) {
         await this.sperre.fehlschlag(email, ip, true, v);
-        log.warn('Erneute Anmeldung fehlgeschlagen', { person: b.email, wofuer, ip, grund: 'Passkey' });
+        sicherheitslog.warn('Erneute Anmeldung fehlgeschlagen', { person: b.email, wofuer, ip, grund: 'Passkey' });
         const m = x instanceof Fachfehler ? x.message : t('anmeldung.passkey.fehler.falsch');
         throw new Fachfehler(401, m, { bestaetigen: true, passkey: true });
       }
@@ -128,7 +136,7 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     const codeOk = !ok || !mitCode ? true : !!(await this.zweifaktor!.pruefe(b.id, e.code));
     if (!ok || !codeOk) {
       await this.sperre.fehlschlag(email, ip, true, v);
-      log.warn('Erneute Anmeldung fehlgeschlagen', { person: b.email, wofuer, ip, grund: ok ? 'Code' : 'Passwort' });
+      sicherheitslog.warn('Erneute Anmeldung fehlgeschlagen', { person: b.email, wofuer, ip, grund: ok ? 'Code' : 'Passwort' });
       throw new Fachfehler(401, t(ok ? 'anmeldung.fehler.code' : 'konten.verwaltung.fehler.passwort'), {
         bestaetigen: true,
         code: mitCode,
@@ -149,8 +157,10 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     const hash = hasheSchluessel(schluessel);
     const jetzt = new Date(this.uhr());
     await this.schutzart();
+    // Vor der erneuten Anmeldung: Gelingt sie, setzt der Anmeldeschutz die Zähler zurück.
+    const fehlversuche = await this.sperre.fehlversuche(b.email.toLowerCase(), ip);
     const mitAngaben = e.passwort !== undefined || (e.passkey !== undefined && e.passkey !== null);
-    let wie: 'bestaetigt' | 'frisch' | 'wieder';
+    let wie: Einstieg;
     if (mitAngaben) {
       await this.bestaetigeErneut(b, e, ip, 'Verwaltungsmodus');
       wie = 'bestaetigt';
@@ -172,19 +182,32 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
       ...(wie === 'wieder' ? {} : { verwaltungBestaetigt: jetzt }),
       ...(wie === 'bestaetigt' ? { frisch: jetzt } : {}),
     });
-    log.warn(wie === 'wieder' ? 'Verwaltungsmodus wieder aufgenommen' : 'Verwaltungsmodus begonnen', {
-      person: b.email,
-      imVerwaltungsmodus: true,
-      anmeldung:
-        wie === 'bestaetigt' ? 'erneut angemeldet' : wie === 'frisch' ? 'Anmeldung vor höchstens 10 Minuten' : 'heute schon bestätigt',
-      ip,
-    });
+    await this.meldeBeginn(b, wie, ip, fehlversuche);
     return this.verwaltungsstand(b, {
       ...s,
       verwaltungSeit: jetzt,
       verwaltungAktiv: jetzt,
       ...(wie === 'bestaetigt' ? { frisch: jetzt, verwaltungBestaetigt: jetzt } : {}),
     });
+  }
+
+  /**
+   * Beginn und Wiedereinstieg im Protokoll: „info“ mit der Kennzeichnung „Sicherheit“; eine Warnung nur, wenn etwas auffällt
+   * (#2317) – von einer IP-Adresse, von der die Person noch nie verwaltet hat, oder nach fehlgeschlagenen Anmeldungen.
+   */
+  private async meldeBeginn(b: Benutzer, wie: Einstieg, ip: string, fehlversuche: number) {
+    const neueAdresse = await this.sperre.neueVerwaltungsadresse(b.id, ip);
+    sicherheitslog[neueAdresse || fehlversuche ? 'warn' : 'info'](
+      wie === 'wieder' ? 'Verwaltungsmodus wieder aufgenommen' : 'Verwaltungsmodus begonnen',
+      {
+        person: b.email,
+        imVerwaltungsmodus: true,
+        anmeldung: EINSTIEG_TEXT[wie],
+        ip,
+        ...(neueAdresse ? { neueAdresse } : {}),
+        ...(fehlversuche ? { fehlversuche } : {}),
+      },
+    );
   }
 
   /**
@@ -218,7 +241,7 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
   async beendeVerwaltung(b: Benutzer, schluessel: string | undefined, s: SitzungIntern | undefined) {
     if (!schluessel || !s?.verwaltungSeit) return;
     await this.repo.setzeSitzungsVerwaltung(hasheSchluessel(schluessel), { verwaltungSeit: null, verwaltungAktiv: null });
-    log.warn('Verwaltungsmodus beendet', { person: b.email, imVerwaltungsmodus: true });
+    sicherheitslog.info('Verwaltungsmodus beendet', { person: b.email, imVerwaltungsmodus: true });
   }
 
   /** Frische Anmeldung für eine heikle Handlung (#819): immer mit Passwort (und Code); gilt dann 10 Minuten. */
@@ -228,7 +251,7 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     await this.bestaetigeErneut(b, e, ip, t('meldungen.konten.heikle-handlung'));
     const jetzt = new Date(this.uhr());
     await this.repo.setzeSitzungsVerwaltung(hasheSchluessel(schluessel), { frisch: jetzt, verwaltungBestaetigt: jetzt });
-    log.info('Frisch angemeldet für eine heikle Handlung', { person: b.email, imVerwaltungsmodus: this.modusAktiv(b, s) });
+    sicherheitslog.info('Frisch angemeldet für eine heikle Handlung', { person: b.email, imVerwaltungsmodus: this.modusAktiv(b, s) });
   }
 
   /** Kann die Person hier mit einem Passkey bestätigen (#811)? */

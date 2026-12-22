@@ -33,6 +33,11 @@
 .protokollfilter { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .protokollfilter select { max-width: 100%; }
 .protokollfilter .suche { flex: 1 1 140px; }
+/* Modul wählen (#2318): Die Wahl steht als Platzhalter im Feld – in Tinte, nicht blass; „Ohne Einträge“ kursiv und ruhig. */
+.protokoll-modul { flex: 1 1 200px; max-width: 280px; }
+.protokoll-modul:not(:focus-within) input::placeholder { color: var(--tinte); opacity: 1; }
+.protokoll-modul .ba-picker__icon:has(.modul-ohne) { display: none; }
+.protokoll-modul .ba-picker__option:has(.modul-ohne) { color: var(--leise); font-style: italic; }
 .zeile1 { display: flex; gap: 6px; align-items: center; }
 /* Technik */
 .technikgruppe { display: flex; flex-direction: column; gap: 4px; }

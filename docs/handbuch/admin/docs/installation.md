@@ -191,12 +191,12 @@ Unter der Verbindung zeigt die Seite, wie es der Datenbank im Betrieb geht: die 
 
 ### Lange Datenbankzugriffe
 
-Jeder Datenbankzugriff wird gestoppt. Was länger dauert als eine Schwelle, landet in der Liste und als Warnung im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*) – dort je Minute und Art (Routenmuster bzw. Zugriff) in einer Zeile mit Anzahl, höchster und mittlerer Dauer; die Liste zeigt weiter jeden einzeln. Unter **Einstellungen → [Grenzen und Warnungen](grenzen.md#lange-zugriffe)** stellst du ein:
+Jeder Datenbankzugriff wird gestoppt. Was länger dauert als eine Schwelle, landet in der Liste und als Warnung im [Protokoll](fehlersuche.md#protokoll) (Modul *datenbank*) – dort je Minute und Art (Routenmuster bzw. Zugriff) in einer Zeile mit Anzahl, höchster und mittlerer Dauer. Eigene Zeilen bekommen dort je Minute die drei Arten mit der meisten Zeit, für Anfragen und für Datenbankzugriffe getrennt; alle übrigen stehen zusammen in einer Zeile „Weitere lange …“. Die Liste zeigt weiter jeden einzeln. Unter **Einstellungen → [Grenzen und Warnungen](grenzen.md#lange-zugriffe)** stellst du ein:
 
 - **Lang ab** – die Schwelle in Millisekunden (Standard 500),
 - **Aufbewahren** – wie viele Tage die Einträge bleiben (Standard 30).
 
-Die Liste zeigt die neuesten oben, etwa zehn Einträge; darin scrollst du. Ein Klick auf einen Eintrag klappt ihn auf: Abfrage, Aufrufer (Anfrage und Benutzer), Dauer und Zeit. Ein Datenbankzugriff ist eine Methode der Datenzugriffsschicht (z. B. `mappen.seite` für eine Seite einer Ansicht) und kann mehrere SQL-Anweisungen umfassen.
+Die Liste zeigt die neuesten oben, etwa zehn Einträge; darin scrollst du. Der Umschalter **Alle | Datenbank | Anfragen** trennt einzelne Datenbankzugriffe von ganzen Anfragen. Jede Zeile nennt die **Adresse** der Anfrage als Muster, etwa `GET /api/mappen/:id` – nie Ids, Namen oder Inhalte –, und **wer anfragte**: eine Person oder ein Programm mit API-Schlüssel. Ein Klick auf einen Eintrag klappt ihn auf: Abfrage, Aufrufer, Dauer und Zeit. Ein Datenbankzugriff ist eine Methode der Datenzugriffsschicht (z. B. `mappen.seite` für eine Seite einer Ansicht) und kann mehrere SQL-Anweisungen umfassen.
 
 ### Was läuft gerade
 

@@ -406,6 +406,9 @@ describe('Lasttest: Ziele für jeden Durchgang (#1453)', () => {
     pruefeDurchgang(stufe: string, art: string, d: Record<string, unknown>): Urteil;
     pruefeGrenze(stufe: string, n: number): Urteil;
     speichernZeile(d: Record<string, unknown>): string;
+    nebenherZeilen(e: Record<string, unknown>): string[];
+    zufallsvektor(laenge: number): number[];
+    lasttestMail(nr: number): string;
   }
   const z = lt as unknown as Ziele;
   const d = (name: string, p95: number, x: Record<string, unknown> = {}) => ({ name, n: 25, ...lauf(p95), ...x });
@@ -445,6 +448,46 @@ describe('Lasttest: Ziele für jeden Durchgang (#1453)', () => {
     assert.deepEqual(verloren.verfehlt, ['klein + Anmeldeschutz: 3 Nachweis-Einträge verloren']);
   });
 
+  it('Programme, Ähnlichkeitssuche und neue Post (#2319): auch was nebenher läuft, hält das Ziel', () => {
+    for (const stufe of ['klein', 'mittel', 'gross'])
+      for (const art of ['programme', 'aehnlich', 'post']) assert.ok(z.zielVon(stufe, art), `${stufe} ${art} hat ein Ziel`);
+    const neben = { programme: 10, taktMs: 5000, anfragen: 160, fehler: 0, abgewiesen: 0, median: 20, p95: 60 };
+    const gut = z.pruefeDurchgang('klein', 'programme', d('klein + Programme', 100, { neben }))!;
+    assert.deepEqual([gut.verfehlt, gut.zielVerfehlt], [[], []]);
+    const langsam = z.pruefeDurchgang('klein', 'programme', d('klein + Programme', 100, { neben: { ...neben, p95: 900 } }))!;
+    assert.deepEqual(langsam.zielVerfehlt, ['klein + Programme: nebenher p95 900 ms ≥ Ziel 400 ms']);
+    const weg = d('klein + Programme', 100, { neben: { ...neben, abgewiesen: 3, fehler: 1 } });
+    assert.equal(z.pruefeDurchgang('klein', 'programme', weg)!.verfehlt.length, 2);
+    assert.deepEqual(z.pruefeDurchgang('gross', 'programme', weg)!.verfehlt, [], 'an der Grenze darf der Überlastschutz greifen');
+    const mails = { mails: 12, fehler: 0, offen: 0, hochladenP95: 80, erkanntMedian: 2000, erkanntP95: 20_000 };
+    const post = d('klein + neue Post', 100, { neben: mails });
+    assert.deepEqual(z.pruefeDurchgang('klein', 'post', post)!.zielVerfehlt, [
+      'klein + neue Post: Post erkannt nach 20,0 s (p95) ≥ Ziel 15 s',
+    ]);
+    const offen = d('klein + neue Post', 100, { neben: { ...mails, erkanntP95: 2000, offen: 1 } });
+    assert.match(z.pruefeDurchgang('klein', 'post', offen)!.verfehlt[0], /1 Mails ohne Vorschläge/);
+    const [zeile] = z.nebenherZeilen({ post: { ...post, ziel: z.pruefeDurchgang('klein', 'post', post) } });
+    assert.match(zeile, /Ziel verfehlt.*erkannt < 15 s.*12 Mails: erkannt nach p50 2,0 s, p95 20,0 s/);
+  });
+
+  it('Vektoren und Mails des Lasttests: Länge 1, nur erfundene Angaben, keine zwei gleich', () => {
+    const v = z.zufallsvektor(384);
+    assert.equal(v.length, 384);
+    assert.ok(Math.abs(Math.hypot(...v) - 1) < 0.01);
+    assert.match(z.lasttestMail(1), /From: .*@example\.org>\r\n/);
+    assert.notEqual(z.lasttestMail(1), z.lasttestMail(1));
+  });
+
+  it('+ ohne Anmeldung (#2321): Ziel „Personen arbeitsfähig“, ohne CI-Grenze', () => {
+    const ja = z.pruefeDurchgang('gross', 'ohne-anmeldung', d('groß + ohne Anmeldung', 2500))!;
+    assert.deepEqual([ja.verfehlt, ja.zielVerfehlt], [[], []]);
+    for (const x of [d('groß + ohne Anmeldung', 2500, { abgewiesen: 1 }), d('groß + ohne Anmeldung', 3100)]) {
+      const nein = z.pruefeDurchgang('gross', 'ohne-anmeldung', x)!;
+      assert.deepEqual([nein.verfehlt.length, nein.zielVerfehlt.length], [0, 1]);
+    }
+    assert.equal(z.pruefeDurchgang('extrem', 'ohne-anmeldung', d('extrem + ohne Anmeldung', 100)), null);
+  });
+
   it('Grenze von groß: Ziel mindestens 200 gleichzeitig; extrem ohne', () => {
     assert.deepEqual(z.pruefeGrenze('gross', 250)!.verfehlt, []);
     assert.equal(z.pruefeGrenze('gross', 175)!.verfehlt.length, 1);
@@ -473,7 +516,7 @@ describe('Lasttest: Ziele für jeden Durchgang (#1453)', () => {
       for (const stufe of ['klein', 'mittel', 'gross'] as const) {
         const z0 = zeile(stufe);
         assert.ok(z0, `${sprache}: Zeile ${stufe}`);
-        for (const art of ['speichern', 'pakete', 'anmeldeschutz'] as const)
+        for (const art of ['speichern', 'pakete', 'anmeldeschutz', 'programme', 'aehnlich', 'post', 'ohne-anmeldung'])
           assert.ok(z0.includes(ms(z.zielVon(stufe, art)!.p95Ms).replace('.', komma)), `${sprache} ${stufe} ${art}`);
       }
       assert.ok(zeile('gross').includes(String(z.ZIELE.gross.grenze.mindestens)), `${sprache}: Grenze`);

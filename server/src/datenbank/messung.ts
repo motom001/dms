@@ -26,9 +26,16 @@ export interface Langlaeufer {
   zeit: string;
   dauerMs: number;
   zugriff: string;
+  /** Methode und Routenmuster (#2316), z. B. „GET /api/mappen/:id“ – ohne Ids und Namen; leer außerhalb einer Anfrage. */
   anfrage: string;
   benutzer: string;
+  /** Ganze Anfrage oder einzelner Datenbankzugriff (#2316). */
+  art: LanglaeuferArt;
+  /** Wer anfragte (#2316): Person mit Sitzung oder API-Schlüssel; leer ohne Anmeldung und außerhalb einer Anfrage. */
+  zugang: LanglaeuferZugang;
 }
+type LanglaeuferArt = 'anfrage' | 'zugriff';
+type LanglaeuferZugang = 'person' | 'schluessel' | '';
 export interface LaufendeAbfrage {
   pid: number;
   seitMs: number;
@@ -41,7 +48,8 @@ export interface MessSpeicher {
   ladeEinstellungen(): Promise<MessEinstellungen>;
   speichereEinstellungen(e: MessEinstellungen): Promise<void>;
   merke(l: Langlaeufer): Promise<void>;
-  liste(max: number): Promise<Langlaeufer[]>;
+  /** Neueste zuerst; mit `art` nur Anfragen bzw. nur Datenbankzugriffe (#2316). */
+  liste(max: number, art?: LanglaeuferArt): Promise<Langlaeufer[]>;
   aufraeumen(tage: number): Promise<number>;
   /** Abfragen, die gerade in der Datenbank laufen (ohne die eigene). */
   laufende(): Promise<LaufendeAbfrage[]>;
@@ -51,6 +59,26 @@ const log = protokoll.modul('datenbank');
 
 /** Lange Anfragen und Datenbankzugriffe im Protokoll (#920): je Art eine Zeile je Minute statt jede einzeln. */
 export const ZUSAMMENFASSUNG_MS = 60_000;
+/**
+ * Höchstens so viele eigene Zeilen je Minute für lange Anfragen und ebenso viele für lange Datenbankzugriffe (#2316) –
+ * die mit der meisten Zeit. Der Rest steht zusammen in einer weiteren Zeile: Unter Volllast ist fast jede Route lang,
+ * und je Route und Prozess eine Zeile je Minute verdrängte alles andere aus dem Protokoll.
+ */
+const ZEILEN_JE_ART = 3;
+
+/** Zeilen von vor #2316: Ids im gespeicherten Pfad durch „:id“ ersetzen. */
+const ohneIds = (anfrage: string) => anfrage.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ':id');
+/** Ganze Anfragen stehen mit diesem Anfang in `zugriff` – daran erkennt der Speicher die Art. */
+const ANFRAGE = 'Anfrage: ';
+
+/** Adresse und Zugang eines Langläufers aus dem Kontext der Anfrage (#2316). */
+function herkunft(k: Pick<Kontext, 'pfad' | 'benutzer' | 'muster' | 'zugang'> | undefined) {
+  return {
+    anfrage: k?.muster ?? k?.pfad ?? '',
+    benutzer: k?.benutzer ?? '',
+    zugang: k?.zugang ?? (k?.benutzer ? ('person' as const) : ('' as const)),
+  };
+}
 
 interface Zusammenfassung {
   art: 'anfrage' | 'zugriff';
@@ -132,9 +160,9 @@ export class Messung {
    * eine Zeile je Minute (Anzahl, höchste und mittlere Dauer) – unter Last kostete das Schreiben jeder einzelnen
    * Zeile selbst Zeit. Die Langläufer in der Werkbank bleiben einzeln.
    */
-  erfasseAnfrage(k: Pick<Kontext, 'pfad' | 'benutzer' | 'muster'>, t: Zeitaufteilung) {
+  erfasseAnfrage(k: Pick<Kontext, 'pfad' | 'benutzer' | 'muster' | 'zugang'>, t: Zeitaufteilung) {
     if (t.gesamt < this.einstellungen.schwelleMs) return;
-    const zugriff = `Anfrage: ${aufteilungText(t)}`;
+    const zugriff = `${ANFRAGE}${aufteilungText(t)}`;
     this.sammle('anfrage', k.muster ?? k.pfad ?? '', t.gesamt, {
       ...(k.muster ? { muster: k.muster } : {}),
       vor: Math.round(t.vor),
@@ -143,7 +171,7 @@ export class Messung {
       json: Math.round(t.json),
     });
     this.speicher
-      .merke({ zeit: new Date().toISOString(), dauerMs: Math.round(t.gesamt), zugriff, anfrage: k.pfad ?? '', benutzer: k.benutzer ?? '' })
+      .merke({ zeit: new Date().toISOString(), dauerMs: Math.round(t.gesamt), zugriff, art: 'anfrage', ...herkunft(k) })
       .catch((e) => log.error('Langläufer nicht gespeichert', { fehler: (e as Error).message }));
   }
 
@@ -159,8 +187,8 @@ export class Messung {
         zeit: new Date().toISOString(),
         dauerMs: Math.round(ms),
         zugriff,
-        anfrage: k?.pfad ?? '',
-        benutzer: k?.benutzer ?? '',
+        art: 'zugriff',
+        ...herkunft(k),
       };
       this.sammle('zugriff', zugriff, ms, { zugriff, ...(k?.muster ? { anfrage: k.muster } : {}) });
       this.speicher.merke(l).catch((e) => log.error('Langläufer nicht gespeichert', { fehler: (e as Error).message }));
@@ -198,7 +226,8 @@ export class Messung {
    * Zusammenfassung schreiben (#920): je Art eine Warnung „Lange Anfrage: GET /api/mappen/:id dauerte 1240 ms
    * (längste von 120 in einer Minute, Ø 610 ms)“ – mit `dauerMs` (höchste), `summeMs`, `zusammengefasst` (Anzahl) und
    * `seit` im Kontext; die Sammlung für den Lasttest zählt daraus Anzahl und Dauer wie bei einzelnen Meldungen.
-   * Am Ende jedes Fensters, beim Herunterfahren und in Tests.
+   * Eigene Zeilen bekommen nur die ersten {@link ZEILEN_JE_ART} mit der meisten Zeit, alle übrigen eine gemeinsame
+   * (#2316). Am Ende jedes Fensters, beim Herunterfahren und in Tests.
    */
   leeren() {
     if (this.zeitgeber) {
@@ -206,23 +235,49 @@ export class Messung {
       this.zeitgeber = null;
     }
     if (!this.offen.size) return;
-    const liste = [...this.offen.values()];
+    const alle = [...this.offen.values()];
     this.offen.clear();
     kontext.exit(() => {
-      for (const x of liste) {
-        const max = Math.round(x.max),
-          mittel = Math.round(x.summe / x.n);
-        const titel = x.art === 'anfrage' ? 'Lange Anfrage' : 'Langer Datenbankzugriff';
-        log.warn(`${titel}: ${x.name} dauerte ${max} ms${zusammenfassungZusatz(x.n, mittel)}`, {
-          ...(x.art === 'anfrage' ? { anfrage: x.name } : {}),
-          ...x.daten,
-          dauerMs: max,
-          ...(x.n > 1 ? { mittelMs: mittel } : {}),
-          summeMs: Math.round(x.summe),
-          zusammengefasst: x.n,
-          seit: x.seit,
-        });
+      for (const art of ['anfrage', 'zugriff'] as const) {
+        const liste = alle.filter((x) => x.art === art).sort((a, b) => b.summe - a.summe);
+        // Genau eine übrige bekommt ihre eigene Zeile: Zusammenfassen spart dann nichts.
+        const eigene = liste.length <= ZEILEN_JE_ART + 1 ? liste.length : ZEILEN_JE_ART;
+        for (const x of liste.slice(0, eigene)) this.schreibeZeile(x);
+        if (liste.length > eigene) this.schreibeUebrige(art, liste.slice(eigene));
       }
+    });
+  }
+
+  private schreibeZeile(x: Zusammenfassung) {
+    const titel = x.art === 'anfrage' ? 'Lange Anfrage' : 'Langer Datenbankzugriff';
+    this.warne(`${titel}: ${x.name}`, x, { ...(x.art === 'anfrage' ? { anfrage: x.name } : {}), ...x.daten });
+  }
+
+  /** Alle übrigen Routen bzw. Zugriffe einer Minute in einer Zeile (#2316); welche es sind, nennt `arten` (höchstens zehn). */
+  private schreibeUebrige(art: Zusammenfassung['art'], liste: Zusammenfassung[]) {
+    const laengste = liste.reduce((a, b) => (b.max > a.max ? b : a));
+    this.warne(
+      art === 'anfrage' ? 'Weitere lange Anfragen' : 'Weitere lange Datenbankzugriffe',
+      {
+        n: liste.reduce((n, x) => n + x.n, 0),
+        max: laengste.max,
+        summe: liste.reduce((n, x) => n + x.summe, 0),
+        seit: liste.reduce((s, x) => (x.seit < s ? x.seit : s), liste[0].seit),
+      },
+      { laengste: laengste.name, arten: liste.slice(0, 10).map((x) => `${x.name} (${x.n})`), artenAnzahl: liste.length },
+    );
+  }
+
+  private warne(was: string, x: Pick<Zusammenfassung, 'n' | 'max' | 'summe' | 'seit'>, daten: Record<string, unknown>) {
+    const max = Math.round(x.max),
+      mittel = Math.round(x.summe / x.n);
+    log.warn(`${was} dauerte${was.startsWith('Weitere') ? 'n' : ''} ${max} ms${zusammenfassungZusatz(x.n, mittel)}`, {
+      ...daten,
+      dauerMs: max,
+      ...(x.n > 1 ? { mittelMs: mittel } : {}),
+      summeMs: Math.round(x.summe),
+      zusammengefasst: x.n,
+      seit: x.seit,
     });
   }
 }
@@ -442,8 +497,8 @@ export function speicherMessSpeicher(): MessSpeicher {
     async merke(l) {
       liste.unshift({ ...l, id: ++nr });
     },
-    async liste(max) {
-      return liste.slice(0, max);
+    async liste(max, art) {
+      return liste.filter((l) => !art || l.art === art).slice(0, max);
     },
     async aufraeumen(tage) {
       const vorher = liste.length;
@@ -482,7 +537,7 @@ export function pgMessSpeicher(sql: postgres.Sql, haushaltId: string): MessSpeic
     if (!teil.length) return schreiben;
     schreiben = schreiben
       .then(async () => {
-        await sql`INSERT INTO langlaeufer ${sql(teil.map((l) => ({ zeit: l.zeit, dauer_ms: l.dauerMs, zugriff: l.zugriff, anfrage: l.anfrage.slice(0, 300), benutzer: l.benutzer })))}`;
+        await sql`INSERT INTO langlaeufer ${sql(teil.map((l) => ({ zeit: l.zeit, dauer_ms: l.dauerMs, zugriff: l.zugriff, anfrage: l.anfrage.slice(0, 300), benutzer: l.benutzer, zugang: l.zugang })))}`;
       })
       .catch((e) => log.error('Langläufer nicht gespeichert', { fehler: (e as Error).message, anzahl: teil.length }));
     return schreiben;
@@ -510,16 +565,19 @@ export function pgMessSpeicher(sql: postgres.Sql, haushaltId: string): MessSpeic
         zeitgeber.unref?.();
       }
     },
-    async liste(max) {
+    async liste(max, art) {
       await schreibeOffene();
-      const r = await sql`SELECT * FROM langlaeufer ORDER BY zeit DESC LIMIT ${max}`;
+      const nur = art && sql`WHERE zugriff ${art === 'anfrage' ? sql`LIKE` : sql`NOT LIKE`} ${`${ANFRAGE}%`}`;
+      const r = await sql`SELECT * FROM langlaeufer ${nur ?? sql``} ORDER BY zeit DESC LIMIT ${max}`;
       return r.map((z) => ({
         id: Number(z.id),
         zeit: (z.zeit as Date).toISOString(),
         dauerMs: z.dauer_ms as number,
         zugriff: z.zugriff as string,
-        anfrage: z.anfrage as string,
+        anfrage: ohneIds(z.anfrage as string),
         benutzer: z.benutzer as string,
+        art: (z.zugriff as string).startsWith(ANFRAGE) ? 'anfrage' : 'zugriff',
+        zugang: z.zugang as LanglaeuferZugang,
       }));
     },
     async aufraeumen(tage) {

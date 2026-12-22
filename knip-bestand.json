@@ -1626,7 +1626,6 @@
     ],
     "types": [
       "GeheimEingabe",
-      "PaketAktion",
       "ZahlVorschlag"
     ]
   },
@@ -1895,7 +1894,6 @@
     "types": [
       "EingangMeldungen",
       "ExternStatus",
-      "Langlaeufer",
       "LaufendeAbfrage",
       "MailAnsicht",
       "OrdnerArt",

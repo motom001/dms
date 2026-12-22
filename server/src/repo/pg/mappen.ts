@@ -16,12 +16,13 @@ export function pgMappenLesen(k: PgKontext) {
       const [r] = await sql`SELECT count(*)::int AS n FROM mappen WHERE haushalt_id = ${haushaltId} AND typ_id = ${typId}`;
       return r.n as number;
     },
-    async listeMappen(typId) {
+    async listeMappen(typId, max) {
+      const grenze = max === undefined ? sql`` : sql`LIMIT ${max}`;
       const r = typId
         ? istUuid(typId)
-          ? await sql`SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} AND typ_id = ${typId} ORDER BY erstellt`
+          ? await sql`SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} AND typ_id = ${typId} ORDER BY erstellt ${grenze}`
           : []
-        : await sql`SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} ORDER BY erstellt`;
+        : await sql`SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} ORDER BY erstellt ${grenze}`;
       return r.map(alsMappe);
     },
     async mappenMitDatum(typId, felder, von, bis) {

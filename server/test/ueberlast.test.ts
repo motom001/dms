@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { Arbeitsplaetze } from '../src/http/arbeitsplaetze';
 import Fastify from 'fastify';
 import { verbindungenAus, VERBINDUNGEN_VORGABE } from '../src/datenbank/db';
 import { BEKANNT_MS, BekannteAnmeldungen, bekannteAnmeldungen } from '../src/konten';
@@ -15,6 +16,7 @@ import {
   maxAnfragenAus,
   mitAnmeldung,
   ohneAnmeldungZusammen,
+  sockelOhneAnmeldung,
   ueberlastBereich,
   Ueberlastschutz,
   WIEDER_IN_S,
@@ -74,7 +76,8 @@ describe('Überlastschutz (#544)', () => {
       const b = fetch(`${basis}/api/langsam`, { signal: abbruch.signal, headers }).catch(() => null);
       for (let i = 0; i < 50 && schutz.laufend < 2; i++) await new Promise((r) => setTimeout(r, 20));
       assert.equal(schutz.laufend, 2);
-      const voll = await fetch(`${basis}/api/schnell`);
+      // Angemeldet: Ohne Anmeldung bliebe noch der Sockel (#2321).
+      const voll = await fetch(`${basis}/api/schnell`, { headers });
       assert.equal(voll.status, 503);
       assert.equal(voll.headers.get('retry-after'), String(WIEDER_IN_S));
       assert.match(((await voll.json()) as { fehler: string }).fehler, /beschäftigt/);
@@ -164,7 +167,10 @@ describe('Überlastschutz im Protokoll (#920): Hinweis statt Fehler, höchstens 
       if (x.stufe === 'error') fehler.push(x.text);
     });
     try {
-      const r = await app.inject({ method: 'GET', url: '/api/typen' });
+      // Angemeldet: Ohne Anmeldung bliebe noch der Sockel (#2321).
+      const authorization = 'Basic eDp5';
+      bekannteAnmeldungen.merke(authorization);
+      const r = await app.inject({ method: 'GET', url: '/api/typen', headers: { authorization } });
       assert.equal(r.statusCode, 503);
       await new Promise((x) => setTimeout(x, 10));
       assert.deepEqual(fehler, []);
@@ -300,19 +306,32 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
     u.leeren();
   });
 
-  it('viele Bereiche ohne Anmeldung: der Anteil für Angemeldete bleibt frei, die gemeinsame Grenze greift weiter', () => {
+  it('viele Bereiche ohne Anmeldung: Angemeldete behalten alle ihre Plätze (#2321), ihre Grenze greift weiter', () => {
     const u = new Ueberlastschutz(100);
     let rein = 0;
     for (let b = 0; b < 20; b++) for (let i = 0; i < 10; i++) if (u.eintreten({ bereich: `198.51.${b}.0/24`, angemeldet: false })) rein++;
     assert.equal(rein, ohneAnmeldungZusammen(100));
     assert.equal(rein, 75);
-    // Angemeldete aus verschiedenen Bereichen füllen den Rest bis zur gemeinsamen Grenze.
+    // Die Flut nimmt Angemeldeten keinen Platz: Sie kommen bis zu ihrer eigenen Grenze hinein.
     let angemeldet = 0;
-    for (let b = 0; b < 5; b++)
+    for (let b = 0; b < 12; b++)
       for (let i = 0; i < 10; i++) if (u.eintreten({ bereich: `192.0.${b}.0/24`, angemeldet: true })) angemeldet++;
-    assert.equal(angemeldet, 25);
-    assert.equal(u.laufend, 100);
+    assert.equal(angemeldet, 100);
+    assert.equal(u.laufend, 175);
     assert.equal(u.eintreten({ bereich: '192.0.9.0/24', angemeldet: true }), null, 'Notbremse');
+    u.leeren();
+  });
+
+  it('Anfragen ohne Anmeldung weichen, wenn es eng wird – bis auf einen Sockel fürs Anmelden (#2321)', () => {
+    const u = new Ueberlastschutz(100);
+    for (let i = 0; i < 80; i++) assert.ok(u.eintreten({ bereich: `192.0.${i}.0/24`, angemeldet: true }));
+    let rein = 0;
+    for (let b = 0; b < 20; b++) if (u.eintreten({ bereich: `198.51.${b}.0/24`, angemeldet: false })) rein++;
+    assert.equal(rein, sockelOhneAnmeldung(100));
+    assert.equal(rein, 4);
+    let angemeldet = 80;
+    for (let b = 100; b < 130; b++) if (u.eintreten({ bereich: `192.0.${b}.0/24`, angemeldet: true })) angemeldet++;
+    assert.equal(angemeldet, 100);
     u.leeren();
   });
 
@@ -477,6 +496,51 @@ describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
       for (const w of wartend) w();
       await Promise.all(haengend);
       assert.equal(schutz.pruefend, 0);
+      for (const f of frei) f();
+    } finally {
+      schutz.leeren();
+      await app.close();
+    }
+  });
+
+  it('mit Arbeitsplätzen warten Angemeldete bis zum Anderthalbfachen der Grenze, statt abgewiesen zu werden (#2321)', () => {
+    const schutz = new Ueberlastschutz(100);
+    const rein = (angemeldet: boolean) => schutz.eintreten({ bereich: '192.168.1.0/24', angemeldet, privat: true });
+    const ohne = Array.from({ length: 160 }, () => rein(true)).filter((f) => f !== null);
+    assert.equal(ohne.length, 100, 'ohne Arbeitsplätze gilt die Grenze genau');
+    for (const f of ohne) f();
+    schutz.arbeit = new Arbeitsplaetze(10);
+    const mit = Array.from({ length: 160 }, () => rein(true)).filter((f) => f !== null);
+    assert.equal(mit.length, 150);
+    for (const f of mit) f();
+    assert.equal(schutz.laufend, 0);
+    schutz.leeren();
+  });
+
+  it('eine unbekannte Sitzung wartet kurz auf einen Prüfplatz; mehrere Anfragen mit derselben prüft der Eingang einmal (#2321)', async () => {
+    const schutz = new Ueberlastschutz(100);
+    const geprueft: string[] = [];
+    schutz.pruefer = async (a) => {
+      geprueft.push(a.sitzung ?? '');
+      await new Promise((r) => setTimeout(r, 40));
+      return true;
+    };
+    const app = Fastify();
+    schutz.haengeEin(app);
+    app.get('/api/schnell', async () => ({ ok: true }));
+    try {
+      const frei = Array.from({ length: anteilOhneAnmeldung(100) }, () =>
+        schutz.eintreten({ bereich: '203.0.113.0/24', angemeldet: false })!,
+      );
+      const rufe = (sitzung: string) =>
+        app.inject({ method: 'GET', url: '/api/schnell', remoteAddress: '203.0.113.9', headers: { cookie: `dms_sitzung=${sitzung}` } });
+      // Wie der Start einer Seite nach einem Neustart: mehrere Anfragen je Person, mehrere Personen hinter einer Adresse.
+      const alle = await Promise.all(['eins-2321', 'eins-2321', 'eins-2321', 'zwei-2321', 'zwei-2321'].map(rufe));
+      assert.deepEqual(
+        alle.map((r) => r.statusCode),
+        [200, 200, 200, 200, 200],
+      );
+      assert.deepEqual(geprueft.sort(), ['eins-2321', 'zwei-2321']);
       for (const f of frei) f();
     } finally {
       schutz.leeren();

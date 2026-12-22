@@ -43,6 +43,11 @@ describe('Lasttest-Ablauf (#1251)', () => {
       'aufraeumen',
       'vorbereiten',
       'klein + Anmeldeschutz',
+      'vorbereiten',
+      'klein + Programme',
+      'vorbereiten',
+      'klein + Ähnlichkeitssuche',
+      'klein + neue Post',
       'klein + ohne Anmeldung',
     ]);
     const gross = a.stufen[2].zeilen.map(kurz);
@@ -53,14 +58,20 @@ describe('Lasttest-Ablauf (#1251)', () => {
     assert.ok(!a.stufen[0].zeilen.some((z) => z.art === 'schritt' && z.schritt === 'auswerten'));
     const klein = a.stufen[0].zeilen.find((z) => z.art === 'durchgang' && z.name === 'klein')!;
     assert.deepEqual([klein.art === 'durchgang' && klein.ziel, klein.art === 'durchgang' && klein.modus], [true, 'lesen']);
-    // #1453: jeder Durchgang mit Ziel zeigt „Ziel erreicht“ – bei klein, mittel und groß auch die Zusatz-Durchgänge.
-    // Überlast und „+ ohne Anmeldung“ (#1206) sind Messungen ohne Ziel.
-    for (const s of a.stufen)
-      for (const z of s.zeilen)
-        if (z.art === 'durchgang') assert.equal(z.ziel, z.modus !== 'ueberlast' && z.modus !== 'ohne-anmeldung', `${z.name}: Ziel`);
+    // #2320: Jeder Durchgang von klein, mittel und groß hat ein Ziel und nennt von Anfang an seinen Wert.
+    const zielwert = (stufe: number, modus: string) => {
+      const z = a.stufen[stufe].zeilen.find((x) => x.art === 'durchgang' && x.modus === modus);
+      return z?.art === 'durchgang' ? z.zielwert : undefined;
+    };
+    for (const s of a.stufen) for (const z of s.zeilen) if (z.art === 'durchgang') assert.ok(z.ziel && z.zielwert, `${z.name}: Ziel`);
+    assert.deepEqual(zielwert(0, 'lesen'), { p95Ms: 300 });
+    assert.deepEqual(zielwert(0, 'post'), { p95Ms: 400, erkanntS: 15 });
+    assert.deepEqual(zielwert(1, 'ohne-anmeldung'), { p95Ms: 3000, ohneAblehnung: true });
+    assert.deepEqual(zielwert(2, 'lesen'), { p95Ms: 3000 }, 'Schritte der Grenzsuche: die Abbruchgrenze');
+    assert.deepEqual(zielwert(2, 'ueberlast'), { erholungS: 30 });
     const extrem = ablaufAusPlan(lt.ablaufPlan(['extrem'], { dauer: 60 }))!;
     assert.ok(
-      extrem.stufen[0].zeilen.some((z) => z.art === 'durchgang' && z.modus === 'speichern' && !z.ziel),
+      extrem.stufen[0].zeilen.some((z) => z.art === 'durchgang' && z.modus === 'speichern' && !z.ziel && !z.zielwert),
       'extrem ohne Ziel',
     );
     // Ohne „mit Speichern“ und ohne Zusatz-Durchgänge.

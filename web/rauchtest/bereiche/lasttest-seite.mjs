@@ -59,12 +59,17 @@ function stand(fertig) {
     erledigt(schritt('hintergrund', true), 54, 52),
     erledigt(schritt('vorbereiten'), 52, 51),
     {
-      ...erledigt(durchgang('klein', 25, 'lesen', { ziel: true }), 51, 49, { p50: 48, p95: 131, jeSekunde: 210, fehlerquote: 0 }),
+      ...erledigt(durchgang('klein', 25, 'lesen', { ziel: true, zielwert: { p95Ms: 300 } }), 51, 49, {
+        p50: 48,
+        p95: 131,
+        jeSekunde: 210,
+        fehlerquote: 0,
+      }),
       erreicht: true,
     },
     // #1453: auch die Zusatz-Durchgänge haben ein Ziel.
     {
-      ...erledigt(durchgang('klein + Speichern', 25, 'speichern', { ziel: true }), 49, 47, {
+      ...erledigt(durchgang('klein + Speichern', 25, 'speichern', { ziel: true, zielwert: { p95Ms: 300 } }), 49, 47, {
         p50: 70,
         p95: 240,
         jeSekunde: 150,
@@ -72,7 +77,17 @@ function stand(fertig) {
       }),
       erreicht: true,
     },
-    erledigt(schritt('aufraeumen'), 47, 46),
+    erledigt(schritt('aufraeumen'), 47, 46.5),
+    // #2320: verfehlt, und (#2319) ein Ziel mit zwei Werten.
+    {
+      ...erledigt(durchgang('klein + neue Post', 25, 'post', { ziel: true, zielwert: { p95Ms: 400, erkanntS: 15 } }), 46.5, 46, {
+        p50: 80,
+        p95: 260,
+        jeSekunde: 140,
+        fehlerquote: 0,
+      }),
+      erreicht: false,
+    },
   ];
   const mittel = [
     erledigt(schritt('pruefen'), 46, 45.9),
@@ -82,10 +97,15 @@ function stand(fertig) {
     erledigt(schritt('vorbereiten'), 10, 8),
     fertig
       ? {
-          ...erledigt(durchgang('mittel', 100, 'lesen', { ziel: true }), 8, 6, { p50: 120, p95: 610, jeSekunde: 480, fehlerquote: 0 }),
+          ...erledigt(durchgang('mittel', 100, 'lesen', { ziel: true, zielwert: { p95Ms: 1000 } }), 8, 6, {
+            p50: 120,
+            p95: 610,
+            jeSekunde: 480,
+            fehlerquote: 0,
+          }),
           erreicht: true,
         }
-      : zeile(durchgang('mittel', 100, 'lesen', { ziel: true }), 'laeuft', { beginn: vor(1) }),
+      : zeile(durchgang('mittel', 100, 'lesen', { ziel: true, zielwert: { p95Ms: 1000 } }), 'laeuft', { beginn: vor(1) }),
     zeile(durchgang('mittel + Speichern', 100, 'speichern'), fertig ? 'erledigt' : 'offen'),
     zeile(schritt('aufraeumen'), fertig ? 'erledigt' : 'offen'),
   ];
@@ -93,7 +113,10 @@ function stand(fertig) {
   const gross = [
     ...['pruefen', 'demo', 'hintergrund', 'vorbereiten'].map((s) => zeile(schritt(s), fertig ? 'erledigt' : 'offen')),
     ...folge.map((n, i) =>
-      zeile(durchgang(`groß ${n}`, n, 'lesen', { ziel: true, grenze: true }), fertig ? (i < 4 ? 'erledigt' : 'nicht-noetig') : 'offen'),
+      zeile(
+        durchgang(`groß ${n}`, n, 'lesen', { ziel: true, zielwert: { p95Ms: 3000 }, grenze: true }),
+        fertig ? (i < 4 ? 'erledigt' : 'nicht-noetig') : 'offen',
+      ),
     ),
     zeile(durchgang('Überlast 1000', 1000, 'ueberlast'), fertig ? 'erledigt' : 'offen'),
     zeile(schritt('auswerten'), fertig ? 'erledigt' : 'offen'),
@@ -248,10 +271,15 @@ rauchtest('Lasttest-Seite fertig: ein Ergebnis, kurz und ganz kopiert, Hinweis z
   const ablauf = s.getByRole('region', { name: 'Ablauf' });
   await ablauf.locator('.lasttest-gruppe').nth(2).getByRole('button').click();
   await ablauf.getByText('groß 75 bis groß 150: nicht nötig, die Grenze ist erreicht').waitFor();
-  // #1453: „Ziel erreicht“ auch beim Durchgang „+ Speichern“.
+  // #2320: Zielwert und Urteil in der Spalte „Ziel“, ohne Ziel „nur Messung“.
   await ablauf.locator('.lasttest-gruppe').nth(0).getByRole('button').click();
   const speichern = ablauf.locator('tr', { has: s.getByText('klein + Speichern', { exact: true }) });
   await speichern.locator('.lasttest-ziel[data-erreicht="ja"]').waitFor();
+  assert.match(await speichern.locator('.lasttest-zielzelle').innerText(), /p95 < 300 ms\s+erreicht/);
+  const post = ablauf.locator('tr', { has: s.getByText('klein + neue Post', { exact: true }) });
+  assert.match(await post.locator('.lasttest-zielzelle').innerText(), /p95 < 400 ms, erkannt < 15 s\s+verfehlt/);
+  const ueberlast = ablauf.locator('tr', { has: s.getByText('Überlast 1000', { exact: true }) });
+  await ueberlast.getByText('nur Messung', { exact: true }).waitFor();
   await keineWaagerechteRolle(s);
   await barrierefrei(s, true);
 });
@@ -341,3 +369,49 @@ for (const handy of [false, true])
     await ergebnis.getByRole('button', { name: 'Kopieren', exact: true }).waitFor();
     assert.deepEqual(await lage(), vorher, 'Gerätefeld und Ergebnis an derselben Stelle');
   });
+
+// Tab (#2320): Der Test läuft lange, meist im Hintergrund – der Titel nennt Stufe und Restdauer, am Ende das Ergebnis; dazu
+// ein Punkt am Symbol und, wenn erlaubt, eine Benachrichtigung des Browsers.
+rauchtest('Lasttest-Seite im Hintergrund-Tab: Titel, Punkt und Benachrichtigung (#2320)', {}, async (s, k) => {
+  await k.addInitScript(() => {
+    window.__meldungen = [];
+    window.Notification = class {
+      static permission = 'default';
+      static requestPermission = async () => (window.Notification.permission = 'granted');
+      constructor(titel, o) {
+        window.__meldungen.push([titel, o.body]);
+      }
+      close() {}
+    };
+    let sicht = 'visible';
+    Object.defineProperty(document, 'visibilityState', { get: () => sicht });
+    window.__sicht = (x) => {
+      sicht = x;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+  });
+  let x = stand(false);
+  await k.route('**/api/konto/status', (r) =>
+    r.fulfill({ json: { einrichtungNoetig: false, mail: false, benutzer: null, marke: null, wartung: null, lasttest: true } }),
+  );
+  await k.route('**/api/lasttest', (r) => r.fulfill({ json: { ...x, jetzt: Date.now() } }));
+  await s.goto(BASIS + '/');
+  await s.waitForFunction(() => /^Lasttest · mittel · (noch \d+ min|gleich fertig) – Ablago$/.test(document.title));
+  await s.getByRole('button', { name: 'Benachrichtigen, wenn der Test fertig ist' }).click();
+  await s.getByText('Dein Browser meldet sich, wenn der Test fertig ist.').waitFor();
+  // Playwright bricht /favicon.ico ab, sobald Anfragen umgeleitet sind – der Punkt braucht ein ladbares Symbol.
+  await s.evaluate(() => document.querySelector('link[rel="icon"]').setAttribute('href', '/favicon.svg'));
+  const symbol = () => s.locator('link[rel="icon"]').first().getAttribute('href');
+  const vorher = await symbol();
+  await s.evaluate(() => window.__sicht('hidden'));
+  x = stand(true);
+  await s.waitForFunction(() => document.title === '✓ Lasttest fertig – Ablago');
+  await s.waitForFunction(() => document.querySelector('link[rel="icon"]').getAttribute('href').startsWith('data:image/png'));
+  assert.deepEqual(await s.evaluate(() => window.__meldungen), [
+    ['✓ Lasttest fertig – Ablago', 'Das Ergebnis steht auf der Lasttest-Seite.'],
+  ]);
+  // Zurück im Tab: Der Punkt ist weg, der Titel bleibt.
+  await s.evaluate(() => window.__sicht('visible'));
+  await s.waitForFunction((v) => document.querySelector('link[rel="icon"]').getAttribute('href') === v, vorher);
+  assert.equal(await s.title(), '✓ Lasttest fertig – Ablago');
+});

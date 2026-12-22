@@ -19,10 +19,9 @@ export function wertMuster(wert: string, art: Erkennungsart): RegExp | null {
     return dom ? new RegExp(`(?<![\\w-])(?:www\\.)?${esc(dom)}(?![\\w-])|@${esc(dom)}(?![\\w-])`, 'i') : null;
   }
   if (art === 'telefon' || art === 'mobil' || art === 'fax') {
-    const ziffern = w.replace(/^\+49/, '0').replace(/\D/g, '');
-    if (ziffern.length < 6) return null;
+    const kern = telefonKern(w);
+    if (kern === null) return null;
     // +49 statt 0 und beliebige Trennzeichen zwischen den Ziffern.
-    const kern = ziffern.replace(/^0/, '');
     return new RegExp(`(?:\\+49[\\s()/-]*(?:\\(0\\))?[\\s()/-]*|0[\\s()/-]*)${kern.split('').map(esc).join('[\\s()/.\\-]*')}(?!\\d)`);
   }
   const zeichen = w
@@ -35,6 +34,25 @@ export function wertMuster(wert: string, art: Erkennungsart): RegExp | null {
   }
   if (zeichen.length < (art === 'nummer' ? 4 : 6) || (art === 'nummer' && !/\d/.test(w))) return null;
   return new RegExp(`(?<![A-Za-z0-9])${zeichen.map(esc).join('[\\s.\\-/]?')}(?![A-Za-z0-9])`, 'i');
+}
+/** Ziffern einer Telefonnummer ohne Vorwahl 0 bzw. +49; null, wenn es zu wenige sind. */
+function telefonKern(w: string): string | null {
+  const ziffern = w.replace(/^\+49/, '0').replace(/\D/g, '');
+  return ziffern.length < 6 ? null : ziffern.replace(/^0/, '');
+}
+
+/** Ohne Trennzeichen und in Großbuchstaben: So vergleicht {@link kannStehen} – `wertMuster` erlaubt dazwischen nichts anderes. */
+export const kompakt = (s: string) => s.replace(/[\s().\-/]+/g, '').toUpperCase();
+
+/**
+ * Vorprüfung ohne regulären Ausdruck (#2319): Kann der Wert in einem Text stehen, dessen {@link kompakt}e Fassung `k` ist?
+ * Nein heißt sicher nein, ja prüft `wertMuster` genau. Bei großen Ablagen vergleicht jede erkannte Post Zehntausende Werte;
+ * ein Ausdruck je Wert hielt den Server sekundenlang an.
+ */
+export function kannStehen(k: string, wert: string, art: Erkennungsart): boolean {
+  const w = wert.trim();
+  const kern = art === 'internet' ? domainVon(w) : art === 'telefon' || art === 'mobil' || art === 'fax' ? telefonKern(w) : w;
+  return !!kern && k.includes(kompakt(kern));
 }
 export const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Domain aus E-Mail-Adresse oder Internetseite, ohne www.; freie Maildienste zählen nicht. */
@@ -80,6 +98,7 @@ export function findeMappen(
   // Felder mit dem Ort (#2191): Ein Name, der nur der Ort ist („Musterstadt“ als Niederlassung), zählt nicht.
   const orteJe = new Map(typen.map((x) => [x.id, x.felder.filter((f) => artVon(f) === 'ort').map((f) => f.key)]));
   const erg: Treffer[] = [];
+  const k = kompakt(t);
   const gekuerzt = o.teilweise ? gekuerzteFunde(t, felderJe, mappen) : new Map<string, GekuerzterFund>();
   for (const m of mappen) {
     const felder = felderJe.get(m.typId);
@@ -88,7 +107,7 @@ export function findeMappen(
     let punkte = 0;
     let stark = false;
     for (const { feld, art } of felder) {
-      const f = feldTreffer(t, m, feld, art, { gekuerzt: gekuerzt.get(m.id), orte: orteJe.get(m.typId) ?? [] });
+      const f = feldTreffer({ t, k }, m, feld, art, { gekuerzt: gekuerzt.get(m.id), orte: orteJe.get(m.typId) ?? [] });
       if (!f) continue;
       punkte += f.gewicht;
       if (f.gewicht === 3) stark = true;
@@ -104,7 +123,7 @@ export function findeMappen(
  * `gekuerzt` dieser Mappe und diesem Feld) schwach, mit der Stelle, wie sie im Dokument steht.
  */
 function feldTreffer(
-  t: string,
+  { t, k }: { t: string; k: string },
   m: Vergleichsmappe,
   feld: Feld,
   art: Erkennungsart,
@@ -112,7 +131,7 @@ function feldTreffer(
 ): { gewicht: number; grund: string } | null {
   const roh = m.werte[feld.key];
   for (const w of (Array.isArray(roh) ? roh : [roh]).filter((x): x is string | number => typeof x === 'string' || typeof x === 'number')) {
-    if (art === 'name' ? nameImText(t, String(w), m, orte) : wertMuster(String(w), art)?.test(t))
+    if (kannStehen(k, String(w), art) && (art === 'name' ? nameImText(t, String(w), m, orte) : wertMuster(String(w), art)?.test(t)))
       return { gewicht: MERKMAL[art] === 'stark' ? 3 : 1, grund: `${feld.label} ${String(w).trim()}` };
     if (gekuerzt?.feldKey === feld.key) return { gewicht: 1, grund: `${feld.label} ${gekuerzt.sichtbar}` };
   }
@@ -338,6 +357,7 @@ function direkteBelege(
   mappen: Vergleichsmappe[],
 ): Map<string, Beleg[]> {
   const direkt = new Map<string, Beleg[]>();
+  const k = kompakt(t);
   const gekuerzt = gekuerzteFunde(t, merkmale, mappen);
   const neu = (
     m: Vergleichsmappe,
@@ -363,7 +383,7 @@ function direkteBelege(
       for (const w of (Array.isArray(roh) ? roh : [roh]).filter(
         (x): x is string | number => typeof x === 'string' || typeof x === 'number',
       )) {
-        const fund = wertMuster(String(w), art)?.exec(t);
+        const fund = kannStehen(k, String(w), art) ? wertMuster(String(w), art)?.exec(t) : null;
         const g = fund ? undefined : gekuerzt.get(m.id);
         if (fund) neu(m, feld, w, { index: fund.index, laenge: fund[0].length, stark: MERKMAL[art] === 'stark' });
         else if (g?.feldKey === feld.key) neu(m, feld, w, { index: g.index, laenge: g.laenge, stark: true, teilweise: true });

@@ -6,6 +6,7 @@ import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { Fachfehler } from '../grundlagen/fehler';
 import { hasheSchluessel } from './passwort';
 import { istUuid } from '../repo';
+import { leise } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 
 /**
@@ -68,10 +69,13 @@ export interface ApiSchluesselRepo {
   lege(s: ApiSchluessel & { hash: string }): Promise<void>;
   aendere(id: string, d: Pick<ApiSchluessel, 'name' | 'recht' | 'ablauf' | 'passwoerter'>): Promise<ApiSchluessel>;
   loesche(id: string): Promise<void>;
+  /** „Zuletzt benutzt“ merken; ohne `herkunft` nur, wenn es über eine Minute her ist (#2316). */
   benutzt(id: string, herkunft?: Herkunft): Promise<void>;
 }
 
 export const PRAEFIX = 'dms_';
+/** „Zuletzt benutzt“ höchstens so oft je Schlüssel schreiben – über alle Prozesse (#2316). */
+const BENUTZT_JE_MS = 60_000;
 const sichtbar = (s: string) => `${s.slice(0, PRAEFIX.length + 6)}…`;
 
 function daten(e: unknown): Pick<ApiSchluessel, 'name' | 'recht' | 'ablauf' | 'passwoerter'> {
@@ -243,9 +247,14 @@ export class ApiSchluesselDienst {
       throw new Fachfehler(401, t('meldungen.apischluessel.dieser-api-schluessel-ist-2', { ablauf: s.ablauf.slice(0, 10) }));
     // „Zuletzt benutzt“ höchstens einmal je Minute schreiben – sofort, wenn ein Gerät von anderswo kommt (#1922).
     const woanders = !!s.geraet && !!herkunft && herkunft !== s.herkunftZuletzt;
-    if (woanders || Date.now() - (this.zuletzt.get(s.id) ?? 0) > 60_000) {
+    // Der Stand aus der Datenbank zählt mit (#2316): Er gilt für alle Prozesse, auch nach einem Neustart.
+    const zuletzt = Math.max(this.zuletzt.get(s.id) ?? 0, s.zuletztBenutzt ? Date.parse(s.zuletztBenutzt) : 0);
+    if (woanders || Date.now() - zuletzt > BENUTZT_JE_MS) {
       this.zuletzt.set(s.id, Date.now());
-      await this.repo.benutzt(s.id, s.geraet ? herkunft : undefined);
+      const merken = this.repo.benutzt(s.id, s.geraet ? herkunft : undefined);
+      // Die Anfrage wartet nicht auf diesen Vermerk (#2316) – nur bei neuer Herkunft, die eine Warnung auslösen kann.
+      if (woanders) await merken;
+      else void merken.catch(leise('Schlüssel: „zuletzt benutzt“ nicht gemerkt', 'konto'));
     }
     return s;
   }
@@ -330,7 +339,10 @@ export function pgApiSchluesselRepo(sql: postgres.Sql): ApiSchluesselRepo {
     },
     async benutzt(id, herkunft) {
       if (herkunft) await sql`UPDATE api_schluessel SET zuletzt_benutzt = now(), herkunft_zuletzt = ${herkunft} WHERE id = ${id}`;
-      else await sql`UPDATE api_schluessel SET zuletzt_benutzt = now() WHERE id = ${id}`;
+      else
+        // Bedingung in der Datenbank (#2316): Fragen mehrere Prozesse gleichzeitig, schreibt nur der erste.
+        await sql`UPDATE api_schluessel SET zuletzt_benutzt = now()
+          WHERE id = ${id} AND (zuletzt_benutzt IS NULL OR zuletzt_benutzt < now() - ${BENUTZT_JE_MS / 1000} * interval '1 second')`;
     },
   };
 }

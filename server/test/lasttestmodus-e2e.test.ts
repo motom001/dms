@@ -156,7 +156,16 @@ describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE
       // Der bisherige Durchgang, danach „mit Speichern“ (#739) und die Zusatz-Durchgänge (#1254, #1206) als eigene Zeilen.
       assert.deepEqual(
         s.durchgaenge.map((x) => x.name),
-        ['klein', 'klein + Speichern', 'klein + Pakete und Tabellen', 'klein + Anmeldeschutz', 'klein + ohne Anmeldung'],
+        [
+          'klein',
+          'klein + Speichern',
+          'klein + Pakete und Tabellen',
+          'klein + Anmeldeschutz',
+          'klein + Programme',
+          'klein + Ähnlichkeitssuche',
+          'klein + neue Post',
+          'klein + ohne Anmeldung',
+        ],
       );
       // #1206: Ergebnis der Flut im Ergebnisblock.
       assert.match(

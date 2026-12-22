@@ -42,7 +42,8 @@ export { PASSKEY_NAME_MAX, PASSKEYS_HOECHSTENS };
  * - **Protokoll** nur mit Konto und Name des Passkeys – keine Kennungen, keine Schlüssel, keine Herausforderungen.
  */
 
-const log = protokoll.modul('konto');
+/** Jeder Eintrag mit der Kennzeichnung „Sicherheit“ (#2317). */
+const log = protokoll.sicherheit('konto');
 
 /** Wie lange eine Herausforderung gilt. */
 const HERAUSFORDERUNG_MS = 5 * 60_000;

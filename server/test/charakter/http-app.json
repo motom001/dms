@@ -4,7 +4,7 @@
     "preParsing": 0,
     "preValidation": 0,
     "preSerialization": 0,
-    "preHandler": 0,
+    "preHandler": 1,
     "onResponse": 2,
     "onSend": 2,
     "onError": 0,
@@ -21,49 +21,58 @@
     "GET /api/gesundheit": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()"],
       "preParsing": ["preParsing()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()"],
       "onResponse": ["anonymous()", "anonymous()"]
     },
     "HEAD /api/gesundheit": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()"],
       "preParsing": ["preParsing()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()", "headRouteOnSendHandler()"],
       "onResponse": ["anonymous()", "anonymous()"]
     },
     "POST /api/typen": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()"],
       "preParsing": ["preParsing()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()"],
       "onResponse": ["anonymous()", "anonymous()"]
     },
     "POST /api/fotostapel": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()", "onRequest()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()"],
       "onResponse": ["anonymous()", "anonymous()"]
     },
     "POST /api/aufruf/:kennung": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()"],
       "onResponse": ["anonymous()", "anonymous()"]
     },
     "POST /api/mappen/:id/dokumente": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()", "onRequest()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()"],
       "onResponse": ["anonymous()", "anonymous()", "aufraeumen()"],
       "onRequestAbort": ["aufraeumen()"]
     },
     "PROPFIND /webdav*": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()"],
       "onResponse": ["anonymous()", "anonymous()"]
     },
     "OPTIONS /webdav": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()"],
       "onResponse": ["anonymous()", "anonymous()"]
     },
     "OPTIONS /": {
       "onRequest": ["anonymous()", "anonymous()", "anonymous()"],
+      "preHandler": ["anonymous()"],
       "onSend": ["anonymous()", "anonymous()"],
       "onResponse": ["anonymous()", "anonymous()"]
     }

@@ -277,8 +277,12 @@ export interface Langlaeufer {
   zeit: string;
   dauerMs: number;
   zugriff: string;
+  /** Methode und Routenmuster ohne Ids (#2316); leer außerhalb einer Anfrage. */
   anfrage: string;
   benutzer: string;
+  art: 'anfrage' | 'zugriff';
+  /** Womit angefragt wurde (#2316): Sitzung einer Person oder API-Schlüssel; leer = unbekannt oder ohne Anmeldung. */
+  zugang: 'person' | 'schluessel' | '';
 }
 export interface LaufendeAbfrage {
   pid: number;

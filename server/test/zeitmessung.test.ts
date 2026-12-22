@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { kontext, type Kontext } from '../src/protokoll/protokoll';
+import { kontext, protokoll, type Kontext } from '../src/protokoll/protokoll';
 import { aufteilungText, Messung, rechteMessen, serverTiming, speicherMessSpeicher, zeitaufteilung } from '../src/datenbank/messung';
 import { speicherRepo } from '../src/repo/speicher';
 import { liesServerTiming, teileAuf } from '../../shared/src/zeitmessung';
@@ -114,6 +114,62 @@ describe('Server-Timing (#477)', () => {
     assert.equal(l[0].anfrage, 'GET /api/sichten');
     assert.equal(l[0].dauerMs, 155);
     assert.match(l[0].zugriff, /^Anfrage: 155 ms gesamt · .*Datenbank 90 \(2\) · Rechte 10 /);
+  });
+
+  it('jede Zeile nennt Art, Adresse als Muster und ob Person oder API-Schlüssel (#2316)', async () => {
+    const m = new Messung(speicherMessSpeicher());
+    await m.setze({ schwelleMs: 1 });
+    const t = zeitaufteilung({
+      eingang: 0,
+      start: 0,
+      ende: 150,
+      senden: 150,
+      jetzt: 150,
+      db: { anzahl: 0, ms: 0 },
+      rechte: { ms: 0, dbMs: 0 },
+    });
+    const pfad = 'GET /api/mappen/0f8fad5b-d9cb-469f-a165-70867728950e';
+    const muster = 'GET /api/mappen/:id';
+    m.erfasseAnfrage({ pfad, muster, benutzer: 'lena@example.org', zugang: 'schluessel' }, t);
+    const repo = m.umhuelle({ lies: () => warte(5) }, 'mappen');
+    await kontext.run({ ...neuerKontext(), pfad, muster, benutzer: 'lena@example.org' }, () => repo.lies());
+    await repo.lies();
+    await warte(5);
+    const zeilen = (l: Awaited<ReturnType<typeof m.speicher.liste>>) => l.map((x) => [x.art, x.anfrage, x.zugang]);
+    assert.deepEqual(zeilen(await m.speicher.liste(10, 'anfrage')), [['anfrage', muster, 'schluessel']]);
+    assert.deepEqual(zeilen(await m.speicher.liste(10, 'zugriff')), [
+      ['zugriff', '', ''],
+      ['zugriff', muster, 'person'],
+    ]);
+    m.leeren();
+  });
+
+  it('unter Last höchstens drei eigene Zeilen je Minute, der Rest in einer (#2316)', async () => {
+    const m = new Messung(speicherMessSpeicher());
+    await m.setze({ schwelleMs: 100 });
+    const t = zeitaufteilung({
+      eingang: 0,
+      start: 0,
+      ende: 200,
+      senden: 200,
+      jetzt: 200,
+      db: { anzahl: 0, ms: 0 },
+      rechte: { ms: 0, dbMs: 0 },
+    });
+    const seit = Math.max(0, ...protokoll.eintraege({}).map((e) => e.nr));
+    for (let route = 1; route <= 12; route++)
+      for (let i = 0; i < route; i++) m.erfasseAnfrage({ muster: `GET /api/probe/${route}` }, { ...t, gesamt: 200 + route });
+    m.leeren();
+    const zeilen = protokoll.eintraege({ seit, modul: 'datenbank' }).filter((e) => /lange anfrage/i.test(e.text));
+    assert.equal(zeilen.length, 4);
+    const rest = zeilen.find((e) => e.text.startsWith('Weitere'))!;
+    assert.match(rest.text, /^Weitere lange Anfragen dauerten 209 ms \(längste von 45 in einer Minute, Ø \d+ ms\)$/);
+    assert.deepEqual([rest.daten?.laengste, rest.daten?.artenAnzahl, rest.daten?.zusammengefasst], ['GET /api/probe/9', 9, 45]);
+    assert.equal(
+      zeilen.reduce((n, e) => n + Number(e.daten?.zusammengefasst), 0),
+      78,
+      'keine Anfrage geht verloren',
+    );
   });
 });
 

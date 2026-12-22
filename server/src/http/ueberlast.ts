@@ -14,13 +14,21 @@
  * aussperren. Anfragen mit Anmeldungsangaben aus öffentlichen Bereichen belegen je Bereich höchstens die Hälfte – ein
  * gefälschtes Cookie kostet nichts, darf also nicht alles öffnen. Aus dem Heimnetz (private Adressen, auch ein Proxy
  * ohne `ABLAGO_TRUST_PROXY`) gilt für sie nur die gemeinsame Grenze. Die Grenzen gelten je Prozess (#745).
+ *
+ * Angemeldete zuerst (#2321): Für sie zählen nur die Plätze der Angemeldeten – eine Flut ohne Anmeldung nimmt ihnen
+ * keinen weg. Umgekehrt weichen Anfragen ohne Anmeldung, sobald insgesamt drei Viertel der Plätze belegt sind; nur ein
+ * kleiner Sockel (`sockelOhneAnmeldung`) bleibt ihnen, damit man sich auch dann noch anmelden kann. Mit Arbeitsplätzen
+ * (arbeitsplaetze.ts) dürfen Angemeldete die Grenze bis zur Hälfte überschreiten (`maxAngemeldete`): Sie warten dann nur,
+ * statt abgewiesen zu werden, wenn sich ihre Verbindungen ungleich auf die Prozesse verteilen.
  */
+import { AsyncResource } from 'node:async_hooks';
 import { isIP } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ipv6Netz64 } from '../anmeldung/anmeldesperre';
 import { istPrivat } from '../datenschutz/abruf';
 import { bekannteAnmeldungen, type BekannteAnmeldungen } from '../konten';
 import { kontext, leise, protokoll } from '../protokoll/protokoll';
+import type { Arbeitsplaetze } from './arbeitsplaetze';
 import { t } from '../sprache/sprache';
 
 export const MAX_ANFRAGEN_VORGABE = 250;
@@ -33,8 +41,12 @@ export const WIEDER_IN_S = 5;
 const RESERVE_ANGEMELDET = 0.25;
 /** Plätze je IP-Bereich ohne Anmeldung: 10 % der Grenze, mindestens 10 (#1205). */
 export const anteilOhneAnmeldung = (max: number) => Math.max(10, Math.floor(max * 0.1));
-/** Plätze aller Anfragen ohne Anmeldung zusammen. */
+/** Ab so vielen laufenden Anfragen (mit und ohne Anmeldung) weichen die ohne Anmeldung (#1205, #2321). */
 export const ohneAnmeldungZusammen = (max: number) => max - Math.ceil(max * RESERVE_ANGEMELDET);
+/** Plätze ohne Anmeldung, die auch bei voller Last bleiben (#2321): 4 % der Grenze, mindestens 2 – fürs Anmelden. */
+export const sockelOhneAnmeldung = (max: number) => Math.min(max, Math.max(2, Math.floor(max * 0.04)));
+/** Angemeldete zusammen, wenn Arbeitsplätze begrenzen, wie viele wirklich zugleich laufen (#2321): die Hälfte mehr. */
+const maxAngemeldete = (max: number) => Math.ceil(max * 1.5);
 /** Plätze je IP-Bereich mit Anmeldungsangaben: die Hälfte der Grenze, mindestens 10. */
 export const anteilAngemeldet = (max: number) => Math.max(10, Math.ceil(max / 2));
 const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=([^;]*)/;
@@ -49,6 +61,13 @@ const OHNE_ANMELDUNG_MAX_MS = 60_000;
  * höchstens einer (#1873), damit eine Adresse mit vielen gefälschten Angaben nicht alle Plätze für sich hält.
  */
 const pruefPlaetze = (max: number) => Math.max(2, Math.ceil(max * 0.02));
+/**
+ * Ist kein Prüfplatz frei, wartet die Anfrage kurz darauf (#2321), statt gleich wie ohne Anmeldung zu zählen: Nach einem
+ * Neustart kennt der Prozess noch niemanden, und in einer Flut hieße das 503 für die ganze Familie. Höchstens so viele
+ * warten und höchstens so lange – mit gefälschten Angaben lässt sich so nichts aufstauen.
+ */
+const PRUEF_WARTENDE_MAX = 100;
+const PRUEF_WARTEN_MS = 2000;
 
 /** Prüft unbekannte Angaben beim Eingang (Sitzung, API-Schlüssel); merkt gültige in `bekannteAnmeldungen`. */
 export type AnmeldungsPruefer = (a: { sitzung?: string; authorization?: string }) => Promise<boolean>;
@@ -150,10 +169,16 @@ export class Ueberlastschutz {
   ohneAnmeldung = 0;
   /** Prüfer für unbekannte Angaben beim Eingang (#1870); ohne ihn zählen sie wie ohne Anmeldung. */
   pruefer: AnmeldungsPruefer | null = null;
+  /** Wie viele angenommene Anfragen zugleich bearbeitet werden (#2321); ohne: alle. */
+  arbeit: Arbeitsplaetze | null = null;
   /** Gerade laufende Prüfungen beim Eingang. */
   pruefend = 0;
   /** IP-Bereiche mit einer laufenden Prüfung beim Eingang (#1873): je Bereich höchstens eine. */
   private pruefendeBereiche = new Set<string>();
+  /** Laufende und wartende Prüfungen je Angabe: Mehrere Anfragen derselben Person prüfen nur einmal (#2321). */
+  private pruefungen = new Map<string, Promise<boolean>>();
+  /** Wer auf einen freien Prüfplatz wartet (#2321). */
+  private pruefWartende = new Set<() => void>();
   /** Abgewiesen, weil ein IP-Bereich seinen Anteil ausgeschöpft hatte (#1205). */
   abgewiesenJeBereich = 0;
   private jeBereich = new Map<string, { ohne: number; mit: number }>();
@@ -189,8 +214,13 @@ export class Ueberlastschutz {
     const z = h ? (this.jeBereich.get(h.bereich) ?? { ohne: 0, mit: 0 }) : null;
     const bereichVoll =
       !!h && !!z && (h.angemeldet ? !h.privat && z.mit >= anteilAngemeldet(this.max) : z.ohne >= anteilOhneAnmeldung(this.max));
-    const ohneVoll = !!h && !h.angemeldet && this.ohneAnmeldung >= ohneAnmeldungZusammen(this.max);
-    if (this.laufend >= this.max || bereichVoll || ohneVoll) {
+    // #2321: Angemeldete zählen nur gegen Angemeldete; wer nicht angemeldet ist, weicht, sobald es eng wird.
+    const voll = !h
+      ? this.laufend >= this.max
+      : h.angemeldet
+        ? this.laufend - this.ohneAnmeldung >= (this.arbeit ? maxAngemeldete(this.max) : this.max)
+        : this.laufend >= ohneAnmeldungZusammen(this.max) && this.ohneAnmeldung >= sockelOhneAnmeldung(this.max);
+    if (voll || bereichVoll) {
       this.abgewiesen++;
       if (bereichVoll && h) {
         this.abgewiesenJeBereich++;
@@ -286,8 +316,60 @@ export class Ueberlastschutz {
     };
   }
 
+  /** Unbekannte Angaben beim Eingang prüfen (#1870); ist kein Platz frei, kurz darauf warten (#2321). */
+  private pruefeEingang(bereich: string, angaben: { sitzung?: string; authorization?: string }): Promise<boolean> {
+    const k = JSON.stringify([bereich, angaben.sitzung, angaben.authorization]);
+    let p = this.pruefungen.get(k);
+    if (!p) {
+      p = this.pruefe(bereich, angaben).finally(() => this.pruefungen.delete(k));
+      this.pruefungen.set(k, p);
+    }
+    return p;
+  }
+
+  private async pruefe(bereich: string, angaben: { sitzung?: string; authorization?: string }): Promise<boolean> {
+    if (!this.pruefer) return false;
+    const bis = performance.now() + PRUEF_WARTEN_MS;
+    while (this.pruefend >= pruefPlaetze(this.max) || this.pruefendeBereiche.has(bereich)) {
+      const rest = bis - performance.now();
+      if (rest <= 0 || this.pruefWartende.size >= PRUEF_WARTENDE_MAX) return false;
+      await new Promise<void>((weiter) => {
+        const wach = () => {
+          clearTimeout(uhr);
+          this.pruefWartende.delete(wach);
+          weiter();
+        };
+        const uhr = setTimeout(wach, rest);
+        this.pruefWartende.add(wach);
+      });
+    }
+    this.pruefend++;
+    this.pruefendeBereiche.add(bereich);
+    try {
+      return !!(await this.pruefer(angaben).catch(leise('Überlastschutz: Prüfung beim Eingang')));
+    } finally {
+      this.pruefend--;
+      this.pruefendeBereiche.delete(bereich);
+      for (const wach of [...this.pruefWartende]) wach();
+    }
+  }
+
   /** Als erster Hook in Fastify einhängen. */
   haengeEin(app: FastifyInstance) {
+    /** Angenommene Anfragen: beim Eingang als angemeldet gezählt? */
+    const angenommen = new WeakMap<object, boolean>();
+    // #2321: erst wenn die Anfrage ganz da ist (preHandler) – ein langsam gesendeter Rumpf hält keinen Arbeitsplatz.
+    app.addHook('preHandler', (req, reply, weiter) => {
+      const angemeldet = angenommen.get(req);
+      if (!this.arbeit || angemeldet === undefined || reply.raw.destroyed) return weiter();
+      // Weiter geht es, wenn eine andere Anfrage fertig ist – `bind` behält dabei den eigenen Kontext.
+      const los = AsyncResource.bind((frei: () => void) => {
+        reply.raw.once('close', frei);
+        weiter();
+      });
+      const abbrechen = this.arbeit.warte(angemeldet || mitAnmeldung(req.headers), los);
+      reply.raw.once('close', abbrechen);
+    });
     app.addHook('onRequest', async (req, reply) => {
       if (!zaehlt(req.url)) return;
       const angaben = anmeldungsangaben(req.headers);
@@ -297,22 +379,7 @@ export class Ueberlastschutz {
       // #1870: Unbekannte Angaben (Neustart, anderer Prozess, lange nicht da) gleich prüfen – über wenige eigene Plätze,
       // damit gefälschte Angaben die Datenbank nicht beliebig oft fragen lassen. Sind sie belegt: wie ohne Anmeldung.
       // #1873: je IP-Bereich höchstens ein Platz, damit die übrigen für andere Bereiche frei bleiben.
-      if (
-        !angemeldet &&
-        (angaben.sitzung || angaben.authorization) &&
-        this.pruefer &&
-        this.pruefend < pruefPlaetze(this.max) &&
-        !this.pruefendeBereiche.has(bereich)
-      ) {
-        this.pruefend++;
-        this.pruefendeBereiche.add(bereich);
-        try {
-          angemeldet = !!(await this.pruefer(angaben).catch(leise('Überlastschutz: Prüfung beim Eingang')));
-        } finally {
-          this.pruefend--;
-          this.pruefendeBereiche.delete(bereich);
-        }
-      }
+      if (!angemeldet && (angaben.sitzung || angaben.authorization)) angemeldet = await this.pruefeEingang(bereich, angaben);
       const frei = this.eintreten({ bereich, angemeldet, privat: istPrivat(req.ip) });
       if (!frei) {
         abgewiesene.add(req);
@@ -322,6 +389,7 @@ export class Ueberlastschutz {
           .header('cache-control', 'no-store')
           .send({ fehler: t('systemzustand.ueberlast.meldung') });
       }
+      angenommen.set(req, angemeldet);
       // #1870: Was beim Eingang nicht als angemeldet gilt, darf seinen Rumpf nicht unbegrenzt langsam senden (außer
       // WebDAV) – es sei denn, die Route hat die Angaben inzwischen geprüft.
       const zeitgrenze =

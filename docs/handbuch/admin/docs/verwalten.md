@@ -76,7 +76,7 @@ Diese Einträge lassen sich **nicht löschen** und nicht ausblenden; sie bleiben
 
 ## Protokoll
 
-Beginn, Ende, Ablauf und Wiedereinstieg des Modus stehen im Protokoll, ebenso fehlgeschlagene erneute Anmeldungen. Jede Anfrage im Verwaltungsmodus trägt im Protokoll die Person mit dem Zusatz **„(im Verwaltungsmodus)“**. Arbeitest du im Namen einer anderen Person (Vertretung), nennt das Protokoll beide, etwa `markus@example.org (vertreten von lena@example.org)` – bei jeder Anfrage und in Zeilen, die eine Person mit `von=` nennen.
+Beginn, Ende, Ablauf und Wiedereinstieg des Modus stehen im [Protokoll](fehlersuche.md#protokoll), ebenso fehlgeschlagene erneute Anmeldungen – alle mit dem Etikett **Sicherheit**, nach dem du dort filtern kannst. Weil das alltäglich ist, ist es nur eine Information. Eine **Warnung** schreibt Ablago, wenn etwas auffällt: wenn jemand von einer IP-Adresse aus verwaltet, von der er das noch nie getan hat, oder wenn Fehlversuche vorausgingen. Die bekannten Adressen merkt sich Ablago je Person 90 Tage lang, nur als Prüfsumme. Jede Anfrage im Verwaltungsmodus trägt im Protokoll die Person mit dem Zusatz **„(im Verwaltungsmodus)“**. Arbeitest du im Namen einer anderen Person (Vertretung), nennt das Protokoll beide, etwa `markus@example.org (vertreten von lena@example.org)` – bei jeder Anfrage und in Zeilen, die eine Person mit `von=` nennen.
 
 ## Hinweise an die Verwaltung
 

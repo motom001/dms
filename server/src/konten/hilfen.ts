@@ -13,6 +13,8 @@ import { randomBytes } from 'node:crypto';
 import { HINWEIS_MAX, hinweisVerraetPasswort, OHNE_EMAIL_ENDUNG } from '../../../shared/src/schutzart';
 
 export const log = protokoll.modul('konto');
+/** Mit der Kennzeichnung „Sicherheit“ (#2317): Verwaltungsmodus und -recht, erneute Anmeldung, Schutzart. */
+export const sicherheitslog = protokoll.sicherheit('konto');
 
 export const TAG = 24 * 60 * 60 * 1000;
 export const SITZUNG_TAGE = 30;

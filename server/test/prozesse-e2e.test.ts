@@ -180,11 +180,14 @@ describe('Mehrere Prozesse, ganzes Ablago (#745)', { skip: !URL_DB && 'TEST_DATA
         gruppen: { verfuegbar: boolean; gruppen?: Array<{ art: string; nr?: number }> } | null;
       };
     };
+    // Eine Warnung aus einem Anfrage-Prozess: Beginn und Ende des Verwaltungsmodus sind nur noch Info (#2317).
+    const falsch = await holen('/api/konto/verwaltung', { method: 'POST', body: JSON.stringify({ passwort: 'falsch-falsch' }) });
+    assert.equal(falsch.status, 401);
     const last895 = async () => (await (await holen('/api/werkbank/last')).json()) as Mit895;
     await warte(
       async () =>
         !!(await last895()).engpass.protokoll?.eintraege.some(
-          (e) => e.text === 'Verwaltungsmodus begonnen' && e.prozesse.some((n) => n >= 1),
+          (e) => e.text === 'Erneute Anmeldung fehlgeschlagen' && e.prozesse.some((n) => n >= 1),
         ),
       'Warnung eines Prozesses beim Hauptprozess',
       x.log,

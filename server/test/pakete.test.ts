@@ -389,6 +389,27 @@ function faelle(pg: boolean) {
         assert.deepEqual(await d.kern.repo.listePakete(), []);
       });
 
+      // Zeitbudget (#2319): Seltene Arbeit der Verwaltung misst nicht der Lasttest, sondern die CI – mit viel Luft.
+      it('„Alle aktualisieren“: Vorschau für 8 Pakete mit Update in unter 2 Sekunden (#2319)', async () => {
+        const acht = Array.from({ length: 8 }, (_, i) => i + 1);
+        const alsPaket = (dateien: Record<string, string>, i: number) => ({
+          ...dateien,
+          'manifest.yaml': dateien['manifest.yaml'].replace('id: basis\n', `id: paket${i}\n`),
+          // Eigene Namen: gleiche Namen lehnt die Installation ab.
+          'inhalt/mappentypen.yaml': dateien['inhalt/mappentypen.yaml'].replace(/name: Organisation$/m, `name: Organisation ${i}`),
+          'inhalt/sichten.yaml': dateien['inhalt/sichten.yaml'].replace(/name: Organisationen$/m, `name: Organisationen ${i}`),
+        });
+        const { p } = await aufbau(acht.flatMap((i) => [{ dateien: alsPaket(basis, i) }, { dateien: alsPaket(basis11, i) }]));
+        for (const i of acht) await p.installiere({ id: `paket${i}`, version: '1.0.0', beispiele: true }, ICH);
+        const start = performance.now();
+        const updates = await p.updates();
+        const vorschauen = await Promise.all(updates.map((u) => p.vorschau({ id: u.id })));
+        const ms = performance.now() - start;
+        assert.equal(vorschauen.length, 8);
+        for (const v of vorschauen) assert.deepEqual([v.update, v.typen[0].neueFelder], [true, ['Steuernummer']]);
+        assert.ok(ms < 2000, `Vorschau für 8 Pakete dauerte ${Math.round(ms)} ms, erlaubt sind 2000`);
+      });
+
       it('Paket über der gemeinsamen Grenze wird verständlich abgelehnt, ohne es zu laden (#644)', async () => {
         const { p } = await aufbau([{ dateien: basis, groesse: 200 * 1024 * 1024 }]);
         await assert.rejects(p.vorschau({ id: 'basis' }), /Das Paket ist 200 MB groß, höchstens 128 MB sind erlaubt/);

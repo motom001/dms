@@ -191,12 +191,12 @@ Below the connection, the page shows how the database is doing in operation: the
 
 ### Long database accesses {#lange-datenbankzugriffe}
 
-Every database access is timed. Whatever takes longer than a threshold lands in the list and as a warning in the [log](fehlersuche.md#protokoll) (module *datenbank*) – there, as one line per minute and kind (route pattern or access) with count, highest and average duration; the list still shows each one. Under **Settings → [Limits and warnings](grenzen.md#lange-zugriffe)** you set:
+Every database access is timed. Whatever takes longer than a threshold lands in the list and as a warning in the [log](fehlersuche.md#protokoll) (module *datenbank*) – there, as one line per minute and kind (route pattern or access) with count, highest and average duration. Per minute, the three kinds with the most time get a line of their own there, separately for requests and database accesses; all others share one line “Weitere lange …” (further long ones). The list still shows each one. Under **Settings → [Limits and warnings](grenzen.md#lange-zugriffe)** you set:
 
 - **Long from** – the threshold in milliseconds (default 500),
 - **Keep** – how many days the entries stay (default 30).
 
-The list shows the newest at the top, about ten entries; you scroll within it. A click on an entry expands it: query, caller (request and user), duration and time. A database access is a method of the data access layer (e.g. `mappen.seite` for one page of a view) and can comprise several SQL statements.
+The list shows the newest at the top, about ten entries; you scroll within it. The switch **All | Database | Requests** separates single database accesses from whole requests. Every row names the **address** of the request as a pattern, such as `GET /api/mappen/:id` – never ids, names or content –, and **who asked**: a person or a program with an API key. A click on an entry expands it: query, caller, duration and time. A database access is a method of the data access layer (e.g. `mappen.seite` for one page of a view) and can comprise several SQL statements.
 
 ### What is running right now {#was-lauft-gerade}
 

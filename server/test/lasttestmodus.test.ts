@@ -448,18 +448,18 @@ describe('Lasttest-Modus (#612): Ergebnisblock', () => {
       durchgang: null,
       zustand: 'laeuft' as const,
     };
-    // Mit „mit Speichern“ (#739) und den Zusatz-Durchgängen (#1254): klein 10–15, mittel 23–42, groß 40–77 Minuten.
-    assert.deepEqual(restMinuten(s), [9 + 23 + 40, 14 + 42 + 77]);
-    assert.deepEqual(restMinuten({ ...s, wahl: 'klein' }), [9, 14]);
-    assert.equal(restMinuten({ ...s, wahl: 'klein', jetzt: 16 * 60_000 }), null, 'gleich fertig');
+    // Mit „mit Speichern“ (#739) und den Zusatz-Durchgängen (#1254, #2319): klein 14–20, mittel 27–47, groß 44–82 Minuten.
+    assert.deepEqual(restMinuten(s), [13 + 27 + 44, 19 + 47 + 82]);
+    assert.deepEqual(restMinuten({ ...s, wahl: 'klein' }), [13, 19]);
+    assert.equal(restMinuten({ ...s, wahl: 'klein', jetzt: 21 * 60_000 }), null, 'gleich fertig');
     assert.deepEqual(
-      restMinuten({ ...s, wahl: 'klein', jetzt: 16 * 60_000, durchgang: { name: 'klein', n: 25, ende: 18 * 60_000 } }),
+      restMinuten({ ...s, wahl: 'klein', jetzt: 21 * 60_000, durchgang: { name: 'klein', n: 25, ende: 23 * 60_000 } }),
       [2, 2],
     );
-    // extrem: 500.000 Mappen 65–157 Minuten, 1 Mio. doppelt so lang; „alle“ ohne extrem.
+    // extrem: 500.000 Mappen 69–162 Minuten, 1 Mio. doppelt so lang; „alle“ ohne extrem.
     const e = { ...s, wahl: 'extrem' as const, stufe: 'extrem' as const, jetzt: 0 };
-    assert.deepEqual(restMinuten({ ...e, mappen: 500_000 }), [65, 157]);
-    assert.deepEqual(restMinuten({ ...e, mappen: 1_000_000 }), [130, 314]);
+    assert.deepEqual(restMinuten({ ...e, mappen: 500_000 }), [69, 162]);
+    assert.deepEqual(restMinuten({ ...e, mappen: 1_000_000 }), [138, 324]);
     assert.deepEqual(stufenVon('alle'), ['klein', 'mittel', 'gross']);
     assert.equal(restMinuten({ ...s, zustand: 'fertig' }), null);
   });

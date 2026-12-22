@@ -46,7 +46,7 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
       if (typ.system || typ.id === zielTyp) continue;
       const felder = typ.felder.filter((f) => (f.typ === 'text' || f.typ === 'langtext') && artVon(f) === 'iban');
       if (!felder.length) continue;
-      const mappen = (await this.repo().listeMappen(typ.id)).slice(0, MAX_EIGENE).filter((m) => !eigen.ids.has(m.id));
+      const mappen = (await this.repo().listeMappen(typ.id, MAX_EIGENE)).filter((m) => !eigen.ids.has(m.id));
       for (const w of mappen.flatMap((m) => felder.flatMap((f) => [m.werte[f.key]].flat())))
         if (typeof w === 'string' && w.trim()) erg.add(w.replace(/\s/g, '').toUpperCase());
     }
@@ -65,7 +65,7 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
   ): Promise<{ mappe: Mappe; sicherheit: 'mittel'; fundstelle: string } | null> {
     const treffer: Array<{ mappe: Mappe; wort: string }> = [];
     for (const ziel of ziele) {
-      const alle = (await this.repo().listeMappen(ziel.id)).slice(0, AUSWAHL_EINTRAEGE_MAX);
+      const alle = await this.repo().listeMappen(ziel.id, AUSWAHL_EINTRAEGE_MAX);
       const lesbar = await this.d.rechtepruefung.lesbare(
         z,
         alle.map((m) => m.id),

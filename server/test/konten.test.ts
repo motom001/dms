@@ -280,6 +280,28 @@ describe('API-Schlüssel und OpenAPI', () => {
     await wirft(d.pruefe(`Bearer ${s.schluessel}`), 401);
   });
 
+  it('„zuletzt benutzt“ höchstens einmal je Minute und Schlüssel – auch über mehrere Prozesse (#2316)', async () => {
+    const { ApiSchluesselDienst, speicherApiSchluesselRepo } = await import('../src/anmeldung/apischluessel');
+    const k = new Konten(speicherKontoRepo(), null, 'http://nas:3000');
+    const { benutzer } = await k.einrichten({ email: 'lena@example.org', passwort: 'ein-langes-passwort' });
+    const repo = speicherApiSchluesselRepo();
+    let geschrieben = 0;
+    const gezaehlt = {
+      ...repo,
+      benutzt: async (...a: Parameters<typeof repo.benutzt>) => {
+        geschrieben++;
+        await repo.benutzt(...a);
+      },
+    };
+    // Zwei Dienste auf derselben Ablage: wie zwei Prozesse.
+    const [eins, zwei] = [new ApiSchluesselDienst(gezaehlt), new ApiSchluesselDienst(gezaehlt)];
+    const s = await eins.lege(benutzer, { name: 'Anzeige im Flur' });
+    for (let i = 0; i < 20; i++) await eins.pruefe(`Bearer ${s.schluessel}`);
+    for (let i = 0; i < 20; i++) await zwei.pruefe(`Bearer ${s.schluessel}`);
+    assert.equal(geschrieben, 1);
+    assert.ok((await eins.liste(benutzer))[0].zuletztBenutzt);
+  });
+
   it('beschreibt jede Route von /api/v1 in OpenAPI', async () => {
     const { openapi, V1_TABELLE, v1Routen } = await import('../src/http/api-v1');
     const { routen } = await import('../src/http/routen');

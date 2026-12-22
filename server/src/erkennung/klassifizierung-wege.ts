@@ -220,7 +220,7 @@ async function auswahlWeg(
   const namen = new Map<string, string>();
   for (const id of genutzt) {
     const liste = listen.get(id)!;
-    const alle = (await repo.listeMappen(id)).slice(0, AUSWAHL_EINTRAEGE_MAX);
+    const alle = await repo.listeMappen(id, AUSWAHL_EINTRAEGE_MAX);
     const lesbar = await d.rechtepruefung.lesbare(
       z,
       alle.map((m) => m.id),

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { betriebApi, type DatenbankStand, type MessEinstellungen } from '../api/betrieb';
+import { betriebApi, type DatenbankStand, type Langlaeufer as LanglaeuferEintrag, type MessEinstellungen } from '../api/betrieb';
 import { Link } from '../ort';
 import { Hilfe, HilfeVerweis } from '../Hilfe';
 import { useEntwurf } from '../Speicherleiste';
@@ -8,7 +8,7 @@ import { useTeilMelden, type Melde } from './sammelleiste';
 import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { ProzessTabelle } from './Auslastung';
-import { abfangen, Aufklapper, Etikett, Feld } from '../bausteine';
+import { abfangen, Aufklapper, Etikett, Feld, Umschalter } from '../bausteine';
 
 /**
  * Lange Datenbankzugriffe (#12) und was gerade in der Datenbank läuft, im Systemzustand: die Liste der gespeicherten
@@ -77,12 +77,28 @@ export function DatenbankAbschnitte({ z, offen }: { z: DatenbankZustand; offen?:
   );
 }
 
+/** Womit angefragt wurde (#2316): „Person“ oder „API-Schlüssel“; ohne Anfrage „außerhalb einer Anfrage“. */
+const zugangText = (l: LanglaeuferEintrag) =>
+  !l.anfrage
+    ? t('werkbank.datenbank.ausserhalb-einer-anfrage')
+    : l.zugang
+      ? t(l.zugang === 'schluessel' ? 'werkbank.datenbank.zugang.schluessel' : 'werkbank.datenbank.zugang.person')
+      : l.benutzer
+        ? ''
+        : t('werkbank.datenbank.zugang.ohne');
+
+/** Zweite Zeile eines Eintrags: Ganze Anfragen nennen ihre Adresse schon oben, einzelne Zugriffe hier. */
+const herkunft = (l: LanglaeuferEintrag) => [l.art === 'zugriff' && l.anfrage, zugangText(l)].filter(Boolean).join(' · ');
+
 /**
  * Lange Datenbankzugriffe (#366: früher die mittlere Spalte): feste Höhe für etwa zehn Einträge,
- * neueste oben; ein Klick klappt den Eintrag auf statt die Seite zu wechseln.
+ * neueste oben; ein Klick klappt den Eintrag auf statt die Seite zu wechseln. Ganze Anfragen und einzelne
+ * Datenbankzugriffe lassen sich trennen, jede Zeile nennt Adresse und Zugang (#2316).
  */
 function Langlaeufer({ z, offen }: { z: DatenbankZustand; offen?: string }) {
-  const liste = z.stand?.langlaeufer ?? [];
+  const alle = z.stand?.langlaeufer ?? [];
+  const [art, setArt] = useState<'' | LanglaeuferEintrag['art']>('');
+  const liste = art ? alle.filter((l) => l.art === art) : alle;
   const [auf, setAuf] = useState<Set<string>>(() => new Set(offen ? [offen] : []));
   const rahmen = useRef<HTMLUListElement>(null);
   // Alter Direktlink (/werkbank/datenbank/:id): Eintrag aufgeklappt und sichtbar.
@@ -105,8 +121,22 @@ function Langlaeufer({ z, offen }: { z: DatenbankZustand; offen?: string }) {
           span: <span className="zusatz">{t('werkbank.datenbank.neueste-oben')}</span>,
         })}
       </h3>
+      {alle.length > 0 && (
+        <Umschalter
+          wert={art}
+          setze={setArt}
+          beschriftung={t('werkbank.datenbank.art')}
+          wahlen={[
+            { wert: '', text: t('werkbank.datenbank.art.alle') },
+            { wert: 'zugriff', text: t('werkbank.datenbank.art.zugriff') },
+            { wert: 'anfrage', text: t('werkbank.datenbank.art.anfrage') },
+          ]}
+        />
+      )}
       {!liste.length ? (
-        <p className="leise">{t('werkbank.datenbank.keine-alle-zugriffe-waren')}</p>
+        <p className="leise">
+          {t(art === 'anfrage' ? 'werkbank.datenbank.keine-anfragen' : 'werkbank.datenbank.keine-alle-zugriffe-waren')}
+        </p>
       ) : (
         <ul ref={rahmen} className="aufklappliste festhoehe">
           {liste.map((l) => {
@@ -117,11 +147,12 @@ function Langlaeufer({ z, offen }: { z: DatenbankZustand; offen?: string }) {
                 <Aufklapper form="zeile" offen={offenHier} umschalten={() => umschalten(id)}>
                   <span className="mono klein">{zeit(l.zeit)}</span>{' '}
                   <Etikett art={l.dauerMs >= 5000 ? 'schlecht' : 'warn'}>{dauer(l.dauerMs)}</Etikett>{' '}
-                  <span className="mono">{l.zugriff}</span>
+                  <span className="mono">{l.art === 'anfrage' ? l.anfrage : l.zugriff}</span>
+                  <span className="leise klein blockzeile">{herkunft(l)}</span>
                 </Aufklapper>
                 {offenHier && (
                   <dl className="eigenschaften klein">
-                    {l.zugriff.startsWith('Anfrage: ') ? (
+                    {l.art === 'anfrage' ? (
                       <>
                         <dt>{t('werkbank.datenbank.aufteilung')}</dt>
                         <dd>{l.zugriff.slice(9)}</dd>
@@ -133,7 +164,7 @@ function Langlaeufer({ z, offen }: { z: DatenbankZustand; offen?: string }) {
                       </>
                     )}
                     <dt>{t('werkbank.datenbank.aufrufer')}</dt>
-                    <dd>{[l.anfrage, l.benutzer].filter(Boolean).join(' · ') || t('werkbank.datenbank.ausserhalb-einer-anfrage')}</dd>
+                    <dd>{[l.anfrage, zugangText(l), l.benutzer].filter(Boolean).join(' · ')}</dd>
                     <dt>{t('werkbank.datenbank.dauer')}</dt>
                     <dd>{dauer(l.dauerMs)}</dd>
                     <dt>{t('werkbank.datenbank.zeit')}</dt>

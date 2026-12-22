@@ -178,6 +178,7 @@ function beispielUndProtokollRouten(k: RoutenKontext): Route[] {
             benutzer: q.benutzer || undefined,
             anfrage: q.anfrage || undefined,
             suche: q.suche?.slice(0, 200) || undefined,
+            sicherheit: q.sicherheit === 'ja' || undefined,
             max: Math.min(2000, Number(q.max) || 500),
           },
           q.seit?.slice(0, 2000) || undefined,
