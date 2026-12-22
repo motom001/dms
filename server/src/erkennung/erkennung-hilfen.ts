@@ -126,6 +126,8 @@ export interface TypVorschlaege {
   engine: { art: 'eingebaut' } | { art: 'paket'; id: string; name: string };
   /** Hinweis, z. B. wenn das gewählte Paket nicht antwortete und die eingebaute Erkennung übernahm. */
   hinweis?: string;
+  /** Kein Ablageort vorgeschlagen, weil die Archivnummern der Dokumente an verschiedenen Orten liegen (#2283). */
+  ablageort?: string;
   /** Das Paket hat nur einen Teil des Dokumenttexts gelesen (#564) – gekürzt vom Kern oder vom Paket. */
   gekuerzt?: true;
   /** Aus einer E-Rechnung gelesen (#1043): Format und Profil; die Werte daraus haben Vorrang. */

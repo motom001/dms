@@ -211,7 +211,7 @@ export interface AusDokument {
 
 /* ---------- Formate von Textfeldern (feldformate.ts) ---------- */
 
-export const FELDFORMATE = ['email', 'telefon', 'internetseite', 'iban', 'plz'] as const;
+export const FELDFORMATE = ['email', 'telefon', 'internetseite', 'iban', 'plz', 'nummernbereich'] as const;
 export type Feldformat = (typeof FELDFORMATE)[number];
 
 /* ---------- Aufbewahrung am Mappentyp (archiv.ts) ---------- */

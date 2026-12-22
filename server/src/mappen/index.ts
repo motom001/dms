@@ -24,3 +24,4 @@ export {
   type SchreibschutzAbgelehnt,
 } from './schreibschutz';
 export { MappenHinweise } from './hinweise';
+export { ablageortVorschlaege } from './ablageorte';

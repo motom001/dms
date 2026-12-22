@@ -1,3 +1,4 @@
+import { liesDruckvorlagen, type Druckvorlage } from './druckvorlagen';
 import { SCHLUESSEL } from './kennungen';
 
 /**
@@ -9,6 +10,8 @@ import { SCHLUESSEL } from './kennungen';
  * - `code.einstellungen_pruefen` (#996): Ablago ruft vor dem Speichern die Prüffunktion des Pakets auf (Aktion
  *   `einstellungen_pruefen`, ohne Schreibrechte); sie meldet Fehler je Feld.
  * - `code.ausprobieren` (#1004): Das Paket bietet „Ausprobieren“ an – für welches Ereignis und welche Dateiarten.
+ * - `code.druckvorlagen` (dms-registry #151): Blätter zum Ausdrucken mit einem Barcode aus den Einstellungen; Ablago
+ *   zeichnet das PDF (druckvorlagen.ts).
  */
 
 export type AnzeigeArt = 'zahl' | 'anteil' | 'text' | 'zustand';
@@ -28,6 +31,7 @@ export interface PaketReiterAngaben {
   anzeigen?: PaketAnzeige[];
   ausprobieren?: PaketAusprobieren;
   einstellungenPruefen?: true;
+  druckvorlagen?: Druckvorlage[];
 }
 
 /** Höchstens so viele Anzeigen je Paket; Schlüssel im Speicher des Pakets. */
@@ -89,7 +93,7 @@ function liesAusprobieren(a: unknown, ereignisse: readonly string[], fehler: str
     : null;
 }
 
-/** Liest code.anzeigen, code.einstellungen_pruefen und code.ausprobieren; ereignisse: die das Paket abonniert. */
+/** Liest code.anzeigen, code.einstellungen_pruefen, code.ausprobieren und code.druckvorlagen; ereignisse: die das Paket abonniert. */
 export function liesReiterAngaben(
   code: unknown,
   ereignisse: readonly string[] = [],
@@ -103,6 +107,8 @@ export function liesReiterAngaben(
   else if (code.einstellungen_pruefen !== undefined) fehler.push('code.einstellungen_pruefen: nur true.');
   const probe = code.ausprobieren === undefined ? null : liesAusprobieren(code.ausprobieren, ereignisse, fehler);
   if (probe) angaben.ausprobieren = probe;
+  const druck = liesDruckvorlagen(code.druckvorlagen, fehler);
+  if (druck.length) angaben.druckvorlagen = druck;
   return { angaben: Object.keys(angaben).length ? angaben : null, fehler };
 }
 

@@ -473,12 +473,36 @@ code:
     hilfe: Zeigt, wo Trennblätter erkannt werden und welche Seiten leer sind.
 ```
 
-- Dein Paket bekommt das genannte Ereignis wie sonst (`dms_ereignis`), dazu **`"probe": true`**. Unter `daten` stehen `dokument` (Id der Probedatei), `name`, `mime` und `groesse`; `einstellungen` sind die **gerade im Formular eingetragenen**, noch nicht gespeicherten Werte.
-- Die Datei liest es mit `GET /dokumente/<id>` – wie bei [Aktionen im Menü „Mappe“](#aktionen-im-menue-mappe). **Sonst nichts:** Im Probemodus gibt es weder das Dienstkonto noch Mappen oder andere Dokumente (403 bzw. 404), der eigene Speicher ist nur lesbar. Netz wie immer.
+- Dein Paket bekommt das genannte Ereignis wie sonst (`dms_ereignis`), dazu **`"probe": true`**. Unter `daten` stehen `dokument` (Id der Probedatei), `name`, `mime` und `groesse`; `einstellungen` sind die **gerade im Formular eingetragenen**, noch nicht gespeicherten Werte – ohne Änderung im Formular die gespeicherten.
+- Die Datei liest es mit `GET /dokumente/<id>` – wie bei [Aktionen im Menü „Mappe“](#aktionen-im-menue-mappe). Dazu kommen ihre Seiten (seit 0.357.0, #1275): `GET /dokumente/<id>/seiten`, `…/seiten/<nr>/scan?dpi=…` (bei PDFs) und `…/wortpositionen` (die Textebene der Datei; Seiten ohne Text haben die `quelle` `keine`, die Texterkennung läuft nicht). **Sonst nichts:** Im Probemodus gibt es weder das Dienstkonto noch Mappen oder andere Dokumente (403 bzw. 404), der eigene Speicher ist nur lesbar. Netz wie immer.
 - **Ergebnis zum Anzeigen** über `ergebnis`: `{"zeilen": ["2 leere Seiten entfernt"], "seiten": [{"seite": 1, "text": "Barcode ABLAGO-TRENNEN"}]}` (auch unter `"ergebnis": {…}`); jede andere Antwort zeigt Ablago als Textzeilen. Höchstens 200 Zeilen bzw. Seiten, je 500 Zeichen.
 - **Erzeugte Datei** (z. B. die Archivfassung) mit `POST /dateien?name=…&typ=…` ablegen – höchstens 3 Dateien je 10 MB. Ablago bietet sie zum Ansehen und Herunterladen an; gespeichert wird nichts.
 - Dauer und Speicher zeigt Ablago mit; die Grenzen des Läufers gelten wie immer. Im Verlauf steht nur „ausprobiert von …“.
 - Ältere Ablago-Versionen ignorieren `code.ausprobieren`.
+
+## Druckvorlagen { #druckvorlagen }
+
+Mit `code.druckvorlagen` (seit 0.357.0, dms-registry #151) bringt dein Paket Blätter zum Ausdrucken mit, die einen Barcode aus seinen Einstellungen tragen – z. B. das Trennblatt. Ablago erzeugt das PDF selbst; dein Code läuft dafür nicht.
+
+```yaml
+code:
+  druckvorlagen:                    # 1 bis 4 Vorlagen
+    - schluessel: trennblaetter
+      name: Trennblätter drucken    # Text des Knopfs, höchstens 60 Zeichen
+      hilfe: Ein PDF mit Trennblatt und Anlagen-Trennblatt.
+      beschriftungen: { en: { name: Print separator sheets } }
+      seiten:                       # 1 bis 6 Blätter, A4
+        - titel: Trennblatt         # groß in der Mitte, höchstens 24 Zeichen
+          text: Ab hier beginnt ein neues Dokument.   # höchstens 400 Zeichen
+          barcode: barcode          # Schlüssel eines Textfelds aus code.einstellungen
+          beschriftungen: { en: { titel: Separator sheet, text: A new document starts here. } }
+        - { titel: ANLAGE, barcode: barcode_anlage, rahmen: true }   # doppelter Rahmen
+```
+
+- Auf jedem Blatt stehen das Logo, der Titel, der Text und oben und unten der Barcode (Code 128) mit dem **gespeicherten** Wert des Felds, sonst seiner Vorgabe. Alles ist schwarz auf weiß, ohne gefüllte Flächen.
+- Der Knopf steht in den Einstellungen im Abschnitt mit dem Barcode der ersten Seite und auf der Übersicht des Pakets. Ist der Barcode im Formular geändert, bittet Ablago erst ums Speichern.
+- Die Blätter kommen in der Sprache der Ablage, wenn das Paket sie unter `beschriftungen` mitbringt, sonst auf Deutsch.
+- Ältere Ablago-Versionen übergehen `code.druckvorlagen`.
 
 ## Aktionen im Menü „Mappe“ { #aktionen-im-menue-mappe }
 

@@ -91,6 +91,18 @@ export class Nummernkreise {
     });
   }
 
+  /** Zur Auswahl am Ablageort (#2283), auch ohne Rechte in der Werkbank: Name, Muster und nächste Nummer. */
+  async auswahl(jetzt = new Date()) {
+    await this.archivKreis();
+    const d = datumIn(jetzt);
+    return (await this.repo.listeNummernkreise()).map((k) => ({
+      schluessel: k.schluessel,
+      name: k.name,
+      muster: k.muster,
+      naechste: naechste(k, d).nummer,
+    }));
+  }
+
   async speichereNummernkreis(e: unknown, von: string) {
     const x = (e ?? {}) as Record<string, unknown>;
     const schluessel = text(x.schluessel).toLowerCase();

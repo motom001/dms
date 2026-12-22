@@ -4,6 +4,9 @@
 /* Feldformate (#535): Eingabe mit Link daneben, Hinweis im Editor, Liste in der Wartung */
 .ff-eingabe { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ff-eingabe > input { flex: 1; min-width: 0; }
+/* Archivnummern am Ablageort (#2283): Nummernkreis über der ersten und letzten Nummer. */
+.nummernbereich { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.nummernbereich > select { grid-column: 1 / -1; }
 .ff-link { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--linie-stark); border-radius: 6px; color: var(--akzent); background: var(--flaeche); }
 .ff-link:hover, .ff-link:focus-visible { background: var(--akzent-zart); border-color: var(--akzent); outline: none; }
 .ff-link .sym { width: 18px; height: 18px; }

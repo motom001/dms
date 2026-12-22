@@ -102,6 +102,12 @@ export function naechste(k: Pick<Nummernkreis, 'muster' | 'start' | 'staende'>, 
   return { zeitraum, zaehler, nummer: formatiereNummer(k.muster, zaehler, d) };
 }
 
+/** Die nächsten `anzahl` Nummern für einen Tag – ohne etwas zu verbrauchen. */
+export function naechsteNummern(k: Pick<Nummernkreis, 'muster' | 'start' | 'staende'>, anzahl: number, d: Datum): string[] {
+  const { zaehler } = naechste(k, d);
+  return Array.from({ length: anzahl }, (_, i) => formatiereNummer(k.muster, zaehler + i, d));
+}
+
 /** Nummer ziehen: neuer Stand des Kreises und die vergebene Nummer (der Aufrufer speichert beides zusammen). */
 export function ziehe(k: Nummernkreis, d: Datum, mappeId: string | null, am: string): { kreis: Nummernkreis; nummer: string } {
   const n = naechste(k, d);

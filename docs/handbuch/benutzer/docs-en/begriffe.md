@@ -135,6 +135,10 @@ See also: [API](#api), [Deliver post](#post-einliefern), [Where you're signed in
 A short sentence that a package sets on a folder, e.g. "The items add up to €118.40, the invoice says €120.80". It appears in yellow in the notes line above the tabs, always with the name of the package, and never stops you saving.  
 See also: [Calculated field](#berechnetes-feld), [Package](#paket).
 
+<a id="nummern-an-diesem-ort"></a>**Numbers at this location** (*Nummern an diesem Ort*) · ✓ everyday word · everyone  
+A field on the storage location – which archive numbers are kept there, a whole number sequence or a range such as A-000100 to A-000180. If a document has one of these numbers, Ablago suggests the storage location.  
+See also: [Storage location](#ablageort), [Archive number](#archivnummer), [Number sequence](#nummernkreis).
+
 <a id="organisation"></a>**Organisation** · ✓ everyday word · everyone  
 A company, authority, bank, practice, club or other body you deal with. Folder type from the package Basis; other packages link to it (contract partner, insurer, bank …).  
 See also: [Branch](#niederlassung), [Person](#person).

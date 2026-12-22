@@ -150,6 +150,7 @@ function ausErkennung(erkannt: Erkannt): TypVorschlaege {
     zeichen: v.zeichen ?? 0,
     ...(v.engine ? { engine: v.engine } : {}),
     ...(v.hinweis ? { hinweis: v.hinweis } : {}),
+    ...(v.ablageort ? { ablageort: v.ablageort } : {}),
     ...(v.positionen ? { positionen: v.positionen } : {}),
     ...(v.dazu ? { dazu: v.dazu } : {}),
     ...(v.erechnung ? { erechnung: v.erechnung } : {}),

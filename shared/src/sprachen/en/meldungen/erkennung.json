@@ -102,5 +102,9 @@
   "erkennung.zusatzdienst-ansicht-name": "readable",
   "erkennung.abgleich-gefunden": "{wert} from {titel} appears in the document",
   "erkennung.abgleich-nicht-gefunden": "Nothing from {titel} found in the document – please check yourself",
-  "erkennung.abgleich-nicht-geprueft": "Not checked: no linked folder with values to compare"
+  "erkennung.abgleich-nicht-geprueft": "Not checked: no linked folder with values to compare",
+  "erkennung.ablageort-archivnummer": "Recognised by archive number {nummer}.",
+  "erkennung.ablageort-absender": "Documents from “{absender}” were last kept in “{ort}”.",
+  "erkennung.ablageort-typ": "{typ}: mostly kept in “{ort}” so far.",
+  "erkennung.ablageort-verschieden": "No storage location suggested: the archive numbers are kept in different places – {nummern}."
 }

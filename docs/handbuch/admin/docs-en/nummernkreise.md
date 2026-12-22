@@ -8,7 +8,7 @@ The search field above the list searches name, identifier and pattern, the folde
 
 ## How the editor is built { #aufbau-des-editors }
 
-On the right, a saved number sequence is organised like a [folder type](mappentypen.md#aufbau-des-editors): the **jump bar** with **Expand all / Collapse all** at the top, below it the areas **Basic details → Status → Print stickers** (only for the archive number) **→ Used in → Versions** ([who changed what](fassungen.md); counter states are not part of it). Collapsed, each area shows a summary, such as the pattern or the next number; your device remembers what you expand. A new number sequence only has the basic details – without a jump bar.
+On the right, a saved number sequence is organised like a [folder type](mappentypen.md#aufbau-des-editors): the **jump bar** with **Expand all / Collapse all** at the top, below it the areas **Basic details → Status → Print stickers** (for the archive number and for sequences no field uses) **→ Used in → Versions** ([who changed what](fassungen.md); counter states are not part of it). Collapsed, each area shows a summary, such as the pattern or the next number; your device remembers what you expand. A new number sequence only has the basic details – without a jump bar.
 
 Only what is in the basic details is saved (**Save number sequence** at the bottom); an error in the pattern marks the basic details red. **Set counter** and **Stickers as PDF** take effect immediately.
 
@@ -78,3 +78,13 @@ Every sticker carries a **barcode (Code 128)** with `DMS-ASN:` in front of the n
 **Printed numbers count as assigned** – even if you don't use the sheet. The range simply keeps counting; gaps are no problem. You may change pattern and start value (e.g. `ASN-{jjjj}-{zaehler:4}`); this number sequence can't be deleted.
 
 The log records who created which numbers when.
+
+### Several sequences for stickers { #mehrere-kreise-fuer-aufkleber }
+
+If you want to keep paper apart by area, e.g. `S-{zaehler:5}` for tax and `V-{zaehler:5}` for contracts, create one number sequence for each. As long as no field uses it, it also has the area **Print stickers**. The number may be up to 40 characters long, without spaces and umlauts. Users enter it on the document like any other archive number.
+
+### Numbers and storage locations { #nummern-und-ablageorte }
+
+At the [storage location](mappentypen.md#ablageort-wo-die-originale-liegen), **Numbers at this location** says which numbers are kept there: a whole number sequence or a range, e.g. *A-000100* to *A-000180* (Basis package from 1.15.0). If a document gets one of these numbers, Ablago suggests this location in the field *Whereabouts of original documents*. Two storage locations can't have the same number; Ablago checks this on saving.
+
+If the stickers you want to print go beyond the end of a storage location, the area *Print stickers* tells you from which number on there is no location yet. **Create storage location** opens a new storage location with the missing numbers. You can print anyway.

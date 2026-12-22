@@ -472,12 +472,36 @@ code:
     hilfe: Shows where separator sheets are recognised and which pages are blank.
 ```
 
-- Your package gets the named event as usual (`dms_ereignis`), plus **`"probe": true`**. Under `daten` there are `dokument` (id of the trial file), `name`, `mime` and `groesse`; `einstellungen` are the values **currently entered in the form**, not yet saved.
-- It reads the file with `GET /dokumente/<id>` – as with [actions in the “Folder” menu](#aktionen-im-menue-mappe). **Nothing else:** in trial mode there is neither the service account nor folders or other documents (403 or 404), its own storage is read-only. Network as always.
+- Your package gets the named event as usual (`dms_ereignis`), plus **`"probe": true`**. Under `daten` there are `dokument` (id of the trial file), `name`, `mime` and `groesse`; `einstellungen` are the values **currently entered in the form**, not yet saved – without changes in the form, the saved ones.
+- It reads the file with `GET /dokumente/<id>` – as with [actions in the “Folder” menu](#aktionen-im-menue-mappe). Its pages are available too (since 0.357.0, #1275): `GET /dokumente/<id>/seiten`, `…/seiten/<nr>/scan?dpi=…` (for PDFs) and `…/wortpositionen` (the file's text layer; pages without text have the `quelle` `keine`, text recognition doesn't run). **Nothing else:** in trial mode there is neither the service account nor folders or other documents (403 or 404), its own storage is read-only. Network as always.
 - **Result to display** via `ergebnis`: `{"zeilen": ["2 blank pages removed"], "seiten": [{"seite": 1, "text": "Barcode ABLAGO-TRENNEN"}]}` (also under `"ergebnis": {…}`); Ablago shows any other answer as lines of text. At most 200 lines or pages, 500 characters each.
 - Put a **created file** (e.g. the archive version) with `POST /dateien?name=…&typ=…` – at most 3 files of 10 MB each. Ablago offers them to view and download; nothing is stored.
 - Ablago shows duration and memory as well; the runner's limits apply as always. The activity only records “tried out by …”.
 - Older Ablago versions ignore `code.ausprobieren`.
+
+## Print templates { #druckvorlagen }
+
+With `code.druckvorlagen` (since 0.357.0, dms-registry #151) your package brings sheets to print that carry a barcode from its settings – e.g. the separator sheet. Ablago creates the PDF itself; your code doesn't run for it.
+
+```yaml
+code:
+  druckvorlagen:                    # 1 to 4 templates
+    - schluessel: trennblaetter
+      name: Trennblätter drucken    # text of the button, up to 60 characters
+      hilfe: Ein PDF mit Trennblatt und Anlagen-Trennblatt.
+      beschriftungen: { en: { name: Print separator sheets } }
+      seiten:                       # 1 to 6 sheets, A4
+        - titel: Trennblatt         # large in the middle, up to 24 characters
+          text: Ab hier beginnt ein neues Dokument.   # up to 400 characters
+          barcode: barcode          # key of a text field in code.einstellungen
+          beschriftungen: { en: { titel: Separator sheet, text: A new document starts here. } }
+        - { titel: ANLAGE, barcode: barcode_anlage, rahmen: true }   # double frame
+```
+
+- Every sheet shows the logo, the title, the text and, at the top and bottom, the barcode (Code 128) with the field's **saved** value, otherwise its default. Everything is black on white, without filled areas.
+- The button is in the settings, in the section with the barcode of the first page, and on the package's overview. If the barcode has been changed in the form, Ablago asks you to save first.
+- The sheets come in the Library's language if the package brings it under `beschriftungen`, otherwise in German.
+- Older Ablago versions ignore `code.druckvorlagen`.
 
 ## Actions in the “Folder” menu { #aktionen-im-menue-mappe }
 

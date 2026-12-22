@@ -25,6 +25,16 @@ export function pgMappenLesen(k: PgKontext) {
         : await sql`SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} ORDER BY erstellt ${grenze}`;
       return r.map(alsMappe);
     },
+    async letzteMappenMit(typId, feldKey, max, bezug) {
+      if (!istUuid(typId) || (bezug && !istUuid(bezug.id))) return [];
+      const nurBezug = bezug
+        ? sql`AND id IN (SELECT quelle_id FROM verweise WHERE haushalt_id = ${haushaltId} AND ziel_id = ${bezug.id} AND feld_key = ${bezug.feldKey})`
+        : sql``;
+      const r = await sql`SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} AND typ_id = ${typId}
+        AND coalesce(werte -> ${feldKey}::text, 'null'::jsonb) NOT IN ('null'::jsonb, '""'::jsonb, '[]'::jsonb) ${nurBezug}
+        ORDER BY erstellt DESC LIMIT ${max}`;
+      return r.map(alsMappe);
+    },
     async mappenMitDatum(typId, felder, von, bis) {
       if (!istUuid(typId) || !felder.length) return [];
       // Datumswerte stehen als Text JJJJ-MM-TT in werte; der Textvergleich ordnet sie richtig.

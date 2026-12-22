@@ -1895,5 +1895,10 @@
   "notfall.drucken": "Print",
   "notfall.schliessen": "Close",
   "notfall.verborgen_one": "You may not see one further entry.",
-  "notfall.verborgen_other": "You may not see {anzahl} further entries."
+  "notfall.verborgen_other": "You may not see {anzahl} further entries.",
+  "nummernbereich.keine": "None",
+  "nummernbereich.von": "First number",
+  "nummernbereich.bis": "Last number",
+  "nummernbereich.ganzer-kreis": "All numbers of this number sequence are kept here.",
+  "nummernbereich.naechste": "Next free number: {nummer}"
 }

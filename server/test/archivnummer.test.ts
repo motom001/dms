@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { PDFDocument } from 'pdf-lib';
-import { CODE128_MUSTER, code128Breiten, code128Werte } from '../src/mappen/aufkleber';
+import { CODE128_MUSTER, code128Breiten, code128Werte } from '../src/grundlagen/code128';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';

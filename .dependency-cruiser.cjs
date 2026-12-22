@@ -70,6 +70,7 @@ const OHNE_TUER = {
     ordner
     pdfanzeige
     pdfseiten
+    probedatei
     schwaerzen
     speicherplatz
     verkleinern
@@ -158,6 +159,7 @@ const OHNE_TUER = {
     tresor
   `),
   grundlagen: namen(`
+    code128
     dateisystem
     fehler
     grenzen
@@ -311,6 +313,7 @@ const BASIS = namen(`
   datenbank/db
   einstellungen/einstellungen
   geheimnisse/geheimnis-sperre
+  grundlagen/code128
   grundlagen/dateisystem
   grundlagen/fehler
   grundlagen/grenzen
@@ -351,6 +354,7 @@ const WERKZEUGE = {
     dateien/entsperren
     dateien/ersatzschriften
     dateien/hochladen
+    dateien/probedatei
     dateien/verkleinern
     datenbank/messung
     suche/vektoren

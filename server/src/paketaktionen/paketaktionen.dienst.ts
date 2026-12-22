@@ -38,6 +38,7 @@ import {
 } from '../../../shared/src/paketaktionen';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import type { Rechte } from '../../../shared/src/rechte';
+import { liesProbedatei } from '../dateien/probedatei';
 import { Fachfehler } from '../grundlagen/fehler';
 import { AKTION_DATEI_MAX, AKTION_DATEIEN_MAX, AKTION_LAUF_MS, AKTION_ZEIT_MS, MB } from '../grundlagen/grenzen';
 import type { Kern, Zugriff } from '../kern';
@@ -121,9 +122,20 @@ async function dokumentAntwort(
   return sha ? { status: 200, body: await liesGanz(sha) } : jsonAntwort(404, { fehler: t('meldungen.paketaktionen.zugang-dokument') });
 }
 
+/** Seiten, Seitenbilder und Wortpositionen – nur der Probedatei (dms #1275); Fehler wie von der API. */
+async function probeSeiten(probe: Probedatei, teil: string, query: URLSearchParams): Promise<{ status: number; body: Buffer } | null> {
+  try {
+    const r = await liesProbedatei(probe, teil, query);
+    return r && (Buffer.isBuffer(r) ? { status: 200, body: r } : jsonAntwort(200, r));
+  } catch (e) {
+    if (e instanceof Fachfehler) return jsonAntwort(e.status, { fehler: e.message });
+    return jsonAntwort(422, { fehler: t('meldungen.paketaktionen.probe-unlesbar') });
+  }
+}
+
 /**
  * Anfrage des Pakets während eines Schritts beantworten (im Läufer): `GET /mappe`, `GET /dokumente/<id>` (nur die aus
- * `zugang.dokumente`), `POST /dateien?name=…&typ=…` (höchstens AKTION_DATEIEN_MAX, je AKTION_DATEI_MAX). Alles andere 403.
+ * `zugang.dokumente`), beim Ausprobieren dazu `…/seiten`, `…/seiten/<nr>/scan` und `…/wortpositionen` der Probedatei, `POST /dateien?name=…&typ=…` (höchstens AKTION_DATEIEN_MAX, je AKTION_DATEI_MAX). Alles andere 403.
  */
 export async function beantworteZugang(
   zugang: Zugang,
@@ -132,11 +144,16 @@ export async function beantworteZugang(
   liesGanz: (sha256: string) => Promise<Buffer>,
 ): Promise<{ status: number; body: Buffer }> {
   const pfad = q.pfad.split('?')[0];
+  const query = new URLSearchParams(q.pfad.includes('?') ? q.pfad.slice(q.pfad.indexOf('?') + 1) : '');
   if (q.methode === 'GET' && pfad === '/mappe') return jsonAntwort(200, zugang.mappe);
   const dok = /^\/dokumente\/([0-9a-f-]{36})$/.exec(pfad);
   if (q.methode === 'GET' && dok) return dokumentAntwort(zugang, dok[1], liesGanz);
+  const probe = zugang.probe;
+  if (q.methode === 'GET' && probe && pfad.startsWith(`/dokumente/${probe.id}/`)) {
+    const r = await probeSeiten(probe, pfad.slice(`/dokumente/${probe.id}/`.length), query);
+    if (r) return r;
+  }
   if (q.methode !== 'POST' || pfad !== '/dateien') return jsonAntwort(403, { fehler: t('meldungen.paketaktionen.zugang-verboten') });
-  const query = new URLSearchParams(q.pfad.includes('?') ? q.pfad.slice(q.pfad.indexOf('?') + 1) : '');
   if (dateien.length >= AKTION_DATEIEN_MAX)
     return jsonAntwort(413, { fehler: t('meldungen.paketaktionen.zugang-dateien', { max: AKTION_DATEIEN_MAX }) });
   const inhalt = q.body ?? Buffer.alloc(0);
