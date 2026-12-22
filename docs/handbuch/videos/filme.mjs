@@ -37,13 +37,20 @@ const kontoKnopf = (s, name) => s.getByRole('banner').getByRole('button', { name
 /** Das Textfeld der Notizen einer Mappe. */
 const notizfeld = (s) => s.getByRole('region', { name: 'Notizen' }).getByRole('textbox', { name: 'Text' });
 
-/** Oben suchen und die Mappe mit diesem Titel aus der Trefferliste öffnen. */
+/**
+ * Oben suchen und die Mappe mit diesem Titel aus der Trefferliste öffnen. Ein Text muss genau passen, denn der Titel des
+ * Autos steht auch in denen seiner Gutachten und HU-Berichte.
+ */
 async function oeffne(h, suche, titel) {
   const { s, pause, klick, tippe } = h;
   await tippe(suchfeld(s), suche);
   await s.keyboard.press('Enter');
   await pause(1800);
-  await klick(liste(s).getByText(titel).first());
+  await klick(
+    liste(s)
+      .getByText(titel, { exact: typeof titel === 'string' })
+      .first(),
+  );
   await mappe(s).getByRole('tablist').waitFor({ timeout: 30000 });
   await pause(1200);
 }
