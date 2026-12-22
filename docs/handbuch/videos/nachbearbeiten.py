@@ -11,6 +11,9 @@ mindestens LESEN Sekunden lang alles stehen, damit man den Text im Schrittbalken
 
 Das GIF ist eine leichte, stumme Vorschau in 800 Pixeln Breite und anderthalbfacher Geschwindigkeit. Die README zeigt
 sie für „Neue Post ablegen“ (GitHub spielt kein MP4 von fremden Servern ab); so bleibt sie mit jedem Lauf aktuell.
+
+Steht bei einem Video in videos.json `loop`, entsteht daraus ein kurzer, stummer Loop für die Startseite (#1914):
+<zielordner>/seite/loops/<id>.webm und <id>.jpg als Standbild. `loop` nennt die Schritte, die darin vorkommen.
 """
 import json
 import os
@@ -21,6 +24,13 @@ import sys
 WARTEN = 6.0
 BLEIBT = 3.0
 LESEN = 4.5
+
+# Loops für die Startseite: höchstens so lang (Sekunden) und so groß (Bytes); längere Ausschnitte laufen schneller.
+LOOP_DAUER = 8.0
+LOOP_GROESSE = 1_000_000
+# Der Schrittbalken aus hilfe.mjs (48 Punkte bei 125 % Skalierung) fehlt im Loop, und damit die Zeit zum Lesen seines Texts.
+LOOP_BALKEN = 60
+LOOP_VORLAUF = 1.0
 
 ziel = sys.argv[1] if len(sys.argv) > 1 else 'ausgabe'
 roh = os.path.join(ziel, 'roh')
@@ -55,6 +65,35 @@ def neu(t, schnitte):
     return t - weg
 
 
+def loop(mp4, ziel, schritte, zeiten, laenge):
+    """Schneidet die genannten Schritte (ab 1) aus dem fertigen Video zu einem Loop, dazu ein Standbild vom Ende."""
+    teile = []
+    for n in schritte:
+        ende = zeiten[n] if n < len(zeiten) else laenge
+        teile.append((min(zeiten[n - 1] + LOOP_VORLAUF, ende), ende))
+    tempo = max(1.0, sum(b - a for a, b in teile) / LOOP_DAUER)
+    auswahl = '+'.join(f'between(t,{a:.2f},{b:.2f})' for a, b in teile)
+    filter_ = (f"select='{auswahl}',setpts=N/FRAME_RATE/TB/{tempo:.3f},fps=24,"
+               f'crop=iw:ih-{LOOP_BALKEN}:0:{LOOP_BALKEN},scale=1280:-2:flags=lanczos')
+    # Bildschirminhalte sind meist weit unter der Grenze; ist eine Aufnahme unruhiger, wird sie etwas stärker verdichtet.
+    for crf in (32, 38, 44, 50):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp4, '-vf', filter_, '-an', '-c:v', 'libvpx-vp9', '-b:v', '0',
+                        '-crf', str(crf), '-row-mt', '1', '-cpu-used', '2', '-pix_fmt', 'yuv420p', ziel + '.webm'], check=True)
+        if os.path.getsize(ziel + '.webm') <= LOOP_GROESSE:
+            break
+    else:
+        # Die Videos sollen trotzdem fertig werden; auf dem Webspace bleibt dann der bisherige Loop.
+        print(f'::warning title=Loop::{os.path.basename(ziel)} ist größer als {LOOP_GROESSE} Bytes – weniger Schritte in „loop“ (videos.json)')
+        os.remove(ziel + '.webm')
+        return
+    d = dauer(ziel + '.webm')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{max(0, d - 0.5):.2f}', '-i', ziel + '.webm', '-frames:v', '1',
+                    '-q:v', '4', ziel + '.jpg'], check=True)
+    print(f'  Loop aus Schritt {", ".join(map(str, schritte))}: {d:.1f} s, Tempo {tempo:.1f}, {os.path.getsize(ziel + ".webm") // 1000} KB')
+
+
+loops = {v['id']: v['loop'] for v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'videos.json'), encoding='utf-8'))
+         if 'loop' in v}
 zeiten = {}
 for name in sorted(os.listdir(roh)):
     if not name.endswith('.webm'):
@@ -89,6 +128,9 @@ for name in sorted(os.listdir(roh)):
                     'setpts=PTS/1.5,fps=8,scale=800:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];'
                     '[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', os.path.join(aus, vid + '.gif')], check=True)
     zeiten[vid] = {'dauer': round(d), 'schritte': schritte}
+    if vid in loops:
+        os.makedirs(os.path.join(ziel, 'seite', 'loops'), exist_ok=True)
+        loop(mp4, os.path.join(ziel, 'seite', 'loops', vid), loops[vid], schritte, d)
     print(f'{vid}: {dauer(quelle):.0f} s → {d:.0f} s, {len(schnitte)} Wartezeiten gekürzt')
 
 json.dump(zeiten, open(os.path.join(ziel, 'zeiten.json'), 'w'), indent=1)
