@@ -1,33 +1,21 @@
-import {
-  AUTOMATISIERUNG_GRENZEN,
-  aussenKarten,
-  istAufruf,
-  istVerwaist,
-  kontextTyp,
-  REIHENFOLGE,
-  type Kontextdaten,
-} from '../../../../shared/src/automatisierung';
+import { AUTOMATISIERUNG_GRENZEN, aussenKarten, istVerwaist, REIHENFOLGE, type Kontextdaten } from '../../../../shared/src/automatisierung';
 import { automatisierungApi } from '../../api/automatisierung';
 import { Bereich, Fassungen, Feld, Knopf, Schalter } from '../../bausteine';
 import { geheZu, Link, loeseWache } from '../../ort';
 import { t } from '../../sprache';
 import { Speicherleiste } from '../../Speicherleiste';
-import { Symbol } from '../../Symbol';
-import { Ansage } from '../../ziehen';
-import { AufrufAdresse } from '../AutomatisierungAufruf';
 import { Zustellungen } from '../AutomatisierungAussen';
-import { dannKurz, DannEditor } from './dann';
-import { Bereichskasten, KarteHinzu, KartenListe, LaeuftAls, mitgeliefertSperre, Probleme, Vorrat } from './editor-teile';
-import { kurzWennVon, useEditor, type EditorZustand } from './editor-zustand';
-import { passt, vorratMit, vorratName } from './hilfen';
-import { UndListe } from './und';
-import { Verlauf, Wiedergeben } from './verlauf';
-import { WennEditor } from './wenn';
+import { Ablauf } from './ablauf';
+import { LaeuftAls, mitgeliefertSperre, Probleme } from './editor-teile';
+import { useEditor, type EditorZustand } from './editor-zustand';
+import { TestErgebnis, TestFenster, useTesten } from './testen';
+import { Verlauf } from './verlauf';
 import type { AutomatisierungenZustand } from './zustand';
 
 /**
- * Editor einer Automatisierung (#675, #1000; #1279 aus Automatisierungen.tsx gezogen): Kopf mit Schalter, Sprungleiste,
- * Grunddaten, Wenn mit Und, Dann und Sonst; gespeichert dazu Ausprobieren, Verlauf, Zustellungen und Fassungen.
+ * Editor einer Automatisierung (#675, #2310): eine Seite von oben nach unten – Kopf mit Schalter, Name, der Ablauf als
+ * Karten, die sich wie Sätze lesen (Wenn, Und, Dann, Sonst), darunter weitere Angaben und, wenn gespeichert, Verlauf,
+ * Zustellungen und Fassungen. Unten „Testen“ und „Speichern“.
  */
 
 type X = EditorZustand;
@@ -99,24 +87,35 @@ function EditorKopf({ x, z }: { x: X; z: AutomatisierungenZustand }) {
   );
 }
 
-function Grunddaten({ x }: { x: X }) {
-  const { e, setE, klappe, probleme } = x;
+/** Name über dem Ablauf (#2310): er sagt, worum es geht. */
+function Name({ x }: { x: X }) {
+  const { e, setE, probleme } = x;
+  return (
+    <>
+      <Feld beschriftung={t('automatisierung.ui.name')}>
+        <input
+          id="auto-name"
+          value={e.name}
+          maxLength={AUTOMATISIERUNG_GRENZEN.name}
+          onChange={(y) => setE({ ...e, name: y.target.value })}
+          required
+        />
+      </Feld>
+      <Probleme liste={probleme} ort="grunddaten" />
+    </>
+  );
+}
+
+/** Weitere Angaben: Reihenfolge und Beschreibung – selten gebraucht, deshalb unter dem Ablauf. */
+function WeitereAngaben({ x }: { x: X }) {
+  const { e, setE, klappe } = x;
   return (
     <Bereich
       id="grunddaten"
-      titel={t('automatisierung.ui.bereich.grunddaten')}
+      titel={t('automatisierung.ui.bereich.weitere')}
       klappe={klappe('grunddaten')}
-      kurz={[e.name, t('automatisierung.ui.bereich.reihenfolge', { reihenfolge: e.reihenfolge })].filter(Boolean).join(' · ')}>
+      kurz={t('automatisierung.ui.bereich.reihenfolge', { reihenfolge: e.reihenfolge })}>
       <div className="raster">
-        <Feld beschriftung={t('automatisierung.ui.name')}>
-          <input
-            id="auto-name"
-            value={e.name}
-            maxLength={AUTOMATISIERUNG_GRENZEN.name}
-            onChange={(x) => setE({ ...e, name: x.target.value })}
-            required
-          />
-        </Feld>
         <Feld
           beschriftung={
             <>
@@ -129,125 +128,19 @@ function Grunddaten({ x }: { x: X }) {
             min={REIHENFOLGE.min}
             max={REIHENFOLGE.max}
             value={e.reihenfolge}
-            onChange={(x) => setE({ ...e, reihenfolge: Number(x.target.value) })}
+            onChange={(y) => setE({ ...e, reihenfolge: Number(y.target.value) })}
           />
         </Feld>
         <Feld beschriftung={t('automatisierung.ui.beschreibung.feld')} className="breit">
-          <textarea rows={2} value={e.beschreibung} onChange={(x) => setE({ ...e, beschreibung: x.target.value })} />
+          <textarea rows={2} value={e.beschreibung} onChange={(y) => setE({ ...e, beschreibung: y.target.value })} />
         </Feld>
       </div>
-      <Probleme liste={probleme} ort="grunddaten" />
     </Bereich>
   );
 }
 
-/** Wenn mit den Und-Bedingungen (#1000): was die Automatisierung auslöst und wann sie weitermacht. */
-function Wenn({ x, k, z }: { x: X; k: Kontextdaten; z: AutomatisierungenZustand }) {
-  const { e, setE, klappe, probleme, a, typ, vorratOffen, setVorratOffen, ablage, fuegeHinzu } = x;
-  const kurzWenn = kurzWennVon(x, k);
-  return (
-    <Bereich id="wenn" titel={t('automatisierung.ui.wenn')} klappe={klappe('wenn')} kurz={kurzWenn}>
-      <LaeuftAls a={a} k={k} />
-      <div className="zeile">
-        <Knopf groesse="klein" aria-expanded={vorratOffen} onClick={() => setVorratOffen(!vorratOffen)}>
-          {t('automatisierung.ui.vorrat')}
-        </Knopf>
-      </div>
-      {vorratOffen && <Vorrat vorrat={vorratMit(k)} ablage={ablage} fuegeHinzu={fuegeHinzu} passend={(v) => passt(v, typ, k, e.wenn)} />}
-      <Bereichskasten hinweis={t('automatisierung.ui.wenn.hinweis')} ablage={ablage.ablage('wenn')}>
-        <WennEditor w={e.wenn} k={k} setze={(w) => setE({ ...e, wenn: w })} />
-      </Bereichskasten>
-      {/* Aufruf von außen (#679): Adresse und Geheimnis erst an einer gespeicherten Karte. */}
-      {istAufruf(e.wenn) &&
-        (a && istAufruf(a.wenn) ? (
-          <AufrufAdresse a={a} parameter={e.wenn.parameter} nachher={z.laden} />
-        ) : (
-          <p className="leise klein">{t('automatisierung.ui.aufruf.erst-speichern')}</p>
-        ))}
-      <div className="automatisierung-pfeil" aria-hidden="true">
-        <Symbol name="sortiert-ab" />
-      </div>
-      <Bereichskasten
-        titel={t('automatisierung.ui.und')}
-        hinweis={e.und.karten.length ? undefined : t('automatisierung.ui.und.leer')}
-        ablage={ablage.ablage('und')}
-        kopf={
-          e.und.karten.length > 1 && (
-            <Feld beschriftung={t('automatisierung.ui.und.modus')} beschriftungVerbergen>
-              <select value={e.und.modus} onChange={(x) => setE({ ...e, und: { ...e.und, modus: x.target.value as 'alle' | 'eine' } })}>
-                <option value="alle">{t('automatisierung.ui.und.alle')}</option>
-                <option value="eine">{t('automatisierung.ui.und.eine')}</option>
-              </select>
-            </Feld>
-          )
-        }
-        fuss={<KarteHinzu vorrat={vorratMit(k)} bereich="und" fuegeHinzu={fuegeHinzu} passend={(v) => passt(v, typ, k, e.wenn)} />}>
-        <UndListe karten={e.und.karten} typ={typ} k={k} setze={(karten) => setE({ ...e, und: { ...e.und, karten } })} />
-      </Bereichskasten>
-      <Probleme liste={probleme} ort="wenn" />
-    </Bereich>
-  );
-}
-
-/** Dann und Sonst (#677): Sonst läuft, wenn Und nicht zutrifft. */
-function Dann({ x, k }: { x: X; k: Kontextdaten }) {
-  const { e, setE, klappe, probleme, a, typ, ablage, fuegeHinzu, offenKarte, setOffenKarte } = x;
-  return (
-    <Bereich
-      id="dann"
-      titel={t('automatisierung.ui.dann')}
-      klappe={klappe('dann')}
-      kurz={[
-        e.dann.length ? e.dann.map((x) => vorratName({ bereich: 'dann', art: x.art })).join(' · ') : t('automatisierung.ui.dann.leer'),
-        ...(e.sonst.length
-          ? [
-              t('automatisierung.ui.sonst.kurz', {
-                karten: e.sonst.map((x) => vorratName({ bereich: 'dann', art: x.art })).join(' · '),
-              }),
-            ]
-          : []),
-      ].join('; ')}>
-      {(['dann', 'sonst'] as const).map((zweig) => (
-        <Bereichskasten
-          key={zweig}
-          titel={zweig === 'sonst' ? t('automatisierung.ui.sonst') : undefined}
-          hinweis={
-            e[zweig].length
-              ? zweig === 'sonst'
-                ? t('automatisierung.ui.sonst.hinweis')
-                : undefined
-              : t.frei(`automatisierung.ui.${zweig}.leer`)
-          }
-          ablage={ablage.ablage(zweig)}
-          fuss={<KarteHinzu vorrat={vorratMit(k)} bereich={zweig} fuegeHinzu={fuegeHinzu} passend={(v) => passt(v, typ, k, e.wenn)} />}>
-          <KartenListe
-            zweig={zweig}
-            karten={e[zweig]}
-            setze={(x) => setE((alt) => ({ ...alt, [zweig]: x }))}
-            offen={offenKarte}
-            setOffen={setOffenKarte}
-            editor={(karte, setze) => (
-              <DannEditor
-                karte={karte}
-                typ={typ}
-                wenn={e.wenn}
-                k={k}
-                a={a}
-                eigenesPaket={a?.herkunft === 'paket' ? (a.paketId ?? null) : undefined}
-                setze={setze}
-              />
-            )}
-            kurz={(karte) => dannKurz(karte, typ, k)}
-          />
-        </Bereichskasten>
-      ))}
-      <Probleme liste={probleme} ort="dann" />
-    </Bereich>
-  );
-}
-
-/** Speicherleiste mit Löschen – mitgelieferte (#1174) statt Löschen mit Erklärung. */
-function Leiste({ x, k }: { x: X; k: Kontextdaten }) {
+/** Speicherleiste mit „Testen“ und Löschen – mitgelieferte (#1174) statt Löschen mit Erklärung. */
+function Leiste({ x, k, testen }: { x: X; k: Kontextdaten; testen: () => void }) {
   const { a, ent, sendet, probleme, meldung, aktion } = x;
   return (
     <Speicherleiste
@@ -257,6 +150,13 @@ function Leiste({ x, k }: { x: X; k: Kontextdaten }) {
       ungueltig={probleme.length > 0}
       formular="auto-formular"
       meldung={meldung?.art === 'schlecht' ? meldung : undefined}
+      weitere={
+        <Knopf
+          gesperrt={a ? false : { titel: t('automatisierung.ui.testen'), grund: t('automatisierung.ui.testen.erst-speichern') }}
+          onClick={testen}>
+          {t('automatisierung.ui.testen')}
+        </Knopf>
+      }
       loeschen={
         a
           ? {
@@ -285,7 +185,8 @@ function Leiste({ x, k }: { x: X; k: Kontextdaten }) {
 
 export function AutomatisierungEditor({ z, id }: { z: AutomatisierungenZustand; id: string }) {
   const x = useEditor(z, id);
-  const { k, neu, a, b, hatFehler, meldung, ansage, speichern, ent, klappe } = x;
+  const { k, neu, a, b, hatFehler, meldung, speichern, ent, klappe, probleme } = x;
+  const test = useTesten(x, () => void z.laden());
   if (!k)
     return z.fehler ? (
       <div className="hinweis schlecht">
@@ -303,13 +204,11 @@ export function AutomatisierungEditor({ z, id }: { z: AutomatisierungenZustand; 
   return (
     <div className="editorform automatisierung">
       <EditorKopf x={x} z={z} />
-      {b.leiste(hatFehler, t('automatisierung.ui.bereiche'))}
       {meldung && (
         <div className={`hinweis ${meldung.art}`}>
           <p>{meldung.text}</p>
         </div>
       )}
-      <Ansage text={ansage} />
       <form
         id="auto-formular"
         className="editorform"
@@ -318,19 +217,23 @@ export function AutomatisierungEditor({ z, id }: { z: AutomatisierungenZustand; 
           void speichern();
         }}
         onKeyDown={ent.tasten}>
-        <Grunddaten x={x} />
-        <Wenn x={x} k={k} z={z} />
-        <Dann x={x} k={k} />
+        <Name x={x} />
+        <LaeuftAls a={a} k={k} />
+        <TestErgebnis test={test} />
+        <Ablauf x={x} k={k} z={z} test={test} />
+        {!x.e.dann.length && <Probleme liste={probleme} ort="dann" />}
+        {b.leiste(hatFehler, t('automatisierung.ui.bereiche'))}
+        <WeitereAngaben x={x} />
       </form>
       {a && (
         <>
-          <Wiedergeben a={a} typ={kontextTyp(a.wenn, k.typen)} nachher={() => void z.laden()} klappe={klappe('ausprobieren')} />
           <Verlauf a={a} k={k} d={x.d.typ} klappe={klappe('verlauf')} />
           {aussenKarten(a).length > 0 && <Zustellungen a={a} klappe={klappe('zustellungen')} />}
           <Fassungen art="automatisierung" eintrag={a.id} stand={a.version} nachher={() => z.laden()} klappe={klappe('fassungen')} />
         </>
       )}
-      <Leiste x={x} k={k} />
+      <Leiste x={x} k={k} testen={() => test.oeffne()} />
+      <TestFenster x={x} k={k} test={test} />
     </div>
   );
 }

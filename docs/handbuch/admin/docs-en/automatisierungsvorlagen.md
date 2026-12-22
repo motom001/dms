@@ -18,15 +18,15 @@ You find them under **Workbench → Build the library → Automation templates**
 
 ## List and editor {#liste-und-editor}
 
-The middle lists all templates with **on/off**, origin as a chip (**Ablago** or the package's name; your own without a chip), a short form (“On the chosen date → To do for the chosen person”) and the number of **open runs**. On the right you set:
+The middle lists all templates with **on/off**, origin as a chip (**Ablago** or the package's name; your own without a chip), a short form (“On the chosen date → To do for the chosen person”) and the number of **open runs**. On the right, the template reads like an [automation](automatisierungen.md) as **sentences made of cards**: under **When** “Someone applies the template to a folder of the type *Contract*. It runs *in 14 days (can be changed)* and asks for: *Date, Text*.”, under **Then** one sentence per card. Clicking a highlighted value opens its choice; moving, duplicating and deleting are in the card’s **…** menu. You can set:
 
 | Field | Meaning |
 |---|---|
-| **Name**, **Order**, **Description** | how it appears in the “Folder” menu; a lower number is higher up (1–99) |
+| **Name** (at the top), **Order** and **Description** (under **More details**) | how it appears in the “Folder” menu; a lower number is higher up (1–99) |
 | **In the “Folder” menu for** | folder types where it is offered – chosen as in a link field: type, click a hit, take it out again with **Remove**. None chosen: all |
 | **When** | **Straight away**, **On the chosen date** or **In** – number and unit (days, weeks, months) always follow directly. While “In” isn’t chosen they are pale; clicking into them chooses “In” |
 | **Asks when applied** | **Recipient**, **Date** and **Text** – exactly what the small dialog on the folder shows. **Date** is always on with “On the chosen date”, off with “Straight away” and your choice with “In” (see [Suggest a date](#datum-vorschlagen)); the reason is shown below the ticks |
-| **Then** | one or more **Task / notification** cards: for the chosen person, whoever applies the template, whoever created the folder or the person in a field of the folder (only with fixed folder types) |
+| **Then** | one or more **Task** or **Notification** cards from **Add a card**: for the chosen person, whoever applies the template, whoever created the folder or the person in a field of the folder (only with fixed folder types) |
 
 ### Suggest a date: “Remind me in 14 days” { #datum-vorschlagen }
 
@@ -53,7 +53,7 @@ The **switch** at the top of the editor (off) takes the template out of the “F
 
 Below:
 
-- **Try it out:** choose a folder and click **Try it out**. You can choose folders of all types the template applies to – without chosen folder types, all your own types, those from packages and Post. **The same small dialog as on the folder** opens – with exactly the template’s questions, the same pre-filled values (e.g. the suggested date), the same labels and order –, marked at the top with **“Trial – nothing is created.”** After confirming, Ablago shows what the recipients would see: per recipient the task (due when) or the notification with folder and text, and who would not be allowed to see the folder or all of it; under **Summary** the same lines in brief. Ablago tries it with your rights as the person. Then **Again** or **Adjust template**. Nothing is created.
+- **Try it out** (**Test** in the bar at the bottom jumps here): choose a folder and click **Try it out**. You can choose folders of all types the template applies to – without chosen folder types, all your own types, those from packages and Post. **The same small dialog as on the folder** opens – with exactly the template’s questions, the same pre-filled values (e.g. the suggested date), the same labels and order –, marked at the top with **“Trial – nothing is created.”** After confirming, Ablago shows what the recipients would see: per recipient the task (due when) or the notification with folder and text, and who would not be allowed to see the folder or all of it; under **Summary** the same lines in brief. Ablago tries it with your rights as the person. Then **Again** or **Adjust template**. Nothing is created.
 
   ![Try it out: “Remind me in 14 days” on the electricity contract – the task as the recipient would see it, due in 14 days](bilder/werkbank-automatisierungsvorlage-probe.png)
 

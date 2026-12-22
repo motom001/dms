@@ -4,15 +4,17 @@ Mit einer **Automatisierung** erledigt Ablago etwas von selbst: **Wenn** etwas p
 
 ![Werkbank → Automatisierungen: Liste und Editor](bilder/werkbank-automatisierungen.png)
 
-Links stehen alle Automatisierungen, je in höchstens zwei Zeilen: oben der Zustand als kleines Zeichen, der Name und das Paket, aus dem sie kommt, darunter leise die Kurzform („Wenn Vertrag: Kündigung bis in 30 Tagen → Aufgabe an Verantwortlich“) – mehr dazu unter [Die Liste](#liste). Rechts ist eine Automatisierung wie ein [Mappentyp](mappentypen.md#aufbau-des-editors) gegliedert: oben die **Sprungleiste** mit **Alle aufklappen / Alle zuklappen**, darunter die Bereiche **Grunddaten** (Name, Reihenfolge, Beschreibung) **→ Wenn** (mit den Und-Bedingungen) **→ Dann** (mit Sonst) **→ Ausprobieren → Verlauf → Fassungen**; die letzten drei gibt es erst nach dem Anlegen. Eingeklappt zeigt jeder Bereich eine Kurzinfo, etwa den Auslöser oder die Dann- und Sonst-Karten; was du aufklappst, merkt sich dein Gerät je Automatisierung. **Automatisierung speichern** unten speichert Grunddaten, Wenn, Dann und Sonst auf einmal. Was nicht passt, steht im Bereich, zu dem es gehört; bei einer gespeicherten Automatisierung ist der Bereich zusätzlich rot markiert, und ein Fehler beim Speichern klappt ihn auf. **An/aus**, **Kopieren**, **Ausprobieren** und **Wiederherstellen** wirken sofort.
+Links stehen alle Automatisierungen, je in höchstens zwei Zeilen: oben der Zustand als kleines Zeichen, der Name und das Paket, aus dem sie kommt, darunter leise die Kurzform („Wenn Vertrag: Kündigung bis in 30 Tagen → Aufgabe an Verantwortlich“) – mehr dazu unter [Die Liste](#liste). Rechts steht die Automatisierung auf **einer Seite von oben nach unten**: der Name, dann **Wenn**, **Und**, **Dann** und **Sonst**, unten **Testen** und **Automatisierung speichern**. Darunter folgen zugeklappt **Weitere Angaben** (Reihenfolge, Beschreibung), **Zustellungen**, **Verlauf** und **Fassungen**; die letzten gibt es erst nach dem Anlegen. **An/aus**, **Kopieren** und **Wiederherstellen** wirken sofort, alles andere erst mit dem Speichern.
 
-In *Wenn* und *Dann* baust du die Automatisierung aus Karten zusammen – vier Kästen untereinander, verbunden mit Pfeilen:
+Jede Karte **liest sich wie ein Satz**: „Gib *Petra Beispiel* die *Aufgabe* *„Prüfen: {Titel der Mappe}“*, *fällig in 7 Tagen*.“ Die hervorgehobenen Werte kannst du anklicken; direkt daran öffnet sich eine kleine Auswahl. **Esc** oder ein Klick daneben schließt sie. Was noch fehlt, steht als gelbe Frage im Satz (*wem?*, *welcher Text?*) – solange das so ist, lässt sich die Automatisierung nicht speichern. Unter der Wenn-Karte steht bei **Gibt weiter**, welche Werte die Karten danach verwenden können, etwa den Titel der Mappe oder ihre Felder.
+
+Es gibt vier Bereiche:
 
 | Bereich | Was hinein gehört |
 |---|---|
 | **Wenn** | genau eine Karte: ein Ereignis (Mappe angelegt, gespeichert – auf Wunsch nur bei bestimmten Feldern und **auch beim Anlegen** –, Notiz, Dokument hochgeladen, Favorit geändert, Kontosperre …), **Datum erreicht**, **Zeitplan**, **[Aufruf von außen](#aufruf-von-aussen)**, eine [Wenn-Karte eines Pakets](#wenn-karten-aus-paketen) oder eine [Werkbank-Karte](#werkbank-karten) (**Fehler gemeldet**, **Protokollmeldung**, **Neue Version verfügbar**) |
-| **Und** | keine, eine oder mehrere Bedingungen: Feldwerte wie bei den [Ansichten](sichten.md), „Mappe ist in Ansicht …“, „Mappe ist Favorit von …“, Gruppen mit „alle“ oder „eine genügt“; jede Bedingung lässt sich mit **nicht** umkehren |
-| **Dann** | eine oder mehrere Karten, der Reihe nach: **Feld ändern**, **Feld in verknüpfter Mappe setzen**, **Aufgabe / Benachrichtigung**, **Auskunftsanfrage melden**, **Tägliche Zusammenfassung senden**, **Favoriten-Änderungen melden**, **Anmeldeschutz melden**, **Paket nach Zeitplan ausführen**, **Sicherung anstoßen**, **Danach keine weiteren Automatisierungen** |
+| **Und** | keine, eine oder mehrere Bedingungen: Feldwerte wie bei den [Ansichten](sichten.md), „Mappe ist in Ansicht …“, „Mappe ist Favorit von …“, Gruppen mit „alle“ oder „eine genügt“; jede Bedingung lässt sich mit **Nur wenn nicht** umkehren |
+| **Dann** | eine oder mehrere Karten, der Reihe nach: **Feld ändern**, **Feld in verknüpfter Mappe setzen**, **Aufgabe**, **Benachrichtigung**, **Auskunftsanfrage melden**, **Tägliche Zusammenfassung senden**, **Favoriten-Änderungen melden**, **Anmeldeschutz melden**, **Paket nach Zeitplan ausführen**, **Sicherung anstoßen**, **Danach keine weiteren Automatisierungen** |
 | **Sonst** | keine oder mehrere Karten wie bei Dann – sie laufen, wenn die Und-Bedingungen **nicht** zutreffen (siehe [Sonst](#sonst)) |
 
 Was man an **einer** Mappe von Hand anstößt – „Aufgabe vergeben“, „Erinnern“, Wiedervorlage –, sind [Automatisierungsvorlagen](automatisierungsvorlagen.md). Sie laufen über denselben Motor, mit den Rechten der Person, die sie anwendet.
@@ -22,14 +24,14 @@ Was man an **einer** Mappe von Hand anstößt – „Aufgabe vergeben“, „Eri
 Petra soll 30 Tage vor Ablauf der Kündigungsfrist eines Vertrags eine Aufgabe bekommen – aber nur, wenn im Vertrag jemand als verantwortlich eingetragen ist.
 
 1. **+ Automatisierung**, Name „Kündigung prüfen“.
-2. **Wenn:** **Datum erreicht**, Mappentyp *Vertrag*, Datumsfeld *Kündigung bis*, **Vorlauf** 30 *Tage*, Uhrzeit 07:00.
-3. **Und:** **+ Karte → Feld-Bedingung**, Feld *Verantwortlich* „ist nicht leer“.
-4. **Dann:** **+ Karte → Aufgabe / Benachrichtigung**, Als *Aufgabe*, Empfänger *Person im Feld „Verantwortlich“*, Text `Bitte {titel} prüfen – kündbar bis {kuendigung_bis}.`
+2. **Wenn:** **Anderen Auslöser wählen → Datum erreicht**, dann im Satz, Mappentyp *Vertrag*, Datumsfeld *Kündigung bis*, **Vorlauf** 30 *Tage*, Uhrzeit 07:00.
+3. **Und:** **Karte hinzufügen → Feld-Bedingung**, Feld *Verantwortlich* „ist nicht leer“.
+4. **Dann:** **Karte hinzufügen → Aufgabe**, *wem?* *Person im Feld „Verantwortlich“*, Text `Bitte {titel} prüfen – kündbar bis {kuendigung_bis}.`
 5. **Speichern**. Der Schalter oben neben dem Namen steht bei einer neuen Automatisierung auf **an** – mit dem Speichern ist sie eingeschaltet. Soll sie noch nicht arbeiten, stell ihn vorher auf **aus**.
 
-![Aufgeklappte Dann-Karte mit Empfänger und Platzhaltern](bilder/werkbank-automatisierung-karte.png)
+![Text einer Dann-Karte ändern: Eingabe und Platzhalter direkt am Satz](bilder/werkbank-automatisierung-karte.png)
 
-Eine Karte klappst du mit einem Klick auf ihren Namen **auf** (Einstellungen) und wieder **zu** (Kurzzeile wie „Aufgabe → Person im Feld „Verantwortlich““). Unter dem Text stehen die **Platzhalter**, die zur Wenn-Karte passen, mit verständlichem Namen: unter **Allgemein** Titel der Mappe, Mappentyp, Heute, Name der Automatisierung und beim Datum das erreichte Datum und die Tage bis dahin, darunter unter dem Namen des Mappentyps seine Felder. Fährst du mit der Maus darüber, steht der technische Platzhalter da (`{titel}`, `{kuendigung}` …). Ein Klick setzt ihn an der **Schreibmarke** ein – im Feld, in dem du zuletzt geschrieben hast. So geht es überall, wo Platzhalter erlaubt sind: Titel-Vorlage und *Zusammengesetzt* im Mappentyp, Karten der Automatisierungen und [Automatisierungsvorlagen](automatisierungsvorlagen.md).
+Klickst du auf den **Text** im Satz, öffnet sich darunter die Eingabe. Unter ihr stehen die **Platzhalter**, die zur Wenn-Karte passen, mit verständlichem Namen: unter **Allgemein** Titel der Mappe, Mappentyp, Heute, Name der Automatisierung und beim Datum das erreichte Datum und die Tage bis dahin, darunter unter dem Namen des Mappentyps seine Felder. Fährst du mit der Maus darüber, steht der technische Platzhalter da (`{titel}`, `{kuendigung}` …). Ein Klick setzt ihn an der **Schreibmarke** ein – im Feld, in dem du zuletzt geschrieben hast. So geht es überall, wo Platzhalter erlaubt sind: Titel-Vorlage und *Zusammengesetzt* im Mappentyp, Karten der Automatisierungen und [Automatisierungsvorlagen](automatisierungsvorlagen.md).
 
 ## Beispiel: neue Dokumente an die Verwaltung melden
 
@@ -37,7 +39,7 @@ Die Verwaltung soll erfahren, wenn irgendwo ein Dokument dazukommt – gebündel
 
 1. **+ Automatisierung**, Name „Neue Dokumente melden“.
 2. **Wenn:** **Dokument hochgeladen**. Ohne Mappentyp gilt sie für alle; mit einem Mappentyp (z. B. *Rechnung*) oder einer Feld-Bedingung unter **Und** grenzt du sie ein.
-3. **Dann:** **+ Karte → Aufgabe / Benachrichtigung**, Als *Benachrichtigung*, Empfänger eine eigene Rolle wie *Verwaltung*, Text `Neues Dokument an {titel}.`
+3. **Dann:** **Karte hinzufügen → Benachrichtigung**, *wem?* eine eigene Rolle wie *Verwaltung*, Text `Neues Dokument an {titel}.`
 4. **Speichern**.
 
 Ablago selbst bringt keine fertigen Automatisierungen mehr mit: Fachliche Automatisierungen kommen aus [Paketen](#aus-paketen), alles andere baust du wie in diesen Beispielen.
@@ -85,13 +87,23 @@ Die Karte **Zeitplan** löst an den gewählten **Wochentagen** zur gewählten **
 - **Uhrzeit aus Mein Konto:** Mit diesem Haken gelten Uhrzeit, Wochentage und Feiertage, die jemand unter Mein Konto für die Tägliche Zusammenfassung gewählt hat; wer nichts gewählt hat, bekommt die Uhrzeit der Karte und Montag bis Freitag.
 - War Ablago zur Uhrzeit aus, läuft die Automatisierung noch am selben Tag nach – an Folgetagen nicht. Auch mit mehreren Servern läuft jeder Tag (je Person) genau einmal.
 
-## Karten hinzufügen, umsortieren, entfernen
+## Karten hinzufügen, umsortieren, entfernen { #karten-hinzufugen-umsortieren-entfernen }
 
-- **Mit der Maus oder am Handy:** **Kartenvorrat** (oben im Bereich *Wenn*) aufklappen, nach einer Karte suchen und sie in ihren Bereich **ziehen** (am Handy lange drücken) – oder einfach anklicken.
-- **Mit der Tastatur:** in jedem Bereich **+ Karte** – Auswahl öffnen, Karte wählen. Dann-Karten sortierst du über ihren Griff `⠿` mit **Alt+↑/↓** um, per Maus durch Ziehen.
-- **Entfernen** steht an jeder Karte.
+**Karte hinzufügen** öffnet den **Katalog**: ein großes Fenster mit Suche, Gruppen (etwa *In Ablago*, *Nach außen*, *Sammelmeldungen*, *Pakete*) und Vorschlägen. Er zeigt nur, was zum Auslöser passt – **Feld ändern** etwa nur, wenn die Wenn-Karte einen Mappentyp hat. Ein Klick legt die Karte ans Ende des Bereichs.
 
-Der Vorrat zeigt nur, was zur Wenn-Karte passt: **Feld ändern** etwa nur, wenn die Wenn-Karte einen Mappentyp hat.
+![Katalog hinter „Karte hinzufügen“ mit Suche, Gruppen und Vorschlägen](bilder/werkbank-automatisierung-katalog.png)
+
+Alles Weitere steht im Menü **…** an der Karte – so geht es auch ohne Maus, mit Tastatur und Screenreader:
+
+| Eintrag | Was er tut |
+|---|---|
+| **Nach oben**, **Nach unten** | verschiebt die Karte im Bereich |
+| **In „Sonst“ verschieben** (bzw. „Dann“) | wechselt den Zweig; bei einer Bedingung in eine Gruppe oder wieder heraus |
+| **Duplizieren** | legt eine Kopie direkt darunter |
+| **Ab hier testen** | startet den [Test](#ausprobieren-verlauf-und-anderungsverlauf) bei dieser Karte |
+| **Löschen** | nimmt die Karte heraus; bis zum Speichern holst du sie mit **Änderungen verwerfen** zurück |
+
+**Ziehen** geht auch: Fahr mit der Maus über die Karte und zieh sie am Griff links, auch von *Dann* nach *Sonst* oder in eine Gruppe. Am Handy ziehst du am selben Griff.
 
 ## Was die Dann-Karten tun
 
@@ -126,11 +138,11 @@ Manche Pakete müssen regelmäßig rechnen, weil sich ihr Ergebnis nur durch das
 - **Nur das eigene Paket:** Eine mitgelieferte Automatisierung ruft immer nur das Paket auf, das sie mitbringt – das Feld *Paket* ist dort fest. In einer selbst angelegten Automatisierung stehen nur Pakete zur Wahl, die Zeitpläne annehmen.
 - **Paket entfernt:** Die Karte läuft dann ins Leere. Die Automatisierung bleibt an und zeigt „Paket … ist nicht installiert“; im Verlauf steht der Lauf als *übersprungen* – kein Fehler, kein Hinweis auf fehlgeschlagene Läufe.
 - Jeden Lauf siehst du im **Verlauf** der Automatisierung; das Paket bekommt ihn wie jedes andere Ereignis (mit Wiederholung, falls es gerade nicht erreichbar ist).
-- **Karten aus Paketen**: Ein Paket mit Code kann eigene Karten anbieten. Sie stehen im Vorrat als „*Paket*: *Name*“ (z. B. „Compliance: Monatsbericht ablegen“), mit einem Hilfetext und Feldern, die du ausfüllst (Text, Zahl, Ja/Nein). Sie laufen wie diese Karte nur nach Zeitplan; das Paket bekommt die Aufgabe und deine Werte – mit seinen bestätigten Rechten, nicht mehr.
+- **Karten aus Paketen**: Ein Paket mit Code kann eigene Karten anbieten. Sie stehen im Katalog unter *Pakete* als „*Paket*: *Name*“ (z. B. „Compliance: Monatsbericht ablegen“), mit einem Hilfetext und Feldern, die du ausfüllst (Text, Zahl, Ja/Nein). Sie laufen wie diese Karte nur nach Zeitplan; das Paket bekommt die Aufgabe und deine Werte – mit seinen bestätigten Rechten, nicht mehr.
 
 ## Sonst { #sonst }
 
-Unter **Dann** steht, was passiert, wenn die Und-Bedingungen zutreffen. Unter **Sonst** kannst du Karten für den anderen Fall ablegen – dieselben Karten wie bei Dann, per Ziehen aus dem Vorrat oder mit **+ Karte**. Ohne Und-Bedingungen trifft immer alles zu; Sonst läuft dann nie.
+Unter **Dann** steht, was passiert, wenn die Und-Bedingungen zutreffen. Unter **Sonst** kannst du Karten für den anderen Fall ablegen – dieselben Karten wie bei Dann, mit **Karte hinzufügen**, durch Ziehen aus *Dann* oder über **… → In „Sonst“ verschieben**. Ohne Und-Bedingungen trifft immer alles zu; Sonst läuft dann nie.
 
 *Beispiel:* Wenn ein Vertrag gespeichert wird, **und** *Verantwortlich* ist gesetzt, **dann** Feld *Status* auf „geprüft“ – **sonst** Aufgabe an die Rolle *Verwaltung*: „Bitte {titel} eine verantwortliche Person geben.“
 
@@ -140,7 +152,7 @@ Unter **Dann** steht, was passiert, wenn die Und-Bedingungen zutreffen. Unter **
 
 ## Werkbank-Karten { #werkbank-karten }
 
-Manches betrifft nicht eine Mappe, sondern den **Betrieb** von Ablago. Dafür gibt es drei Wenn-Karten (im Vorrat unter *Betrieb*) und eine Dann-Karte. Diese Karten haben **keine Mappe**: Als Bedingung geht nur ein Merkmal der Ablage, und eine **Aufgabe / Benachrichtigung** geht an Personen oder Rollen – sie hängt an der Benutzer-Mappe des Empfängers.
+Manches betrifft nicht eine Mappe, sondern den **Betrieb** von Ablago. Dafür gibt es drei Wenn-Karten (im Katalog unter *Betrieb*) und eine Dann-Karte. Diese Karten haben **keine Mappe**: Als Bedingung geht nur ein Merkmal der Ablage, und eine **Aufgabe** oder **Benachrichtigung** geht an Personen oder Rollen – sie hängt an der Benutzer-Mappe des Empfängers.
 
 Einrichten darf eine Werkbank-Karte nur, wer den passenden Bereich selbst verwalten darf: *Fehler gemeldet* den Bereich *Gemeldete Fehler*, *Protokollmeldung* das *Protokoll*, *Neue Version verfügbar* den *Systemzustand* und *Sicherung anstoßen* die *Sicherung*. Das gilt auch beim Bearbeiten: Wer den Bereich nicht verwaltet, kann bei einer bestehenden Automatisierung mit Werkbank-Karte Name, an/aus und die Dann- und Sonst-Karten ändern, aber nicht die Wenn-Karte (weder die Art noch Stufe, Modul oder Text) – und auch keine [Fassung](fassungen.md) wiederherstellen, die sie ändert. Pakete bringen diese Karten nicht mit.
 
@@ -350,11 +362,11 @@ Im Bereich **Zustellungen** der Automatisierung stehen die letzten Aufrufe und M
 
 Gibt es mehrere Automatisierungen für denselben Auslöser, laufen sie nach ihrer **Reihenfolge** (1–99, kleinere zuerst; eigene beginnen bei 50). Im Editor steht dann „läuft als 2. von 3 beim selben Auslöser“. In der Liste zeigt **Nach Auslöser** alle Automatisierungen eines Ereignisses zusammen; dort sortierst du sie per Ziehen oder mit **Alt+↑/↓** am Griff um, die Nummern passen sich an.
 
-## Ausprobieren, Verlauf und Änderungsverlauf
+## Testen, Verlauf und Änderungsverlauf { #ausprobieren-verlauf-und-anderungsverlauf }
 
 ![Verlauf mit den Schritten eines Laufs](bilder/werkbank-automatisierung-verlauf.png)
 
-- **Ausprobieren:** Mappe wählen und **Ausführen** – als wäre das Ereignis eingetreten. Die Mappe wählst du wie in einem Verweisfeld: Tippe einen Teil des Titels und klicke auf einen Treffer. Angeboten werden nur Mappen vom Mappentyp der Wenn-Karte, die das Konto „Automatisierung“ sehen darf – mit allen anderen könnte die Automatisierung ohnehin nicht laufen. Mit **Probelauf** zeigt Ablago nur, was passieren würde („Würde Aufgabe an 1 Person senden: …“), und ändert nichts. Bei [Werkbank-Karten](#werkbank-karten) gibt es keine Mappe zu wählen – Ablago probiert es mit einer Beispielmeldung, beim [Aufruf von außen](#aufruf-von-aussen) mit „Beispielwert“ für jeden Parameter.
+- **Testen** (unten neben **Automatisierung speichern**): Mappe wählen und **Test starten** – als wäre das Ereignis eingetreten. Mit **Ab hier testen** im Menü **…** einer Dann- oder Sonst-Karte beginnt der Test erst dort; die Karten davor und die Bedingungen lässt er aus. Das Ergebnis steht danach **an jeder Karte** („Würde Aufgabe an 1 Person senden: …“), bis du es ausblendest oder etwas änderst. Die Mappe wählst du wie in einem Verweisfeld: Tippe einen Teil des Titels und klicke auf einen Treffer. Angeboten werden nur Mappen vom Mappentyp der Wenn-Karte, die das Konto „Automatisierung“ sehen darf – mit allen anderen könnte die Automatisierung ohnehin nicht laufen. Mit **Probelauf** ändert Ablago nichts. Hast du **ungespeicherte Änderungen**, nimmt der Test sie mit und bleibt immer ein Probelauf. Bei [Werkbank-Karten](#werkbank-karten) gibt es keine Mappe zu wählen – Ablago probiert es mit einer Beispielmeldung, beim [Aufruf von außen](#aufruf-von-aussen) mit „Beispielwert“ für jeden Parameter.
 - **Verlauf:** sieht aus wie die Historie einer Mappe: je Lauf eine Zeile mit Datum und Uhrzeit, dem Auslöser (z. B. „Mappe angelegt“, „Probelauf“, „Wiederholung“), einer Zusammenfassung, dem Ergebnis (*abgeschlossen*, *trifft nicht zu*, *übersprungen*, *fehlgeschlagen*) und der Zahl der Karten. Aufgeklappt zeigt eine Tabelle **Karte · Ergebnis · Einzelheiten**, was jede Karte getan hat; ist etwas schiefgegangen, steht der Grund bei der Karte, die gescheitert ist. Mit **Alle Einträge aufklappen** / **Alle Einträge zuklappen** siehst du alles auf einmal. Läuft die Automatisierung gerade, während der Editor offen ist, ist dieser Lauf aufgeklappt und die Karten werden **live** abgehakt; Karten, die noch nicht dran waren, stehen auf „wartet“.
 - **Fehlgeschlagene Läufe** bleiben stehen. Über der Liste der Automatisierungen steht dann zum Beispiel „1 Lauf ist fehlgeschlagen: Neue Benutzer melden, 04.11.26, 04:48“; bei mehreren Läufen zeigt **Anzeigen** nur die betroffenen Automatisierungen. **Alle wiederholen** führt sie noch einmal aus, **Nicht wiederholen** nimmt sie aus dem Hinweis – im Verlauf bleiben sie als „fehlgeschlagen – nicht wiederholt (wer, wann)“ stehen, gelöscht wird nichts. Dieselbe Wahl hast du je Lauf im aufgeklappten Verlauf. **Probeläufe** zählen nicht mit; ihr Ergebnis steht nur im Verlauf. Die [Übersicht der Werkbank](uebersicht.md) meldet fehlgeschlagene Läufe ebenfalls.
 - **Fassungen**: jede gespeicherte Fassung mit Zeit, wer und was sich geändert hat („Dann: ‚Aufgabe an Markus‘ hinzugefügt“); die neueste ist mit **Aktuell** gekennzeichnet. Zwei Fassungen lassen sich vergleichen, eine frühere **wiederherstellen** – nach einer Rückfrage, die sagt, was sich ändert, wird daraus eine neue Fassung; der jetzige Stand bleibt erhalten. Passt die frühere Fassung nicht mehr (z. B. ein Feld fehlt), sagt Ablago das wie beim Speichern und stellt sie nicht wieder her. Wie das für alle Einstellungen der Werkbank gilt: [Fassungen](fassungen.md).
@@ -402,6 +414,6 @@ Ablago selbst bringt keine fertigen Automatisierungen mit. Die Erinnerung an die
 
 ![Editor in dunkler Darstellung](bilder/werkbank-automatisierung-dunkel.png)
 
-Am Handy steht erst die Liste, nach dem Antippen der Editor – oben die Sprungleiste, darunter die Bereiche zugeklappt wie beim Mappentyp; Karten fügst du dort am einfachsten mit **+ Karte** hinzu.
+Am Handy steht erst die Liste, nach dem Antippen der Editor. Ein Wert im Satz öffnet sich dort als Blatt am unteren Rand; Karten verschiebst du am einfachsten über **…**.
 
 ![Automatisierung am Handy](bilder/werkbank-automatisierung-handy.png){ width="320" }

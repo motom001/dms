@@ -145,15 +145,19 @@ rauchtest(
     await dialog.waitFor({ state: 'detached' });
     const [j, m, t] = inTagen(20).split('-');
     await s.getByRole('region', { name: 'Mappe' }).getByText(`${t}.${m}.${j}`).first().waitFor();
-    // Werkbank: Haken „Datum“ frei wählbar und an, Kurzform „(änderbar)“, Ausprobieren vorbelegt.
+    // Werkbank: Haken „Datum“ frei wählbar und an, Kurzform „(änderbar)“ im Satz, Ausprobieren vorbelegt.
     await verwalten(s);
     await s.goto(BASIS + `/werkbank/ablaufvorlagen/${encodeURIComponent(vorlage.kennung)}`);
     const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+    // Seit #2310 stehen Zeitpunkt und Fragen im Satz der Wenn-Karte.
+    const wenn = bearbeitung.getByRole('group', { name: 'Wenn', exact: true });
+    await wenn.getByRole('button', { name: 'in 14 Tagen (änderbar)', exact: true }).waitFor();
+    await wenn.getByRole('button', { name: 'Datum, Text' }).click();
     const fragen = bearbeitung.getByRole('group', { name: 'Fragt beim Anwenden' });
     const haken = fragen.getByRole('checkbox', { name: 'Datum' });
     await haken.waitFor();
     assert.ok((await haken.isChecked()) && (await haken.isEnabled()), 'bei „In“ frei wählbar und an');
-    await bearbeitung.getByText('Läuft: In 14 Tagen (änderbar).').waitFor();
+    await s.keyboard.press('Escape');
     // Ausprobieren (#1176): derselbe Dialog wie an der Mappe, als Probe, mit demselben Datum.
     const probe = await probeDialog(bearbeitung, vorlage.name);
     assert.equal(await probe.getByLabel('Am').inputValue(), inTagen(14), 'Ausprobieren wie der Dialog vorbelegt');
@@ -162,8 +166,10 @@ rauchtest(
       for (const v of await axePruefen(s, WERKBANK_BEREICHE)) funde.push(`Vorlage in der Werkbank (${schema}): ${v}`);
     }
     // Ohne Haken: fest – die Kurzform ohne „(änderbar)“ (nicht gespeichert).
+    await wenn.getByRole('button', { name: 'Datum, Text' }).click();
     await haken.uncheck();
-    await bearbeitung.getByText('Läuft: In 14 Tagen.').waitFor();
+    await s.keyboard.press('Escape');
+    await wenn.getByRole('button', { name: 'in 14 Tagen', exact: true }).waitFor();
     assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
   },
 );
@@ -232,9 +238,12 @@ rauchtest('Handy: Vorlage und Mappentyp in der Werkbank mit 44-px-Tippflächen (
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
   await s.goto(BASIS + `/werkbank/ablaufvorlagen/${encodeURIComponent(vorlage.kennung)}`);
-  await s.getByRole('group', { name: 'Fragt beim Anwenden' }).waitFor();
+  await s.getByRole('button', { name: 'Datum, Text' }).waitFor();
   await s.waitForLoadState('networkidle');
   for (const v of await tippflaechenPruefen(s, WERKBANK_BEREICHE)) funde.push(`Vorlage: ${v}`);
+  await s.getByRole('button', { name: 'Datum, Text' }).click();
+  await s.getByRole('group', { name: 'Fragt beim Anwenden' }).waitFor();
+  for (const v of await tippflaechenPruefen(s, ['.spalte.mappe [role="dialog"]'])) funde.push(`Vorlage, Fragen: ${v}`);
   await s.goto(BASIS + `/werkbank/typen/${vertragsart.id}`);
   await s.locator('[data-sprungleiste]').getByRole('button', { name: 'Grunddaten' }).click();
   await s.getByRole('checkbox', { name: 'In der allgemeinen Suche zeigen' }).waitFor();

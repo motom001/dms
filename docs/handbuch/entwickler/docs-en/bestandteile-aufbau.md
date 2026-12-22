@@ -54,6 +54,7 @@ Vite bundles the web interface libraries into one file at build time; they are n
 
 | Package | Purpose | Licence | Brings along |
 | --- | --- | --- | ---: |
+| `@basis-app/rules` | Shared rules of the app family from basis-app: add, move and duplicate the cards of a flow, split sentences into text and values (#2310). | Apache-2.0 | 0 |
 | `@basis-app/ui` | Shared building blocks of the app family from basis-app, first the large window for flows with steps. | Apache-2.0 | 0 |
 | `libphonenumber-js` | Reading phone numbers and showing them uniformly: length of area codes per country (only the small “min” data, #1609). | MIT | 0 |
 | `qrcode` | QR codes, e.g. for two-factor sign-in and the emergency sheet. | MIT | 28 |
@@ -126,7 +127,7 @@ These packages are only needed by whoever builds or checks Ablago (`devDependenc
 
 <!-- mitgebracht:anfang -->
 
-Together 231 packages that are installed only for development and test.
+Together 232 packages that are installed only for development and test.
 
 <!-- mitgebracht:ende -->
 

@@ -289,7 +289,7 @@ code:
 
 ### Own cards for automations (`code.karten`) { #eigene-karten }
 
-Since 0.287.0 (#680). A package with code can offer its own **then cards**. They appear in the card store of the automations as "*package*: *name*" – with help and fields the admin fills in:
+Since 0.287.0 (#680). A package with code can offer its own **then cards**. They appear in the catalogue of the automations as "*package*: *name*" – with help and fields the admin fills in:
 
 ```yaml
 code:

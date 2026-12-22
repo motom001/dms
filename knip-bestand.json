@@ -1626,7 +1626,6 @@
     ],
     "types": [
       "GeheimEingabe",
-      "PaketAktion",
       "ZahlVorschlag"
     ]
   },

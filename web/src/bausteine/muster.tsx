@@ -25,6 +25,7 @@ import { AuswahlMuster } from './auswahl/muster';
 import { AufklapperMuster } from './aufklapper/muster';
 import { SchrittleisteMuster } from './schrittleiste/muster';
 import { WahlhakenMuster } from './wahlhaken/muster';
+import { KartenflussMuster } from './kartenfluss/muster';
 import { MehrfachauswahlMuster } from './mehrfachauswahl/muster';
 import { MenueMuster } from './menue/muster';
 import { PlatzhalterMuster } from './platzhalter/muster';
@@ -111,6 +112,12 @@ const BAUSTEINE: Musterbereich[] = [
     titel: () => t('oberflaeche.muster.mehrfachauswahl.titel'),
     text: () => t('oberflaeche.muster.mehrfachauswahl.text'),
     Muster: MehrfachauswahlMuster,
+  },
+  {
+    id: 'kartenfluss',
+    titel: () => t('oberflaeche.muster.kartenfluss.titel'),
+    text: () => t('oberflaeche.muster.kartenfluss.text'),
+    Muster: KartenflussMuster,
   },
   {
     id: 'einheit',

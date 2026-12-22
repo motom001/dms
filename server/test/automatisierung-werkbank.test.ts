@@ -10,6 +10,7 @@ import {
   bereinigeAutomatisierung,
   DANN_ARTEN,
   kurzform,
+  type Lauf,
   platzhalterFuer,
   PROTOKOLL_TEXT_MAX,
   protokollPasst,
@@ -247,6 +248,46 @@ describe('Sonst-Zweig (#677)', () => {
       l.schritte.map((s) => `${s.teil}:${s.zustand}`),
       ['wenn:ok', 'und:nein', 'dann:uebersprungen', 'sonst:fehler', 'sonst:uebersprungen'],
     );
+  });
+});
+
+describe('Testen im Editor (#2310)', () => {
+  it('ab einer Karte: nur ihr Zweig ab dort, Bedingungen ungeprüft; ein Entwurf läuft immer als Probelauf', async () => {
+    const { d, markus, vertrag, motor } = await aufbau();
+    const m = await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { name: 'Strom', status: 'offen' } }, markus.id);
+    const daten = {
+      name: 'Status prüfen',
+      wenn: { art: 'mappe.geaendert', typ: vertrag.id },
+      und: {
+        modus: 'alle',
+        karten: [
+          { art: 'bedingung', bedingung: { art: 'feld', feld: 'status', op: 'einerVon', wert: { art: 'fest', wert: ['erledigt'] } } },
+        ],
+      },
+      dann: [
+        { id: 'd1', art: 'feld', werte: { bemerkung: 'eins' } },
+        { id: 'd2', art: 'feld', werte: { bemerkung: 'zwei' } },
+      ],
+      sonst: [{ id: 's1', art: 'feld', werte: { bemerkung: 'drei' } }],
+    };
+    const a = await motor.lege({ ...daten, aktiv: false }, markus.id);
+    const zustaende = (l: Lauf) => l.schritte.map((s) => `${s.karte ?? s.teil}:${s.zustand}`);
+
+    const ab = await motor.wiedergeben(a.id, m.id, true, { ab: 'd2' });
+    assert.deepEqual(zustaende(ab), ['wenn:ok', 'und:uebersprungen', 'd1:uebersprungen', 'd2:ok', 's1:uebersprungen']);
+    const sonst = await motor.wiedergeben(a.id, m.id, true, { ab: 's1' });
+    assert.deepEqual(zustaende(sonst), ['wenn:ok', 'und:uebersprungen', 'd1:uebersprungen', 'd2:uebersprungen', 's1:ok']);
+    await assert.rejects(motor.wiedergeben(a.id, m.id, true, { ab: 'weg' }), (x: Fachfehler) => x.status === 422);
+
+    // Ungespeicherter Stand mit einer neuen Karte: nie echt, auch wenn „nicht trocken“ verlangt ist.
+    const entwurf = { ...daten, sonst: [{ id: 'neu', art: 'feld', werte: { bemerkung: 'Entwurf' } }] };
+    const probe = await motor.wiedergeben(a.id, m.id, false, { entwurf });
+    assert.equal(probe.trocken, true);
+    assert.deepEqual(zustaende(probe), ['wenn:ok', 'und:nein', 'd1:uebersprungen', 'd2:uebersprungen', 'neu:ok']);
+    assert.match(probe.schritte.at(-1)!.text!, /Entwurf/);
+    assert.equal((await d.mappen.holeMappe(m.id)).mappe.werte.bemerkung ?? null, null, 'nichts geändert');
+    assert.equal((await motor.hole(a.id)).sonst[0].id, 's1', 'gespeichert bleibt der alte Stand');
+    await assert.rejects(motor.wiedergeben(a.id, m.id, true, { entwurf: { ...entwurf, dann: [] } }), (x: Fachfehler) => x.status === 422);
   });
 });
 

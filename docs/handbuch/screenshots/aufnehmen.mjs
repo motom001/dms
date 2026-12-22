@@ -1779,7 +1779,7 @@ async function main() {
   await s
     .locator('[data-zelle="zuletzt"]')
     .getByRole('combobox')
-    .selectOption({ label: w('Mittel') });
+    .selectOption({ label: SPRACHE === 'en' ? 'Medium' : 'Mittel' });
   await s.locator('[data-zelle^="sicht:"] .startliste .eintrag').first().waitFor();
   await bild(s, 'startseite-anpassen');
   await s.getByRole('button', { name: w('Fertig') }).click();
@@ -2107,16 +2107,29 @@ async function main() {
     });
     await api('POST', `/api/werkbank/automatisierungen/${auto.id}/wiedergeben`, { mappeId: d.strom.id, trocken: true });
     await geheZu(s, `/werkbank/automatisierungen/${auto.id}`);
-    // Bereiche (#1000): erst zugeklappt nichts zu sehen – alle aufklappen.
+    // Der Ablauf (#2310): Karten als Sätze, offen auf einer Seite; darunter die Bereiche zum Aufklappen.
+    const dann = s.getByRole('group', { name: w('Dann'), exact: true });
+    await dann.getByRole('button', { name: /^[„“]/ }).waitFor();
+    await bild(s, 'werkbank-automatisierungen');
+    // Text im Satz anklicken: Eingabe und Platzhalter direkt daran.
+    await dann.getByRole('button', { name: /^[„“]/ }).click();
+    await s.getByRole('textbox', { name: w('Text') }).waitFor();
+    await dann.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+    await bild(s, 'werkbank-automatisierung-karte');
+    await s.keyboard.press('Escape');
+    // Katalog hinter „Karte hinzufügen“.
+    await dann.getByRole('button', { name: w('Karte hinzufügen') }).click();
+    await s
+      .getByRole('dialog', { name: w('Was soll passieren?') })
+      .getByRole('option')
+      .first()
+      .waitFor();
+    await bild(s, 'werkbank-automatisierung-katalog');
+    await s.keyboard.press('Escape');
     await s
       .locator('[data-sprungleiste]')
       .getByRole('button', { name: w('Alle aufklappen') })
       .click();
-    await s.locator('.automatisierung-bereich').first().waitFor();
-    await bild(s, 'werkbank-automatisierungen');
-    await s.locator('.automatisierung-karten .karte-kopf button[aria-expanded]').first().click();
-    await s.locator('.automatisierung-karten .karte.offen').scrollIntoViewIfNeeded();
-    await bild(s, 'werkbank-automatisierung-karte');
     await s.locator('#verlauf').evaluate((e) => e.scrollIntoView({ block: 'start' }));
     await s
       .locator('.automatisierung-schritte')
@@ -2147,13 +2160,7 @@ async function main() {
       await ka.addCookies([{ name: cn, value: cw, url: BASIS }]);
       const sa = await ka.newPage();
       await geheZu(sa, `/werkbank/automatisierungen/${auto.id}`);
-      // Dunkel ganz aufgeklappt; am Handy wie beim Mappentyp zugeklappt mit Sprungleiste und Kurzinfos (#1000).
-      if (!handy)
-        await sa
-          .locator('[data-sprungleiste]')
-          .getByRole('button', { name: w('Alle aufklappen') })
-          .click();
-      await (handy ? sa.locator('[data-sprungleiste]') : sa.locator('.automatisierung-bereich').first()).waitFor();
+      await sa.getByRole('group', { name: w('Dann'), exact: true }).waitFor();
       await bild(sa, name, handy ? { fullPage: true } : {});
       await ka.close();
     }
@@ -2178,12 +2185,8 @@ async function main() {
     });
     await api('POST', `/api/werkbank/automatisierungen/${auf.id}/aufruf`, { was: 'adresse' });
     await geheZu(s, `/werkbank/automatisierungen/${auf.id}`);
-    await s
-      .locator('[data-sprungleiste]')
-      .getByRole('button', { name: w('Alle aufklappen') })
-      .click();
-    const karte = s.locator('.automatisierung-bereich.aufruf');
-    await karte.waitFor();
+    const karte = s.getByRole('group', { name: w('Wenn'), exact: true });
+    await s.locator('#aufruf-titel').waitFor();
     await karte.locator('details summary').click();
     // Nach dem Aufklappen springt der Fokus kurz – erst danach an die Stelle rollen.
     await s.waitForTimeout(30);
@@ -2218,20 +2221,10 @@ async function main() {
     });
     await api('POST', `/api/werkbank/automatisierungen/${post.id}/geheimnis/u1`);
     await geheZu(s, `/werkbank/automatisierungen/${post.id}`);
-    await s
-      .locator('[data-sprungleiste]')
-      .getByRole('button', { name: w('Alle aufklappen') })
-      .click();
-    const kopf = s.locator('ol.automatisierung-karten .karte-kopf button[aria-expanded]').first();
-    await kopf.click();
-    // Nach dem Aufklappen springt der Fokus kurz – erst danach an die Stelle rollen: Kopf der Karte oben, unter der Sprungleiste.
-    await s.waitForTimeout(30);
-    await kopf.evaluate((e) => {
-      e.scrollIntoView({ block: 'start' });
-      let p = e.parentElement;
-      while (p && p.scrollHeight <= p.clientHeight) p = p.parentElement;
-      (p ?? document.scrollingElement)?.scrollBy(0, -140);
-    });
+    // Inhalt anklicken: was hinausgeht, direkt am Satz; darunter das Geheimnis.
+    const dann = s.getByRole('group', { name: w('Dann'), exact: true });
+    await dann.getByRole('button', { name: 'POST', exact: true }).waitFor();
+    await dann.evaluate((e) => e.scrollIntoView({ block: 'start' }));
     await bild(s, 'werkbank-automatisierung-url');
     await geheZu(s, '/werkbank/automatisierungen/ziele');
     await s.getByRole('heading', { name: w('Ziele nach außen'), level: 1 }).waitFor();
@@ -2252,10 +2245,14 @@ async function main() {
       karten: [{ art: 'aufgabe', als: 'aufgabe', empfaenger: [{ art: 'selbst' }], text: '{eingabe}' }],
     });
     await geheZu(s, `/werkbank/ablaufvorlagen/${encodeURIComponent(v.kennung)}`);
-    const fragen = s.getByRole('group', { name: w('Fragt beim Anwenden') });
-    await fragen.waitFor();
-    await fragen.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    // Die Fragen stehen im Satz der Wenn-Karte (#2310); ein Klick öffnet die Haken.
+    await s
+      .getByRole('group', { name: w('Wenn'), exact: true })
+      .getByRole('button', { name: /^(Datum, Text|Date, Text)$/ })
+      .click();
+    await s.getByRole('group', { name: w('Fragt beim Anwenden') }).waitFor();
     await bild(s, 'werkbank-automatisierungsvorlage-vorschlag');
+    await s.keyboard.press('Escape');
     // Ausprobieren (#1176): derselbe Dialog wie an der Mappe als Probe, danach die Vorschau so, wie die Empfänger es sähen.
     const bearbeitung = s.getByRole('region', { name: w('Bearbeitung') });
     await bearbeitung.getByRole('combobox', { name: w('Mappe'), exact: true }).fill('Stromvertrag');

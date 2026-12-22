@@ -31,27 +31,19 @@
 .ff-wert { overflow-wrap: anywhere; font-family: var(--mono, monospace); }
 .frag-grenzen { display: grid; gap: 0.6rem; max-width: 28rem; }
 
-/* Automatisierungen (#675): Wenn · Und · Dann untereinander, Karten auf- und zuklappbar, Schritte leuchten im Lauf auf. */
-/* Ablagestelle in „Wenn“, „Und“ und „Dann“: ohne eigenen Kasten, der Bereich ist das Blatt (#1000). */
+/* Automatisierungen (#675, #2310): Der Ablauf kommt aus @basis-app/ui (Baustein Kartenfluss); hier nur, was in den
+   kleinen Fenstern an einem Wert steht. */
+.satz-eingabe { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.satz-eingabe > [data-knopf] { align-self: flex-start; }
+.satz-liste { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.satz-liste > li { display: flex; align-items: flex-end; gap: 6px; min-width: 0; }
+.satz-liste > li > :first-child { flex: 1; min-width: 0; }
 .automatisierung-bereich { border-radius: var(--r); margin: 4px 0; }
 .automatisierung-bereich > .zeile { justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .automatisierung-bereich .h3 { margin: 0; }
 /* Aufruf von außen (#679): Beispiel mit curl umbrechen statt die Seite zu verbreitern (Handy). */
 .automatisierung-bereich.aufruf pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: calc(12px * var(--skala, 1)); background: var(--senke); padding: 8px 10px; border-radius: 6px; margin: 6px 0 0; }
-.automatisierung-pfeil { text-align: center; color: var(--leise); font-size: 1.2rem; line-height: 1; }
-.automatisierung-karten { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
-.automatisierung-karten > li, .automatisierung .karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 6px; padding: 6px 8px; }
-.automatisierung .karte.offen { border-color: var(--linie-stark); }
-.automatisierung .karte-kopf { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.automatisierung .karte-kopf > :is([data-knopf="link"], [data-knopf="eigen"]):not(.gefahr) { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.automatisierung .bedingungen { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
 .automatisierung .bedingungszeile { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.automatisierung .einzug { margin-left: 18px; padding-left: 8px; border-left: 2px solid var(--linie); }
-.automatisierung-vorrat { border: 1px dashed var(--linie-stark); border-radius: var(--r); padding: 8px 10px; margin: 6px 0; }
-.automatisierung-vorrat .stapel { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0 8px; }
-.automatisierung-vorrat .vorratkarte { display: flex; align-items: center; gap: 2px; max-width: 100%; min-width: 0; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 999px; padding: 2px 8px 2px 2px; }
-/* Der Eintrag ist seit #1277 ein kleiner Knopf: lange Namen brechen um, statt aus dem Bild zu laufen (Handy). */
-.automatisierung-vorrat .vorratkarte [data-knopf]:not(:where([data-knopf="link"], [data-knopf="eigen"])) { white-space: normal; text-align: left; min-width: 0; }
 .automatisierung-schritte { margin: 8px 0 4px; font-size: calc(13px * var(--skala, 1)); width: 100%; border-collapse: collapse; }
 .automatisierung-schritte th, .automatisierung-schritte td { padding: 4px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto; }
 .automatisierung-schritte .laufschritt td { transition: background .3s; }
@@ -75,9 +67,6 @@
 .auto-werkzeuge { flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0; }
 @media (prefers-reduced-motion: reduce) {
   .automatisierung-schritte .laufschritt td { transition: none; }
-}
-@media (max-width: 600px) {
-  .automatisierung .einzug { margin-left: 6px; }
 }
 /* Schalter an/aus (#706): seit #1188 der Baustein Schalter (web/src/bausteine/schalter/). */
 .handlungen { align-items: center; gap: 8px 12px; }

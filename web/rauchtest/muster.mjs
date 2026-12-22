@@ -17,6 +17,7 @@
  *   muster-paketchip, muster-paketchip-dunkel – der Bereich „PaketChip“ (#1192);
  *   muster-menue, muster-wahlhaken, muster-mehrfachauswahl (je auch -dunkel) – die Bereiche „Menü“, „Wahlhaken“
  *     und „Mehrfachauswahl“ (#1211);
+ *   muster-kartenfluss, muster-kartenfluss-dunkel – der Bereich „Kartenfluss“ (#2310);
  *   muster-platzhalter, muster-platzhalter-dunkel – der Bereich „Platzhalter“ (#1177);
  *   muster-etikett, muster-zahl, muster-kachel, muster-aufklapper, muster-schrittleiste, muster-datum, muster-einheit,
  *     muster-tabelle, muster-suche, muster-umschalter, muster-rueckfrage (je auch -dunkel) – je ein Bereich, damit jede
@@ -477,6 +478,7 @@ export async function musterAufnehmen(browser, { basis, ziel, gebiet = 'de-DE', 
           'menue',
           'wahlhaken',
           'mehrfachauswahl',
+          'kartenfluss',
           'platzhalter',
           'etikett',
           'zahl',

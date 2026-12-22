@@ -4,15 +4,17 @@ With an **automation**, Ablago does something by itself: **if** something happen
 
 ![Workbench → Automations: list and editor](bilder/werkbank-automatisierungen.png)
 
-On the left are all automations, each in at most two lines: at the top the state as a small sign, the name and the package it comes from, below it the short form in quiet text ("If Contract: Cancel by in 30 days → task to Responsible") – more under [The list](#liste). On the right, an automation is organised like a [folder type](mappentypen.md#aufbau-des-editors): the **jump bar** with **Expand all / Collapse all** at the top, below it the areas **Basic details** (name, order, description) **→ When** (with the And conditions) **→ Then** (with Otherwise) **→ Try out → History → Versions**; the last three only exist after creating. Collapsed, each area shows a summary, such as the trigger or the Then and Otherwise cards; your device remembers what you expand per automation. **Save automation** at the bottom saves basic details, When, Then and Otherwise at once. Whatever does not fit is shown in the area it belongs to; for a saved automation the area is also marked red, and an error on saving expands it. **On/off**, **Copy**, **Try out** and **Restore** take effect immediately.
+On the left are all automations, each in at most two lines: at the top the state as a small sign, the name and the package it comes from, below it the short form in quiet text ("If Contract: Cancel by in 30 days → task to Responsible") – more under [The list](#liste). On the right, the automation is on **one page from top to bottom**: the name, then **When**, **And**, **Then** and **Otherwise**, at the bottom **Test** and **Save automation**. Below that, collapsed, come **More details** (order, description), **Deliveries**, **History** and **Versions**; the last ones only exist after creating. **On/off**, **Copy** and **Restore** take effect immediately, everything else only when you save.
 
-In *When* and *Then* you build the automation from cards – four boxes one below the other, connected with arrows:
+Every card **reads like a sentence**: “Give *Petra Beispiel* the *task* *“Check: {folder title}”*, *due in 7 days*.” You can click the highlighted values; a small choice opens right there. **Esc** or a click next to it closes it. What is still missing is a yellow question in the sentence (*whom?*, *which text?*) – as long as there is one, the automation can’t be saved. Below the When card, **Passes on** tells you which values the cards after it can use, such as the folder title or its fields.
+
+There are four areas:
 
 | Area | What goes in |
 |---|---|
-| **If** | exactly one card: an event (folder created, saved – optionally only for certain fields and **also when created** –, note, document uploaded, favourite changed, account block …), **Date reached**, **Schedule**, **[Call from outside](#aufruf-von-aussen)**, an [If card of a package](#wenn-karten-aus-paketen) or a [Workbench card](#werkbank-karten) (**Error reported**, **Log message**, **New version available**) |
-| **And** | none, one or several conditions: field values as in [views](sichten.md), "Folder is in view …", "Folder is a favourite of …", groups with "all" or "one is enough"; every condition can be reversed with **not** |
-| **Then** | one or more cards, in order: **Change field**, **Set field in linked folder**, **Task / notification**, **Report access request**, **Send daily summary**, **Report favourite changes**, **Report sign-in protection**, **Run package on schedule**, **Start a backup**, **No further automations afterwards** |
+| **When** | exactly one card: an event (folder created, saved – optionally only for certain fields and **also when created** –, note, document uploaded, favourite changed, account block …), **Date reached**, **Schedule**, **[Call from outside](#aufruf-von-aussen)**, an [If card of a package](#wenn-karten-aus-paketen) or a [Workbench card](#werkbank-karten) (**Error reported**, **Log message**, **New version available**) |
+| **And** | none, one or several conditions: field values as in [views](sichten.md), "Folder is in view …", "Folder is a favourite of …", groups with "all" or "one is enough"; every condition can be reversed with **Only if not** |
+| **Then** | one or more cards, in order: **Change field**, **Set field in linked folder**, **Task**, **Notification**, **Report access request**, **Send daily summary**, **Report favourite changes**, **Report sign-in protection**, **Run package on schedule**, **Start a backup**, **No further automations afterwards** |
 | **Otherwise** | none or several cards as under Then – they run if the And conditions are **not** met (see [Otherwise](#sonst)) |
 
 What you trigger by hand on **one** folder – “Assign task”, “Remind”, follow-up – are [automation templates](automatisierungsvorlagen.md). They run on the same engine, with the rights of the person who applies them.
@@ -22,14 +24,14 @@ What you trigger by hand on **one** folder – “Assign task”, “Remind”, 
 Petra is to get a task 30 days before the notice period of a contract runs out – but only if someone is entered as responsible in the contract.
 
 1. **+ Automation**, name "Check cancellation".
-2. **If:** **Date reached**, folder type *Contract*, date field *Cancel by*, **advance notice** 30 *days*, time 07:00.
-3. **And:** **+ Card → Field condition**, field *Responsible* "is not empty".
-4. **Then:** **+ Card → Task / notification**, as *Task*, recipient *Person in the field "Responsible"*, text `Please check {titel} – can be cancelled until {kuendigung_bis}.`
+2. **When:** **Choose another trigger → Date reached**, then in the sentence, folder type *Contract*, date field *Cancel by*, **advance notice** 30 *days*, time 07:00.
+3. **And:** **Add a card → Field condition**, field *Responsible* "is not empty".
+4. **Then:** **Add a card → Task**, *whom?* *Person in the field "Responsible"*, text `Please check {titel} – can be cancelled until {kuendigung_bis}.`
 5. **Save**. For a new automation, the switch at the top next to the name is set to **on** – with saving it is switched on. If it shouldn't work yet, set it to **off** beforehand.
 
-![Expanded Then card with recipient and placeholders](bilder/werkbank-automatisierung-karte.png)
+![Changing the text of a Then card: input and placeholders right at the sentence](bilder/werkbank-automatisierung-karte.png)
 
-You **expand** a card with a click on its name (settings) and **collapse** it again (short line like "Task → Person in the field "Responsible""). Below the text are the **placeholders** that match the If card, with understandable names: under **General** folder title, folder type, today, name of the automation and with a date the date reached and the days until then, below them the fields under the folder type’s name. Hovering shows the technical placeholder (`{titel}`, `{kuendigung}` …). A click inserts it at the **cursor** – in the field you last typed in. It works the same wherever placeholders are allowed: title template and *Combined* in the folder type, cards of automations and [automation templates](automatisierungsvorlagen.md).
+If you click the **text** in the sentence, the input opens below it. Below it are the **placeholders** that match the When card, with understandable names: under **General** folder title, folder type, today, name of the automation and with a date the date reached and the days until then, below them the fields under the folder type’s name. Hovering shows the technical placeholder (`{titel}`, `{kuendigung}` …). A click inserts it at the **cursor** – in the field you last typed in. It works the same wherever placeholders are allowed: title template and *Combined* in the folder type, cards of automations and [automation templates](automatisierungsvorlagen.md).
 
 ## Example: reporting new documents to the administration {#beispiel-neue-dokumente-an-die-verwaltung-melden}
 
@@ -37,7 +39,7 @@ The administration is to learn when a document is added anywhere – bundled, no
 
 1. **+ Automation**, name "Report new documents".
 2. **If:** **Document uploaded**. Without a folder type it applies to all; with a folder type (e.g. *Invoice*) or a field condition under **And** you narrow it down.
-3. **Then:** **+ Card → Task / notification**, as *Notification*, recipient a role of your own such as *Office*), text `New document on {titel}.`
+3. **Then:** **Add a card → Notification**, *whom?* a role of your own such as *Office*, text `New document on {titel}.`
 4. **Save**.
 
 Ablago itself no longer brings ready-made automations: subject-specific automations come from [packages](#aus-paketen), everything else you build as in these examples.
@@ -87,11 +89,21 @@ The card **Schedule** triggers on the chosen **weekdays** at the chosen **time**
 
 ## Adding, re-ordering, removing cards {#karten-hinzufugen-umsortieren-entfernen}
 
-- **With the mouse or on the phone:** expand the **card stock** (at the top of the area *When*), search for a card and **drag** it into its area (long-press on the phone) – or simply click it.
-- **With the keyboard:** in every area **+ Card** – open the selection, choose a card. You re-order Then cards by their handle `⠿` with **Alt+↑/↓**, with the mouse by dragging.
-- **Remove** is on every card.
+**Add a card** opens the **catalogue**: a large window with a search, groups (such as *In Ablago*, *To the outside*, *Digests*, *Packages*) and suggestions. It only shows what fits the trigger – **Change field**, for instance, only if the When card has a folder type. A click puts the card at the end of the area.
 
-The stock only shows what matches the If card: **Change field**, for instance, only if the If card has a folder type.
+![Catalogue behind “Add a card” with search, groups and suggestions](bilder/werkbank-automatisierung-katalog.png)
+
+Everything else is in the **…** menu on the card – so it also works without a mouse, with a keyboard and a screen reader:
+
+| Entry | What it does |
+|---|---|
+| **Move up**, **Move down** | moves the card within its area |
+| **Move to “Otherwise”** (or “Then”) | changes the branch; for a condition, into a group or out of it again |
+| **Duplicate** | puts a copy directly below |
+| **Test from here** | starts the [test](#ausprobieren-verlauf-und-anderungsverlauf) at this card |
+| **Delete** | takes the card out; until you save, **Discard changes** brings it back |
+
+**Dragging** works too: move the mouse over the card and drag it by the handle on the left, also from *Then* to *Otherwise* or into a group. On the phone you drag by the same handle.
 
 ## What the Then cards do {#was-die-dann-karten-tun}
 
@@ -126,11 +138,11 @@ Some packages have to calculate regularly because their result changes only with
 - **Only its own package:** an automation supplied with a package only ever calls the package that brings it – the field *Package* is fixed there. In an automation you create yourself, only packages that accept schedules can be chosen.
 - **Package removed:** the card then has nothing to run. The automation stays on and shows "Package … is not installed"; the run history lists the run as *skipped* – no error, no notice about failed runs.
 - You see every run in the automation's **run history**; the package receives it like any other event (with retries if it is not reachable at the moment).
-- **Cards from packages**: a package with code can offer its own cards. They appear in the store as "*package*: *name*" (e.g. "Compliance: File monthly report"), with a help text and fields you fill in (text, number, yes/no). Like this card they only run on schedule; the package gets the task and your values – with its confirmed permissions, nothing more.
+- **Cards from packages**: a package with code can offer its own cards. They appear in the catalogue under *Packages* as "*package*: *name*" (e.g. "Compliance: File monthly report"), with a help text and fields you fill in (text, number, yes/no). Like this card they only run on schedule; the package gets the task and your values – with its confirmed permissions, nothing more.
 
 ## Otherwise { #sonst }
 
-Under **Then** is what happens if the And conditions are met. Under **Otherwise** you can put cards for the other case – the same cards as under Then, dragged from the stock or with **+ Card**. Without And conditions everything always applies; Otherwise then never runs.
+Under **Then** is what happens if the And conditions are met. Under **Otherwise** you can put cards for the other case – the same cards as under Then, with **Add a card**, by dragging from *Then* or with **… → Move to “Otherwise”**. Without And conditions everything always applies; Otherwise then never runs.
 
 *Example:* If a contract is saved **and** *Responsible* is set, **then** set the field *Status* to “checked” – **otherwise** a task to the role *Administration*: “Please give {titel} a responsible person.”
 
@@ -140,7 +152,7 @@ Under **Then** is what happens if the And conditions are met. Under **Otherwise*
 
 ## Workbench cards { #werkbank-karten }
 
-Some things do not concern a folder but the **operation** of Ablago. For these there are three If cards (in the stock under *Operations*) and one Then card. These cards have **no folder**: the only possible condition is a feature of the Library, and a **Task / notification** goes to people or roles – it is attached to the recipient's user folder.
+Some things do not concern a folder but the **operation** of Ablago. For these there are three If cards (in the catalogue under *Operations*) and one Then card. These cards have **no folder**: the only possible condition is a feature of the Library, and a **Task** or **Notification** goes to people or roles – it is attached to the recipient's user folder.
 
 Only someone who may manage the matching area themselves may set up a Workbench card: *Error reported* needs *Reported errors*, *Log message* the *Log*, *New version available* the *System health* and *Start a backup* the *Backup*. This also applies when editing: someone who does not manage the area can change the name, on/off and the Then and Otherwise cards of an existing automation with a Workbench card, but not its If card (neither the kind nor level, module or text) – nor restore a [version](fassungen.md) that changes it. Packages do not bring these cards.
 
@@ -350,11 +362,11 @@ The automation's **Deliveries** area lists the latest calls and e-mails with des
 
 If there are several automations for the same trigger, they run by their **order** (1–99, smaller first; your own start at 50). The editor then says "runs as 2nd of 3 for the same trigger". In the list, **By trigger** shows all automations of an event together; there you re-order them by dragging or with **Alt+↑/↓** on the handle, and the numbers adjust.
 
-## Trying out, run history and change history {#ausprobieren-verlauf-und-anderungsverlauf}
+## Testing, run history and change history { #ausprobieren-verlauf-und-anderungsverlauf }
 
 ![Run history with the steps of a run](bilder/werkbank-automatisierung-verlauf.png)
 
-- **Try out:** choose a folder and **Run** – as if the event had happened. You choose the folder as in a link field: type part of the title and click a hit. Only folders of the If card's folder type that the account "Automation" may see are offered – with all others the automation couldn't run anyway. With **Dry run**, Ablago only shows what would happen ("Would send task to 1 person: …") and changes nothing. With [Workbench cards](#werkbank-karten) there is no folder to choose – Ablago tries it with a sample message, with [Call from outside](#aufruf-von-aussen) with "Sample value" for every parameter.
+- **Test** (at the bottom next to **Save automation**): choose a folder and **Start test** – as if the event had happened. With **Test from here** in the **…** menu of a Then or Otherwise card, the test only starts there; it leaves out the cards before it and the conditions. Afterwards the result is shown **on each card** ("Would send task to 1 person: …") until you hide it or change something. You choose the folder as in a link field: type part of the title and click a hit. Only folders of the When card's folder type that the account "Automation" may see are offered – with all others the automation couldn't run anyway. With **Dry run**, Ablago changes nothing. If you have **unsaved changes**, the test includes them and always stays a dry run. With [Workbench cards](#werkbank-karten) there is no folder to choose – Ablago tries it with a sample message, with [Call from outside](#aufruf-von-aussen) with "Sample value" for every parameter.
 - **Run history:** looks like a folder's history: per run one line with date and time, the trigger (e.g. "Folder created", "Dry run", "Repetition"), a summary, the result (*completed*, *doesn't apply*, *skipped*, *failed*) and the number of cards. Expanded, a table **Card · Result · Details** shows what every card did; if something went wrong, the reason is at the card that failed. With **Expand all entries** / **Collapse all entries** you see everything at once. If the automation is running right now while the editor is open, this run is expanded and the cards are ticked off **live**; cards not yet reached show "waiting".
 - **Failed runs** remain. Above the list of automations it then says, for example, "1 run has failed: Report new users, 04.11.26, 04:48"; with several runs, **Show** only shows the affected automations. **Repeat all** runs them again, **Don't repeat** removes them from the notice – in the run history they remain as "failed – not repeated (who, when)"; nothing is deleted. You have the same choice per run in the expanded run history. **Dry runs** don't count; their result is only in the run history. The [Workbench overview](uebersicht.md) also reports failed runs.
 - **Versions**: every saved version with time, who and what changed ("Then: 'Task to Markus' added"); the newest is marked **Current**. Two versions can be compared and an earlier one **restored** – after a confirmation that says what changes, it becomes a new version; the current state is kept. If the earlier version no longer fits (e.g. a field is missing), Ablago says so as when saving and does not restore it. How this works for all Workbench settings: [Versions](fassungen.md).
@@ -402,6 +414,6 @@ Ablago itself brings no ready-made automations. The reminder of the notice perio
 
 ![Editor in dark appearance](bilder/werkbank-automatisierung-dunkel.png)
 
-On the phone, the list comes first, the editor after tapping – the jump bar at the top, the areas below collapsed as with the folder type; there you add cards most easily with **+ Card**.
+On the phone, the list comes first, the editor after tapping. A value in the sentence opens there as a sheet at the bottom edge; you move cards most easily with **…**.
 
 ![Automation on the phone](bilder/werkbank-automatisierung-handy.png){ width="320" }

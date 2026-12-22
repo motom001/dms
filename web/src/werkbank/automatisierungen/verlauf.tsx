@@ -1,35 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AutomatisierungAnsicht, Kontextdaten, Lauf, Schritt } from '../../../../shared/src/automatisierung';
-import type { Mappentyp } from '../../../../shared/src/model';
-import { MappenWahl } from '../../ablage/MappeFormular';
 import { automatisierungApi } from '../../api/automatisierung';
-import type { Bezuege } from '../../api/mappen';
-import {
-  Bereich,
-  beschriftungVon,
-  Eintragsliste,
-  Etikett,
-  etikettArt,
-  HakenFeld,
-  type Klappe,
-  Knopf,
-  type Listeneintrag,
-} from '../../bausteine';
+import { Bereich, Eintragsliste, Etikett, etikettArt, type Klappe, Knopf, type Listeneintrag } from '../../bausteine';
 import { useDaten } from '../../daten';
 import { t } from '../../sprache';
 import { AufrufParameterZeile } from '../AutomatisierungAufruf';
-import { ereignisName, ohneMappeWenn, vorratName, zeit, ZUSTAND_ART } from './hilfen';
+import { dannName, ereignisName, zeit, ZUSTAND_ART } from './hilfen';
 
 /**
- * Wiedergeben (auch trocken) und Verlauf einer Automatisierung (#707; #1279 aus Automatisierungen.tsx gezogen): je
+ * Verlauf einer Automatisierung (#707; #1279 aus Automatisierungen.tsx gezogen): je
  * Schritt Karte, Ergebnis und Einzelheiten; ein laufender Durchgang ist aufgeklappt.
  */
 
-/** Karte · Ergebnis · Einzelheiten je Schritt (#707) – für Verlauf, Live-Fortschritt und Ausprobieren gleich. */
+/** Karte · Ergebnis · Einzelheiten je Schritt (#707) – für Verlauf, Live-Fortschritt gleich. */
 function Schritte({ l, a }: { l: Lauf; a: AutomatisierungAnsicht }) {
+  // Ein Test mit ungespeicherten Änderungen (#2310) kann Karten haben, die es im gespeicherten Stand nicht gibt.
+  const kartenName = (x: Schritt) => {
+    const karte = [...a.dann, ...a.sonst].find((k) => k.id === x.karte);
+    return karte ? dannName(karte) : t('automatisierung.ui.schritt.unbekannt');
+  };
   const name = (x: Schritt) =>
     x.teil === 'dann' || x.teil === 'sonst'
-      ? `${x.teil === 'sonst' ? `${t('automatisierung.ui.sonst')}: ` : ''}${vorratName({ bereich: 'dann', art: a[x.teil].find((k) => k.id === x.karte)?.art ?? 'stopp' })}`
+      ? `${x.teil === 'sonst' ? `${t('automatisierung.ui.sonst')}: ` : ''}${kartenName(x)}`
       : t.frei(`automatisierung.ui.${x.teil}`);
   return (
     <>
@@ -67,77 +59,6 @@ const SCHRITT_ART: Record<string, string> = {
   uebersprungen: 'leise',
   offen: 'leise',
 };
-
-export function Wiedergeben({
-  a,
-  typ,
-  nachher,
-  klappe,
-}: {
-  a: AutomatisierungAnsicht;
-  typ: Mappentyp | null;
-  nachher: () => void;
-  klappe: Klappe;
-}) {
-  const [mappe, setMappe] = useState('');
-  const [bekannt, setBekannt] = useState<Bezuege>({});
-  const [trocken, setTrocken] = useState(true);
-  const [lauf, setLauf] = useState<Lauf | null>(null);
-  const [fehler, setFehler] = useState<string>();
-  // Auswahl wie ein Verweisfeld (#709); vorgeschlagen werden nur Mappen, die die Automatisierung sehen darf.
-  const quelle = useCallback((suche: string) => automatisierungApi.automatisierungTestmappen(a.id, suche), [a.id]);
-  return (
-    <Bereich id="ausprobieren" titel={t('automatisierung.ui.wiedergeben')} klappe={klappe}>
-      {/* Werkbank-Karten (#677): ohne Mappe, mit einer Beispielmeldung. */}
-      <p className="leise klein">
-        {ohneMappeWenn(a.wenn) ? t('automatisierung.ui.wiedergeben.beispiel') : t('automatisierung.ui.wiedergeben.text')}
-      </p>
-      <div className="zeile">
-        {ohneMappeWenn(a.wenn) ? null : typ ? (
-          <div className="feld">
-            <label htmlFor="ausprobieren-mappe" id={beschriftungVon('ausprobieren-mappe')} className="sr">
-              {t('automatisierung.ui.wiedergeben.suchen')}
-            </label>
-            <MappenWahl
-              id="ausprobieren-mappe"
-              ziel={typ}
-              mehrfach={false}
-              wert={mappe || undefined}
-              bekannt={bekannt}
-              ohneAnlegen
-              merke={(id, x) => setBekannt((y) => ({ ...y, [id]: x }))}
-              setze={(v) => setMappe(typeof v === 'string' ? v : '')}
-              platzhalter={t('automatisierung.ui.wiedergeben.suchen')}
-              quelle={quelle}
-              leer={t('automatisierung.ui.wiedergeben.leer', { typ: typ.name })}
-            />
-          </div>
-        ) : (
-          <p className="leise klein">{t('automatisierung.ui.wiedergeben.ohne-typ')}</p>
-        )}
-        <HakenFeld beschriftung={t('automatisierung.ui.trocken')} hinweis={t('automatisierung.ui.trocken.hilfe')} className="klein">
-          <input type="checkbox" checked={trocken} onChange={(x) => setTrocken(x.target.checked)} />
-        </HakenFeld>
-        <Knopf
-          groesse="klein"
-          gesperrt={!mappe && !ohneMappeWenn(a.wenn)}
-          onClick={async () => {
-            setFehler(undefined);
-            try {
-              setLauf(await automatisierungApi.automatisierungWiedergeben(a.id, mappe, trocken));
-              nachher();
-            } catch (e) {
-              setFehler((e as Error).message);
-            }
-          }}>
-          {t('automatisierung.ui.wiedergeben.los')}
-        </Knopf>
-      </div>
-      {fehler && <p className="fehlertext">{fehler}</p>}
-      {lauf && <Schritte l={lauf} a={a} />}
-    </Bereich>
-  );
-}
 
 /** Wodurch ein Lauf ausgelöst wurde (#707): Ereignis, Probelauf, von Hand oder Wiederholung. */
 function ausloeserText(l: Lauf): string {

@@ -7,6 +7,7 @@ import {
   zeitplanFuerPaket,
   type AutomatisierungAnsicht,
   type AutomatisierungDaten,
+  type DannKarte,
   type Fehlschlag,
   type Kontextdaten,
   type WennKarte,
@@ -123,10 +124,10 @@ const VORRAT: Array<{ bereich: 'wenn' | 'und' | 'dann'; art: string }> = [
   { bereich: 'und', art: 'favorit' },
   { bereich: 'und', art: 'merkmal' },
   { bereich: 'und', art: 'gruppe' },
+  { bereich: 'dann', art: 'aufgabe' },
   { bereich: 'dann', art: 'feld' },
   // #1557: Felder der Mappe, auf die ein Verweisfeld zeigt.
   { bereich: 'dann', art: 'feld_verknuepft' },
-  { bereich: 'dann', art: 'aufgabe' },
   // #669: Auskunftsanfrage an die Datenschutz-Auskünfte melden – braucht ein Verweisfeld (die Person).
   { bereich: 'dann', art: 'auskunft' },
   // #678: Benachrichtigungen – passen nur zu ihrer Wenn-Karte (Zeitplan je Benutzer, Favorit geändert, Zeitplan bzw. Kontosperre).
@@ -159,7 +160,6 @@ export const vorratMit = (k: Kontextdaten): VorratKarte[] => [
       })),
     ),
 ];
-export type Zweig = 'dann' | 'sonst';
 /** Nach Wahl der Wenn-Karte nur passende Karten: „Feld ändern“ braucht einen Mappentyp, „in Ansicht“ eine Ansicht dafür. */
 export const sichtenFuer = (k: Kontextdaten, typ: Mappentyp | null) =>
   k.sichten.filter((s) => !typ || !s.typen?.length || s.typen.includes(typ.id) || s.typen.includes('*'));
@@ -187,24 +187,24 @@ const passtArt = (v: { art: string }, typ: Mappentyp | null, k: Kontextdaten, w?
               : v.art === 'paket'
                 ? !!w && zeitplanFuerPaket(w) && (k.pakete ?? []).some((p) => p.zeitplan)
                 : true;
-export const vorratName = (v: { bereich: string; art: string; name?: string }) =>
-  v.name ??
-  (v.bereich === 'wenn' ? ereignisName(v.art) : t.frei(`automatisierung.ui.karte.${v.bereich}.${grundArt(v.art).replace(/_/g, '-')}`));
+/** Name einer Karte; „Aufgabe“ und „Benachrichtigung“ sind dieselbe Art und heißen trotzdem verschieden (#2310). */
+export const vorratName = (v: { bereich: string; art: string; name?: string }) => {
+  if (v.name) return v.name;
+  if (v.bereich === 'wenn') return ereignisName(v.art);
+  if (v.art === 'aufgabe' || v.art === 'benachrichtigung') return t.frei(`automatisierung.satz.name.${v.art}`);
+  return t.frei(`automatisierung.ui.karte.${v.bereich}.${grundArt(v.art).replace(/_/g, '-')}`);
+};
+export const dannName = (d: DannKarte) => vorratName({ bereich: 'dann', art: d.art === 'aufgabe' ? d.als : d.art });
 
-/** Bereiche einer Automatisierung (#1000): neu Grunddaten, Wenn und Dann; gespeichert dazu Ausprobieren, Verlauf, Fassungen. */
-export type AutoBereich = 'grunddaten' | 'wenn' | 'dann' | 'ausprobieren' | 'verlauf' | 'zustellungen' | 'fassungen';
-/** Zustellungen (#671) nur mit Karten nach außen. */
+/**
+ * Bereiche unter dem Ablauf (#1000, #2310): neu nur die weiteren Angaben; gespeichert dazu Verlauf, Zustellungen (#671, nur
+ * mit Karten nach außen) und Fassungen.
+ */
+export type AutoBereich = 'grunddaten' | 'verlauf' | 'zustellungen' | 'fassungen';
 export function automatisierungBereiche(gespeichert: boolean, aussen = false): BereichListe<AutoBereich> {
   return [
-    ['grunddaten', t('automatisierung.ui.bereich.grunddaten')],
-    ['wenn', t('automatisierung.ui.wenn')],
-    ['dann', t('automatisierung.ui.dann')],
-    ...(gespeichert
-      ? ([
-          ['ausprobieren', t('automatisierung.ui.wiedergeben')],
-          ['verlauf', t('automatisierung.ui.verlauf')],
-        ] as const)
-      : []),
+    ['grunddaten', t('automatisierung.ui.bereich.weitere')],
+    ...(gespeichert ? ([['verlauf', t('automatisierung.ui.verlauf')]] as const) : []),
     ...(gespeichert && aussen ? ([['zustellungen', t('automatisierung.ui.zustellungen')]] as const) : []),
     ...(gespeichert ? ([['fassungen', t('oberflaeche.fassungen.titel')]] as const) : []),
   ];

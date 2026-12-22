@@ -8,6 +8,8 @@
 .leiste .knoepfe:has(> .verwerfen) { flex-wrap: wrap; }
 .leiste .knoepfe > .verwerfen:not(:where([data-knopf="link"], [data-knopf="eigen"])) { flex: none; white-space: nowrap; }
 .leiste .knoepfe:has(> .verwerfen) > [data-knopf]:not(.verwerfen):not(:where([data-knopf="link"], [data-knopf="eigen"])) { min-width: min-content; overflow-wrap: normal; hyphens: manual; }
+/* Ein gesperrter Knopf samt „Warum gesperrt?“ (#2310) behält seine Breite; der Hauptknopf rückt dann darunter. */
+.leiste .knoepfe:has(> .verwerfen) > span { flex: none; }
 /* Am Handy steht alles in einer Zeile: „… löschen“ zeigt nur sein Symbol, der Name bleibt für Screenreader. */
 @media (max-width: 600px) {
   .leiste { flex-wrap: nowrap; }
