@@ -1464,6 +1464,7 @@
   "uebernehmen.sicher.aehnlich-sehr": "Very similar to {sehr} of {anzahl} similar filed folders of type “{typ}”.",
   "uebernehmen.sicher.aehnlich-entfernt": "Only loosely similar to {anzahl} filed folders of type “{typ}”.",
   "uebernehmen.sicher.ohne-beispiele": "There is no folder of type “{typ}” yet – so at most “likely”.",
+  "uebernehmen.sicher.pflicht-fehlt": "The document has nothing for the required field “{feld}” – so at most “likely”.",
   "uebernehmen.sicher.gesenkt": "Because something speaks against it, Ablago is more careful here.",
   "uebernehmen.dorthin-legen": "Put it into “{titel}”",
   "uebernehmen.vorhanden-aufloesen": "The post’s documents and history move there, the post goes to the Bin.",

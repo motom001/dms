@@ -7,6 +7,7 @@ import { telefonMuster, telefonSuchformen } from '../../../../shared/src/telefon
 import { ausschnittAus } from '../ausschnitt';
 import { istUuid, type RepoTeil, type SeitenAnfrage } from '..';
 import type { PgKontext } from './kontext';
+import { GEWICHTE } from './spalten';
 import {
   ausdruckSql,
   AUSSCHNITT,
@@ -185,7 +186,7 @@ function seitenTeileVon(k: PgKontext) {
 
 /** Eine Seite Mappen (#740) mit Fundstellen. */
 export function pgSeite(k: PgKontext) {
-  const { sql, haushaltId, MAP, SUCHINDEX, tsAnfrage } = k;
+  const { sql, haushaltId, MAP, SUCHINDEX, SUCHINDEX_BRIEF, tsAnfrage } = k;
   const seitenTeile = seitenTeileVon(k);
   return {
     async seite(o) {
@@ -267,13 +268,14 @@ export function pgSeite(k: PgKontext) {
       }
       if (!fund.volltext) return { gesamt: n as number, mappen, ausschnitte };
       // Fundstellen im Volltext: je Mappe das Dokument mit dem besten Treffer, Wortstämme in der Sprache des Dokuments
-      // (bei mehrsprachigen in der Sprache, in der die Anfrage trifft, #579).
+      // (bei mehrsprachigen in der Sprache, in der die Anfrage trifft, #579). Ein Treffer nur auf einem Beiblatt (AGB …, #2231)
+      // kommt nach Treffern im Brief.
       const a = await sql`
         SELECT DISTINCT ON (d.mappe_id) d.mappe_id, d.name, d.anlage_zu, d.anlage_nr, dms_ausschnitt(d.sprache, d.weitere_sprachen, d.volltext, x.q, ${AUSSCHNITT}::text) AS text
         FROM dokumente d CROSS JOIN LATERAL (SELECT ${anfragen.get(fund.text) ?? (await tsAnfrage(fund.text, v)).q} AS q) x
         WHERE d.haushalt_id = ${haushaltId} AND d.mappe_id = ANY(${mappen.map((m) => m.id)}::uuid[])
           AND ${SUCHINDEX} @@ x.q
-        ORDER BY d.mappe_id, ts_rank(${SUCHINDEX}, x.q) DESC`;
+        ORDER BY d.mappe_id, (${SUCHINDEX_BRIEF} @@ x.q) DESC, ts_rank(${GEWICHTE}::real[], ${SUCHINDEX}, x.q) DESC`;
       // Anlagen (#998): Treffer mit Vermerk „in Anlage 2“.
       const anlage = (z: Zeile) => (z.anlage_zu ? { anlage: (z.anlage_nr as number | null) ?? 1 } : {});
       for (const z of a) ausschnitte[z.mappe_id as string] ??= { dokument: z.name as string, text: z.text as string, ...anlage(z) };

@@ -39,3 +39,4 @@ export * from './ohne-kopf';
 export * from './standard';
 export * from './beiblatt';
 export * from './gegenprobe';
+export * from './absender-gedaechtnis';

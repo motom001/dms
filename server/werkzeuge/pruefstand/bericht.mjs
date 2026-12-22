@@ -171,6 +171,22 @@ function lernAbschnitt(laeufe) {
   ];
 }
 
+/** Wie oft die Ähnlichkeit etwas fand, nichts fand oder noch keine Vergleichsdaten hatte (#2013); leer = kein Paket. */
+function aehnlichStaende(ergebnisse) {
+  const namen = { ok: 'gefunden', leer: 'nichts gefunden', unfertig: 'noch nicht fertig' };
+  const n = {};
+  for (const e of ergebnisse)
+    for (const w of e.wegeStand ?? []) {
+      if (w.weg !== 'aehnlichkeit') continue;
+      const s = w.unfertig ? 'unfertig' : w.stand;
+      n[s] = (n[s] ?? 0) + 1;
+    }
+  return Object.entries(n)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `${namen[k] ?? k} ${v}`)
+    .join(' · ');
+}
+
 /** Ähnlichkeit (Paket „KI lokal – Ähnlichkeit“): je Lauf, wie oft der Weg geantwortet hat – oder dass er fehlt. */
 function aehnlichAbschnitt(laeufe) {
   const mit = laeufe.filter(
@@ -183,10 +199,10 @@ function aehnlichAbschnitt(laeufe) {
     '',
     ...tabelle(
       ['', ...mit.map(([n]) => n)],
-      [['„Wohin gehört das?“ geantwortet', ...mit.map(([, l]) => kiStaende(l.ergebnisse, 'aehnlichkeit') || 'nicht installiert')]],
+      [['„Wohin gehört das?“', ...mit.map(([, l]) => aehnlichStaende(l.ergebnisse) || 'nicht installiert')]],
     ),
     '',
-    '„leer“: Das Paket hat geantwortet, aber keinen Typ gefunden. „nicht installiert“: Der Weg kam in keinem Dokument vor.',
+    '„nichts gefunden“: Das Paket hat geantwortet, aber keinen Typ gefunden. „noch nicht fertig“: Dem Paket fehlten noch Vergleichsdaten. „nicht installiert“: Der Weg kam in keinem Dokument vor.',
   ];
 }
 

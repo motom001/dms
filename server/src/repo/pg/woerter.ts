@@ -10,13 +10,13 @@ import {
 } from '../../../../shared/src/suche';
 import { istUuid, KonfigurationVeraltet, type RepoTeil, WOERTER_JE_LAUF } from '..';
 import type { PgKontext } from './kontext';
-import { MAPPEN_SPALTEN } from './spalten';
+import { GEWICHTE, MAPPEN_SPALTEN } from './spalten';
 import { lesefilterSql } from './sql';
 import { alsMappe, iso } from './zeilen';
 
 /** Fundstellen für Fragen; Wörterbuch für ähnliche Schreibweisen. */
 export function pgWoerter(k: PgKontext) {
-  const { sql, haushaltId, SUCHINDEX, sprachKonfigs, trigrammSchema } = k;
+  const { sql, haushaltId, SUCHINDEX, SUCHINDEX_BRIEF, sprachKonfigs, trigrammSchema } = k;
   /**
    * Wortformen (#1321): Wörter des Verzeichnisses mit demselben Stamm in einer Sprache der Ablage – der Stamm aus dem
    * Snowball-Stemmer der Suchkonfiguration (`dms_german`, `dms_english` …). Kandidaten nur mit dem Stamm als Anfang
@@ -56,13 +56,13 @@ export function pgWoerter(k: PgKontext) {
           ? []
           : await sql`
         WITH beste AS (
-          SELECT d.id, d.mappe_id, d.name, ts_rank_cd(${SUCHINDEX}, x.q) AS rang
+          SELECT d.id, d.mappe_id, d.name, ts_rank_cd(${GEWICHTE}::real[], ${SUCHINDEX}, x.q) AS rang, ${SUCHINDEX_BRIEF} @@ x.q AS im_brief
           FROM dokumente d JOIN mappen ON mappen.id = d.mappe_id AND mappen.haushalt_id = ${haushaltId} CROSS JOIN LATERAL (SELECT ${anfrage} AS q) x
           WHERE d.haushalt_id = ${haushaltId} AND ${SUCHINDEX} @@ x.q ${lesen} ${inMappen} ${imDokument}
-          ORDER BY rang DESC, d.id LIMIT ${o.dokumente})
+          ORDER BY im_brief DESC, rang DESC, d.id LIMIT ${o.dokumente})
         SELECT b.id, b.mappe_id, b.name, b.rang, dms_ausschnitt(d.sprache, d.weitere_sprachen, d.volltext, ${anfrage},
           'MaxFragments=3, MaxWords=40, MinWords=15, ShortWord=2, StartSel="", StopSel="", FragmentDelimiter=" … "') AS text
-        FROM beste b JOIN dokumente d ON d.id = b.id ORDER BY b.rang DESC, b.id`;
+        FROM beste b JOIN dokumente d ON d.id = b.id ORDER BY b.im_brief DESC, b.rang DESC, b.id`;
       const muster = woerter.map((w) => `%${w}%`);
       const mappen =
         o.mappen < 1

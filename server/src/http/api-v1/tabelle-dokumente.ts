@@ -101,7 +101,7 @@ export const V1_DOKUMENTE: V1[] = [
         wo: 'query',
         typ: 'string',
         beschreibung:
-          'vektor (#1712): zusätzlich textOhneKopf – der Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile, für Pakete mit Vektoren',
+          'vektor (#1712): zusätzlich textOhneKopf – der Text ohne eigene Anschrift, Absenderzeile, Briefkopf und Fußzeile, und textOhneBeiblaetter (#2231) – der Text ohne Seiten wie AGB, für Pakete mit Vektoren',
       },
     ],
     antwort: 'Volltext',

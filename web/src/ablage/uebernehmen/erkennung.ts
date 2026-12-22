@@ -11,6 +11,7 @@ import type { Marke } from '../bruecke';
 import { vorschlagFuer } from '../Post';
 import { alsSeiten, HAEPPCHEN_MS, type Woerter } from './hilfen';
 import { markenSchritte } from './rahmen';
+import { useWennRuhig } from './ruhig';
 
 /** Erkennung für den gewählten Typ: Vorschläge der Felder und Abgleich (Belege, Verweise, Doppelte). */
 export interface Erkannt {
@@ -27,6 +28,7 @@ export function useKlassifizierung(post: boolean, typ: Mappentyp, erkennKey: str
   const [klass, setKlass] = useState<(Klassifizierung & { bezuege: Bezuege }) | null | undefined>(post ? undefined : null);
   const [zielId, setZielId] = useState<string | null>(post ? null : typ.id);
   const [gewaehlt, setGewaehlt] = useState(false);
+  const wennRuhig = useWennRuhig();
   useEffect(() => {
     if (!post || gewaehlt) return;
     if (!erkennKey) {
@@ -35,23 +37,25 @@ export function useKlassifizierung(post: boolean, typ: Mappentyp, erkennKey: str
     }
     let aktuell = true;
     mappenApi.klassifizieren({ dokumente: erkennKey.split(',') }).then(
-      (r) => {
-        if (!aktuell) return;
-        setKlass(r);
-        if (r.vorschlag && ziele.some((x) => x.id === r.vorschlag!.typId)) setZielId(r.vorschlag.typId);
-      },
+      (r) =>
+        wennRuhig(() => {
+          if (!aktuell) return;
+          setKlass(r);
+          if (r.vorschlag && ziele.some((x) => x.id === r.vorschlag!.typId)) setZielId(r.vorschlag.typId);
+        }),
       () => aktuell && setKlass(null),
     );
     return () => {
       aktuell = false;
     };
-  }, [post, erkennKey, gewaehlt, ziele]);
+  }, [post, erkennKey, gewaehlt, ziele, wennRuhig]);
   return { klass, zielId, setZielId, setGewaehlt };
 }
 
 /** Erkennung für den gewählten Typ: Vorschläge der Felder und Abgleich (Belege, Verweise, Doppelte). */
 export function useErkannt(zielTyp: Mappentyp | undefined, erkennKey: string, post: boolean, mappeId: string) {
   const [erkannt, setErkannt] = useState<Erkannt | null>(null);
+  const wennRuhig = useWennRuhig();
   useEffect(() => {
     if (!zielTyp) {
       setErkannt(null);
@@ -67,18 +71,20 @@ export function useErkannt(zielTyp: Mappentyp | undefined, erkennKey: string, po
     void Promise.allSettled([
       werkbankApi.vorschlaege(zielTyp.id, { dokumente: ids, ...(post ? {} : { mappe: mappeId }) }),
       mappenApi.abgleich({ dokumente: ids, typ: zielTyp.id }),
-    ]).then(([v, a]) => {
-      if (aktuell)
-        setErkannt({
-          typId: zielTyp.id,
-          vorschlaege: v.status === 'fulfilled' ? v.value : null,
-          abgleich: a.status === 'fulfilled' ? a.value : null,
-        });
-    });
+    ]).then(([v, a]) =>
+      wennRuhig(() => {
+        if (aktuell)
+          setErkannt({
+            typId: zielTyp.id,
+            vorschlaege: v.status === 'fulfilled' ? v.value : null,
+            abgleich: a.status === 'fulfilled' ? a.value : null,
+          });
+      }),
+    );
     return () => {
       aktuell = false;
     };
-  }, [zielTyp, erkennKey, post, mappeId]);
+  }, [zielTyp, erkennKey, post, mappeId, wennRuhig]);
   return erkannt;
 }
 

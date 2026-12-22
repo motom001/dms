@@ -9,6 +9,7 @@ Ohne Einstellung gleicht die Suche aus:
 - **Umlaute, Akzente und ß:** „Gebuhr“ findet „Gebühr“, „Strasse“ findet „Straße“, „Ozdemir“ findet „Özdemir“ – in Titeln, Angaben, Notizen und im Volltext.
 - **Bindestriche:** „Kfzversicherung“ findet „Kfz-Versicherung“ und umgekehrt.
 - **Wortformen** im Volltext: „Rechnungen“ findet „Rechnung“ – in der Sprache des Dokuments (Deutsch, wenn keine erkannt ist). Bei Dokumenten in mehreren Sprachen je Seite in ihrer Sprache; gesucht wird über alle Sprachen des Dokuments (siehe [Texterkennung → Dokumente in mehreren Sprachen](texterkennung.md#mehrere-sprachen)).
+- **Beiblätter:** Seiten mit Geschäftsbedingungen, Widerrufsbelehrung oder Datenschutzhinweisen durchsucht Ablago mit, sie zählen aber weniger: Als Fundstelle zeigt die Suche zuerst ein Dokument, in dessen Brief das Gesuchte steht, und erst danach eines, das es nur auf einem [Beiblatt](https://help.ablago.app/benutzer/aktuell/begriffe/#beiblatt) nennt. Das gilt auch für die Stellen zu *Frag deine Ablage*; „Ähnliche Dokumente“ vergleicht ohne Beiblätter. Dokumente aus der Zeit vor dieser Version brauchen dafür einmal **Volltext neu erzeugen → Für alle Dokumente** ([Texterkennung](texterkennung.md#volltext-neu-erzeugen)): Erst seitdem merkt sich Ablago, wo eine Seite aufhört.
 
 ## Tippfehler und „Meintest du …?“ { #tippfehler-und-meintest-du }
 

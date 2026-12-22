@@ -244,6 +244,13 @@ export function merkmalsfelder(t: Pick<Mappentyp, 'felder'>): Array<{ feld: Feld
 export const istAbsenderTyp = (t: Pick<Mappentyp, 'felder' | 'system'>) =>
   !t.system && merkmalsfelder(t).some((x) => ABSENDER_ARTEN.includes(x.art));
 
+/**
+ * Kann eine Mappe dieses Typs einen Brief schicken (#2013)? Wie `istAbsenderTyp`, aber eine IBAN allein genügt nicht: Das
+ * eigene Girokonto steht auf jeder Rechnung mit Lastschrift und ist nie ihr Absender.
+ */
+export const istBriefabsenderTyp = (t: Pick<Mappentyp, 'felder' | 'system'>) =>
+  !t.system && merkmalsfelder(t).some((x) => x.art !== 'iban' && ABSENDER_ARTEN.includes(x.art));
+
 /* ---------- Einstellung am Mappentyp (#391) ---------- */
 
 export const AUS_DOKUMENT_STANDARD = t('gemeinsam.erkennung.aus-dokument-ausfuellen');

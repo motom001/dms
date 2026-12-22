@@ -21,7 +21,14 @@
  * Netzaufrufe der Pakete protokolliert der Paket-Läufer (#807).
  */
 import { leise } from '../protokoll/protokoll';
-import { merkmalsfelder, typAusText } from '../../../shared/src/erkennung';
+import {
+  beiblaetter,
+  fehlendePflichtfelder,
+  findeAngaben,
+  merkmalsfelder,
+  ohneBeiblaetter,
+  typAusText,
+} from '../../../shared/src/erkennung';
 import {
   aehnlichkeitJeTyp,
   daempfe,
@@ -56,7 +63,17 @@ import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import { ohneErkennung } from '../../../shared/src/anlagen';
-import { artenAlsNamen, namenVon, nenntSichPruefer, perAbsender, perAuswahl, perErkennbar, type Kurzform } from './klassifizierung-wege';
+import {
+  artenAlsNamen,
+  KERN_SCHWACH,
+  KERN_SICHERHEIT,
+  namenVon,
+  nenntSichPruefer,
+  perAbsender,
+  perAuswahl,
+  perErkennbar,
+  type Kurzform,
+} from './klassifizierung-wege';
 import type { FehlendePakete } from './fehlendes-paket';
 import type { Gelerntes } from './gelerntes';
 import type { DokumentCodes } from './codes';
@@ -88,18 +105,22 @@ export const AEHNLICH_MS = 5_000;
 export const AEHNLICHE_MAX = 10;
 /** Ab dieser verbundenen Sicherheit wird ein Typ vorgeschlagen (die Überschrift im Text allein reicht) – Vorgabe; seit #1645 einstellbar. */
 export const VORSCHLAG_AB = SCHWELLE_STANDARD;
-/** Gewicht der Kern-Erkennung (Name des Typs als Überschrift). */
-export const KERN_SICHERHEIT = 0.6;
-/**
- * Gewicht des schwachen Funds (#1794): Kein Typ steht als Überschrift, der Name steht aber als Teil eines Worts am
- * Zeilenanfang („Geburtsurkunde“) oder in einer kurzen Zeile. Das Gegenanzeichen „Überschrift fehlt“ bleibt.
- */
-const KERN_SCHWACH = 0.4;
 /** Gewicht des Abgleichs (starkes Merkmal bzw. nur schwache), geteilt durch die Zahl der Kandidaten mit passendem Verweis. */
 export const ABGLEICH_STARK = 0.45;
 export const ABGLEICH_SCHWACH = 0.2;
 /** Höchstens so viele Dokumente (wie beim Abgleich). */
 const DOKS_MAX = 10;
+
+/** JSON-Objekt aus der Antwort eines Pakets, auch mit Text darum herum; sonst null. */
+function jsonAus(roh: string): unknown {
+  const a = roh.indexOf('{');
+  const b = roh.lastIndexOf('}');
+  try {
+    return a >= 0 && b > a ? JSON.parse(roh.slice(a, b + 1)) : null;
+  } catch {
+    return null;
+  }
+}
 
 export class Klassifizierung {
   constructor(
@@ -213,6 +234,8 @@ export class Klassifizierung {
       nenntSich,
       ohneTyp: ohne.typId,
       werbung,
+      mitBeleg: new Set(belege.map((x) => x.typId)),
+      gruppen,
     });
     const typen = verbindeWege(belege, name, gesenkt(gruende, schwelle));
     const vorschlag = typen[0] && typen[0].sicherheit >= schwelle ? typen[0] : null;
@@ -273,10 +296,14 @@ export class Klassifizierung {
       ohneTyp?: string;
       /** Hinweise auf Werbung im Dokument (#1694) – gelten für jeden Typ. */
       werbung?: number;
+      /** Typen mit einem Beleg: nur für sie prüft Ablago die Pflichtfelder (#1693). */
+      mitBeleg: ReadonlySet<string>;
+      gruppen: readonly (readonly string[])[];
     },
   ): Promise<Record<string, Typgrund[]>> {
     const alle = new Map((await this.repo().listeTypen()).map((x) => [x.id, x] as const));
     const erg: Record<string, Typgrund[]> = {};
+    const angaben = findeAngaben(text);
     for (const zt of ziele) {
       const g: Typgrund[] = [];
       if (!typAusText(text, o.namen.get(zt.id) ?? [zt])) g.push({ art: 'ueberschrift-fehlt' });
@@ -294,6 +321,9 @@ export class Klassifizierung {
       if (n) g.push({ art: 'aehnlich', anzahl: n.anzahl, sehr: n.sehr, beste: n.beste });
       // Noch keine Mappe dieses Typs (#1673): höchstens „wahrscheinlich“.
       if ((await this.repo().zaehleMappen(zt.id)) - (zt.id === o.ohneTyp ? 1 : 0) <= 0) g.push({ art: 'ohne-beispiele' });
+      // Pflichtfelder ohne Wert im Dokument (#1693): höchstens „wahrscheinlich“.
+      if (o.mitBeleg.has(zt.id))
+        for (const f of fehlendePflichtfelder(zt, text, angaben, { gruppen: o.gruppen })) g.push({ art: 'pflicht-fehlt', feld: f.key });
       if (o.werbung) g.push({ art: 'werbung', gefunden: o.werbung });
       erg[zt.id] = g;
     }
@@ -360,24 +390,19 @@ export class Klassifizierung {
           sprache: 'de',
         };
         // Ähnlichkeit: nur ein Paket ohne Netz, das selbst die Vektoren liefert – nur Typ und Maß, mit den Rechten beider.
+        let unfertig = false;
         let deckel: ((typ: string, s: number) => number) | null = null;
         if (!p.netz && p.vektoren) {
-          naehe = await this.aehnlichFuer(p.id, eingang, kandidaten, { text, z, ohne: opt.ohne });
+          const a = await this.aehnlichFuer(p.id, eingang, kandidaten, { text, z, ohne: opt.ohne });
+          naehe = a.naehe;
+          unfertig = a.unfertig;
           // Nähe je Typ (#1672): Obergrenze für den Beleg des Pakets.
           deckel = (typ, s) => Math.min(s, naehe.get(typ)?.wert ?? 0);
         }
         try {
           const r = await this.anbieter!.klassifiziere(p.id, eingang, KLASSIFIZIEREN_MS);
           const roh = r.text.trim();
-          const a = roh.indexOf('{'),
-            b = roh.lastIndexOf('}');
-          let j: unknown = null;
-          try {
-            j = a >= 0 && b > a ? JSON.parse(roh.slice(a, b + 1)) : null;
-          } catch {
-            j = null;
-          }
-          const g = pruefeKlassifizierung(j, ids, anfang);
+          const g = pruefeKlassifizierung(jsonAus(roh), ids, anfang);
           if (g.ungueltig || g.verworfen.length)
             log.warn('Antwort beim Klassifizieren verworfen', {
               paket: p.id,
@@ -398,6 +423,7 @@ export class Klassifizierung {
             weg,
             paket,
             stand: g.typen.length ? 'ok' : 'leer',
+            ...(unfertig && !g.typen.length ? { unfertig: true as const } : {}),
             ...(g.verworfen.length ? { verworfen: g.verworfen.length } : {}),
           });
           for (const x of g.typen)
@@ -429,16 +455,19 @@ export class Klassifizierung {
     eingang: Record<string, unknown>,
     kandidaten: Kandidat[],
     { text, z, ohne }: { text: string; z?: Zugriff; ohne?: { id: string; typId: string } },
-  ): Promise<Map<string, Naehe>> {
+  ): Promise<{ naehe: Map<string, Naehe>; unfertig: boolean }> {
     const ids = new Set(kandidaten.map((x) => x.id));
     const ohneKopf = await this.erkennung.textOhneKopf?.(text).catch((x: unknown) => (leise('Text ohne Kopf', 'ablage')(x), undefined));
     const [liste, anzahl] = await Promise.all([
-      this.d.suche.aehnlicheTypen(z, paket, text, ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id, ohneKopf).catch(() => null),
+      this.d.suche
+        .aehnlicheTypen(z, paket, ohneBeiblaetter(text, beiblaetter(text)), ids, AEHNLICHE_MAX, AEHNLICH_MS, ohne?.id, ohneKopf)
+        .catch(() => null),
       this.d.suche.typAnzahlen(paket, ids).catch(() => ({}) as Record<string, number>),
     ]);
     eingang.aehnliche = liste ?? [];
     for (const k of kandidaten) k.anzahl = Math.max(0, (anzahl[k.id] ?? 0) - (k.id === ohne?.typId ? 1 : 0));
-    return aehnlichkeitJeTyp(liste ?? []);
+    // Ohne Liste gab es noch keinen Vektor oder keinen Vergleichsbestand (#2013) – etwas anderes als „nichts gefunden“.
+    return { naehe: aehnlichkeitJeTyp(liste ?? []), unfertig: !liste };
   }
 
   /**

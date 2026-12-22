@@ -9,7 +9,7 @@
  * vorgeschlagen“, wenn kein Typ über der Schwelle liegt, und „sicher“ für irgendeinen Typ als „sicher, aber falsch“.
  */
 
-export const WEGE = ['kern', 'abgleich', 'aehnlichkeit', 'ki'];
+export const WEGE = ['kern', 'erkennbar', 'auswahl', 'abgleich', 'absender', 'gelernt', 'code', 'aehnlichkeit', 'ki'];
 const KENNZAHLEN = ['typ1', 'typ3', 'vorschlag', 'nichts', 'sicherFalsch', 'fuellVorn', 'absender', 'ziel1', 'ziel3', 'felder'];
 /** So heißt im Satz die Mappe eines Dokuments ohne passenden Typ (#1694, FORMAT.md des Satzes). */
 export const KEINE_MAPPE = 'keine';

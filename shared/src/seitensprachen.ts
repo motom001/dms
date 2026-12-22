@@ -65,22 +65,26 @@ export function sprachenEinerSeite(text: string): string[] {
 }
 
 /**
- * Seiten zu einem Volltext zusammensetzen: Seiten mit Text, getrennt durch eine Leerzeile (wie bisher), dazu der
- * Anfang jeder Seite. Leere Seiten beginnen dort, wo die nächste beginnen würde. Ohne `sprachen` erkennt die
- * Funktion sie aus dem Text der Seite (außer `erkennen` ist aus).
+ * Seiten zu einem Volltext zusammensetzen: getrennt durch eine Leerzeile und einen Seitenvorschub in eigener Zeile, dazu
+ * der Anfang jeder Seite. Am Seitenvorschub erkennt Ablago später, auf welcher Seite eine Angabe steht und welche Seiten
+ * Beiblätter sind (#2188, #2231); leere Seiten zählen deshalb mit, nur nicht am Ende. Ohne `sprachen` erkennt die Funktion
+ * sie aus dem Text der Seite (außer `erkennen` ist aus).
  */
 export function seitenZusammensetzen(
   seiten: Array<{ text: string; sprachen?: string[] | null }>,
   erkennen = true,
 ): { text: string; seiten: Seitensprache[] } {
+  const texte = seiten.map((s) => s.text.replace(/\u0000/g, '').trim());
+  const letzte = texte.reduce((l, t, i) => (t ? i : l), -1);
   let text = '';
   let laenge = 0;
   const out: Seitensprache[] = [];
-  for (const s of seiten) {
-    const t = s.text.replace(/\u0000/g, '').trim();
-    if (t && text) {
-      text += '\n\n';
-      laenge += 2;
+  seiten.forEach((s, i) => {
+    const t = texte[i];
+    if (i > 0 && i <= letzte) {
+      const trenner = `${texte[i - 1] ? '\n\n' : ''}${SEITENVORSCHUB}\n`;
+      text += trenner;
+      laenge += trenner.length;
     }
     out.push({
       ab: laenge,
@@ -88,7 +92,7 @@ export function seitenZusammensetzen(
     });
     text += t;
     laenge += zeichenzahl(t);
-  }
+  });
   return { text, seiten: out };
 }
 

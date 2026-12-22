@@ -140,6 +140,8 @@ rauchtest(
       }
       throw new Error('nicht als 2029-11-30 gespeichert');
     });
+    // Die offene Seite lädt nach dem Speichern neu; ohne sie zu verlassen, träfe sie manchmal auf die gelöschte Mappe (404).
+    await s.goto('about:blank');
     await api('DELETE', `/api/mappen/${mappe.id}?grund=nicht_noetig`, { cookie: c });
   },
 );

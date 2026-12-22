@@ -232,7 +232,11 @@ describe('Prüfstand: Lernen gegen Messen und Ähnlichkeit im Bericht (#2013)', 
       ablago: { version: '0.1.0', pakete: [] },
       lauf: { lernen, auffuellen: null, zusatz: name.endsWith('-ki') ? ['ki_aehnlich'] : [], ergebnisse: e, hinweise: [] },
     });
-    const aeh = (stand: string) => ({ wegeStand: [{ weg: 'aehnlichkeit', stand }] });
+    const aeh = (stand: string, unfertig = false) => ({
+      wegeStand: [{ weg: 'aehnlichkeit', stand, ...(unfertig ? { unfertig } : {}) }],
+    });
+    // Der Weg „Absender“ zählt mit (vorher stand dort immer 0).
+    const ausAbsender = { typen: [{ typ: 'vertraege:vertrag', sicherheit: 0.6, belege: [{ weg: 'absender', sicherheit: 0.6 }] }] };
     const datei = (n: string, inhalt: unknown) => {
       const f = join(ordner, n);
       writeFileSync(f, JSON.stringify(inhalt));
@@ -240,8 +244,8 @@ describe('Prüfstand: Lernen gegen Messen und Ähnlichkeit im Bericht (#2013)', 
     };
     const dateien = [
       datei('m.json', lauf('messen', false, [ergebnis('a', erstes), ergebnis('b', { ...falsch, ...bekannt })])),
-      datei('l.json', lauf('lernen', true, [ergebnis('a', erstes), ergebnis('b', bekannt)])),
-      datei('mk.json', lauf('messen-ki', false, [ergebnis('a', aeh('leer')), ergebnis('b', aeh('ok'))])),
+      datei('l.json', lauf('lernen', true, [ergebnis('a', erstes), ergebnis('b', { ...ausAbsender, ...bekannt })])),
+      datei('mk.json', lauf('messen-ki', false, [ergebnis('a', aeh('leer', true)), ergebnis('b', aeh('ok'))])),
       datei('lk.json', lauf('lernen-ki', true, [ergebnis('a', aeh('leer'))])),
     ];
     const r = ps.cli.bericht({ ordner: ber, dateien }, new Date('2026-12-16T10:00:00Z'));
@@ -255,7 +259,8 @@ describe('Prüfstand: Lernen gegen Messen und Ähnlichkeit im Bericht (#2013)', 
     // Nur gemeinsame Dokumente: „lernen-ki“ hat nur „a“.
     assert.match(md, /\| lernen-ki gegen messen-ki \| Mappentyp Platz 1 \| 100\.0 % \(1\/1\) \| 100\.0 % \(1\/1\) \| \+0\.0 \|/);
     assert.match(md, /## Ähnlichkeit/);
-    assert.match(md, /\| „Wohin gehört das\?“ geantwortet \| (leer 1 · ok 1|ok 1 · leer 1) \| leer 1 \|/);
+    assert.match(md, /\| „Wohin gehört das\?“ \| noch nicht fertig 1 · gefunden 1 \| nichts gefunden 1 \|/);
+    assert.match(md, /\| lernen gegen messen \| Weg „Absender“ geliefert \| 0\.0 % \(0\/2\) \| 50\.0 % \(1\/2\) \|/);
   });
 });
 
