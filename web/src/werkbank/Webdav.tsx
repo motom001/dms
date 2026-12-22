@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Etikett, etikettArt, Feld, HakenFeld, Schalter } from '../bausteine';
+import { Bereich, Etikett, etikettArt, Feld, HakenFeld, Schalter, useBereiche, type BereichListe, type Klappe } from '../bausteine';
 import { eingaengeApi, type WebdavEinstellung, type WebdavStand } from '../api/eingaenge';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t, tn } from '../sprache';
@@ -9,7 +9,7 @@ import { Kopf } from './Kopf';
 /**
  * Werkbank → WebDAV-Laufwerk (#346, Stufe 1): an/aus (Standard aus), Stempel beim Lesen und „nur lesend“ (#722), Adresse zum Einbinden,
  * Stand und die letzten Zugriffe (nur im Arbeitsspeicher, nach einem Neustart leer).
- * Ohne mittlere Spalte (#366): die letzten Zugriffe stehen rechts mit fester Höhe, neueste oben.
+ * Gegliedert wie die übrigen Seiten (#2307): Grunddaten, Verhalten, Stand mit den letzten Zugriffen (neueste oben).
  */
 
 const zeit = (iso: string) => new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'short', timeStyle: 'medium' });
@@ -37,33 +37,39 @@ export function useWebdav(offen: boolean) {
 }
 export type WebdavZustand = ReturnType<typeof useWebdav>;
 
+type WebdavBereich = 'grunddaten' | 'verhalten' | 'stand';
+const webdavBereiche = (): BereichListe<WebdavBereich> => [
+  ['grunddaten', t('werkbank.webdav.grunddaten')],
+  ['verhalten', t('werkbank.webdav.verhalten')],
+  ['stand', t('werkbank.webdav.stand')],
+];
+
 export function WebdavPanel({ z }: { z: WebdavZustand }) {
-  const s = z.stand;
-  const [e, setE] = useState<WebdavEinstellung | null>(null);
+  if (z.stand) return <Seite z={z} s={z.stand} />;
+  return z.fehler ? (
+    <div className="hinweis schlecht">
+      <p>{z.fehler}</p>
+    </div>
+  ) : (
+    <p className="leise">{t('werkbank.webdav.lade')}</p>
+  );
+}
+
+function Seite({ z, s }: { z: WebdavZustand; s: WebdavStand }) {
+  const [e, setE] = useState<WebdavEinstellung>(s.einstellung);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [sendet, setSendet] = useState(false);
-  useEffect(() => {
-    if (s?.einstellung && !e) setE(s.einstellung);
-  }, [s, e]);
-  const ent = useEntwurf(s?.einstellung ?? null, e, {
-    aus: !e,
+  const ent = useEntwurf(s.einstellung, e, {
     zuruecksetzen: () => {
-      setE(s?.einstellung ?? null);
+      setE(s.einstellung);
       setMeldung(undefined);
     },
   });
-  if (!s || !e)
-    return z.fehler ? (
-      <div className="hinweis schlecht">
-        <p>{z.fehler}</p>
-      </div>
-    ) : (
-      <p className="leise">{t('werkbank.webdav.lade')}</p>
-    );
+  const b = useBereiche(webdavBereiche(), 'webdav', 'seite', { offen: true, marken: { zugriffe: 'stand' } });
   async function speichern() {
     setSendet(true);
     try {
-      const n = await eingaengeApi.webdavSetzen(e!);
+      const n = await eingaengeApi.webdavSetzen(e);
       z.setStand(n);
       setE(n.einstellung);
       setMeldung({ art: 'gut', text: t('werkbank.webdav.gespeichert') });
@@ -88,70 +94,79 @@ export function WebdavPanel({ z }: { z: WebdavZustand }) {
           <p>{tn('werkbank.webdav.die-adresse-von-ablago', { code: <code>{'https://'}</code> })}</p>
         </div>
       )}
+      {b.leiste(undefined, t('werkbank.webdav.bereiche'))}
       <form
-        className="blatt"
+        className="editorform"
         onSubmit={(x) => {
           x.preventDefault();
           void speichern();
         }}
         onKeyDown={ent.tasten}>
-        <h2 className="h3">{t('werkbank.webdav.einstellungen')}</h2>
-        {/* An/aus als Schalter (#1188); was „aus“ heißt, steht darunter. */}
-        <Schalter
-          id="webdav-aktiv"
-          an={e.aktiv}
-          setze={(an) => setE({ ...e, aktiv: an })}
-          beschriftung={t('werkbank.webdav.schalter')}
-          hinweis={tn('werkbank.webdav.ausgeschaltet-antwortet-mit-nicht', { code: <code>{'/webdav/'}</code> })}
-        />
-        {/* Stempel beim Lesen (#722): Vorgabe ist die mitgelieferte Vorlage; Pflicht-Stempel der Mappentypen gelten immer. */}
-        <Feld beschriftung={t('werkbank.webdav.stempel')} hilfe="webdav.stempel" hinweis={t('werkbank.webdav.stempel.hinweis')}>
-          <select id="webdav-stempel" value={e.stempel ?? ''} onChange={(x) => setE({ ...e, stempel: x.target.value || null })}>
-            <option value="">{t('werkbank.webdav.stempel.aus')}</option>
-            {s.vorlagen.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name} – {v.text.split('\n').join(' / ')}
-              </option>
-            ))}
-          </select>
-        </Feld>
-        <HakenFeld
-          beschriftung={t('werkbank.webdav.nur-lesend')}
-          hilfe="webdav.nurLesend"
-          hinweis={t('werkbank.webdav.nur-lesend.hinweis')}>
-          <input
-            id="webdav-nur-lesend"
-            type="checkbox"
-            checked={e.nurLesend}
-            onChange={(x) => setE({ ...e, nurLesend: x.target.checked })}
+        <Bereich id="grunddaten" titel={t('werkbank.webdav.grunddaten')} klappe={b.klappe('grunddaten')}>
+          {/* An/aus als Schalter (#1188); was „aus“ heißt, steht darunter. */}
+          <Schalter
+            id="webdav-aktiv"
+            an={e.aktiv}
+            setze={(an) => setE({ ...e, aktiv: an })}
+            beschriftung={t('werkbank.webdav.schalter')}
+            hinweis={tn('werkbank.webdav.ausgeschaltet-antwortet-mit-nicht', { code: <code>{'/webdav/'}</code> })}
           />
-        </HakenFeld>
+        </Bereich>
+        <Bereich id="verhalten" titel={t('werkbank.webdav.verhalten')} klappe={b.klappe('verhalten')}>
+          {/* Stempel beim Lesen (#722): Vorgabe ist die mitgelieferte Vorlage; Pflicht-Stempel der Mappentypen gelten immer. */}
+          <Feld beschriftung={t('werkbank.webdav.stempel')} hilfe="webdav.stempel" hinweis={t('werkbank.webdav.stempel.hinweis')}>
+            <select id="webdav-stempel" value={e.stempel ?? ''} onChange={(x) => setE({ ...e, stempel: x.target.value || null })}>
+              <option value="">{t('werkbank.webdav.stempel.aus')}</option>
+              {s.vorlagen.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name} – {v.text.split('\n').join(' / ')}
+                </option>
+              ))}
+            </select>
+          </Feld>
+          <HakenFeld
+            beschriftung={t('werkbank.webdav.nur-lesend')}
+            hilfe="webdav.nurLesend"
+            hinweis={t('werkbank.webdav.nur-lesend.hinweis')}>
+            <input
+              id="webdav-nur-lesend"
+              type="checkbox"
+              checked={e.nurLesend}
+              onChange={(x) => setE({ ...e, nurLesend: x.target.checked })}
+            />
+          </HakenFeld>
+        </Bereich>
+        <WebdavStandBereich s={s} klappe={b.klappe('stand')} />
         <Speicherleiste ent={ent} gegenstand={t('werkbank.webdav.einstellungen')} sendet={sendet} />
       </form>
-      <div className="blatt">
-        <h2 className="h3">{t('werkbank.webdav.stand')}</h2>
-        <dl className="eigenschaften">
-          {/* Kein „Zustand: eingeschaltet“ mehr (#1188): Den zeigt der Schalter oben. */}
-          <dt>{t('werkbank.webdav.stempel')}</dt>
-          <dd>
-            {s.einstellung.stempel
-              ? (s.vorlagen.find((v) => v.id === s.einstellung.stempel)?.name ?? s.einstellung.stempel)
-              : t('werkbank.webdav.stempel.aus')}
-          </dd>
-          <dt>{t('werkbank.webdav.adresse-zum-einbinden')}</dt>
-          <dd>
-            <code>{s.adresse}</code>
-          </dd>
-          <dt>{t('werkbank.webdav.anfragen-seit-dem-start')}</dt>
-          <dd>{s.anfragen}</dd>
-          <dt>{t('werkbank.webdav.grenze')}</dt>
-          <dd>{t('werkbank.webdav.anfragen-je-benutzer-und', { grenze: s.grenze })}</dd>
-        </dl>
-        <p className="leise klein">{t('werkbank.webdav.benutzer-erzeugen-den-schluessel')}</p>
-      </div>
-      {/* #366: früher die mittlere Spalte; ganz unten, mit fester Höhe (etwa zehn Einträge), neueste oben. */}
-      <div className="blatt" id="zugriffe">
-        <h2 className="h3">
+    </div>
+  );
+}
+
+/** Stand: Adresse zum Einbinden, Anfragen, darunter die letzten Zugriffe mit fester Höhe (#366), neueste oben. */
+function WebdavStandBereich({ s, klappe }: { s: WebdavStand; klappe: Klappe }) {
+  return (
+    <Bereich id="stand" titel={t('werkbank.webdav.stand')} klappe={klappe}>
+      <dl className="eigenschaften">
+        {/* Kein „Zustand: eingeschaltet“ mehr (#1188): Den zeigt der Schalter oben. */}
+        <dt>{t('werkbank.webdav.stempel')}</dt>
+        <dd>
+          {s.einstellung.stempel
+            ? (s.vorlagen.find((v) => v.id === s.einstellung.stempel)?.name ?? s.einstellung.stempel)
+            : t('werkbank.webdav.stempel.aus')}
+        </dd>
+        <dt>{t('werkbank.webdav.adresse-zum-einbinden')}</dt>
+        <dd>
+          <code>{s.adresse}</code>
+        </dd>
+        <dt>{t('werkbank.webdav.anfragen-seit-dem-start')}</dt>
+        <dd>{s.anfragen}</dd>
+        <dt>{t('werkbank.webdav.grenze')}</dt>
+        <dd>{t('werkbank.webdav.anfragen-je-benutzer-und', { grenze: s.grenze })}</dd>
+      </dl>
+      <p className="leise klein">{t('werkbank.webdav.benutzer-erzeugen-den-schluessel')}</p>
+      <div id="zugriffe">
+        <h3 className="h4">
           {t('werkbank.webdav.letzte-zugriffe')}
           {s.zugriffe.length > 0 && (
             <>
@@ -159,7 +174,7 @@ export function WebdavPanel({ z }: { z: WebdavZustand }) {
               <Etikett>{s.zugriffe.length}</Etikett>
             </>
           )}
-        </h2>
+        </h3>
         {!s.zugriffe.length ? (
           <p className="leise">{t('werkbank.webdav.seit-dem-letzten-start')}</p>
         ) : (
@@ -182,6 +197,6 @@ export function WebdavPanel({ z }: { z: WebdavZustand }) {
         )}
         <p className="leise klein">{t('werkbank.webdav.nur-im-arbeitsspeicher-nach')}</p>
       </div>
-    </div>
+    </Bereich>
   );
 }

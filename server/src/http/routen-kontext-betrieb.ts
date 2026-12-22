@@ -53,7 +53,7 @@ export function einstellungsHilfen(dienst: Dienst, konten: Konten, x: RoutenExtr
       bundeslaender: q.regionen,
       zeitzonen: ZEITZONEN,
       feiertage: RegionDienst.feiertageIm(r, undefined, q),
-      // Woher die Feiertage kommen (Werkbank → Region): Paketname oder null (Ablago rechnet selbst).
+      // Woher die Feiertage kommen (Werkbank → Sprache und Region): Paketname oder null (Ablago rechnet selbst).
       feiertagsquelle: q.paket,
     };
   };

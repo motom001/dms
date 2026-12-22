@@ -322,7 +322,7 @@ export function passtEtag(kopf: string | undefined, etag: string): boolean {
  * Übersicht der Werkbank (#818, Bauvorgabe Sicherheit): nur Meldungen der eigenen Bereiche. Was zu einem anderen
  * Bereich gehört, kommt neutral zurück (keine Warnung), damit die Oberfläche dieselben Felder hat.
  */
-const UEBERSICHT_BEREICHE: Record<string, { bereich: Bereichskennung | typeof NUR_GESAMT; leer: unknown }> = {
+const UEBERSICHT_BEREICHE: Record<string, { bereich: Bereichskennung | Bereichskennung[] | typeof NUR_GESAMT; leer: unknown }> = {
   tresor: { bereich: 'verschluesselung', leer: null },
   mail: { bereich: 'betrieb', leer: true },
   adresse: { bereich: 'betrieb', leer: true },
@@ -336,7 +336,8 @@ const UEBERSICHT_BEREICHE: Record<string, { bereich: Bereichskennung | typeof NU
   dateienBefund: { bereich: 'texterkennung', leer: null },
   aufgaben: { bereich: 'aufgaben', leer: { offen: 0, ohneEmpfaenger: 0 } },
   ohneLeserecht: { bereich: 'aufgaben', leer: 0 },
-  aufgabenEmpfaenger: { bereich: 'benutzer', leer: null },
+  // Einstellungen → Benutzer (#2305): das bisherige Recht oder das der Seite.
+  aufgabenEmpfaenger: { bereich: ['benutzer', 'benutzerregeln'], leer: null },
   unpassend: { bereich: 'typen', leer: 0 },
   papierkorb: { bereich: 'papierkorb', leer: { anzahl: 0, aeltester: null, tage: 0 } },
   fehlermeldungen: { bereich: 'fehlermeldungen', leer: null },
@@ -371,7 +372,7 @@ export function nurEigeneBereiche<T extends Record<string, unknown>>(b: Benutzer
   const erg: Record<string, unknown> = { ...daten };
   for (const [k, { bereich, leer }] of Object.entries(UEBERSICHT_BEREICHE)) {
     if (!(k in erg)) continue;
-    if (bereich === NUR_GESAMT || !darfBereich(b, bereich)) erg[k] = leer;
+    if (bereich === NUR_GESAMT || ![bereich].flat().some((x) => darfBereich(b, x))) erg[k] = leer;
   }
   // Zahlen der Leiste (#375): je Zahl nur mit dem Bereich, zu dem sie gehört (Liste der Werkbank-Seiten, #1281).
   const zahlen = erg.zahlen as Partial<Record<Zaehler, number | null>> | undefined;

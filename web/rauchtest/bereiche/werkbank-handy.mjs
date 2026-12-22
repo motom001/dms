@@ -97,13 +97,16 @@ rauchtest(
     await s.getByRole('heading', { name: /^Alle Bereiche/ }).waitFor();
     const reihe = s.getByRole('tablist', { name: 'Bereiche der Werkbank' });
     const reiter = reihe.getByRole('tab');
+    // Nach Adresse statt nach Name: „Benutzer“ gibt es unter „Benutzer und Sicherheit“ und unter „Einstellungen“ (#2305).
+    const adressen = (ort) => ort.locator('a.sicht').evaluateAll((links) => links.map((a) => a.dataset.anker));
+    const imSchwerpunkt = await adressen(vorn);
     const gesehen = [...(await angebotene(s))];
     for (let i = 0; i < (await reiter.count()); i++) {
       await reiter.nth(i).click();
       assert.equal(await reiter.nth(i).getAttribute('aria-selected'), 'true');
-      const inGruppe = await s.getByRole('tabpanel').locator('a.sicht .nm').allTextContents();
+      const inGruppe = await adressen(s.getByRole('tabpanel'));
       assert.ok(inGruppe.length > 0, `Gruppe ${await reiter.nth(i).textContent()} ohne Bereiche`);
-      for (const n of inGruppe) assert.ok(!SCHWERPUNKT.includes(n), `${n} steht doppelt (Schwerpunkt und Gruppe)`);
+      for (const n of inGruppe) assert.ok(!imSchwerpunkt.includes(n), `${n} steht doppelt (Schwerpunkt und Gruppe)`);
       gesehen.push(...(await angebotene(s)));
     }
     const aufklappenHandy = s.getByRole('button', { name: /ausgeblendet/ });

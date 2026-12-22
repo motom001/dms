@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Feld, FeldGruppe, Schalter } from '../bausteine';
+import { Bereich, Feld, FeldGruppe, Schalter, type Klappe } from '../bausteine';
 import { setzeErlaubteSprachen, sprachname } from '../../../shared/src/beschriftung';
 import { AUSGANGSSPRACHE, EINGEBAUTE_SPRACHEN, sprache } from '../../../shared/src/sprache';
 import { Link } from '../ort';
@@ -9,10 +9,9 @@ import { rueckfrage } from '../rueckfrage';
 import { Hilfe } from '../Hilfe';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t } from '../sprache';
-import { Kopf } from './Kopf';
 
 /**
- * Werkbank → Einstellungen → Sprachen (#729): welche Sprachen es in der Ablage gibt und welche für alle gilt, die nichts
+ * Werkbank → Einstellungen → Sprache und Region (#729, #2308), Abschnitt Sprachen: welche Sprachen es in der Ablage gibt und welche für alle gilt, die nichts
  * gewählt haben. Fest eingebaut sind Deutsch und Englisch; weitere kommen als Sprachpaket (#731). Deutsch ist die
  * Ausgangssprache und bleibt immer erlaubt.
  */
@@ -36,7 +35,7 @@ export type SprachenZustand = ReturnType<typeof useSprachen>;
 
 type Einstellung = SprachenStand['einstellung'];
 
-export function SprachenPanel({ z }: { z: SprachenZustand }) {
+export function SprachenBereich({ z, klappe }: { z: SprachenZustand; klappe: Klappe }) {
   const s = z.stand;
   const [e, setE] = useState<Einstellung | null>(null);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
@@ -76,17 +75,19 @@ export function SprachenPanel({ z }: { z: SprachenZustand }) {
   const schalte = (spr: string, an: boolean) =>
     setE({ ...e, erlaubt: s.verfuegbar.filter((x) => (x === spr ? an : e.erlaubt.includes(x))) });
   return (
-    <div className="einspaltig">
-      <Kopf titel={t('werkbank.bereich.sprachen.name')} ueber={t('werkbank.sprachen.ueber')} hilfe="werkbank.sprachen">
-        <p className="leise">{t('werkbank.sprachen.einleitung')}</p>
-      </Kopf>
+    <Bereich
+      id="sprachen"
+      titel={t('werkbank.bereich.sprachen.name')}
+      hilfe={<Hilfe ort="werkbank.sprachen" />}
+      beschreibung={t('werkbank.sprachen.einleitung')}
+      klappe={klappe}>
       {meldung && (
         <div className={`hinweis ${meldung.art}`} role="status">
           <p>{meldung.text}</p>
         </div>
       )}
       <form
-        className="blatt"
+        className="editorform"
         onSubmit={(x) => {
           x.preventDefault();
           void speichern();
@@ -142,8 +143,10 @@ export function SprachenPanel({ z }: { z: SprachenZustand }) {
         <Speicherleiste ent={ent} gegenstand={t('werkbank.bereich.sprachen.name')} sendet={sendet} />
       </form>
       <InhalteUebersetzen />
-      <section className="blatt">
-        <h2 className="h3">{t('werkbank.sprachen.weitere')}</h2>
+      <section className="stapel" aria-labelledby="sprachen-weitere">
+        <h3 className="h4" id="sprachen-weitere">
+          {t('werkbank.sprachen.weitere')}
+        </h3>
         {/* Installierte Sprachpakete (#731): Abdeckung gegen diese Version, für welche Version gemacht, maschinell/geprüft. */}
         {(s.pakete ?? []).length > 0 ? (
           <ul className="stapel" aria-label={t('werkbank.sprachen.pakete')}>
@@ -179,7 +182,7 @@ export function SprachenPanel({ z }: { z: SprachenZustand }) {
         </p>
         <p className="leise klein">{t('werkbank.sprachen.rueckfall')}</p>
       </section>
-    </div>
+    </Bereich>
   );
 }
 
@@ -223,10 +226,10 @@ function InhalteUebersetzen() {
     }
   }
   return (
-    <section className="blatt" aria-labelledby="uebersetzen-titel">
-      <h2 className="h3" id="uebersetzen-titel">
+    <section className="stapel" aria-labelledby="uebersetzen-titel">
+      <h3 className="h4" id="uebersetzen-titel">
         {t('werkbank.uebersetzen.titel')} <Hilfe ort="werkbank.uebersetzen" />
-      </h2>
+      </h3>
       <p className="leise">{t('werkbank.uebersetzen.einleitung')}</p>
       {meldung && (
         <div className={`hinweis ${meldung.art}`} role="status">

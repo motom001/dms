@@ -18,11 +18,11 @@ const log = protokoll.modul('werkbank');
 export interface SprachpaketQuelle {
   pakete(): Promise<InstalliertesPaket[]>;
   sprachpakete(): Promise<Array<SprachpaketDaten & { paketId: string }>>;
-  /** Wie viele aktive Personen diese Sprache gewählt haben (Werkbank → Sprachen). */
+  /** Wie viele aktive Personen diese Sprache gewählt haben (Werkbank → Sprache und Region). */
   personen?(kennung: string): Promise<number>;
 }
 
-/** Ein installiertes Sprachpaket für Werkbank → Sprachen. */
+/** Ein installiertes Sprachpaket für Werkbank → Sprache und Region. */
 export interface SprachpaketStand extends SprachpaketInfo {
   paket: string;
   name: string;

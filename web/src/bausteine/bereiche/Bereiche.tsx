@@ -11,7 +11,7 @@ import s from './Bereiche.module.css';
  * - `useBereiche(liste, editor, id)` hält, welche Bereiche offen sind: neu (`id` null) = alles offen, bestehend = wie
  *   zuletzt auf diesem Gerät (sonst zu, mit `{ offen: true }` offen – für Editoren ohne Speichern), ein Anker in der
  *   Adresse (`#felder`) öffnet seinen Bereich und springt hin. `{ immerOffen: [k] }` öffnet `k` bei jedem Anzeigen
- *   (z. B. die Vorschau des Stempels, #1185).
+ *   (z. B. „Aussehen“ mit der Vorschau beim Stempel, #1185); `{ marken: { ort: 'speicher' } }` nennt Anker in einem Bereich.
  * - Ein Sprung aus der Leiste öffnet den Bereich, rollt hin und setzt den Fokus auf seinen Kopf.
  * - `leiste()` zeichnet oben die Sprungleiste mit „Alle aufklappen / Alle zuklappen“ – erst ab drei Bereichen
  *   (`SPRUNGLEISTE_AB`). Kleinere Editoren zeigen ihre Bereiche fest offen, ohne Leiste und ohne Klappen.
@@ -190,6 +190,8 @@ export interface BereicheOptionen {
    * Stempels: Wer Grunddaten oder Aussehen aufklappt, sieht die Wirkung sofort darunter). Zuklappen geht weiterhin.
    */
   immerOffen?: readonly string[];
+  /** Weitere Anker (#2307) und der Bereich, in dem sie stehen: `#uebernommen` öffnet „Stand“ und springt zur Stelle. */
+  marken?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -202,12 +204,16 @@ export function useBereiche<K extends string>(
   id: string | null,
   optionen: BereicheOptionen = {},
 ): BereicheZustand<K> {
+  const bereichZu = (h: string): K | undefined => {
+    const wo = optionen.marken && Object.hasOwn(optionen.marken, h) ? optionen.marken[h] : h;
+    return liste.find(([k]) => k === wo)?.[0];
+  };
   const [auf, setAuf] = useState<Set<K>>(() => {
     const alle = liste.map(([k]) => k);
     const x = new Set<K>(!id ? alle : (liesOffen<K>(editor, id) ?? (optionen.offen ? alle : [])));
     for (const k of alle) if (optionen.immerOffen?.includes(k)) x.add(k);
-    const h = anker();
-    if (liste.some(([k]) => k === h)) x.add(h as K);
+    const ziel = bereichZu(anker());
+    if (ziel) x.add(ziel);
     return x;
   });
   const mitLeiste = liste.length >= SPRUNGLEISTE_AB;
@@ -225,7 +231,7 @@ export function useBereiche<K extends string>(
   };
   useEffect(() => {
     const h = anker();
-    if (liste.some(([k]) => k === h)) springe(h);
+    if (bereichZu(h)) springe(h);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Sprungziel aus der Adresse nur beim ersten Anzeigen
   const oeffne = (ks: K[], springen = true, fokus = false) => {
     if (!ks.length) return;
@@ -237,7 +243,10 @@ export function useBereiche<K extends string>(
   useEffect(() => {
     const f = () => {
       const h = anker();
-      if (liste.some(([k]) => k === h)) oeffne([h as K]);
+      const ziel = bereichZu(h);
+      if (!ziel) return;
+      oeffne([ziel], false);
+      springe(h);
     };
     addEventListener('popstate', f);
     return () => removeEventListener('popstate', f);

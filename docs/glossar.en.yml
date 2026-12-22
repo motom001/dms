@@ -456,9 +456,12 @@ begriffe:
   Tägliche Zusammenfassung:
     begriff: Daily summary
     beschreibung: An email that lists a user's open tasks once a day – only if they have some and aren't absent. Whoever administers Ablago switches it on under Workbench → Settings → Notifications and tasks; everyone chooses the time and weekdays under My account.
+  Benutzer-Aufgaben:
+    begriff: User tasks
+    beschreibung: The overview of all users' open tasks for passing them on (Workbench → Maintenance and troubleshooting → User tasks) – not your own; those are in the Library under "To do".
   Region:
     begriff: Region
-    beschreibung: Where the Library is at home – country, state and time zone (Workbench → Settings → Region). Public holidays, "today" for deadlines and all times of reminders, schedules and the Daily summary follow it.
+    beschreibung: Where the Library is at home – country, state and time zone (Workbench → Settings → Language and region). Public holidays, "today" for deadlines and all times of reminders, schedules and the Daily summary follow it.
   Archivmodus:
     begriff: Archive mode
     beschreibung: A setting per folder type for retention obligations – with versions and a deletion lock until the end of the period.

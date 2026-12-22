@@ -54,3 +54,15 @@ export function aufbewahrung(tage: number | undefined | null) {
   if (!tage) return t('ablage.papierkorb.geloeschte-mappen-und-dokumente');
   return t('ablage.papierkorb.geloeschte-mappen-und-dokumente-2', { anzahl: tage });
 }
+
+/** Zahl über der Liste, aufgeteilt (#2315): „82 Mappen, 1 Dokument“; was es nicht gibt, fehlt. */
+export function anzahlImKorb(eintraege: Array<{ art: 'mappe' | 'dokument' }>): string {
+  const mappen = eintraege.filter((e) => e.art === 'mappe').length;
+  const dokumente = eintraege.length - mappen;
+  return [
+    mappen > 0 && t('ablage.papierkorb.anzahl.mappen', { anzahl: mappen }),
+    dokumente > 0 && t('ablage.papierkorb.anzahl.dokumente', { anzahl: dokumente }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}

@@ -68,7 +68,7 @@ function useExperteOffen(): [boolean, (offen: boolean) => void] {
   return [offen, setzen];
 }
 
-/** Expertenmodus (#189, #369): weitere Quellen und Hochladen als Datei (ein Paket oder eine Sammeldatei, #461). */
+/** Expertenmodus (#189, #369): weitere Quellen und ein einzelnes Paket hochladen; Sammeldateien nur unter „Ohne Internet“ (#2312). */
 function Expertenbereich({ z }: { z: PaketeZustand }) {
   const [experte, setExperte] = useExperteOffen();
   const [hochFehler, setHochFehler] = useState<string>();
@@ -77,11 +77,9 @@ function Expertenbereich({ z }: { z: PaketeZustand }) {
     setHochFehler(undefined);
     try {
       const r = await paketeApi.paketHochladen(f);
-      // Eine Sammeldatei (#461) erkennt das DMS selbst.
-      if ('sammeldatei' in r) {
-        z.setSammel({ sammeldatei: r.sammeldatei, datei: f.name });
-        geheZu(`/werkbank/pakete/${SAMMEL}`);
-      } else {
+      // Eine Sammeldatei (#461) gehört zu „Ohne Internet“ (#2312): nicht still dort weitermachen, sondern hinweisen.
+      if ('sammeldatei' in r) setHochFehler(t('werkbank.pakete.das-ist-eine-sammeldatei'));
+      else {
         z.setUpload({ ...r, datei: f.name });
         geheZu(`/werkbank/pakete/${UPLOAD}`);
       }

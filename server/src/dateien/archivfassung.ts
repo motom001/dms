@@ -554,7 +554,7 @@ export class Archivfassung {
       erechnung: !!befund?.erechnung,
       formular: !!befund?.formular,
       extern: !!befund && (befund.javascript || befund.aktionen.length > 0 || befund.extern.length > 0),
-      // Zeitzone der Ablage (#946, Werkbank → Region): für Datumsangaben in der Archivfassung, z. B. im Kopf einer E-Mail.
+      // Zeitzone der Ablage (#946, Werkbank → Sprache und Region): für Datumsangaben in der Archivfassung, z. B. im Kopf einer E-Mail.
       zeitzone: zeitzone(),
       ...(o.neu ? { neu: true } : {}),
     });

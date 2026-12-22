@@ -617,7 +617,7 @@ inhalt: {}
 - **übergangen** werden Bereiche und Schlüssel, die es in dieser Version nicht gibt, und Texte mit Platzhaltern, die der deutsche Text nicht hat. An ihrer Stelle erscheint Englisch, die Vorschau nennt die Zahl. So bleibt ein Paket für eine ältere Version installierbar.
 - **Dateien:** Nur `manifest.yaml`, README, LICENSE, NOTICE, CHANGELOG, `tests/`, `texte/*.json` und `beschriftungen/*.yaml`. Alles andere (`code/`, Bilder, Skripte) lehnt Ablago ab, ebenso `code`, `inhalt`-Einträge, `abhaengigkeiten` und `ergaenzt` im Manifest.
 
-**Rückfall:** Fehlt ein Text, erscheint er auf Englisch, sonst auf Deutsch. Werkbank → Sprachen zeigt je Sprachpaket „Übersetzung 94 % vollständig“ (Anteil der deutschen Schlüssel dieser Version, Mehrzahlformen zählen einmal), für welche Version es gemacht ist und wie viele Personen es gewählt haben.
+**Rückfall:** Fehlt ein Text, erscheint er auf Englisch, sonst auf Deutsch. Werkbank → Sprache und Region zeigt je Sprachpaket „Übersetzung 94 % vollständig“ (Anteil der deutschen Schlüssel dieser Version, Mehrzahlformen zählen einmal), für welche Version es gemacht ist und wie viele Personen es gewählt haben.
 
 **Beschriftungen der Standardpakete** (`beschriftungen/<paket>.yaml`) – in der Sprache des Pakets, mit den Schlüsseln des Pakets (ohne Präfix):
 
@@ -661,7 +661,7 @@ inhalt:
 
 | Angabe | Bedeutung |
 | --- | --- |
-| `land` | Land nach ISO 3166-1, zwei Großbuchstaben (`DE`) – passt zu Werkbank → Region → Land |
+| `land` | Land nach ISO 3166-1, zwei Großbuchstaben (`DE`) – passt zu Werkbank → Sprache und Region → Land |
 | `regionen` | Liste `{ id, name }`: `id` 1–3 Großbuchstaben oder Ziffern (ISO 3166-2 ohne Land, z. B. `SN`), eindeutig; höchstens 60 |
 | `feiertage` | Liste von Regeln, höchstens 80; bei gleichem Tag gewinnt die spätere Regel |
 | `feiertage[].name` | Name je Sprache, `de` Pflicht (`en` empfohlen), je höchstens 80 Zeichen; Ablago zeigt die Sprache der Person, sonst Englisch, sonst Deutsch |
@@ -695,9 +695,9 @@ feiertage:
   - { name: { de: Buß- und Bettag, en: Day of Repentance and Prayer }, vorDatum: { wochentag: 3, datum: '11-23' }, regionen: [SN] }
 ```
 
-**Im Kern:** `liesPaket()` liest und prüft die Datei (`pruefeRegionsregeln`), die Paketverwaltung speichert sie am installierten Paket (`daten.region` in `pakete`); ein Update ohne die Datei nimmt sie weg. `shared/src/feiertagsquelle.ts` ist die einzige Quelle der Feiertage – Kalender in „Zu erledigen“, Zeitpläne „nicht an Feiertagen“ (Tägliche Zusammenfassung), Vorschau in Werkbank → Region: Gibt es ein Regionspaket für das Land der Ablage, das die gewählte Region kennt, gelten seine Regeln (`feiertageAusRegeln`); sonst rechnet der Kern wie bisher. Ohne gewählte Region gibt es keine Feiertage. Bei mehreren Regionspaketen für dasselbe Land gilt das erste nach Id. Werkbank → Region nennt das Paket, aus dem die Feiertage kommen; die Liste der Regionen (dort und im Einrichtungsassistenten) kommt aus dem Paket.
+**Im Kern:** `liesPaket()` liest und prüft die Datei (`pruefeRegionsregeln`), die Paketverwaltung speichert sie am installierten Paket (`daten.region` in `pakete`); ein Update ohne die Datei nimmt sie weg. `shared/src/feiertagsquelle.ts` ist die einzige Quelle der Feiertage – Kalender in „Zu erledigen“, Zeitpläne „nicht an Feiertagen“ (Tägliche Zusammenfassung), Vorschau in Werkbank → Sprache und Region: Gibt es ein Regionspaket für das Land der Ablage, das die gewählte Region kennt, gelten seine Regeln (`feiertageAusRegeln`); sonst rechnet der Kern wie bisher. Ohne gewählte Region gibt es keine Feiertage. Bei mehreren Regionspaketen für dasselbe Land gilt das erste nach Id. Werkbank → Sprache und Region nennt das Paket, aus dem die Feiertage kommen; die Liste der Regionen (dort und im Einrichtungsassistenten) kommt aus dem Paket.
 
-**Die gewählte Region bleibt eine Einstellung des Kerns** (Werkbank → Region, Einstellung `region`, Feld `bundesland`). Das Paket liefert nur Regeln und Regionen. Nutzt es dieselben Kennungen wie bisher (DE: `BW` … `TH`), bleibt die Wahl beim Installieren erhalten, ohne Umzug.
+**Die gewählte Region bleibt eine Einstellung des Kerns** (Werkbank → Sprache und Region, Einstellung `region`, Feld `bundesland`). Das Paket liefert nur Regeln und Regionen. Nutzt es dieselben Kennungen wie bisher (DE: `BW` … `TH`), bleibt die Wahl beim Installieren erhalten, ohne Umzug.
 
 **Ausblick:** Muster für Feldwerte (PLZ, Telefon, IBAN, Anschrift), Werktage und Vorwahlen kennt das Format noch nicht – sie folgen, wenn der Kern sie nutzt (Plausibilität der Felder, dms #1693). Bis dahin lehnt Ablago `muster` als unbekannte Angabe ab. Der eingebaute Feiertagsrechner bleibt, bis „Region Deutschland“ veröffentlicht ist und bestehende Installationen es beim Update bekommen.
 

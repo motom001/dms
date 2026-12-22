@@ -98,14 +98,14 @@ export interface Zaehler {
    */
   veraltet?: { typen: boolean; sichten: string[]; gruppen: string[] };
 }
-/** Werkbank → Sprachen (#729). */
+/** Werkbank → Sprache und Region (#729). */
 export interface SprachenStand {
   einstellung: { standard: string; erlaubt: string[] };
   verfuegbar: string[];
   /** Installierte Sprachpakete (#731) mit Abdeckung und wie viele Personen sie gewählt haben. */
   pakete?: Array<SprachpaketInfo & { paket: string; name: string; version: string; abdeckung: Abdeckung; personen: number }>;
 }
-/** Werkbank → Sprachen → Inhalte übersetzen (#732). */
+/** Werkbank → Sprache und Region → Inhalte übersetzen (#732). */
 export interface UebersetzenStand {
   einstellung: UebersetzenEinstellung;
   pakete: Array<{ id: string; name: string; version: string; laeuft: boolean; netz: string[] | null }>;

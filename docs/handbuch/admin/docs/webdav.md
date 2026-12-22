@@ -6,13 +6,13 @@ Das ist **Stufe 1: lesen und ablegen**. Löschen, Umbenennen, Verschieben und da
 
 ## Einschalten
 
-Unter **Werkbank → WebDAV-Laufwerk**:
+Unter **Werkbank → WebDAV-Laufwerk** in den Abschnitten **Grunddaten** (der Schalter), **Verhalten** (Stempel, nur lesend) und **Stand**:
 
 - **WebDAV-Laufwerk** (Schalter) – Standard: **aus**. Ausgeschaltet antwortet Ablago unter `/webdav/` mit „nicht gefunden“, als gäbe es das Laufwerk nicht.
 - **Stempel beim Lesen** – *Kein Stempel* oder eine [Stempel-Vorlage](stempel.md). Vorgabe: die mitgelieferte Vorlage *Aus Ablago (Laufwerk)*. Siehe [unten](#stempel-beim-lesen).
 - **Nur lesend** – für alle Benutzer: blättern und öffnen ja, ablegen, ändern und löschen nein. Siehe [unten](#nur-lesend).
 - **Stand** – die Adresse zum Einbinden (die Adresse von Ablago aus *E-Mail und Adresse* plus `/webdav/`), die Zahl der Anfragen seit dem Start und die Grenze je Benutzer.
-- **Letzte Zugriffe** – ganz unten auf der Seite die letzten 50 Anfragen mit Methode, Pfad, Zeit, Benutzer und Ergebnis (HTTP-Status, Fehler rot), neueste oben. Der Abschnitt hat eine feste Höhe für etwa zehn Einträge; ältere erreichst du durch Scrollen. Die Zugriffe stehen nur im Arbeitsspeicher; nach einem Neustart ist die Liste leer.
+- **Letzte Zugriffe** – unten im Stand die letzten 50 Anfragen mit Methode, Pfad, Zeit, Benutzer und Ergebnis (HTTP-Status, Fehler rot), neueste oben. Die Liste hat eine feste Höhe für etwa zehn Einträge; ältere erreichst du durch Scrollen. Die Zugriffe stehen nur im Arbeitsspeicher; nach einem Neustart ist die Liste leer.
 
 ## Stempel beim Lesen
 

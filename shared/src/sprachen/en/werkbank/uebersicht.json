@@ -182,5 +182,20 @@
   "uebersicht.aufgaben-in-der-ablage_one": "One task open in the library",
   "uebersicht.aufgaben-in-der-ablage_other": "{zahl} tasks open in the library",
   "uebersicht.zu-tun.warnungen_one": "one of them a warning",
-  "uebersicht.zu-tun.warnungen_other": "{zahl} of them warnings"
+  "uebersicht.zu-tun.warnungen_other": "{zahl} of them warnings",
+  "konfiguration.bedingungen_one": "One view with conditions that have no effect:",
+  "konfiguration.bedingungen_other": "{anzahl} views with conditions that have no effect:",
+  "konfiguration.sichtrechte_one": "One view with faulty permissions:",
+  "konfiguration.sichtrechte_other": "{anzahl} views with faulty permissions:",
+  "konfiguration.nummernkreise_one": "One number range with an invalid pattern:",
+  "konfiguration.nummernkreise_other": "{anzahl} number ranges with an invalid pattern:",
+  "konfiguration.stempel_one": "One stamp with errors:",
+  "konfiguration.stempel_other": "{anzahl} stamps with errors:",
+  "konfiguration.typen_one": "One folder type with errors:",
+  "konfiguration.typen_other": "{anzahl} folder types with errors:",
+  "konfiguration.weitere_one": "and one more",
+  "konfiguration.weitere_other": "and {anzahl} more",
+  "konfiguration.aufgabenempfaenger": "{b} The chosen person can no longer receive them.",
+  "konfiguration.aufgabenempfaenger.titel": "Tasks without a recipient:",
+  "konfiguration.knopf": "Fix"
 }

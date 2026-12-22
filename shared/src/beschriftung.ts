@@ -17,7 +17,7 @@ import type { Abschnitt, Beschriftungen, Feld, MappentypDaten, Register, Treffer
 export type { Beschriftungen, NamensTeile, AbschnittTeile, TypTeile, FeldTeile } from './model/basis';
 
 /**
- * Sprachen, in denen sich Beschriftungen pflegen lassen: die in der Werkbank erlaubten (#729, Werkbank → Sprachen).
+ * Sprachen, in denen sich Beschriftungen pflegen lassen: die in der Werkbank erlaubten (#729, Werkbank → Sprache und Region).
  * Fest eingebaut sind Deutsch und Englisch, weitere kommen als Sprachpaket (#731). Der Server setzt die Liste nach dem
  * Lesen der Einstellung, die Oberfläche aus dem Kontostatus. Beschriftungen anderer Sprachen (z. B. aus einem Paket)
  * bleiben trotzdem gespeichert.

@@ -4,12 +4,11 @@ import { werkbankApi, type Region, type RegionStand } from '../api/werkbank';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
-import { Kopf } from './Kopf';
 import { RegionFormate } from './RegionFormate';
-import { Feld } from '../bausteine';
+import { Bereich, Feld, type Klappe } from '../bausteine';
 
 /**
- * Werkbank → Einstellungen → Region (#726): Land, Bundesland und Zeitzone an einer Stelle, dazu die Formate (#1610) und
+ * Werkbank → Einstellungen → Sprache und Region (#726, #2308), Abschnitt Region: Land, Bundesland und Zeitzone an einer Stelle, dazu die Formate (#1610) und
  * die Feiertage des laufenden Jahres als Vorschau.
  */
 export function useRegion(offen: boolean) {
@@ -42,7 +41,7 @@ function Feiertagsquelle({ paket }: { paket: RegionStand['feiertagsquelle'] }) {
   );
 }
 
-export function RegionPanel({ z }: { z: RegionZustand }) {
+export function RegionBereich({ z, klappe }: { z: RegionZustand; klappe: Klappe }) {
   const s = z.stand;
   const [e, setE] = useState<Region | null>(null);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
@@ -84,17 +83,14 @@ export function RegionPanel({ z }: { z: RegionZustand }) {
   const zonen = s.zeitzonen.includes(e.zeitzone) ? s.zeitzonen : [e.zeitzone, ...s.zeitzonen];
   const jahr = s.feiertage[0]?.datum.slice(0, 4) ?? '';
   return (
-    <div className="einspaltig">
-      <Kopf titel={t('werkbank.bereich.region.name')} ueber={t('werkbank.region.ueber')} hilfe="werkbank.region">
-        <p className="leise">{t('werkbank.region.einleitung')}</p>
-      </Kopf>
+    <Bereich id="region" titel={t('werkbank.region.titel')} beschreibung={t('werkbank.region.einleitung')} klappe={klappe}>
       {meldung && (
         <div className={`hinweis ${meldung.art}`} role="status">
           <p>{meldung.text}</p>
         </div>
       )}
       <form
-        className="blatt"
+        className="editorform"
         onSubmit={(x) => {
           x.preventDefault();
           void speichern();
@@ -130,12 +126,12 @@ export function RegionPanel({ z }: { z: RegionZustand }) {
         </Feld>
         {/* Formate (#1610): Datum, Zahlen, Telefon, Arbeitstage und Wochenbeginn – mit Vorschau des Entwurfs. */}
         <RegionFormate f={e.formate} setze={(formate) => setE({ ...e, formate })} />
-        <Speicherleiste ent={ent} gegenstand={t('werkbank.bereich.region.name')} sendet={sendet} />
+        <Speicherleiste ent={ent} gegenstand={t('werkbank.region.titel')} sendet={sendet} />
       </form>
-      <section className="blatt" aria-labelledby="region-feiertage">
-        <h2 className="h3" id="region-feiertage">
+      <section className="stapel" aria-labelledby="region-feiertage">
+        <h3 className="h4" id="region-feiertage">
           {jahr ? t('werkbank.region.feiertage.jahr', { jahr }) : t('werkbank.region.feiertage')}
-        </h2>
+        </h3>
         {ent.geaendert && <p className="leise klein">{t('werkbank.region.feiertage.gespeichert')}</p>}
         {!s.region.bundesland ? (
           <p className="leise">{t('werkbank.region.feiertage.ohne')}</p>
@@ -151,6 +147,6 @@ export function RegionPanel({ z }: { z: RegionZustand }) {
         {s.region.bundesland && <Feiertagsquelle paket={s.feiertagsquelle} />}
         <p className="leise klein">{t('werkbank.region.feiertage.wofuer')}</p>
       </section>
-    </div>
+    </Bereich>
   );
 }

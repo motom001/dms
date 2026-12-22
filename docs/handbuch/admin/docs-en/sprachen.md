@@ -1,6 +1,6 @@
 # Languages {#sprachen}
 
-**Workbench → Settings → Languages** decides in which languages Ablago talks in your Library. **German** and **English** are built in; further languages will come later as language packages from the [package catalogue](pakete.md).
+**Workbench → Settings → Language and region**, section **Languages**, decides in which languages Ablago talks in your Library. **German** and **English** are built in; further languages will come later as language packages from the [package catalogue](pakete.md).
 
 ## Settings {#einstellungen}
 

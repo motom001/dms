@@ -565,7 +565,7 @@ inhalt:
 
 | Entry | Meaning |
 | --- | --- |
-| `land` | country according to ISO 3166-1, two capital letters (`DE`) – matches Workbench → Region → Country |
+| `land` | country according to ISO 3166-1, two capital letters (`DE`) – matches Workbench → Language and region → Country |
 | `regionen` | list of `{ id, name }`: `id` 1–3 capital letters or digits (ISO 3166-2 without the country, e.g. `SN`), unique; at most 60 |
 | `feiertage` | list of rules, at most 80; on the same day the later rule wins |
 | `feiertage[].name` | name per language, `de` required (`en` recommended), at most 80 characters each; Ablago shows the person’s language, otherwise English, otherwise German |
@@ -599,9 +599,9 @@ feiertage:
   - { name: { de: Buß- und Bettag, en: Day of Repentance and Prayer }, vorDatum: { wochentag: 3, datum: '11-23' }, regionen: [SN] }
 ```
 
-**In the core:** `liesPaket()` reads and checks the file (`pruefeRegionsregeln`), package management stores it on the installed package (`daten.region` in `pakete`); an update without the file removes it. `shared/src/feiertagsquelle.ts` is the only source of public holidays – calendar in “To do”, schedules “not on public holidays” (daily summary), preview in Workbench → Region: if there is a region package for the country of the archive that knows the chosen region, its rules apply (`feiertageAusRegeln`); otherwise the core calculates as before. Without a chosen region there are no public holidays. With several region packages for the same country, the first by id applies. Workbench → Region names the package the public holidays come from; the list of regions (there and in the setup assistant) comes from the package.
+**In the core:** `liesPaket()` reads and checks the file (`pruefeRegionsregeln`), package management stores it on the installed package (`daten.region` in `pakete`); an update without the file removes it. `shared/src/feiertagsquelle.ts` is the only source of public holidays – calendar in “To do”, schedules “not on public holidays” (daily summary), preview in Workbench → Language and region: if there is a region package for the country of the archive that knows the chosen region, its rules apply (`feiertageAusRegeln`); otherwise the core calculates as before. Without a chosen region there are no public holidays. With several region packages for the same country, the first by id applies. Workbench → Language and region names the package the public holidays come from; the list of regions (there and in the setup assistant) comes from the package.
 
-**The chosen region stays a setting of the core** (Workbench → Region, setting `region`, field `bundesland`). The package only supplies rules and regions. If it uses the same identifiers as before (DE: `BW` … `TH`), the choice is kept on installation, without a migration.
+**The chosen region stays a setting of the core** (Workbench → Language and region, setting `region`, field `bundesland`). The package only supplies rules and regions. If it uses the same identifiers as before (DE: `BW` … `TH`), the choice is kept on installation, without a migration.
 
 **Outlook:** patterns for field values (postcode, phone, IBAN, address), working days and dialling codes are not yet part of the format – they follow once the core uses them (plausibility of fields, dms #1693). Until then Ablago rejects `muster` as an unknown entry. The built-in holiday calculator stays until “Region Deutschland” is published and existing installations get it on update.
 

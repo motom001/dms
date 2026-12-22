@@ -7,7 +7,6 @@ export const WERKBANK_SYMBOLE: Readonly<Record<string, string>> = {
   uebersicht: 'house',
   // Benutzer und Sicherheit
   benutzer: 'users',
-  benutzerprofile: 'contact',
   verschluesselung: 'key-round',
   aufbewahrung: 'hourglass',
   stempel: 'stamp',
@@ -41,7 +40,8 @@ export const WERKBANK_SYMBOLE: Readonly<Record<string, string>> = {
   region: 'globe',
   sprachen: 'languages',
   organisation: 'building-2',
-  aufgaben: 'list-checks',
+  benutzerregeln: 'user-check',
+  benutzerprofile: 'contact',
   anmeldeschutz: 'shield-check',
   designs: 'palette',
   anbindung: 'server',
@@ -50,6 +50,7 @@ export const WERKBANK_SYMBOLE: Readonly<Record<string, string>> = {
   protokoll: 'scroll-text',
   fehlermeldungen: 'message-circle-question-mark',
   wartung: 'wrench',
+  aufgaben: 'list-checks',
 };
 
 /** Mein Konto: je Gruppe der linken Leiste. */

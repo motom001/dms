@@ -26,17 +26,29 @@ You share the folder `eingang` on the NAS for the scanner (SMB), e.g. as a subfo
 
 ## Settings {#einstellungen}
 
-Under **Workbench → intake folder**:
+Under **Workbench → intake folder**, in sections:
+
+**Basic details**
 
 - **Intake folder** (switch) – on or off (default: on).
 - **Check interval** – how often Ablago looks, 5 to 3600 seconds (default: 30).
+
+**Behaviour**
+
 - **After taking over** – delete the file or move it to `erledigt/`. Whoever sets up the intake folder anew is offered **delete**: the file is in the post afterwards anyway. If there already is an `erledigt/` and nothing was ever saved, moving stays as before.
 - **Skip duplicate files** – if exactly this file (same checksum) is already in Ablago, no post is created; the file is tidied away like one taken over and listed as "duplicate – skipped" (default: off).
 - **Create folders for new users automatically** – every new person gets their [folder](#ordner-je-person) (default: off). If active users still have no folder of their own, a short line right below says so, e.g. "2 active users have no folder of their own yet.", with **Create now**. If everyone has a folder, nothing is shown there. The **?** at the checkbox leads here.
-- **Warn when files pile up** – limits for the [monitoring](#uberwachung): files older than **180** days, all together larger than **2** GB, more than **100** files. 0 turns a warning off.
-- **Check now** – look immediately.
 
-Below that are the monitoring, the last check, files still being written, the files taken over most recently with a link to the post, and errors.
+**Monitoring**
+
+- **Warn when files pile up** – limits for the [monitoring](#uberwachung): files older than **180** days, all together larger than **2** GB, more than **100** files. 0 turns a warning off.
+- Above that is the tree of all files per folder.
+
+**Status**
+
+- At the top, whether the intake folder is running and when it was last checked – as with the [mailboxes](postfaecher.md).
+- **Check now** – look immediately. If you have changed something, save first.
+- Below that, files still being written, errors and the files taken over most recently with a link to the post.
 
 ## One folder per person {#ordner-je-person}
 

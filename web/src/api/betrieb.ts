@@ -1,4 +1,5 @@
 /** Schnittstelle (#1234): Betrieb in der Werkbank: Wartung, Sicherung, Systemzustand, Protokoll, Fehlermeldungen, Übersicht, Export, Tresor, Notfallkontakte. */
+import type { Konfigurationsbefunde } from '../../../shared/src/betriebszustand';
 import type { Dienstbenutzer } from '../../../shared/src/dienstbenutzer';
 import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariablen';
 import type { Akzeptiert, Schwere } from '../../../shared/src/meldungen';
@@ -359,8 +360,11 @@ export interface WerkbankUebersicht {
   /** #1316: letzter Lauf von „Alle Dateien prüfen“ mit Befund. */
   dateienBefund?: { am: string; dateien: number; abweichungen: number; fehlend: number; zeitplan: boolean } | null;
   /** #719: Alltags-Benutzer für Aufgaben ohne Empfänger; `moeglich` = aktive Benutzer ohne Admin-Rechte. */
-  aufgabenEmpfaenger?: { benutzerId: string | null; moeglich: number } | null;
+  aufgabenEmpfaenger?: { benutzerId: string | null; moeglich: number; /** #2306 */ ungueltig?: boolean } | null;
+  /** #2306: Konfigurationsfehler im Bestand, je Art die Stellen. */
+  konfiguration?: Konfigurationsbefunde | null;
   unpassend: number;
+  /** Mappen und einzeln gelöschte Dokumente zusammen (#2315), wie die Liste. */
   papierkorb: { anzahl: number; aeltester: string | null; tage: number };
   version: { version: string; commit: string | null; gebaut: string | null };
   bestand: {

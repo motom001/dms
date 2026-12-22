@@ -41,7 +41,7 @@ g.document = {
 g.React = React;
 const WEB = new URL('../../web/src/', import.meta.url);
 const { hinweiseAus } = (await import(new URL('werkbank/Uebersicht.tsx', WEB).href)) as {
-  hinweiseAus: (u: unknown, nb?: boolean) => Array<{ schluessel: string; art: string }>;
+  hinweiseAus: (u: unknown, nb?: boolean) => Array<{ schluessel: string; art: string; ziel?: string }>;
 };
 const { meldungenAus, warnungenAus, sicherungszustand, code } = await import('../../shared/src/betriebszustand');
 
@@ -145,6 +145,16 @@ const voll = (x: Record<string, unknown> = {}) =>
     aufgabenEmpfaenger: { benutzerId: null, moeglich: 2 },
     dateienFehlen: 1,
     dateienBefund: { am: '2026-11-30T00:00:00.000Z', abweichungen: 1 },
+    konfiguration: {
+      bedingungen: [
+        { id: 's1', name: 'Dresden' },
+        { id: 's2', name: 'Leipzig' },
+      ],
+      sichtrechte: [{ id: 's1', name: 'Dresden' }],
+      nummernkreise: [{ id: 'k', name: 'Rechnungen' }],
+      stempel: [{ id: 'x', name: 'Kopie' }],
+      typen: [{ id: 't', name: 'Vertrag' }],
+    },
     ohneLeserecht: 1,
     aufgaben: { offen: 2, ohneEmpfaenger: 1 },
     unpassend: 5,
@@ -182,6 +192,22 @@ describe('Betriebszustand: Warnungen wie in der Werkbank-Übersicht (#1822)', ()
     gleich(voll({ darf: { pakete: 'lokal', selbst: 'alles' }, zuordnen: { hinweis: true, nie: [], bisherAn: [{ id: 'u' }] } }));
     gleich(voll({ mail: true, einrichtung: { uebersprungen: ['optional', 'pakete'] } }));
     gleich(voll({ aufgabenEmpfaenger: { benutzerId: 'b', moeglich: 2 } }));
+    gleich(voll({ aufgabenEmpfaenger: { benutzerId: null, moeglich: 2, ungueltig: true } }));
+  });
+
+  it('Konfigurationsfehler (#2306): je Art eine Meldung, Knopf zur Stelle oder zur Liste', () => {
+    const wege = Object.fromEntries(
+      hinweiseAus(voll(), true)
+        .filter((h) => h.schluessel.startsWith('konfiguration.'))
+        .map((h) => [h.schluessel, `${h.art} ${h.ziel}`]),
+    );
+    assert.deepEqual(wege, {
+      'konfiguration.bedingungen': 'warn /werkbank/sichten',
+      'konfiguration.sichtrechte': 'warn /werkbank/sichten/s1#berechtigungen',
+      'konfiguration.nummernkreise': 'warn /werkbank/nummernkreise/k#grunddaten',
+      'konfiguration.stempel': 'warn /werkbank/stempel/x#grunddaten',
+      'konfiguration.typen': 'warn /werkbank/typen/t',
+    });
   });
 
   it('Sicherung: erste Sicherung, Probe, außer Haus, gleiche Platte', () => {

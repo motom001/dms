@@ -65,6 +65,8 @@ describe('Werkbank → Stempel in der Dreiteilung (#990)', () => {
     assert.equal(html.match(/eintrag werk an/g)?.length, 1, 'nur die offene Vorlage ist markiert');
     assert.ok(html.includes('Kopie für {empfänger} – {datum}'), 'Text mit Platzhaltern');
     assert.ok(html.includes('Diagonal'), 'Lage ohne Klammerzusatz');
+    // #2309: Der Punkt steht hinter „Vorschau:“, nicht hinter dem Namen.
+    assert.match(html, /<span class="titel">[^<]+<\/span><span class="unter">Vorschau: <span class="stempelpunkt"/);
     assert.ok(!html.includes('aufklappliste'), 'keine Aufklappliste mehr');
   });
 
@@ -81,9 +83,12 @@ describe('Werkbank → Stempel in der Dreiteilung (#990)', () => {
     assert.ok(html.includes('class="editorform stempeleditor"'));
     // Sprungleiste und Bereiche wie beim Mappentyp (#1000).
     assert.ok(html.includes('data-sprungleiste'), 'Sprungleiste');
-    for (const b of ['grunddaten', 'aussehen', 'vorschau', 'verwendet']) assert.ok(html.includes(`data-bereich="${b}"`), b);
+    for (const b of ['grunddaten', 'aussehen', 'verwendet']) assert.ok(html.includes(`data-bereich="${b}"`), b);
     assert.ok(html.includes('id="stempel-text"') && html.includes('id="stempel-lage"'));
     assert.ok(html.includes('stempelvorschau'), 'Live-Vorschau (#799)');
+    // #2309: Vorschau dort, wo sie sich einstellen lässt; kein Farbpunkt mehr hinter dem Namen.
+    assert.match(html, /data-bereich="aussehen"(?:(?!data-bereich).)*id="vorschau"/s);
+    assert.doesNotMatch(/data-bereich="grunddaten"(?:(?!data-bereich).)*/s.exec(html)?.[0] ?? '', /stempelpunkt/);
     assert.ok(html.includes('speicherleiste'));
     // Seit #1210: „Vorlage löschen“ ist der Gefahr-Knopf am festen Platz der Speicherleiste (Symbol, Rückfrage).
     assert.match(

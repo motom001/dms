@@ -67,6 +67,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
       'betrieb',
       'grenzen',
       'region',
+      'benutzerregeln',
       'systemzustand',
     ]);
     assert.ok(
@@ -90,8 +91,8 @@ describe('Werkbank-Ansicht: Regeln', () => {
     );
     assert.equal(BEREICHE.filter((x) => inVorlage('alles', x.pfad)).length, BEREICHE.length);
     // Anzahl der Einträge in der Leiste samt Übersicht – so im Handbuch und im Rauchtest. Seit #1570 ohne „Suche und
-    // Volltext“ (steht unter Pakete → Von Ablago mitgeliefert).
-    assert.deepEqual(STUFEN.map(anzahlInVorlage), [11, 30, 35, 37, 38]);
+    // Volltext“ (steht unter Pakete → Von Ablago mitgeliefert), seit #2305 und #2308 Benutzer und Sprache je eine Seite.
+    assert.deepEqual(STUFEN.map(anzahlInVorlage), [12, 29, 34, 36, 37]);
     assert.deepEqual(BEREICHE.find((x) => x.pfad === 'stempel')?.in, ['haushalt', 'selbstaendig', 'organisation']);
   });
 
@@ -304,10 +305,11 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     assert.equal(werkbankUmleitung('stempel', undefined, '?offen=kopie'), '/werkbank/stempel/kopie');
     assert.equal(werkbankUmleitung('stempel', undefined, '?offen=a%20b'), '/werkbank/stempel/a%20b');
     assert.equal(werkbankUmleitung('stempel', 'kopie'), null, '/werkbank/stempel/:id gilt direkt');
-    // #1603: „Daten sichern → Einstellungen“ aufgelöst – die Aufbewahrung im Papierkorb, der eigene Export unter Benutzer.
+    // #1603: „Daten sichern → Einstellungen“ aufgelöst – die Aufbewahrung im Papierkorb, der eigene Export
+    // seit #2305 unter Einstellungen → Benutzer.
     assert.equal(werkbankUmleitung('daten'), '/werkbank/papierkorb#aufbewahrung');
     assert.equal(abschnittUmleitung('daten', 'papierkorb'), '/werkbank/papierkorb#aufbewahrung');
-    assert.equal(abschnittUmleitung('daten', 'benutzer-duerfen'), '/werkbank/benutzer#benutzer-duerfen');
+    assert.equal(abschnittUmleitung('daten', 'benutzer-duerfen'), '/werkbank/benutzerregeln#benutzer-duerfen');
     assert.equal(werkbankUmleitung('stempel'), null);
     assert.equal(werkbankUmleitung('stempel', undefined, '?x=1'), null);
   });
@@ -339,6 +341,18 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     });
   });
 
+  it('#2305, #2308: Benutzer und Sprache an einer Stelle, alte Adressen führen auf den Abschnitt', () => {
+    assert.equal(werkbankUmleitung('benutzerprofile'), '/werkbank/benutzerregeln#profil');
+    assert.equal(werkbankUmleitung('sprachen'), '/werkbank/region#sprachen');
+    assert.equal(bereichWeg('sprachen'), '/werkbank/region#sprachen');
+    assert.equal(abschnittUmleitung('benutzer', 'aufgaben-empfaenger'), '/werkbank/benutzerregeln#aufgaben-empfaenger');
+    assert.equal(abschnittUmleitung('benutzer', 'benutzer-duerfen'), '/werkbank/benutzerregeln#benutzer-duerfen');
+    assert.equal(abschnittUmleitung('anmeldeschutz', 'anmeldeart'), '/werkbank/benutzerregeln#anmeldeart');
+    assert.equal(abschnittUmleitung('benutzerprofile', 'profilbilder'), '/werkbank/benutzerregeln#profil');
+    // Die Seite steht ab Einsteiger da, die Sprachen erst ab ihrer bisherigen Stufe.
+    assert.ok(inVorlage('einsteiger', 'region') && !inVorlage('einsteiger', 'sprachen') && inVorlage('haushalt', 'sprachen'));
+  });
+
   it('#417: Anmeldeschutz steht unter Einstellungen', () => {
     const b = BEREICHE.find((x) => x.pfad === 'anmeldeschutz');
     assert.equal(b?.gruppe, 'einstellungen');
@@ -357,7 +371,8 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'Einstellungen',
       'Wartung und Fehlersuche',
     ]);
-    const je = (g: string) => BEREICHE.filter((x) => x.gruppe === g).map((x) => x.pfad);
+    // Nur, was in der Leiste steht: Teile anderer Seiten (#2305, #2308) zählen nicht mit.
+    const je = (g: string) => LEISTEN_BEREICHE.filter((x) => x.gruppe === g).map((x) => x.pfad);
     // Nutzung (#1032) steht seit #1170 auf „Eigene Organisation“ unter Einstellungen.
     assert.deepEqual(je('ablage'), [
       'typen',
@@ -370,29 +385,28 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
       'pakete',
       'demodaten',
     ]);
-    assert.deepEqual(je('benutzer'), ['benutzer', 'benutzerprofile', 'verschluesselung', 'aufbewahrung', 'stempel']);
+    assert.deepEqual(je('benutzer'), ['benutzer', 'verschluesselung', 'aufbewahrung', 'stempel']);
     assert.deepEqual(je('datenschutz'), ['auskuenfte', 'loeschkonzept', 'loeschprotokoll']);
-    assert.deepEqual(je('post'), ['postfaecher', 'eingangsordner', 'webdav', 'texterkennung', 'woerter']);
+    assert.deepEqual(je('post'), ['postfaecher', 'eingangsordner', 'webdav', 'woerter']);
     assert.deepEqual(je('sichern'), ['sicherung', 'vollexport', 'papierkorb']);
     assert.deepEqual(je('einstellungen'), [
       'betrieb',
       'grenzen',
       'region',
-      'sprachen',
       'organisation',
-      'aufgaben',
+      'benutzerregeln',
       'anmeldeschutz',
       'designs',
       'anbindung',
     ]);
-    assert.deepEqual(je('wartung'), ['systemzustand', 'protokoll', 'fehlermeldungen', 'wartung']);
-    // 7 ± 2: Einstellungen hat mit „Grenzen und Warnungen“ (#1603) neun, „Ablage aufbauen“ mit der Beispiel-Ablage (#988)
+    assert.deepEqual(je('wartung'), ['systemzustand', 'protokoll', 'fehlermeldungen', 'wartung', 'aufgaben']);
+    // 7 ± 2: Einstellungen hat acht, „Ablage aufbauen“ mit der Beispiel-Ablage (#988)
     // neun – Einsteiger sehen davon nur wenige (Pakete und Beispiel-Ablage, E-Mail und Adresse, Grenzen, Region).
-    for (const g of Object.keys(GRUPPEN)) assert.ok(je(g).length <= (g === 'ablage' || g === 'einstellungen' ? 9 : 8), g);
+    for (const g of Object.keys(GRUPPEN)) assert.ok(je(g).length <= (g === 'ablage' ? 9 : 8), g);
     assert.equal(bereichName('texterkennung'), 'Text aus PDF und Texterkennung');
     assert.equal(bereichName('aufbewahrung'), 'Aufbewahrung abgelaufen');
-    // Aufgaben und Tägliche Zusammenfassung: ein Eintrag unter Einstellungen, Kennung bleibt „aufgaben“.
-    assert.equal(bereichName('aufgaben'), 'Aufgaben');
+    // Übersicht zum Weitergeben unter Wartung (#2305), Kennung bleibt „aufgaben“.
+    assert.equal(bereichName('aufgaben'), 'Benutzer-Aufgaben');
     assert.equal(bereichName('uebersicht'), 'Übersicht');
     // Jeder Bereich hat Name und „wann“ aus der Sprachdatei.
     for (const b of BEREICHE) assert.ok(b.name && !b.name.startsWith('werkbank.') && b.wann && !b.wann.startsWith('werkbank.'), b.pfad);
@@ -412,6 +426,7 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
         'automatisierungen',
         'benutzer',
         'benutzerprofile',
+        'benutzerregeln',
         'betrieb',
         'demodaten',
         'eingangsordner',
@@ -577,7 +592,12 @@ describe('Umzug unter Pakete → Von Ablago mitgeliefert (#1570)', () => {
       'Recht an Personen bleibt gültig',
     );
     assert.ok(!LEISTEN_BEREICHE.some((b) => b.pfad === 'texterkennung'));
-    assert.equal(BEREICHE.filter((b) => !b.leiste).length, 1);
+    assert.deepEqual(
+      BEREICHE.filter((b) => !b.leiste)
+        .map((b) => b.pfad)
+        .sort(),
+      ['benutzerprofile', 'sprachen', 'texterkennung'],
+    );
     assert.equal(bereichWeg('texterkennung'), '/werkbank/pakete/ablago.text');
     assert.equal(bereichWeg('pakete'), '/werkbank/pakete');
     assert.equal(bereichWeg('uebersicht'), '/werkbank');
