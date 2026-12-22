@@ -6,6 +6,7 @@ import { t } from '../../sprache';
 import { AusDokument, type AusDokumentErgebnis } from '../AusDokument';
 import type { Kern } from './kern';
 import { AngebotZeile } from './angebote';
+import { Pruefliste } from './Pruefliste';
 import { Stammdatenhinweise } from './Stammdaten';
 
 /**
@@ -58,6 +59,7 @@ export function AusDokumentErgebnisse({
       <Stammdatenhinweise z={z} />
       <div className="hinweis info ad-ergebnis" role="status">
         {z.adMeldung && <p>{z.adMeldung}</p>}
+        {z.adMeldung && <Pruefliste z={z} />}
         {/* Angebote von Paketen (#1724): ein Knopf im vorhandenen Hinweis, Abruf erst nach Klick. */}
         {z.adAngebote.map((a) => (
           <AngebotZeile key={`${a.paket.id}:${a.schluessel}`} z={z} a={a} />

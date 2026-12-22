@@ -685,15 +685,15 @@ rauchtest(
     await wo.getByRole('button', { name: 'Rechnung' }).click();
     await frage.getByRole('button', { name: 'Entwürfe verwerfen' }).click();
     await aussteller.getByRole('combobox').waitFor();
-    // Kopf wie bei jeder Mappe, vorausgefüllt mit dem, was Ablago erkannt hat – als „Vorschlag“, bis man es ändert.
+    // Kopf wie bei jeder Mappe, vorausgefüllt mit dem, was Ablago erkannt hat – gekennzeichnet, bis man es ändert.
     await anlegen();
     assert.deepEqual(await axePruefen(s, ['.spalte.mappe']), []);
     const name = mappe.getByRole('textbox', { name: 'Name', exact: true });
     const feldName = mappe.locator('[data-anker="mappe.feld:name"]');
     if (await name.inputValue()) {
-      await feldName.getByText('Vorschlag', { exact: true }).waitFor();
+      await feldName.getByText(/^(Sicher erkannt|Bitte prüfen)$/).waitFor();
       await name.fill('Heizungsbau Muster KG ');
-      await feldName.getByText('Vorschlag', { exact: true }).waitFor({ state: 'detached' });
+      await feldName.getByText(/^(Sicher erkannt|Bitte prüfen)$/).waitFor({ state: 'detached' });
     }
     await name.fill('Heizungsbau Muster KG');
     await mappe.getByRole('heading', { name: 'Heizungsbau Muster KG', level: 1 }).waitFor();

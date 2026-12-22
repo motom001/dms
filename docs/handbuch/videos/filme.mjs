@@ -385,7 +385,7 @@ export const filme = {
     await s.getByText(t('Wohin gehört das?', 'Where does this belong?')).waitFor({ timeout: 60000 });
     await pause(2000);
     await schritt(3);
-    await hin(s.getByText(t(/Vorschlag – woran Ablago das erkennt/, /Suggestion – how Ablago recognises it/)));
+    await hin(s.getByRole('group', { name: t('Vorschläge', 'Suggestions') }));
     await pause(2500);
     await h.zeige(h.breite * 0.7, h.hoehe * 0.55);
     await schritt(4);

@@ -6,7 +6,8 @@
  * kommen als Vorschläge. Eigene Datei ohne Abhängigkeiten zur Laufzeit außer Kennungen, Codes und Sprache, damit Paket-
  * prüfung, Server und Oberfläche sie ohne Kreis nutzen.
  *
- * Regeln: kein Abruf im Hintergrund, kein Stapel, ein Abruf je Klick; Daten gehen erst nach dem Klick hinaus.
+ * Regeln: kein Stapel, ein Abruf je Klick; Daten gehen erst nach dem Klick hinaus – außer „Was Ablago darf“ erlaubt es ohne
+ * Rückfrage („Alles erledigen, ich prüfe danach“, für Pakete mit Netz dazu „Auch Helfer, die Dienste im Netz nutzen“).
  */
 import { SCHLUESSEL, TYPVERWEIS } from './kennungen';
 import { type CodeAngaben, liesCodeAngaben } from './codes';
@@ -45,6 +46,8 @@ export interface AngebotBeimAusfuellen {
   beschriftungen?: AusfuellAngebot['beschriftungen'];
   /** Das Dokument mit dem passenden Code. */
   dokument: string;
+  /** „Was Ablago darf“ erlaubt den Abruf ohne Klick (#2349): Die Oberfläche ruft gleich ab, statt zu fragen. */
+  vonSelbst?: true;
   /** Das Paket holt die Daten bei einem Dienst im Netz (#2347). */
   netz?: true;
 }
