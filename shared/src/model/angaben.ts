@@ -90,6 +90,8 @@ export const ERKENNUNGSARTEN = {
   ustid: t('gemeinsam.erkennung.umsatzsteuer-id'),
   // Pflichtangaben (#1905): USt-IdNr., Steuernummer und Steuerhinweise einer Rechnung in einem Wert (erkennung/steuerangaben.ts).
   steuerangabe: t('gemeinsam.erkennung.steuerangabe'),
+  // Leistungsdatum, -zeitraum oder -monat einer Rechnung als Text (erkennung/leistungszeit.ts, #1905).
+  leistungszeit: t('gemeinsam.erkennung.leistungszeit'),
   email: t('gemeinsam.erkennung.e-mail-adresse'),
   internet: t('gemeinsam.erkennung.internetseite-oder-domain'),
   telefon: 'Telefon',

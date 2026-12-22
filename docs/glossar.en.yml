@@ -123,6 +123,9 @@ begriffe:
   Hinweis von Paketen:
     begriff: Note from a package
     beschreibung: A short sentence that a package sets on a folder, e.g. "The items add up to €118.40, the invoice says €120.80". It appears in yellow in the notes line above the tabs, always with the name of the package, and never stops you saving.
+  Pflichtangaben:
+    begriff: Mandatory invoice details
+    beschreibung: What an invoice must contain so that the VAT on it can be deducted as input tax (§ 14 of the German VAT Act), e.g. invoice number, supply date and tax number of the issuer. With professional use, a note on the invoice names what may be missing. Ablago only checks whether the details are there; this is not tax advice.
   Anlage:
     begriff: Enclosure
     beschreibung: A document of its own (PDF or image) that belongs to a main document – e.g. the MOT report, the list of work done and the parts order behind the garage invoice as enclosure 1, 2, 3. It is shown collapsed below the main document, goes with it (taking over, bin) and has the same rights. Recognition and AI only read the main document; search finds enclosures with "in enclosure 2".
