@@ -80,6 +80,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'holeMappe',
   'listePakete',
   'paketCode',
+  'paketDatei',
   'faelligeEreignisse',
   'ereignisStand',
   'listeNummernkreise',

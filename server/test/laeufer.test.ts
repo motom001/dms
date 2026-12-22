@@ -57,7 +57,14 @@ const sek = (id: number, b: number[]) => [id, ...u(b.length), ...b];
 const I32 = 0x7f;
 const typ = (p: number[], r: number[]) => [0x60, ...vec(p.map((x) => [x])), ...vec(r.map((x) => [x]))];
 /** Ein Modul nach der DMS-Paket-ABI: importiert Speicher und dms.log/api/ergebnis; exportiert dms_puffer, dms_ereignis, dms_aktion. */
-function modul(o: { ereignis: number[]; aktion?: number[]; daten?: Array<[number, string]>; eigenerSpeicher?: boolean; fremd?: boolean }) {
+function modul(o: {
+  ereignis: number[];
+  aktion?: number[];
+  daten?: Array<[number, string]>;
+  eigenerSpeicher?: boolean;
+  fremd?: boolean;
+  datei?: boolean;
+}) {
   const typen = [typ([I32, I32, I32], [I32]), typ([I32, I32], [I32]), typ([], [I32]), typ([I32], [I32])];
   const importe = [
     ...(o.eigenerSpeicher ? [] : [[...str('env'), ...str('memory'), 0x02, 0x00, ...u(1)]]),
@@ -65,8 +72,9 @@ function modul(o: { ereignis: number[]; aktion?: number[]; daten?: Array<[number
     [...str('dms'), ...str('api'), 0x00, 1],
     [...str('dms'), ...str('ergebnis'), 0x00, 1],
     ...(o.fremd ? [[...str('env'), ...str('system'), 0x00, 1]] : []),
+    ...(o.datei ? [[...str('dms'), ...str('datei'), 0x00, 1]] : []),
   ];
-  const n = o.fremd ? 4 : 3;
+  const n = o.fremd || o.datei ? 4 : 3;
   const funktionen = [[3], [1], [1]];
   const exporte = [
     [...str('dms_puffer'), 0x00, n],
@@ -100,7 +108,8 @@ function modul(o: { ereignis: number[]; aktion?: number[]; daten?: Array<[number
 }
 const LOG = 0,
   API = 1,
-  ERGEBNIS = 2;
+  ERGEBNIS = 2,
+  DATEI = 3;
 const anfrage = JSON.stringify({ methode: 'GET', pfad: '/typen' });
 /** Schreibt die Eingabe ins Protokoll, fragt GET /typen und meldet 0 bei 200. */
 const ECHO = modul({
@@ -111,6 +120,13 @@ const ECHO = modul({
     [512, 'Aktion ok'],
   ],
 });
+/** Liest eine Datei aus `code/daten/` und meldet 0, wenn `dms.datei` diese Länge liefert (-1: gibt es nicht). */
+const liest = (name: string, laenge = 3) =>
+  modul({
+    datei: true,
+    ereignis: [0x41, ...s(64), 0x41, ...s(name.length), 0x10, DATEI, 0x41, ...s(laenge), 0x47],
+    daten: [[64, name]],
+  });
 const SCHLEIFE = modul({ ereignis: [0x03, 0x40, 0x0c, 0x00, 0x0b, 0x41, 0] });
 /** Schreibt die Eingabe ins Protokoll und will immer weiter (#458): Ergebnis {"weiter":{"fortschritt":"Seite 1"}}. */
 const WEITER_TEXT = '{"weiter":{"fortschritt":"Seite 1"}}';
@@ -486,7 +502,7 @@ describe('Paket-Läufer (#338): Ablauf', () => {
     for (const l of laeufer) await l.stop();
   });
 
-  async function aufbau(grenzen = {}, db?: { repo: Repo; konto: KontoRepo }, extra: { weiterMax?: number } = {}) {
+  async function aufbau(grenzen = {}, db?: { repo: Repo; konto: KontoRepo }, extra: { weiterMax?: number; datenLeerlaufMs?: number } = {}) {
     const d = new Dienst(db?.repo ?? speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
     const konten = new Konten(
       db?.konto ?? speicherKontoRepo(),
@@ -714,35 +730,85 @@ describe('Paket-Läufer (#338): Ablauf', () => {
     assert.equal(liesWeiter('{"weiter":'), null);
   });
 
-  it('Zusatzdaten (#458): Daten von Paketen, die von einem Paket abhängen, liest es unter „<paket>/<datei>“', async () => {
-    const { d, l } = await aufbau();
-    await installiere(d, 'basis', ECHO);
-    const z = liesPaket(new Map([...archiv('zusatz', ECHO), ['code/daten/fra.traineddata', Buffer.from('FRA')]]));
-    await d.kern.repo.speicherePaketCode('zusatz', z.code!.dateien);
-    const datensatz = (await d.kern.repo.listePakete()).find((p) => p.id === 'basis')!;
+  /** Paket mit einer Datei `daten/<name>`; `von`: hängt von diesem Paket ab (Zusatzdaten). */
+  async function installiereMitDaten(d: Dienst, id: string, wasm: Buffer, name: string, von?: string) {
+    await installiere(d, id, wasm);
+    const p = liesPaket(new Map([...archiv(id, wasm), [`code/daten/${name}`, Buffer.from('ABC')]]));
+    await d.kern.repo.speicherePaketCode(id, p.code!.dateien);
+    const datensatz = (await d.kern.repo.listePakete()).find((x) => x.id === id)!;
     await d.kern.repo.speicherePaket({
       ...datensatz,
-      id: 'zusatz',
-      name: 'Zusatz',
-      abhaengigkeiten: { basis: '>=1.0.0' },
-      laeufer: { ...datensatz.laeufer!, daten: ['daten/fra.traineddata'] },
+      ...(von ? { abhaengigkeiten: { [von]: '>=1.0.0' } } : {}),
+      laeufer: { ...datensatz.laeufer!, daten: [`daten/${name}`] },
     });
-    const gesendet: Array<{ art: string; pakete?: Array<{ id: string; daten: Array<{ name: string }> }> }> = [];
-    const x = l as unknown as { sende(m: unknown): void; pakete: unknown; sendePakete(): Promise<void> };
-    x.sende = (m) => {
-      gesendet.push(m as never);
+  }
+  /** Merkt sich, welche Dateien der Läufer aus der Datenbank holt. */
+  function gelesenAus(d: Dienst): string[] {
+    const gelesen: string[] = [];
+    const lies = d.kern.repo.paketDatei.bind(d.kern.repo);
+    d.kern.repo.paketDatei = async (id, name) => {
+      gelesen.push(`${id}/${name}`);
+      return lies(id, name);
     };
-    x.pakete = await d.kern.repo.listePakete();
-    await x.sendePakete();
-    const basis = gesendet[0].pakete!.find((p) => p.id === 'basis')!;
-    assert.deepEqual(
-      basis.daten.map((x) => x.name),
-      ['zusatz/fra.traineddata'],
-    );
-    assert.deepEqual(
-      gesendet[0].pakete!.find((p) => p.id === 'zusatz')!.daten.map((x) => x.name),
-      ['fra.traineddata'],
-    );
+    return gelesen;
+  }
+  const ereignis = async (d: Dienst) => {
+    await d.kern.ereignis('dokument.hochgeladen', { dokument: 'd1' });
+    await d.ereignisse.verteile();
+  };
+
+  it('Daten (#2332): erst beim ersten Aufruf geladen, danach aus dem Speicher, nach einer Pause verworfen', async () => {
+    const { d, l } = await aufbau({}, undefined, { datenLeerlaufMs: 1500 });
+    const gelesen = gelesenAus(d);
+    await installiereMitDaten(d, 'eins', liest('eng.traineddata'), 'eng.traineddata');
+    await l.start();
+    await warte(async () => (await l.uebersicht()).pakete.every((p) => p.geladen));
+    assert.deepEqual(gelesen, ['eins/modul.wasm'], 'beim Start nur das Modul');
+    const zugestellt = (n: number) => warte(async () => (await d.kern.repo.ereignisStand()).eins?.zugestellt === n);
+    await ereignis(d);
+    await zugestellt(1);
+    await ereignis(d);
+    await zugestellt(2);
+    assert.deepEqual(gelesen, ['eins/modul.wasm', 'eins/daten/eng.traineddata'], 'zwei Aufrufe, einmal geladen');
+    await new Promise((r) => setTimeout(r, 2500));
+    await ereignis(d);
+    await zugestellt(3);
+    assert.equal(gelesen.length, 3, 'nach der Pause neu geladen');
+  });
+
+  it('Daten nicht lesbar (#2332): Der Aufruf scheitert und kommt wieder – nicht „gibt es nicht“', async () => {
+    const { d, l } = await aufbau();
+    await installiereMitDaten(d, 'eins', liest('eng.traineddata'), 'eng.traineddata');
+    await installiere(d, 'ohne', liest('eng.traineddata', -1));
+    const lies = d.kern.repo.paketDatei.bind(d.kern.repo);
+    d.kern.repo.paketDatei = async (id, name) => {
+      if (id === 'eins' && name.startsWith('daten/')) throw new Error('Datenbank weg');
+      return lies(id, name);
+    };
+    await l.start();
+    await ereignis(d);
+    await warte(async () => (await d.kern.repo.ereignisStand()).ohne?.zugestellt === 1);
+    await warte(async () => (await l.uebersicht()).pakete.some((p) => p.id === 'eins' && JSON.stringify(p).includes('Datenbank weg')));
+    assert.deepEqual((await d.kern.repo.ereignisStand()).eins.offen, 1);
+  });
+
+  it('Zusatzdaten (#458): Daten von Paketen, die von einem Paket abhängen, liest es unter „<paket>/<datei>“', async () => {
+    const { d, l } = await aufbau();
+    const gelesen = gelesenAus(d);
+    await installiere(d, 'basis', liest('zusatz/fra.traineddata'));
+    await installiere(d, 'fremd', liest('zusatz/fra.traineddata', -1));
+    await installiereMitDaten(d, 'zusatz', liest('fra.traineddata'), 'fra.traineddata', 'basis');
+    await l.start();
+    await ereignis(d);
+    await warte(async () => {
+      const e = await d.kern.repo.ereignisStand();
+      return e.basis?.zugestellt === 1 && e.fremd?.zugestellt === 1 && e.zusatz?.zugestellt === 1;
+    });
+    assert.deepEqual(gelesen.filter((x) => x.includes('/daten/')).sort(), [
+      'fremd/daten/zusatz/fra.traineddata',
+      'zusatz/daten/fra.traineddata',
+      'zusatz/daten/fra.traineddata',
+    ]);
   });
 
   it('Rechte aus dem Manifest: nur bestätigte Typen, Dokumente nur mit Recht, nie Administrator', async () => {
@@ -1003,10 +1069,10 @@ describe('Paket-Läufer (#338): Ablauf', () => {
   it('lädt bei einer Änderung nur das geänderte Modul; Zustand nach Installation und nach Absturz (#403)', async () => {
     const { d, l } = await aufbau();
     const gelesen: string[] = [];
-    const lies = d.kern.repo.paketCode.bind(d.kern.repo);
-    d.kern.repo.paketCode = async (id: string) => {
+    const lies = d.kern.repo.paketDatei.bind(d.kern.repo);
+    d.kern.repo.paketDatei = async (id, name) => {
       gelesen.push(id);
-      return lies(id);
+      return lies(id, name);
     };
     await installiere(d, 'eins', ECHO);
     await installiere(d, 'zwei', ECHO);

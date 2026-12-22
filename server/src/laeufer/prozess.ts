@@ -1,7 +1,7 @@
 /**
  * Paket-Läufer (#338): eigener Prozess, vom DMS gestartet und überwacht.
  *
- * - Hält die geprüften Module der installierten Pakete mit Code.
+ * - Hält die geprüften Module der installierten Pakete mit Code, ihre Daten nur, solange sie gebraucht werden (#2332).
  * - Führt Aufrufe (Ereignisse, Aktionen) je in einem frischen Worker-Thread aus – mit Grenzen für Speicher,
  *   Zeit und gleichzeitige Aufrufe.
  * - Anfragen der Module an die API gehen an das DMS (das sie mit dem Schlüssel des Dienstkontos ausführt);
@@ -19,6 +19,7 @@ import { mitNetzUrsache } from '../grundlagen/fehler';
 import { AdresseGesperrt } from '../grundlagen/netzadressen';
 import { liesToken } from '../../../shared/src/extern';
 import { benutzerZiel, type BenutzerNetz } from './benutzer-netz';
+import { PaketDaten, raeumeSpeicher } from './paketdaten';
 import { heimnetzNetz, manifestHostGesperrt, oeffentlichesNetz } from './netz-agent';
 
 export interface Grenzen {
@@ -31,14 +32,13 @@ export interface PaketImLaeufer {
   id: string;
   version: string;
   modul: Uint8Array;
-  daten: Array<{ name: string; inhalt: Uint8Array }>;
   netz: string[];
   adressen?: string[];
 }
 /** Nachrichten DMS → Läufer. */
 export type AnLaeufer =
   /** pakete: neue bzw. geänderte Pakete (werden neu geladen); behalten: unveränderte, schon geladene (#403). Alle anderen fallen weg. */
-  | { art: 'pakete'; pakete: PaketImLaeufer[]; behalten?: string[]; grenzen: Grenzen; angehalten?: string[] }
+  | { art: 'pakete'; pakete: PaketImLaeufer[]; behalten?: string[]; grenzen: Grenzen; angehalten?: string[]; datenLeerlaufMs: number }
   /** vorrang: vor die wartenden Aufrufe (z. B. Vektor eines Suchbegriffs, #442 – jemand wartet darauf). */
   | {
       art: 'aufruf';
@@ -61,6 +61,8 @@ export type VomLaeufer =
       aufruf?: number;
       anfrage: Exclude<Hostanfrage, { art: 'netz' } | { art: 'netz_weiter' } | { art: 'datei' }>;
     }
+  /** Datei aus `code/daten/` (#2332): erst laden, wenn ein Aufruf sie liest; das DMS antwortet mit `antwort`. */
+  | { art: 'datei'; nr: number; paket: string; name: string }
   /** Teil einer Antwort (#444, dms.teil), gehört zum Aufruf nr. */
   | { art: 'teil'; nr: number; paket: string; text: string }
   | { art: 'log'; paket: string; stufe: number; text: string }
@@ -261,11 +263,13 @@ export function netzSammler(): { log: NetzLog; liste(): NetzEintrag[] } {
 const NETZ_MS = 30_000;
 
 interface Geladen {
-  info: PaketImLaeufer;
+  /** Ohne `modul`: Die Bytes stecken im übersetzten Modul und lägen sonst doppelt im Speicher. */
+  info: Omit<PaketImLaeufer, 'modul'>;
   modul: WebAssembly.Module | null;
   pruefung: Modulpruefung | null;
   fehler: string | null;
-  daten: Map<string, Uint8Array>;
+  /** Dateien aus `code/daten/`, nur solange das Paket arbeitet (#2332). */
+  daten: PaketDaten;
 }
 let pakete = new Map<string, Geladen>();
 /** Angehaltene Pakete (#1563): zweite Sicherung – kämen sie durch einen Fehler doch zum Laufen, kein Netz. */
@@ -298,7 +302,14 @@ function lade(liste: PaketImLaeufer[], behalten: string[] = []) {
     } catch (e) {
       fehler = (e as Error).message;
     }
-    neu.set(p.id, { info: p, modul, pruefung, fehler, daten: new Map(p.daten.map((d) => [d.name, d.inhalt])) });
+    const { modul: _bytes, ...info } = p;
+    neu.set(p.id, {
+      info,
+      modul,
+      pruefung,
+      fehler,
+      daten: new PaketDaten((name) => frageDms((nr) => ({ art: 'datei', nr, paket: p.id, name }))),
+    });
   }
   pakete = neu;
   sende({
@@ -309,6 +320,8 @@ function lade(liste: PaketImLaeufer[], behalten: string[] = []) {
       speicherMinMB: g.pruefung ? Math.ceil((g.pruefung.speicherMin * SEITE) / MB) : null,
     })),
   });
+  // Die Bytes der Module sind übersetzt und nicht mehr nötig.
+  if (liste.length) setImmediate(raeumeSpeicher);
 }
 
 /** Netz gesperrt: angehaltenes Paket (#1563, zweite Sicherung) oder Adresse nicht erlaubt (#807). */
@@ -579,11 +592,12 @@ async function netzWeiter(s: Strom | null): Promise<Hostantwort> {
   }
 }
 
-function frageDms(paket: string, anfrage: Extract<VomLaeufer, { art: 'frage' }>['anfrage'], aufruf: number): Promise<Hostantwort> {
+/** Nachricht mit Nummer ans DMS; die Antwort kommt als `antwort` mit derselben Nummer. */
+function frageDms(baue: (nr: number) => VomLaeufer): Promise<Hostantwort> {
   const nr = naechsteNr++;
   return new Promise((ok) => {
     offen.set(nr, ok);
-    sende({ art: 'frage', nr, paket, aufruf, anfrage });
+    sende(baue(nr));
   });
 }
 
@@ -664,6 +678,7 @@ class Aufruf {
     const n = this.netzLog.liste().map((e) => (b ? { ...e, benutzer: b } : e));
     const m = this.messer.ergebnis();
     laufend--;
+    this.g.daten.aufrufVorbei();
     this.ende({ ...x, ...(n.length ? { netz: n } : {}), ...(m ? { messung: m } : {}) });
     weiter();
   }
@@ -740,11 +755,14 @@ class Aufruf {
       return;
     }
     if (q.art === 'datei') {
-      const d = g.daten.get(q.name);
-      this.antworte(d ? { status: 200, body: d } : fehlerAntwort(404, t('meldungen.prozess.datei-gibt-es-nicht')));
+      void g.daten.lies(q.name).then((r) => {
+        if (r.status === 200 || r.status === 404) this.antworte(r);
+        // Nicht gelesen ist nicht „gibt es nicht“: Sonst liefe etwa die Texterkennung ohne eine Sprache weiter.
+        else this.schluss(fehlschlag(new TextDecoder().decode(r.body)));
+      });
       return;
     }
-    void frageDms(a.paket, q, a.nr).then((r) => this.antworte(r));
+    void frageDms((nr) => ({ art: 'frage', nr, paket: a.paket, aufruf: a.nr, anfrage: q })).then((r) => this.antworte(r));
   }
 }
 
@@ -761,6 +779,7 @@ async function fuehreAus(a: Aufrufnachricht) {
   const signal = new SharedArrayBuffer(4);
   const w = starteWorker(a, g, kanal, signal, ende);
   if (!w) return;
+  g.daten.aufrufBeginnt();
   const x = new Aufruf({ a, g, kanal, signal, w }, ende);
   kanal.port1.on('message', (m: ArbeiterMeldung | { art: 'frage'; anfrage: Hostanfrage }) => x.meldung(m));
   w.on('error', (e: Error) =>
@@ -780,6 +799,7 @@ process.on('message', (m: AnLaeufer) => {
   if (m.art === 'pakete') {
     grenzen = m.grenzen;
     angehalten = new Set(m.angehalten ?? []);
+    PaketDaten.leerlaufMs = m.datenLeerlaufMs;
     lade(
       m.pakete.filter((p) => !angehalten.has(p.id)),
       (m.behalten ?? []).filter((id) => !angehalten.has(id)),
