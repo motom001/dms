@@ -2,6 +2,7 @@ import type { Benutzer } from '../../../../shared/src/model';
 import { kontoApi, type LinkErgebnis } from '../../api/konto';
 import { t } from '../../sprache';
 import { Bereich, Knopf, type BereicheZustand } from '../../bausteine';
+import { AnbieterVon } from './AnbieterVon';
 import { AnmeldesperreVon, PasskeysVon, ZweifaktorVon } from '../AnmeldemittelVon';
 import { datumZeit, type Aktion, type BenutzerBereich } from './hilfen';
 import { Sitzungen } from './Sitzungen';
@@ -31,7 +32,7 @@ export function Sicherheit({
       titel={t('werkbank.benutzer.bereich.sicherheit')}
       klappe={b2.klappe('sicherheit')}
       kurz={
-        b.hatPasswort
+        b.hatPasswort || b.anbieter
           ? t('werkbank.benutzer.bereich.sicherheit.kurz', { datumZeit: datumZeit(b.letzteAnmeldung) })
           : t('werkbank.benutzer.status.eingeladen')
       }>
@@ -47,6 +48,7 @@ export function Sicherheit({
           </Knopf>
         </div>
       </div>
+      <AnbieterVon b={b} aktion={aktion} />
       <ZweifaktorVon b={b} />
       <PasskeysVon b={b} />
       <AnmeldesperreVon b={b} />

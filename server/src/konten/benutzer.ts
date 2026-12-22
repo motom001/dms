@@ -7,7 +7,17 @@ import { heuteIn } from '../../../shared/src/sichten';
 import { abwesenheitWirkt, type Benutzer, type Abwesenheit, KEINE_ABWESENHEIT } from '../../../shared/src/model';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t, mitSpracheVon } from '../sprache/sprache';
-import { text, type Ergebnis, pruefeEmail, log, sicherheitslog, schutzGesamt, zaehltAlsGesamt, ohneEmailAdresse } from './hilfen';
+import {
+  text,
+  type Ergebnis,
+  pruefeEmail,
+  log,
+  sicherheitslog,
+  schutzGesamt,
+  zaehltAlsGesamt,
+  ohneEmailAdresse,
+  ANBIETER_FREI_MS,
+} from './hilfen';
 import { istLeicht } from '../../../shared/src/schutzart';
 import { liesVerwaltung, verwaltungText, hatGesamt, gleicheVerwaltung, GESAMT } from '../../../shared/src/verwaltungsrecht';
 import { inSprache } from '../../../shared/src/sprache';
@@ -238,6 +248,36 @@ export abstract class KontenBenutzer extends KontenNotfall {
     // Wieder eingeschaltet (#1964): ein zweites Konto – ist das Passwort abgeschaltet, gilt es ab jetzt wieder.
     if (d.aktiv === true) await this.wirksameSchutzart();
     return this.spiegle(neu, ich.id);
+  }
+
+  /** Ist die Anmeldung über einen Anbieter eingeschaltet? Nur dann bietet die Werkbank das Verknüpfen an. */
+  async anbieterEingerichtet(): Promise<boolean> {
+    return !!(await this.anbieter());
+  }
+
+  /** Herkunft lösen: danach ein lokaler Benutzer. Alle Sitzungen enden, damit niemand über die alte Verknüpfung drin bleibt. */
+  async loeseAnbieter(ich: Benutzer, id: string): Promise<Benutzer> {
+    const b = await this.person(id);
+    if (!b) throw new Fachfehler(404, t('meldungen.konten.diesen-benutzer-gibt-es'));
+    this.pruefeKontoVonVerwaltenden(ich, b);
+    if (!b.anbieter) throw new Fachfehler(409, t('meldungen.konten.nicht-verknuepft'));
+    // Ohne Passwort käme man selbst nicht mehr hinein.
+    if (id === ich.id && !b.hatPasswort) throw new Fachfehler(409, t('meldungen.konten.verknuepfung-eigene'));
+    const r = await this.repo.setzeAnbieter(id, null);
+    if (id !== ich.id) await this.repo.loescheSitzungenVon(id);
+    sicherheitslog.warn('Verknüpfung mit dem Anbieter gelöst', { person: b.email, aussteller: b.anbieter.aussteller, von: ich.email });
+    return r;
+  }
+
+  /** Verknüpfen ohne Passwort erlauben (vergessen, oder der Anbieter liefert nur den Anmeldenamen): einmal, 24 Stunden lang. */
+  async erlaubeAnbieter(ich: Benutzer, id: string): Promise<Benutzer> {
+    const b = await this.person(id);
+    if (!b) throw new Fachfehler(404, t('meldungen.konten.diesen-benutzer-gibt-es'));
+    this.pruefeKontoVonVerwaltenden(ich, b);
+    if (!(await this.anbieter())) throw new Fachfehler(409, t('meldungen.konten.kein-anbieter'));
+    const r = await this.repo.erlaubeAnbieter(id, new Date(Date.now() + ANBIETER_FREI_MS));
+    sicherheitslog.warn('Verknüpfen mit dem Anbieter ohne Passwort erlaubt', { person: b.email, von: ich.email });
+    return r;
   }
 
   async loescheBenutzer(ich: Benutzer, id: string) {

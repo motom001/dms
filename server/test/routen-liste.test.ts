@@ -58,6 +58,7 @@ const OFFEN: Record<string, string> = {
     'Anmeldung mit Passkey (#811), auch als zweiter Faktor: Signatur über die Herausforderung; zählt in den Anmeldeschutz',
   'GET /api/konto/anbieter/start': 'Anmeldung über einen Anbieter (OIDC)',
   'GET /api/konto/anbieter/rueckkehr': 'Anmeldung über einen Anbieter, Rückkehr mit state',
+  'POST /api/konto/anbieter/verknuepfen': 'Vorhandenes Konto mit dem Anbieter verknüpfen: Kennung der Rückkehr und Passwort des Kontos',
   'POST /api/konsole/passwort': 'Konsole: nur mit Konsolen-Schlüssel und von localhost',
   'GET /api/konsole/ich': 'Konsole: nur mit Konsolen-Schlüssel und von localhost',
   'POST /api/konto/abmelden': 'Abmelden, auch mit abgelaufener Sitzung',

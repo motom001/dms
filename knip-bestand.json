@@ -7,11 +7,6 @@
       "Grenze"
     ]
   },
-  "server/src/anmeldung/oidc.ts": {
-    "exports": [
-      "OIDC_STANDARD"
-    ]
-  },
   "server/src/anmeldung/passkeys.ts": {
     "exports": [
       "PASSKEY_NAME_MAX",

@@ -94,6 +94,12 @@ export interface KontoRepo {
   holeBenutzer(id: string): Promise<Benutzer | undefined>;
   holeHash(email: string): Promise<{ benutzer: Benutzer; hash: string | null } | undefined>;
   legeBenutzerAn(b: NeuerBenutzer): Promise<Benutzer>;
+  /** Benutzer zur festen Kennung (`sub`) bei einem Anbieter – unabhängig von der E-Mail-Adresse. */
+  holeMitAnbieter(aussteller: string, kennung: string): Promise<Benutzer | undefined>;
+  /** Mit einem Anbieter verknüpfen; null löst die Verknüpfung. Eine Erlaubnis der Verwaltung ist damit verbraucht. */
+  setzeAnbieter(id: string, a: { aussteller: string; kennung: string } | null): Promise<Benutzer>;
+  /** Erlauben, das Konto bis dahin bei der nächsten Anmeldung über den Anbieter ohne Passwort zu verknüpfen. */
+  erlaubeAnbieter(id: string, bis: Date): Promise<Benutzer>;
   aendereBenutzer(
     id: string,
     d: Partial<Pick<Benutzer, 'name' | 'aktiv' | 'email' | 'entwicklermodus' | 'sprache' | 'uebersetzen'>>,

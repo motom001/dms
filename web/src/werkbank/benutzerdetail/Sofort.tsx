@@ -39,7 +39,7 @@ export function Sofort({
         }}>
         {t('werkbank.benutzer.zugang-sperren')}
       </Knopf>
-      {b.hatPasswort && (
+      {(b.hatPasswort || b.anbieter) && (
         <Knopf
           art="gefahr"
           symbol="abmelden"

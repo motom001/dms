@@ -549,6 +549,9 @@ See also: [Placeholder](#platzhalter), [Tab](#register).
 <a id="nummernkreis"></a>**Number sequence** (*Nummernkreis*) · ✗ technical term · administration  
 Sequential numbers following a pattern such as {jjjj}-R{zaehler:4} (giving e.g. 2026-R0001), for instance for invoice numbers.
 
+<a id="herkunft-eines-benutzers"></a>**Origin (of a user)** (*Herkunft (eines Benutzers)*) · ~ with explanation · administration  
+Where a user comes from – "Local", meaning created in Ablago, or the name of the provider they sign in with.
+
 <a id="sonst"></a>**Otherwise** (*Sonst*) · ~ with explanation · administration  
 Fourth area of an automation – cards that run if the And conditions are not met (the same cards as under Then). Per run either Then or Otherwise runs.  
 See also: [Workbench card](#werkbank-karte), [Automation template](#automatisierungsvorlage).

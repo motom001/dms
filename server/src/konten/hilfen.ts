@@ -86,6 +86,24 @@ export interface ZweiterSchritt {
   email: string;
   ip: string;
   geraet: string;
+  /** Nach dem zweiten Schritt mit diesem Konto beim Anbieter verknüpfen. */
+  verknuepfung?: Verknuepfung;
+}
+/** Konto beim Anbieter, das zu einem vorhandenen Benutzer gehören soll – bestätigt vom Anbieter, noch nicht vom Benutzer. */
+export interface Verknuepfung {
+  aussteller: string;
+  sub: string;
+  gruppen: string[];
+}
+/** Verknüpfen mit Passwort: wartet im Kurzzustand, Schlüssel ist der Hash der Kennung. */
+export const ANBIETER_VERKNUEPFEN = 'anbieter-verknuepfen';
+export const ANBIETER_VERKNUEPFEN_MS = 10 * 60_000;
+/** So lange gilt die Erlaubnis der Verwaltung, ohne Passwort zu verknüpfen. */
+export const ANBIETER_FREI_MS = 24 * 60 * 60_000;
+export interface OffeneVerknuepfung extends Verknuepfung {
+  benutzerId: string;
+  email: string;
+  ip: string;
 }
 /** Erneute Anmeldung (#819): Passwort und Code – oder ein Passkey (#811) als `{ kennung, antwort }`. */
 export interface Bestaetigung {

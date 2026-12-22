@@ -150,6 +150,25 @@ export function benutzerVerwaltenRouten(k: RoutenKontext): Route[] {
         return ok(r);
       },
     },
+    // Herkunft: Verknüpfung mit dem Anbieter lösen oder das Verknüpfen ohne Passwort erlauben (beides mit frischer Anmeldung).
+    {
+      methode: 'GET',
+      pfad: '/api/benutzer/:id/anbieter',
+      zugang: 'admin',
+      handler: async () => ok({ eingerichtet: await konten.anbieterEingerichtet() }),
+    },
+    {
+      methode: 'DELETE',
+      pfad: '/api/benutzer/:id/anbieter',
+      zugang: 'admin',
+      handler: async (a) => ok(await mitRollen(await konten.loeseAnbieter(ich(a), a.params.id))),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/benutzer/:id/anbieter/erlauben',
+      zugang: 'admin',
+      handler: async (a) => ok(await mitRollen(await konten.erlaubeAnbieter(ich(a), a.params.id))),
+    },
     // Link als QR-Code (#1478): Den Code zeichnet der Browser; hier gilt der Link ab jetzt höchstens 1 Stunde. Für ein
     // bestehendes Konto nur mit frischer Anmeldung (und Mail an die Person). Im Protokoll ohne den Link.
     {

@@ -249,6 +249,10 @@ function anbieterRouten(k: RoutenKontext): Route[] {
           const id = await oidc().rueckkehr(a.query, leseCookie(a.cookieKopf, BINDUNG_COOKIE));
           const r = await konten.anmeldenMitAnbieter(id, (await oidc().bereit())!, { ip: a.ip, geraet: a.geraet ?? '' });
           raus.push(kurzCookie(ANBIETER_COOKIE, '1', SITZUNG_SEKUNDEN, '/'));
+          if ('verknuepfen' in r) {
+            L.konto.info('Anbieter bestätigt, das vorhandene Konto wird mit Passwort verknüpft', { email: id.email, ip: a.ip });
+            return { weiterleiten: `/anmelden/verknuepfen#${r.verknuepfen}`, cookies: raus };
+          }
           if ('zweiterSchritt' in r && r.zweiterSchritt) {
             L.konto.info('Anbieter bestätigt, Zwei-Faktor folgt', { email: id.email, ip: a.ip });
             // Wege im Anker (#811): c = Code, p = Passkey – die Oberfläche zeigt nur, was geht.
@@ -263,6 +267,25 @@ function anbieterRouten(k: RoutenKontext): Route[] {
           L.konto.warn('Anmeldung über den Anbieter fehlgeschlagen', { ip: a.ip, grund: (e as Error).message });
           return { weiterleiten: `/?anmeldefehler=${anbieterFehlerCode(e)}`, cookies: raus };
         }
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/konto/anbieter/verknuepfen',
+      zugang: 'offen',
+      handler: async (a) => {
+        let r;
+        try {
+          r = await konten.verknuepfeMitPasswort(b(a), { ip: a.ip, geraet: a.geraet ?? '' });
+        } catch (e) {
+          L.konto.warn('Verknüpfen mit dem Anbieter fehlgeschlagen', { ip: a.ip, grund: (e as Error).message });
+          throw e;
+        }
+        if ('zweiterSchritt' in r && r.zweiterSchritt) return ok({ zweiterSchritt: r.zweiterSchritt, wege: r.wege });
+        if (!r.benutzer || !r.schluessel) throw new Fachfehler(500, t('anmeldung.fehler.unvollstaendig'));
+        await nurAdminsInWartung({ benutzer: r.benutzer, schluessel: r.schluessel });
+        L.konto.info('Angemeldet über den Anbieter', { email: r.benutzer.email, ip: a.ip, geraet: a.geraet });
+        return { body: { benutzer: r.benutzer }, sitzungSetzen: r.schluessel };
       },
     },
     {

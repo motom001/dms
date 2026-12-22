@@ -198,14 +198,34 @@ Unter **Werkbank → Anmeldeschutz → Anmeldung über einen Anbieter** trägst 
 
 Dann klickst du auf **Verbindung prüfen**. Danach den Schalter **Anmeldung über diesen Anbieter** einschalten und speichern. Das Client-Secret liegt mit dem [Schlüssel von Ablago](verschluesselung.md) verschlüsselt in der Datenbank.
 
-- **Zuordnung:** über die E-Mail-Adresse. Gibt es sie in Ablago nicht, lehnt das Ablago ab – außer **Unbekannte Adressen als neue Benutzer anlegen** ist an; dann entsteht ein Benutzer – mit „Gesamte Verwaltung“ oder ohne Verwaltungsrecht, je nach **Neue Benutzer verwalten**. Bei Entra ID dient auch der Anmeldename (UPN) als Adresse.
-- **Profilbild:** Ist unter [Einstellungen → Benutzer](benutzerprofile.md#anbieter) „Profilbilder verwenden“ an, übernimmt Ablago bei jeder Anmeldung das Bild des Anbieters (`picture`, bei Entra ID aus Microsoft Graph) und speichert es selbst.
+- **Zuordnung:** über die feste Kennung, die der Anbieter jeder Person gibt – nicht über die E-Mail-Adresse. Ändert sich die Adresse beim Anbieter, bleibt es derselbe Benutzer. Wie Ablago eine Person beim ersten Mal erkennt, steht unter [Herkunft und Verknüpfen](#herkunft).
+- **Unbekannte Adressen als neue Benutzer anlegen:** Gibt es die Adresse in Ablago nicht, entsteht ein Benutzer – mit „Gesamte Verwaltung“ oder ohne Verwaltungsrecht, je nach **Neue Benutzer verwalten**. Ist der Schalter aus, lehnt Ablago ab.
+- **Profilbilder vom Anbieter verwenden** – ab Werk an: Ablago übernimmt bei jeder Anmeldung das Bild des Anbieters (`picture`, bei Entra ID aus Microsoft Graph) und speichert es selbst, solange unter [Einstellungen → Benutzer](benutzerprofile.md#anbieter) „Profilbilder verwenden“ an ist. Aus: Ablago ruft keine Bilder ab, und schon übernommene fallen bei der nächsten Anmeldung weg.
+- **Benutzer dürfen ihr Profilbild trotzdem selbst ändern** – ab Werk an. Aus: Wer über den Anbieter kommt, behält immer das Bild von dort. Lokale Benutzer betrifft das nicht.
 - **Gruppe für „Gesamte Verwaltung“:** Ist sie gesetzt, folgt „Gesamte Verwaltung“ bei jeder Anmeldung der Gruppe: Wer in der Gruppe ist, bekommt sie, wer nicht mehr dazugehört, verliert sie. Die letzte Person mit „Gesamte Verwaltung“ behält sie. Eine Auswahl einzelner Bereiche bleibt unberührt (siehe [Wer darf Ablago verwalten?](verwalten.md)).
 - **Passwort-Anmeldung nur noch für Personen, die verwalten dürfen:** Alle anderen melden sich nur noch über den Anbieter an. Wer verwalten darf, behält sein Passwort als Notzugang, falls der Anbieter einmal nicht erreichbar ist.
 - **Beim Abmelden auch beim Anbieter abmelden:** Wer sich über den Anbieter angemeldet hat, wird beim Abmelden auch dort abgemeldet (wenn der Anbieter das anbietet).
 - Eine eingerichtete [Zwei-Faktor-Anmeldung](#zwei-faktor-anmeldung) von Ablago gilt auch hier. Verlangt schon der Anbieter einen zweiten Faktor, schreibe sie in Ablago für diese Rollen nicht zusätzlich vor.
 
 Jede Anmeldung, Ablehnung und angelegter Benutzer steht im [Protokoll](fehlersuche.md#protokoll). Schlägt eine Anmeldung fehl, zeigt die Anmeldeseite den Grund als festen Satz von Ablago (z. B. „Der Anbieter für die Anmeldung ist gerade nicht erreichbar“ oder „Für dieses Konto beim Anbieter gibt es in Ablago keinen Zugang“); die Einzelheiten, etwa die Meldung des Anbieters, stehen nur im Protokoll. In der Adresse steht dabei nur ein kurzer Code, nie ein Text – so lässt sich kein Link bauen, der auf der echten Anmeldeseite einen fremden Satz zeigt.
+
+### Herkunft und Verknüpfen { #herkunft }
+
+Lokale Benutzer und Benutzer von einem Anbieter gibt es nebeneinander. Unter **Werkbank → Benutzer** steht bei jedem die **Herkunft**: *Lokal* oder der Name des Anbieters. Meldet sich jemand zum ersten Mal über den Anbieter an, gilt:
+
+| In Ablago gibt es zu der Adresse … | Was passiert |
+| --- | --- |
+| keinen Benutzer | Ablago legt ihn an, wenn das eingeschaltet ist – sonst lehnt es ab |
+| einen Benutzer **mit Passwort** | Ablago fragt einmal nach dem Passwort dieses Benutzers (und nach dem zweiten Faktor, falls eingerichtet). Stimmt es, ist er verknüpft |
+| einen Benutzer **ohne Passwort**, etwa eine offene Einladung | Ablago verknüpft ihn, wenn der Anbieter die E-Mail-Adresse mitschickt. Kommt nur ein Anmeldename (bei Entra ID häufig), erlaubt es die Verwaltung |
+
+Das Passwort in Ablago bleibt nach dem Verknüpfen gültig.
+
+- **Verknüpfen ohne Passwort erlauben** (beim Benutzer unter *Anmeldung und Sicherheit*) – wenn jemand sein Passwort nicht mehr weiß oder der Anbieter keine E-Mail-Adresse liefert. Es gilt 24 Stunden und nur für eine Anmeldung.
+- **Verknüpfung lösen** – danach ist es ein lokaler Benutzer, und alle seine Sitzungen enden. Nötig zum Beispiel, wenn das Konto beim Anbieter neu angelegt wurde: Es hat dann eine andere Kennung.
+
+!!! warning "Nach dem Update"
+    Bisher erkannte Ablago Personen an der E-Mail-Adresse. Wer ein Passwort in Ablago hat, gibt es deshalb bei der ersten Anmeldung über den Anbieter einmal ein. Bei Entra ID vergibt Microsoft je Anwendung andere Kennungen: Trägst du eine andere **Client-ID** ein, müssen sich alle neu verknüpfen.
 
 !!! tip "Im eigenen Netz"
     Läuft der Anbieter im Heimnetz (z. B. Keycloak auf dem NAS), geht auch `http://` – aber nur für Adressen im eigenen Netz. Ablago muss den Anbieter selbst erreichen können.

@@ -6,6 +6,8 @@
  *   Beim Ausschalten fragt die Werkbank, ob die vorhandenen gelöscht werden sollen.
  * - **Benutzer dürfen ihr Bild selbst ändern** (Vorgabe an): aus = nur die Verwaltung oder der Anbieter setzt es.
  *
+ * - Bei der Anmeldung über einen Anbieter lassen sich dessen Bilder abschalten oder für seine Benutzer fest vorgeben.
+ *
  * Vom Anbieter: bei jeder Anmeldung neu geholt, außer die Verwaltung hat eines gesetzt oder die Person hat ein eigenes
  * und darf es selbst ändern – dann bleibt dieses. Das Bild wird auf dem Server geladen und gespeichert; der Browser lädt nie von fremden Servern.
  */
@@ -38,10 +40,18 @@ export class Profilbilder {
   constructor(
     private repo: () => KontoRepo,
     private einstellungen: () => Einstellungen,
+    /** Bild dieser Person kommt immer vom Anbieter (Einstellung der Anmeldung über einen Anbieter, nur für dessen Benutzer). */
+    private immerVomAnbieter: (benutzerId: string) => Promise<boolean> = async () => false,
   ) {}
 
   async regeln(): Promise<ProfilbildRegeln> {
     return liesRegeln(await this.einstellungen().lies(PROFILBILD_SCHLUESSEL));
+  }
+
+  /** Regeln für eine Person: „selbst ändern“ gilt nicht, wenn ihr Bild immer vom Anbieter kommt. */
+  private async regelnFuer(benutzerId: string): Promise<ProfilbildRegeln> {
+    const r = await this.regeln();
+    return r.selbst && (await this.immerVomAnbieter(benutzerId)) ? { ...r, selbst: false } : r;
   }
 
   /**
@@ -63,7 +73,7 @@ export class Profilbilder {
 
   /** Stand für eine Person: Regeln, Stand und Quelle ihres Bilds (ohne Bild, wenn Profilbilder aus sind). */
   async stand(benutzerId: string): Promise<ProfilbildStand> {
-    const r = await this.regeln();
+    const r = await this.regelnFuer(benutzerId);
     const b = r.an ? (await this.repo().profilbildStaende()).get(benutzerId) : undefined;
     return { ...r, bild: b?.stand ?? null, quelle: b?.quelle ?? null };
   }
@@ -87,7 +97,7 @@ export class Profilbilder {
 
   /** Eigenes Bild setzen oder entfernen (null) – nur, wenn Bilder an sind und Benutzer selbst ändern dürfen. */
   async setzeEigenes(benutzerId: string, inhalt: unknown | null): Promise<ProfilbildStand> {
-    const r = await this.regeln();
+    const r = await this.regelnFuer(benutzerId);
     if (!r.an) throw new Fachfehler(403, t('meldungen.profilbild.aus'));
     if (!r.selbst) throw new Fachfehler(403, t('meldungen.profilbild.nicht-selbst'));
     await this.repo().setzeProfilbild(benutzerId, inhalt === null ? null : bildZumSpeichern(inhalt, 'eigen'));
@@ -102,13 +112,18 @@ export class Profilbilder {
     return this.stand(benutzerId);
   }
 
+  /** Bilder des Anbieters sind ausgeschaltet: ein früher von dort übernommenes Bild entfernen. */
+  async ohneAnbieter(benutzerId: string): Promise<void> {
+    if ((await this.repo().profilbild(benutzerId))?.quelle === 'anbieter') await this.repo().setzeProfilbild(benutzerId, null);
+  }
+
   /**
    * Bild vom Anmelde-Anbieter übernehmen (bei jeder Anmeldung). Ein Bild der Verwaltung bleibt, ein eigenes, solange die
    * Person es selbst ändern darf. Fehler beim Holen oder ein unpassendes Bild ändern nichts und stehen nur im Protokoll.
    */
   async vomAnbieter(benutzerId: string, holen: (() => Promise<Buffer | null>) | undefined): Promise<void> {
     if (!holen) return;
-    const r = await this.regeln();
+    const r = await this.regelnFuer(benutzerId);
     if (!r.an) return;
     const alt = await this.repo().profilbild(benutzerId);
     if (alt?.quelle === 'verwaltung' || (alt?.quelle === 'eigen' && r.selbst)) return;

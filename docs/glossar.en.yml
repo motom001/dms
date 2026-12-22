@@ -513,6 +513,9 @@ begriffe:
   Anmeldung über einen Anbieter:
     begriff: Sign-in via a provider
     beschreibung: Signing in with someone else's account, e.g. Microsoft 365 (OpenID Connect).
+  Herkunft (eines Benutzers):
+    begriff: Origin (of a user)
+    beschreibung: Where a user comes from – "Local", meaning created in Ablago, or the name of the provider they sign in with.
   Fehler nachstellen:
     begriff: Reproduce a problem
     beschreibung: Whoever administers Ablago temporarily works under another user's account to see a problem. "Back to your own account" returns.

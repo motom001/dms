@@ -219,6 +219,8 @@ const HEIKEL: Record<string, HeikleHandlung> = {
   // Anmeldemittel einer Person entfernen (#811, Durchsicht Sicherheit): Wer kurz an einem fremden Gerät sitzt, soll das nicht können.
   'POST /api/benutzer/:id/zweifaktor/zuruecksetzen': 'anmeldung',
   'POST /api/benutzer/:id/passkeys/zuruecksetzen': 'anmeldung',
+  'DELETE /api/benutzer/:id/anbieter': 'anmeldung',
+  'POST /api/benutzer/:id/anbieter/erlauben': 'anmeldung',
   // Schutzart der Anmeldung lockern (#1963, #1964): aus „E-Mail und Passwort“ nur mit frischer Anmeldung.
   'PUT /api/konto/schutzart': 'anmeldung',
   'POST /api/konto/passwort-abschalten': 'anmeldung',

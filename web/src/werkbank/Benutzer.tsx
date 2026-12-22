@@ -14,6 +14,7 @@ import { SystemkontenGruppe, SystemkontoKennzeichen } from './Systemkonten';
 import { SYSTEMKONTEN_AUF } from '../../../shared/src/systemkonten';
 import { abfangen, Bereich, Etikett, etikettArt, Feld, HakenFeld, KnopfLink, useBereiche } from '../bausteine';
 import { benutzerBereiche, datumZeit, LinkAnzeige, status, WeitereRollen } from './BenutzerEditor';
+import { herkunft } from './benutzerdetail/hilfen';
 import { emailAnzeige } from '../../../shared/src/schutzart';
 
 export { BenutzerDetail } from './BenutzerEditor';
@@ -30,6 +31,12 @@ export function useBenutzer() {
     }
   }, []);
   return { liste, geladen, laden };
+}
+
+/** Nur bei Benutzern von einem Anbieter: Lokale bleiben ohne Zeile, damit die Liste ruhig bleibt. */
+function HerkunftZeile({ b }: { b: Benutzer }) {
+  if (!b.anbieter) return null;
+  return <span className="unter">{t('werkbank.benutzer.herkunft.liste', { anbieter: herkunft(b) })}</span>;
 }
 
 export function BenutzerListe({ liste: alle, offen, alltag }: { liste: Benutzer[]; offen?: string; alltag?: string | null }) {
@@ -99,6 +106,7 @@ export function BenutzerListe({ liste: alle, offen, alltag }: { liste: Benutzer[
                     </>
                   )}
                 </span>
+                <HerkunftZeile b={b} />
                 <span className="unter">{t('werkbank.benutzer.letzte-anmeldung', { datumZeit: datumZeit(b.letzteAnmeldung) })}</span>
                 <span>
                   <Etikett art={etikettArt(s.art)}>{s.text}</Etikett>

@@ -1,3 +1,4 @@
+import { holeBild } from './bild-abruf';
 import { createHash, createPublicKey, randomBytes, verify, constants, type KeyObject } from 'node:crypto';
 
 /** Öffentlicher Schlüssel im JWK-Format (RFC 7517). */
@@ -60,6 +61,10 @@ export interface OidcEinstellung {
   lokalNurAdmins: boolean;
   /** Beim Abmelden auch beim Anbieter abmelden. */
   abmeldenBeimAnbieter: boolean;
+  /** Profilbilder des Anbieters verwenden (#431); aus = nicht abrufen, übernommene fallen bei der nächsten Anmeldung weg. */
+  bilder: boolean;
+  /** Benutzer dieses Anbieters dürfen ihr Bild selbst ändern; aus = es kommt immer vom Anbieter. */
+  bildAendern: boolean;
 }
 export type OidcAnsicht = Omit<OidcEinstellung, 'clientSecret'> & { secretGesetzt: boolean };
 
@@ -75,6 +80,8 @@ export const OIDC_STANDARD: OidcEinstellung = {
   gruppenClaim: 'groups',
   lokalNurAdmins: false,
   abmeldenBeimAnbieter: true,
+  bilder: true,
+  bildAendern: true,
 };
 
 interface Discovery {
@@ -87,8 +94,13 @@ interface Discovery {
   code_challenge_methods_supported?: string[];
 }
 export interface AnbieterIdentitaet {
+  /** Feste Kennung der Person beim Anbieter; nur sie (mit dem Aussteller) erkennt einen Benutzer wieder. */
   sub: string;
+  /** Leer, wenn der Anbieter keine liefert oder sie ausdrücklich als unbestätigt meldet (`ohneEmail`). */
   email: string;
+  ohneEmail?: 'fehlt' | 'unbestaetigt';
+  /** true: Die Adresse stammt aus dem Anmeldenamen. Den kann man bei manchen Anbietern frei wählen – er beweist nichts. */
+  ausAnmeldename?: boolean;
   name: string;
   gruppen: string[];
   /**
@@ -226,18 +238,23 @@ export function anbieterMeldung(code: unknown, beschreibung?: unknown): string {
 
 /** E-Mail, Name und Gruppen aus den Claims (Entra liefert die Adresse oft nur als preferred_username). */
 export function identitaetAus(claims: Record<string, unknown>, gruppenClaim: string): AnbieterIdentitaet {
-  if (claims.email_verified === false)
-    throw new Fachfehler(403, t('meldungen.oidc.der-anbieter-hat-die'), { anmeldefehler: 'email-fehlt' });
-  const kandidat = [claims.email, claims.preferred_username, claims.upn].find(
-    (x) => typeof x === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x),
-  );
-  if (!kandidat) throw new Fachfehler(403, t('meldungen.oidc.der-anbieter-liefert-keine'), { anmeldefehler: 'email-fehlt' });
+  const adresse = (x: unknown) => (typeof x === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x) ? x.toLowerCase() : '');
+  const unbestaetigt = claims.email_verified === false;
+  const echte = unbestaetigt ? '' : adresse(claims.email);
+  const ersatz = unbestaetigt || echte ? '' : adresse(claims.preferred_username) || adresse(claims.upn);
   const roh = claims[gruppenClaim || 'groups'];
   const gruppen = Array.isArray(roh) ? roh.map(String) : typeof roh === 'string' ? [roh] : [];
   const name = [claims.name, [claims.given_name, claims.family_name].filter(Boolean).join(' ')].find(
     (x) => typeof x === 'string' && x.trim(),
   ) as string | undefined;
-  return { sub: String(claims.sub), email: String(kandidat).toLowerCase(), name: name?.trim() ?? '', gruppen };
+  return {
+    sub: String(claims.sub),
+    email: echte || ersatz,
+    ...(echte || ersatz ? {} : { ohneEmail: unbestaetigt ? ('unbestaetigt' as const) : ('fehlt' as const) }),
+    ...(ersatz ? { ausAnmeldename: true } : {}),
+    name: name?.trim() ?? '',
+    gruppen,
+  };
 }
 
 /* ---------- Ablauf ---------- */
@@ -343,6 +360,8 @@ export class Oidc {
       gruppenClaim: eintrag('gruppenClaim', 100) || alt.gruppenClaim || 'groups',
       lokalNurAdmins: o.lokalNurAdmins === undefined ? alt.lokalNurAdmins : o.lokalNurAdmins === true,
       abmeldenBeimAnbieter: o.abmeldenBeimAnbieter === undefined ? alt.abmeldenBeimAnbieter : o.abmeldenBeimAnbieter === true,
+      bilder: o.bilder === undefined ? alt.bilder : o.bilder === true,
+      bildAendern: o.bildAendern === undefined ? alt.bildAendern : o.bildAendern === true,
     };
     if (neu.aktiv && (!neu.aussteller || !neu.clientId)) throw new Fachfehler(422, t('meldungen.oidc.zum-einschalten-bitte-adresse'));
     await this.deps.einstellungen.schreibe('oidc', neu);
@@ -506,12 +525,16 @@ export class Oidc {
     if (!url) return null;
     const ziel = url;
     return async (): Promise<Buffer | null> => {
-      const f = this.deps.abruf ?? (fetch as unknown as Abruf);
-      const r = await extern.messe({ dienst: 'oidc', funktion: 'bild' }, async (m) => {
-        const x = await f(ziel, {
-          headers: { ...koepfe, accept: 'image/png, image/jpeg, image/webp' },
-          signal: AbortSignal.timeout(10_000),
+      const kopf = { ...koepfe, accept: 'image/png, image/jpeg, image/webp' };
+      const f = this.deps.abruf;
+      if (!f)
+        return extern.messe({ dienst: 'oidc', funktion: 'bild' }, async (m) => {
+          const x = await holeBild({ url: ziel, koepfe: kopf, anbieter: new URL(aussteller).hostname });
+          m.erste();
+          return x;
         });
+      const r = await extern.messe({ dienst: 'oidc', funktion: 'bild' }, async (m) => {
+        const x = await f(ziel, { headers: kopf, signal: AbortSignal.timeout(10_000) });
         m.erste();
         if (!x.ok) m.ergebnis('fehler');
         return x;

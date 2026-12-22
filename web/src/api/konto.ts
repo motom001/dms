@@ -35,6 +35,8 @@ export interface AnbieterEingabe {
   gruppenClaim: string;
   lokalNurAdmins: boolean;
   abmeldenBeimAnbieter: boolean;
+  bilder: boolean;
+  bildAendern: boolean;
 }
 export type AnbieterStand = Omit<AnbieterEingabe, 'clientSecret' | 'clientSecretLoeschen'> & {
   secretGesetzt: boolean;
@@ -420,6 +422,12 @@ export const kontoApi = {
     anfrage<{ benutzer?: Benutzer; zweiterSchritt?: string; wege?: ZweiteWege }>('POST', '/api/konto/anmelden', d),
   anmeldenCode: (kennung: string, code: string) =>
     anfrage<{ benutzer: Benutzer; wiederherstellung: boolean }>('POST', '/api/konto/anmelden/code', { kennung, code }),
+  /** Vorhandenes Konto mit dem Anbieter verknüpfen: Kennung aus der Rückkehr, Passwort des Kontos in Ablago. */
+  anbieterVerknuepfen: (kennung: string, passwort: string) =>
+    anfrage<{ benutzer?: Benutzer; zweiterSchritt?: string; wege?: ZweiteWege }>('POST', '/api/konto/anbieter/verknuepfen', {
+      kennung,
+      passwort,
+    }),
   zweifaktor: () => anfrage<ZweifaktorStand>('GET', '/api/konto/zweifaktor'),
   /** Passkeys (#811): anmelden (ohne E-Mail-Adresse oder als zweiter Schritt), eigene verwalten, Pflicht, Zurücksetzen. */
   passkeyOptionen: (zweiterSchritt?: string) =>
@@ -483,6 +491,9 @@ export const kontoApi = {
   /** Systemkonten und Dienstkonten der Pakete (#673). */
   systemkonten: () => anfrage<Systemkonto[]>('GET', '/api/benutzer/systemkonten'),
   benutzerLoeschen: (id: string) => anfrage<null>('DELETE', `/api/benutzer/${id}`),
+  benutzerAnbieter: (id: string) => anfrage<{ eingerichtet: boolean }>('GET', `/api/benutzer/${id}/anbieter`),
+  anbieterLoesen: (id: string) => anfrage<Benutzer>('DELETE', `/api/benutzer/${id}/anbieter`),
+  anbieterErlauben: (id: string) => anfrage<Benutzer>('POST', `/api/benutzer/${id}/anbieter/erlauben`),
   neuerLink: (id: string) => anfrage<LinkErgebnis>('POST', `/api/benutzer/${id}/link`),
   /** #1478: Der gerade erzeugte Link gilt ab jetzt höchstens 1 Stunde; den QR-Code zeichnet der Browser. */
   linkAlsQrCode: (id: string) => anfrage<void>('POST', `/api/benutzer/${id}/link/qr`),

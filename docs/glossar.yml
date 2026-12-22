@@ -1289,6 +1289,12 @@ begriffe:
     einsteiger: erklaeren
     begegnet: alle
     nicht_verwenden: [SSO, OIDC (in der Oberfläche)]
+  - begriff: Herkunft (eines Benutzers)
+    bereich: werkbank
+    beschreibung: Woher ein Benutzer kommt – „Lokal“, also in Ablago angelegt, oder der Name des Anbieters, über den er sich anmeldet.
+    einsteiger: erklaeren
+    begegnet: admin
+    code: Benutzer.anbieter
   - begriff: Fehler nachstellen
     bereich: werkbank
     beschreibung: Wer verwaltet, arbeitet vorübergehend unter dem Konto eines anderen Benutzers, um einen Fehler zu sehen. Zurück geht es mit „Zurück zum eigenen Konto“.
