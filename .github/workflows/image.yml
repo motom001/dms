@@ -153,12 +153,20 @@ jobs:
   # Runner schonen (CI-Entlastung 12/2026): Alle Repositories des Kontos teilen sich 20 Runner. Der volle Lauf
   # (über 20 Minuten) läuft im Pull Request erst, wenn er bereit zur Prüfung ist – nicht bei jedem Push auf einen
   # Entwurf. Einen Entwurf kann niemand mergen, also kommt nichts ohne ihn auf main.
+  # Drei Gruppen nebeneinander (#1752), jede mit eigener PostgreSQL und eigenem Ablago: Der Lauf dauert so rund 14 statt
+  # über 30 Minuten. Welche Bereiche zu welcher Gruppe gehören, steht in ihrer Kopfzeile (web/rauchtest/reihenfolge.mjs).
+  # Was nur einmal nötig ist (Sicherheitslücken, Typen, Tests ohne Browser, Produktivbau), macht die Gruppe „ablauf“.
   rauchtests:
+    name: rauchtests (${{ matrix.gruppe }})
     if: github.event.pull_request.draft != true && !(github.ref_type == 'tag' && github.actor == 'ablago-version[bot]')
     runs-on: ubuntu-latest
-    # 40 statt 30 Minuten (QS-Runde 11/2026): Der volle Lauf dauerte zuletzt 23 bis 27 Minuten mit Bau und Einrichtung;
-    # mit 30 blieb kaum Luft für einen langsamen Runner oder neue Bereiche. Ein hängender Lauf bricht trotzdem ab.
-    timeout-minutes: 40
+    # Eine Gruppe braucht mit Bau und Einrichtung rund 12 bis 14 Minuten; der Rest ist Luft für einen langsamen Runner.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Dieselben Gruppen wie in web/rauchtest/reihenfolge.mjs (reihenfolge.test.mjs vergleicht beides).
+        gruppe: [ablauf, bausteine, handy]
     services:
       postgres:
         image: mirror.gcr.io/library/postgres:18
@@ -179,6 +187,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # Bekannte Sicherheitslücken in den Abhängigkeiten, die im Image landen (#215): ab „hoch“ schlägt die Prüfung fehl.
       - name: Sicherheitslücken in Abhängigkeiten
+        if: matrix.gruppe == 'ablauf'
         shell: bash
         run: |
           set -o pipefail
@@ -192,31 +201,40 @@ jobs:
       - name: poppler und qpdf installieren
         run: bash "$GITHUB_WORKSPACE/.github/werkzeuge/apt-pakete.sh" poppler-utils qpdf
       - name: Typen prüfen
+        if: matrix.gruppe == 'ablauf'
         run: npm run typecheck
       # Tests der Oberfläche und über Gemeinsames (#1282): getrennt von den Server-Tests, ohne Datenbank.
       - name: Tests der Oberfläche (web/test)
+        if: matrix.gruppe == 'ablauf'
         run: npm test -w web
       - name: Tests über Sprachdateien und Gemeinsames (shared/test)
+        if: matrix.gruppe == 'ablauf'
         run: npm test --prefix shared
       # Der offizielle Katalog unter seiner echten Adresse: erreichbar, nur https, Signatur gültig (#688).
       - name: Offizieller Katalog erreichbar und signiert
+        if: matrix.gruppe == 'ablauf'
         run: node --import tsx server/werkzeuge/katalog-erreichbar.ts
       # Wann :stabil weiterwandert (#714, #907): kein Release → kein :stabil, Vorabversionen und „nicht-stabil“ nie;
       # Auswahl im Wochenlauf (mindestens 24 Stunden alt, nie zurück).
       - name: Regeln für :stabil
+        if: matrix.gruppe == 'ablauf'
         run: .github/werkzeuge/stabil-pruefen.test.sh
       # „(stabil)“ im Release-Titel und der Satz am Anfang der Notizen (#1656): setzen, nicht verdoppeln, wieder entfernen.
       - name: Kennzeichnung der stabilen Version
+        if: matrix.gruppe == 'ablauf'
         run: .github/werkzeuge/stabil-titel.test.sh
       # Vergleich der Alpine-Pakete beider Varianten (#1397), angewandt in image-probe.
       - name: Vergleich der Alpine-Pakete
+        if: matrix.gruppe == 'ablauf'
         run: .github/werkzeuge/apk-versionen-vergleichen.test.sh
       # Installation der Ubuntu-Pakete in der CI: höchstens drei Versuche, Spiegelwechsel ab dem zweiten.
       - name: Test apt-pakete
+        if: matrix.gruppe == 'ablauf'
         run: .github/werkzeuge/apt-pakete.test.sh
       # Die Musterseite der Bausteine (#967) darf nie ins Image: Produktivbau der Oberfläche ohne VITE_MUSTER bauen und
       # prüfen, dass weder der Teil „muster“ noch der Weg /muster darin steckt.
       - name: Produktivbau ohne Musterseite
+        if: matrix.gruppe == 'ablauf'
         shell: bash
         run: |
           npm run build -w web
@@ -232,6 +250,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bestandteile-oberflaeche"
           cp web/bestandteile-buendel.json "$RUNNER_TEMP/bestandteile-oberflaeche/"
       - name: Bestandteile der Oberfläche ablegen
+        if: matrix.gruppe == 'ablauf'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bestandteile-oberflaeche
@@ -286,7 +305,7 @@ jobs:
             sudo pkill -x apt-get || true; sudo pkill -x dpkg || true; sleep 5
             sudo dpkg --configure -a || true
           done
-      # rauchtest.mjs startet die Einrichtung und danach alle Bereiche unter web/rauchtest/bereiche/ (#1234) nacheinander:
+      # rauchtest.mjs startet die Einrichtung und danach die Bereiche der Gruppe (web/rauchtest/bereiche/, #1234) nacheinander:
       # Sie teilen sich dieses eine Ablago samt Datenbank, spätere Bereiche bauen auf dem Zustand der früheren auf
       # (Post wird zur Mappe, Verwaltungsmodus, Neustarts) – parallel liefen sie gegeneinander.
       - name: Rauchtests der Oberfläche
@@ -300,6 +319,7 @@ jobs:
           DB_HOST: localhost
           DB_PASSWORT: dms
           DB_NAME: dms_rauchtest
+          RAUCHTEST_GRUPPE: ${{ matrix.gruppe }}
       # Fehler als Anmerkungen (die Job-Logs sind nicht überall abrufbar) und Bilder der Seiten zum Nachsehen.
       - name: Fehler der Rauchtests melden
         if: failure()
@@ -310,10 +330,10 @@ jobs:
           set +o pipefail
           # Erste Ursache zuerst (#1773): Spätere Fehlschläge sind oft Folgefehler am selben Zustand und stehen nur als
           # Zusammenfassung da; ihre Einzelheiten bleiben im Protokoll des Schritts „Rauchtests der Oberfläche“.
-          grep -E "^Erste Ursache: " "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | head -1 | sed 's/%/%25/g' | sed 's/^/::error title=Rauchtests – erste Ursache::/'
-          grep -m1 -n -A12 -E "^(not ok|✖)" "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=Rauchtests::/'; echo
-          grep -E "^Danach rot " "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | head -1 | cut -c1-3000 | sed 's/%/%25/g' | sed 's/^/::warning title=Rauchtests – mögliche Folgefehler::/'
-          grep -E "ERROR|WARN" "$RUNNER_TEMP/rauchtest-dms.log" 2>/dev/null | tail -n 30 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=Ablago-Protokoll (Rauchtests)::/'; echo
+          grep -E "^Erste Ursache: " "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | head -1 | sed 's/%/%25/g' | sed 's/^/::error title=Rauchtests (${{ matrix.gruppe }}) – erste Ursache::/'
+          grep -m1 -n -A12 -E "^(not ok|✖)" "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=Rauchtests (${{ matrix.gruppe }})::/'; echo
+          grep -E "^Danach rot " "$RUNNER_TEMP/rauchtest.log" 2>/dev/null | head -1 | cut -c1-3000 | sed 's/%/%25/g' | sed 's/^/::warning title=Rauchtests (${{ matrix.gruppe }}) – mögliche Folgefehler::/'
+          grep -E "ERROR|WARN" "$RUNNER_TEMP/rauchtest-dms.log" 2>/dev/null | tail -n 30 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=Ablago-Protokoll (Rauchtests ${{ matrix.gruppe }})::/'; echo
           # Das ganze Protokoll von Ablago kommt zu den Bildern: den Ablauf neben dem Fehler nachlesen.
           mkdir -p "$RUNNER_TEMP/rauchtest-fehler" && cp "$RUNNER_TEMP/rauchtest-dms.log" "$RUNNER_TEMP/rauchtest-fehler/" 2>/dev/null || true
       # Immer (#967): Musterseite der Bausteine hell und dunkel, Desktop und Handy – zum Ansehen im Pull Request.
@@ -321,7 +341,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: musterseite
+          name: musterseite-${{ matrix.gruppe }}
           path: ${{ runner.temp }}/rauchtest-muster
           if-no-files-found: ignore
           retention-days: 7
@@ -329,7 +349,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rauchtest-fehler
+          name: rauchtest-fehler-${{ matrix.gruppe }}
           path: ${{ runner.temp }}/rauchtest-fehler
           if-no-files-found: ignore
           retention-days: 7
@@ -339,7 +359,7 @@ jobs:
   # zwei Prozesse – im Alltag also oft zwei, im vollen Lauf oben bleibt es für vergleichbare Ergebnisse bei einem. Hier
   # läuft eine schnelle Teilmenge (web/rauchtest/zwei-prozesse.mjs: Einrichtung, Start und Suche, Werkbank, Post,
   # Erwähnen; etwa eine Minute) gegen ein Ablago mit ABLAGO_PROZESSE=2. Eigener Job parallel zu „rauchtests“, damit die
-  # Dauer der CI gleich bleibt: Er braucht mit Bau etwa 5 Minuten, der volle Lauf über 20.
+  # Dauer der CI gleich bleibt: Er braucht mit Bau etwa 5 Minuten, eine Gruppe des vollen Laufs über 10.
   rauchtests-zwei-prozesse:
     if: ${{ !(github.ref_type == 'tag' && github.actor == 'ablago-version[bot]') }}
     runs-on: ubuntu-latest
