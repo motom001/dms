@@ -19,6 +19,7 @@ Videodateien.
 | `aufnehmen.mjs` | Nimmt alle Videos nacheinander auf; jedes baut auf dem vorigen auf |
 | `nachbearbeiten.py` | Kürzt Wartezeiten, macht MP4, Vorschaubild und eine bewegte GIF-Vorschau (für die README des Repos), rechnet die Zeiten der Schritte um |
 | `seite/` | Übersichtsseite: `bau.py` baut sie aus `videos.json` und den Zeiten |
+| `seite/rahmen/` | Gemeinsamer Kopf und Fuß aller Ablago-Seiten, geschrieben von motom001/dms-website (`werkzeuge/rahmen.py --bereich videos`); bitte nur dort ändern |
 
 ## Familie Muster
 

@@ -189,6 +189,15 @@ export class SichtenVerwaltung {
     });
   }
 
+  /**
+   * Ansicht ein- oder abschalten (#2314): Abgeschaltet fehlt sie samt Unteransichten in der Ablage, bleibt aber in der
+   * Werkbank. Der Schalter ist keine Änderung am Inhalt – ein Update des Pakets ersetzt die Ansicht weiter und lässt ihn.
+   */
+  async schalteSicht(id: string, aktiv: unknown): Promise<void> {
+    if (typeof aktiv !== 'boolean') throw new Fachfehler(422, t('meldungen.dienst.aktiv-true-oder-false'));
+    if (!istUuid(id) || !(await this.repo.schalteSicht(id, aktiv))) throw new Fachfehler(404, t('meldungen.dienst.diese-ansicht-gibt-es'));
+  }
+
   /** Untersichten rücken eine Ebene nach oben, an die Stelle der gelöschten. */
   async loescheSicht(id: string): Promise<void> {
     const alle = await this.repo.listeSichten();

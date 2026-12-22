@@ -15,6 +15,8 @@ export const demodatenDatei = (quelle: string, tag: string, datei: string) =>
 export const DEMODATEN_START = 'lena';
 /** Herkunft und Lizenz an einer Stelle (#1918). */
 export const DEMODATEN_REPO = 'https://github.com/motom001/dms-grundlagen';
+/** Vorführseite in der Hilfe (dms-grundlagen#25): je Persona, wer das ist, was mitkommt und einige Vorschaubilder. */
+export const demodatenHilfe = (sprache: string) => `https://help.ablago.app/${sprache === 'de' ? '' : 'en/'}demodaten/ausprobieren/`;
 
 type DemodatenArt = 'persona' | 'lebenslauf';
 
@@ -61,9 +63,11 @@ interface DemodatenGeladen {
 }
 
 export interface DemodatenStand {
-  /** null: Verzeichnis nicht erreichbar (ohne Internet) – dann bleibt das Hochladen einer ZIP. */
+  /** null: noch nicht abgerufen (`fehler` ist null) oder nicht erreichbar – dann bleibt das Hochladen einer ZIP. */
   verzeichnis: DemodatenVerzeichnis | null;
   fehler: string | null;
+  /** „Was Ablago darf“ erlaubt Dienste im Netz und „Alles erledigen“ (#2313): Die Seite ruft das Verzeichnis selbst ab. */
+  vonSelbst: boolean;
   geladen: DemodatenGeladen[];
   /** Installierte Pakete (Kennungen) – zum Anzeigen, was mitkommt. */
   installiert: string[];

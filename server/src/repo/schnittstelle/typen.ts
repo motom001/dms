@@ -181,6 +181,8 @@ export interface Synonymgruppe {
   woerter: string[];
   quelle: string;
   geaendert: string;
+  /** false: abgeschaltet (#2314, nur Gruppen aus Paketen) – die Suche nimmt sie nicht. */
+  aktiv: boolean;
 }
 export interface NeueMappe {
   id: string;

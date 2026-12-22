@@ -112,7 +112,7 @@ export function speicherSynonyme(sp: SpeicherKontext) {
       return synonymListe.map(kopie);
     },
     async legeSynonymAn(g) {
-      synonymListe.push({ ...kopie(g), geaendert: jetzt() });
+      synonymListe.push({ ...kopie(g), geaendert: jetzt(), aktiv: true });
     },
     async aendereSynonym(id, woerter, erwartet) {
       const g = synonymListe.find((x) => x.id === id && x.quelle === 'werkbank');
@@ -128,9 +128,15 @@ export function speicherSynonyme(sp: SpeicherKontext) {
       synonymListe.splice(i, 1);
       return true;
     },
+    async schalteSynonym(id, aktiv) {
+      const g = synonymListe.find((x) => x.id === id && x.quelle !== 'werkbank');
+      if (!g) return false;
+      g.aktiv = aktiv;
+      return true;
+    },
     async setzeSynonyme(quelle, gruppen) {
       for (let i = synonymListe.length - 1; i >= 0; i--) if (synonymListe[i].quelle === quelle) synonymListe.splice(i, 1);
-      for (const g of gruppen) synonymListe.push({ id: randomUUID(), woerter: [...g], quelle, geaendert: jetzt() });
+      for (const g of gruppen) synonymListe.push({ id: randomUUID(), woerter: [...g.woerter], quelle, geaendert: jetzt(), aktiv: g.aktiv });
     },
   } satisfies RepoTeil;
 }

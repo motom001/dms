@@ -103,6 +103,8 @@ export function sichtRechte(alle: Sicht[], id: string, wer: Wer): SichtRechte {
   const s = alle.find((x) => x.id === id);
   if (!s) return SICHT_NICHTS();
   const kette = [...vorfahren(alle, id), s];
+  // Abgeschaltet (#2314), sie selbst oder eine darüber: für Benutzer wie nicht vorhanden.
+  if (kette.some((x) => x.aus)) return SICHT_NICHTS();
   const erg = SICHT_ALLES();
   kette.forEach((x, i) => {
     const eigene = eigeneSichtRechte(sichtRegelwerkVon(x), wer, i > 0).rechte;

@@ -150,6 +150,10 @@ Below the permissions you check what a user may do on the view – with the rule
 - **Renaming** a folder type renames its own view too, as long as it is still called exactly like it.
 - **Deleting** a folder type removes it from all views; a view that only had it and no subviews disappears with it.
 
+## Switching off a view from a package { #abschalten }
+
+Views from a [package](pakete.md) have the switch **Active** at the top. Switched off, the view and its subviews are missing from the Library and the start page, for all users. In the Workbench it stays in the tree, marked *off*, and you can switch it on again at any time. The switch applies at once and stays through updates of the package, unlike deleting. A view that is switched off does not count for the right **E** either: what someone could take along only through it, they no longer can.
+
 ## Deleting a view {#ansicht-loschen}
 
 **Delete view** only removes the view, no folders. Its subviews move up one level, into its place. Without a view, folders are still reachable via "To do", links and the search in other views.

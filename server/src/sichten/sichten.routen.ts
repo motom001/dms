@@ -179,6 +179,16 @@ function sichtenVerwaltenRouten(k: RoutenKontext): Route[] {
       },
     },
     {
+      methode: 'PUT',
+      pfad: '/api/sichten/definitionen/:id/aktiv',
+      zugang: 'admin',
+      handler: async (a) => {
+        await dienst.sichtenVerwaltung.schalteSicht(a.params.id, b(a).aktiv);
+        L.werkbank.info('Ansicht geschaltet', { id: a.params.id, an: b(a).aktiv });
+        return leer;
+      },
+    },
+    {
       methode: 'POST',
       pfad: '/api/sichten/definitionen/:id/verschieben',
       zugang: 'admin',

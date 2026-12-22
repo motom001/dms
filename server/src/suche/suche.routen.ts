@@ -41,6 +41,13 @@ export function sucheRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await dienst.suche.aendereSynonym(a.params.id, a.body, ich(a).email)),
     },
+    // Gruppe eines Pakets ein- oder abschalten (#2314); übersteht Updates des Pakets.
+    {
+      methode: 'PUT',
+      pfad: '/api/werkbank/suche/synonyme/:id/aktiv',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.suche.schalteSynonym(a.params.id, a.body, ich(a).email)),
+    },
     {
       methode: 'DELETE',
       pfad: '/api/werkbank/suche/synonyme/:id',
