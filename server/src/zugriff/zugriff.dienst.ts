@@ -512,13 +512,23 @@ export class ZugriffDienst {
     return (await this.sichtbarFuer(benutzerId, [mappeId])).has(mappeId);
   }
 
+  /**
+   * Rollen, über die „Offene Aufgabe für den Benutzer“ greift (#2244). Nur diese Bedingung braucht sie – ohne eine Regel damit
+   * bleibt es bei keiner Abfrage. `entwurf`: der Testlauf prüft auch ungespeicherte Regeln.
+   */
+  private async rollenFuerRegeln(benutzerId: string, meineRollen: string[], entwurf: boolean): Promise<string[]> {
+    const gebraucht =
+      entwurf || (await this.repo.listeTypen()).some((x) => x.berechtigungen?.regeln.some((r) => r.wenn.some((b) => b.art === 'aufgabe')));
+    return gebraucht ? ((await this.anschluss.aufgabenRollen?.(benutzerId, meineRollen)) ?? []) : [];
+  }
+
   /** Dynamische Werte für den angemeldeten Benutzer: heute, er selbst, seine Rollen. */
-  async aufloesung(benutzerId: string): Promise<Aufloesung> {
+  async aufloesung(benutzerId: string, entwurf = false): Promise<Aufloesung> {
     const bilde = async (): Promise<Aufloesung> => {
       const m = istUuid(benutzerId) ? await this.repo.holeMappe(benutzerId) : undefined;
       // Merkmale der Ablage (#1032) für Bedingungen in Rechten, Ansichten und Automatisierungen.
       const meineRollen = m ? alsListe(m.werte.rollen) : [];
-      const aufgabenRollen = m ? ((await this.anschluss.aufgabenRollen?.(benutzerId, meineRollen)) ?? []) : [];
+      const aufgabenRollen = m ? await this.rollenFuerRegeln(benutzerId, meineRollen, entwurf) : [];
       return {
         heute: heuteIn(),
         ich: benutzerId,
@@ -529,7 +539,7 @@ export class ZugriffDienst {
     };
     // Rollen einmal je Anfrage (#741) wie der Zugriff; jeder Aufrufer bekommt eine eigene Kopie.
     if (this.kern.inEigenerTransaktion()) return bilde();
-    const a = await jeAnfrage(`${this.kennung}|rollen|${benutzerId}`, bilde);
+    const a = await jeAnfrage(`${this.kennung}|rollen|${entwurf ? 'e|' : ''}${benutzerId}`, bilde);
     return {
       ...a,
       meineRollen: [...a.meineRollen],

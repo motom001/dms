@@ -54,7 +54,7 @@ export class BerechtigungenDienst {
     return this.anschluss.konten();
   }
   private aufloesung(benutzerId: string) {
-    return this.rechte.aufloesung(benutzerId);
+    return this.rechte.aufloesung(benutzerId, true);
   }
   /** Mit den Typen der verwiesenen Mappen (#1036), wenn `typ` Regeln „zeigt auf Mappe vom Typ …“ hat. */
   private async mappenquelle(benutzerId: string, typ: Mappentyp, m: Mappe, rollen: string[] = []) {
