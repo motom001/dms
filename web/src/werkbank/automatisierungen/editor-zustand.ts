@@ -1,28 +1,17 @@
 import { useState } from 'react';
-import {
-  aussenKarten,
-  automatisierungsProblemOrte,
-  kontextTyp,
-  kurzform,
-  type AutomatisierungAnsicht,
-  type Kontextdaten,
-} from '../../../../shared/src/automatisierung';
+import { aussenKarten, automatisierungsProblemOrte, kontextTyp, type AutomatisierungAnsicht } from '../../../../shared/src/automatisierung';
 import { automatisierungApi } from '../../api/automatisierung';
 import { fehlerBereiche, useBereiche, type BereichListe } from '../../bausteine';
 import { useDaten } from '../../daten';
 import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
 import { useEntwurf } from '../../Speicherleiste';
-import { useZiehen } from '../../ziehen';
-import { neueDann } from './dann';
-import { automatisierungBereiche, ereignisName, kopie, LEER, vorratMit, vorratName, type AutoBereich, type Entwurf } from './hilfen';
-import { neueUnd } from './und';
-import { neueWenn } from './wenn';
+import { automatisierungBereiche, kopie, LEER, type AutoBereich, type Entwurf } from './hilfen';
 import type { AutomatisierungenZustand } from './zustand';
 
 /**
  * Zustand des Editors einer Automatisierung (#675, #1000; #1279 aus Automatisierungen.tsx gezogen): Entwurf, Bereiche,
- * Karten aus dem Vorrat hinzufügen, Speichern und Aktionen.
+ * Speichern und Aktionen. Die Karten bewegt ablauf-zustand.ts (#2310).
  */
 
 export function useEditor(z: AutomatisierungenZustand, id: string) {
@@ -43,11 +32,8 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
       }
     : LEER;
   const [e, setE] = useState<Entwurf>(() => kopie(gespeichert));
-  const [offenKarte, setOffenKarte] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [sendet, setSendet] = useState(false);
-  const [vorratOffen, setVorratOffen] = useState(false);
-  const [ansage, setAnsage] = useState('');
   const [fehlerOrte, setFehlerOrte] = useState<Set<AutoBereich>>(new Set());
   // An/aus (#706, #1601): Bei einer gespeicherten Automatisierung wirkt der Schalter sofort – er gehört nicht zum Entwurf.
   const ent = useEntwurf(gespeichert, a ? { ...e, aktiv: gespeichert.aktiv } : e, {
@@ -58,38 +44,14 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
     },
     liste: '/werkbank/automatisierungen',
   });
-  // Sprungleiste und Bereiche (#1000) wie beim Mappentyp; Ausprobieren, Verlauf und Fassungen erst nach dem Anlegen.
+  // Sprungleiste und Bereiche (#1000) wie beim Mappentyp; Verlauf und Fassungen erst nach dem Anlegen.
   const liste = automatisierungBereiche(!!a, !!a && aussenKarten(a).length > 0);
   const b = useBereiche(liste, 'automatisierung', a ? id : null);
-  // Karten aus dem Vorrat in Wenn, Und, Dann oder Sonst ziehen (Sonst nimmt die Dann-Karten); umsortieren in KartenListe.
-  const vorratFuer = (ziel: string) => (ziel === 'sonst' ? 'dann' : ziel);
-  const ablage = useZiehen({
-    erlaubt: (quelle, ziel) => quelle.startsWith(`${vorratFuer(ziel)}|`),
-    fertig: (quelle, ziel) => {
-      const [b, art] = quelle.split('|');
-      if (b === vorratFuer(ziel)) fuegeHinzu(ziel, art);
-    },
-  });
   const typ = k ? kontextTyp(e.wenn, k.typen) : null;
   const probleme = k ? automatisierungsProblemOrte(e, k) : [];
   // Bereiche mit Fehler (#1000): vom Server gemeldet oder – bei gespeicherten Automatisierungen – schon beim Bearbeiten.
   const hatFehler = (x: AutoBereich) => fehlerOrte.has(x) || (!neu && probleme.some((p) => p.ort === x));
   const klappe = (x: AutoBereich) => b.klappe(x, hatFehler(x));
-
-  function fuegeHinzu(bereich: string, art: string) {
-    if (bereich === 'wenn') setE({ ...e, wenn: neueWenn(art, e.wenn, typ, k!) });
-    if (bereich === 'und') setE({ ...e, und: { ...e.und, karten: [...e.und.karten, neueUnd(art, typ)] } });
-    if (bereich === 'dann' || bereich === 'sonst') {
-      const n = neueDann(art, e.wenn, k!);
-      setE({ ...e, [bereich]: [...e[bereich], n] });
-      setOffenKarte(n.id);
-    }
-    setAnsage(
-      t('automatisierung.ui.hinzugefuegt', {
-        name: vorratName(vorratMit(k!).find((v) => v.art === art) ?? { bereich: bereich === 'sonst' ? 'dann' : bereich, art }),
-      }),
-    );
-  }
 
   const { speichern, aktion } = aktionen({ z, neu, a, e, b, liste, setSendet, setMeldung, setFehlerOrte });
   return {
@@ -99,32 +61,20 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
     k,
     e,
     setE,
-    offenKarte,
-    setOffenKarte,
     meldung,
     sendet,
-    vorratOffen,
-    setVorratOffen,
-    ansage,
     ent,
     liste,
     b,
-    ablage,
     typ,
     probleme,
     hatFehler,
     klappe,
-    fuegeHinzu,
     speichern,
     aktion,
   };
 }
 export type EditorZustand = ReturnType<typeof useEditor>;
-
-/** Kurzform der Wenn-Karte und Position unter gleichen Auslösern (#1172) – für den Kopf und den Bereich „Wenn“. */
-export function kurzWennVon(x: EditorZustand, k: Kontextdaten) {
-  return kurzform({ ...x.e, dann: [] }, k, ereignisName).replace(/ → .*$/, '');
-}
 
 /**
  * Entwurf ohne an/aus (#1601): Der Schalter einer gespeicherten Automatisierung wirkt sofort; schickte das Speichern den

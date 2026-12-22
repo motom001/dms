@@ -93,7 +93,7 @@ rauchtest(
     };
     /** Beschreibung ändern und speichern; danach ist der Schalter weiter aus – auch nach dem Neuladen. */
     const speichernBleibtAus = async (text) => {
-      await s.locator('[data-sprungleiste]').getByRole('button', { name: 'Grunddaten' }).click();
+      await s.locator('[data-sprungleiste]').getByRole('button', { name: 'Weitere Angaben' }).click();
       await bearbeitung.getByRole('textbox', { name: 'Beschreibung (optional)' }).fill(text);
       await s.getByRole('button', { name: 'Automatisierung speichern' }).click();
       await bearbeitung.getByText('Gespeichert.').waitFor();
@@ -125,8 +125,8 @@ rauchtest('Automatisierung: Platzhalter zum Anklicken an der Schreibmarke (#1177
     .getByRole('link', { name: /Rauchtest Auswahl B/ })
     .click();
   const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-  await s.locator('[data-sprungleiste]').getByRole('button', { name: 'Dann' }).click();
-  await bearbeitung.locator('.automatisierung-karten .karte-kopf button[aria-expanded]').first().click();
+  // Seit #2310 öffnet der hervorgehobene Text im Satz ein kleines Fenster mit Eingabe und Platzhaltern.
+  await bearbeitung.getByRole('group', { name: 'Dann', exact: true }).getByRole('button', { name: /^„/ }).click();
   const text = bearbeitung.getByRole('textbox', { name: 'Text' });
   await text.waitFor();
   const platzhalter = bearbeitung.getByRole('group', { name: 'Platzhalter einsetzen' });
@@ -150,9 +150,11 @@ rauchtest(
     await verwalten(s);
     await s.goto(BASIS + `/werkbank/ablaufvorlagen/${encodeURIComponent(vorlage.kennung)}`);
     const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-    // Mappentypen wie ein Verweisfeld (#1175): der gewählte Typ darunter mit ✕ (#1288).
+    // Mappentypen wie ein Verweisfeld (#1175): der gewählte Typ darunter mit ✕ (#1288); seit #2310 am Wert im Satz.
+    await bearbeitung.getByRole('button', { name: 'Werkzeug', exact: true }).click();
     await bearbeitung.getByRole('combobox', { name: 'Im Menü „Mappe“ bei' }).waitFor();
     await bearbeitung.getByRole('list', { name: 'Im Menü „Mappe“ bei' }).getByText('Werkzeug').waitFor();
+    await s.keyboard.press('Escape');
     // Ausprobieren (#1176): Dialog wie an der Mappe, dann die Vorschau – angelegt wird nichts.
     const probe = await probeDialog(bearbeitung, vorlage.name);
     await probe.getByLabel('Text').fill('Akku laden');
@@ -174,6 +176,7 @@ rauchtest(
     }
     await schemaWechseln(s, 'light');
     // „In“ (#1175): Felder immer da; der Umschalter behält seine Breite; ein Klick in die Zahl wählt „In“.
+    await bearbeitung.getByRole('button', { name: /^in 14 Tagen/ }).click();
     const wann = bearbeitung.getByRole('radiogroup', { name: 'Wann' });
     const breite = (await wann.boundingBox()).width;
     await wann.getByRole('radio', { name: 'Sofort' }).click();
@@ -186,7 +189,9 @@ rauchtest(
       'true',
       'Klick in die Zahl wählt „In“',
     );
+    await s.keyboard.press('Escape');
     // Platzhalter (#1177): gruppiert, an der Schreibmarke.
+    await bearbeitung.getByRole('group', { name: 'Dann', exact: true }).getByRole('button', { name: /^„/ }).click();
     const text = bearbeitung.getByRole('textbox', { name: 'Text', exact: true });
     await text.fill('X');
     await text.press('Home');
@@ -256,18 +261,20 @@ for (const handy of [false, true])
       await verwalten(s);
       await s.goto(BASIS + `/werkbank/automatisierungen/${id}`);
       const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-      await bearbeitung.locator('[data-sprungleiste]').getByRole('button', { name: 'Alle aufklappen' }).click();
-      await bearbeitung.locator('button[aria-expanded]', { hasText: 'Feld in verknüpfter Mappe setzen' }).click();
-      const ueber = bearbeitung.getByRole('combobox', { name: 'Verknüpfte Mappe über' });
-      await ueber.waitFor();
-      assert.equal(await ueber.inputValue(), 'auftrag');
-      const wann = bearbeitung.getByRole('combobox', { name: 'Überschreiben' });
-      assert.equal(await wann.inputValue(), 'leer');
+      const satz = bearbeitung.getByRole('group', { name: 'Dann', exact: true });
+      await satz.getByText('Setze in der Mappe aus').waitFor();
+      // Jeder Wert öffnet seine Auswahl; Escape schließt sie und gibt den Fokus zurück.
+      const ueber = satz.getByRole('button', { name: 'Auftrag', exact: true });
+      await ueber.click();
+      await bearbeitung.getByRole('button', { name: /^Auftrag/, pressed: true }).waitFor();
+      await s.keyboard.press('Escape');
+      await satz.getByRole('button', { name: 'Auftragsnummer', exact: true }).waitFor();
+      await satz.getByRole('button', { name: /zuletzt/ }).click();
       await bearbeitung.getByRole('textbox', { name: 'Auftragsnummer' }).waitFor();
       if (handy) {
+        await s.keyboard.press('Escape');
         await s.waitForLoadState('networkidle');
-        // Die Ziehgriffe der Karten (30 × 48 px) gehören zum Editor, nicht zu dieser Karte – gemeldet als Fund im PR zu #1557.
-        for (const v of await tippflaechenPruefen(s, WERKBANK_BEREICHE)) if (!/ verschi/.test(v)) funde.push(`Handy: ${v}`);
+        for (const v of await tippflaechenPruefen(s, WERKBANK_BEREICHE)) funde.push(`Handy: ${v}`);
       } else
         for (const schema of ['light', 'dark']) {
           await schemaWechseln(s, schema);

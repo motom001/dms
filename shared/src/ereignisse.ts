@@ -13,7 +13,7 @@
  */
 
 /** Wozu ein Ereignis gehört – zugleich der Kontext einer Wenn-Karte (welche Platzhalter es gibt). */
-export type Ereignisgruppe = 'mappe' | 'zeit' | 'person' | 'benutzer' | 'verarbeitung' | 'betrieb' | 'auftrag';
+type Ereignisgruppe = 'mappe' | 'zeit' | 'person' | 'benutzer' | 'verarbeitung' | 'betrieb' | 'auftrag';
 /**
  * Gruppen, die keine Wenn-Karte sind: Betrieb und Aufträge an ein einzelnes Paket. Aus dem Betrieb
  * sind nur die Werkbank-Karten {@link BETRIEB_WENN} Wenn-Karten (#677) – „Sicherung fertig“ nicht (das Systemkonto darf

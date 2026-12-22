@@ -180,6 +180,12 @@
       "wozu": "QR-Codes, z. B. für die Zwei-Faktor-Anmeldung und das Notfallblatt.",
       "en": "QR codes, e.g. for two-factor sign-in and the emergency sheet."
     },
+    "@basis-app/rules": {
+      "einsatz": "Betrieb",
+      "teil": "Oberfläche",
+      "wozu": "Gemeinsame Regeln der App-Familie aus basis-app: Karten eines Ablaufs einfügen, verschieben und duplizieren, Sätze in Text und Werte zerlegen (#2310).",
+      "en": "Shared rules of the app family from basis-app: add, move and duplicate the cards of a flow, split sentences into text and values (#2310)."
+    },
     "@basis-app/ui": {
       "einsatz": "Betrieb",
       "teil": "Oberfläche",

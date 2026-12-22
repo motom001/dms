@@ -81,6 +81,9 @@ export function useEntwurf<T>(
   }
   function tasten(e: KeyboardEvent) {
     if (e.key !== 'Escape' || e.defaultPrevented || e.nativeEvent.isComposing) return;
+    // Ein Fenster über dem Editor (Katalog, Testen, #2310) schließt sich mit Esc selbst; der Entwurf bleibt.
+    const fenster = e.target instanceof Element ? e.target.closest('dialog') : null;
+    if (fenster && !fenster.contains(e.currentTarget)) return;
     e.preventDefault();
     void verwerfen('esc');
   }

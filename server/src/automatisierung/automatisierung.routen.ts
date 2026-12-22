@@ -220,8 +220,8 @@ function aufrufRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/automatisierungen/:id/wiedergeben',
       zugang: 'admin',
       handler: async (a) => {
-        const e = b(a) as { mappeId?: unknown; trocken?: unknown };
-        return ok(laufFuer(await autos().wiedergeben(a.params.id, e.mappeId, e.trocken !== false), darf(a)));
+        const e = b(a) as { mappeId?: unknown; trocken?: unknown; ab?: unknown; entwurf?: unknown };
+        return ok(laufFuer(await autos().wiedergeben(a.params.id, e.mappeId, e.trocken !== false, e), darf(a)));
       },
     },
     /*

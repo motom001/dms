@@ -23,7 +23,11 @@ import { leise } from '../../protokoll/protokoll';
 import { istUuid } from '../../repo';
 import { type KartenKontext, DANN_AUSFUEHRER, KarteLeer } from './karten';
 
-type LaufOptionen = { trocken: boolean; test: boolean; wiederholtVon?: string };
+/** Zustand des Und-Schritts; ab einer Karte getestet, zählen die Bedingungen nicht. */
+const undZustand = (ok: boolean, ab: string | undefined) => (ab ? 'uebersprungen' : ok ? 'ok' : 'nein');
+
+/** `ab` (#2310): „Ab hier testen“ – der Zweig dieser Karte läuft ab ihr, ohne die Und-Bedingungen zu prüfen. */
+type LaufOptionen = { trocken: boolean; test: boolean; wiederholtVon?: string; ab?: string };
 /** Schritte und Ende eines Laufs fortschreiben (im Lauf und in der Datenbank). */
 /** Unter dem Paket (#1247): Was es nicht darf (403/404), bricht mit einem verständlichen Grund ab statt still zu scheitern. */
 const paketGrund = (x: unknown, text: string, paket: string | null) =>
@@ -98,17 +102,23 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
       }
       const personen = this.personen(anlass, mappe);
       // Und
-      const und = await this.pruefeUnd(a.und.karten, a.und.modus, mappe, konto.id, personen);
-      await f.schritt(1, { zustand: und.ok ? 'ok' : 'nein', text: und.text });
+      const und = this.undAbKarte(a, o.ab) ?? (await this.pruefeUnd(a.und.karten, a.und.modus, mappe, konto.id, personen));
+      await f.schritt(1, { zustand: undZustand(und.ok, o.ab), text: und.text });
       // Dann – oder Sonst (#677), wenn die Bedingungen nicht zutreffen; ohne Sonst-Karten „trifft nicht zu“.
       const zweig = und.ok ? 'dann' : 'sonst';
       for (let i = 2; i < l.schritte.length; i++) if (l.schritte[i].teil !== zweig) l.schritte[i].zustand = 'uebersprungen';
       if (!und.ok && !a.sonst.length) return await f.ende('unzutreffend');
       const kontext = this.kartenKontext({ a, anlass, o, l, z, konto, mappe, typ, personen });
-      return await this.fuehreKartenAus(a, anlass, { l, f, kontext, konto, ok: und.ok });
+      return await this.fuehreKartenAus(a, anlass, { l, f, kontext, konto, ok: und.ok, ab: o.ab });
     } catch (x) {
       return f.ende('fehlgeschlagen', (x as Error).message);
     }
+  }
+
+  /** „Ab hier testen“ (#2310): Der Zweig der Karte steht fest, die Und-Bedingungen zählen nicht. */
+  private undAbKarte(a: Automatisierung, ab: string | undefined) {
+    if (!ab) return null;
+    return { ok: a.dann.some((k) => k.id === ab), text: t('automatisierung.lauf.ab-karte') };
   }
 
   /** Name des Pakets, unter dem ein Lauf geht (#1247); null = Systemkonto. */
@@ -284,7 +294,7 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
   private async fuehreKartenAus(
     a: Automatisierung,
     anlass: Anlass,
-    x: { l: Lauf; f: Fortschreiber; kontext: KartenKontext; konto: KartenKontext['konto']; ok: boolean },
+    x: { l: Lauf; f: Fortschreiber; kontext: KartenKontext; konto: KartenKontext['konto']; ok: boolean; ab?: string },
   ): Promise<Lauf> {
     const { l, f, kontext, konto } = x;
     const { schritt, ende } = f;
@@ -293,7 +303,9 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
     let leer = 0;
     const karten = x.ok ? a.dann : a.sonst;
     const basis = x.ok ? 2 : 2 + a.dann.length;
-    for (let i = 0; i < karten.length; i++) {
+    const von = x.ab ? karten.findIndex((k) => k.id === x.ab) : 0;
+    for (let i = 0; i < von; i++) await schritt(i + basis, { zustand: 'uebersprungen' });
+    for (let i = von; i < karten.length; i++) {
       const karte = karten[i];
       const si = i + basis;
       if (this.jetzt() - begonnen > AUTOMATISIERUNG_GRENZEN.laufzeitS * 1000) {
@@ -331,6 +343,6 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
       }
     }
     // Liefen alle Karten ins Leere, ist der Lauf übersprungen (zählt nicht als Fehlschlag).
-    return await ende(leer && leer === karten.filter((k) => k.art !== 'stopp').length ? 'uebersprungen' : 'abgeschlossen');
+    return await ende(leer && leer === karten.slice(von).filter((k) => k.art !== 'stopp').length ? 'uebersprungen' : 'abgeschlossen');
   }
 }

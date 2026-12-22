@@ -56,24 +56,21 @@ rauchtest(
     await mappeOeffnen();
     await s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' }).waitFor();
     await dreiteilungSteht(s, 'Ablage → Mappe im Verwaltungsmodus');
-    // Werkbank → Automatisierungen: In „Ausprobieren“ steht die versteckte Beschriftung „Mappe suchen …“.
+    // Werkbank → Automatisierungen: In „Testen“ steht die versteckte Beschriftung „Mappe suchen …“.
     await s.goto(BASIS + '/werkbank/automatisierungen');
     await s
       .getByRole('region', { name: 'Elemente' })
       .getByRole('link', { name: /Rauchtest Vertrag angelegt/ })
       .click();
     const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-    // „Ausprobieren“ ist ein Bereich (#1000): über die Sprungleiste aufklappen.
-    await bearbeitung
-      .getByRole('navigation', { name: 'Bereiche der Automatisierung' })
-      .getByRole('button', { name: 'Ausprobieren' })
-      .click();
-    const suche = bearbeitung.getByRole('combobox', { name: 'Mappe suchen …' });
+    // „Testen“ ist ein Fenster (#2310): Knopf in der Speicherleiste.
+    await bearbeitung.getByRole('button', { name: 'Testen', exact: true }).click();
+    const suche = s.getByRole('combobox', { name: 'Mappe suchen …' });
     await suche.waitFor();
     await s.waitForLoadState('networkidle');
     await dreiteilungSteht(s, 'Werkbank → Automatisierung');
     // Gegenprobe: Die Beschriftungen bleiben unsichtbar, aber im Barrierefreiheitsbaum – auch die der Marke oben.
-    const beschriftung = bearbeitung.locator('label[for="ausprobieren-mappe"]');
+    const beschriftung = s.locator('label[for="ausprobieren-mappe"]');
     const kasten = await beschriftung.boundingBox();
     assert.ok(
       kasten && kasten.width <= 1 && kasten.height <= 1,

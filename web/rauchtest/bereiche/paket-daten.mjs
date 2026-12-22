@@ -3,7 +3,7 @@
  * Rauchtests: Einrichtung und Nachweise für Pakete (#1054) auf der Paketseite – Haken je Bereich, Vorgabe nichts,
  * gesperrt mit Grund, „wirkt nicht“ am Haken, Speichern; axe hell/dunkel und Tippflächen am Handy. Katalog und Paket
  * kommen als Attrappe (ohne Internet, ohne Paket-Läufer); die Regeln selbst prüfen die Server-Tests. Dazu #680: Karten
- * aus Paketen im Kartenvorrat und eigene Automatisierungen in „Paket erstellen“.
+ * aus Paketen im Katalog und eigene Automatisierungen in „Paket erstellen“.
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/paket-daten.mjs [fehlerordner] [musterordner]
  */
 import assert from 'node:assert/strict';
@@ -164,44 +164,52 @@ const KARTE = {
   ],
 };
 
-rauchtest(
-  'Automatisierung: Karte aus einem Paket im Kartenvorrat, mit Feldern und Hilfe (#680)',
-  { als: LENA, timeout: 90_000 },
-  async (s) => {
-    // Attrappe: Compliance nimmt Zeitpläne an und bietet eine eigene Karte (ohne echtes Paket mit Code).
-    await s.route('**/api/werkbank/automatisierungen', async (r) => {
-      if (r.request().method() !== 'GET') return r.fallback();
-      const echt = await (await r.fetch()).json();
-      await r.fulfill({
-        json: {
-          ...echt,
-          kontext: {
-            ...echt.kontext,
-            pakete: [
-              ...(echt.kontext.pakete ?? []),
-              { id: 'compliance', name: 'Compliance', zeitplan: true, aufgaben: [], karten: [KARTE] },
-            ],
-          },
+/** Aus dem Katalog (#2310): „Zeitplan“ als Auslöser, dann die Karte des Pakets. */
+async function paketKarte(s, bearbeitung) {
+  const waehle = async (bereich, knopf, titel, karte) => {
+    await bearbeitung.getByRole('group', { name: bereich, exact: true }).getByRole('button', { name: knopf }).click();
+    const katalog = s.getByRole('dialog', { name: titel });
+    await katalog.getByRole('option', { name: karte }).first().click();
+    await katalog.waitFor({ state: 'detached' });
+  };
+  await waehle('Wenn', 'Anderen Auslöser wählen', 'Wann soll es losgehen?', /^Zeitplan/);
+  await waehle('Dann', 'Karte hinzufügen', 'Was soll passieren?', /^Compliance: Monatsbericht ablegen/);
+}
+
+rauchtest('Automatisierung: Karte aus einem Paket im Katalog, mit Feldern und Hilfe (#680)', { als: LENA, timeout: 90_000 }, async (s) => {
+  // Attrappe: Compliance nimmt Zeitpläne an und bietet eine eigene Karte (ohne echtes Paket mit Code).
+  await s.route('**/api/werkbank/automatisierungen', async (r) => {
+    if (r.request().method() !== 'GET') return r.fallback();
+    const echt = await (await r.fetch()).json();
+    await r.fulfill({
+      json: {
+        ...echt,
+        kontext: {
+          ...echt.kontext,
+          pakete: [...(echt.kontext.pakete ?? []), { id: 'compliance', name: 'Compliance', zeitplan: true, aufgaben: [], karten: [KARTE] }],
         },
-      });
+      },
     });
-    await s.goto(BASIS + '/ablage/start');
-    await verwalten(s);
-    await s.goto(BASIS + '/werkbank/automatisierungen/neu');
-    const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-    await bearbeitung.getByRole('button', { name: 'Kartenvorrat' }).click();
-    await bearbeitung.locator('.automatisierung-vorrat').getByRole('button', { name: 'Zeitplan', exact: true }).click();
-    const karte = bearbeitung
-      .locator('.automatisierung-vorrat')
-      .getByRole('button', { name: 'Compliance: Monatsbericht ablegen', exact: true });
-    await karte.click();
-    await bearbeitung.getByRole('spinbutton', { name: /Tage zurück/ }).fill('30');
-    await bearbeitung.getByRole('checkbox', { name: 'Ohne Benachrichtigung' }).check();
-    await bearbeitung.getByText('Legt den Bericht des Vormonats als Mappe ab.').waitFor();
-    assert.equal(await bearbeitung.getByRole('combobox', { name: 'Aufgabe' }).inputValue(), 'bericht');
-    await axeHellUndDunkel(s);
-  },
-);
+  });
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/automatisierungen/neu');
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await paketKarte(s, bearbeitung);
+  // Die Felder der Karte stehen als Werte im Satz.
+  const dann = bearbeitung.getByRole('group', { name: 'Dann', exact: true });
+  await dann.getByText('Tage zurück').waitFor();
+  await dann.getByRole('button', { name: 'ohne Angabe' }).click();
+  await bearbeitung.getByRole('spinbutton', { name: /Tage zurück/ }).fill('30');
+  await s.keyboard.press('Escape');
+  await dann.getByRole('button', { name: '30', exact: true }).waitFor();
+  await dann.getByRole('button', { name: 'nein', exact: true }).click();
+  await bearbeitung.getByRole('dialog', { name: 'Ohne Benachrichtigung' }).getByRole('button', { name: 'ja' }).click();
+  await dann.getByRole('button', { name: 'ja', exact: true }).waitFor();
+  await bearbeitung.getByText('Legt den Bericht des Vormonats als Mappe ab.').waitFor();
+  await dann.getByRole('button', { name: 'Monatsbericht ablegen', exact: true }).waitFor();
+  await axeHellUndDunkel(s);
+});
 
 /** axe ohne Verstoß auf der offenen Seite, hell und dunkel. */
 async function axeHellUndDunkel(s) {
@@ -261,15 +269,10 @@ rauchtest(
     await verwalten(s);
     await s.goto(BASIS + '/werkbank/automatisierungen/neu');
     const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-    await bearbeitung.getByRole('button', { name: 'Kartenvorrat' }).click();
-    await bearbeitung.locator('.automatisierung-vorrat').getByRole('button', { name: 'Zeitplan', exact: true }).click();
-    await bearbeitung
-      .locator('.automatisierung-vorrat')
-      .getByRole('button', { name: 'Compliance: Monatsbericht ablegen', exact: true })
-      .click();
-    await bearbeitung.getByRole('checkbox', { name: 'Ohne Benachrichtigung' }).waitFor();
-    // Nur die neue Karte: Wenn-Karte und „Entfernen“ prüft der Rauchtest der Automatisierungen.
-    const funde = (await tippflaechenPruefen(s, ['[data-paketkarte] .raster'])).map((v) => `Karte: ${v}`);
+    await paketKarte(s, bearbeitung);
+    await bearbeitung.getByText('Ohne Benachrichtigung').waitFor();
+    await s.waitForLoadState('networkidle');
+    const funde = (await tippflaechenPruefen(s, WERKBANK_BEREICHE)).map((v) => `Karte: ${v}`);
     await s.goto(BASIS + '/werkbank/pakete');
     await s.getByRole('link', { name: 'Paket erstellen' }).click();
     const neu = s.getByRole('button', { name: 'Neues Paket' });
