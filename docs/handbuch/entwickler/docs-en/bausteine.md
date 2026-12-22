@@ -112,7 +112,7 @@ The **production build** (`npm run build` without `VITE_MUSTER`, also in the ima
 
 ## Smoke test and screenshots { #rauchtest }
 
-The smoke test “Musterseite der Bausteine” (`web/rauchtest/bereiche/bausteine-und-knoepfe.mjs`, job **pruefen**) opens `/muster` light and dark, on desktop and at phone width, checks each view with **axe-core** (WCAG 2.2 A and AA plus best practice, including `color-contrast`), checks that the page does not scroll sideways on a phone, and there for touch targets of at least 44 × 44 px ([On a phone](#handy)). Any violation makes the test fail. The screenshots end up in the run's artifact **musterseite**.
+The smoke test “Musterseite der Bausteine” (`web/rauchtest/bereiche/bausteine-und-knoepfe.mjs`, job **pruefen**) opens `/muster` light and dark, on desktop and at phone width, checks each view with **axe-core** (WCAG 2.2 A and AA plus best practice, including `color-contrast`), checks that the page does not scroll sideways on a phone, and there for touch targets of at least 44 × 44 px ([On a phone](#handy)). Any violation makes the test fail. The screenshots end up in the run's artifact **musterseite-bausteine**.
 
 **Buttons on every page (#1210):** every smoke test runs a guard (`knopfWaechter` in `web/rauchtest/hilfen.mjs`) that checks the visible buttons after every change of the page: `data-knopf="anlegen"` begins with “+”, `data-knopf="gefahr"` opens a confirmation (`aria-haspopup="dialog"`), solid red only appears inside the window of a confirmation, and a small element with a border all round is a button, a link or a field (`rand-ohne-knopf`, principle 8, #1289). Existing code that does not meet this yet is listed with its issue in `KNOPF_AUSNAHMEN`; whoever converts the place removes the entry.
 

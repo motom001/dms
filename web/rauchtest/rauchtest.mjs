@@ -14,6 +14,9 @@
  * Ablago muss als Testbau gebaut sein (`VITE_MUSTER=1 npm run build`): Der Test „Musterseite der Bausteine“ (#967)
  * fotografiert /muster nach [musterordner] (Vorgabe rauchtest-muster) und prüft die Seite mit axe-core.
  *
+ * In der CI laufen drei Gruppen nebeneinander, jede gegen ihr eigenes Ablago (#1752): RAUCHTEST_GRUPPE=ablauf, bausteine
+ * oder handy wählt die Bereiche einer Gruppe, ohne die Variable laufen alle.
+ *
  * Weitere Variablen: DB_NAME (Vorgabe dms_rauchtest), DB_BENUTZER (Vorgabe dms), ABLAGO_EINRICHTUNGSCODE (statt der
  * Datei unter ABLAGO_DATENWURZEL/geheim). Bei einem Fehler liegt ein Bild der Seite im Fehlerordner.
  *
@@ -41,4 +44,5 @@ import './einrichtung.mjs';
 import { bereiche } from './reihenfolge.mjs';
 
 const ORDNER = fileURLToPath(new URL('./bereiche/', import.meta.url));
-for (const datei of bereiche(ORDNER)) await import(pathToFileURL(join(ORDNER, datei)).href);
+// RAUCHTEST_GRUPPE (#1752): nur die Bereiche einer Gruppe, wie in der CI; ohne die Variable alle.
+for (const datei of bereiche(ORDNER, process.env.RAUCHTEST_GRUPPE)) await import(pathToFileURL(join(ORDNER, datei)).href);

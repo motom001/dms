@@ -1,4 +1,4 @@
-// Reihenfolge im Gesamtlauf (#1775): 180
+// Reihenfolge im Gesamtlauf (#1775): 180 · Gruppe bausteine
 /**
  * Rauchtests: Ablage, Kopfzeile, Werkbank und Mein Konto aus Bausteinen: axe hell und dunkel, Tippflächen am Handy.
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/aus-bausteinen.mjs [fehlerordner] [musterordner]

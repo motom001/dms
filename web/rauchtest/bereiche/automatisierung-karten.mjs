@@ -1,4 +1,4 @@
-// Reihenfolge im Gesamtlauf (#1775): 215
+// Reihenfolge im Gesamtlauf (#1775): 215 · Gruppe handy
 /**
  * Rauchtests: Automatisierungen als Sätze aus Karten (#2310) – Katalog, Verschieben (Menü und Ziehen), Testen, Tastatur, Handy.
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/automatisierung-karten.mjs [fehlerordner] [musterordner]
