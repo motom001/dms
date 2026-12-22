@@ -263,6 +263,30 @@ describe('„Wohin gehört das?“ im Kern (#1672, #1673, #1682)', () => {
     assert.equal(r.wege.find((w) => w.weg === 'erkennbar')?.stand, 'ok');
   });
 
+  it('Pflichtfeld ohne Wert im Dokument (#1693): höchstens „wahrscheinlich“, mit Grund; Verweise und Texte zählen nicht', async () => {
+    const x = await aufbau();
+    const typ = await x.d.mappentypen.legeTypAn({
+      name: 'Bescheid',
+      felder: [
+        { key: 'titel', label: 'Titel', typ: 'text', pflicht: true },
+        { key: 'betrag', label: 'Betrag', typ: 'betrag', pflicht: true, erkennung: {} },
+        { key: 'datum', label: 'Datum', typ: 'datum', erkennung: {} },
+      ],
+      register: [{ ...FELDER, felder: ['titel', 'betrag', 'datum'] }, DOKS],
+    });
+    await x.d.mappen.legeMappeAn({ typId: typ.id, werte: { titel: 'Alt', betrag: { betrag: 1, waehrung: 'EUR' } } });
+    const A = await x.d.rechtepruefung.zugriff({ id: x.lena.id, rolle: 'admin' });
+    const fehlt = async (text: string) => {
+      const { dok } = await x.brief(text);
+      const r = await x.d.erkennung.klassifizierung.klassifiziere({ dokumente: [dok] }, A);
+      return r.gruende![typ.id].filter((g) => g.art === 'pflicht-fehlt');
+    };
+    assert.deepEqual(await fehlt('Musteramt\n\nBescheid\n\nIhr Antrag ist eingegangen.'), [{ art: 'pflicht-fehlt', feld: 'betrag' }]);
+    assert.deepEqual(await fehlt('Musteramt\n\nBescheid\n\nGesamtbetrag 84,00 EUR'), []);
+    assert.ok(daempfe(0.95, [{ art: 'pflicht-fehlt', feld: 'betrag' }], SCHWELLE_STANDARD) < SICHER_AB);
+    assert.equal(daempfe(0.6, [{ art: 'pflicht-fehlt', feld: 'betrag' }], SCHWELLE_STANDARD), 0.6, 'senkt sonst nicht');
+  });
+
   it('„Woran man ihn erkennt“ geht ganz an das Paket, nicht nur 200 Zeichen (#1652)', async () => {
     const x = await aufbau();
     const lang = `${'Kontostand, Buchungen und Saldo stehen oben. '.repeat(6)}ENDE`.slice(0, 290);

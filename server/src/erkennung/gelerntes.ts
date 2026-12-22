@@ -24,6 +24,7 @@ import type { Zugriff } from '../kern';
 import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
+import { sichererAbsender } from '../../../shared/src/erkennung';
 import type { ErkennungDienst } from './erkennung-basis';
 
 const log = protokoll.modul('ablage');
@@ -59,10 +60,9 @@ export class Gelerntes {
     log.warn('Gelerntes nicht gespeichert (gleichzeitig geändert)');
   }
 
-  /** Eindeutig erkannter Absender einer Post (wie bei den Zielvorschlägen) – vor dem Zuordnen lesen. */
+  /** Sicher erkannter Absender einer Post, nie das eigene Konto (#2013) – vor dem Zuordnen lesen. */
   async absenderVon(postId: string): Promise<string | null> {
-    const e = (await this.repo().erkennungLies(postId))?.ergebnis as { eindeutig?: string | null } | undefined;
-    return e?.eindeutig ?? null;
+    return sichererAbsender((await this.repo().erkennungLies(postId))?.ergebnis);
   }
 
   /** Absender der ersten Post unter diesen Mappen. */

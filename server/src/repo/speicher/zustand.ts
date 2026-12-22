@@ -104,7 +104,7 @@ export function arbeitZustand() {
   // Erkennung (#336): Ergebnis je Post.
   const erkennungen = new Map<string, { ergebnis: unknown; absenderId: string | null; zeit: string }>();
   // Wohin Post eines Absenders ging (#2013): Schlüssel `post|ziel`.
-  const absenderZiele = new Map<string, { absenderId: string; postId: string; zielId: string; zeit: string }>();
+  const absenderZiele = new Map<string, { absenderId: string; postId: string; zielId: string; zeit: string; briefart?: string | null }>();
   /** Aufgaben bei Personen ohne Leserecht (#798). */
   const faelle = new Map<string, FallOhneLeserecht>();
   /** Notizen (#55). */

@@ -1,4 +1,5 @@
 /** Listen und Zahlen (Arbeitsspeicher): eine Seite Mappen mit Suche und Fundstellen (#740), Zähler und Klauseln. */
+import { beiblaetter, ohneBeiblaetter } from '../../../../shared/src/erkennung';
 import { alsText } from '../../../../shared/src/markdown';
 import { type Ausschnitt, type Mappe, TREFFER_ANFANG, TREFFER_ENDE } from '../../../../shared/src/model';
 import { lesbar, werte } from '../../../../shared/src/rechte';
@@ -9,6 +10,9 @@ import { ausschnittAus } from '../ausschnitt';
 import type { Repo, RepoTeil } from '..';
 import { enthaelt, findet, kopie, woerter } from './hilfen';
 import type { SpeicherKontext } from './kontext';
+
+/** Der Text ohne die Seiten der Beiblätter (#2231). */
+const nurBrief = (text: string) => ohneBeiblaetter(text, beiblaetter(text));
 
 /** Eine Seite Mappen (#740) mit Fundstellen. */
 export function speicherSeite(sp: SpeicherKontext) {
@@ -90,7 +94,9 @@ export function speicherSeite(sp: SpeicherKontext) {
     if (fund.volltext)
       for (const m of seite) {
         if (ausschnitte[m.id]) continue;
-        const d = [...dokumente.values()].find((x) => x.mappeId === m.id && findet(texte.get(x.id), q2, vv));
+        const passend = [...dokumente.values()].filter((x) => x.mappeId === m.id && findet(texte.get(x.id), q2, vv));
+        // Ein Treffer nur auf einem Beiblatt (AGB …, #2231) kommt nach Treffern im Brief – wie im PostgreSQL-Repo.
+        const d = passend.find((x) => findet(nurBrief(texte.get(x.id)!), q2, vv)) ?? passend[0];
         if (!d) continue;
         const text = texte.get(d.id)!;
         const w =

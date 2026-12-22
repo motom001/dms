@@ -36,6 +36,7 @@ import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { Zugriff } from '../kern';
 import { leise, protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
+import { gemerkterAbsender } from '../../../shared/src/erkennung';
 import type { TypVorschlaege } from './erkennung-hilfen';
 import type { KlassOptionen } from './klassifizierung';
 
@@ -173,7 +174,7 @@ export class Vorberechnung {
       for (const [i, x] of klass.typen.slice(0, VORBERECHNET_TYPEN).entries()) je[x.typId] = await this.jeTyp(dokumente, x, i, kiFelder);
       const da = await this.repo().erkennungLies(postId);
       if (!da) return false;
-      const ergebnis = da.ergebnis as Record<string, unknown> & { eindeutig?: string | null };
+      const ergebnis = da.ergebnis as Record<string, unknown>;
       const vorberechnet: Vorberechnet = {
         schluessel,
         dokumente,
@@ -183,7 +184,7 @@ export class Vorberechnung {
         je,
         ...(ki ? { ki } : {}),
       };
-      await this.repo().erkennungSchreibe(postId, { ...ergebnis, vorberechnet }, ergebnis.eindeutig ?? null);
+      await this.repo().erkennungSchreibe(postId, { ...ergebnis, vorberechnet }, gemerkterAbsender(ergebnis));
       log.info('Erkennung vorberechnet', { post: postId, typen: Object.keys(je).length, ki: ki ?? '', ms: vorberechnet.ms });
       await this.danach?.(postId, vorberechnet).catch((x: Error) =>
         log.warn('Nach der Vorberechnung nichts erledigt', { post: postId, fehler: x.message.slice(0, 300) }),

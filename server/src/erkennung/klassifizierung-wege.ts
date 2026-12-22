@@ -2,7 +2,16 @@
  * Weitere Wege für „Wohin gehört das?“ (#939): Absender (#1680), „Woran man ihn erkennt“ (#1673), die Namen eines Typs
  * mit Mehrzahl und gleichbedeutenden Wörtern (#1673) und Einträge von Auswahllisten (#1689). Nur Kennungen und Zahlen verlassen diese Teile – keine Inhalte.
  */
-import { AUSWAHL_EINTRAEGE_MAX, findeWort, istAbsenderTyp, istAuswahlliste, typAusText, woerterVon } from '../../../shared/src/erkennung';
+import {
+  AUSWAHL_EINTRAEGE_MAX,
+  findeWort,
+  istAuswahlliste,
+  istBriefabsenderTyp,
+  typAusText,
+  woerterVon,
+  briefartVon,
+  gemerkterAbsender,
+} from '../../../shared/src/erkennung';
 import {
   absenderSicherheit,
   AUSWAHL_KURZ_MAX,
@@ -11,6 +20,7 @@ import {
   erkennbarImText,
   erkennbarSicherheit,
   kurzText,
+  textTyp,
   type Klassbeleg,
   type NenntSich,
 } from '../../../shared/src/klassifizierung';
@@ -19,6 +29,13 @@ import type { Zugriff } from '../kern';
 import type { Repo } from '../repo';
 import type { ErkennungDienst } from './erkennung-basis';
 
+/** Gewicht der Kern-Erkennung (Name des Typs als Überschrift). */
+export const KERN_SICHERHEIT = 0.6;
+/**
+ * Gewicht des schwachen Funds (#1794): Kein Typ steht als Überschrift, der Name steht aber als Teil eines Worts am
+ * Zeilenanfang („Geburtsurkunde“) oder in einer kurzen Zeile. Das Gegenanzeichen „Überschrift fehlt“ bleibt.
+ */
+export const KERN_SCHWACH = 0.4;
 /** So viele frühere Post eines Absenders zählen höchstens (wie bei den Zielvorschlägen). */
 const FRUEHERE_POST_MAX = 50;
 
@@ -30,22 +47,27 @@ const alsListe = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : t
 /**
  * Wohin die frühere Post eines Absenders ging, je Post die Zielmappen (#2013): aus dem Gedächtnis der Zuordnungen – das
  * bleibt, wenn die Post beim Übernehmen aufgelöst wird – und aus dem Feld „Bezug“ der Post, die es noch gibt (älter als
- * das Gedächtnis oder von Hand verknüpft). Höchstens `max` Post, neueste zuerst; `ohne` zählt nicht.
+ * das Gedächtnis oder von Hand verknüpft). Dazu die Art des Briefs. Höchstens `max` Post, neueste zuerst; `ohne` zählt nicht.
  */
 export async function fruehereZiele(
-  repo: Pick<Repo, 'absenderZiele' | 'erkennungenMitAbsender' | 'holeMappen'>,
+  repo: Pick<Repo, 'absenderZiele' | 'erkennungenMitAbsender' | 'erkennungLies' | 'holeMappen'>,
   absender: string,
   max: number,
   ohne: readonly string[] = [],
-): Promise<string[][]> {
+): Promise<Array<{ ziele: string[]; briefart: string | null }>> {
   const [gemerkt, posten] = await Promise.all([repo.absenderZiele(absender, max), repo.erkennungenMitAbsender(absender, max)]);
-  const je = new Map<string, Set<string>>();
-  for (const g of gemerkt) je.set(g.post, new Set(g.ziele));
-  for (const p of await repo.holeMappen(posten)) je.set(p.id, new Set([...(je.get(p.id) ?? []), ...alsListe(p.werte.bezug)]));
+  const je = new Map<string, { ziele: Set<string>; briefart: string | null }>();
+  for (const g of gemerkt) je.set(g.post, { ziele: new Set(g.ziele), briefart: g.briefart ?? null });
+  const mitBezug = (await repo.holeMappen(posten)).filter((p) => alsListe(p.werte.bezug).length);
+  const arten = await Promise.all(mitBezug.map(async (p) => briefartVon((await repo.erkennungLies(p.id))?.ergebnis)));
+  for (const [i, p] of mitBezug.entries()) {
+    const da = je.get(p.id);
+    je.set(p.id, { ziele: new Set([...(da?.ziele ?? []), ...alsListe(p.werte.bezug)]), briefart: da?.briefart ?? arten[i] });
+  }
   return [...je]
-    .filter(([post, z]) => !ohne.includes(post) && z.size)
+    .filter(([post, x]) => !ohne.includes(post) && x.ziele.size)
     .slice(0, max)
-    .map(([, z]) => [...z]);
+    .map(([, x]) => ({ ziele: [...x.ziele], briefart: x.briefart }));
 }
 
 /**
@@ -131,9 +153,10 @@ export function perErkennbar(text: string, ziele: Mappentyp[], nenntSich: NenntS
 }
 
 /**
- * Absender als Beleg (#1680): Ist der Absender einer Post erkannt (eindeutig, wie bei den Zielvorschlägen), zählt Ablago,
- * in welchen Mappentypen seine frühere Post liegt – nur Mappen, die die Person lesen darf, nur Kandidaten. Der Absender
- * selbst geht als Bezug mit, wenn die Person ihn lesen darf.
+ * Absender als Beleg (#1680): Ist der Absender einer Post erkannt, zählt Ablago, in welchen Mappentypen seine frühere Post
+ * liegt – nur Mappen, die die Person lesen darf, nur Kandidaten. Spricht der Text für einen Typ, zählen nur Briefe
+ * derselben Art (#2013): Ob die Bank einen Kontoauszug oder einen Vertrag schickt, sagt nicht, wie viele Kontoauszüge
+ * schon da sind. Der Absender selbst geht als Bezug mit, wenn die Person ihn lesen darf.
  */
 export async function perAbsender(
   d: Pick<ErkennungDienst, 'rechtepruefung'>,
@@ -145,27 +168,30 @@ export async function perAbsender(
 ): Promise<{ belege: Beleg[]; bezuege: Record<string, MappenBezug> }> {
   const leer = { belege: [], bezuege: {} };
   let absender: string | null = null;
+  let art: string | null = null;
   for (const id of posten) {
-    const e = (await repo.erkennungLies(id))?.ergebnis as { eindeutig?: string | null } | undefined;
-    if (e?.eindeutig) {
-      absender = e.eindeutig;
-      break;
-    }
+    const e = (await repo.erkennungLies(id))?.ergebnis;
+    absender = gemerkterAbsender(e);
+    art = briefartVon(e);
+    if (absender) break;
   }
   if (!absender) return leer;
-  const kandidaten = new Map(ziele.filter((x) => !istAbsenderTyp(x)).map((x) => [x.id, x] as const));
-  const jePost = await fruehereZiele(repo, absender, FRUEHERE_POST_MAX, posten);
-  const ziel = await repo.holeMappen([...new Set(jePost.flat())].filter((id) => id !== ohne));
+  const kandidaten = new Map(ziele.filter((x) => !istBriefabsenderTyp(x)).map((x) => [x.id, x] as const));
+  const frueher = await fruehereZiele(repo, absender, FRUEHERE_POST_MAX, posten);
+  // Kennt Ablago von keinem früheren Brief die Art (Post von vor #2013), zählen alle.
+  const nachArt = !!art && frueher.some((x) => x.briefart);
+  const jePost = nachArt ? frueher.filter((x) => x.briefart === art) : frueher;
+  const ziel = await repo.holeMappen([...new Set(jePost.flatMap((x) => x.ziele))].filter((id) => id !== ohne));
   const lesbar = await d.rechtepruefung.lesbare(z, [...ziel.map((m) => m.id), absender]);
   const typVon = new Map(ziel.filter((m) => lesbar.has(m.id) && kandidaten.has(m.typId)).map((m) => [m.id, m.typId] as const));
   const zaehler = new Map<string, number>();
   // Je Post zählt ein Typ einmal, auch wenn sie in zwei Mappen desselben Typs liegt.
-  for (const ids of jePost)
+  for (const { ziele: ids } of jePost)
     for (const typ of new Set(ids.map((id) => typVon.get(id)).filter((x): x is string => !!x)))
       zaehler.set(typ, (zaehler.get(typ) ?? 0) + 1);
   if (!zaehler.size) return leer;
   const sichtbar = lesbar.has(absender);
-  const belege: Beleg[] = [...absenderSicherheit(zaehler)].map(([typId, s]) => ({
+  const belege: Beleg[] = [...absenderSicherheit(zaehler, nachArt)].map(([typId, s]) => ({
     typId,
     weg: 'absender',
     sicherheit: s,
@@ -174,6 +200,23 @@ export async function perAbsender(
   }));
   const b = sichtbar ? await repo.bezuege([absender]) : new Map<string, MappenBezug>();
   return { belege, bezuege: Object.fromEntries(b) };
+}
+
+/**
+ * Nach welchem Mappentyp sieht der Text aus (#2013)? Mit denselben Belegen wie „Wohin gehört das?“ (Überschrift und „Woran
+ * man ihn erkennt“), aber ohne Rechte einer Person: Nur die Kennung bleibt am Ergebnis der Erkennung, auf dem Server.
+ */
+export function briefartAus(text: string, ziele: Mappentyp[], gruppen: readonly string[][]): string | null {
+  const arten = artenAlsNamen(text, ziele);
+  const kern = typAusText(
+    text,
+    ziele.flatMap((x) => [...namenVon(x, gruppen), ...(arten.get(x.id) ?? [])]),
+    { schwach: true },
+  );
+  return textTyp([
+    ...perErkennbar(text, ziele),
+    ...(kern ? [{ typId: kern.typId, weg: 'kern' as const, sicherheit: kern.schwach ? KERN_SCHWACH : KERN_SICHERHEIT }] : []),
+  ]);
 }
 
 /** Einträge einer Auswahlliste in Kurzform für ein Paket; `liste` = ihr Typ (für die Sperre `kiSperre`, #1635). */

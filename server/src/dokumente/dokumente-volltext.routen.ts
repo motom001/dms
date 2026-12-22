@@ -4,6 +4,7 @@
  */
 import { ok, ich, b, L } from '../http/routen-hilfen';
 import { VOLLTEXT_KOERPER_MAX } from '../../../shared/src/paketvolltext';
+import { beiblaetter, ohneBeiblaetter } from '../../../shared/src/erkennung';
 import { t } from '../sprache/sprache';
 import { hatSchnittstelle } from '../../../shared/src/pakete';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -25,8 +26,14 @@ function volltextRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await darf(a, await dienst.rechtepruefung.mappeVon('dokument', a.params.id), 'R');
         const r = await dienst.volltexte.volltext(a.params.id);
-        // Für Pakete mit Vektoren (#1712): auch der Text ohne Kopf.
-        const ohneKopf = a.query.fuer === 'vektor' && r.text ? { textOhneKopf: await dienst.erkennung.textOhneKopf(r.text) } : {};
+        // Für Pakete mit Vektoren: auch der Text ohne Kopf (#1712) und der ohne Beiblätter (#2231).
+        const fuerVektor =
+          a.query.fuer === 'vektor' && r.text
+            ? {
+                textOhneKopf: await dienst.erkennung.textOhneKopf(r.text),
+                textOhneBeiblaetter: ohneBeiblaetter(r.text, beiblaetter(r.text)),
+              }
+            : {};
         return ok({
           id: r.dokument.id,
           name: r.dokument.name,
@@ -34,7 +41,7 @@ function volltextRouten(k: RoutenKontext): Route[] {
           sprache: r.dokument.sprache ?? null,
           weitereSprachen: r.dokument.weitereSprachen ?? [],
           text: r.text,
-          ...ohneKopf,
+          ...fuerVektor,
           ...(r.seiten ? { seiten: r.seiten } : {}),
         });
       },

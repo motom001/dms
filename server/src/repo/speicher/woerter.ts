@@ -1,5 +1,6 @@
 /** Fragen an die Ablage, Wörterbuch für ähnliche Schreibweisen (#356) und Synonyme (Arbeitsspeicher). */
 import { randomUUID } from 'node:crypto';
+import { beiblaetter, ohneBeiblaetter } from '../../../../shared/src/erkennung';
 import type { Mappe } from '../../../../shared/src/model';
 import { lesbar } from '../../../../shared/src/rechte';
 import {
@@ -76,9 +77,14 @@ export function speicherWoerter(sp: SpeicherKontext) {
       const darf = (m: Mappe | undefined) => !!m && (!nur || nur.has(m.id)) && lesbar(o.lesen ?? null, m, zaehl);
       const zaehleIn = (t: string) => woerter.filter((w) => t.toLowerCase().includes(w)).length;
       const docs = [...dokumente.values()]
-        .map((d) => ({ d, n: zaehleIn(texte.get(d.id) ?? '') }))
+        .map((d) => {
+          // Ein Treffer nur auf einem Beiblatt (AGB …, #2231) kommt nach Treffern im Brief.
+          const text = texte.get(d.id) ?? '';
+          const n = zaehleIn(text);
+          return { d, n, imBrief: n > 0 && zaehleIn(ohneBeiblaetter(text, beiblaetter(text))) > 0 ? 1 : 0 };
+        })
         .filter((x) => x.n > 0 && (!o.nurDokument || x.d.id === o.nurDokument) && darf(mappen.get(x.d.mappeId)))
-        .sort((a, b) => b.n - a.n || a.d.id.localeCompare(b.d.id))
+        .sort((a, b) => b.imBrief - a.imBrief || b.n - a.n || a.d.id.localeCompare(b.d.id))
         .slice(0, Math.max(0, o.dokumente))
         .map((x) => ({ id: x.d.id, mappeId: x.d.mappeId, name: x.d.name, text: texte.get(x.d.id) ?? '' }));
       const treffer = [...mappen.values()]

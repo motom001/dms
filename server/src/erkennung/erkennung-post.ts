@@ -1,14 +1,40 @@
 /** Erkennung (#1278 aus erkennung.ts): Vorschläge beim Zuordnen von Post (#336) und ihr gespeichertes Ergebnis. */
 import { ErkennungAbgleich } from './erkennung-abgleich';
 import { type PostErkennung, ausstellerAus, MAX_ABSENDER, type Zielvorschlag, MAX_ZIELE, log } from './erkennung-hilfen';
-import { angabenOhneBeiblaetter, findeMappen, eigenerAussteller, istAbsenderTyp, eindeutigerTreffer } from '../../../shared/src/erkennung';
+import {
+  angabenOhneBeiblaetter,
+  findeMappen,
+  eigenerAussteller,
+  istAbsenderTyp,
+  istBriefabsenderTyp,
+  eindeutigerTreffer,
+  type Treffer,
+  type Briefabsender,
+  gemerkterAbsender,
+} from '../../../shared/src/erkennung';
 import { t } from '../sprache/sprache';
 import { DEMODATEN_LOESUNGEN } from '../../../shared/src/demodaten-release';
-import { fruehereZiele } from './klassifizierung-wege';
+import { briefartAus, fruehereZiele } from './klassifizierung-wege';
 import { WERBUNG_AB, werbungImText } from '../../../shared/src/klassifizierung';
 import { werbungAusPaketen } from '../../../shared/src/regionspaket';
 
 export abstract class ErkennungPost extends ErkennungAbgleich {
+  /** Der beste Treffer als Absender für das Gedächtnis (#2013); sicher nur der einzige mit starkem Merkmal. */
+  private briefabsender(treffer: Treffer[]): Briefabsender | null {
+    const best = eindeutigerTreffer(treffer) ?? treffer[0];
+    return best ? { mappeId: best.mappeId, sicher: eindeutigerTreffer(treffer)?.mappeId === best.mappeId } : null;
+  }
+
+  /** Mappentyp, nach dem der Text aussieht (#2013) – ein Fehler hier kostet nur die Unterscheidung. */
+  private async briefart(text: string): Promise<string | null> {
+    if (!text.trim()) return null;
+    const [ziele, gruppen] = await Promise.all([
+      this.d.mappentypen.ausPostZiele(),
+      this.d.suche.gleichbedeutendeWoerter().catch(() => [] as string[][]),
+    ]);
+    return briefartAus(text, ziele, gruppen);
+  }
+
   /** Erkennung einer Post rechnen und speichern. */
   async fuerPost(postId: string): Promise<PostErkennung | null> {
     const repo = this.repo();
@@ -27,6 +53,8 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
     const treffer = findeMappen(text, typen, mappen).filter((x) => !eigen.ids.has(x.mappeId));
     const aus = eigenerAussteller(ausstellerAus(angaben), eigen.angaben);
     const absender = treffer.filter((x) => istAbsenderTyp(typVon.get(x.typId)!)).slice(0, MAX_ABSENDER);
+    // Von wem der Brief ist (#2013): nie das eigene Konto, dessen IBAN auf der Rechnung mit Lastschrift steht.
+    const briefabsender = this.briefabsender(treffer.filter((x) => istBriefabsenderTyp(typVon.get(x.typId)!)));
     const eindeutig = eindeutigerTreffer(absender);
     const haupt = eindeutig ?? (absender[0]?.stark ? absender[0] : null);
 
@@ -43,8 +71,8 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
     };
     for (const x of treffer)
       if (!istAbsenderTyp(typVon.get(x.typId)!)) dazu(x.mappeId, x.typId, x.punkte + 1, `gefunden: ${x.gruende.join(', ')}`, true);
+    const alleTypen = new Map((await repo.listeTypen()).map((t) => [t.id, t]));
     if (haupt) {
-      const alleTypen = new Map((await repo.listeTypen()).map((t) => [t.id, t]));
       for (const r of (await repo.rueckverweise(haupt.mappeId)).slice(0, 200)) {
         const qt = alleTypen.get(r.quelleTypId);
         if (!qt || qt.system || istAbsenderTyp(qt)) continue;
@@ -55,10 +83,13 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
           t('meldungen.erkennung.verweist-ueber-auf-den', { wert: qt.felder.find((f) => f.key === r.feldKey)?.label ?? r.feldKey }),
         );
       }
+    }
+    const fruehererAbsender = briefabsender?.mappeId ?? haupt?.mappeId;
+    if (fruehererAbsender) {
       // Auch Post, die beim Übernehmen aufgelöst wurde (#2013).
       const zaehler = new Map<string, number>();
-      for (const ziele of await fruehereZiele(repo, haupt.mappeId, 50, [post.id]))
-        for (const z of ziele) zaehler.set(z, (zaehler.get(z) ?? 0) + 1);
+      for (const f of await fruehereZiele(repo, fruehererAbsender, 50, [post.id]))
+        for (const z of f.ziele) zaehler.set(z, (zaehler.get(z) ?? 0) + 1);
       const ziel = await repo.holeMappen([...zaehler.keys()]);
       for (const m of ziel) {
         const n = zaehler.get(m.id)!;
@@ -70,6 +101,8 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
           t('meldungen.erkennung.fruehere-post-dieses-absenders', { wert: n > 1 ? ` (${n}-mal)` : '' }),
         );
       }
+    }
+    if (haupt) {
       const at = alleTypen.get(haupt.typId);
       if (at?.register.some((r) => r.art === 'dokumente'))
         dazu(haupt.mappeId, haupt.typId, 1, t('meldungen.erkennung.der-absender-selbst'));
@@ -88,6 +121,8 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
       dokumente,
       absender,
       eindeutig: eindeutig?.mappeId ?? null,
+      briefabsender,
+      briefart: await this.briefart(text),
       angaben: {
         datum: angaben.datum,
         betrag: angaben.betrag,
@@ -100,7 +135,7 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
       ...(aus ? { ausgehend: { mappeId: aus.mappeId, fundstelle: angaben.briefkopf?.fundstelle ?? '' } } : {}),
       ...(werbung >= WERBUNG_AB ? { werbung } : {}),
     };
-    await repo.erkennungSchreibe(post.id, ergebnis, ergebnis.eindeutig);
+    await repo.erkennungSchreibe(post.id, ergebnis, gemerkterAbsender(ergebnis));
     log.info('Erkennung für Post', {
       post: post.id,
       dokumente,

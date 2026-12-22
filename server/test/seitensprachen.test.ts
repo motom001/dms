@@ -43,16 +43,16 @@ describe('Seitensprachen (#579) – Bausteine', () => {
     assert.deepEqual(sprachenEinerSeite('12,50 EUR 4711'), []);
   });
 
-  it('setzt Seiten zusammen (Leerzeile wie bisher) und merkt sich den Anfang jeder Seite in Codepunkten', () => {
+  it('setzt Seiten zusammen (Leerzeile und Seitenvorschub) und merkt sich den Anfang jeder Seite in Codepunkten', () => {
     const z = seitenZusammensetzen([
       { text: ' Seite eins 😀 ' },
       { text: '' },
       { text: 'Seite drei', sprachen: ['fra', 'fra', 'deu', 'eng'] },
     ]);
-    assert.equal(z.text, 'Seite eins 😀\n\nSeite drei');
+    assert.equal(z.text, 'Seite eins 😀\n\n\f\n\f\nSeite drei', 'die leere Seite zählt mit (#2231)');
     assert.deepEqual(
       z.seiten.map((s) => s.ab),
-      [0, 12, 14],
+      [0, 16, 18],
     );
     assert.deepEqual(z.seiten[2].sprachen, ['fra', 'deu'], 'höchstens zwei, ohne doppelte');
     assert.equal(zeichenzahl('😀a'), 2);
@@ -144,7 +144,7 @@ function faelle(pg: boolean) {
         assert.equal(r.ocr?.seiten, 3, 'Seitenzahl aus den Seiten');
         assert.match(r.ocr?.info ?? '', /Sprache: fra$/);
         const v = await d.volltexte.volltext(x.id);
-        assert.ok(!v.text!.includes('\f'), 'gespeichert mit Leerzeilen wie bisher');
+        assert.equal(v.text!.split('\n\n\f\n').length, 3, 'gespeichert mit Leerzeile und Seitenvorschub (#2231)');
         assert.deepEqual(
           v.seiten!.map((s) => [s.seite, s.sprachen, s.text.slice(0, 12)]),
           [

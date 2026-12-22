@@ -83,6 +83,8 @@ export function liesKiSchwelle(v: unknown): number {
  * - `aehnlich`: ähnlich zu `anzahl` abgelegten Mappen dieses Typs (nur mit einem Paket für Ähnlichkeit), davon `sehr`
  *   sehr ähnlich (#1672); `beste` ist die größte Ähnlichkeit (0–1).
  * - `ohne-beispiele` (#1673): Es gibt noch keine Mappe dieses Typs – höchstens „wahrscheinlich“.
+ * - `pflicht-fehlt` (#1693): Für das Pflichtfeld `feld` (Datum, Betrag, Nummer …) steht nichts im Dokument – höchstens
+ *   „wahrscheinlich“.
  * - `gesenkt` (#1672): `gegen` Gegenanzeichen haben die Sicherheit gesenkt.
  * - `werbung` (#1694): `gefunden` Hinweise auf Werbung (aus Regionspaketen, z. B. „Newsletter abbestellen“) stehen im
  *   Dokument – ab `WERBUNG_AB` ein Gegenanzeichen für jeden Typ, und kein Typ ist dann „sicher“.
@@ -94,6 +96,7 @@ export type Typgrund =
   | { art: 'erkennbar-leer' }
   | { art: 'aehnlich'; anzahl: number; sehr?: number; beste?: number }
   | { art: 'ohne-beispiele' }
+  | { art: 'pflicht-fehlt'; feld: string }
   | { art: 'gesenkt'; gegen: number }
   | { art: 'werbung'; gefunden: number };
 
@@ -278,6 +281,8 @@ export interface Wegstand {
   weg: Weg;
   stand: 'ok' | 'leer' | 'fehler' | 'gesperrt' | 'aus';
   paket?: { id: string; name: string };
+  /** Ähnlichkeit (#2013): Die Vergleichsdaten sind noch nicht fertig – „leer“ heißt dann nicht „nichts gefunden“. */
+  unfertig?: true;
   /** Verständlicher Hinweis, z. B. „… hat nichts Brauchbares geliefert“. */
   hinweis?: string;
   /** Wie viele Angaben die Prüfung verworfen hat. */
@@ -475,6 +480,17 @@ export function einzeilig(s: string): string {
 const TEXTWEGE: ReadonlySet<Weg> = new Set<Weg>(['kern', 'erkennbar', 'auswahl']);
 const TEXT_WEITERE = 0.25;
 
+/**
+ * Welcher Typ spricht aus dem Text (#2013)? Der mit den stärksten Belegen aus Überschrift und „Woran man ihn erkennt“ – so
+ * unterscheidet das Gedächtnis je Absender dessen Briefe. Einträge von Auswahllisten zählen nicht: „Strom“ steht auf der
+ * Rechnung wie im Vertrag. null: Der Text spricht für keinen.
+ */
+export function textTyp(belege: ReadonlyArray<Pick<Klassbeleg, 'weg' | 'sicherheit'> & { typId: string }>): string | null {
+  const je = new Map<string, number>();
+  for (const b of belege) if (b.weg === 'kern' || b.weg === 'erkennbar') je.set(b.typId, (je.get(b.typId) ?? 0) + b.sicherheit);
+  return [...je].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+}
+
 /** Werte je Weg für die Verbindung: Textwege vorher zu einem zusammengefasst. */
 function werte(jeWeg: ReadonlyMap<Weg, number>): number[] {
   const text = [...jeWeg]
@@ -588,15 +604,20 @@ export function erkennbarSicherheit(gefunden: number, von: number, dokumentart =
 
 /** Absender (#1680): Post desselben Absenders zählt höchstens so viel – ein Hinweis, kein Beweis. */
 const ABSENDER_HOECHSTENS = 0.7;
+/** Was nach einem Brief noch zum vollen Gewicht fehlt; bei Briefen derselben Art (#2013) weniger. */
+const ABSENDER_REST = 0.5;
+const ABSENDER_REST_GLEICHE_ART = 0.35;
 
 /**
  * Sicherheit je Typ aus der bisherigen Post eines Absenders (#1680): nach Anteil (lag sie in mehreren Typen, teilt sich
- * das Gewicht) und Anzahl (einmal zählt halb, ab drei fast voll).
+ * das Gewicht) und Anzahl (einmal zählt halb, ab drei fast voll). `gleicheArt` (#2013): Gezählt sind nur Briefe derselben
+ * Art – dann wiegt schon der erste schwerer.
  */
-export function absenderSicherheit(zaehler: ReadonlyMap<string, number>): Map<string, number> {
+export function absenderSicherheit(zaehler: ReadonlyMap<string, number>, gleicheArt = false): Map<string, number> {
   const gesamt = [...zaehler.values()].reduce((a, b) => a + b, 0);
   const erg = new Map<string, number>();
-  for (const [typ, n] of zaehler) if (n > 0) erg.set(typ, Math.round(ABSENDER_HOECHSTENS * (n / gesamt) * (1 - 0.5 ** n) * 100) / 100);
+  const rest = gleicheArt ? ABSENDER_REST_GLEICHE_ART : ABSENDER_REST;
+  for (const [typ, n] of zaehler) if (n > 0) erg.set(typ, Math.round(ABSENDER_HOECHSTENS * (n / gesamt) * (1 - rest ** n) * 100) / 100);
   return erg;
 }
 
@@ -659,12 +680,13 @@ export function gegenanzeichen(g: readonly Typgrund[]): { zahl: number; pflicht:
 
 /**
  * Sicherheit nach den Gegenanzeichen (#1672) und ohne Beispiele (#1673): Ein Gegenanzeichen senkt sie, mehrere machen
- * den Typ „unsicher“ (unter der Schwelle, die Reihenfolge bleibt). Fehlt ein Pflicht-Merkmal, gibt es noch keine
- * Mappe dieses Typs oder sieht das Dokument nach Werbung aus (#1694), ist er nie „sicher“.
+ * den Typ „unsicher“ (unter der Schwelle, die Reihenfolge bleibt). Fehlt ein Pflicht-Merkmal oder der Wert eines
+ * Pflichtfelds (#1693), gibt es noch keine Mappe dieses Typs oder sieht das Dokument nach Werbung aus (#1694), ist er nie „sicher“.
  */
 export function daempfe(s: number, g: readonly Typgrund[], schwelle: number, ohneBeispiele = false): number {
   const { zahl, pflicht, werbung } = gegenanzeichen(g);
   let x = zahl >= 2 ? s * Math.max(0, schwelle - 0.01) : zahl === 1 ? s * GEGEN_FAKTOR : s;
-  if (pflicht || werbung || ohneBeispiele) x = Math.min(x, SICHER_AB - 0.01);
+  const ohneWert = g.some((y) => y.art === 'pflicht-fehlt');
+  if (pflicht || ohneWert || werbung || ohneBeispiele) x = Math.min(x, SICHER_AB - 0.01);
   return Math.round(x * 100) / 100;
 }

@@ -1,7 +1,17 @@
 /** Erkennung (#1278 aus erkennung.ts): Typen, Grenzen und Hilfen ohne die Klasse. */
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
-import type { Treffer, Fund, Nummernfund, Briefkopf, Vorschlaege, EigeneAngaben, Angaben, Aussteller } from '../../../shared/src/erkennung';
+import type {
+  Treffer,
+  Fund,
+  Nummernfund,
+  Briefkopf,
+  Vorschlaege,
+  EigeneAngaben,
+  Angaben,
+  Aussteller,
+  Briefabsender,
+} from '../../../shared/src/erkennung';
 import type { Betrag, MappenBezug, Wert } from '../../../shared/src/model';
 import type { ERechnung } from '../../../shared/src/erechnung';
 import { stehtImText, WERBUNG_AB } from '../../../shared/src/klassifizierung';
@@ -77,6 +87,13 @@ export interface PostErkennung {
   absender: Treffer[];
   /** Eindeutig erkannter Absender (genau einer mit starkem Merkmal). */
   eindeutig: string | null;
+  /**
+   * Von wem der Brief ist (#2013), für das Gedächtnis je Absender: der beste Treffer, der Briefe schickt – nie das eigene
+   * Konto, dessen IBAN auf der Rechnung steht. Bleibt auf dem Server (Ergebnis für Benutzer: `ErkennungAntwort`).
+   */
+  briefabsender?: Briefabsender | null;
+  /** Mappentyp, nach dem der Text aussieht (#2013); null = keiner. */
+  briefart?: string | null;
   /** gutschrift (#1043): „Gutschrift“, „Erstattung“ … auf dem Beleg – der Betrag gehört dann negativ in Felder, die das erlauben. */
   angaben: { datum: Fund | null; betrag: Fund<Betrag> | null; nummern: Nummernfund[]; gutschrift?: Fund };
   /** Absender aus dem Briefkopf, wenn keiner der vorhandenen passt. */
