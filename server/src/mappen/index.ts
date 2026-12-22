@@ -3,6 +3,7 @@ export { MappenDienst, type MappenAnschluss, type MappenTeile } from './mappen.d
 export { bereinigeWerte, MappenEingaben, type MappenEingabenAnschluss } from './eingaben';
 export { MappenTitel } from './titel';
 export { HISTORIE_SEITE_MAX, HISTORIE_STANDARD_TAGE, MappenHistorie } from './historie';
+export { lesbarerText, verweiseIn } from './historie-titel';
 export { keinSchluessel, Passwortfelder, type PasswortfelderAnschluss } from './passwortfelder';
 export {
   ARCHIV_PRAEFIX,

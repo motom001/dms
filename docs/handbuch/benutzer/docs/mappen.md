@@ -304,7 +304,7 @@ Auch an jeder **Ansicht** kann er Rechte setzen: wer sie **sieht**, wer dort mit
 
 Das merkst du so:
 
-- **Mappen, die du nicht lesen darfst**, tauchen in Listen, Suche, Zählern und Favoriten nicht auf. Verweist eine Mappe auf eine solche, steht dort *nicht sichtbare Mappe* ohne Link.
+- **Mappen, die du nicht lesen darfst**, tauchen in Listen, Suche, Zählern und Favoriten nicht auf. Verweist eine Mappe auf eine solche, steht dort *nicht sichtbare Mappe* ohne Link, auch in der Historie.
 - **Ohne Bearbeiten** zeigt eine Mappe ihre Felder und Dokumente nur an; unten steht „Nur lesen“. Notizen und Aufgaben gehen trotzdem.
 - **Ohne Löschen** ist „Mappe löschen“ gesperrt (gestrichelt mit Schloss; das ⓘ daneben sagt, warum), **ohne Anlegen** fehlt der Knopf zum Anlegen (z. B. „+ Rechnung“), **ohne Passwörter sehen** fehlt das Auge an Passwortfeldern.
 - **Ohne Exportieren** fehlen in einer Ansicht die Knöpfe zum Exportieren; Ansichten, die du nicht sehen darfst, fehlen im Baum.

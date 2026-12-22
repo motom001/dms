@@ -167,7 +167,8 @@ function notizenRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await darf(a, a.params.id, 'R');
         // #800: ?register=… zeigt, was dieses Register „Historie“ zeigt; ?max=…&vor=… seitenweise. Ohne Angaben alles.
-        return ok(await dienst.mappenHistorie.historie(a.params.id, { register: a.query.register, max: a.query.max, vor: a.query.vor }));
+        const o = { register: a.query.register, max: a.query.max, vor: a.query.vor };
+        return ok(await dienst.mappenHistorie.historie(a.params.id, o, await zg(a)));
       },
     },
   ];

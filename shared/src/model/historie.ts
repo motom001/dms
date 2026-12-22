@@ -16,6 +16,8 @@ export interface Feldaenderung {
   alt?: string;
   neu?: string;
   geheim?: boolean;
+  /** Ids der Mappen, deren Titel in `alt` und `neu` stehen – nur gespeichert; gehen beim Lesen nicht hinaus. */
+  verweise?: { alt: string[]; neu: string[] };
 }
 /**
  * Gleichzeitig bearbeiten (#609): ein Feld, das seit dem Stand des Schreibers jemand anderes geändert hat und

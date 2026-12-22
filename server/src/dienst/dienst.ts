@@ -397,8 +397,8 @@ export class Dienst extends DienstBauteile {
       aendereMappe: (id, werte, von, z, anlass) => this.mappen.aendereMappe(id, { werte }, von, z, anlass),
       zuordnungZurueck: async (postId, ich, z) => (await this.post.zuordnungZurueck(postId, ich, z)).dokumente,
       inPapierkorb: (id, von, z) => this.loeschen.loescheMappe(id, von, z),
-      texte: async (typ, werte) =>
-        Object.fromEntries((await this.mappenHistorie.aenderungen(typ, {}, werte)).map((x) => [x.feld, x.geheim ? '••••' : (x.neu ?? '')])),
+      texte: async (typ, werte, z) =>
+        Object.fromEntries((await this.mappenHistorie.werteFuer(typ, werte, z)).map((x) => [x.feld, x.geheim ? '••••' : (x.neu ?? '')])),
       erledigeAufgabe: async (id, von) => void (await this.kern.erledigeAufgabe(id, von)),
       vorhanden: async (ids) => {
         const da = new Set((await this.repo.typenVon(ids)).keys());
@@ -585,7 +585,7 @@ export class Dienst extends DienstBauteile {
 
   /** Mappen (#1074): Historie, Titel, Eingaben, Passwortfelder, Archiv, Hinweise (#1034) und der Mappen-Dienst. */
   private baueMappen() {
-    const historie = new MappenHistorie(this.kern);
+    const historie = new MappenHistorie(this.kern, this.rechtepruefung);
     const titel = new MappenTitel(this.kern, historie);
     const eingaben = new MappenEingaben(this.kern, this.rechtepruefung, { verschluessele: (k) => this.verschluessele(k) });
     const passwortfelder = new Passwortfelder(this.kern, historie, { tresor: () => this.tresor, istVerschluesselt });

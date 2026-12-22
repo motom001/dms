@@ -20,17 +20,22 @@ import {
 } from '../../../shared/src/model';
 import { tagIn } from '../../../shared/src/region';
 import { Fachfehler } from '../grundlagen/fehler';
-import type { Kern } from '../kern';
+import type { Kern, Zugriff } from '../kern';
 import { protokoll } from '../protokoll/protokoll';
 import { istUuid, type Repo } from '../repo';
 import { t } from '../sprache/sprache';
+import type { ZugriffDienst } from '../zugriff';
+import { verbergeTitel, verweiseIn } from './historie-titel';
 
 /** Höchstens so viele Einträge der Historie auf einer Seite (#800). */
 export const HISTORIE_SEITE_MAX = 1000;
 export const HISTORIE_STANDARD_TAGE = 365;
 
 export class MappenHistorie {
-  constructor(private readonly kern: Kern) {}
+  constructor(
+    private readonly kern: Kern,
+    private readonly rechte: Pick<ZugriffDienst, 'lesbare'>,
+  ) {}
 
   private get repo(): Repo {
     return this.kern.repo;
@@ -77,7 +82,12 @@ export class MappenHistorie {
     const je = new Map<string, Feldaenderung>(((letzter.daten.aenderungen ?? []) as Feldaenderung[]).map((a) => [a.feld, a]));
     for (const a of aenderungen) {
       const vorher = je.get(a.feld);
-      je.set(a.feld, vorher ? { ...a, alt: vorher.alt } : a);
+      const verweise = { alt: (vorher ?? a).verweise?.alt ?? [], neu: a.verweise?.neu ?? [] };
+      je.set(a.feld, {
+        ...a,
+        ...(vorher ? { alt: vorher.alt } : {}),
+        ...(a.verweise || vorher?.verweise ? { verweise } : {}),
+      });
     }
     const bleiben = [...je.values()].filter((a) => a.geheim || a.alt !== a.neu);
     await this.repo.historieDatenErsetzen(letzter.id, bleiben.length ? { ...letzter.daten, aenderungen: bleiben, stand } : null);
@@ -113,7 +123,13 @@ export class MappenHistorie {
     return felder.map((f) =>
       f.typ === 'passwort'
         ? { feld: f.key, label: label(f), geheim: true }
-        : { feld: f.key, label: label(f), alt: lesbar(f, alt[f.key]), neu: lesbar(f, neu[f.key]) },
+        : {
+            feld: f.key,
+            label: label(f),
+            alt: lesbar(f, alt[f.key]),
+            neu: lesbar(f, neu[f.key]),
+            ...verweiseIn([f, alt[f.key]], [f, neu[f.key]]),
+          },
     );
   }
 
@@ -121,8 +137,9 @@ export class MappenHistorie {
    * Historie einer Mappe (auch im Papierkorb). Ohne Angaben alle Einträge (wie bisher, auch für die API). #800: Mit
    * `register` nur, was dieses Register „Historie“ zeigt (seine Einstellung, sonst die Vorauswahl; ein unbekanntes
    * Register zeigt alles); mit `max` (1–1000) eine Seite, mit `vor` (Id des letzten Eintrags) die nächste.
+   * Titel anderer Mappen, die `z` nicht lesen darf, sind verborgen (historie-titel.ts); ohne `z` (System) stehen alle da.
    */
-  async historie(mappeId: string, o: { register?: unknown; max?: unknown; vor?: unknown } = {}): Promise<Historieneintrag[]> {
+  async historie(mappeId: string, o: { register?: unknown; max?: unknown; vor?: unknown } = {}, z?: Zugriff): Promise<Historieneintrag[]> {
     const m = (await this.repo.holeMappe(mappeId)) ?? (await this.repo.holeAusPapierkorb(mappeId));
     if (!m) throw new Fachfehler(404, t('meldungen.dienst.diese-mappe-gibt-es'));
     const zahl = (v: unknown) => (v === undefined || v === null || v === '' ? undefined : Number(v));
@@ -136,7 +153,28 @@ export class MappenHistorie {
       const reg = (await this.repo.holeTyp(m.typId))?.register.find((r) => r.key === o.register && r.art === 'protokoll');
       if (reg) arten = historienartenVon(historiengruppenVon(reg));
     }
-    return this.repo.historie(mappeId, { ...(arten ? { arten } : {}), ...(max ? { max } : {}), ...(vor !== undefined ? { vor } : {}) });
+    const liste = await this.repo.historie(mappeId, {
+      ...(arten ? { arten } : {}),
+      ...(max ? { max } : {}),
+      ...(vor !== undefined ? { vor } : {}),
+    });
+    return this.verborgen(liste, (await this.repo.holeTyp(m.typId)) ?? undefined, z);
+  }
+
+  /** Werte als Text, wie in der Historie – mit den Titeln, die `z` lesen darf. */
+  async werteFuer(typ: Mappentyp, werte: Werte, z: Zugriff | undefined): Promise<Feldaenderung[]> {
+    const eintrag = { art: 'geaendert', daten: { aenderungen: await this.aenderungen(typ, {}, werte) } } as Historieneintrag;
+    return (await this.verborgen([eintrag], typ, z))[0].daten.aenderungen!;
+  }
+
+  private verborgen(liste: Historieneintrag[], typ: Mappentyp | undefined, z: Zugriff | undefined) {
+    return verbergeTitel(liste, {
+      typ,
+      postTyp: async () => (await this.kern.system()).post.id,
+      lesen: z?.lesen ?? null,
+      lesbare: (ids) => this.rechte.lesbare(z, ids),
+      titelVon: (ids) => this.repo.titelVon(ids),
+    });
   }
 
   /** Rauschen unterdrücken (#800): derselbe Abruf wird nacheinander geprüft und geschrieben, nicht gleichzeitig doppelt. */

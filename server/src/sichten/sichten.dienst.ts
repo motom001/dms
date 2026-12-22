@@ -315,7 +315,8 @@ export class SichtenDienst {
         : { ...anfrage, textfilter: { ...anfrage.textfilter!, text: vorschlag } };
       if (!(await this.repo.gibtTreffer(probe))) vorschlag = null;
     }
-    const unscharf: Unscharf = { statt: gesucht, vorschlag, begriffe: aehnlich };
+    // Aus demselben Grund die ähnlichen Wörter selbst nur, wenn der Leser alles lesen darf.
+    const unscharf: Unscharf = { statt: gesucht, vorschlag, begriffe: anfrage.lesen ? {} : aehnlich };
     return { r, funde, unscharf };
   }
 

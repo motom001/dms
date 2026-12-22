@@ -304,7 +304,7 @@ They can also set permissions on every **view**: who **sees** it, who may **crea
 
 This is how you notice it:
 
-- **Folders you may not read** don't appear in lists, search, counters and favourites. If a folder links to one of them, it says *Folder not visible* without a link.
+- **Folders you may not read** don't appear in lists, search, counters and favourites. If a folder links to one of them, it says *Folder not visible* without a link, in the history too.
 - **Without edit permission**, a folder only displays its fields and documents; "Read only" appears at the bottom. Notes and tasks still work.
 - **Without delete permission**, "Delete folder" is locked (dashed with a padlock; the ⓘ next to it says why), **without create permission** the button for creating (e.g. "+ Invoice") is missing, **without see-passwords permission** the eye on password fields is missing.
 - **Without export permission**, the export buttons are missing in a view; views you may not see are missing from the tree.
