@@ -1,4 +1,7 @@
 {
+  "herkunft.scantext-schlecht": "Text vom Scanner schlecht – mit dem Paket Texterkennung liest Ablago ihn neu",
+  "herkunft.scantext-neu": "Text vom Scanner war schlecht, neu erkannt",
+  "herkunft.scantext-bleibt": "neu erkannt, Text vom Scanner war besser",
   "herkunft.pdf": "Text aus dem PDF",
   "herkunft.paket": "Texterkennung durch Paket {paket}",
   "herkunft.paket-ausgelesen": "Volltext durch Paket {paket}",

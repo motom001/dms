@@ -11,6 +11,7 @@ import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { protokoll } from '../protokoll/protokoll';
 import type { OcrErgebnis, Repo } from '../repo';
+import { schlechtGelesen } from '../../../shared/src/scantext';
 import { INFO_TEXTEBENE, infoWartet, NICHT_GESPEICHERT } from '../../../shared/src/volltext';
 import { dateitypName, infoFassung, infoUmwandlung, katalogUmwandlung, UMWANDELN_MAX_BYTES } from '../../../shared/src/dateiumwandlung';
 import { infoVolltextPaket, katalogVolltext, VOLLTEXT_PAKET_MAX_BYTES, VOLLTEXT_ZEICHEN_MAX } from '../../../shared/src/paketvolltext';
@@ -23,6 +24,9 @@ import type { Leistungsweg } from '../../../shared/src/leistungen';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { zahlformat } from '../../../shared/src/region';
 import { erechnungVolltext } from './erechnung-volltext';
+import { bildseiten, mitSchlechtenSeiten, textVomScanner, uebernommen } from './scannertext';
+
+export { bildseitenAus } from './scannertext';
 
 /**
  * Volltext (#45, #458, #459).
@@ -191,6 +195,7 @@ export type Engine = (
   seiten: number;
   info: string;
   ohneText?: number[];
+  /** Gescannte Seiten (ab 1), deren Text vom Scanner schlecht ist (#2335). */ schlecht?: number[];
   /** Text je Seite (#579), wie `text` ihn zusammensetzt. */ seitenTexte?: string[];
 }>;
 
@@ -227,6 +232,9 @@ export const textebeneEngine: Engine = async (pfad, mime, o) => {
   const gekuerzt = gesamt > seiten ? t('meldungen.texterkennung.nur-die-ersten-von', { seiten, gesamt }) : '';
   // Je Seite bereinigt und mit Leerzeile verbunden; die Seiten braucht die Sprache je Seite (#579).
   const seitenTexte = texte.map(sauber);
+  // Schlechter Text (#2335) zählt nur auf Seiten, die ein ganzes Bild mit Text darüber sind – sonst stammt er aus einem Programm.
+  const verdacht = seitenTexte.flatMap((x, i) => (hatText(x) && schlechtGelesen(x) ? [i + 1] : []));
+  const bilder = verdacht.length ? await bildseiten(starte, pfad, seiten, o.signal) : new Set<number>();
   return {
     text: seitenZusammensetzen(
       seitenTexte.map((text) => ({ text })),
@@ -235,6 +243,7 @@ export const textebeneEngine: Engine = async (pfad, mime, o) => {
     seiten,
     info: INFO_TEXTEBENE + gekuerzt,
     ohneText,
+    schlecht: verdacht.filter((nr) => bilder.has(nr)),
     seitenTexte,
   };
 };
@@ -671,16 +680,7 @@ export class Texterkennung {
         text: null,
       };
     const vorhanden = neu ? undefined : await this.repo.ocrVonSha(d.sha256, d.id);
-    if (vorhanden && hatText(vorhanden.text))
-      return {
-        stand: 'fertig',
-        text: vorhanden.text,
-        seiten: vorhanden.seiten,
-        info: t('meldungen.texterkennung.uebernommen-gleicher-inhalt', { wert: vorhanden.info ?? '' }).trim(),
-        sprache: vorhanden.sprache ?? null,
-        weitere: vorhanden.weitere ?? null,
-        seitensprachen: vorhanden.seitensprachen ?? null,
-      };
+    if (vorhanden && hatText(vorhanden.text)) return uebernommen(vorhanden);
     return { stand: 'paket', info: infoVolltextPaket(p), seiten: d.ocr?.seiten ?? null, ausPaket: p } as OcrErgebnis;
   }
 
@@ -730,10 +730,16 @@ export class Texterkennung {
   }
 
   /** Datei lesen: Textebene (poppler). Mit `fassung` (#577) deren Inhalt statt der Datei des Dokuments. */
-  private async lese(d: Dokument, signal?: AbortSignal, fassung?: Lesefassung): Promise<OcrErgebnis & { ohneText?: number[] }> {
+  private async lese(
+    d: Dokument,
+    signal?: AbortSignal,
+    fassung?: Lesefassung,
+    mitPaket = false,
+  ): Promise<OcrErgebnis & { ohneText?: number[] }> {
     const inhalt = fassung ? fassung.inhalt : await alsBuffer(await this.dateien.lies(d.sha256));
     if (signal?.aborted) throw new Error('abgebrochen');
-    const r = await this.textebene(inhalt, d, signal);
+    const gelesen = await this.textebene(inhalt, d, signal);
+    const r = mitSchlechtenSeiten(gelesen, mitPaket);
     // Erkannte Sprache am Ende des Hinweises (#395) – für Anzeige und Statistik.
     let sprache = erkenneSprache(r.text);
     // Aus der umgewandelten Fassung (#577): steht vor der Sprache im Hinweis.
@@ -743,7 +749,8 @@ export class Texterkennung {
     // Wortstämme. Bei gemischten PDFs (gescannte Seiten erkennt das Paket) bleiben die Seiten auch einsprachig
     // gespeichert – das Paket setzt den Text damit in der richtigen Reihenfolge zusammen.
     let mehr: Pick<OcrErgebnis, 'weitere' | 'seitensprachen'> = {};
-    if (r.seitenTexte && r.seitenTexte.length > 1) {
+    // Eine schlecht gescannte Einzelseite (#2335) braucht sie auch: So ersetzt das Paket die Seite, statt anzuhängen.
+    if (r.seitenTexte && (r.seitenTexte.length > 1 || r.schlecht?.length)) {
       const z = seitenZusammensetzen(r.seitenTexte.map((text) => ({ text })));
       const ds = dokumentsprachen(z.seiten, zeichenzahl(z.text));
       if (z.text === r.text && (ds.mehrsprachig || (r.ohneText?.length && hatText(r.text)))) {
@@ -783,29 +790,18 @@ export class Texterkennung {
     const wartet: OcrErgebnis = { stand: 'paket', info: infoWartet(paket), seiten: d.ocr?.seiten ?? null };
     // Gleiche Datei schon mit Text (auch von der früheren eingebauten Texterkennung oder einem Paket): übernehmen.
     const vorhanden = neu ? undefined : await this.repo.ocrVonSha(d.sha256, d.id);
-    if (vorhanden && hatText(vorhanden.text))
-      return {
-        stand: 'fertig',
-        text: vorhanden.text,
-        seiten: vorhanden.seiten,
-        info: t('meldungen.texterkennung.uebernommen-gleicher-inhalt', { wert: vorhanden.info ?? '' }).trim(),
-        sprache: vorhanden.sprache ?? null,
-        weitere: vorhanden.weitere ?? null,
-        seitensprachen: vorhanden.seitensprachen ?? null,
-      };
+    // Schlechter Text vom Scanner (#2335) wird nicht weitergereicht, solange ein Paket ihn neu lesen kann.
+    const veraltet = !!paket && textVomScanner(vorhanden);
+    if (vorhanden && hatText(vorhanden.text) && !veraltet) return uebernommen(vorhanden);
     if (d.mime !== 'application/pdf') return wartet;
-    const r = await this.lese(d, signal, fassung);
+    const r = await this.lese(d, signal, fassung, !!paket);
     // Gemischt (Text und gescannte Seiten): wartet auch auf das Paket – es erkennt nur die Seiten ohne Text. „Neu“ ohne
     // Paket ändert nichts: Der Text aus dem PDF gilt.
     const ohne = (r as OcrErgebnis & { ohneText?: number[] }).ohneText ?? [];
     if (r.text && hatText(r.text) && !ohne.length && (!neu || !paket)) return r;
-    return {
-      ...wartet,
-      seiten: r.seiten ?? null,
-      ...(r.text && hatText(r.text)
-        ? { text: r.text, sprache: r.sprache, weitere: r.weitere, seitensprachen: r.seitensprachen, ohneText: ohne }
-        : {}),
-    } as OcrErgebnis;
+    const mitText = r.text && hatText(r.text);
+    const vorab = { text: r.text, sprache: r.sprache, weitere: r.weitere, seitensprachen: r.seitensprachen, ohneText: ohne };
+    return { ...wartet, seiten: r.seiten ?? null, ...(mitText ? vorab : {}) } as OcrErgebnis;
   }
 
   /**

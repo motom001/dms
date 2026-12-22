@@ -86,6 +86,10 @@ function starteSprachenNachlauf(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiederhe
     void nurEiner('sprachen-nachlauf', () => dienst.volltexte.sprachenNachlauf()).catch((e) =>
       log.warn('Erkannte Sprachen des Bestands nicht geprüft', { fehler: (e as Error).message }),
     );
+    // Schlechter Text vom Scanner (#2335): ebenso einmalig, sobald ein Paket für die Texterkennung da ist.
+    void nurEiner('scantext-nachlauf', () => dienst.volltexte.scantextNachlauf()).catch((e) =>
+      log.warn('Text vom Scanner nicht geprüft', { fehler: (e as Error).message }),
+    );
   });
 }
 

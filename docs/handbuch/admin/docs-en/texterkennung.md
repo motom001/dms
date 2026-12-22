@@ -21,6 +21,16 @@ The package **Text recognition** (Tesseract as WebAssembly in the [package runne
 
 Without the package, scans and photos stay without text ("waiting for text recognition – no package installed"); PDFs with text are still searchable.
 
+### Poor scanner text {#scannertext}
+
+Many scanners write their own text into the PDF, and it is often poor: "lhre" instead of "Ihre", words torn apart, rubbish characters from the margin and barcodes. So for scanned pages – one picture across the whole page with text over it – Ablago checks how good this text is. If it is poor, the package Text recognition reads **only these pages** again, and **the better text is kept**. *About this document* then says "scanner text was poor, recognised again" or "recognised again, scanner text was better".
+
+- PDFs made by programs and scans that were read well keep their text.
+- There is nothing to set. Everything happens on your device, without a language model.
+- What is already in **New post** Ablago checks once in the background. Filed documents stay as they are; *Recreate* at a document reads a single one again.
+- German and English texts are judged. In other languages Ablago only notices rubbish characters.
+- Without the package the text stays, and the document says "scanner text is poor".
+
 **How fast?** The package is somewhat slower than the former built-in text recognition because it runs sealed off as WebAssembly: on a computer with 2 cores (amd64) it needed about 31–35 seconds for 10 scanned pages, the built-in one 25–26 seconds there; a single page takes about 4–6 seconds from uploading to text. It recognised just as well. It recognises long documents in sections; the package runner's time limit doesn't apply. More measurements are in the package's README.
 
 ![Workbench → Packages → Text from PDF and text recognition](bilder/werkbank-texterkennung.png)
@@ -169,6 +179,7 @@ The log stores **only identifiers** (folder type, folder, field), the level and 
 If a lot of post stays in **New post** – for example when you scan old files all at once –, this section shows **what holds it up**. Ablago goes through every item in *New post* as if you were filing it right now and records the reasons for each:
 
 - **Document without text:** text recognition is missing or not finished yet.
+- **Poor scanner text:** the text in the PDF has many reading mistakes and no folder type is certain. With the package Text recognition Ablago reads such pages [again itself](#scannertext).
 - **No folder type recognised**, **only likely**, or **two folder types almost equal**.
 - **Matching folder type only in a package:** the letter fits a folder type of a package that is not installed yet (such as *Meter reading* from *House*). For this, Ablago fetches the [catalogue](pakete.md) once when you start – as when you open the catalogue; nothing from your Library leaves the device.
 - **Number recognised, but no folder for it:** the letter contains, say, a contract or policy number, but no folder holds it.

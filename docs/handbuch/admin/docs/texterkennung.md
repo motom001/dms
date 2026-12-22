@@ -21,6 +21,16 @@ Das Paket **Texterkennung** (Tesseract als WebAssembly im [Paket-Läufer](pakete
 
 Ohne Paket bleiben Scans und Fotos ohne Text („wartet auf Texterkennung – kein Paket installiert“); PDFs mit Text sind trotzdem durchsuchbar.
 
+### Schlechter Text vom Scanner { #scannertext }
+
+Viele Scanner schreiben ihren eigenen Text ins PDF, und der ist oft schlecht: „lhre“ statt „Ihre“, zerrissene Wörter, Zeichensalat aus Rand und Strichcode. Ablago prüft deshalb bei gescannten Seiten – ein Bild über die ganze Seite mit Text darüber –, wie gut dieser Text ist. Ist er schlecht, liest das Paket Texterkennung **nur diese Seiten** neu, und **der bessere Text bleibt**. Unter *Über dieses Dokument* steht dann „Text vom Scanner war schlecht, neu erkannt“ oder „neu erkannt, Text vom Scanner war besser“.
+
+- PDFs aus Programmen und gut gelesene Scans behalten ihren Text.
+- Du musst nichts einstellen. Alles geschieht auf deinem Gerät, ohne Sprachmodell.
+- Was schon in **Neue Post** liegt, prüft Ablago einmal im Hintergrund. Einsortierte Dokumente bleiben, wie sie sind; einzelne liest *Neu erzeugen* am Dokument neu.
+- Beurteilt werden deutsche und englische Texte. In anderen Sprachen erkennt Ablago nur Zeichensalat.
+- Ohne das Paket bleibt der Text stehen, und am Dokument steht „Text vom Scanner schlecht“.
+
 **Wie schnell?** Das Paket ist etwas langsamer als die frühere eingebaute Texterkennung, weil es als WebAssembly abgeschottet läuft: Auf einem Rechner mit 2 Kernen (amd64) brauchte es für 10 gescannte Seiten etwa 31–35 Sekunden, die eingebaute dort 25–26 Sekunden; eine einzelne Seite dauert vom Hochladen bis zum Text etwa 4–6 Sekunden. Erkannt hat es dabei genauso gut. Lange Dokumente erkennt es abschnittsweise, die Zeitgrenze des Paket-Läufers greift nicht. Mehr Messwerte stehen im README des Pakets.
 
 ![Werkbank → Pakete → Text aus PDF und Texterkennung](bilder/werkbank-texterkennung.png)
@@ -169,6 +179,7 @@ Das Protokoll speichert **nur Kennungen** (Mappentyp, Mappe, Feld), die Stufe un
 Bleibt viel Post in **Neue Post** liegen – etwa, wenn du alte Akten auf einmal einscannst –, zeigt dieser Abschnitt, **woran es hängt**. Ablago geht jede Post in *Neue Post* durch, als würdest du sie gerade zuordnen, und hält je Post die Gründe fest:
 
 - **Dokument ohne Text:** Die Texterkennung fehlt oder ist noch nicht fertig.
+- **Text vom Scanner schlecht:** Der Text im PDF hat viele Lesefehler, und es ist kein sicherer Mappentyp erkannt. Mit dem Paket Texterkennung liest Ablago solche Seiten [selbst neu](#scannertext).
 - **Kein Mappentyp erkannt**, **nur wahrscheinlich** oder **zwei Mappentypen fast gleich**.
 - **Passender Mappentyp nur in einem Paket:** Der Brief passt zu einem Mappentyp eines Pakets, das noch nicht installiert ist (etwa *Zählerstand* aus *Haus*). Dafür ruft Ablago beim Start einmal den [Katalog](pakete.md) ab – wie beim Öffnen des Katalogs; aus deiner Ablage geht dabei nichts hinaus.
 - **Nummer erkannt, aber keine Mappe dazu:** Im Brief steht z. B. eine Vertrags- oder Versicherungsnummer, aber es gibt keine Mappe, in der sie steht.

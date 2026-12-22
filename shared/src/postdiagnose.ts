@@ -29,6 +29,7 @@ const KATALOG_ERKENNBAR_MAX = 300;
 const GRUENDE = [
   'ohne-dokument',
   'ohne-text',
+  'text-schlecht',
   'paket-passt',
   'kein-typ',
   'bezug-fehlt',
@@ -157,6 +158,8 @@ export interface DiagnoseErgebnis {
 export interface DiagnoseRoh {
   dokumente: number;
   mitText: number;
+  /** Der Scanner hat schlechten Text ins PDF geschrieben, und kein Paket hat ihn neu gelesen (#2335). */
+  textSchlecht?: boolean;
   schwelle: number;
   sicherAb: number;
   typen: Array<{ typ: string; sicherheit: number; ohneBeispiele?: boolean; merkmalFehlt?: boolean }>;
@@ -191,6 +194,7 @@ export function gruendeVon(r: DiagnoseRoh): Grund[] {
   // Ein Typ aus dem Katalog hilft nur, wenn Ablago selbst keinen sicheren hat – oder der Katalog-Typ besser passt.
   const k = r.katalog[0];
   const g = new Set<Grund | false>([
+    !!r.textSchlecht && (!vorn || vorn.sicherheit < r.sicherAb) && 'text-schlecht',
     ...(vorn ? typGruende(r, vorn) : ['kein-typ' as const]),
     !!k && (!vorn || vorn.sicherheit < r.sicherAb || k.sicherheit > vorn.sicherheit) && 'paket-passt',
     r.nummern.some(istBezugsnummer) && !r.direktesZiel && 'bezug-fehlt',
@@ -326,6 +330,7 @@ export function liesDiagnose(v: unknown): DiagnoseErgebnis | null {
 const GRUND_TEXT: Record<Grund, string> = {
   'ohne-dokument': 'Post ohne Dokument',
   'ohne-text': 'Dokument ohne Text (Texterkennung fehlt)',
+  'text-schlecht': 'Text vom Scanner schlecht',
   'paket-passt': 'passender Mappentyp nur in einem nicht installierten Paket',
   'kein-typ': 'kein Mappentyp erkannt',
   'bezug-fehlt': 'Bezugsnummer erkannt, aber keine Mappe dazu',

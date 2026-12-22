@@ -16,6 +16,21 @@ export const TEXTERKENNUNG_PAKET = 'texterkennung';
 
 /** Hinweis bei Text aus der Textebene eines PDFs. */
 export const INFO_TEXTEBENE = t('gemeinsam.volltext.textebene-des-pdfs');
+/** Zusatz am Hinweis (#2335): Der Scanner hat schlechten Text ins PDF geschrieben, ein Paket zum Neulesen fehlt. */
+export const INFO_SCANTEXT = t('gemeinsam.volltext.scantext-schlecht');
+/** … ein Paket hat ihn neu gelesen. */
+export const INFO_SCANTEXT_NEU = t('gemeinsam.volltext.scantext-neu');
+/** … ein Paket hat ihn neu gelesen, der Text vom Scanner war aber besser. */
+export const INFO_SCANTEXT_BLEIBT = t('gemeinsam.volltext.scantext-bleibt');
+
+/** Was mit schlechtem Text vom Scanner geschah (#2335), aus dem Hinweis am Dokument. */
+export function scantextAusInfo(info: string | null | undefined): 'schlecht' | 'neu' | 'bleibt' | null {
+  if (!info) return null;
+  if (info.includes(INFO_SCANTEXT_NEU)) return 'neu';
+  if (info.includes(INFO_SCANTEXT_BLEIBT)) return 'bleibt';
+  return info.includes(INFO_SCANTEXT) ? 'schlecht' : null;
+}
+
 /** So beginnt der Hinweis, solange ein Dokument auf das Paket wartet. */
 export const INFO_WARTET = t('gemeinsam.volltext.wartet-auf-texterkennung');
 

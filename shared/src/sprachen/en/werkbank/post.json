@@ -272,6 +272,7 @@
   "texterkennung.neuepost.loeschen": "Delete result",
   "texterkennung.neuepost.grund.ohne-dokument": "Post without a document",
   "texterkennung.neuepost.grund.ohne-text": "Document without text",
+  "texterkennung.neuepost.grund.text-schlecht": "Poor scanner text",
   "texterkennung.neuepost.grund.paket-passt": "Matching folder type only in a package",
   "texterkennung.neuepost.grund.kein-typ": "No folder type recognised",
   "texterkennung.neuepost.grund.bezug-fehlt": "Number recognised, but no folder for it",

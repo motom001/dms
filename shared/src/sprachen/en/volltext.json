@@ -1,4 +1,7 @@
 {
+  "herkunft.scantext-schlecht": "scanner text is poor – with the package Text recognition Ablago reads it again",
+  "herkunft.scantext-neu": "scanner text was poor, recognised again",
+  "herkunft.scantext-bleibt": "recognised again, scanner text was better",
   "herkunft.pdf": "Text from the PDF",
   "herkunft.paket": "Text recognition by package {paket}",
   "herkunft.paket-ausgelesen": "Full text by package {paket}",
