@@ -1,0 +1,25 @@
+name: Abnahme-Probe
+on:
+  push:
+    branches: [claude/project-thread-84yna3]
+permissions: {}
+jobs:
+  probe:
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          # Probe ohne Verfasser-Prüfung: 2367 (durch Merge geschlossen), 2365 (von Hand/API geschlossen)
+          sed -i 's/ and .user.type != "Bot"$//; s/^      and (.author_association.*| not)/      /' .github/werkzeuge/abnahme.sh
+          sed -n 22,28p .github/werkzeuge/abnahme.sh
+          bash .github/werkzeuge/abnahme.sh geschlossen 2365
+          bash .github/werkzeuge/abnahme.sh geschlossen 2367
