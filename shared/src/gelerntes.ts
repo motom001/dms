@@ -25,7 +25,7 @@ const GELERNTES_MAX = 2000;
 /** So oft in Folge abgelehnt, dann nimmt Ablago das Gelernte zurück. */
 export const VERLERNEN_NACH = 2;
 /** So viel zählt ein gelernter Typ bei „Wohin gehört das?“ (ein starker Beleg); jede Ablehnung halbiert ihn. */
-export const GELERNT_SICHERHEIT = 0.8;
+const GELERNT_SICHERHEIT = 0.8;
 /** Kennwort: höchstens so lang (Zeichen). */
 const KENNWORT_MAX = 40;
 
