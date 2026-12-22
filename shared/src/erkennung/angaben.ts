@@ -18,6 +18,8 @@ export interface Nummernfund extends Fund {
   label: string;
   /** Stelle im Text (#1716, Fundort). */
   i?: number;
+  /** Der Absender nennt seine eigene Nummer (#2338): Mitglied eines Verbands, Steuernummer auf seiner Rechnung. */
+  vomAbsender?: true;
 }
 export interface Briefkopf {
   name?: string;
@@ -292,6 +294,24 @@ function ausVcard(text: string, a: Angaben): boolean {
 /** Nummer zum Vergleichen (#2186): ohne Leerzeichen, Punkte, Bindestriche und Schrägstriche, groß. */
 const nummerKompakt = (w: string) => w.replace(/[\s.\-/]/g, '').toUpperCase();
 
+/** „Mitglied im Berufsverband …“ vor einer Mitgliedsnummer: So stellt sich der Absender vor. */
+const STELLT_SICH_VOR = /(?<![\p{L}])Mitglied\s+(?:im|in|der|des|beim|bei)(?![\p{L}])/iu;
+/** Gemeint ist, wer den Brief bekommt: „Ihre Steuernummer“, „Sie sind Mitglied im …“, „als Mitglied der …“. */
+const MEINT_EMPFAENGER = /(?<![\p{L}])(?:Sie|Ihre?[mnrs]?|du|deine?[mnrs]?|als)(?![\p{L}])/iu;
+/** Rechnungen müssen die Steuernummer des Ausstellers nennen (§ 14 UStG); in Bescheiden steht die des Empfängers. */
+const IST_RECHNUNG = /rechnung|quittung|honorar|invoice/i;
+const IST_BESCHEID = /bescheid/i;
+
+/** Nennt der Absender hier seine eigene Nummer (#2338)? Sie verweist auf keine Mappe des Empfängers. */
+function nummerVomAbsender(label: string, text: string, i: number): boolean {
+  const absatz = text
+    .slice(Math.max(0, i - 200), i)
+    .split(/\n\s*\n/)
+    .pop()!;
+  if (label === 'Steuernummer') return !MEINT_EMPFAENGER.test(absatz.slice(-40)) && IST_RECHNUNG.test(text) && !IST_BESCHEID.test(text);
+  return label === 'Mitgliedsnummer' && STELLT_SICH_VOR.test(absatz) && !MEINT_EMPFAENGER.test(absatz);
+}
+
 /**
  * Alle Angaben, die die Muster in einem Text finden. Reine Funktion, keine Rechenzeit der Rede wert. `keineDaten`
  * (#1890): Daten, die nie das Datum des Schreibens sind – Geburtstage angelegter Personen.
@@ -380,6 +400,7 @@ export function findeAngaben(roh: string, opt: { keineDaten?: ReadonlySet<string
         sicherheit: verlesen ? 'mittel' : 'hoch',
         fundstelle: ausschnitt(text, m.index!, m[0].length),
         i: m.index!,
+        ...(nummerVomAbsender(label, glatt, m.index!) ? { vomAbsender: true as const } : {}),
       });
   }
   // Tabellenkopf (#1895): „Rechnungsnummer   Rechnungsdatum“ und die Nummer in der Zeile darunter, in derselben Spalte.
@@ -464,10 +485,13 @@ const DATUM_DES_SCHREIBENS =
   /(?:(?<![\p{L}])(?:Datum|Date)|Rechnungsdatum|Briefdatum|Belegdatum|Ausstellungsdatum|Bescheiddatum|(?:Rechnung|Schreiben|Brief|Bescheid|Mahnung|Gutschrift|Beitragsrechnung|Zahlungserinnerung)\s+vom)\s*[:.]?\s*$/iu;
 /**
  * Wörter direkt vor einem Datum, das nie das Datum des Schreibens ist (#1890): Geburtsdatum („geb.“, „Geburtsdatum:“,
- * „Geb.-Datum“) und Termine einer Behandlung oder Leistung („an folgenden Terminen:“, „Behandlungstage:“).
+ * „Geb.-Datum“, #2338 auch „geb“ ohne Punkt und englisch „born“, „date of birth“, „DOB“) und Termine einer Behandlung
+ * oder Leistung („an folgenden Terminen:“, „Behandlungstage:“).
  */
 const NIE_DATUM_DES_SCHREIBENS =
-  /(?:(?<![\p{L}])geb(?:oren|\.|urtsdatum|urtstag|\.?-?\s?datum|\.?\s?am)|Termin(?:e|en)?|Behandlungs(?:tage?|termine?|datum)|Leistungsdatum|Leistungstage?)\s*[:.]?\s*(?:am\s*)?$/iu;
+  /(?:(?<![\p{L}])(?:geb(?:oren|\.|urtsdatum|urtstag|\.?-?\s?datum|\.?\s?am)?|born(?:\s+on)?|date\s+of\s+birth|birth\s?date|birthday|d\.?o\.?b\.?)|Termin(?:e|en)?|Behandlungs(?:tage?|termine?|datum)|Leistungsdatum|Leistungstage?)\s*[:.]?\s*(?:am\s*)?$/iu;
+/** Geburtsdatum mit Worten dazwischen (#2338): „geboren in Musterstadt am“, „Geburtsdatum des Kindes:“, „born in Sampletown on“. */
+const GEBURT_IN_DER_ZEILE = /(?<![\p{L}])(?:geboren|Geburtsdatum|Geburtstag|born|date\s+of\s+birth)(?![\p{L}])[^\d\n]{0,30}$/iu;
 /** So viele Jahre vor dem jüngsten Datum im Text ist ein Datum ohne Beschriftung nie das des Schreibens (#2186). */
 const ALTER_JAHRE = 10;
 /** Ein Datum, dem direkt ein anderes Datum mit Komma, „;“ oder „und“ vorausgeht, steht in einer Aufzählung (#1890). */
@@ -535,7 +559,7 @@ export function nummernGeglaettet(text: string): string {
  */
 function nieBriefdatum(iso: string, vorher: string, nie: ReadonlySet<string> | undefined, zuAlt: string): boolean {
   if (nie?.has(iso) || NIE_DATUM_DES_SCHREIBENS.test(vorher)) return true;
-  return iso < zuAlt && !DATUM_DES_SCHREIBENS.test(vorher);
+  return (iso < zuAlt || GEBURT_IN_DER_ZEILE.test(vorher)) && !DATUM_DES_SCHREIBENS.test(vorher);
 }
 
 /**

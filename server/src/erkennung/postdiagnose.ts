@@ -12,7 +12,7 @@
  */
 import type { Auftrag, Fortschritt } from '../../../shared/src/auftrag';
 import { ohneErkennung } from '../../../shared/src/anlagen';
-import { fuellfelder, typAusText } from '../../../shared/src/erkennung';
+import { angabenOhneBeiblaetter, fuellfelder, typAusText } from '../../../shared/src/erkennung';
 import type { Klassifizierung as Klass } from '../../../shared/src/klassifizierung';
 import { erkennbarImText, erkennbarSicherheit } from '../../../shared/src/klassifizierung';
 import { staerksterWeg } from '../../../shared/src/korrekturen';
@@ -53,6 +53,8 @@ export interface DiagnoseRechner {
   klassifiziere(eingabe: unknown, z?: Zugriff, opt?: KlassOptionen): Promise<Klass & { bezuege: Record<string, MappenBezug> }>;
   fuerTyp(typId: string, eingabe: unknown, z?: Zugriff, zusatz?: { eingebaut?: boolean }): Promise<TypVorschlaege>;
   schwelle(): Promise<number>;
+  /** Geburtstage angelegter Personen (ISO) – nie das Datum eines Schreibens (#1890). */
+  geburtstage(): Promise<ReadonlySet<string>>;
 }
 
 /** Für die Werkbank: das Ergebnis mit Titeln der Post, die die Person lesen darf. */
@@ -96,12 +98,10 @@ export function katalogTreffer(text: string, typen: readonly KatalogTyp[], schwe
   return aus.sort((a, b) => b.sicherheit - a.sicherheit);
 }
 
-/** Was die Diagnose aus der gespeicherten Erkennung der Post liest: Jahr, Absender, Nummernarten, direkt gefundene Mappe. */
+/** Was die Diagnose aus der gespeicherten Erkennung der Post liest: Absender, direkt gefundene Mappe. */
 function ausErkennung(pe: PostErkennung | undefined) {
   return {
-    jahr: jahrVon(pe?.angaben?.datum?.wert),
     absender: absenderVon(pe),
-    nummern: (pe?.angaben?.nummern ?? []).map((n) => n.label),
     direktesZiel: !!pe?.ziele?.some((x) => x.direkt),
   };
 }
@@ -193,7 +193,7 @@ export class PostDiagnose {
   ): Promise<DiagnoseErgebnis> {
     const start = Date.now();
     const liste = await this.bestand(o.z);
-    const schwelle = await this.rechner.schwelle();
+    const [schwelle, geburtstage] = await Promise.all([this.rechner.schwelle(), this.rechner.geburtstage()]);
     log.info('Neue Post – Diagnose gestartet', { von: o.von.email, post: liste.length, katalog: o.katalog?.length ?? null });
     const faelle: DiagnoseFall[] = [];
     let abgebrochen = false;
@@ -206,7 +206,7 @@ export class PostDiagnose {
       const post = liste[i];
       const rahmen = { jahr: null, kanal: auswahlText(post.werte.kanal) || null };
       faelle.push(
-        await this.pruefe(post, schwelle, o).catch((x: Error) => {
+        await this.pruefe(post, schwelle, { ...o, geburtstage }).catch((x: Error) => {
           log.warn('Neue Post – Diagnose: Post nicht geprüft', { grund: x.message.slice(0, 200) });
           return fehlerFall(post.id, rahmen);
         }),
@@ -255,7 +255,11 @@ export class PostDiagnose {
   }
 
   /** Eine Post prüfen – nur lesen. */
-  private async pruefe(post: Mappe, schwelle: number, o: { z?: Zugriff; katalog: KatalogTyp[] | null }): Promise<DiagnoseFall> {
+  private async pruefe(
+    post: Mappe,
+    schwelle: number,
+    o: { z?: Zugriff; katalog: KatalogTyp[] | null; geburtstage: ReadonlySet<string> },
+  ): Promise<DiagnoseFall> {
     const repo = this.repo();
     const doks = (await repo.listeDokumente(post.id)).filter((x) => !ohneErkennung(x));
     const texte: Array<{ id: string; text: string }> = [];
@@ -263,9 +267,16 @@ export class PostDiagnose {
       const text = (await repo.volltext(x.id))?.trim();
       if (text) texte.push({ id: x.id, text });
     }
-    // Gespeicherte Erkennung der Post (#336): Absender, Datum, Nummern, direkt gefundene Mappen – nur lesen, nie neu rechnen.
+    const text = texte
+      .map((x) => x.text)
+      .join('\n\n')
+      .slice(0, TEXT_MAX);
+    // Datum und Nummern frisch aus dem Text (#2338): Die gespeicherte Erkennung kann älter sein als die Mappe einer Person,
+    // deren Geburtstag dann als Briefdatum gilt. Eigene Nummern des Absenders verweisen auf keine Mappe.
+    const angaben = angabenOhneBeiblaetter(text, { keineDaten: o.geburtstage });
+    // Gespeicherte Erkennung der Post (#336): Absender, direkt gefundene Mappen – nur lesen, nie neu rechnen.
     const pe = ausErkennung((await repo.erkennungLies(post.id))?.ergebnis as PostErkennung | undefined);
-    const rahmen = { jahr: pe.jahr, kanal: auswahlText(post.werte.kanal) || null };
+    const rahmen = { jahr: jahrVon(angaben.datum?.wert), kanal: auswahlText(post.werte.kanal) || null };
     const leer = {
       dokumente: doks.length,
       mitText: texte.length,
@@ -284,17 +295,13 @@ export class PostDiagnose {
     const k = await this.rechner.klassifiziere({ dokumente: ids }, o.z, { ohneNetz: true });
     const vorn = k.typen[0] && k.typen[0].sicherheit >= schwelle ? k.typen[0] : null;
     const felder = vorn ? await this.felder(vorn.typId, ids, o.z) : { pflichtFehlt: 0, felderUnsicher: 0 };
-    const text = texte
-      .map((x) => x.text)
-      .join('\n\n')
-      .slice(0, TEXT_MAX);
     return fallAus(
       post.id,
       {
         ...leer,
         typen: typenVon(k),
         katalog: katalogTreffer(text, o.katalog ?? [], schwelle),
-        nummern: pe.nummern,
+        nummern: angaben.nummern.filter((n) => !n.vomAbsender).map((n) => n.label),
         direktesZiel: pe.direktesZiel,
         ...felder,
       },

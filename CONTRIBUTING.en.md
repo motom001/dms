@@ -16,7 +16,7 @@ Every issue carries GitHub's **status** (the field at the top of the issue, #211
 | Status | Meaning | Set by |
 |---|---|---|
 | Draft | an idea that still needs refinement; every new issue starts here | GitHub on creation, whoever refines it |
-| Backlog | refined and approved, nobody on it yet | collaborators of the repository |
+| Backlog | worked out and ready to build, nobody on it yet | collaborators of the repository |
 | Todo | someone has taken it and is planning | whoever takes it |
 | In progress | being built | whoever opens the draft pull request with `Closes #…` (GitHub does not always do it) |
 | In review | done, waiting for CI or review | whoever marks the pull request ready for review |
@@ -24,7 +24,7 @@ Every issue carries GitHub's **status** (the field at the top of the issue, #211
 
 So every pull request is opened **as a draft first**, with `Closes #…` in its description. Drafts get the fast checks only. If a linked issue is still in *Draft*, the check "Issue status" puts the pull request back to draft and says why, so no heavy checks run for something that is not yet clear.
 
-When the maintainer says in a conversation or comment that an issue can be built, whoever builds it moves it to *Backlog* themselves.
+Once an issue is worked out (it says what will be built and how to tell that it works), a collaborator moves it to *Backlog* themselves; no separate approval per issue is needed. What still needs a decision by the maintainer, or what they have put off, stays in *Draft*. Issues and suggestions from outside are looked at by a collaborator first.
 
 Through the API (for tools and agents): `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -f status="Todo"`. The names come from `gh api repos/<owner>/<repo>/planning-statuses` (Draft, Backlog, Todo, In progress, In review). Read the status with `gh api repos/<owner>/<repo>/issues/<n> --jq .status`.
 

@@ -901,3 +901,40 @@ describe('„Zum Nachsehen“ (#1568) und „Nichts von sich aus“ (#1567)', ()
     assert.equal((await d.mappen.holeMappe(strom.id)).mappe.werte.vertragsnummer, 'SV-1');
   });
 });
+
+describe('Geburtsdatum und eigene Nummern des Absenders (#2338)', () => {
+  const datum = (t: string) => findeAngaben(t).datum?.wert ?? null;
+  it('ein Geburtsdatum ist nie das Datum des Schreibens – deutsch und englisch, auch ohne ein anderes Datum', () => {
+    for (const z of [
+      'Lena Muster, geb. 14.03.1987',
+      'Lena Muster geb 14.03.1987',
+      'geboren am 14.03.1987',
+      'geboren in Musterstadt am 14.03.1987',
+      'Geburtsdatum des Kindes: 14.03.2017',
+      'Geburtsdatum\n14.03.1987',
+      'Lena Muster, born 1987-03-14',
+      'born in Sampletown on 14.03.1987',
+      'Date of birth: 14.03.1987',
+      'DOB 1987-03-14',
+    ])
+      assert.equal(datum(`Praxis Beispiel\n${z}\nBericht`), null, z);
+  });
+  it('das Datum daneben zählt weiter', () => {
+    assert.equal(datum('Lena Beispiel geb. Muster\nRechnung vom 05.01.2026'), '2026-01-05');
+    assert.equal(datum('Patientin geboren 14.03.1987, Rechnung vom 05.01.2026'), '2026-01-05');
+    assert.equal(datum('Musterstadt, 05.01.2026\nJonas, geboren am 02.01.2026'), '2026-01-05');
+  });
+  it('eigene Nummer des Absenders: Mitglied in einem Verband, Steuernummer auf der Rechnung – nie die des Empfängers', () => {
+    const eigen = (t: string) => findeAngaben(t).nummern.map((n) => !!n.vomAbsender);
+    assert.deepEqual(eigen('Mitglied im Berufsverband Beispiel e. V.\n(Mitgliedsnr.123456789)'), [true]);
+    assert.deepEqual(eigen('Rechnung\nGesamt 10,00 €\nSteuernummer: 202/123/45678'), [true]);
+    for (const t of [
+      'Ihre Mitgliedsnummer: 4711-08',
+      'Mitgliedsnummer: 4711-08',
+      'Als Mitglied im Verein Beispiel (Mitgliedsnummer 4711-08) zahlen Sie weniger.',
+      'Finanzamt Musterstadt\nEinkommensteuerbescheid\nSteuernummer: 202/123/45678',
+      'Rechnung der Kanzlei\nIhre Steuernummer: 202/123/45678',
+    ])
+      assert.deepEqual(eigen(t), [false], t);
+  });
+});

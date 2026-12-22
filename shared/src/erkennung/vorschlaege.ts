@@ -658,7 +658,10 @@ function vorschlagNummer(f: Feld, l: VorschlagLauf) {
       .replace(/(nummer|nr)$/, '');
   // Fundort (#1716): von mehreren beschrifteten Stellen die am bevorzugten Ort – bei gleichem Ort die erste.
   const rang = ortRang(f, 'nummer', l);
+  // Die Mitgliedsnummer des Absenders in seinem Verband (#2338) gehört in kein Feld – auch nicht über das Wort davor.
+  const fremd = new Set(l.a.nummern.filter((x) => x.vomAbsender && x.label === 'Mitgliedsnummer').map((x) => x.wert));
   const beschriftet = l.a.nummern
+    .filter((x) => !fremd.has(x.wert))
     .filter((x) => {
       const s = stamm(x.label);
       return !!s && (s === stamm(f.label) || s === stamm(f.key));
@@ -676,7 +679,7 @@ function vorschlagNummer(f: Feld, l: VorschlagLauf) {
     // „Nummer“, hinter dem Namen des Typs (#1693: „Kontoauszug 1/2021“).
     nummerHinterWort(l.text, nummernWoerter(f, l.gruppen)) ??
     (nummernWoerter(f).length || !l.typName ? null : nummerHinterWort(l.text, nummernWoerter({ key: '', label: l.typName }, l.gruppen)));
-  if (n) l.setze(f, f.typ === 'zahl' ? Number(n.wert.replace(/\D/g, '')) || '' : n.wert, n);
+  if (n && !fremd.has(n.wert)) l.setze(f, f.typ === 'zahl' ? Number(n.wert.replace(/\D/g, '')) || '' : n.wert, n);
 }
 
 /** Ganzes Wort im Text, Groß- und Kleinschreibung egal (Auswahl, #728). */

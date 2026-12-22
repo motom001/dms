@@ -18,6 +18,11 @@ import { briefartAus, fruehereZiele } from './klassifizierung-wege';
 import { WERBUNG_AB, werbungImText } from '../../../shared/src/klassifizierung';
 import { werbungAusPaketen } from '../../../shared/src/regionspaket';
 
+/** So viele Jahre vor der Ankunft der Post ist ein gespeichertes Datum auffällig (#2338) – wie bei Daten im Text (#2186). */
+const AUFFAELLIG_JAHRE = 10;
+const datumWeitZurueck = (datum: string | undefined, ankunft: string) =>
+  !!datum && Number(ankunft.slice(0, 4)) - Number(datum.slice(0, 4)) >= AUFFAELLIG_JAHRE;
+
 export abstract class ErkennungPost extends ErkennungAbgleich {
   /** Der beste Treffer als Absender für das Gedächtnis (#2013); sicher nur der einzige mit starkem Merkmal. */
   private briefabsender(treffer: Treffer[]): Briefabsender | null {
@@ -126,7 +131,7 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
       angaben: {
         datum: angaben.datum,
         betrag: angaben.betrag,
-        nummern: angaben.nummern.slice(0, 10),
+        nummern: angaben.nummern.filter((n) => !n.vomAbsender).slice(0, 10),
         ...(angaben.gutschrift ? { gutschrift: angaben.gutschrift } : {}),
       },
       // Eigene Post: kein „neuen Absender anlegen“ mit den eigenen Angaben.
@@ -148,9 +153,18 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
     return ergebnis;
   }
 
-  /** Gespeichertes Ergebnis; fehlt es (ältere Post, E-Mail ohne Anhang), wird es jetzt einmal gerechnet. */
+  /**
+   * Gespeichertes Ergebnis; fehlt es (ältere Post, E-Mail ohne Anhang), wird es jetzt einmal gerechnet. Liegt das Datum
+   * weit vor der Ankunft der Post, liest Ablago es noch einmal aus dem Text (#2338): Das gespeicherte kann ein Geburtstag
+   * sein, der erst später in einer Mappe stand.
+   */
   async ergebnis(postId: string): Promise<PostErkennung | null> {
-    const da = await this.repo().erkennungLies(postId);
-    return da ? (da.ergebnis as PostErkennung) : this.fuerPost(postId);
+    const da = (await this.repo().erkennungLies(postId))?.ergebnis as PostErkennung | undefined;
+    if (!da) return this.fuerPost(postId);
+    const post = datumWeitZurueck(da.angaben?.datum?.wert, new Date().toISOString()) ? await this.repo().holeMappe(postId) : undefined;
+    if (!post || !datumWeitZurueck(da.angaben.datum?.wert, post.erstellt)) return da;
+    const { text } = await this.postText(post);
+    const { datum } = angabenOhneBeiblaetter(text, { keineDaten: (await this.eigeneLage()).geburtstage });
+    return { ...da, angaben: { ...da.angaben, datum } };
   }
 }
