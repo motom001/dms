@@ -1,0 +1,42 @@
+# Begrüßung bei Meldungen von außen (#2370): Wer von außen das erste Issue anlegt, bekommt automatisch einen Dank mit dem
+# weiteren Ablauf. Fehlen bei einem Fehler Ablago-Version, Installationsart oder die Angabe, womit Ablago benutzt wird,
+# fragt die Antwort danach – auch bei späteren Meldungen. Texte und Regeln: .github/werkzeuge/begruessung.mjs.
+#
+# Titel und Text des Issues sind fremde Eingaben. Dieser Workflow reicht nur die Nummer weiter; das Werkzeug liest das
+# Issue über die GitHub-API, führt nichts daraus aus und übernimmt nichts daraus in die Antwort.
+name: Begrüßung
+
+on:
+  issues:
+    types: [opened]
+
+# Grundsätzlich keine Rechte (#221); der Job bekommt nur, was er braucht.
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  begruessen:
+    name: Danken und nachfragen
+    if: >-
+      github.event.issue.user.type != 'Bot' &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    # Zeitgrenze (#1369): ein paar Aufrufe der GitHub-API.
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/werkzeuge
+          persist-credentials: false
+      - name: Antwort schreiben
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMMER: ${{ github.event.issue.number }}
+        run: node .github/werkzeuge/begruessung.mjs "$NUMMER"

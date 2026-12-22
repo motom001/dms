@@ -1,0 +1,99 @@
+# Fehler melden. Das Feld „Sprache · Language“ und die Angaben liest .github/werkzeuge/begruessung.mjs (#2370):
+# Beschriftung dieses Felds und seine beiden Antworten nur zusammen mit dem Werkzeug ändern. Ids nie umbenennen.
+name: Fehler · Bug
+description: Etwas funktioniert nicht wie erwartet · Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du dir die Zeit nimmst. Je genauer du beschreibst, was passiert, desto schneller finden wir den Fehler.
+
+        > **Dieser Beitrag ist öffentlich sichtbar.** Bitte **keine Namen, Adressen oder echten Unterlagen** zeigen, auch nicht auf Bildschirmfotos.
+
+        ---
+
+        **English:** Thank you for taking the time. The more precisely you describe what happens, the faster we find the bug.
+
+        > **This post is publicly visible.** Please **do not show names, addresses or real documents**, not in screenshots either.
+  - type: dropdown
+    id: sprache
+    attributes:
+      label: Sprache · Language
+      description: In dieser Sprache antworten wir dir. · We will reply in this language.
+      options:
+        - Deutsch
+        - English
+    validations:
+      required: true
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was passiert? · What happens?
+      description: Was wolltest du tun, was hast du erwartet, und was passiert stattdessen? Eine Meldung oder ein Bildschirmfoto hilft. · What did you want to do, what did you expect, and what happens instead? A message or screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ablago-Version · Ablago version
+      description: Steht in Ablago im Menü unter deinem Namen bei „Über Ablago“. · Shown in Ablago in the menu under your name, at “About Ablago”.
+      placeholder: z. B. · e.g. 0.356.1
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Wie hast du Ablago installiert? · How did you install Ablago?
+      options:
+        - TrueNAS-Katalog · TrueNAS catalogue
+        - TrueNAS Custom App
+        - Docker Compose (Synology, UGREEN, QNAP, Unraid, Raspberry Pi …)
+        - dms-komplett
+        - Umbrel, ZimaOS, CasaOS
+        - Programm für Windows · Windows program
+        - Linux-Paket · Linux package
+        - Anders oder weiß ich nicht · Other or I don't know
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Womit benutzt du Ablago? · What do you use Ablago with?
+      description: Dort, wo der Fehler auftritt. · Where the bug occurs.
+      placeholder: z. B. Firefox am Rechner, Safari auf dem iPhone · e.g. Firefox on a computer, Safari on an iPhone
+    validations:
+      required: true
+  - type: textarea
+    id: uebersicht
+    attributes:
+      label: Übersicht deines Systems · Overview of your system
+      description: "Werkbank → Systemzustand → Version und Updates → „Übersicht für GitHub kopieren“, dann hier einfügen. · Workbench → System health → Version and updates → “Copy overview for GitHub”, then paste it here."
+    validations:
+      required: false
+  - type: textarea
+    id: protokoll
+    attributes:
+      label: Protokoll · Log
+      description: Nur wenn du eines hast. · Only if you have one.
+      render: text
+    validations:
+      required: false
+  - type: dropdown
+    id: zielgruppe
+    attributes:
+      label: Für wen? · Who is it for?
+      description: "Optional, mehrere möglich. Die Personas · Optional, more than one possible. The personas (German): https://help.ablago.app/personas/"
+      multiple: true
+      options:
+        - Einsteiger-Familie · Beginner family
+        - Familienmitglied · Family member
+        - Haushalts-Admin · Household admin
+        - Für die Eltern sorgen · Caring for parents
+        - Vermieter · Landlord
+        - Selbständige · Self-employed
+        - Kleinbetrieb · Small business
+        - Mittelstand · Mid-sized company
+        - Großunternehmen · Large enterprise
+    validations:
+      required: false
