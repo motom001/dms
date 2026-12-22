@@ -1,14 +1,16 @@
 /**
  * Nimmt die Videos auf (#2028) – einmal pro Woche im Workflow „Videos“, alle zusammen auf einem frischen Ablago.
  *
- *   ABLAGO_URL=http://localhost:3000 ABLAGO_EINGANG=<Eingangsordner> ABLAGO_POST=<pdf> node aufnehmen.mjs <zielordner> [id …]
+ *   ABLAGO_URL=http://localhost:3000 ABLAGO_EINGANG=<Eingangsordner> ABLAGO_DEMODATEN=<Ordner> node aufnehmen.mjs <zielordner> [id …]
  *
  * ABLAGO_SPRACHE=en nimmt die englische Fassung auf: Der Browser spricht Englisch, die Einrichtung wählt Englisch, die
  * Schrittbalken kommen aus videos.json (en). Dafür braucht es ein eigenes, frisches Ablago.
  *
  * Erwartet ein Ablago mit angebundener, leerer Datenbank (ABLAGO_DATABASE_URL), das noch nicht eingerichtet ist:
- * Das erste Video geht den Einrichtungsassistenten durch. ABLAGO_POST ist ein Beispielschreiben (erfundene Daten),
- * das vor dem Video „Neue Post ablegen“ in den Eingangsordner kommt.
+ * Das erste Video geht den Einrichtungsassistenten durch. ABLAGO_DEMODATEN ist die entpackte ZIP „markus-m3-auto“ aus den
+ * Demo-Daten (Releases von motom001/dms-grundlagen, alles erfunden). Daraus kommen nach „Paket installieren“ das Auto mit
+ * seinen Rechnungen, der Versicherung und den HU-Berichten in die Ablage und vor „Neue Post ablegen“ eine
+ * Werkstattrechnung in den Eingangsordner. Pakete bringen selbst keine Beispiel-Mappen mehr mit (dms-registry#328).
  * Ergebnis je Video: <zielordner>/roh/<id>.webm und <id>.json (Startzeit jedes Schritts in Sekunden).
  * Danach kürzt nachbearbeiten.py Wartezeiten heraus und macht MP4 und Vorschaubild.
  * Mit ids nimmt es nur diese auf; die vorigen laufen trotzdem (ohne Aufnahme), weil jedes auf dem vorigen aufbaut.
@@ -19,9 +21,12 @@
  * auf der Anmeldeseite), alle mit demselben Passwort. Videos mit Benutzerwechsel melden sich im Bild ab und an; danach
  * meldet dieses Skript Lena für das nächste Video wieder an.
  */
-import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parse, stringify } from 'yaml';
 import { request } from '../../../web/rauchtest/playwright.mjs';
 import { BREITE, HOEHE, starte } from './hilfe.mjs';
 import { filme, nachher, vorher } from './filme.mjs';
@@ -35,7 +40,11 @@ const NUR = process.argv.slice(3);
 const AB = process.env.ABLAGO_AB ?? '';
 const BIS = process.env.ABLAGO_BIS ?? '';
 const EINGANG = process.env.ABLAGO_EINGANG;
-const POST = process.env.ABLAGO_POST;
+const DEMODATEN = process.env.ABLAGO_DEMODATEN;
+const LEBENSLAUF = 'markus/m3-auto';
+// Diese Rechnung kommt als neue Post; ihre Mappe entsteht erst im Video und fehlt darum in den geladenen Demo-Daten.
+const POST = '10-inspektion-2024.pdf';
+const POST_MAPPE = 're_m3_10';
 const POST_NAME = 'werkstatt-rechnung';
 const SPRACHE = process.env.ABLAGO_SPRACHE === 'en' ? 'en' : 'de';
 // Videos, deren Abläufe in filme.mjs schon englische Namen kennen (t(de, en)). Die übrigen zeigt die englische Seite
@@ -85,9 +94,11 @@ async function anmelden(name) {
 /** Was vor und nach einem Video über die API vorbereitet wird (vorher/nachher in filme.mjs). */
 const werkzeug = {
   /** Anfrage als `name` (z. B. 'Tom'); gibt das JSON der Antwort zurück. */
-  async api(name, methode, pfad, data) {
+  async api(name, methode, pfad, data, verwalten = false) {
     const r = await anmelden(name);
     try {
+      // Die Werkbank braucht den Verwaltungsmodus (#819); direkt nach der Anmeldung ohne erneute Abfrage.
+      if (verwalten) await r.post('/api/konto/verwaltung', { data: {} });
       const a = await r.fetch(pfad, { method: methode, ...(data === undefined ? {} : { data }) });
       if (!a.ok()) throw new Error(`${methode} ${pfad} als ${name}: ${a.status()} ${(await a.text()).slice(0, 200)}`);
       return a.status() === 204 ? null : await a.json().catch(() => null);
@@ -95,6 +106,8 @@ const werkzeug = {
       await r.dispose();
     }
   },
+  /** Anfrage als Lena an die Werkbank. */
+  verwalte: (methode, pfad, data) => werkzeug.api('Lena', methode, pfad, data, true),
   /** Id eines Benutzers nach seinem Namen. */
   async benutzer(name) {
     const k = (await kontenDerAnmeldung()).find((x) => x.name === name);
@@ -106,6 +119,43 @@ const werkzeug = {
     const m = (await werkzeug.api(als, 'GET', '/api/mappen')).find((x) => titel.test(x.titel));
     if (!m) throw new Error(`Keine Mappe passt zu ${titel}`);
     return m.id;
+  },
+  /** Pfad eines Dokuments aus den Demo-Daten. */
+  dokument(name) {
+    if (!DEMODATEN) throw new Error('ABLAGO_DEMODATEN fehlt (Ordner mit der entpackten ZIP „markus-m3-auto“)');
+    return join(DEMODATEN, 'ausgabe', LEBENSLAUF, name);
+  },
+  /** Lädt ein Dokument aus den Demo-Daten in eine Mappe hoch. */
+  async hochladen(titel, name) {
+    const id = await werkzeug.mappe(titel);
+    const daten = await readFile(werkzeug.dokument(name));
+    await werkzeug.api(
+      'Lena',
+      'POST',
+      `/api/mappen/${id}/dokumente?register=dokumente&name=${encodeURIComponent(name)}&typ=application/pdf`,
+      daten,
+    );
+  },
+  /**
+   * Lädt die Mappen zum Auto aus den Demo-Daten, wie „Demo-Daten“ in der Werkbank mit einer eigenen Datei. Ohne die
+   * Dokumente: Sie lägen sonst alle in „Neue Post“, die in den Videos leer beginnt.
+   */
+  async demodaten() {
+    werkzeug.dokument('');
+    const lauf = parse(await readFile(join(DEMODATEN, LEBENSLAUF, 'lebenslauf.yaml'), 'utf8'));
+    lauf.mappen = lauf.mappen.filter((m) => m.schluessel !== POST_MAPPE);
+    const ordner = await mkdtemp(join(tmpdir(), 'demodaten-'));
+    await mkdir(join(ordner, LEBENSLAUF), { recursive: true });
+    await writeFile(join(ordner, LEBENSLAUF, 'lebenslauf.yaml'), stringify(lauf));
+    execFileSync('zip', ['-q', '-X', '-r', 'satz.zip', LEBENSLAUF], { cwd: ordner });
+    const zip = await readFile(join(ordner, 'satz.zip'));
+    await rm(ordner, { recursive: true, force: true });
+    const pfad = '/api/werkbank/demodaten/datei';
+    // Erst der Plan (welche Pakete noch fehlen), dann laden und den Plan damit bestätigen.
+    const { plan } = await werkzeug.verwalte('POST', pfad, zip);
+    const { ergebnis } = await werkzeug.verwalte('POST', `${pfad}?rechteStand=${encodeURIComponent(plan.rechteStand ?? '')}`, zip);
+    console.log(`Demo-Daten: ${ergebnis.mappen} Mappen${ergebnis.pakete.length ? `, dazu die Pakete ${ergebnis.pakete.join(', ')}` : ''}`);
+    for (const x of ergebnis.hinweise) console.log(`  ${x}`);
   },
   /** Setzt das Passwort über einen Einladungslink (…/passwort/<schlüssel>) und markiert die Rundgänge als gesehen. */
   async einladungAnnehmen(link) {
@@ -129,9 +179,9 @@ const werkzeug = {
 
 /** Legt das Beispielschreiben in den Eingangsordner und wartet, bis Ablago es übernommen hat (Datei ist weg). */
 async function postEinwerfen() {
-  if (!EINGANG || !POST) throw new Error('ABLAGO_EINGANG und ABLAGO_POST fehlen');
+  if (!EINGANG) throw new Error('ABLAGO_EINGANG fehlt');
   const datei = join(EINGANG, `${POST_NAME}.pdf`);
-  await copyFile(POST, datei);
+  await copyFile(werkzeug.dokument(POST), datei);
   for (let i = 0; i < 90; i++) {
     await new Promise((f) => setTimeout(f, 2000));
     if (!existsSync(datei)) break;
