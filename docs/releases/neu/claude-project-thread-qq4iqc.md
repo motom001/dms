@@ -9,6 +9,7 @@ art: minor
 
 - **Als eigene Gruppe übernehmen** (#2314): Ablago schaltet die Gruppe des Pakets dabei ab, damit nur deine gilt.
 - **Fortschritt beim Laden der Vorschau** (#2311): „Alle aktualisieren“ zeigt, wie viele Pakete schon geprüft sind, je Paket zum Aufklappen.
+- **Gleicher Kopf und Fuß auf allen Seiten** (motom001/dms-website#30): Die Videoseite sieht jetzt aus wie Webseite, Hilfe und Katalog und verweist auf Impressum und Datenschutz.
 
 ## Behoben
 

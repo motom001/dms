@@ -1,0 +1,67 @@
+/* Gemeinsamer Kopf und Fuß aller Ablago-Seiten: Webseite, Hilfe, Videos und Katalog.
+   Quelle: motom001/dms-website, rahmen.css und werkzeuge/rahmen.py. In den anderen Repositories liegt eine Kopie, die
+   das Werkzeug schreibt; bitte nur hier ändern. Eigene Vorsilbe „ar-“, eigene Farben und Größen in px, damit sich
+   der Rahmen auf jeder Seite gleich zeigt, egal was sie sonst lädt. */
+.ar-kopf,.ar-fuss{
+  --ar-blau:#1F4E79; --ar-akzent:#E8A33D; --ar-grund:#F5F7FA; --ar-linie:#D9E1EA;
+  --ar-text:#1A2433; --ar-leise:#4A5668; --ar-kachel:#1F4E79;
+  box-sizing:border-box;width:100%;margin:0;background:var(--ar-grund);color:var(--ar-leise);
+  font:400 16px/1.55 'Source Sans 3','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;letter-spacing:normal;text-align:left}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.ar-kopf,.ar-fuss){
+  --ar-blau:#8DB8E0; --ar-akzent:#F0B254; --ar-grund:#0F151D; --ar-linie:#2A3644;
+  --ar-text:#E6ECF3; --ar-leise:#A7B3C2; --ar-kachel:#2A6496}}
+/* Die Hilfe (Material for MkDocs) schaltet hell und dunkel selbst um; ihre Wahl gilt dort auch für den Rahmen. */
+:root [data-md-color-scheme="default"] :is(.ar-kopf,.ar-fuss),:root[data-theme="light"] :is(.ar-kopf,.ar-fuss){
+  --ar-blau:#1F4E79; --ar-akzent:#E8A33D; --ar-grund:#F5F7FA; --ar-linie:#D9E1EA;
+  --ar-text:#1A2433; --ar-leise:#4A5668; --ar-kachel:#1F4E79}
+:root:root [data-md-color-scheme="slate"] :is(.ar-kopf,.ar-fuss),:root[data-theme="dark"] :is(.ar-kopf,.ar-fuss){
+  --ar-blau:#8DB8E0; --ar-akzent:#F0B254; --ar-grund:#0F151D; --ar-linie:#2A3644;
+  --ar-text:#E6ECF3; --ar-leise:#A7B3C2; --ar-kachel:#2A6496}
+:is(.ar-kopf,.ar-fuss)[hidden]{display:none}
+:is(.ar-kopf,.ar-fuss) *{box-sizing:border-box}
+:is(.ar-kopf,.ar-fuss) a{color:var(--ar-leise);text-underline-offset:3px}
+:is(.ar-kopf,.ar-fuss) a:hover{color:var(--ar-blau)}
+:is(.ar-kopf,.ar-fuss) a:focus-visible{outline:3px solid var(--ar-akzent);outline-offset:3px;border-radius:6px}
+.ar-innen{max-width:1120px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+
+.ar-kopf{padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--ar-linie)}
+.ar-kopf .ar-innen{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:12px}
+:is(.ar-kopf,.ar-fuss) .ar-marke{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ar-text);font-weight:700;font-size:21px}
+.ar-marke svg{flex:none;width:34px;height:34px}
+.ar-marke svg>rect{fill:var(--ar-kachel)}
+.ar-marke small{font-weight:400;color:var(--ar-leise);font-size:17px}
+.ar-links{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 0 auto;padding:0;list-style:none}
+.ar-links li{margin:0;padding:0}
+.ar-links a{text-decoration:none;padding-block:2px}
+.ar-links a[aria-current]{color:var(--ar-text);font-weight:700;box-shadow:0 2px 0 var(--ar-akzent)}
+.ar-sprache{display:flex;border:1px solid var(--ar-linie);border-radius:999px;overflow:hidden;font-size:14px}
+.ar-sprache span,.ar-sprache a{padding:3px 10px}
+.ar-sprache a{text-decoration:none}
+.ar-sprache a:focus-visible{outline-offset:-3px;border-radius:999px}
+.ar-sprache span{background:var(--ar-blau);color:var(--ar-grund);font-weight:700}
+
+.ar-fuss{border-top:1px solid var(--ar-linie);padding-block:40px;font-size:15px}
+.ar-spalten{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
+.ar-fuss h2{font-size:15px;font-weight:700;line-height:1.2;letter-spacing:normal;color:var(--ar-text);margin:0 0 8px}
+.ar-fuss p{margin:0}
+.ar-spalten p{margin-top:10px}
+.ar-fuss .ar-marke{font-size:18px}
+.ar-fuss .ar-marke svg{width:28px;height:28px}
+.ar-fuss ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ar-fuss li{margin:0;padding:0}
+.ar-adresse{font-family:ui-monospace,'SF Mono','Cascadia Mono',Consolas,monospace;font-size:14px;user-select:all}
+.ar-zusatz{margin-top:28px;padding-top:20px;border-top:1px solid var(--ar-linie)}
+.ar-zusatz p+p{margin-top:8px}
+.ar-fuss a{text-decoration:underline}
+.ar-fuss .ar-marke{text-decoration:none}
+
+/* Am Computer bleibt der Kopf beim Scrollen stehen; die Hilfe hat dafür ihre eigene Leiste mit Suche. */
+@media (min-width:901px){.ar-kopf.ar-fest{position:sticky;top:0;z-index:5}}
+@media (max-width:900px){
+  .ar-links{order:3;width:100%;margin:0;gap:4px 16px;font-size:15px}
+  .ar-sprache{margin-left:auto}
+  .ar-spalten{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){
+  .ar-links{justify-content:space-between;gap:4px 8px;font-size:14px}
+  .ar-spalten{grid-template-columns:1fr}}
+@media print{.ar-kopf,.ar-fuss{display:none}}
