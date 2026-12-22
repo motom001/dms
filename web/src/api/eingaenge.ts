@@ -9,6 +9,7 @@ export interface EingangEinstellung {
   nachher: 'erledigt' | 'loeschen';
   /** #333 */ doppelteUeberspringen?: boolean;
   /** #915: Ordner je Person für neue Benutzer von selbst anlegen. */ ordnerAutomatisch?: boolean;
+  /** #2245: Rollen mit eigenem Ordner `rolle-<Kennung>`. */ rollen?: string[];
   /** #915: Grenzen der Warnungen; 0 = aus. */ warnTage?: number;
   warnGb?: number;
   warnDateien?: number;
@@ -54,6 +55,8 @@ export interface EingangStand {
   ohnePerson?: string[];
   umbenennen?: Array<{ alt: string; neu: string }>;
   ohneOrdner?: number;
+  /** Eigene Rollen (#2245) mit ihrer Kennung; `ordner`: Ihr Ordner ist da. */
+  rollen?: Array<{ id: string; name: string; kennung: string; ordner: boolean }>;
 }
 /** WebDAV-Laufwerk (#346). */
 export interface WebdavEinstellung {
@@ -173,6 +176,9 @@ export const eingaengeApi = {
     anfrage<{ fertig: boolean; text: string }>('POST', `/api/werkbank/postfaecher/${id}/oauth/geraet/pruefen`),
   postfachOAuthAbmelden: (id: string) => anfrage<PostfachAnsicht[]>('POST', `/api/werkbank/postfaecher/${id}/oauth/abmelden`),
   eingangsordnerSetzen: (e: Partial<EingangEinstellung>) => anfrage<EingangStand>('PUT', '/api/werkbank/eingangsordner', e),
+  /** Kennung einer Rolle (#2245), nach ihr heißt ihr Ordner `rolle-<Kennung>`. */
+  eingangsordnerKennung: (rolle: string, kennung: string) =>
+    anfrage<EingangStand>('PUT', `/api/werkbank/eingangsordner/rollen/${rolle}`, { kennung }),
   eingangsordnerPruefen: () => anfrage<{ uebernommen: number; stand: EingangStand }>('POST', '/api/werkbank/eingangsordner/pruefen'),
   /** „Ordner für alle Benutzer anlegen“ (#915). */
   eingangsordnerPersonen: () => anfrage<{ angelegt: string[]; stand: EingangStand }>('POST', '/api/werkbank/eingangsordner/personen'),

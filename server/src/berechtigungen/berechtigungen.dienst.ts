@@ -24,6 +24,7 @@ import {
   type Regelwerk,
   regelwerkVon,
   type Wer,
+  type Ergebnis,
 } from '../../../shared/src/rechte';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugreifender, Zugriff } from '../kern';
@@ -53,11 +54,11 @@ export class BerechtigungenDienst {
     return this.anschluss.konten();
   }
   private aufloesung(benutzerId: string) {
-    return this.rechte.aufloesung(benutzerId);
+    return this.rechte.aufloesung(benutzerId, true);
   }
   /** Mit den Typen der verwiesenen Mappen (#1036), wenn `typ` Regeln „zeigt auf Mappe vom Typ …“ hat. */
-  private async mappenquelle(benutzerId: string, typ: Mappentyp, m: Mappe) {
-    return this.rechte.mappenquelle(benutzerId, [m.id], await this.rechte.zieltypen([typ], [m]));
+  private async mappenquelle(benutzerId: string, typ: Mappentyp, m: Mappe, rollen: string[] = []) {
+    return this.rechte.mappenquelle(benutzerId, [m.id], await this.rechte.zieltypen([typ], [m]), rollen);
   }
   /** Wie im Zugriff (#1036): die Typen, die die Person sieht – mit dem Entwurf der Regeln statt der gespeicherten. */
   private async sichtbar(typ: Mappentyp, wer: Wer, a: Aufloesung, konto?: string) {
@@ -228,7 +229,8 @@ export class BerechtigungenDienst {
     }
     const roh = await this.aufloesung(b.id);
     const a = await this.sichtbar(typ, { id: b.id, rollen: roh.meineRollen }, roh);
-    const erg = rechteAnMappe(typ, m, { id: b.id, rollen: a.meineRollen }, a, await this.mappenquelle(b.id, typ, m));
+    const erg = rechteAnMappe(typ, m, { id: b.id, rollen: a.meineRollen }, a, await this.mappenquelle(b.id, typ, m, a.aufgabenRollen));
+    await this.nenneRollen(typ, m, erg, a);
     // Leserecht auf Zeit (#798) mit seinem Grund: wirkt nur, wo die Regeln kein Lesen erlauben – und nur Lesen.
     const z = b.rolle === 'admin' ? undefined : (await this.repo.leserechteAufZeit(b.id)).find((x) => x.mappeId === m.id);
     const regulaer = erg.wirksam.R;
@@ -240,6 +242,27 @@ export class BerechtigungenDienst {
       benutzer: { id: b.id, name: b.name || b.email },
       ...(z ? { aufZeit: { aufgabe: z.aufgabentext, seit: z.seit, von: z.von ? await this.name(z.von) : null, wirkt: !regulaer } } : {}),
     };
+  }
+
+  /** Testlauf (#2244): an jeder zutreffenden Regel, über welche Rolle – eine Aufgabe für sie oder ein Feld, das auf sie zeigt. */
+  private async nenneRollen(typ: Mappentyp, m: Mappe, erg: Ergebnis, a: Aufloesung) {
+    const regeln = new Map((typ.berechtigungen?.regeln ?? []).map((r) => [r.id, r] as const));
+    let anAufgaben: string[] | undefined;
+    for (const s of erg.spur) {
+      const wenn = s.traf ? (regeln.get(s.regel)?.wenn ?? []).filter((b) => !b.nicht) : [];
+      const ids = new Set<string>();
+      for (const b of wenn) {
+        if (b.art === 'aufgabe') {
+          anAufgaben ??= (await this.repo.offeneAufgaben({ mappeIds: [m.id] })).flatMap((x) =>
+            x.rolle && a.aufgabenRollen?.includes(x.rolle) ? [x.rolle] : [],
+          );
+          for (const r of anAufgaben) ids.add(r);
+        } else if (b.art === 'feld' && b.bedingung.art === 'feld' && b.bedingung.wert?.art === 'meineRollen') {
+          for (const r of [m.werte[b.bedingung.feld]].flat().filter((x) => a.meineRollen.includes(x as string))) ids.add(r as string);
+        }
+      }
+      if (ids.size) s.ueberRollen = (await this.repo.holeMappen([...ids])).map((x) => x.titel ?? '');
+    }
   }
 
   /**

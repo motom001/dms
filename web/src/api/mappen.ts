@@ -28,6 +28,7 @@ import type { LoeschAktion, LoeschPlan, LoeschVorschau } from '../../../shared/s
 import type { LoeschAnlass } from '../../../shared/src/loeschprotokoll';
 import type { Abgleich, Sicherheit, Stammdatenhinweis, TypFund } from '../../../shared/src/erkennung';
 import type { Klassifizierung } from '../../../shared/src/klassifizierung';
+import { zielEingabe } from './aufgaben';
 import { anfrage, sendeDatei, speichereDatei, stilleAnfrage } from './anfrage';
 
 /** Vorschläge beim Zuordnen (#336), wie GET /api/mappen/:id/erkennung sie liefert. */
@@ -182,6 +183,7 @@ export interface MappeDetails {
     grund?: string;
     rueckverweise?: Rueckverweis[];
     /** Teile (#1031), die beim Löschen mitgehen. */ teile?: number;
+    /** Rolle (#2244): offene Aufgaben und neue Post, die an ihr hängen. */ rolle?: { aufgaben: number; post: number };
   };
   dokumente: Dokument[];
   notizen: Notiz[];
@@ -301,7 +303,9 @@ export const mappenApi = {
     anfrage<{ benachrichtigen: boolean }>('PUT', `/api/mappen/${id}/favorit/benachrichtigen`, { an }),
   mappeAnlegen: (m: unknown) => anfrage<Mappe & { hinweis?: string }>('POST', '/api/mappen', m),
   mappeAendern: (id: string, m: unknown) => anfrage<Mappe & { hinweis?: string }>('PUT', `/api/mappen/${id}`, m),
-  mappeLoeschen: (id: string, anlass?: LoeschAnlass) => anfrage<null>('DELETE', `/api/mappen/${id}${anlassQuery(anlass)}`),
+  /** `nachfolge` (#2244, nur bei einer Rolle): wer ihre offenen Aufgaben und ihre neue Post bekommt. */
+  mappeLoeschen: (id: string, anlass?: LoeschAnlass, nachfolge?: string) =>
+    anfrage<null>('DELETE', `/api/mappen/${id}${anlassQuery(anlass)}`, nachfolge ? zielEingabe(nachfolge) : undefined),
   /** Mit allen verknüpften Mappen löschen (#424). */
   loeschVorschau: (id: string, tiefe: number) => anfrage<LoeschVorschau>('GET', `/api/mappen/${id}/loeschvorschau?tiefe=${tiefe}`),
   mitVerknuepftenLoeschen: (id: string, e: { tiefe: number; auswahl: Record<string, LoeschAktion>; grund?: string; grundText?: string }) =>
@@ -452,7 +456,9 @@ export const mappenApi = {
       vorlage,
     }),
   /** Vor dem Zuweisen (#798): Darf dieser Benutzer die Mappe lesen? */
-  darfLesen: (mappeId: string, benutzerId: string) => anfrage<{ lesen: boolean }>('GET', `/api/mappen/${mappeId}/leserecht/${benutzerId}`),
+  /** Darf eine Person oder jemand aus einer Rolle (#2244, dazu wie viele) die Mappe lesen? */
+  darfLesen: (mappeId: string, id: string) =>
+    anfrage<{ lesen: boolean; mitglieder?: number; lesend?: number }>('GET', `/api/mappen/${mappeId}/leserecht/${id}`),
   notizAnlegen: (mappeId: string, text: string) => anfrage<Notiz>('POST', `/api/mappen/${mappeId}/notizen`, { text }),
   notizAendern: (id: string, text: string) => anfrage<Notiz>('PUT', `/api/notizen/${id}`, { text }),
   /** Übersetzung anzeigen (#732): ein Abschnitt; den Text liest der Server selbst. */

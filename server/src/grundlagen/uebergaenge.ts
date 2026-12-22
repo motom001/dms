@@ -82,7 +82,7 @@ export const UEBERGAENGE: Uebergang[] = [
       { datei: 'server/src/post/foto.ts', text: 'const e = postWerteNeu((eingabe ?? {}) as Record<string, unknown>);' },
       {
         datei: 'shared/src/ereignisse.ts',
-        text: "'post.angelegt': { gruppe: 'person', felder: ['mappe', 'kanal', 'an', 'fuer'], paket: true },",
+        text: "'post.angelegt': { gruppe: 'person', felder: ['mappe', 'kanal', 'an', 'fuer', 'rolle'], paket: true },",
       },
       { datei: 'server/src/automatisierung/motor/fuellen.ts', text: "const alias = typ?.system === 'post';" },
       { datei: 'shared/src/direktlink.ts', text: "typ.system === 'post' ? postKennung(rohKey) : rohKey" },

@@ -225,7 +225,7 @@ begriffe:
     beschreibung: Who sent the post – for incoming post the sender, for a sent email Ablago with “Reply to”. The same key `von` as on contract and invoice, so that a list across several types can show the same column. Formerly the field was called “Sender”.
   An (Post):
     begriff: To (post)
-    beschreibung: Who incoming post in the household is for – a person (user). While the post is new, it is listed under “To do” for them with the task “Post for you”; that only happens when “To” is a user. The addresses of a sent email are in “To (address)”. Formerly the field was called “For”.
+    beschreibung: Who incoming post is for – a person (user) or a role. While the post is new, it is listed there under “To do” with the task “Post for you”; for a role all members see it, and one of them completes it for everyone. The addresses of a sent email are in “To (address)”. Formerly the field was called “For”.
   Stand (Post):
     begriff: Status (post)
     beschreibung: How far post has been handled – New (not yet handled), Assigned (is with a matching folder) or Done (nothing more to do).
@@ -252,9 +252,15 @@ begriffe:
   Automatisierungsvorlage:
     begriff: Automation template
     beschreibung: An automation with gaps that you apply to one folder – “Assign task”, “Remind”, “Follow-up”. It runs straight away, on the chosen date or in a number of days, weeks or months (fixed or as a suggestion that can be changed when applying), asks for recipient, text or date when applied and only knows the “Task / notification” card. An applied template (folder run) runs with the rights of the person who set it up – checked when it runs. Workbench → Build the library → Automation templates.
+  Aufgabe für eine Rolle:
+    begriff: Task for a role
+    beschreibung: A task that goes to a role instead of a person, e.g. to “Accounting”. All members see it under “To do”; whoever completes it completes it for everyone.
+  Übernehmen (Aufgabe):
+    begriff: Take over (task)
+    beschreibung: Making a task for a role your own. It disappears for the others, and the folder says who is taking care of it.
   Weitergeben:
     begriff: Pass on
-    beschreibung: Transferring a task to another user.
+    beschreibung: Transferring a task to another user or to a role.
   Abwesenheit:
     begriff: Absence
     beschreibung: A period in which a user is not there – with a stand-in who takes over their tasks.

@@ -7,6 +7,7 @@ import type { AufgabenDienst } from './aufgaben.dienst';
 import type { Fristen } from './fristen';
 import type { OhneEmpfaenger } from './ohne-empfaenger';
 import type { OhneLeserecht } from './ohne-leserecht';
+import type { AufgabenRollen } from './rollen';
 import type { AufgabenVertretung } from './vertretung';
 
 /*
@@ -26,6 +27,8 @@ export interface AufgabenTeile {
   vertretung: AufgabenVertretung;
   ohneLeserecht: OhneLeserecht;
   fristen: Fristen;
+  /** Aufgaben für eine Rolle (#2244): wer sie sieht. */
+  rollen: AufgabenRollen;
   ohneEmpfaenger: OhneEmpfaenger;
   /** Mappen-Abläufe aus Automatisierungsvorlagen (#1044). */
   ablaeufe: MappenAblaeufe;

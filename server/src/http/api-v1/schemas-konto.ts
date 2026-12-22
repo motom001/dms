@@ -196,7 +196,11 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
     required: ['neuePost', 'zuErledigen', 'ueberfaellig', 'stand', 'geaendert'],
     additionalProperties: false,
     properties: {
-      neuePost: { type: 'integer', minimum: 0, description: 'Post im Stand „Neu“ für dich oder ohne „An“ (bis 0.241 „Für“)' },
+      neuePost: {
+        type: 'integer',
+        minimum: 0,
+        description: 'Post im Stand „Neu“ für dich, für eine deiner Rollen (#2244) oder ohne „An“ (bis 0.241 „Für“)',
+      },
       zuErledigen: { type: 'integer', minimum: 0, description: 'Mappen unter „Zu erledigen“' },
       ueberfaellig: { type: 'integer', minimum: 0, description: 'Offene Fristen, Erinnerungen und Aufgaben mit Datum vor heute' },
       stand: { type: 'integer', minimum: 1, description: 'Zählt hoch, sobald sich eine Zahl ändert' },

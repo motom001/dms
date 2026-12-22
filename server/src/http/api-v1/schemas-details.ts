@@ -3,6 +3,11 @@ import type { Schema } from './typen';
 import { uuid, ref, zeit, liste } from './schema-hilfen';
 import { KERN_DIALOGE } from '../../../../shared/src/paketaktionen';
 
+const rolleStattPerson = {
+  ...uuid,
+  description: 'Id einer eigenen Rolle (#2244) statt empfaengerId: eine Aufgabe, einer erledigt sie für alle',
+};
+
 /** Vorlagen, Text setzen, Paket-Aktionen, Hinweise, Mappe mit Einzelheiten, Tabellen, Seiten, Aufgaben, Sammelaktionen, Erwähnungen und Notizen. */
 export const SCHEMAS_DETAILS: Record<string, Schema> = {
   VorlagenListe: {
@@ -242,6 +247,11 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
         properties: {
           ok: { type: 'boolean' },
           teile: { type: 'integer' },
+          rolle: {
+            type: 'object',
+            description: 'Nur bei einer Rolle (#2244): was beim Löschen eine Nachfolge braucht (empfaengerId oder rolle an DELETE)',
+            properties: { aufgaben: { type: 'integer' }, post: { type: 'integer' } },
+          },
           grund: { type: 'string' },
           rueckverweise: {
             type: 'array',
@@ -330,7 +340,21 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
     properties: {
       id: uuid,
       mappeId: uuid,
-      empfaengerId: { ...uuid, nullable: true, description: 'null = ohne Empfänger (sieht, wer verwaltet oder sie im Alltag bekommt)' },
+      empfaengerId: {
+        ...uuid,
+        nullable: true,
+        description: 'null = ohne Empfänger (sieht, wer verwaltet oder sie im Alltag bekommt) oder für eine Rolle (rolle)',
+      },
+      rolle: {
+        ...uuid,
+        nullable: true,
+        description: 'Aufgabe für eine Rolle (#2244): Alle Mitglieder sehen sie, einer erledigt sie für alle',
+      },
+      rolleName: { type: 'string', description: 'Name der Rolle' },
+      vorherRolle: { ...uuid, nullable: true, description: 'Übernommen aus dieser Rolle' },
+      vorherRolleName: { type: 'string' },
+      vertretungsweise: { type: 'boolean', description: 'Du siehst sie nur in Vertretung: Alle Mitglieder der Rolle sind gerade abwesend' },
+      hinweis: { type: 'string', description: 'Nur beim Erledigen und Übernehmen: jemand war schneller („Schon erledigt von …“)' },
       art: {
         type: 'string',
         enum: ['passung', 'erwaehnung', 'manuell', 'vertretung', 'frist', 'erinnerung', 'post', 'auskunft', 'aenderung'],
@@ -381,14 +405,26 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
       },
     },
   },
-  AufgabeEingabe: { type: 'object', required: ['empfaengerId', 'text'], properties: { empfaengerId: uuid, text: { type: 'string' } } },
+  AufgabeEingabe: {
+    type: 'object',
+    required: ['text'],
+    properties: { empfaengerId: uuid, rolle: rolleStattPerson, text: { type: 'string' } },
+  },
+  Rollenliste: {
+    type: 'array',
+    items: {
+      type: 'object',
+      required: ['id', 'name', 'mitglieder'],
+      properties: { id: uuid, name: { type: 'string' }, mitglieder: { type: 'integer', description: 'Aktive Mitglieder' } },
+    },
+  },
   Favorit: { type: 'object', properties: { favorit: { type: 'boolean' } } },
-  Delegieren: { type: 'object', required: ['empfaengerId'], properties: { empfaengerId: uuid } },
+  Delegieren: { type: 'object', properties: { empfaengerId: uuid, rolle: rolleStattPerson } },
   SammelAuswahl: { type: 'object', required: ['ids'], properties: { ids: { type: 'array', items: uuid, maxItems: 1000 } } },
   SammelWeitergabe: {
     type: 'object',
-    required: ['ids', 'empfaengerId'],
-    properties: { ids: { type: 'array', items: uuid, maxItems: 1000 }, empfaengerId: uuid },
+    required: ['ids'],
+    properties: { ids: { type: 'array', items: uuid, maxItems: 1000 }, empfaengerId: uuid, rolle: rolleStattPerson },
   },
   SammelErgebnis: {
     type: 'object',

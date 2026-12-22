@@ -3,6 +3,7 @@
  * Historie, Anlegen und Ändern, Export einer Sicht, Auswahl, Löschen und Papierkorb.
  */
 import { liesAnlass } from '../../../shared/src/loeschprotokoll';
+import { AufgabenRollen } from '../aufgaben';
 import { liesQuelle } from '../sprache/uebersetzung';
 import { L, ok, leer, b, quelle, ich, ohneVertretung } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -373,6 +374,8 @@ function loeschenRouten(k: RoutenKontext): Route[] {
           ...liesAnlass({ ...a.query, ...b(a) }),
           ausloeser: quelle(a),
           weg: 'einzeln',
+          // Rolle (#2244): `empfaengerId` oder `rolle` übernimmt ihre offenen Aufgaben und ihre neue Post.
+          nachfolge: AufgabenRollen.zielAusEingabe({ ...a.query, ...b(a) }),
         });
         L.ablage.info(papierkorb ? 'Mappe in den Papierkorb gelegt' : 'Mappe gelöscht', { id: a.params.id });
         return leer;

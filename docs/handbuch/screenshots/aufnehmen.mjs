@@ -473,11 +473,30 @@ async function vorbereiten() {
     benutzerTyp,
     rolleTyp,
     garten,
+    steuern,
     mitglied: (await api('GET', '/api/benutzer')).find((b) => b.email === MITGLIED.email),
     strom,
     stadtwerke: mappe('name', 'Stadtwerke Musterstadt'),
     rechnung: mappe('rechnungsnummer', 'R-2026-117'),
   };
+}
+
+/**
+ * Aufgabe für eine Rolle (#2244): „Übernehmen“, „Erledigt“ und „Weitergeben“ an der Mappe. Der Administrator hat die Rolle
+ * nur für dieses Bild, danach ist die Aufgabe erledigt – die übrigen Bilder zeigen denselben Stand wie ohne.
+ */
+async function rollenaufgabeAufnehmen(s, d, { geheZu, bild }) {
+  const vorher = (await api('GET', '/api/benutzer')).find((b) => b.id === d.admin.id);
+  await api('PUT', `/api/benutzer/${d.admin.id}`, { rollen: [...(vorher.rollen ?? []), d.steuern.id] });
+  const { id } = await api('POST', `/api/mappen/${d.stadtwerke.id}/aufgaben`, { rolle: d.steuern.id, text: 'Neue Abschläge eintragen' });
+  await geheZu(s, `/ablage/${d.typ('Vertragspartner').id}/${d.stadtwerke.id}`);
+  await s
+    .getByRole('button', { name: w('Übernehmen'), exact: true })
+    .first()
+    .waitFor();
+  await bild(s, 'aufgabe-rolle');
+  await api('POST', `/api/aufgaben/${id}/erledigt`);
+  await api('PUT', `/api/benutzer/${d.admin.id}`, { rollen: vorher.rollen ?? [] });
 }
 
 /**
@@ -1280,6 +1299,8 @@ async function main() {
   await neueAufgabe.getByPlaceholder(w('z. B. Bitte Rechnung prüfen und bezahlen')).fill('Sonderkündigung vorbereiten');
   await bild(s, 'aufgabe-vergeben');
   await neueAufgabe.getByRole('button', { name: w('Schließen') }).click();
+  await rollenaufgabeAufnehmen(s, d, { geheZu, bild });
+  await geheZu(s, `/ablage/${vertrag.id}/${d.strom.id}`);
   // Erinnern (#131) und Termine in „Zu erledigen“ (#528, #725)
   await s.getByRole('button', { name: w('Mappe'), exact: true }).click();
   await s.getByRole('menuitem', { name: w(/Erinnern/) }).click();

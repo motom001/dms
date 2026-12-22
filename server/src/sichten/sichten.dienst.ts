@@ -11,6 +11,7 @@ import { ABO_ARTEN, type Kern, type Zugriff } from '../kern';
 import type { MappenDienst } from '../mappen';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import type { Repo, SeitenAnfrage } from '../repo';
+import { t } from '../sprache/sprache';
 import type { SucheDienst } from '../suche';
 import {
   fingerabdruck,
@@ -74,6 +75,10 @@ export interface SichtenAnschluss {
   gueltigkeit(): Gueltigkeit;
   /** Sieht diese Person Aufgaben ohne Empfänger (#719; Aufgaben, noch im Dienst)? */
   siehtOhneEmpfaenger(ich: { id: string; rolle: string }): Promise<boolean>;
+  /** Rollen mit offenen Aufgaben, die diese Person sieht (#2244) – ohne solche Aufgaben leer. */
+  rollenMitAufgaben(ich: { id: string }, siehtOhneEmpfaenger: boolean): Promise<string[]>;
+  /** Aufgaben für Rollen (#2244) mit Namen und „vertretungsweise“. */
+  mitRollen<T extends Aufgabe>(ich: { id: string }, siehtOhneEmpfaenger: boolean, liste: T[]): Promise<T[]>;
   /** Eigene Aufgaben an Mappen ohne Leserecht (#798; Aufgaben, noch im Dienst). */
   ohneLeserechtText<T extends Aufgabe>(liste: T[], lesbar: Set<string>, ich: string): Promise<T[]>;
   /** Termine (#528, #725; Aufgaben, noch im Dienst). */
@@ -243,7 +248,14 @@ export class SichtenDienst {
       q,
       ziel,
       { ...p, lesen, sortierung: ziel.sortierung },
-      { ich, typen, sichten, aufloesung, siehtOhneEmpfaenger: () => this.siehtOhneEmpfaenger(ich) },
+      {
+        ich,
+        typen,
+        sichten,
+        aufloesung,
+        siehtOhneEmpfaenger: () => this.siehtOhneEmpfaenger(ich),
+        rollenMitAufgaben: (ohne) => this.anschluss.rollenMitAufgaben(ich, ohne),
+      },
     );
     return { lesen, p, typen, ziel, textfilter, varianten, anfrage };
   }
@@ -334,13 +346,25 @@ export class SichtenDienst {
   private async eingangAufgaben(ich: { id: string; rolle: string }, mappen: SeitenMappe[]): Promise<Record<string, string>> {
     const aufgaben: Record<string, string> = {};
     if (!mappen.length) return aufgaben;
-    const offen = await this.repo.offeneAufgaben({
+    const admin = await this.siehtOhneEmpfaenger(ich);
+    const gelesen = await this.repo.offeneAufgaben({
       benutzerId: ich.id,
-      admin: await this.siehtOhneEmpfaenger(ich),
+      rollen: await this.anschluss.rollenMitAufgaben(ich, admin),
+      admin,
       mappeIds: mappen.map((m) => m.id),
     });
+    const offen = await this.anschluss.mitRollen(ich, admin, gelesen);
     for (const a of await this.ohneLeserechtText(offen, new Set(mappen.filter((m) => !m.verborgen).map((m) => m.id)), ich.id)) {
-      aufgaben[a.mappeId] = aufgaben[a.mappeId] ? `${aufgaben[a.mappeId]} · ${a.text}` : a.text;
+      // Für eine Rolle (#2244) steht sie vorne: Andere sehen die Aufgabe auch. Nennt der Text sie schon („Post für Buchhaltung“,
+      // #2245), genügt das.
+      const text =
+        a.rolle && (a.vertretungsweise || !a.text.includes(a.rolleName ?? ''))
+          ? t(a.vertretungsweise ? 'meldungen.dienst.fuer-rolle-vertretungsweise' : 'meldungen.dienst.fuer-rolle', {
+              rolle: a.rolleName ?? '',
+              text: a.text,
+            })
+          : a.text;
+      aufgaben[a.mappeId] = aufgaben[a.mappeId] ? `${aufgaben[a.mappeId]} · ${text}` : text;
     }
     return aufgaben;
   }
@@ -509,6 +533,7 @@ export class SichtenDienst {
     const verborgen = this.verborgeneSichten(alleSichten, zg);
     const a = zg?.a && zg.ich.id === ich.id ? zg.a : await this.aufloesung(ich.id);
     const ohneEmpfaenger = await this.siehtOhneEmpfaenger(ich);
+    const rollen = await this.anschluss.rollenMitAufgaben(ich, ohneEmpfaenger);
     const sichten = alleSichten.filter((x) => !verborgen.has(x.id));
     const typen = zg?.typen && !zg.paket ? zg.typen : new Map((await this.repo.listeTypen()).map((t) => [t.id, t] as const));
     const klauseln = sichten.map((x) => klauselnFuer(alleSichten, x.id, typen, a, verborgen));
@@ -536,7 +561,7 @@ export class SichtenDienst {
     // Eingaben, gleiche Abfrage, gleiche Zahl – wer etwas anderes lesen darf, hat einen anderen Schlüssel.
     const admin = !!zg?.admin || (!zg && ich.rolle === 'admin');
     const bestandSchluessel = fingerabdruck({ v: 2, admin, lesen, sichten: gemeinsam.map((x) => [x.id, x.k]) });
-    const ichSchluessel = `${ich.id}|${ohneEmpfaenger ? 'o' : ''}|${fingerabdruck({ v: 2, admin, lesen, sichten: persoenlich.map((x) => [x.id, x.k]) })}`;
+    const ichSchluessel = `${ich.id}|${ohneEmpfaenger ? 'o' : ''}|${rollen.join(',')}|${fingerabdruck({ v: 2, admin, lesen, sichten: persoenlich.map((x) => [x.id, x.k]) })}`;
     const beginn = performance.now();
     const g = this.gueltigkeit();
     // #1878: Nach der eigenen Änderung zählt der Hintergrund; die Oberfläche zeigt bis dahin ein Zeichen statt der Zahl.
@@ -572,6 +597,7 @@ export class SichtenDienst {
             ohneEmpfaenger,
             lesen,
             persoenlich.map((x) => x.k),
+            rollen,
           ),
           zeitabhaengig: zeitabh,
         }),
@@ -634,8 +660,8 @@ export class SichtenDienst {
    * Zähler-Endpunkt (#625, GET /api/v1/ich/zaehler): nur Zahlen, in den Rechten des Benutzers, ohne Titel,
    * Namen oder Inhalte – für Hausautomatisierung, Anzeigen und Clients.
    *
-   * - neuePost: Post im Stand „Neu“, deren „Für“ der Benutzer ist oder leer ist, und die er lesen darf.
-   * - zuErledigen: wie „Zu erledigen“ in der Ablage (Mappen mit offenen Aufgaben für ihn).
+   * - neuePost: Post im Stand „Neu“, deren „An“ der Benutzer oder eine seiner Rollen (#2244) ist oder leer ist, und die er lesen darf.
+   * - zuErledigen: wie „Zu erledigen“ in der Ablage (Mappen mit offenen Aufgaben für ihn oder eine seiner Rollen).
    * - ueberfaellig: eigene offene Fristen, Erinnerungen und Aufgaben mit Datum vor heute.
    *
    * „anstehend“ gibt es seit #725 nicht mehr: Automatisierungen legen Aufgaben zum richtigen Zeitpunkt an.
@@ -672,7 +698,7 @@ export class SichtenDienst {
     return fingerabdruck({ v: 1, zahlen, mappen, heute: heuteIn(), rolle: ich.rolle });
   }
 
-  /** Neue Post für den Benutzer (#625): Stand „Neu“ und „An“ (bis #1042 „Für“) ist er selbst oder leer; nur lesbare Post. */
+  /** Neue Post für den Benutzer (#625): Stand „Neu“ und „An“ (bis #1042 „Für“) ist er selbst, eine seiner Rollen (#2244) oder leer; nur lesbare Post. */
   private async neuePostFuer(z: Zugriff): Promise<number> {
     const post = [...z.typen.values()].find((t) => t.system === 'post');
     if (!post) return 0;
@@ -688,7 +714,13 @@ export class SichtenDienst {
         };
         const klausel = (an: Bedingung) => ({ typen: [post.id], filter: filterFuer({ bedingungen: [neu, an] }, [post], z.a) });
         const [n] = await this.repo.zaehleKlauseln(
-          [[klausel({ art: 'feld', feld: 'an', op: 'zeigtAuf', wert: { art: 'ich' } }), klausel({ art: 'feld', feld: 'an', op: 'leer' })]],
+          [
+            [
+              klausel({ art: 'feld', feld: 'an', op: 'zeigtAuf', wert: { art: 'ich' } }),
+              ...(z.a.meineRollen.length ? [klausel({ art: 'feld', feld: 'an', op: 'zeigtAuf', wert: { art: 'meineRollen' } })] : []),
+              klausel({ art: 'feld', feld: 'an', op: 'leer' }),
+            ],
+          ],
           z.lesen,
         );
         return { wert: n, zeitabhaengig: false };

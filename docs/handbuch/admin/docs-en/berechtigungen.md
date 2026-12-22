@@ -50,7 +50,7 @@ A rule means: **if** all conditions apply, **then** set these permissions.
 | **User has role** | the signed-in user has one of the chosen roles (including the system role *Member*) |
 | **User is** | the signed-in user is one of the chosen users |
 | **Field of the folder** | a field of the folder meets the condition – exactly as in [views](sichten.md#bedingungen), e.g. "Responsible points to current user", "Responsible role points to roles of the current user", "Private is yes" or "Created by is current user" |
-| **Open task for the user** | the folder has an open task for the signed-in user |
+| **Open task for the user** | the folder has an open task for the signed-in user or one of their roles – so a [task for a role](aufgaben.md#aufgabe-fuer-eine-rolle) gives all members the permission as long as it is open; the [test run](#testlauf) names the role |
 | **Folder is the user's own** | (only on the folder type *User*) the folder is the signed-in user's user folder |
 
 Every condition can be reversed with **not**. Several conditions of one rule must **all** apply; for "or" you create two rules.

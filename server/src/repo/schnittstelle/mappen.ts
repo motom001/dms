@@ -171,7 +171,7 @@ export interface RepoMappen {
   ): Promise<{ typen: Map<string, { anzahl: number; unpassend: number; demo: number }>; sichten: number[] }>;
   /**
    * Zahlen einer Person (#742) in einer Abfrage: Eingang (offene Aufgaben für sie, mit `ohneEmpfaenger` auch die ohne
-   * Empfänger; ohne Lesefilter, #127), lesbare Favoriten, eigene Einträge im Papierkorb und die Ansichten, deren
+   * Empfänger, mit `rollen` auch die für diese Rollen, #2244; ohne Lesefilter, #127), lesbare Favoriten, eigene Einträge im Papierkorb und die Ansichten, deren
    * Bedingungen die Person selbst meinen (`liste`, z. B. „ist mein Favorit“; gleiche Reihenfolge).
    */
   zaehlePersoenlich(
@@ -179,6 +179,7 @@ export interface RepoMappen {
     ohneEmpfaenger: boolean,
     lesen?: Lesefilter | null,
     liste?: Klausel[][],
+    rollen?: string[],
   ): Promise<{ eingang: number; favoriten: number; papierkorb: number; sichten: number[] }>;
   /** Haushaltsstand `zahlen` aus der Datenbank (#742, Migration 077); fehlt ohne Datenbank (nur dieser Prozess). */
   haushaltsstand?(): Promise<number>;

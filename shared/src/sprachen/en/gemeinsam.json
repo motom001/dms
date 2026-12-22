@@ -1234,7 +1234,7 @@
   "model.systemfeld.post.nachricht": "Message",
   "model.systemhilfe.post.stand": "New: not dealt with yet. Assigned: is with a matching folder. Done: nothing more to do.",
   "model.systemhilfe.post.kanal": "How the post came into or went out of Ablago",
-  "model.systemhilfe.post.an": "Who the post is for (a person in the household). While it is new, it is listed under “To do” for them (“Post for you”).",
+  "model.systemhilfe.post.an": "Who the post is for: a person or a role. While it is new, it is listed there under “To do” (“Post for you”); for a role with all its members, and one of them does it for everyone.",
   "model.systemhilfe.post.an-adresse": "The addresses a sent email went to; Ablago records them when sending",
   "model.systemhilfe.post.bezug": "The folders this post belongs to; set via “Assign”",
   "model.systemfeld.rolle.name": "Name",
@@ -1763,5 +1763,10 @@
   "notfalluebersicht.nur-option": "{wo}: nur.werte: {wert} is not among the options of the field.",
   "notfalluebersicht.hinweis": "{wo}: hinweis expects a text of at most {max} characters.",
   "notfalluebersicht.link": "{wo}: links in the hint must use https – not “{wert}”.",
-  "notfalluebersicht.beschriftungen": "{wo}: beschriftungen expects only hinweis for each further language (not de)."
+  "notfalluebersicht.beschriftungen": "{wo}: beschriftungen expects only hinweis for each further language (not de).",
+  "model.systemfeld.rolle.kennung": "Short name",
+  "model.systemhilfe.rolle.kennung": "Name of this role’s folder in the intake folder. Ablago forms it from the name; it stays when you rename the role. Change it in the workbench under “Intake folder”.",
+  "model.kennung-der-rolle": "Ablago forms the short name from the name. You can change it in the workbench under “Intake folder”.",
+  "automatisierung.dich": "you",
+  "automatisierung.einer-fuer-alle": "{name} (one for all)"
 }

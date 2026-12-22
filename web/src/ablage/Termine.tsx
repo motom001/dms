@@ -141,7 +141,8 @@ function useZeitraum(von: string, bis: string, favoriten: boolean) {
 }
 
 const SYMBOL: Record<Termin['art'], SymbolName> = { frist: 'stoppuhr', erinnerung: 'erinnern', aufgabe: 'aufgabe' };
-const artText = (x: Termin) => t.frei(`termine.art.${x.art}`);
+/** Art des Termins; bei einer Aufgabe für eine Rolle (#2244) steht ihr Name dabei. */
+const artText = (x: Termin) => [t.frei(`termine.art.${x.art}`), x.rolle].filter(Boolean).join(' · ');
 const istUeberfaellig = (x: Termin, heute: string) => x.faellig && x.datum < heute;
 const pfad = (x: Termin) => `/ablage/eingang/${x.mappeId}`;
 const schluessel = (x: Termin, i: number) => `${x.mappeId}-${x.feldKey ?? x.erinnerungId ?? i}-${x.datum}-${x.folgetermin ? 'f' : ''}`;

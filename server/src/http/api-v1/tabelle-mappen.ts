@@ -280,7 +280,8 @@ export const V1_MAPPEN: V1[] = [
     pfad: '/aufgaben',
     gruppe: 'Ablage',
     zusammenfassung: 'Meine offenen Aufgaben',
-    beschreibung: 'Aufgaben für den Benutzer des Schlüssels (im Verwaltungsmodus auch die ohne Empfänger), mit Titel und Typ der Mappe.',
+    beschreibung:
+      'Aufgaben für den Benutzer des Schlüssels und für seine Rollen (rolle, #2244; im Verwaltungsmodus auch die ohne Empfänger), mit Titel und Typ der Mappe.',
     intern: { methode: 'GET', pfad: '/api/aufgaben' },
     antwort: 'AufgabenListe',
   },
@@ -322,10 +323,31 @@ export const V1_MAPPEN: V1[] = [
     pfad: '/aufgaben/{id}/erledigt',
     gruppe: 'Ablage',
     zusammenfassung: 'Aufgabe erledigen',
-    beschreibung: '„Passt nicht“-Aufgaben erledigen sich selbst (409).',
+    beschreibung:
+      '„Passt nicht“-Aufgaben erledigen sich selbst (409). Eine Aufgabe für eine Rolle erledigt ein Mitglied für alle; war jemand schneller, kommt sie mit hinweis zurück.',
     intern: { methode: 'POST', pfad: '/api/aufgaben/:id/erledigt' },
     parameter: [id('der Aufgabe')],
     antwort: 'Aufgabe',
+  },
+  {
+    methode: 'POST',
+    pfad: '/aufgaben/{id}/uebernehmen',
+    gruppe: 'Ablage',
+    zusammenfassung: 'Aufgabe einer Rolle übernehmen',
+    beschreibung:
+      'Macht aus einer Aufgabe für eine Rolle des Benutzers seine eigene (#2244): Die anderen Mitglieder sehen sie nicht mehr unter „Zu erledigen“, vorherRolle nennt die Rolle. 409, wenn sich schon jemand anderes kümmert.',
+    intern: { methode: 'POST', pfad: '/api/aufgaben/:id/uebernehmen' },
+    parameter: [id('der Aufgabe')],
+    antwort: 'Aufgabe',
+  },
+  {
+    methode: 'GET',
+    pfad: '/aufgaben/rollen',
+    gruppe: 'Ablage',
+    zusammenfassung: 'Rollen, an die Aufgaben und Post gehen können',
+    beschreibung: 'Eigene Rollen (#2244) mit der Zahl ihrer aktiven Mitglieder, nach Name. Systemrollen wie „Mitglied“ fehlen.',
+    intern: { methode: 'GET', pfad: '/api/aufgaben/rollen' },
+    antwort: 'Rollenliste',
   },
   {
     methode: 'POST',
@@ -354,7 +376,7 @@ export const V1_MAPPEN: V1[] = [
     gruppe: 'Ablage',
     zusammenfassung: 'Mehrere Aufgaben auf einmal weitergeben',
     beschreibung:
-      'Sammel-Weitergabe (#415, #419): je Aufgabe dieselben Rechte wie beim einzelnen Weitergeben (eigene, als Administrator alle); das Ziel muss die jeweilige Mappe lesen dürfen. Was nicht geht, steht mit Grund unter nicht. Jede Weitergabe steht in der Historie ihrer Mappe; der Empfänger bekommt eine Sammelbenachrichtigung unter „Zu erledigen“. Höchstens 1000 Aufgaben.',
+      'Sammel-Weitergabe (#415, #419): je Aufgabe dieselben Rechte wie beim einzelnen Weitergeben (eigene, als Administrator alle); das Ziel (bei einer Rolle mindestens ein Mitglied) muss die jeweilige Mappe lesen dürfen. Was nicht geht, steht mit Grund unter nicht. Jede Weitergabe steht in der Historie ihrer Mappe; der Empfänger bekommt eine Sammelbenachrichtigung unter „Zu erledigen“. Höchstens 1000 Aufgaben.',
     intern: { methode: 'POST', pfad: '/api/aufgaben/weitergeben' },
     body: 'SammelWeitergabe',
     antwort: 'SammelErgebnis',

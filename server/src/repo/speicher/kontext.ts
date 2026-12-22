@@ -2,7 +2,7 @@
 import type { MappenAblauf } from '../../../../shared/src/ablaufvorlagen';
 import { natuerlicherSchluessel } from '../../../../shared/src/auswahlreihenfolge';
 import { istZeitraum, zeitraumTage } from '../../../../shared/src/feldarten';
-import type { Aufgabe, FallOhneLeserecht, Mappe } from '../../../../shared/src/model';
+import { ohneZiel, type Aufgabe, type FallOhneLeserecht, type Mappe } from '../../../../shared/src/model';
 import { datumIn, ziehe } from '../../../../shared/src/nummernkreis';
 import type { Zaehlquelle } from '../../../../shared/src/sichten';
 import { falte } from '../../../../shared/src/suche';
@@ -23,8 +23,11 @@ function zustandsHilfen(z: SpeicherZustand) {
     return r.nummer;
   };
   const istFavorit = (mappeId: string, benutzerId: string) => !!favoriten.get(benutzerId)?.has(mappeId);
-  const offenFuer = (m: Mappe, benutzerId: string, admin: boolean) =>
-    [...aufgaben.values()].some((a) => a.mappeId === m.id && !a.erledigt && (a.empfaengerId === benutzerId || (admin && !a.empfaengerId)));
+  /** Ist die Aufgabe für diese Person, eine dieser Rollen (#2244) oder – mit `admin` – ohne Empfänger? */
+  const istFuer = (a: Aufgabe, benutzerId: string, rollen: string[] = [], admin = false) =>
+    a.empfaengerId === benutzerId || (!!a.rolle && rollen.includes(a.rolle)) || (admin && ohneZiel(a));
+  const offenFuer = (m: Mappe, benutzerId: string, admin: boolean, rollen: string[] = []) =>
+    [...aufgaben.values()].some((a) => a.mappeId === m.id && !a.erledigt && istFuer(a, benutzerId, rollen, admin));
   const mitMappe = (a: Aufgabe): Aufgabe => ({
     ...kopie(a),
     mappeTitel: mappen.get(a.mappeId)?.titel ?? '',
@@ -67,7 +70,7 @@ function zustandsHilfen(z: SpeicherZustand) {
     dokumente: (id, register) =>
       [...dokumente.values()].filter((d) => d.mappeId === id && (register === null || d.registerKey === register)).length,
     favorit: (id, benutzer) => istFavorit(id, benutzer),
-    aufgabe: (id, benutzer) => [...aufgaben.values()].some((a) => a.mappeId === id && !a.erledigt && a.empfaengerId === benutzer),
+    aufgabe: (id, benutzer, rollen) => [...aufgaben.values()].some((a) => a.mappeId === id && !a.erledigt && istFuer(a, benutzer, rollen)),
     typVon: (id) => mappen.get(id)?.typId,
     verknuepfungen: (id, quellen) =>
       new Set(
@@ -84,7 +87,7 @@ function zustandsHilfen(z: SpeicherZustand) {
       ).size,
   };
 
-  return { fassungenVon, zieheSync, istFavorit, offenFuer, mitMappe, mitMappeF, mitMappeE, alleWoerter, ohneHauptdokument, zaehl };
+  return { fassungenVon, zieheSync, istFavorit, istFuer, offenFuer, mitMappe, mitMappeF, mitMappeE, alleWoerter, ohneHauptdokument, zaehl };
 }
 
 /** Sortierung wie in PostgreSQL (#740). */

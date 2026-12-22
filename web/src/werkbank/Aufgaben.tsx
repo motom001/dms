@@ -9,9 +9,9 @@ import {
   type Faelligkeit,
 } from '../../../shared/src/aufgabenfilter';
 import { Feld, FilterHaken, KeineTreffer, Knopf, KnopfLink, ListenSuche } from '../bausteine';
-import { aufgabenApi } from '../api/aufgaben';
+import { aufgabenApi, zielWert } from '../api/aufgaben';
 import { mappenApi, type MappeDetails } from '../api/mappen';
-import { BenutzerWahl } from '../ablage/Aufgaben';
+import { BenutzerWahl, zielName } from '../ablage/Aufgaben';
 import { useDaten } from '../daten';
 import { geheZu, Link } from '../ort';
 import { titelOder } from '../seiten';
@@ -37,12 +37,14 @@ const tag = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : is
 export function useAufgaben(aktiv: boolean, erledigt = false) {
   const [liste, setListe] = useState<Aufgabe[] | null>(null);
   const [unlesbar, setUnlesbar] = useState<Set<string>>(new Set());
+  const [rollenOhneVertretung, setRollenOhneVertretung] = useState<Set<string>>(new Set());
   const [fehler, setFehler] = useState<string>();
   const laden = useCallback(async () => {
     try {
       const r = await aufgabenApi.aufgabenWerkbank(erledigt);
       setListe(r.aufgaben);
       setUnlesbar(new Set(r.unlesbar ?? []));
+      setRollenOhneVertretung(new Set(r.rollenOhneVertretung ?? []));
       setFehler(undefined);
     } catch (e) {
       setFehler((e as Error).message);
@@ -51,26 +53,33 @@ export function useAufgaben(aktiv: boolean, erledigt = false) {
   useEffect(() => {
     if (aktiv) void laden();
   }, [aktiv, laden]);
-  return { liste, erledigt, fehler, laden, unlesbar };
+  return { liste, erledigt, fehler, laden, unlesbar, rollenOhneVertretung };
 }
 export type AufgabenZustand = ReturnType<typeof useAufgaben>;
 
-/** Abwesend (oder deaktiviert) und niemand vertritt: Aufgaben bleiben liegen. */
-function useOhneVertretung() {
+/** Abwesend (oder deaktiviert) und niemand vertritt – oder in der Rolle ist gerade niemand da (#2244): Aufgaben bleiben liegen. */
+function useOhneVertretung(rollen: Set<string>) {
   const d = useDaten();
   return useCallback(
     (id: string) => {
+      if (rollen.has(id)) return true;
       const p = d.personen.find((x) => x.id === id);
       if (!p) return false;
       return ((p.abwesend?.wirkt ?? false) || p.aktiv === false) && !p.abwesend?.vertreter;
     },
-    [d.personen],
+    [d.personen, rollen],
   );
+}
+
+/** Bei wem eine Aufgabe liegt: Rolle (#2244), Person oder – ohne beides – wer verwaltet. */
+function Empfaenger({ a }: { a: Aufgabe }) {
+  if (a.rolle) return <>{a.rolleName}</>;
+  return a.empfaengerId ? <Person id={a.empfaengerId} /> : <>{t('konten.verwaltende.ohneEmpfaenger')}</>;
 }
 
 export function AufgabenListe({ z, filter, offen }: { z: AufgabenZustand; filter: AufgabenFilter; offen?: string }) {
   const d = useDaten();
-  const ohneVertretung = useOhneVertretung();
+  const ohneVertretung = useOhneVertretung(z.rollenOhneVertretung);
   const alle = z.liste ?? [];
   const liste = filtereAufgaben(alle, filter, { jetzt: new Date(), ohneVertretung });
   const suche = filterInAdresse(filter);
@@ -82,6 +91,12 @@ export function AufgabenListe({ z, filter, offen }: { z: AufgabenZustand; filter
     const a = alle.find((x) => x.id === id);
     return a ? `${titelOder(a.mappeTitel)} – ${a.text}` : t('werkbank.aufgaben.aufgabe');
   };
+  const personen = d.personen.map((p) => (
+    <option key={p.id} value={p.id}>
+      {p.name}
+      {p.aktiv === false ? t('werkbank.aufgaben.deaktiviert') : ''}
+    </option>
+  ));
   // Muster „Liste in der Mitte: Suchfeld oben, Filter darunter“ (#994, Baustein Suche #1143); Suche und Filter stehen in der Adresse.
   const filterTeil = (
     <>
@@ -91,12 +106,16 @@ export function AufgabenListe({ z, filter, offen }: { z: AufgabenZustand; filter
             <option value="">{t('werkbank.aufgaben.alle')}</option>
             <option value="admins">{t('konten.verwaltende.ohneEmpfaenger')}</option>
             <option value="ohne-vertretung">{t('werkbank.aufgaben.abwesend-ohne-vertretung')}</option>
-            {d.personen.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-                {p.aktiv === false ? t('werkbank.aufgaben.deaktiviert') : ''}
-              </option>
-            ))}
+            {d.rollen.length ? <optgroup label={t('ablage.aufgaben.personen')}>{personen}</optgroup> : personen}
+            {d.rollen.length > 0 && (
+              <optgroup label={t('ablage.aufgaben.rollen')}>
+                {d.rollen.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </Feld>
         <Feld beschriftung={t('werkbank.aufgaben.art')} className="klein">
@@ -233,8 +252,7 @@ export function AufgabenListe({ z, filter, offen }: { z: AufgabenZustand; filter
                   ) : (
                     // Weitergeben einzeln rechts an der gewählten Aufgabe, mehrere über die Sammelleiste (#1605).
                     <span className="leise klein">
-                      {t('werkbank.aufgaben.fuer')}{' '}
-                      {a.empfaengerId ? <Person id={a.empfaengerId} /> : t('konten.verwaltende.ohneEmpfaenger')}
+                      {t('werkbank.aufgaben.fuer')} <Empfaenger a={a} />
                     </span>
                   )}
                 </div>
@@ -280,7 +298,7 @@ function AufgabeMappe({ a, z }: { a: Aufgabe; z: AufgabenZustand }) {
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   /** Weitergeben rechts (#415): wie in der Liste; danach Liste und rechte Seite neu. */
   async function weitergeben() {
-    const name = d.personen.find((p) => p.id === an)?.name ?? '';
+    const name = zielName(d, an);
     setSendet(true);
     setMeldung(undefined);
     try {
@@ -314,7 +332,9 @@ function AufgabeMappe({ a, z }: { a: Aufgabe; z: AufgabenZustand }) {
           </div>
           <div>
             <dt>{t('werkbank.aufgaben.fuer-2')}</dt>
-            <dd>{a.empfaengerId ? <Person id={a.empfaengerId} /> : t('konten.verwaltende.ohneEmpfaenger')}</dd>
+            <dd>
+              <Empfaenger a={a} />
+            </dd>
           </div>
           {a.datum && (
             <div>
@@ -380,7 +400,8 @@ function AufgabeMappe({ a, z }: { a: Aufgabe; z: AufgabenZustand }) {
               label={t('werkbank.aufgaben.aufgabe-weitergeben-an', { text: a.text })}
               wert={an}
               setze={setAn}
-              ohne={a.empfaengerId}
+              ohne={zielWert(a)}
+              rollen
             />
             <Knopf gesperrt={!an} laeuft={sendet} onClick={() => void weitergeben()}>
               {t('werkbank.aufgaben.weitergeben')}

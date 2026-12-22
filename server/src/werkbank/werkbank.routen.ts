@@ -2,7 +2,7 @@
  * Werkbank (#960: aus routen.ts): Designs, Texterkennung; Ansicht, Übersicht und
  * Systemübersicht; Region, Sprachen, Übersetzen, Aufgaben-Mail und Favoriten-Freigabe; Beispiel-Ablage (#988).
  */
-import { istPerson, type Benutzer } from '../../../shared/src/model';
+import { istPerson, ohneZiel, type Benutzer } from '../../../shared/src/model';
 import { hatMerkmalBedingung } from '../../../shared/src/anzeige';
 import { Fachfehler } from '../grundlagen/fehler';
 import { umzugHinweis } from '../export/exportordner';
@@ -432,7 +432,7 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
     schriftenFehlen: werkzeuge?.schriften === false,
     // #1312: welche eingebauten Werkzeuge fehlen (poppler, qpdf, schriften) – auch auf der Startseite der Werkbank.
     werkzeugeFehlen: fehlendeWerkzeuge(werkzeuge),
-    aufgaben: { offen: aufgaben.length, ohneEmpfaenger: aufgaben.filter((y) => !y.empfaengerId).length },
+    aufgaben: { offen: aufgaben.length, ohneEmpfaenger: aufgaben.filter(ohneZiel).length },
     // #1920: Bitten von Familienmitgliedern um ein Paket, das zu einem Brief in „Neue Post“ passt.
     paketBitten: (await sicher(() => dienst.erkennung.fehlendePakete.bitten())) ?? [],
     // #798: Aufgaben bei Personen ohne Leserecht (offene Fälle, abgeglichen alle fünf Minuten und beim Öffnen).

@@ -59,15 +59,20 @@ export const EREIGNISKATALOG = {
   // Zeit
   'frist.erreicht': { gruppe: 'zeit', felder: ['mappe', 'typ', 'feld', 'datum', 'zeitpunkt', 'empfaenger'], paket: true, mappentyp: true },
   // Für Personen
-  'aufgabe.neu': { gruppe: 'person', felder: ['aufgabe', 'mappe', 'typ', 'empfaenger', 'aufgabenart'] },
+  // Für eine Rolle (#2244): einmal je Aufgabe, empfaenger null und `rolle` mit der Id der Rolle – bei allen drei Ereignissen.
+  'aufgabe.neu': { gruppe: 'person', felder: ['aufgabe', 'mappe', 'typ', 'empfaenger', 'rolle', 'aufgabenart'] },
   // #2166: Aufgabe erledigt bzw. geändert (weitergegeben, Text, Frist verlängert) – empfaenger nachher, vorher davor.
   // Eine Aufgabe verschwindet nie allein, nur mit ihrer Mappe (mappe.geloescht, mappe.endgueltig_geloescht).
-  'aufgabe.erledigt': { gruppe: 'person', felder: ['aufgabe', 'mappe', 'typ', 'empfaenger'], ohneWenn: true },
-  'aufgabe.geaendert': { gruppe: 'person', felder: ['aufgabe', 'mappe', 'typ', 'empfaenger', 'vorher'], ohneWenn: true },
+  'aufgabe.erledigt': { gruppe: 'person', felder: ['aufgabe', 'mappe', 'typ', 'empfaenger', 'rolle'], ohneWenn: true },
+  'aufgabe.geaendert': {
+    gruppe: 'person',
+    felder: ['aufgabe', 'mappe', 'typ', 'empfaenger', 'rolle', 'vorher', 'vorherRolle'],
+    ohneWenn: true,
+  },
   // #2166: Freie Erinnerung („Erinnern“) geplant, geändert oder gelöscht – für wen.
   'erinnerung.geaendert': { gruppe: 'person', felder: ['mappe', 'typ', 'benutzer'], ohneWenn: true },
   // „an“ (#1042); „fuer“ mit demselben Wert nur noch bis 1.0.0 (server/src/grundlagen/uebergaenge.ts).
-  'post.angelegt': { gruppe: 'person', felder: ['mappe', 'kanal', 'an', 'fuer'], paket: true },
+  'post.angelegt': { gruppe: 'person', felder: ['mappe', 'kanal', 'an', 'fuer', 'rolle'], paket: true },
   'favorit.neu': { gruppe: 'person', felder: ['benutzer', 'mappe', 'typ'] },
   // #678: Jemand hat eine Mappe geändert, die andere als Favorit mit „benachrichtigen“ haben (Dann-Karte „Favoriten-Änderungen melden“).
   'favorit.geaendert': { gruppe: 'person', felder: ['mappe', 'typ', 'von'] },

@@ -49,6 +49,7 @@ import { Systemausstattung } from '../systemausstattung';
 import { EreignisseDienst, Automatisierungshilfen } from '../ereignisse/index';
 import {
   AufgabenDienst,
+  AufgabenRollen,
   AufgabenVertretung,
   OhneLeserecht,
   Fristen,
@@ -247,6 +248,8 @@ export class Dienst extends DienstBauteile {
   readonly fristen: Fristen;
   /** Aufgaben ohne Empfänger, Favoriten benachrichtigen (#719, #422, #1078). */
   readonly ohneEmpfaenger: OhneEmpfaenger;
+  /** Aufgaben für eine Rolle (#2244): wer sie gerade sieht. */
+  readonly aufgabenRollen: AufgabenRollen;
   /** Automatisierungsvorlagen und Mappen-Abläufe: Aufgabe vergeben, Erinnern, Wiedervorlage (#1044). */
   readonly ablaeufe: MappenAblaeufe;
   /** Mappen löschen (#79, #150, #1078). */
@@ -396,7 +399,7 @@ export class Dienst extends DienstBauteile {
       inPapierkorb: (id, von, z) => this.loeschen.loescheMappe(id, von, z),
       texte: async (typ, werte) =>
         Object.fromEntries((await this.mappenHistorie.aenderungen(typ, {}, werte)).map((x) => [x.feld, x.geheim ? '••••' : (x.neu ?? '')])),
-      erledigeAufgabe: (id, von) => this.kern.erledigeAufgabe(id, von),
+      erledigeAufgabe: async (id, von) => void (await this.kern.erledigeAufgabe(id, von)),
       vorhanden: async (ids) => {
         const da = new Set((await this.repo.typenVon(ids)).keys());
         // Nicht in der Ablage: nur dann im Papierkorb nachsehen – das sind wenige.
@@ -491,6 +494,7 @@ export class Dienst extends DienstBauteile {
       ohneLeserecht: this.ohneLeserecht,
       fristen: this.fristen,
       ohneEmpfaenger: this.ohneEmpfaenger,
+      aufgabenRollen: this.aufgabenRollen,
       ablaeufe: this.ablaeufe,
       loeschen: this.loeschen,
       papierkorb: this.papierkorbVerwaltung,
@@ -548,7 +552,11 @@ export class Dienst extends DienstBauteile {
 
   /** Rechte prüfen (#1072) und Mappentypen mit Paketen, Passung, Nummernkreisen und Systemtypen (#1073). */
   private baueZugriffUndTypen() {
-    const rechtepruefung = new ZugriffDienst(this.kern, { kiSperre: (p) => this.ki.kiSperre(p), konten: () => this.konten });
+    const rechtepruefung = new ZugriffDienst(this.kern, {
+      kiSperre: (p) => this.ki.kiSperre(p),
+      konten: () => this.konten,
+      aufgabenRollen: (id, rollen) => this.aufgabenRollen.fuerPerson(id, rollen),
+    });
     const mappentypen = new MappentypenDienst(this.kern, {
       mitStempel: (typen) => this.ausgang.mitStempel(typen),
       pruefeStempelTyp: (v) => this.stempelvorlagen.pruefeStempelTyp(v),
@@ -594,10 +602,15 @@ export class Dienst extends DienstBauteile {
       {
         konten: () => this.konten,
         favoritenBenachrichtigungErlaubt: (id) => this.ohneEmpfaenger.favoritenBenachrichtigungErlaubt(id),
+        mitRollen: async (ich, liste) =>
+          liste.some((a) => a.rolle || a.vorherRolle)
+            ? this.aufgabenRollen.fuerAnzeige(ich, await this.ohneEmpfaenger.siehtOhneEmpfaenger(ich), liste)
+            : liste,
         ohneLeserechtText: (liste, lesbar, ich) => this.ohneLeserecht.ohneLeserechtText(liste, lesbar, ich),
         mitArchivStand: (d) => this.dokumentArchiv.mitArchivStand(d),
         mitPdfSchutz: (d) => this.geschuetztePdfs.mitPdfSchutz(d),
         datenschutz: () => this.datenschutzDienst.datenschutz(),
+        anRolle: (id) => this.loeschen.anRolle(id),
         loeschPruefung: (m, typ, rueck, alleTypen) => this.loeschen.loeschPruefung(m, typ, rueck, alleTypen),
         meldeVerknuepft: (typ, id, alt, neu, von) => this.ereignisseDienst.meldeVerknuepft(typ, id, alt, neu, von),
         verschluessele: (k) => this.verschluessele(k),

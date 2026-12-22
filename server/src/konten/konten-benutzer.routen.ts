@@ -99,9 +99,14 @@ export function benutzerVerwaltenRouten(k: RoutenKontext): Route[] {
           await dienst.postSystemmappen.pruefeRollen(b(a).rollen);
         }
         const r = await konten.aendereBenutzer(ich(a), a.params.id, b(a));
+        const vorher = b(a).rollen === undefined ? [] : ((await dienst.systemtypen.weitereRollen()).get(r.id) ?? []);
         if (b(a).rollen !== undefined) await dienst.postSystemmappen.setzeRollen(r.id, b(a).rollen, ich(a).id);
         L.konto.info('Benutzer geändert', { email: r.email, aenderung: b(a) });
-        return ok(await mitRollen(r));
+        const benutzer = await mitRollen(r);
+        // Verlässt die Person eine Rolle (#2244), behält sie, was sie übernommen hat – die Oberfläche weist darauf hin.
+        const weg = vorher.filter((x) => !(benutzer.rollen ?? []).includes(x));
+        const uebernommen = weg.length ? await dienst.vertretung.uebernommenAus(r.id, weg) : [];
+        return ok(uebernommen.length ? { ...benutzer, uebernommen } : benutzer);
       },
     },
     // Verwaltungsrecht (#818): nur „Gesamte Verwaltung“, mit frischer Anmeldung (heikle Handlung „rechte“).

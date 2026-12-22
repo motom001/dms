@@ -50,7 +50,7 @@ Eine Regel heißt: **Wenn** alle Bedingungen zutreffen, **dann** setze diese Rec
 | **Benutzer hat Rolle** | der angemeldete Benutzer eine der gewählten Rollen hat (auch die Systemrolle *Mitglied*) |
 | **Benutzer ist** | der angemeldete Benutzer einer der gewählten Benutzer ist |
 | **Feld der Mappe** | ein Feld der Mappe die Bedingung erfüllt – genau wie in [Ansichten](sichten.md#bedingungen), z. B. „Verantwortlich zeigt auf aktueller Benutzer“, „Verantwortliche Rolle zeigt auf Rollen des aktuellen Benutzers“, „Privat ist ja“ oder „Angelegt von ist aktueller Benutzer“ |
-| **Offene Aufgabe für den Benutzer** | die Mappe eine offene Aufgabe für den angemeldeten Benutzer hat |
+| **Offene Aufgabe für den Benutzer** | die Mappe eine offene Aufgabe für den angemeldeten Benutzer oder eine seiner Rollen hat – eine [Aufgabe für eine Rolle](aufgaben.md#aufgabe-fuer-eine-rolle) gibt also allen Mitgliedern das Recht, solange sie offen ist; der [Testlauf](#testlauf) nennt die Rolle |
 | **Mappe ist die des Benutzers** | (nur beim Mappentyp *Benutzer*) die Mappe die Benutzer-Mappe des angemeldeten Benutzers ist |
 
 Jede Bedingung lässt sich mit **nicht** umkehren. Mehrere Bedingungen einer Regel müssen **alle** zutreffen; für „oder“ legst du zwei Regeln an.

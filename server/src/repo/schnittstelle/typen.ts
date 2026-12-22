@@ -111,7 +111,7 @@ export interface SeitenAnfrage {
   /** Mappen dieses Typs … */
   typId?: string;
   /** … oder der Eingang dieses Benutzers (nicht passende eigene Mappen; ohne Ersteller beim Admin). */
-  eingang?: { benutzerId: string; admin: boolean };
+  eingang?: { benutzerId: string; admin: boolean; rollen?: string[] };
   /** … oder die Favoriten dieses Benutzers (#62). */
   favoriten?: { benutzerId: string };
   /** … oder die Mappen einer Sicht (#38): ODER der Klauseln, Bedingungen aufgelöst. */

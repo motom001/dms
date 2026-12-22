@@ -7,7 +7,7 @@ import type { Repo } from '..';
 import { pgKontext } from './kontext';
 import type { Sql } from './sql';
 import { pgAblaeufe, pgAblaufvorlagen } from './ablaeufe';
-import { pgAufgaben, pgFaelle } from './aufgaben';
+import { pgAufgaben, pgFaelle, pgEmpfaengerwechsel } from './aufgaben';
 import { pgAuskunft } from './auskunft';
 import { pgDemo } from './demo';
 import { pgDateien, pgDokumentCodes, pgDokumente, pgVersionen } from './dokumente';
@@ -94,6 +94,7 @@ export function pgRepo(sql: Sql, haushaltId: string, imTx = false): Repo {
     ...pgWoerter(k),
     ...pgSynonyme(k),
     ...pgAufgaben(k),
+    ...pgEmpfaengerwechsel(k),
     ...pgFaelle(k),
     ...pgGeheimnisse(k),
     ...pgAblaeufe(k),

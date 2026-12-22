@@ -12,8 +12,9 @@ import {
   type VorlagenEmpfaenger,
   type VorlagenKarte,
 } from '../../../../shared/src/ablaufvorlagen';
+import { zeigtAufPersonen } from '../../../../shared/src/automatisierung';
 import { feldLabel } from '../../../../shared/src/beschriftung';
-import { einzigesZiel, jedeMappe, zieleVon, type Mappentyp } from '../../../../shared/src/model';
+import { jedeMappe, zieleVon, type Mappentyp } from '../../../../shared/src/model';
 import { FeldGruppe, HakenFeld, Kartenfluss, Kartenkatalog, type PlatzhalterGruppe } from '../../bausteine';
 import { t } from '../../sprache';
 import { Symbol } from '../../Symbol';
@@ -30,11 +31,10 @@ import type { Entwurf } from './zustand';
 
 /** Verweisfelder auf Benutzer in den gewählten Mappentypen – als Empfänger wählbar. */
 function benutzerFelder(typen: Mappentyp[], gewaehlt: string[]): Array<{ key: string; label: string }> {
-  const benutzerTyp = typen.find((x) => x.system === 'benutzer');
   const inFrage = typen.filter((x) => gewaehlt.includes(x.id));
   if (!inFrage.length) return [];
   const felder = inFrage[0].felder.filter(
-    (f) => f.typ === 'referenz' && ((!zieleVon(f).length && !jedeMappe(f)) || einzigesZiel(f) === benutzerTyp?.id),
+    (f) => f.typ === 'referenz' && ((!zieleVon(f).length && !jedeMappe(f)) || zeigtAufPersonen(f, typen)),
   );
   return felder.filter((f) => inFrage.every((ty) => ty.felder.some((g) => g.key === f.key))).map((f) => ({ key: f.key, label: f.label }));
 }

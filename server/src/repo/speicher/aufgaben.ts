@@ -1,15 +1,24 @@
 /** Aufgaben (Arbeitsspeicher, #54) und Aufgaben bei Personen ohne Leserecht (#798). */
 import { FRIST_SCHLUESSEL, FRIST_VERLAENGERT } from '../../../../shared/src/auskunft';
-import type { Aufgabe } from '../../../../shared/src/model';
+import type { Aufgabe, Aufgabenziel } from '../../../../shared/src/model';
 import { randomUUID } from 'node:crypto';
 import { t } from '../../sprache/sprache';
 import type { RepoTeil } from '..';
 import { jetzt, kopie } from './hilfen';
 import type { SpeicherKontext } from './kontext';
 
-/** Aufgaben anlegen, lesen, erledigen, delegieren. */
+/** Empfänger setzen (#2244): Benutzer oder Rolle, nie beides; `vorher`: übernommen aus dieser Rolle. */
+function setzeZiel(a: Aufgabe, z: Aufgabenziel, vorher?: string | null) {
+  delete a.rolle;
+  delete a.vorherRolle;
+  a.empfaengerId = z !== null && typeof z === 'object' ? null : z;
+  if (z !== null && typeof z === 'object') a.rolle = z.rolle;
+  if (vorher) a.vorherRolle = vorher;
+}
+
+/** Aufgaben anlegen, lesen, erledigen. */
 export function speicherAufgaben(sp: SpeicherKontext) {
-  const { mappen, aufgaben, mitMappe } = sp;
+  const { mappen, aufgaben, mitMappe, istFuer } = sp;
   return {
     async aufgabenZurPassung(liste) {
       for (const { id, problem } of liste) {
@@ -44,7 +53,7 @@ export function speicherAufgaben(sp: SpeicherKontext) {
             x.mappeId === a.mappeId &&
             x.feldKey === a.feldKey &&
             x.datum === a.datum &&
-            (x.empfaengerId ?? null) === (a.empfaengerId ?? null),
+            (x.empfaengerId ?? x.rolle ?? null) === (a.empfaengerId ?? a.rolle ?? null),
         )
       )
         throw new Error('duplicate key value violates unique constraint "aufgaben_frist_idx"');
@@ -78,7 +87,7 @@ export function speicherAufgaben(sp: SpeicherKontext) {
           (a) =>
             !a.erledigt &&
             mappen.has(a.mappeId) &&
-            (!f.benutzerId || a.empfaengerId === f.benutzerId || (!!f.admin && !a.empfaengerId)) &&
+            (!f.benutzerId || istFuer(a, f.benutzerId, f.rollen, f.admin)) &&
             (!f.mappeIds || f.mappeIds.includes(a.mappeId)),
         )
         .map(mitMappe);
@@ -92,14 +101,10 @@ export function speicherAufgaben(sp: SpeicherKontext) {
     },
     async erledigeAufgabe(id, von) {
       const a = aufgaben.get(id);
-      if (a && !a.erledigt) {
-        a.erledigt = jetzt();
-        a.erledigtVon = von;
-      }
-    },
-    async delegiereAufgabe(id, an) {
-      const a = aufgaben.get(id);
-      if (a) a.empfaengerId = an;
+      if (!a || a.erledigt) return false;
+      a.erledigt = jetzt();
+      a.erledigtVon = von;
+      return true;
     },
     async aendereAufgabeText(id, text) {
       const a = aufgaben.get(id);
@@ -111,6 +116,28 @@ export function speicherAufgaben(sp: SpeicherKontext) {
         .filter((a) => a.art === 'frist' && mappen.has(a.mappeId) && (!mappeIds || mappeIds.includes(a.mappeId)))
         .sort((a, b) => a.erstellt.localeCompare(b.erstellt))
         .map(mitMappe);
+    },
+  } satisfies RepoTeil;
+}
+
+/** Wechsel des Empfängers – weitergeben, Aufgaben einer Rolle übernehmen (#2244) – und welche Rollen gerade offene haben. */
+export function speicherEmpfaengerwechsel(sp: SpeicherKontext) {
+  const { aufgaben } = sp;
+  return {
+    async delegiereAufgabe(id, an, o = {}) {
+      const a = aufgaben.get(id);
+      if (!a) return;
+      setzeZiel(a, an, o.vorherRolle);
+      if (o.feldKey !== undefined) a.feldKey = o.feldKey;
+    },
+    async uebernimmAufgabe(id, benutzerId, rolleId) {
+      const a = aufgaben.get(id);
+      if (!a || a.erledigt || a.rolle !== rolleId) return false;
+      setzeZiel(a, benutzerId, rolleId);
+      return true;
+    },
+    async rollenMitOffenenAufgaben() {
+      return [...new Set([...aufgaben.values()].flatMap((a) => (!a.erledigt && a.rolle ? [a.rolle] : [])))].sort();
     },
   } satisfies RepoTeil;
 }
@@ -130,7 +157,12 @@ export function speicherFaelle(sp: SpeicherKontext) {
         .map(mitMappeF);
     },
     async legeFallAn(f) {
-      if ([...faelle.values()].some((x) => !x.ende && x.aufgabeId === f.aufgabeId && x.benutzerId === f.benutzerId)) return false;
+      if (
+        [...faelle.values()].some(
+          (x) => !x.ende && x.aufgabeId === f.aufgabeId && x.benutzerId === f.benutzerId && (x.rolle ?? null) === (f.rolle ?? null),
+        )
+      )
+        return false;
       faelle.set(f.id, { ...f, beginn: jetzt(), ende: null, endeGrund: null, leserechtSeit: null, leserechtVon: null });
       return true;
     },
@@ -143,7 +175,7 @@ export function speicherFaelle(sp: SpeicherKontext) {
     },
     async gibLeserechtAufZeit(id, von) {
       const x = faelle.get(id);
-      if (!x || x.ende || x.leserechtSeit) return false;
+      if (!x || x.ende || x.leserechtSeit || !x.benutzerId) return false;
       x.leserechtSeit = jetzt();
       x.leserechtVon = von;
       return true;

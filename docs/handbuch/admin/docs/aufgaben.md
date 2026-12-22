@@ -12,13 +12,24 @@ Aufgaben entstehen auf diesen Wegen:
 | **Frist** | vor dem Datum eines Datumsfelds, das eine [Frist](mappentypen.md#fristen-erinnerungen-an-datumsfeldern) ist – angelegt von einer Automatisierung *Datum erreicht* | wie in der Automatisierung eingestellt, z. B. der Benutzer in einem Feld, sonst wer die Mappe angelegt hat | per Knopf *Erledigt*, oder von selbst, wenn sich das Datum ändert |
 | **Erinnerung** | am gewählten Tag nach *Mappe ▾ →* **Erinnern** an der Mappe | der gewählte Benutzer | per Knopf *Erledigt* |
 | **Vertretung** | wenn für einen Benutzer eine [Abwesenheit](benutzer.md#abwesenheit) mit Vertreter eingetragen wird – über die [Automatisierung](automatisierungen.md) *Vertretung eingetragen* (Paket Benachrichtigungen bzw. beim Update übernommen) | der Vertreter (*Vertreter aus dem Ereignis*); die Aufgabe hängt an der Benutzer-Mappe des Abwesenden | von selbst, sobald die Abwesenheit endet oder sich Zeitraum oder Vertreter ändern; oder per Knopf *Erledigt* |
-| **Post für dich** | wenn bei neuer [Post](https://help.ablago.app/benutzer/aktuell/post/) ein Benutzer unter *An* steht oder *An* sich ändert – über die [Automatisierung](automatisierungen.md#post-fur-dich) *Post für dich* (Paket Benachrichtigungen) | der Benutzer bei *An*, bei Abwesenheit seine Vertretung | von selbst, sobald die Post zugeordnet, erledigt oder an jemand anderen gegeben ist |
+| **Post für dich** | wenn bei neuer [Post](https://help.ablago.app/benutzer/aktuell/post/) ein Benutzer oder eine Rolle unter *An* steht oder *An* sich ändert – über die [Automatisierung](automatisierungen.md#post-fur-dich) *Post für dich* (Paket Benachrichtigungen) | der Benutzer bei *An*, bei Abwesenheit seine Vertretung; steht dort eine Rolle, die [Rolle](#aufgabe-fuer-eine-rolle) | von selbst, sobald die Post zugeordnet, erledigt oder an jemand anderen gegeben ist |
 | **Auskunft** | wenn eine Person ihre [Auskunft](datenschutz.md#auskunft-zustellen) über den Abruf-Link heruntergeladen hat oder der Link nach Fehlversuchen gesperrt wurde | wer den Link bzw. die Auskunft erstellt hat und wer die Mappe der Person als Favorit hat (sofern die Benachrichtigung für den Favoriten an ist) | per Knopf *Erledigt*; solange sie offen ist, kommt für denselben Link keine zweite |
 | **Geändert** | wenn jemand eine Mappe ändert, die andere als Favorit haben ([Favorit = Abo](https://help.ablago.app/benutzer/aktuell/ablage/#favoriten-als-abo)) | wer die Mappe als Favorit hat, lesen darf und die Benachrichtigung nicht abgeschaltet hat – nie der, der geändert hat | von selbst beim Öffnen der Mappe, oder per Knopf *Erledigt*; bis dahin zählt sie nur hoch |
 
-- Empfänger sind immer **Benutzer**, keine Rollen – eine Aufgabe für alle bleibt sonst gern liegen.
+- Empfänger ist ein **Benutzer** oder eine **[Rolle](#aufgabe-fuer-eine-rolle)**, nie beides. Die Systemrolle *Mitglied* geht nicht – eine Aufgabe für alle bleibt sonst gern liegen.
 - Wer sich selbst erwähnt, bekommt keine Aufgabe; erneutes Speichern erzeugt keine zweite. Wird eine Erwähnung wieder entfernt, bleibt die Aufgabe offen; in der Historie der Mappe steht, dass sie entfernt wurde.
-- **Weitergeben** dürfen der Empfänger selbst und wer im Verwaltungsmodus ist; das steht in der Historie der Mappe. Mehrere auf einmal gehen in [Werkbank → Benutzer-Aufgaben](#mehrere-aufgaben-auf-einmal-weitergeben) und für die eigenen unter Mein Konto → [Abwesenheit](https://help.ablago.app/benutzer/aktuell/profil/#abwesenheit).
+- **Weitergeben** dürfen der Empfänger selbst (bei einer Rolle jedes Mitglied) und wer im Verwaltungsmodus ist; das steht in der Historie der Mappe. Mehrere auf einmal gehen in [Werkbank → Benutzer-Aufgaben](#mehrere-aufgaben-auf-einmal-weitergeben) und für die eigenen unter Mein Konto → [Abwesenheit](https://help.ablago.app/benutzer/aktuell/profil/#abwesenheit).
+
+## Aufgabe für eine Rolle { #aufgabe-fuer-eine-rolle }
+
+Eine Aufgabe kann statt an einen Benutzer an eine **Rolle** gehen, z. B. „Buchhaltung“. Es bleibt **eine** Aufgabe: Alle Mitglieder sehen sie unter „Zu erledigen“, und wer sie erledigt, erledigt sie für alle. Wie das für Benutzer aussieht, steht im [Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/eingang/#aufgabe-fuer-eine-rolle).
+
+- **Wo sie zur Wahl steht:** bei *Aufgabe vergeben*, *Weitergeben*, *An* an der [Post](https://help.ablago.app/benutzer/aktuell/post/#fur-jemanden), im [Postfach](postfaecher.md), im [Eingangsordner](eingangsordner.md#ordner-je-rolle) und in [Automatisierungen](automatisierungen.md). Rollen erscheinen erst, wenn es eine eigene Rolle mit aktiven Mitgliedern gibt; ohne solche Rollen sieht alles aus wie vorher.
+- **Wer sie sieht**, entscheidet sich beim Nachsehen, nicht beim Anlegen: Wer die Rolle neu bekommt, sieht auch ältere offene Aufgaben; wer sie verliert, sieht sie nicht mehr.
+- **Übernehmen** macht daraus die Aufgabe einer Person. In der Liste steht dann „(vorher: Buchhaltung)“. Nimmst du jemandem die Rolle, der noch Übernommenes offen hat, nennt die Benutzerverwaltung die Zahl und führt zum Weitergeben.
+- **Vertretung:** Fehlen einzelne Mitglieder, ändert sich nichts. Fehlen **alle**, sehen ihre Vertreter die Aufgabe zusätzlich; ist auch davon niemand da, die Person für [Aufgaben ohne Empfänger](benutzerprofile.md#aufgaben-ohne-empfanger).
+- **Rolle löschen:** Hängen offene Aufgaben oder neue Post an der Rolle, fragt Ablago nach einem Nachfolger, Person oder Rolle. Ohne Auswahl gehen die Aufgaben an die Person für Aufgaben ohne Empfänger, und die Post steht ohne *An* da.
+- **Historie:** Dort steht, wer die Aufgabe erledigt oder übernommen hat und für welche Rolle.
 
 ## Werkbank → Benutzer-Aufgaben { #werkbank-aufgaben }
 
@@ -30,7 +41,7 @@ In der Mitte steht die Liste aller offenen Aufgaben aller Benutzer mit Mappe, Ar
 
 Oben steht das **Suchfeld** – es sucht im Titel der Mappe und im Text der Aufgabe, **Esc** oder **×** leeren es. Darunter grenzen die **Filter** ein nach:
 
-- **Empfänger** – ein Benutzer, *ohne Empfänger* oder *abwesend, ohne Vertretung* (Aufgaben von Benutzern, die abwesend oder deaktiviert sind und für die niemand eingetragen ist – sie bleiben sonst liegen),
+- **Empfänger** – ein Benutzer, eine Rolle, *ohne Empfänger* oder *abwesend, ohne Vertretung* (Aufgaben von Benutzern, die abwesend oder deaktiviert sind und für die niemand eingetragen ist – sie bleiben sonst liegen),
 - **Art** (Passt nicht, Erwähnung, Zugewiesen, Frist …), **Mappentyp**,
 - **Fälligkeit** nach dem Datum von Frist oder Erinnerung: *überfällig*, *diese Woche* (bis Sonntag), *später*, *ohne Datum*.
 
@@ -42,11 +53,11 @@ Bei Urlaub, Krankheit oder wenn die Zuständigkeit wechselt, verteilst du viele 
 
 1. Grenze die Liste mit Suche und Filtern ein, z. B. *Empfänger: Jonas*.
 2. Hake die Aufgaben links an – oder **Alle angezeigten auswählen** (das gilt nur für die gerade gefilterten). Daneben steht, wie viele ausgewählt sind.
-3. In der Leiste darüber **Ausgewählte weitergeben an** einen Benutzer wählen und **Weitergeben**. Eine Rückfrage nennt Anzahl und Ziel.
+3. In der Leiste darüber **Ausgewählte weitergeben an** eine Person oder Rolle wählen und **Weitergeben**. Eine Rückfrage nennt Anzahl und Ziel.
 
 Danach steht dort, wie viele weitergegeben wurden – und welche nicht und warum, etwa „Carl darf die Mappe nicht lesen“ oder „liegt schon bei Carl“. Was nicht ging, bleibt ausgewählt; du kannst es gleich an jemand anderen geben. Jede Weitergabe steht in der Historie ihrer Mappe. Der neue Empfänger bekommt **eine** Sammelbenachrichtigung unter „Zu erledigen“ (Art *Zugewiesen*, an deiner Benutzer-Mappe: „Lena hat dir 12 Aufgaben weitergegeben“) statt vieler einzelner; gibst du ihm weitere, bevor er sie erledigt hat, zählt sie nur hoch.
 
-Als Ziel gehen nur Benutzer, die die jeweilige Mappe lesen dürfen – wie beim einzelnen Weitergeben; Dienstkonten von Paketen stehen nicht zur Wahl. **Als erledigt markieren** erledigt die Auswahl auf einmal; *Passt nicht*-Aufgaben bleiben offen, bis die Mappe wieder passt. Für andere Programme gibt es dasselbe über die [Schnittstelle](api.md) (`POST /api/v1/aufgaben/weitergeben` und `…/erledigt`).
+Als Ziel gehen nur Benutzer, die die jeweilige Mappe lesen dürfen, und Rollen, in denen das mindestens eine Person darf – wie beim einzelnen Weitergeben; Dienstkonten von Paketen stehen nicht zur Wahl. **Als erledigt markieren** erledigt die Auswahl auf einmal; *Passt nicht*-Aufgaben bleiben offen, bis die Mappe wieder passt. Für andere Programme gibt es dasselbe über die [Schnittstelle](api.md) (`POST /api/v1/aufgaben/weitergeben` und `…/erledigt`).
 
 ![Mehrere Aufgaben ausgewählt](bilder/werkbank-aufgaben-auswahl.png){ loading=lazy }
 
@@ -61,13 +72,15 @@ Grundsatz: **Wer eine Aufgabe bekommt, darf die Mappe lesen.** Ablago hält die 
 
 **Werkbank → Benutzer-Aufgaben → Aufgaben bei Personen ohne Leserecht** zeigt oben die offenen Fälle („3 Aufgaben liegen bei Personen ohne Leserecht“) und darunter die **früheren Fälle** mit Zeitraum, Person, Mappe und ob ein Leserecht auf Zeit gegeben wurde. So siehst du, wo das schon öfter vorkam. Je Fall springst du **zur Mappe** oder mit **Rechte prüfen** in den [Testlauf](berechtigungen.md#testlauf) des Mappentyps, Person und Mappe schon gewählt. Von neuen Fällen erfährst du wie von den anderen [technischen Aufgaben](benutzerprofile.md#aufgaben-ohne-empfanger): Hinweis in der Werkbank und die gebündelte E-Mail an alle, die diesen Bereich verwalten.
 
+**Bei einer [Rolle](#aufgabe-fuer-eine-rolle)** gibt es **einen** Fall für die Rolle, nicht einen je Person: „Rolle Buchhaltung: 2 von 3 dürfen die Mappe lesen, nicht: Jonas“. Ein Leserecht auf Zeit gibt es dafür nicht; gib der Rolle das Recht am Mappentyp. Beim Vergeben von Hand nennt Ablago vorher, wie viele in der Rolle die Mappe lesen dürfen.
+
 **Leserecht für die Dauer der Aufgabe geben:** Der Knopf steht bei jedem offenen Fall. Das Recht gilt nur zum **Lesen**, nur für **diese Mappe** und endet von selbst, wenn die Aufgabe erledigt, gelöscht oder an jemand anderen gegeben wird. In der Historie der Mappe stehen beide Schritte, etwa „Leserecht an Jonas wegen Aufgabe „Bitte unterschreiben“ vergeben (von Markus)“ und „Leserecht von Jonas nach Erledigen der Aufgabe wieder entzogen“. Der Testlauf der Rechte zeigt das Recht auf Zeit mit seinem Grund. Dauerhaft richtest du es über die Berechtigungen des Mappentyps; erlauben die das Lesen, endet der Fall von selbst.
 
 Ablago gleicht die Fälle nach jedem Vergeben, Weitergeben und Erledigen ab und sonst alle fünf Minuten (etwa nach geänderten Berechtigungen). Aufgaben ohne einzelnen Empfänger zählen nicht als Fall.
 
 ## Tägliche Zusammenfassung
 
-Statt bei jeder neuen Aufgabe eine E-Mail zu schicken, verschickt Ablago **einmal am Tag** eine Übersicht an jeden, der offene Aufgaben hat – mit Links zu den Mappen. Sie enthält die Titel der Mappen (keine Dokumente) und geht über den eingerichteten [Mailserver](installation.md#e-mail-und-adresse) hinaus; jeder bestellt sie in Mein Konto selbst ab.
+Statt bei jeder neuen Aufgabe eine E-Mail zu schicken, verschickt Ablago **einmal am Tag** eine Übersicht an jeden, der offene Aufgaben hat – mit Links zu den Mappen. Sie enthält die Titel der Mappen (keine Dokumente) und geht über den eingerichteten [Mailserver](installation.md#e-mail-und-adresse) hinaus; jeder bestellt sie in Mein Konto selbst ab. Aufgaben für eine Rolle stehen darin in einem eigenen Abschnitt („Für Buchhaltung“); abwesende Mitglieder bekommen sie nicht.
 
 Eingestellt wird sie in der Automatisierung **Tägliche Zusammenfassung** (Werkbank → [Automatisierungen](automatisierungen.md#benachrichtigungen), Paket **Benachrichtigungen**):
 

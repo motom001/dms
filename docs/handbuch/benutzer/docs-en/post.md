@@ -114,7 +114,7 @@ Under the view **Post** you find all post, including assigned and completed post
 | **Channel** | how it came into Ablago: *Uploaded*, *Email*, *Scan*, *Folder*, *Import*, *API*, *WebDAV* |
 | **Direction** | *Incoming* or *Outgoing* |
 | **Date, From, message** | as far as known; **From** is who sent the post |
-| **To** | who in the household the post is for – a person who takes care of it |
+| **To** | who the post is for – a person who takes care of it, or a [role](eingang.md#aufgabe-fuer-eine-rolle) |
 | **To (address)** | only for sent emails: the addresses it went to |
 | **Assigned to** | the folders the post belongs to |
 
@@ -124,7 +124,11 @@ Ablago sets channel and *Assigned to* itself. You can change everything else as 
 
 ## To someone { #fur-jemanden }
 
-If you enter a user under **To**, the post appears under [To do](eingang.md) for them with the task **Post for you – please assign**. When it is assigned, completed or given to someone else, the task completes itself. If the user is absent, their stand-in gets it. The automation *Post for you* (Notifications package) creates the task; if it is switched off for you, new post only appears under **New post**, not under “To do” – ask whoever administers your Ablago then.
+If you enter a user under **To**, the post appears under [To do](eingang.md) for them with the task **Post for you – please assign**. When it is assigned, completed or given to someone else, the task completes itself. If the user is absent, their stand-in gets it.
+
+If you have roles of your own with members, you can also choose a **role** under **To**, e.g. "Accounting". Then everyone with this role sees the post under "To do", and one of them takes care of it for all ([task for a role](eingang.md#aufgabe-fuer-eine-rolle)).
+
+The automation *Post for you* (Notifications package) creates the task; if it is switched off for you, new post only appears under **New post**, not under “To do” – ask whoever administers your Ablago then.
 
 ## Take over document { #zuordnen }
 

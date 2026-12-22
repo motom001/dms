@@ -61,5 +61,6 @@
   "notfallkontakt.fremd": "If you don’t know {wer}, someone probably mistyped the address. Then you can ignore this message.",
   "notfallkontakt.geloescht.betreff": "You are no longer an emergency contact of {wer}",
   "notfallkontakt.geloescht.text": "{wer} has removed you as an emergency contact for the library “{ablage}” in Ablago. You don’t need to do anything.",
-  "notfallkontakt.ablage-ohne-name": "without a name"
+  "notfallkontakt.ablage-ohne-name": "without a name",
+  "aufgabenmail.fuer-rolle": "For {rolle}:"
 }

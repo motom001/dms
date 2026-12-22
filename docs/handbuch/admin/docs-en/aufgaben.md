@@ -12,13 +12,24 @@ Tasks arise in these ways:
 | **Deadline** | before the date of a date field that is a [deadline](mappentypen.md#fristen-erinnerungen-an-datumsfeldern) – created by an automation *Date reached* | as set in the automation, e.g. the user in a field, otherwise whoever created the folder | with the button *Done*, or by itself if the date changes |
 | **Reminder** | on the chosen day after *Folder ▾ →* **Remind** on the folder | the chosen user | with the button *Done* |
 | **Stand-in** | when an [absence](benutzer.md#abwesenheit) with a stand-in is entered for a user – via the [automation](automatisierungen.md) *Stand-in entered* (package Notifications or taken over on the update) | the stand-in (*Stand-in from the event*); the task is attached to the absent person's user folder | by itself as soon as the absence ends or the period or stand-in changes; or with the button *Done* |
-| **Post for you** | when a user is under *To* on new [post](https://help.ablago.app/benutzer/aktuell/en/post/) or *To* changes – via the [automation](automatisierungen.md#post-fur-dich) *Post for you* (package Notifications) | the user under *To*, their stand-in when they are away | by itself as soon as the post is assigned, completed or given to someone else |
+| **Post for you** | when a user or a role is under *To* on new [post](https://help.ablago.app/benutzer/aktuell/en/post/) or *To* changes – via the [automation](automatisierungen.md#post-fur-dich) *Post for you* (package Notifications) | the user under *To*, their stand-in when they are away; if a role is there, the [role](#aufgabe-fuer-eine-rolle) | by itself as soon as the post is assigned, completed or given to someone else |
 | **Access request** | when a person has downloaded their [access copy](datenschutz.md#auskunft-zustellen) via the retrieval link or the link was blocked after failed attempts | whoever created the link or the access copy, and whoever has the person's folder as a favourite (if the notification for the favourite is on) | with the button *Done*; as long as it is open, no second one comes for the same link |
 | **Changed** | when someone changes a folder that others have as a favourite ([favourite = subscription](https://help.ablago.app/benutzer/aktuell/en/ablage/#favoriten-als-abo)) | whoever has the folder as a favourite, may read it and hasn't switched off the notification – never whoever made the change | by itself on opening the folder, or with the button *Done*; until then it only counts up |
 
-- Recipients are always **users**, not roles – a task for everyone otherwise tends to be left lying.
+- The recipient is a **user** or a **[role](#aufgabe-fuer-eine-rolle)**, never both. The system role *Member* doesn't work – a task for everyone otherwise tends to be left lying.
 - Whoever mentions themselves gets no task; saving again creates no second one. If a mention is removed again, the task stays open; the folder's history records that it was removed.
-- The recipient themselves and whoever is in administration mode may **pass on**; this is recorded in the folder's history. Several at once work in [Workbench → User tasks](#mehrere-aufgaben-auf-einmal-weitergeben) and for one's own under My account → [Absence](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit).
+- The recipient themselves (for a role, every member) and whoever is in administration mode may **pass on**; this is recorded in the folder's history. Several at once work in [Workbench → User tasks](#mehrere-aufgaben-auf-einmal-weitergeben) and for one's own under My account → [Absence](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit).
+
+## Task for a role { #aufgabe-fuer-eine-rolle }
+
+Instead of to a user, a task can go to a **role**, e.g. "Accounting". It stays **one** task: all members see it under "To do", and whoever completes it completes it for everyone. What this looks like for users is described in the [user manual](https://help.ablago.app/benutzer/aktuell/en/eingang/#aufgabe-fuer-eine-rolle).
+
+- **Where you can choose it:** in *Assign task*, *Pass on*, *To* on [post](https://help.ablago.app/benutzer/aktuell/en/post/#fur-jemanden), in the [mailbox](postfaecher.md), in the [intake folder](eingangsordner.md#ordner-je-rolle) and in [automations](automatisierungen.md). Roles only appear once there is a role of your own with active members; without such roles everything looks as before.
+- **Who sees it** is decided when looking, not when creating: whoever is given the role also sees older open tasks; whoever loses it no longer sees them.
+- **Take over** turns it into one person's task. The list then says "(before: Accounting)". If you take the role away from someone who still has such tasks open, user management states the number and leads to passing them on.
+- **Stand-in:** if individual members are away, nothing changes. If **all** are away, their stand-ins see the task too; if none of them is there either, the person for [tasks without recipient](benutzerprofile.md#aufgaben-ohne-empfanger) does.
+- **Deleting a role:** if open tasks or new post are attached to the role, Ablago asks for a successor, a person or a role. Without a choice the tasks go to the person for tasks without recipient, and the post has no *To*.
+- **History:** it says who completed or took over the task and for which role.
 
 ## Workbench → User tasks { #werkbank-aufgaben }
 
@@ -30,7 +41,7 @@ In the middle is the list of all open tasks of all users with folder, kind, date
 
 At the top is the **search field** – it searches the folder's title and the task's text; **Esc** or **×** clear it. Below it the **filters** narrow down by:
 
-- **Recipient** – a user, *without recipient* or *absent, without a stand-in* (tasks of users who are absent or deactivated and for whom nobody is entered – otherwise they are left lying),
+- **Recipient** – a user, a role, *without recipient* or *absent, without a stand-in* (tasks of users who are absent or deactivated and for whom nobody is entered – otherwise they are left lying),
 - **Kind** (Doesn't fit, Mention, Assigned, Deadline …), **Folder type**,
 - **Due date** by the date of the deadline or reminder: *overdue*, *this week* (until Sunday), *later*, *without a date*.
 
@@ -42,11 +53,11 @@ On holiday, illness or when responsibility changes, you redistribute many tasks 
 
 1. Narrow down the list with search and filters, e.g. *Recipient: Jonas*.
 2. Tick the tasks on the left – or **Select all shown** (this only applies to those currently filtered). Next to it, it says how many are selected.
-3. In the bar above, choose a user in **Pass selected on to** and **Pass on**. A confirmation names number and target.
+3. In the bar above, choose a person or role in **Pass selected on to** and **Pass on**. A confirmation names number and target.
 
 Afterwards it says how many were passed on – and which weren't and why, such as "Carl may not read the folder" or "already with Carl". What didn't work stays selected; you can give it to someone else straight away. Every passing-on is recorded in the history of its folder. The new recipient gets **one** collective notification under "To do" (kind *Assigned*, on your user folder: "Lena passed 12 tasks on to you") instead of many individual ones; if you pass more on to them before they have completed them, it only counts up.
 
-As a target, only users who may read the respective folder are possible – as with passing on individually; packages' service accounts can't be chosen. **Mark as done** completes the selection at once; *Doesn't fit* tasks stay open until the folder fits again. For other programs the same exists via the [interface](api.md) (`POST /api/v1/aufgaben/weitergeben` and `…/erledigt`).
+As a target, only users who may read the respective folder and roles in which at least one person may do so are possible – as with passing on individually; packages' service accounts can't be chosen. **Mark as done** completes the selection at once; *Doesn't fit* tasks stay open until the folder fits again. For other programs the same exists via the [interface](api.md) (`POST /api/v1/aufgaben/weitergeben` and `…/erledigt`).
 
 ![Several tasks selected](bilder/werkbank-aufgaben-auswahl.png){ loading=lazy }
 
@@ -61,13 +72,15 @@ Principle: **whoever gets a task may read the folder.** Ablago still doesn't hol
 
 **Workbench → User tasks → Tasks with people without read permission** shows the open cases at the top ("3 tasks are with people without read permission") and below them the **earlier cases** with period, person, folder and whether a temporary read permission was given. That way you see where this has happened more often. For each case you jump **to the folder** or with **Check permissions** into the folder type's [test run](berechtigungen.md#testlauf), with person and folder already chosen. You learn about new cases as about the other [technical tasks](benutzerprofile.md#aufgaben-ohne-empfanger): notice in the workbench and the bundled email to everyone who administers Ablago.
 
+**For a [role](#aufgabe-fuer-eine-rolle)** there is **one** case for the role, not one per person: "Role Accounting: 2 of 3 may read the folder, not: Jonas". There is no temporary read permission for this; give the role the right on the folder type. When assigning by hand, Ablago says beforehand how many in the role may read the folder.
+
 **Give read permission for the duration of the task:** the button is on every open case. The permission only applies to **reading**, only for **this folder**, and ends by itself when the task is completed, deleted or given to someone else. The folder's history records both steps, such as "Read permission given to Jonas because of task "Please sign" (by Markus)" and "Read permission withdrawn from Jonas again after completing the task". The permissions' test run shows the temporary permission with its reason. You set it up permanently via the folder type's permissions; if they allow reading, the case ends by itself.
 
 Ablago reconciles the cases after every assigning, passing on and completing, and otherwise every five minutes (for instance after changed permissions). Tasks without a single recipient don't count as a case.
 
 ## Daily summary { #tagliche-zusammenfassung }
 
-Instead of sending an email with every new task, Ablago sends an overview **once a day** to everyone who has open tasks – with links to the folders. It contains the folders' titles (no documents) and goes out via the set-up [mail server](installation.md#e-mail-und-adresse); everyone unsubscribes themselves in My account.
+Instead of sending an email with every new task, Ablago sends an overview **once a day** to everyone who has open tasks – with links to the folders. It contains the folders' titles (no documents) and goes out via the set-up [mail server](installation.md#e-mail-und-adresse); everyone unsubscribes themselves in My account. Tasks for a role are in a section of their own ("For Accounting"); absent members don't get them.
 
 You set it up in the automation **Daily summary** (Workbench → [Automations](automatisierungen.md#benachrichtigungen), package **Notifications**):
 

@@ -335,5 +335,12 @@
   "benutzer.profilbild.entfernen": "Profilbild entfernen",
   "benutzer.profilbild.entfernen.frage": "Profilbild von {name} entfernen?",
   "benutzer.profilbild.entfernen.text": "Das Bild wird endgültig gelöscht; zu sehen sind dann die Initialen. Vom Anmeldedienst kommt es bei der nächsten Anmeldung wieder.",
-  "benutzer.profilbild.entfernt": "Profilbild entfernt."
+  "benutzer.profilbild.entfernt": "Profilbild entfernt.",
+  "ohne-leserecht.fehler.rolle": "Für eine Rolle gibt es kein Leserecht auf Zeit. Gib der Rolle das Recht am Mappentyp.",
+  "berechtigungen.ueber-rolle": ", über {rolle}",
+  "benutzer.uebernommen_one": "{name} hat noch {anzahl} übernommene Aufgabe aus {rolle}.",
+  "benutzer.uebernommen_other": "{name} hat noch {anzahl} übernommene Aufgaben aus {rolle}.",
+  "benutzer.uebernommen.weitergeben": "Weitergeben?",
+  "ohne-leserecht.rolle": "Rolle {rolle}",
+  "ohne-leserecht.rolle-offen": "Rolle {rolle}: {lesend} von {mitglieder} dürfen die Mappe lesen, nicht: {namen}"
 }

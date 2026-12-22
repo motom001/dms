@@ -12,6 +12,9 @@ Aufgaben ohne Empfänger. Schicht 3 der Zielaufteilung – über Mappen, Ereigni
 - `vertretung-teil.ts` – `VertretungTeil`: was die übrigen Klassen von der Vertretung rufen, und `SAMMEL_WEITERGABE`.
 - `vertretung.ts` – `AufgabenVertretung` (#77, #78, #415): Empfänger auflösen, umleiten, übergeben,
   `abwesenheitGeaendert`, vergeben, erledigen, weitergeben (auch gesammelt), gebündelt benachrichtigen, „Zu erledigen“.
+- `rollen.ts` – `AufgabenRollen` (#2244): Aufgaben für eine Rolle – wer sie gerade sieht (Mitglieder beim Lesen,
+  Vertreter nur, wenn alle fehlen), Rolle als Empfänger prüfen; `rollen-text.ts` füllt den Text für alle Mitglieder.
+- `ablaeufe-empfaenger.ts` – Empfänger einer Karte aus einer Automatisierungsvorlage, Personen und Rollen (#2245).
 - `ohne-leserecht.ts` – `OhneLeserecht` (#798, #958): Hinweis statt Text, Fälle abgleichen, Leserecht auf Zeit.
 - `fristen.ts` – `Fristen` (#129–#133, #528, #725): Frist-Aufgaben abgleichen, „Frist erreicht“, Erinnerungen,
   Termine samt Zwischenspeicher, Folgetermin; der tägliche Lauf ruft die fälligen Mappen-Abläufe.

@@ -223,6 +223,7 @@ The first subject area with its own business logic in its subject folder (trial 
 |---|---|---|
 | `aufgaben.dienst.ts` | `AufgabenDienst` (`dienst.aufgaben`) | `pruefeEmpfaenger`, mentions (#56, #81), approval for favourites (#506), `aufgabeAusAutomatisierung` (#676, #724), `erledigeNachAnlass` |
 | `vertretung.ts` | `AufgabenVertretung` (`dienst.vertretung`) | deputies (#78), assign, complete, pass on (also in bulk, #415), `abwesenheitGeaendert`, `meineAufgaben` |
+| `rollen.ts` | `AufgabenRollen` (`dienst.aufgabenRollen`) | tasks for a role (#2244): who sees them, members, stand-ins when everyone is away, taking over |
 | `ohne-leserecht.ts` | `OhneLeserecht` (`dienst.ohneLeserecht`) | tasks for people without read permission, cases, temporary read permission (#798, #958) |
 | `fristen.ts` | `Fristen` (`dienst.fristen`) | deadlines, dates with their cache, follow-up date (#129–#133, #528, #725); the daily run calls the due folder runs |
 | `ohne-empfaenger.ts` | `OhneEmpfaenger` (`dienst.ohneEmpfaenger`) | everyday user (#719), notifying favourites (#422) |

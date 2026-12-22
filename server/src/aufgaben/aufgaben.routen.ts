@@ -4,6 +4,7 @@
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { pruefeZeit } from './aufgabenmail';
+import { AufgabenRollen } from './rollen';
 import { feiertagsquelle } from '../../../shared/src/feiertagsquelle';
 import { L, ok, leer, b, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -48,8 +49,9 @@ function aufgabenMappeRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await darf(a, a.params.id, 'R');
         await empfaengerSichtbar(a, b(a).empfaengerId);
+        await empfaengerSichtbar(a, b(a).rolle);
         const auf = (await dienst.ablaeufe.anwenden(a.params.id, 'aufgabe_vergeben', b(a), ich(a).id, await zg(a))).aufgaben[0];
-        return ok({ ...auf, ...(await leseHinweis(auf.empfaengerId, a.params.id)) }, 201);
+        return ok({ ...auf, ...(await leseHinweis(auf.empfaengerId, a.params.id, auf.rolle)) }, 201);
       },
     },
     // Vor dem Zuweisen (#798): Darf dieser Benutzer die Mappe lesen? Nur ja/nein, für den Hinweis mit „Trotzdem zuweisen“.
@@ -60,7 +62,33 @@ function aufgabenMappeRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await darf(a, a.params.id, 'R');
         await empfaengerSichtbar(a, a.params.benutzer);
+        // Eine Rolle (#2244): wie viele ihrer Mitglieder.
+        if (await dienst.aufgabenRollen.istRolle(a.params.benutzer)) {
+          const { mitglieder, lesen } = await dienst.ohneLeserecht.leserechtRolle(a.params.benutzer, a.params.id);
+          return ok({ lesen: lesen > 0, mitglieder, lesend: lesen });
+        }
         return ok({ lesen: await dienst.rechtepruefung.kannLesen(a.params.benutzer, a.params.id) });
+      },
+    },
+    // „Ich kümmere mich“ (#2244): Aus der Aufgabe für eine Rolle wird eine eigene.
+    {
+      methode: 'POST',
+      pfad: '/api/aufgaben/:id/uebernehmen',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await dienst.vertretung.uebernehmen(a.params.id, ich(a))),
+    },
+    // Rollen, die Aufgaben und Post bekommen können (#2244): eigene Rollen mit aktiven Mitgliedern.
+    {
+      methode: 'GET',
+      pfad: '/api/aufgaben/rollen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        const rollen = (await dienst.aufgabenRollen.empfaengerRollen()).filter((r) => r.mitglieder.length);
+        const sieht = await dienst.rechtepruefung.lesbare(
+          await zg(a),
+          rollen.map((r) => r.id),
+        );
+        return ok(rollen.filter((r) => sieht.has(r.id)).map((r) => ({ id: r.id, name: r.name, mitglieder: r.mitglieder.length })));
       },
     },
     {
@@ -101,7 +129,8 @@ function aufgabenWeitergebenRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => {
         await empfaengerSichtbar(a, b(a).empfaengerId);
-        return ok(await dienst.vertretung.aufgabenWeitergeben(b(a).ids, b(a).empfaengerId, ich(a)));
+        await empfaengerSichtbar(a, b(a).rolle);
+        return ok(await dienst.vertretung.aufgabenWeitergeben(b(a).ids, AufgabenRollen.zielAusEingabe(b(a)), ich(a)));
       },
     },
     {
@@ -116,8 +145,9 @@ function aufgabenWeitergebenRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => {
         await empfaengerSichtbar(a, b(a).empfaengerId);
-        const auf = await dienst.vertretung.delegiereAufgabe(a.params.id, b(a).empfaengerId, ich(a));
-        return ok({ ...auf, ...(await leseHinweis(auf.empfaengerId, auf.mappeId)) });
+        await empfaengerSichtbar(a, b(a).rolle);
+        const auf = await dienst.vertretung.delegiereAufgabe(a.params.id, AufgabenRollen.zielAusEingabe(b(a)), ich(a));
+        return ok({ ...auf, ...(await leseHinweis(auf.empfaengerId, auf.mappeId, auf.rolle)) });
       },
     },
     {
@@ -129,6 +159,8 @@ function aufgabenWeitergebenRouten(k: RoutenKontext): Route[] {
         await dienst.ohneLeserecht.faelleAbgleichen();
         return ok({
           aufgaben: await dienst.ohneLeserecht.alleAufgaben(a.query.erledigt !== undefined),
+          // Rollen (#2244), für die gerade niemand da ist – für den Filter „abwesend, ohne Vertretung“.
+          rollenOhneVertretung: await dienst.aufgabenRollen.verwaiste(),
           unlesbar: (await dienst.ohneLeserecht.offeneFaelle()).map((f) => f.aufgabeId),
         });
       },
@@ -251,9 +283,10 @@ function ablaeufeRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await darf(a, a.params.id, 'R');
         await empfaengerSichtbar(a, b(a).empfaengerId);
+        await empfaengerSichtbar(a, b(a).rolle);
         const r = await dienst.ablaeufe.anwenden(a.params.id, b(a).vorlage, b(a), ich(a).id, await zg(a));
         const an = r.aufgaben[0]?.empfaengerId ?? r.ablauf?.empfaengerId ?? null;
-        return ok({ ...r, ...(an ? await leseHinweis(an, a.params.id) : {}) }, 201);
+        return ok({ ...r, ...(await leseHinweis(an, a.params.id, r.aufgaben[0]?.rolle)) }, 201);
       },
     },
     // Angehaltene Abläufe fortsetzen (Werkbank): prüft die Rechte der Person erneut.

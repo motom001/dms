@@ -472,11 +472,11 @@ begriffe:
     code: von
   - begriff: An (Post)
     bereich: ablage
-    beschreibung: Für wen eingehende Post im Haushalt ist – eine Person (Benutzer). Solange die Post neu ist, steht sie bei ihr unter „Zu erledigen“ mit der Aufgabe „Post für dich“; die gibt es nur, wenn „An“ ein Benutzer ist. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“.
+    beschreibung: Für wen eingehende Post ist – eine Person (Benutzer) oder eine Rolle. Solange die Post neu ist, steht sie dort unter „Zu erledigen“ mit der Aufgabe „Post für dich“; bei einer Rolle sehen sie alle Mitglieder, und einer erledigt sie für alle. Die Adressen einer versendeten E-Mail stehen in „An (Adresse)“.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Für (als Feldname), Empfänger (als Feldname)]
-    verwandt: [Post, Von (Post)]
+    verwandt: [Post, Von (Post), Aufgabe für eine Rolle]
     code: an
   - begriff: Stand (Post)
     bereich: ablage
@@ -501,6 +501,21 @@ begriffe:
     nicht_verwenden: [Auftrag, Task, Todo]
     verwandt: [Zu erledigen, Frist, Erinnerung, Auftrag]
     code: Aufgabe, AUFGABENARTEN
+  - begriff: Aufgabe für eine Rolle
+    bereich: ablage
+    beschreibung: Eine Aufgabe, die an eine Rolle geht statt an eine Person, z. B. an „Buchhaltung“. Alle Mitglieder sehen sie unter „Zu erledigen“; wer sie erledigt, erledigt sie für alle.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Gruppenaufgabe, Teamaufgabe, Rollenaufgabe]
+    verwandt: [Aufgabe, Rolle, Übernehmen (Aufgabe)]
+    code: "empfaenger_rolle_id, AufgabenRollen"
+  - begriff: Übernehmen (Aufgabe)
+    bereich: ablage
+    beschreibung: Eine Aufgabe für eine Rolle zur eigenen machen. Sie verschwindet bei den anderen, und an der Mappe steht, wer sich kümmert.
+    einsteiger: alltag
+    begegnet: alle
+    verwandt: [Aufgabe für eine Rolle, Weitergeben]
+    code: uebernehmen
   - begriff: Erwähnung
     bereich: ablage
     beschreibung: Die Nennung einer Mappe mit @ in formatiertem Text oder einer Notiz – ein Benutzer ist der Sonderfall mit Konto. Ein erwähnter Benutzer bekommt eine Aufgabe; bei anderen Mappen erfahren es die, die sie als Favorit haben. Angezeigt wird der aktuelle Titel.
@@ -530,7 +545,7 @@ begriffe:
     code: "mappen_ablaeufe, MappenAblauf"
   - begriff: Weitergeben
     bereich: ablage
-    beschreibung: Eine Aufgabe einem anderen Benutzer übertragen.
+    beschreibung: Eine Aufgabe einem anderen Benutzer oder einer Rolle übertragen.
     einsteiger: alltag
     begegnet: alle
   - begriff: Abwesenheit

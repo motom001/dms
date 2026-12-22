@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { istGeradeAktiv, type Benutzer } from '../../../../shared/src/model';
 import { AbwesenheitFelder, AufgabenUebergeben, uebergebenText } from '../../profil/Abwesenheit';
-import { kontoApi, type LinkErgebnis } from '../../api/konto';
+import { kontoApi, type LinkErgebnis, type UebernommeneAufgaben } from '../../api/konto';
 import { t } from '../../sprache';
 import { useDaten } from '../../daten';
 import { useKonto } from '../../konto';
@@ -21,6 +21,20 @@ import { Verwaltungsrecht } from './Verwaltungsrecht';
 import { LinkAnzeige } from './LinkAnzeige';
 import { emailAnzeige } from '../../../../shared/src/schutzart';
 
+/** „Gespeichert.“ – und was die Person aus einer verlassenen Rolle noch bei sich hat (#2244), mit Sprung zu ihren Aufgaben. */
+function gespeichertText(b: Benutzer, uebernommen: UebernommeneAufgaben[]): ReactNode {
+  if (!uebernommen.length) return t('werkbank.benutzer.gespeichert');
+  return (
+    <>
+      {t('werkbank.benutzer.gespeichert')}{' '}
+      {uebernommen.map((u) => t('werkbank.benutzer.uebernommen', { name: b.name, anzahl: u.anzahl, rolle: u.name })).join(' ')}{' '}
+      <Link to={`/werkbank/aufgaben?empfaenger=${b.id}`} className="verweis">
+        {t('werkbank.benutzer.uebernommen.weitergeben')}
+      </Link>
+    </>
+  );
+}
+
 type Daten = ReturnType<typeof useDaten>;
 type SetzeE = (f: Entwurf | ((x: Entwurf) => Entwurf)) => void;
 
@@ -36,7 +50,7 @@ export function BenutzerDetail({ b, neuLaden }: { b: Benutzer; neuLaden: () => P
   const loeschbar = !b.hatPasswort && !b.letzteAnmeldung;
   const gespeichert = entwurfVon(b);
   const [e, setE] = useState<Entwurf>(gespeichert);
-  const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
+  const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: ReactNode }>();
   // Fehler beim Speichern stehen nur an der Speicherleiste (B2), Meldungen der Sofortaktionen oben.
   const [speicherFehler, setSpeicherFehler] = useState<string>();
   const [ergebnis, setErgebnis] = useState<LinkErgebnis>();
@@ -79,8 +93,8 @@ export function BenutzerDetail({ b, neuLaden }: { b: Benutzer; neuLaden: () => P
     setSpeicherFehler(undefined);
     setFehlerOrt(null);
     try {
-      await speichereBenutzer(b, e, darfVerwaltung);
-      setMeldung({ art: 'gut', text: t('werkbank.benutzer.gespeichert') });
+      const uebernommen = await speichereBenutzer(b, e, darfVerwaltung);
+      setMeldung({ art: 'gut', text: gespeichertText(b, uebernommen) });
       uebernehmen.current = true;
     } catch (x) {
       const ort = (x as { ort?: BenutzerBereich }).ort ?? 'grunddaten';

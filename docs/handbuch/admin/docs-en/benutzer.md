@@ -90,7 +90,8 @@ Besides the **system role** *Member*, which everyone has, a user can have any nu
 - **Creating, renaming, deleting roles** happens in the Library in the view *Role* – who may do this is governed by the [permissions](berechtigungen.md) on the folder type *Role* (without rules: every user). Role names are unique.
 - **Assigning** only works here in user management (field *Roles* in the area *Roles and rights*, below it the note that everyone has the system role *Member* anyway; saved with **Save user**). A role's folder shows in the tab *Users* who has it.
 - **Member** is a **system role**: it appears as a role folder, every user has it, and it can neither be renamed nor deleted. The former system role *Administrator* has been an ordinary role without members since this version – rules that name it stay valid; if you don't need it, delete it.
-- **Deleting a role** that users have: allowed – the assignment goes. If a field still links to the role (e.g. "responsible role"), this link must go first.
+- **Deleting a role** that users have: allowed – the assignment goes. If a field still links to the role (e.g. "responsible role"), this link must go first. If open tasks or new post are attached to the role, you choose when deleting who they go to ([task for a role](aufgaben.md#aufgabe-fuer-eine-rolle)).
+- **Taking a role away:** the person no longer sees its tasks. Any they have taken over stay with them; after saving, Ablago states the number and offers to pass them on.
 - Roles can't be nested.
 
 ![A role with its users](bilder/rolle.png)

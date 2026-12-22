@@ -15,7 +15,7 @@ const alsListe = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : t
 /** Was die Hilfen außer Kern und Rechteprüfung brauchen – vom Dienst hereingereicht. */
 export interface AutomatisierungAnschluss {
   /** Rollen (#27; post/systemmappen.ts, über den Anschluss). */
-  listeRollen(): Promise<Array<{ id: string; name: string }>>;
+  listeRollen(): Promise<Array<{ id: string; name: string; system?: boolean }>>;
 }
 
 export class Automatisierungshilfen {
@@ -54,7 +54,7 @@ export class Automatisierungshilfen {
     return {
       typen,
       sichten: sichten.map((x) => ({ id: x.id, name: x.name, typen: x.typen })),
-      rollen: rollen.map((r) => ({ id: r.id, name: r.name })),
+      rollen: rollen.map((r) => ({ id: r.id, name: r.name, ...(r.system ? { system: true } : {}) })),
       benutzer: leute
         .filter((m) => !alsListe(m.werte.rollen).some((r) => konto.has(r)) && !this.paketKonten.has(m.id))
         .map((m) => ({ id: m.id, name: m.titel || String(m.werte.name ?? ''), aktiv: m.werte.aktiv !== false })),

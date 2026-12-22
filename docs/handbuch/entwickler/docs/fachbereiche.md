@@ -222,6 +222,7 @@ Der erste Fachbereich mit eigener Fachlogik im Fachordner (Probelauf der Zielauf
 |---|---|---|
 | `aufgaben.dienst.ts` | `AufgabenDienst` (`dienst.aufgaben`) | `pruefeEmpfaenger`, Erwähnungen (#56, #81), Freigabe der Favoriten (#506), `aufgabeAusAutomatisierung` (#676, #724), `erledigeNachAnlass` |
 | `vertretung.ts` | `AufgabenVertretung` (`dienst.vertretung`) | Vertretung (#78), vergeben, erledigen, weitergeben (auch gesammelt, #415), `abwesenheitGeaendert`, `meineAufgaben` |
+| `rollen.ts` | `AufgabenRollen` (`dienst.aufgabenRollen`) | Aufgaben für eine Rolle (#2244): wer sie sieht, Mitglieder, Vertreter, wenn alle fehlen, Übernehmen |
 | `ohne-leserecht.ts` | `OhneLeserecht` (`dienst.ohneLeserecht`) | Aufgaben bei Personen ohne Leserecht, Fälle, Leserecht auf Zeit (#798, #958) |
 | `fristen.ts` | `Fristen` (`dienst.fristen`) | Fristen, Termine samt Zwischenspeicher, Folgetermin (#129–#133, #528, #725); der tägliche Lauf ruft die fälligen Mappen-Abläufe |
 | `ohne-empfaenger.ts` | `OhneEmpfaenger` (`dienst.ohneEmpfaenger`) | Alltags-Benutzer (#719), Favoriten benachrichtigen (#422) |

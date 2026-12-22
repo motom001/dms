@@ -63,8 +63,14 @@ export function maskiert(b: Map<string, MappenBezug>, ok: Set<string>): Record<s
 }
 
 /** Für die Rechte im Arbeitsspeicher (Regel „mit Aufgabe“): offene Aufgaben des Benutzers aus einer Liste. */
-function quelleAus(benutzerId: string, aufgaben: Aufgabe[], typVon?: (id: string) => string | undefined): Mappenquelle {
-  const mit = new Set(aufgaben.filter((x) => !x.erledigt && x.empfaengerId === benutzerId).map((x) => x.mappeId));
+function quelleAus(
+  benutzerId: string,
+  aufgaben: Aufgabe[],
+  typVon?: (id: string) => string | undefined,
+  rollen: string[] = [],
+): Mappenquelle {
+  const meine = (x: Aufgabe) => x.empfaengerId === benutzerId || (!!x.rolle && rollen.includes(x.rolle));
+  const mit = new Set(aufgaben.filter((x) => !x.erledigt && meine(x)).map((x) => x.mappeId));
   return {
     dokumente: () => 0,
     verknuepfungen: () => 0,
@@ -86,6 +92,8 @@ export interface ZugriffAnschluss {
   kiSperre(p: Pick<InstalliertesPaket, 'laeufer'> | null | undefined): Promise<(typId: string) => boolean>;
   /** Konten (vom Start verbunden): alle Benutzer für „Was sieht Benutzer X?“ und die Sicht anderer. */
   konten(): { benutzer?(): Promise<Benutzer[]> } | undefined;
+  /** Rollen, deren offene Aufgaben auch diese Person angehen (#2244): eigene und die, die sie gerade vertritt. */
+  aufgabenRollen?(benutzerId: string, meineRollen: string[]): Promise<string[]>;
 }
 
 export class ZugriffDienst {
@@ -332,8 +340,9 @@ export class ZugriffDienst {
             z.wer.id,
             aufgaben.filter((x) => x.mappeId === m.id),
             typVon,
+            z.a.aufgabenRollen,
           )
-        : await this.mappenquelle(z.wer.id, neu ? [] : [m.id], typVon);
+        : await this.mappenquelle(z.wer.id, neu ? [] : [m.id], typVon, z.a.aufgabenRollen);
     const r = rechteAnMappe(typ, m, z.wer, z.a, quelle, neu).wirksam;
     // Leserecht auf Zeit (#798): nur Lesen – Bearbeiten, Löschen und Passwörter bleiben, wie die Regeln sagen (ohne Lesen: nein).
     if (!r.R && !neu && z.aufZeit?.has(m.id)) return { ...r, R: true };
@@ -364,6 +373,7 @@ export class ZugriffDienst {
       z.wer.id,
       ms.map((m) => m.id),
       await this.zieltypen([...z.typen.values()], ms),
+      z.a.aufgabenRollen,
     );
     for (const m of ms) {
       const typ = z.typen.get(m.typId);
@@ -376,8 +386,13 @@ export class ZugriffDienst {
   }
 
   /** Für die Auswertung im Arbeitsspeicher: Aufgaben und (#1036) die Typen verwiesener Mappen werden nachgeschlagen. */
-  async mappenquelle(benutzerId: string, mappeIds: string[], typVon?: (id: string) => string | undefined): Promise<Mappenquelle> {
-    return quelleAus(benutzerId, mappeIds.length ? await this.repo.offeneAufgaben({ benutzerId, mappeIds }) : [], typVon);
+  async mappenquelle(
+    benutzerId: string,
+    mappeIds: string[],
+    typVon?: (id: string) => string | undefined,
+    rollen: string[] = [],
+  ): Promise<Mappenquelle> {
+    return quelleAus(benutzerId, mappeIds.length ? await this.repo.offeneAufgaben({ benutzerId, rollen, mappeIds }) : [], typVon, rollen);
   }
 
   /**
@@ -497,16 +512,39 @@ export class ZugriffDienst {
     return (await this.sichtbarFuer(benutzerId, [mappeId])).has(mappeId);
   }
 
+  /**
+   * Rollen, über die „Offene Aufgabe für den Benutzer“ greift (#2244). Nur diese Bedingung braucht sie – ohne eine Regel damit
+   * bleibt es bei keiner Abfrage. `entwurf`: der Testlauf prüft auch ungespeicherte Regeln.
+   */
+  private async rollenFuerRegeln(benutzerId: string, meineRollen: string[], entwurf: boolean): Promise<string[]> {
+    const gebraucht =
+      entwurf || (await this.repo.listeTypen()).some((x) => x.berechtigungen?.regeln.some((r) => r.wenn.some((b) => b.art === 'aufgabe')));
+    return gebraucht ? ((await this.anschluss.aufgabenRollen?.(benutzerId, meineRollen)) ?? []) : [];
+  }
+
   /** Dynamische Werte für den angemeldeten Benutzer: heute, er selbst, seine Rollen. */
-  async aufloesung(benutzerId: string): Promise<Aufloesung> {
+  async aufloesung(benutzerId: string, entwurf = false): Promise<Aufloesung> {
     const bilde = async (): Promise<Aufloesung> => {
       const m = istUuid(benutzerId) ? await this.repo.holeMappe(benutzerId) : undefined;
       // Merkmale der Ablage (#1032) für Bedingungen in Rechten, Ansichten und Automatisierungen.
-      return { heute: heuteIn(), ich: benutzerId, meineRollen: m ? alsListe(m.werte.rollen) : [], merkmale: await this.kern.merkmale() };
+      const meineRollen = m ? alsListe(m.werte.rollen) : [];
+      const aufgabenRollen = m ? await this.rollenFuerRegeln(benutzerId, meineRollen, entwurf) : [];
+      return {
+        heute: heuteIn(),
+        ich: benutzerId,
+        meineRollen,
+        ...(aufgabenRollen.length ? { aufgabenRollen } : {}),
+        merkmale: await this.kern.merkmale(),
+      };
     };
     // Rollen einmal je Anfrage (#741) wie der Zugriff; jeder Aufrufer bekommt eine eigene Kopie.
     if (this.kern.inEigenerTransaktion()) return bilde();
-    const a = await jeAnfrage(`${this.kennung}|rollen|${benutzerId}`, bilde);
-    return { ...a, meineRollen: [...a.meineRollen], ...(a.merkmale ? { merkmale: { ...a.merkmale } } : {}) };
+    const a = await jeAnfrage(`${this.kennung}|rollen|${entwurf ? 'e|' : ''}${benutzerId}`, bilde);
+    return {
+      ...a,
+      meineRollen: [...a.meineRollen],
+      ...(a.aufgabenRollen ? { aufgabenRollen: [...a.aufgabenRollen] } : {}),
+      ...(a.merkmale ? { merkmale: { ...a.merkmale } } : {}),
+    };
   }
 }

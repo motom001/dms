@@ -14,6 +14,7 @@ import {
   werkbankEbene,
   type Bereichskennung,
 } from '../../../shared/src/werkbankansicht';
+import { StufenKontext } from './stufe';
 import { t, tn } from '../sprache';
 import { useHandbuch } from '../Hilfe';
 import { AnsichtPanel, type BereichZustand } from './Ansicht';
@@ -187,7 +188,7 @@ export function Werkbank({ teile }: { teile: string[] }) {
       </section>
       <section className="spalte mappe" aria-label={t('werkbank.werkbank.bearbeitung')}>
         <HandyKopf an={h.schmal} bereich={bereich} ebene="mappe" />
-        {rechts}
+        <StufenKontext.Provider value={ansicht.stand?.installation.vorlage ?? 'einsteiger'}>{rechts}</StufenKontext.Provider>
       </section>
     </Dreiteilung>
   );

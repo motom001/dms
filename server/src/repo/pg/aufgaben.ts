@@ -1,11 +1,17 @@
 /** Aufgaben (PostgreSQL, #54) und Aufgaben bei Personen ohne Leserecht (#798). */
 import { FRIST_SCHLUESSEL, FRIST_VERLAENGERT } from '../../../../shared/src/auskunft';
 import { t } from '../../sprache/sprache';
+import type { Aufgabenziel } from '../../../../shared/src/model';
 import { istUuid, type RepoTeil } from '..';
 import type { PgKontext } from './kontext';
 import { alsAufgabe, alsFall, iso } from './zeilen';
 
-/** Aufgaben anlegen, lesen, erledigen, delegieren. */
+const uuidOder = (id: string | null | undefined) => (istUuid(id) ? id : null);
+/** Empfänger als Spalten (#2244): Benutzer oder Rolle, nie beides. */
+const zielSpalten = (z: Aufgabenziel) =>
+  z !== null && typeof z === 'object' ? { benutzer: null, rolle: uuidOder(z.rolle) } : { benutzer: uuidOder(z), rolle: null };
+
+/** Aufgaben anlegen, lesen, erledigen. */
 export function pgAufgaben(k: PgKontext) {
   const { sql, haushaltId } = k;
   return {
@@ -31,8 +37,9 @@ export function pgAufgaben(k: PgKontext) {
     },
     async legeAufgabeAn(a) {
       const [r] = await sql`
-        INSERT INTO aufgaben (id, haushalt_id, mappe_id, empfaenger_id, art, text, feld_key, erstellt_von, datum, anlass)
-        VALUES (${a.id}, ${haushaltId}, ${a.mappeId}, ${istUuid(a.empfaengerId) ? a.empfaengerId : null}::uuid, ${a.art}, ${a.text}, ${a.feldKey ?? null},
+        INSERT INTO aufgaben (id, haushalt_id, mappe_id, empfaenger_id, empfaenger_rolle_id, vorher_rolle_id, art, text, feld_key, erstellt_von, datum, anlass)
+        VALUES (${a.id}, ${haushaltId}, ${a.mappeId}, ${uuidOder(a.empfaengerId)}::uuid, ${uuidOder(a.rolle)}::uuid, ${uuidOder(a.vorherRolle)}::uuid,
+          ${a.art}, ${a.text}, ${a.feldKey ?? null},
           ${istUuid(a.erstelltVon) ? a.erstelltVon : null}::uuid, ${a.datum ?? null}::date, ${a.anlass ? sql.json(a.anlass as never) : null})
         RETURNING *`;
       return alsAufgabe(r);
@@ -65,8 +72,11 @@ export function pgAufgaben(k: PgKontext) {
       ).map(alsAufgabe);
     },
     async offeneAufgaben(f = {}) {
+      const rollen = (f.rollen ?? []).filter(istUuid);
       const wer = f.benutzerId
-        ? sql`AND (a.empfaenger_id = ${istUuid(f.benutzerId) ? f.benutzerId : null}::uuid ${f.admin ? sql`OR a.empfaenger_id IS NULL` : sql``})`
+        ? sql`AND (a.empfaenger_id = ${uuidOder(f.benutzerId)}::uuid
+            ${rollen.length ? sql`OR a.empfaenger_rolle_id = ANY(${rollen}::uuid[])` : sql``}
+            ${f.admin ? sql`OR (a.empfaenger_id IS NULL AND a.empfaenger_rolle_id IS NULL)` : sql``})`
         : sql``;
       const welche = f.mappeIds ? sql`AND a.mappe_id = ANY(${f.mappeIds.filter(istUuid)}::uuid[])` : sql``;
       return (
@@ -84,10 +94,9 @@ export function pgAufgaben(k: PgKontext) {
       ).map(alsAufgabe);
     },
     async erledigeAufgabe(id, von) {
-      await sql`UPDATE aufgaben SET erledigt = now(), erledigt_von = ${istUuid(von) ? von : null}::uuid WHERE haushalt_id = ${haushaltId} AND id = ${id} AND erledigt IS NULL`;
-    },
-    async delegiereAufgabe(id, an) {
-      await sql`UPDATE aufgaben SET empfaenger_id = ${istUuid(an) ? an : null}::uuid WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
+      const r =
+        await sql`UPDATE aufgaben SET erledigt = now(), erledigt_von = ${uuidOder(von)}::uuid WHERE haushalt_id = ${haushaltId} AND id = ${id} AND erledigt IS NULL`;
+      return r.count > 0;
     },
     async aendereAufgabeText(id, text) {
       await sql`UPDATE aufgaben SET text = ${text} WHERE haushalt_id = ${haushaltId} AND id = ${id} AND erledigt IS NULL`;
@@ -110,6 +119,33 @@ export function pgAufgaben(k: PgKontext) {
   } satisfies RepoTeil;
 }
 
+/** Wechsel des Empfängers – weitergeben, Aufgaben einer Rolle übernehmen (#2244) – und welche Rollen gerade offene haben. */
+export function pgEmpfaengerwechsel(k: PgKontext) {
+  const { sql, haushaltId } = k;
+  return {
+    async delegiereAufgabe(id, an, o = {}) {
+      const z = zielSpalten(an);
+      await sql`
+        UPDATE aufgaben SET empfaenger_id = ${z.benutzer}::uuid, empfaenger_rolle_id = ${z.rolle}::uuid, vorher_rolle_id = ${uuidOder(o.vorherRolle)}::uuid
+          ${o.feldKey === undefined ? sql`` : sql`, feld_key = ${o.feldKey}`}
+        WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
+    },
+    async uebernimmAufgabe(id, benutzerId, rolleId) {
+      if (!istUuid(id) || !istUuid(benutzerId) || !istUuid(rolleId)) return false;
+      const r = await sql`
+        UPDATE aufgaben SET empfaenger_id = ${benutzerId}::uuid, empfaenger_rolle_id = NULL, vorher_rolle_id = ${rolleId}::uuid
+        WHERE haushalt_id = ${haushaltId} AND id = ${id} AND erledigt IS NULL AND empfaenger_rolle_id = ${rolleId}::uuid`;
+      return r.count > 0;
+    },
+    async rollenMitOffenenAufgaben() {
+      const r = await sql`
+        SELECT DISTINCT empfaenger_rolle_id AS id FROM aufgaben
+        WHERE haushalt_id = ${haushaltId} AND erledigt IS NULL AND empfaenger_rolle_id IS NOT NULL ORDER BY 1`;
+      return r.map((x) => x.id as string);
+    },
+  } satisfies RepoTeil;
+}
+
 /** Aufgaben bei Personen ohne Leserecht (#798): Fälle und Leserecht auf Zeit. */
 export function pgFaelle(k: PgKontext) {
   const { sql, haushaltId } = k;
@@ -127,9 +163,9 @@ export function pgFaelle(k: PgKontext) {
     },
     async legeFallAn(f) {
       const r = await sql`
-        INSERT INTO aufgaben_ohne_leserecht (id, haushalt_id, aufgabe_id, mappe_id, benutzer_id, aufgabentext)
-        VALUES (${f.id}, ${haushaltId}, ${f.aufgabeId}, ${f.mappeId}, ${f.benutzerId}, ${f.aufgabentext})
-        ON CONFLICT (aufgabe_id, benutzer_id) WHERE ende IS NULL DO NOTHING`;
+        INSERT INTO aufgaben_ohne_leserecht (id, haushalt_id, aufgabe_id, mappe_id, benutzer_id, rolle_id, aufgabentext)
+        VALUES (${f.id}, ${haushaltId}, ${f.aufgabeId}, ${f.mappeId}, ${f.benutzerId}, ${f.rolle ?? null}, ${f.aufgabentext})
+        ON CONFLICT (aufgabe_id, coalesce(benutzer_id, rolle_id)) WHERE ende IS NULL DO NOTHING`;
       return r.count > 0;
     },
     async beendeFall(id, grund, zeit) {
@@ -139,7 +175,7 @@ export function pgFaelle(k: PgKontext) {
     },
     async gibLeserechtAufZeit(id, von) {
       const r = await sql`UPDATE aufgaben_ohne_leserecht SET leserecht_seit = now(), leserecht_von = ${istUuid(von) ? von : null}::uuid
-        WHERE haushalt_id = ${haushaltId} AND id = ${id} AND ende IS NULL AND leserecht_seit IS NULL`;
+        WHERE haushalt_id = ${haushaltId} AND id = ${id} AND ende IS NULL AND leserecht_seit IS NULL AND benutzer_id IS NOT NULL`;
       return r.count > 0;
     },
     async leserechteAufZeit(benutzerId) {

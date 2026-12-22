@@ -20,9 +20,10 @@ import {
   type Zeitraum,
 } from '../../../shared/src/erweitertesuche';
 import { heuteIn, type Bedingungsfeld } from '../../../shared/src/sichten';
-import { inAllgemeinerSuche, zieleVon, type Mappentyp } from '../../../shared/src/model';
+import { inAllgemeinerSuche, type Mappentyp } from '../../../shared/src/model';
 import { kontoApi } from '../api/konto';
 import { mappenApi, type Bezuege } from '../api/mappen';
+import { zieltypen } from './zieltypen';
 import { useDaten } from '../daten';
 import { Hilfe } from '../Hilfe';
 import { geheZu } from '../ort';
@@ -400,7 +401,7 @@ function Feldsuche({
     );
   } else if (art === 'verweis') {
     // Mehrere Zieltypen (#1036): Mappen aus allen, dazu „vom Typ …“ zum Ankreuzen (in der Adresse „feld.typ=…“).
-    const ziele = (feld.feld ? zieleVon(feld.feld) : []).map((z) => d.typ(z)).filter((x): x is Mappentyp => !!x);
+    const ziele = feld.feld ? zieltypen(d, feld.feld) : [];
     const ziel = ziele[0];
     const typen = e.typen ?? [];
     const kennung = (x: Mappentyp) => x.schluessel ?? x.id;

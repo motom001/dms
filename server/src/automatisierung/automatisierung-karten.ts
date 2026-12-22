@@ -1,11 +1,19 @@
 import { feldLabel, wertZuOption } from '../../../shared/src/beschriftung';
-import { istAufruf, istBetrieb, paketWennOhneMappe, type DannKarte, type PaketKarte } from '../../../shared/src/automatisierung';
+import {
+  istAufruf,
+  istBetrieb,
+  paketWennOhneMappe,
+  setzeFuerWen,
+  type DannKarte,
+  type PaketKarte,
+} from '../../../shared/src/automatisierung';
 import { formatiere, tagVon, type AufgabenAnlass, type Feld } from '../../../shared/src/model';
 import { heuteIn, verschiebe } from '../../../shared/src/sichten';
 import { uebersetzer } from '../../../shared/src/sprache';
 import texte from '../../../shared/src/sprachen/de/automatisierung.json';
 import { DANN_AUSFUEHRER, KarteLeer, uuidAus, type KartenKontext } from './';
 import { zeitpunktIn } from '../zeitplan/zeitplan';
+import { textFuerRolle } from '../aufgaben';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 // Karten nach außen (#671): „URL aufrufen“ und „E-Mail senden“ melden sich mit an.
@@ -22,8 +30,8 @@ import './automatisierung-auskunft';
  *   wie das Formular (`aendereMappe` mit dem Zugriff des Systemkontos): Feldformate, Pflicht, Auswahllisten und
  *   Verweisziele werden geprüft, Archivmodus und Fristsperre nie umgangen. Text mit Platzhaltern wie beim Titel;
  *   bei Datumsfeldern `heute` bzw. `heute+7` / `heute-3`. Die Historie zeigt „durch Automatisierung ‚…‘“.
- * - **Aufgabe / Benachrichtigung:** an Personen, alle aktiven Mitglieder einer Rolle oder die Person(en) in einem
- *   Feld der Mappe. Text mit Platzhaltern – je Empfänger mit dessen Rechten (#795; der, der sie nach der Vertretung
+ * - **Aufgabe / Benachrichtigung:** an Personen, eine Rolle (alle aktiven Mitglieder einzeln oder **eine** Aufgabe für die
+ *   Rolle, #2245) oder wer in einem Feld der Mappe steht (eine Rolle dort bekommt eine gemeinsame Aufgabe). Text mit Platzhaltern – je Empfänger mit dessen Rechten (#795; der, der sie nach der Vertretung
  *   wirklich bekommt): Was er nicht sehen darf, steht als „(nicht sichtbar)“ da. Wer die Mappe nicht lesen darf, bekommt
  *   die Aufgabe trotzdem an der Mappe, sieht aber nur einen Hinweis und die Fälligkeit (#798); der Admin sieht den Fall
  *   in der Werkbank. Der Testlauf nennt, wer etwas nicht sehen darf.
@@ -77,15 +85,45 @@ DANN_AUSFUEHRER.feld = async (k: DannKarte, c: KartenKontext) => {
   return uebersetzer2('automatisierung.karte.feld.ergebnis', { felder: zeile });
 };
 
+/** Wer eine Aufgabe bekommt: eine Person, oder eine Rolle (mit ihrem Namen) – dann ist es eine Aufgabe für alle Mitglieder. */
+interface Aufgabenempfaenger {
+  id: string;
+  rolle: string | null;
+}
+
+/**
+ * Empfänger der Karte „Aufgabe“ (#2245): Eine Rolle bekommt **eine** Aufgabe, wenn die Karte es so sagt (`einer`) oder sie im
+ * Feld der Mappe steht („An“ an der Post). Sonst – und immer bei Benachrichtigungen und Systemrollen – jedes Mitglied eine.
+ */
+async function aufgabenZiele(k: Extract<DannKarte, { art: 'aufgabe' }>, c: KartenKontext): Promise<Aufgabenempfaenger[]> {
+  const ziele = new Map<string, Aufgabenempfaenger>();
+  const eigene = new Map((await c.dienst.aufgabenRollen.empfaengerRollen()).map((r) => [r.id, r.name] as const));
+  for (const e of k.empfaenger) {
+    const gemeinsam = k.als === 'aufgabe' && (e.art === 'feld' || (e.art === 'rolle' && e.einer === true));
+    const ids = gemeinsam ? await c.empfaenger(e) : [];
+    const rollen = ids.filter((id) => eigene.has(id));
+    for (const id of rollen) ziele.set(id, { id, rolle: eigene.get(id)! });
+    if (rollen.length && rollen.length === ids.length) continue;
+    for (const id of await c.personen(e)) ziele.set(id, { id, rolle: null });
+  }
+  return [...ziele.values()];
+}
+
+/** Text je Empfänger mit dessen Rechten (#795); für eine Rolle nur, was jedes Mitglied sehen darf (#2244). */
+async function textFuer(roh: string, z: Aufgabenempfaenger, wer: string | null, c: KartenKontext) {
+  const text = setzeFuerWen(roh, z.rolle);
+  return z.rolle ? textFuerRolle(text, await c.dienst.aufgabenRollen.mitglieder(z.id), c.fuelleFuer) : c.fuelleFuer(text, wer);
+}
+
 DANN_AUSFUEHRER.aufgabe = async (k: DannKarte, c: KartenKontext) => {
   if (k.art !== 'aufgabe') throw new Fachfehler(500, t('meldungen.automatisierungkarten.falsche-karte'));
   // Werkbank-Karten (#677) und „Aufruf von außen“ (#679) haben keine Mappe: Die Aufgabe kommt an die Benutzer-Mappe des Empfängers.
   const ohneMappe =
     !c.mappe && (istBetrieb(c.automatisierung.wenn) || istAufruf(c.automatisierung.wenn) || paketWennOhneMappe(c.automatisierung.wenn));
   if (!c.mappe && !ohneMappe) throw new Fachfehler(422, uebersetzer2('automatisierung.karte.aufgabe.ohne-mappe'));
-  const text = (await c.fuelle(k.text)).trim();
+  const text = (await c.fuelle(setzeFuerWen(k.text, null))).trim();
   if (!text) throw new Fachfehler(422, uebersetzer2('automatisierung.karte.aufgabe.leer'));
-  const an = [...new Set((await Promise.all(k.empfaenger.map((e) => c.personen(e)))).flat())];
+  const an = await aufgabenZiele(k, c);
   // Nur Personen aus dem Ereignis und keine dabei (z. B. Abwesenheit ohne Vertreter): nichts zu tun, kein Fehler.
   if (!an.length && k.empfaenger.length && k.empfaenger.every((e) => e.art === 'ereignis'))
     return uebersetzer2('automatisierung.karte.aufgabe.niemand-ereignis');
@@ -99,11 +137,12 @@ DANN_AUSFUEHRER.aufgabe = async (k: DannKarte, c: KartenKontext) => {
     // Testlauf (#795): je Empfänger mit seinen Rechten – wer etwas nicht sehen darf, steht dabei.
     const teils: string[] = [];
     const gar: string[] = [];
-    for (const id of an) {
-      const wer = (await c.dienst.aufgaben.aufgabenEmpfaenger(id)).an;
-      const f = await c.fuelleFuer(k.text, wer);
-      if (!f.mappe) gar.push(await c.dienst.kern.name(wer));
-      else if (f.verborgen) teils.push(await c.dienst.kern.name(wer));
+    for (const z of an) {
+      const wer = z.rolle ? null : (await c.dienst.aufgaben.aufgabenEmpfaenger(z.id)).an;
+      const f = await textFuer(k.text, z, wer, c);
+      const name = z.rolle ?? (await c.dienst.kern.name(wer));
+      if (!f.mappe) gar.push(name);
+      else if (f.verborgen) teils.push(name);
     }
     return [
       uebersetzer2('automatisierung.karte.aufgabe.trocken', { als, anzahl: an.length, text }),
@@ -133,21 +172,21 @@ DANN_AUSFUEHRER.aufgabe = async (k: DannKarte, c: KartenKontext) => {
             ? { art: 'abwesenheit', benutzer: c.mappe.id, automatisierung: auto }
             : null;
   // „Post für dich“ (#1001, wie bis 0.256 im Kern): Wer in „An“ der Post steht, bekommt eine Aufgabe der Art „Post für
-  // dich“ – je Post und Person nur eine; sie erledigt sich, sobald die Post nicht mehr neu ist oder an jemand anderen geht.
+  // dich“, eine Rolle dort **eine** für alle (#2245) – je Post und Empfänger nur eine; sie erledigt sich, sobald die Post nicht mehr neu ist oder an jemand anderen geht.
   const ausAn =
     aufgabenAnlass?.art === 'post' && c.mappe && k.empfaenger.some((e) => e.art === 'feld' && e.feld === 'an')
-      ? new Set(await c.personen({ art: 'feld', feld: 'an' }))
+      ? new Set(await c.empfaenger({ art: 'feld', feld: 'an' }))
       : new Set<string>();
   let ohneLeserecht = 0;
   let vorhanden = 0;
   let admins = 0;
   // Platzhalter je Empfänger mit dessen Rechten (#795) – fürs Konto leer ist er schon oben abgefangen.
-  const fuer = async (wer: string | null) => (await c.fuelleFuer(k.text, wer)).text.trim() || text;
-  for (const id of an) {
+  for (const z of an) {
+    const { id } = z;
     const r = await c.dienst.aufgaben.aufgabeAusAutomatisierung({
       mappeId: c.mappe?.id ?? id,
-      empfaengerId: id,
-      text: fuer,
+      ...(z.rolle ? { empfaengerId: null, rolle: id } : { empfaengerId: id }),
+      text: async (wer) => (await textFuer(k.text, z, wer, c)).text.trim() || text,
       datum: frist ? null : datum,
       von: c.konto.id,
       buendeln: k.als === 'benachrichtigung' ? auto : null,
@@ -158,7 +197,7 @@ DANN_AUSFUEHRER.aufgabe = async (k: DannKarte, c: KartenKontext) => {
     });
     if (r.ohneLeserecht) ohneLeserecht++;
     if (r.vorhanden) vorhanden++;
-    if (!r.an) admins++;
+    if (!r.an && !z.rolle) admins++;
   }
   return (
     (an.length - vorhanden ? uebersetzer2('automatisierung.karte.aufgabe.ergebnis', { als, anzahl: an.length - vorhanden }) : '') +

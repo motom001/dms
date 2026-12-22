@@ -1,3 +1,4 @@
+import type { AufgabenVertretung } from '../aufgaben';
 import type { Kern } from '../kern';
 
 /*
@@ -17,6 +18,8 @@ export interface LoeschenAnschluss {
   ereignis(...a: Parameters<Kern['ereignis']>): Promise<void>;
   /** Titel neu berechnen – über den Anschluss (Tests ersetzen `dienst.mappenTitel.aktualisiereTitel`). */
   aktualisiereTitel(ids: string[]): Promise<Map<string, string>>;
+  /** Rolle löschen (#2244): Nachfolge prüfen, offene Aufgaben zählen und weitergeben (`aufgaben/vertretung.ts`). */
+  rollen: Pick<AufgabenVertretung, 'pruefeNachfolge' | 'offeneDerRolle' | 'rolleAufloesen'>;
   /** Konten (#43), vom Start angebunden. */
   konten(): LoeschenKonten | undefined;
 }

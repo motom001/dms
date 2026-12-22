@@ -20,6 +20,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Archivnummer | `archivnummer` | Archive number |
 | Assistent | `Begleiter` | Assistant |
 | Aufgabe | `Aufgabe`, `AUFGABENARTEN` | Task |
+| Aufgabe für eine Rolle | `empfaenger_rolle_id`, `AufgabenRollen` | Task for a role |
 | Aufruf von außen | `WennAufruf`, `art: aufruf`, `/api/aufruf/:kennung` | Call from outside |
 | Auftrag | `Auftrag` | Job |
 | Aus Dokument füllen | `Feld.erkennung` | Fill from document |
@@ -137,3 +138,4 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Zusammengesetztes Feld | `Feld typ: zusammengesetzt`, `vorlage` | Combined field |
 | Zusatzdienst | `erechnung_dienst` | Add-on service |
 | Übergeordnete Mappe | `uebergeordneteId`, `shared/src/teile.ts` | Parent folder |
+| Übernehmen (Aufgabe) | `uebernehmen` | Take over (task) |

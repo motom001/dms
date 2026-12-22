@@ -88,5 +88,7 @@
   "routen.keine-eml": "Dieses Dokument ist keine E-Mail (.eml oder .msg).",
   "routen.mail-zu-gross": "Diese E-Mail ist zu groß für die Lese-Ansicht. Lade das Original herunter.",
   "routen.benutzer-gibt-es-nicht": "Diesen Benutzer gibt es nicht.",
-  "routen.nur-testdaten": "Testdaten-Erzeuger gibt es nur im Lasttest-Modus oder mit ABLAGO_LASTTEST_DATEN. Zum Ausprobieren gibt es die Demo-Daten unter Werkbank → Demo-Daten."
+  "routen.nur-testdaten": "Testdaten-Erzeuger gibt es nur im Lasttest-Modus oder mit ABLAGO_LASTTEST_DATEN. Zum Ausprobieren gibt es die Demo-Daten unter Werkbank → Demo-Daten.",
+  "routen.gespeichert-niemand-in-der": "Gespeichert – in der Rolle darf aber niemand diese Mappe lesen.",
+  "routen.gespeichert-nur-einige-der": "Gespeichert – {lesend} von {mitglieder} in der Rolle dürfen diese Mappe lesen."
 }

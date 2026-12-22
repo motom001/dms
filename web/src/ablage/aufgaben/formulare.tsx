@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { fragtDatum, laeuftAm, vorschlagDatum, type MappenAblauf, type VorlageZumAnwenden } from '../../../../shared/src/ablaufvorlagen';
 import { datumDe } from '../../../../shared/src/fristen';
 import { heuteIn, verschiebe } from '../../../../shared/src/sichten';
+import { zielEingabe } from '../../api/aufgaben';
 import { automatisierungApi } from '../../api/automatisierung';
 import { mappenApi } from '../../api/mappen';
 import { useDaten } from '../../daten';
@@ -10,7 +11,7 @@ import { useKonto } from '../../konto';
 import { Hilfe } from '../../Hilfe';
 import { t, tn } from '../../sprache';
 import { DatumEingabe, Feld, Knopf } from '../../bausteine';
-import { BenutzerWahl, ProbeHinweis, trotzdemZuweisen, type Probe } from './gemeinsam';
+import { BenutzerWahl, ProbeHinweis, trotzdemZuweisen, zielName, type Probe } from './gemeinsam';
 
 /**
  * Erinnern (#131) – seit #1044 die Automatisierungsvorlage „Erinnern“ (bzw. die eines Pakets, das sie ersetzt): Datum,
@@ -149,9 +150,9 @@ export function NeueAufgabe({
   const fehlt = (fragen.includes('empfaenger') && !an) || (fragen.includes('text') && !text.trim());
   async function senden() {
     setFehler(undefined);
-    if (an && !(await trotzdemZuweisen(mappeId, an, d.person(an)))) return;
+    if (an && !(await trotzdemZuweisen(mappeId, an, zielName(d, an)))) return;
     try {
-      const x = { ...(fragen.includes('empfaenger') ? { empfaengerId: an } : {}), ...(fragen.includes('text') ? { text } : {}) };
+      const x = { ...(fragen.includes('empfaenger') ? zielEingabe(an) : {}), ...(fragen.includes('text') ? { text } : {}) };
       if (probe) {
         await probe.anwenden(x);
         return;
@@ -178,7 +179,7 @@ export function NeueAufgabe({
       </div>
       {probe && <ProbeHinweis />}
       <div className="raster">
-        {fragen.includes('empfaenger') && <BenutzerWahl label={t('ablage.aufgaben.fuer-2')} sichtbar wert={an} setze={setAn} />}
+        {fragen.includes('empfaenger') && <BenutzerWahl label={t('ablage.aufgaben.fuer-2')} sichtbar wert={an} setze={setAn} rollen />}
         {fragen.includes('text') && (
           <Feld beschriftung={t('ablage.aufgaben.was-ist-zu-tun')} className="breit">
             <input
@@ -237,10 +238,10 @@ export function AblaufFormular({
   const fehlt = (f.includes('empfaenger') && !an) || (f.includes('text') && !text.trim()) || (mitDatum && !datum);
   async function senden() {
     setFehler(undefined);
-    if (f.includes('empfaenger') && an && an !== ich.id && !(await trotzdemZuweisen(mappeId, an, d.person(an)))) return;
+    if (f.includes('empfaenger') && an && an !== ich.id && !(await trotzdemZuweisen(mappeId, an, zielName(d, an)))) return;
     try {
       const x = {
-        ...(f.includes('empfaenger') ? { empfaengerId: an } : {}),
+        ...(f.includes('empfaenger') ? zielEingabe(an) : {}),
         ...(mitDatum ? { datum } : {}),
         ...(f.includes('text') ? { text } : {}),
       };
@@ -277,7 +278,9 @@ export function AblaufFormular({
             <DatumEingabe wert={datum} setze={setDatum} />
           </Feld>
         )}
-        {f.includes('empfaenger') && <BenutzerWahl label={t('ablage.aufgaben.fuer-2')} sichtbar wert={an} setze={setAn} />}
+        {f.includes('empfaenger') && (
+          <BenutzerWahl label={t('ablage.aufgaben.fuer-2')} sichtbar wert={an} setze={setAn} rollen={vorlage.wann.art === 'sofort'} />
+        )}
         {f.includes('text') && (
           <Feld beschriftung={t('ablage.aufgaben.text')} className="breit">
             <input value={text} maxLength={2000} onChange={(x) => setText(x.target.value)} />

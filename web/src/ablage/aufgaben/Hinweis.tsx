@@ -5,14 +5,14 @@ import { datumDe } from '../../../../shared/src/fristen';
 import { heuteIn } from '../../../../shared/src/sichten';
 import { aufgabenBeschriftung, ausNotiz } from '../../../../shared/src/mappenansicht';
 import { gebietsschema } from '../../../../shared/src/sprache';
-import { aufgabenApi } from '../../api/aufgaben';
+import { aufgabenApi, zielWert } from '../../api/aufgaben';
 import { useDaten } from '../../daten';
 import { useKonto } from '../../konto';
 import { Person } from '../../Person';
 import { rueckfrage } from '../../rueckfrage';
 import { t, tn } from '../../sprache';
 import { Etikett, etikettArt, Knopf } from '../../bausteine';
-import { BenutzerWahl, trotzdemZuweisen } from './gemeinsam';
+import { BenutzerWahl, trotzdemZuweisen, zielName } from './gemeinsam';
 
 /** Aufgaben an einer Mappe (#54): offene als Hinweis über der Mappe; eigene erledigen oder weitergeben. */
 const datum = (iso: string) => new Date(iso).toLocaleDateString(gebietsschema(), { dateStyle: 'short' });
@@ -25,8 +25,14 @@ function AufgabenText({ a, meine }: { a: Aufgabe; meine: boolean }) {
     <div className="aufgabentext">
       {/* „Deine Aufgabe:“ (#427) – damit klar ist, dass Erledigt/Weitergeben rechts zur Aufgabe gehören. */}
       <strong>
-        {meine ? (
+        {meine && !a.rolle ? (
           aufgabenBeschriftung(a.art, true, a.anlass)
+        ) : a.rolle ? (
+          <>
+            {aufgabenBeschriftung(a.art, false, a.anlass)} {a.rolleName}
+          </>
+        ) : a.vorherRolle && a.empfaengerId ? (
+          tn('ablage.aufgaben.kuemmert-sich', { person: <Person id={a.empfaengerId} />, rolle: a.vorherRolleName ?? '' })
         ) : (
           <>
             {aufgabenBeschriftung(a.art, false, a.anlass)}{' '}
@@ -43,6 +49,8 @@ function AufgabenText({ a, meine }: { a: Aufgabe; meine: boolean }) {
       )}
       <span className="leise klein">
         {' '}
+        {a.vertretungsweise && `${t('ablage.aufgaben.vertretungsweise', { rolle: a.rolleName ?? '' })} `}
+        {meine && a.vorherRolle && `${t('ablage.aufgaben.uebernommen-aus', { rolle: a.vorherRolleName ?? '' })} `}
         {t('ablage.aufgaben.seit', { AUFGABENARTEN: AUFGABENARTEN[a.art], datum: datum(a.erstellt) })}
         {a.erstelltVon && (
           <>
@@ -57,8 +65,8 @@ function AufgabenText({ a, meine }: { a: Aufgabe; meine: boolean }) {
 
 type Tu = (f: () => Promise<unknown>, meldung?: string) => Promise<void>;
 
-/** Erledigt, Weitergeben, zur Notiz; automatisch zugeordnet (#337): „Passt“ bestätigt, „Rückgängig“ nimmt sie zurück. */
-function Aktionen({ a, tu, weiter, zuNotizen }: { a: Aufgabe; tu: Tu; weiter(): void; zuNotizen?: () => void }) {
+/** Übernehmen (nur an Aufgaben einer Rolle, #2244), Erledigt, Weitergeben, zur Notiz; automatisch zugeordnet (#337): „Passt“ bestätigt, „Rückgängig“ nimmt sie zurück. */
+function Aktionen({ a, meine, tu, weiter, zuNotizen }: { a: Aufgabe; meine: boolean; tu: Tu; weiter(): void; zuNotizen?: () => void }) {
   return (
     <div className="aufgabenaktionen">
       {zuNotizen && ausNotiz(a) && (
@@ -82,6 +90,14 @@ function Aktionen({ a, tu, weiter, zuNotizen }: { a: Aufgabe; tu: Tu; weiter(): 
             }
           }}>
           {t('ablage.aufgaben.rueckgaengig')}
+        </Knopf>
+      )}
+      {a.rolle && meine && (
+        <Knopf
+          groesse="klein"
+          title={t('ablage.aufgaben.uebernehmen.hilfe')}
+          onClick={() => tu(() => aufgabenApi.aufgabeUebernehmen(a.id), t('ablage.aufgaben.uebernommen'))}>
+          {t('ablage.aufgaben.uebernehmen')}
         </Knopf>
       )}
       {a.art !== 'passung' && (
@@ -110,15 +126,16 @@ function Weitergeben({ a, an, setAn, tu, abbrechen }: { a: Aufgabe; an: string; 
         e.preventDefault();
         if (an)
           void (async () => {
-            if (await trotzdemZuweisen(a.mappeId, an, d.person(an)))
-              await tu(() => aufgabenApi.aufgabeDelegieren(a.id, an), t('ablage.aufgaben.an-weitergegeben', { person: d.person(an) }));
+            const person = zielName(d, an);
+            if (await trotzdemZuweisen(a.mappeId, an, person))
+              await tu(() => aufgabenApi.aufgabeDelegieren(a.id, an), t('ablage.aufgaben.an-weitergegeben', { person }));
           })();
       }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') abbrechen();
       }}>
       <span className="leise klein">{t('ablage.aufgaben.weitergeben-an')}</span>
-      <BenutzerWahl label={t('ablage.aufgaben.weitergeben-an')} wert={an} setze={setAn} ohne={a.empfaengerId} fokus />
+      <BenutzerWahl label={t('ablage.aufgaben.weitergeben-an')} wert={an} setze={setAn} ohne={zielWert(a)} fokus rollen />
       <Knopf art="haupt" groesse="klein" type="submit" gesperrt={!an}>
         {t('ablage.aufgaben.weitergeben')}
       </Knopf>
@@ -147,8 +164,9 @@ function Zeile({
   const [weiter, setWeiter] = useState(false);
   const [an, setAn] = useState('');
   const [fehler, setFehler] = useState<string>();
-  // Aufgaben ohne Empfänger (#719): auch beim gewählten Alltags-Benutzer.
-  const meine = a.empfaengerId === ich.id || (!a.empfaengerId && ohneEmpfaenger);
+  // Aufgaben ohne Empfänger (#719): auch beim gewählten Alltags-Benutzer. Für eine Rolle (#2244) sagt der Server, ob sie
+  // mich angeht (Mitglied oder in Vertretung).
+  const meine = a.rolle ? !!a.fuerMich : a.empfaengerId === ich.id || (!a.empfaengerId && ohneEmpfaenger);
   const darf = meine || ich.rolle === 'admin';
   async function tu(f: () => Promise<unknown>, meldung?: string) {
     setFehler(undefined);
@@ -173,7 +191,7 @@ function Zeile({
   return (
     <li className={meine ? 'meine' : ''}>
       <AufgabenText a={a} meine={meine} />
-      {darf && !weiter && <Aktionen a={a} tu={tu} weiter={() => setWeiter(true)} zuNotizen={zuNotizen} />}
+      {darf && !weiter && <Aktionen a={a} meine={meine} tu={tu} weiter={() => setWeiter(true)} zuNotizen={zuNotizen} />}
       {darf && weiter && <Weitergeben a={a} an={an} setAn={setAn} tu={tu} abbrechen={abbrechen} />}
       {fehler && <p className="fehlertext">{fehler}</p>}
     </li>

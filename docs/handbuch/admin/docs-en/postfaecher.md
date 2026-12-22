@@ -22,7 +22,7 @@ Ablago can **fetch one or more email mailboxes via IMAP** and take over **every 
 | Username, password | the password is stored encrypted with the [key](verschluesselung.md) and never shown again; leaving it empty keeps it. With OAuth there is no password; the username is the account's email address |
 | Folder | default `INBOX` |
 | Fetch interval | in minutes, 1 to 1440 (one day), default 5 |
-| For | optional: this user appears on every post and has it under "To do" |
+| For | optional: this person or [role](aufgaben.md#aufgabe-fuer-eine-rolle) appears on every post and has it under "To do", e.g. the mailbox for invoices to *Accounting* |
 | Only from these senders | optional: addresses (`rechnung@stadtwerke.example`) or domains (`bank.example`, including subdomains) |
 | After taking over | **move to a folder** (default `DMS`, created), **only mark as read** or **delete** |
 | Only emails with attachments | others stay unchanged in the mailbox |

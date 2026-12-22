@@ -11,6 +11,7 @@ import type { Feld } from './felder';
 import { t } from '../texte';
 import { BELIEBIGER_TYP } from '../verweisziele';
 import { kreisVon } from '../nummernkreis';
+import { ROLLENKENNUNG_MAX } from '../rollen';
 
 /** Kennung der Mappe einer Systemrolle, z. B. rolle:mitglied. */
 export const systemrolleKennung = (r: keyof typeof ROLLEN) => `rolle:${r}`;
@@ -119,7 +120,16 @@ function systemfelderRoh(s: Systemtyp, rolleTypId: string, benutzerTypId = ''): 
       { key: 'datum', label: l('datum'), typ: 'datum', system: true },
       // „von“ und „an“ (#1042): dieselben Kennungen wie an Vertrag und Rechnung; bis 0.240 absender, fuer und an (Adresse).
       { key: 'von', label: l('von'), typ: 'text', system: true },
-      { key: 'an', label: l('an'), typ: 'referenz', zielTypen: [benutzerTypId], verweisart: 'bezug', system: true, hilfe: h('an') },
+      {
+        key: 'an',
+        label: l('an'),
+        typ: 'referenz',
+        // Person oder Rolle (#2244); Systemrollen wie „Mitglied“ nimmt das Speichern nicht an.
+        zielTypen: [benutzerTypId, rolleTypId],
+        verweisart: 'bezug',
+        system: true,
+        hilfe: h('an'),
+      },
       { key: 'an_adresse', label: l('an_adresse'), typ: 'text', system: true, hilfe: h('an_adresse') },
       {
         key: 'bezug',
@@ -136,6 +146,8 @@ function systemfelderRoh(s: Systemtyp, rolleTypId: string, benutzerTypId = ''): 
   if (s === 'rolle')
     return [
       { key: 'name', label: l('name'), typ: 'text', pflicht: true, eindeutig: true, maxLen: 80, system: true },
+      // Name ihres Ordners im Eingangsordner (#2244): bildet Ablago aus dem Namen; Systemrollen haben keine.
+      { key: 'kennung', label: l('kennung'), typ: 'text', eindeutig: true, maxLen: ROLLENKENNUNG_MAX, system: true, hilfe: h('kennung') },
       // Recht an der Rolle (#1414): Felder für mehrere Mappen auf einmal ändern.
       { key: 'mehrere_aendern', label: l('mehrere_aendern'), typ: 'janein', system: true, hilfe: h('mehrere_aendern') },
     ];
@@ -183,7 +195,7 @@ export const darfLoeschen = (t: { system?: Systemtyp | null } | undefined, m?: P
  * Felder, die in der Ablage nur lesbar sind, mit dem Grund.
  * Benutzer: alle Systemfelder (gepflegt in Profil und Benutzerverwaltung) – sonst könnte
  * z. B. ein Mitglied die E-Mail-Adresse eines Administrators ändern und dessen Konto übernehmen.
- * Systemrollen: der Name.
+ * Rollen: die Kennung (#2244), bei Systemrollen auch der Name.
  */
 export function geschuetzteFelder(
   eintrag: Pick<Mappentyp, 'system' | 'felder'> | undefined,
@@ -192,7 +204,11 @@ export function geschuetzteFelder(
   if (eintrag?.system === 'benutzer') {
     return Object.fromEntries(eintrag.felder.filter((f) => f.system).map((f) => [f.key, t('gemeinsam.model.wird-im-profil-und')]));
   }
-  if (eintrag?.system === 'rolle' && istSystemrolle(m)) return { name: t('gemeinsam.model.der-name-einer-systemrolle') };
+  if (eintrag?.system === 'rolle')
+    return {
+      kennung: t('gemeinsam.model.kennung-der-rolle'),
+      ...(istSystemrolle(m) ? { name: t('gemeinsam.model.der-name-einer-systemrolle') } : {}),
+    };
   if (eintrag?.system === 'post') {
     // Post (#192): Kanal hält das System fest, „Zugeordnet zu“ setzt „Zuordnen“; eine versendete E-Mail bleibt, wie sie verschickt wurde.
     const fest: Record<string, string> = {

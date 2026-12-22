@@ -36,6 +36,8 @@ export interface KartenKontext {
   fuelleFuer(text: string, an: string | null): Promise<{ text: string; verborgen: number; mappe: boolean }>;
   /** Personen hinter einem Empfänger (aktive Benutzer). */
   personen(e: Empfaenger): Promise<string[]>;
+  /** Der Empfänger selbst: Ids von Personen und Rollen (#2245). */
+  empfaenger(e: Empfaenger): Promise<string[]>;
   /**
    * Auslösende Person (#671): Benutzer-Id, wenn ein Mensch das Ereignis ausgelöst hat; sonst null (Zeitplan, Datum,
    * System, Paket, Automatisierung, Probelauf). Mails an ein Feld füllen ihre Platzhalter mit deren Rechten.

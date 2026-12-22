@@ -58,6 +58,8 @@ function wiederherstellenVon(k: PgKontext) {
         INSERT INTO aufgaben
         SELECT (jsonb_populate_record(NULL::aufgaben, x.value || jsonb_build_object(
           'empfaenger_id', CASE WHEN EXISTS (SELECT 1 FROM benutzer b WHERE b.id::text = x.value ->> 'empfaenger_id') THEN x.value -> 'empfaenger_id' ELSE 'null'::jsonb END,
+          'empfaenger_rolle_id', CASE WHEN EXISTS (SELECT 1 FROM mappen r WHERE r.id::text = x.value ->> 'empfaenger_rolle_id') THEN x.value -> 'empfaenger_rolle_id' ELSE 'null'::jsonb END,
+          'vorher_rolle_id', CASE WHEN EXISTS (SELECT 1 FROM mappen r WHERE r.id::text = x.value ->> 'vorher_rolle_id') THEN x.value -> 'vorher_rolle_id' ELSE 'null'::jsonb END,
           'erstellt_von', CASE WHEN EXISTS (SELECT 1 FROM benutzer b WHERE b.id::text = x.value ->> 'erstellt_von') THEN x.value -> 'erstellt_von' ELSE 'null'::jsonb END,
           'erledigt_von', CASE WHEN EXISTS (SELECT 1 FROM benutzer b WHERE b.id::text = x.value ->> 'erledigt_von') THEN x.value -> 'erledigt_von' ELSE 'null'::jsonb END))).*
         FROM papierkorb p, jsonb_array_elements(p.aufgaben) x WHERE p.id = ANY(${da}::uuid[])`;

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { feldLabel, typName } from '../../../shared/src/beschriftung';
-import { darfErstellen, kannAusPost, zieleVon, type Mappentyp, type Wert, type Werte } from '../../../shared/src/model';
+import { darfErstellen, kannAusPost, type Mappentyp, type Wert, type Werte } from '../../../shared/src/model';
 import { mappenApi, type Bezuege } from '../api/mappen';
 import { werkbankApi } from '../api/werkbank';
 import { Feld, FeldGruppe, Knopf } from '../bausteine';
+import { zieltypen } from './zieltypen';
 import { useDaten } from '../daten';
 import { t, tn } from '../sprache';
 import { MappenWahl } from './MappeFormular';
@@ -145,9 +146,7 @@ function GemeinsameFelder({
   return (
     <>
       {gemeinsameFelder(typ).map((f) => {
-        const ziele = zieleVon(f)
-          .map((x) => d.typ(x))
-          .filter((x): x is Mappentyp => !!x);
+        const ziele = zieltypen(d, f);
         if (!ziele.length) return null;
         const wert = fest[f.key];
         return (

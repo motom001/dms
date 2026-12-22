@@ -89,7 +89,7 @@
   "postfach.ordner-nicht-gefunden": "Ordner nicht gefunden: {message}",
   "postfach.unbekannter-fehler-beim-abruf": "Unbekannter Fehler beim Abruf.",
   "postfach.dieses-postfach-gibt-es": "Dieses Postfach gibt es nicht.",
-  "postfach.diesen-benutzer-gibt-es": "Diesen Benutzer gibt es nicht.",
+  "postfach.diesen-benutzer-gibt-es": "Diese Person oder Rolle für „An“ gibt es nicht.",
   "postfach.die-anmeldung-per-oauth": "Die Anmeldung per OAuth ist nicht eingerichtet.",
   "postfach.das-passwort-des-postfachs": "Das Passwort des Postfachs ist nicht lesbar. Bitte in der Werkbank neu eingeben.",
   "postfach.server-port-oder-verschluesselung-2": "Server, Port oder Verschlüsselung geändert: Das gespeicherte Passwort geht nur an den gespeicherten Server. Bitte das Passwort neu eingeben oder erst speichern.",
@@ -158,5 +158,6 @@
   "hochladelinks.ticket": "Die Seite ist zu lange offen. Bitte den Link neu öffnen.",
   "hochladelinks.datei": "Datei",
   "hochladelinks.system": "Hochlade-Link",
-  "hochladelinks.herkunft": "Über den Hochlade-Link „{titel}“ von {wer} hochgeladen"
+  "hochladelinks.herkunft": "Über den Hochlade-Link „{titel}“ von {wer} hochgeladen",
+  "eingangsordner.rollen-ungueltig": "Diese Auswahl der Rollen ist ungültig."
 }

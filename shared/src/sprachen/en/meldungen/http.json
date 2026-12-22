@@ -88,5 +88,7 @@
   "routen.keine-eml": "This document is not an email (.eml or .msg).",
   "routen.mail-zu-gross": "This email is too large for the reading view. Download the original.",
   "routen.benutzer-gibt-es-nicht": "This user does not exist.",
-  "routen.nur-testdaten": "Test data generators exist only in load test mode or with ABLAGO_LASTTEST_DATEN. To try things out, use the demo data under Workbench → Demo data."
+  "routen.nur-testdaten": "Test data generators exist only in load test mode or with ABLAGO_LASTTEST_DATEN. To try things out, use the demo data under Workbench → Demo data.",
+  "routen.gespeichert-niemand-in-der": "Saved – but nobody in the role may read this folder.",
+  "routen.gespeichert-nur-einige-der": "Saved – {lesend} of {mitglieder} in the role may read this folder."
 }

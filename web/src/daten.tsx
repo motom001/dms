@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { type Mappentyp, type Pruefergebnis, type Werte } from '../../shared/src/model';
 import { pruefeMitAnzeige } from '../../shared/src/anzeige';
 import { wirksameTypen, type Sicht } from '../../shared/src/sichten';
+import { aufgabenApi, type EmpfaengerRolle } from './api/aufgaben';
 import { kontoApi, type Person } from './api/konto';
 import { beiEigenerAenderung } from './api/anfrage';
 import { mappenApi } from './api/mappen';
@@ -57,6 +58,8 @@ interface Daten {
   person(id: string | null | undefined): string;
   /** Alle Benutzer (für Erwähnungen und Aufgaben). */
   personen: Person[];
+  /** Eigene Rollen mit aktiven Mitgliedern (#2244): Aufgaben und Post können an sie gehen. Ohne solche Rollen leer. */
+  rollen: EmpfaengerRolle[];
   /** Prüft Werte gegen die Definition (wie der Server; eindeutige Werte prüft nur der Server). */
   pruefe(mappentyp: Mappentyp, werte: Werte, typVon: (mappeId: string) => string | undefined): Pruefergebnis;
   /** Persönliche Einstellungen (vom Server, für alle Geräte). */
@@ -91,6 +94,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
   const [zahlenDa, setZahlenDa] = useState(false);
   const zahlenNr = useRef(0);
   const [personen, setPersonen] = useState<Person[]>([]);
+  const [rollen, setRollen] = useState<EmpfaengerRolle[]>([]);
   const [geladen, setGeladen] = useState(false);
   const [fehler, setFehler] = useState<string>();
   const [stand, setStand] = useState(0);
@@ -143,15 +147,17 @@ export function DatenProvider({ children }: { children: ReactNode }) {
     });
     zahlen.catch(() => {});
     try {
-      const [eintrag, r, p, s] = await Promise.all([
+      const [eintrag, r, p, s, ro] = await Promise.all([
         werkbankApi.typen(),
         werkbankApi.sichtenRahmen(),
         kontoApi.personen(),
         werkbankApi.sichtDefinitionen(),
+        aufgabenApi.rollen().catch(() => []),
       ]);
       setTypen(eintrag);
       setZaehler((z) => ({ ...z, ...r }));
       setPersonen(p);
+      setRollen(ro);
       setSichten(s);
       setFehler(undefined);
     } catch (e) {
@@ -265,6 +271,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
       typ: (id) => (id ? typNachId.get(id) : undefined),
       anzahl: (typId) => zaehler.typen[typId]?.anzahl ?? 0,
       personen,
+      rollen,
       person: (id) => (id ? (personen.find((p) => p.id === id)?.name ?? t('oberflaeche.daten.geloeschter-benutzer')) : 'unbekannt'),
       // Anzeige-Bedingungen (#1033): wie der Server – was nicht zu sehen ist, ist nicht Pflicht.
       pruefe: (mappentyp, werte, typVon) =>
@@ -281,6 +288,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
     zaehler,
     zahlenDa,
     personen,
+    rollen,
     geladen,
     fehler,
     stand,

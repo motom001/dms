@@ -70,6 +70,20 @@ export interface FavoritErwaehntZeile {
   ort: string;
 }
 
+/** Eigene Aufgaben zuerst, dann je Rolle ein Abschnitt „Für Buchhaltung“ (#368 der Registry, #2244). */
+async function abschnitte(liste: Aufgabe[], zeile: (a: Aufgabe) => Promise<string>): Promise<string[]> {
+  const je = new Map<string, Aufgabe[]>();
+  for (const a of liste) je.set(a.rolleName ?? '', [...(je.get(a.rolleName ?? '') ?? []), a]);
+  const rollen = [...je.keys()].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de'));
+  const zeilen = await Promise.all((je.get('') ?? []).map(zeile));
+  for (const name of rollen)
+    zeilen.push(
+      `${zeilen.length ? '\n' : ''}${t('mail.aufgabenmail.fuer-rolle', { rolle: name })}`,
+      ...(await Promise.all(je.get(name)!.map(zeile))),
+    );
+  return zeilen;
+}
+
 export class Aufgabenmail {
   constructor(
     private quelle: AufgabenQuelle,
@@ -123,17 +137,15 @@ export class Aufgabenmail {
           t('mail.aufgabenmail.favoriten.nur', { name: b.name || b.email, abschnitt }),
           true,
         );
-      const zeilen = await Promise.all(
-        liste.map(async (a) =>
-          t('mail.aufgabenmail.ablage-eingang', {
-            titel: a.mappeTitel || t('mail.aufgabenmail.ohne-titel'),
-            typName: await this.quelle.typName(a.typId),
-            text: a.text,
-            basis,
-            mappeId: a.mappeId,
-          }),
-        ),
-      );
+      const zeile = async (a: Aufgabe) =>
+        t('mail.aufgabenmail.ablage-eingang', {
+          titel: a.mappeTitel || t('mail.aufgabenmail.ohne-titel'),
+          typName: await this.quelle.typName(a.typId),
+          text: a.text,
+          basis,
+          mappeId: a.mappeId,
+        });
+      const zeilen = await abschnitte(liste, zeile);
       const text = t('mail.aufgabenmail.hallo-du-hast-offene', {
         anzahl: liste.length,
         name: b.name || b.email,

@@ -316,7 +316,7 @@ export function emailSatz(d: DannEmail, u: Umfeld, setze: Setze): Teil[] {
     });
   };
   return satz('dann.email', {
-    empfaenger: empfaengerWert(d.an, u, (an) => setze({ ...d, an }), true),
+    empfaenger: empfaengerWert(d.an, u, (an) => setze({ ...d, an }), 'email'),
     betreff: text('betreff', 1),
     text: text('text', 4),
   });

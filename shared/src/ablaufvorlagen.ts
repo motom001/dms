@@ -160,6 +160,8 @@ export interface AblaufVerlauf {
 /** Antworten beim Anwenden. */
 export interface AblaufAntworten {
   empfaengerId?: unknown;
+  /** Statt einer Person eine Rolle (#2244) – nur bei Vorlagen, die sofort laufen. */
+  rolle?: unknown;
   datum?: unknown;
   text?: unknown;
 }

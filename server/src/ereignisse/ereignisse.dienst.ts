@@ -113,6 +113,7 @@ export class EreignisseDienst {
         mappe: x.mappeId,
         typ: typ ?? (await this.typVon(x.mappeId)),
         empfaenger: x.empfaengerId ?? null,
+        ...(x.rolle ? { rolle: x.rolle } : {}),
         aufgabenart: x.art,
       },
       a.erstelltVon ?? null,

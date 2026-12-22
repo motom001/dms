@@ -15,6 +15,7 @@ import { setzeZusammengesetzte } from '../../../shared/src/zusammengesetzt';
 import type { Vorschlaege } from '../../../shared/src/erkennung';
 import { ohneTitel } from '../../../shared/src/markdown';
 import {
+  type Pruefergebnis,
   einzigesZiel,
   type Feld,
   pruefeMappe,
@@ -194,6 +195,7 @@ export class MappenEingaben {
       ...pruefeFormate(typ, werte, alt),
     };
     for (const [k, m] of Object.entries(formate)) p.felder[k] ??= m;
+    await this.pruefeAnRolle(typ, werte, alt, p);
     // Ausgeblendete Felder (#655, #1033): Was dort unverändert steht, hält das Speichern nicht auf – sehen kann es hier keiner.
     if (alt) {
       const aus = ausgeblendeteFelder(typ);
@@ -211,6 +213,15 @@ export class MappenEingaben {
         p,
       );
     }
+  }
+
+  /** Post an eine Rolle (#2244): nur eigene Rollen – „Mitglied“, „Systemkonto“ und „Paket“ sind keine Empfänger. */
+  private async pruefeAnRolle(typ: Mappentyp, werte: Werte, alt: Werte | undefined, p: Pruefergebnis) {
+    const { an } = werte;
+    if (typ.system !== 'post' || typeof an !== 'string' || !istUuid(an) || an === alt?.an) return;
+    const ziel = await this.repo.holeMappe(an);
+    if (!ziel?.systemKennung || ziel.typId !== (await this.kern.system()).rolle.id) return;
+    p.felder.an ??= [t('meldungen.dienst.rolle-geht-nicht-als', { name: ziel.titel ?? '' })];
   }
 
   /**

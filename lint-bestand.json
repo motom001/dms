@@ -22,11 +22,6 @@
       "count": 1
     }
   },
-  "server/src/aufgaben/ablaeufe.ts": {
-    "ablago/fehler-nicht-verschlucken": {
-      "count": 1
-    }
-  },
   "server/src/aufgaben/fristen.ts": {
     "complexity": {
       "count": 2

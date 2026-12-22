@@ -22,6 +22,7 @@ import {
   type Werte,
 } from '../../../shared/src/model';
 import { heuteIn } from '../../../shared/src/sichten';
+import { istRollenkennung } from '../../../shared/src/rollen';
 import { systemkontoAuffaellig, type SystemkontoFehler } from '../../../shared/src/systemkonten';
 import { nachweis } from '../protokoll/nachweisjournal';
 
@@ -241,6 +242,28 @@ export class PostSystemmappen {
         von,
       });
     }
+  }
+
+  /** Eigene Rollen mit ihrer Kennung (#2244), nach Name – für die Ordner im Eingangsordner. */
+  async rollenMitKennung(): Promise<Array<{ id: string; name: string; kennung: string }>> {
+    const { rolle } = await this.kern.system();
+    return (await this.repo.listeMappen(rolle.id))
+      .filter((m) => !m.systemKennung && typeof m.werte.kennung === 'string' && m.werte.kennung)
+      .map((m) => ({ id: m.id, name: m.titel || String(m.werte.name ?? ''), kennung: m.werte.kennung as string }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  }
+
+  /** Kennung einer Rolle ändern (#2244) – nur hier: Sie ist zugleich der Name ihres Ordners im Eingangsordner. */
+  async aendereRollenkennung(id: string, kennung: unknown, von: string): Promise<void> {
+    const rolle = (await this.rollenMitKennung()).find((r) => r.id === id);
+    if (!rolle) throw new Fachfehler(404, t('meldungen.dienst.bitte-eine-rolle-als'));
+    const neu = typeof kennung === 'string' ? kennung.trim().toLowerCase() : '';
+    if (!istRollenkennung(neu)) throw new Fachfehler(422, t('meldungen.dienst.rollenkennung-ungueltig'));
+    if (neu === rolle.kennung) return;
+    if ((await this.rollenMitKennung()).some((r) => r.kennung === neu))
+      throw new Fachfehler(409, t('meldungen.dienst.rollenkennung-vergeben'));
+    const m = (await this.repo.holeMappe(id))!;
+    await this.schreibeSystemMappe((await this.kern.system()).rolle, id, { ...m.werte, kennung: neu }, von);
   }
 
   /** Alle Rollen für die Auswahl in der Benutzerverwaltung; Systemrollen zuerst. */
