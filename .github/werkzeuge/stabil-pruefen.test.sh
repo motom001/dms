@@ -58,7 +58,7 @@ MA=0 auswahl 0.203.0 0.199.0 "$liste"
 rm -f "$fe"
 
 # Offene schwere Fehler aus GitHub (#1401): Version aus „Ablago-Version: …“, sonst „-“; Pull Requests zählen nicht.
-ist=$(printf '%s' '[{"number":5,"created_at":"2026-11-08T10:00:00Z","labels":[{"name":"bug"},{"name":"schwere: hoch"}],"body":"Was passiert\r\nAblago-Version: v0.291.3\r\n"},{"number":6,"created_at":"2026-11-09T10:00:00Z","labels":[{"name":"schwere: kritisch"},{"name":"bug"}],"body":"Ablago-Version: \n\nkeine Angabe"},{"number":9,"created_at":"2026-11-09T10:00:00Z","labels":[],"body":null,"pull_request":{}}]' | ./stabil-fehler.sh -)
+ist=$(printf '%s' '[{"number":5,"created_at":"2026-11-08T10:00:00Z","labels":[{"name":"bug"},{"name":"schwere: hoch"}],"body":"Was passiert\r\nAblago-Version: v0.291.3\r\n"},{"number":6,"created_at":"2026-11-09T10:00:00Z","labels":[{"name":"schwere: kritisch"},{"name":"bug"}],"body":"Ablago-Version: \n\nkeine Angabe"},{"number":9,"created_at":"2026-11-09T10:00:00Z","labels":[],"body":null,"pull_request":{}},{"number":10,"created_at":"2026-11-09T10:00:00Z","labels":[{"name":"bug"},{"name":"schwere: hoch"},{"name":"abnahme: offen"}],"body":"Ablago-Version: 0.291.3"}]' | ./stabil-fehler.sh -)
 soll=$'5\t0.291.3\t2026-11-08T10:00:00Z\tschwere: hoch\n6\t-\t2026-11-09T10:00:00Z\tschwere: kritisch'
 [ "$ist" = "$soll" ] || { echo "FEHLER: stabil-fehler.sh → $(printf '%q' "$ist")"; f=1; }
 rm -rf "$d"
