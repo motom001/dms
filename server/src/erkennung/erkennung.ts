@@ -123,6 +123,7 @@ export class Erkennung extends ErkennungPost {
         klassifiziere: (e, z, o) => this.klassifizierung.klassifiziere(e, z, o),
         fuerTyp: (typId, e, z, zusatz) => this.fuerTyp(typId, e, z, zusatz),
         schwelle: () => this.schwelle(),
+        geburtstage: async () => (await this.eigeneLage()).geburtstage,
       },
       repo,
       einst,

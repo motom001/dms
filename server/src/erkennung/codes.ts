@@ -60,6 +60,19 @@ export function liesCodeAntwort(text: string): { codes: GelesenerCode[] } | { gr
   return { codes: (j as { codes: GelesenerCode[] }).codes };
 }
 
+/** NUL am Anfang und Ende – manche Leser füllen kurze Codes damit auf. */
+const NUL_AM_RAND = /^\0+|\0+$/g;
+
+/**
+ * Nur Codes, die Text sind (#2341): Der DataMatrix der Frankierung auf Briefen enthält Binärdaten, und PostgreSQL
+ * nimmt weder NUL noch halbe Zeichen (einzelne Surrogate) an – ein einziger solcher Code verhinderte, dass die anderen
+ * gemerkt werden. NUL am Rand fällt weg, Codes mit NUL mittendrin oder ohne Inhalt bleiben aus.
+ */
+export function nurTextcodes(codes: GelesenerCode[]): GelesenerCode[] {
+  const text = (s: string) => !s.includes('\0') && !/\p{Surrogate}/u.test(s);
+  return codes.map((c) => ({ ...c, inhalt: c.inhalt.replace(NUL_AM_RAND, '') })).filter((c) => c.inhalt && text(c.inhalt) && text(c.art));
+}
+
 /** Fundstelle eines Codes: „QR-Code auf Seite 1“, „Code auf Seite 2“ oder „Code auf dem Dokument“. */
 function codeFundstelle(c: GelesenerCode): string {
   if (typeof c.seite !== 'number') return t('meldungen.erkennung.code-auf-dokument');
@@ -121,10 +134,12 @@ export class DokumentCodes {
       log.warn('Antwort auf dms:codes ungültig', { paket: p.id, dokument: id, grund: a.grund });
       return null;
     }
-    await this.repo().merkeCodes(id, dok.sha256, a.codes);
-    log.info('Codes gelesen', { paket: p.id, dokument: id, anzahl: a.codes.length });
-    if (a.codes.length) this.gelesen?.(dok.mappeId);
-    return a.codes;
+    const codes = nurTextcodes(a.codes);
+    await this.repo().merkeCodes(id, dok.sha256, codes);
+    const binaer = a.codes.length - codes.length;
+    log.info('Codes gelesen', { paket: p.id, dokument: id, anzahl: codes.length, ...(binaer ? { binaer } : {}) });
+    if (codes.length) this.gelesen?.(dok.mappeId);
+    return codes;
   }
 
   /**

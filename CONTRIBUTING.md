@@ -16,7 +16,7 @@ Jedes Issue trägt den **Status** von GitHub (Feld oben am Issue, #2113):
 | Status | Bedeutung | Wer setzt ihn |
 |---|---|---|
 | Draft | Idee, braucht noch Klärung; jedes neue Issue beginnt hier | GitHub beim Anlegen, wer klärt |
-| Backlog | geklärt und freigegeben, noch niemand dran | Collaborators des Repositorys |
+| Backlog | geklärt und umsetzbar, noch niemand dran | Collaborators des Repositorys |
 | Todo | jemand hat es übernommen und plant | wer es übernimmt |
 | In progress | wird gebaut | wer den Entwurfs-PR mit `Closes #…` öffnet (GitHub macht es nicht immer selbst) |
 | In review | fertig, wartet auf CI oder Review | wer den PR auf „Ready for review“ stellt |
@@ -24,7 +24,7 @@ Jedes Issue trägt den **Status** von GitHub (Feld oben am Issue, #2113):
 
 Deshalb wird jeder Pull Request **erst als Entwurf** geöffnet, mit `Closes #…` in der Beschreibung. Entwürfe bekommen nur die schnellen Prüfungen. Steht ein verknüpftes Issue noch auf *Draft*, stellt die Prüfung „Issue-Status“ den Pull Request zurück in den Entwurf und sagt warum; so laufen keine schweren Prüfungen für etwas, das noch nicht geklärt ist.
 
-Sagt der Maintainer in einem Gespräch oder Kommentar, dass ein Issue umgesetzt werden kann, schiebt es derjenige, der es umsetzt, selbst nach *Backlog*.
+Ist ein Issue ausgearbeitet – es steht darin, was gebaut wird und woran man das Ergebnis erkennt –, schiebt es ein Collaborator selbst nach *Backlog*; eine eigene Freigabe je Issue braucht es nicht. In *Draft* bleibt, was noch eine Entscheidung des Maintainers braucht oder was er zurückgestellt hat. Issues und Vorschläge von außen sieht zuerst ein Collaborator durch.
 
 Per API (für Werkzeuge und Agenten): `gh api -X PATCH repos/<owner>/<repo>/issues/<n> -f status="Todo"`. Möglich sind die Namen aus `gh api repos/<owner>/<repo>/planning-statuses` (Draft, Backlog, Todo, In progress, In review). Gelesen wird der Status mit `gh api repos/<owner>/<repo>/issues/<n> --jq .status`.
 

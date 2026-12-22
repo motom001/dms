@@ -169,6 +169,32 @@ Beitragsanpassung zum 01.01.2024
 Versicherungsnummer: LV-4711-0815
 Sehr geehrte Frau Muster, Ihr Beitrag ändert sich.`;
 
+/** Erfundene Rechnungen einer Praxis (#2338): Geburtsdatum der Patientin, Verbands- und Steuernummer der Praxis. */
+const THERAPIE_DE = `Praxis Beispiel · Musterweg 1 · 01067 Musterstadt
+Lena Muster, Lindenweg 4, 01234 Beispielort
+
+Rechnung
+Musterstadt, 15.11.2026
+Patientin geboren in Beispielort am 02.05.1984
+Gesamtbetrag 180,00 €
+
+Praxis Beispiel ist Mitglied im Berufsverband Beispieltherapie e. V.
+(Mitgliedsnr.123456789), Steuernummer: 202/123/45678`;
+const THERAPIE_EN = `Sample Practice · 1 Sample Street · Sampletown
+Lena Muster, Lindenweg 4, 01234 Beispielort
+
+Invoice
+Date: 2026-11-15
+Patient: Lena Muster, date of birth: 1984-05-02
+Total 180.00 €
+
+Member of the Sample Therapists Association (membership no. 123456789)`;
+const VEREIN = `Sportverein Beispiel e. V. · Musterweg 2 · 01067 Musterstadt
+Lena Muster, Lindenweg 4, 01234 Beispielort
+Musterstadt, 15.11.2026
+
+Sie sind Mitglied im Sportverein Beispiel (Mitgliedsnr. 4711-08).`;
+
 async function aufbau() {
   const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
   const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
@@ -231,6 +257,36 @@ describe('Neue Post – Diagnose im Kern (#1879)', () => {
     assert.ok(e.titel[lv.id] !== undefined, 'Titel erst beim Anzeigen');
     await x.d.erkennung.postdiagnose.loesche('lena@example.org');
     assert.equal(await x.d.erkennung.postdiagnose.letztes(x.A), null);
+  });
+
+  it('Geburtsjahr nie als Jahr des Briefs, auch bei alter Erkennung; Verbandsnummer des Absenders ist kein Grund (#2338)', async () => {
+    const x = await aufbau();
+    const personen = await x.d.mappentypen.legeTypAn({
+      name: 'Person',
+      felder: [
+        { key: 'nachname', label: 'Nachname', typ: 'text', erkennung: { art: 'nachname' } },
+        { key: 'geburtstag', label: 'Geburtstag', typ: 'datum' },
+      ],
+      register: [{ ...FELDER, felder: ['nachname', 'geburtstag'] }, DOKS],
+    });
+    const brief = await x.post('Praxis Beispiel · Musterweg 1 · 01067 Musterstadt\nLena Muster 14.03.1987\nTherapiebericht');
+    const gespeichert = async () => (await x.d.erkennung.ergebnis(brief.id))!.angaben.datum?.wert ?? null;
+    assert.equal(await gespeichert(), '1987-03-14', 'noch keine Mappe mit diesem Geburtstag');
+    await x.d.mappen.legeMappeAn({ typId: personen.id, werte: { nachname: 'Muster', geburtstag: '1987-03-14' } }, x.lena.id);
+    assert.equal(await gespeichert(), null, 'die alte Erkennung zählt nicht mehr');
+    const rechnung = await x.post(THERAPIE_DE);
+    const invoice = await x.post(THERAPIE_EN);
+    const verein = await x.post(VEREIN);
+    await fertig(await x.d.erkennung.postdiagnose.starte(x.A, { id: x.lena.id, email: 'lena@example.org' }, []));
+    const e = (await x.d.erkennung.postdiagnose.letztes(x.A))!;
+    const fall = (id: string) => e.faelle.find((f) => f.post === id)!;
+    assert.equal(fall(brief.id).jahr, null);
+    for (const p of [rechnung, invoice]) {
+      assert.equal(fall(p.id).jahr, 2026);
+      assert.ok(!fall(p.id).gruende.includes('bezug-fehlt'), JSON.stringify(fall(p.id)));
+    }
+    assert.ok(fall(verein.id).gruende.includes('bezug-fehlt'), 'die eigene Mitgliedsnummer zählt');
+    assert.deepEqual(fall(verein.id).nummern, ['mitgliedsnummer']);
   });
 
   it('ändert keinen Stand: die Zahlen der Person bleiben gültig, keine Punkte während des Laufs (#1878)', async () => {

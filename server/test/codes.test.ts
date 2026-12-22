@@ -17,7 +17,7 @@ import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { ApiSchluesselDienst, speicherApiSchluesselRepo } from '../src/anmeldung/apischluessel';
 import { Paketlaeufer } from '../src/laeufer/verwaltung';
 import { openapi } from '../src/http/api-v1';
-import { liesCodeAntwort } from '../src/erkennung/codes';
+import { liesCodeAntwort, nurTextcodes } from '../src/erkennung/codes';
 import { genutzteFunktionen, mindestversion } from '../src/pakete/erstellung/index';
 import type { Repo } from '../src/repo';
 import { speicherRepo } from '../src/repo/speicher';
@@ -115,6 +115,15 @@ describe('Erkennungsart code und Schnittstelle dms:codes (#1723)', () => {
     const viele = { codes: Array.from({ length: 201 }, (_, i) => ({ art: 'qr', inhalt: `${i}` })) };
     assert.deepEqual(liesCodeAntwort(JSON.stringify(viele)), { grund: 'codes: zu-lang' });
   });
+});
+
+it('nur Textcodes (#2341): NUL am Rand fällt weg, Steuerzeichen wie GS1-Trenner bleiben', () => {
+  const c = (inhalt: string) => ({ art: 'qr', inhalt });
+  assert.deepEqual(nurTextcodes([c('\0\0'), c('\0A\0'), c('01\u001d02'), c('a\0b'), c('Grüße 😀')]), [
+    c('A'),
+    c('01\u001d02'),
+    c('Grüße 😀'),
+  ]);
 });
 
 const offen: Array<{ end(): Promise<void> }> = [];
@@ -252,6 +261,29 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])]) {
       // Codes zu einer alten Datei merkt das Repo nicht.
       await x.d.kern.repo.merkeCodes(dok, 'f'.repeat(64), []);
       assert.deepEqual((await x.d.kern.repo.liesCodes(dok))?.codes, [{ art: 'qr', inhalt: LINK2, seite: 1 }]);
+    });
+
+    it('ein binärer Code (Frankierung) kostet nicht die anderen (#2341); wird beim nächsten Mal nicht neu gelesen', async () => {
+      const x = await aufbau(pg);
+      const dok = await x.hochladen();
+      const codes = [
+        { art: 'datamatrix', inhalt: 'DEA\u0000\u0012\u0000ab', seite: 1 },
+        { art: 'datamatrix', inhalt: 'halb \ud800', seite: 1 },
+        { art: 'qr', inhalt: LINK, seite: 1 },
+        { art: 'code128', inhalt: 'ABLAGO-4711\u0000', seite: 1 },
+      ];
+      x.antworten.set(dok, JSON.stringify({ codes }));
+      assert.equal((await x.fuellen(dok)).bericht?.wert, LINK);
+      assert.deepEqual((await x.d.kern.repo.liesCodes(dok))?.codes, [
+        { art: 'qr', inhalt: LINK, seite: 1 },
+        { art: 'code128', inhalt: 'ABLAGO-4711', seite: 1 },
+      ]);
+      const nurBinaer = await x.hochladen('brief.pdf');
+      x.antworten.set(nurBinaer, JSON.stringify({ codes: codes.slice(0, 1) }));
+      await x.fuellen(nurBinaer);
+      await x.fuellen(nurBinaer);
+      assert.deepEqual((await x.d.kern.repo.liesCodes(nurBinaer))?.codes, []);
+      assert.equal(x.aufrufe.filter((a) => a.eingang.datei === nurBinaer).length, 1);
     });
 
     it('ohne Paket, mit ungültiger Antwort, mit Fehler des Pakets: keine Wirkung, keine Meldung, nichts gemerkt', async () => {
