@@ -124,6 +124,9 @@ rauchtest(
       { cookie, body: beispielPdf(`${betreff}\nNummer: 4711\nNiederlassung Nord · Musterweg 1 · 01234 Musterstadt`), roh: true },
     );
     await textGelesen(brief.id, cookie);
+    // Nur die Anfragen zu diesem Brief: Für den nächsten lädt die Seite im Voraus (#2348).
+    const { dokumente } = (await api('GET', `/api/mappen/${brief.id}`, { cookie })).daten;
+    const eigene = (x) => /\/api\/typen\/[^/]+\/vorschlaege$/.test(x.url()) && (x.postData() ?? '').includes(dokumente[0].id);
     // Für die Seite läuft die Texterkennung noch, bis `fertig` gilt; die Vorschläge warten, bis die Maustaste gedrückt ist.
     let fertig = false;
     let freigeben;
@@ -146,14 +149,14 @@ rauchtest(
     const nummer = mappe.locator('[data-anker="mappe.feld:nummer"]').getByRole('textbox');
     await nummer.fill('von Hand');
     const lieferant = mappe.locator('[data-anker="mappe.feld:lieferant"]');
-    const anfrage = s.waitForRequest(/\/api\/typen\/[^/]+\/vorschlaege$/);
+    const anfrage = s.waitForRequest(eigene);
     fertig = true;
     await anfrage;
     await lieferant.getByRole('combobox').click();
     const eintrag = lieferant.getByRole('option', { name: '+ Niederlassung anlegen …' });
     await eintrag.hover();
     await s.mouse.down();
-    const antwort = s.waitForResponse(/\/api\/typen\/[^/]+\/vorschlaege$/);
+    const antwort = s.waitForResponse((x) => eigene(x.request()));
     freigeben();
     await (await antwort).finished();
     // Zwei Bilder: Käme die Antwort sofort ins Formular, wäre es jetzt neu gezeichnet.
@@ -163,6 +166,9 @@ rauchtest(
     // Zurück im Lieferschein: die Eingabe steht noch da, und die Vorschläge sind dazugekommen.
     await mappe.getByRole('navigation', { name: 'Wo du gerade bist' }).getByRole('button', { name: 'Lieferschein' }).click();
     await mappe.getByRole('alert').getByRole('button', { name: 'Entwürfe verwerfen' }).click();
+    // Der Fokus steht wieder im Verweisfeld, seine Liste ist offen: Was erst jetzt kommt, wartet, bis sie zu ist.
+    await lieferant.getByRole('combobox', { expanded: true }).waitFor();
+    await s.keyboard.press('Escape');
     await mappe.getByText('Verstanden – 1 Alternative zu ausgefüllten Feldern.', { exact: false }).waitFor();
     assert.equal(await nummer.inputValue(), 'von Hand');
   },
