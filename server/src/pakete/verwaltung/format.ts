@@ -221,6 +221,8 @@ export interface Paket {
   region?: import('../../../../shared/src/regionspaket').Regionsregeln;
   /** Notfall-Übersicht (#2279, `inhalt.notfall`), geprüft; Typen als Kennung `paket:schluessel`. */
   notfall?: import('../../../../shared/src/notfalluebersicht').NotfallAngabe[];
+  /** Steckbriefe verbreiteter Standardbriefe (#2331, `inhalt.steckbriefe`), geprüft; Typen als Schlüssel dieses Pakets. */
+  steckbriefe?: import('../../../../shared/src/steckbrief').Steckbrief[];
 }
 
 /** Inhalt eines Sprachpakets (#731), geprüft gegen das Deutsche dieser Version. */

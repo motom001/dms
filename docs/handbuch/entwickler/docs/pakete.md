@@ -49,6 +49,7 @@ Dann ausfüllen:
 | `texte/<sprache>/entdecken.json` | optional (dms #1307): Texte der Rundgänge und Tipps je Sprache, Deutsch als Grundsprache ([Sprachen](entdecken.md#paket-rundgaenge-sprachen)); ältere Pakete schreiben sie direkt in die YAML-Dateien |
 | `inhalt/tipps.yaml` | optional (dms #832): [Tipps](entdecken.md#paket-tipps), höchstens 20, auch „Neu in Version …“ |
 | `inhalt/region.yaml` | optional (ab Ablago 0.333.0, `DMS_REGIONSPAKETE_AB`, dms #1696): [Regionspaket](#regionspakete) – Feiertage und Regionen eines Landes als Regeln |
+| `inhalt/steckbriefe.yaml` | optional (ab Ablago 0.357.0, `DMS_STECKBRIEFE_AB`, dms #2331): [Steckbriefe](#steckbriefe) – woran Ablago verbreitete Standardbriefe sicher erkennt |
 | `inhalt/notfall.yaml` | optional (ab Ablago 0.355.0, `DMS_NOTFALL_AB`, dms #2279): [Notfall-Übersicht](#notfall) – was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | Beschreibung, Lizenztext, Änderungen je Version |
 | `tests/erwartung.yaml` | was nach der Installation da sein muss |
@@ -702,6 +703,42 @@ feiertage:
 **Ausblick:** Muster für Feldwerte (PLZ, Telefon, IBAN, Anschrift), Werktage und Vorwahlen kennt das Format noch nicht – sie folgen, wenn der Kern sie nutzt (Plausibilität der Felder, dms #1693). Bis dahin lehnt Ablago `muster` als unbekannte Angabe ab.
 
 **Beigelegt:** „Region Deutschland“ liegt als Archiv in `server/beigelegt/` (dms #2333), damit bestehende Installationen es ohne Internet bekommen. Version und Prüfsumme stehen in `server/src/pakete/regionspaket.ts`; für eine neue Fassung das Archiv aus dem Release der dms-registry ablegen und beides anpassen. Installiert zählt es wie aus dem offiziellen Katalog, Updates kommen also von dort. Der eingebaute Feiertagsrechner bleibt als Rückfall, wenn das Paket fehlt.
+
+## Steckbriefe für Standardbriefe { #steckbriefe }
+
+Verbreitete Briefe wie der Rentenbescheid sehen bei allen gleich aus. Ein Paket kann sie genau beschreiben (dms #2331). Passt ein Steckbrief, schlägt Ablago seinen Mappentyp als **sicher** vor, auch wenn es noch keine Mappe dieses Typs gibt, und füllt die Felder nach seinen Angaben.
+
+```yaml
+# inhalt/steckbriefe.yaml
+- schluessel: rentenbescheid
+  name: Rentenbescheid
+  typ: bescheid
+  titel: [Rentenbescheid]
+  aussteller: [Deutsche Rentenversicherung]
+  merkmale: [Entgeltpunkte, Rentenbeginn, Monatlicher Zahlbetrag]
+  mindestens: 2
+  ohne: [Entwurf]
+  werte: { art: Rente }
+  woerter: { betrag: [Monatlicher Zahlbetrag], gilt_ab: [Rentenbeginn] }
+```
+
+| Angabe | Bedeutung |
+|---|---|
+| `schluessel`, `name` | Kennung (einmalig im Paket) und Name des Briefs; der Name steht unter „Wie sicher ist Ablago?“ |
+| `typ` | Mappentyp **dieses** Pakets |
+| `titel` | einer davon muss als Überschrift auf der ersten Seite stehen, nicht nur im Satz |
+| `aussteller` | einer davon muss im Text stehen; weglassen, wenn jede Gemeinde den Brief schicken kann |
+| `merkmale`, `mindestens` | typische Formulierungen und wie viele davon im Text stehen müssen: mit `aussteller` mindestens 2, ohne mindestens 3 |
+| `ohne` | steht eine davon im Text, passt der Steckbrief nicht |
+| `werte` | feste Werte für Auswahlfelder |
+| `woerter` | je Feld die Wörter, hinter denen der Wert steht; sie gehen vor `erkennung.woerter.vor` des Felds |
+| `offen` | Felder, die leer bleiben, weil im Brief mehrere Werte stehen, etwa bisheriger und neuer Betrag |
+
+Groß- und Kleinschreibung, Satzzeichen und Trennungen am Zeilenende sind egal. Je Liste 1 bis 30 Texte mit 3 bis 100 Zeichen, höchstens 60 Steckbriefe je Paket.
+
+**Im Zweifel nicht sicher:** Passen Steckbriefe verschiedener Mappentypen, zählt keiner. Fehlt der Wert eines Pflichtfelds oder sieht der Brief nach Werbung aus, bleibt es bei „wahrscheinlich“. Wähle Merkmale, die in Briefen **über** den Standardbrief (Widerspruch, Rückfrage) nicht vorkommen, und nie Namen oder Nummern von Personen.
+
+**Im Kern:** `shared/src/steckbriefe.ts` prüft und vergleicht, `daten.steckbriefe` am installierten Paket speichert; ein Update ohne die Datei nimmt sie weg. Ablago vor 0.357.0 übergeht die Angabe still.
 
 ## Notfall-Übersicht { #notfall }
 

@@ -49,6 +49,7 @@ Then fill in:
 | `texte/<sprache>/entdecken.json` | optional (dms #1307): texts of the tours and tips per language, German as the base language ([Languages](entdecken.md#paket-rundgaenge-sprachen)); older packages write them directly into the YAML files |
 | `inhalt/tipps.yaml` | optional (dms #832): [tips](entdecken.md#paket-tipps), at most 20, also “new in version …” |
 | `inhalt/region.yaml` | optional (from Ablago 0.333.0, `DMS_REGIONSPAKETE_AB`, dms #1696): [region package](#regionspakete) – public holidays and regions of a country as rules |
+| `inhalt/steckbriefe.yaml` | optional (from Ablago 0.357.0, `DMS_STECKBRIEFE_AB`, dms #2331): [profiles](#steckbriefe) – how Ablago recognises common standard letters with certainty |
 | `inhalt/notfall.yaml` | optional (from Ablago 0.355.0, `DMS_NOTFALL_AB`, dms #2279): [emergency overview](#notfall) – what the page “In an emergency” on a person shows from this package |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | description, licence text, changes per version |
 | `tests/erwartung.yaml` | what must be there after installation |
@@ -606,6 +607,42 @@ feiertage:
 **Outlook:** patterns for field values (postcode, phone, IBAN, address), working days and dialling codes are not yet part of the format – they follow once the core uses them (plausibility of fields, dms #1693). Until then Ablago rejects `muster` as an unknown entry.
 
 **Bundled:** “Region Deutschland” is included as an archive in `server/beigelegt/` (dms #2333) so that existing installations get it without internet. Version and checksum are in `server/src/pakete/regionspaket.ts`; for a new version, put the archive from the dms-registry release there and adapt both. Once installed, it counts as coming from the official catalogue, so updates come from there. The built-in holiday calculator stays as a fallback when the package is missing.
+
+## Profiles for standard letters { #steckbriefe }
+
+Common letters such as the German pension notice look the same for everyone. A package can describe them exactly (dms #2331). If a profile matches, Ablago suggests its folder type as **certain**, even if there is no folder of this type yet, and fills the fields by its entries.
+
+```yaml
+# inhalt/steckbriefe.yaml
+- schluessel: rentenbescheid
+  name: Rentenbescheid
+  typ: bescheid
+  titel: [Rentenbescheid]
+  aussteller: [Deutsche Rentenversicherung]
+  merkmale: [Entgeltpunkte, Rentenbeginn, Monatlicher Zahlbetrag]
+  mindestens: 2
+  ohne: [Entwurf]
+  werte: { art: Rente }
+  woerter: { betrag: [Monatlicher Zahlbetrag], gilt_ab: [Rentenbeginn] }
+```
+
+| Entry | Meaning |
+|---|---|
+| `schluessel`, `name` | key (unique in the package) and name of the letter; the name is shown under "How certain is Ablago?" |
+| `typ` | folder type of **this** package |
+| `titel` | one of them has to be a heading on the first page, not just part of a sentence |
+| `aussteller` | one of them has to be in the text; leave it out if any municipality can send the letter |
+| `merkmale`, `mindestens` | typical phrases and how many of them have to be in the text: at least 2 with `aussteller`, at least 3 without |
+| `ohne` | if one of them is in the text, the profile does not match |
+| `werte` | fixed values for selection fields |
+| `woerter` | for each field the words in front of the value; they go before the field's `erkennung.woerter.vor` |
+| `offen` | fields that stay empty because the letter has several values, such as the previous and the new amount |
+
+Case, punctuation and hyphenation at line ends don't matter. Each list has 1 to 30 texts of 3 to 100 characters, a package has at most 60 profiles.
+
+**Not certain when in doubt:** if profiles of different folder types match, none counts. If a mandatory field has no value or the letter looks like advertising, it stays "probable". Choose marks that don't appear in letters **about** the standard letter (objection, query), and never names or numbers of people.
+
+**In the core:** `shared/src/steckbriefe.ts` checks and compares, `daten.steckbriefe` at the installed package stores them; an update without the file removes them. Ablago before 0.357.0 silently ignores the entry.
 
 ## Emergency overview { #notfall }
 

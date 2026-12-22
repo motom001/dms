@@ -35,6 +35,7 @@ import type { Zugriff } from '../kern';
 import { Fachfehler } from '../grundlagen/fehler';
 import { leise } from '../protokoll/protokoll';
 import { auswahlText, type Mappentyp, type Mappe, type MappenBezug, POST_RICHTUNG, POST_STAND, zieleVon } from '../../../shared/src/model';
+import { mitSteckbrief, steckbriefFund } from '../../../shared/src/steckbriefe';
 import {
   schemaFuer,
   findeAngaben,
@@ -386,11 +387,11 @@ export class Erkennung extends ErkennungPost {
     },
   ): Promise<TypVorschlaege> {
     const e = (eingabe ?? {}) as { text?: unknown; dokumente?: unknown; mappe?: unknown; positionen?: unknown };
-    const { typ, mappe } = await this.typFuer(typId, typeof e.mappe === 'string' && e.mappe ? e.mappe : undefined, z);
+    const { typ: gewaehlt, mappe } = await this.typFuer(typId, typeof e.mappe === 'string' && e.mappe ? e.mappe : undefined, z);
     const teile: string[] = [];
     if (typeof e.text === 'string' && e.text.trim()) teile.push(e.text.slice(0, TEXT_MAX));
     // Mappentypen, aus denen der Text stammt (#796): Gesperrte gehen an kein KI-Paket.
-    const quellTypen = new Set<string>([typ.id]);
+    const quellTypen = new Set<string>([gewaehlt.id]);
     const quellMappen = new Set<string>();
     // E-Rechnung (#1043): aus der Datei (Route) oder aus einem der Dokumente – XML direkt, PDF über den Anhang.
     let er = zusatz?.erechnung ?? null;
@@ -414,6 +415,10 @@ export class Erkennung extends ErkennungPost {
     }
     if (er && !teile.length) teile.push(erechnungText(er));
     const text = teile.join('\n\n').slice(0, TEXT_MAX);
+    // Steckbrief (#2331): Passt ein Standardbrief zu diesem Typ, kennt er die Wörter vor den Werten und feste Werte.
+    const brief = steckbriefFund(text, await this.repo().listePakete());
+    const steckbrief = brief?.typId === gewaehlt.id ? brief : null;
+    const typ = steckbrief ? mitSteckbrief(gewaehlt, steckbrief.steckbrief) : gewaehlt;
     const erlaubt = this.erlaubteFelder(typ, mappe);
     // Eigene Organisation und Haushalt (#995, #1043), dazu die Geburtstage angelegter Personen (#1890).
     const eigen = await this.eigeneLage();
@@ -476,6 +481,12 @@ export class Erkennung extends ErkennungPost {
     // Hinweise am Vorschlag kommen nur aus dem Kern (eingebaute Erkennung, Plausibilität, E-Rechnung, Verweise) – nie aus einem Paket.
     const hinweise = new Map<string, string>();
     for (const [k, v] of Object.entries(roh)) if ((v as Vorschlag).hinweis) hinweise.set(k, (v as Vorschlag).hinweis!);
+    // Steckbrief (#2331): Felder mit mehreren möglichen Werten bleiben leer; dazu feste Werte, etwa Art = Rente.
+    for (const k of steckbrief?.steckbrief.offen ?? []) delete roh[k];
+    for (const [k, wert] of Object.entries(steckbrief?.steckbrief.werte ?? {})) {
+      roh[k] = { wert, sicherheit: 'hoch', fundstelle: steckbrief!.fundstelle } satisfies Vorschlag;
+      hinweise.delete(k);
+    }
     // E-Rechnung (#1043): Ihre Werte stehen exakt in den Daten und gehen vor – geprüft wird danach wie bei allen.
     const ausER = er ? vorschlaegeAusERechnung(typ, er) : {};
     for (const [k, v] of Object.entries(ausER)) {
