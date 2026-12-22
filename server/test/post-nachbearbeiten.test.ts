@@ -91,6 +91,16 @@ describe('Neue Post nachbearbeiten (#2186)', () => {
     assert.deepEqual(postWerte(neu, e, x), { von: 'Stadtwerke Muster', datum: '2026-01-14', betreff: 'Rechnung – Stadtwerke Muster' });
   });
 
+  it('Post von kurz nach Mitternacht bekommt auch das Datum des Schreibens', () => {
+    const e = {
+      angaben: { datum: { wert: '2026-01-14', sicherheit: 'hoch' as const, fundstelle: '' }, betrag: null, nummern: [] },
+      briefkopf: null,
+    };
+    // In UTC noch der 15., in Ablagos Zeitzone (Europe/Berlin) schon der 16. Januar.
+    const post = { erstellt: '2026-01-15T23:30:00Z', werte: { von: 'Von Hand', datum: '2026-01-16', betreff: 'Strom Januar' } };
+    assert.deepEqual(postWerte(post, e, { dateinamen: [], typName: '', absender: '' }), { datum: '2026-01-14' });
+  });
+
   it('Dateinamen vom Scanner erkennen', () => {
     for (const b of ['Scan_20260115_0001', 'IMG_4711', '20260115123456', 'scan.pdf', 'Neue Post'])
       assert.ok(betreffAusDatei(b, ['scan.pdf']), b);

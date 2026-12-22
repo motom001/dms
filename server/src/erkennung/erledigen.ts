@@ -22,6 +22,7 @@
  * Werte mit Sicherheit „niedrig“ übernimmt Ablago nie von sich aus. Gerechnet wird ohne Person (volle Sicht); Inhalte
  * gehen nur an Pakete, die Frage 1 und die Freigabe der Bereiche erlauben – wie bei „Aus Dokument ausfüllen“.
  */
+import { heuteIn } from '../../../shared/src/sichten';
 import { SICHER_AB } from '../../../shared/src/klassifizierung';
 import { auswahlText, darfErstellen, type Mappe, POST_RICHTUNG, POST_STAND, type Wert } from '../../../shared/src/model';
 import type { PostErkennung } from './erkennung-hilfen';
@@ -87,9 +88,10 @@ export function postWerte(
   const von = ohneSatzzeichenAmEnde(x.absender || (e.briefkopf?.zeile ? (e.briefkopf.name ?? '') : '')).slice(0, 250);
   if (leer(post.werte.von) && von) werte.von = von;
   const datum = e.angaben.datum;
-  // Noch der Tag, an dem die Post ankam: Den hat beim Anlegen niemand gewählt.
-  if (datum && datum.sicherheit !== 'niedrig' && post.werte.datum === post.erstellt.slice(0, 10) && datum.wert !== post.werte.datum)
-    werte.datum = datum.wert;
+  // Noch der Tag, an dem die Post ankam: Den hat beim Anlegen niemand gewählt. Der Kalendertag in der Zeitzone von
+  // Ablago wie beim Anlegen – nicht in UTC, sonst passt er kurz nach Mitternacht nicht.
+  const ankunft = heuteIn(new Date(post.erstellt));
+  if (datum && datum.sicherheit !== 'niedrig' && post.werte.datum === ankunft && datum.wert !== post.werte.datum) werte.datum = datum.wert;
   const name = x.absender || von;
   const betreff = [x.typName, name].filter(Boolean).join(' – ').slice(0, 250);
   if (betreff && betreffAusDatei(auswahlText(post.werte.betreff), x.dateinamen)) werte.betreff = betreff;
