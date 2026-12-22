@@ -30,6 +30,8 @@ Per API (für Werkzeuge und Agenten): `gh api -X PATCH repos/<owner>/<repo>/issu
 
 ### Abnahme bei Meldungen von außen
 
+Wer zum ersten Mal ein Issue anlegt, bekommt automatisch einen Dank mit dem weiteren Ablauf. Fehlen bei einem Fehler wichtige Angaben (Ablago-Version, Installationsart, womit Ablago benutzt wird), fragt die Antwort danach (Workflow „Begrüßung“, #2370). Alles Weitere schreibt ein Mensch.
+
 Hat jemand von außen das Issue angelegt, ist es mit dem Merge **umgesetzt**, aber noch nicht **erledigt**. *Done* heißt: Das Problem ist beim Ersteller gelöst (#2367).
 
 1. Der Pull Request trägt wie immer `Closes #…`. Nach dem Merge öffnet der Workflow „Abnahme“ das Issue wieder: Status *In review*, Label `abnahme: offen`.

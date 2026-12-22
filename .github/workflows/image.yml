@@ -227,6 +227,10 @@ jobs:
       - name: Regeln für die Abnahme
         if: matrix.gruppe == 'ablauf'
         run: .github/werkzeuge/abnahme.test.sh
+      # Begrüßung bei Meldungen von außen (#2370): Texte, fehlende Angaben, Sprache.
+      - name: Regeln für die Begrüßung
+        if: matrix.gruppe == 'ablauf'
+        run: node --test .github/werkzeuge/begruessung.test.mjs
       # Vergleich der Alpine-Pakete beider Varianten (#1397), angewandt in image-probe.
       - name: Vergleich der Alpine-Pakete
         if: matrix.gruppe == 'ablauf'

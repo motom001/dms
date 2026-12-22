@@ -30,6 +30,8 @@ Through the API (for tools and agents): `gh api -X PATCH repos/<owner>/<repo>/is
 
 ### Confirmation for reports from outside
 
+Whoever opens an issue for the first time automatically gets a thank-you that explains what happens next. If a bug report lacks important details (Ablago version, installation type, what Ablago is used with), the reply asks for them (workflow "Begrüßung", greeting, #2370). Everything after that is written by a human.
+
 If someone from outside opened the issue, the merge means it is **implemented**, not yet **done**. *Done* means the problem is solved for the reporter (#2367).
 
 1. The pull request carries `Closes #…` as always. After the merge the workflow "Abnahme" (acceptance) reopens the issue: status *In review*, label `abnahme: offen` (not asked yet).
