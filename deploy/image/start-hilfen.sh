@@ -389,7 +389,7 @@ werkzeuge_starten() {
   # entfernt der Kernel setgid stillschweigend, wenn root der Gruppe des Ordners nicht angehört. Dann bekämen die Ordner
   # je Auftrag die Gruppe von Ablago, und die Werkzeuge kämen nicht hinein („Permission denied“).
   setpriv --regid="$WERKZEUG_GID" --clear-groups -- chmod 3730 "$WERKZEUG_WURZEL/arbeit" || true
-  [ -g "$WERKZEUG_WURZEL/arbeit" ] || log "WARNUNG: $WERKZEUG_WURZEL/arbeit hat kein setgid – Texterkennung, Vorschau und andere Dokumentwerkzeuge scheitern dann mit „Permission denied“. Der Container braucht die Rechte CHOWN, SETUID und SETGID."
+  [ -g "$WERKZEUG_WURZEL/arbeit" ] || log "WARNUNG: $WERKZEUG_WURZEL/arbeit hat kein setgid – Texterkennung, Vorschau und andere Dokumentwerkzeuge scheitern dann (Permission denied). Der Container braucht die Rechte CHOWN, SETUID und SETGID."
   chmod 0700 "$WERKZEUG_WURZEL/heim" || true
   ABLAGO_WERKZEUG_DIENST="$WERKZEUG_WURZEL/dienst/werkzeuge.sock"
   ABLAGO_WERKZEUG_ARBEIT="$WERKZEUG_WURZEL/arbeit"
