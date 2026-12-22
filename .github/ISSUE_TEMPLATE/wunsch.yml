@@ -1,0 +1,67 @@
+# Wunsch beschreiben. Das Feld „Sprache · Language“ liest .github/werkzeuge/begruessung.mjs (#2370):
+# Beschriftung dieses Felds und seine beiden Antworten nur zusammen mit dem Werkzeug ändern. Ids nie umbenennen.
+name: Wunsch · Feature request
+description: Eine neue Funktion oder Änderung beschreiben · Describe a new feature or change
+labels: ["wunsch"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für deine Idee. Umgesetzt wird sie erst, wenn wir sie besprochen und eingeplant haben.
+
+        > **Dieser Beitrag ist öffentlich sichtbar.** Bitte **keine Namen, Adressen oder echten Unterlagen** zeigen, auch nicht auf Bildschirmfotos.
+
+        ---
+
+        **English:** Thank you for your idea. Work on it starts once we have discussed and planned it.
+
+        > **This post is publicly visible.** Please **do not show names, addresses or real documents**, not in screenshots either.
+  - type: dropdown
+    id: sprache
+    attributes:
+      label: Sprache · Language
+      description: In dieser Sprache antworten wir dir. · We will reply in this language.
+      options:
+        - Deutsch
+        - English
+    validations:
+      required: true
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was wünschst du dir, und wozu? · What would you like, and why?
+      description: "Gern in dieser Form: Als <Rolle> möchte ich <was>, damit <wozu>. · If you like, in this form: As a <role> I want <what>, so that <why>."
+    validations:
+      required: true
+  - type: textarea
+    id: kriterien
+    attributes:
+      label: Akzeptanzkriterien · Acceptance criteria
+      description: Woran merkst du, dass es fertig ist? · How will you know that it is done?
+    validations:
+      required: false
+  - type: dropdown
+    id: zielgruppe
+    attributes:
+      label: Für wen? · Who is it for?
+      description: "Optional, mehrere möglich. Die Personas · Optional, more than one possible. The personas (German): https://help.ablago.app/personas/"
+      multiple: true
+      options:
+        - Einsteiger-Familie · Beginner family
+        - Familienmitglied · Family member
+        - Haushalts-Admin · Household admin
+        - Für die Eltern sorgen · Caring for parents
+        - Vermieter · Landlord
+        - Selbständige · Self-employed
+        - Kleinbetrieb · Small business
+        - Mittelstand · Mid-sized company
+        - Großunternehmen · Large enterprise
+    validations:
+      required: false
+  - type: textarea
+    id: hinweise
+    attributes:
+      label: Hinweise · Notes
+      description: Beispiele, Skizzen, offene Fragen. · Examples, sketches, open questions.
+    validations:
+      required: false

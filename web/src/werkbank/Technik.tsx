@@ -265,7 +265,7 @@ export function TechnikPanel({ t: eintrag, abschnitt }: { t: TechnikZustand; abs
         <p className="leise">
           {tn('werkbank.technik.fuer-fragen-an-den', {
             link: (
-              <a className="verweis" href="https://github.com/motom001/dms/issues/new?template=wunsch.md" target="_blank" rel="noreferrer">
+              <a className="verweis" href="https://github.com/motom001/dms/issues/new?template=wunsch.yml" target="_blank" rel="noreferrer">
                 {t('werkbank.technik.github-issue')}
               </a>
             ),

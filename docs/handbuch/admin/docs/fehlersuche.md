@@ -86,7 +86,7 @@ Damit Ablago auch bei vielen Mappen und vielen gleichzeitigen Änderungen flüss
 - Ein Stern (Favorit), eine Notiz, die Historie und „gesehen“ rechnen die Zahlen je Mappentyp und Ansicht nicht neu.
 - Die Termine wiederkehrender Fristen rechnet Ablago bei jedem Abruf aus Datum und Rhythmus des Mappentyps; ein Vorfilter in der Datenbank sucht nur die Mappen heraus, die im Zeitraum einen Termin haben können. Es gibt keinen nächtlichen Lauf, von dem die Termine abhängen.
 
-Zeigt Ablago eine Zahl oder einen Termin, die dauerhaft nicht stimmen, setze im Container die Variable `ABLAGO_ZWISCHENSPEICHER=aus` und starte neu. Dann rechnet Ablago alles bei jeder Anfrage frisch – langsamer, aber ohne Zwischenspeicher. **Werkbank → Wartung und Fehlersuche → Systemzustand** zeigt dann einen Hinweis, ebenso der Lasttest-Bericht. Stimmt es jetzt, lag es am Zwischenspeicher: Bitte als [Issue](https://github.com/motom001/dms/issues/new?template=fehler.md) melden, mit dem, was du getan hast und was zu sehen war. Danach die Variable wieder entfernen.
+Zeigt Ablago eine Zahl oder einen Termin, die dauerhaft nicht stimmen, setze im Container die Variable `ABLAGO_ZWISCHENSPEICHER=aus` und starte neu. Dann rechnet Ablago alles bei jeder Anfrage frisch – langsamer, aber ohne Zwischenspeicher. **Werkbank → Wartung und Fehlersuche → Systemzustand** zeigt dann einen Hinweis, ebenso der Lasttest-Bericht. Stimmt es jetzt, lag es am Zwischenspeicher: Bitte als [Issue](https://github.com/motom001/dms/issues/new?template=fehler.yml) melden, mit dem, was du getan hast und was zu sehen war. Danach die Variable wieder entfernen.
 
 ## Technik
 
@@ -94,7 +94,7 @@ Zeigt Ablago eine Zahl oder einen Termin, die dauerhaft nicht stimmen, setze im 
 
 ![Technik und Versionen](bilder/werkbank-technik.png)
 
-- **Für den Support:** Übersicht kopieren und in ein [GitHub-Issue](https://github.com/motom001/dms/issues/new?template=wunsch.md) einfügen. Passwörter und Zugangsdaten stehen nicht darin.
+- **Für den Support:** Übersicht kopieren und in ein [GitHub-Issue](https://github.com/motom001/dms/issues/new?template=wunsch.yml) einfügen. Passwörter und Zugangsdaten stehen nicht darin.
 - **Neuere Versionen:** Ein Knopfdruck fragt nach, ob es neuere Versionen gibt – bei GitHub für Ablago, bei endoflife.date für Node.js, PostgreSQL und Alpine, bei npm für die Bibliotheken. Ohne Knopfdruck fragt Ablago nirgends nach. Bei Ablago selbst steht unter *Aktuell* die neueste stabile Version mit Datum – die, auf die `:stabil` zeigt (sie wandert einmal pro Woche, siehe [Welches Image-Tag?](aktualisieren.md#image-tag)); „neuer“ heißt es erst bei einer neuen stabilen Version. Läuft schon ein neuerer Stand, nennt der Hinweis, was danach kommt: bei einem Release (`:latest` oder eine höhere feste Nummer) neuere Releases, bei `:main` weitere Änderungen auf `main`.
 
 Wie die Bausteine zusammenhängen, beschreibt [Technik](technik.md).
