@@ -19,22 +19,11 @@ interface HilfeProps {
   felder?: TypVorschlaege | null;
 }
 
-/** Unter „Wohin gehört das?“ (#2347): ob ein Dienst im Netz geholfen hat, und „Erkennung melden“. */
-export function NetzHilfe({ klass, ...rest }: Omit<HilfeProps, 'klass'> & { klass: Klassifizierung | null | undefined }) {
-  if (!klass) return null;
-  return (
-    <>
-      <NetzStand klass={klass} />
-      <ErkennungMelden klass={klass} {...rest} />
-    </>
-  );
-}
-
 /**
  * Hat ein Dienst im Netz beim Mappentyp geholfen (#2347)? Eine kurze Zeile je KI-Paket. Ist es gar nicht als Standard
  * gewählt, steht das nur bei denen, die es ändern können, mit dem Weg dorthin.
  */
-function NetzStand({ klass }: { klass: Klassifizierung }) {
+export function NetzStand({ klass }: { klass: Klassifizierung | null | undefined }) {
   const d = useDaten();
   const { ich } = useKonto();
   const satz = (s: KiSatz) => {
@@ -47,6 +36,7 @@ function NetzStand({ klass }: { klass: Klassifizierung }) {
     if (s.art === 'aus') return t('ablage.uebernehmen.ki.aus', { name });
     return t('ablage.uebernehmen.ki.gefragt', { name });
   };
+  if (!klass) return null;
   return kiSaetze(klass)
     .filter((s) => s.art !== 'aus' || hatGesamt(ich))
     .map((s) => (
@@ -65,7 +55,7 @@ function NetzStand({ klass }: { klass: Klassifizierung }) {
 }
 
 /** „Erkennung melden“ (#2347): Knopf und Fenster. Zeigt den Bericht vor dem Kopieren; Ablago schickt nichts. */
-function ErkennungMelden({ klass, zielTyp, felder }: HilfeProps) {
+export function ErkennungMelden({ klass, zielTyp, felder }: HilfeProps) {
   const [offen, setOffen] = useState(false);
   return (
     <>

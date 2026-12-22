@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { datumText } from '../../../shared/src/archiv';
 import { istQrCode } from '../../../shared/src/codes';
 import { feldLabel, typName } from '../../../shared/src/beschriftung';
@@ -136,10 +136,13 @@ export function WieSicher({
   klass,
   zielTyp,
   ziele,
+  children,
 }: {
   klass: Klassifizierung & { bezuege: Bezuege };
   zielTyp?: Mappentyp;
   ziele: Mappentyp[];
+  /** Steht mit im Aufgeklappten (#2350): Hinweise der Wege und „Erkennung melden“. */
+  children?: ReactNode;
 }) {
   const d = useDaten();
   const [offen, setOffen] = useState(false);
@@ -150,7 +153,7 @@ export function WieSicher({
     ...liste.map((e) => ({ typ: ziele.find((z) => z.id === e.typId)!, e })),
     ...(zielTyp && !liste.some((x) => x.typId === zielTyp.id) ? [{ typ: zielTyp, e: undefined }] : []),
   ];
-  if (!eintraege.length) return null;
+  if (!eintraege.length) return <>{children}</>;
   const wort = (s: number) =>
     s >= Math.max(SICHER_AB, schwelle)
       ? t('ablage.uebernehmen.sicher.sicher')
@@ -186,7 +189,10 @@ export function WieSicher({
                     })}`}
                   <ul>
                     {(e?.belege ?? []).map((b, i) => (
-                      <li key={`b${i}`}>{belegText(b, klass.bezuege)}</li>
+                      <li key={`b${i}`}>
+                        {belegText(b, klass.bezuege)}
+                        {b.zitat && <> {t('ablage.uebernehmen.beleg-zitat', { zitat: b.zitat })}</>}
+                      </li>
                     ))}
                     {gruende.map((g, i) => (
                       <li key={`g${i}`}>{g}</li>
@@ -196,6 +202,7 @@ export function WieSicher({
               );
             })}
           </ul>
+          {children}
         </div>
       )}
     </div>

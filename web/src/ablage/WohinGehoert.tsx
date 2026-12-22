@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { feldLabel, registerName, typBeschreibung, typName } from '../../../shared/src/beschriftung';
-import type { Einschaetzung, Klassbeleg, Klassifizierung } from '../../../shared/src/klassifizierung';
+import { SICHER_AB, type Einschaetzung, type Klassbeleg, type Klassifizierung } from '../../../shared/src/klassifizierung';
 import { formatiere, istLeer, type Feld, type Mappentyp } from '../../../shared/src/model';
 import { mappenApi, type Bezuege, type MappeDetails } from '../api/mappen';
 import type { TypVorschlaege } from '../api/werkbank';
@@ -12,7 +12,7 @@ import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { FEIN_ZIEL } from '../werkbank/uebersicht/Feinabstimmung';
 import { titelOder } from '../seiten';
 import { t } from '../sprache';
-import { NetzHilfe } from './NetzHilfe';
+import { ErkennungMelden, NetzStand } from './NetzHilfe';
 import { MappenWahl } from './MappeFormular';
 import { stammdatenZuerst } from './stammdaten';
 import { WasHaengtDaran } from './WasHaengtDaran';
@@ -124,7 +124,6 @@ export function NeueMappeWahl({
   felder?: TypVorschlaege | null;
   waehle(id: string | null): void;
 }) {
-  const { ich } = useKonto();
   const [eingabe, setEingabe] = useState('');
   const [offen, setOffen] = useState(false);
   const such = eingabe.trim().toLocaleLowerCase();
@@ -141,8 +140,6 @@ export function NeueMappeWahl({
     .map((id) => ziele.find((z) => z.id === id))
     .filter((x): x is Mappentyp => !!x)
     .map((x) => ({ id: x.id, text: typName(x) }));
-  const einschaetzung = klass?.typen.find((x) => x.typId === zielTyp?.id);
-  const vorgeschlagen = !!klass?.vorschlag && klass.vorschlag.typId === zielTyp?.id;
   const ohneTyp = keinTypText(klass, zielTyp);
   return (
     <div className="ue-wahl">
@@ -180,28 +177,61 @@ export function NeueMappeWahl({
       ) : (
         !ohneTyp && <p className="leise klein">{t('ablage.uebernehmen.kein-typ-vorschlag')}</p>
       )}
-      {einschaetzung && <TypBelege e={einschaetzung} vorgeschlagen={vorgeschlagen} bezuege={klass!.bezuege} />}
-      {/* Wie sicher ist Ablago? (#1645): zugeklappt – die besten Typen, Sicherheit und was fehlte. */}
-      {klass && <WieSicher klass={klass} zielTyp={zielTyp} ziele={ziele} />}
-      {(klass?.wege ?? [])
-        .filter((w) => w.hinweis)
-        .map((w, i) => (
-          <p key={`h${i}`} className="leise klein ue-weg-hinweis">
-            {w.hinweis}
-            {/* Gesperrt für Dienste im Netz (#1635): ein Klick zur Feinabstimmung – für alle, die sie ändern dürfen. */}
-            {w.stand === 'gesperrt' && hatGesamt(ich) && (
-              <>
-                {' '}
-                <Link to={FEIN_ZIEL} className="verweis">
-                  {t('pakete.ki.zur-feinabstimmung')}
-                </Link>
-              </>
-            )}
-          </p>
-        ))}
-      <NetzHilfe klass={klass} zielTyp={zielTyp} felder={felder} />
+      <NetzStand klass={klass} />
+      {klass && <Woran klass={klass} zielTyp={zielTyp} ziele={ziele} felder={felder} />}
     </div>
   );
+}
+
+/**
+ * Woran Ablago den Typ erkennt. Unsicher: gleich zeigen, woran es liegt. Sicher: die Gründe stehen zugeklappt unter
+ * „Wie sicher ist Ablago?“ (#2350).
+ */
+function Woran({
+  klass,
+  zielTyp,
+  ziele,
+  felder,
+}: {
+  klass: Klassifizierung & { bezuege: Bezuege };
+  zielTyp?: Mappentyp;
+  ziele: Mappentyp[];
+  felder?: TypVorschlaege | null;
+}) {
+  const einschaetzung = klass.typen.find((x) => x.typId === zielTyp?.id);
+  const vorgeschlagen = !!klass.vorschlag && klass.vorschlag.typId === zielTyp?.id;
+  const sicher = vorgeschlagen && (einschaetzung?.sicherheit ?? 0) >= Math.max(SICHER_AB, klass.schwelle ?? 0);
+  return (
+    <>
+      {einschaetzung && !sicher && <TypBelege e={einschaetzung} vorgeschlagen={vorgeschlagen} bezuege={klass.bezuege} />}
+      {!sicher && <WegHinweise klass={klass} />}
+      <WieSicher klass={klass} zielTyp={zielTyp} ziele={ziele}>
+        {sicher && <WegHinweise klass={klass} />}
+        <ErkennungMelden klass={klass} zielTyp={zielTyp} felder={felder} />
+      </WieSicher>
+    </>
+  );
+}
+
+/** Was ein Weg der Erkennung zu sagen hat, etwa warum die KI nicht gefragt wurde. */
+function WegHinweise({ klass }: { klass: Klassifizierung }) {
+  const { ich } = useKonto();
+  return (klass.wege ?? [])
+    .filter((w) => w.hinweis)
+    .map((w, i) => (
+      <p key={`h${i}`} className="leise klein ue-weg-hinweis">
+        {w.hinweis}
+        {/* Gesperrt für Dienste im Netz (#1635): ein Klick zur Feinabstimmung – für alle, die sie ändern dürfen. */}
+        {w.stand === 'gesperrt' && hatGesamt(ich) && (
+          <>
+            {' '}
+            <Link to={FEIN_ZIEL} className="verweis">
+              {t('pakete.ki.zur-feinabstimmung')}
+            </Link>
+          </>
+        )}
+      </p>
+    ));
 }
 
 /**

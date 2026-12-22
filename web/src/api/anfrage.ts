@@ -146,7 +146,7 @@ export function beiEigenerAenderung(f: () => void): () => void {
 }
 /** POST, die nur lesen (Erkennung und Abgleich, #2348): keine Änderung, die Zahlen bleiben gültig. */
 const NUR_LESEND =
-  /^\/api\/(klassifizieren|abgleich|typen\/[^/]+\/vorschlaege|mappen\/[^/]+\/(stammdaten|vorbereiten|rechte-vorschau))(\?|$)/;
+  /^\/api\/(klassifizieren|abgleich|typen\/[^/]+\/(vorschlaege|angebote\/.+)|mappen\/[^/]+\/(stammdaten|vorbereiten|rechte-vorschau))(\?|$)/;
 /** Nach einer erfolgreichen Anfrage: Aktivität merken und eigene Änderungen melden (#1878). */
 function nachErfolg(methode: string, url: string, gesendetAktiv: boolean, still: boolean) {
   if (gesendetAktiv) aktivMerken(url);

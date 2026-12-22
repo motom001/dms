@@ -8,20 +8,23 @@
  * Abgleich (`vergissTreffer`), weil sie ein Treffer für den nächsten sein kann; der Server prüft dann seinen vorberechneten
  * Stand. „Wohin gehört das?“ bleibt, wie auf dem Server.
  */
+import type { AngebotBeimAusfuellen } from '../../../../shared/src/angebote';
 import { kannAusPost, darfErstellen, type Mappentyp } from '../../../../shared/src/model';
 import { kannSchwaerzen } from '../../../../shared/src/schwaerzen';
 import { dokumenteApi, schwaerzBildUrl } from '../../api/dokumente';
 import { mappenApi, type MappeDetails } from '../../api/mappen';
-import { werkbankApi } from '../../api/werkbank';
+import { werkbankApi, type AngebotsAntwort } from '../../api/werkbank';
 import { erkennungsDokumente, postDokumente } from './hilfen';
 
 /** So lange gilt eine vorausgeladene Antwort. */
 const GILT_MS = 3 * 60_000;
+/** So lange eine von selbst abgerufene Antwort eines Pakets. */
+const ANGEBOT_GILT_MS = 30 * 60_000;
 /** So viele Seitenbilder des nächsten Briefs – mehr sieht man beim Öffnen nicht. */
 const BILDER = 2;
 
 interface Eintrag {
-  seit: number;
+  bis: number;
   wert: Promise<unknown>;
   /** Sobald sie da ist: zum Zeigen ohne Umweg über ein Promise. */
   da?: unknown;
@@ -30,7 +33,7 @@ const vorrat = new Map<string, Eintrag>();
 
 const gueltig = (key: string): Eintrag | undefined => {
   const e = vorrat.get(key);
-  if (e && Date.now() - e.seit > GILT_MS) {
+  if (e && Date.now() > e.bis) {
     vorrat.delete(key);
     return undefined;
   }
@@ -38,10 +41,10 @@ const gueltig = (key: string): Eintrag | undefined => {
 };
 
 /** In den Vorrat holen, falls dort noch nichts Gültiges liegt; Fehlschläge bleiben nicht liegen. */
-function hole<T>(key: string, laden: () => Promise<T>): Promise<T> {
+function hole<T>(key: string, laden: () => Promise<T>, gilt = GILT_MS): Promise<T> {
   const da = gueltig(key);
   if (da) return da.wert as Promise<T>;
-  const e: Eintrag = { seit: Date.now(), wert: laden() };
+  const e: Eintrag = { bis: Date.now() + gilt, wert: laden() };
   vorrat.set(key, e);
   e.wert.then(
     (w) => void (e.da = w),
@@ -76,6 +79,18 @@ export const schluessel = {
 /** Eine neue Mappe ist da: Felder und Abgleich neu fragen, sie kann dazugehören. */
 function vergissTreffer() {
   for (const k of vorrat.keys()) if (k.startsWith('treffer:') || k.startsWith('bereit:')) vorrat.delete(k);
+  // Fehlte für einen Verweis die Mappe, gibt es sie jetzt vielleicht; die übrigen Abrufe gelten weiter.
+  for (const [k, e] of vorrat) if (k.startsWith('angebot:') && fehltMappe(e.da as AngebotsAntwort | undefined)) vorrat.delete(k);
+}
+const fehltMappe = (r: AngebotsAntwort | undefined) => !r || ('neu' in r && Object.keys(r.neu).length > 0);
+
+/**
+ * Angebot eines Pakets ohne Klick abrufen (#2349), nur wo der Server es erlaubt (`vonSelbst`). Anders als die übrigen
+ * Antworten bleibt sie liegen: Wer den Brief noch einmal öffnet, löst keinen zweiten Abruf beim Dienst aus.
+ */
+export function angebotVonSelbst(typId: string, a: AngebotBeimAusfuellen, mappe?: string): Promise<AngebotsAntwort> {
+  const key = ['angebot', typId, a.paket.id, a.schluessel, a.dokument, mappe ?? ''].join(':');
+  return hole(key, () => werkbankApi.angebotAbrufen(typId, a, mappe ? { mappe } : {}), ANGEBOT_GILT_MS);
 }
 
 /** Reihe in „Neue Post“, wie sie zuletzt zu sehen war: Der nächste Brief kennt seinen Platz, bevor sie neu geladen ist. */
@@ -128,7 +143,11 @@ async function ladeVoraus(id: string, typen: Mappentyp[]) {
   hole(schluessel.abgleich('', key), () => mappenApi.abgleich({ dokumente: doks })).catch(() => {});
   const typ = typen.find((x) => x.id === klass.vorschlag?.typId && kannAusPost(x) && darfErstellen(x));
   if (!typ) return;
-  hole(schluessel.felder(typ.id, key), () => werkbankApi.vorschlaege(typ.id, { dokumente: doks })).catch(() => {});
+  hole(schluessel.felder(typ.id, key), () => werkbankApi.vorschlaege(typ.id, { dokumente: doks })).then(
+    // Was Ablago ohne Klick abrufen darf (#2349), gleich mit: Auch darauf wartet dann niemand.
+    (r) => r.angebote?.filter((a) => a.vonSelbst).forEach((a) => void angebotVonSelbst(typ.id, a).catch(() => {})),
+    () => {},
+  );
   hole(schluessel.abgleich(typ.id, key), () => mappenApi.abgleich({ dokumente: doks, typ: typ.id })).catch(() => {});
 }
 

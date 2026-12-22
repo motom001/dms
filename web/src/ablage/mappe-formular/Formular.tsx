@@ -9,6 +9,7 @@ import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
 import { AusDokumentErgebnisse, AusDokumentLeiste } from './AusDokumentTeile';
 import { feldHinweise } from './hinweise';
+import { springeZu } from './Pruefliste';
 import { verknuepfungsGruppen } from './hilfen';
 import { useFormularKern, type FormularProps, type Kern } from './kern';
 import { MappenWahlKern, type MappenWahlProps, type NeuesFormular } from './MappenWahl';
@@ -132,18 +133,6 @@ export function Formular(p: FormularProps) {
       </form>
     </>
   );
-}
-
-/** Hinweiszeile (#887): ins Register des Felds, Abschnitt auf, hinrollen und den Fokus aufs Feld. */
-function springeZu(z: Kern, k: string) {
-  const r = z.register.find((x) => x.art === 'felder' && z.felderAuf(x).some((f) => f.key === k));
-  if (r) z.setAktiv(r.key);
-  z.oeffneAbschnitte([k]);
-  window.setTimeout(() => {
-    const el = document.querySelector<HTMLElement>(`form.mitregistern [data-anker="mappe.feld:${k}"]`);
-    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    el?.querySelector<HTMLElement>('input, select, textarea, button, a')?.focus({ preventScroll: true });
-  }, 40);
 }
 
 /** Hinweiszeilen über den Registern: unpassende Verweise (#887), Hinweise von Paketen (#1034), Vorgabe aus einem Paket (#1038). */

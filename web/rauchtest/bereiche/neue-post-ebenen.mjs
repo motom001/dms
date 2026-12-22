@@ -309,7 +309,11 @@ rauchtest(
     assert.equal(await nr.inputValue(), '1');
     assert.equal(await mappe.locator('#feld-e2-strasse').inputValue(), 'Musterweg');
     assert.equal(await mappe.locator('#feld-e2-name').inputValue(), 'Niederlassung Nord');
-    await mappe.locator('[data-anker="mappe.feld:hausnummer"]').locator('visible=true').getByText('Vorschlag', { exact: true }).waitFor();
+    await mappe
+      .locator('[data-anker="mappe.feld:hausnummer"]')
+      .locator('visible=true')
+      .getByText(/^(Sicher erkannt|Bitte prüfen)$/)
+      .waitFor();
     await dokument.getByRole('button', { name: 'Rückgängig' }).click();
     await dokument.getByText('Rückgängig gemacht.').waitFor();
     assert.equal(await nr.inputValue(), vorher);
