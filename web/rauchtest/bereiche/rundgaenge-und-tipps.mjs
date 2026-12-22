@@ -429,10 +429,12 @@ rauchtest(
   },
 );
 
-rauchtest('Ohne Recht auf Ansichten: Ersatztext statt Formular (#1520)', { als: JONAS }, async (s) => {
+rauchtest('Ohne Verwaltungsrecht: keine Rundgänge und Tipps zur Werkbank (#1520, #2399)', { als: JONAS }, async (s) => {
   await rundgaengeGesehen(await sitzung(JONAS));
-  await eigeneAnsichtStarten(s);
-  const rundgang = s.getByRole('dialog');
-  await rundgang.getByText('Eigene Ansichten legt an, wer in Ablago Ansichten verwalten darf.', { exact: false }).waitFor();
-  assert.ok(!new URL(s.url()).pathname.startsWith('/werkbank'), 'keine Werkbank geöffnet');
+  await s.goto(BASIS + '/entdecken');
+  const rundgaenge = s.getByRole('region', { name: 'Rundgänge' });
+  await rundgaenge.getByText('Mein Konto', { exact: false }).first().waitFor();
+  for (const titel of ['Eigene Ansicht anlegen', 'Die Werkbank im Überblick'])
+    assert.equal(await rundgaenge.getByText(titel).count(), 0, titel);
+  assert.equal(await s.getByRole('main').getByText('Werkbank').count(), 0, 'nirgends auf der Seite');
 });
