@@ -31,6 +31,10 @@ rauchtest('Neue Post: „Rechnung R-…“ füllt die Rechnungsnummer, „Wie si
   await s.waitForFunction(() => document.querySelector('#feld-rechnungsnummer')?.value === 'R-2027-1120');
   // Zugeklappt keine Prozente (#1217); aufgeklappt die Typen in Worten, auf Wunsch mit Zahl und Schwelle.
   assert.equal(await mappe.getByText(/\d+ %/).count(), 0);
+  // Worauf es noch ankommt (#2350): Unsicheres steht oben als Knopf zum Feld, Sicheres bleibt ruhig.
+  const pruefen = mappe.getByRole('group', { name: 'Bitte ansehen:' });
+  await pruefen.getByRole('button', { name: 'Rechnungsnummer' }).click();
+  await s.waitForFunction(() => document.activeElement?.id === 'feld-rechnungsnummer');
   const auf = mappe.getByRole('button', { name: 'Wie sicher ist Ablago?' });
   await auf.click();
   await mappe
@@ -89,6 +93,8 @@ rauchtest('Neue Post: Zeitraum an Von und Bis, Steuerjahr aus „Bis“ – sons
   const mappe = s.getByRole('region', { name: 'Mappe' });
   await mappe.getByRole('group', { name: 'Vorschläge' }).getByRole('button', { name: 'Auszug Probe', pressed: true }).waitFor();
   // Von und Bis aus dem Zeitraum, das Steuerjahr als Vorschlag mit Grund.
+  // Sicher Erkanntes ist ruhig (#2350): Die Herkunft steht aufgeklappt.
+  await mappe.getByRole('button', { name: 'Sicher erkannt' }).last().click();
   await mappe.getByText('aus „Bis“: Jahr 2012', { exact: false }).waitFor();
   await mappe.getByText('Steuerjahr 2012').first().waitFor();
   const werte = await s.evaluate(() => [...document.querySelectorAll('#feld-beginn, #feld-ende')].map((x) => x.value));
@@ -215,10 +221,9 @@ rauchtest('Werkbank: Übersicht „Gelerntes“ aufklappen, mit Filter, ohne axe
   assert.deepEqual(await axePruefen(s, ['#gelerntes']), []);
 });
 
-rauchtest('Neue Post: Angebot eines Pakets als Knopf im Hinweis, Werte erst nach Klick als Vorschlag (#1724)', { als: LENA }, async (s) => {
-  const brief = await eigenePost('HU Beispiel', ['Rechnung R-2027-1121\nMotorrad Werkstatt Beispiel\nGesamtbetrag 99,00 EUR']);
-  // Ein Paket mit Angebot ist im Rauchtest nicht installiert: Angebot und Antwort des Pakets nachgestellt, der Rest ist echt.
-  let abgerufen = 0;
+/** Ein Paket mit Angebot ist im Rauchtest nicht installiert: Angebot und Antwort des Pakets nachgestellt, der Rest ist echt. */
+async function angebotNachstellen(s, mehr = {}) {
+  const x = { abgerufen: 0, dokumente: [] };
   await s.route('**/api/typen/*/vorschlaege', async (r) => {
     const echt = await r.fetch();
     const j = await echt.json();
@@ -229,11 +234,13 @@ rauchtest('Neue Post: Angebot eines Pakets als Knopf im Hinweis, Werte erst nach
       text: 'Code erkannt. Daten abrufen und eintragen?',
       knopf: 'Daten abrufen',
       dokument,
+      ...mehr,
     };
     await r.fulfill({ response: echt, json: dokument ? { ...j, angebote: [angebot] } : j });
   });
   await s.route('**/api/typen/*/angebote/**', (r) => {
-    abgerufen++;
+    x.abgerufen++;
+    x.dokumente.push(r.request().postDataJSON().dokument);
     return r.fulfill({
       json: {
         paket: { id: 'beispiel.abruf', name: 'Beispiel-Abruf' },
@@ -243,19 +250,47 @@ rauchtest('Neue Post: Angebot eines Pakets als Knopf im Hinweis, Werte erst nach
       },
     });
   });
+  return x;
+}
+
+rauchtest('Neue Post: Angebot eines Pakets als Knopf im Hinweis, Werte erst nach Klick als Vorschlag (#1724)', { als: LENA }, async (s) => {
+  const brief = await eigenePost('HU Beispiel', ['Rechnung R-2027-1121\nMotorrad Werkstatt Beispiel\nGesamtbetrag 99,00 EUR']);
+  const x = await angebotNachstellen(s);
   await s.goto(BASIS + `/ablage/eingang/${brief.id}/uebernehmen`);
   const mappe = s.getByRole('region', { name: 'Mappe' });
   await s.waitForFunction(() => document.querySelector('#feld-rechnungsnummer')?.value === 'R-2027-1121');
   const hinweis = mappe.locator('.ad-ergebnis');
   await hinweis.getByText('Code erkannt. Daten abrufen und eintragen?').waitFor();
   await hinweis.getByText('(Paket „Beispiel-Abruf“)').waitFor();
-  assert.equal(abgerufen, 0, 'kein Abruf ohne Klick');
+  assert.equal(x.abgerufen, 0, 'kein Abruf ohne Klick');
   assert.deepEqual(await axePruefen(s, ['.ad-ergebnis']), []);
   await hinweis.getByRole('button', { name: 'Daten abrufen' }).click();
   await hinweis.getByText('„Beispiel-Abruf“: 1 Feld als Vorschlag eingetragen – bitte prüfen.').waitFor();
   await s.waitForFunction(() => document.querySelector('#feld-rechnungsnummer')?.value === 'R-2027-9999');
-  assert.equal(abgerufen, 1);
+  assert.equal(x.abgerufen, 1);
   assert.equal(await hinweis.getByRole('button', { name: 'Daten abrufen' }).count(), 0, 'ein Abruf je Klick');
+});
+
+rauchtest('Neue Post: Bei „Alles erledigen“ ruft Ablago das Angebot ohne Klick ab, je Brief einmal (#2349)', { als: LENA }, async (s) => {
+  const brief = await eigenePost('HU Beispiel 2', ['Rechnung R-2027-1122\nMotorrad Werkstatt Beispiel\nGesamtbetrag 98,00 EUR']);
+  // Ob der Server es erlaubt, prüft server/test/angebote.test.ts; hier zählt, was die Seite daraus macht.
+  const x = await angebotNachstellen(s, { vonSelbst: true });
+  await s.goto(BASIS + `/ablage/eingang/${brief.id}/uebernehmen`);
+  const hinweis = s.getByRole('region', { name: 'Mappe' }).locator('.ad-ergebnis');
+  await hinweis.getByText('„Beispiel-Abruf“: 1 Feld als Vorschlag eingetragen – bitte prüfen.').waitFor();
+  await s.waitForFunction(() => document.querySelector('#feld-rechnungsnummer')?.value === 'R-2027-9999');
+  assert.equal(await hinweis.getByRole('button', { name: 'Daten abrufen' }).count(), 0, 'keine Frage mehr');
+  assert.equal(await hinweis.getByText('Code erkannt. Daten abrufen und eintragen?').count(), 0);
+  // Weg und zurück ohne neues Laden der Seite: kein zweiter Abruf.
+  await s.evaluate(() => {
+    history.pushState(null, '', '/ablage/start');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await s.getByRole('region', { name: 'Zuletzt geöffnet' }).waitFor();
+  await s.goBack();
+  await hinweis.getByText('„Beispiel-Abruf“: 1 Feld als Vorschlag eingetragen – bitte prüfen.').waitFor();
+  // Für den nächsten Brief im Voraus (#2348) darf es schon einen geben, je Dokument aber nur einen.
+  assert.equal(new Set(x.dokumente).size, x.dokumente.length);
 });
 
 // Ein Dienst im Netz ist im Rauchtest nicht da: Die Antwort des Servers bekommt seinen Stand dazu (#2347).
@@ -273,6 +308,7 @@ rauchtest('Neue Post: Hat ein Dienst im Netz geholfen? „Erkennung melden“ oh
   await mappe.getByText('Beispiel-KI (Dienst im Netz) wurde gefragt und schlägt „Rechnung“ vor.').waitFor();
   await s.waitForFunction(() => document.querySelector('#feld-rechnungsnummer')?.value === 'R-2027-1131');
   if (process.env.ABLAGO_BILDER) await mappe.screenshot({ path: `${MUSTERORDNER}/dienst-im-netz.png` });
+  await mappe.getByRole('button', { name: 'Wie sicher ist Ablago?' }).click();
   await mappe.getByRole('button', { name: 'Erkennung melden' }).click();
   const fenster = s.getByRole('dialog', { name: 'Erkennung melden' });
   await fenster.getByLabel('Der vorgeschlagene Mappentyp ist falsch').check();

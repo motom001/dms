@@ -376,6 +376,19 @@ describe('Dienste im Netz von selbst (#2185)', () => {
     assert.match(String(x.aufrufe[0].bezeichnung), /Ablago von selbst/);
   });
 
+  it('beim Ausfüllen sagt das Angebot, dass Ablago nicht mehr fragen muss – mit denselben Grenzen (#2349)', async () => {
+    const x = await aufbau({ netz: true });
+    await x.einst.schreibe('ki_typen', { ausgenommen: [] });
+    const selbst = async () => (await x.d.ausfuellAngebote.fuer(x.A, x.hu.id, { dokumente: [x.dok.id] }))[0].vonSelbst;
+    await darf(x, 'netz', 'vorschlag');
+    assert.equal(await selbst(), undefined, 'Vorschlag: es bleibt beim Knopf');
+    await darf(x, 'lokal', 'alles');
+    assert.equal(await selbst(), undefined, 'ohne Netz-Erlaubnis bleibt es beim Knopf');
+    await darf(x, 'netz', 'alles');
+    assert.equal(await selbst(), true);
+    assert.equal(x.aufrufe.length, 0, 'Anzeigen ruft das Paket nie');
+  });
+
   it('fragt das Paket nach (Dialog) oder scheitert es: nichts, ohne Fehler', async () => {
     const x = await aufbau();
     await darf(x, 'netz', 'alles');

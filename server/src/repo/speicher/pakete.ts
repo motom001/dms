@@ -72,6 +72,10 @@ export function speicherPakete(sp: SpeicherKontext) {
     async paketCode(id) {
       return (paketCode.get(id) ?? []).map((d) => ({ name: d.name, inhalt: Buffer.from(d.inhalt) }));
     },
+    async paketDatei(id, name) {
+      const d = paketCode.get(id)?.find((x) => x.name === name);
+      return d && Buffer.from(d.inhalt);
+    },
     async loeschePaketCode(id) {
       paketCode.delete(id);
     },

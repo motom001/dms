@@ -168,6 +168,8 @@ export interface LaeuferOptionen {
   /** Im Wartungsmodus keine Aufrufe. */
   pausiert?: () => boolean;
   grenzen?: Partial<Grenzen>;
+  /** So lange nach dem letzten Aufruf behält der Läufer die Daten eines Pakets (#2332); für Tests kürzer. */
+  datenLeerlaufMs?: number;
   /** Tests: kürzere Abstände. */
   abrufMs?: number;
   /** Tests: weniger Fortsetzungen je Ereignis (#458, Standard WEITER_MAX). */

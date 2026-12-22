@@ -14,6 +14,7 @@
  * - Kein Abruf im Hintergrund: keine Automatisierung, kein Stapel, kein Prüfstand; ein Abruf je Klick. Einzige Ausnahme
  *   (#2185): Erlaubt „Was Ablago darf“ Helfer mit Diensten im Netz und „Alles erledigen, ich prüfe danach“, ruft Ablago
  *   nach dem Erkennen einmal selbst ab ({@link AusfuellAngebote.vonSelbst}); das Ergebnis steht unter „Zum Nachsehen“.
+ *   Liegt die Post noch in „Neue Post“, trägt das Angebot dann `vonSelbst`, und die Oberfläche fragt nicht mehr (#2349).
  * - Werte für Verweise kommen nie vom Paket; jeder Wert geht durch die Prüfung gegen die Feldart.
  */
 import { type AngebotBeimAusfuellen, type AusfuellAngebot } from '../../../shared/src/angebote';
@@ -136,13 +137,16 @@ export class AusfuellAngebote {
     if (!e.dokumente.length || !z.typen.has(typId)) return [];
     try {
       const typ = await this.darfAusfuellen(z, typId, e.mappe);
-      return (await this.treffer(z, typ, e.dokumente)).map(({ p, a, code }) => ({
+      const treffer = await this.treffer(z, typ, e.dokumente);
+      const selbst = treffer.length ? await this.selbstErlaubt() : () => false;
+      return treffer.map(({ p, a, code }) => ({
         paket: { id: p.id, name: p.name },
         schluessel: a.schluessel,
         text: a.text,
         ...(a.knopf ? { knopf: a.knopf } : {}),
         ...(a.beschriftungen ? { beschriftungen: a.beschriftungen } : {}),
         dokument: code.dokument,
+        ...(selbst(p) ? { vonSelbst: true as const } : {}),
         ...(hatNetz(p.laeufer) ? { netz: true as const } : {}),
       }));
     } catch {
@@ -266,13 +270,10 @@ export class AusfuellAngebote {
    * nichts – das macht die Erledigung, nur in leere Felder und mit Eintrag unter „Zum Nachsehen“.
    */
   async vonSelbst(typId: string, dokumente: string[], mappeId?: string): Promise<SelbstAbruf[]> {
-    const darf = liesDarf(await this.kern.einstellungen?.lies(DARF_EINSTELLUNG));
-    if (darf?.selbst !== 'alles') return [];
+    const selbst = await this.selbstErlaubt();
     const typ = await this.repo.holeTyp(typId);
     if (!typ || typ.system || typ.archiv) return [];
-    const treffer = (await this.treffer(undefined, typ, dokumente.slice(0, DOKUMENTE_MAX))).filter((x) =>
-      grenzeErlaubt(darf.pakete, paketStufe(x.p.laeufer)),
-    );
+    const treffer = (await this.treffer(undefined, typ, dokumente.slice(0, DOKUMENTE_MAX))).filter((x) => selbst(x.p));
     if (!treffer.length) return [];
     const mappe = mappeId ? await this.repo.holeMappe(mappeId) : undefined;
     const fest = geschuetzteFelder(typ, mappe);
@@ -301,6 +302,13 @@ export class AusfuellAngebote {
       }
     }
     return r;
+  }
+
+  /** Darf Ablago dieses Paket ohne Klick fragen? „Alles erledigen“ und die Stufe des Pakets (Frage 1) – je Paket. */
+  private async selbstErlaubt(): Promise<(p: InstalliertesPaket) => boolean> {
+    const darf = liesDarf(await this.kern.einstellungen?.lies(DARF_EINSTELLUNG));
+    if (darf?.selbst !== 'alles') return () => false;
+    return (p) => grenzeErlaubt(darf.pakete, paketStufe(p.laeufer));
   }
 
   private zustand() {

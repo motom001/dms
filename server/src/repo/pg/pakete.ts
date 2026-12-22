@@ -55,6 +55,10 @@ export function pgPakete(k: PgKontext) {
         (r) => ({ name: r.name as string, inhalt: Buffer.from(r.inhalt as Uint8Array) }),
       );
     },
+    async paketDatei(id, name) {
+      const [r] = await sql`SELECT inhalt FROM paket_code WHERE haushalt_id = ${haushaltId} AND paket_id = ${id} AND name = ${name}`;
+      return r && Buffer.from(r.inhalt as Uint8Array);
+    },
     async loeschePaketCode(id) {
       await sql`DELETE FROM paket_code WHERE haushalt_id = ${haushaltId} AND paket_id = ${id}`;
     },

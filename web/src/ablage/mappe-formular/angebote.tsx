@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { angebotTexte, type AngebotBeimAusfuellen } from '../../../../shared/src/angebote';
 import { istLeer } from '../../../../shared/src/model';
 import { ApiFehler } from '../../api/anfrage';
@@ -8,6 +8,8 @@ import { Symbol } from '../../Symbol';
 import { t } from '../../sprache';
 import { ausRoh, zuRoh, type RohWerte } from '../../werte';
 import { Dialog as PaketDialog } from '../PaketAktion';
+import { useWennRuhig } from '../uebernehmen/ruhig';
+import { angebotVonSelbst } from '../uebernehmen/vorausladen';
 import type { Kern } from './kern';
 import type { FeldVorschlag } from './werte';
 
@@ -16,18 +18,21 @@ import type { FeldVorschlag } from './werte';
  * bitte prüfen“) mit der Frage des Pakets, seinem Namen und einem Knopf. Erst der Klick ruft das Paket; der Knopftext sagt,
  * dass Daten hinausgehen. Schickt das Paket einen Dialog, zeigt Ablago ihn wie bei den Aktionen im Menü „Mappe“ – mit dem
  * Paketnamen im Kopf. Die Werte kommen als Vorschläge mit „zurücknehmen“; von Hand Geändertes gewinnt.
+ * Darf Ablago ohne Klick abrufen (#2349, `vonSelbst`), tut es das gleich; der Knopf bleibt nur, wenn es scheitert oder das
+ * Paket etwas wissen will.
  */
 export function AngebotZeile({ z, a }: { z: Kern; a: AngebotBeimAusfuellen }) {
   const { typ, mappe } = z.p;
   const { text, knopf } = angebotTexte(a);
   const [ergebnis, setErgebnis] = useState<{ text: string; fehler?: boolean }>();
+  const [laeuft, setLaeuft] = useState(!!a.vonSelbst);
   const [dialog, setDialog] = useState<Extract<AngebotsAntwort, { dialog: unknown }>>();
   const abrufen = (e: { lauf?: string; antworten?: Record<string, unknown> } = {}) =>
     werkbankApi.angebotAbrufen(typ.id, a, { ...(mappe ? { mappe: mappe.id } : {}), ...e });
   const verarbeite = (r: AngebotsAntwort) => {
     if ('dialog' in r) return setDialog(r);
     setDialog(undefined);
-    const n = uebernimmAngebot(z, r);
+    const n = uebernimmAngebot(jetzt.current, r);
     setErgebnis({
       text: n
         ? t(a.netz ? 'ablage.mappeformular.angebot-eingetragen-netz' : 'ablage.mappeformular.angebot-eingetragen', {
@@ -41,6 +46,30 @@ export function AngebotZeile({ z, a }: { z: Kern; a: AngebotBeimAusfuellen }) {
     setDialog(undefined);
     setErgebnis({ text: fehlerText(x), fehler: true });
   };
+  // Das Formular, wie es beim Eintreffen aussieht: Was die Person inzwischen getippt hat, gewinnt.
+  const jetzt = useRef(z);
+  useEffect(() => {
+    jetzt.current = z;
+  });
+  const wennRuhig = useWennRuhig();
+  useEffect(() => {
+    if (!a.vonSelbst) return;
+    let aktuell = true;
+    const fertig = (tu: () => void) =>
+      wennRuhig(() => {
+        if (!aktuell) return;
+        setLaeuft(false);
+        tu();
+      });
+    angebotVonSelbst(typ.id, a, mappe?.id).then(
+      (r) => fertig(() => !('dialog' in r) && verarbeite(r)),
+      (x) => fertig(() => fehler(x)),
+    );
+    return () => {
+      aktuell = false;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- einmal je Angebot, die Zeile hat es als key
+  if (laeuft) return <p className="leise">{t('ablage.mappeformular.angebot-laeuft', { paket: a.paket.name })}</p>;
   if (ergebnis && !ergebnis.fehler) return <p>{ergebnis.text}</p>;
   return (
     <>
