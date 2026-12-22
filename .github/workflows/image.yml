@@ -719,6 +719,27 @@ jobs:
           [ -z "$(docker exec ohne-root find /run/ablago-werkzeuge/arbeit -mindepth 1 -maxdepth 1)" ] || { echo "::error::Arbeitsordner nach der Probe nicht leer"; exit 1; }
           curl -fsS --max-time 10 http://127.0.0.1:18091/api/konto/status >/dev/null || { echo "::error::Ablago antwortet nach dem riesigen PDF nicht mehr"; exit 1; }
           docker rm -f ohne-root >/dev/null
+      # Dokumentwerkzeuge mit knappen Rechten (#2358): so startet die TrueNAS-App das Image (cap_drop ALL, fünf Rechte, ohne
+      # FSETID; Ordner gehören 568:568). Die Ordner je Auftrag müssen trotzdem die Gruppe der Werkzeuge erben – sonst
+      # scheitert die Texterkennung mit „Permission denied“. Nach einem Neustart des Containers noch einmal.
+      - name: Dokumentwerkzeuge mit den Rechten der TrueNAS-App
+        run: |
+          t="$RUNNER_TEMP/truenas"
+          mkdir -p "$t/files" "$t/geheim" "$t/sicherung"
+          sudo chown -R 568:568 "$t/files" "$t/geheim" "$t/sicherung"
+          docker run -d --name truenas -p 18091:3000 --user 0:0 --security-opt no-new-privileges=true --cap-drop ALL \
+            --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETGID --cap-add SETUID \
+            -v "$t/files:/data/files" -v "$t/geheim:/data/geheim" -v "$t/sicherung:/data/sicherung" dms:probe >/dev/null
+          for lauf in Start Neustart; do
+            [ "$lauf" = Start ] || docker restart truenas >/dev/null
+            bereit=0
+            for _ in $(seq 1 60); do curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:18091/api/konto/status >/dev/null 2>&1 && { bereit=1; break; }; sleep 1; done
+            [ "$bereit" = 1 ] || { echo "::error::$lauf: Ablago antwortet mit den Rechten der TrueNAS-App nicht"; docker logs --tail 40 truenas; exit 1; }
+            [ "$(docker exec truenas stat -c %a /run/ablago-werkzeuge/arbeit)" = 3730 ] || { echo "::error::$lauf: Arbeitsordner der Werkzeuge nicht 3730 (setgid fehlt)"; docker logs --tail 40 truenas; exit 1; }
+            docker cp .github/werkzeuge/werkzeuge-pruefen.mjs truenas:/tmp/werkzeuge-pruefen.mjs
+            ergebnis=$(docker exec truenas ablago-als node /tmp/werkzeuge-pruefen.mjs) || { echo "$ergebnis"; docker logs --tail 40 truenas; exit 1; }
+          done
+          docker rm -f truenas >/dev/null
       # Benutzer aus dem Datenordner (#1466), Image dms auf beiden Architekturen (dms-komplett: komplett-probe, Schritt 2e):
       # Bind-Mounts eines NAS-Benutzers (1026:100) ohne PUID → Ablago läuft als 1026:100 und schreibt nichts um;
       # schreibgeschützt eingebundener Ordner → Startseite nennt den Grund und den Ausweg.

@@ -129,6 +129,25 @@ async function gleicheDebugModusAb({ dienst, log }: Pick<Bisher, 'dienst' | 'log
   wiederkehrend('debug-modus', 60_000, () => void abgleich());
 }
 
+/** Wörterverzeichnis der Suche (#575): neue Wörter aus dem Eingang übernehmen – entkoppelt von Mappen und Texterkennung. */
+function starteWoerterverzeichnis({ dienst, wiederherstellung, log }: Pick<Bisher, 'dienst' | 'wiederherstellung' | 'log'>) {
+  let woerterFehler = '';
+  setInterval(() => {
+    if (wiederherstellung.laeuft()) return;
+    void dienst.suche.woerterEinarbeiten().then(
+      () => {
+        woerterFehler = '';
+      },
+      (e) => {
+        // Nur einmal je Fehlerbild melden, nicht alle fünf Sekunden.
+        if ((e as Error).message !== woerterFehler)
+          log.warn('Wörterverzeichnis: neue Wörter nicht übernommen', { fehler: (e as Error).message });
+        woerterFehler = (e as Error).message;
+      },
+    );
+  }, 5000).unref();
+}
+
 /** Hintergrund und wiederkehrende Läufe. */
 export async function starteHintergrund(bisher: Bisher) {
   const {
@@ -180,22 +199,7 @@ export async function starteHintergrund(bisher: Bisher) {
         await verwaltung.tick();
       }).catch((e) => log.error('Technische Aufgaben prüfen fehlgeschlagen', { fehler: (e as Error).message }));
     });
-    // Wörterverzeichnis der Suche (#575): neue Wörter aus dem Eingang übernehmen – entkoppelt von Mappen und Texterkennung.
-    let woerterFehler = '';
-    setInterval(() => {
-      if (wiederherstellung.laeuft()) return;
-      void dienst.suche.woerterEinarbeiten().then(
-        () => {
-          woerterFehler = '';
-        },
-        (e) => {
-          // Nur einmal je Fehlerbild melden, nicht alle fünf Sekunden.
-          if ((e as Error).message !== woerterFehler)
-            log.warn('Wörterverzeichnis: neue Wörter nicht übernommen', { fehler: (e as Error).message });
-          woerterFehler = (e as Error).message;
-        },
-      );
-    }, 5000).unref();
+    starteWoerterverzeichnis({ dienst, wiederherstellung, log });
     // Erste Sicherung samt Probe nach der Einrichtung (#1509), falls ein anderer Prozess sie vorgemerkt hat; sonst die Probe.
     wiederkehrend(
       'probe',
