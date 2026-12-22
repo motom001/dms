@@ -15,6 +15,9 @@ export const BREITE = 1536;
 export const HOEHE = 864;
 const SCHAERFE = 1.25;
 const BALKEN = 48;
+// Fenstergröße des ganzen Browsers, damit innen BREITE × HOEHE Punkte bleiben: 87 Punkte für Reiter und Adresszeile, dazu
+// rundet er auf (gemessen mit innerWidth und innerHeight; einen Punkt schmaler, sonst verkleinert Playwright das Bild).
+const FENSTER = `${BREITE - 2},${HOEHE + 85}`;
 // Höchstens so viele Punkte pro Sekunde bewegt sich der Mauszeiger, damit man ihm im Video folgen kann.
 const MAUS_TEMPO = 560;
 const BILDER_PRO_SEKUNDE = 30;
@@ -70,8 +73,11 @@ const VORBEREITUNG = `
  */
 export async function starte({ aufnahme = null, sitzung = null, schritte = [], sprache = 'de' } = {}) {
   const gebiet = sprache === 'en' ? 'en-GB' : 'de-DE';
+  // channel: Der ganze Browser statt der schlanken Hülle – nur er schreibt Datumsfelder in der Sprache des Videos.
   const browser = await chromium.launch({
-    args: [`--lang=${gebiet}`, `--force-device-scale-factor=${SCHAERFE}`, `--window-size=${BREITE},${HOEHE}`],
+    channel: 'chromium',
+    env: { ...process.env, LANGUAGE: gebiet.replace('-', '_') },
+    args: [`--lang=${gebiet}`, `--force-device-scale-factor=${SCHAERFE}`, `--window-size=${FENSTER}`],
   });
   const ctx = await browser.newContext({
     // Fenstergröße und Skalierung kommen aus den Startoptionen.
