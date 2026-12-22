@@ -1428,6 +1428,8 @@ describe('PostgreSQL und HTTP', { skip: url ? false : 'TEST_DATABASE_URL nicht g
       { name: 'daten/x', inhalt: Buffer.from('x') },
     ]);
     assert.deepEqual((await repo.paketCode('probe')).map((d) => d.name).sort(), ['daten/x', 'modul.wasm']);
+    assert.equal((await repo.paketDatei('probe', 'daten/x'))?.toString(), 'x', 'eine Datei allein (#2332)');
+    assert.equal(await repo.paketDatei('probe', 'daten/y'), undefined);
     await repo.speicherePaketCode('probe', [{ name: 'modul.wasm', inhalt: Buffer.from([0, 97, 115, 109, 1]) }]);
     assert.deepEqual(
       (await repo.paketCode('probe')).map((d) => d.inhalt.length),

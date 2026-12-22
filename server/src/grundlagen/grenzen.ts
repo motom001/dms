@@ -149,6 +149,11 @@ export const NETZ_LANG_AB = MB;
 export const NETZ_TOKEN_LESEN = 16 * KB;
 /** Was ein Paket an das nächste weiterreicht (Ergebnis eines Aufrufs). */
 export const WEITER_MAX_BYTES = 4 * MB;
+/**
+ * Daten der Pakete im Läufer (#2332, z. B. Sprachen der Texterkennung): erst beim ersten Gebrauch geladen und so lange nach
+ * dem letzten Aufruf des Pakets wieder verworfen. Lang genug, dass ein Stapel Post sie nur einmal lädt.
+ */
+export const PAKETDATEN_LEERLAUF_MS = 2 * 60_000;
 /** Gespeicherter Zustand eines Pakets. */
 export const PAKET_SPEICHER_MAX = 64 * KB;
 /**

@@ -11,7 +11,7 @@ import { ladeArgumente, laeuferRechte } from './modul';
 import { senkePrioritaet, senkeProzess } from '../prozesse/hintergrund';
 import { t, t as tx } from '../sprache/sprache';
 import type { Hostantwort } from './arbeiter';
-import { PAKET_SPEICHER_MAX as SPEICHER_MAX, KB } from '../grundlagen/grenzen';
+import { PAKET_SPEICHER_MAX as SPEICHER_MAX, PAKETDATEN_LEERLAUF_MS, KB } from '../grundlagen/grenzen';
 import { beantworteZugang, type DokumentLeser } from '../paketaktionen';
 import { benutzerFrage } from './benutzer-fragen';
 
@@ -65,15 +65,21 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
     else if (this.bereit) await this.sendePakete();
   }
 
-  /** Schickt dem Läufer die Pakete – Code aus der Datenbank nur für neue und geänderte; unveränderte behält er (#403). */
+  /** Zusatzdaten (#458, z. B. Sprachen der Texterkennung): Pakete, deren Daten dieses Paket mitlesen darf – sie hängen von ihm ab. */
+  private zusaetze(p: InstalliertesPaket): InstalliertesPaket[] {
+    return this.pakete.filter((q) => q.id !== p.id && p.id in (q.abhaengigkeiten ?? {}) && q.laeufer?.daten?.length);
+  }
+
+  /**
+   * Schickt dem Läufer die Pakete – Code aus der Datenbank nur für neue und geänderte; unveränderte behält er (#403). Ihre
+   * Daten (`daten/…`, bis 128 MB je Paket) gehen nicht mit: Der Läufer holt sie einzeln, wenn ein Aufruf sie liest (#2332).
+   */
   private async sendePakete() {
     const liste: Extract<AnLaeufer, { art: 'pakete' }>['pakete'] = [];
     const behalten: string[] = [];
     const gesendet = new Map<string, string>();
     for (const p of this.pakete) {
       const adressen = await this.adressen(p);
-      // Zusatzdaten (#458, z. B. Sprachen der Texterkennung): Daten von Paketen, die von diesem abhängen, unter „<paket>/<datei>“.
-      const zusaetze = this.pakete.filter((q) => q.id !== p.id && p.id in (q.abhaengigkeiten ?? {}) && q.laeufer?.daten?.length);
       const stand = JSON.stringify([
         p.version,
         p.laeufer!.modul,
@@ -81,32 +87,41 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
         p.laeufer!.netz,
         adressen,
         p.aktualisiert ?? p.installiert,
-        zusaetze.map((q) => [q.id, q.version, q.laeufer!.daten, q.aktualisiert ?? q.installiert]),
+        this.zusaetze(p).map((q) => [q.id, q.version, q.laeufer!.daten, q.aktualisiert ?? q.installiert]),
       ]);
       if (this.gesendet.get(p.id) === stand) {
         behalten.push(p.id);
         gesendet.set(p.id, stand);
         continue;
       }
-      const code = await this.o.dienst.kern.repo.paketCode(p.id);
-      const modul = code.find((d) => d.name === 'modul.wasm');
+      const modul = await this.o.dienst.kern.repo.paketDatei(p.id, 'modul.wasm');
       if (!modul) {
         this.ladefehler.set(p.id, 'Der Code des Pakets fehlt in der Datenbank – bitte das Paket neu installieren.');
         continue;
       }
-      const daten = code
-        .filter((d) => d.name.startsWith('daten/'))
-        .map((d) => ({ name: d.name.slice('daten/'.length), inhalt: new Uint8Array(d.inhalt) }));
-      for (const q of zusaetze) {
-        for (const d of await this.o.dienst.kern.repo.paketCode(q.id))
-          if (d.name.startsWith('daten/'))
-            daten.push({ name: `${q.id}/${d.name.slice('daten/'.length)}`, inhalt: new Uint8Array(d.inhalt) });
-      }
-      liste.push({ id: p.id, version: p.version, modul: new Uint8Array(modul.inhalt), daten, netz: p.laeufer!.netz, adressen });
+      liste.push({ id: p.id, version: p.version, modul: new Uint8Array(modul), netz: p.laeufer!.netz, adressen });
       gesendet.set(p.id, stand);
     }
     this.gesendet = gesendet;
-    this.sende({ art: 'pakete', pakete: liste, behalten, grenzen: this.grenzen, angehalten: this.angehalten });
+    this.sende({
+      art: 'pakete',
+      pakete: liste,
+      behalten,
+      grenzen: this.grenzen,
+      angehalten: this.angehalten,
+      datenLeerlaufMs: this.o.datenLeerlaufMs ?? PAKETDATEN_LEERLAUF_MS,
+    });
+  }
+
+  /** Eine Datei aus `code/daten/` für den Läufer (#2332): die eigene oder – als „<paket>/<datei>“ – eines Pakets, das von diesem abhängt. */
+  private async datei(paket: string, name: string): Promise<Hostantwort> {
+    const p = this.pakete.find((x) => x.id === paket);
+    const zusatz = p && this.zusaetze(p).find((q) => name.startsWith(`${q.id}/`));
+    const inhalt =
+      p && (await this.o.dienst.kern.repo.paketDatei(zusatz?.id ?? p.id, `daten/${zusatz ? name.slice(zusatz.id.length + 1) : name}`));
+    return inhalt
+      ? { status: 200, body: new Uint8Array(inhalt) }
+      : { status: 404, body: new TextEncoder().encode(tx('meldungen.prozess.datei-gibt-es-nicht')) };
   }
 
   /**
@@ -228,6 +243,13 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
             status: 500,
             body: new TextEncoder().encode((e as Error).message),
           })),
+        });
+        return;
+      case 'datei':
+        this.sende({
+          art: 'antwort',
+          nr: m.nr,
+          antwort: await this.datei(m.paket, m.name).catch((e) => ({ status: 500, body: new TextEncoder().encode((e as Error).message) })),
         });
         return;
     }

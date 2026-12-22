@@ -22,6 +22,8 @@ export interface RepoPakete {
   /** Code eines Pakets (#338): code/modul.wasm und code/daten/…; ersetzt den bisherigen ganz. */
   speicherePaketCode(paketId: string, dateien: Array<{ name: string; inhalt: Buffer }>): Promise<void>;
   paketCode(paketId: string): Promise<Array<{ name: string; inhalt: Buffer }>>;
+  /** Eine Datei daraus (#2332), z. B. `modul.wasm` oder `daten/deu.traineddata` – ohne die übrigen zu lesen. */
+  paketDatei(paketId: string, name: string): Promise<Buffer | undefined>;
   loeschePaketCode(paketId: string): Promise<void>;
   /** Sprachpakete (#731): Texte und Beschriftungen je Paket; ersetzt die bisherigen ganz. */
   speichereSprachpaket(paketId: string, d: SprachpaketDaten): Promise<void>;
