@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
+import { DARF_EINSTELLUNG } from '../../shared/src/darf';
 import { demodatenDatei, DEMODATEN_QUELLE } from '../../shared/src/demodaten-release';
 import { Demodaten, liesVerzeichnis } from '../src/beispiele/demodaten';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -191,5 +192,32 @@ describe('Demo-Daten (#1918)', () => {
     const dann = await demo.datei(SATZ, '', ICH);
     assert.equal(dann.ergebnis?.post, 2);
     await assert.rejects(() => demo.datei(zip({ 'a.txt': 'x' }), undefined, ICH), Fachfehler);
+  });
+});
+
+describe('Demo-Daten: erst auf Klick ins Netz (#2313)', () => {
+  it('der Stand allein ruft nichts ab; auf Klick kommt das Verzeichnis und bleibt gemerkt', async () => {
+    const { demo, geholt } = await aufbau();
+    const vorher = await demo.stand();
+    assert.equal(vorher.verzeichnis, null);
+    assert.equal(vorher.vonSelbst, false);
+    assert.deepEqual(geholt, []);
+
+    assert.equal((await demo.stand(true)).verzeichnis?.eintraege.length, 1);
+    assert.deepEqual(geholt, [DEMODATEN_QUELLE]);
+    assert.equal((await demo.stand()).verzeichnis?.eintraege.length, 1, 'gemerkt, ohne neuen Abruf');
+    assert.equal(geholt.length, 1);
+  });
+
+  it('von selbst nur, wenn „Was Ablago darf“ das Netz erlaubt', async () => {
+    const { d, demo, geholt } = await aufbau();
+    const mit = async (darf: unknown) => {
+      await d.kern.einstellungen!.schreibe(DARF_EINSTELLUNG, darf);
+      return (await demo.stand()).vonSelbst;
+    };
+    assert.equal(await mit({ pakete: 'netz', selbst: 'alles' }), true);
+    assert.equal(await mit({ pakete: 'netz', selbst: 'nichts' }), false);
+    assert.equal(await mit({ pakete: 'hier', selbst: 'alles' }), false);
+    assert.deepEqual(geholt, [], 'auch dann holt es erst die Seite');
   });
 });

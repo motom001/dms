@@ -2,7 +2,8 @@
  * Demo-Daten (#1918): stimmige, erfundene Ablagen aus dem Demo-Satz in motom001/dms-grundlagen laden und wieder
  * entfernen. Ersetzt die Beispiel-Ablage (#988).
  *
- * - Verzeichnis: `demodaten.json` des neuesten Releases (dms-grundlagen#11), zehn Minuten im Speicher.
+ * - Verzeichnis: `demodaten.json` des neuesten Releases (dms-grundlagen#11), zehn Minuten im Speicher. Aus dem Netz kommt
+ *   es erst auf Klick; von selbst nur, wenn „Was Ablago darf“ das erlaubt (#2313, wie #2185).
  * - Plan: welche Pakete fehlen und mitkommen (mit Abhängigkeiten), welche die Grenze aus „Was Ablago darf“ nicht erlaubt.
  * - Laden: Pakete mitinstallieren, die ZIP holen und ihre Prüfsumme prüfen (oder eine hochgeladene ZIP nehmen), die
  *   Mappen aus `lebenslauf.yaml` anlegen und die Dokumente als Post in „Neue Post“. Die Lösung aus dem Satz steht dort
@@ -26,6 +27,7 @@ import {
   type DemodatenVerzeichnis,
 } from '../../../shared/src/demodaten-release';
 import { POST_KANAL, type Feld, type Mappentyp } from '../../../shared/src/model';
+import { DARF_EINSTELLUNG, erlaubt, liesDarf } from '../../../shared/src/darf';
 import type { BeispielStand, InstalliertesPaket } from '../../../shared/src/pakete';
 import { istVorgabeWert, teileVorgabe, vorgabeKennung } from '../../../shared/src/vorgaben';
 import type { Dienst } from '../dienst/dienst';
@@ -122,8 +124,14 @@ export class Demodaten {
     await this.einstellungen.schreibe(STAND, g);
   }
 
+  /** Das Verzeichnis, solange es gemerkt ist – ohne Netz. */
+  private gemerkt(): DemodatenVerzeichnis | null {
+    return this.cache && Date.now() - this.cache.zeit < VERZEICHNIS_MS ? this.cache.v : null;
+  }
+
   async verzeichnis(): Promise<DemodatenVerzeichnis> {
-    if (this.cache && Date.now() - this.cache.zeit < VERZEICHNIS_MS) return this.cache.v;
+    const gemerkt = this.gemerkt();
+    if (gemerkt) return gemerkt;
     const roh = await this.hole(this.quelle, MB); // das Verzeichnis demodaten.json
     let json: unknown;
     try {
@@ -136,19 +144,29 @@ export class Demodaten {
     return v;
   }
 
-  async stand(): Promise<DemodatenStand> {
-    let verzeichnis: DemodatenVerzeichnis | null = null;
+  /** Darf die Seite das Verzeichnis ohne Klick abrufen (#2313)? Dieselben zwei Antworten wie beim Abruf von selbst (#2185). */
+  private async vonSelbst(): Promise<boolean> {
+    const darf = liesDarf(await this.d.kern.einstellungen?.lies(DARF_EINSTELLUNG));
+    return darf?.selbst === 'alles' && erlaubt(darf.pakete, 'netz');
+  }
+
+  /** Stand der Seite. Ins Netz geht das nur mit `abrufen` (#2313); sonst steht das Verzeichnis da, wenn es noch gemerkt ist. */
+  async stand(abrufen = false): Promise<DemodatenStand> {
+    let verzeichnis: DemodatenVerzeichnis | null = this.gemerkt();
     let fehler: string | null = null;
-    try {
-      verzeichnis = await this.verzeichnis();
-    } catch (e) {
-      fehler = (e as Error).message;
+    if (!verzeichnis && abrufen) {
+      try {
+        verzeichnis = await this.verzeichnis();
+      } catch (e) {
+        fehler = (e as Error).message;
+      }
     }
     const geladen = await this.geladen();
     const pakete = await this.d.kern.repo.listePakete();
     return {
       verzeichnis,
       fehler,
+      vonSelbst: await this.vonSelbst(),
       geladen: geladen.map((g) => ({ id: g.id, titel: g.titel, tag: g.tag, zeit: g.zeit, mappen: g.mappen.length, post: g.post.length })),
       installiert: pakete.map((p) => p.id),
       paketBeispiele: pakete.reduce((n, p) => n + (p.beispielMappen?.length ?? 0), 0),

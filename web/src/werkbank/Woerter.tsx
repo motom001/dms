@@ -8,6 +8,7 @@ import { t, tn } from '../sprache';
 import { EIGENE_WOERTER, gruppenMitWort, pruefeWortgruppe, SYNONYM_LAENGE, SYNONYM_MAX, type Wortgruppe } from '../../../shared/src/suche';
 import type { Fundquelle } from '../../../shared/src/listensuche';
 import {
+  Etikett,
   FeldGruppe,
   Fundstellen,
   Hervorgehoben,
@@ -18,6 +19,7 @@ import {
   NurLesenFeld,
   PaketChip,
   PaketFilter,
+  Schalter,
   useListenSuche,
 } from '../bausteine';
 
@@ -25,7 +27,7 @@ import {
  * Werkbank → Gleichbedeutende Wörter (#992, vorher unten auf „Suche und Volltext“, #356): dreiteilig wie die anderen
  * Sammlungen der Werkbank. In der Mitte die Gruppen mit Suche (Baustein Suche, #978) und Filter nach Herkunft, rechts
  * die Wörter einer Gruppe einzeln – hinzufügen, ändern, entfernen, Reihenfolge ändern. Unter dem ersten Wort steht die
- * Gruppe in der Liste. Gruppen aus Paketen nur zum Ansehen; „Als eigene Gruppe übernehmen“ öffnet eine Kopie zum
+ * Gruppe in der Liste. Gruppen aus Paketen nur zum Ansehen und Abschalten (#2314); „Als eigene Gruppe übernehmen“ öffnet eine Kopie zum
  * Ändern (/werkbank/woerter/neu?kopie=<id>). Gespeichert wird mit Konfliktschutz wie bei Mappentypen (#917).
  */
 
@@ -140,6 +142,7 @@ export function WoerterListe({ z, offen }: { z: WoerterZustand; offen?: string }
                     )}
                     {/* Herkunft als Chip hinter dem Namen, keine eigene Zeile (#1192); eigene Gruppen ohne Chip. */}
                     <PaketChip paket={eigen(g) ? null : { id: g.quelle, name: g.paketName }} inLink />
+                    {!g.aktiv && <Etikett>{t('suche.gruppen.aus')}</Etikett>}
                   </span>
                   <Fundstellen funde={funde.filter((f) => f !== rest && f.wo !== t('suche.gruppen.fund.paket'))} />
                 </Link>
@@ -185,17 +188,27 @@ export function WoerterRechts({ z, id }: { z: WoerterZustand; id?: string }) {
         <p>{t('suche.gruppen.gibt-es-nicht')}</p>
       </div>
     );
-  return eigen(g) ? <WortgruppeEditor key={g.id} z={z} gruppen={z.gruppen} gruppe={g} /> : <PaketGruppe g={g} />;
+  return eigen(g) ? <WortgruppeEditor key={g.id} z={z} gruppen={z.gruppen} gruppe={g} /> : <PaketGruppe z={z} g={g} />;
 }
 
-/** Gruppe aus einem Paket: nur ansehen, mit Hinweis auf das Paket; als eigene Gruppe übernehmen (Kopie). */
-function PaketGruppe({ g }: { g: Wortgruppe }) {
+/**
+ * Gruppe aus einem Paket: ansehen, abschalten (#2314, wirkt sofort und übersteht Updates) und als eigene Gruppe übernehmen
+ * (Kopie, schaltet diese hier ab).
+ */
+function PaketGruppe({ z, g }: { z: WoerterZustand; g: Wortgruppe }) {
   return (
     <div className="einspaltig">
       <div className="mappenkopf">
         <p className="ueber">{t('suche.gruppen.titel')}</p>
-        <h1>{g.woerter[0]}</h1>
-        <p className="leise">{t('suche.gruppen.wirkung')}</p>
+        <div className="zeile-zwischen">
+          <h1>{g.woerter[0]}</h1>
+          <Schalter
+            an={g.aktiv}
+            beschriftung={t('suche.gruppen.aktiv')}
+            setze={async (an) => z.setStand(await sucheApi.synonymSchalten(g.id, an))}
+          />
+        </div>
+        <p className="leise">{g.aktiv ? t('suche.gruppen.wirkung') : t('suche.gruppen.aus.text')}</p>
       </div>
       <div className="blatt stapel">
         <NurLesenFeld
@@ -306,7 +319,7 @@ function WortgruppeEditor({
     try {
       const woerter = woerterVon(e);
       if (neu) {
-        const r = await sucheApi.synonymNeu(woerter);
+        const r = await sucheApi.synonymNeu(woerter, kopieVon?.id);
         z.setStand(r);
         loeseWache();
         geheZu(pfad(r.id), true);

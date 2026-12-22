@@ -3610,7 +3610,12 @@
     },
     "synonyme": {
       "basis": [],
-      "probe": [["Akte", "Ordner"]]
+      "probe": [
+        {
+          "woerter": ["Akte", "Ordner"],
+          "aktiv": true
+        }
+      ]
     }
   },
   "fehlerUpdate": "Ansicht „Neue Akten“: Probefehler",
@@ -4985,7 +4990,12 @@
     },
     "synonyme": {
       "basis": [],
-      "probe": [["Akte", "Ordner"]]
+      "probe": [
+        {
+          "woerter": ["Akte", "Ordner"],
+          "aktiv": true
+        }
+      ]
     }
   },
   "aktualisiert": {
@@ -6497,7 +6507,12 @@
     },
     "synonyme": {
       "basis": [],
-      "probe": [["Akte", "Ordner", "Mappe"]]
+      "probe": [
+        {
+          "woerter": ["Akte", "Ordner", "Mappe"],
+          "aktiv": true
+        }
+      ]
     }
   }
 }

@@ -28,7 +28,7 @@ import { fehlendeWerkzeuge } from '../../../shared/src/werkzeuge';
 import { DEMODATEN_ZIP_MAX, KOERPER_SPIELRAUM, LOGO_MAX } from '../grundlagen/grenzen';
 import { L, ok, leer, b, ich, grenzenUndEngpaesse, ZWEITE_ABGELEHNT, nurEigeneBereiche } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
-import type { Route } from '../http/routen-typen';
+import type { Anfrage, Route } from '../http/routen-typen';
 import { darfHinweisGesehen, darfUebersicht } from './darf.routen';
 import { DARF_HINWEIS } from '../pakete/index';
 import { liesDateienErgebnis } from '../mappen';
@@ -105,9 +105,11 @@ function beispielUndProtokollRouten(k: RoutenKontext): Route[] {
   const beispielAblage = () => new BeispielAblage(pakete, () => dienst.kern.repo.listePakete());
   // Eine je Prozess: Sie hält das Verzeichnis zehn Minuten.
   const demodaten = new Demodaten(dienst, pakete);
+  // Ins Netz nur mit ?abrufen (#2313): Die Seite erklärt erst und fragt dann.
+  const demodatenStand = async (a: Anfrage) => ok(await demodaten.stand('abrufen' in a.query));
   return [
     /* ---------- Demo-Daten (#1918) ---------- */
-    { methode: 'GET', pfad: '/api/werkbank/demodaten', zugang: 'admin', handler: async () => ok(await demodaten.stand()) },
+    { methode: 'GET', pfad: '/api/werkbank/demodaten', zugang: 'admin', handler: demodatenStand },
     {
       methode: 'POST',
       pfad: '/api/werkbank/demodaten/plan',

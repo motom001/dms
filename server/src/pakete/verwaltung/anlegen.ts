@@ -21,7 +21,7 @@ interface Sicherung {
   alteEinstellungen: Awaited<ReturnType<typeof paketEinstellungen>>;
   einstellungenGeschrieben: boolean;
   /** Wortlisten (#356): ersetzen die des Pakets; bei einem Fehler kommen die alten zurück. */
-  alteWortlisten: string[][];
+  alteWortlisten: Array<{ woerter: string[]; aktiv: boolean }>;
   wortlistenGeschrieben: boolean;
   /** Code (#403): Der alte Code kommt bei einem Fehler zurück – sonst liefe das alte Paket mit dem neuen Modul. */
   alterCode: Array<{ name: string; inhalt: Buffer }>;
@@ -431,6 +431,15 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
           }),
       );
     if (s.einstellungenGeschrieben) await setzePaketEinstellungen(this.d.kern, m.id, s.alteEinstellungen).catch(() => {});
-    if (s.wortlistenGeschrieben) await this.d.suche.setzePaketSynonyme(m.id, s.alteWortlisten).catch(() => {});
+    if (s.wortlistenGeschrieben) {
+      const alt = s.alteWortlisten;
+      await this.d.suche
+        .setzePaketSynonyme(
+          m.id,
+          alt.map((g) => g.woerter),
+          alt,
+        )
+        .catch(() => {});
+    }
   }
 }

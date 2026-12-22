@@ -197,7 +197,7 @@ function ZuletztKachel({
 function SichtKachel({ k, name }: { k: Extract<StartKachel, { art: 'sicht' }>; name: string }) {
   const d = useDaten();
   const sicht = d.sicht(k.id);
-  if (!sicht) return null;
+  if (!sicht || sicht.aus) return null;
   return k.darstellung === 'liste' ? (
     <SichtListeKachel sicht={sicht} groesse={k.groesse} name={name} />
   ) : (

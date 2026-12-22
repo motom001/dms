@@ -44,6 +44,9 @@ export function pgSichten(k: PgKontext) {
           eltern_id = ${elternId}, position = ${position}
         WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
     },
+    async schalteSicht(id, aktiv) {
+      return (await sql`UPDATE sichten SET aus = ${!aktiv} WHERE haushalt_id = ${haushaltId} AND id = ${id}`).count > 0;
+    },
     async loescheSicht(id) {
       await sql`DELETE FROM sichten WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
     },

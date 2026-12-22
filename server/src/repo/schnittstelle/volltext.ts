@@ -43,8 +43,10 @@ export interface RepoVolltext {
    */
   aendereSynonym(id: string, woerter: string[], erwartet?: string): Promise<boolean>;
   loescheSynonym(id: string): Promise<boolean>;
+  /** Gruppe eines Pakets ein- oder abschalten (#2314); false, wenn es sie nicht gibt oder sie eine eigene ist. */
+  schalteSynonym(id: string, aktiv: boolean): Promise<boolean>;
   /** Alle Gruppen einer Quelle (Paket-Id) ersetzen – leer = entfernen. */
-  setzeSynonyme(quelle: string, gruppen: string[][]): Promise<void>;
+  setzeSynonyme(quelle: string, gruppen: Array<{ woerter: string[]; aktiv: boolean }>): Promise<void>;
 
   /* ---------- Vektoren zu Dokumenten (#442) ---------- */
   /** Vektor eines Dokuments für ein Modell setzen bzw. ersetzen. Gibt es das Dokument nicht (mehr): false. */
