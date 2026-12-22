@@ -277,7 +277,7 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
   KoppelnAnfrage: {
     type: 'object',
     required: ['art'],
-    properties: { art: { type: 'string', enum: ['thunderbird'], description: 'Welches Gerät sich verbinden möchte' } },
+    properties: { art: { type: 'string', enum: ['thunderbird', 'iphone'], description: 'Welches Gerät sich verbinden möchte' } },
   },
   Koppelcode: {
     type: 'object',

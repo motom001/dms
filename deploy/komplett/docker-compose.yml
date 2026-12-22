@@ -16,6 +16,9 @@ services:
     # Beim Stoppen fährt der Container erst Ablago, dann die Datenbank sauber herunter. Nicht entfernen:
     # Ohne diese Zeile beendet Docker PostgreSQL nach 10 Sekunden hart (#943).
     stop_grace_period: 60s
+    environment:
+      # Nur für Fehlermeldungen: steht in der Werkbank unter „Version und Updates“.
+      ABLAGO_INSTALLIERT_UEBER: "Docker Compose (dms-komplett)"
     volumes:
       # Hochgeladene Dateien
       - ./files:/data/files

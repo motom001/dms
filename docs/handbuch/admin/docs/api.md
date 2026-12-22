@@ -185,9 +185,16 @@ Gelöschte Mappen liegen im [Papierkorb](papierkorb.md): `GET /api/v1/papierkorb
 
 Mit `If-None-Match` und dem `ETag` des letzten Abrufs kommt `304 Not Modified` ohne Inhalt, wie beim [Zähler](#zaehler). Der Betriebszustand liest dieselben Angaben wie die Übersicht der Werkbank; alle paar Minuten abzufragen (z. B. alle 5 Minuten) ist unbedenklich.
 
-## Geräte koppeln: Mailprogramme und „Post einliefern“ { #koppeln }
+## Geräte koppeln: Mailprogramme und die iPhone-App { #koppeln }
 
-Mailprogramme bekommen ihren Schlüssel nicht von Hand, sondern über **Koppeln per Code** (heute die Thunderbird-Erweiterung „An Ablago“). Die Person sieht dabei nie einen Schlüssel, und die Stufe wählt Ablago:
+Manche Programme bekommen ihren Schlüssel nicht von Hand, sondern über **Koppeln per Code**. Die Person sieht dabei nie einen Schlüssel, und die Stufe wählt Ablago:
+
+| `art` | Gerät | Stufe |
+| --- | --- | --- |
+| `thunderbird` | Thunderbird-Erweiterung „An Ablago“ | *Post einliefern* |
+| `iphone` | Ablago-App für iPhone und iPad | *lesen und schreiben*, ohne „Passwörter lesen“; Erlauben braucht eine frische Anmeldung |
+
+So läuft es ab:
 
 1. Das Gerät fragt ohne Anmeldung einen Code an: `POST /api/v1/geraete/koppeln` mit `{"art": "thunderbird"}`. Antwort `201` mit `code` (zum Anzeigen, z. B. `K7PX-3MNA`), `abholen` (geheim, bleibt im Gerät), `gueltigBis` und `intervall`.
 2. Die Person gibt den Code in Ablago unter **Mein Konto → Meine Geräte → Neues Gerät verbinden** ein und erlaubt.

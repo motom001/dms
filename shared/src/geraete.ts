@@ -5,7 +5,7 @@
  */
 
 /** Stufen eines Schlüssels, die ein Gerät bekommen kann (Teilmenge der Stufen in `apischluessel.ts`). */
-type GeraeteRecht = 'einliefern' | 'zaehler' | 'lesen';
+type GeraeteRecht = 'einliefern' | 'zaehler' | 'lesen' | 'schreiben';
 
 interface GeraeteArtBasis {
   /** Kennung, die der Client beim Koppeln nennt und die am Schlüssel steht. */
@@ -13,7 +13,7 @@ interface GeraeteArtBasis {
   /** Anzeigename, zugleich Name des Schlüssels. */
   name: string;
   /** Gruppe im Assistenten „Neues Gerät verbinden“. */
-  gruppe: 'mailprogramm' | 'zuhause' | 'assistent';
+  gruppe: 'mailprogramm' | 'handy' | 'zuhause' | 'assistent';
   /** Was der Schlüssel darf. */
   recht: GeraeteRecht;
 }
@@ -47,6 +47,22 @@ export const THUNDERBIRD: KoppelArt = {
   download: 'https://github.com/motom001/dms-clients/releases',
 };
 
+/**
+ * Ablago-App für iPhone und iPad (motom001/dms-clients#81, #2369): scannen, teilen, suchen, Zu erledigen. Sie liest und
+ * ändert, was die Person selbst darf – „nur lesen“ könnte nichts einscannen und nichts abhaken.
+ */
+export const IPHONE: KoppelArt = {
+  kennung: 'iphone',
+  name: 'iPhone',
+  gruppe: 'handy',
+  recht: 'schreiben',
+  koppeln: true,
+  download: 'https://github.com/motom001/dms-clients/blob/main/ios/README.md',
+};
+
+/** Link im QR-Code der Seite „iPhone verbinden“ (#2369): öffnet die App mit der Adresse. Nur die Adresse, kein Geheimnis. */
+export const appLink = (adresse: string) => `ablago://verbinden?adresse=${encodeURIComponent(adresse)}`;
+
 /** Homey Pro (motom001/dms-clients, homey): zeigt die Zahlen – Schlüssel „nur Zähler“. */
 export const HOMEY: SchluesselArt = {
   kennung: 'homey',
@@ -76,7 +92,7 @@ export const CUSTOSHOME: SchluesselArt = {
   koppeln: false,
 };
 
-const GERAETE: readonly GeraeteArt[] = [THUNDERBIRD, HOMEY, HOME_ASSISTANT, CUSTOSHOME];
+const GERAETE: readonly GeraeteArt[] = [THUNDERBIRD, IPHONE, HOMEY, HOME_ASSISTANT, CUSTOSHOME];
 
 export const geraeteArt = (kennung: unknown): GeraeteArt | undefined =>
   typeof kennung === 'string' ? GERAETE.find((g) => g.kennung === kennung) : undefined;

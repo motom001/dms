@@ -31,7 +31,7 @@ export const V1_KONTO: V1[] = [
     gruppe: 'Konto',
     zusammenfassung: 'Gerät koppeln: Code anfragen (ohne Anmeldung)',
     beschreibung:
-      'Koppeln per Code (#1921). Ein Gerät, das nur die Adresse von Ablago kennt, fragt einen Code an und zeigt ihn (z. B. K7PX-3MNA). Die Person gibt ihn in Ablago unter Mein Konto → Meine Geräte ein und erlaubt. Danach holt das Gerät mit abholen seinen Schlüssel ab (POST /geraete/koppeln/abholen). Ohne Anmeldung und ohne Schlüssel. art nennt das Gerät (heute: thunderbird); welche Stufe der Schlüssel bekommt, legt Ablago fest (thunderbird: „Post einliefern“). Der Code gilt 10 Minuten; je IP-Bereich höchstens 10 Anfragen in 10 Minuten (429).',
+      'Koppeln per Code (#1921). Ein Gerät, das nur die Adresse von Ablago kennt, fragt einen Code an und zeigt ihn (z. B. K7PX-3MNA). Die Person gibt ihn in Ablago unter Mein Konto → Meine Geräte ein und erlaubt. Danach holt das Gerät mit abholen seinen Schlüssel ab (POST /geraete/koppeln/abholen). Ohne Anmeldung und ohne Schlüssel. art nennt das Gerät (heute: thunderbird, iphone); welche Stufe der Schlüssel bekommt, legt Ablago fest (thunderbird: „Post einliefern“). Der Code gilt 10 Minuten; je IP-Bereich höchstens 10 Anfragen in 10 Minuten (429).',
     intern: { methode: 'POST', pfad: '/api/geraete/koppeln' },
     body: 'KoppelnAnfrage',
     antwort: 'Koppelcode',

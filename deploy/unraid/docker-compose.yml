@@ -40,6 +40,8 @@ services:
     environment:
       # Dasselbe Passwort für Ablago – der Einrichtungsassistent überspringt dann den Datenbankschritt.
       ABLAGO_DB_PASSWORT: *passwort
+      # Nur für Fehlermeldungen: steht in der Werkbank unter „Version und Updates“.
+      ABLAGO_INSTALLIERT_UEBER: "Unraid (Compose)"
     volumes:
       # Hochgeladene Dateien
       - /mnt/user/appdata/dms/files:/data/files

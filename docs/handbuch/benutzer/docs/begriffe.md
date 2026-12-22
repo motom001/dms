@@ -133,7 +133,7 @@ Siehe auch: [Mappe](#mappe), [Feld](#feld), [Systemmappentyp](#systemmappentyp).
 Die persönlichen Einstellungen des angemeldeten Benutzers – ein Klick oben rechts auf den eigenen Namen, dann „Mein Konto“. Wege beschreiben wir so, wie man klickt, z. B. „Mein Konto → Sicherheit → Passkeys“.
 
 <a id="meine-gerate"></a>**Meine Geräte** · ✓ Alltagswort · alle  
-Bereich in Mein Konto mit allen Programmen und Geräten, die mit dem eigenen Ablago verbunden sind – etwa Thunderbird, Homey, Home Assistant oder CustosHome, auch solche mit einem selbst angelegten API-Schlüssel. Je Eintrag stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät aus dem Assistenten darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Wo du angemeldet bist.  
+Bereich in Mein Konto mit allen Programmen und Geräten, die mit dem eigenen Ablago verbunden sind – etwa die iPhone-App, Thunderbird, Homey, Home Assistant oder CustosHome, auch solche mit einem selbst angelegten API-Schlüssel. Je Eintrag stehen zuletzt benutzt und Heimnetz oder von außen; „Trennen“ wirkt sofort. Was ein Gerät aus dem Assistenten darf, legt Ablago fest. Wo man im Browser angemeldet ist, steht unter Sicherheit → Wo du angemeldet bist.  
 Siehe auch: [API](#api), [Post einliefern](#post-einliefern), [Wo du angemeldet bist](#wo-du-angemeldet-bist).
 
 <a id="niederlassung"></a>**Niederlassung** · ✓ Alltagswort · alle  

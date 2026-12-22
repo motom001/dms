@@ -216,6 +216,40 @@ describe(
       assert.deepEqual(JSON.parse((await sitzung('GET', '/api/konto/geraete')).body), []);
     });
 
+    it('#2369: Die iPhone-App bekommt „lesen und schreiben“ – erlauben nur mit frischer Anmeldung, der Code bleibt gültig', async () => {
+      const koppeln = async () =>
+        JSON.parse((await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload: { art: 'iphone' } })).body) as {
+          code: string;
+          abholen: string;
+        };
+      const a = await koppeln();
+      const jetzt = Date.now;
+      try {
+        Date.now = () => jetzt() + 11 * 60_000; // Anmeldung liegt länger als zehn Minuten zurück
+        const spaet = await koppeln();
+        const alt = await sitzung('POST', '/api/konto/geraete/koppeln', { code: spaet.code, erlauben: true });
+        assert.equal(alt.statusCode, 403, alt.body);
+        assert.match(alt.body, /"frisch":true/);
+        const nochDa = await sitzung('POST', '/api/konto/geraete/koppeln/pruefen', { code: spaet.code });
+        assert.deepEqual([nochDa.statusCode, JSON.parse(nochDa.body).recht], [200, 'schreiben']);
+        // Ablehnen geht immer.
+        assert.equal((await sitzung('POST', '/api/konto/geraete/koppeln', { code: spaet.code, erlauben: false })).statusCode, 200);
+      } finally {
+        Date.now = jetzt;
+      }
+      assert.equal((await sitzung('POST', '/api/konto/geraete/koppeln', { code: a.code, erlauben: true })).statusCode, 200);
+      const r = await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln/abholen', payload: { abholen: a.abholen } });
+      const s = JSON.parse(r.body) as { schluessel: string; name: string; recht: string };
+      assert.deepEqual([s.name, s.recht], ['iPhone', 'schreiben']);
+      const ich = await mitSchluessel(s.schluessel, 'GET', '/api/v1/ich');
+      assert.equal(ich.statusCode, 200);
+      assert.equal(JSON.parse(ich.body).schluessel.passwoerter, false, 'keine Passwortfelder');
+      const [g] = JSON.parse((await sitzung('GET', '/api/konto/geraete')).body) as Array<{ id: string; art: string }>;
+      assert.equal(g.art, 'iphone');
+      assert.equal((await sitzung('DELETE', `/api/konto/geraete/${g.id}`)).statusCode, 204);
+      assert.equal((await mitSchluessel(s.schluessel, 'GET', '/api/v1/ich')).statusCode, 401);
+    });
+
     it('#2197: Homey, Home Assistant und CustosHome bekommen einen Schlüssel mit fester Stufe; jeder eigene Schlüssel steht in der Liste', async () => {
       const homey = await sitzung('POST', '/api/konto/geraete/schluessel', { art: 'homey' });
       assert.equal(homey.statusCode, 201, homey.body);
