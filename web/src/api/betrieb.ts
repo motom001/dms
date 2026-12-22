@@ -515,13 +515,7 @@ export interface Fehlermeldung {
   erledigtVon: string | null;
 }
 export interface Systemuebersicht {
-  dms: {
-    version: string;
-    commit: string | null;
-    gebaut: string | null;
-    /** #208 */ variante?: 'dms' | 'komplett';
-    /** Installationsweg (#2374) – ältere Server ohne. */ installiertUeber?: string;
-  };
+  dms: { version: string; commit: string | null; gebaut: string | null; variante?: 'dms' | 'komplett'; installiertUeber?: string };
   laufzeit: {
     node: string;
     system: string;
