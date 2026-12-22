@@ -184,7 +184,8 @@ jobs:
           DB_HOST: localhost
           DB_PASSWORT: dms
 
-      # Bilder für den Paketkatalog: je Vorlagen-Paket mit Beispielen die Liste und eine Beispiel-Mappe. Die Pakete
+      # Bilder für den Paketkatalog: je Paket mit Mappentypen die Liste und eine Mappe, mit Daten aus dem Demo-Satz
+      # (neuestes Release von dms-grundlagen, je Persona eine ZIP; dms-registry #328). Die Pakete
       # kommen aus dem veröffentlichten Katalog (gh-pages von dms-registry, aktuelles Archiv je Paket). Ein Fehler hier
       # hält das Handbuch nicht auf – dann zeigt der Katalog nur keine neuen Bilder.
       - name: Bilder für den Paketkatalog
@@ -194,11 +195,16 @@ jobs:
         run: |
           set -o pipefail
           git clone --quiet --depth 1 --branch gh-pages https://github.com/motom001/dms-registry "$RUNNER_TEMP/katalog"
+          mkdir "$RUNNER_TEMP/demodaten"
+          for p in lena petra markus katrin oezdemir brandt jonas; do
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/demodaten/$p.zip" "https://github.com/motom001/dms-grundlagen/releases/latest/download/$p.zip"
+          done
           node pakete-aufnehmen.mjs "$GITHUB_WORKSPACE/docs/handbuch/bilder/pakete" 2>&1 | tee "$RUNNER_TEMP/aufnahme.log"
         shell: bash
         env:
           ABLAGO_URL: http://localhost:3000
           ABLAGO_KATALOG: ${{ runner.temp }}/katalog
+          ABLAGO_DEMODATEN: ${{ runner.temp }}/demodaten
           ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
 
       # Für die Prüfungen (#905): Assistent und dieselben Daten wie für die Bilder, aber ohne Bildschirmfotos.

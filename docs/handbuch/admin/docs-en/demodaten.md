@@ -36,7 +36,7 @@ Under **Try email** there is an example email (`.eml`) to download. Drag it, or 
 
 ## Remove again { #wieder-entfernen }
 
-**Remove demo data** deletes, after a question, all **unchanged** demo folders and the post still untouched in New post, with their documents, for good, without the recycle bin, with an entry in the deletion log. **Your own data stays untouched.** What you changed or what one of your own folders refers to also stays and is named in the message.
+**Remove demo data** deletes, after a question, all **unchanged** demo folders and the post still untouched in New post, with their documents, for good, without the recycle bin, with an entry in the deletion log. **Your own data stays untouched.** What you changed also stays and is named in the message, together with the folders it or one of your own folders refers to. Values that a package calculates, such as “Cancel by”, do not count as a change.
 
 Example folders from packages that an earlier version created as “example Library” are shown in a section of their own, also for removing.
 

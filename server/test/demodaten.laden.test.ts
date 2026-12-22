@@ -168,15 +168,34 @@ describe('Demo-Daten (#1918)', () => {
     await demo.laden({ ids: ['lena'], rechteStand: plan2.rechteStand }, ICH);
     assert.equal((await d.mappen.listeMappen((await typ('firma')).id)).length, 1);
 
-    // Geändert bleibt; alles andere geht weg.
+    // Geändert bleibt, und mit ihm die Firma, auf die der Vertrag verweist; alles andere geht weg.
     await d.mappen.aendereMappe(vertrag.id, { werte: { nr: 'SV-4712' } }, ICH.id);
     const weg = await demo.entfernen(ICH);
     assert.deepEqual(
-      weg.behalten.map((b) => b.id),
-      [vertrag.id],
+      weg.behalten.map((b) => [b.id, b.grund]),
+      [
+        [vertrag.id, 'geaendert'],
+        [firma.id, 'verwiesen'],
+      ],
     );
     assert.equal((await d.mappen.listeMappen(postTyp.id)).length, 0);
     assert.equal((await demo.stand()).geladen.length, 0);
+  });
+
+  it('entfernt auch Mappen, an denen nur ein Paket berechnete Felder geschrieben hat', async () => {
+    const { d, demo, typ } = await aufbau();
+    const plan = await demo.plan(['lena']);
+    await demo.laden({ ids: ['lena'], rechteStand: plan.rechteStand }, ICH);
+    const vertragTyp = await typ('vertrag');
+    const vertrag = (await d.mappen.listeMappen(vertragTyp.id))[0];
+    await d.kern.repo.aendereTyp(vertragTyp.id, {
+      ...vertragTyp,
+      felder: [...vertragTyp.felder, { key: 'status', label: 'Status', typ: 'text', berechnetVon: 'haushalt' }],
+    });
+    await d.mappen.aendereMappe(vertrag.id, { werte: { status: 'läuft' } }, ICH.id);
+    const weg = await demo.entfernen(ICH);
+    assert.deepEqual(weg.behalten, []);
+    assert.equal((await d.mappen.listeMappen(vertragTyp.id)).length, 0);
   });
 
   it('lehnt eine ZIP mit falscher Prüfsumme ab und legt nichts an', async () => {
