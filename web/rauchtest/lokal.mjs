@@ -6,6 +6,7 @@
  *   npm run rauchtest                         alle Bereiche (dauert wie in der CI eine Viertelstunde und mehr)
  *   npm run rauchtest -- werkbank-post        ein Bereich unter web/rauchtest/bereiche/ (Sekunden bis Minuten)
  *   npm run rauchtest -- werkbank-post --ohne-bau   ohne neuen Bau (schneller, wenn sich nur Tests geändert haben)
+ *   RAUCHTEST_GRUPPE=handy npm run rauchtest  eine Gruppe wie in der CI (ablauf, bausteine, handy; #1752)
  *
  * Braucht ein PostgreSQL, in dem die Rolle Datenbanken anlegen darf (Entwicklerhandbuch → Loslegen):
  * DB_HOST (Vorgabe localhost), DB_BENUTZER (dms), DB_PASSWORT (dms). Jeder Lauf nimmt eine neue Datenbank
@@ -95,7 +96,7 @@ for (;;) {
   await new Promise((ok) => setTimeout(ok, 500));
 }
 
-console.log(`→ Rauchtests: ${bereich ?? 'alle Bereiche'} …`);
+console.log(`→ Rauchtests: ${bereich ?? (process.env.RAUCHTEST_GRUPPE ? `Gruppe ${process.env.RAUCHTEST_GRUPPE}` : 'alle Bereiche')} …`);
 const r = spawnSync(process.execPath, [skript, join(WURZEL, 'rauchtest-fehler'), join(WURZEL, 'rauchtest-muster')], {
   cwd: WURZEL,
   stdio: 'inherit',

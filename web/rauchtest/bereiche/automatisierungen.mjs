@@ -1,4 +1,4 @@
-// Reihenfolge im Gesamtlauf (#1775): 210
+// Reihenfolge im Gesamtlauf (#1775): 210 · Gruppe handy
 /**
  * Rauchtests: Werkbank → Automatisierungen und Ablaufvorlagen (#1172–#1177).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/automatisierungen.mjs [fehlerordner] [musterordner]

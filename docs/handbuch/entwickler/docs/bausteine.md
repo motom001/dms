@@ -112,7 +112,7 @@ Im **Produktivbau** (`npm run build` ohne `VITE_MUSTER`, auch im Image) fehlt si
 
 ## Rauchtest und Bilder { #rauchtest }
 
-Der Rauchtest „Musterseite der Bausteine“ (`web/rauchtest/bereiche/bausteine-und-knoepfe.mjs`, Job **pruefen**) öffnet `/muster` hell und dunkel, am Desktop und in Handybreite, prüft jede Ansicht mit **axe-core** (WCAG 2.2 A und AA samt bewährter Praxis, darunter `color-contrast`) darauf, dass die Seite am Handy nicht waagerecht rollt, und dort auf Tippflächen von mindestens 44 × 44 px ([Am Handy](#handy)). Jeder Verstoß lässt den Test scheitern. Die Bilder liegen danach im Artefakt **musterseite** des Laufs.
+Der Rauchtest „Musterseite der Bausteine“ (`web/rauchtest/bereiche/bausteine-und-knoepfe.mjs`, Job **pruefen**) öffnet `/muster` hell und dunkel, am Desktop und in Handybreite, prüft jede Ansicht mit **axe-core** (WCAG 2.2 A und AA samt bewährter Praxis, darunter `color-contrast`) darauf, dass die Seite am Handy nicht waagerecht rollt, und dort auf Tippflächen von mindestens 44 × 44 px ([Am Handy](#handy)). Jeder Verstoß lässt den Test scheitern. Die Bilder liegen danach im Artefakt **musterseite-bausteine** des Laufs.
 
 **Knöpfe auf jeder Seite (#1210):** In jedem Rauchtest läuft ein Wächter (`knopfWaechter` in `web/rauchtest/hilfen.mjs`), der nach jeder Änderung der Seite die sichtbaren Knöpfe prüft: `data-knopf="anlegen"` beginnt mit „+“, `data-knopf="gefahr"` öffnet eine Rückfrage (`aria-haspopup="dialog"`), rot Gefülltes steht nur im Fenster einer Rückfrage, und ein kleines Element mit Rand ringsum ist ein Knopf, ein Link oder ein Feld (`rand-ohne-knopf`, Leitsatz 8, #1289). Bestand, der das noch nicht erfüllt, steht mit seinem Issue in `KNOPF_AUSNAHMEN`; wer die Stelle umstellt, nimmt den Eintrag heraus.
 
