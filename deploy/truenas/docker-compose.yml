@@ -38,6 +38,8 @@ services:
     environment:
       # Dasselbe Passwort für Ablago – der Einrichtungsassistent überspringt dann den Datenbankschritt.
       ABLAGO_DB_PASSWORT: *passwort
+      # Nur für Fehlermeldungen: steht in der Werkbank unter „Version und Updates“.
+      ABLAGO_INSTALLIERT_UEBER: "TrueNAS (Custom App)"
     volumes:
       # Hochgeladene Dateien
       - /mnt/tank/apps/dms/files:/data/files

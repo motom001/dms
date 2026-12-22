@@ -39,8 +39,10 @@ services:
     # nichts einzustellen: Ablago glaubt Proxys in privaten Netzen von selbst. Abschalten mit ABLAGO_TRUST_PROXY: "false".
     # Läuft der Proxy auf dem NAS selbst (Reverse-Proxy des NAS), kommt er über das Gateway des Docker-Netzes –
     # dem glaubt Ablago nicht von selbst. Dann die Gateway-Adresse eintragen (die Werkbank nennt sie), z. B.:
-    #   environment:
-    #     ABLAGO_TRUST_PROXY: "172.17.0.1"
+    environment:
+      # ABLAGO_TRUST_PROXY: "172.17.0.1"
+      # Nur für Fehlermeldungen: steht in der Werkbank unter „Version und Updates“.
+      ABLAGO_INSTALLIERT_UEBER: "Docker Compose"
     # Die Ordner im Container sind fest; wohin sie auf dem NAS zeigen, bestimmst du nur hier.
     volumes:
       # Hochgeladene Dateien, Logos, Fehlerbilder.

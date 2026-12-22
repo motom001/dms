@@ -48,7 +48,13 @@ export interface SystemQuelle {
 
 export interface Uebersicht {
   /** variante (#208): „komplett“ = dms-komplett mit PostgreSQL im Container, sonst „dms“. */
-  dms: { version: string; commit: string | null; gebaut: string | null; variante: 'dms' | 'komplett' };
+  dms: {
+    version: string;
+    commit: string | null;
+    gebaut: string | null;
+    variante: 'dms' | 'komplett';
+    /** Installationsweg (#2374). */ installiertUeber: string;
+  };
   laufzeit: {
     node: string;
     system: string;
@@ -175,6 +181,21 @@ function lies(p: string) {
 /** Benutzer und Gruppe des Prozesses (#1354); null ohne POSIX. Dazu Herkunft und Änderungen (#1466). */
 const kennungen = () => ({ benutzer: process.getuid?.() ?? null, gruppe: process.getgid?.() ?? null, dienstbenutzer: dienstbenutzer() });
 
+const imContainer = () => existsSync('/.dockerenv') || existsSync('/run/.containerenv');
+
+/**
+ * Worüber Ablago installiert ist (#2374), für Fehlermeldungen: Die Vorlagen und App-Kataloge setzen
+ * `ABLAGO_INSTALLIERT_UEBER`, die Programme für Windows und Linux erkennt Ablago selbst.
+ */
+export function installiertUeber(umgebung: NodeJS.ProcessEnv = env, container = imContainer()): string {
+  // Eine Zeile, begrenzt: Der Wert kommt aus der Compose-Datei und landet in einer Tabelle.
+  const angabe = umgebung.ABLAGO_INSTALLIERT_UEBER?.replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (angabe) return angabe;
+  if (umgebung.ABLAGO_VARIANTE === 'pc') return t('meldungen.system.installiert.windows');
+  if (umgebung.ABLAGO_VARIANTE === 'linux') return t('meldungen.system.installiert.linux');
+  return container ? 'Docker' : t('meldungen.system.installiert.unbekannt');
+}
+
 export async function uebersicht(
   quelle: SystemQuelle | undefined,
   betrieb: { mail: string; adresse: string } | undefined,
@@ -195,12 +216,13 @@ export async function uebersicht(
       commit: env.ABLAGO_COMMIT || null,
       gebaut: env.ABLAGO_GEBAUT || null,
       variante: env.ABLAGO_VARIANTE === 'komplett' ? 'komplett' : 'dms',
+      installiertUeber: installiertUeber(),
     },
     laufzeit: {
       node: process.versions.node,
       system: `${type()} ${release()}`,
       architektur: arch(),
-      container: existsSync('/.dockerenv') || existsSync('/run/.containerenv'),
+      container: imContainer(),
       alpine: lies('/etc/alpine-release'),
       zeitzone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       laeuftSeit: start.toISOString(),
