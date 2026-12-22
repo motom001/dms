@@ -30,6 +30,7 @@ import { heuteIn, verschiebe } from '../../../shared/src/sichten';
 import type { AufgabenAnschluss } from './anschluss';
 import type { MappenAblaeufe } from './ablaeufe';
 import type { OhneEmpfaenger } from './ohne-empfaenger';
+import type { AufgabenRollen } from './rollen';
 
 /** Startseite (#918): der nächste Termin erst in so vielen Tagen gesucht, nur ohne Treffer im ganzen Jahr. */
 export const NAECHSTER_TERMIN_ERST_TAGE = 31;
@@ -47,6 +48,7 @@ interface FristenTeile {
   mappen: MappenDienst;
   ablaeufe: Pick<MappenAblaeufe, 'faellige' | 'raeumeAuf'>;
   ohneEmpfaenger: Pick<OhneEmpfaenger, 'siehtOhneEmpfaenger'>;
+  rollen: AufgabenRollen;
 }
 
 export class Fristen {
@@ -143,10 +145,13 @@ export class Fristen {
                 : t('meldungen.dienst.geaendert-auf', { datumDe: datumDe(wert) });
         await this.kern.erledigeAufgabe(a.id, null);
         await this.notiere(m.id, null, 'aufgabe', {
-          text: t('meldungen.dienst.erledigt-3', { grund, text: a.text }),
+          text: a.rolle
+            ? t('meldungen.dienst.erledigt-fuer-rolle-grund', { grund, rolle: await this.teile.rollen.name(a.rolle), text: a.text })
+            : t('meldungen.dienst.erledigt-3', { grund, text: a.text }),
           aufgabe: a.id,
           aufgabenart: 'frist',
           fuer: a.empfaengerId,
+          ...(a.rolle ? { fuerRolle: a.rolle } : {}),
           aufgabentext: a.text,
         });
         erledigt++;
@@ -223,13 +228,15 @@ export class Fristen {
     const nurFavoriten = q.favoriten === true || q.favoriten === '1' || q.favoriten === 'true';
     // #719: Sieht er die Aufgaben ohne Empfänger? Das ändert sich mit der Werkbank, nicht mit dem Haushaltsstand.
     const ohne = await this.siehtOhneEmpfaenger(z.ich);
-    const schluessel = `${z.ich.id}|${z.ich.rolle}|${ohne ? 'o' : ''}|${fingerabdruck({ lesen: z.lesen, paket: z.paket?.id ?? null })}|${von}|${bis}|${nurFavoriten ? 'f' : 'a'}`;
+    // #2244: Welche Rollen er sieht, hängt auch an Abwesenheiten.
+    const { rollen } = await this.teile.rollen.sicht(z.ich, ohne);
+    const schluessel = `${z.ich.id}|${z.ich.rolle}|${ohne ? 'o' : ''}${rollen.join(',')}|${fingerabdruck({ lesen: z.lesen, paket: z.paket?.id ?? null })}|${von}|${bis}|${nurFavoriten ? 'f' : 'a'}`;
     const beginn = performance.now();
     // #918: ohne Favoriten am Mappenstand – ein Stern rechnet die Termine nicht neu.
     const speicher = nurFavoriten || mitFavoriten(z.lesen) ? this.termineFavSpeicher : this.termineSpeicher;
     const r = await speicher.hole(
       schluessel,
-      async () => ({ wert: await this.sammleTermine(z, heute, von, bis, nurFavoriten), zeitabhaengig: true }),
+      async () => ({ wert: await this.sammleTermine(z, heute, von, bis, { nurFavoriten, rollen }), zeitabhaengig: true }),
       this.gueltigkeit(),
     );
     const k = kontext.getStore();
@@ -266,13 +273,19 @@ export class Fristen {
     return nah.termin ? nah : aus(await this.termine(z, { von: heute, bis: verschiebe(heute, 365) }));
   }
 
-  private async sammleTermine(z: Zugriff, heute: string, von: string, bis: string, nurFavoriten: boolean): Promise<Termin[]> {
+  private async sammleTermine(
+    z: Zugriff,
+    heute: string,
+    von: string,
+    bis: string,
+    { nurFavoriten, rollen }: { nurFavoriten: boolean; rollen: string[] },
+  ): Promise<Termin[]> {
     const ich = z.ich.id;
     const ohne = await this.siehtOhneEmpfaenger(z.ich);
     const ab = von > heute ? von : heute;
     const erg: Termin[] = [];
     // Schon fällig: eigene offene Aufgaben mit Datum. Überfälliges immer, sonst nur im Zeitraum.
-    const offen = (await this.repo.offeneAufgaben({ benutzerId: ich, admin: ohne })).filter(
+    const offen = (await this.teile.rollen.mitNamen(await this.repo.offeneAufgaben({ benutzerId: ich, rollen, admin: ohne }))).filter(
       (a) => istDatum(a.datum) && a.datum <= bis && (a.datum < heute || a.datum >= von),
     );
     const lesbar = await this.lesbare(
@@ -292,6 +305,7 @@ export class Fristen {
         typId: a.typId ?? '',
         faellig: true,
         feldKey: a.feldKey ?? null,
+        ...(a.rolleName ? { rolle: a.rolleName } : {}),
       });
     }
     // Frist-Felder an lesbaren Mappen (#725: „lesen darf“ statt „für mich“), mit künftigen Terminen

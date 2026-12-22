@@ -89,7 +89,7 @@
   "postfach.ordner-nicht-gefunden": "Folder not found: {message}",
   "postfach.unbekannter-fehler-beim-abruf": "Unknown error while fetching.",
   "postfach.dieses-postfach-gibt-es": "This mailbox doesn’t exist.",
-  "postfach.diesen-benutzer-gibt-es": "This user doesn’t exist.",
+  "postfach.diesen-benutzer-gibt-es": "This person or role for “To” doesn’t exist.",
   "postfach.die-anmeldung-per-oauth": "Sign-in via OAuth is not set up.",
   "postfach.das-passwort-des-postfachs": "The mailbox password can’t be read. Please enter it again in the Workbench.",
   "postfach.server-port-oder-verschluesselung-2": "Server, port or encryption changed: the saved password only goes to the saved server. Please enter the password again or save first.",
@@ -158,5 +158,6 @@
   "hochladelinks.ticket": "The page has been open too long. Please open the link again.",
   "hochladelinks.datei": "File",
   "hochladelinks.system": "Upload link",
-  "hochladelinks.herkunft": "Uploaded via the upload link “{titel}” from {wer}"
+  "hochladelinks.herkunft": "Uploaded via the upload link “{titel}” from {wer}",
+  "eingangsordner.rollen-ungueltig": "This selection of roles is not valid."
 }

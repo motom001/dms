@@ -3,6 +3,7 @@ import type { MappenHistorie } from '../mappen';
 import type { ZugriffDienst } from '../zugriff';
 import type { AufgabenDienst } from './aufgaben.dienst';
 import type { OhneLeserecht } from './ohne-leserecht';
+import type { AufgabenRollen } from './rollen';
 import type { VertretungTeil } from './vertretung-teil';
 
 /**
@@ -16,4 +17,5 @@ export interface AblaeufeTeile {
   aufgaben: Pick<AufgabenDienst, 'pruefeEmpfaenger'>;
   ohneLeserecht: Pick<OhneLeserecht, 'faelleNach' | 'zugriffVon'>;
   vertretung: VertretungTeil;
+  rollen: AufgabenRollen;
 }

@@ -1,6 +1,6 @@
 # Konzept: Post und Aufgaben an eine Rolle, einer erledigt für alle (#2141, aus #916)
 
-**Stand:** Freigegeben am 19. Dezember 2026, alle offenen Fragen wie empfohlen (Abschnitt 13). Gebaut wird in drei Stufen (Abschnitt 11).
+**Stand:** Freigegeben am 19. Dezember 2026, alle offenen Fragen wie empfohlen (Abschnitt 13). Stufe 1 (#2244) und Stufe 2 (#2245) sind gebaut; Stufe 3 (dms-registry #368, Paket Benachrichtigungen) folgt nach dem Release. Abweichung: Der Ordner jeder Rolle wirkt, auch wenn sie nicht angehakt ist; das Häkchen entscheidet nur, welche Ordner Ablago anlegt.
 
 **Persona:** Büroleitung im Kleinbetrieb (Stufe 7, Tischlerei Brandt), auch Selbständige mit Teilzeitkraft (Stufe 6). Für einen Haushalt (Stufe 1–3) ändert sich nichts, solange niemand eine eigene Rolle mit Mitgliedern anlegt.
 

@@ -508,6 +508,17 @@ function laufwerkRouten(k: RoutenKontext): Route[] {
         return ok(await x.eingangsordner.ordnerFuerAlle(ich(a).email));
       },
     },
+    // Ordnername einer Rolle (#2245): ihre Kennung; einen schon angelegten Ordner benennt die nächste Prüfung mit um.
+    {
+      methode: 'PUT',
+      pfad: '/api/werkbank/eingangsordner/rollen/:id',
+      zugang: 'admin',
+      handler: async (a) => {
+        if (!x.eingangsordner?.vorhanden) throw new Fachfehler(404, t('meldungen.routen.es-ist-kein-eingangsordner'));
+        await k.dienst.postSystemmappen.aendereRollenkennung(a.params.id, b(a).kennung, ich(a).id);
+        return ok(await x.eingangsordner.stand());
+      },
+    },
     {
       methode: 'POST',
       pfad: '/api/werkbank/eingangsordner/pruefen',

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { aufgabenApi } from '../api/aufgaben';
 import { useDaten } from '../daten';
 import { rueckfrage } from '../rueckfrage';
-import { BenutzerWahl } from './Aufgaben';
+import { BenutzerWahl, zielName } from './Aufgaben';
 import { t, tn } from '../sprache';
 import { HakenFeld, Knopf, Wahlhaken } from '../bausteine';
 
@@ -109,7 +109,7 @@ export function SammelLeiste({
   const [sendet, setSendet] = useState(false);
   const [meldung, setMeldung] = useState<{ text: string; nicht: Array<{ id: string; grund: string }>; fehler?: boolean }>();
   const n = s.aktiv.length;
-  const name = d.personen.find((p) => p.id === ziel)?.name ?? '';
+  const name = ziel ? zielName(d, ziel) : '';
 
   async function tu(
     frage: { titel: string; text: string; ja: string },
@@ -172,7 +172,7 @@ export function SammelLeiste({
           </span>
           <span className="sammel-ziel">
             <span className="klein">{t('ablage.sammelweitergabe.ausgewaehlte-weitergeben-an')}</span>
-            <BenutzerWahl label={t('ablage.sammelweitergabe.ausgewaehlte-weitergeben-an')} wert={ziel} setze={setZiel} ohne={ohne} />
+            <BenutzerWahl label={t('ablage.sammelweitergabe.ausgewaehlte-weitergeben-an')} wert={ziel} setze={setZiel} ohne={ohne} rollen />
             <Knopf art="haupt" groesse="klein" gesperrt={!ziel} laeuft={sendet} onClick={weitergeben}>
               {t('ablage.sammelweitergabe.weitergeben')}
             </Knopf>

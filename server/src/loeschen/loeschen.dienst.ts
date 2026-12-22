@@ -17,7 +17,15 @@ import { t } from '../sprache/sprache';
 import { NICHT_SICHTBAR, type ZugriffDienst } from '../zugriff';
 import { aufbewahrenBis, datumText, inFrist, laeuftNochNicht, stichtagName } from '../../../shared/src/archiv';
 import { type Ausloeser, liesAnlass, type LoeschKontext } from '../../../shared/src/loeschprotokoll';
-import { darfLoeschen, type Mappe, type Mappentyp, MAX_AUSWAHL } from '../../../shared/src/model';
+import {
+  type Aufgabenziel,
+  auswahlText,
+  darfLoeschen,
+  POST_STAND,
+  type Mappe,
+  type Mappentyp,
+  MAX_AUSWAHL,
+} from '../../../shared/src/model';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { istTeilVerweis } from '../../../shared/src/teile';
 import { fremdeVorgabe } from '../../../shared/src/vorgaben';
@@ -44,6 +52,9 @@ export interface LoeschenTeile {
   protokoll: LoeschprotokollVerwaltung;
   verknuepft: MitVerknuepften;
 }
+
+/** Neue Post: noch nicht zugeordnet oder erledigt. */
+const istNeu = (m: Mappe) => auswahlText(m.werte.stand) === POST_STAND.neu;
 
 export class LoeschenDienst {
   constructor(
@@ -182,7 +193,9 @@ export class LoeschenDienst {
     // Post (#58, #192) verweist auf jede Mappe; sie hält das Löschen nicht auf, der Verweis entfällt.
     const emailTyp = typen.find((t) => t.system === 'post');
     const emails = emailTyp ? rueck.filter((r) => r.quelleTypId === emailTyp.id && r.feldKey === 'bezug') : [];
-    const fremd = rueck.filter((r) => r.quelleId !== m.id && !zuordnungen.includes(r) && !emails.includes(r));
+    // „An“ einer Rolle (#2244): geht beim Löschen an die gewählte Nachfolge oder wird leer.
+    const anRolle = emailTyp && typ?.system === 'rolle' ? rueck.filter((r) => r.quelleTypId === emailTyp.id && r.feldKey === 'an') : [];
+    const fremd = rueck.filter((r) => r.quelleId !== m.id && !zuordnungen.includes(r) && !emails.includes(r) && !anRolle.includes(r));
     if (fremd.length) {
       const ids = new Set(fremd.map((r) => r.quelleId));
       return {
@@ -297,17 +310,11 @@ export class LoeschenDienst {
     }
     const p = await this.loeschPruefung(m, typ, rueckverweise);
     if (!p.ok) throw new Fachfehler(p.status, p.grund, p.fremd.length ? { rueckverweise: p.fremd } : undefined);
-    const { zuordnungen, emails, benutzerTyp, emailTyp } = p;
+    const loeseRolle = typ?.system === 'rolle' ? await this.rolleVorbereiten(id, p.emailTyp, anlass, benutzerId) : null;
     // Löschprotokoll (#470): was mit der Mappe geht, bevor es weg ist.
     const vorher = await this.lebendInhalt([m]);
-    for (const z of zuordnungen) {
-      const b = await this.repo.holeMappe(z.quelleId);
-      if (b) await this.schreibeSystemMappe(benutzerTyp!, b.id, { rollen: alsListe(b.werte.rollen).filter((r) => r !== id) }, benutzerId);
-    }
-    for (const e of emails) {
-      const x = await this.repo.holeMappe(e.quelleId);
-      if (x) await this.schreibeSystemMappe(emailTyp!, x.id, { bezug: alsListe(x.werte.bezug).filter((b) => b !== id) }, benutzerId);
-    }
+    await loeseRolle?.();
+    await this.loeseVerweise(id, p, benutzerId);
     const korb = (await this.papierkorbTage()) > 0;
     if (korb) await this.legeInPapierkorb(id, typ, benutzerId);
     else await this.loescheMappeIntern(id, typ, benutzerId);
@@ -315,10 +322,51 @@ export class LoeschenDienst {
       this.mappenEintraege(vorher, {
         schritt: korb ? 'papierkorb' : 'endgueltig',
         weg: anlass?.weg ?? 'einzeln',
-        verweise: { [id]: zuordnungen.length + emails.length },
+        verweise: { [id]: p.zuordnungen.length + p.emails.length },
       }),
       await this.loeschKontext(benutzerId, anlass),
     );
+  }
+
+  /** Rolle löschen (#2244): die Nachfolge gleich prüfen, damit eine falsche Wahl nichts verändert; lösen erst danach. */
+  private async rolleVorbereiten(id: string, postTyp: Mappentyp | undefined, anlass: Anlass | undefined, von: string | null) {
+    const nachfolge = await this.anschluss.rollen.pruefeNachfolge(id, anlass?.nachfolge);
+    return () => this.loeseRolle(id, postTyp, nachfolge, von);
+  }
+
+  /** Verweise, die das Löschen nicht aufhalten: Rollen an Benutzern und Zuordnungen an Post – hier entfallen sie. */
+  private async loeseVerweise(id: string, p: Awaited<ReturnType<LoeschenDienst['loeschPruefung']>>, benutzerId: string | null) {
+    for (const z of p.zuordnungen) {
+      const b = await this.repo.holeMappe(z.quelleId);
+      if (b) await this.schreibeSystemMappe(p.benutzerTyp!, b.id, { rollen: alsListe(b.werte.rollen).filter((r) => r !== id) }, benutzerId);
+    }
+    for (const e of p.emails) {
+      const x = await this.repo.holeMappe(e.quelleId);
+      if (x) await this.schreibeSystemMappe(p.emailTyp!, x.id, { bezug: alsListe(x.werte.bezug).filter((b) => b !== id) }, benutzerId);
+    }
+  }
+
+  /** Was an einer Rolle hängt (#2244): offene Aufgaben und neue Post – für die Rückfrage beim Löschen. */
+  async anRolle(id: string): Promise<{ aufgaben: number; post: number }> {
+    const post = await this.postAnRolle(id);
+    const aufgaben = await this.anschluss.rollen.offeneDerRolle(id);
+    // „Post für dich“ ist dieselbe Post noch einmal – sie zählt nur dort.
+    return { aufgaben: aufgaben.filter((a) => a.art !== 'post').length, post: post.filter(istNeu).length };
+  }
+  private async postAnRolle(id: string): Promise<Mappe[]> {
+    const { post } = await this.kern.system();
+    const ids = (await this.repo.rueckverweise(id)).filter((r) => r.quelleTypId === post.id && r.feldKey === 'an').map((r) => r.quelleId);
+    return ids.length ? this.repo.holeMappen([...new Set(ids)]) : [];
+  }
+
+  /** Rolle löschen (#2244): offene Aufgaben und neue Post an die Nachfolge; ohne Wahl ohne Empfänger, „An“ wird leer. */
+  async loeseRolle(id: string, postTyp: Mappentyp | undefined, ziel: Aufgabenziel, von: string | null) {
+    const an = ziel === null || typeof ziel === 'string' ? ziel : ziel.rolle;
+    await this.kern.inEinemZug(async () => {
+      await this.anschluss.rollen.rolleAufloesen(id, ziel, von);
+      for (const p of await this.postAnRolle(id))
+        await this.schreibeSystemMappe(postTyp ?? (await this.kern.system()).post, p.id, { an: istNeu(p) ? an : null }, von);
+    });
   }
 
   /** Ids der Teile (#1031) unter den Mappen, die auf `id` verweisen – über das Feld, über das sie zu ihr gehören. */

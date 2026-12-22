@@ -1895,5 +1895,19 @@
   "notfall.drucken": "Print",
   "notfall.schliessen": "Close",
   "notfall.verborgen_one": "You may not see one further entry.",
-  "notfall.verborgen_other": "You may not see {anzahl} further entries."
+  "notfall.verborgen_other": "You may not see {anzahl} further entries.",
+  "aufgaben.personen": "People",
+  "aufgaben.rollen": "Roles",
+  "aufgaben.kuemmert-sich": "{person} is taking care of it (before: {rolle})",
+  "aufgaben.vertretungsweise": "(standing in for {rolle})",
+  "aufgaben.uebernommen-aus": "(before: {rolle})",
+  "aufgaben.uebernehmen": "Take over",
+  "aufgaben.uebernehmen.hilfe": "You take care of it; the task disappears for the others",
+  "aufgaben.uebernommen": "Taken over – the task is now yours",
+  "rolle-loeschen.aufgaben_one": "This role has {anzahl} open task.",
+  "rolle-loeschen.aufgaben_other": "This role has {anzahl} open tasks.",
+  "rolle-loeschen.post_one": "{anzahl} new item of post is addressed to it.",
+  "rolle-loeschen.post_other": "{anzahl} new items of post are addressed to it.",
+  "rolle-loeschen.an": "Pass on to",
+  "rolle-loeschen.hinweis": "Without a choice, the tasks go to those who manage Ablago, and the post has no “To”."
 }

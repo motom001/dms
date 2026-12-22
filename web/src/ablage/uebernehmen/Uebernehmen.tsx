@@ -6,6 +6,7 @@ import type { Bezuege, MappeDetails } from '../../api/mappen';
 import { Dreiteilung } from '../../bereiche';
 import { useDaten } from '../../daten';
 import { t } from '../../sprache';
+import { AufgabenHinweis } from '../Aufgaben';
 import { BrueckeKontext } from '../bruecke';
 import { useLeerseiten } from '../Leerseiten';
 import { useBrueckeZustand } from './bruecke-zustand';
@@ -21,7 +22,7 @@ import { NeuKopf } from './teile';
 import { useFolge, useReihe, useWohin } from './wohin';
 
 /**
- * Die Seite „Dokument übernehmen“ (#934) mit geladener Mappe: links die Ansichten, in der Mitte die Dokumente mit
+ * Die Seite „Dokument übernehmen“ (#934) mit geladener Mappe (Post an eine Rolle, #2245: oben die Aufgabe mit „Übernehmen“): links die Ansichten, in der Mitte die Dokumente mit
  * Rahmen, rechts die Mappe. Laden und Speichern stehen in den Hooks daneben, die Teile der Seite in Mitte und Rechts.
  */
 export function Uebernehmen({
@@ -156,6 +157,7 @@ export function Uebernehmen({
               </>
             }
           />
+          {post && <AufgabenHinweis aufgaben={details.aufgaben.filter((a) => a.rolle || a.vorherRolle)} neuLaden={neuLaden} />}
           {gelesen && <GelesenVorschau x={gelesen} />}
           {!post && !gelesen && !doks.length && <p className="leise">{t('ablage.uebernehmen.quelle-hinweis')}</p>}
           <MitteDokumente

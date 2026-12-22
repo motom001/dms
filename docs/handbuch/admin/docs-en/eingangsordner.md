@@ -38,6 +38,7 @@ Under **Workbench → intake folder**, in sections:
 - **After taking over** – delete the file or move it to `erledigt/`. Whoever sets up the intake folder anew is offered **delete**: the file is in the post afterwards anyway. If there already is an `erledigt/` and nothing was ever saved, moving stays as before.
 - **Skip duplicate files** – if exactly this file (same checksum) is already in Ablago, no post is created; the file is tidied away like one taken over and listed as "duplicate – skipped" (default: off).
 - **Create folders for new users automatically** – every new person gets their [folder](#ordner-je-person) (default: off). If active users still have no folder of their own, a short line right below says so, e.g. "2 active users have no folder of their own yet.", with **Create now**. If everyone has a folder, nothing is shown there. The **?** at the checkbox leads here.
+- **Folders for these roles** – if you have roles of your own, tick which ones should get a [folder](#ordner-je-rolle), and see or change its name. The list appears from the level *Self-employed* on.
 
 **Monitoring**
 
@@ -60,22 +61,32 @@ A folder that matches **exactly the e-mail address** of an active user (ignoring
 - **Other subfolders** (e.g. `eingang/scanner/`) count like the main folder: post without "To". The workbench overview names every such folder post came from ("Folder “scanner” does not belong to any user"); if that is intended, you acknowledge the warning.
 - **`erledigt/` per person:** files taken over from a person's folder move to `eingang/<e-mail>/erledigt/`, not to a shared `erledigt/`. That way nobody sees the others' post via the NAS.
 
+## One folder per role {#ordner-je-rolle}
+
+Post that a team handles goes into a role's folder: **`eingang/rolle-<folder name>/`**, e.g. `eingang/rolle-buchhaltung/`. Post from it has the role under **To**: everyone with the role sees it under "To do", and [one of them completes it for all](aufgaben.md#aufgabe-fuer-eine-rolle).
+
+- **Creating:** tick the role under **Folders for these roles**, save and **Create now**. Roles never get a folder automatically. If you create a role's folder by hand, it works the same way.
+- **The folder name** is formed from the role's name ("Tax and Finance" becomes `tax-and-finance`) and stays when you rename the role. You can change it in the same list: lowercase letters, digits and hyphens, 2 to 40 characters. Afterwards you rename the folder on the NAS by hand; Ablago reminds you.
+- **Otherwise the same applies as for people:** subfolders belong to it, files taken over move to `eingang/rolle-<folder name>/erledigt/`.
+- **A folder `rolle-…` without a matching role** counts as a foreign folder. The post arrives without *To*, and the workbench overview says "Folder “rolle-einkauf” belongs to no role".
+
 ### Shares on the NAS per folder {#freigaben-im-nas-je-ordner}
 
-On the NAS, share each person's folder only with **that person and Ablago** (read and write). The main folder `eingang/` is only needed by the scanner, Ablago and whoever drops in post without a recipient. That way everyone can save straight into their folder from the iPhone via SMB ([Use as a drive](https://help.ablago.app/benutzer/aktuell/en/laufwerk/#iphone-und-ipad-dateien-app)) without seeing anyone else's post. Ablago itself needs read, write and delete in the whole intake folder.
+On the NAS, share each person's folder only with **that person and Ablago** (read and write), a role's folder only with its members and Ablago. The main folder `eingang/` is only needed by the scanner, Ablago and whoever drops in post without a recipient. That way everyone can save straight into their folder from the iPhone via SMB ([Use as a drive](https://help.ablago.app/benutzer/aktuell/en/laufwerk/#iphone-und-ipad-dateien-app)) without seeing anyone else's post. Ablago itself needs read, write and delete in the whole intake folder.
 
 ## "To" is not a read permission {#fuer-ist-kein-leserecht}
 
-**To** says who the post is meant for – it appears under "To do" for that person. Who may **read** the post is set only by the [permissions](berechtigungen.md) of the folder type *Post*. Without rules of your own, everyone who may read post also sees post for others.
+**To** says who the post is meant for – it appears under "To do" for that person or the members of that role. Who may **read** the post is set only by the [permissions](berechtigungen.md) of the folder type *Post*. Without rules of your own, everyone who may read post also sees post for others.
 
 If every person should only see their own post, set up the following under **Workbench → Folder types → Post → Permissions**:
 
 1. **Default:** read off (create on as needed, so that everyone can still capture post).
 2. **Rule "My post":** *If* **Field of the folder** · **To** · **points to** · **current user** → read and edit allowed.
-3. **Rule "Sort post without recipient":** *If* **User has role** · *Post intake* (a role of your own, e.g. for Lena or the office management) *and* **Field of the folder** · **To** · **is empty** → read and edit allowed. That way nothing ends up in no man's land.
-4. **Rule "Deputy":** *If* **Open task for the user** → read allowed. Deputies get the task via the [deputy arrangement](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit) and so see the post.
-5. Check with the **Test run** per person: Jonas only sees his post, Lena also the post without a recipient.
-6. **Note:** this changes the visibility of **all** existing post, not just new post.
+3. **Rule "Post of my roles"** (only if post goes to roles): *If* **Field of the folder** · **To** · **points to** · **roles of the current user** → read and edit allowed.
+4. **Rule "Sort post without recipient":** *If* **User has role** · *Post intake* (a role of your own, e.g. for Lena or the office management) *and* **Field of the folder** · **To** · **is empty** → read and edit allowed. That way nothing ends up in no man's land.
+5. **Rule "Deputy":** *If* **Open task for the user** → read allowed. Deputies get the task via the [deputy arrangement](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit) and so see the post. The condition also counts tasks for a role: as long as one is open, all members may read the post.
+6. Check with the **Test run** per person: Jonas only sees his post, Lena also the post without a recipient.
+7. **Note:** this changes the visibility of **all** existing post, not just new post.
 
 ## Monitoring {#uberwachung}
 
@@ -95,9 +106,9 @@ Ablago recalculates the overview with the normal check, but at most every five m
 ## What happens when taking over {#was-beim-ubernehmen-passiert}
 
 - **Every file becomes a separate post** with channel *Folder*, direction incoming, status *New*. The subject is the file name without the extension. The history says "taken over from the intake folder (eingang/…)"; it was created by the *Intake folder*, not by a user.
-- **One folder per person:** if the file is in a folder named after a user's full e-mail address (e.g. `eingang/thomas@example.org/`) or below it, this user is entered under **To** – see [One folder per person](#ordner-je-person). That way everyone chooses their own target on the scanner. Other subfolders count like the main folder. Ablago looks up to **5 levels** deep into subfolders; files in deeper folders stay where they are and appear in the [monitoring](#uberwachung).
+- **One folder per person:** if the file is in a folder named after a user's full e-mail address (e.g. `eingang/thomas@example.org/`) or below it, this user is entered under **To** – see [One folder per person](#ordner-je-person). For a folder `rolle-…` it is the role ([One folder per role](#ordner-je-rolle)). That way everyone chooses their own target on the scanner. Other subfolders count like the main folder. Ablago looks up to **5 levels** deep into subfolders; files in deeper folders stay where they are and appear in the [monitoring](#uberwachung).
 - **Only finished files:** a file is only taken over once its size and modification time haven't changed over two checks – scanners write slowly.
-- **Skipped** are hidden and temporary files (`.*`, `~*`, `*.tmp`, `*.part`, `*.crdownload`, `*.partial`, `Thumbs.db`, `desktop.ini`), the NAS systems' folders (`@eaDir`, `#recycle`, `.@__thumb`, `@Recycle`, `.Trash*`) as well as `erledigt/` (also `<e-mail>/erledigt/`) and `fehler/`.
+- **Skipped** are hidden and temporary files (`.*`, `~*`, `*.tmp`, `*.part`, `*.crdownload`, `*.partial`, `Thumbs.db`, `desktop.ini`), the NAS systems' folders (`@eaDir`, `#recycle`, `.@__thumb`, `@Recycle`, `.Trash*`) as well as `erledigt/` (also `<e-mail>/erledigt/` and `rolle-<folder name>/erledigt/`) and `fehler/`.
 - **Rejected** are empty files and files over 100 MB: they move to **`fehler/`**, with a text file stating the reason next to them; the workbench shows a message. If the [storage space](speicherplatz.md) limit is reached, the file stays and gets its turn as soon as there is space again.
 - **Same content:** if folders with the same file already exist, a new post is created anyway (except with *Skip duplicate files*). Its history says "This file is already in Ablago" – without a title, because the post is often seen by more people than the other folder. Where the file is, **Assign** shows to everyone who may read the folder.
 - **No double takeover**, not even after a restart or crash in the middle of taking over: the file is only moved or deleted once the post is saved.

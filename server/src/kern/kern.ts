@@ -5,6 +5,8 @@ import {
   kontorolleKennung,
   ROLLEN,
   systemrolleKennung,
+  type Aufgabe,
+  type Aufgabenziel,
   type Kontorolle,
   type Mappentyp,
   type Rolle,
@@ -33,6 +35,12 @@ import { Historie } from './historie';
 import { Loeschprotokoll } from './loeschprotokoll';
 import type { FassungArt, Urheber } from '../../../shared/src/fassungen';
 import type { Leistungsweg } from '../../../shared/src/leistungen';
+
+/** Empfänger davor für `aufgabe.geaendert`: Benutzer und – bei Aufgaben für eine Rolle (#2244) – die Rolle. */
+const vorherVon = (a: Pick<Aufgabe, 'empfaengerId' | 'rolle'>) => ({
+  vorher: a.empfaengerId ?? null,
+  ...(a.rolle ? { vorherRolle: a.rolle } : {}),
+});
 
 /** Laufende Transaktion je Aufruf (#404): Repo der Transaktion und was erst nach dem Speichern geschehen soll. */
 const transaktionen = new AsyncLocalStorage<{ kern: object; repo: Repo; nachher: Array<() => void> }>();
@@ -303,41 +311,62 @@ export class Kern {
 
   private async aufgabeMelden(
     art: 'aufgabe.erledigt' | 'aufgabe.geaendert',
-    a: { id: string; mappeId: string; empfaengerId?: string | null },
+    a: { id: string; mappeId: string; empfaengerId?: string | null; rolle?: string | null },
     von: string | null,
     extra: Record<string, unknown> = {},
   ) {
-    const daten = { aufgabe: a.id, mappe: a.mappeId, typ: await this.typVon(a.mappeId), empfaenger: a.empfaengerId ?? null, ...extra };
+    const daten = {
+      aufgabe: a.id,
+      mappe: a.mappeId,
+      typ: await this.typVon(a.mappeId),
+      empfaenger: a.empfaengerId ?? null,
+      ...(a.rolle ? { rolle: a.rolle } : {}),
+      ...extra,
+    };
     await this.ereignis(art, daten, von);
   }
 
-  /** Aufgabe erledigen (aufgabe.erledigt, nur wenn sie offen war). */
-  async erledigeAufgabe(id: string, von: string | null): Promise<void> {
+  /** Aufgabe erledigen (aufgabe.erledigt, nur wenn sie offen war); false, wenn jemand schneller war (#2244). */
+  async erledigeAufgabe(id: string, von: string | null): Promise<boolean> {
     const a = await this.repo.holeAufgabe(id);
-    await this.repo.erledigeAufgabe(id, von);
-    if (a && !a.erledigt) await this.aufgabeMelden('aufgabe.erledigt', a, von);
+    const neu = await this.repo.erledigeAufgabe(id, von);
+    if (a && neu) await this.aufgabeMelden('aufgabe.erledigt', a, von);
+    return neu;
   }
 
   /** Aufgabe weitergeben (aufgabe.geaendert mit Empfänger vorher und nachher). */
-  async delegiereAufgabe(id: string, an: string | null, von: string | null = null): Promise<void> {
+  async delegiereAufgabe(
+    id: string,
+    an: Aufgabenziel,
+    von: string | null = null,
+    o?: { feldKey?: string | null; vorherRolle?: string | null },
+  ): Promise<void> {
     const a = await this.repo.holeAufgabe(id);
-    await this.repo.delegiereAufgabe(id, an);
-    if (a && (a.empfaengerId ?? null) !== an)
-      await this.aufgabeMelden('aufgabe.geaendert', { ...a, empfaengerId: an }, von, { vorher: a.empfaengerId ?? null });
+    await this.repo.delegiereAufgabe(id, an, o);
+    const neu = an !== null && typeof an === 'object' ? { empfaengerId: null, rolle: an.rolle } : { empfaengerId: an, rolle: null };
+    if (a && ((a.empfaengerId ?? null) !== neu.empfaengerId || (a.rolle ?? null) !== neu.rolle))
+      await this.aufgabeMelden('aufgabe.geaendert', { ...a, ...neu }, von, vorherVon(a));
+  }
+
+  /** Aufgabe einer Rolle übernehmen (#2244, aufgabe.geaendert); false, wenn sie nicht mehr offen bei der Rolle liegt. */
+  async uebernimmAufgabe(a: Aufgabe, benutzerId: string): Promise<boolean> {
+    if (!a.rolle || !(await this.repo.uebernimmAufgabe(a.id, benutzerId, a.rolle))) return false;
+    await this.aufgabeMelden('aufgabe.geaendert', { ...a, empfaengerId: benutzerId, rolle: null }, benutzerId, vorherVon(a));
+    return true;
   }
 
   /** Text einer offenen Aufgabe ersetzen (aufgabe.geaendert). */
   async aendereAufgabeText(id: string, text: string): Promise<void> {
     const a = await this.repo.holeAufgabe(id);
     await this.repo.aendereAufgabeText(id, text);
-    if (a && a.text !== text) await this.aufgabeMelden('aufgabe.geaendert', a, null, { vorher: a.empfaengerId ?? null });
+    if (a && a.text !== text) await this.aufgabeMelden('aufgabe.geaendert', a, null, vorherVon(a));
   }
 
   /** Antwortfrist einer Auskunft verlängern (aufgabe.geaendert, wenn es geklappt hat). */
   async verlaengereFrist(id: string, datum: string, text: string, von: string | null): Promise<boolean> {
     const ok = await this.repo.verlaengereFrist(id, datum, text);
     const a = ok ? await this.repo.holeAufgabe(id) : undefined;
-    if (a) await this.aufgabeMelden('aufgabe.geaendert', a, von, { vorher: a.empfaengerId ?? null });
+    if (a) await this.aufgabeMelden('aufgabe.geaendert', a, von, vorherVon(a));
     return ok;
   }
 

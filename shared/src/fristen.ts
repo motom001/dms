@@ -143,6 +143,8 @@ export interface Termin {
   faellig: boolean;
   feldKey?: string | null;
   erinnerungId?: string;
+  /** Aufgabe für eine Rolle (#2244): ihr Name. */
+  rolle?: string;
   /** Künftiger Termin einer wiederkehrenden Frist (#528) – berechnet, noch nicht im Feld eingetragen. */
   folgetermin?: boolean;
 }

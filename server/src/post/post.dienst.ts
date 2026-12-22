@@ -87,6 +87,9 @@ export interface PostAnschluss {
   /** Aufgaben (noch im Dienst): anlegen, umleiten (#78), eigene holen, nach Anlass erledigen (#724). */
   neueAufgabe(a: Aufgabe, typ?: string): Promise<Aufgabe>;
   leiteUm(a: Aufgabe): Promise<Aufgabe>;
+  /** Rollen als „An“ (#2244): Ist diese Id eine Rolle, und wer gehört dazu (nur Aktive)? */
+  istRolle(id: string): Promise<boolean>;
+  mitglieder(rolleId: string): Promise<string[]>;
   eigeneAufgabe(id: string, ich: { id: string; rolle: string }): Promise<Aufgabe>;
   erledigeNachAnlass(mappeId: string, passt: (x: AufgabenAnlass, a: Aufgabe) => boolean, grund: string): Promise<number>;
   /** Konten (#43), vom Start angebunden. */
@@ -251,9 +254,12 @@ export class PostDienst {
       if (herkunft) await this.notiere(m.id, null, 'uebernommen', { system: ich.name, ...herkunft });
       const titel = (await this.aktualisiereTitel([m.id])).get(m.id);
       await this.postAufgaben(m.id, ich.id);
-      // „an“ (#1042); „fuer“ mit demselben Wert bis 1.0.0 (uebergaenge.ts).
-      const an = typeof werte.an === 'string' ? werte.an : null;
-      await this.ereignis('post.angelegt', { mappe: m.id, kanal: werte.kanal, an, fuer: an }, ich.id);
+      // „an“ (#1042); „fuer“ mit demselben Wert bis 1.0.0 (uebergaenge.ts). An eine Rolle (#2244): `rolle` statt `an`.
+      const ziel = typeof werte.an === 'string' ? werte.an : null;
+      const rolle = ziel && (await this.anschluss.istRolle(ziel)) ? ziel : null;
+      const an = rolle ? null : ziel;
+      const daten = { mappe: m.id, kanal: werte.kanal, an, fuer: an, ...(rolle ? { rolle } : {}) };
+      await this.ereignis('post.angelegt', daten, ich.id);
       await this.meldeVerknuepft(typ, m.id, alt, werte, ich.id);
       return { m, titel };
     });
@@ -570,8 +576,7 @@ export class PostDienst {
     const dokumente = await this.repo.listeDokumente(postId);
     return this.inTransaktion(async () => {
       const ziel = await lege();
-      if (!(await this.sichtbarFuer(empfaenger, [ziel.id])).has(ziel.id))
-        throw new Fachfehler(409, t('meldungen.dienst.der-empfaenger-darf-die'));
+      if (!(await this.empfaengerDarfLesen(empfaenger, ziel.id))) throw new Fachfehler(409, t('meldungen.dienst.der-empfaenger-darf-die'));
       await this.ordneZu(postId, { ziel: ziel.id }, null, undefined, { grund });
       await this.repo.erkennungSchreibe(
         postId,
@@ -589,6 +594,13 @@ export class PostDienst {
       );
       return ziel;
     });
+  }
+
+  /** Darf „An“ die Mappe lesen – bei einer Rolle (#2244) alle ihre Mitglieder, sonst wäre die Post für einen Teil verschwunden. */
+  private async empfaengerDarfLesen(empfaenger: string, mappeId: string): Promise<boolean> {
+    const wer = (await this.anschluss.istRolle(empfaenger)) ? await this.anschluss.mitglieder(empfaenger) : [empfaenger];
+    for (const id of wer) if (!(await this.sichtbarFuer(id, [mappeId])).has(mappeId)) return false;
+    return wer.length > 0;
   }
 
   /**
@@ -616,8 +628,7 @@ export class PostDienst {
     if (!s.ziel) return nicht(s.grund);
     const empfaenger = alsListe(post.werte.an)[0] ?? post.erstelltVon;
     if (!empfaenger) return nicht(t('meldungen.dienst.niemand-der-es-pruefen'));
-    if (!(await this.sichtbarFuer(empfaenger, [s.ziel.mappeId])).has(s.ziel.mappeId))
-      return nicht(t('meldungen.dienst.der-empfaenger-darf-die'));
+    if (!(await this.empfaengerDarfLesen(empfaenger, s.ziel.mappeId))) return nicht(t('meldungen.dienst.der-empfaenger-darf-die'));
     const ziel = await this.repo.holeMappe(s.ziel.mappeId);
     const zielTyp = ziel && (await this.repo.holeTyp(ziel.typId));
     if (!ziel || !zielTyp || zielTyp.archiv) return nicht(t('meldungen.dienst.zielmappe-fehlt-oder-ist'));
@@ -632,7 +643,7 @@ export class PostDienst {
       aufgabe = await this.neueAufgabe({
         id: randomUUID(),
         mappeId: post.id,
-        empfaengerId: empfaenger,
+        ...((await this.anschluss.istRolle(empfaenger)) ? { empfaengerId: null, rolle: empfaenger } : { empfaengerId: empfaenger }),
         art: 'zugeordnet',
         text: t('meldungen.dienst.automatisch-zugeordnet-zu-bitte', { zielTitel }),
         feldKey: `auto:${ziel.id}`,

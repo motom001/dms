@@ -13,12 +13,14 @@ import { t } from '../sprache/sprache';
 import type { ZugriffDienst } from '../zugriff';
 import type { Aufgabe, FallEnde, FallOhneLeserecht } from '../../../shared/src/model';
 import type { AufgabenAnschluss } from './anschluss';
+import type { AufgabenRollen } from './rollen';
 import { SAMMEL_WEITERGABE } from './vertretung-teil';
 
 /** Die Teile, die „ohne Leserecht“ ruft (#1278, Schritt 5b: Auszug aus `AufgabenTeile`, aufgaben-teile.ts). */
 interface OhneLeserechtTeile {
   rechte: ZugriffDienst;
   historie: MappenHistorie;
+  rollen: AufgabenRollen;
 }
 
 export class OhneLeserecht {
@@ -110,43 +112,49 @@ export class OhneLeserecht {
    * Berechtigungen nicht lesen darf? Neue Fälle anlegen; offene beenden, wenn die Aufgabe erledigt, gelöscht oder an
    * jemand anderen gegeben ist – oder die Person die Mappe inzwischen lesen darf. Endet ein Fall mit Leserecht auf
    * Zeit, steht der Entzug in der Historie der Mappe (das Recht selbst wirkt schon nicht mehr, sobald die Aufgabe
-   * nicht mehr offen bei ihm liegt). Nach dem Vergeben, Weitergeben und Erledigen von Aufgaben (nur deren Mappen) und
+   * nicht mehr offen bei ihm liegt). Aufgaben für eine Rolle (#2244): ein Fall je Rolle, solange mindestens ein aktives
+   * Mitglied die Mappe nicht lesen darf. Nach dem Vergeben, Weitergeben und Erledigen von Aufgaben (nur deren Mappen) und
    * regelmäßig für alle (Rechte geändert, Erwähnungen, Fristen …). Mehrere Server: Anlegen und Beenden sind eindeutig.
    */
   async faelleAbgleichen(f: { mappeIds?: string[] } = {}): Promise<{ neu: number; beendet: number }> {
     if (!this.konten?.benutzer || (f.mappeIds && !f.mappeIds.length)) return { neu: 0, beendet: 0 };
     const menschen = new Map((await this.konten.benutzer()).map((b) => [b.id, b] as const));
     const offen = (await this.repo.offeneAufgaben(f.mappeIds ? { mappeIds: f.mappeIds } : {})).filter(
-      (a) => a.empfaengerId && menschen.has(a.empfaengerId),
+      (a) => a.rolle || (a.empfaengerId && menschen.has(a.empfaengerId)),
     );
     const jeEmpfaenger = new Map<string, Aufgabe[]>();
-    for (const a of offen) jeEmpfaenger.set(a.empfaengerId!, [...(jeEmpfaenger.get(a.empfaengerId!) ?? []), a]);
+    for (const a of offen)
+      for (const wer of a.rolle ? (await this.teile.rollen.mitglieder(a.rolle)).filter((x) => menschen.has(x)) : [a.empfaengerId!])
+        jeEmpfaenger.set(wer, [...(jeEmpfaenger.get(wer) ?? []), a]);
     const ohne = new Set<string>();
     for (const [id, liste] of jeEmpfaenger) {
       const ok = await this.regulaerSichtbarFuer(id, [...new Set(liste.map((a) => a.mappeId))]);
       for (const a of liste) if (!ok.has(a.mappeId)) ohne.add(a.id);
     }
+    // Bei wem die Aufgabe liegt: Person oder – ein Fall für alle – Rolle.
+    const beiWem = (x: { empfaengerId: string | null; rolle?: string | null }) => x.rolle ?? x.empfaengerId;
     const nachId = new Map(offen.map((a) => [a.id, a] as const));
     const faelle = await this.repo.faelleOhneLeserecht({ offen: true, ...(f.mappeIds ? { mappeIds: f.mappeIds } : {}) });
     let beendet = 0;
     const bleiben = new Set<string>();
     for (const x of faelle) {
+      const wer = x.rolle ?? x.benutzerId;
       const a = nachId.get(x.aufgabeId);
       let grund: FallEnde | null = null;
       let zeit: string | null = null;
-      if (a) grund = a.empfaengerId !== x.benutzerId ? 'weitergegeben' : ohne.has(a.id) ? null : 'lesbar';
+      if (a) grund = beiWem(a) !== wer ? 'weitergegeben' : ohne.has(a.id) ? null : 'lesbar';
       else {
         const g = await this.repo.holeAufgabe(x.aufgabeId);
         if (!g || !(await this.repo.holeMappe(g.mappeId))) grund = 'geloescht';
         else if (g.erledigt) {
           grund = 'erledigt';
           zeit = g.erledigt;
-        } else if (g.empfaengerId !== x.benutzerId) grund = 'weitergegeben';
+        } else if (beiWem(g) !== wer) grund = 'weitergegeben';
         // Offen bei ihm, aber kein Mensch ohne Admin-Rechte mehr (z. B. Administrator geworden): Er darf jetzt lesen.
         else grund = 'lesbar';
       }
       if (!grund) {
-        bleiben.add(`${x.aufgabeId}|${x.benutzerId}`);
+        bleiben.add(`${x.aufgabeId}|${wer}`);
         continue;
       }
       if (!(await this.repo.beendeFall(x.id, grund, zeit))) continue;
@@ -165,20 +173,22 @@ export class OhneLeserecht {
     }
     let neu = 0;
     for (const a of offen) {
-      if (!ohne.has(a.id) || bleiben.has(`${a.id}|${a.empfaengerId}`)) continue;
+      if (!ohne.has(a.id) || bleiben.has(`${a.id}|${beiWem(a)}`)) continue;
       if (
         await this.repo.legeFallAn({
           id: randomUUID(),
           aufgabeId: a.id,
           mappeId: a.mappeId,
-          benutzerId: a.empfaengerId!,
+          benutzerId: a.empfaengerId,
+          rolle: a.rolle,
           aufgabentext: a.text,
         })
       ) {
         neu++;
-        protokoll
-          .modul('ablage')
-          .info('Aufgabe bei einer Person ohne Leserecht', { mappeId: a.mappeId, fuer: await this.name(a.empfaengerId) });
+        protokoll.modul('ablage').info('Aufgabe bei einer Person ohne Leserecht', {
+          mappeId: a.mappeId,
+          fuer: a.rolle ? await this.teile.rollen.name(a.rolle) : await this.name(a.empfaengerId),
+        });
       }
     }
     return { neu, beendet };
@@ -226,7 +236,29 @@ export class OhneLeserecht {
   async faelleUebersicht(): Promise<{ offen: FallOhneLeserecht[]; vergangen: FallOhneLeserecht[] }> {
     await this.faelleAbgleichen();
     const alle = await this.repo.faelleOhneLeserecht({ max: 500 });
-    return { offen: alle.filter((x) => !x.ende), vergangen: alle.filter((x) => x.ende) };
+    const mitRollen = await this.mitRollenangaben(alle);
+    return { offen: mitRollen.filter((x) => !x.ende), vergangen: mitRollen.filter((x) => x.ende) };
+  }
+
+  /** Fälle je Rolle (#2244): Name der Rolle, Zahl der Mitglieder und – offen – wer davon die Mappe nicht lesen darf. */
+  private async mitRollenangaben(alle: FallOhneLeserecht[]): Promise<FallOhneLeserecht[]> {
+    return Promise.all(
+      alle.map(async (x) => {
+        if (!x.rolle) return x;
+        const rolleName = await this.teile.rollen.name(x.rolle);
+        if (x.ende) return { ...x, rolleName };
+        const l = await this.leserechtRolle(x.rolle, x.mappeId);
+        return { ...x, rolleName, mitglieder: l.mitglieder, ohneRecht: await Promise.all(l.ohne.map((id) => this.name(id))) };
+      }),
+    );
+  }
+
+  /** Wie viele aktive Mitglieder der Rolle dürfen die Mappe nach den Berechtigungen lesen (#2244)? */
+  async leserechtRolle(rolle: string, mappeId: string): Promise<{ mitglieder: number; lesen: number; ohne: string[] }> {
+    const alle = await this.teile.rollen.mitglieder(rolle);
+    const ohne: string[] = [];
+    for (const id of alle) if (!(await this.regulaerSichtbarFuer(id, [mappeId])).has(mappeId)) ohne.push(id);
+    return { mitglieder: alle.length, lesen: alle.length - ohne.length, ohne };
   }
 
   /**
@@ -239,6 +271,8 @@ export class OhneLeserecht {
     if (vorher) await this.faelleAbgleichen({ mappeIds: [vorher.mappeId] });
     const f = (await this.repo.faelleOhneLeserecht({ offen: true })).find((x) => x.id === fallId);
     if (!f) throw new Fachfehler(409, t('werkbank.ohne-leserecht.fehler.weg'));
+    // Für eine Rolle gibt es kein Leserecht auf Zeit (#2244): Das löst eine Regel am Mappentyp.
+    if (!f.benutzerId) throw new Fachfehler(422, t('werkbank.ohne-leserecht.fehler.rolle'));
     if (!f.leserechtSeit) {
       if (!(await this.repo.gibLeserechtAufZeit(f.id, von))) throw new Fachfehler(409, t('werkbank.ohne-leserecht.fehler.weg'));
       // #2166: Die Person liest jetzt mehr – etwa ihr Kalender gleicht ab.
@@ -259,10 +293,10 @@ export class OhneLeserecht {
 
   /** Werkbank: alle offenen oder die zuletzt erledigten. */
   async alleAufgaben(erledigt = false) {
-    return erledigt ? this.repo.erledigteAufgaben(500) : this.repo.offeneAufgaben();
+    return this.teile.rollen.mitNamen(await (erledigt ? this.repo.erledigteAufgaben(500) : this.repo.offeneAufgaben()));
   }
 
-  aufgabenVon(mappeId: string) {
-    return this.repo.aufgabenVon(mappeId);
+  async aufgabenVon(mappeId: string) {
+    return this.teile.rollen.mitNamen(await this.repo.aufgabenVon(mappeId));
   }
 }

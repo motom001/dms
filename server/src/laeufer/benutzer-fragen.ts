@@ -81,7 +81,7 @@ export async function benutzerFrage(
     if (!parameter(u, { empfaenger: 'ich', offen: '1' }, ['empfaenger', 'offen'])) return verboten();
     const z = await o.dienst.rechtepruefung.benutzerImPaket(lauf.benutzer, paket);
     const liste = (await o.dienst.vertretung.meineAufgaben({ id: lauf.benutzer, rolle: 'mitglied' }, z)).filter(
-      (x) => x.empfaengerId === lauf.benutzer && !('verborgen' in x && x.verborgen),
+      (x) => (x.empfaengerId === lauf.benutzer || x.fuerMich) && !('verborgen' in x && x.verborgen),
     );
     const lesbar = await o.dienst.rechtepruefung.lesbare(
       z,

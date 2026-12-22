@@ -2,10 +2,10 @@
  * Filter für Werkbank → Benutzer-Aufgaben (#366): Empfänger, Art, Mappentyp, Fälligkeit, Titel und
  * „Erledigte zeigen“. Der Filter steht in der Adresse, damit sich ein Link teilen lässt.
  */
-import { AUFGABENARTEN, type Aufgabe, type Aufgabenart } from './model';
+import { AUFGABENARTEN, type Aufgabe, type Aufgabenart, ohneZiel } from './model';
 import { t } from './texte';
 
-/** Empfänger: eine Benutzer-Id, „admins“ (an Administratoren) oder „ohne-vertretung“ (abwesend, ohne Vertreter). */
+/** Empfänger: eine Benutzer- oder Rollen-Id (#2244), „admins“ (an Administratoren) oder „ohne-vertretung“ (abwesend, ohne Vertreter). */
 export type Faelligkeit = 'ueberfaellig' | 'woche' | 'spaeter' | 'ohne';
 export const FAELLIGKEITEN: Record<Faelligkeit, string> = {
   ueberfaellig: 'überfällig',
@@ -70,18 +70,19 @@ export function faelligkeit(datum: string | null | undefined, jetzt: Date): Fael
 
 export interface FilterUmfeld {
   jetzt: Date;
-  /** Wahr, wenn der Benutzer gerade abwesend ist und niemand ihn vertritt. */
-  ohneVertretung: (benutzerId: string) => boolean;
+  /** Wahr, wenn der Benutzer gerade abwesend ist und niemand ihn vertritt – oder in der Rolle gerade niemand da ist (#2244). */
+  ohneVertretung: (benutzerOderRolle: string) => boolean;
 }
 
 export function filtereAufgaben(liste: Aufgabe[], f: AufgabenFilter, u: FilterUmfeld): Aufgabe[] {
   const text = f.text?.toLocaleLowerCase('de-DE');
   return liste.filter((a) => {
+    const bei = a.rolle ?? a.empfaengerId;
     if (f.empfaenger === 'admins') {
-      if (a.empfaengerId !== null) return false;
+      if (!ohneZiel(a)) return false;
     } else if (f.empfaenger === 'ohne-vertretung') {
-      if (!a.empfaengerId || !u.ohneVertretung(a.empfaengerId)) return false;
-    } else if (f.empfaenger && a.empfaengerId !== f.empfaenger) return false;
+      if (!bei || !u.ohneVertretung(bei)) return false;
+    } else if (f.empfaenger && bei !== f.empfaenger) return false;
     if (f.art && a.art !== f.art) return false;
     if (f.typ && a.typId !== f.typ) return false;
     if (f.faellig && faelligkeit(a.datum, u.jetzt) !== f.faellig) return false;

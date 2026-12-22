@@ -25,7 +25,12 @@ interface LoeschprotokollAnschluss {
 
 /* Löschprotokoll (#470) */
 /** Grund und Auslöser einer Löschung (aus Oberfläche/Schnittstelle) und wie gelöscht wurde. */
-export type Anlass = LoeschAnlass & { ausloeser?: Ausloeser; weg?: Loeschweg };
+export type Anlass = LoeschAnlass & {
+  ausloeser?: Ausloeser;
+  weg?: Loeschweg;
+  /** Beim Löschen einer Rolle (#2244): wer ihre offenen Aufgaben und ihre neue Post bekommt – Person oder `{ rolle }`. */
+  nachfolge?: unknown;
+};
 /** Ein Eintrag ohne Zeit, Id und „wer/warum“ (kommt aus dem Kontext). */
 export type ProtokollTeil = Omit<LoeschEintrag, 'id' | 'zeit' | 'vonId' | 'von' | 'ausloeser' | 'grund' | 'grundText'>;
 export interface ProtokollMappe {

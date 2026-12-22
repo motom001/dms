@@ -316,5 +316,13 @@
   "texterkennung.weg.erkennbar": "How to recognise it",
   "texterkennung.weg.gelernt": "Learned",
   "texterkennung.weg.auswahl": "Choice list",
-  "texterkennung.weg.code": "Code on the document"
+  "texterkennung.weg.code": "Code on the document",
+  "eingangsordner.rollen": "Folders for these roles",
+  "eingangsordner.rollen.text": "Post from a role’s folder is addressed to the role. Everyone in it sees it, one person takes care of it.",
+  "eingangsordner.rollen.name": "Folder name for {rolle}",
+  "eingangsordner.ohne-rolle": "Folder “{ordner}” belongs to no role.",
+  "eingangsordner.ohne-rolle.text": "Post from it arrives without “To”. The folder must be named like a role’s folder, e.g. “rolle-buchhaltung” – rename it or change the name in the list “Folders for these roles”.",
+  "eingangsordner.umbenennen.rolle": "The role’s folder name has changed. Rename its folder in the intake folder by hand, otherwise post from it arrives without “To”.",
+  "eingangsordner.personen.ohne-rollen_one": "{anzahl} folder for users or roles is still missing.",
+  "eingangsordner.personen.ohne-rollen_other": "{anzahl} folders for users or roles are still missing."
 }

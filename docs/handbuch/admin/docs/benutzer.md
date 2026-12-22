@@ -90,7 +90,8 @@ Neben der **Systemrolle** *Mitglied*, die jeder hat, kann ein Benutzer beliebig 
 - **Rollen anlegen, umbenennen, löschen** geschieht in der Ablage in der Ansicht *Rolle* – wer das darf, regeln die [Berechtigungen](berechtigungen.md) am Mappentyp *Rolle* (ohne Regeln: jeder Benutzer). Rollennamen sind eindeutig.
 - **Zuordnen** geht nur hier in der Benutzerverwaltung (Feld *Rollen* im Bereich *Rollen und Rechte*, darunter der Hinweis, dass jeder die Systemrolle *Mitglied* ohnehin hat; gespeichert mit **Benutzer speichern**). Die Mappe einer Rolle zeigt im Register *Benutzer*, wer sie hat.
 - **Mitglied** ist eine **Systemrolle**: Sie erscheint als Rollen-Mappe, jeder Benutzer hat sie, und sie lässt sich weder umbenennen noch löschen. Die frühere Systemrolle *Administrator* ist eine gewöhnliche Rolle ohne Mitglieder – Regeln, die sie nennen, bleiben gültig; brauchst du sie nicht, lösch sie.
-- **Rolle löschen**, die Benutzer haben: erlaubt – die Zuordnung fällt weg. Verweist noch ein Feld auf die Rolle (z. B. „verantwortliche Rolle“), muss dieser Verweis zuerst weg.
+- **Rolle löschen**, die Benutzer haben: erlaubt – die Zuordnung fällt weg. Verweist noch ein Feld auf die Rolle (z. B. „verantwortliche Rolle“), muss dieser Verweis zuerst weg. Hängen offene Aufgaben oder neue Post an der Rolle, wählst du beim Löschen, an wen sie gehen ([Aufgabe für eine Rolle](aufgaben.md#aufgabe-fuer-eine-rolle)).
+- **Rolle wegnehmen:** Ihre Aufgaben sieht die Person danach nicht mehr. Hat sie welche übernommen, bleiben sie bei ihr; Ablago nennt nach dem Speichern die Zahl und bietet das Weitergeben an.
 - Rollen lassen sich nicht verschachteln.
 
 ![Eine Rolle mit ihren Benutzern](bilder/rolle.png)

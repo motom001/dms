@@ -25,7 +25,7 @@ import {
   planeLoeschung,
 } from '../../../shared/src/loeschbaum';
 import { type Ausloeser, liesAnlass, type LoeschKontext } from '../../../shared/src/loeschprotokoll';
-import { darfLoeschen, type Mappe, type Mappentyp, verweiseVon, type Werte } from '../../../shared/src/model';
+import { type Aufgabenziel, darfLoeschen, type Mappe, type Mappentyp, verweiseVon, type Werte } from '../../../shared/src/model';
 import { istTeilVerweis } from '../../../shared/src/teile';
 import { setzeZusammengesetzte } from '../../../shared/src/zusammengesetzt';
 import type { LoeschenAnschluss } from './anschluss';
@@ -50,6 +50,7 @@ interface VerknuepftTeile {
       typ: Mappentyp | undefined,
       rueck: Rueckverweis[],
     ): Promise<{ ok: true } | { ok: false; status: number; grund: string }>;
+    loeseRolle(id: string, postTyp: Mappentyp | undefined, ziel: Aufgabenziel, von: string | null): Promise<void>;
   };
   /** `Papierkorb.leere`. */
   papierkorb: {
@@ -282,6 +283,10 @@ export class MitVerknuepften {
     }
     const vorgang = weg.has(startId) ? startId : randomUUID();
     const vorher = await this.lebendInhalt(plan.loeschen.map((id) => mappen.get(id)!));
+    // Rollen (#2244): ihre Aufgaben und Post verlieren den Empfänger, bevor sie im Papierkorb liegen.
+    for (const id of plan.loeschen)
+      if (mappen.get(id)?.typId === (await this.kern.system()).rolle.id)
+        await this.teile.loeschen.loeseRolle(id, undefined, null, benutzerId);
     await this.repo.legeVorgangInPapierkorb(plan.loeschen, benutzerId, vorgang, entkoppelt);
     const kontext = await this.loeschKontext(benutzerId, { ...liesAnlass(e), ausloeser: quelle });
     await this.protokolliere(

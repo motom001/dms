@@ -68,9 +68,9 @@ Content-Type: application/json; charset=utf-8
 
 | Feld | Bedeutung |
 | --- | --- |
-| `neuePost` | [Post](https://help.ablago.app/benutzer/post/) im Stand *Neu*, deren *An* der Benutzer ist oder leer ist – nur Post, die er lesen darf |
-| `zuErledigen` | wie **Zu erledigen** in der Ablage: Mappen mit offenen Aufgaben für ihn |
-| `ueberfaellig` | eigene offene Fristen, Erinnerungen und Aufgaben mit Datum vor heute |
+| `neuePost` | [Post](https://help.ablago.app/benutzer/post/) im Stand *Neu*, deren *An* der Benutzer oder eine seiner Rollen ist oder leer ist – nur Post, die er lesen darf |
+| `zuErledigen` | wie **Zu erledigen** in der Ablage: Mappen mit offenen Aufgaben für ihn oder eine seiner Rollen |
+| `ueberfaellig` | eigene offene Fristen, Erinnerungen und Aufgaben mit Datum vor heute, auch die der eigenen Rollen |
 | `stand` | zählt um eins hoch, sobald sich eine der Zahlen gegenüber dem letzten Abruf geändert hat |
 | `geaendert` | wann Ablago diese Änderung bemerkt hat (beim Abruf) |
 
@@ -126,7 +126,7 @@ Die API-Dokumentation beschreibt alle Endpunkte mit ihren Parametern. Ein Überb
 | Wofür | Endpunkte |
 | --- | --- |
 | **Erweiterte Suche** | `GET /api/v1/mappen?sicht=suche&link=…` mit den Parametern der erweiterten Suche als ein kodierter Wert, z. B. `typ%3Drechnung%26volltext%3DBackofen` |
-| **Aufgaben** | `GET /api/v1/aufgaben` (eigene offene), `POST /api/v1/mappen/{id}/aufgaben` (vergeben), `POST /api/v1/aufgaben/{id}/erledigt` und `…/delegieren`, mehrere auf einmal mit `POST /api/v1/aufgaben/weitergeben` bzw. `…/aufgaben/erledigt`; Erinnerungen über `…/erinnerungen` |
+| **Aufgaben** | `GET /api/v1/aufgaben` (eigene offene), `POST /api/v1/mappen/{id}/aufgaben` (vergeben), `POST /api/v1/aufgaben/{id}/erledigt`, `…/delegieren` und `…/uebernehmen`, mehrere auf einmal mit `POST /api/v1/aufgaben/weitergeben` bzw. `…/aufgaben/erledigt`; Erinnerungen über `…/erinnerungen`. Statt `empfaengerId` geht beim Vergeben und Weitergeben auch `rolle` (Id einer Rolle, zur Wahl stehen die aus `GET /api/v1/aufgaben/rollen`); Aufgaben für eine Rolle tragen in der Antwort `rolle` |
 | **Notizen** | `GET`/`POST /api/v1/mappen/{id}/notizen`, `PUT`/`DELETE /api/v1/notizen/{id}` |
 | **Hinweise von Paketen** | `PUT`/`DELETE /api/v1/mappen/{id}/hinweise/{schluessel}` mit `{ "text": "…" }` – nur für Pakete mit dem Recht [Hinweise an Mappen setzen](pakete.md#recht-hinweise); gelesen werden sie mit der Mappe (`hinweise` in `GET /api/v1/mappen/{id}`, mit `paketName`) |
 | **Historie** einer Mappe | `GET /api/v1/mappen/{id}/historie` |
@@ -152,7 +152,7 @@ Die Post steht dann mit Kanal *API* und Stand *Neu* in **Neue Post**. `POST /api
 
 #### Von und An { #post-von-und-an }
 
-Die Felder der Post heißen wie bei Verträgen und Rechnungen: `von` (wer die Post geschickt hat, Text; früher `absender`) und `an` (Id eines Benutzers, für den die Post ist; früher `fuer`). Das frühere Textfeld `an` mit den Adressen einer versendeten E-Mail heißt jetzt `an_adresse`. **Übergang bis 1.0.0:** `absender` und `fuer` nimmt die Schnittstelle beim Schreiben weiter an (`POST /api/v1/post`, `POST /api/v1/post/fotos`, `PUT /api/v1/mappen/{id}`; der neue Name geht vor) und liefert sie beim Lesen einer Post zusätzlich mit demselben Wert. Das Ereignis `post.angelegt` trägt `an` und `fuer`. Links über Mappentyp und Feldwerte verstehen `absender` und `fuer` ebenfalls. Der [Zähler](#zaehler) bleibt, wie er ist.
+Die Felder der Post heißen wie bei Verträgen und Rechnungen: `von` (wer die Post geschickt hat, Text; früher `absender`) und `an` (Id des Benutzers oder der Rolle, für die die Post ist; früher `fuer`). Das frühere Textfeld `an` mit den Adressen einer versendeten E-Mail heißt jetzt `an_adresse`. **Übergang bis 1.0.0:** `absender` und `fuer` nimmt die Schnittstelle beim Schreiben weiter an (`POST /api/v1/post`, `POST /api/v1/post/fotos`, `PUT /api/v1/mappen/{id}`; der neue Name geht vor) und liefert sie beim Lesen einer Post zusätzlich mit demselben Wert. Das Ereignis `post.angelegt` trägt `an` und `fuer`. Links über Mappentyp und Feldwerte verstehen `absender` und `fuer` ebenfalls. Der [Zähler](#zaehler) bleibt, wie er ist.
 
 Gelöschte Mappen liegen im [Papierkorb](papierkorb.md): `GET /api/v1/papierkorb` (eigener), `POST /api/v1/papierkorb/<Id>/wiederherstellen`, `DELETE /api/v1/papierkorb/<Id>` und `DELETE /api/v1/papierkorb` (leeren).
 
@@ -203,6 +203,7 @@ Hier steht, was sich an der API v1 so geändert hat, dass bestehende Programme e
 
 | Seit | Änderung | Was tun? |
 | --- | --- | --- |
+| #2244 (Aufgaben für eine Rolle) | **`an` an der Post kann die Id einer Rolle sein,** und `GET /api/v1/aufgaben` liefert auch die offenen Aufgaben der eigenen [Rollen](aufgaben.md#aufgabe-fuer-eine-rolle): `empfaengerId` ist dann leer, `rolle` nennt die Rolle. Erledigt jemand eine solche Aufgabe, die schon erledigt ist, kommt **200** mit `hinweis` (wer und wann). Das Ereignis `post.angelegt` trägt bei einer Rolle `rolle`, `an` ist dann `null`. Ohne eigene Rollen als Empfänger ändert sich nichts. | Wer `an` als Benutzer auflöst oder bei Aufgaben immer einen Empfänger erwartet, prüft auf `rolle`. |
 | #1307 (Tipps und Rundgänge) | **Gesehen und ausgeblendet gehen mit „nur lesen“.** `POST /api/v1/entdecken/tipps/{schluessel}` und `POST /api/v1/entdecken/rundgaenge/{schluessel}` nehmen jetzt auch einen Schlüssel der Stufe *nur lesen*; sie setzen nur Merker der eigenen Person. *nur Zähler* bekommt weiter `403`, in einer Vertretung wird weiter nichts gemerkt. | Nichts. Eine App mit Leseschlüssel kann gesehene Tipps jetzt selbst melden, damit sie im Browser nicht wiederkommen. |
 | #1303 (Anlagen wandern mit) | **Bisherige Anlagen wandern beim Teilen mit Anlagen mit.** `POST /api/v1/dokumente/{id}/seiten` mit `anlagen` an einem Dokument in Post, das schon Anlagen hat, hängt diese in der neuen Post des ersten Teils als Anlage 1 … n an das Dokument (dieselben Dokumente, Reihenfolge und Namen bleiben); die neuen Anlagen folgen dahinter. Bisher blieben sie in der Ausgangspost am Original. Bisherige und neue zusammen höchstens 99, sonst **422**. Ohne `anlagen` (nur `teile`) ändert sich nichts. | Programme wie der Paket-Läufer, die nach dem Teilen Anlagen in der Ausgangspost erwarten, lesen sie in der neuen Post (`posten[0]`). |
 | #1067 | `openapi.json` nennt die genaue Version von Ablago in `info.version` nur mit Anmeldung oder API-Schlüssel; ohne steht dort `1`. Ein Schlüssel „nur Zähler“ bekommt dort 403. | Wer die Version braucht: `GET /api/v1/openapi.json` mit `Authorization: Bearer dms_…`. |

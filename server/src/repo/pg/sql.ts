@@ -142,7 +142,12 @@ function zaehlBedingung(sql: Sql, anzahl: Teil, vergleich: string, n: number): T
 function filterSql(sql: Sql, f: Filter): Teil {
   if (f.art === 'feld') return feldBedingung(sql, f);
   if (f.art === 'aufgabe') {
-    return sql`EXISTS (SELECT 1 FROM aufgaben auf WHERE auf.mappe_id = mappen.id AND auf.erledigt IS NULL AND auf.empfaenger_id = ${istUuid(f.benutzer) ? f.benutzer : null}::uuid)`;
+    const ich = istUuid(f.benutzer) ? f.benutzer : null;
+    const rollen = (f.rollen ?? []).filter(istUuid);
+    const wer = rollen.length
+      ? sql`(auf.empfaenger_id = ${ich}::uuid OR auf.empfaenger_rolle_id = ANY(${rollen}::uuid[]))`
+      : sql`auf.empfaenger_id = ${ich}::uuid`;
+    return sql`EXISTS (SELECT 1 FROM aufgaben auf WHERE auf.mappe_id = mappen.id AND auf.erledigt IS NULL AND ${wer})`;
   }
   if (f.art === 'id') return sql`mappen.id = ANY(${f.ids.filter(istUuid)}::uuid[])`;
   if (f.art === 'zieltyp') {
@@ -209,13 +214,16 @@ function typIn(sql: Sql, typen: string[]): Teil {
  * Mappen des Haushalts (50.000 Mappen: 16 ms, wächst mit dem Bestand). Jetzt je Zweig der Index
  * `aufgaben_offen_empfaenger_idx` (Migration 087), der zweite Zweig fällt ohne `ohneEmpfaenger` ganz weg. Die Mappe
  * wird je gefundener Mappe über ihren Schlüssel geprüft (Haushalt) – als Unterabfrage, damit PostgreSQL nicht doch alle
- * Mappen liest. Gezählt wird genau wie vorher: jede Mappe einmal.
+ * Mappen liest. Gezählt wird genau wie vorher: jede Mappe einmal. Aufgaben für Rollen (#2244) sind ein eigener Zweig über
+ * `aufgaben_offen_rolle_idx`, nur wenn die Person Rollen mit offenen Aufgaben sieht.
  */
-export function eingangSql(sql: Sql, haushaltId: string, ich: string | null, ohneEmpfaenger: boolean): Teil {
+export function eingangSql(sql: Sql, haushaltId: string, ich: string | null, ohneEmpfaenger: boolean, rollen: string[] = []): Teil {
+  const ids = rollen.filter(istUuid);
   return sql`(SELECT count(*)::int FROM (
       SELECT a.mappe_id FROM aufgaben a WHERE a.erledigt IS NULL AND a.empfaenger_id = ${ich}::uuid
       UNION
-      SELECT a.mappe_id FROM aufgaben a WHERE ${ohneEmpfaenger}::boolean AND a.erledigt IS NULL AND a.empfaenger_id IS NULL
+      SELECT a.mappe_id FROM aufgaben a WHERE ${ohneEmpfaenger}::boolean AND a.erledigt IS NULL AND a.empfaenger_id IS NULL AND a.empfaenger_rolle_id IS NULL
+      ${ids.length ? sql`UNION SELECT a.mappe_id FROM aufgaben a WHERE a.erledigt IS NULL AND a.empfaenger_rolle_id = ANY(${ids}::uuid[])` : sql``}
     ) o WHERE (SELECT m.haushalt_id FROM mappen m WHERE m.id = o.mappe_id) = ${haushaltId}::uuid)`;
 }
 

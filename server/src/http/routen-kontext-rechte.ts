@@ -27,10 +27,20 @@ export function rechteHilfen(dienst: Dienst, konten: Konten) {
       throw new Fachfehler(422, t('meldungen.routen.diesen-benutzer-gibt-es'));
   };
   /** #127: Darf der Empfänger die Mappe lesen? Sonst ein Hinweis in der Antwort. */
-  const leseHinweis = async (empfaengerId: string | null, mappeId: string) =>
-    empfaengerId && !(await dienst.rechtepruefung.kannLesen(empfaengerId, mappeId))
+  const leseHinweis = async (empfaengerId: string | null, mappeId: string, rolle?: string | null) => {
+    if (rolle) {
+      const { mitglieder, lesen } = await dienst.ohneLeserecht.leserechtRolle(rolle, mappeId);
+      if (lesen === mitglieder) return {};
+      return {
+        hinweis: lesen
+          ? t('meldungen.routen.gespeichert-nur-einige-der', { lesend: lesen, mitglieder })
+          : t('meldungen.routen.gespeichert-niemand-in-der'),
+      };
+    }
+    return empfaengerId && !(await dienst.rechtepruefung.kannLesen(empfaengerId, mappeId))
       ? { hinweis: t('meldungen.routen.gespeichert-der-empfaenger-darf') }
       : {};
+  };
   const darf = async (a: Anfrage, mappeId: string, recht: Recht) => dienst.rechtepruefung.pruefeRecht(await zg(a), mappeId, recht);
   /** „Zuletzt geöffnet“ (#334, #940): nur lesbare Mappen außerhalb des Papierkorbs, neueste oben, je mit Zeitpunkt. */
   const zuletztGeoeffnet = async (a: Anfrage, anzahl: number) => {

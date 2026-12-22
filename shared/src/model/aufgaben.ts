@@ -20,8 +20,12 @@ export type Aufgabenart = keyof typeof AUFGABENARTEN;
 export interface Aufgabe {
   id: string;
   mappeId: string;
-  /** null = Administratoren. */
+  /** null = Administratoren – oder eine Rolle, siehe `rolle`. */
   empfaengerId: string | null;
+  /** Aufgabe für eine Rolle (#2244): Id der Rollen-Mappe; `empfaengerId` ist dann null. Einer erledigt sie für alle. */
+  rolle?: string | null;
+  /** Übernommen (#2244): die Rolle, für die sie vorher war. */
+  vorherRolle?: string | null;
   art: Aufgabenart;
   text: string;
   feldKey?: string | null;
@@ -36,7 +40,19 @@ export interface Aufgabe {
   /** Für Listen: Titel und Typ der Mappe. */
   mappeTitel?: string;
   typId?: string;
+  /** Für Listen (#2244): Name der Rolle bzw. der früheren Rolle. */
+  rolleName?: string;
+  vorherRolleName?: string;
+  /** Offene Aufgabe für eine Rolle (#2244), die mich angeht: Ich kann sie übernehmen, erledigen und weitergeben. */
+  fuerMich?: boolean;
+  /** Ich sehe sie nur, weil gerade alle Mitglieder der Rolle fehlen (#2244). */
+  vertretungsweise?: boolean;
 }
+/** Wohin eine Aufgabe geht (#2244): Benutzer-Id, null = ohne Empfänger, oder eine Rolle. */
+export type Aufgabenziel = string | null | { rolle: string };
+export const zielVon = (a: Pick<Aufgabe, 'empfaengerId' | 'rolle'>): Aufgabenziel => (a.rolle ? { rolle: a.rolle } : a.empfaengerId);
+/** Ohne Empfänger: weder Benutzer noch Rolle (#2244). */
+export const ohneZiel = (a: Pick<Aufgabe, 'empfaengerId' | 'rolle'>): boolean => !a.empfaengerId && !a.rolle;
 export const AUFGABE_MAX = 2000;
 /**
  * Aufgabe bei einer Person ohne Leserecht (#798): Von wann bis wann lag die Aufgabe bei jemandem, der die Mappe nach
@@ -47,7 +63,14 @@ export interface FallOhneLeserecht {
   id: string;
   aufgabeId: string;
   mappeId: string;
-  benutzerId: string;
+  /** null bei einem Fall je Rolle (#2244). */
+  benutzerId: string | null;
+  /** Aufgabe für eine Rolle (#2244): ein Fall je Rolle, solange mindestens ein Mitglied die Mappe nicht lesen darf. */
+  rolle?: string | null;
+  /** Für Listen (#2244): Name der Rolle, Zahl ihrer aktiven Mitglieder und wer davon die Mappe nicht lesen darf. */
+  rolleName?: string;
+  mitglieder?: number;
+  ohneRecht?: string[];
   /** Text der Aufgabe beim Entstehen des Falls (die Aufgabe kann es später nicht mehr geben). */
   aufgabentext: string;
   beginn: string;

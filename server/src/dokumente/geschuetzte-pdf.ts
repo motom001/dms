@@ -93,7 +93,9 @@ export class GeschuetztePdfs {
     if (!m) return null;
     const typ = (await this.listeTypen()).find((x) => x.id === m.typId);
     if (typ?.system !== 'post') return null;
-    return alsListe(m.werte.an)[0] ?? null;
+    const an = alsListe(m.werte.an)[0];
+    // An eine Rolle (#2244): Gemerkte Passwörter gehören einer Person – dann keine.
+    return an && (await this.repo.holeMappe(an))?.typId === (await this.kern.system()).benutzer.id ? an : null;
   }
 
   /**

@@ -1,5 +1,5 @@
 import { optionText, typName } from '../../../../shared/src/beschriftung';
-import { einzigesZiel, zieleVon } from '../../../../shared/src/model';
+import { zieleVon } from '../../../../shared/src/model';
 import {
   DYNAMISCH,
   EINHEITEN,
@@ -43,16 +43,15 @@ export function FeldBedingung({
   const standardWert = (op: Operator): WertAngabe | undefined => {
     if (['leer', 'nichtLeer', 'ja', 'nein'].includes(op)) return undefined;
     if (op === 'imZeitraum') return { art: 'jahr', versatz: 0 };
-    if (op === 'zeigtAuf') return feld.art === 'person' || zielSystem(feld) === 'benutzer' ? { art: 'ich' } : { art: 'fest', wert: [] };
+    if (op === 'zeigtAuf')
+      return feld.art === 'person' || zielSysteme(feld).includes('benutzer') ? { art: 'ich' } : { art: 'fest', wert: [] };
     if (op === 'einerVon' || op === 'zeigtAufTyp') return { art: 'fest', wert: [] };
     if (datum) return { art: 'heute', versatz: 0, einheit: 'tage' };
     if (feld.art === 'zeitraum') return { art: 'fest', wert: 'P3M' };
     return { art: 'fest', wert: feld.art === 'zahl' || feld.art === 'betrag' || feld.art === 'prozent' ? 0 : '' };
   };
-  const zielSystem = (f: Bedingungsfeld) => {
-    const z = f.feld ? einzigesZiel(f.feld) : undefined;
-    return z ? (d.typ(z)?.system ?? null) : null;
-  };
+  // Mehrere Zieltypen (#1036), z. B. „An“ an der Post (#2244): Benutzer und Rollen.
+  const zielSysteme = (f: Bedingungsfeld) => (f.feld ? zieleVon(f.feld) : []).map((z) => d.typ(z)?.system ?? null);
   const wechsleOp = (op: Operator) => {
     const n: Extract<Bedingung, { art: 'feld' }> = { art: 'feld', feld: b.feld, op };
     const w = standardWert(op);
@@ -85,7 +84,14 @@ export function FeldBedingung({
       {!ohneWert && b.op === 'imZeitraum' && <Zeitraum w={b.wert} setze={(w) => setze({ ...b, wert: w })} />}
       {!ohneWert && b.op === 'einerVon' && <Auswahl feld={feld} w={b.wert} setze={(w) => setze({ ...b, wert: w })} />}
       {!ohneWert && b.op === 'zeigtAuf' && (
-        <Verweisziel feld={feld} w={b.wert} setze={(w) => setze({ ...b, wert: w })} titel={titel} merke={merke} system={zielSystem(feld)} />
+        <Verweisziel
+          feld={feld}
+          w={b.wert}
+          setze={(w) => setze({ ...b, wert: w })}
+          titel={titel}
+          merke={merke}
+          systeme={zielSysteme(feld)}
+        />
       )}
       {!ohneWert && b.op === 'zeigtAufTyp' && <ZieltypWahl feld={feld} w={b.wert} setze={(w) => setze({ ...b, wert: w })} />}
       {!ohneWert && !['imZeitraum', 'einerVon', 'zeigtAuf', 'zeigtAufTyp'].includes(b.op) && (
@@ -274,14 +280,14 @@ function Verweisziel({
   setze,
   titel,
   merke,
-  system,
+  systeme,
 }: {
   feld: Bedingungsfeld;
   w?: WertAngabe;
   setze: (w: WertAngabe) => void;
   titel: Record<string, string>;
   merke: (id: string, text: string) => void;
-  system: string | null;
+  systeme: Array<string | null>;
 }) {
   const d = useDaten();
   const person = feld.art === 'person';
@@ -300,8 +306,8 @@ function Verweisziel({
           value={art}
           onChange={(x) => setze(x.target.value === 'fest' ? { art: 'fest', wert: [] } : { art: x.target.value as 'ich' | 'meineRollen' })}>
           <option value="fest">{person ? t('werkbank.sichten.bestimmter-benutzer') : t('werkbank.sichten.bestimmte-mappe')}</option>
-          {(person || system === 'benutzer') && <option value="ich">{DYNAMISCH.ich}</option>}
-          {!person && system === 'rolle' && <option value="meineRollen">{DYNAMISCH.meineRollen}</option>}
+          {(person || systeme.includes('benutzer')) && <option value="ich">{DYNAMISCH.ich}</option>}
+          {!person && systeme.includes('rolle') && <option value="meineRollen">{DYNAMISCH.meineRollen}</option>}
         </select>
       </Feld>
       {art === 'fest' && zielTypen.length > 0 && (

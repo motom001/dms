@@ -17,6 +17,7 @@ import type { NeueDatei } from '../Dokumente';
 import { merkeAufloesung } from '../Post';
 import { naechstePost } from './hilfen';
 import type { Kern } from './kern';
+import { Nachfolge } from './Nachfolge';
 import { uebernahmeAnwenden } from './uebernahme';
 
 type Hinweis = { art: 'warn' | 'schlecht'; text: ReactNode };
@@ -370,14 +371,29 @@ export function loeschWege(z: Kern) {
         ja: t('ablage.mappeformular.endgueltig-loeschen'),
         mitGrund: true as const,
       };
+  // Rolle mit offenen Aufgaben oder neuer Post (#2244): wer sie bekommt. Ohne Wahl gehen sie an die, die verwalten.
+  const rolle = details?.loeschbar?.rolle;
+  const nachfolge = { an: '' };
+  const frage =
+    mappe && rolle && (rolle.aufgaben || rolle.post)
+      ? {
+          ...loeschFrage,
+          text: (
+            <>
+              <p>{loeschFrage.text}</p>
+              <Nachfolge rolle={mappe.id} offen={rolle} wahl={nachfolge} />
+            </>
+          ),
+        }
+      : loeschFrage;
   async function loeschen(anlass?: LoeschAnlass) {
     if (!mappe || !anlass) return;
-    await mappenApi.mappeLoeschen(mappe.id, anlass);
+    await mappenApi.mappeLoeschen(mappe.id, anlass, nachfolge.an || undefined);
     loeseWache();
     await z.d.neuLaden();
     geheZu(`/ablage/${z.p.sicht}${z.p.anhang ?? ''}`);
   }
-  return { loeschFrage, loeschen };
+  return { loeschFrage: frage, loeschen };
 }
 
 /**

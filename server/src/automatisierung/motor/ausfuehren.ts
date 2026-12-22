@@ -234,11 +234,23 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
     }
   }
 
-  /** Empfänger einer Karte als Personen-Ids. */
+  /** Empfänger einer Karte als Personen-Ids; Rollen zählen mit ihren aktiven Mitgliedern. */
   private personen(anlass: Anlass, mappe: Mappe | null) {
+    const { automatisierungshilfen, aufgabenRollen } = this.d.dienst;
+    const empfaenger = this.empfaenger(anlass, mappe);
     return async (e: Empfaenger): Promise<string[]> => {
-      if (e.art === 'person') return [e.id];
-      if (e.art === 'rolle') return this.d.dienst.automatisierungshilfen.mitgliederDerRolle(e.id);
+      const alle: string[] = [];
+      for (const id of await empfaenger(e))
+        if (e.art !== 'person' && (await aufgabenRollen.istRolle(id))) alle.push(...(await automatisierungshilfen.mitgliederDerRolle(id)));
+        else alle.push(id);
+      return [...new Set(alle)];
+    };
+  }
+
+  /** Empfänger einer Karte, wie sie dort stehen: Personen und Rollen (ein Feld wie „An“ kann beide nennen, #2245). */
+  private empfaenger(anlass: Anlass, mappe: Mappe | null) {
+    return async (e: Empfaenger): Promise<string[]> => {
+      if (e.art === 'person' || e.art === 'rolle') return [e.id];
       const ersteller = mappe?.erstelltVon && istUuid(mappe.erstelltVon) ? [mappe.erstelltVon] : [];
       if (e.art === 'ersteller') return ersteller;
       // Person aus dem Ereignis (#678/#712), z. B. der Vertreter bei „Abwesenheit gesetzt“.
@@ -272,6 +284,7 @@ export abstract class AutomatisierungAusfuehren extends AutomatisierungFuellen {
       ereignisId: o.test ? l.id : anlass.id,
       trocken: o.trocken,
       personen,
+      empfaenger: this.empfaenger(anlass, mappe),
       person: anlass.ausloeser?.art === 'benutzer' && istUuid(anlass.ausloeser.id) ? anlass.ausloeser.id : null,
       fuelle: (text) => this.fuelle(text, { a, mappe, typ, z, daten: anlass.daten, art: anlass.art }),
       fuelleFuer: async (text, an) => {

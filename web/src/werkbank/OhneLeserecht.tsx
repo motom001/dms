@@ -42,10 +42,28 @@ function Spruenge({ f }: { f: FallOhneLeserecht }) {
       <KnopfLink to={`/ablage/${f.typId}/${f.mappeId}`} groesse="klein">
         {t('werkbank.ohne-leserecht.zur-mappe')}
       </KnopfLink>
-      <KnopfLink to={`/werkbank/typen/${f.typId}?testkonto=${f.benutzerId}&testmappe=${f.mappeId}#testlauf`} groesse="klein">
-        {t('werkbank.ohne-leserecht.zu-rechten')}
-      </KnopfLink>
+      {f.benutzerId && (
+        <KnopfLink to={`/werkbank/typen/${f.typId}?testkonto=${f.benutzerId}&testmappe=${f.mappeId}#testlauf`} groesse="klein">
+          {t('werkbank.ohne-leserecht.zu-rechten')}
+        </KnopfLink>
+      )}
     </span>
+  );
+}
+
+/** Um wen es geht: eine Person oder eine Rolle (#2244) – dann auch, wer darin die Mappe nicht lesen darf. */
+function Wer({ f }: { f: FallOhneLeserecht }) {
+  if (!f.rolle) return <Person id={f.benutzerId} />;
+  if (!f.ohneRecht?.length) return <>{t('werkbank.ohne-leserecht.rolle', { rolle: f.rolleName ?? '' })}</>;
+  return (
+    <>
+      {t('werkbank.ohne-leserecht.rolle-offen', {
+        rolle: f.rolleName ?? '',
+        lesend: (f.mitglieder ?? 0) - f.ohneRecht.length,
+        mitglieder: f.mitglieder ?? 0,
+        namen: f.ohneRecht.join(', '),
+      })}
+    </>
   );
 }
 
@@ -54,7 +72,7 @@ export function OhneLeserechtPanel({ nachher }: { nachher?: () => Promise<void> 
   const z = useOhneLeserecht(true);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [sendet, setSendet] = useState<string>();
-  const name = (id: string) => d.person(id);
+  const name = (id: string | null) => d.person(id);
   const mappe = (f: FallOhneLeserecht) => (f.typId ? titelOder(f.mappeTitel) : t('werkbank.ohne-leserecht.mappe-weg'));
 
   async function geben(f: FallOhneLeserecht) {
@@ -112,7 +130,7 @@ export function OhneLeserechtPanel({ nachher }: { nachher?: () => Promise<void> 
                 {s.offen.map((f) => (
                   <li key={f.id} className="stapel">
                     <span className="titel">
-                      <Person id={f.benutzerId} /> · {mappe(f)}
+                      <Wer f={f} /> · {mappe(f)}
                     </span>
                     <span className="unter">{t('werkbank.ohne-leserecht.aufgabe', { text: f.aufgabentext })}</span>
                     <span className="unter leise klein">
@@ -129,7 +147,7 @@ export function OhneLeserechtPanel({ nachher }: { nachher?: () => Promise<void> 
                       )}
                     </span>
                     <span className="knoepfe">
-                      {!f.leserechtSeit && f.typId && (
+                      {!f.rolle && !f.leserechtSeit && f.typId && (
                         <Knopf art="haupt" groesse="klein" laeuft={sendet === f.id} onClick={() => geben(f)}>
                           {t('werkbank.ohne-leserecht.geben')}
                         </Knopf>
@@ -171,7 +189,7 @@ export function OhneLeserechtPanel({ nachher }: { nachher?: () => Promise<void> 
                           <span className="leise">{t.frei(`werkbank.ohne-leserecht.ende.${f.endeGrund ?? 'erledigt'}`)}</span>
                         </td>
                         <td>
-                          <Person id={f.benutzerId} />
+                          <Wer f={f} />
                         </td>
                         <td>
                           {mappe(f)}

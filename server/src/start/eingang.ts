@@ -106,6 +106,7 @@ export async function richteEingangEin(bisher: Bisher) {
     dienst,
     einstellungen: pgEinstellungen(sql, cfg.haushalt),
     benutzer: () => konten.listeBenutzer(),
+    rollen: () => dienst.postSystemmappen.rollenMitKennung(),
     pause: () => (wartung.aktiv ? 'Wartungsmodus' : wiederherstellung.laeuft() ? t('meldungen.index.wiederherstellung-laeuft') : null),
     sperre: () => eingangSperre.halte(),
   });

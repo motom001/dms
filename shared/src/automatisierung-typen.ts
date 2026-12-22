@@ -128,7 +128,8 @@ export type WennKarte =
 /** Wer gemeint ist: eine Person, alle aktiven Mitglieder einer Rolle, die Person(en) in einem Feld der Mappe oder wer die Mappe angelegt hat (#724). */
 export type Empfaenger =
   | { art: 'person'; id: string }
-  | { art: 'rolle'; id: string }
+  /** einer (#2245): **eine** Aufgabe für die Rolle, einer erledigt sie für alle; sonst bekommt jedes Mitglied eine eigene. */
+  | { art: 'rolle'; id: string; einer?: true }
   /** sonst: ist das Feld leer, geht es an den Ersteller der Mappe (#712, wie die Erinnerung am Feld). */
   | { art: 'feld'; feld: string; sonst?: 'ersteller' }
   | { art: 'ersteller' }

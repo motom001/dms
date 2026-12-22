@@ -26,7 +26,7 @@ In the list, each folder shows what needs to be done. In the folder itself, at t
 | **Deadline** | A date in a folder is approaching, e.g. "Notice by 30.09.2027" – when and for whom is set by an automation. Next to it, it says how many days are left. | Click **Done**. If the date changes or is cleared, it completes itself. If the date repeats (e.g. yearly), Ablago suggests the next one: **Set date to …**. |
 | **Reminder** | You or someone else has set a reminder for this folder via **Folder ▾ → Remind**, and the day has come. | Click **Done**. |
 | **Stand-in** | Someone has entered you as their [Stand-in](profil.md#abwesenheit) for their absence. The task is on their user folder and names the period. | **Done** means "noted". If the absence changes or ends, it completes itself. |
-| **Post for you** | Your name is under **To** on new [post](post.md). | Assign the post, complete it or pass it on. Then it completes itself. |
+| **Post for you** | Under **To** on new [post](post.md) is your name or a [role](#aufgabe-fuer-eine-rolle) you have. | Assign the post, complete it or pass it on. Then it completes itself. |
 | **Access request** | A person has downloaded their access copy under Art. 15 GDPR (a copy of all data stored about them) via the retrieval link – or the link was blocked after too many wrong retrieval codes. You get this if you created the access copy or the person's folder is one of your [favourites](ablage.md#favoriten). | **Done** means "noted". Until then, no second message comes for the same link. |
 
 With "Doesn't fit", Ablago doesn't delete or change anything by itself; the affected fields are marked in the folder, and the check happens on the next save.
@@ -45,11 +45,25 @@ To the right of a folder's title, next to the star, is the menu **Folder ▾**; 
 
 ![Assign task](bilder/aufgabe-vergeben.png)
 
-The task reaches the recipient straight away. Tasks always go to a user, not to a role – so it is clear who takes care of it. If the recipient may not read the folder under the [permissions](mappen.md#was-du-sehen-und-andern-darfst), Ablago asks first: "Jonas may not see this folder. The task reaches Jonas, but the folder doesn't. The admin will be informed." With **Assign anyway** it goes out, with **Cancel** it doesn't. You can't give permissions here – whoever administers Ablago does that.
+The task reaches the recipient straight away. It goes to a person or, if you have roles of your own with members, to a [role](#aufgabe-fuer-eine-rolle). If the recipient may not read the folder under the [permissions](mappen.md#was-du-sehen-und-andern-darfst), Ablago asks first: "Jonas may not see this folder. The task reaches Jonas, but the folder doesn't. The admin will be informed." With **Assign anyway** it goes out, with **Cancel** it doesn't. You can't give permissions here – whoever administers Ablago does that.
 
 <span id="nicht-sichtbar"></span>
 ??? info "Task on a folder you may not see"
     If you see a **Folder you can't see** under "To do", you have a task on a folder you may not read. If someone gave it to you by hand, its text is shown. If it was created automatically, you only see "Task on a folder you may not see – ask Lena" and the due date – the same in the Daily summary. For a deadline the date is left out too, as it comes from the folder. When you open it, you can complete the task or pass it on to someone who may see the folder. If whoever administers Ablago gives you read permission for the duration of the task, you can read the folder until the task is done or passed on.
+
+## Task for a role { #aufgabe-fuer-eine-rolle }
+
+In an office it often doesn't matter **who** does something as long as someone does. Then you assign the task to a [role](benutzer-und-rollen.md) such as "Accounting": in the selection, the roles are listed below the people. Everyone with this role sees the task under "To do", with the name of the role in front.
+
+![Task for a role with Take over, Done and Pass on](bilder/aufgabe-rolle.png)
+
+- **Done** completes it **for everyone**. If someone was faster, Ablago says who it was and when.
+- **Take over** means "I'll take care of it": the task is then yours and disappears for the others. On the folder, everyone who may read it sees who is taking care of it. If you can't manage after all, you give it back to the role with **Pass on**.
+- **Pass on** hands it over for everyone, to a person or to another role.
+
+If someone in the role is absent, the others still see the task; nobody needs a stand-in. Only when **everyone** is absent do their stand-ins see it too, marked as "standing in". If you are given the role, you also see its open tasks; if you no longer have it, they disappear for you. What you have taken over stays yours.
+
+[Remind](#erinnern) only works for people.
 
 ## Remind { #erinnern }
 
@@ -108,7 +122,7 @@ With **Favourites only** you only see the dates of your [favourites](ablage.md#f
 
 ## Pass on {#weitergeben}
 
-If a task suits someone else better, click **Pass on** in the notice, choose the user and confirm with **Pass on** (**Esc** cancels). The folder then appears under "To do" for them; the [history](zusammenarbeit.md#historie) records who passed it to whom and when.
+If a task suits someone else better, click **Pass on** in the notice, choose the person or [role](#aufgabe-fuer-eine-rolle) and confirm with **Pass on** (**Esc** cancels). The folder then appears under "To do" there; the [history](zusammenarbeit.md#historie) records who passed it to whom and when.
 
 <span id="mehrere-weitergeben"></span>Before your holiday, you pass on several tasks at once: in the list **To do**, **Pass on several tasks …** leads to all your open tasks – with a filter and selection, e.g. three to Lena, four to Jonas and the rest to your stand-in.
 
@@ -118,4 +132,4 @@ If someone has entered an [absence](profil.md#abwesenheit), it is shown in the s
 
 ## Daily summary {#tagliche-zusammenfassung}
 
-If you have open tasks, Ablago sends you the **Daily summary**: an email with the list and links to the folders – no email for every single task. The usual time is **on working days at 7 am**; you set the time and weekdays in your [profile under Notifications](profil.md#benachrichtigungen), where you can also unsubscribe. The email contains the titles of your folders and links to them and goes via the mail server whoever administers your Ablago has set up – the documents themselves are not included.
+If you have open tasks, Ablago sends you the **Daily summary**: an email with the list and links to the folders – no email for every single task. The usual time is **on working days at 7 am**; you set the time and weekdays in your [profile under Notifications](profil.md#benachrichtigungen), where you can also unsubscribe. The email contains the titles of your folders and links to them and goes via the mail server whoever administers your Ablago has set up – the documents themselves are not included. Tasks for a [role](#aufgabe-fuer-eine-rolle) are in a section of their own, e.g. "For Accounting"; whoever is absent that day doesn't get them.

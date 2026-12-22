@@ -4,6 +4,7 @@ import { variablenHinweis } from '../../../../shared/src/umgebungsvariablen';
 import { TEXTERKENNUNG_PAKET } from '../../../../shared/src/volltext';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { sicherungsHinweise } from '../Sicherung';
+import { OrdnerOhneInhaber, OrdnerUmbenennen } from '../Eingangsordner';
 import { exportHinweise } from '../Vollexport';
 import { bytes, datum, zahl } from './hilfen';
 import { empfohlenePakete, umstiegTexterkennung } from './empfohlen';
@@ -46,11 +47,7 @@ export function eingangsordner(u: WerkbankUebersicht, h: Hinweis[]) {
       h.push({
         schluessel: `eingangsordner.ohne-person:${o}`,
         art: 'warn',
-        text: (
-          <>
-            <strong>{t('werkbank.eingangsordner.ohne-person', { ordner: o })}</strong> {t('werkbank.eingangsordner.ohne-person.text')}
-          </>
-        ),
+        text: <OrdnerOhneInhaber ordner={o} />,
         ziel: '/werkbank/eingangsordner#personen',
         knopf: t('werkbank.uebersicht.eingangsordner.zum-ordner'),
       });
@@ -58,12 +55,7 @@ export function eingangsordner(u: WerkbankUebersicht, h: Hinweis[]) {
       h.push({
         schluessel: `eingangsordner.umbenennen:${x.neu}`,
         art: 'warn',
-        text: (
-          <>
-            <strong>{t('werkbank.eingangsordner.umbenennen', { alt: x.alt, neu: x.neu })}</strong>{' '}
-            {t('werkbank.eingangsordner.umbenennen.text')}
-          </>
-        ),
+        text: <OrdnerUmbenennen {...x} />,
         ziel: '/werkbank/eingangsordner#personen',
         knopf: t('werkbank.uebersicht.eingangsordner.zum-ordner'),
       });

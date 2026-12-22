@@ -8,6 +8,7 @@ import {
   MappenAblaeufe,
   type AblaufPlatzhalter,
   AufgabenDienst,
+  AufgabenRollen,
   Fristen,
   OhneEmpfaenger,
   OhneLeserecht,
@@ -115,6 +116,7 @@ export abstract class DienstBauteile {
   abstract readonly mappentypen: MappentypenDienst;
   abstract readonly nummernkreise: Nummernkreise;
   abstract readonly ohneEmpfaenger: OhneEmpfaenger;
+  abstract readonly aufgabenRollen: AufgabenRollen;
   abstract readonly ohneLeserecht: OhneLeserecht;
   abstract readonly paketVolltext: PaketVolltext;
   abstract readonly passung: Passung;
@@ -244,6 +246,8 @@ export abstract class DienstBauteile {
       {
         gueltigkeit: () => this.gueltigkeit(),
         siehtOhneEmpfaenger: (ich) => this.ohneEmpfaenger.siehtOhneEmpfaenger(ich),
+        rollenMitAufgaben: async (ich, ohne) => (await this.aufgabenRollen.sicht(ich, ohne)).rollen,
+        mitRollen: (ich, ohne, liste) => this.aufgabenRollen.fuerAnzeige(ich, ohne, liste),
         ohneLeserechtText: (liste, lesbar, ich) => this.ohneLeserecht.ohneLeserechtText(liste, lesbar, ich),
         termine: (z, q) => this.fristen.termine(z, q),
       },
@@ -341,6 +345,8 @@ export abstract class DienstBauteile {
         verschluessele: (k) => this.verschluessele(k),
         neueAufgabe: (a, typ) => this.ereignisseDienst.neueAufgabe(a, typ),
         leiteUm: (a) => this.vertretung.leiteUm(a),
+        istRolle: (id) => this.aufgabenRollen.istRolle(id),
+        mitglieder: (id) => this.aufgabenRollen.mitglieder(id),
         eigeneAufgabe: (id, ich) => this.vertretung.eigeneAufgabe(id, ich),
         erledigeNachAnlass: (id, passt, grund) => this.aufgaben.erledigeNachAnlass(id, passt, grund),
         konten: () => this.konten,
@@ -417,6 +423,7 @@ export abstract class DienstBauteile {
       ohneLeserecht: a.ohneLeserecht,
       fristen: a.fristen,
       ohneEmpfaenger: a.ohneEmpfaenger,
+      aufgabenRollen: a.rollen,
       ablaeufe: a.ablaeufe,
       loeschen: l.loeschen,
       papierkorb: l.papierkorb,
@@ -470,6 +477,7 @@ export abstract class DienstBauteile {
       ablaufPlatzhalter: () => this.ablaufPlatzhalter,
       favoritenRegeln: () => this.favoritenRegeln?.(),
     };
+    teile.rollen = new AufgabenRollen(this.kern, teile);
     teile.aufgaben = new AufgabenDienst(this.kern, teile, anschluss);
     teile.vertretung = new AufgabenVertretung(this.kern, teile, anschluss);
     teile.ohneLeserecht = new OhneLeserecht(this.kern, teile, anschluss);
@@ -494,6 +502,11 @@ export abstract class DienstBauteile {
     const anschluss = {
       ereignis: (...a: Parameters<Kern['ereignis']>) => this.kern.ereignis(...a),
       aktualisiereTitel: (ids: string[]) => this.mappenTitel.aktualisiereTitel(ids),
+      rollen: {
+        pruefeNachfolge: (id: string, an: unknown) => this.vertretung.pruefeNachfolge(id, an),
+        offeneDerRolle: (id: string) => this.vertretung.offeneDerRolle(id),
+        rolleAufloesen: (...a: Parameters<AufgabenVertretung['rolleAufloesen']>) => this.vertretung.rolleAufloesen(...a),
+      },
       konten: () => this.konten,
     };
     teile.loeschen = new LoeschenDienst(this.kern, teile, anschluss);

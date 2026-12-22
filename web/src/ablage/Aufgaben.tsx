@@ -6,7 +6,7 @@ import type { VorlageZumAnwenden } from '../../../shared/src/ablaufvorlagen';
 import { AblaufFormular, ErinnerungFormular, NeueAufgabe } from './aufgaben/formulare';
 import type { Probe } from './aufgaben/gemeinsam';
 
-export { BenutzerWahl } from './aufgaben/gemeinsam';
+export { BenutzerWahl, zielName } from './aufgaben/gemeinsam';
 export { AufgabenHinweis } from './aufgaben/Hinweis';
 export { Geplant } from './aufgaben/Geplant';
 export { AblaufFormular, ErinnerungFormular, NeueAufgabe };

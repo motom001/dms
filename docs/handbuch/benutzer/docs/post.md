@@ -114,7 +114,7 @@ Unter der Ansicht **Post** findest du alle Post, auch die zugeordnete und erledi
 | **Kanal** | wie sie in Ablago kam: *Hochgeladen*, *E-Mail*, *Scan*, *Ordner*, *Import*, *API*, *WebDAV* |
 | **Richtung** | *Eingehend* oder *Ausgehend* |
 | **Datum, Von, Nachricht** | soweit bekannt; **Von** ist, wer die Post geschickt hat |
-| **An** | für wen im Haushalt die Post ist – eine Person, die sich darum kümmert |
+| **An** | für wen die Post ist – eine Person, die sich darum kümmert, oder eine [Rolle](eingang.md#aufgabe-fuer-eine-rolle) |
 | **An (Adresse)** | nur bei versendeten E-Mails: an welche Adressen sie ging |
 | **Zugeordnet zu** | die Mappen, zu denen die Post gehört |
 
@@ -124,7 +124,11 @@ Kanal und *Zugeordnet zu* setzt Ablago selbst. Alles andere kannst du ändern wi
 
 ## An jemanden { #fur-jemanden }
 
-Trägst du bei **An** einen Benutzer ein, steht die Post bei ihm unter [Zu erledigen](eingang.md) mit der Aufgabe **Post für dich – bitte zuordnen**. Wird sie zugeordnet, erledigt oder an jemand anderen gegeben, erledigt sich die Aufgabe von selbst. Ist der Benutzer abwesend, bekommt sie sein Vertreter. Die Aufgabe legt die Automatisierung *Post für dich* an (Paket Benachrichtigungen); ist sie bei euch aus, steht neue Post nur unter **Neue Post**, nicht unter „Zu erledigen“ – frag dann, wer Ablago verwaltet.
+Trägst du bei **An** einen Benutzer ein, steht die Post bei ihm unter [Zu erledigen](eingang.md) mit der Aufgabe **Post für dich – bitte zuordnen**. Wird sie zugeordnet, erledigt oder an jemand anderen gegeben, erledigt sich die Aufgabe von selbst. Ist der Benutzer abwesend, bekommt sie sein Vertreter.
+
+Gibt es bei euch eigene Rollen mit Mitgliedern, kannst du bei **An** auch eine **Rolle** wählen, z. B. „Buchhaltung“. Dann sehen alle mit dieser Rolle die Post unter „Zu erledigen“, und einer kümmert sich für alle ([Aufgabe für eine Rolle](eingang.md#aufgabe-fuer-eine-rolle)).
+
+Die Aufgabe legt die Automatisierung *Post für dich* an (Paket Benachrichtigungen); ist sie bei euch aus, steht neue Post nur unter **Neue Post**, nicht unter „Zu erledigen“ – frag dann, wer Ablago verwaltet.
 
 ## Dokument übernehmen { #zuordnen }
 

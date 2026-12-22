@@ -46,7 +46,7 @@ export function speicherSeite(sp: SpeicherKontext) {
     const ohneLesen = [...mappen.values()]
       .filter((m) => !o.typId || m.typId === o.typId)
       .filter((m) => !o.klauseln || inSicht(m, o.klauseln, zaehl))
-      .filter((m) => !o.eingang || offenFuer(m, o.eingang.benutzerId, o.eingang.admin))
+      .filter((m) => !o.eingang || offenFuer(m, o.eingang.benutzerId, o.eingang.admin, o.eingang.rollen))
       .filter((m) => !o.favoriten || istFavorit(m.id, o.favoriten.benutzerId));
     const alle = ohneLesen
       .filter((m) => lesbar(o.lesen ?? null, m, zaehl))
@@ -155,9 +155,9 @@ export function speicherZaehler(sp: SpeicherKontext) {
       }
       return { typen, sichten };
     },
-    async zaehlePersoenlich(benutzerId, ohneEmpfaenger, lesen, liste = []) {
+    async zaehlePersoenlich(benutzerId, ohneEmpfaenger, lesen, liste = [], rollen = []) {
       let eingang = 0;
-      for (const m of mappen.values()) if (offenFuer(m, benutzerId, ohneEmpfaenger)) eingang++;
+      for (const m of mappen.values()) if (offenFuer(m, benutzerId, ohneEmpfaenger, rollen)) eingang++;
       return {
         eingang,
         favoriten: [...(favoriten.get(benutzerId) ?? [])].filter((id) => mappen.has(id) && lesbar(lesen ?? null, mappen.get(id)!, zaehl))

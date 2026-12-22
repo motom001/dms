@@ -16,7 +16,7 @@ export const SCHEMAS_POST: Record<string, Schema> = {
       an: {
         ...uuid,
         description:
-          'Id eines Benutzers („An“, #1042): Mit der Automatisierung „Post für dich“ (Paket Benachrichtigungen, #1001) bekommt er eine Aufgabe unter „Zu erledigen“, solange die Post neu ist.',
+          'Id eines Benutzers oder einer eigenen Rolle („An“, #1042, #2244; für eine Rolle eine Aufgabe für alle Mitglieder): Mit der Automatisierung „Post für dich“ (Paket Benachrichtigungen, #1001) bekommt er eine Aufgabe unter „Zu erledigen“, solange die Post neu ist.',
       },
       absender: { type: 'string', deprecated: true, description: 'Alter Name für von (bis 1.0.0, #1042); gilt nur ohne von' },
       fuer: { ...uuid, deprecated: true, description: 'Alter Name für an (bis 1.0.0, #1042); gilt nur ohne an' },

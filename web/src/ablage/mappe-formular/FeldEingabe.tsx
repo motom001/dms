@@ -2,6 +2,7 @@ import { useContext, type ReactNode } from 'react';
 import { feldHilfe, feldLabel } from '../../../../shared/src/beschriftung';
 import { formatiere, mehrereZiele, type Feld as FeldDef } from '../../../../shared/src/model';
 import { Etikett, type FeldProps, NurLesenFeld } from '../../bausteine';
+import { zieltypen } from '../zieltypen';
 import { useDaten } from '../../daten';
 import { Link } from '../../ort';
 import { Ehemalig } from '../../Person';
@@ -66,7 +67,7 @@ export function FeldEingabe(p: FeldEingabeProps) {
       {ue.unter}
     </>
   );
-  const { ctl, breit } = eingabe(p, { rahmen, unter, id, typ: d.typ });
+  const { ctl, breit } = eingabe(p, { rahmen, unter, id, ziele: zieltypen(d, f) });
 
   // Zelle im Raster der Mappe: Breite, Sprungziel und die Brücke zum Dokument (#934) – der Rahmen selbst ist der Baustein.
   return (

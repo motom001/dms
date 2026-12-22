@@ -1,6 +1,6 @@
 import { KEINE_ABWESENHEIT, type Abwesenheit, type Benutzer } from '../../../../shared/src/model';
 import { GESAMT } from '../../../../shared/src/verwaltungsrecht';
-import { kontoApi } from '../../api/konto';
+import { kontoApi, type UebernommeneAufgaben } from '../../api/konto';
 import { t } from '../../sprache';
 import type { BenutzerBereich } from './hilfen';
 
@@ -36,13 +36,21 @@ const teilName = (teil: Teil) => t(`werkbank.benutzer.teil.${teil}`);
 /**
  * Ein Speichern für den ganzen Benutzer (#1000): nacheinander nur die geänderten Teile – Name und Rollen, das
  * Verwaltungsrecht (mit frischer Anmeldung, #819) und die Vertretung. Scheitert ein Teil, ist das Vorige gespeichert;
- * der Fehler nennt seinen Bereich, den gescheiterten Teil und was schon gespeichert ist.
+ * der Fehler nennt seinen Bereich, den gescheiterten Teil und was schon gespeichert ist. Zurück kommt, was die Person aus
+ * einer verlassenen Rolle noch bei sich hat (#2244).
  */
-export async function speichereBenutzer(b: Benutzer, e: Entwurf, darfVerwaltung: boolean): Promise<void> {
+export async function speichereBenutzer(b: Benutzer, e: Entwurf, darfVerwaltung: boolean): Promise<UebernommeneAufgaben[]> {
   const alt = entwurfVon(b);
   const schritte: Array<[BenutzerBereich, Teil, boolean, () => Promise<unknown>]> = [
     ['grunddaten', 'name', alt.name !== e.name, () => kontoApi.benutzerAendern(b.id, { name: e.name })],
-    ['rechte', 'rollen', !gleich(alt.rollen, [...e.rollen].sort()), () => kontoApi.benutzerAendern(b.id, { rollen: e.rollen })],
+    [
+      'rechte',
+      'rollen',
+      !gleich(alt.rollen, [...e.rollen].sort()),
+      async () => {
+        uebernommen = (await kontoApi.benutzerAendern(b.id, { rollen: e.rollen })).uebernommen ?? [];
+      },
+    ],
     [
       'rechte',
       'verwaltung',
@@ -52,6 +60,7 @@ export async function speichereBenutzer(b: Benutzer, e: Entwurf, darfVerwaltung:
     ['vertretung', 'vertretung', !gleich(alt.abwesenheit, e.abwesenheit), () => kontoApi.benutzerAbwesenheit(b.id, e.abwesenheit)],
   ];
   const gespeichert: Teil[] = [];
+  let uebernommen: UebernommeneAufgaben[] = [];
   for (const [ort, teil, noetig, f] of schritte) {
     if (!noetig) continue;
     try {
@@ -61,6 +70,7 @@ export async function speichereBenutzer(b: Benutzer, e: Entwurf, darfVerwaltung:
     }
     gespeichert.push(teil);
   }
+  return uebernommen;
 }
 
 /** Meldung an der Speicherleiste nach einem Fehler: was gespeichert ist, was nicht und warum. */

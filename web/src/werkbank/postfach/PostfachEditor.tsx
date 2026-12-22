@@ -123,6 +123,13 @@ export function PostfachEditor({ z, id }: { z: PostfachZustand; id: string }) {
 
 /** Grunddaten: an oder aus, Name, für wen. */
 function grunddaten(e: PostfachEingabe, setze: Setze, klappe: Klappe, d: ReturnType<typeof useDaten>) {
+  const personen = d.personen
+    .filter((p) => p.aktiv !== false)
+    .map((p) => (
+      <option key={p.id} value={p.id}>
+        {p.name}
+      </option>
+    ));
   return (
     <Bereich
       id="grunddaten"
@@ -143,13 +150,16 @@ function grunddaten(e: PostfachEingabe, setze: Setze, klappe: Klappe, d: ReturnT
         <Feld beschriftung={t('werkbank.postfaecher.fuer')} optional hinweis={t('werkbank.postfaecher.optional-steht-an-jeder')}>
           <select id="pf-fuer" value={e.fuer ?? ''} onChange={(x) => setze({ fuer: x.target.value || null })}>
             <option value="">{t('werkbank.postfaecher.niemand')}</option>
-            {d.personen
-              .filter((p) => p.aktiv !== false)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
+            {d.rollen.length ? <optgroup label={t('ablage.aufgaben.personen')}>{personen}</optgroup> : personen}
+            {d.rollen.length > 0 && (
+              <optgroup label={t('ablage.aufgaben.rollen')}>
+                {d.rollen.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </Feld>
       </div>

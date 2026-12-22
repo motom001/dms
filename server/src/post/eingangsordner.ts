@@ -10,6 +10,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { GB } from '../grundlagen/grenzen';
+import { istUuid } from '../repo';
 
 /**
  * Eingangsordner (#195): Das DMS prüft einen Ordner (im Container /eingang) regelmäßig und macht
@@ -21,6 +22,8 @@ import { GB } from '../grundlagen/grenzen';
  *  - Personenordner (#915): Ein Ordner, der genau der E-Mail-Adresse eines aktiven Benutzers entspricht
  *    (eingang/lena@example.org/), setzt „Für“ – auch für alle Unterordner darunter (Datumsordner der Scanner).
  *    Name, Vorname oder der Teil vor dem @ zählen nicht: Ein Dokument darf nie bei der falschen Person landen.
+ *  - Rollenordner (#2245): `rolle-<kennung>` setzt „An“ auf die Rolle, nach denselben Regeln. Anlegen tut Ablago sie nur für
+ *    Rollen, die in der Werkbank angehakt sind.
  *    Ordner ohne Personenbezug zählen wie der Hauptordner; die Werkbank weist auf sie hin.
  *  - Danach nach erledigt/ verschieben (bei Personenordnern nach <e-mail>/erledigt/) oder löschen; Abgelehntes nach
  *    fehler/ mit Grund.
@@ -38,6 +41,8 @@ export interface EingangEinstellung {
   doppelteUeberspringen?: boolean;
   /** Ordner je Person (#915) für neue Benutzer von selbst anlegen. */
   ordnerAutomatisch?: boolean;
+  /** Rollen mit eigenem Ordner (#2245), Ids; ohne Auswahl keine. */
+  rollen?: string[];
   /** Warnungen (#915): Dateien älter als … Tage, alle zusammen über … GB, mehr als … Dateien; 0 = keine Warnung. */
   warnTage?: number;
   warnGb?: number;
@@ -142,8 +147,10 @@ export interface EingangStand {
   /** Ordner, aus denen Post ohne „Für“ kam, weil sie zu keinem Benutzer gehören (#915). */
   ohnePerson: string[];
   umbenennen: EingangUmbenennen[];
-  /** Aktive Personen ohne eigenen Ordner (für „Ordner für alle Benutzer anlegen“). */
+  /** Aktive Personen und angehakte Rollen ohne eigenen Ordner (für „Jetzt anlegen“). */
   ohneOrdner: number;
+  /** Eigene Rollen (#2245) mit der Kennung ihres Ordners; `ordner`: gibt es ihn schon? */
+  rollen: Array<{ id: string; name: string; kennung: string; ordner: boolean }>;
 }
 
 interface Journal {
@@ -154,11 +161,19 @@ interface Journal {
   mappeId?: string;
 }
 
+interface Rolle {
+  id: string;
+  name: string;
+  kennung: string;
+}
+
 export interface EingangDeps {
   dienst: Dienst;
   einstellungen: Einstellungen;
   /** Benutzer für „Für“ aus dem Unterordner. */
   benutzer: () => Promise<Array<{ id: string; name: string; email: string; aktiv: boolean; art?: string | null }>>;
+  /** Eigene Rollen für die Ordner `rolle-<kennung>` (#2245). */
+  rollen?: () => Promise<Rolle[]>;
   /** Wartungsmodus aktiv oder Wiederherstellung läuft: ruhen. */
   pause?: () => string | null;
   /** Nur eine Instanz übernimmt (z. B. pg_try_advisory_lock). */
@@ -207,6 +222,9 @@ export function pruefeEingangEinstellung(x: unknown, alt: EingangEinstellung): E
   const doppelteUeberspringen =
     o.doppelteUeberspringen === undefined ? alt.doppelteUeberspringen === true : o.doppelteUeberspringen === true;
   const ordnerAutomatisch = o.ordnerAutomatisch === undefined ? alt.ordnerAutomatisch === true : o.ordnerAutomatisch === true;
+  if (o.rollen !== undefined && !(Array.isArray(o.rollen) && o.rollen.every(istUuid)))
+    throw new Fachfehler(422, t('meldungen.eingangsordner.rollen-ungueltig'));
+  const rollen = o.rollen === undefined ? (alt.rollen ?? []) : [...new Set(o.rollen as string[])].slice(0, 500);
   const grenze = (k: 'warnTage' | 'warnGb' | 'warnDateien', max: number, ganz: boolean) => {
     const v = o[k] === undefined ? (alt[k] ?? EINGANG_STANDARD[k]!) : Number(o[k]);
     if (!Number.isFinite(v) || v < 0 || v > max || (ganz && !Number.isInteger(v)))
@@ -219,6 +237,7 @@ export function pruefeEingangEinstellung(x: unknown, alt: EingangEinstellung): E
     nachher,
     doppelteUeberspringen,
     ordnerAutomatisch,
+    rollen,
     warnTage: grenze('warnTage', 3650, true),
     warnGb: grenze('warnGb', 100_000, false),
     warnDateien: grenze('warnDateien', 1_000_000, true),
@@ -227,7 +246,21 @@ export function pruefeEingangEinstellung(x: unknown, alt: EingangEinstellung): E
 
 /** Ordnernamen vergleichen (#915): nur die vollständige E-Mail-Adresse, ohne Unterschied der Groß-/Kleinschreibung. */
 const adresse = (s: string) => s.normalize('NFC').trim().toLowerCase();
-type Person = { id: string; email: string };
+/** Wem ein Ordner direkt unter /eingang gehört: einer Person (E-Mail-Adresse) oder einer Rolle (`rolle-<kennung>`, #2245). */
+interface Inhaber {
+  id: string;
+  ordner: string;
+  rolle: boolean;
+}
+/** Der Ordner, in dem eine Datei liegt: wem er gehört und auf welcher Ebene des Pfads. */
+interface Fund {
+  id: string;
+  rolle: boolean;
+  ebene: number;
+}
+const rollenOrdner = (kennung: string) => `rolle-${kennung}`;
+/** Für wen „Jetzt anlegen“ Ordner anlegt: alle Personen, dazu die angehakten Rollen (#2245). */
+const mitOrdner = (inhaber: Inhaber[], e: EingangEinstellung) => inhaber.filter((p) => !p.rolle || e.rollen?.includes(p.id));
 /** Taugt die Adresse als Ordnername? (kein Pfadtrenner, nicht „.“ am Anfang) */
 const ordnerName = (email: string) => !/[/\\\0]/.test(email) && !email.startsWith('.');
 
@@ -294,8 +327,15 @@ export class Eingangsordner {
   }
 
   /** Aktive Personen mit E-Mail-Adresse (keine Dienst- und Systemkonten). */
-  private async personen(): Promise<Person[]> {
-    return (await this.d.benutzer()).filter((b) => b.aktiv && !b.art && !!b.email).map((b) => ({ id: b.id, email: b.email }));
+  private async personen(): Promise<Inhaber[]> {
+    return (await this.d.benutzer())
+      .filter((b) => b.aktiv && !b.art && !!b.email)
+      .map((b) => ({ id: b.id, ordner: b.email, rolle: false }));
+  }
+  /** Personen und Rollen, deren Ordner „An“ setzt. */
+  private async inhaber(): Promise<Inhaber[]> {
+    const rollen = (await this.d.rollen?.()) ?? [];
+    return [...(await this.personen()), ...rollen.map((r) => ({ id: r.id, ordner: rollenOrdner(r.kennung), rolle: true }))];
   }
   /** Ordner direkt unter /eingang. */
   private async oberste(): Promise<string[]> {
@@ -307,10 +347,16 @@ export class Eingangsordner {
   }
 
   async stand(): Promise<EingangStand> {
-    const [e, ev, personen, oben] = await Promise.all([this.einstellung(), this.ereignisse(), this.personen(), this.oberste()]);
+    const [e, ev, inhaber, oben, rollen] = await Promise.all([
+      this.einstellung(),
+      this.ereignisse(),
+      this.inhaber(),
+      this.oberste(),
+      this.d.rollen?.() ?? [],
+    ]);
     const ueberblick = (await this.d.einstellungen.lies('eingangsordner_ueberblick')) as EingangUeberblick | null;
     const vorhanden = new Set(oben.map(adresse));
-    const emails = new Set(personen.map((p) => adresse(p.email)));
+    const namen = new Set(inhaber.map((p) => adresse(p.ordner)));
     return {
       vorhanden: this.vorhanden,
       pfad: this.pfad,
@@ -324,9 +370,10 @@ export class Eingangsordner {
       ueberblick,
       warnungen: eingangWarnungen(ueberblick, e),
       // Nur, solange der Ordner noch da ist und noch zu niemandem gehört.
-      ohnePerson: ev.ohnePerson.filter((o) => vorhanden.has(adresse(o)) && !emails.has(adresse(o))),
+      ohnePerson: ev.ohnePerson.filter((o) => vorhanden.has(adresse(o)) && !namen.has(adresse(o))),
       umbenennen: ev.umbenennen,
-      ohneOrdner: personen.filter((p) => !vorhanden.has(adresse(p.email))).length,
+      ohneOrdner: mitOrdner(inhaber, e).filter((p) => !vorhanden.has(adresse(p.ordner))).length,
+      rollen: rollen.map((r) => ({ ...r, ordner: vorhanden.has(adresse(rollenOrdner(r.kennung))) })),
     };
   }
 
@@ -392,9 +439,9 @@ export class Eingangsordner {
     try {
       // Vorgabe festhalten (#915): Ein später angelegtes erledigt/ soll „löschen“ nicht wieder umstellen.
       if (!(await this.d.einstellungen.lies('eingangsordner'))) await this.d.einstellungen.schreibe('eingangsordner', e);
-      const personen = await this.personen();
-      await this.gleicheOrdnerAb(personen, e);
-      const n = e.aktiv || sofort ? await this.uebernimmFertige(e, personen) : 0;
+      const inhaber = await this.inhaber();
+      await this.gleicheOrdnerAb(inhaber, e);
+      const n = e.aktiv || sofort ? await this.uebernimmFertige(e, inhaber) : 0;
       if (sofort || !this.ueberblickZeit || Date.now() - this.ueberblickZeit >= UEBERBLICK_MS) await this.merkeUeberblick();
       return n;
     } finally {
@@ -402,8 +449,8 @@ export class Eingangsordner {
     }
   }
 
-  private async uebernimmFertige(e: EingangEinstellung, personen: Person[]): Promise<number> {
-    await this.raeumeJournalAuf(e, personen);
+  private async uebernimmFertige(e: EingangEinstellung, inhaber: Inhaber[]): Promise<number> {
+    await this.raeumeJournalAuf(e, inhaber);
     const dateien = await this.liste();
     this.letztePruefung = new Date().toISOString();
     const fertig: Array<{ pfad: string; groesse: number }> = [];
@@ -418,7 +465,7 @@ export class Eingangsordner {
     let n = 0;
     for (const f of fertig) {
       if (this.d.pause?.()) break;
-      if (await this.uebernimm(f.pfad, f.groesse, e, personen)) n++;
+      if (await this.uebernimm(f.pfad, f.groesse, e, inhaber)) n++;
       this.gesehen.delete(f.pfad);
     }
     return n;
@@ -455,14 +502,14 @@ export class Eingangsordner {
 
   /**
    * Personenordner (#915): der nächste Ordner über der Datei, der genau der E-Mail-Adresse einer aktiven Person
-   * entspricht. `ebene`: Index im Pfad (0 = direkt unter /eingang). Kein Treffer: kein „Für“ – nie raten.
+   * entspricht, bzw. `rolle-<kennung>` einer Rolle (#2245). `ebene`: Index im Pfad (0 = direkt unter /eingang). Kein Treffer: kein „Für“ – nie raten.
    */
-  private personIn(rel: string, personen: Person[]): { id: string; ebene: number } | null {
+  private inhaberVon(rel: string, inhaber: Inhaber[]): Fund | null {
     const teile = rel.split(sep);
-    const nach = new Map(personen.map((p) => [adresse(p.email), p.id] as const));
+    const nach = new Map(inhaber.map((p) => [adresse(p.ordner), p] as const));
     for (let i = teile.length - 2; i >= 0; i--) {
-      const id = nach.get(adresse(teile[i]));
-      if (id) return { id, ebene: i };
+      const p = nach.get(adresse(teile[i]));
+      if (p) return { id: p.id, rolle: p.rolle, ebene: i };
     }
     return null;
   }
@@ -472,64 +519,64 @@ export class Eingangsordner {
    * das nicht (Zielordner gibt es schon, Fehler), steht es in der Werkbank. Mit „automatisch“ bekommen neue Personen
    * ihren Ordner. Selbst angelegt heißt: in `eingangsordner_personen` vermerkt (Benutzer-Id → Ordnername).
    */
-  private async gleicheOrdnerAb(personen: Person[], e: EingangEinstellung) {
+  private async gleicheOrdnerAb(inhaber: Inhaber[], e: EingangEinstellung) {
     const reg = { ...(((await this.d.einstellungen.lies('eingangsordner_personen')) as Record<string, string> | null) ?? {}) };
     const vorher = JSON.stringify(reg);
     const umbenennen: EingangUmbenennen[] = [];
     for (const [id, name] of Object.entries(reg)) {
-      const p = personen.find((x) => x.id === id);
+      const p = inhaber.find((x) => x.id === id);
       // Deaktiviert oder gelöscht: Der Ordner bleibt, wie er ist.
-      if (!p || adresse(p.email) === adresse(name)) continue;
+      if (!p || adresse(p.ordner) === adresse(name)) continue;
       const alt = join(this.pfad, name),
-        neu = join(this.pfad, p.email);
+        neu = join(this.pfad, p.ordner);
       // Von Hand entfernt: nicht mehr Ablagos Ordner.
       if (!existsSync(alt)) {
         delete reg[id];
         continue;
       }
-      if (!ordnerName(p.email) || existsSync(neu)) {
-        umbenennen.push({ alt: name, neu: p.email });
+      if (!ordnerName(p.ordner) || existsSync(neu)) {
+        umbenennen.push({ alt: name, neu: p.ordner });
         continue;
       }
       try {
         await rename(alt, neu);
-        reg[id] = p.email;
-        log.info('Eingangsordner: Personenordner umbenannt', { von: name, nach: p.email });
+        reg[id] = p.ordner;
+        log.info('Eingangsordner: Ordner umbenannt', { von: name, nach: p.ordner });
       } catch (x) {
-        umbenennen.push({ alt: name, neu: p.email });
-        log.warn('Eingangsordner: Personenordner nicht umbenannt', { von: name, nach: p.email, fehler: (x as Error).message });
+        umbenennen.push({ alt: name, neu: p.ordner });
+        log.warn('Eingangsordner: Ordner nicht umbenannt', { von: name, nach: p.ordner, fehler: (x as Error).message });
       }
     }
-    if (e.ordnerAutomatisch) await this.legeOrdnerAn(personen, reg, true);
+    if (e.ordnerAutomatisch) await this.legeOrdnerAn(mitOrdner(inhaber, e), reg, true);
     if (JSON.stringify(reg) !== vorher) await this.d.einstellungen.schreibe('eingangsordner_personen', reg);
     const ev = await this.ereignisse();
     if (JSON.stringify(ev.umbenennen) !== JSON.stringify(umbenennen))
       await this.d.einstellungen.schreibe('eingangsordner_ereignisse', { ...ev, umbenennen });
   }
 
-  /** Fehlende Personenordner anlegen; `nurNeue`: nur für Personen, für die Ablago noch nie einen angelegt hat. */
-  private async legeOrdnerAn(personen: Person[], reg: Record<string, string>, nurNeue: boolean): Promise<string[]> {
+  /** Fehlende Ordner anlegen; `nurNeue`: nur für Personen und Rollen, für die Ablago noch nie einen angelegt hat. */
+  private async legeOrdnerAn(inhaber: Inhaber[], reg: Record<string, string>, nurNeue: boolean): Promise<string[]> {
     const vorhanden = new Set((await this.oberste()).map(adresse));
     const angelegt: string[] = [];
-    for (const p of personen) {
-      if ((nurNeue && reg[p.id]) || vorhanden.has(adresse(p.email)) || !ordnerName(p.email)) continue;
+    for (const p of inhaber) {
+      if ((nurNeue && reg[p.id]) || vorhanden.has(adresse(p.ordner)) || !ordnerName(p.ordner)) continue;
       try {
-        await mkdir(join(this.pfad, p.email));
-        reg[p.id] = p.email;
-        angelegt.push(p.email);
+        await mkdir(join(this.pfad, p.ordner));
+        reg[p.id] = p.ordner;
+        angelegt.push(p.ordner);
       } catch (x) {
-        log.warn('Eingangsordner: Personenordner nicht angelegt', { ordner: p.email, fehler: (x as Error).message });
+        log.warn('Eingangsordner: Ordner nicht angelegt', { ordner: p.ordner, fehler: (x as Error).message });
       }
     }
-    if (angelegt.length) log.info('Eingangsordner: Ordner je Person angelegt', { ordner: angelegt });
+    if (angelegt.length) log.info('Eingangsordner: Ordner angelegt', { ordner: angelegt });
     return angelegt;
   }
 
-  /** „Ordner für alle Benutzer anlegen“ (#915): je aktive Person `eingang/<e-mail>/`, sofern es ihn noch nicht gibt. */
+  /** „Jetzt anlegen“ (#915): je aktive Person `eingang/<e-mail>/`, je angehakte Rolle `eingang/rolle-<kennung>/` (#2245), sofern es ihn noch nicht gibt. */
   async ordnerFuerAlle(von: string): Promise<{ angelegt: string[]; stand: EingangStand }> {
     if (!this.vorhanden) throw new Fachfehler(404, t('meldungen.routen.es-ist-kein-eingangsordner'));
     const reg = { ...(((await this.d.einstellungen.lies('eingangsordner_personen')) as Record<string, string> | null) ?? {}) };
-    const angelegt = await this.legeOrdnerAn(await this.personen(), reg, false);
+    const angelegt = await this.legeOrdnerAn(mitOrdner(await this.inhaber(), await this.einstellung()), reg, false);
     if (angelegt.length) await this.d.einstellungen.schreibe('eingangsordner_personen', reg);
     log.info('Eingangsordner: „Ordner für alle Benutzer anlegen“', { von, anzahl: angelegt.length });
     await this.merkeUeberblick();
@@ -627,10 +674,10 @@ export class Eingangsordner {
     }
   }
 
-  private async uebernimm(pfad: string, groesse: number, e: EingangEinstellung, personen: Person[]): Promise<boolean> {
+  private async uebernimm(pfad: string, groesse: number, e: EingangEinstellung, inhaber: Inhaber[]): Promise<boolean> {
     const rel = relative(this.pfad, pfad);
     const anzeige = `eingang/${rel.split(sep).join('/')}`;
-    const person = this.personIn(rel, personen);
+    const fund = this.inhaberVon(rel, inhaber);
     if (groesse === 0) {
       await this.ablehnen(pfad, rel, t('meldungen.eingangsordner.die-datei-ist-leer'));
       return false;
@@ -649,7 +696,7 @@ export class Eingangsordner {
     const sha256 = createHash('sha256').update(inhalt).digest('hex');
     // Doppelt (#333): auf Wunsch gar nicht erst als Post übernehmen.
     if (e.doppelteUeberspringen && (await this.d.dienst.eingangskanaele.dokumenteMitInhalt(sha256)).length) {
-      await this.nachher(pfad, rel, e, person);
+      await this.nachher(pfad, rel, e, fund);
       await this.merke('uebernommen', {
         datei: anzeige,
         zeit: new Date().toISOString(),
@@ -664,7 +711,7 @@ export class Eingangsordner {
     try {
       const gleich = await this.d.dienst.eingangskanaele.dokumenteMitInhalt(sha256);
       const post = await this.d.dienst.post.legePostAn(
-        { betreff: basename(rel, extname(rel)).slice(0, 250), ...(person ? { an: person.id } : {}) },
+        { betreff: basename(rel, extname(rel)).slice(0, 250), ...(fund ? { an: fund.id } : {}) },
         { id: null, name: SYSTEMNAME },
         undefined,
         POST_KANAL.ordner,
@@ -687,7 +734,7 @@ export class Eingangsordner {
           name: basename(rel),
           typ: MIME[extname(rel).toLowerCase()],
           herkunft: 'ordner',
-          ...(person ? { eingang: { fuer: person.id } } : {}),
+          ...(fund && !fund.rolle ? { eingang: { fuer: fund.id } } : {}),
         },
         inhalt,
         null,
@@ -707,17 +754,17 @@ export class Eingangsordner {
       await this.ablehnen(pfad, rel, f.message);
       return false;
     }
-    await this.nachher(pfad, rel, e, person);
+    await this.nachher(pfad, rel, e, fund);
     await this.d.einstellungen.schreibe('eingangsordner_journal', null);
     await this.merke('uebernommen', { datei: anzeige, zeit: new Date().toISOString(), mappeId });
     // Unterordner ohne Personenbezug (#915): Post ohne „Für“ wie aus dem Hauptordner – und ein Hinweis in der Werkbank.
-    if (!person && rel.split(sep).length > 1) await this.merkeOhnePerson(rel.split(sep)[0]);
+    if (!fund && rel.split(sep).length > 1) await this.merkeOhnePerson(rel.split(sep)[0]);
     log.info('Eingangsordner: Datei übernommen', { datei: anzeige, mappe: mappeId });
     return true;
   }
 
   /** Nach einem Absturz: War die Post schon gespeichert, nur noch die Datei wegräumen. */
-  private async raeumeJournalAuf(e: EingangEinstellung, personen: Person[]) {
+  private async raeumeJournalAuf(e: EingangEinstellung, inhaber: Inhaber[]) {
     const j = (await this.d.einstellungen.lies('eingangsordner_journal')) as Journal | null;
     if (!j) return;
     const rel = relative(this.pfad, j.pfad);
@@ -731,7 +778,7 @@ export class Eingangsordner {
       if (inhalt && createHash('sha256').update(inhalt).digest('hex') === j.sha256) {
         // Dokument fehlt noch (Absturz zwischen Post und Hochladen)? Dann jetzt nachholen.
         if (!(await this.d.dienst.eingangskanaele.postMitDatei(j.sha256, j.seit))) {
-          const fuer = this.personIn(rel, personen);
+          const fuer = this.inhaberVon(rel, inhaber);
           const typ = await this.d.dienst.eingangskanaele.postTyp();
           await this.d.dienst.dokumente
             .ladeHoch(
@@ -741,29 +788,29 @@ export class Eingangsordner {
                 name: basename(rel),
                 typ: MIME[extname(rel).toLowerCase()],
                 herkunft: 'ordner',
-                ...(fuer ? { eingang: { fuer: fuer.id } } : {}),
+                ...(fuer && !fuer.rolle ? { eingang: { fuer: fuer.id } } : {}),
               },
               inhalt,
               null,
             )
             .catch(() => {});
         }
-        await this.nachher(j.pfad, rel, e, this.personIn(rel, personen));
+        await this.nachher(j.pfad, rel, e, this.inhaberVon(rel, inhaber));
         log.warn('Eingangsordner: nach einem Abbruch aufgeräumt – keine doppelte Post', { datei: rel, mappe: mappeId });
       }
     }
     await this.d.einstellungen.schreibe('eingangsordner_journal', null);
   }
 
-  /** Wegräumen: löschen oder nach erledigt/ – bei Personenordnern nach <e-mail>/erledigt/ (#915), nicht in ein gemeinsames. */
-  private async nachher(pfad: string, rel: string, e: EingangEinstellung, person: { ebene: number } | null) {
+  /** Wegräumen: löschen oder nach erledigt/ – bei Ordnern einer Person oder Rolle in deren erledigt/ (#915, #2245), nicht in ein gemeinsames. */
+  private async nachher(pfad: string, rel: string, e: EingangEinstellung, fund: Fund | null) {
     if (e.nachher === 'loeschen') {
       await rm(pfad, { force: true });
       return;
     }
     const teile = rel.split(sep);
-    const ziel = person
-      ? join(this.pfad, ...teile.slice(0, person.ebene + 1), 'erledigt', ...teile.slice(person.ebene + 1))
+    const ziel = fund
+      ? join(this.pfad, ...teile.slice(0, fund.ebene + 1), 'erledigt', ...teile.slice(fund.ebene + 1))
       : join(this.pfad, 'erledigt', rel);
     await this.verschiebe(pfad, ziel);
   }

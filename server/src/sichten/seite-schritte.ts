@@ -99,6 +99,10 @@ function auswahlAus(q: SeitenQuery, typen: Map<string, Mappentyp>) {
   return { f, ziele, eigene };
 }
 
+/** Verweisfeld einer Person oder Rolle (#2244): „An“ an der Post. */
+const anRolle = (x: NonNullable<ReturnType<typeof auswahlAus>>) =>
+  x.f.system === true && x.f.key === 'an' && x.ziele.some((z) => z.system === 'rolle');
+
 /**
  * Was die Seite zeigt: eine verwaltete Ansicht (#38), „typ:<id>“ (alle Mappen eines Typs, ohne Bedingungen einer Ansicht,
  * z. B. Auswahl eines Verweises), ein Verweisfeld (#172), einen sprechenden Link (#98) oder die erweiterte Suche (#199) –
@@ -174,15 +178,19 @@ export async function seitenAnfrage(
     sichten: Sicht[];
     aufloesung: () => Promise<Aufloesung>;
     siehtOhneEmpfaenger: () => Promise<boolean>;
+    /** Rollen, deren Aufgaben die Person sieht (#2244). */
+    rollenMitAufgaben: (siehtOhneEmpfaenger: boolean) => Promise<string[]>;
   },
 ): Promise<SeitenAnfrage> {
   const { suche, volltext, notizen, von, anzahl, sortierung, lesen } = p;
   const { ich, typen, sichten, aufloesung } = quellen;
   const { erweitert, link, auswahl, sicht, nurTyp, verborgen } = ziel;
   const rest = { suche, volltext, notizen, von, anzahl, sortierung, lesen };
-  if (q.sicht === 'eingang')
+  if (q.sicht === 'eingang') {
+    const admin = await quellen.siehtOhneEmpfaenger();
+    const rollen = await quellen.rollenMitAufgaben(admin);
     return {
-      eingang: { benutzerId: ich.id, admin: await quellen.siehtOhneEmpfaenger() },
+      eingang: { benutzerId: ich.id, admin, ...(rollen.length ? { rollen } : {}) },
       suche,
       volltext,
       notizen,
@@ -191,6 +199,7 @@ export async function seitenAnfrage(
       sortierung,
       lesen: suche ? lesen : null,
     };
+  }
   if (q.sicht === 'favoriten') return { favoriten: { benutzerId: ich.id }, ...rest };
   if (erweitert)
     return {
@@ -208,7 +217,20 @@ export async function seitenAnfrage(
   if (link) return { klauseln: [{ typen: [link.typ.id], filter: filterFuer(link, [link.typ], await aufloesung()) }], ...rest };
   if (auswahl)
     return {
-      klauseln: [auswahlKlausel(setzeEigeneWerte(auswahl.f.auswahlFilter ?? [], auswahl.eigene), auswahl.ziele, await aufloesung())],
+      klauseln: anRolle(auswahl)
+        ? // „An“ an der Post (#2244): Personen und eigene Rollen – Systemrollen haben keine Kennung.
+          auswahl.ziele.map((x) => ({
+            typen: [x.id],
+            filter:
+              x.system === 'rolle'
+                ? filterFuer({ bedingungen: [{ art: 'feld', feld: 'kennung', op: 'nichtLeer' }] }, [x], {
+                    heute: '',
+                    ich: '',
+                    meineRollen: [],
+                  })
+                : [],
+          }))
+        : [auswahlKlausel(setzeEigeneWerte(auswahl.f.auswahlFilter ?? [], auswahl.eigene), auswahl.ziele, await aufloesung())],
       ...rest,
     };
   if (sicht) return { klauseln: klauselnFuer(sichten, sicht.id, typen, await aufloesung(), verborgen), ...rest };

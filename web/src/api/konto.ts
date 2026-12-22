@@ -379,6 +379,8 @@ export interface AnmeldeschutzStand {
   deineIp: string;
 }
 
+export type UebernommeneAufgaben = { rolle: string; name: string; anzahl: number };
+
 export const kontoApi = {
   status: () => anfrage<KontoStatus>('GET', '/api/konto/status'),
   /** Profilbild (#431): eigenes setzen und entfernen; die Verwaltung für eine Person; Regeln in der Werkbank. */
@@ -474,7 +476,8 @@ export const kontoApi = {
   benutzer: () => anfrage<Benutzer[]>('GET', '/api/benutzer'),
   benutzerAnlegen: (d: { email: string; name: string; rollen?: string[] }) => anfrage<LinkErgebnis>('POST', '/api/benutzer', d),
   benutzerAendern: (id: string, d: Partial<Pick<Benutzer, 'name' | 'aktiv' | 'rollen'>>) =>
-    anfrage<Benutzer>('PUT', `/api/benutzer/${id}`, d),
+    /** `uebernommen` (#2244): offene Aufgaben, die die Person aus einer verlassenen Rolle übernommen hatte. */
+    anfrage<Benutzer & { uebernommen?: UebernommeneAufgaben[] }>('PUT', `/api/benutzer/${id}`, d),
   /** Alle Rollen (Systemrollen zuerst) für die Benutzerverwaltung. */
   rollen: () => anfrage<Array<{ id: string; name: string; system: boolean }>>('GET', '/api/rollen'),
   /** Systemkonten und Dienstkonten der Pakete (#673). */

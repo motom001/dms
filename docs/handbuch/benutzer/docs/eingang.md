@@ -26,7 +26,7 @@ In der Liste steht bei jeder Mappe, was zu tun ist. In der Mappe selbst steht ob
 | **Frist** | Ein Datum in einer Mappe rückt näher, z. B. „Kündigung bis 30.09.2027“ – wann und für wen, legt eine Automatisierung fest. Daneben steht, wie viele Tage noch bleiben. | Klicke auf **Erledigt**. Ändert sich das Datum oder wird es geleert, erledigt sie sich von selbst. Wiederholt sich der Termin (z. B. jährlich), schlägt Ablago den nächsten vor: **Datum auf … setzen**. |
 | **Erinnerung** | Du oder jemand anderes hat über **Mappe ▾ → Erinnern** an diese Mappe erinnert, und der Tag ist da. | Klicke auf **Erledigt**. |
 | **Vertretung** | Jemand hat dich als [Vertreter](profil.md#abwesenheit) für seine Abwesenheit eingetragen. Die Aufgabe steht an seiner Benutzer-Mappe und nennt den Zeitraum. | **Erledigt** heißt „zur Kenntnis genommen“. Ändert sich die Abwesenheit oder endet sie, erledigt sie sich von selbst. |
-| **Post für dich** | Bei neuer [Post](post.md) steht dein Name unter **An**. | Ordne die Post zu, erledige sie oder gib sie weiter. Dann erledigt sie sich von selbst. |
+| **Post für dich** | Bei neuer [Post](post.md) steht unter **An** dein Name oder eine [Rolle](#aufgabe-fuer-eine-rolle), die du hast. | Ordne die Post zu, erledige sie oder gib sie weiter. Dann erledigt sie sich von selbst. |
 | **Auskunft** | Eine Person hat ihre Auskunft nach Art. 15 DSGVO (eine Kopie aller Daten, die über sie gespeichert sind) über den Abruf-Link heruntergeladen – oder der Link wurde nach zu vielen falschen Abrufcodes gesperrt. Du bekommst das, wenn du die Auskunft erstellt hast oder die Mappe der Person ein [Favorit](ablage.md#favoriten) von dir ist. | **Erledigt** heißt „zur Kenntnis genommen“. Bis dahin kommt für denselben Link keine zweite Meldung. |
 
 Bei „Passt nicht“ löscht oder ändert Ablago nichts von selbst; die betroffenen Felder sind in der Mappe markiert, und geprüft wird beim nächsten Speichern.
@@ -45,11 +45,25 @@ Rechts neben dem Titel einer Mappe, neben dem Stern, steht das Menü **Mappe ▾
 
 ![Aufgabe vergeben](bilder/aufgabe-vergeben.png)
 
-Die Aufgabe steht sofort beim Empfänger. Aufgaben gehen immer an einen Benutzer, nicht an eine Rolle – damit klar ist, wer sich kümmert. Darf der Empfänger die Mappe nach den [Berechtigungen](mappen.md#was-du-sehen-und-andern-darfst) nicht lesen, fragt Ablago vorher: „Jonas darf diese Mappe nicht sehen. Die Aufgabe kommt bei Jonas an, die Mappe aber nicht. Der Admin wird informiert.“ Mit **Trotzdem zuweisen** geht sie raus, mit **Abbrechen** nicht. Rechte geben kannst du dabei nicht – das macht, wer Ablago verwaltet.
+Die Aufgabe steht sofort beim Empfänger. Sie geht an eine Person oder, wenn es bei euch eigene Rollen mit Mitgliedern gibt, an eine [Rolle](#aufgabe-fuer-eine-rolle). Darf der Empfänger die Mappe nach den [Berechtigungen](mappen.md#was-du-sehen-und-andern-darfst) nicht lesen, fragt Ablago vorher: „Jonas darf diese Mappe nicht sehen. Die Aufgabe kommt bei Jonas an, die Mappe aber nicht. Der Admin wird informiert.“ Mit **Trotzdem zuweisen** geht sie raus, mit **Abbrechen** nicht. Rechte geben kannst du dabei nicht – das macht, wer Ablago verwaltet.
 
 <span id="nicht-sichtbar"></span>
 ??? info "Aufgabe an einer Mappe, die du nicht sehen darfst"
     Steht bei dir unter „Zu erledigen“ eine **nicht sichtbare Mappe**, hast du eine Aufgabe an einer Mappe, die du nicht lesen darfst. Hat jemand sie dir von Hand gegeben, steht ihr Text da. Ist sie automatisch entstanden, siehst du nur „Aufgabe zu einer Mappe, die du nicht sehen darfst – frag Lena“ und die Fälligkeit – in der Täglichen Zusammenfassung genauso. Bei einer Frist fehlt auch das Datum, denn es stammt aus der Mappe. Öffnest du sie, kannst du die Aufgabe erledigen oder an jemanden weitergeben, der die Mappe sehen darf. Bekommst du ein Leserecht für die Dauer der Aufgabe, kannst du die Mappe lesen, bis die Aufgabe erledigt oder weitergegeben ist.
+
+## Aufgabe für eine Rolle { #aufgabe-fuer-eine-rolle }
+
+Im Büro ist oft egal, **wer** etwas macht, solange es jemand macht. Dann vergibst du die Aufgabe an eine [Rolle](benutzer-und-rollen.md) wie „Buchhaltung“: In der Auswahl stehen die Rollen unter den Personen. Alle mit dieser Rolle sehen die Aufgabe unter „Zu erledigen“, davor steht der Name der Rolle.
+
+![Aufgabe für eine Rolle mit Übernehmen, Erledigt und Weitergeben](bilder/aufgabe-rolle.png)
+
+- **Erledigt** erledigt sie **für alle**. War jemand schneller, sagt Ablago, wer es war und wann.
+- **Übernehmen** heißt „ich kümmere mich“: Die Aufgabe ist dann deine und verschwindet bei den anderen. In der Mappe steht für alle, die sie lesen dürfen, wer sich kümmert. Schaffst du es doch nicht, gibst du sie an die Rolle zurück – mit **Weitergeben**.
+- **Weitergeben** gibt sie allen anderen ab, an eine Person oder an eine andere Rolle.
+
+Ist jemand aus der Rolle abwesend, sehen die anderen die Aufgabe weiter; niemand muss vertreten werden. Erst wenn **alle** abwesend sind, sehen sie auch deren Vertreter, mit dem Zusatz „vertretungsweise“. Bekommst du die Rolle neu, siehst du auch ihre offenen Aufgaben; hast du sie nicht mehr, verschwinden sie bei dir. Was du übernommen hast, bleibt deins.
+
+[Erinnern](#erinnern) geht nur an Personen.
 
 ## Erinnern
 
@@ -108,7 +122,7 @@ Mit **Nur Favoriten** siehst du nur die Termine deiner [Favoriten](ablage.md#fav
 
 ## Weitergeben
 
-Passt eine Aufgabe besser zu jemand anderem, klicke im Hinweis auf **Weitergeben**, wähle den Benutzer und bestätige mit **Weitergeben** (**Esc** bricht ab). Die Mappe steht dann bei ihm unter „Zu erledigen“; in der [Historie](zusammenarbeit.md#historie) steht, wer sie wann an wen gegeben hat.
+Passt eine Aufgabe besser zu jemand anderem, klicke im Hinweis auf **Weitergeben**, wähle die Person oder [Rolle](#aufgabe-fuer-eine-rolle) und bestätige mit **Weitergeben** (**Esc** bricht ab). Die Mappe steht dann dort unter „Zu erledigen“; in der [Historie](zusammenarbeit.md#historie) steht, wer sie wann an wen gegeben hat.
 
 <span id="mehrere-weitergeben"></span>Vor dem Urlaub gibst du mehrere Aufgaben auf einmal weiter: In der Liste **Zu erledigen** führt **Mehrere Aufgaben weitergeben …** zu allen deinen offenen Aufgaben – mit Filter und Auswahl, z. B. drei an Lena, vier an Jonas und den Rest an deinen Vertreter.
 
@@ -118,4 +132,4 @@ Hat jemand eine [Abwesenheit](profil.md#abwesenheit) eingetragen, steht das in d
 
 ## Tägliche Zusammenfassung
 
-Hast du offene Aufgaben, schickt dir Ablago die **Tägliche Zusammenfassung**: eine E-Mail mit der Liste und Links zu den Mappen – keine Mail bei jeder einzelnen Aufgabe. Üblich ist **an Werktagen um 7 Uhr**; Uhrzeit und Wochentage stellst du im [Profil unter Benachrichtigungen](profil.md#benachrichtigungen) ein, dort kannst du die Mail auch abbestellen. Die Mail enthält die Titel deiner Mappen und Links dorthin und geht über den Mailserver, der in der Werkbank eingerichtet ist – die Dokumente selbst sind nicht dabei.
+Hast du offene Aufgaben, schickt dir Ablago die **Tägliche Zusammenfassung**: eine E-Mail mit der Liste und Links zu den Mappen – keine Mail bei jeder einzelnen Aufgabe. Üblich ist **an Werktagen um 7 Uhr**; Uhrzeit und Wochentage stellst du im [Profil unter Benachrichtigungen](profil.md#benachrichtigungen) ein, dort kannst du die Mail auch abbestellen. Die Mail enthält die Titel deiner Mappen und Links dorthin und geht über den Mailserver, der in der Werkbank eingerichtet ist – die Dokumente selbst sind nicht dabei. Aufgaben für eine [Rolle](#aufgabe-fuer-eine-rolle) stehen in einem eigenen Abschnitt, z. B. „Für Buchhaltung“; wer an dem Tag abwesend ist, bekommt sie nicht.

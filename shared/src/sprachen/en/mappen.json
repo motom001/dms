@@ -86,5 +86,8 @@
   "verwaltungsmodus.hinweis": "You only see this folder in administration mode. This is noted in its history.",
   "systemrolle.hinweis": "Every person has the system role “Member”.",
   "systemrolle.hinweis-systemkonto": "This role belongs to the accounts Ablago itself works under, for example for automations. A person never gets it.",
-  "systemrolle.hinweis-paket": "This role belongs to the service accounts of packages with code. A person never gets it."
+  "systemrolle.hinweis-paket": "This role belongs to the service accounts of packages with code. A person never gets it.",
+  "aufgabe.zuweisen.rolle.einige": "In “{name}” only {lesend} of {mitglieder} may read the folder. Assign anyway?",
+  "aufgabe.zuweisen.rolle.niemand": "Nobody in “{name}” may read the folder. Assign anyway?",
+  "aufgabe.zuweisen.rolle.text": "People who may not read the folder only see that the task exists, not its content."
 }

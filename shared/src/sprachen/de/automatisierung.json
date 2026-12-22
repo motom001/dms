@@ -249,7 +249,7 @@
   "vertretung.text": "Du wurdest für {benutzer} als Vertreter hinterlegt – {zeitraum}.",
   "post.name": "Post für dich",
   "post.beschreibung": "Übernommen aus der eingebauten Aufgabe „Post für dich“: Wer bei neuer Post unter „An“ steht, bekommt eine Aufgabe – bei Abwesenheit die Vertretung. Sie erledigt sich, sobald die Post zugeordnet oder erledigt ist oder an jemand anderen geht. Das Paket „Benachrichtigungen“ ersetzt sie, solange du nichts änderst.",
-  "post.text": "Post für dich – bitte zuordnen",
+  "post.text": "Post für {fuer_wen} – bitte zuordnen",
   "frist.text": "Übernommen aus der Erinnerung am Feld – Vorlaufzeit, Empfänger und Text wie bisher. Hier stellst du sie selbst ein.",
   "karte.anmeldeschutz.fehlt": "Der Anmeldeschutz ist hier nicht eingerichtet.",
   "karte.paket.nur-eigenes": "Eine mitgelieferte Automatisierung ruft nur ihr eigenes Paket auf.",
@@ -864,5 +864,10 @@
   "satz.vorlage.dann.aufgabe": "Gib {empfaenger} die {als} {text}.",
   "satz.vorlage.dann.benachrichtigung": "Schicke {empfaenger} die {als} {text}.",
   "vorlage.ui.karten.leer": "Noch keine Karte: Was soll passieren?",
-  "vorlage.ui.testen.erst-speichern": "Speichere die Vorlage zuerst, dann kannst du sie testen."
+  "vorlage.ui.testen.erst-speichern": "Speichere die Vorlage zuerst, dann kannst du sie testen.",
+  "satz.an.rolle-einer": "der Rolle {name} (einer erledigt sie für alle)",
+  "satz.rolle.wahl": "Aufgabe für die Rolle {name}",
+  "satz.rolle.einer": "eine Aufgabe für die Rolle, einer erledigt sie für alle",
+  "satz.rolle.jeder": "jedem Mitglied eine eigene Aufgabe",
+  "ui.karte.dann.aufgabe.fuer-wen": "Für wen"
 }

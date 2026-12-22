@@ -86,5 +86,8 @@
   "verwaltungsmodus.hinweis": "Du siehst diese Mappe nur im Verwaltungsmodus. Das wird in ihrer Historie vermerkt.",
   "systemrolle.hinweis": "Die Systemrolle „Mitglied“ hat jede Person.",
   "systemrolle.hinweis-systemkonto": "Diese Rolle haben die Konten, unter denen Ablago selbst arbeitet, etwa für Automatisierungen. Eine Person bekommt sie nie.",
-  "systemrolle.hinweis-paket": "Diese Rolle haben die Dienstkonten der Pakete mit Code. Eine Person bekommt sie nie."
+  "systemrolle.hinweis-paket": "Diese Rolle haben die Dienstkonten der Pakete mit Code. Eine Person bekommt sie nie.",
+  "aufgabe.zuweisen.rolle.einige": "In „{name}“ dürfen nur {lesend} von {mitglieder} die Mappe lesen. Trotzdem zuweisen?",
+  "aufgabe.zuweisen.rolle.niemand": "In „{name}“ darf niemand die Mappe lesen. Trotzdem zuweisen?",
+  "aufgabe.zuweisen.rolle.text": "Wer die Mappe nicht lesen darf, sieht nur, dass es die Aufgabe gibt, aber nicht den Inhalt."
 }

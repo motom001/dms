@@ -19,6 +19,7 @@ import { FAVORIT_ERWAEHNT, FAVORIT_ERWAEHNT_OFFEN, favoritErwaehntWahl, type Fav
 import { type Aufgabe, AUFGABE_MAX, type AufgabenAnlass, type Mappentyp, type Werte } from '../../../shared/src/model';
 import type { OhneLeserecht } from './ohne-leserecht';
 import type { AufgabenAnschluss } from './anschluss';
+import type { AufgabenRollen } from './rollen';
 import type { VertretungTeil } from './vertretung-teil';
 
 /** Art, Feld und Datum einer Aufgabe aus einer Automatisierung: Frist (#724), „Post für dich“ (#1001) oder Zugewiesen. */
@@ -39,6 +40,7 @@ interface DienstTeile {
   ereignisse: EreignisseDienst;
   ohneLeserecht: Pick<OhneLeserecht, 'faelleNach'>;
   vertretung: VertretungTeil;
+  rollen: AufgabenRollen;
 }
 
 export class AufgabenDienst {
@@ -300,11 +302,14 @@ export class AufgabenDienst {
    *   die Platzhalter mit dessen Rechten.
    * - **Ohne Leserecht** (#798): Die Aufgabe hängt trotzdem an der Mappe; der Empfänger sieht nur einen Hinweis und die
    *   Fälligkeit, der Admin den Fall in der Werkbank.
+   * - **Rolle** (#2244): Mit `rolle` statt `empfaengerId` entsteht **eine** Aufgabe für alle Mitglieder; umgeleitet wird
+   *   nichts, denn wer sie gerade sieht, zählt beim Lesen. Ohne Leserecht heißt hier: Kein Mitglied darf die Mappe lesen.
    * - Benachrichtigungen bündeln je Automatisierung, Mappe und Empfänger (eine offene, der Text wird aktualisiert).
    */
   async aufgabeAusAutomatisierung(e: {
     mappeId: string;
-    empfaengerId: string;
+    empfaengerId: string | null;
+    rolle?: string | null;
     text: string | ((an: string | null) => Promise<string>);
     datum: string | null;
     von: string;
@@ -319,8 +324,9 @@ export class AufgabenDienst {
     const postSchluessel = e.postAn ? `an:${e.postAn}` : null;
     const schonPost = postSchluessel ? await this.offenePostAufgabe(e.mappeId, postSchluessel) : undefined;
     if (schonPost) return { id: schonPost.id, ohneLeserecht: false, vorhanden: true, an: schonPost.empfaengerId };
-    const { an, ueber } = await this.aufgabenEmpfaenger(e.empfaengerId);
-    const ohneLeserecht = !!an && !(await this.sichtbarFuer(an, [e.mappeId])).has(e.mappeId);
+    const rolle = e.rolle ? await this.teile.rollen.pruefeRolle(e.rolle) : null;
+    const { an, ueber } = rolle || !e.empfaengerId ? { an: null, ueber: [] } : await this.aufgabenEmpfaenger(e.empfaengerId);
+    const ohneLeserecht = !(await this.jemandDarfLesen(rolle, an, e.mappeId));
     const text = (typeof e.text === 'string' ? e.text : await e.text(an)).slice(0, AUFGABE_MAX);
     if (e.buendeln && an) {
       const id = await this.benachrichtigeGebuendelt({
@@ -335,19 +341,16 @@ export class AufgabenDienst {
       return { id, ohneLeserecht, an };
     }
     const frist = e.frist ?? null;
-    if (frist) {
-      // Schon eine Frist für diese Person (eingebaut, weitergegeben oder von einer anderen Automatisierung)? Dann keine zweite.
-      const schon = (await this.repo.fristAufgaben([e.mappeId])).find(
-        (x) => x.feldKey === frist.feld && x.datum === frist.datum && [an, e.empfaengerId].includes(x.empfaengerId),
-      );
-      if (schon) return { id: schon.id, ohneLeserecht, vorhanden: true, an };
-    }
+    // Schon eine Frist für diese Person (eingebaut, weitergegeben oder von einer anderen Automatisierung)? Dann keine zweite.
+    const schonFrist = await this.vorhandeneFrist(e.mappeId, frist, rolle, [an, e.empfaengerId]);
+    if (schonFrist) return { id: schonFrist.id, ohneLeserecht, vorhanden: true, an };
     let a: Aufgabe;
     try {
       a = await this.neueAufgabe({
         id: randomUUID(),
         mappeId: e.mappeId,
         empfaengerId: an,
+        ...(rolle ? { rolle } : {}),
         text,
         ...artUndSchluessel(frist, postSchluessel, e.datum),
         anlass: e.aufgabenAnlass ?? null,
@@ -358,27 +361,50 @@ export class AufgabenDienst {
       });
     } catch (x) {
       // Gleichzeitig angelegt (eindeutiger Index der Fristen): die vorhandene zählt.
-      const schon = frist
-        ? (await this.repo.fristAufgaben([e.mappeId])).find(
-            (y) => y.feldKey === frist.feld && y.datum === frist.datum && y.empfaengerId === an,
-          )
-        : undefined;
+      const schon = await this.vorhandeneFrist(e.mappeId, frist, rolle, [an]);
       if (schon) return { id: schon.id, ohneLeserecht, vorhanden: true, an };
       throw x;
     }
-    const weiter = ueber.length
-      ? t('meldungen.dienst.weitergegeben-wegen-abwesenheit-von-2', { all: (await Promise.all(ueber.map((x) => this.name(x)))).join(', ') })
-      : '';
     await this.notiere(e.mappeId, e.von, 'aufgabe', {
       ...e.anlass,
-      text: t('meldungen.dienst.fuer-2', { name: await this.name(an), weiter, text }),
+      text: await this.vergebenText(rolle, an, ueber, text),
       aufgabe: a.id,
       aufgabenart: a.art,
       fuer: an,
+      ...(rolle ? { fuerRolle: rolle } : {}),
       aufgabentext: text,
     });
     if (ohneLeserecht) await this.faelleNach([e.mappeId]);
     return { id: a.id, ohneLeserecht, an };
+  }
+
+  /** Eine Frist der Mappe zum selben Feld und Datum – bei derselben Rolle oder einer der Personen. */
+  private async vorhandeneFrist(
+    mappeId: string,
+    frist: { feld: string; datum: string } | null,
+    rolle: string | null,
+    personen: Array<string | null>,
+  ): Promise<Aufgabe | undefined> {
+    if (!frist) return undefined;
+    return (await this.repo.fristAufgaben([mappeId])).find(
+      (x) =>
+        x.feldKey === frist.feld && x.datum === frist.datum && (rolle ? x.rolle === rolle : !x.rolle && personen.includes(x.empfaengerId)),
+    );
+  }
+
+  /** Historie: für wen, bei einer Vertretung mit „weitergegeben wegen Abwesenheit von …“. */
+  private async vergebenText(rolle: string | null, an: string | null, ueber: string[], text: string): Promise<string> {
+    const weiter = ueber.length
+      ? t('meldungen.dienst.weitergegeben-wegen-abwesenheit-von-2', { all: (await Promise.all(ueber.map((x) => this.name(x)))).join(', ') })
+      : '';
+    return t('meldungen.dienst.fuer-2', { name: rolle ? await this.teile.rollen.name(rolle) : await this.name(an), weiter, text });
+  }
+
+  /** Darf der Empfänger die Mappe lesen – bei einer Rolle mindestens ein Mitglied? Ohne Empfänger zählt es als ja. */
+  private async jemandDarfLesen(rolle: string | null, an: string | null, mappeId: string): Promise<boolean> {
+    if (!rolle) return !an || (await this.sichtbarFuer(an, [mappeId])).has(mappeId);
+    for (const id of await this.teile.rollen.mitglieder(rolle)) if ((await this.sichtbarFuer(id, [mappeId])).has(mappeId)) return true;
+    return false;
   }
 
   /** Offene „Post für dich“ mit diesem Schlüssel (an:<Person>) an der Post (#1001). */
@@ -393,10 +419,17 @@ export class AufgabenDienst {
       if (!a.anlass || !passt(a.anlass, a)) continue;
       await this.kern.erledigeAufgabe(a.id, null);
       await this.notiere(mappeId, null, 'aufgabe', {
-        text: t('meldungen.dienst.erledigt-3', { grund, text: historienAufgabentext(a) }),
+        text: a.rolle
+          ? t('meldungen.dienst.erledigt-fuer-rolle-grund', {
+              grund,
+              rolle: await this.teile.rollen.name(a.rolle),
+              text: historienAufgabentext(a),
+            })
+          : t('meldungen.dienst.erledigt-3', { grund, text: historienAufgabentext(a) }),
         aufgabe: a.id,
         aufgabenart: a.art,
         fuer: a.empfaengerId,
+        ...(a.rolle ? { fuerRolle: a.rolle } : {}),
         aufgabentext: historienAufgabentext(a),
       });
       n++;

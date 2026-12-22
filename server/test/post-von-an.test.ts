@@ -28,14 +28,14 @@ import { postFuerDich } from './hilfen';
 const HAUSHALT = '00000000-0000-4000-8000-000000001042';
 
 describe('Post: Kennungen von und an (#1042)', () => {
-  it('Systemfelder: von (Text), an (Verweis auf Benutzer), an_adresse (Text); keine alten Kennungen mehr', () => {
+  it('Systemfelder: von (Text), an (Verweis auf Benutzer oder Rolle), an_adresse (Text); keine alten Kennungen mehr', () => {
     const f = systemfelder('post', 'rolle', 'benutzer');
     const k = (key: string) => f.find((x) => x.key === key);
     assert.equal(k('von')?.typ, 'text');
     assert.equal(k('von')?.label, 'Von');
     assert.equal(k('von')?.beschriftungen?.en?.label, 'From');
     assert.equal(k('an')?.typ, 'referenz');
-    assert.deepEqual(k('an')?.zielTypen, ['benutzer']);
+    assert.deepEqual(k('an')?.zielTypen, ['benutzer', 'rolle'], 'auch an eine Rolle (#2244)');
     assert.equal(k('an')?.label, 'An');
     assert.equal(k('an')?.beschriftungen?.en?.label, 'To');
     assert.equal(k('an_adresse')?.typ, 'text');

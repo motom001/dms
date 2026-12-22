@@ -42,6 +42,19 @@ const titelSql = (sql: Sql, natuerlich: boolean) =>
     ? sql`regexp_replace(regexp_replace(lower(titel), '([0-9]+)', '000000000000000000000000000000\\1', 'g'), '0*([0-9]{30})', '\\1', 'g')`
     : sql`lower(titel)`;
 
+/** Nur „Zu erledigen“ (eigene Aufgaben, die der eigenen Rollen und ohne Empfänger, #2244) oder nur Favoriten. */
+function eingangSqlSeite(sql: Sql, o: SeitenAnfrage) {
+  if (o.eingang) {
+    const rollen = (o.eingang.rollen ?? []).filter(istUuid);
+    return sql`AND EXISTS (SELECT 1 FROM aufgaben a WHERE a.mappe_id = mappen.id AND a.erledigt IS NULL
+          AND (a.empfaenger_id = ${istUuid(o.eingang.benutzerId) ? o.eingang.benutzerId : null}::uuid ${rollen.length ? sql`OR a.empfaenger_rolle_id = ANY(${rollen}::uuid[])` : sql``}
+          ${o.eingang.admin ? sql`OR (a.empfaenger_id IS NULL AND a.empfaenger_rolle_id IS NULL)` : sql``}))`;
+  }
+  return o.favoriten
+    ? sql`AND EXISTS (SELECT 1 FROM favoriten fav WHERE fav.mappe_id = mappen.id AND fav.benutzer_id = ${istUuid(o.favoriten.benutzerId) ? o.favoriten.benutzerId : null}::uuid)`
+    : sql``;
+}
+
 /** Bedingungen einer Seite (#740) zum gemeinsamen Kontext. */
 function seitenTeileVon(k: PgKontext) {
   const { sql, haushaltId, tsAnfrage, SUCHINDEX } = k;
@@ -59,12 +72,7 @@ function seitenTeileVon(k: PgKontext) {
         : o.typId
           ? sql`AND false`
           : sql``;
-    const eingang = o.eingang
-      ? sql`AND EXISTS (SELECT 1 FROM aufgaben a WHERE a.mappe_id = mappen.id AND a.erledigt IS NULL
-          AND (a.empfaenger_id = ${istUuid(o.eingang.benutzerId) ? o.eingang.benutzerId : null}::uuid ${o.eingang.admin ? sql`OR a.empfaenger_id IS NULL` : sql``}))`
-      : o.favoriten
-        ? sql`AND EXISTS (SELECT 1 FROM favoriten fav WHERE fav.mappe_id = mappen.id AND fav.benutzer_id = ${istUuid(o.favoriten.benutzerId) ? o.favoriten.benutzerId : null}::uuid)`
-        : sql``;
+    const eingang = eingangSqlSeite(sql, o);
     const musterAus = (t: string) => `%${t.replace(/[\\%_]/g, (c) => '\\' + c)}%`;
     // Unscharfe Suche (#356): Titel, Werte und Notizen ohne Umlaute, Groß-/Kleinschreibung und Bindestriche
     // verglichen; ein einzelner Begriff auch in seinen Varianten (gleichbedeutende Wörter, ähnliche Schreibweisen).
@@ -363,7 +371,7 @@ export function pgZaehler(k: PgKontext) {
         sichten: liste.map((_, i) => r.reduce((n, z) => n + (z[`s${i}`] as number), 0)),
       };
     },
-    async zaehlePersoenlich(benutzerId, ohneEmpfaenger, lesefilter, liste = []) {
+    async zaehlePersoenlich(benutzerId, ohneEmpfaenger, lesefilter, liste = [], rollen = []) {
       const ich = istUuid(benutzerId) ? benutzerId : null;
       const lesen = lesefilter ? sql`AND ${lesefilterSql(sql, lesefilter)}` : sql``;
       // Ansichten mit Bezug auf die Person: ein Lauf nur über die Typen dieser Ansichten.
@@ -392,7 +400,7 @@ export function pgZaehler(k: PgKontext) {
       // Drei kleine Zählungen über Indizes in einer Abfrage (#742); Eingang wie in `zaehler` (#477, #928), Papierkorb wie
       // in `zaehlePapierkorb` (eigene Mappen und Dokumente, #344).
       const [r] = await sql`SELECT
-        ${eingangSql(sql, haushaltId, ich, ohneEmpfaenger)} AS eingang,
+        ${eingangSql(sql, haushaltId, ich, ohneEmpfaenger, rollen)} AS eingang,
         (SELECT count(*)::int FROM favoriten f JOIN mappen ON mappen.id = f.mappe_id
           WHERE f.haushalt_id = ${haushaltId} AND f.benutzer_id = ${ich}::uuid ${lesen}) AS favoriten,
         (SELECT count(*)::int FROM papierkorb WHERE haushalt_id = ${haushaltId} AND geloescht_von = ${ich}::uuid)

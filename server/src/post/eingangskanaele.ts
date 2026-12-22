@@ -66,6 +66,16 @@ export class Eingangskanaele {
     return !!(await this.repo.holeMappe(id));
   }
 
+  /** Kann Post an diese Mappe gehen („Für“ am Postfach): eine Person oder eine eigene Rolle (#2245)? */
+  async istEmpfaenger(id: string): Promise<boolean> {
+    const m = await this.repo.holeMappe(id);
+    const { benutzer, rolle } = await this.kern.system();
+    return m?.typId === benutzer.id || (m?.typId === rolle.id && !m.systemKennung);
+  }
+  async istPerson(id: string): Promise<boolean> {
+    return (await this.repo.holeMappe(id))?.typId === (await this.kern.system()).benutzer.id;
+  }
+
   /** Mappen, die schon eine Datei mit diesem Inhalt haben („gleicher Inhalt wie …“). */
   async dokumenteMitInhalt(sha256: string) {
     const docs = await this.repo.dokumenteMitSha(sha256);

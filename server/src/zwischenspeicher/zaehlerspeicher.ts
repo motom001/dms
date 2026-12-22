@@ -154,6 +154,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'aufgabenVonMappen',
   'aufgabenDurch',
   'offeneAufgaben',
+  'rollenMitOffenenAufgaben',
   'erledigteAufgaben',
   'fristAufgaben',
   // Aufgaben bei Personen ohne Leserecht (#798): Lesen und neue Fälle ändern keine Zahl; Leserecht auf Zeit und Ende schon.

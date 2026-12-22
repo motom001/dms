@@ -125,7 +125,8 @@ function ergebnis(erg: Testlauf) {
                     {s.traf === null
                       ? t('werkbank.berechtigungen.nicht-geprueft-stopp-davor')
                       : s.traf
-                        ? t('werkbank.berechtigungen.ja')
+                        ? t('werkbank.berechtigungen.ja') +
+                          (s.ueberRollen ? t('werkbank.berechtigungen.ueber-rolle', { rolle: s.ueberRollen.join(', ') }) : '')
                         : t('werkbank.berechtigungen.nein', {
                             wert: s.bedingungen.length > 1 ? ` (${s.bedingungen.map((x) => (x ? '✓' : '✗')).join(' ')})` : '',
                           })}

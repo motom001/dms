@@ -145,7 +145,7 @@ function bedingungAusdruck(b: RegelBedingung, typ: Mappentyp, wer: Wer, a: Auflo
       x = bool(b.rollen.some((r) => wer.rollen.includes(r)));
       break;
     case 'aufgabe':
-      x = { k: 'filter', f: { art: 'aufgabe', benutzer: wer.id } };
+      x = { k: 'filter', f: { art: 'aufgabe', benutzer: wer.id, ...(a.aufgabenRollen?.length ? { rollen: a.aufgabenRollen } : {}) } };
       break;
     case 'eigeneMappe':
       x = { k: 'filter', f: { art: 'id', ids: [wer.id] } };
@@ -276,6 +276,8 @@ export interface Spurschritt {
   stopp: boolean;
   /** Je Bedingung: traf sie? */
   bedingungen: boolean[];
+  /** Testlauf (#2244): über welche Rollen der Person die Regel zutraf (Aufgabe für eine Rolle, „zeigt auf ihre Rollen“). */
+  ueberRollen?: string[];
   /** Stand nach dieser Regel. */
   stand: Rechte;
 }

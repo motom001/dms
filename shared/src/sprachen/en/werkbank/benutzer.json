@@ -335,5 +335,12 @@
   "benutzer.profilbild.entfernen": "Remove profile picture",
   "benutzer.profilbild.entfernen.frage": "Remove the profile picture of {name}?",
   "benutzer.profilbild.entfernen.text": "The picture is deleted for good; the initials are shown instead. A picture from the sign-in service comes back at the next sign-in.",
-  "benutzer.profilbild.entfernt": "Profile picture removed."
+  "benutzer.profilbild.entfernt": "Profile picture removed.",
+  "ohne-leserecht.fehler.rolle": "There is no temporary read permission for a role. Give the role the right on the folder type.",
+  "berechtigungen.ueber-rolle": ", via {rolle}",
+  "benutzer.uebernommen_one": "{name} still has {anzahl} task taken over from {rolle}.",
+  "benutzer.uebernommen_other": "{name} still has {anzahl} tasks taken over from {rolle}.",
+  "benutzer.uebernommen.weitergeben": "Pass on?",
+  "ohne-leserecht.rolle": "Role {rolle}",
+  "ohne-leserecht.rolle-offen": "Role {rolle}: {lesend} of {mitglieder} may read the folder, not: {namen}"
 }

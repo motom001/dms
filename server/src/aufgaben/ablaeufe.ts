@@ -48,7 +48,6 @@ import {
   vorlagenEingabeFehler,
   vorlagenProbleme,
   type VorlageZumAnwenden,
-  type VorlagenEmpfaenger,
   type VorlagenKarte,
 } from '../../../shared/src/ablaufvorlagen';
 import { AUTOMATISIERUNG_GRENZEN } from '../../../shared/src/automatisierung';
@@ -57,6 +56,9 @@ import { type Aufgabe, AUFGABE_MAX, type Mappe, type Mappentyp } from '../../../
 import { heuteIn } from '../../../shared/src/sichten';
 import type { AufgabenAnschluss } from './anschluss';
 import type { AblaeufeTeile } from './ablaeufe-teile';
+import { AufgabenRollen } from './rollen';
+import { kartenEmpfaenger } from './ablaeufe-empfaenger';
+import { textFuerRolle } from './rollen-text';
 import { type PaketAblaufvorlage, vorlagenAusPaket } from './ablaufvorlagen-paket';
 
 export type { PaketAblaufvorlage } from './ablaufvorlagen-paket';
@@ -74,6 +76,8 @@ interface Lauf {
   person: string;
   z: Zugriff;
   empfaengerId: string | null;
+  /** Statt einer Person gewählt (#2244): Jede Karte „Aufgabe“ legt dann eine für die Rolle an. */
+  rolle?: string | null;
   text: string;
   datum: string | null;
   sofort: boolean;
@@ -171,7 +175,7 @@ export class MappenAblaeufe {
     v: Ablaufvorlage,
     e: AblaufAntworten,
     von: string,
-  ): Promise<{ empfaengerId: string | null; text: string; datum: string | null }> {
+  ): Promise<{ empfaengerId: string | null; rolle: string | null; text: string; datum: string | null }> {
     const sofort = v.wann.art === 'sofort';
     let text = '';
     if (v.fragen.includes('text')) {
@@ -193,10 +197,17 @@ export class MappenAblaeufe {
       datum = e.datum;
     }
     // Empfänger: ein aktiver Benutzer. Fehlt er, ist es bei geplanten Abläufen wie früher bei „Erinnern“ man selbst.
+    // Eine Rolle (#2244) geht nur sofort: Erinnern bleibt je Person.
     let empfaengerId: string | null = null;
-    if (v.fragen.includes('empfaenger'))
-      empfaengerId = e.empfaengerId || sofort ? await this.teile.aufgaben.pruefeEmpfaenger(e.empfaengerId) : von;
-    return { empfaengerId, text, datum };
+    let rolle: string | null = null;
+    if (v.fragen.includes('empfaenger')) {
+      const ziel = AufgabenRollen.zielAusEingabe(e);
+      if (ziel !== null && typeof ziel === 'object') {
+        if (!sofort) throw new Fachfehler(422, t('meldungen.dienst.erinnern-nur-person'));
+        rolle = await this.teile.rollen.pruefeRolleMitMitgliedern((ziel as { rolle: unknown }).rolle);
+      } else empfaengerId = ziel || sofort ? await this.teile.aufgaben.pruefeEmpfaenger(ziel) : von;
+    }
+    return { empfaengerId, rolle, text, datum };
   }
 
   /** Bremse (#1044, Sicherheit): offene je Person und Mappe, angewendete je Person und Minute. */
@@ -360,30 +371,6 @@ export class MappenAblaeufe {
     return 'gelaufen';
   }
 
-  /** Empfänger einer Karte (aktive Benutzer, ohne Doppelte). Felder mit den Rechten der Person gelesen. */
-  private async empfaengerVon(k: VorlagenKarte, l: Lauf): Promise<string[]> {
-    const { benutzer } = await this.kern.system();
-    const ids: string[] = [];
-    const sichtbar = k.empfaenger.some((e) => e.art === 'feld')
-      ? await this.rechte.pruefeRecht(l.z, l.mappe.id, 'R').catch(() => null)
-      : null;
-    const liste = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : typeof x === 'string' && x ? [x] : []);
-    const von = async (e: VorlagenEmpfaenger): Promise<string[]> => {
-      if (e.art === 'frage') return l.empfaengerId ? [l.empfaengerId] : [];
-      if (e.art === 'selbst') return [l.person];
-      if (e.art === 'ersteller') return l.mappe.erstelltVon ? [l.mappe.erstelltVon] : [];
-      const imFeld = liste(sichtbar?.werte[e.feld]).filter(istUuid);
-      return imFeld.length ? imFeld : [l.person];
-    };
-    for (const e of k.empfaenger) for (const id of await von(e)) if (!ids.includes(id)) ids.push(id);
-    const da: string[] = [];
-    for (const id of ids) {
-      const m = await this.repo.holeMappe(id);
-      if (m && m.typId === benutzer.id) da.push(id);
-    }
-    return da;
-  }
-
   /** Text einer Karte für einen Empfänger: Platzhalter mit den Rechten der Person und des Empfängers, dann die Eingabe. */
   private async textFuer(k: VorlagenKarte, l: Lauf, an: string): Promise<{ text: string; verborgen: number; mappe: boolean }> {
     const vor = k.text.replace(/\{(eingabe|person|empfaenger)\}/g, (_, x: string) => MARKE(x));
@@ -392,10 +379,17 @@ export class MappenAblaeufe {
     if (vor.includes(MARKE('empfaenger'))) fest.empfaenger = await this.name(an);
     // Ohne weitere Platzhalter (wie „Aufgabe vergeben“ und „Erinnern“) braucht es den Motor nicht – genauso schnell wie früher.
     const p = /\{[a-z]/.test(vor) ? this.anschluss.ablaufPlatzhalter?.() : undefined;
-    const empf = p && an !== l.person ? await this.teile.ohneLeserecht.zugriffVon(an) : null;
-    const r = p
-      ? await p(vor, { name: l.v.name, mappe: l.mappe, typ: l.typ, z: l.z, daten: l.datum ? { datum: l.datum } : {} }, empf)
-      : { text: vor, verborgen: 0, mappe: true };
+    const fuelle = async (text: string, wer: string | null) =>
+      p!(
+        text,
+        { name: l.v.name, mappe: l.mappe, typ: l.typ, z: l.z, daten: l.datum ? { datum: l.datum } : {} },
+        wer && wer !== l.person ? await this.teile.ohneLeserecht.zugriffVon(wer) : null,
+      );
+    const r = !p
+      ? { text: vor, verborgen: 0, mappe: true }
+      : an === l.rolle
+        ? await textFuerRolle(vor, await this.teile.rollen.mitglieder(an), fuelle)
+        : await fuelle(vor, an);
     // eslint-disable-next-line no-control-regex -- die Marke ist ein Steuerzeichen, damit keine Eingabe sie enthalten kann
     return { ...r, text: r.text.replace(/\u0000(eingabe|person|empfaenger)\u0000/g, (_, x: string) => fest[x] ?? '').trim() };
   }
@@ -412,13 +406,14 @@ export class MappenAblaeufe {
     const zeilen: string[] = [];
     const vorschau: AblaufProbe[] = [];
     for (const k of l.v.karten) {
-      const an = await this.empfaengerVon(k, l);
+      const an = await kartenEmpfaenger({ kern: this.kern, rechte: this.rechte, rollen: this.teile.rollen }, k, l);
       if (!an.length) {
         zeilen.push(tAuto('automatisierung.vorlage.test.niemand'));
         continue;
       }
       for (const id of an) {
-        const ziel = (await this.teile.vertretung.empfaengerAufloesen(id)).ziel ?? id;
+        const istRolle = id === l.rolle;
+        const ziel = istRolle ? id : ((await this.teile.vertretung.empfaengerAufloesen(id)).ziel ?? id);
         const f = await this.textFuer(k, l, ziel);
         const text = f.text.slice(0, AUFGABE_MAX);
         if (trocken) {
@@ -438,43 +433,50 @@ export class MappenAblaeufe {
           });
           continue;
         }
-        const a = await this.teile.ereignisse.neueAufgabe(
-          {
-            id: randomUUID(),
-            mappeId: l.mappe.id,
-            empfaengerId: id,
-            art: l.sofort ? 'manuell' : 'erinnerung',
-            text,
-            ...(l.sofort ? {} : { datum: l.datum }),
-            erstellt: '',
-            erstelltVon: l.person,
-            erledigt: null,
-            erledigtVon: null,
-          },
-          l.mappe.typId,
-        );
-        const name = await this.name(id);
-        const eintrag = l.sofort
-          ? t('meldungen.dienst.fuer', { name, text })
-          : l.v.kennung === 'erinnern'
-            ? t('meldungen.dienst.erinnerung-faellig-fuer', { name, text })
-            : tAuto('automatisierung.vorlage.historie.gelaufen', { vorlage: l.v.name, name, text });
-        await this.notiere(l.mappe.id, l.sofort ? l.person : null, 'aufgabe', {
-          text: eintrag,
-          aufgabe: a.id,
-          aufgabenart: a.art,
-          fuer: id,
-          aufgabentext: text,
-          vorlage: l.v.kennung,
-        });
-        if (l.sofort) log.info('Aufgabe vergeben', { mappeId: l.mappe.id, an: name, vorlage: l.v.kennung });
-        aufgaben.push(await this.teile.vertretung.leiteUm(a));
+        aufgaben.push(await this.vergib(l, id, text));
       }
     }
     if (trocken) return { zeilen, vorschau };
     // #798: Darf ein Empfänger die Mappe nicht lesen, entsteht ein Fall – der Admin erfährt davon.
     await this.teile.ohneLeserecht.faelleNach([l.mappe.id]);
     return aufgaben;
+  }
+
+  /** Eine Aufgabe anlegen und in die Historie schreiben; bei Abwesenheit geht sie an die Vertretung. */
+  private async vergib(l: Lauf, id: string, text: string): Promise<Aufgabe> {
+    const istRolle = id === l.rolle;
+    const a = await this.teile.ereignisse.neueAufgabe(
+      {
+        id: randomUUID(),
+        mappeId: l.mappe.id,
+        empfaengerId: istRolle ? null : id,
+        ...(istRolle ? { rolle: id } : {}),
+        art: l.sofort ? 'manuell' : 'erinnerung',
+        text,
+        ...(l.sofort ? {} : { datum: l.datum }),
+        erstellt: '',
+        erstelltVon: l.person,
+        erledigt: null,
+        erledigtVon: null,
+      },
+      l.mappe.typId,
+    );
+    const name = await this.name(id);
+    const eintrag = l.sofort
+      ? t('meldungen.dienst.fuer', { name, text })
+      : l.v.kennung === 'erinnern'
+        ? t('meldungen.dienst.erinnerung-faellig-fuer', { name, text })
+        : tAuto('automatisierung.vorlage.historie.gelaufen', { vorlage: l.v.name, name, text });
+    await this.notiere(l.mappe.id, l.sofort ? l.person : null, 'aufgabe', {
+      text: eintrag,
+      aufgabe: a.id,
+      aufgabenart: a.art,
+      ...(istRolle ? { fuerRolle: id } : { fuer: id }),
+      aufgabentext: text,
+      vorlage: l.v.kennung,
+    });
+    if (l.sofort) log.info('Aufgabe vergeben', { mappeId: l.mappe.id, an: name, vorlage: l.v.kennung });
+    return this.teile.vertretung.leiteUm(a);
   }
 
   /** Ausprobieren: Zeilen und Vorschau (#1176) für einen Empfänger – so, wie er es sähe; eine Aufgabe trägt ihr Datum. */

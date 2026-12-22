@@ -30,6 +30,7 @@ import {
   type Werte,
 } from '../../../shared/src/model';
 import { ergaenzeBeschriftungen, type NamensTeile, type TypTeile } from '../../../shared/src/beschriftung';
+import { rollenkennungAus } from '../../../shared/src/rollen';
 import { inSprache } from '../../../shared/src/sprache';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { BenutzerGespiegelt, Kern, Zugreifender, Zugriff } from '../kern';
@@ -158,7 +159,7 @@ export class Systemtypen {
           titelVorlage: '{name}',
           felder: systemfelder('rolle', ids.rolle),
           register: [
-            { key: 'allgemein', name: REGISTERNAMEN.allgemein, art: 'felder', felder: ['name', 'mehrere_aendern'] },
+            { key: 'allgemein', name: REGISTERNAMEN.allgemein, art: 'felder', felder: ['name', 'kennung', 'mehrere_aendern'] },
             { key: 'benutzer', name: REGISTERNAMEN.benutzer, art: 'verknuepfungen', quellen: [{ typId: ids.benutzer, feldKey: 'rollen' }] },
           ],
           trefferliste: [],
@@ -245,10 +246,22 @@ export class Systemtypen {
       await this.schreibeSystemMappe(rolle, randomUUID(), { name }, null, kennung);
     }
     await this.loeseFruehereAdminrolle(benutzer);
+    await this.ergaenzeKennungen(rolle);
     rolle = await this.beschrifteSystemtyp(rolle, rolle.id, benutzer.id);
     benutzer = await this.beschrifteSystemtyp(benutzer, rolle.id, benutzer.id);
     post = await this.beschrifteSystemtyp(post, rolle.id, benutzer.id);
     return { post, neu };
+  }
+
+  /** Rollen ohne Kennung (#2244, Bestand vor dem Update): aus dem Namen gebildet, Systemrollen bleiben ohne. */
+  private async ergaenzeKennungen(rolle: Mappentyp) {
+    const alle = await this.repo.listeMappen(rolle.id);
+    const vergeben = new Set(alle.map((m) => String(m.werte.kennung ?? '')).filter(Boolean));
+    for (const m of alle.filter((x) => !x.systemKennung && !x.werte.kennung)) {
+      const kennung = rollenkennungAus(String(m.werte.name ?? ''), vergeben);
+      vergeben.add(kennung);
+      await this.schreibeSystemMappe(rolle, m.id, { ...m.werte, kennung }, null);
+    }
   }
 
   /**

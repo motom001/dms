@@ -45,12 +45,13 @@ export interface FeldEingabeProps {
   neuesFormular: NeuesFormular;
 }
 
-/** Was jede Eingabe braucht: den Feldrahmen, was darunter steht, die Id der Eingabe und die Typen der Ablage. */
+/** Was jede Eingabe braucht: den Feldrahmen, was darunter steht, die Id der Eingabe und die Zieltypen eines Verweises. */
 interface Rahmen {
   rahmen: Omit<FeldProps, 'children'>;
   unter: ReactNode;
   id: string;
-  typ(id: string | undefined): Mappentyp | undefined;
+  /** Verweisfeld: Mappentypen, die zur Wahl stehen. */
+  ziele: Mappentyp[];
 }
 
 /** Die Eingabe je Feldart; `breit` für lange und formatierte Texte. */
@@ -229,12 +230,9 @@ function auswahlEingabe({ feld: f, roh, setze }: FeldEingabeProps, { rahmen, unt
   );
 }
 
-function verweisEingabe(p: FeldEingabeProps, { rahmen, unter, typ }: Rahmen) {
+function verweisEingabe(p: FeldEingabeProps, { rahmen, unter, ziele }: Rahmen) {
   const { feld: f, typId, typFelder = [] } = p;
   // Mehrere Zieltypen (#1036): alle, die die Person kennt; nur aus Paketen ohne installierten Zieltyp: Hinweis.
-  const ziele = zieleVon(f)
-    .map((z) => typ(z))
-    .filter((x): x is Mappentyp => !!x);
   const ziel = ziele[0];
   if (!ziel)
     return (

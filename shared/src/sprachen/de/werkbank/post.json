@@ -316,5 +316,13 @@
   "texterkennung.weg.erkennbar": "Woran man ihn erkennt",
   "texterkennung.weg.gelernt": "Gelernt",
   "texterkennung.weg.auswahl": "Auswahlliste",
-  "texterkennung.weg.code": "Code auf dem Dokument"
+  "texterkennung.weg.code": "Code auf dem Dokument",
+  "eingangsordner.rollen": "Ordner für diese Rollen",
+  "eingangsordner.rollen.text": "Post aus dem Ordner einer Rolle ist an die Rolle gerichtet. Alle darin sehen sie, eine Person kümmert sich.",
+  "eingangsordner.rollen.name": "Name des Ordners für {rolle}",
+  "eingangsordner.ohne-rolle": "Ordner „{ordner}“ gehört zu keiner Rolle.",
+  "eingangsordner.ohne-rolle.text": "Post daraus kommt ohne „An“. Der Ordner muss heißen wie der Ordnername einer Rolle, z. B. „rolle-buchhaltung“ – benenne ihn um oder ändere den Namen in der Liste „Ordner für diese Rollen“.",
+  "eingangsordner.umbenennen.rolle": "Der Ordnername der Rolle hat sich geändert. Benenne ihren Ordner im Eingangsordner von Hand um, sonst kommt Post daraus ohne „An“.",
+  "eingangsordner.personen.ohne-rollen_one": "{anzahl} Ordner für Benutzer oder Rollen fehlt noch.",
+  "eingangsordner.personen.ohne-rollen_other": "{anzahl} Ordner für Benutzer oder Rollen fehlen noch."
 }

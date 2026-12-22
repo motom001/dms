@@ -249,7 +249,7 @@
   "vertretung.text": "You have been entered as the stand-in for {benutzer} – {zeitraum}.",
   "post.name": "Post for you",
   "post.beschreibung": "Taken over from the built-in task “Post for you”: whoever is entered under “To” on new post gets a task – their stand-in when they are away. It completes itself as soon as the post is assigned or done, or goes to someone else. The “Notifications” package replaces it as long as you change nothing.",
-  "post.text": "Post for you – please assign",
+  "post.text": "Post for {fuer_wen} – please assign it",
   "frist.text": "Taken over from the reminder on the field – lead time, recipients and text as before. You set them here yourself.",
   "karte.anmeldeschutz.fehlt": "Sign-in protection is not set up here.",
   "karte.paket.nur-eigenes": "An automation supplied with a package only calls its own package.",
@@ -864,5 +864,10 @@
   "satz.vorlage.dann.aufgabe": "Give {empfaenger} the {als} {text}.",
   "satz.vorlage.dann.benachrichtigung": "Send {empfaenger} the {als} {text}.",
   "vorlage.ui.karten.leer": "No card yet: what should happen?",
-  "vorlage.ui.testen.erst-speichern": "Save the template first, then you can test it."
+  "vorlage.ui.testen.erst-speichern": "Save the template first, then you can test it.",
+  "satz.an.rolle-einer": "the role {name} (one of them does it for everyone)",
+  "satz.rolle.wahl": "Task for the role {name}",
+  "satz.rolle.einer": "one task for the role, one of them does it for everyone",
+  "satz.rolle.jeder": "every member gets their own task",
+  "ui.karte.dann.aufgabe.fuer-wen": "For whom"
 }

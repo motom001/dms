@@ -40,7 +40,7 @@ import { VORLAUF_EINHEITEN, vorlaufText, type VorlaufEinheit } from './fristen';
 // „Datum erreicht“ (#724): seit #671 in fristen.ts (dort passt es hin, und diese Datei bleibt unter 400 Zeilen).
 export { erreichteDaten, vorlaufText } from './fristen';
 import type { Feld, Mappentyp } from './model/basis';
-import { einzigesZiel, jedeMappe, zieleVon } from './verweisziele';
+import { jedeMappe, zieleVon } from './verweisziele';
 import { bedingungEingabeFehler, bedingungsProblem, bereinigeBedingungen, type Sicht } from './sichten';
 import { t } from './texte';
 import { PAKET_ID, SCHLUESSEL } from './kennungen';
@@ -196,7 +196,8 @@ export interface Kontextdaten {
   typen: Mappentyp[];
   sichten: Pick<Sicht, 'id' | 'name' | 'typen'>[];
   benutzer: Array<{ id: string; name: string; aktiv?: boolean }>;
-  rollen: Array<{ id: string; name: string }>;
+  /** system: Systemrolle (*Mitglied* …) – sie kann keine gemeinsame Aufgabe bekommen (#2245). */
+  rollen: Array<{ id: string; name: string; system?: boolean }>;
   /** Installierte Pakete (#1082); fehlt bei älteren Aufrufern. */
   /** Dazu die freigegebenen Ziele nach außen (#671); fehlt = nicht geprüft (z. B. Vorschau beim Installieren eines Pakets). */
   pakete?: KontextPaket[];
@@ -277,6 +278,11 @@ export function platzhalterFuer(w: WennKarte, typ: Mappentyp | null): Array<{ ke
   return [...fest, ...(typ?.felder ?? []).filter((f) => f.typ !== 'passwort').map((f) => ({ key: f.key, label: f.label }))];
 }
 
+/** Platzhalter der Karte „Aufgabe“ (#2245): „dich“, bei einer Aufgabe für eine Rolle deren Name. */
+export const FUER_WEN = 'fuer_wen';
+export const setzeFuerWen = (text: string, rolle: string | null) =>
+  text.replaceAll(`{${FUER_WEN}}`, () => (rolle === null ? t('gemeinsam.automatisierung.dich') : rolle.replace(/[{}]/g, '')));
+
 /* ---------- Eingaben bereinigen ---------- */
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -285,7 +291,8 @@ const UHRZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function bereinigeEmpfaenger(e: unknown): Empfaenger | null {
   const x = (e ?? {}) as Record<string, unknown>;
-  if ((x.art === 'person' || x.art === 'rolle') && id(x.id)) return { art: x.art, id: id(x.id) };
+  if (x.art === 'person' && id(x.id)) return { art: 'person', id: id(x.id) };
+  if (x.art === 'rolle' && id(x.id)) return { art: 'rolle', id: id(x.id), ...(x.einer === true ? { einer: true as const } : {}) };
   if (x.art === 'feld' && id(x.feld))
     return { art: 'feld', feld: id(x.feld), ...(x.sonst === 'ersteller' ? { sonst: 'ersteller' as const } : {}) };
   if (x.art === 'ersteller') return { art: 'ersteller' };
@@ -521,6 +528,12 @@ export function bereinigeAutomatisierung(e: unknown): AutomatisierungDaten {
 
 const feldIn = (typ: Mappentyp | null, key: string): Feld | undefined => typ?.felder.find((f) => f.key === key);
 
+/** Feld mit Personen (#675), auch gemischt mit Rollen (#2245), z. B. „An“ an der Post. */
+export function zeigtAufPersonen(f: Feld, typen: Array<Pick<Mappentyp, 'id' | 'system'>>): boolean {
+  if (f.typ !== 'referenz' || jedeMappe(f)) return false;
+  return zieleVon(f).every((z) => ['benutzer', 'rolle'].includes(typen.find((x) => x.id === z)?.system ?? ''));
+}
+
 function empfaengerProblem(e: Empfaenger, typ: Mappentyp | null, k: Kontextdaten): string | null {
   if (e.art === 'person') {
     const b = k.benutzer.find((x) => x.id === e.id);
@@ -536,10 +549,7 @@ function empfaengerProblem(e: Empfaenger, typ: Mappentyp | null, k: Kontextdaten
   if (e.art === 'ereignis') return null;
   const f = feldIn(typ, e.feld);
   if (!f) return t('gemeinsam.automatisierung.das-feld-gibt-es', { feld: e.feld });
-  const benutzerTyp = k.typen.find((t) => t.system === 'benutzer');
-  return f.typ === 'referenz' && ((!zieleVon(f).length && !jedeMappe(f)) || einzigesZiel(f) === benutzerTyp?.id)
-    ? null
-    : t('gemeinsam.automatisierung.verweist-nicht-auf-benutzer', { label: f.label });
+  return zeigtAufPersonen(f, k.typen) ? null : t('gemeinsam.automatisierung.verweist-nicht-auf-benutzer', { label: f.label });
 }
 
 function undProbleme(u: UndKarte, typ: Mappentyp | null, k: Kontextdaten): string[] {
@@ -711,6 +721,11 @@ function feldKarteText(d: Extract<DannKarte, { art: 'feld' | 'feld_verknuepft' }
 }
 
 /** „Favoriten-Änderungen melden“ und Meldungen des Anmeldeschutzes kurz. */
+function rollenName(rollen: Kontextdaten['rollen'], e: Extract<Empfaenger, { art: 'rolle' }>): string {
+  const name = rollen.find((r) => r.id === e.id)?.name ?? '?';
+  return e.einer ? t('gemeinsam.automatisierung.einer-fuer-alle', { name }) : name;
+}
+
 function meldungKurz(d: Extract<DannKarte, { art: 'favoriten' | 'anmeldeschutz' }>, k: Pick<Kontextdaten, 'rollen'>): string {
   if (d.art === 'anmeldeschutz')
     return d.was === 'sammel'
@@ -733,7 +748,7 @@ export function dannText(
     e.art === 'person'
       ? (k.benutzer.find((b) => b.id === e.id)?.name ?? '?')
       : e.art === 'rolle'
-        ? (k.rollen.find((r) => r.id === e.id)?.name ?? '?')
+        ? rollenName(k.rollen, e)
         : e.art === 'ersteller'
           ? 'Ersteller'
           : e.art === 'ereignis'

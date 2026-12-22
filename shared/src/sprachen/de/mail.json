@@ -61,5 +61,6 @@
   "notfallkontakt.fremd": "Kennst du {wer} nicht, hat sich wohl jemand bei der Adresse vertippt. Dann kannst du diese Mail ignorieren.",
   "notfallkontakt.geloescht.betreff": "Du bist nicht mehr Notfallkontakt von {wer}",
   "notfallkontakt.geloescht.text": "{wer} hat dich als Notfallkontakt für die Ablage „{ablage}“ in Ablago ausgetragen. Du musst nichts tun.",
-  "notfallkontakt.ablage-ohne-name": "ohne Namen"
+  "notfallkontakt.ablage-ohne-name": "ohne Namen",
+  "aufgabenmail.fuer-rolle": "Für {rolle}:"
 }

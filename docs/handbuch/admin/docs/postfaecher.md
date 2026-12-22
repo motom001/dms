@@ -22,7 +22,7 @@ Ablago kann ein oder mehrere **E-Mail-Postfächer per IMAP abholen** und **jede 
 | Benutzername, Passwort | das Passwort wird mit dem [Schlüssel](verschluesselung.md) verschlüsselt gespeichert und nie wieder angezeigt; leer lassen behält es. Bei OAuth gibt es kein Passwort; Benutzername ist die Mail-Adresse des Kontos |
 | Ordner | Standard `INBOX` |
 | Abrufabstand | in Minuten, 1 bis 1440 (ein Tag), Standard 5 |
-| Für | optional: dieser Benutzer steht an jeder Post und hat sie unter „Zu erledigen“ |
+| Für | optional: diese Person oder [Rolle](aufgaben.md#aufgabe-fuer-eine-rolle) steht an jeder Post und hat sie unter „Zu erledigen“, z. B. das Postfach für Rechnungen an *Buchhaltung* |
 | Nur von diesen Absendern | optional: Adressen (`rechnung@stadtwerke.example`) oder Domains (`bank.example`, auch Unterdomains) |
 | Nach dem Übernehmen | **in einen Ordner verschieben** (Standard `DMS`, wird angelegt), **nur als gelesen markieren** oder **löschen** |
 | Nur Mails mit Anhang | andere bleiben unverändert im Postfach |

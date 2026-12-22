@@ -24,6 +24,11 @@ export interface Aufloesung {
   heute: string;
   ich: string;
   meineRollen: string[];
+  /**
+   * Rollen, deren Aufgaben auch meine sind (#2244): meine eigenen ohne Systemrollen und die, die ich gerade vertrete,
+   * weil alle Mitglieder fehlen. Fehlt = keine.
+   */
+  aufgabenRollen?: string[];
   /** Merkmale der Ablage (#1032); fehlt = keine (privat). */
   merkmale?: Merkmale;
   /**
@@ -49,8 +54,8 @@ export type Filter =
    * deren Typ keiner davon ist (für Rechte-Regeln: „Typ der Zielmappe nicht sichtbar“).
    */
   | { art: 'zieltyp'; key: string; typen: string[]; ausser?: boolean }
-  /** Berechtigungen (#123): offene Aufgabe für diesen Benutzer an der Mappe. */
-  | { art: 'aufgabe'; benutzer: string }
+  /** Berechtigungen (#123): offene Aufgabe für diesen Benutzer oder eine dieser Rollen (#2244) an der Mappe. */
+  | { art: 'aufgabe'; benutzer: string; rollen?: string[] }
   /** Berechtigungen (#123): die Mappe ist eine dieser (z. B. die eigene Benutzer-Mappe). */
   | { art: 'id'; ids: string[] }
   /** Frist (#133): eines der Datumsfelder liegt zwischen von und bis; mit ich nur Fristen dieses Empfängers. */
@@ -199,7 +204,7 @@ export interface Zaehlquelle {
   dokumente(mappeId: string, register: string | null): number;
   verknuepfungen(mappeId: string, quellen: Quelle[]): number;
   favorit?(mappeId: string, benutzer: string): boolean;
-  aufgabe?(mappeId: string, benutzer: string): boolean;
+  aufgabe?(mappeId: string, benutzer: string, rollen?: string[]): boolean;
   /** Typ einer verwiesenen Mappe (#1036, „zeigt auf Mappe vom Typ …“); fehlt oder unbekannt = trifft nicht zu. */
   typVon?(mappeId: string): string | undefined;
 }
@@ -233,7 +238,7 @@ export function erfuellt(m: Mappe, filter: Filter[], z: Zaehlquelle): boolean {
     if (f.art === 'verknuepfungen')
       return zaehltWie(z.verknuepfungen(m.id, f.quellenJeTyp ? (f.quellenJeTyp[m.typId] ?? []) : f.quellen), f.vergleich, f.anzahl);
     if (f.art === 'favorit') return !!z.favorit?.(m.id, f.benutzer);
-    if (f.art === 'aufgabe') return !!z.aufgabe?.(m.id, f.benutzer);
+    if (f.art === 'aufgabe') return !!z.aufgabe?.(m.id, f.benutzer, f.rollen);
     if (f.art === 'id') return f.ids.includes(m.id);
     if (f.art === 'zieltyp') {
       const soll = new Set(f.typen);

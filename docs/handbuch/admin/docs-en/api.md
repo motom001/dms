@@ -68,9 +68,9 @@ Content-Type: application/json; charset=utf-8
 
 | Field | Meaning |
 | --- | --- |
-| `neuePost` | [post](https://help.ablago.app/benutzer/aktuell/en/post/) in the status *New* whose *To* is the user or empty – only post they may read |
-| `zuErledigen` | like **To do** in the Library: folders with open tasks for them |
-| `ueberfaellig` | own open deadlines, reminders and tasks with a date before today |
+| `neuePost` | [post](https://help.ablago.app/benutzer/aktuell/en/post/) in the status *New* whose *To* is the user, one of their roles or empty – only post they may read |
+| `zuErledigen` | like **To do** in the Library: folders with open tasks for them or one of their roles |
+| `ueberfaellig` | own open deadlines, reminders and tasks with a date before today, including those of their roles |
 | `stand` | counts up by one as soon as one of the numbers has changed compared with the last retrieval |
 | `geaendert` | when Ablago noticed this change (on retrieval) |
 
@@ -126,7 +126,7 @@ The API documentation describes all endpoints with their parameters. An overview
 | What for | Endpoints |
 | --- | --- |
 | **Advanced search** | `GET /api/v1/mappen?sicht=suche&link=…` with the parameters of the advanced search as one encoded value, e.g. `typ%3Drechnung%26volltext%3DBackofen` |
-| **Tasks** | `GET /api/v1/aufgaben` (own open ones), `POST /api/v1/mappen/{id}/aufgaben` (assign), `POST /api/v1/aufgaben/{id}/erledigt` and `…/delegieren`, several at once with `POST /api/v1/aufgaben/weitergeben` or `…/aufgaben/erledigt`; reminders via `…/erinnerungen` |
+| **Tasks** | `GET /api/v1/aufgaben` (own open ones), `POST /api/v1/mappen/{id}/aufgaben` (assign), `POST /api/v1/aufgaben/{id}/erledigt`, `…/delegieren` and `…/uebernehmen`, several at once with `POST /api/v1/aufgaben/weitergeben` or `…/aufgaben/erledigt`; reminders via `…/erinnerungen`. Instead of `empfaengerId`, assigning and passing on also take `rolle` (id of a role; the ones to choose from come from `GET /api/v1/aufgaben/rollen`); tasks for a role carry `rolle` in the response |
 | **Notes** | `GET`/`POST /api/v1/mappen/{id}/notizen`, `PUT`/`DELETE /api/v1/notizen/{id}` |
 | **Notes from packages** | `PUT`/`DELETE /api/v1/mappen/{id}/hinweise/{schluessel}` with `{ "text": "…" }` – only for packages with the right [Set notes on folders](pakete.md#recht-hinweise); they are read with the folder (`hinweise` in `GET /api/v1/mappen/{id}`, with `paketName`) |
 | **History** of a folder | `GET /api/v1/mappen/{id}/historie` |
@@ -152,7 +152,7 @@ The post is then in **New post** with channel *API* and status *New*. `POST /api
 
 #### From and To { #post-von-und-an }
 
-The fields of post are called the same as on contracts and invoices: `von` (who sent the post, text; formerly `absender`) and `an` (id of the user the post is for; formerly `fuer`). The former text field `an` with the addresses of a sent email is now called `an_adresse`. **Transition until 1.0.0:** the interface still accepts `absender` and `fuer` when writing (`POST /api/v1/post`, `POST /api/v1/post/fotos`, `PUT /api/v1/mappen/{id}`; the new name takes precedence) and returns them in addition with the same value when reading a post. The event `post.angelegt` carries `an` and `fuer`. Links via folder type and field values also understand `absender` and `fuer`. The [counter](#zaehler) stays as it is.
+The fields of post are called the same as on contracts and invoices: `von` (who sent the post, text; formerly `absender`) and `an` (id of the user or role the post is for; formerly `fuer`). The former text field `an` with the addresses of a sent email is now called `an_adresse`. **Transition until 1.0.0:** the interface still accepts `absender` and `fuer` when writing (`POST /api/v1/post`, `POST /api/v1/post/fotos`, `PUT /api/v1/mappen/{id}`; the new name takes precedence) and returns them in addition with the same value when reading a post. The event `post.angelegt` carries `an` and `fuer`. Links via folder type and field values also understand `absender` and `fuer`. The [counter](#zaehler) stays as it is.
 
 Deleted folders are in the [Bin](papierkorb.md): `GET /api/v1/papierkorb` (own), `POST /api/v1/papierkorb/<id>/wiederherstellen`, `DELETE /api/v1/papierkorb/<id>` and `DELETE /api/v1/papierkorb` (empty).
 
@@ -203,6 +203,7 @@ Here is what has changed in API v1 in a way that existing programs notice. New f
 
 | Since | Change | What to do? |
 | --- | --- | --- |
+| #2244 (tasks for a role) | **`an` on post can be the id of a role,** and `GET /api/v1/aufgaben` also returns the open tasks of one's own [roles](aufgaben.md#aufgabe-fuer-eine-rolle): `empfaengerId` is then empty, `rolle` names the role. Completing such a task that is already done returns **200** with `hinweis` (who and when). For a role, the event `post.angelegt` carries `rolle`, and `an` is `null`. Without roles of your own as recipients nothing changes. | Anyone who resolves `an` as a user or always expects a recipient on tasks checks for `rolle`. |
 | #1307 (tips and tours) | **Seen and hidden work with *read only*.** `POST /api/v1/entdecken/tipps/{schluessel}` and `POST /api/v1/entdecken/rundgaenge/{schluessel}` now also accept a *read only* key; they only set markers of the user themself. *counters only* still gets `403`; while standing in for someone, nothing is recorded. | Nothing. An app with a read key can now report seen tips itself so they do not come back in the browser. |
 | #1303 (enclosures move along) | **Existing enclosures move along when splitting with enclosures.** `POST /api/v1/dokumente/{id}/seiten` with `anlagen` on a document in post that already has enclosures attaches them to the document in the new post of the first part as enclosure 1 … n (the same documents, order and names stay); the new enclosures follow behind them. Until now they stayed with the original in the original post. Existing and new together at most 99, otherwise **422**. Without `anlagen` (only `teile`) nothing changes. | Programs such as the package runner that expect enclosures in the original post after splitting read them in the new post (`posten[0]`). |
 | #1067 | `openapi.json` only states the exact Ablago version in `info.version` when signed in or with an API key; without, it says `1`. A *counters only* key gets 403 there. | If you need the version: `GET /api/v1/openapi.json` with `Authorization: Bearer dms_…`. |

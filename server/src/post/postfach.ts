@@ -90,7 +90,10 @@ export interface PostfachStand {
 interface PostfachDienst extends AnhaengeDienst {
   readonly kern: Pick<Kern, 'fassungen'>;
   readonly fassungen: Pick<Fassungen, 'registriere'>;
-  readonly eingangskanaele: Pick<Eingangskanaele, 'postTyp' | 'notiereSystem' | 'gibtMappe' | 'anzahlDokumente'>;
+  readonly eingangskanaele: Pick<
+    Eingangskanaele,
+    'postTyp' | 'notiereSystem' | 'gibtMappe' | 'istEmpfaenger' | 'istPerson' | 'anzahlDokumente'
+  >;
   readonly post: Pick<PostDienst, 'legePostAn'>;
 }
 
@@ -377,7 +380,7 @@ export class Postfaecher {
       typeof x === 'object' &&
       typeof (x as { fuer?: unknown }).fuer === 'string' &&
       (x as { fuer: string }).fuer &&
-      !(await this.d.dienst.eingangskanaele.gibtMappe((x as { fuer: string }).fuer))
+      !(await this.d.dienst.eingangskanaele.istEmpfaenger((x as { fuer: string }).fuer))
     )
       throw new Fachfehler(422, t('meldungen.postfach.diesen-benutzer-gibt-es'), { orte: ['grunddaten'] });
     const neu = pruefePostfach(x, alt, this.d.verschluessele);
@@ -644,9 +647,18 @@ export class Postfaecher {
     return true;
   }
 
+  /** „Für“ des Postfachs, wenn es eine Person ist – eine Rolle (#2245) steht nur an der Post. */
+  private async personFuer(p: Postfach): Promise<string | null> {
+    return p.fuer && (await this.d.dienst.eingangskanaele.istPerson(p.fuer)) ? p.fuer : null;
+  }
+
   /** Anhänge (und wahlweise die Original-E-Mail) als Dokumente der Post (#999, postfach-anhaenge.ts). */
-  private ladeAnhaenge(p: Postfach, postId: string, mail: GeleseneMail, quelle: Buffer, abgelehnt: string[] = []): Promise<number> {
-    return legeAnhaengeAb(this.d.dienst, { postId, mail, quelle, original: p.original, von: SYSTEMNAME, fuer: p.fuer }, abgelehnt);
+  private async ladeAnhaenge(p: Postfach, postId: string, mail: GeleseneMail, quelle: Buffer, abgelehnt: string[] = []): Promise<number> {
+    return legeAnhaengeAb(
+      this.d.dienst,
+      { postId, mail, quelle, original: p.original, von: SYSTEMNAME, fuer: await this.personFuer(p) },
+      abgelehnt,
+    );
   }
 
   /** Nach einem Absturz: Gibt es die Post schon, die Mail nur noch wegräumen und merken. */

@@ -4,13 +4,14 @@ import {
   EREIGNIS_PERSON,
   istEmailFeld,
   PERSONEN_IM_EREIGNIS,
+  zeigtAufPersonen,
   type Empfaenger,
   type MailEmpfaenger,
 } from '../../../../../shared/src/automatisierung';
-import { einzigesZiel, jedeMappe, zieleVon } from '../../../../../shared/src/model';
 import { Auswahl, Feld, Knopf, type AuswahlGruppe } from '../../../bausteine';
 import { t } from '../../../sprache';
 import { Symbol } from '../../../Symbol';
+import { useAbStufe } from '../../stufe';
 import { ohneMappeWenn } from '../hilfen';
 import { eingabeWert, type Umfeld } from './satz';
 
@@ -42,17 +43,15 @@ function empfaengerName(e: MailEmpfaenger, { typ, k }: Pick<Umfeld, 'typ' | 'k'>
         : e.art === 'feld'
           ? (typ?.felder.find((f) => f.key === e.feld)?.label ?? e.feld)
           : '';
+  if (e.art === 'rolle' && e.einer) return t('automatisierung.satz.an.rolle-einer', { name });
   return t.frei(`automatisierung.satz.${form}.${e.art}`, { name });
 }
 
 /** Alle wählbaren Empfänger, gruppiert; `email` nimmt E-Mail-Felder der Mappe dazu (#671). */
 function wahl({ wenn, typ, k }: Umfeld, email: boolean): AuswahlGruppe[] {
-  const benutzerTyp = k.typen.find((x) => x.system === 'benutzer');
   // Werkbank-Karten (#677) haben keine Mappe: kein Ersteller, keine Felder.
   const felder = ohneMappeWenn(wenn) ? [] : (typ?.felder ?? []);
-  const personen = felder.filter(
-    (f) => f.typ === 'referenz' && ((!zieleVon(f).length && !jedeMappe(f)) || einzigesZiel(f) === benutzerTyp?.id),
-  );
+  const personen = felder.filter((f) => zeigtAufPersonen(f, k.typen));
   const adressen = email ? felder.filter((f) => istEmailFeld(f)) : [];
   const gruppe = (title: string, items: Array<{ id: string; label: string }>) => (items.length ? [{ title, items }] : []);
   return [
@@ -103,8 +102,16 @@ export function einEmpfaenger(e: Empfaenger, u: Umfeld, setze: (e: Empfaenger) =
   });
 }
 
-/** Einer oder mehrere Empfänger; `email` erlaubt dazu Adressen und E-Mail-Felder. */
-export function empfaengerWert<E extends MailEmpfaenger>(liste: E[], u: Umfeld, setze: (e: E[]) => void, email = false): CardValue {
+/** `email` erlaubt dazu Adressen und E-Mail-Felder; `aufgabe` je Rolle die Wahl „einer für alle“ oder „jedem eine“ (#2245). */
+type Empfaengerart = 'personen' | 'email' | 'aufgabe';
+
+/** Einer oder mehrere Empfänger. */
+export function empfaengerWert<E extends MailEmpfaenger>(
+  liste: E[],
+  u: Umfeld,
+  setze: (e: E[]) => void,
+  art: Empfaengerart = 'personen',
+): CardValue {
   const da = liste.filter((e) => !(e.art === 'person' && !e.id));
   return eingabeWert({
     id: 'empfaenger',
@@ -112,7 +119,7 @@ export function empfaengerWert<E extends MailEmpfaenger>(liste: E[], u: Umfeld, 
     text: da.map((e) => empfaengerName(e, u)).join(', '),
     leer: t('automatisierung.satz.leer.an-wen'),
     breit: true,
-    eingabe: () => <EmpfaengerListe liste={da} u={u} setze={(x) => setze(x as E[])} email={email} />,
+    eingabe: () => <EmpfaengerListe liste={da} u={u} setze={(x) => setze(x as E[])} art={art} />,
   });
 }
 
@@ -120,13 +127,17 @@ function EmpfaengerListe({
   liste,
   u,
   setze,
-  email,
+  art,
 }: {
   liste: MailEmpfaenger[];
   u: Umfeld;
   setze: (e: MailEmpfaenger[]) => void;
-  email: boolean;
+  art: Empfaengerart;
 }) {
+  const email = art === 'email';
+  const mitWahl = useAbStufe('selbstaendig');
+  const eigene = new Set(u.k.rollen.filter((r) => !r.system).map((r) => r.id));
+  const neu = (e: Empfaenger): Empfaenger => (art === 'aufgabe' && e.art === 'rolle' && eigene.has(e.id) ? { ...e, einer: true } : e);
   const schon = new Set(liste.map(schluessel));
   const voll = email && liste.length >= AUSSEN_GRENZEN.an;
   return (
@@ -147,6 +158,24 @@ function EmpfaengerListe({
               ) : (
                 <span>{empfaengerName(e, u)}</span>
               )}
+              {art === 'aufgabe' && e.art === 'rolle' && eigene.has(e.id) && mitWahl && (
+                <Feld
+                  beschriftung={t('automatisierung.satz.rolle.wahl', { name: u.k.rollen.find((r) => r.id === e.id)?.name ?? '' })}
+                  beschriftungVerbergen>
+                  <select
+                    value={e.einer ? 'einer' : 'jeder'}
+                    onChange={(x) =>
+                      setze(
+                        liste.map((y, j) =>
+                          j === i ? { art: 'rolle', id: e.id, ...(x.target.value === 'einer' ? { einer: true } : {}) } : y,
+                        ),
+                      )
+                    }>
+                    <option value="einer">{t('automatisierung.satz.rolle.einer')}</option>
+                    <option value="jeder">{t('automatisierung.satz.rolle.jeder')}</option>
+                  </select>
+                </Feld>
+              )}
               <Knopf
                 groesse="klein"
                 nurSymbol={t('automatisierung.satz.entfernen', { name: empfaengerName(e, u) })}
@@ -164,7 +193,7 @@ function EmpfaengerListe({
           gruppen={wahl(u, email)
             .map((g) => ({ ...g, items: g.items.filter((x) => !schon.has(x.id)) }))
             .filter((g) => g.items.length)}
-          waehle={(x) => setze([...liste, ausSchluessel(x.id)])}
+          waehle={(x) => setze([...liste, neu(ausSchluessel(x.id))])}
         />
       )}
       {email && !voll && (

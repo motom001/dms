@@ -1,5 +1,6 @@
 import {
   AUTOMATISIERUNG_GRENZEN,
+  FUER_WEN,
   paketKarteLeer,
   type DannAuskunft,
   type DannKarte,
@@ -22,7 +23,10 @@ type Setze = (d: DannKarte) => void;
 type Karte<A extends DannKarte['art']> = Extract<DannKarte, { art: A }>;
 
 function aufgabeSatz(d: Karte<'aufgabe'>, u: Umfeld, setze: Setze): Teil[] {
-  const gruppen = platzhalterGruppen(u.wenn, u.typ);
+  const [allgemein, ...rest] = platzhalterGruppen(u.wenn, u.typ);
+  // „dich“ oder der Name der Rolle (#2245) – nur diese Karte kennt ihre Empfänger.
+  const fuerWen = { key: FUER_WEN, text: t('automatisierung.ui.karte.dann.aufgabe.fuer-wen') };
+  const gruppen = [{ ...allgemein, eintraege: [...allgemein.eintraege, fuerWen] }, ...rest];
   const frist = u.wenn.art === 'datum';
   return satz(`dann.${d.als === 'aufgabe' ? (frist ? 'frist' : 'aufgabe') : 'benachrichtigung'}`, {
     als: wahlWert({
@@ -58,7 +62,7 @@ function aufgabeSatz(d: Karte<'aufgabe'>, u: Umfeld, setze: Setze): Teil[] {
         />
       ),
     }),
-    empfaenger: empfaengerWert(d.empfaenger, u, (empfaenger) => setze({ ...d, empfaenger })),
+    empfaenger: empfaengerWert(d.empfaenger, u, (empfaenger) => setze({ ...d, empfaenger }), d.als === 'aufgabe' ? 'aufgabe' : 'personen'),
     faellig: zahlWert({
       id: 'faellig',
       label: t('automatisierung.ui.karte.dann.aufgabe.faellig'),

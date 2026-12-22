@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Bereich, Feld, HakenFeld, Knopf, Schalter, useBereiche, type BereichListe, type Klappe, type KnopfErgebnis } from '../bausteine';
 import type { EingangWarnung } from '../api/betrieb';
 import { eingaengeApi, type EingangEinstellung, type EingangKnoten, type EingangStand, type EingangUeberblick } from '../api/eingaenge';
@@ -6,8 +6,10 @@ import { Link } from '../ort';
 import { Symbol } from '../Symbol';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t, tn } from '../sprache';
+import { ROLLENKENNUNG_MAX } from '../../../shared/src/rollen';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { Kopf } from './Kopf';
+import { useAbStufe } from './stufe';
 
 /**
  * Werkbank → Eingangsordner (#195): Ein/Aus, Prüfabstand, was nach dem Übernehmen geschieht,
@@ -118,6 +120,8 @@ export function EingangsordnerPanel({ z }: { z: EingangZustand }) {
   return <Seite z={z} s={s} gespeichert={s.einstellung} />;
 }
 
+const kennungenVon = (s: EingangStand): Record<string, string> => Object.fromEntries((s.rollen ?? []).map((r) => [r.id, r.kennung]));
+
 type OrdnerBereich = 'grunddaten' | 'verhalten' | 'ueberwachung' | 'stand';
 const ordnerBereiche = (): BereichListe<OrdnerBereich> => [
   ['grunddaten', t('werkbank.eingangsordner.grunddaten')],
@@ -130,12 +134,19 @@ function Seite({ z, s, gespeichert }: { z: EingangZustand; s: Stand; gespeichert
   const [e, setE] = useState(gespeichert);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [sendet, setSendet] = useState(false);
-  const ent = useEntwurf(gespeichert, e, {
-    zuruecksetzen: () => {
-      setE(gespeichert);
-      setMeldung(undefined);
+  // Ordnername je Rolle (#2245): gehört zur Rolle, wird aber hier mit gespeichert.
+  const [kennungen, setKennungen] = useState(kennungenVon(s));
+  const ent = useEntwurf(
+    { e: gespeichert, kennungen: kennungenVon(s) },
+    { e, kennungen },
+    {
+      zuruecksetzen: () => {
+        setE(gespeichert);
+        setKennungen(kennungenVon(s));
+        setMeldung(undefined);
+      },
     },
-  });
+  );
   // Die Übersicht springt zu „Ordner je Person“ (#1187); „Zuletzt übernommen“ behält seinen Anker.
   const b = useBereiche(ordnerBereiche(), 'eingangsordner', 'seite', {
     offen: true,
@@ -144,8 +155,13 @@ function Seite({ z, s, gespeichert }: { z: EingangZustand; s: Stand; gespeichert
   async function speichern() {
     setSendet(true);
     try {
+      for (const r of s.rollen ?? []) {
+        const neu = kennungen[r.id]?.trim();
+        if (neu !== undefined && neu !== r.kennung) await eingaengeApi.eingangsordnerKennung(r.id, neu);
+      }
       const n = await eingaengeApi.eingangsordnerSetzen(e);
       z.setStand(n);
+      setKennungen(kennungenVon(n));
       setE(n.einstellung ?? e);
       setMeldung({ art: 'gut', text: t('werkbank.eingangsordner.gespeichert') });
     } catch (x) {
@@ -200,7 +216,9 @@ function Seite({ z, s, gespeichert }: { z: EingangZustand; s: Stand; gespeichert
         }}
         onKeyDown={ent.tasten}>
         <Grunddaten e={e} setE={setE} klappe={b.klappe('grunddaten')} />
-        <Verhalten s={s} e={e} setE={setE} klappe={b.klappe('verhalten')} sendet={sendet} personen={personen} />
+        <Verhalten s={s} e={e} setE={setE} klappe={b.klappe('verhalten')} sendet={sendet} personen={personen}>
+          <Rollenordner s={s} e={e} setE={setE} kennungen={kennungen} setKennungen={setKennungen} />
+        </Verhalten>
         <Ueberwachung s={s} e={e} setE={setE} klappe={b.klappe('ueberwachung')} />
         <OrdnerStand s={s} klappe={b.klappe('stand')} geaendert={ent.geaendert} jetzt={jetzt} />
         <Speicherleiste ent={ent} gegenstand={t('werkbank.eingangsordner.einstellungen')} sendet={sendet} />
@@ -211,6 +229,31 @@ function Seite({ z, s, gespeichert }: { z: EingangZustand; s: Stand; gespeichert
 
 type Stand = NonNullable<EingangZustand['stand']>;
 type SetzeE = (e: EingangEinstellung) => void;
+
+const fuerRolle = (ordner: string) => /^rolle-/i.test(ordner);
+
+/** Ein Ordner, der zu niemandem gehört: ein Personenordner (#915) oder ein Ordner einer Rolle (#2245). */
+export function OrdnerOhneInhaber({ ordner }: { ordner: string }) {
+  return fuerRolle(ordner) ? (
+    <>
+      <strong>{t('werkbank.eingangsordner.ohne-rolle', { ordner })}</strong> {t('werkbank.eingangsordner.ohne-rolle.text')}
+    </>
+  ) : (
+    <>
+      <strong>{t('werkbank.eingangsordner.ohne-person', { ordner })}</strong> {t('werkbank.eingangsordner.ohne-person.text')}
+    </>
+  );
+}
+
+/** Ein Ordner, der sich nicht mit umbenennen ließ. */
+export function OrdnerUmbenennen({ alt, neu }: { alt: string; neu: string }) {
+  return (
+    <>
+      <strong>{t('werkbank.eingangsordner.umbenennen', { alt, neu })}</strong>{' '}
+      {fuerRolle(neu) ? t('werkbank.eingangsordner.umbenennen.rolle') : t('werkbank.eingangsordner.umbenennen.text')}
+    </>
+  );
+}
 
 /** Meldung und Hinweise: ruht, andere Instanz, Ordner ohne Person, Ordner umbenennen. */
 function hinweise(s: Stand, meldung: { art: 'gut' | 'schlecht'; text: string } | undefined) {
@@ -234,15 +277,14 @@ function hinweise(s: Stand, meldung: { art: 'gut' | 'schlecht'; text: string } |
       {(s.ohnePerson ?? []).map((o) => (
         <div key={o} className="hinweis warn">
           <p>
-            <strong>{t('werkbank.eingangsordner.ohne-person', { ordner: o })}</strong> {t('werkbank.eingangsordner.ohne-person.text')}
+            <OrdnerOhneInhaber ordner={o} />
           </p>
         </div>
       ))}
       {(s.umbenennen ?? []).map((x) => (
         <div key={x.neu} className="hinweis warn">
           <p>
-            <strong>{t('werkbank.eingangsordner.umbenennen', { alt: x.alt, neu: x.neu })}</strong>{' '}
-            {t('werkbank.eingangsordner.umbenennen.text')}
+            <OrdnerUmbenennen {...x} />
           </p>
         </div>
       ))}
@@ -284,6 +326,7 @@ function Verhalten({
   klappe,
   sendet,
   personen,
+  children,
 }: {
   s: Stand;
   e: EingangEinstellung;
@@ -291,6 +334,8 @@ function Verhalten({
   klappe: Klappe;
   sendet: boolean;
   personen: () => Promise<void>;
+  /** Ordner für Rollen (#2245), zwischen dem Haken und „Jetzt anlegen“. */
+  children: ReactNode;
 }) {
   return (
     <Bereich id="verhalten" titel={t('werkbank.eingangsordner.verhalten')} klappe={klappe}>
@@ -328,10 +373,14 @@ function Verhalten({
             onChange={(x) => setE({ ...e, ordnerAutomatisch: x.target.checked })}
           />
         </HakenFeld>
+        {children}
         {(s.ohneOrdner ?? 0) > 0 && (
           <div className="hakenzeile">
             <span>
-              <Symbol name="info" /> {t('werkbank.eingangsordner.personen.ohne', { anzahl: s.ohneOrdner ?? 0 })}
+              <Symbol name="info" />
+              {t(s.einstellung?.rollen?.length ? 'werkbank.eingangsordner.personen.ohne-rollen' : 'werkbank.eingangsordner.personen.ohne', {
+                anzahl: s.ohneOrdner ?? 0,
+              })}
             </span>
             <Knopf gesperrt={sendet} onClick={() => void personen()}>
               {t('werkbank.eingangsordner.personen.anlegen')}
@@ -340,6 +389,58 @@ function Verhalten({
         )}
       </div>
     </Bereich>
+  );
+}
+
+/**
+ * Ordner für Rollen (#2245): nur für die angehakten, je Rolle der Name des Ordners. Zu sehen ab der Stufe „Selbständig“
+ * (oder wenn schon einer angehakt ist) und nur, wenn es eigene Rollen gibt.
+ */
+function Rollenordner({
+  s,
+  e,
+  setE,
+  kennungen,
+  setKennungen,
+}: {
+  s: Stand;
+  e: EingangEinstellung;
+  setE: SetzeE;
+  kennungen: Record<string, string>;
+  setKennungen: (k: Record<string, string>) => void;
+}) {
+  const ab = useAbStufe('selbstaendig');
+  const rollen = s.rollen ?? [];
+  const an = e.rollen ?? [];
+  if (!rollen.length || (!ab && !an.length)) return null;
+  return (
+    <fieldset id="rollen" className="eigenschaft">
+      <legend>{t('werkbank.eingangsordner.rollen')}</legend>
+      <p className="leise klein">{t('werkbank.eingangsordner.rollen.text')}</p>
+      {rollen.map((r) => (
+        <div key={r.id}>
+          <HakenFeld beschriftung={r.name}>
+            <input
+              type="checkbox"
+              checked={an.includes(r.id)}
+              onChange={(x) => setE({ ...e, rollen: x.target.checked ? [...an, r.id] : an.filter((y) => y !== r.id) })}
+            />
+          </HakenFeld>
+          {an.includes(r.id) && (
+            <Feld
+              beschriftung={t('werkbank.eingangsordner.rollen.name', { rolle: r.name })}
+              hinweis={`eingang/rolle-${kennungen[r.id] || r.kennung}/`}>
+              <input
+                value={kennungen[r.id] ?? r.kennung}
+                maxLength={ROLLENKENNUNG_MAX}
+                spellCheck={false}
+                onChange={(x) => setKennungen({ ...kennungen, [r.id]: x.target.value })}
+              />
+            </Feld>
+          )}
+        </div>
+      ))}
+    </fieldset>
   );
 }
 

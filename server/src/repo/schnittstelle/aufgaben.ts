@@ -1,6 +1,14 @@
 /** Schnittstelle des Repos (#1278 aus repo/index.ts): Notfallkontakte, Aufgaben, Notizen und Änderungshistorie. */
 import type { Notfallkontakt } from '../../../../shared/src/notfallkontakte';
-import type { Aufgabe, FallOhneLeserecht, FallEnde, Notiz, Historienart, Historieneintrag } from '../../../../shared/src/model';
+import type {
+  Aufgabe,
+  Aufgabenziel,
+  FallOhneLeserecht,
+  FallEnde,
+  Notiz,
+  Historienart,
+  Historieneintrag,
+} from '../../../../shared/src/model';
 import type { HistorieAbfrage } from './typen';
 
 /** Notfallkontakte (#812), Aufgaben (#54) auch bei Personen ohne Leserecht (#798), Notizen (#55), Änderungshistorie (#57). */
@@ -35,12 +43,18 @@ export interface RepoAufgaben {
   aufgabenVonMappen(mappeIds: string[]): Promise<Aufgabe[]>;
   /** Auskunft für Benutzer (#471): Aufgaben an diese Person oder von ihr angelegt bzw. erledigt, mit Typ der Mappe; neueste zuerst. */
   aufgabenDurch(benutzerId: string): Promise<Aufgabe[]>;
-  /** Offene Aufgaben: alle, oder die eines Benutzers (mit admin auch die der Administratoren). */
-  offeneAufgaben(f?: { benutzerId?: string; admin?: boolean; mappeIds?: string[] }): Promise<Aufgabe[]>;
+  /** Offene Aufgaben: alle, oder die eines Benutzers (mit `rollen` auch die für diese Rollen, #2244; mit admin auch die ohne Empfänger). */
+  offeneAufgaben(f?: { benutzerId?: string; rollen?: string[]; admin?: boolean; mappeIds?: string[] }): Promise<Aufgabe[]>;
   /** Erledigte Aufgaben (Werkbank), neueste zuerst. */
   erledigteAufgaben(max: number): Promise<Aufgabe[]>;
-  erledigeAufgabe(id: string, von: string | null): Promise<void>;
-  delegiereAufgabe(id: string, an: string | null): Promise<void>;
+  /** Erledigen; false, wenn sie schon erledigt war (zwei gleichzeitig, #2244). */
+  erledigeAufgabe(id: string, von: string | null): Promise<boolean>;
+  /** Empfänger setzen: Benutzer, Rolle (#2244) oder niemand. `feldKey` ändert auch den Schlüssel („Post für dich“). */
+  delegiereAufgabe(id: string, an: Aufgabenziel, o?: { feldKey?: string | null; vorherRolle?: string | null }): Promise<void>;
+  /** Übernehmen (#2244): aus der Rolle an die Person; false, wenn sie nicht mehr offen bei dieser Rolle liegt. */
+  uebernimmAufgabe(id: string, benutzerId: string, rolleId: string): Promise<boolean>;
+  /** Rollen mit mindestens einer offenen Aufgabe (#2244) – ohne eigene Rollen leer, dann ist nichts weiter zu tun. */
+  rollenMitOffenenAufgaben(): Promise<string[]>;
   /** Text einer offenen Aufgabe ersetzen – für gebündelte Benachrichtigungen, die hochzählen (#415, #422). */
   aendereAufgabeText(id: string, text: string): Promise<void>;
   /**
@@ -54,8 +68,15 @@ export interface RepoAufgaben {
   /* ---------- Aufgaben bei Personen ohne Leserecht (#798) ---------- */
   /** Fälle, neueste zuerst: nur offene oder alle; ggf. nur dieser Mappen. Mit Titel und Typ der Mappe, wenn es sie gibt. */
   faelleOhneLeserecht(f?: { offen?: boolean; mappeIds?: string[]; max?: number }): Promise<FallOhneLeserecht[]>;
-  /** Neuen offenen Fall anlegen; gibt es für Aufgabe und Person schon einen offenen, passiert nichts (false). */
-  legeFallAn(f: { id: string; aufgabeId: string; mappeId: string; benutzerId: string; aufgabentext: string }): Promise<boolean>;
+  /** Neuen offenen Fall anlegen; gibt es für Aufgabe und Person bzw. Rolle (#2244) schon einen offenen, passiert nichts (false). */
+  legeFallAn(f: {
+    id: string;
+    aufgabeId: string;
+    mappeId: string;
+    benutzerId: string | null;
+    rolle?: string | null;
+    aufgabentext: string;
+  }): Promise<boolean>;
   /** Offenen Fall beenden; false, wenn er schon beendet war (dann schreibt niemand ein zweites Mal in die Historie). */
   beendeFall(id: string, grund: FallEnde, zeit?: string | null): Promise<boolean>;
   /** Leserecht auf Zeit an einem offenen Fall vermerken; false, wenn er beendet ist oder schon eines hat. */

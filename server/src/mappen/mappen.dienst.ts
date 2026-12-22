@@ -23,6 +23,7 @@ import {
   type Werte,
 } from '../../../shared/src/model';
 import { kreisVon } from '../../../shared/src/nummernkreis';
+import { rollenkennungAus } from '../../../shared/src/rollen';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { fremdeVorgabe, teileVorgabe, type VorgabeHerkunft } from '../../../shared/src/vorgaben';
 import { setzeZusammengesetzte } from '../../../shared/src/zusammengesetzt';
@@ -57,6 +58,8 @@ export interface MappenAnschluss {
   konten(): { einstellungen?(id: string): Promise<Record<string, unknown>> } | undefined;
   /** Favoriten benachrichtigen: Freigabe in der Werkbank (#506; Aufgaben, noch im Dienst). */
   favoritenBenachrichtigungErlaubt(benutzerId: string): Promise<boolean>;
+  /** Aufgaben für Rollen (#2244): Namen und ob sie `ich` angehen. */
+  mitRollen<T extends Aufgabe>(ich: { id: string; rolle: string }, liste: T[]): Promise<T[]>;
   /** Eigene Aufgaben an Mappen ohne Leserecht (#798; Aufgaben, noch im Dienst). */
   ohneLeserechtText<T extends Aufgabe>(liste: T[], lesbar: Set<string>, ich: string): Promise<T[]>;
   /** Stand der Archivfassung (#631) und Schutz geschützter PDFs (#827) je Dokument (Dokumente, noch im Dienst). */
@@ -64,6 +67,8 @@ export interface MappenAnschluss {
   mitPdfSchutz(docs: Dokument[]): Promise<Dokument[]>;
   /** Datenschutz-Einstellungen (#396; Datenschutz, noch im Dienst). */
   datenschutz(): Promise<Datenschutz>;
+  /** Offene Aufgaben und neue Post einer Rolle (#2244). */
+  anRolle(id: string): Promise<{ aufgaben: number; post: number }>;
   /** Ob und warum nicht die Mappe gelöscht werden kann (#79; Löschen, noch im Dienst). */
   loeschPruefung(
     m: Mappe,
@@ -291,7 +296,7 @@ export class MappenDienst {
     if (z && rechte && !rechte.R) {
       // #798: automatische Aufgaben nur mit Hinweis und Fälligkeit; von Hand geschriebene mit Text.
       const meine = await this.ohneLeserechtText(
-        aufgaben.filter((x) => !x.erledigt && x.empfaengerId === z.ich.id),
+        (await this.anschluss.mitRollen(z.ich, aufgaben)).filter((x) => !x.erledigt && (x.empfaengerId === z.ich.id || x.fuerMich)),
         new Set(),
         z.ich.id,
       );
@@ -345,12 +350,19 @@ export class MappenDienst {
       /** Geschützte Felder (#995), die diese Person nicht ändern darf – im Formular nur lesbar. */
       schreibschutz: await gesperrteSchreibfelder(this.kern, typ, z),
       /** Ob „Mappe löschen“ geht, sonst warum nicht (#79). */
-      loeschbar: p.ok ? { ok: true, ...(teile.size ? { teile: teile.size } : {}) } : { ok: false, grund: p.grund, rueckverweise: fremd },
+      loeschbar: p.ok
+        ? {
+            ok: true,
+            ...(teile.size ? { teile: teile.size } : {}),
+            // Rolle (#2244): Die Rückfrage nennt ihre offenen Aufgaben und neue Post.
+            ...(typ?.system === 'rolle' ? { rolle: await this.anschluss.anRolle(id) } : {}),
+          }
+        : { ok: false, grund: p.grund, rueckverweise: fremd },
       dokumente,
       /** Notizen an der Mappe (#55). */
       notizen,
       /** Aufgaben an der Mappe, offene zuerst (#54). */
-      aufgaben,
+      aufgaben: z ? await this.anschluss.mitRollen(z.ich, aufgaben) : aufgaben,
       /** Geplante Mappen-Abläufe (#1044; früher nur Erinnerungen, #131) – der Bereich „Geplant“. */
       erinnerungen,
       /** Titel und Typ der Mappen, auf die diese verweist (nicht lesbare ohne Titel). */
@@ -420,6 +432,13 @@ export class MappenDienst {
     return (await this.repo.favoritenVon(ich.id, [mappeId])).has(mappeId);
   }
 
+  /** Kennung einer neuen Rolle (#2244): immer aus dem Namen, eindeutig – Eingaben zählen nicht. */
+  private async setzeRollenkennung(typ: Mappentyp, werte: Werte) {
+    if (typ.system !== 'rolle') return;
+    const vergeben = (await this.repo.listeMappen(typ.id)).map((x) => String(x.werte.kennung ?? ''));
+    werte.kennung = rollenkennungAus(String(werte.name ?? ''), vergeben);
+  }
+
   async legeMappeAn(eingabe: unknown, benutzerId: string | null = null, demo = false, z?: Zugriff): Promise<Mappe & { hinweis?: string }> {
     const e = (eingabe ?? {}) as { id?: unknown; typId?: unknown; werte?: unknown };
     const typ = istUuid(e.typId) ? await this.repo.holeTyp(e.typId) : undefined;
@@ -473,6 +492,7 @@ export class MappenDienst {
     await this.folgeFuellen(typ, werte, {}, gesendeteFelder(e.werte, typ), z);
     // Zusammengesetzt (#1050): nach „folgt aus“ – auch gefolgte Verweise gehören zur Kombination.
     setzeZusammengesetzte(typ, werte);
+    await this.setzeRollenkennung(typ, werte);
     await this.pruefeVerweisziele(z, typ, werte, {});
     await this.pruefeAuswahlfilter(typ, werte, {}, benutzerId);
     await this.pruefeWerte(typ, werte, undefined, undefined, z);
