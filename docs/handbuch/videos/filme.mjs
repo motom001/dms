@@ -420,14 +420,16 @@ export const filme = {
       await pause(1400);
     }
     await schritt(5);
-    await klick(s.getByText(RECHNUNG_INSPEKTION).first());
+    // In der Mappe, nicht in den Treffern links daneben, wo dieselben Titel stehen.
+    const verknuepft = s.getByRole('region', { name: t('Mappe', 'Folder'), exact: true });
+    await klick(verknuepft.getByText(RECHNUNG_INSPEKTION).first());
     await pause(3500);
     await schritt(6);
     await s.goBack();
     await pause(2000);
     await klick(s.getByRole('tab', { name: t(/Verknüpfungen/, /^Links/) }));
     await pause(1200);
-    await klick(s.getByText(HU).last());
+    await klick(verknuepft.getByText(HU).first());
     await pause(4000);
   },
   async 'personen-einladen'(h) {
