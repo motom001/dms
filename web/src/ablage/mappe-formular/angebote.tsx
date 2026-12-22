@@ -30,7 +30,10 @@ export function AngebotZeile({ z, a }: { z: Kern; a: AngebotBeimAusfuellen }) {
     const n = uebernimmAngebot(z, r);
     setErgebnis({
       text: n
-        ? t('ablage.mappeformular.angebot-eingetragen', { anzahl: n, paket: a.paket.name })
+        ? t(a.netz ? 'ablage.mappeformular.angebot-eingetragen-netz' : 'ablage.mappeformular.angebot-eingetragen', {
+            anzahl: n,
+            paket: a.paket.name,
+          })
         : (r.hinweis ?? t('ablage.mappeformular.angebot-nichts', { paket: a.paket.name })),
     });
   };

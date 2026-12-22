@@ -139,8 +139,8 @@ export interface TypVorschlaege {
   verworfen: number;
   /** Länge des gelesenen Texts (0 = nichts gelesen). */
   zeichen: number;
-  /** Womit erkannt wurde (#511): eingebaut oder ein Paket. */
-  engine: { art: 'eingebaut' } | { art: 'paket'; id: string; name: string };
+  /** Womit erkannt wurde (#511): eingebaut oder ein Paket; `netz` – das Paket nutzt einen Dienst im Netz (#2347). */
+  engine: { art: 'eingebaut' } | { art: 'paket'; id: string; name: string; netz?: true };
   /** Hinweis, z. B. wenn das gewählte Paket nicht antwortete und die eingebaute Erkennung übernahm. */
   hinweis?: string;
   /** Kein Ablageort vorgeschlagen, weil die Archivnummern der Dokumente an verschiedenen Orten liegen (#2283). */

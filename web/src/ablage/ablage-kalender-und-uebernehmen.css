@@ -201,6 +201,7 @@
 .ue-doppelt-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .ue-doppelt-zeile p { margin: 0; flex: 1 1 14rem; }
 .ue-typbelege p, .ue-weg-hinweis { margin: 0; }
+.ue-meldetext { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--linie); border-radius: var(--r); background: var(--senke); font-size: calc(12.5px * var(--skala, 1)); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ue-typbelege ul { margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .ue-passt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0; }
 .ue-passt p { margin: 0; flex: 1 1 14rem; }

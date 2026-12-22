@@ -454,7 +454,7 @@ export class Erkennung extends ErkennungPost {
             pruefeAntwort(typ, antwort.vorschlaege, text, angaben, { gruppen });
             ausPaket = { ...antwort.vorschlaege };
             gekuerzt = r.gekuerzt;
-            engine = { art: 'paket', id: p.id, name: p.name };
+            engine = { art: 'paket', id: p.id, name: p.name, ...(p.netz ? { netz: true as const } : {}) };
           } else {
             hinweis = t('meldungen.erkennung.hat-nichts-brauchbares-geliefert', { name: p.name });
             log.info('Erkennung per Paket ohne brauchbare Vorschläge', {

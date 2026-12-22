@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
-import { api, BASIS, beispielPdf, LENA, rauchtest, sitzung, verwalten } from '../hilfen.mjs';
+import { api, BASIS, beispielPdf, LENA, MUSTERORDNER, rauchtest, sitzung, verwalten } from '../hilfen.mjs';
 import { axePruefen } from '../muster.mjs';
 
 /** Eigene Post: Briefe als PDFs mit Text (die Textebene liest Ablago selbst). */
@@ -256,4 +256,31 @@ rauchtest('Neue Post: Angebot eines Pakets als Knopf im Hinweis, Werte erst nach
   await s.waitForFunction(() => document.querySelector('#feld-rechnungsnummer')?.value === 'R-2027-9999');
   assert.equal(abgerufen, 1);
   assert.equal(await hinweis.getByRole('button', { name: 'Daten abrufen' }).count(), 0, 'ein Abruf je Klick');
+});
+
+// Ein Dienst im Netz ist im Rauchtest nicht da: Die Antwort des Servers bekommt seinen Stand dazu (#2347).
+rauchtest('Neue Post: Hat ein Dienst im Netz geholfen? „Erkennung melden“ ohne Inhalte (#2347)', { als: LENA }, async (s) => {
+  const brief = await eigenePost('Dienst im Netz', ['Rechnung R-2027-1131\nMotorrad Werkstatt Beispiel\nGesamtbetrag 88,20 EUR']);
+  await s.route('**/api/klassifizieren', async (r) => {
+    const echt = await r.fetch();
+    const j = await echt.json();
+    const paket = { id: 'beispiel.ki', name: 'Beispiel-KI' };
+    if (j.typen[0]) j.typen[0].belege.push({ weg: 'ki', sicherheit: 0.9, paket, begruendung: 'Es ist eine Rechnung der Werkstatt.' });
+    await r.fulfill({ response: echt, json: { ...j, wege: [...j.wege, { weg: 'ki', stand: 'ok', paket }] } });
+  });
+  await s.goto(BASIS + `/ablage/eingang/${brief.id}/uebernehmen`);
+  const mappe = s.getByRole('region', { name: 'Mappe' });
+  await mappe.getByText('Beispiel-KI (Dienst im Netz) wurde gefragt und schlägt „Rechnung“ vor.').waitFor();
+  await s.waitForFunction(() => document.querySelector('#feld-rechnungsnummer')?.value === 'R-2027-1131');
+  if (process.env.ABLAGO_BILDER) await mappe.screenshot({ path: `${MUSTERORDNER}/dienst-im-netz.png` });
+  await mappe.getByRole('button', { name: 'Erkennung melden' }).click();
+  const fenster = s.getByRole('dialog', { name: 'Erkennung melden' });
+  await fenster.getByLabel('Der vorgeschlagene Mappentyp ist falsch').check();
+  const bericht = fenster.locator('.ue-meldetext');
+  await bericht.getByText('Mappentyp falsch erkannt: ja').waitFor();
+  const text = await bericht.innerText();
+  assert.match(text, /beispiel\.ki 90 %/);
+  assert.doesNotMatch(text, /1131|Werkstatt|88,20/, 'nichts aus dem Brief');
+  assert.deepEqual(await axePruefen(s, ['.ue-meldetext']), []);
+  if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/erkennung-melden.png` });
 });

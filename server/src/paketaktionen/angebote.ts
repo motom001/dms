@@ -25,7 +25,7 @@ import type { AktionsDialog } from '../../../shared/src/paketaktionen';
 import { typKennung } from '../../../shared/src/kennungen';
 import { geschuetzteFelder, type Feld, type Mappe, type MappenBezug, type Mappentyp } from '../../../shared/src/model';
 import { randomUUID } from 'node:crypto';
-import { paketStufe, type InstalliertesPaket } from '../../../shared/src/pakete';
+import { hatNetz, paketStufe, type InstalliertesPaket } from '../../../shared/src/pakete';
 import { Fachfehler } from '../grundlagen/fehler';
 import { AKTION_KURZ_MAX, AKTION_LAUF_MS, AKTION_ZEIT_MS } from '../grundlagen/grenzen';
 import type { Kern, Zugriff } from '../kern';
@@ -143,6 +143,7 @@ export class AusfuellAngebote {
         ...(a.knopf ? { knopf: a.knopf } : {}),
         ...(a.beschriftungen ? { beschriftungen: a.beschriftungen } : {}),
         dokument: code.dokument,
+        ...(hatNetz(p.laeufer) ? { netz: true as const } : {}),
       }));
     } catch {
       return [];

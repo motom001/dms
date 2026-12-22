@@ -123,7 +123,9 @@ function meldungZu(r: TypVorschlaege, neu: Record<string, FeldVorschlag>, vorbel
   // Erkennung per Paket (#511): womit erkannt wurde bzw. warum die eingebaute übernahm.
   // Gekürzt (#564): Der KI-Dienst hat nur einen Teil des Texts gelesen – das sagen, nie still abschneiden.
   const herkunft = [
-    r.engine?.art === 'paket' ? t('erkennung.ergebnis.paket', { name: r.engine.name }) : '',
+    r.engine?.art === 'paket'
+      ? t(r.engine.netz ? 'erkennung.ergebnis.paket-netz' : 'erkennung.ergebnis.paket', { name: r.engine.name })
+      : '',
     r.gekuerzt ? t('erkennung.ergebnis.gekuerzt') : '',
     r.hinweis ?? '',
     // Archivnummern an verschiedenen Orten (#2283): warum „Verbleib Original“ leer bleibt.

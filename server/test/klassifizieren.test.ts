@@ -570,7 +570,7 @@ describe('Fundstellen in dms:erkennen (#939)', () => {
       seiten: id === x.brief ? [seite] : [],
     });
     const r = await x.d.erkennung.fuerTyp(x.rechnung.id, { dokumente: [x.brief] }, x.A);
-    assert.deepEqual(r.engine, { art: 'paket', id: 'ki_assistent', name: 'KI-Assistent' });
+    assert.deepEqual(r.engine, { art: 'paket', id: 'ki_assistent', name: 'KI-Assistent', netz: true });
     assert.match(String(eingaenge[0].hinweis), /wörtlicher Ausschnitt/);
     assert.equal(r.vorschlaege.nr.fundstelle, 'Rechnungsnummer R-2026-117');
     assert.equal(r.vorschlaege.nr.stelle?.dokument, x.brief);

@@ -3,6 +3,7 @@ import { feldLabel, registerName, typBeschreibung, typName } from '../../../shar
 import type { Einschaetzung, Klassbeleg, Klassifizierung } from '../../../shared/src/klassifizierung';
 import { formatiere, istLeer, type Feld, type Mappentyp } from '../../../shared/src/model';
 import { mappenApi, type Bezuege, type MappeDetails } from '../api/mappen';
+import type { TypVorschlaege } from '../api/werkbank';
 import { Knopf, Mehrfachauswahl, Umschalter } from '../bausteine';
 import { useDaten } from '../daten';
 import { useKonto } from '../konto';
@@ -11,6 +12,7 @@ import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { FEIN_ZIEL } from '../werkbank/uebersicht/Feinabstimmung';
 import { titelOder } from '../seiten';
 import { t } from '../sprache';
+import { NetzHilfe } from './NetzHilfe';
 import { MappenWahl } from './MappeFormular';
 import { stammdatenZuerst } from './stammdaten';
 import { WasHaengtDaran } from './WasHaengtDaran';
@@ -112,11 +114,14 @@ export function NeueMappeWahl({
   ziele,
   zielTyp,
   klass,
+  felder,
   waehle,
 }: {
   ziele: Mappentyp[];
   zielTyp?: Mappentyp;
   klass: (Klassifizierung & { bezuege: Bezuege }) | null | undefined;
+  /** Was für den gewählten Typ ausgelesen wurde – nur für „Erkennung melden“ (#2347). */
+  felder?: TypVorschlaege | null;
   waehle(id: string | null): void;
 }) {
   const { ich } = useKonto();
@@ -194,6 +199,7 @@ export function NeueMappeWahl({
             )}
           </p>
         ))}
+      <NetzHilfe klass={klass} zielTyp={zielTyp} felder={felder} />
     </div>
   );
 }
