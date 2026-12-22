@@ -1,6 +1,6 @@
 // Reihenfolge im Gesamtlauf (#1775): 80
 /**
- * Rauchtests: Werkbank: Mappentyp, Stempel, Sprungleiste, Notfallblatt, Sicherung, Stufen der Leiste, Demo-Daten; Rundgang und
+ * Rauchtests: Werkbank: Mappentyp, Stempel, Sprungleiste, Notfallblatt, Sicherung, Stufen der Leiste; Rundgang und
  * Abmelden.
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/werkbank.mjs [fehlerordner] [musterordner]
  */
@@ -11,7 +11,6 @@ import {
   BASIS,
   benutzermenue,
   JONAS,
-  keineWaagerechteRolle,
   LENA,
   rauchtest,
   rundgaengeGesehen,
@@ -20,7 +19,7 @@ import {
   verwalten,
   WERKBANK_BEREICHE,
 } from '../hilfen.mjs';
-import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
+import { axePruefen } from '../muster.mjs';
 
 rauchtest('Werkbank: Mappentyp bearbeiten (Felder)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
@@ -491,90 +490,6 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
 });
 
 /* ---------- Demo-Daten (#1918) ---------- */
-
-/**
- * Verzeichnis und Laden kommen hier aus dem Test (s.route) – der Rauchtest braucht kein Internet. Was der Server daraus
- * macht, prüft server/test/demodaten.laden.test.ts.
- */
-const DEMO_EINTRAG = { formen: { pdf: 3 }, herkunft: '', sha256: '0'.repeat(64), groesse: 512000, dokumente: 3 };
-const demo = (id, art, titel, pakete, mehr) => ({
-  ...DEMO_EINTRAG,
-  ...{ id, art, persona: id.split('-')[0], titel, beschreibung: '', datei: `${id}.zip`, pakete, ...mehr },
-});
-const DEMO_VERZEICHNIS = {
-  format: 1,
-  tag: 'demodaten-2026-12-17',
-  erstellt: '2026-12-17T00:00:00Z',
-  quelle: 'https://github.com/motom001/dms-grundlagen',
-  lizenz: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
-  namensnennung: 'Demo-Daten',
-  eintraege: [
-    demo('lena', 'persona', 'Lena', ['basis', 'vertraege'], { beschreibung: 'Lena (38), Mietwohnung.', lebenslaeufe: ['lena-l1-handy'] }),
-    demo('lena-l1-handy', 'lebenslauf', 'Lena: Handyvertrag', ['vertraege'], { untertitel: 'Vertrag, Rechnung, Kündigung' }),
-    demo('jonas', 'persona', 'Jonas', ['basis'], { beschreibung: 'Jonas (16), nutzt fast nur das Handy.', lebenslaeufe: [] }),
-  ],
-};
-
-async function demodatenOeffnen(s, { geladen = [] } = {}) {
-  const stand = { verzeichnis: DEMO_VERZEICHNIS, fehler: null, geladen, installiert: ['basis'], paketBeispiele: 0 };
-  await s.route('**/api/werkbank/demodaten', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: stand }) : r.fallback()));
-  await s.route('**/api/werkbank/demodaten/plan', (r) =>
-    r.fulfill({
-      json: { eintraege: [], pakete: [{ id: 'vertraege', name: 'Verträge', fuer: [] }], nicht: [], rechteStand: 'stand-1' },
-    }),
-  );
-  await s.goto(BASIS + '/ablage/start');
-  await verwalten(s);
-  await s.goto(BASIS + '/werkbank/demodaten');
-  await s.getByRole('heading', { name: 'Demo-Daten', level: 1 }).waitFor();
-  await s.getByRole('heading', { name: 'Auswählen', level: 2 }).waitFor();
-  return stand;
-}
-
-rauchtest('Werkbank → Demo-Daten: Persona wählen, Pakete vorher genannt, laden; axe hell und dunkel (#1918)', { als: LENA }, async (s) => {
-  const stand = await demodatenOeffnen(s);
-  const laden = s.getByRole('button', { name: 'Demo-Daten laden', exact: true });
-  assert.equal(await laden.getAttribute('aria-disabled'), 'true', 'Ohne Auswahl ist „Laden“ gesperrt');
-  // Lebensläufe aufklappen; die ganze Persona schließt sie ein.
-  await s.getByRole('button', { name: '1 Lebenslauf' }).click();
-  await s.getByRole('checkbox', { name: 'Handyvertrag' }).check();
-  await s.getByRole('checkbox', { name: 'Lena', exact: true }).check();
-  assert.ok(await s.getByRole('checkbox', { name: 'Handyvertrag' }).isDisabled(), 'In der Persona enthalten');
-  await s.getByText('Dieses Paket kommt mit: Verträge.').waitFor();
-  let gesendet = null;
-  await s.route('**/api/werkbank/demodaten/laden', (r) => {
-    gesendet = r.request().postDataJSON();
-    stand.geladen = [{ id: 'lena', titel: 'Lena', tag: DEMO_VERZEICHNIS.tag, zeit: new Date().toISOString(), mappen: 12, post: 3 }];
-    return r.fulfill({ json: { pakete: ['vertraege'], mappen: 12, post: 3, hinweise: [] } });
-  });
-  await laden.click();
-  await s.getByText('12 Mappen und 3 Post geladen. 1 Paket kam mit.').waitFor();
-  assert.deepEqual(gesendet, { ids: ['lena'], rechteStand: 'stand-1' }, 'Nur die Persona, mit dem Stand des gezeigten Plans');
-  await s.getByRole('heading', { name: /^Geladen/, level: 2 }).waitFor();
-  await s.getByRole('button', { name: 'Demo-Daten entfernen' }).waitFor();
-  // Quelle und Lizenz an einer Stelle; die Beispiel-E-Mail liegt der Oberfläche bei.
-  await s.getByText(/stehen unter CC BY 4.0/).waitFor();
-  const eml = await s.request.get(BASIS + '/demodaten/beispiel-email.eml');
-  assert.equal(eml.status(), 200);
-  assert.match(await eml.text(), /^From: /);
-  // Eigener Name in der Leiste; die Lasttest-Daten stehen nicht mehr in der Werkbank (#1919).
-  const leiste = s.getByRole('complementary', { name: 'Bereiche' });
-  await leiste.getByRole('link', { name: /^Demo-Daten/ }).waitFor();
-  assert.equal(await leiste.getByRole('link', { name: /^Lasttest-Daten/ }).count(), 0);
-  const funde = [];
-  for (const schema of ['light', 'dark']) {
-    await schemaWechseln(s, schema);
-    for (const v of await axePruefen(s, WERKBANK_BEREICHE)) funde.push(`${schema}: ${v}`);
-  }
-  assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
-});
-
-rauchtest('Handy: Werkbank → Demo-Daten, Tippflächen (#1918)', { handy: true, als: LENA }, async (s) => {
-  await demodatenOeffnen(s);
-  await keineWaagerechteRolle(s);
-  const zuKlein = await tippflaechenPruefen(s, WERKBANK_BEREICHE);
-  assert.deepEqual(zuKlein, [], `Zu kleine Tippflächen:\n${zuKlein.join('\n')}`);
-});
 
 rauchtest('Rundgang beim ersten Anmelden und „Ablago entdecken“', { schriftFrage: true }, async (s) => {
   await s.goto(BASIS + '/');

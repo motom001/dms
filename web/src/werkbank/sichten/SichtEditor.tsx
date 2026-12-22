@@ -17,7 +17,10 @@ import { Speicherleiste } from '../../Speicherleiste';
 import { SichtBerechtigungen, SichtTestlauf } from '../SichtRechte';
 import { t, tn } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
-import { Bereich, Fassungen, Feld, FeldGruppe, HakenFeld, Knopf, useBereiche, type Klappe } from '../../bausteine';
+import { Bereich, Fassungen, Feld, FeldGruppe, HakenFeld, Knopf, Schalter, useBereiche, type Klappe } from '../../bausteine';
+import type { InstalliertesPaket } from '../../../../shared/src/pakete';
+import { werkbankApi } from '../../api/werkbank';
+import { paketVonSicht } from '../listensuche';
 import { baumzeilen } from './baum';
 import {
   liveFehler,
@@ -34,7 +37,24 @@ import { Bedingungen } from './Bedingungen';
 
 type Daten = ReturnType<typeof useDaten>;
 
-export function SichtEditor({ id }: { id: string }) {
+/** Ansicht aus einem Paket (#2314): abschalten statt löschen – wirkt sofort und übersteht Updates. */
+function AktivSchalter({ sicht, pakete }: { sicht: Sicht; pakete: InstalliertesPaket[] }) {
+  const d = useDaten();
+  if (!sicht.aus && !paketVonSicht(sicht, pakete)) return null;
+  return (
+    <Schalter
+      an={!sicht.aus}
+      beschriftung={t('werkbank.sichten.aktiv')}
+      hinweis={sicht.aus ? t('werkbank.sichten.aus-text') : undefined}
+      setze={async (an) => {
+        await werkbankApi.sichtSchalten(sicht.id, an);
+        await d.neuLaden();
+      }}
+    />
+  );
+}
+
+export function SichtEditor({ id, pakete = [] }: { id: string; pakete?: InstalliertesPaket[] }) {
   const d = useDaten();
   const x = useSichtEntwurf(id, d);
   const { neu, vorhanden, e, setE, ent, vorschau } = x;
@@ -98,6 +118,7 @@ export function SichtEditor({ id }: { id: string }) {
               </Link>
             </p>
           )}
+          {vorhanden && <AktivSchalter sicht={vorhanden} pakete={pakete} />}
         </div>
       </div>
 

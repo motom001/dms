@@ -29,6 +29,13 @@ export function speicherSichten(sp: SpeicherKontext) {
       x.elternId = elternId;
       x.position = position;
     },
+    async schalteSicht(id, aktiv) {
+      const x = sichten.get(id);
+      if (!x) return false;
+      if (aktiv) delete x.aus;
+      else x.aus = true;
+      return true;
+    },
     async loescheSicht(id) {
       sichten.delete(id);
       for (const x of sichten.values()) if (x.elternId === id) x.elternId = null;

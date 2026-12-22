@@ -230,6 +230,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'legeSynonymAn',
   'aendereSynonym',
   'loescheSynonym',
+  'schalteSynonym',
   'setzeSynonyme',
   // Notfallkontakte (#812): stehen nur in der Werkbank und auf dem Notfallblatt.
   'notfallkontakte',

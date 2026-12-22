@@ -105,7 +105,7 @@ export function typGegenstand(a: GegenstaendeAnschluss): Gegenstand {
 /** Ansicht: ohne Position unter den Geschwistern; Rechte an der Ansicht gehören dazu. */
 export function sichtGegenstand(a: GegenstaendeAnschluss): Gegenstand {
   const daten = (s: Sicht): SichtStand => {
-    return ohne(s, 'id', 'erstellt', 'geaendert', 'position', 'rechte');
+    return ohne(s, 'id', 'erstellt', 'geaendert', 'position', 'rechte', 'aus');
   };
   return {
     art: 'sicht',

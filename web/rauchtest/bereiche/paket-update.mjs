@@ -195,3 +195,88 @@ rauchtest(
     }
   },
 );
+
+/* ---------- Inhalte aus Paketen abschalten (#2314) ---------- */
+
+const SCHALTER_ID = 'schalterprobe';
+const schalterpaket = (version, woerter) =>
+  zip({
+    'manifest.yaml': [
+      'schema: 1',
+      `id: ${SCHALTER_ID}`,
+      'name: Fahrzeug-Probe',
+      `version: ${version}`,
+      'beschreibung: Rauchtest für abgeschaltete Inhalte.',
+      'autor: { name: Rauchtest, github: "" }',
+      'lizenz: MIT',
+      'dms: ">=0.127.0"',
+      'inhalt:',
+      '  mappentypen: inhalt/mappentypen.yaml',
+      '  sichten: inhalt/sichten.yaml',
+      '  wortlisten: inhalt/wortlisten.yaml',
+      '',
+    ].join('\n'),
+    'inhalt/mappentypen.yaml': [
+      '- schluessel: probewagen',
+      '  name: Probewagen',
+      '  titelVorlage: "{name}"',
+      '  felder:',
+      '    - { key: name, label: Name, typ: text }',
+      '  register:',
+      '    - { key: allgemein, name: Allgemein, art: felder, felder: [name] }',
+      '',
+    ].join('\n'),
+    'inhalt/sichten.yaml': `- { schluessel: fuhrpark, name: Fuhrpark, beschreibung: "Stand ${version}", typen: [probewagen] }\n`,
+    'inhalt/wortlisten.yaml': `- woerter: [${woerter.join(', ')}]\n`,
+  });
+
+rauchtest(
+  'Wortgruppe und Ansicht aus einem Paket abschalten: ohne Wirkung, noch da, auch nach dem Update aus (#2314)',
+  { als: LENA },
+  async (s) => {
+    const cookie = await sitzung(LENA);
+    await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+    const installiere = async (version, woerter) => {
+      const upload = (await api('POST', '/api/werkbank/pakete/hochladen', { cookie, body: schalterpaket(version, woerter), roh: true }))
+        .daten.upload;
+      await api('POST', '/api/werkbank/pakete/installieren', { cookie, body: { upload, bestaetigt: true } });
+    };
+    try {
+      await installiere('1.0.0', ['Schnauferl', 'Oldtimer']);
+      await s.goto(BASIS + '/ablage/start');
+      await verwalten(s);
+      await s.goto(BASIS + '/ablage/start');
+      const ansichten = s.getByRole('complementary', { name: 'Ansichten' });
+      await ansichten.getByRole('link', { name: /^Fuhrpark/ }).waitFor();
+      const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+      const schalter = bearbeitung.getByRole('switch', { name: 'Aktiv' });
+
+      await s.goto(BASIS + '/werkbank/woerter');
+      await s.getByRole('link', { name: /^Schnauferl/ }).click();
+      assert.equal(await schalter.getAttribute('aria-checked'), 'true');
+      await schalter.click();
+      await bearbeitung.getByText(/^Abgeschaltet: Die Suche nutzt diese Gruppe nicht/).waitFor();
+      assert.deepEqual(await axePruefen(s, ['main']), []);
+
+      await s.goto(BASIS + '/werkbank/sichten');
+      await s.getByRole('link', { name: /^Fuhrpark/ }).click();
+      await schalter.click();
+      await bearbeitung.getByText(/^Abgeschaltet: Die Ansicht und ihre Unteransichten fehlen in der Ablage/).waitFor();
+      assert.deepEqual(await axePruefen(s, ['main']), []);
+
+      await installiere('1.1.0', ['Schnauferl', 'Oldtimer', 'Klassiker']);
+      const gruppen = (await api('GET', '/api/werkbank/suche', { cookie })).daten.synonyme.filter((g) => g.quelle === SCHALTER_ID);
+      assert.deepEqual(
+        gruppen.map((g) => [g.woerter.length, g.aktiv]),
+        [[3, false]],
+      );
+      const sicht = (await api('GET', '/api/sichten/definitionen', { cookie })).daten.find((x) => x.name === 'Fuhrpark');
+      assert.deepEqual([sicht.beschreibung, sicht.aus], ['Stand 1.1.0', true], 'aktualisiert und weiter aus');
+      await s.goto(BASIS + '/ablage/start');
+      await ansichten.getByRole('link').first().waitFor();
+      assert.equal(await ansichten.getByRole('link', { name: /^Fuhrpark/ }).count(), 0);
+    } finally {
+      await api('DELETE', `/api/werkbank/pakete/${SCHALTER_ID}`, { cookie }).catch(() => {});
+    }
+  },
+);

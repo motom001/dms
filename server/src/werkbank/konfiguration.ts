@@ -47,7 +47,8 @@ export async function konfigurationsbefunde(
   q: KonfigurationsQuellen,
   darf: (bereich: Bereichskennung) => boolean,
 ): Promise<Konfigurationsbefunde> {
-  const sichten = darf('sichten') ? await q.sichten() : [];
+  // Abgeschaltete Ansichten (#2314) wirken nirgends: Sie sind kein Fehler.
+  const sichten = darf('sichten') ? (await q.sichten()).filter((s) => !s.aus) : [];
   return {
     bedingungen: sichten.length ? sichtenOhneWirkung(sichten, await q.typen()).map(stelle) : [],
     sichtrechte: sichten.filter((s) => s.berechtigungen?.regeln.some((r) => sichtRegelProblem(r, !!s.elternId))).map(stelle),

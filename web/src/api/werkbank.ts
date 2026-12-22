@@ -216,6 +216,8 @@ export const werkbankApi = {
   /* Sichten verwalten (#38) */
   sichtDefinitionen: () => anfrage<Sicht[]>('GET', '/api/sichten/definitionen'),
   sichtAnlegen: (s: Partial<SichtDaten>) => anfrage<Sicht>('POST', '/api/sichten/definitionen', s),
+  /** Ansicht ein- oder abschalten (#2314). */
+  sichtSchalten: (id: string, aktiv: boolean) => anfrage<void>('PUT', `/api/sichten/definitionen/${id}/aktiv`, { aktiv }),
   sichtAendern: (id: string, s: Partial<SichtDaten> & { stand?: string }) => anfrage<Sicht>('PUT', `/api/sichten/definitionen/${id}`, s),
   sichtLoeschen: (id: string) => anfrage<null>('DELETE', `/api/sichten/definitionen/${id}`),
   /** Drag & Drop (#73): unter elternId an die Stelle stelle (0 = zuerst). */
@@ -293,7 +295,8 @@ export const werkbankApi = {
   werkbankAnsicht: () => anfrage<WerkbankAnsichtStand>('GET', '/api/werkbank/ansicht'),
   setzeWerkbankAnsicht: (e: { installation: WerkbankAnsicht }) => anfrage<WerkbankAnsichtStand>('PUT', '/api/werkbank/ansicht', e),
   // Demo-Daten (#1918).
-  demodaten: () => anfrage<DemodatenStand>('GET', '/api/werkbank/demodaten'),
+  /** `abrufen` (#2313): das Verzeichnis aus dem Netz holen; ohne bleibt es bei dem, was der Server noch gemerkt hat. */
+  demodaten: (abrufen = false) => anfrage<DemodatenStand>('GET', `/api/werkbank/demodaten${abrufen ? '?abrufen' : ''}`),
   demodatenPlan: (ids: string[]) => anfrage<DemodatenPlan>('POST', '/api/werkbank/demodaten/plan', { ids }),
   demodatenLaden: (ids: string[], rechteStand: string | null) =>
     anfrage<DemodatenLadenErgebnis>('POST', '/api/werkbank/demodaten/laden', { ids, rechteStand }),

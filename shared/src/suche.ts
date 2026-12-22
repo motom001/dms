@@ -101,10 +101,49 @@ export interface Wortgruppe {
   woerter: string[];
   quelle: string;
   geaendert: string;
+  /** false: abgeschaltet (#2314, nur Gruppen aus Paketen) – steht in der Werkbank, wirkt aber nicht in der Suche. */
+  aktiv: boolean;
   paketName?: string;
 }
 /** Quelle eigener Gruppen (Werkbank → Gleichbedeutende Wörter). */
 export const EIGENE_WOERTER = 'werkbank';
+
+/**
+ * Gruppen eines Pakets nach einem Update (#2314): Was der Administrator abgeschaltet hat, bleibt aus – auch wenn das Paket
+ * Wörter dazunimmt, streicht oder umordnet. Jede abgeschaltete Gruppe schaltet höchstens eine neue ab: die mit denselben
+ * Wörtern, sonst die mit den meisten gemeinsamen (mindestens die Hälfte der kleineren Gruppe). Unveränderte
+ * eingeschaltete Gruppen bleiben an.
+ */
+export function wortgruppenNachUpdate(
+  alt: ReadonlyArray<{ woerter: readonly string[]; aktiv: boolean }>,
+  neu: readonly string[][],
+): Array<{ woerter: string[]; aktiv: boolean }> {
+  const satz = (w: readonly string[]) => new Set(w.map(falte));
+  const gleich = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((w) => b.has(w));
+  const an = alt.filter((g) => g.aktiv).map((g) => satz(g.woerter));
+  const erg = neu.map((woerter) => ({ woerter: [...woerter], aktiv: true }));
+  const frei = erg.map((g) => ({ g, s: satz(g.woerter) })).filter((x) => !an.some((a) => gleich(a, x.s)));
+  const aus = alt.filter((g) => !g.aktiv).map((g) => satz(g.woerter));
+  const schalteAus = (x: (typeof frei)[number]) => {
+    x.g.aktiv = false;
+    frei.splice(frei.indexOf(x), 1);
+  };
+  // Erst die unveränderten, damit eine ähnliche Gruppe ihnen den Platz nicht nimmt.
+  const geaendert = aus.filter((a) => {
+    const x = frei.find((y) => gleich(a, y.s));
+    if (x) schalteAus(x);
+    return !x;
+  });
+  for (const a of geaendert) {
+    const gemeinsam = (s: Set<string>) => [...a].filter((w) => s.has(w)).length;
+    const beste = frei
+      .map((x) => ({ x, n: gemeinsam(x.s) }))
+      .filter(({ x, n }) => n > 0 && n * 2 >= Math.min(a.size, x.s.size))
+      .sort((p, q) => q.n - p.n)[0];
+    if (beste) schalteAus(beste.x);
+  }
+  return erg;
+}
 
 /**
  * Prüfung einer Gruppe beim Bearbeiten (#992): leere Zeilen zählen nicht; doppelte Wörter (gefaltet verglichen,

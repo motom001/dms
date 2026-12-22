@@ -15,6 +15,7 @@ import { Listenkopf } from '../../Listenkopf';
 import { t } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import {
+  Etikett,
   GeloeschteEintraege,
   Fundstellen,
   Hervorgehoben,
@@ -155,6 +156,7 @@ function listenZeile({
         )}
         <Hervorgehoben teile={f?.titel} text={s.name} />
         <PaketChip paket={paketHerkunft(paketVonSicht(s, pakete), pakete)} inLink />
+        {s.aus && <Etikett>{t('werkbank.sichten.aus')}</Etikett>}
       </span>
       <span className="unter">{unterzeile(s, eintrag2, kinder, d)}</span>
       {probleme > 0 && <span className="problem">{t('werkbank.sichten.bedingungen-ohne-wirkung-bitte', { anzahl: probleme })}</span>}

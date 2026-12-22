@@ -2534,6 +2534,8 @@ async function main() {
   await bild(s, 'werkbank-auslastung');
   // Demo-Daten (#1918): Personas aus dem neuesten Release von dms-grundlagen; ohne Internet der Hinweis aufs Hochladen.
   await geheZu(s, '/werkbank/demodaten');
+  // Das Verzeichnis kommt erst auf Klick (#2313).
+  await s.getByRole('button', { name: w('Verfügbare Demo-Daten abrufen') }).click();
   await s.getByRole('heading', { name: w('Auswählen'), level: 2 }).waitFor();
   await s.getByRole('checkbox').first().or(s.locator('.hinweis.info')).first().waitFor();
   await bild(s, 'werkbank-demodaten');

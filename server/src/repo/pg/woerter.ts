@@ -139,8 +139,14 @@ export function pgSynonyme(k: PgKontext) {
   return {
     async synonyme() {
       return (
-        await sql`SELECT id, woerter, quelle, geaendert FROM synonyme WHERE haushalt_id = ${haushaltId} ORDER BY quelle <> 'werkbank', quelle, erstellt, id`
-      ).map((z) => ({ id: z.id as string, woerter: z.woerter as string[], quelle: z.quelle as string, geaendert: iso(z.geaendert) }));
+        await sql`SELECT id, woerter, quelle, geaendert, aktiv FROM synonyme WHERE haushalt_id = ${haushaltId} ORDER BY quelle <> 'werkbank', quelle, erstellt, id`
+      ).map((z) => ({
+        id: z.id as string,
+        woerter: z.woerter as string[],
+        quelle: z.quelle as string,
+        geaendert: iso(z.geaendert),
+        aktiv: z.aktiv as boolean,
+      }));
     },
     async legeSynonymAn(g) {
       await sql`INSERT INTO synonyme (id, haushalt_id, woerter, quelle) VALUES (${g.id}, ${haushaltId}, ${g.woerter}::text[], ${g.quelle})`;
@@ -165,11 +171,18 @@ export function pgSynonyme(k: PgKontext) {
       if (!istUuid(id)) return false;
       return (await sql`DELETE FROM synonyme WHERE haushalt_id = ${haushaltId} AND id = ${id} AND quelle = 'werkbank'`).count > 0;
     },
+    async schalteSynonym(id, aktiv) {
+      if (!istUuid(id)) return false;
+      return (
+        (await sql`UPDATE synonyme SET aktiv = ${aktiv} WHERE haushalt_id = ${haushaltId} AND id = ${id} AND quelle <> 'werkbank'`).count >
+        0
+      );
+    },
     async setzeSynonyme(quelle, gruppen) {
       await sql.begin(async (tx) => {
         await tx`DELETE FROM synonyme WHERE haushalt_id = ${haushaltId} AND quelle = ${quelle}`;
         for (const g of gruppen)
-          await tx`INSERT INTO synonyme (id, haushalt_id, woerter, quelle) VALUES (gen_random_uuid(), ${haushaltId}, ${g}::text[], ${quelle})`;
+          await tx`INSERT INTO synonyme (id, haushalt_id, woerter, quelle, aktiv) VALUES (gen_random_uuid(), ${haushaltId}, ${g.woerter}::text[], ${quelle}, ${g.aktiv})`;
       });
     },
   } satisfies RepoTeil;

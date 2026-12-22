@@ -4,6 +4,12 @@ Unter **Werkbank → Ablage aufbauen → Demo-Daten** lädst du stimmige, erfund
 
 ![Werkbank → Demo-Daten](bilder/werkbank-demodaten.png)
 
+## Erst ansehen, dann abrufen { #abrufen }
+
+Beim Öffnen sagt die Seite, was dich erwartet: Alle Familien, Firmen und Adressen sind erfunden, rund 550 Dokumente von sieben Personas, veröffentlicht auf GitHub im Projekt [dms-grundlagen](https://github.com/motom001/dms-grundlagen). Das Verzeichnis ist kleiner als 1 MB, eine Persona hat je nach Umfang etwa 2 bis 10 MB, und du kannst alles jederzeit [wieder entfernen](#wieder-entfernen). Wie die Unterlagen aussehen, zeigt die Hilfe unter [Demo-Daten](https://help.ablago.app/demodaten/ausprobieren/).
+
+Ins Internet geht Ablago erst, wenn du auf **Verfügbare Demo-Daten abrufen** klickst. Von selbst ruft es das Verzeichnis beim Öffnen nur ab, wenn du unter [**Was Ablago darf**](was-ablago-darf.md) Pakete mit Zugriff aufs Internet erlaubst und Ablago alles von selbst erledigen darf.
+
 ## Personas und Lebensläufe
 
 Die Demo-Daten erzählen vom Alltag erfundener Menschen, zum Beispiel Lena mit ihrer Familie in einer Mietwohnung, Petra, die sich um ihre Mutter kümmert, oder die Tischlerei Brandt. Jede **Persona** hat eine Karte mit einem Satz, wer das ist, und der Zahl der Dokumente. Aufgeklappt zeigt sie ihre **Lebensläufe**, etwa „Handyvertrag“ oder „Waschmaschine“: ein Stück Geschichte mit den Briefen, Rechnungen und E-Mails, die dazu gehören.
@@ -22,7 +28,7 @@ Solange Demo-Daten da sind, erinnert die [Übersicht](uebersicht.md) daran, mit 
 
 ## Ohne Internet
 
-Erreicht Ablago das Verzeichnis nicht, steht das auf der Seite. Dann lädst du die ZIP-Datei einer Persona oder eines Lebenslaufs auf einem anderen Gerät herunter (Link auf der Seite) und wählst sie unter **Ohne Internet: ZIP-Datei hochladen** aus. **Prüfen** zeigt, welche Pakete mitkommen, **Demo-Daten laden** legt alles an. Pakete lassen sich ohne Internet nur installieren, wenn der Katalog erreichbar ist; was schon installiert ist, reicht für die passenden Mappen.
+**Ohne Internet: ZIP-Datei hochladen** steht von Anfang an auf der Seite, auch bevor du etwas abrufst oder wenn Ablago das Verzeichnis nicht erreicht. Du lädst die ZIP-Datei einer Persona oder eines Lebenslaufs auf einem anderen Gerät herunter (Link auf der Seite) und wählst sie dort aus. **Prüfen** zeigt, welche Pakete mitkommen, **Demo-Daten laden** legt alles an. Pakete lassen sich ohne Internet nur installieren, wenn der Katalog erreichbar ist; was schon installiert ist, reicht für die passenden Mappen.
 
 ## E-Mail ausprobieren
 

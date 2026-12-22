@@ -59,6 +59,21 @@ describe('Konfigurationsfehler im Bestand (#2306)', () => {
     assert.deepEqual((await lade()).konfiguration, LEER);
   });
 
+  it('eine abgeschaltete Ansicht (#2314) wird nicht gemeldet', async () => {
+    const { d, repo, lade, typ } = await aufbau();
+    const sicht = await d.sichtenVerwaltung.legeSichtAn({
+      name: 'Dresden',
+      typen: [typ.id],
+      bedingungen: [{ art: 'feld', feld: 'ort', op: 'enthaelt', wert: { art: 'fest', wert: 'Dresden' } }],
+    });
+    const { id: _id, ...rest } = sicht;
+    const kaputt = { ...rest, bedingungen: [{ art: 'feld', feld: 'gibt-es-nicht', op: 'leer' }] };
+    await repo.aendereSicht(sicht.id, kaputt as never);
+    assert.equal((await lade()).konfiguration.bedingungen.length, 1);
+    await repo.aendereSicht(sicht.id, { ...kaputt, aus: true } as never);
+    assert.deepEqual((await lade()).konfiguration, LEER);
+  });
+
   it('Feld eines Mappentyps entfernt: beide Ansichten darauf stehen mit Kennung und Name da', async () => {
     const { d, lade, typ } = await aufbau();
     for (const name of ['Dresden', 'Leipzig'])
