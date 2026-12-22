@@ -7,9 +7,9 @@ import { DarfWegPanel } from '../Archiv';
 import { AuskuenfteListe, AuskunftRechts } from '../Datenschutz';
 import { LoeschkonzeptPanel } from '../Loeschkonzept';
 import { LoeschprotokollPanel } from '../Loeschprotokoll';
-import { BenutzerprofilePanel } from '../Benutzerprofile';
 import { AblaufvorlageEditor, AblaufvorlagenListe } from '../Ablaufvorlagen';
 import type { useDaten } from '../../daten';
+import { Link } from '../../ort';
 import { t } from '../../sprache';
 import { BenutzerDetail, BenutzerListe, BenutzerNeu, SystemkontoDetail } from '../Benutzer';
 import { SichtEditor, SichtenListe } from '../Sichten';
@@ -17,8 +17,7 @@ import { DemodatenPanel } from '../Demodaten';
 import { DesignEditor, DesignListe } from '../Designs';
 import { ProtokollDetail, ProtokollListe } from '../Protokoll';
 import { TresorPanel } from '../Verschluesselung';
-import { AufgabenEmpfaengerBlock } from '../AufgabenEmpfaenger';
-import { BenutzerDuerfenBlock } from '../DatenEinstellungen';
+import { BenutzerRegelnPanel } from '../BenutzerRegeln';
 import { UebersichtSeite } from '../Uebersicht';
 import { FehlermeldungDetail, FehlermeldungenListe } from '../Fehlermeldungen';
 import type { WerkbankZustaende } from './zustaende';
@@ -47,6 +46,8 @@ export interface Kontext {
   wartungAn: boolean;
   /** Verwaltungsrecht auf einen Bereich (#818). */
   darf: (pfad: string) => boolean;
+  /** Genau dieses Verwaltungsrecht (#2305): für Abschnitte einer Seite, die an verschiedenen Rechten hängen. */
+  recht: (pfad: Bereichskennung) => boolean;
 }
 /** Eine Seite der Werkbank: zeichnet Liste und rechte Seite des offenen Bereichs. */
 export type Seite = (k: Kontext) => Inhalt;
@@ -161,18 +162,22 @@ export const vorlagenSeiten = {
   aufbewahrung: ({ z }) => ({ rechts: <DarfWegPanel z={z.darfWeg} /> }),
 } satisfies Seiten;
 
-/** Benutzer: Liste, ohne Auswahl der Empfänger der Aufgaben (#719), neu, Systemkonto oder ein Benutzer. */
+/** Benutzer: Liste, neu, Systemkonto oder ein Benutzer; was für alle gilt, unter Einstellungen → Benutzer (#2305). */
 export const benutzerSeiten = {
-  benutzer: ({ id, z: { benutzer, aufgabenEmpfaenger, daten } }) => {
+  benutzer: ({ id, z: { benutzer, aufgabenEmpfaenger } }) => {
     let rechts: ReactNode;
     const liste = <BenutzerListe liste={benutzer.liste} offen={id} alltag={aufgabenEmpfaenger.stand?.benutzerId ?? null} />;
-    // Ohne Auswahl (#719): wer im Alltag die Aufgaben ohne Empfänger bekommt; darunter, was Benutzer selbst dürfen (#1603).
+    // Ohne Auswahl der Weg zu dem, was für alle Benutzer gilt (#2305; bis dahin stand es hier).
     if (!id)
       rechts = (
-        <>
-          <AufgabenEmpfaengerBlock z={aufgabenEmpfaenger} benutzer={benutzer.liste} />
-          <BenutzerDuerfenBlock z={daten} />
-        </>
+        <div className="platzhalter">
+          <p>{t('werkbank.benutzer.waehle')}</p>
+          <p>
+            <Link to="/werkbank/benutzerregeln" className="verweis">
+              {t('werkbank.benutzer.zu-den-einstellungen')}
+            </Link>
+          </p>
+        </div>
       );
     else if (id === 'neu') rechts = <BenutzerNeu key="neu" neuLaden={benutzer.laden} />;
     else if (id?.startsWith('konto-')) rechts = <SystemkontoDetail key={id} id={id.slice(6)} />;
@@ -190,5 +195,18 @@ export const benutzerSeiten = {
     }
     return { liste, rechts };
   },
-  benutzerprofile: () => ({ rechts: <BenutzerprofilePanel /> }),
+  // Einstellungen → Benutzer (#2305): je Abschnitt mit seinem Verwaltungsrecht.
+  benutzerregeln: ({ z: { benutzer, aufgabenEmpfaenger, daten }, recht }) => ({
+    rechts: (
+      <BenutzerRegelnPanel
+        benutzer={benutzer.liste}
+        aufgabenEmpfaenger={aufgabenEmpfaenger}
+        daten={daten}
+        regeln={recht('benutzerregeln') || recht('benutzer')}
+        profil={recht('benutzerregeln') || recht('benutzerprofile')}
+      />
+    ),
+  }),
+  // Seit #2305 der Abschnitt „Profil“ davon; die alte Adresse leitet dorthin (werkbankUmleitung), bis dahin leer.
+  benutzerprofile: () => ({ rechts: null }),
 } satisfies Seiten;

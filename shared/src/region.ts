@@ -3,7 +3,7 @@ import { REGION_KENNUNG } from './regionspaket';
 import { gebietsschema } from './sprache';
 
 /**
- * Region der Ablage (#726): Land, Bundesland und Zeitzone an einer Stelle (Werkbank → Einstellungen → Region).
+ * Region der Ablage (#726): Land, Bundesland und Zeitzone an einer Stelle (Werkbank → Einstellungen → Sprache und Region).
  *
  * Die Zeitzone gilt für alles, was „heute“, Uhrzeiten oder Kalendertage braucht: Tägliche Zusammenfassung,
  * „Datum erreicht“ und Zeitpläne, Auskünfte, Kalender, Datumsangaben in E-Mails und Dokumenten.

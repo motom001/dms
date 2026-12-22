@@ -5,18 +5,18 @@ Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsm
 <!-- bereiche:gruppen -->
 | Gruppe | Bereiche |
 | --- | --- |
-| **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Benutzerprofile](benutzerprofile.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
+| **Benutzer und Sicherheit** | [Benutzer](benutzer.md), [Verschlüsselung](verschluesselung.md), [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) (nur mit Archivmodus), [Stempel](stempel.md) |
 | **Ablage aufbauen** | [Mappentypen](mappentypen.md), [Ansichten](sichten.md), [Nummernkreise](nummernkreise.md), [Automatisierungen](automatisierungen.md), [Automatisierungsvorlagen](automatisierungsvorlagen.md), [Rundgänge](rundgaenge.md), [Tipps](tipps.md), [Pakete](pakete.md), [Demo-Daten](demodaten.md) |
 | **Datenschutz** | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen), [Löschkonzept](loeschkonzept.md#aus-dem-dms-erzeugen), [Löschprotokoll](datenschutz.md#loschprotokoll) |
 | **Post und Eingänge** | [Postfächer](postfaecher.md), [Eingangsordner](eingangsordner.md) (nur wenn der Ordner eingebunden ist), [WebDAV-Laufwerk](webdav.md), [Gleichbedeutende Wörter](suche.md#gleichbedeutende-worter) |
 | **Daten sichern** | [Sicherung](sicherung.md), [Vollexport](export.md), [Papierkorb](papierkorb.md) |
-| **Einstellungen** | [E-Mail und Adresse](installation.md#e-mail-und-adresse), [Grenzen und Warnungen](technik.md#last), [Region](region.md), [Sprachen](sprachen.md), [Eigene Organisation](organisation.md), [Aufgaben](aufgaben.md#werkbank-aufgaben), [Anmeldeschutz](anmeldeschutz.md), [Designs](designs.md), [Datenbank-Anbindung](installation.md#datenbank-anbindung) |
-| **Wartung und Fehlersuche** | [Systemzustand](speicherplatz.md), [Protokoll](fehlersuche.md#protokoll), [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler), [Wartung](wartungsmodus.md) |
+| **Einstellungen** | [E-Mail und Adresse](installation.md#e-mail-und-adresse), [Grenzen und Warnungen](technik.md#last), [Sprache und Region](region.md), [Eigene Organisation](organisation.md), [Einstellungen → Benutzer](benutzerprofile.md), [Anmeldeschutz](anmeldeschutz.md), [Designs](designs.md), [Datenbank-Anbindung](installation.md#datenbank-anbindung) |
+| **Wartung und Fehlersuche** | [Systemzustand](speicherplatz.md), [Protokoll](fehlersuche.md#protokoll), [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler), [Wartung](wartungsmodus.md), [Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben) |
 <!-- /bereiche:gruppen -->
 
 Jede Einstellung hat genau einen Ort. Die Adressen der Bereiche (`/werkbank/sicherung` …) sind beim Umsortieren in Version 0.116 gleich geblieben; Lesezeichen und eine gespeicherte Auswahl unter *Werkbank anpassen* gelten weiter.
 
-Beim Aufräumen der Werkbank sind einige Bereiche zusammengezogen: **Wiederherstellen** steht als Abschnitt unter *Sicherung*, **Technik** als *Version und Updates* und die langen Datenbankzugriffe unter *Systemzustand*, **Wartungsmodus** und **Wartungsoperationen** zusammen unter *Wartung*, **Suche** unter *Suche und Volltext*, und „Darf weg“ heißt jetzt **Aufbewahrung abgelaufen**. Alte Adressen wie `/werkbank/darfweg`, `/werkbank/technik` oder `/werkbank/wartungsmodus` führen an die neue Stelle. Das Suchfeld oben in der Leiste findet einen Bereich auch unter seinem alten Namen. **Suche und Volltext** steht als *Text aus PDF und Texterkennung* unter [Pakete → Von Ablago mitgeliefert](pakete.md#von-ablago-mitgeliefert), ebenso „Neue PDFs automatisch verkleinern“ (bei *PDF bearbeiten*); `/werkbank/texterkennung` führt dorthin.
+Beim Aufräumen der Werkbank sind einige Bereiche zusammengezogen: **Wiederherstellen** steht als Abschnitt unter *Sicherung*, **Technik** als *Version und Updates* und die langen Datenbankzugriffe unter *Systemzustand*, **Wartungsmodus** und **Wartungsoperationen** zusammen unter *Wartung*, **Suche** unter *Suche und Volltext*, und „Darf weg“ heißt jetzt **Aufbewahrung abgelaufen**. Was für alle Benutzer gilt (früher *Benutzerprofile* und Teile von *Benutzer* und *Anmeldeschutz*), steht unter *Einstellungen → Benutzer*, **Region** und **Sprachen** zusammen unter *Sprache und Region*, und „Aufgaben“ heißt jetzt **Benutzer-Aufgaben** unter *Wartung und Fehlersuche*. Alte Adressen wie `/werkbank/darfweg`, `/werkbank/technik` oder `/werkbank/wartungsmodus` führen an die neue Stelle. Das Suchfeld oben in der Leiste findet einen Bereich auch unter seinem alten Namen. **Suche und Volltext** steht als *Text aus PDF und Texterkennung* unter [Pakete → Von Ablago mitgeliefert](pakete.md#von-ablago-mitgeliefert), ebenso „Neue PDFs automatisch verkleinern“ (bei *PDF bearbeiten*); `/werkbank/texterkennung` führt dorthin.
 
 Welche Bereiche dort stehen, legst du unter [Werkbank anpassen](#werkbank-anpassen) fest. Ganz unten in der Leiste stehen *Projekt unterstützen* und der Link zu diesem Handbuch. Am Handy gehst du in Schritten, siehe [Werkbank am Handy](#am-handy).
 
@@ -120,6 +120,8 @@ Innerhalb einer Stufe stehen Meldungen mit Datum (z. B. eine fehlgeschlagene Sic
 
 Kommst du nach einer Handlung zur Übersicht zurück – oder holst du den Tab wieder nach vorn –, lädt sie ihre Hinweise selbst neu; Erledigtes ist dann weg. **Neu laden** oben rechts brauchst du dafür nicht mehr, es bleibt für Ungeduldige.
 
+**Fehler in der Konfiguration** stehen gesammelt da: Ablago prüft bei jedem Laden der Übersicht, ob gespeicherte Ansichten, Nummernkreise, Stempel und Mappentypen noch stimmen und ob die Person für [Aufgaben ohne Empfänger](benutzerprofile.md#aufgaben-ohne-empfanger) sie noch bekommen kann. Gleiche Fehler sind **ein** Hinweis, z. B. „3 Ansichten mit Bedingungen ohne Wirkung“, mit den Namen als Links direkt zu der Stelle, an der du sie korrigierst. Sie zählen in der Kachel **Zu tun für dich** mit. Du siehst nur, was du verwalten darfst; Ansichten funktionieren für alle anderen weiter.
+
 **Empfohlene Pakete** stehen als **ein** Hinweis: je fehlendem Paket eine Zeile mit einem Satz, wozu (Texterkennung: damit Scans durchsuchbar werden; Benachrichtigungen: tägliche Zusammenfassung, Post für dich), und **Installieren**; darunter **Alle Pakete ansehen**. Installierte Pakete verschwinden aus der Liste, sind alle da, verschwindet der Hinweis. Umstiegs-Hinweise wie „Texterkennung ist jetzt ein Paket“ erscheinen nur bei Installationen, die von einer älteren Version kommen, nicht nach einer Neueinrichtung.
 
 Die Zahl hinter *Übersicht* in der Leiste nennt die roten und gelben Meldungen, die noch offen sind – ohne Hinweise und ohne bewusst akzeptierte.
@@ -221,6 +223,12 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Dateien zu Dokumenten fehlen im Ablageordner (z. B. `/data/files` ohne Volume) – Einzelheiten im Protokoll, Modul *Dokumente* | rot | `dateien.fehlen` |
 | „Alle Dateien prüfen“ (von Hand oder [nach Zeitplan](archiv.md#alle-dateien-prufen-zeitplan)) hat Abweichungen gefunden | rot | `dateien.befund` |
 | Niemand bekommt die Aufgaben ohne Empfänger | Hinweis | `aufgabenempfaenger` |
+| Die Person für [Aufgaben ohne Empfänger](benutzerprofile.md#aufgaben-ohne-empfanger) kann sie nicht mehr bekommen | gelb | `konfiguration.aufgabenempfaenger` |
+| [Ansichten](sichten.md#bedingungen) mit Bedingungen ohne Wirkung, z. B. auf ein gelöschtes Feld | gelb | `konfiguration.bedingungen` |
+| Ansichten mit fehlerhaften Berechtigungen | gelb | `konfiguration.sichtrechte` |
+| [Nummernkreise](nummernkreise.md) mit ungültigem Muster | gelb | `konfiguration.nummernkreise` |
+| [Stempel](stempel.md) mit Fehlern, z. B. einem unbekannten Platzhalter | gelb | `konfiguration.stempel` |
+| [Mappentypen](mappentypen.md) mit Fehlern, z. B. einem Verweis auf einen gelöschten Mappentyp | gelb | `konfiguration.typen` |
 | Aufgaben bei Personen ohne Leserecht | gelb | `aufgaben.ohne-leserecht` |
 | Aufgaben ohne Empfänger | Hinweis | `aufgaben.ohne-empfaenger` |
 | Mappen, die nicht zur Definition passen | Hinweis | `mappen.unpassend` |
@@ -249,7 +257,6 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Übersicht | ● | ● | ● | ● | ● |
 | [Benutzer](benutzer.md) | ● | ● | ● | ● | ● |
-| [Benutzerprofile](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Verschlüsselung](verschluesselung.md) | ● | ● | ● | ● | ● |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stempel](stempel.md) |   | ● | ● | ● | ● |
@@ -274,10 +281,9 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Papierkorb](papierkorb.md) | ● | ● | ● | ● | ● |
 | [E-Mail und Adresse](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
 | [Grenzen und Warnungen](technik.md#last) | ● | ● | ● | ● | ● |
-| [Region](region.md) | ● | ● | ● | ● | ● |
-| [Sprachen](sprachen.md) |   | ● | ● | ● | ● |
+| [Sprache und Region](region.md) | ● | ● | ● | ● | ● |
 | [Eigene Organisation](organisation.md) |   | ● | ● | ● | ● |
-| [Aufgaben](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
+| [Einstellungen → Benutzer](benutzerprofile.md) | ● | ● | ● | ● | ● |
 | [Anmeldeschutz](anmeldeschutz.md) |   | ● | ● | ● | ● |
 | [Designs](designs.md) |   |   |   | ● | ● |
 | [Datenbank-Anbindung](installation.md#datenbank-anbindung) |   |   |   |   | ● |
@@ -285,7 +291,8 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Protokoll](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Wartung](wartungsmodus.md) |   | ● | ● | ● | ● |
-| **Anzahl** | **11** | **30** | **35** | **37** | **38** |
+| [Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
+| **Anzahl** | **12** | **29** | **34** | **36** | **37** |
 <!-- /bereiche:stufen -->
 
 Auch die Datenschutz-Bereiche folgen nur der Stufe (ab Selbständig) und deinen Ein- und Ausblendungen – ob Ablago beruflich genutzt wird, spielt für die Leiste keine Rolle. Es entscheidet weiter, ob die eigene Organisation in Auskünften erscheint.
@@ -306,7 +313,6 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | Bereich | Wofür | Stufe |
 | --- | --- | --- |
 | [Benutzer](benutzer.md) | Benutzer und Rollen anlegen | ab Einsteiger |
-| [Benutzerprofile](benutzerprofile.md) | Was Benutzer an ihrem Konto zeigen und selbst ändern dürfen, etwa das Profilbild | ab Haushalt |
 | [Verschlüsselung](verschluesselung.md) | Den Schlüssel für Passwörter und Sicherungen | ab Einsteiger |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Mappen, deren Aufbewahrungsfrist abgelaufen ist, prüfen und löschen (nur mit Archivmodus) | ab Selbständig |
 | [Stempel](stempel.md) | Vorlagen für Stempel und Wasserzeichen beim Weitergeben | ab Haushalt |
@@ -331,10 +337,9 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Papierkorb](papierkorb.md) | Gelöschte Mappen zurückholen | ab Einsteiger |
 | [E-Mail und Adresse](installation.md#e-mail-und-adresse) | E-Mail-Versand und Adresse von Ablago | ab Einsteiger |
 | [Grenzen und Warnungen](technik.md#last) | Einstellen, ab wann Ablago warnt oder bremst: Speicherplatz, lange Datenbankzugriffe, Preise und Budget der KI | ab Einsteiger |
-| [Region](region.md) | Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn | ab Einsteiger |
-| [Sprachen](sprachen.md) | Wenn in deiner Ablage auch Englisch oder eine weitere Sprache gesprochen wird. | ab Haushalt |
+| [Sprache und Region](region.md) | Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn; dazu die erlaubten Sprachen | ab Einsteiger |
 | [Eigene Organisation](organisation.md) | Ob die Ablage auch beruflich genutzt wird, dazu Name, Anschrift und Verantwortliche des eigenen Betriebs – gepflegt an der Organisation in der Ablage | ab Haushalt |
-| [Aufgaben](aufgaben.md#werkbank-aufgaben) | Alle offenen Aufgaben aller Benutzer im Blick behalten | ab Haushalt |
+| [Einstellungen → Benutzer](benutzerprofile.md) | Was für alle Benutzer gilt: was sie selbst dürfen, Profil, Aufgaben ohne Empfänger, eigener Export und die Anmeldeart | ab Einsteiger |
 | [Anmeldeschutz](anmeldeschutz.md) | Zwei-Faktor vorschreiben, Anmeldung über einen Anbieter, gesperrte Adressen | ab Haushalt |
 | [Designs](designs.md) | Logo, Farben und eigenes CSS | ab Betrieb |
 | [Datenbank-Anbindung](installation.md#datenbank-anbindung) | Die Verbindung zur Datenbank | nur Alles |
@@ -342,4 +347,5 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Protokoll](fehlersuche.md#protokoll) | Das technische Protokoll lesen | ab Haushalt |
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) | Fehler, die Benutzer gemeldet haben | ab Haushalt |
 | [Wartung](wartungsmodus.md) | Benutzer vorübergehend aussperren (Wartungsmodus) und einmalige Pflegearbeiten | ab Haushalt |
+| [Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben) | Die Aufgaben aller Benutzer im Blick behalten und weitergeben, wenn etwas liegen bleibt | ab Haushalt |
 <!-- /bereiche:wofuer -->

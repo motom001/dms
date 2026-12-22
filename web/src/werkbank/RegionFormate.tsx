@@ -17,7 +17,7 @@ import { Feld, FeldGruppe, HakenFeld, Knopf } from '../bausteine';
 import { t } from '../sprache';
 
 /**
- * Werkbank → Region, Abschnitt Formate (#1610): Datum, Uhrzeit, Zahlen und Beträge, Standardwährung, Telefon (#1609),
+ * Werkbank → Sprache und Region, Abschnitt Formate (#1610): Datum, Uhrzeit, Zahlen und Beträge, Standardwährung, Telefon (#1609),
  * Arbeitstage und Wochenbeginn – jeweils „wie die Sprache“ oder eine eigene Wahl – mit einer Vorschau, die den Entwurf
  * schon vor dem Speichern zeigt.
  */

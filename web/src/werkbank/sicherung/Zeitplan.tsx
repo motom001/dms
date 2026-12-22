@@ -4,7 +4,7 @@ import { t } from '../../sprache';
 import { Hilfe } from '../../Hilfe';
 import { Speicherleiste, useEntwurf } from '../../Speicherleiste';
 import { NOTFALLBLATT_SEITE } from '../../../../shared/src/werkbankansicht';
-import { Feld, HakenFeld, Schalter, KnopfLink } from '../../bausteine';
+import { Bereich, Feld, HakenFeld, Schalter, KnopfLink, type Klappe } from '../../bausteine';
 import { TAGE } from './hilfen';
 import { bytes } from '../sicherungFormat';
 import { hochrechnung } from '../../../../shared/src/sicherungsplan';
@@ -18,6 +18,7 @@ export function Zeitplan({
   nurNeuesteMoeglich,
   groesseJe,
   gespeichert,
+  klappe,
 }: {
   plan: SicherungsPlan;
   notfallblatt: boolean;
@@ -26,6 +27,7 @@ export function Zeitplan({
   /** Größe einer Sicherung heute (Dateien und Datenbank) für den Speicherbedarf unter der Aufbewahrung (#1509). */
   groesseJe: number;
   gespeichert(): void;
+  klappe: Klappe;
 }) {
   const [p, setP] = useState(plan);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
@@ -51,42 +53,44 @@ export function Zeitplan({
   }
   return (
     <form
-      className="blatt"
-      id="zeitplan"
+      className="editorform"
       onSubmit={(x) => {
         x.preventDefault();
         void speichern();
       }}
       onKeyDown={ent.tasten}>
-      <h2 className="h3">
-        {t('werkbank.sicherung.zeitplan-und-aufbewahrung')} <Hilfe ort="sicherung.zeitplan" />
-      </h2>
-      <Schalter
-        an={p.aktiv}
-        gesperrt={!p.aktiv && !notfallblatt}
-        setze={(an) => setP({ ...p, aktiv: an })}
-        beschriftung={t('werkbank.sicherung.schalter')}
-      />
-      {/* #993 (Thomas 10.11.2026): ohne das Wort „Notfallblatt“; der Link nur für die, die die Verschlüsselung verwalten. */}
-      {!notfallblatt && !p.aktiv && (
-        <p className="leise klein">
-          {t('werkbank.sicherung.erst-wenn-verschluesselung-fertig')}{' '}
-          {mitNotfallblatt ? (
-            <KnopfLink to={NOTFALLBLATT_SEITE} groesse="klein">
-              {t('werkbank.sicherung.zur-verschluesselung')}
-            </KnopfLink>
-          ) : (
-            t('werkbank.sicherung.keine-berechtigung-verschluesselung')
-          )}
-        </p>
-      )}
-      {zeitFelder(p, setP)}
-      {aufbewahrung(p, setP, nurNeuesteMoeglich, groesseJe)}
-      {meldung && (
-        <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'} role="status">
-          {meldung.text}
-        </p>
-      )}
+      <Bereich
+        id="zeitplan"
+        titel={t('werkbank.sicherung.zeitplan-und-aufbewahrung')}
+        hilfe={<Hilfe ort="sicherung.zeitplan" />}
+        klappe={klappe}>
+        <Schalter
+          an={p.aktiv}
+          gesperrt={!p.aktiv && !notfallblatt}
+          setze={(an) => setP({ ...p, aktiv: an })}
+          beschriftung={t('werkbank.sicherung.schalter')}
+        />
+        {/* #993 (Thomas 10.11.2026): ohne das Wort „Notfallblatt“; der Link nur für die, die die Verschlüsselung verwalten. */}
+        {!notfallblatt && !p.aktiv && (
+          <p className="leise klein">
+            {t('werkbank.sicherung.erst-wenn-verschluesselung-fertig')}{' '}
+            {mitNotfallblatt ? (
+              <KnopfLink to={NOTFALLBLATT_SEITE} groesse="klein">
+                {t('werkbank.sicherung.zur-verschluesselung')}
+              </KnopfLink>
+            ) : (
+              t('werkbank.sicherung.keine-berechtigung-verschluesselung')
+            )}
+          </p>
+        )}
+        {zeitFelder(p, setP)}
+        {aufbewahrung(p, setP, nurNeuesteMoeglich, groesseJe)}
+        {meldung && (
+          <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'} role="status">
+            {meldung.text}
+          </p>
+        )}
+      </Bereich>
       <Speicherleiste ent={ent} gegenstand={t('werkbank.sicherung.zeitplan')} sendet={sendet} />
     </form>
   );

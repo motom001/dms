@@ -141,7 +141,7 @@ export abstract class AutomatisierungZeitplan extends AutomatisierungWiederholen
     const alle = (await this.d.repo.liste()).filter((a) => a.aktiv && !a.angehalten && a.wenn.art === 'zeitplan');
     if (!alle.length) return;
     const einst = this.d.dienst.kern.einstellungen;
-    // Feiertage nach Werkbank → Region (#726; bis dahin stand das Bundesland bei der Täglichen Zusammenfassung).
+    // Feiertage nach Werkbank → Sprache und Region (#726; bis dahin stand das Bundesland bei der Täglichen Zusammenfassung).
     const roh = ((await einst?.lies('aufgaben_mail')) ?? {}) as { bundesland?: unknown };
     const region = einst ? liesRegion(await einst.lies('region'), roh.bundesland) : null;
     const bundesland = region ? region.bundesland : istBundesland(roh.bundesland) ? roh.bundesland : null;

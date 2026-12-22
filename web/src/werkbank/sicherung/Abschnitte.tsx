@@ -8,16 +8,14 @@ import { bytes, externText, zeit, zielName } from '../sicherungFormat';
 import { TAGE } from './hilfen';
 import { ersteAktuell } from './hinweise';
 import { Symbol } from '../../Symbol';
+import { Bereich, type Klappe } from '../../bausteine';
 
 /* ---------- Sicherung außer Haus (#585) ---------- */
 
 /** Abschnitt „Außer Haus“: Ziele (Pakete), letzte Kopie; ohne Paket ein Hinweis auf die Möglichkeiten. Das Handbuch nur über das Hilfesymbol (#1193). */
-export function AusserHaus({ x }: { x: ExternZustand | null | undefined }) {
+export function AusserHaus({ x, klappe }: { x: ExternZustand | null | undefined; klappe: Klappe }) {
   return (
-    <section className="blatt" id="ausser-haus">
-      <h2 className="h3">
-        {t('werkbank.sicherung.extern.titel')} <Hilfe ort="sicherung.extern" />
-      </h2>
+    <Bereich id="ausser-haus" titel={t('werkbank.sicherung.extern.titel')} hilfe={<Hilfe ort="sicherung.extern" />} klappe={klappe}>
       {!x?.ziele.length ? (
         <p className="leise">
           {t('werkbank.sicherung.extern.ohne')}{' '}
@@ -60,7 +58,7 @@ export function AusserHaus({ x }: { x: ExternZustand | null | undefined }) {
           <p className="leise klein">{t('werkbank.sicherung.extern.erklaerung')}</p>
         </>
       )}
-    </section>
+    </Bereich>
   );
 }
 
@@ -141,13 +139,23 @@ function ersteTeil(z: SicherungStand['zustand']): ReactNode[] {
   return [<span className="leise">{t('werkbank.sicherung.erste.laeuft')}</span>];
 }
 
-/** Speicherplatz: heute, Hochrechnung, belegt, frei; Warnung, wenn es knapp wird. */
-export function Speicherplatz({ s }: { s: SicherungStand }) {
+/** Bereich „Speicher“ (#2307): Platz und Ort. */
+export function Speicher({ s, klappe }: { s: SicherungStand; klappe: Klappe }) {
   return (
-    <section className="blatt" id="speicher">
-      <h2 className="h3">
+    <Bereich id="speicher" titel={t('werkbank.sicherung.speicher')} klappe={klappe}>
+      <Speicherplatz s={s} />
+      <Speicherort s={s} />
+    </Bereich>
+  );
+}
+
+/** Speicherplatz: heute, Hochrechnung, belegt, frei; Warnung, wenn es knapp wird. */
+function Speicherplatz({ s }: { s: SicherungStand }) {
+  return (
+    <section>
+      <h3 className="h4">
         {t('werkbank.sicherung.speicherplatz')} <Hilfe ort="sicherung.speicher" />
-      </h2>
+      </h3>
       <dl className="eigenschaften">
         <dt>{t('werkbank.sicherung.dokumente-und-dateien-heute')}</dt>
         <dd>
@@ -193,12 +201,12 @@ export function Speicherplatz({ s }: { s: SicherungStand }) {
 }
 
 /** Speicherort: Ordner, eigenes Volume, andere Platte – mit Faustregel 3-2-1. */
-export function Speicherort({ s }: { s: SicherungStand }) {
+function Speicherort({ s }: { s: SicherungStand }) {
   return (
-    <section className="blatt" id="ort">
-      <h2 className="h3">
+    <section id="ort">
+      <h3 className="h4">
         {t('werkbank.sicherung.speicherort')} <Hilfe ort="sicherung.ort" />
-      </h2>
+      </h3>
       <dl className="eigenschaften">
         <dt>{t('werkbank.sicherung.ordner')}</dt>
         <dd className="mono">{s.zustand.ort.ordner}</dd>

@@ -85,8 +85,8 @@ function Farbpunkt({ farbe }: { farbe: StempelFarbe }) {
 }
 
 /**
- * Mitte: alle Vorlagen in zwei Zeilen (#1185) – Farbpunkt und Name, darunter leise Text (Platzhalter sichtbar), Lage
- * und die Mappentypen, die sie nutzen.
+ * Mitte: je Vorlage Name, darunter „Vorschau:“ mit Farbpunkt und Text (#2309 – hinter dem Namen sah der rote Punkt wie
+ * ein Fehler aus), dann Lage und die Mappentypen, die sie nutzen.
  */
 export function StempelListe({ z, offen }: { z: StempelZustand; offen?: string }) {
   const d = useDaten();
@@ -121,13 +121,11 @@ export function StempelListe({ z, offen }: { z: StempelZustand; offen?: string }
             return (
               <li key={v.id}>
                 <Link to={stempelPfad(v.id)} className={`eintrag werk ${offen === v.id ? 'an' : ''}`}>
-                  <span className="titel">
-                    {v.name}
-                    <Farbpunkt farbe={v.farbe} />
-                  </span>
+                  <span className="titel">{v.name}</span>
                   <span className="unter">
-                    {[einzeilig(v.text), lageKurz(v.lage), ...genutzt.map((mappentyp) => mappentyp.name)].join(' · ')}
+                    {t('werkbank.stempel.liste.vorschau')} <Farbpunkt farbe={v.farbe} /> {einzeilig(v.text)}
                   </span>
+                  <span className="unter">{[lageKurz(v.lage), ...genutzt.map((mappentyp) => mappentyp.name)].join(' · ')}</span>
                 </Link>
               </li>
             );
@@ -140,11 +138,10 @@ export function StempelListe({ z, offen }: { z: StempelZustand; offen?: string }
 }
 
 /** Bereiche einer Stempelvorlage (#1000). */
-type StempelBereich = 'grunddaten' | 'aussehen' | 'vorschau' | 'verwendet' | 'fassungen';
+type StempelBereich = 'grunddaten' | 'aussehen' | 'verwendet' | 'fassungen';
 const stempelBereiche = (neu: boolean): BereichListe<StempelBereich> => [
   ['grunddaten', t('werkbank.stempel.bereich.grunddaten')],
   ['aussehen', t('werkbank.stempel.bereich.aussehen')],
-  ['vorschau', t('werkbank.stempel.vorschau')],
   ...(neu
     ? []
     : [['verwendet', t('werkbank.stempel.bereich.verwendet')] as const, ['fassungen', t('oberflaeche.fassungen.titel')] as const]),
@@ -181,8 +178,8 @@ export function StempelEditor({ z, id }: { z: StempelZustand; id: string }) {
     },
   });
   // Sprungleiste und Bereiche (#1000) wie beim Mappentyp; neu ohne „Verwendet in“.
-  // Die Vorschau steht bei jedem Öffnen offen (#1185): Grunddaten oder Aussehen dazu aufklappen, Wirkung sofort sehen.
-  const b = useBereiche(stempelBereiche(neu), 'stempel', neu ? null : id, { immerOffen: ['vorschau'] });
+  // „Aussehen“ mit der Vorschau (#2309) steht bei jedem Öffnen offen (#1185): einstellen und die Wirkung sofort sehen.
+  const b = useBereiche(stempelBereiche(neu), 'stempel', neu ? null : id, { immerOffen: ['aussehen'] });
   // Nach dem Wiederherstellen einer Fassung (#1006).
   useGespeichertNachziehen(gespeichert, e, setE);
   if (!neu && !v)
@@ -267,12 +264,7 @@ export function StempelEditor({ z, id }: { z: StempelZustand; id: string }) {
         id="grunddaten"
         titel={t('werkbank.stempel.bereich.grunddaten')}
         klappe={b.klappe('grunddaten', hatFehler('grunddaten'))}
-        kurz={
-          <span className="stempeltext">
-            {e.name}
-            <Farbpunkt farbe={e.farbe} /> · {einzeilig(e.text)}
-          </span>
-        }>
+        kurz={<span className="stempeltext">{`${e.name} · ${einzeilig(e.text)}`}</span>}>
         <div className="raster">
           <Feld beschriftung={t('werkbank.stempel.name')}>
             <input
@@ -307,13 +299,6 @@ export function StempelEditor({ z, id }: { z: StempelZustand; id: string }) {
         ))}
       </Bereich>
       <StempelAussehen e={e} setze={setze} klappe={b.klappe('aussehen')} />
-      <Bereich
-        id="vorschau"
-        titel={t('werkbank.stempel.vorschau')}
-        klappe={b.klappe('vorschau')}
-        beschreibung={t('werkbank.stempel.vorschau.hilfe')}>
-        <StempelVorschau stempel={e} werte={beispielWerte()} setze={setze} />
-      </Bereich>
       {!neu && (
         <Bereich
           id="verwendet"
@@ -369,7 +354,7 @@ export function StempelEditor({ z, id }: { z: StempelZustand; id: string }) {
   );
 }
 
-/** Aussehen einer Vorlage (#394, #799): Lage, Seiten, Farbe, Größe, Deckkraft, Drehung, „wie Tinte“. */
+/** Aussehen einer Vorlage (#394, #799): Lage, Seiten, Farbe, Größe, Deckkraft, Drehung, „wie Tinte“ und die Live-Vorschau (#2309). */
 function StempelAussehen({ e, setze, klappe }: { e: Entwurf; setze: (p: Partial<Entwurf>) => void; klappe: Klappe }) {
   const prozent = Math.round(e.deckkraft * 100);
   return (
@@ -479,6 +464,13 @@ function StempelAussehen({ e, setze, klappe }: { e: Entwurf; setze: (p: Partial<
       <HakenFeld beschriftung={t('werkbank.stempel.tinte')} hinweis={t('werkbank.stempel.tinte.hilfe')}>
         <input id="stempel-tinte" type="checkbox" checked={e.tinte} onChange={(x) => setze({ tinte: x.target.checked })} />
       </HakenFeld>
+      <section id="vorschau" className="stapel" aria-labelledby="vorschau-kopf">
+        <h3 className="h4" id="vorschau-kopf">
+          {t('werkbank.stempel.vorschau')}
+        </h3>
+        <p className="leise klein">{t('werkbank.stempel.vorschau.hilfe')}</p>
+        <StempelVorschau stempel={e} werte={beispielWerte()} setze={setze} />
+      </section>
     </Bereich>
   );
 }

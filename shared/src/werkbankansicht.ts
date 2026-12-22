@@ -49,7 +49,7 @@ export interface Bereich {
   in: Array<Exclude<Vorlage, 'alles'>>;
   /** Für das Handbuch und den Dialog: wann man ihn braucht. */
   wann: string;
-  /** Steht in der Leiste (#1570: umgezogene Bereiche nicht mehr, ihre Kennung bleibt als Verwaltungsrecht). */
+  /** Steht in der Leiste (#1570, #2305: umgezogene Bereiche nicht mehr, ihre Kennung bleibt als Verwaltungsrecht). */
   leiste: boolean;
 }
 
@@ -102,6 +102,12 @@ interface Eintrag {
    * als Verwaltungsrecht (gespeichert an Personen) und gilt für diese Seite.
    */
   readonly anbieter?: MitgelieferteKennung;
+  /**
+   * Seit #2305/#2308 ein Abschnitt einer anderen Seite (`<pfad>#<abschnitt>`): kein Eintrag mehr in der Leiste, die alte
+   * Adresse leitet dorthin, die Werkbank-Suche findet ihn weiter. Die Kennung bleibt als Verwaltungsrecht und gilt nur für
+   * diesen Abschnitt; die Seite selbst nennt sie in `auchMit`. So bekommt beim Zusammenlegen niemand ein Recht dazu.
+   */
+  readonly teilVon?: `${string}#${string}`;
 }
 
 /**
@@ -120,8 +126,6 @@ type MitgelieferteKennung = `ablago.${string}`;
 const EINTRAEGE = [
   // Benutzer und Sicherheit (#1947: als erste Gruppe – nach der Einrichtung am häufigsten gebraucht).
   { pfad: 'benutzer', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.benutzer', mitte: true, zaehler: 'benutzer' },
-  // Benutzerprofile (#431): Profilbilder an oder aus und ob Benutzer ihr Bild selbst setzen – gleich nach den Benutzern.
-  { pfad: 'benutzerprofile', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.benutzerprofile' },
   { pfad: 'verschluesselung', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.verschluesselung' },
   // „Aufbewahrung abgelaufen“ (#725, früher „Darf weg“) und Stempel (#717) regeln, was die Ablage verlässt.
   { pfad: 'aufbewahrung', gruppe: 'benutzer', ab: S, hilfe: 'werkbank.aufbewahrung', zaehler: 'darfWeg' },
@@ -168,14 +172,18 @@ const EINTRAEGE = [
   // Datenbankzugriff lang ist, Preise und Budget der KI. Der Systemzustand zeigt nur noch die Werte; wer ihn sehen darf,
   // darf auch hier ändern (wie bis #1603 dort).
   { pfad: 'grenzen', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.grenzen-warnungen', auchMit: ['systemzustand'] },
-  // Region (#726): Land, Bundesland, Zeitzone an einer Stelle.
-  { pfad: 'region', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.region' },
-  // Sprachen (#729): erlaubte Sprachen und Sprache der Installation.
-  { pfad: 'sprachen', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.sprachen' },
+  // Sprache und Region (#2308): Land, Bundesland, Zeitzone (#726) und darunter die Sprachen (#729) an einer Stelle.
+  { pfad: 'region', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.region', auchMit: ['sprachen'] },
+  // Sprachen: Abschnitt von „Sprache und Region“, sichtbar ab ihrer bisherigen Stufe.
+  { pfad: 'sprachen', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.sprachen', teilVon: 'region#sprachen' },
   // Eigene Organisation (#995) mit der Nutzung obenauf (#1170): einmal gesetzt, dann ist Ruhe – darum unter Einstellungen.
   // Ab Haushalt, weil der Haken „auch beruflich genutzt“ gerade für den Haushalt erreichbar sein muss.
   { pfad: 'organisation', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.organisation' },
-  { pfad: 'aufgaben', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.aufgaben', mitte: true },
+  // Benutzer (#2305): was für alle Benutzer gilt – was sie selbst dürfen, Profil, Aufgaben ohne Empfänger, eigener Export,
+  // Anmeldeart. Unter „Benutzer und Sicherheit → Benutzer“ stehen nur noch Personen und Rollen.
+  { pfad: 'benutzerregeln', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.benutzerregeln', auchMit: ['benutzer', 'benutzerprofile'] },
+  // Benutzerprofile (#431): Abschnitt „Profil“ davon.
+  { pfad: 'benutzerprofile', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.benutzerprofile', teilVon: 'benutzerregeln#profil' },
   { pfad: 'anmeldeschutz', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.anmeldeschutz', zaehler: 'anmeldeschutz' },
   { pfad: 'designs', gruppe: 'einstellungen', ab: B, hilfe: 'werkbank.designs', mitte: true },
   { pfad: 'anbindung', gruppe: 'einstellungen', ab: A, hilfe: 'werkbank.anbindung' },
@@ -185,6 +193,8 @@ const EINTRAEGE = [
   { pfad: 'fehlermeldungen', gruppe: 'wartung', ab: H, hilfe: 'werkbank.fehlermeldungen', mitte: true },
   // Wartung (#725): Wartungsmodus und Wartungsoperationen auf einer Seite.
   { pfad: 'wartung', gruppe: 'wartung', ab: H, hilfe: 'werkbank.wartungsmodus' },
+  // Benutzer-Aufgaben (#2305, vorher unter Einstellungen): die Aufgaben aller zum Nachsehen und Weitergeben.
+  { pfad: 'aufgaben', gruppe: 'wartung', ab: H, hilfe: 'werkbank.aufgaben', mitte: true },
 ] as const satisfies readonly Eintrag[];
 
 /** Kennung einer Werkbank-Seite aus der Liste (ohne die Übersicht). */
@@ -215,6 +225,13 @@ export function seitenRecht(pfad: string): string[] {
 export const darfSeite = (bereiche: readonly string[] | null, pfad: string): boolean =>
   bereiche === null || pfad === 'uebersicht' || pfad === 'ansicht' || seitenRecht(pfad).some((b) => bereiche.includes(b));
 
+/**
+ * Genau dieses Verwaltungsrecht, ohne die weiteren aus `auchMit`: für Abschnitte einer Seite, die an verschiedenen Rechten
+ * hängen (#2305 Einstellungen → Benutzer, #2308 Sprache und Region). `null` = Gesamte Verwaltung.
+ */
+export const hatRecht = (bereiche: readonly string[] | null, pfad: Bereichskennung): boolean =>
+  bereiche === null || bereiche.includes(pfad);
+
 /** Stufe als Zahl: 0 = Einsteiger … 4 = Alles. */
 export const stufeNr = (v: Vorlage) => STUFEN.indexOf(v);
 
@@ -225,10 +242,10 @@ export const BEREICHE: Bereich[] = EINTRAEGE.map((e) => ({
   in: STUFEN.filter((v): v is Exclude<Vorlage, 'alles'> => v !== 'alles' && stufeNr(v) >= stufeNr(e.ab)),
   name: t.frei(`werkbank.bereich.${e.pfad}.name`),
   wann: t.frei(`werkbank.bereich.${e.pfad}.wann`),
-  leiste: !('anbieter' in e),
+  leiste: !('anbieter' in e) && !('teilVon' in e),
 }));
 
-/** Die Bereiche der Leiste (#1570): ohne die auf die Seite eines mitgelieferten Anbieters umgezogenen. */
+/** Die Bereiche der Leiste: ohne die auf die Seite eines Anbieters (#1570) oder in einen Abschnitt (#2305) umgezogenen. */
 export const LEISTEN_BEREICHE: readonly Bereich[] = BEREICHE.filter((b) => b.leiste);
 
 /**
@@ -244,9 +261,10 @@ export const ANBIETER_RECHT: Readonly<Partial<Record<MitgelieferteKennung, Berei
 };
 /** Adresse der Seite eines mitgelieferten Anbieters (#1570). */
 export const anbieterSeite = (id: string) => `/werkbank/pakete/${id}`;
-/** Wohin der Eintrag eines Bereichs führt: seine Seite oder, umgezogen (#1570), die des mitgelieferten Anbieters. */
+/** Wohin der Eintrag eines Bereichs führt: seine Seite, die eines mitgelieferten Anbieters (#1570) oder sein Abschnitt (#2305). */
 export function bereichWeg(pfad: string): string {
   const e = EINTRAEGE.find((x) => x.pfad === pfad);
+  if (e && 'teilVon' in e) return `/werkbank/${e.teilVon}`;
   return e && 'anbieter' in e ? anbieterSeite(e.anbieter) : pfad === 'uebersicht' ? '/werkbank' : `/werkbank/${pfad}`;
 }
 /** Darf eine Person die Seite eines Pakets bzw. mitgelieferten Anbieters öffnen (#818, #1570)? */
@@ -325,7 +343,7 @@ export const UMGEZOGEN: Readonly<Record<string, string>> = {
   // #1170: Nutzung und Eigene Organisation auf einer Seite unter Einstellungen.
   nutzung: 'organisation',
   // #1603: „Daten sichern → Einstellungen“ aufgelöst – jede Einstellung steht bei dem, was sie einstellt. Die Aufbewahrung
-  // steht im Papierkorb, „Was Benutzer selbst dürfen“ unter Benutzer (Sprungmarke unten).
+  // steht im Papierkorb, „Was Benutzer selbst dürfen“ unter Einstellungen → Benutzer (Sprungmarke unten).
   daten: 'papierkorb',
 };
 
@@ -353,7 +371,12 @@ const ABSCHNITT_UMGEZOGEN: Readonly<Record<string, string>> = {
   'texterkennung#umwandlung': `${anbieterSeite('ablago.umwandeln')}#umwandlung`,
   // #1603: „Daten sichern → Einstellungen“ aufgelöst.
   'daten#papierkorb': '/werkbank/papierkorb#aufbewahrung',
-  'daten#benutzer-duerfen': '/werkbank/benutzer#benutzer-duerfen',
+  'daten#benutzer-duerfen': '/werkbank/benutzerregeln#benutzer-duerfen',
+  // #2305: Was für alle Benutzer gilt, steht unter Einstellungen → Benutzer.
+  'benutzer#benutzer-duerfen': '/werkbank/benutzerregeln#benutzer-duerfen',
+  'benutzer#aufgaben-empfaenger': '/werkbank/benutzerregeln#aufgaben-empfaenger',
+  'benutzerprofile#profilbilder': '/werkbank/benutzerregeln#profil',
+  'anmeldeschutz#anmeldeart': '/werkbank/benutzerregeln#anmeldeart',
   // #1603: Einstellungen des Systemzustands auf „Grenzen und Warnungen“.
   'systemzustand#schwellen': '/werkbank/grenzen#schwellen',
 };
@@ -588,6 +611,12 @@ const OFFEN_ALS_PFAD: ReadonlySet<string> = new Set(['stempel']);
 export function werkbankUmleitung(bereich: string, id?: string, suche = '', marke?: string): string | null {
   const zumAnbieter = anbieterUmleitung(bereich, suche, marke);
   if (zumAnbieter) return zumAnbieter;
+  // In einen Abschnitt einer anderen Seite umgezogen (#2305, #2308).
+  const teil = EINTRAEGE.find((e) => e.pfad === bereich);
+  if (teil && 'teilVon' in teil) {
+    const [seite, abschnitt] = teil.teilVon.split('#');
+    return `/werkbank/${seite}${suche}#${abschnitt}`;
+  }
   const neu = UMGEZOGEN[bereich];
   if (neu)
     return id

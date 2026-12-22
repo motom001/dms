@@ -29,7 +29,7 @@ import { SammeldateiAnsicht, SammeldateiWahl } from '../PaketeDazuholen';
 import type { PaketeZustand } from '../paketeZustand';
 import { Kurzanleitung, MitkommtInhalt } from '../PaketMitkommt';
 import { alsMeldung, Herausgeber, MeldungBox, VorschauBlock, type Meldung } from '../PaketVorschau';
-import { NEU, UPLOAD } from './pfade';
+import { NEU } from './pfade';
 
 /**
  * Teile der Seite „Pakete“ (#1279 aus Pakete.tsx gezogen): Entfernen mit Rückfragen, Sammeldatei und hochgeladenes
@@ -158,13 +158,7 @@ export function SammelDetail({ z }: { z: PaketeZustand }) {
         <p className="leise klein">{tx('pakete.katalog.hinweis')}</p>
       </Kopf>
       {!s ? (
-        <SammeldateiWahl
-          geladen={(x, datei) => z.setSammel({ sammeldatei: x, datei })}
-          einzeln={(r, datei) => {
-            z.setUpload({ ...r, datei });
-            geheZu(`/werkbank/pakete/${UPLOAD}`);
-          }}
-        />
+        <SammeldateiWahl geladen={(x, datei) => z.setSammel({ sammeldatei: x, datei })} />
       ) : (
         <SammeldateiAnsicht
           key={s.sammeldatei.datei.sha256}

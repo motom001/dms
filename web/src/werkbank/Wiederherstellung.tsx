@@ -1,24 +1,24 @@
-import { Kopf } from './Kopf';
+import { Hilfe } from '../Hilfe';
 import { useKonto } from '../konto';
 import { useWartung } from '../wartung';
 import { WiederherstellungsAssistent } from '../wiederherstellen';
 import { t, tn } from '../sprache';
-import { KnopfLink } from '../bausteine';
+import { Bereich, KnopfLink, type Klappe } from '../bausteine';
 
-/** Werkbank → Wiederherstellen (#107): nur im aktiven Wartungsmodus – erst dann fragt die Seite die Sicherungen ab (#1290). */
-
-export function WiederherstellungPanel({ abschnitt }: { abschnitt?: boolean } = {}) {
+/**
+ * Werkbank → Sicherung → Wiederherstellen (#107, seit #725 auf der Seite der Sicherung, seit #2307 als Bereich): nur im
+ * aktiven Wartungsmodus – erst dann fragt die Seite die Sicherungen ab (#1290).
+ */
+export function WiederherstellenBereich({ klappe }: { klappe: Klappe }) {
   const { aktualisieren } = useKonto();
   const { stand } = useWartung();
   return (
-    <div className="einspaltig">
-      <Kopf
-        titel={t('werkbank.wiederherstellung.wiederherstellen')}
-        abschnitt={abschnitt}
-        id="wiederherstellen"
-        hilfe="werkbank.wiederherstellung">
-        <p className="leise">{t('werkbank.wiederherstellung.ersetzt-den-jetzigen-stand')}</p>
-      </Kopf>
+    <Bereich
+      id="wiederherstellen"
+      titel={t('werkbank.wiederherstellung.wiederherstellen')}
+      hilfe={<Hilfe ort="werkbank.wiederherstellung" />}
+      beschreibung={t('werkbank.wiederherstellung.ersetzt-den-jetzigen-stand')}
+      klappe={klappe}>
       {/* Die Liste der Sicherungen erst im aktiven Wartungsmodus abfragen – vorher antwortet der Server mit 409, und das
           stand bei jedem Aufruf der Sicherung als Fehler in der Konsole (#1290). Solange der Stand lädt: nichts. */}
       {!stand ? null : stand.stufe !== 'aktiv' ? (
@@ -35,10 +35,8 @@ export function WiederherstellungPanel({ abschnitt }: { abschnitt?: boolean } = 
           </div>
         </div>
       ) : (
-        <section className="blatt">
-          <WiederherstellungsAssistent frisch={false} gestartet={() => void aktualisieren()} />
-        </section>
+        <WiederherstellungsAssistent frisch={false} gestartet={() => void aktualisieren()} />
       )}
-    </div>
+    </Bereich>
   );
 }

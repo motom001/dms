@@ -1002,7 +1002,7 @@ code:
 | `erechnung` | E-Rechnung (ZUGFeRD/Factur-X): die XML bleibt im Original; du musst sie nicht übernehmen |
 | `formular` | Formularfelder: in der Archivfassung **einfrieren** (Werte sichtbar, nicht mehr ausfüllbar) |
 | `extern` | das Original enthält JavaScript, Aktionen oder Verweise auf externe Inhalte – **nicht übernehmen** (der Kern lehnt eine Archivfassung damit ab) |
-| `zeitzone` | seit 0.221.0: Zeitzone der Ablage als IANA-Name (z. B. `Europe/Berlin`, eingestellt unter Werkbank → Region) – für Datumsangaben in der Archivfassung, etwa das Datum im Kopf einer E-Mail. Bei allen Arten; eine eigene Abfrage braucht es nicht. |
+| `zeitzone` | seit 0.221.0: Zeitzone der Ablage als IANA-Name (z. B. `Europe/Berlin`, eingestellt unter Werkbank → Sprache und Region) – für Datumsangaben in der Archivfassung, etwa das Datum im Kopf einer E-Mail. Bei allen Arten; eine eigene Abfrage braucht es nicht. |
 | `neu` | ausdrücklich neu erzeugen, auch wenn es schon eine Archivfassung gibt |
 
 ### Wortpositionen { #wortpositionen }
@@ -1185,7 +1185,7 @@ Das ist die ganze Änderung am Paketformat: ein neuer Wert für `code.rechte.sch
 
 ### Netz und Hinweis { #uebersetzen-netz }
 
-Ein Paket, das auf dem Gerät übersetzt (z. B. mit einem WebAssembly-Modell), braucht kein `code.netz`. Darf ein Paket ins Netz (feste Adresse in `code.netz` oder eine Dienst-Adresse als Einstellung, siehe [Im Manifest](#im-manifest)), nimmt Ablago es **nie automatisch**: Die Verwaltung wählt es unter **Werkbank → Sprachen → Inhalte übersetzen** und bestätigt den Datenabfluss. Dann steht an jeder Übersetzung und in Mein Konto, wohin der Text geht.
+Ein Paket, das auf dem Gerät übersetzt (z. B. mit einem WebAssembly-Modell), braucht kein `code.netz`. Darf ein Paket ins Netz (feste Adresse in `code.netz` oder eine Dienst-Adresse als Einstellung, siehe [Im Manifest](#im-manifest)), nimmt Ablago es **nie automatisch**: Die Verwaltung wählt es unter **Werkbank → Sprache und Region → Inhalte übersetzen** und bestätigt den Datenabfluss. Dann steht an jeder Übersetzung und in Mein Konto, wohin der Text geht.
 
 ### Ausprobieren { #uebersetzen-ausprobieren }
 

@@ -18,13 +18,13 @@ Aufgaben entstehen auf diesen Wegen:
 
 - Empfänger sind immer **Benutzer**, keine Rollen – eine Aufgabe für alle bleibt sonst gern liegen.
 - Wer sich selbst erwähnt, bekommt keine Aufgabe; erneutes Speichern erzeugt keine zweite. Wird eine Erwähnung wieder entfernt, bleibt die Aufgabe offen; in der Historie der Mappe steht, dass sie entfernt wurde.
-- **Weitergeben** dürfen der Empfänger selbst und wer im Verwaltungsmodus ist; das steht in der Historie der Mappe. Mehrere auf einmal gehen in [Werkbank → Aufgaben](#mehrere-aufgaben-auf-einmal-weitergeben) und für die eigenen unter Mein Konto → [Abwesenheit](https://help.ablago.app/benutzer/aktuell/profil/#abwesenheit).
+- **Weitergeben** dürfen der Empfänger selbst und wer im Verwaltungsmodus ist; das steht in der Historie der Mappe. Mehrere auf einmal gehen in [Werkbank → Benutzer-Aufgaben](#mehrere-aufgaben-auf-einmal-weitergeben) und für die eigenen unter Mein Konto → [Abwesenheit](https://help.ablago.app/benutzer/aktuell/profil/#abwesenheit).
 
-## Werkbank → Aufgaben { #werkbank-aufgaben }
+## Werkbank → Benutzer-Aufgaben { #werkbank-aufgaben }
 
-Alle offenen Aufgaben aller Benutzer stehen unter **Werkbank → Einstellungen → Aufgaben**. Wer wann benachrichtigt wird – [Tägliche Zusammenfassung](#tagliche-zusammenfassung), [Favoriten](#favoriten-benachrichtigen), *Post für dich*, *Vertretung* –, stellst du nicht hier ein, sondern unter [Automatisierungen](automatisierungen.md#benachrichtigungen); ein Satz mit Link über der Liste führt dorthin.
+Alle offenen Aufgaben aller Benutzer stehen unter **Werkbank → Wartung und Fehlersuche → Benutzer-Aufgaben** – eine Übersicht zum Weitergeben. Deine eigenen Aufgaben stehen wie bei allen in der Ablage unter **Zu erledigen**. Wer wann benachrichtigt wird – [Tägliche Zusammenfassung](#tagliche-zusammenfassung), [Favoriten](#favoriten-benachrichtigen), *Post für dich*, *Vertretung* –, stellst du nicht hier ein, sondern unter [Automatisierungen](automatisierungen.md#benachrichtigungen); ein Satz mit Link über der Liste führt dorthin.
 
-![Werkbank → Aufgaben](bilder/werkbank-aufgaben.png)
+![Werkbank → Benutzer-Aufgaben](bilder/werkbank-aufgaben.png)
 
 In der Mitte steht die Liste aller offenen Aufgaben aller Benutzer mit Mappe, Art, Datum und Empfänger – kompakt, ohne Auswahl je Zeile. Wählst du eine Aufgabe, steht rechts ihre Mappe mit den wichtigsten Feldern, **In der Ablage öffnen** und daneben **Weitergeben an**: So gibst du eine Aufgabe an jemand anderen weiter; mehrere auf einmal über Ankreuzen (unten). Danach stimmen Empfänger rechts und in der Liste sofort.
 
@@ -59,7 +59,7 @@ Grundsatz: **Wer eine Aufgabe bekommt, darf die Mappe lesen.** Ablago hält die 
 - **Von Hand zugewiesen:** Wer eine Aufgabe vergibt oder weitergibt, bekommt vorher den Hinweis „Jonas darf diese Mappe nicht sehen …“ mit **Trotzdem zuweisen** und **Abbrechen**. Rechte geben kann dabei niemand – das machst nur du in der Werkbank. Der Text bleibt für den Empfänger sichtbar.
 - **Automatisch entstanden** (Fristen, Automatisierungen, Vertretung): Die Aufgabe kommt an, der Empfänger sieht aber nur „Aufgabe zu einer Mappe, die du nicht sehen darfst – frag Lena“ (wer die Mappe angelegt hat) und die Fälligkeit – unter „Zu erledigen“ wie in der Täglichen Zusammenfassung. Bei Fristen und Aufgaben zu einem Datumsfeld fehlt auch das Datum: Es ist ein Wert der Mappe.
 
-**Werkbank → Aufgaben → Aufgaben bei Personen ohne Leserecht** zeigt oben die offenen Fälle („3 Aufgaben liegen bei Personen ohne Leserecht“) und darunter die **früheren Fälle** mit Zeitraum, Person, Mappe und ob ein Leserecht auf Zeit gegeben wurde. So siehst du, wo das schon öfter vorkam. Je Fall springst du **zur Mappe** oder mit **Rechte prüfen** in den [Testlauf](berechtigungen.md#testlauf) des Mappentyps, Person und Mappe schon gewählt. Von neuen Fällen erfährst du wie von den anderen [technischen Aufgaben](benutzer.md#aufgaben-ohne-empfanger): Hinweis in der Werkbank und die gebündelte E-Mail an alle, die diesen Bereich verwalten.
+**Werkbank → Benutzer-Aufgaben → Aufgaben bei Personen ohne Leserecht** zeigt oben die offenen Fälle („3 Aufgaben liegen bei Personen ohne Leserecht“) und darunter die **früheren Fälle** mit Zeitraum, Person, Mappe und ob ein Leserecht auf Zeit gegeben wurde. So siehst du, wo das schon öfter vorkam. Je Fall springst du **zur Mappe** oder mit **Rechte prüfen** in den [Testlauf](berechtigungen.md#testlauf) des Mappentyps, Person und Mappe schon gewählt. Von neuen Fällen erfährst du wie von den anderen [technischen Aufgaben](benutzerprofile.md#aufgaben-ohne-empfanger): Hinweis in der Werkbank und die gebündelte E-Mail an alle, die diesen Bereich verwalten.
 
 **Leserecht für die Dauer der Aufgabe geben:** Der Knopf steht bei jedem offenen Fall. Das Recht gilt nur zum **Lesen**, nur für **diese Mappe** und endet von selbst, wenn die Aufgabe erledigt, gelöscht oder an jemand anderen gegeben wird. In der Historie der Mappe stehen beide Schritte, etwa „Leserecht an Jonas wegen Aufgabe „Bitte unterschreiben“ vergeben (von Markus)“ und „Leserecht von Jonas nach Erledigen der Aufgabe wieder entzogen“. Der Testlauf der Rechte zeigt das Recht auf Zeit mit seinem Grund. Dauerhaft richtest du es über die Berechtigungen des Mappentyps; erlauben die das Lesen, endet der Fall von selbst.
 
@@ -75,7 +75,7 @@ Eingestellt wird sie in der Automatisierung **Tägliche Zusammenfassung** (Werkb
 | --- | --- |
 | sie verschicken oder nicht | Automatisierung ein- oder ausschalten |
 | eine Uhrzeit für alle ohne eigene | Uhrzeit der Wenn-Karte *Zeitplan für jeden Benutzer* (Standard 7:00 Uhr, in der Zeitzone der [Region](region.md)) |
-| das Bundesland für Feiertage setzen | unter [Werkbank → Region](region.md) |
+| das Bundesland für Feiertage setzen | unter [Werkbank → Sprache und Region](region.md) |
 | sie sofort an jemanden schicken | **Ausprobieren** in der Automatisierung: Benutzer-Mappe einer Person wählen, **Ausführen** – die Zusammenfassung geht sofort an diese Person (siehe [Ausprobieren](automatisierungen.md#ausprobieren-verlauf-und-anderungsverlauf)) |
 | sehen, ob der E-Mail-Versand aus ist | Hinweis in der [Werkbank-Übersicht](uebersicht.md) und unter Mein Konto |
 

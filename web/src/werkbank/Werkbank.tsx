@@ -5,7 +5,15 @@ import type { ReactNode } from 'react';
 import { useKonto } from '../konto';
 import { Dreiteilung } from '../bereiche';
 import { useDaten } from '../daten';
-import { darfOffeneSeite, darfSeite, hatMitte, wartungsPlakette, werkbankEbene } from '../../../shared/src/werkbankansicht';
+import {
+  darfOffeneSeite,
+  darfSeite,
+  hatMitte,
+  hatRecht,
+  wartungsPlakette,
+  werkbankEbene,
+  type Bereichskennung,
+} from '../../../shared/src/werkbankansicht';
 import { t, tn } from '../sprache';
 import { useHandbuch } from '../Hilfe';
 import { AnsichtPanel, type BereichZustand } from './Ansicht';
@@ -41,9 +49,11 @@ import { useAuftragFertig, type Fertig } from '../auftrag-fertig';
  * /werkbank/pakete/ablago.<name>    Von Ablago mitgeliefert (#1570): Schalter, Tätigkeiten, umgezogene Einstellungen
  * /werkbank/woerter[/:id|/neu[?kopie=:id]]  Gleichbedeutende Wörter (#992), dreiteilig
  * /werkbank/aufgaben[/:id][?filter] Aufgaben aller Benutzer mit Filter (#54, #366, #354; seit #725 „Aufgaben“)
- * /werkbank/daten                  Einstellungen zum Sichern: Aufbewahrung im Papierkorb, eigener Export der Benutzer (#1196, #1197)
  * /werkbank/wartung                 Wartung: Wartungsmodus und Wartungsoperationen, z. B. Volltext neu erzeugen (#45, #458, #725)
  * /werkbank/fehlermeldungen[/:id]  Fehlermeldungen der Benutzer (#70)
+ * /werkbank/region                Sprache und Region (#2308): Abschnitte Region und Sprachen; /werkbank/sprachen leitet hierher
+ * /werkbank/benutzerregeln        Einstellungen → Benutzer (#2305): was Benutzer selbst dürfen, Profil, Aufgaben ohne
+ *                                  Empfänger, Anmeldeart; /werkbank/benutzerprofile leitet hierher
  * /werkbank/organisation          Eigene Organisation, oben die Nutzung (#995, #1170; früher /werkbank/nutzung, leitet um)
  * /werkbank/sicherung              Sicherung, Zeitplan, Probe, darunter Wiederherstellen (#103–#109, #725)
  * /werkbank/verschluesselung#notfallblatt  Notfallblatt (#106), seit #993 nur hier
@@ -83,6 +93,7 @@ export function Werkbank({ teile }: { teile: string[] }) {
    * Bereiche, die eine Seite öffnen, stehen in der Liste (`auchMit`, #1184: das Löschprotokoll mit dem Löschkonzept).
    */
   const darf = (pfad: string) => darfSeite(verwaltungsmodus.bereiche, pfad);
+  const recht = (pfad: Bereichskennung) => hatRecht(verwaltungsmodus.bereiche, pfad);
   // Seiten der mitgelieferten Anbieter (#1570) öffnet auch das Recht der Bereiche, die dorthin umgezogen sind.
   const darfHier = darfOffeneSeite(verwaltungsmodus.bereiche, bereich, id);
   const z1 = useWerkbankZustaende1(bereich, darf, id);
@@ -95,7 +106,7 @@ export function Werkbank({ teile }: { teile: string[] }) {
   const pakete = usePakete(
     ['pakete', 'typen', 'sichten', 'nummernkreise', 'automatisierungen', 'ablaufvorlagen'].includes(bereich) && darf('pakete'),
   );
-  const z3 = useWerkbankZustaende3(bereich);
+  const z3 = useWerkbankZustaende3(bereich, recht);
   const z = { ...z1, automatisierungen, ...z2, pakete, ...z3 };
   const { uebersicht, wartungsmodus, ansicht } = z;
   useWiederLaden(bereich, z);
@@ -106,7 +117,7 @@ export function Werkbank({ teile }: { teile: string[] }) {
   // Hintergrundarbeit ruht nur im aktiven Wartungsmodus (#366: Hinweis bei Texterkennung und Volltext).
   const wartungAn = wartungsPlakette(wartungsmodus.stand?.stufe ?? 'aus', wartungsmodus.stand?.aktivAb ?? null) === 'an';
 
-  const inhalt = inhaltVon({ bereich, id, d, z, installieren, wartungAn, darf });
+  const inhalt = inhaltVon({ bereich, id, d, z, installieren, wartungAn, darf, recht });
   let liste = inhalt.liste;
   let rechts = inhalt.rechts;
 
@@ -189,8 +200,12 @@ function mitAuftrag(e: WerkbankEintrag, fertig: Fertig[]): WerkbankEintrag {
   return { ...e, auftrag: hier.some((f) => !f.gut) ? 'fehler' : 'fertig' };
 }
 
-/** Ein Eintrag der Leiste mit Recht (#818); umgezogene (#1570) findet die Suche auch mit dem Recht auf die Pakete. */
-const darfEintrag = (e: WerkbankEintrag, darf: (pfad: string) => boolean) => darf(e.pfad) || (!!e.nurSuche && darf('pakete'));
+/**
+ * Ein Eintrag der Leiste mit Recht (#818); auf die Seite eines mitgelieferten Anbieters umgezogene (#1570) findet die Suche
+ * auch mit dem Recht auf die Pakete.
+ */
+const darfEintrag = (e: WerkbankEintrag, darf: (pfad: string) => boolean) =>
+  darf(e.pfad) || (!!e.weg?.startsWith('/werkbank/pakete/') && darf('pakete'));
 
 /**
  * Inhalt des offenen Bereichs (#1281): die Seite aus der Tabelle in rahmen/seiten.ts, zur Liste der Werkbank-Seiten.

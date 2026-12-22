@@ -394,7 +394,7 @@ Wird für jemanden eine **Abwesenheit mit Vertreter** eingetragen, bekommt der V
 
 ### Benachrichtigungen
 
-Die **Tägliche Zusammenfassung**, das Melden geänderter **Favoriten**, die Aufgabe **Post für dich** und die Mails des **Anmeldeschutzes** sind Automatisierungen – eingestellt wird das nur hier, nicht mehr unter [Werkbank → Aufgaben](aufgaben.md#werkbank-aufgaben). Das Paket **Benachrichtigungen** bringt sie mit; im Einrichtungsassistenten ist es vorausgewählt. Ohne eine Automatisierung mit *Tägliche Zusammenfassung senden* weist die Werkbank-Übersicht darauf hin: „Keine automatischen Benachrichtigungen“ mit **Paket installieren**; fehlt nur *Post für dich* (oder ist sie aus), heißt der Hinweis „Keine Aufgabe „Post für dich““.
+Die **Tägliche Zusammenfassung**, das Melden geänderter **Favoriten**, die Aufgabe **Post für dich** und die Mails des **Anmeldeschutzes** sind Automatisierungen – eingestellt wird das nur hier, nicht mehr unter [Werkbank → Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben). Das Paket **Benachrichtigungen** bringt sie mit; im Einrichtungsassistenten ist es vorausgewählt. Ohne eine Automatisierung mit *Tägliche Zusammenfassung senden* weist die Werkbank-Übersicht darauf hin: „Keine automatischen Benachrichtigungen“ mit **Paket installieren**; fehlt nur *Post für dich* (oder ist sie aus), heißt der Hinweis „Keine Aufgabe „Post für dich““.
 
 ### Post für dich
 

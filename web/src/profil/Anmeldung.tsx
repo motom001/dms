@@ -37,7 +37,7 @@ export function AnmeldungBlatt() {
         {hatGesamt(ich)
           ? tn('profil.anmeldung.aendern-werkbank', {
               link: (
-                <Link to="/werkbank/anmeldeschutz#anmeldeart" className="verweis">
+                <Link to="/werkbank/benutzerregeln#anmeldeart" className="verweis">
                   {t('profil.anmeldung.aendern-werkbank-link')}
                 </Link>
               ),

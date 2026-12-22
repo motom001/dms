@@ -3,7 +3,7 @@
  *
  * - **Gespeichert bleibt, was jemand eingibt** (Musterkatalog A4) – auch im Bestand. Die einheitliche Form E.164
  *   (`+493511234567`) rechnet Ablago daraus, wenn es sie braucht: für die Anzeige, den `tel:`-Link und die Suche. Fehlt
- *   die Ländervorwahl, gilt die der Region (Werkbank → Region, #1610).
+ *   die Ländervorwahl, gilt die der Region (Werkbank → Sprache und Region, #1610).
  * - **Anzeige** im Telefonformat der Region: kanonisch „+49 (351) 1234567“, DIN 5008 international „+49 351 1234567“,
  *   DIN 5008 national „0351 1234567“ (Nummern aus einem anderen Land immer international). Eine **Durchwahl** – nach
  *   DIN 5008 mit Bindestrich, „(0351) 12345-67“ – bleibt als solche stehen: „0351 12345-67“.

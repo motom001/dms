@@ -1,6 +1,8 @@
-# Region
+# Language and region
 
-**Workbench → Settings → Region** sets in one place where your Library is at home. The following depend on it:
+**Workbench → Settings → Language and region** sets in one place where your Library is at home and which languages it speaks. The page has two sections: **Region**, described on this page, and **[Languages](sprachen.md)**, visible from the level *Household*.
+
+The following depend on the region:
 
 - the **public holidays** in the calendar and for the [Daily summary](aufgaben.md#tagliche-zusammenfassung),
 - "**today**" – for deadlines, lead times, filters like "created today", number sequences with a year and retention periods,

@@ -94,7 +94,7 @@ function aufgabenMappeRouten(k: RoutenKontext): Route[] {
 function aufgabenWeitergebenRouten(k: RoutenKontext): Route[] {
   const { dienst, empfaengerSichtbar, leseHinweis } = k;
   return [
-    // Sammel-Weitergabe und -Erledigen (#415, #419): Werkbank → Aufgaben und Profil → Abwesenheit.
+    // Sammel-Weitergabe und -Erledigen (#415, #419): Werkbank → Benutzer-Aufgaben und Profil → Abwesenheit.
     {
       methode: 'POST',
       pfad: '/api/aufgaben/weitergeben',

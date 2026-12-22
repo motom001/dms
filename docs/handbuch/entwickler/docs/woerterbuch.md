@@ -30,6 +30,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Beispiel-Mappe | `inhalt/beispiele`, `beispielMappen` | Sample folder |
 | Beleg | `dms:belege-zip`, `uebersicht.csv` | Receipt |
 | Benutzer | `Benutzer` | User |
+| Benutzer-Aufgaben | `aufgaben` | User tasks |
 | Berechnetes Feld | `Feld.berechnetVon`, `berechnet (Paket)` | Calculated field |
 | Berechtigungen | `Rechte` | Permissions |
 | Beruflich genutzt | `merkmale.beruflich` | Used for work |

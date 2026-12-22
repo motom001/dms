@@ -4,7 +4,7 @@
  * Finanzen 2.2.0 → 3.1.0: „Zeitraum“ entfällt (zwei Mappen haben einen Wert), neue Titel-Vorlage. Die Vorschau sagt es
  * in einem Satz, „Feld behalten“ gibt es nur aufgeklappt; nach dem Update stehen die Werte in der Notiz der Mappen. Danach
  * ist das Paket wieder weg.
- * Dazu ein Regionspaket (#1696): Regionen und Feiertage kommen aus dem Paket, Werkbank → Region nennt es; danach wieder
+ * Dazu ein Regionspaket (#1696): Regionen und Feiertage kommen aus dem Paket, Werkbank → Sprache und Region nennt es; danach wieder
  * ohne Bundesland und ohne Paket.
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/paket-update.mjs [fehlerordner]
  */
@@ -104,7 +104,7 @@ rauchtest(
       await verwalten(s);
       await s.goto(BASIS + '/werkbank/pakete');
       await s.getByRole('button', { name: /^Expertenmodus/ }).click();
-      await s.getByLabel('Paket oder Sammeldatei als ZIP hochladen').setInputFiles({
+      await s.getByLabel('Paket als ZIP hochladen').setInputFiles({
         name: 'update-probe-3.1.0.zip',
         mimeType: 'application/zip',
         buffer: paket('3.1.0', '{konto}', ['konto']),
@@ -170,27 +170,31 @@ const regionspaket = () =>
     ].join('\n'),
   });
 
-rauchtest('Regionspaket: Bundesländer und Feiertage aus dem Paket, Werkbank → Region nennt es (#1696)', { als: LENA }, async (s) => {
-  const cookie = await sitzung(LENA);
-  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
-  try {
-    const upload = (await api('POST', '/api/werkbank/pakete/hochladen', { cookie, body: regionspaket(), roh: true })).daten.upload;
-    await api('POST', '/api/werkbank/pakete/installieren', { cookie, body: { upload, bestaetigt: true } });
-    await s.goto(BASIS + '/ablage/start');
-    await verwalten(s);
-    await s.goto(BASIS + '/werkbank/region');
-    const wahl = s.locator('#region-bundesland');
-    await wahl.locator('option', { hasText: 'Sachsen (Probe)' }).waitFor({ state: 'attached' });
-    assert.equal(await wahl.locator('option').count(), 2, 'keins und die Region aus dem Paket');
-    await wahl.selectOption('SN');
-    await s.getByRole('button', { name: 'Region speichern' }).click();
-    await s.getByText('Die Feiertage kommen aus dem Paket „Regionsprobe“; das Bundesland wählst du oben.').waitFor();
-    await s.getByText('Probetag').waitFor();
-  } finally {
-    await api('PUT', '/api/werkbank/region', { cookie, body: { bundesland: null } }).catch(() => {});
-    await api('DELETE', `/api/werkbank/pakete/${REGION_ID}`, { cookie }).catch(() => {});
-  }
-});
+rauchtest(
+  'Regionspaket: Bundesländer und Feiertage aus dem Paket, Werkbank → Sprache und Region nennt es (#1696)',
+  { als: LENA },
+  async (s) => {
+    const cookie = await sitzung(LENA);
+    await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+    try {
+      const upload = (await api('POST', '/api/werkbank/pakete/hochladen', { cookie, body: regionspaket(), roh: true })).daten.upload;
+      await api('POST', '/api/werkbank/pakete/installieren', { cookie, body: { upload, bestaetigt: true } });
+      await s.goto(BASIS + '/ablage/start');
+      await verwalten(s);
+      await s.goto(BASIS + '/werkbank/region');
+      const wahl = s.locator('#region-bundesland');
+      await wahl.locator('option', { hasText: 'Sachsen (Probe)' }).waitFor({ state: 'attached' });
+      assert.equal(await wahl.locator('option').count(), 2, 'keins und die Region aus dem Paket');
+      await wahl.selectOption('SN');
+      await s.getByRole('button', { name: 'Region speichern' }).click();
+      await s.getByText('Die Feiertage kommen aus dem Paket „Regionsprobe“; das Bundesland wählst du oben.').waitFor();
+      await s.getByText('Probetag').waitFor();
+    } finally {
+      await api('PUT', '/api/werkbank/region', { cookie, body: { bundesland: null } }).catch(() => {});
+      await api('DELETE', `/api/werkbank/pakete/${REGION_ID}`, { cookie }).catch(() => {});
+    }
+  },
+);
 
 /* ---------- Inhalte aus Paketen abschalten (#2314) ---------- */
 

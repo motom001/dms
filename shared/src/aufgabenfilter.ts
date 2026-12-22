@@ -1,5 +1,5 @@
 /**
- * Filter für Werkbank → Aufgaben (#366): Empfänger, Art, Mappentyp, Fälligkeit, Titel und
+ * Filter für Werkbank → Benutzer-Aufgaben (#366): Empfänger, Art, Mappentyp, Fälligkeit, Titel und
  * „Erledigte zeigen“. Der Filter steht in der Adresse, damit sich ein Link teilen lässt.
  */
 import { AUFGABENARTEN, type Aufgabe, type Aufgabenart } from './model';

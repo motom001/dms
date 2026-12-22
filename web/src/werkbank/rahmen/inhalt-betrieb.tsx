@@ -1,9 +1,8 @@
 import { WoerterListe, WoerterRechts } from '../Woerter';
 import { AnmeldeschutzPanel } from '../Anmeldeschutz';
-import { RegionPanel } from '../Region';
+import { SpracheUndRegionPanel } from '../SpracheUndRegion';
 import { PapierkorbAufbewahrung } from '../DatenEinstellungen';
 import { OrganisationPanel } from '../Organisation';
-import { SprachenPanel } from '../Sprachen';
 import { VollexportPanel } from '../Vollexport';
 import { PostfachEditor, PostfaecherListe } from '../Postfaecher';
 import { EingangsordnerPanel } from '../Eingangsordner';
@@ -18,7 +17,6 @@ import { AufgabenListe, AufgabenPanel } from '../Aufgaben';
 import { WartungPanel } from '../Texterkennung';
 import { WartungsmodusPanel } from '../Wartungsmodus';
 import { SicherungPanel } from '../Sicherung';
-import { WiederherstellungPanel } from '../Wiederherstellung';
 import { AnbindungPanel } from '../Anbindung';
 import { SpeicherplatzPanel } from '../Speicherplatz';
 import { AbschirmungHinweis, WerkzeugeHinweis } from '../Werkzeuge';
@@ -51,7 +49,18 @@ export const einstellungenSeiten = {
   anbindung: ({ z: { anbindung, uebersicht } }) => ({
     rechts: <AnbindungPanel z={anbindung} nachAenderung={() => void uebersicht.laden()} />,
   }),
-  region: ({ z }) => ({ rechts: <RegionPanel z={z.region} /> }),
+  // Sprache und Region (#2308): zwei Abschnitte, je mit eigenem Verwaltungsrecht; „Sprachen“ ab seiner bisherigen Stufe
+  // oder wenn ein Link bzw. die Suche dorthin führt.
+  region: ({ z, recht }) => ({
+    rechts: (
+      <SpracheUndRegionPanel
+        region={recht('region') ? z.region : null}
+        sprachen={
+          recht('sprachen') && (z.ansicht.zeigen('sprachen') || !recht('region') || location.hash === '#sprachen') ? z.sprachen : null
+        }
+      />
+    ),
+  }),
   // Nutzung und Eigene Organisation auf einer Seite (#1170).
   organisation: ({ z: { organisation, nutzung, datenschutzRecht, datenschutz, ansicht } }) => ({
     rechts: (
@@ -63,7 +72,8 @@ export const einstellungenSeiten = {
       />
     ),
   }),
-  sprachen: ({ z }) => ({ rechts: <SprachenPanel z={z.sprachen} /> }),
+  // Seit #2308 ein Abschnitt von „Sprache und Region“; die alte Adresse leitet dorthin (werkbankUmleitung), bis dahin leer.
+  sprachen: () => ({ rechts: null }),
   anmeldeschutz: ({ z }) => ({ rechts: <AnmeldeschutzPanel z={z.anmeldeschutz} /> }),
   vollexport: ({ z }) => ({ rechts: <VollexportPanel z={z.vollexport} /> }),
 } satisfies Seiten;
@@ -86,12 +96,7 @@ export const postUndWartungSeiten = {
   }),
   // Sicherung mit Wiederherstellen als Abschnitt (#725).
   sicherung: ({ z }) => ({
-    rechts: (
-      <>
-        <SicherungPanel z={z.sicherung} />
-        <WiederherstellungPanel abschnitt />
-      </>
-    ),
+    rechts: <SicherungPanel z={z.sicherung} />,
   }),
   postfaecher: ({ id, z: { postfaecher } }) => ({
     liste: <PostfaecherListe z={postfaecher} offen={id} />,

@@ -1,4 +1,3 @@
-import { Anmeldeart } from './Anmeldeart';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Etikett, Feld, HakenFeld, Knopf, type KnopfErgebnis, KnopfLink, Schalter } from '../bausteine';
 import {
@@ -102,8 +101,6 @@ export function AnmeldeschutzPanel({ z }: { z: AnmeldeschutzZustand }) {
       <Kopf titel={t('werkbank.anmeldeschutz.anmeldeschutz')} ueber={t('werkbank.anmeldeschutz.werkbank')} hilfe="werkbank.anmeldeschutz">
         <p className="leise">{tn('werkbank.anmeldeschutz.nach-zu-vielen-falschen', { code: <code>{s.deineIp}</code> })}</p>
       </Kopf>
-      {/* #2200: wie ihr euch anmeldet – gilt für die ganze Installation, darum hier statt in Mein Konto. */}
-      <Anmeldeart />
       {meldung && (
         <div className={`hinweis ${meldung.art}`}>
           <p>{meldung.text}</p>

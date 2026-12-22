@@ -26,7 +26,7 @@ import { gebietsschema } from '../../../shared/src/sprache';
 export const OHNE_LESERECHT = 'ohne-leserecht';
 
 /**
- * Werkbank → Einstellungen → Aufgaben (#54, #366, #354): in der Mitte nur noch die Liste der Aufgaben (#1001) – Suchfeld
+ * Werkbank → Benutzer-Aufgaben (#54, #366, #354): in der Mitte nur noch die Liste der Aufgaben (#1001) – Suchfeld
  * oben, Filter darunter (in der Adresse), Mehrfachauswahl zum gesammelten Weitergeben (#415); rechts die Mappe der
  * gewählten Aufgabe – mit „Weitergeben an“. Tägliche Zusammenfassung, Favoriten und „Post für dich“ stehen seit #1001
  * nur noch unter Automatisierungen.

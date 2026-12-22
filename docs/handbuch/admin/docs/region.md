@@ -1,6 +1,8 @@
-# Region
+# Sprache und Region
 
-**Werkbank → Einstellungen → Region** legt an einer Stelle fest, wo deine Ablage zu Hause ist. Danach richten sich:
+**Werkbank → Einstellungen → Sprache und Region** legt an einer Stelle fest, wo deine Ablage zu Hause ist und in welchen Sprachen sie spricht. Die Seite hat zwei Abschnitte: **Region**, beschrieben auf dieser Seite, und **[Sprachen](sprachen.md)**, sichtbar ab der Stufe *Haushalt*.
+
+Nach der Region richten sich:
 
 - die **Feiertage** im Kalender und bei der [Täglichen Zusammenfassung](aufgaben.md#tagliche-zusammenfassung),
 - „**heute**“ – bei Fristen, Vorlaufzeiten, Filtern wie „angelegt heute“, Nummernkreisen mit Jahr und Aufbewahrungsfristen,

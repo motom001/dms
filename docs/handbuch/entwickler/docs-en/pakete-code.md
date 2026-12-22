@@ -1001,7 +1001,7 @@ code:
 | `erechnung` | e-invoice (ZUGFeRD/Factur-X): the XML stays in the original; you needn't take it over |
 | `formular` | form fields: **flatten** them in the archive version (values visible, no longer fillable) |
 | `extern` | the original contains JavaScript, actions or links to external content – **don't take them over** (the core rejects an archive version with them) |
-| `zeitzone` | since 0.221.0: the Library's time zone as an IANA name (e.g. `Europe/Berlin`, set under Workbench → Region) – for dates in the archive version, such as the date in an email's header. For all kinds; no separate query is needed. |
+| `zeitzone` | since 0.221.0: the Library's time zone as an IANA name (e.g. `Europe/Berlin`, set under Workbench → Language and region) – for dates in the archive version, such as the date in an email's header. For all kinds; no separate query is needed. |
 | `neu` | create anew explicitly, even if there is already an archive version |
 
 ### Word positions { #wortpositionen }
@@ -1184,7 +1184,7 @@ That is the whole change to the package format: a new value for `code.rechte.sch
 
 ### Network and notice { #uebersetzen-netz }
 
-A package that translates on the device (e.g. with a WebAssembly model) needs no `code.netz`. If a package may access the network (a fixed address in `code.netz` or a service address as a setting, see [In the manifest](#im-manifest)), Ablago **never** uses it automatically: the administration chooses it under **Workbench → Languages → Translate content** and confirms the data transfer. Then every translation and My account say where the text goes.
+A package that translates on the device (e.g. with a WebAssembly model) needs no `code.netz`. If a package may access the network (a fixed address in `code.netz` or a service address as a setting, see [In the manifest](#im-manifest)), Ablago **never** uses it automatically: the administration chooses it under **Workbench → Language and region → Translate content** and confirms the data transfer. Then every translation and My account say where the text goes.
 
 ### Trying it out { #uebersetzen-ausprobieren }
 

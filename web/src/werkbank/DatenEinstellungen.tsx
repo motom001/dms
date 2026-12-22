@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Feld, Schalter } from '../bausteine';
+import { Bereich, Feld, Schalter, type Klappe } from '../bausteine';
 import { betriebApi, type DatenStand } from '../api/betrieb';
 import { mappenApi } from '../api/mappen';
 import { useDaten } from '../daten';
@@ -11,7 +11,7 @@ import { melde } from '../ablage/papierkorbStand';
 /**
  * Dauerhafte Einstellungen zu Papierkorb und eigenem Export (#1196, #1197). Seit #1603 („jede Einstellung steht bei
  * dem, was sie einstellt“) ohne eigene Seite „Daten sichern → Einstellungen“: Die Aufbewahrung steht im Papierkorb der
- * Werkbank (rechts, solange kein Eintrag gewählt ist), „Was Benutzer selbst dürfen“ unter Benutzer (ebenso).
+ * Werkbank (rechts, solange kein Eintrag gewählt ist), „Was Benutzer selbst dürfen“ unter Einstellungen → Benutzer (#2305).
  */
 export function useDatenEinstellungen(offen: boolean) {
   const [stand, setStand] = useState<DatenStand | null>(null);
@@ -131,7 +131,7 @@ function PapierkorbForm({ s, laden }: { s: DatenStand; laden(): Promise<void> })
 }
 
 /** „Was Benutzer selbst dürfen“: Meine Daten exportieren (#255) – an oder aus für alle. */
-function BenutzerDuerfen({ an, laden }: { an: boolean; laden(): Promise<void> }) {
+function BenutzerDuerfen({ an, laden, klappe }: { an: boolean; laden(): Promise<void>; klappe: Klappe }) {
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   async function setze(neu: boolean) {
     setMeldung(undefined);
@@ -144,8 +144,11 @@ function BenutzerDuerfen({ an, laden }: { an: boolean; laden(): Promise<void> })
     }
   }
   return (
-    <section className="blatt" id="benutzer-duerfen" data-anker="werkbank.benutzer.duerfen">
-      <h2 className="h3">{t('werkbank.daten.benutzer.titel')}</h2>
+    <Bereich
+      id="benutzer-duerfen"
+      titel={t('werkbank.daten.benutzer.titel')}
+      kurz={an ? t('werkbank.daten.export.an') : t('werkbank.daten.export.aus')}
+      klappe={klappe}>
       <Schalter
         an={an}
         beschriftung={t('werkbank.daten.export.schalter')}
@@ -157,7 +160,7 @@ function BenutzerDuerfen({ an, laden }: { an: boolean; laden(): Promise<void> })
           {meldung.text}
         </p>
       )}
-    </section>
+    </Bereich>
   );
 }
 
@@ -183,7 +186,7 @@ export function PapierkorbAufbewahrung({ z }: { z: DatenEinstellungenZustand }) 
   );
 }
 
-/** Werkbank → Benutzer ohne Auswahl (#1603): „Was Benutzer selbst dürfen“ unter „Aufgaben ohne Empfänger“. */
-export function BenutzerDuerfenBlock({ z }: { z: DatenEinstellungenZustand }) {
-  return <MitStand z={z} kind={(s) => <BenutzerDuerfen an={s.persoenlich} laden={z.laden} />} />;
+/** Werkbank → Einstellungen → Benutzer (#1603, #2305): „Was Benutzer selbst dürfen“. */
+export function BenutzerDuerfenBlock({ z, klappe }: { z: DatenEinstellungenZustand; klappe: Klappe }) {
+  return <MitStand z={z} kind={(s) => <BenutzerDuerfen an={s.persoenlich} laden={z.laden} klappe={klappe} />} />;
 }

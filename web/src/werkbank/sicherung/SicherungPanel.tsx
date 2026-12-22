@@ -3,30 +3,53 @@ import { betriebApi, type SicherungStand } from '../../api/betrieb';
 import type { SicherungsMeta } from '../../api/einrichtung';
 import { t, tn } from '../../sprache';
 import { Link } from '../../ort';
-import { Feld, Knopf, KnopfLink } from '../../bausteine';
+import { Bereich, Feld, Knopf, KnopfLink, useBereiche, type BereichListe, type Klappe } from '../../bausteine';
 import { Kopf } from '../Kopf';
 import { bytes, sicherungText, zeit } from '../sicherungFormat';
 import { WOZU_MAX } from '../SicherungWozu';
 import { SicherungListe } from '../SicherungListe';
+import { WiederherstellenBereich } from '../Wiederherstellung';
 import { useVerwaltetVerschluesselung, type SicherungZustand } from './zustand';
 import { sicherungsHinweise, type SicherungsHinweis } from './hinweise';
-import { AusserHaus, Speicherort, Speicherplatz, StandZeile } from './Abschnitte';
+import { AusserHaus, Speicher, StandZeile } from './Abschnitte';
 import { Zeitplan } from './Zeitplan';
 import { Probe } from './Probe';
 
 type Meldung = { art: 'gut' | 'schlecht'; text: string };
 
+type SicherungBereich = 'jetzt' | 'liste' | 'zeitplan' | 'probe' | 'speicher' | 'ausser-haus' | 'wiederherstellen';
+const sicherungBereiche = (mitProbe: boolean): BereichListe<SicherungBereich> => [
+  ['jetzt', t('werkbank.sicherung.stand')],
+  ['liste', t('werkbank.sicherung.sicherungen-2')],
+  ['zeitplan', t('werkbank.sicherung.zeitplan')],
+  ...(mitProbe ? [['probe', t('werkbank.sicherung.probe-wiederherstellung')] as const] : []),
+  ['speicher', t('werkbank.sicherung.speicher')],
+  ['ausser-haus', t('werkbank.sicherung.extern.titel')],
+  ['wiederherstellen', t('werkbank.wiederherstellung.wiederherstellen')],
+];
+
+/** Lässt sich der Stand nicht laden, bleibt Wiederherstellen trotzdem erreichbar. */
+const FEST = { offen: true, fest: true, umschalten: () => undefined };
+
 export function SicherungPanel({ z }: { z: SicherungZustand }) {
-  const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
-  const mitNotfallblatt = useVerwaltetVerschluesselung();
-  const s = z.stand;
   if (z.fehler)
     return (
-      <div className="hinweis schlecht">
-        <p>{z.fehler}</p>
+      <div className="einspaltig">
+        <div className="hinweis schlecht">
+          <p>{z.fehler}</p>
+        </div>
+        <WiederherstellenBereich klappe={FEST} />
       </div>
     );
-  if (!s) return <p className="leise">{t('werkbank.sicherung.lade')}</p>;
+  if (!z.stand) return <p className="leise">{t('werkbank.sicherung.lade')}</p>;
+  return <Seite z={z} s={z.stand} />;
+}
+
+/** Die Seite in Bereichen mit Sprungleiste (#2307); die bisherigen Anker bleiben. */
+function Seite({ z, s }: { z: SicherungZustand; s: SicherungStand }) {
+  const [meldung, setMeldung] = useState<Meldung>();
+  const mitNotfallblatt = useVerwaltetVerschluesselung();
+  const b = useBereiche(sicherungBereiche(!!s.zustand.probe), 'sicherung', 'seite', { offen: true, marken: { ort: 'speicher' } });
   const laeuft = s.lauf?.status === 'laeuft';
   // #1509 (C9): Scheitert die erste Sicherung, steht die Ursache hier am Stand – der rote Hinweis nur in der Übersicht.
   // Der nächste Schritt „Kopie außer Haus“ steht hier im Abschnitt „Außer Haus“, nur in der Übersicht als Hinweis.
@@ -59,19 +82,11 @@ export function SicherungPanel({ z }: { z: SicherungZustand }) {
 
       {hinweisListe(s, hinweise)}
 
-      <JetztSichern s={s} meldung={meldung} tu={tu} />
+      {b.leiste(undefined, t('werkbank.sicherung.bereiche'))}
 
-      <SicherungListe s={s} laeuft={laeuft} laden={z.laden} />
+      <JetztSichern s={s} meldung={meldung} tu={tu} klappe={b.klappe('jetzt')} />
 
-      {s.zustand.probe && (
-        <Probe
-          stand={s.zustand.probe}
-          lauf={s.probe ?? null}
-          sicherungen={s.liste.some((x) => x.meta)}
-          gesperrt={laeuft}
-          neuLaden={() => void z.laden()}
-        />
-      )}
+      <SicherungListe s={s} laeuft={laeuft} laden={z.laden} klappe={b.klappe('liste')} />
 
       <Zeitplan
         key={JSON.stringify(s.plan)}
@@ -81,13 +96,25 @@ export function SicherungPanel({ z }: { z: SicherungZustand }) {
         notfallblatt={s.zustand.notfallblatt.aktuell}
         mitNotfallblatt={mitNotfallblatt}
         gespeichert={() => void z.laden()}
+        klappe={b.klappe('zeitplan')}
       />
 
-      <Speicherplatz s={s} />
+      {s.zustand.probe && (
+        <Probe
+          stand={s.zustand.probe}
+          lauf={s.probe ?? null}
+          sicherungen={s.liste.some((x) => x.meta)}
+          gesperrt={laeuft}
+          neuLaden={() => void z.laden()}
+          klappe={b.klappe('probe')}
+        />
+      )}
 
-      <Speicherort s={s} />
+      <Speicher s={s} klappe={b.klappe('speicher')} />
 
-      <AusserHaus x={s.zustand.extern} />
+      <AusserHaus x={s.zustand.extern} klappe={b.klappe('ausser-haus')} />
+
+      <WiederherstellenBereich klappe={b.klappe('wiederherstellen')} />
     </div>
   );
 }
@@ -123,25 +150,26 @@ function hinweisListe(s: SicherungStand, hinweise: SicherungsHinweis[]) {
 }
 
 /**
- * „Jetzt sichern“: Stand in einer Zeile, Fortschritt oder Knopf, Ergebnis darunter (#986). Dazu „Wozu?“ (#1529,
+ * Stand mit „Jetzt sichern“: Stand in einer Zeile, Fortschritt oder Knopf, Ergebnis darunter (#986). Dazu „Wozu?“ (#1529,
  * freiwillig); die Meldung nach dem Ende nennt die Sicherung, die gerade fertig wurde (#1531).
  */
 function JetztSichern({
   s,
   meldung,
   tu,
+  klappe,
 }: {
   s: SicherungStand;
   meldung: Meldung | undefined;
   tu: (f: () => Promise<unknown>, gut?: string) => Promise<void>;
+  klappe: Klappe;
 }) {
   const [wozu, setWozu] = useState('');
   const lauf = s.lauf;
   const laeuft = lauf?.status === 'laeuft';
   const ergebnis = lauf?.art === 'sicherung' ? (lauf.ergebnis as SicherungsMeta | undefined) : undefined;
   return (
-    <section className="blatt" id="jetzt">
-      <h2 className="h3">{t('werkbank.sicherung.jetzt-sichern')}</h2>
+    <Bereich id="jetzt" titel={t('werkbank.sicherung.stand')} klappe={klappe}>
       <StandZeile s={s} />
       {laeuft ? (
         <div className="stapel">
@@ -200,6 +228,6 @@ function JetztSichern({
           {meldung.text}
         </p>
       )}
-    </section>
+    </Bereich>
   );
 }

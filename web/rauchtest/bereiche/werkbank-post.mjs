@@ -32,18 +32,22 @@ rauchtest(
       const elemente = s.getByRole('region', { name: 'Elemente' });
       const eintrag = elemente.getByRole('link', { name: /^Kopie für/ }).first();
       await eintrag.waitFor();
-      // Zwei Zeilen: Titel (mit Farbpunkt) und eine leise Zeile darunter – keine in der Stempelfarbe.
-      assert.equal(await eintrag.locator(':scope > span').count(), 2, 'Stempel in der Liste zweizeilig');
-      await eintrag.getByRole('img', { name: 'Rot' }).waitFor();
+      // Name, „Vorschau:“ mit Farbpunkt und Text (#2309), dann Lage und Mappentypen – nichts in der Stempelfarbe.
+      assert.equal(await eintrag.locator(':scope > span').count(), 3, 'Stempel in der Liste dreizeilig');
+      assert.equal(await eintrag.locator('.titel').getByRole('img').count(), 0, 'kein Farbpunkt hinter dem Namen');
+      await eintrag
+        .locator('.unter', { hasText: /^Vorschau:/ })
+        .getByRole('img', { name: 'Rot' })
+        .waitFor();
       for (const zeile of await eintrag.locator(':scope > span').all()) {
         const f = await zeile.evaluate(farben);
         assert.notEqual(f.schrift, f.rot, `rote Schrift in der Liste (${schema})`);
       }
-      // Vorschau steht offen, auch wenn sonst alles zugeklappt ist; Grunddaten-Kurzinfo nicht rot.
+      // „Aussehen“ mit der Vorschau steht offen, auch wenn sonst alles zugeklappt ist; Grunddaten-Kurzinfo nicht rot.
       const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
       const leiste = bearbeitung.getByRole('navigation', { name: 'Bereiche der Vorlage' });
       await leiste.waitFor();
-      await bearbeitung.locator('#vorschau svg').first().waitFor();
+      await bearbeitung.locator('#aussehen #vorschau svg').first().waitFor();
       const kurz = bearbeitung.locator('#grunddaten .stempeltext');
       if (await kurz.isVisible()) {
         const f = await kurz.evaluate(farben);
