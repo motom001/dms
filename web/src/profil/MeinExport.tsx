@@ -110,7 +110,7 @@ function ExportAus({ auskunft, geaendert }: { auskunft?: { angefragt: string; bi
       <p className="leise">
         {tn('profil.meinexport.aus-verwalter', {
           link: (
-            <Link to="/werkbank/benutzer#benutzer-duerfen" className="verweis">
+            <Link to="/werkbank/benutzerregeln#benutzer-duerfen" className="verweis">
               {t('profil.meinexport.aus-verwalter-link')}
             </Link>
           ),

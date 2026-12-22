@@ -147,16 +147,26 @@ function haushaltEintraege(e: SucheEinstellungen): SuchEintrag[] {
   const zu = (bereich: string, titel: string, felder: Parameters<typeof abschnitt>[2], anker = '') =>
     erg.push(...abschnitt([bereichName(bereich), titel], `/werkbank/${bereich}${anker}`, felder));
   if (e.region)
-    zu('region', bereichName('region'), [
-      { name: t('werkbank.region.land'), art: artText('auswahl'), wert: e.region.land },
-      { name: t('werkbank.region.bundesland'), art: artText('auswahl'), wert: e.region.bundesland ?? undefined },
-      { name: t('werkbank.region.zeitzone'), art: artText('auswahl'), wert: e.region.zeitzone },
-    ]);
+    zu(
+      'region',
+      t('werkbank.region.titel'),
+      [
+        { name: t('werkbank.region.land'), art: artText('auswahl'), wert: e.region.land },
+        { name: t('werkbank.region.bundesland'), art: artText('auswahl'), wert: e.region.bundesland ?? undefined },
+        { name: t('werkbank.region.zeitzone'), art: artText('auswahl'), wert: e.region.zeitzone },
+      ],
+      '#region',
+    );
   if (e.sicherung)
-    zu('sicherung', t('werkbank.sicherung.schalter'), [
-      { name: t('werkbank.suche.feld.eingeschaltet'), art: artText('schalter'), wert: wertText(e.sicherung.aktiv) },
-      { name: t('werkbank.sicherung.uhrzeit'), art: artText('uhrzeit'), wert: e.sicherung.uhrzeit ?? undefined },
-    ]);
+    zu(
+      'sicherung',
+      t('werkbank.sicherung.schalter'),
+      [
+        { name: t('werkbank.suche.feld.eingeschaltet'), art: artText('schalter'), wert: wertText(e.sicherung.aktiv) },
+        { name: t('werkbank.sicherung.uhrzeit'), art: artText('uhrzeit'), wert: e.sicherung.uhrzeit ?? undefined },
+      ],
+      '#zeitplan',
+    );
   if (e.mail)
     zu('betrieb', t('werkbank.mail.schalter'), [
       { name: t('werkbank.suche.feld.eingeschaltet'), art: artText('schalter'), wert: wertText(e.mail.aktiv) },
@@ -166,11 +176,20 @@ function haushaltEintraege(e: SucheEinstellungen): SuchEintrag[] {
       { name: t('werkbank.mail.passwort'), art: artText('geheim'), wert: wertText({ gesetzt: e.mail.passwort }) },
       { name: t('werkbank.mail.absender'), art: artText('text'), wert: e.mail.absender || undefined },
     ]);
-  if (e.webdav)
-    zu('webdav', t('werkbank.webdav.einstellungen'), [
-      { name: t('werkbank.webdav.schalter'), art: artText('schalter'), wert: wertText(e.webdav.aktiv) },
-      { name: t('werkbank.webdav.nur-lesend'), art: artText('schalter'), wert: wertText(e.webdav.nurLesend) },
-    ]);
+  if (e.webdav) {
+    zu(
+      'webdav',
+      t('werkbank.webdav.grunddaten'),
+      [{ name: t('werkbank.webdav.schalter'), art: artText('schalter'), wert: wertText(e.webdav.aktiv) }],
+      '#grunddaten',
+    );
+    zu(
+      'webdav',
+      t('werkbank.webdav.verhalten'),
+      [{ name: t('werkbank.webdav.nur-lesend'), art: artText('schalter'), wert: wertText(e.webdav.nurLesend) }],
+      '#verhalten',
+    );
+  }
   if (e.papierkorb)
     zu('papierkorb', t('ablage.papierkorb.aufbewahrung'), [
       { name: t('ablage.papierkorb.tage-feld'), art: artText('zahl'), wert: wertText(e.papierkorb.tage) },

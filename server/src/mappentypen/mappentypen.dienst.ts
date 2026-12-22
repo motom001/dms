@@ -8,7 +8,6 @@ import { feldHerkunft } from '../../../shared/src/feldherkunft';
 import {
   istOk,
   kannAusPost,
-  pruefeMappentyp,
   freierSchluessel,
   systemfelder,
   zielErlaubt,
@@ -21,8 +20,7 @@ import {
   type Systemtyp,
 } from '../../../shared/src/model';
 import { festigeDarstellung } from '../../../shared/src/darstellung';
-import { abschnittName, anzeigeProblemeVon } from '../../../shared/src/anzeige';
-import { auswahlProbleme, kinderVon } from '../../../shared/src/sichten';
+import { kinderVon } from '../../../shared/src/sichten';
 import { empfaengerFelder } from '../../../shared/src/fristen';
 import {
   istOffen,
@@ -58,6 +56,7 @@ import {
   mitSystemBeschriftung,
 } from './eingabe';
 import { optionalesZielWieder } from './optionale-ziele';
+import { typProbleme } from './pruefung';
 import { folgtDarf, liesZuordnenStand, ZUORDNEN_ALLE, ZUORDNEN_EINSTELLUNG, zuordnenWert } from './zuordnen-typen';
 
 /** Was die Mappentypen außer dem Kern brauchen – vom Dienst hereingereicht, bis es eigene Module dafür gibt. */
@@ -91,36 +90,11 @@ function mitAltemZiel<T extends Pick<Mappentyp, 'felder'>>(t: T): T {
   };
 }
 
-/**
- * Tabellen (#1030) anderer Typen, die Mappen dieses Typs über eines seiner Verweisfelder zeigen: Das Feld muss bleiben
- * und weiter auf ihren Typ zeigen – sonst stünde dort eine Tabelle ohne Quelle. Je Tabelle ohne Quelle eine Meldung.
- */
-function gebrauchteQuellen(d: MappentypDaten, eigeneId: string, alle: Mappentyp[]): string[] {
-  return alle
-    .filter((x) => x.id !== eigeneId)
-    .flatMap((andere) =>
-      andere.felder
-        .filter((x) => x.typ === 'tabelle' && x.quelle?.typId === eigeneId)
-        .flatMap((f) => {
-          const v = d.felder.find((x) => x.key === f.quelle!.feldKey);
-          return !v || v.typ !== 'referenz' || !zielErlaubt(v, andere.id)
-            ? [t('meldungen.tabelle.quelle-gebraucht', { feld: v?.label || f.quelle!.feldKey, tabelle: f.label, typ: andere.name })]
-            : [];
-        }),
-    );
-}
 /** Tabellen (#1030) eines Typs, die Mappen vom Typ `id` zeigen – sie halten das Löschen dieses Typs auf. */
 const tabellenAuf = (mappentyp: Mappentyp, id: string): string[] =>
   mappentyp.felder
     .filter((f) => f.typ === 'tabelle' && f.quelle?.typId === id)
     .map((f) => t('meldungen.tabelle.typ-gebraucht', { name: mappentyp.name, label: f.label }));
-
-/** Ist Teil einer anderen Mappe (#1031): Zieltyp und Teile anderer Typen für die Prüfung (keine Ketten). */
-const teilKontext = (alle: Mappentyp[], system?: Systemtyp | null) => ({
-  system: system ?? null,
-  typVon: (id: string) => alle.find((x) => x.id === id),
-  teiltypenAuf: (id: string) => alle.filter((x) => x.id !== id && uebergeordneterTyp(x) === id).map((x) => x.name),
-});
 
 export class MappentypenDienst {
   constructor(
@@ -217,32 +191,15 @@ export class MappentypenDienst {
     const benutzerTyp = alle.find((t) => t.system === 'benutzer')?.id;
     const taugt = new Set(empfaengerFelder(d, benutzerTyp).map((f) => f.key));
     for (const f of d.felder) if (f.frist?.empfaengerFeld && !taugt.has(f.frist.empfaengerFeld)) f.frist.empfaengerFeld = null;
-    const p = pruefeMappentyp(d, {
-      eigeneId,
-      namenAndererTypen: alle.filter((t) => t.id !== eigeneId).map((t) => t.name),
-      schluesselAndererTypen: alle.filter((t) => t.id !== eigeneId && t.schluessel).map((t) => t.schluessel!),
-      existiertTyp: (id) => alle.some((t) => t.id === id),
-      felderVon: (id) => alle.find((t) => t.id === id)?.felder,
-      typVon: (id) => alle.find((t) => t.id === id),
-      nummernkreise: (await this.repo.listeNummernkreise()).map((k) => k.schluessel),
-      auswahlProbleme: (bed, felder, eigene) => auswahlProbleme(bed, { felder }, eigene),
-      teile: teilKontext(alle, system),
-    });
-    // Anzeigen, wenn … (#1033): Bedingungen auf Felder dieses Typs; ein Abschnitt nie auf eigene Felder.
-    for (const [wo, liste] of Object.entries(anzeigeProblemeVon(d, (x) => x === eigeneId || alle.some((y) => y.id === x)))) {
-      if (wo.startsWith('feld:')) {
-        const i = d.felder.findIndex((f) => `feld:${f.key}` === wo);
-        (p.felder[String(i)] ??= []).push(...liste);
-      } else {
-        const [rk, vor] = wo.slice('abschnitt:'.length).split('.');
-        const r = d.register.find((x) => x.key === rk);
-        const a = r?.abschnitte?.find((x) => x.vor === vor);
-        const name = a ? abschnittName(a, d) : vor;
-        p.allgemein.push(...liste.map((x) => t('meldungen.dienst.anzeige-abschnitt', { name, problem: x })));
-      }
-    }
-    p.allgemein.push(...gebrauchteQuellen(d, eigeneId, alle));
+    const p = typProbleme(d, { eigeneId, system, alle, nummernkreise: (await this.repo.listeNummernkreise()).map((k) => k.schluessel) });
     if (!istOk(p)) throw new Fachfehler(422, t('meldungen.dienst.der-mappentyp-ist-so'), p);
+  }
+
+  /** Gespeicherte Mappentypen, die sich so nicht mehr speichern ließen (#2306, Übersicht der Werkbank). */
+  async fehlerhafteTypen(): Promise<Mappentyp[]> {
+    const alle = await this.repo.listeTypen();
+    const nummernkreise = (await this.repo.listeNummernkreise()).map((k) => k.schluessel);
+    return alle.filter((x) => !istOk(typProbleme(x, { eigeneId: x.id, system: x.system, alle, nummernkreise })));
   }
 
   /** Mappentyp anlegen bzw. ändern; die Stempel-Einstellung (#394) liegt daneben in den Einstellungen. */

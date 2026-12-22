@@ -98,7 +98,7 @@ export const EREIGNISKATALOG = {
   'paket.einstellungen_geaendert': { gruppe: 'auftrag', felder: ['felder'], paket: true },
   'datei.umwandeln': { gruppe: 'auftrag', felder: ['dokument', 'mappe', 'mime', 'groesse', 'sha256'], paket: true },
   'datei.volltext': { gruppe: 'auftrag', felder: ['dokument', 'mappe', 'mime', 'groesse', 'sha256'], paket: true },
-  // #946: zeitzone (IANA, Werkbank → Region) für Datumsangaben in der Archivfassung.
+  // #946: zeitzone (IANA, Werkbank → Sprache und Region) für Datumsangaben in der Archivfassung.
   'datei.archivfassung': { gruppe: 'auftrag', felder: ['dokument', 'mappe', 'mime', 'groesse', 'sha256', 'zeitzone'], paket: true },
   // #1082: Dann-Karte „Paket nach Zeitplan ausführen“ – nur an das Paket der Karte, nie an andere. automatisierung (Id),
   // aufgabe (Kennung oder null), zeitpunkt (geplant, ISO) und datum (Tag in der Zeitzone der Ablage).

@@ -1138,9 +1138,16 @@ begriffe:
     begegnet: alle
     nicht_verwenden: [Übersicht per E-Mail, Digest]
     verwandt: [Aufgabe, Zu erledigen]
+  - begriff: Benutzer-Aufgaben
+    bereich: werkbank
+    beschreibung: Die Übersicht der offenen Aufgaben aller Benutzer zum Weitergeben (Werkbank → Wartung und Fehlersuche → Benutzer-Aufgaben) – nicht die eigenen; die stehen in der Ablage unter „Zu erledigen“.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Aufgabe, Zu erledigen]
+    code: aufgaben
   - begriff: Region
     bereich: werkbank
-    beschreibung: Wo die Ablage zu Hause ist – Land, Bundesland und Zeitzone (Werkbank → Einstellungen → Region). Danach richten sich die Feiertage, „heute“ bei Fristen und alle Uhrzeiten von Erinnerungen, Zeitplänen und der Täglichen Zusammenfassung.
+    beschreibung: Wo die Ablage zu Hause ist – Land, Bundesland und Zeitzone (Werkbank → Einstellungen → Sprache und Region). Danach richten sich die Feiertage, „heute“ bei Fristen und alle Uhrzeiten von Erinnerungen, Zeitplänen und der Täglichen Zusammenfassung.
     einsteiger: erklaeren
     begegnet: admin
     nicht_verwenden: [Standort, Gebietsschema, Locale]

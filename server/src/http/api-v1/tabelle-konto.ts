@@ -167,7 +167,7 @@ export const V1_KONTO: V1[] = [
     gruppe: 'Konto',
     zusammenfassung: 'Region der Ablage: Land, Bundesland, Zeitzone',
     beschreibung:
-      'Nur lesen (#726). Die Zeitzone gilt für „heute“, Fristen, Zeitpläne und die Tägliche Zusammenfassung; das Bundesland für die Feiertage. Einstellen in Werkbank → Einstellungen → Region.',
+      'Nur lesen (#726). Die Zeitzone gilt für „heute“, Fristen, Zeitpläne und die Tägliche Zusammenfassung; das Bundesland für die Feiertage. Einstellen in Werkbank → Einstellungen → Sprache und Region.',
     intern: { methode: 'GET', pfad: '/api/region' },
     antwort: 'Region',
   },

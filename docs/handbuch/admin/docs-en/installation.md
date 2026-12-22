@@ -23,7 +23,7 @@ On the first visit, an assistant guides you through setup in up to twelve steps.
 
 ![Language](bilder/einrichtung-sprache.png)
 
-The first step asks in which language Ablago talks to you: **Deutsch** or **English**. Your browser's language is suggested. The choice applies immediately to the assistant and, with **Set up now**, becomes the installation's language and your own. Later you change it under [Workbench → Languages](sprachen.md), and every person their own under My account.
+The first step asks in which language Ablago talks to you: **Deutsch** or **English**. Your browser's language is suggested. The choice applies immediately to the assistant and, with **Set up now**, becomes the installation's language and your own. Later you change it under [Workbench → Language and region](sprachen.md), and every person their own under My account.
 
 ### Setup code {#einrichtungscode}
 
@@ -69,7 +69,7 @@ The name of your Library, usually the family's name ("The Example family") or yo
 
 ![Your account](bilder/einrichtung-konto.png)
 
-First you choose **how you all sign in**: **With email address and password** (on the left and preselected; Ablago asks for the password again before administering – good if Ablago can be reached from the internet) or **With a password only** (the simplest way, but also less secure: no user name, the account names are on the sign-in page, the email address is optional, plus an optional password hint). There is a password hint only with "With a password only" – otherwise anyone who knows your email address could see it. A password is always required; it can only be turned off later while there is just one account (see [How you sign in](anmeldeschutz.md#schutzart)). Then name, email address and password of **your own account**. Ablago checks while you type: if the password is too short, the repetition does not match or the password hint gives the password away, the reason is right below that field; **Continue** then jumps to the first field that does not fit. You set the password directly here; there is no invitation link for yourself. There is no separate "Administrator" account and no "first user" next to it: your account gets **Full administration** and works quite normally in the Library (see [Who may manage Ablago?](verwalten.md)).
+First you choose **how you all sign in**: **With email address and password** (on the left and preselected; Ablago asks for the password again before administering – good if Ablago can be reached from the internet) or **With a password only** (the simplest way, but also less secure: no user name, the account names are on the sign-in page, the email address is optional, plus an optional password hint). There is a password hint only with "With a password only" – otherwise anyone who knows your email address could see it. A password is always required; it can only be turned off later while there is just one account (see [How you sign in](benutzerprofile.md#schutzart)). Then name, email address and password of **your own account**. Ablago checks while you type: if the password is too short, the repetition does not match or the password hint gives the password away, the reason is right below that field; **Continue** then jumps to the first field that does not fit. You set the password directly here; there is no invitation link for yourself. There is no separate "Administrator" account and no "first user" next to it: your account gets **Full administration** and works quite normally in the Library (see [Who may manage Ablago?](verwalten.md)).
 
 > In everyday life you work without administration permissions. For setting things up you switch via "Administer Ablago". That way nothing important can break by mistake.
 
@@ -134,7 +134,7 @@ If the catalogue can't be reached (no internet), the step says so clearly: then 
 Five sections of the same structure, without save buttons of their own:
 
 - **Ablago's address**, suggested with the address in the browser. Clear the field if Ablago is not to have a fixed address.
-- **Region:** the state for public holidays, at first *none*. You set country and time zone under [Workbench → Settings → Region](region.md).
+- **Region:** the state for public holidays, at first *none*. You set country and time zone under [Workbench → Settings → Language and region](region.md).
 - **Email sending:** only after the tick "Set up email sending now". For [email sending](e-mail-versand.md) your address and password are usually enough; the assistant suggests server, user and sender and marks them, **Next** takes them over into the summary. Sending is only set up with **Set up now**. You can test it after setup under **Workbench → Email and address**.
 - **Emergency contacts:** people you trust for an emergency, with name, email and optionally phone and note. They get no access, only a short info email without a link once sending is set up, and appear on the emergency sheet under "Whom to ask?". They are added with **Set up now**; later you manage them under [Workbench → Encryption](verschluesselung.md#notfallkontakte). They are deliberately not in the configuration file – it's third-party data.
 

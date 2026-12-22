@@ -189,8 +189,8 @@
   handy: true
   clients: false
 - anker: werkbank.anmeldeart
-  seite: /werkbank/anmeldeschutz
-  beschreibung: Abschnitt „Wie ihr euch anmeldet“ unter Werkbank → Einstellungen → Anmeldeschutz (#2200)
+  seite: /werkbank/benutzerregeln
+  beschreibung: Abschnitt „Anmeldeart“ unter Werkbank → Einstellungen → Benutzer (#2200, #2305)
   handy: true
   clients: false
 - anker: konto.browser-meldung

@@ -32,7 +32,9 @@ Without a key, no backup can be created; the page then points to encryption.
 
 ## Back up now { #jetzt-sichern }
 
-At the top of the section, the status is in one line: last backup, number and size of the backups, next date according to the schedule, free space and, if set up, the last off-site copy. There is nothing about the emergency sheet there: it belongs to [Encryption](verschluesselung.md#notfallblatt), which also shows when it was last downloaded.
+The page is divided into sections, and the bar at the top jumps to them: **Status**, the backups, the schedule, the test restore, the storage location, **Off-site** and restoring.
+
+At the top of the **Status** section, one line shows: last backup, number and size of the backups, next date according to the schedule, free space and, if set up, the last off-site copy. There is nothing about the emergency sheet there: it belongs to [Encryption](verschluesselung.md#notfallblatt), which also shows when it was last downloaded.
 
 **Back up now** starts a backup in the background, with progress. You can leave the page; if it takes a while, [Ablago lets you know when it is done](uebersicht.md#auftrag-fertig). If less space is free than the [minimum storage space](#zeitplan-und-aufbewahrung), no backup begins. Ablago also estimates the size of the next backup (the last complete one, otherwise documents and database today): if less than the minimum storage space would remain free afterwards, Ablago skips the backup and reports this in the workbench – Ablago and the database usually live on the same storage, and a full disk would bring them down too.
 

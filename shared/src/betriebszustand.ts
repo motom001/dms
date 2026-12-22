@@ -95,7 +95,9 @@ export interface UebersichtEingabe {
   texterkennungZeitgrenze?: number | null;
   werkzeugeFehlen?: string[] | null;
   schriftenFehlen?: boolean;
-  aufgabenEmpfaenger?: { benutzerId?: string | null; moeglich: number } | null;
+  aufgabenEmpfaenger?: { benutzerId?: string | null; moeglich: number; ungueltig?: boolean } | null;
+  /** Konfigurationsfehler im Bestand (#2306). */
+  konfiguration?: Konfigurationsbefunde | null;
   dateienFehlen?: number | null;
   dateienBefund?: { am: string } | null;
   ohneLeserecht?: number | null;
@@ -103,6 +105,19 @@ export interface UebersichtEingabe {
   unpassend?: number | null;
   akzeptiert?: Akzeptiert | null;
 }
+
+/**
+ * Konfigurationsfehler im Bestand (#2306), je Art gesammelt: Ansichten mit Bedingungen ohne Wirkung, Ansichten mit
+ * fehlerhaften Berechtigungen, Nummernkreise mit ungültigem Muster, fehlerhafte Stempel-Vorlagen und Mappentypen.
+ */
+export const KONFIGURATION_ARTEN = ['bedingungen', 'sichtrechte', 'nummernkreise', 'stempel', 'typen'] as const;
+export type Konfigurationsart = (typeof KONFIGURATION_ARTEN)[number];
+/** Eine Stelle, die jemand korrigieren soll; `id` wie in der Adresse der Werkbank. */
+export interface Konfigurationsstelle {
+  id: string;
+  name: string;
+}
+export type Konfigurationsbefunde = Record<Konfigurationsart, Konfigurationsstelle[]>;
 
 /* ---------- Meldungen wie in der Übersicht ---------- */
 
@@ -268,7 +283,9 @@ function werkzeuge(u: UebersichtEingabe, h: Liste) {
 
 function aufgabenUndMappen(u: UebersichtEingabe, h: Liste) {
   const ae = u.aufgabenEmpfaenger;
-  if (ae && !ae.benutzerId && ae.moeglich > 0) m(h, 'aufgabenempfaenger', 'info');
+  if (ae?.ungueltig) m(h, 'konfiguration.aufgabenempfaenger', 'warn');
+  else if (ae && !ae.benutzerId && ae.moeglich > 0) m(h, 'aufgabenempfaenger', 'info');
+  for (const k of KONFIGURATION_ARTEN) if (u.konfiguration?.[k]?.length) m(h, `konfiguration.${k}`, 'warn');
   if (u.dateienFehlen) m(h, 'dateien.fehlen', 'schlecht');
   if (u.dateienBefund) m(h, `dateien.befund:${u.dateienBefund.am}`, 'schlecht');
   if (u.ohneLeserecht) m(h, 'aufgaben.ohne-leserecht', 'warn');

@@ -3,6 +3,7 @@ import type { Benutzer } from '../../../shared/src/model';
 import { Mehrfachauswahl } from '../ablage/Mehrfachauswahl';
 import { aufgabenApi, type AufgabenEmpfaenger } from '../api/aufgaben';
 import { useDaten } from '../daten';
+import { Bereich, type Klappe } from '../bausteine';
 import { Hilfe } from '../Hilfe';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t } from '../sprache';
@@ -12,7 +13,7 @@ import { emailAnzeige } from '../../../shared/src/schutzart';
 /** Jede aktive Person – seit #818 auch, wer verwaltet (ein Konto für Alltag und Verwaltung). */
 export const taugt = (b: Benutzer) => b.aktiv && !b.art;
 
-/** Einstellung laden (Werkbank → Benutzer). */
+/** Einstellung laden (Werkbank → Einstellungen → Benutzer). */
 export function useAufgabenEmpfaenger(aktiv: boolean) {
   const [stand, setStand] = useState<AufgabenEmpfaenger | null>(null);
   const [fehler, setFehler] = useState<string>();
@@ -32,10 +33,10 @@ export function useAufgabenEmpfaenger(aktiv: boolean) {
 export type AufgabenEmpfaengerZustand = ReturnType<typeof useAufgabenEmpfaenger>;
 
 /**
- * Werkbank → Benutzer und Sicherheit → Benutzer (#719): „Aufgaben ohne Empfänger gehen an …“. Auswahl wie ein
+ * Werkbank → Einstellungen → Benutzer (#719, #2305): „Aufgaben ohne Empfänger gehen an …“. Auswahl wie ein
  * Verweisfeld, nur aktive Benutzer. Im Verwaltungsmodus sieht man die Aufgaben weiterhin.
  */
-export function AufgabenEmpfaengerBlock({ z, benutzer }: { z: AufgabenEmpfaengerZustand; benutzer: Benutzer[] }) {
+export function AufgabenEmpfaengerBlock({ z, benutzer, klappe }: { z: AufgabenEmpfaengerZustand; benutzer: Benutzer[]; klappe: Klappe }) {
   const d = useDaten();
   const gespeichert = z.stand?.benutzerId ?? null;
   const [wahl, setWahl] = useState<string | null>(gespeichert);
@@ -87,72 +88,75 @@ export function AufgabenEmpfaengerBlock({ z, benutzer }: { z: AufgabenEmpfaenger
   }
 
   return (
-    <form
-      className="blatt"
+    <Bereich
       id="aufgaben-empfaenger"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void speichern();
-      }}
-      onKeyDown={ent.tasten}>
-      <h2 className="h3">
-        {t('werkbank.aufgabenempfaenger.titel')} <Hilfe ort="werkbank.aufgabenempfaenger" />
-      </h2>
-      <p className="leise klein">{t('werkbank.aufgabenempfaenger.text')}</p>
-      {z.fehler && <p className="fehlertext">{z.fehler}</p>}
-      {ungueltig && (
-        <p className="hinweis warn klein">
-          {z.stand?.wirksam
-            ? t('werkbank.aufgabenempfaenger.vertretung', { name: d.person(ungueltig), vertreter: d.person(z.stand.wirksam) })
-            : t('werkbank.aufgabenempfaenger.ungueltig', { name: d.person(ungueltig) })}
-        </p>
-      )}
-      {!ungueltig && z.stand?.wirksam && z.stand.wirksam !== z.stand.benutzerId && (
-        <p className="leise klein">{t('werkbank.aufgabenempfaenger.abwesend', { vertreter: d.person(z.stand.wirksam) })}</p>
-      )}
-      <label className="eigenschaft" htmlFor="aufgaben-empfaenger-wahl">
-        <span>{t('werkbank.aufgabenempfaenger.feld')}</span>
-      </label>
-      <Mehrfachauswahl
-        id="aufgaben-empfaenger-wahl"
-        name={t('werkbank.aufgabenempfaenger.feld')}
-        platzhalter={t('werkbank.aufgabenempfaenger.platzhalter')}
-        eingabe={eingabe}
-        setEingabe={setEingabe}
-        offen={offen}
-        setOffen={setOffen}
-        vorschlaege={vorschlaege}
-        leerText={t('werkbank.aufgabenempfaenger.leer')}
-        waehle={(id) => {
-          setWahl(id);
-          setEingabe('');
-          setOffen(false);
+      titel={t('werkbank.aufgabenempfaenger.titel')}
+      hilfe={<Hilfe ort="werkbank.aufgabenempfaenger" />}
+      kurz={gespeichert ? d.person(gespeichert) : t('werkbank.aufgabenempfaenger.keiner')}
+      beschreibung={t('werkbank.aufgabenempfaenger.text')}
+      klappe={klappe}>
+      <form
+        className="editorform"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void speichern();
         }}
-        ohneSuche={!!wahl}
-        gewaehlt={
-          gewaehlt
-            ? [
-                {
-                  id: gewaehlt.id,
-                  inhalt: (
-                    <>
-                      {name(gewaehlt)} <span className="leise klein">{emailAnzeige(gewaehlt.email)}</span>
-                    </>
-                  ),
-                  entfernenText: t('werkbank.aufgabenempfaenger.entfernen', { name: name(gewaehlt) }),
-                },
-              ]
-            : []
-        }
-        entferne={() => setWahl(null)}
-      />
-      {!wahl && <p className="leise klein">{t('werkbank.aufgabenempfaenger.keiner')}</p>}
-      {meldung && (
-        <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'} role="status">
-          {meldung.text}
-        </p>
-      )}
-      <Speicherleiste ent={ent} gegenstand={t('werkbank.aufgabenempfaenger.gegenstand')} sendet={sendet} />
-    </form>
+        onKeyDown={ent.tasten}>
+        {z.fehler && <p className="fehlertext">{z.fehler}</p>}
+        {ungueltig && (
+          <p className="hinweis warn klein">
+            {z.stand?.wirksam
+              ? t('werkbank.aufgabenempfaenger.vertretung', { name: d.person(ungueltig), vertreter: d.person(z.stand.wirksam) })
+              : t('werkbank.aufgabenempfaenger.ungueltig', { name: d.person(ungueltig) })}
+          </p>
+        )}
+        {!ungueltig && z.stand?.wirksam && z.stand.wirksam !== z.stand.benutzerId && (
+          <p className="leise klein">{t('werkbank.aufgabenempfaenger.abwesend', { vertreter: d.person(z.stand.wirksam) })}</p>
+        )}
+        <label className="eigenschaft" htmlFor="aufgaben-empfaenger-wahl">
+          <span>{t('werkbank.aufgabenempfaenger.feld')}</span>
+        </label>
+        <Mehrfachauswahl
+          id="aufgaben-empfaenger-wahl"
+          name={t('werkbank.aufgabenempfaenger.feld')}
+          platzhalter={t('werkbank.aufgabenempfaenger.platzhalter')}
+          eingabe={eingabe}
+          setEingabe={setEingabe}
+          offen={offen}
+          setOffen={setOffen}
+          vorschlaege={vorschlaege}
+          leerText={t('werkbank.aufgabenempfaenger.leer')}
+          waehle={(id) => {
+            setWahl(id);
+            setEingabe('');
+            setOffen(false);
+          }}
+          ohneSuche={!!wahl}
+          gewaehlt={
+            gewaehlt
+              ? [
+                  {
+                    id: gewaehlt.id,
+                    inhalt: (
+                      <>
+                        {name(gewaehlt)} <span className="leise klein">{emailAnzeige(gewaehlt.email)}</span>
+                      </>
+                    ),
+                    entfernenText: t('werkbank.aufgabenempfaenger.entfernen', { name: name(gewaehlt) }),
+                  },
+                ]
+              : []
+          }
+          entferne={() => setWahl(null)}
+        />
+        {!wahl && <p className="leise klein">{t('werkbank.aufgabenempfaenger.keiner')}</p>}
+        {meldung && (
+          <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'} role="status">
+            {meldung.text}
+          </p>
+        )}
+        <Speicherleiste ent={ent} gegenstand={t('werkbank.aufgabenempfaenger.gegenstand')} sendet={sendet} />
+      </form>
+    </Bereich>
   );
 }

@@ -382,7 +382,7 @@ If an **absence with a stand-in** is entered for someone, the stand-in gets a ta
 
 ### Notifications {#benachrichtigungen}
 
-The **daily summary**, reporting changed **favourites**, the task **Post for you** and the emails of **sign-in protection** are automations – they are set only here, no longer under [Workbench → Tasks](aufgaben.md#werkbank-aufgaben). The package **Notifications** brings them; in the setup assistant it is preselected. Without an automation with *Send daily summary*, the Workbench overview points this out: "No automatic notifications" with **Install package**; if only *Post for you* is missing (or switched off), the notice reads “No ‘Post for you’ task”.
+The **daily summary**, reporting changed **favourites**, the task **Post for you** and the emails of **sign-in protection** are automations – they are set only here, no longer under [Workbench → User tasks](aufgaben.md#werkbank-aufgaben). The package **Notifications** brings them; in the setup assistant it is preselected. Without an automation with *Send daily summary*, the Workbench overview points this out: "No automatic notifications" with **Install package**; if only *Post for you* is missing (or switched off), the notice reads “No ‘Post for you’ task”.
 
 ### Post for you {#post-fur-dich}
 

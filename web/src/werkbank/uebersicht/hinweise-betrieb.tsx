@@ -8,6 +8,7 @@ import { exportHinweise } from '../Vollexport';
 import { bytes, datum, zahl } from './hilfen';
 import { empfohlenePakete, umstiegTexterkennung } from './empfohlen';
 import type { Hinweis } from './hilfen';
+import { konfiguration } from './konfiguration';
 import { Md5Text } from '../Datenbank';
 import { fehlerGehaeuftText } from '../pakete/fehler-gehaeuft';
 
@@ -441,14 +442,24 @@ function werkzeugeFehlen(u: WerkbankUebersicht, h: Hinweis[]) {
 /** Aufgaben (#719, #798), fehlende Dateien (#877), unpassende Mappen. */
 export function aufgabenUndMappen(u: WerkbankUebersicht, h: Hinweis[]) {
   // #719: Niemand im Alltag bekommt die Aufgaben ohne Empfänger, obwohl es Benutzer ohne Admin-Rechte gibt.
-  if (u.aufgabenEmpfaenger && !u.aufgabenEmpfaenger.benutzerId && u.aufgabenEmpfaenger.moeglich > 0)
+  // #2306: Es war jemand gewählt, der sie nicht mehr bekommen kann.
+  if (u.aufgabenEmpfaenger?.ungueltig)
+    h.push({
+      schluessel: 'konfiguration.aufgabenempfaenger',
+      art: 'warn',
+      text: tn('werkbank.konfiguration.aufgabenempfaenger', { b: <strong>{t('werkbank.konfiguration.aufgabenempfaenger.titel')}</strong> }),
+      ziel: '/werkbank/benutzerregeln#aufgaben-empfaenger',
+      knopf: t('werkbank.aufgabenempfaenger.uebersicht.knopf'),
+    });
+  else if (u.aufgabenEmpfaenger && !u.aufgabenEmpfaenger.benutzerId && u.aufgabenEmpfaenger.moeglich > 0)
     h.push({
       schluessel: 'aufgabenempfaenger',
       art: 'info',
       text: <>{t('werkbank.aufgabenempfaenger.uebersicht')}</>,
-      ziel: '/werkbank/benutzer',
+      ziel: '/werkbank/benutzerregeln#aufgaben-empfaenger',
       knopf: t('werkbank.aufgabenempfaenger.uebersicht.knopf'),
     });
+  konfiguration(u, h);
   // #877: Dateien fehlen im Ablageordner (Volume vergessen, von Hand gelöscht, Platte defekt) – Einzelheiten im Protokoll.
   if (u.dateienFehlen)
     h.push({

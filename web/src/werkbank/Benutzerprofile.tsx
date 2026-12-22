@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Schalter } from '../bausteine';
+import { Bereich, Schalter, type Klappe } from '../bausteine';
+import { Hilfe } from '../Hilfe';
 import { kontoApi } from '../api/konto';
 import { useKonto } from '../konto';
 import { rueckfrage } from '../rueckfrage';
 import { t } from '../sprache';
 import type { ProfilbildRegeln } from '../../../shared/src/profilbild';
-import { Kopf } from './Kopf';
 
 /**
- * Werkbank → Benutzer und Sicherheit → Benutzerprofile (#431): was Benutzer an ihrem Konto zeigen und selbst ändern
+ * Werkbank → Einstellungen → Benutzer → Profil (#431, bis #2305 eigene Seite „Benutzerprofile“): was Benutzer an ihrem Konto zeigen und selbst ändern
  * dürfen – Profilbilder an oder aus, und ob jeder sein Bild selbst setzt. Beim Ausschalten fragt die Werkbank, ob die
  * gespeicherten Bilder gelöscht werden; sonst bleiben sie unsichtbar liegen und kommen beim Einschalten wieder.
  */
-export function BenutzerprofilePanel() {
+export function BenutzerprofilBlock({ klappe }: { klappe: Klappe }) {
   const { aktualisieren } = useKonto();
   const [r, setR] = useState<ProfilbildRegeln>();
   const [fehler, setFehler] = useState<string>();
@@ -52,10 +52,12 @@ export function BenutzerprofilePanel() {
   }
 
   return (
-    <div className="einspaltig">
-      <Kopf titel={t('werkbank.bereich.benutzerprofile.name')} hilfe="werkbank.benutzerprofile">
-        <p className="leise">{t('werkbank.benutzerprofile.einleitung')}</p>
-      </Kopf>
+    <Bereich
+      id="profil"
+      titel={t('werkbank.benutzerregeln.profil')}
+      hilfe={<Hilfe ort="werkbank.benutzerprofile" />}
+      beschreibung={t('werkbank.benutzerprofile.einleitung')}
+      klappe={klappe}>
       {!r ? (
         fehler ? (
           <div className="hinweis schlecht">
@@ -65,8 +67,7 @@ export function BenutzerprofilePanel() {
           <p className="leise">{t('werkbank.werkbank.lade')}</p>
         )
       ) : (
-        <section className="blatt" id="profilbilder">
-          <h2 className="h3">{t('werkbank.benutzerprofile.bilder')}</h2>
+        <>
           <Schalter
             an={r.an}
             beschriftung={t('werkbank.benutzerprofile.an')}
@@ -85,8 +86,8 @@ export function BenutzerprofilePanel() {
               {meldung.text}
             </p>
           )}
-        </section>
+        </>
       )}
-    </div>
+    </Bereich>
   );
 }

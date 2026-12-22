@@ -304,7 +304,7 @@ export function AufgabenWeitergeben() {
 const tag = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(gebietsschema());
 
 /**
- * Meine offenen Aufgaben (#419): dieselbe Liste wie in Werkbank → Aufgaben, aber nur die eigenen – mit Filter und
+ * Meine offenen Aufgaben (#419): dieselbe Liste wie in Werkbank → Benutzer-Aufgaben, aber nur die eigenen – mit Filter und
  * Mehrfachauswahl, um sie vor dem Urlaub einzeln, gruppenweise oder alle weiterzugeben (gleiche Sammel-API wie #415).
  */
 function MeineOffenenAufgaben({ vertreter, geaendert }: { vertreter: string | null; geaendert: () => Promise<void> }) {

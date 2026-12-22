@@ -44,7 +44,8 @@ export function leistenEintraege(k: LeistenKontext): WerkbankEintrag[] {
   return [
     { pfad: 'uebersicht', name: n('uebersicht'), gruppe: null, warn: uebersicht.hinweise || undefined },
     ...BEREICHE.flatMap((b): WerkbankEintrag[] => {
-      // Umgezogen auf die Seite eines mitgelieferten Anbieters (#1570): nur noch für die Werkbank-Suche, mit dem neuen Weg.
+      // Umgezogen auf die Seite eines mitgelieferten Anbieters (#1570) oder in einen Abschnitt einer anderen Seite (#2305):
+      // nur noch für die Werkbank-Suche, mit dem neuen Weg.
       if (!b.leiste)
         return [{ pfad: b.pfad, name: bereichName(b.pfad), gruppe: b.gruppe, nurSuche: true as const, weg: bereichWeg(b.pfad) }];
       const f = ZUSATZ[b.pfad as Bereichskennung];
@@ -139,6 +140,7 @@ const SICHERN: Zusaetze = {
   papierkorb: ({ z: { papierkorb, uebersicht } }) => ({
     zahl: zahl(
       papierkorb.eintraege ? papierkorb.eintraege.length + papierkorb.dokumente.length : undefined,
+      // Zählt wie die Liste (#2315): Mappen und einzeln gelöschte Dokumente.
       uebersicht.stand?.papierkorb.anzahl,
     ),
   }),
@@ -154,12 +156,6 @@ const EINSTELLUNGEN: Zusaetze = {
   organisation: ({ z: { organisation } }) => ({
     warn: organisation.stand?.neu ? String(organisation.stand.neu) : undefined,
     warnTitel: t('werkbank.organisation.notizen.titel'),
-  }),
-  aufgaben: ({ z: { aufgaben, uebersicht } }) => ({
-    zahl: zahl(aufgaben.liste?.filter((a) => !a.erledigt).length, uebersicht.stand?.aufgaben.offen),
-    // #798: Aufgaben bei Personen ohne Leserecht.
-    warn: uebersicht.stand?.ohneLeserecht ? '!' : undefined,
-    warnTitel: t('werkbank.ohne-leserecht.titel'),
   }),
   anmeldeschutz: ({ z, uz }) => ({ zahl: zahl(z.anmeldeschutz.stand?.gesperrt.length, uz?.anmeldeschutz) }),
   designs: ({ d }) => ({ zahl: d.designs.length }),
@@ -196,6 +192,13 @@ const WARTUNG: Zusaetze = {
   wartung: ({ z: { wartungsmodus }, wartungAn }) => ({
     warn: wartungsPlakette(wartungsmodus.stand?.stufe ?? 'aus', wartungsmodus.stand?.aktivAb ?? null),
     warnTitel: wartungAn ? t('werkbank.leiste.wartung.an') : t('werkbank.leiste.wartung.angekuendigt'),
+  }),
+  // Benutzer-Aufgaben (#2305, vorher unter Einstellungen).
+  aufgaben: ({ z: { aufgaben, uebersicht } }) => ({
+    zahl: zahl(aufgaben.liste?.filter((a) => !a.erledigt).length, uebersicht.stand?.aufgaben.offen),
+    // #798: Aufgaben bei Personen ohne Leserecht.
+    warn: uebersicht.stand?.ohneLeserecht ? '!' : undefined,
+    warnTitel: t('werkbank.ohne-leserecht.titel'),
   }),
 };
 

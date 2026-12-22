@@ -78,8 +78,8 @@ def lies(sp=SPRACHEN['de']):
     liste = re.search(r'const EINTRAEGE = \[(.*?)\] as const', ts, re.S).group(1)
     for pfad, felder in re.findall(r"\{\s*pfad: '(\w+)',([^}]*)\}", liste):
         f = dict(re.findall(r"(\w+): '?([\w.]+)'?", felder))
-        # Umgezogen auf die Seite eines mitgelieferten Anbieters (#1570): kein Eintrag der Leiste mehr.
-        if 'anbieter' in f:
+        # Umgezogen auf die Seite eines mitgelieferten Anbieters (#1570) oder in einen Abschnitt (#2305): nicht in der Leiste.
+        if 'anbieter' in f or 'teilVon' in f:
             continue
         bereiche.append({'pfad': pfad, 'gruppe': f.get('gruppe'), 'name': texte[f'bereich.{pfad}.name'], 'ab': KUERZEL[f['ab']],
                          'wann': texte[f'bereich.{pfad}.wann'], 'seite': hilfe.get(f.get('hilfe'))})

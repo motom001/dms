@@ -395,6 +395,7 @@ const STUFE_NEU = {
     'betrieb',
     'grenzen',
     'region',
+    'benutzerregeln',
     'systemzustand',
   ],
   haushalt: [
@@ -404,13 +405,11 @@ const STUFE_NEU = {
     'ablaufvorlagen',
     'tipps',
     'stempel',
-    'benutzerprofile',
     'postfaecher',
     'eingangsordner',
     'webdav',
     'woerter',
     'vollexport',
-    'sprachen',
     'organisation',
     'aufgaben',
     'anmeldeschutz',
@@ -465,7 +464,7 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
       const fehlt = bisher.filter((p) => !leiste.includes(p) && !BEDINGT.includes(p));
       assert.deepEqual([fremd, fehlt], [[], []], `Stufe ${stufe}: nicht in der Stufe ${fremd.join(', ')} | fehlt ${fehlt.join(', ')}`);
       assert.ok(leiste.length > vorher, `Stufe ${stufe} zeigt mehr als die vorige (${leiste.length} > ${vorher})`);
-      if (stufe === 'einsteiger') assert.equal(leiste.length, 11, 'Einsteiger: Übersicht und zehn Bereiche');
+      if (stufe === 'einsteiger') assert.equal(leiste.length, 12, 'Einsteiger: Übersicht und elf Bereiche');
       vorher = leiste.length;
     }
     // Reihenfolge (#1957): Gruppe „Ablage aufbauen“ vor „Benutzer und Sicherheit“, darin „Demo-Daten“ vor „Pakete“ –
@@ -652,9 +651,9 @@ rauchtest('Werkbank: Heimnetz nicht bestimmbar – Hinweis auf Übersicht und be
   assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
 });
 
-/* ---------- Werkbank → Region: Formate (#1610, #1609) ---------- */
+/* ---------- Werkbank → Sprache und Region: Formate (#1610, #1609) ---------- */
 
-rauchtest('Werkbank → Region: Formate wählen, Vorschau zeigt den Entwurf (#1610, #1609)', { als: LENA }, async (s) => {
+rauchtest('Werkbank → Sprache und Region: Formate wählen, Vorschau zeigt den Entwurf (#1610, #1609)', { als: LENA }, async (s) => {
   const funde = [];
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);

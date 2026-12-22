@@ -4,7 +4,6 @@
  */
 import { istPerson, type Benutzer } from '../../../shared/src/model';
 import { hatMerkmalBedingung } from '../../../shared/src/anzeige';
-import { taugtAlsAufgabenEmpfaenger } from '../aufgaben';
 import { Fachfehler } from '../grundlagen/fehler';
 import { umzugHinweis } from '../export/exportordner';
 import { t } from '../sprache/sprache';
@@ -35,6 +34,8 @@ import { liesDateienErgebnis } from '../mappen';
 import { liesLauf, liesPruefplan, speicherePruefplan } from './dateien-pruefplan';
 import { betriebszustandRouten } from './betriebszustand.routen';
 import { werkbankSucheDaten, type SucheQuellen } from './suche';
+import { konfigurationsbefunde } from './konfiguration';
+import { aufgabenEmpfaengerStand, quellenAus } from './konfiguration.routen';
 
 export function werkbankRouten(k: RoutenKontext): Route[] {
   return [
@@ -449,7 +450,7 @@ function uebersichtRouten(k: RoutenKontext): Route[] {
 
 /** Daten der Übersicht (#68) in den Bereichen der Person – auch für den Betriebszustand (#1822). */
 async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
-  const { dienst, konten, x, system } = k;
+  const { dienst, x, system } = k;
   const sicher = async <T>(f: () => Promise<T>): Promise<T | null> => {
     try {
       return await f();
@@ -462,7 +463,11 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
   const anb = x.anbindung ? await sicher(() => x.anbindung!.stand()) : null;
   const z = await dienst.sichten.zaehler(wer);
   const aufgaben = await dienst.ohneLeserecht.alleAufgaben(false);
-  const korb = await dienst.papierkorbVerwaltung.papierkorb(wer, true);
+  // Papierkorb (#2315): wie die Liste Mappen und einzeln gelöschte Dokumente.
+  const korb = [
+    ...(await dienst.papierkorbVerwaltung.papierkorb(wer, true)),
+    ...(await dienst.papierkorbVerwaltung.papierkorbDokumente(wer, true)),
+  ];
   const sys = await uebersicht(system, x.betrieb?.kurz());
   // Eingebaute Werkzeuge (#1189, #1312): einmal lesen (zwischengespeichert; „Erneut prüfen“ im Systemzustand prüft neu).
   const werkzeuge = x.texterkennung ? await sicher(() => x.texterkennung!.werkzeugeLaden()) : null;
@@ -493,11 +498,9 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
       const e = await liesDateienErgebnis(dienst.kern.einstellungen);
       return e?.abweichungen ? e : null;
     }),
-    // #719: Wer im Alltag die Aufgaben ohne Empfänger bekommt; `moeglich` = aktive Benutzer ohne Admin-Rechte.
-    aufgabenEmpfaenger: await sicher(async () => ({
-      benutzerId: (await dienst.ohneEmpfaenger.alltagsEmpfaenger()).wirksam,
-      moeglich: (await konten.listeBenutzer()).filter(taugtAlsAufgabenEmpfaenger).length,
-    })),
+    aufgabenEmpfaenger: await sicher(() => aufgabenEmpfaengerStand(k)),
+    // #2306: Konfigurationsfehler im Bestand, nur aus den Bereichen der Person.
+    konfiguration: await sicher(() => konfigurationsbefunde(quellenAus(k), (bereich) => darfBereich(wer, bereich))),
     unpassend: Object.values(z.typen).reduce((s, t) => s + (t.unpassend ?? 0), 0),
     papierkorb: {
       anzahl: korb.length,
@@ -788,7 +791,7 @@ export function werkbankEinstellungenRouten(k: RoutenKontext): Route[] {
           persoenlich: await dienst.auskunftZustellen.persoenlicherExportErlaubt(),
         }),
     },
-    // Sprachen (#729): Werkbank → Sprachen.
+    // Sprachen (#729): Werkbank → Sprache und Region.
     { methode: 'GET', pfad: '/api/werkbank/sprachen', zugang: 'admin', handler: async () => ok(await sprachen().stand()) },
     {
       methode: 'PUT',

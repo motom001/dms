@@ -7,7 +7,7 @@ import {
   type Katalog,
 } from '../../../shared/src/pakete';
 import { ApiFehler } from '../api/anfrage';
-import { paketeApi, type PaketVorschau, type Sammeldatei } from '../api/pakete';
+import { paketeApi, type Sammeldatei } from '../api/pakete';
 import { Hilfe } from '../Hilfe';
 import { Symbol } from '../Symbol';
 import { HerkunftZeile } from './Herkunft';
@@ -190,14 +190,8 @@ export function PaketeDazuholen({
 
 /* ---------- Sammeldatei (#461) ---------- */
 
-/** Datei wählen und hochladen: eine Sammeldatei (oder ein einzelnes Paket, falls gewollt). */
-export function SammeldateiWahl({
-  geladen,
-  einzeln,
-}: {
-  geladen(s: Sammeldatei, datei: string): void;
-  einzeln?(r: { upload: string; vorschau: PaketVorschau }, datei: string): void;
-}) {
+/** Datei wählen und hochladen: eine Sammeldatei. Ein einzelnes Paket gehört in den Expertenmodus (#2312). */
+export function SammeldateiWahl({ geladen }: { geladen(s: Sammeldatei, datei: string): void }) {
   const [fehler, setFehler] = useState<string>();
   const [laedt, setLaedt] = useState(false);
   const wahl = useRef<HTMLInputElement>(null);
@@ -208,7 +202,6 @@ export function SammeldateiWahl({
     try {
       const r = await paketeApi.paketHochladen(f);
       if ('sammeldatei' in r) geladen(r.sammeldatei, f.name);
-      else if (einzeln) einzeln(r, f.name);
       else setFehler(t('werkbank.paketedazuholen.das-ist-ein-einzelnes'));
     } catch (e) {
       setFehler([(e as Error).message, ...(e instanceof ApiFehler ? e.gruende : [])].join(' '));

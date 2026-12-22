@@ -9,7 +9,7 @@ import { t } from './texte';
  *
  * Ablago prüft die Datei beim Installieren und Aktualisieren streng (`pruefeRegionsregeln`, auch für `pakete-pruefen`
  * der Registry) und speichert sie am installierten Paket (`region`). Welche Region gewählt ist, bleibt eine Einstellung
- * des Kerns (Werkbank → Region): Das Paket liefert nur Regeln und die Liste der Regionen.
+ * des Kerns (Werkbank → Sprache und Region): Das Paket liefert nur Regeln und die Liste der Regionen.
  *
  * Seit #1694 darf ein Regionspaket auch **Hinweise auf Werbung** mitbringen (`werbung`: Wörter und Wendungen wie
  * „Newsletter abbestellen“ oder „Angebot gültig bis“). „Wohin gehört das?“ zählt sie als Gegenanzeichen gegen jeden
@@ -68,7 +68,7 @@ interface FeiertagRegel {
 }
 
 export interface Regionsregeln {
-  /** Land nach ISO 3166-1, z. B. DE – passt zu Werkbank → Region → Land. */
+  /** Land nach ISO 3166-1, z. B. DE – passt zu Werkbank → Sprache und Region → Land. */
   land: string;
   regionen: Array<{ id: string; name: RegionName }>;
   /** Bei gleichem Tag gewinnt die spätere Regel (Name). */

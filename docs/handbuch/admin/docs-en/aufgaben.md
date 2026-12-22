@@ -18,13 +18,13 @@ Tasks arise in these ways:
 
 - Recipients are always **users**, not roles – a task for everyone otherwise tends to be left lying.
 - Whoever mentions themselves gets no task; saving again creates no second one. If a mention is removed again, the task stays open; the folder's history records that it was removed.
-- The recipient themselves and whoever is in administration mode may **pass on**; this is recorded in the folder's history. Several at once work in [Workbench → Tasks](#mehrere-aufgaben-auf-einmal-weitergeben) and for one's own under My account → [Absence](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit).
+- The recipient themselves and whoever is in administration mode may **pass on**; this is recorded in the folder's history. Several at once work in [Workbench → User tasks](#mehrere-aufgaben-auf-einmal-weitergeben) and for one's own under My account → [Absence](https://help.ablago.app/benutzer/aktuell/en/profil/#abwesenheit).
 
-## Workbench → Tasks { #werkbank-aufgaben }
+## Workbench → User tasks { #werkbank-aufgaben }
 
-All open tasks of all users are under **Workbench → Settings → Tasks**. Who is notified when – [Daily summary](#tagliche-zusammenfassung), [favourites](#favoriten-benachrichtigen), *Post for you*, *Stand-in* – you don't set here but under [Automations](automatisierungen.md#benachrichtigungen); a sentence with a link above the list takes you there.
+All open tasks of all users are under **Workbench → Maintenance and troubleshooting → User tasks** – an overview for passing them on. Your own tasks are, as for everyone, in the Library under **To do**. Who is notified when – [Daily summary](#tagliche-zusammenfassung), [favourites](#favoriten-benachrichtigen), *Post for you*, *Stand-in* – you don't set here but under [Automations](automatisierungen.md#benachrichtigungen); a sentence with a link above the list takes you there.
 
-![Workbench → Tasks](bilder/werkbank-aufgaben.png)
+![Workbench → User tasks](bilder/werkbank-aufgaben.png)
 
 In the middle is the list of all open tasks of all users with folder, kind, date and recipient – compact, without a selection per row. If you choose a task, its folder appears on the right with the most important fields, **Open in the Library** and next to it **Pass on to**: this is how you pass a task on to someone else; several at once by ticking them (below). Afterwards, the recipients on the right and in the list are correct immediately.
 
@@ -59,7 +59,7 @@ Principle: **whoever gets a task may read the folder.** Ablago still doesn't hol
 - **Assigned by hand:** whoever assigns or passes on a task gets the notice "Jonas may not see this folder …" beforehand with **Assign anyway** and **Cancel**. Nobody can give permissions in the process – only you do that in the workbench. The text remains visible to the recipient.
 - **Arisen automatically** (deadlines, automations, stand-in): the task arrives, but the recipient only sees "Task on a folder you may not see – ask Lena" (whoever created the folder) and the due date – under "To do" as in the Daily summary. For deadlines and tasks on a date field the date is left out too: it is a value of the folder.
 
-**Workbench → Tasks → Tasks with people without read permission** shows the open cases at the top ("3 tasks are with people without read permission") and below them the **earlier cases** with period, person, folder and whether a temporary read permission was given. That way you see where this has happened more often. For each case you jump **to the folder** or with **Check permissions** into the folder type's [test run](berechtigungen.md#testlauf), with person and folder already chosen. You learn about new cases as about the other [technical tasks](benutzer.md#aufgaben-ohne-empfanger): notice in the workbench and the bundled email to everyone who administers Ablago.
+**Workbench → User tasks → Tasks with people without read permission** shows the open cases at the top ("3 tasks are with people without read permission") and below them the **earlier cases** with period, person, folder and whether a temporary read permission was given. That way you see where this has happened more often. For each case you jump **to the folder** or with **Check permissions** into the folder type's [test run](berechtigungen.md#testlauf), with person and folder already chosen. You learn about new cases as about the other [technical tasks](benutzerprofile.md#aufgaben-ohne-empfanger): notice in the workbench and the bundled email to everyone who administers Ablago.
 
 **Give read permission for the duration of the task:** the button is on every open case. The permission only applies to **reading**, only for **this folder**, and ends by itself when the task is completed, deleted or given to someone else. The folder's history records both steps, such as "Read permission given to Jonas because of task "Please sign" (by Markus)" and "Read permission withdrawn from Jonas again after completing the task". The permissions' test run shows the temporary permission with its reason. You set it up permanently via the folder type's permissions; if they allow reading, the case ends by itself.
 
@@ -75,7 +75,7 @@ You set it up in the automation **Daily summary** (Workbench → [Automations](a
 | --- | --- |
 | send it or not | switch the automation on or off |
 | set a time for everyone without their own | time of the When card *Schedule for every user* (default 7:00, in the time zone of the [region](region.md)) |
-| set the state for public holidays | under [Workbench → Region](region.md) |
+| set the state for public holidays | under [Workbench → Language and region](region.md) |
 | send it to someone right now | **Trying out** in the automation: choose a person's user folder, **Run** – the summary goes to this person straight away (see [Trying out](automatisierungen.md#ausprobieren-verlauf-und-anderungsverlauf)) |
 | see whether email sending is off | notice in the [workbench overview](uebersicht.md) and under My account |
 

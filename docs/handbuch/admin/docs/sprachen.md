@@ -1,6 +1,6 @@
 # Sprachen
 
-**Werkbank → Einstellungen → Sprachen** legt fest, in welchen Sprachen Ablago in deiner Ablage spricht. Fest eingebaut sind **Deutsch** und **Englisch**; weitere Sprachen kommen als [Sprachpaket](#sprachpakete) aus dem [Paketkatalog](pakete.md).
+**Werkbank → Einstellungen → Sprache und Region**, Abschnitt **Sprachen**, legt fest, in welchen Sprachen Ablago in deiner Ablage spricht. Fest eingebaut sind **Deutsch** und **Englisch**; weitere Sprachen kommen als [Sprachpaket](#sprachpakete) aus dem [Paketkatalog](pakete.md).
 
 ## Einstellungen
 

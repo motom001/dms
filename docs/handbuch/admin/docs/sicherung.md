@@ -32,7 +32,9 @@ Ohne Schlüssel lässt sich keine Sicherung anlegen; die Seite weist dann auf di
 
 ## Jetzt sichern
 
-Oben im Abschnitt steht der Stand in einer Zeile: letzte Sicherung, Anzahl und Größe der Sicherungen, nächster Termin laut Zeitplan, freier Platz und, falls eingerichtet, die letzte Kopie außer Haus. Zum Notfallblatt steht dort nichts: Es gehört zur [Verschlüsselung](verschluesselung.md#notfallblatt), dort steht auch, wann es zuletzt heruntergeladen wurde.
+Die Seite ist in Abschnitte gegliedert, die Leiste oben springt dorthin: **Stand**, die Sicherungen, der Zeitplan, die Probe-Wiederherstellung, der Speicherort, **Außer Haus** und das Wiederherstellen.
+
+Im Abschnitt **Stand** steht oben in einer Zeile: letzte Sicherung, Anzahl und Größe der Sicherungen, nächster Termin laut Zeitplan, freier Platz und, falls eingerichtet, die letzte Kopie außer Haus. Zum Notfallblatt steht dort nichts: Es gehört zur [Verschlüsselung](verschluesselung.md#notfallblatt), dort steht auch, wann es zuletzt heruntergeladen wurde.
 
 **Jetzt sichern** startet eine Sicherung im Hintergrund, mit Fortschritt. Du kannst die Seite verlassen; dauert sie länger, [sagt Ablago dir Bescheid, wenn sie fertig ist](uebersicht.md#auftrag-fertig). Ist weniger Platz frei als der [Mindest-Speicherplatz](#zeitplan-und-aufbewahrung), beginnt keine Sicherung. Außerdem schätzt Ablago die Größe der nächsten Sicherung (die letzte vollständige, sonst Dokumente und Datenbank heute): Bliebe danach weniger als der Mindest-Speicherplatz frei, lässt Ablago die Sicherung aus und meldet das in der Werkbank – Ablago und die Datenbank liegen meist auf demselben Speicher, eine volle Platte legte auch sie lahm.
 

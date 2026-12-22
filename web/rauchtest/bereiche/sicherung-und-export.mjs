@@ -103,38 +103,44 @@ rauchtest('Werkbank: Vollexport mit Prüfsummen, Eintrag bleibt nach dem Herunte
   assert.match((await windows.getAttribute('href')) ?? '', /export\/#windows-ungueltig$/);
 });
 
-// „Benutzer dürfen ihre eigenen Daten exportieren“ unter Benutzer → „Was Benutzer selbst dürfen“ (#1196, #1603, vorher
+// „Benutzer dürfen ihre eigenen Daten exportieren“ unter Einstellungen → Benutzer (#1196, #1603, #2305, vorher
 // Daten sichern → Einstellungen): im Vollexport nur ein leiser Satz mit Link.
-rauchtest('Werkbank: eigener Export der Benutzer unter Benutzer, nicht im Vollexport (#1196, #1603)', { als: LENA }, async (s) => {
-  await s.goto(BASIS + '/ablage/start');
-  await verwalten(s);
-  await s.goto(BASIS + '/werkbank/vollexport');
-  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
-  await bearbeitung.getByRole('heading', { name: 'Vollexport', level: 1 }).waitFor();
-  assert.equal(await bearbeitung.getByRole('switch').count(), 0, 'kein Schalter im Vollexport');
-  await bearbeitung.getByText('Ob Benutzer ihre eigenen Daten exportieren dürfen, stellst du unter Benutzer ein.').waitFor();
-  await bearbeitung.getByRole('link', { name: 'Benutzer', exact: true }).click();
-  await s.waitForURL(/\/werkbank\/benutzer#benutzer-duerfen$/);
-  const block = s.locator('#benutzer-duerfen');
-  await block.getByRole('heading', { name: 'Was Benutzer selbst dürfen' }).waitFor();
-  const schalter = block.getByRole('switch', { name: 'Benutzer dürfen ihre eigenen Daten exportieren' });
-  const vorher = await schalter.getAttribute('aria-checked');
-  await schalter.click();
-  await block
-    .getByText(vorher === 'true' ? 'Meine Daten exportieren ist abgeschaltet.' : 'Benutzer dürfen ihre eigenen Daten exportieren.', {
-      exact: true,
-    })
-    .waitFor();
-  await schalter.click();
-  await block
-    .getByText(vorher === 'true' ? 'Benutzer dürfen ihre eigenen Daten exportieren.' : 'Meine Daten exportieren ist abgeschaltet.', {
-      exact: true,
-    })
-    .waitFor();
-  // Die alte Adresse leitet dorthin (#1603).
-  await s.goto(BASIS + '/werkbank/daten#benutzer-duerfen');
-  await s.waitForURL(/\/werkbank\/benutzer#benutzer-duerfen$/);
-});
+rauchtest(
+  'Werkbank: eigener Export unter Einstellungen → Benutzer, nicht im Vollexport (#1196, #1603, #2305)',
+  { als: LENA },
+  async (s) => {
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    await s.goto(BASIS + '/werkbank/vollexport');
+    const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+    await bearbeitung.getByRole('heading', { name: 'Vollexport', level: 1 }).waitFor();
+    assert.equal(await bearbeitung.getByRole('switch').count(), 0, 'kein Schalter im Vollexport');
+    await bearbeitung
+      .getByText('Ob Benutzer ihre eigenen Daten exportieren dürfen, stellst du unter Einstellungen → Benutzer ein.')
+      .waitFor();
+    await bearbeitung.getByRole('link', { name: 'Einstellungen → Benutzer', exact: true }).click();
+    await s.waitForURL(/\/werkbank\/benutzerregeln#benutzer-duerfen$/);
+    const block = s.locator('#benutzer-duerfen');
+    await block.getByRole('heading', { name: 'Was Benutzer selbst dürfen' }).waitFor();
+    const schalter = block.getByRole('switch', { name: 'Benutzer dürfen ihre eigenen Daten exportieren' });
+    const vorher = await schalter.getAttribute('aria-checked');
+    await schalter.click();
+    await block
+      .getByText(vorher === 'true' ? 'Meine Daten exportieren ist abgeschaltet.' : 'Benutzer dürfen ihre eigenen Daten exportieren.', {
+        exact: true,
+      })
+      .waitFor();
+    await schalter.click();
+    await block
+      .getByText(vorher === 'true' ? 'Benutzer dürfen ihre eigenen Daten exportieren.' : 'Meine Daten exportieren ist abgeschaltet.', {
+        exact: true,
+      })
+      .waitFor();
+    // Die alte Adresse leitet dorthin (#1603).
+    await s.goto(BASIS + '/werkbank/daten#benutzer-duerfen');
+    await s.waitForURL(/\/werkbank\/benutzerregeln#benutzer-duerfen$/);
+  },
+);
 
 // Papierkorb (#1197): Suche, Filter und Mehrfachauswahl in der Ablage; die Aufbewahrung steht seit #1603 in der Werkbank
 // beim Papierkorb rechts, solange nichts gewählt ist; die Zeile über der Liste springt dorthin.
@@ -459,7 +465,7 @@ rauchtest(
     assert.equal(await haken.isChecked(), true, 'nach „Abbrechen“ weiter angehakt');
     // Starten: Die Sicherung davor scheitert schon beim Beginn – Fehler und „Trotzdem ohne Sicherung“.
     await s.getByRole('checkbox', { name: /Mir ist klar/ }).check();
-    await s.getByRole('button', { name: 'Wiederherstellen', exact: true }).click();
+    await s.locator('#wiederherstellen-inhalt').getByRole('button', { name: 'Wiederherstellen', exact: true }).click();
     frage = s.getByRole('alertdialog');
     await frage.getByRole('textbox').fill('wiederherstellen');
     await frage.getByRole('button', { name: 'Wiederherstellen' }).click();

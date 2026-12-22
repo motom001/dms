@@ -7,7 +7,7 @@ import { t, tn } from '../sprache';
 import { HakenFeld, Knopf, Wahlhaken } from '../bausteine';
 
 /**
- * Mehrere Aufgaben auf einmal weitergeben (#415, #419) – eine Komponente für Werkbank → Aufgaben und
+ * Mehrere Aufgaben auf einmal weitergeben (#415, #419) – eine Komponente für Werkbank → Benutzer-Aufgaben und
  * Profil → Abwesenheit, beide über dieselbe Sammel-API (POST /api/aufgaben/weitergeben).
  * Ausgewählt ist nur, was gerade angezeigt wird: Ändert sich der Filter, zählt die Auswahl nur die sichtbaren.
  */
