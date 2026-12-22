@@ -277,7 +277,7 @@ export abstract class ErkennungBasis {
     const angaben: EigeneAngaben[] = [];
     const geburtstage = new Set<string>();
     const btyp = typen.find((x) => x.system === 'benutzer');
-    const konten = btyp ? (await this.repo().listeMappen(btyp.id)).slice(0, MAX_EIGENE) : [];
+    const konten = btyp ? await this.repo().listeMappen(btyp.id, MAX_EIGENE) : [];
     const kontoNamen = new Set(konten.map((k) => auswahlText(k.werte.name).trim().toLowerCase()).filter((n) => n.includes(' ')));
     const kontoMails = new Set(konten.map((k) => auswahlText(k.werte.email).trim().toLowerCase()).filter(Boolean));
     // Eigene Organisationen nur bei beruflicher Nutzung (#1170); sonst bleibt die Mappe, zählt aber nicht als eigene.
@@ -287,7 +287,7 @@ export abstract class ErkennungBasis {
       const org = !!merkmalFeld(typ);
       const person = typ.felder.some((f) => artVon(f) === 'nachname') || typ.felder.some((f) => artVon(f) === 'email' && f.typ === 'text');
       if (!org && !person) continue;
-      const mappen = (await this.repo().listeMappen(typ.id)).slice(0, MAX_EIGENE);
+      const mappen = await this.repo().listeMappen(typ.id, MAX_EIGENE);
       // Geburtstage aller Personen (#1890), nicht nur des Haushalts: Kinder und Eltern haben kein Konto.
       if (person) for (const g of geburtstageIn(typ, mappen)) geburtstage.add(g);
       for (const m of mappen) {
@@ -331,7 +331,7 @@ export abstract class ErkennungBasis {
     );
     const mappen: Vergleichsmappe[] = [];
     for (const t of typen) {
-      for (const m of await this.repo().listeMappen(t.id)) {
+      for (const m of await this.repo().listeMappen(t.id, MAX_MAPPEN - mappen.length)) {
         mappen.push({ id: m.id, typId: m.typId, werte: m.werte, geaendert: m.geaendert });
         if (mappen.length >= MAX_MAPPEN) return { typen, mappen };
       }

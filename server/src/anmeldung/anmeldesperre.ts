@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { BlockList, isIP } from 'node:net';
 import { heuteIn } from '../../../shared/src/sichten';
 import type { Einstellungen } from '../einstellungen/einstellungen';
@@ -153,6 +153,8 @@ export interface AktiveSperre {
 }
 
 const log = protokoll.modul('konto');
+/** Mit der Kennzeichnung „Sicherheit“ (#2317). */
+const sicherheitslog = protokoll.sicherheit('konto');
 const MIN = 60_000;
 
 /** Adresse bzw. /64-Netz für den Nachweis gekürzt (IPv4 /24, IPv6 /48), wie bei Fehlanmeldungen. */
@@ -264,6 +266,11 @@ const IP_ZAEHLER = 'anmeldung-ip';
 const IP_SPERRE = 'anmeldung-ip-sperre';
 const MELDUNG = 'anmeldung-meldung';
 const SAMMEL = 'anmeldung-sammelmeldung';
+/** Von welchen Adressen eine Person schon verwaltet hat (#2317): Schlüssel „Person|Hash der Adresse“. */
+const VERWALTUNG_VON = 'verwaltung-adresse';
+const VERWALTUNG_VON_TAGE = 90;
+/** Ab so vielen Fehlversuchen je Konto über alle Adressen gilt der Verwaltungsmodus als auffällig; einzelne vertippt man. */
+const FEHLVERSUCHE_AUFFAELLIG = 3;
 const SOFORT = 'anmeldung-sofortmeldung';
 /** Beginn der Sperre je Konto (#1481), nur für die Anzeige; das Fenster selbst sagt nur, wann es endet. */
 const KONTO_GESAMT_SEIT = 'anmeldung-konto-gesamt-seit';
@@ -332,7 +339,7 @@ export class Anmeldesperre {
       await this.speicher.schreibe('anmeldesperre_meldung', null);
       await this.zustand.loesche(MELDUNG);
     }
-    log.info('Anmeldeschutz eingestellt', {
+    sicherheitslog.info('Anmeldeschutz eingestellt', {
       von,
       konto: `${this.e.konto.versuche}×/${this.e.konto.minuten} min`,
       ip: `${this.e.ip.versuche}×/${this.e.ip.minuten || 'dauerhaft'}`,
@@ -359,7 +366,7 @@ export class Anmeldesperre {
     await this.zustand.loesche(IP_ZAEHLER, a);
     await this.zustand.loesche(KONTO, `${a}|`, { praefix: true });
     if (war) {
-      log.info('IP-Adresse entsperrt', { ip: a, von });
+      sicherheitslog.info('IP-Adresse entsperrt', { ip: a, von });
       void nachweis('zugang.entsperrt', { art: 'ip', netz: netzKurz(a), von });
     }
     return war;
@@ -439,7 +446,7 @@ export class Anmeldesperre {
 
   /** Protokoll und Nachweis (#1481): wer was entsperrt hat; im Nachweis die Adresse gekürzt, ein unbekanntes Konto nicht. */
   private entsperrtVermerken(art: SperrArt, email: string, ip: string | null, von: string, bekannt: boolean) {
-    log.info(art === 'konto' ? 'Konto entsperrt' : 'Anmeldung entsperrt (Konto und IP)', { email, ...(ip ? { ip } : {}), von });
+    sicherheitslog.info(art === 'konto' ? 'Konto entsperrt' : 'Anmeldung entsperrt (Konto und IP)', { email, ...(ip ? { ip } : {}), von });
     void nachweis('zugang.entsperrt', {
       art,
       ...(bekannt ? { konto: email } : {}),
@@ -566,7 +573,7 @@ export class Anmeldesperre {
     // (#956) ist er schon gezählt.
     const n = v ? v.konto : (await this.zustand.zaehle(KONTO, `${a}|${email}`, this.e.konto.minuten * MIN, { gleitend: true })).anzahl;
     if (n === this.e.konto.versuche) {
-      log.warn('Anmeldung gesperrt (Konto und IP)', { email, ip: a, versuche: n, minuten: this.e.konto.minuten });
+      sicherheitslog.warn('Anmeldung gesperrt (Konto und IP)', { email, ip: a, versuche: n, minuten: this.e.konto.minuten });
       if (bekannt) await this.kontoGesperrt(email, a, n);
     }
     await this.kontoBremse(email, a, bekannt, v);
@@ -588,7 +595,7 @@ export class Anmeldesperre {
     )
       return;
     await this.zustand.loesche(IP_ZAEHLER, a);
-    log.warn('IP-Adresse gesperrt', {
+    sicherheitslog.warn('IP-Adresse gesperrt', {
       ip: a,
       versuche: m,
       bis: this.e.ip.minuten ? new Date(zahl + this.e.ip.minuten * MIN).toISOString() : 'bis entsperrt',
@@ -608,7 +615,7 @@ export class Anmeldesperre {
       { seit: new Date(this.jetzt()).toISOString() },
       this.jetzt() + KONTO_GESAMT.minuten * MIN,
     );
-    log.warn('Anmeldung für ein Konto gebremst (Fehlversuche von mehreren Adressen)', {
+    sicherheitslog.warn('Anmeldung für ein Konto gebremst (Fehlversuche von mehreren Adressen)', {
       email,
       versuche: g,
       minuten: KONTO_GESAMT.minuten,
@@ -656,6 +663,27 @@ export class Anmeldesperre {
     await this.zustand.erhoehe(KONTO, `${a}|${email}`, -1);
     await this.zustand.erhoehe(IP_ZAEHLER, a, -1);
     if (email && v.gesamt) await this.zustand.erhoehe(KONTO_GESAMT_ART, email, -1);
+  }
+
+  /**
+   * Fehlversuche, die beim Einstieg in die Verwaltung auffallen (#2317): von dieser Adresse seit der letzten geglückten
+   * Anmeldung, oder mehrere in der letzten Stunde für dieses Konto von irgendwo. 0 = unauffällig.
+   */
+  async fehlversuche(email: string, ip: string): Promise<number> {
+    const hier = (await this.zustand.lies(KONTO, `${norm(ip)}|${email}`))?.anzahl ?? 0;
+    const gesamt = (await this.zustand.lies(KONTO_GESAMT_ART, email))?.anzahl ?? 0;
+    return Math.max(hier, gesamt >= FEHLVERSUCHE_AUFFAELLIG ? gesamt : 0);
+  }
+
+  /**
+   * Verwaltet die Person von einer Adresse, die Ablago dafür noch nicht kennt (#2317)? Merkt sie sich zugleich für
+   * 90 Tage seit dem letzten Mal, nur als Hash. Bei der allerersten Adresse einer Person fehlt der Vergleich: nicht neu.
+   */
+  async neueVerwaltungsadresse(benutzerId: string, ip: string): Promise<boolean> {
+    const kennung = `${benutzerId}|${createHash('sha256').update(norm(ip)).digest('base64url').slice(0, 22)}`;
+    const bekannt = await this.zustand.liste(VERWALTUNG_VON, `${benutzerId}|`);
+    await this.zustand.setze(VERWALTUNG_VON, kennung, null, this.jetzt() + VERWALTUNG_VON_TAGE * TAG_MS);
+    return bekannt.length > 0 && !bekannt.some((x) => x.schluessel === kennung);
   }
 
   /** Nach erfolgreicher Anmeldung: Zähler für Konto und IP zurücksetzen. */

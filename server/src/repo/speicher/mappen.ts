@@ -18,8 +18,11 @@ export function speicherMappenLesen(sp: SpeicherKontext) {
     async feldwerte(typId, key) {
       return [...mappen.values()].filter((m) => m.typId === typId && m.werte[key] != null).map((m) => String(m.werte[key]));
     },
-    async listeMappen(typId) {
-      return [...mappen.values()].filter((m) => !typId || m.typId === typId).map(kopie);
+    async listeMappen(typId, max) {
+      return [...mappen.values()]
+        .filter((m) => !typId || m.typId === typId)
+        .slice(0, max)
+        .map(kopie);
     },
     async mappenMitDatum(typId, felder, von, bis) {
       return [...mappen.values()]

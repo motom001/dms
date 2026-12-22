@@ -31,7 +31,8 @@ export interface RepoMappen {
   loescheTyp(id: string): Promise<void>;
   zaehleMappen(typId: string): Promise<number>;
 
-  listeMappen(typId?: string): Promise<Mappe[]>;
+  /** Älteste zuerst; mit `max` nur so viele (#2319) – sonst lädt jede erkannte Post den ganzen Bestand. */
+  listeMappen(typId?: string, max?: number): Promise<Mappe[]>;
   /**
    * Mappen eines Typs, bei denen mindestens eines der Datumsfelder zwischen von und bis liegt
    * (je einschließlich, JJJJ-MM-TT). Für „Anstehend“ (#477), statt alle Mappen des Typs zu laden.

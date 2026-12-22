@@ -24,6 +24,8 @@ export const AUSNAHMEN = {
   'hoher-kontrast': 'Design über data-Attribute und Klasse an <html> (design.ts setzt sie über classList).',
   // Kommt aus @basis-app/ui (Dialog): Mein Konto (#2198) rollt seine drei Spalten selbst, nicht den Inhalt des Fensters.
   'ba-dialog__body': 'Inhalt des Fensters aus @basis-app/ui (Dialog); Mein Konto setzt dort Abstand und Rollen zurück (#2198).',
+  'ba-picker__icon': 'Auswahl aus @basis-app/ui (Picker); das Protokoll blendet dort das Merkmal der Gruppe „Ohne Einträge“ aus (#2318).',
+  'ba-picker__option': 'Eintrag der Auswahl aus @basis-app/ui (Picker); im Protokoll kursiv ohne Einträge (#2318).',
 };
 
 /** Erlaubte z-index-Werte außer den Stufen aus tokens.css (`var(--ebene-…)`). */

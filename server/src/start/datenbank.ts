@@ -7,6 +7,7 @@ import { Sperrverbindung, eigeneSperrquelle } from '../datenbank/sperrverbindung
 import { pruefePgVersion } from '../datenbank/pg-version';
 import { protokoll } from '../protokoll/protokoll';
 import { Poolmessung } from '../datenbank/poolmessung';
+import { Arbeitsplaetze, plaetzeFuer } from '../http/arbeitsplaetze';
 import { maxAnfragenAus, Ueberlastschutz } from '../http/ueberlast';
 import { bestimmeMandant } from '../datenbank/mandant';
 import { schreibeAnbindung } from '../datenbank/anbindung';
@@ -84,6 +85,8 @@ export async function verbindeDatenbank(bisher: Bisher) {
   const ueberlastZahl = maxAnfragenAus(env);
   if (ueberlastZahl.fehler && leiter) log.warn(ueberlastZahl.fehler);
   const ueberlast = new Ueberlastschutz(ueberlastZahl.max, ueberlastZahl.quelle);
+  // Volllast (#2321): nur so viele zugleich bearbeiten, wie die Verbindungen hergeben – Angemeldete zuerst.
+  ueberlast.arbeit = new Arbeitsplaetze(plaetzeFuer(poolGroesse(eigeneVerbindungen, leiter)));
   const mandant = await bestimmeMandant(sql, db, (a) => schreibeAnbindung(ordner.geheim, a));
   cfg.haushalt = mandant.id;
   // Umzug der Kennungen (#1084): je umgestellte Kennung alt → neu ins Systemprotokoll, einmal nach der Migration.

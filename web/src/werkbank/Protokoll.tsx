@@ -4,7 +4,7 @@ import { kontoApi, type ModusEintrag } from '../api/konto';
 import { useKonto } from '../konto';
 import { Link, useOrt } from '../ort';
 import { Listenkopf } from '../Listenkopf';
-import { Etikett, Feld, HakenFeld, Knopf, KnopfLink, Suchfeld, type EtikettArt } from '../bausteine';
+import { Auswahl, Etikett, Feld, HakenFeld, Knopf, KnopfLink, Suchfeld, type EtikettArt } from '../bausteine';
 import { istWeg } from '../erreichbar';
 import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
@@ -44,10 +44,12 @@ export interface Filter {
   benutzer: string;
   anfrage: string;
   suche: string;
+  /** Nur Einträge mit der Kennzeichnung „Sicherheit“ (#2317). */
+  sicherheit: boolean;
 }
 
 export function useProtokoll(sichtbar = true) {
-  const [filter, setFilter] = useState<Filter>({ stufe: 'debug', modul: '', benutzer: '', anfrage: '', suche: '' });
+  const [filter, setFilter] = useState<Filter>({ stufe: 'debug', modul: '', benutzer: '', anfrage: '', suche: '', sicherheit: false });
   const [eintraege, setEintraege] = useState<Protokolleintrag[]>([]);
   const [module, setModule] = useState<string[]>([]);
   const [jeModul, setJeModul] = useState<Record<string, number>>({});
@@ -62,8 +64,15 @@ export function useProtokoll(sichtbar = true) {
     return () => clearTimeout(timer);
   }, [filter.suche]);
   const params = useMemo(
-    () => ({ stufe: filter.stufe, modul: filter.modul, benutzer: filter.benutzer, anfrage: filter.anfrage, suche }),
-    [filter.stufe, filter.modul, filter.benutzer, filter.anfrage, suche],
+    () => ({
+      stufe: filter.stufe,
+      modul: filter.modul,
+      benutzer: filter.benutzer,
+      anfrage: filter.anfrage,
+      suche,
+      sicherheit: filter.sicherheit ? 'ja' : undefined,
+    }),
+    [filter.stufe, filter.modul, filter.benutzer, filter.anfrage, suche, filter.sicherheit],
   );
 
   const laden = useCallback(
@@ -91,7 +100,7 @@ export function useProtokoll(sichtbar = true) {
   useEffect(() => {
     if (!sichtbar || vonAussen === '\u0000') return;
     const [s, a] = vonAussen.split('\u0000');
-    setFilter((f) => ({ ...f, stufe: 'debug', modul: '', benutzer: '', suche: s, anfrage: a }));
+    setFilter((f) => ({ ...f, stufe: 'debug', modul: '', benutzer: '', suche: s, anfrage: a, sicherheit: false }));
   }, [sichtbar, vonAussen]);
 
   // Die Werkbank hält den Zustand; geladen wird nur, solange das Protokoll offen ist.
@@ -109,6 +118,53 @@ export function useProtokoll(sichtbar = true) {
   return { filter, setFilter, eintraege, module, jeModul, debug, setDebug, gespeichert, live, setLive, fehler, neu: () => laden(false) };
 }
 export type ProtokollZustand = ReturnType<typeof useProtokoll>;
+
+const istSicherheit = (e: Protokolleintrag) => e.daten?.sicherheit === true;
+
+/** Merkmal für werkbank.css: Einträge und Überschrift der Gruppe „Ohne Einträge“ kursiv und ruhig – auch beim Suchen. */
+const OHNE = <span className="modul-ohne" />;
+const ALLE = 'alle';
+
+/**
+ * Modul wählen (#2318): oben die Module, zu denen etwas im Protokoll steht, darunter „Ohne Einträge“. Zugeklappt steht
+ * die Wahl im Feld; tippen sucht.
+ */
+function ModulWahl({
+  modul,
+  setze,
+  module,
+  jeModul,
+}: {
+  modul: string;
+  setze(modul: string): void;
+  module: string[];
+  jeModul: Record<string, number>;
+}) {
+  const gruppen = useMemo(() => {
+    const nachName = [...module].sort((a, b) => modulName(a).localeCompare(modulName(b), gebietsschema()));
+    const ohne = nachName.filter((m) => !jeModul[m]);
+    return [
+      { items: [{ id: ALLE, label: t('werkbank.protokoll.alle-module') }] },
+      {
+        title: t('werkbank.protokoll.module-mit'),
+        items: nachName.filter((m) => jeModul[m]).map((m) => ({ id: m, label: modulName(m) })),
+      },
+      { title: t('werkbank.protokoll.module-ohne'), items: ohne.map((m) => ({ id: m, label: modulName(m), icon: OHNE })) },
+    ].filter((g) => g.items.length);
+  }, [module, jeModul]);
+  const name = modul ? modulName(modul) : t('werkbank.protokoll.alle-module');
+  return (
+    <Auswahl
+      className="protokoll-modul"
+      beschriftung={t('werkbank.protokoll.modul-wahl', { name })}
+      platzhalter={name}
+      nichts={t('werkbank.protokoll.modul-nichts')}
+      gruppen={gruppen}
+      value={modul || ALLE}
+      waehle={(e) => setze(e.id === ALLE ? '' : e.id)}
+    />
+  );
+}
 
 export function ProtokollListe({ p, offen }: { p: ProtokollZustand; offen?: string }) {
   const f = p.filter;
@@ -133,17 +189,7 @@ export function ProtokollListe({ p, offen }: { p: ProtokollZustand; offen?: stri
             ))}
           </select>
         </Feld>
-        <Feld beschriftung={t('werkbank.protokoll.modul')} beschriftungVerbergen>
-          <select value={f.modul} onChange={(e) => setze({ modul: e.target.value })}>
-            <option value="">{t('werkbank.protokoll.alle-module')}</option>
-            {p.module.map((m) => (
-              <option key={m} value={m}>
-                {modulName(m)}
-                {p.jeModul[m] ? '' : ` ${t('werkbank.protokoll.modul.leer')}`}
-              </option>
-            ))}
-          </select>
-        </Feld>
+        <ModulWahl modul={f.modul} setze={(modul) => setze({ modul })} module={p.module} jeModul={p.jeModul} />
         <Feld beschriftung={t('werkbank.protokoll.benutzer')} beschriftungVerbergen>
           <select value={f.benutzer} onChange={(e) => setze({ benutzer: e.target.value })}>
             <option value="">{t('werkbank.protokoll.alle-benutzer')}</option>
@@ -159,6 +205,9 @@ export function ProtokollListe({ p, offen }: { p: ProtokollZustand; offen?: stri
           beschriftung={t('werkbank.protokoll.text')}
           platzhalter={t('werkbank.protokoll.text-2')}
         />
+        <HakenFeld beschriftung={t('werkbank.protokoll.nur-sicherheit')} className="klein">
+          <input type="checkbox" checked={f.sicherheit} onChange={(e) => setze({ sicherheit: e.target.checked })} />
+        </HakenFeld>
         <HakenFeld beschriftung={t('werkbank.protokoll.live')} className="klein">
           <input type="checkbox" checked={p.live} onChange={(e) => p.setLive(e.target.checked)} />
         </HakenFeld>
@@ -177,7 +226,7 @@ export function ProtokollListe({ p, offen }: { p: ProtokollZustand; offen?: stri
       {!p.eintraege.length ? (
         <p className="leise leerliste">
           {t('werkbank.protokoll.keine-eintraege', {
-            wert: f.modul || f.benutzer || f.suche ? t('werkbank.protokoll.fuer-diesen-filter') : '',
+            wert: f.modul || f.benutzer || f.suche || f.sicherheit ? t('werkbank.protokoll.fuer-diesen-filter') : '',
           })}
         </p>
       ) : (
@@ -190,6 +239,7 @@ export function ProtokollListe({ p, offen }: { p: ProtokollZustand; offen?: stri
                 <span className="zeile1">
                   <span className="mono klein">{uhr(e.zeit)}</span>{' '}
                   <Etikett art={STUFE_ETIKETT[e.stufe] ?? 'leise'}>{STUFENNAME[e.stufe]}</Etikett>{' '}
+                  {istSicherheit(e) && <Etikett art="leise">{t('werkbank.protokoll.sicherheit')}</Etikett>}{' '}
                   <span className="leise klein" title={e.modul}>
                     {modulName(e.modul)}
                   </span>
@@ -242,7 +292,8 @@ export function ProtokollDetail({ p, nr }: { p: ProtokollZustand; nr?: string })
           <div>
             <dt>{t('werkbank.protokoll.stufe')}</dt>
             <dd>
-              <Etikett art={STUFE_ETIKETT[e.stufe] ?? 'leise'}>{STUFENNAME[e.stufe]}</Etikett>
+              <Etikett art={STUFE_ETIKETT[e.stufe] ?? 'leise'}>{STUFENNAME[e.stufe]}</Etikett>{' '}
+              {istSicherheit(e) && <Etikett art="leise">{t('werkbank.protokoll.sicherheit')}</Etikett>}
             </dd>
           </div>
           <div>
@@ -273,7 +324,8 @@ export function ProtokollDetail({ p, nr }: { p: ProtokollZustand; nr?: string })
       </div>
       {e.anfrage && (
         <p>
-          <Knopf onClick={() => p.setFilter({ stufe: 'trace', modul: '', benutzer: '', anfrage: e.anfrage!, suche: '' })}>
+          <Knopf
+            onClick={() => p.setFilter({ stufe: 'trace', modul: '', benutzer: '', anfrage: e.anfrage!, suche: '', sicherheit: false })}>
             {t('werkbank.protokoll.alle-eintraege-dieser-anfrage')}
           </Knopf>
         </p>

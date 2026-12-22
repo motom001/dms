@@ -45,6 +45,8 @@ const ERSATZ_ERLAUBT_SCHLUESSEL: Record<string, string[]> = {
   '../../shared/src/sprachen/de/werkbank/sichten.json': ['sichtrechte.', 'sichten.'],
   '../../shared/src/sprachen/de/oberflaeche.json': ['wiederherstellen.'],
   '../../shared/src/sprachen/de/gemeinsam.json': ['sichtrechte.'],
+  // Titel des Browser-Tabs (#2320): Dort gibt es nur Text, kein Symbol.
+  '../../shared/src/sprachen/de/lasttest.json': ['tab.'],
 };
 // Die Ausnahmen gelten in jeder Sprache (#729): en/werkbank/sichten.json wie de/werkbank/sichten.json.
 const erlaubterSchluessel = (rel: string, zeile: string) =>

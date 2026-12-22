@@ -169,10 +169,15 @@ export class Zugehoerigkeit {
   ): Promise<Kandidat[]> {
     const zone = personenZone(ctx.text, ctx.a.briefkopf?.zeile ? ctx.a.briefkopf.fundstelle : undefined);
     const erg: Kandidat[] = [];
+    if (!fall.size) return erg;
+    // Nur Mappen, die auf den Aussteller zeigen (#2319) – nicht alle des Typs: Bei großen Ablagen sind das Zehntausende.
+    const zeigen = (await this.repo().holeMappen(await this.repo().quellenVon([vonId]))).sort((a, b) =>
+      a.erstellt.localeCompare(b.erstellt),
+    );
     for (const { typ, ff } of fall.values()) {
       const verweise = typ.felder.filter((x) => x.typ === 'referenz');
-      const passend = (await this.repo().listeMappen(typ.id)).filter(
-        (m) => m.id !== ctx.mappe?.id && verweise.some((x) => ids(m.werte[x.key]).includes(vonId)),
+      const passend = zeigen.filter(
+        (m) => m.typId === typ.id && m.id !== ctx.mappe?.id && verweise.some((x) => ids(m.werte[x.key]).includes(vonId)),
       );
       const lesbar = await this.lesbare(
         ctx.z,

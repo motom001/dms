@@ -6,11 +6,13 @@ import {
   zeilenDauer,
   type AblaufZeile,
   type LasttestAblauf,
+  type Zielwert,
   type ZeilenZustand,
 } from '../../../shared/src/lasttestablauf';
-import { Aufklapper } from '../bausteine';
+import { Aufklapper, Knopf } from '../bausteine';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
+import { useMeldungErlauben } from './tab';
 import { zahl } from './teile';
 
 /**
@@ -91,9 +93,32 @@ function Schrittzeile({ z, stand, jetzt }: { z: Extract<AblaufZeile, { art: 'sch
   );
 }
 
-/** Ziel erreicht: ✓, ✗ (bei der Grenzsuche „Grenze“) oder „–“ ohne Ziel bzw. solange es offen ist. */
+/** Zielwert in Worten (#2320): „p95 < 300 ms“, „p95 < 300 ms, erkannt < 15 s“, „erholt in 30 s“. */
+function zielText(z: Zielwert | undefined): string {
+  if (!z) return '';
+  return [
+    z.p95Ms === undefined ? '' : t('lasttest.ziel.p95', { ms: zahl(z.p95Ms) }),
+    z.erkanntS === undefined ? '' : t('lasttest.ziel.erkannt', { s: z.erkanntS }),
+    z.ohneAblehnung ? t('lasttest.ziel.ohne-ablehnung') : '',
+    z.erholungS === undefined ? '' : t('lasttest.ziel.erholung', { s: z.erholungS }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** Spalte „Ziel“ (#2320): der Zielwert von Anfang an, danach ✓ oder ✗ (bei der Grenzsuche „Grenze“); sonst „nur Messung“. */
 function Ziel({ z }: { z: Extract<AblaufZeile, { art: 'durchgang' }> }) {
-  if (!z.ziel || z.erreicht === undefined) return <span className="leise">–</span>;
+  if (!z.ziel) return <span className="leise">{t('lasttest.ziel.nur-messung')}</span>;
+  return (
+    <span className="lasttest-zielzelle">
+      <span>{zielText(z.zielwert)}</span>
+      <Urteil z={z} />
+    </span>
+  );
+}
+
+function Urteil({ z }: { z: Extract<AblaufZeile, { art: 'durchgang' }> }) {
+  if (z.erreicht === undefined) return null;
   return z.erreicht ? (
     <span className="lasttest-ziel" data-erreicht="ja">
       <Symbol name="haken" /> {t('lasttest.ziel.ja')}
@@ -162,6 +187,20 @@ function stufenDauer(stufe: LasttestStufe, zeilen: AblaufZeile[], stand: Lasttes
   return von === bis ? t('lasttest.rest.eine', { bis }) : t('lasttest.stufe.noch-etwa', { von, bis });
 }
 
+/** Benachrichtigung am Ende (#2320): fragen, solange der Browser es kann; danach steht da, dass sie kommt. */
+function Benachrichtigen() {
+  const { stand, erlauben } = useMeldungErlauben();
+  if (stand === 'granted') return <p className="klein leise">{t('lasttest.tab.meldung-an')}</p>;
+  if (stand !== 'default') return null;
+  return (
+    <p>
+      <Knopf groesse="klein" onClick={() => void erlauben()}>
+        {t('lasttest.tab.erlauben')}
+      </Knopf>
+    </p>
+  );
+}
+
 export function Ablauf({ ablauf, stand, jetzt }: { ablauf: LasttestAblauf; stand: LasttestStand; jetzt: number }) {
   // Der laufende Durchgang steht nur in seiner Zeile (#1452): Fortschritt und „noch …“ in der Spalte Dauer.
   // Aufgeklappt (#1452): die Stufe, an der der Test gerade ist (bei nur einer Stufe immer) – beginnt eine neue, klappt die
@@ -173,6 +212,7 @@ export function Ablauf({ ablauf, stand, jetzt }: { ablauf: LasttestAblauf; stand
     <section className="lasttest-ablauf" aria-labelledby="lasttest-ablauf">
       <h2 id="lasttest-ablauf">{t('lasttest.ablauf')}</h2>
       <p className="klein leise">{t('lasttest.ablauf.text')}</p>
+      {stand.zustand === 'laeuft' && <Benachrichtigen />}
       {ablauf.stufen.map(({ stufe, zeilen }, i) => {
         const zustand = stufenZustand(zeilen);
         const offen = gewaehlt[stufe] ?? (eine || (aktuell >= 0 ? i === aktuell : zustand === 'laeuft'));

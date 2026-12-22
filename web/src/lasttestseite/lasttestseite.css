@@ -39,6 +39,8 @@
 .lasttest-zustand[data-zustand="laeuft"] { font-weight: 600; }
 .lasttest-zustand[data-zustand="offen"], .lasttest-zustand[data-zustand="nicht-noetig"] { color: var(--leise); }
 .lasttest-punkt { width: 8px; height: 8px; border-radius: 50%; background: var(--akzent); flex: none; }
+/* Spalte „Ziel“ (#2320): Zielwert, darunter das Urteil. */
+.lasttest-zielzelle { display: flex; flex-direction: column; gap: 2px; min-width: 9em; }
 .lasttest-ziel { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .lasttest-ziel[data-erreicht="ja"] { color: var(--akzent); }
 .lasttest-ziel[data-erreicht="nein"] { color: var(--schlecht); }

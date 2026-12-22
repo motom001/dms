@@ -193,6 +193,35 @@ rauchtest(
   },
 );
 
+// Protokoll filtern (#2317, #2318): Module mit Einträgen oben, die übrigen in „Ohne Einträge“, tippen sucht; „Nur
+// Sicherheit“ zeigt den Beginn des Verwaltungsmodus als Info.
+rauchtest(
+  'Protokoll: Modul über das Auswahlfeld mit Suche, „Ohne Einträge“ darunter, „Nur Sicherheit“ (#2317, #2318)',
+  { als: LENA },
+  async (s) => {
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    await s.goto(BASIS + '/werkbank/protokoll');
+    const feld = s.getByRole('combobox', { name: 'Modul: Alle Module' });
+    await feld.click();
+    const liste = s.getByRole('listbox');
+    await liste.getByText('Ohne Einträge', { exact: true }).waitFor();
+    const text = await liste.innerText();
+    assert.ok(text.indexOf('Benutzerkonten und Anmeldung') < text.search(/Ohne Einträge/i), 'Module mit Einträgen stehen oben');
+    assert.ok(!text.includes('keine Einträge)'), 'kein Zusatz hinter den Namen');
+    await feld.fill('benutzerk');
+    await liste.getByRole('option', { name: 'Benutzerkonten und Anmeldung' }).click();
+    await s.getByRole('combobox', { name: 'Modul: Benutzerkonten und Anmeldung' }).waitFor();
+    await s.getByRole('checkbox', { name: 'Nur Sicherheit' }).check();
+    await s.getByText('Verwaltungsmodus begonnen').first().waitFor();
+    const antwort = await s.evaluate(() =>
+      fetch('/api/werkbank/protokoll?stufe=trace&modul=konto&sicherheit=ja', { headers: { 'x-dms': '1' } }).then((r) => r.json()),
+    );
+    assert.ok(antwort.eintraege.length > 0 && antwort.eintraege.every((e) => e.daten?.sicherheit === true), 'nur „Sicherheit“');
+    assert.equal(antwort.eintraege.find((e) => e.text === 'Verwaltungsmodus begonnen')?.stufe, 'info');
+  },
+);
+
 // Dokumentwerkzeuge (#1449): Der Systemzustand nennt unter „Laufzeit“, ob sie getrennt laufen und mit welcher
 // Speichergrenze. Außerhalb eines Containers (wie hier) laufen sie unter dem Benutzer von Ablago – ohne Warnung, die
 // gilt nur im Container.

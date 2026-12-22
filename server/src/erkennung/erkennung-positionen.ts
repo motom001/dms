@@ -255,7 +255,7 @@ export abstract class ErkennungPositionen extends ErkennungBasis {
     const typen = sichtbar.filter((x) => x.felder.some((f) => f.wiederfinden));
     const alle: Vergleichsmappe[] = [];
     for (const x of typen) {
-      for (const m of await this.repo().listeMappen(x.id)) {
+      for (const m of await this.repo().listeMappen(x.id, MAX_MAPPEN - alle.length)) {
         alle.push({ id: m.id, typId: m.typId, werte: m.werte, geaendert: m.geaendert });
         if (alle.length >= MAX_MAPPEN) break;
       }

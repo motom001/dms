@@ -24,7 +24,9 @@ Unter **Werkbank → Gemeldete Fehler** stehen die Meldungen, neueste zuerst; de
 
 Jeder Eintrag gehört zu einem **Modul**, etwa *Benutzerkonten und Anmeldung* (`konto`) für Anmeldungen und gesperrte Konten oder *Sicherung* (`sicherung`). Welche Module es gibt, steht unter [Technik → Module](technik.md#module).
 
-Filtern lässt sich nach Stufe, Modul, Benutzer und Text; **Live** aktualisiert die Liste alle zwei Sekunden. Ein Klick auf einen Eintrag zeigt alle Daten dazu, auch Benutzer und Anfrage-Kennung.
+Filtern lässt sich nach Stufe, Modul, Benutzer und Text; das Modul suchst du im Feld, Module ohne Einträge stehen darin unten. **Nur Sicherheit** zeigt, was Anmeldung und Verwaltungsrechte betrifft: Sperren, Passkeys, Zwei-Faktor-Anmeldung, Schutzart, vergebene Rechte und den [Verwaltungsmodus](verwalten.md#spur). Diese Einträge tragen das Etikett **Sicherheit**.
+
+**Live** aktualisiert die Liste alle zwei Sekunden. Ein Klick auf einen Eintrag zeigt alle Daten dazu, auch Benutzer und Anfrage-Kennung.
 
 Läuft Ablago mit [mehreren Prozessen](technik.md#mehrere-prozesse) (`ABLAGO_PROZESSE`), hat jeder Prozess sein eigenes Protokoll. Die Werkbank holt die Einträge aller Prozesse und mischt sie nach Zeit; jeder Eintrag nennt dann seinen Prozess (*Prozess 1*, *Prozess 2*). Die Zahl „gespeichert“ zählt alle zusammen. Ausgaben und Fehler des Paket-Läufers und des Codes von Paketen stehen im Modul *Pakete* (`pakete`).
 
@@ -53,7 +55,7 @@ docker logs <app-container>
 
 Lange Datenbankzugriffe und Anfragen, die **Auslastung des Servers** und was gerade in der Datenbank läuft stehen unter **Werkbank → Einstellungen → Datenbank-Anbindung**, unter der Verbindung – siehe [Lange Datenbankzugriffe](installation.md#lange-datenbankzugriffe). Wirkt Ablago langsam, schau dort zuerst nach – und unter **Wartung und Fehlersuche → [Systemzustand](speicherplatz.md#auslastung)**, wie ausgelastet CPU, Arbeitsspeicher und Netzwerk sind.
 
-Einträge, die mit **Anfrage:** beginnen, betreffen eine ganze Anfrage; aufgeklappt zeigen sie die **Aufteilung**: Warten vor dem Handler, Datenbank (mit Anzahl der Zugriffe), Rechte, Aufbereitung und JSON. Einzelheiten zur selben Zeit stehen im [Protokoll](#protokoll) (Modul *datenbank*).
+Unter **Anfragen** steht jede lange Anfrage als Ganzes; aufgeklappt zeigt sie die **Aufteilung**: Warten vor dem Handler, Datenbank (mit Anzahl der Zugriffe), Rechte, Aufbereitung und JSON. Einzelheiten zur selben Zeit stehen im [Protokoll](#protokoll) (Modul *datenbank*).
 
 **Auslastung des Servers:** Ablago arbeitet Anfragen auf einem Faden ab. Rechnet eine Anfrage lange, warten alle anderen so lange. Die Werte zeigen, wie lange in der letzten Minute üblicherweise, in 99 % der Fälle und höchstens gewartet wurde. Unter 50 ms ist unauffällig; ab 100 ms (99 %) erscheint ein Hinweis.
 

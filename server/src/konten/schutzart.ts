@@ -3,7 +3,7 @@
  * wechseln, das Passwort bewusst abschalten und wieder einschalten, Kennworthinweis setzen.
  */
 import { KontenAnmeldung } from './anmeldung';
-import { KENNWORTHINWEIS, log, pruefeHinweis, pruefePasswortRegeln } from './hilfen';
+import { KENNWORTHINWEIS, pruefeHinweis, pruefePasswortRegeln, sicherheitslog } from './hilfen';
 import type { Benutzer } from '../../../shared/src/model';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { hatEchteEmail, type Schutzart } from '../../../shared/src/schutzart';
@@ -51,7 +51,7 @@ export abstract class KontenSchutzart extends KontenAnmeldung {
     }
     if (vorher !== ziel) {
       await this.schreibeSchutzart(ziel);
-      log.warn('Schutzart der Anmeldung geändert', { vorher, nachher: ziel, von: ich.email });
+      sicherheitslog.warn('Schutzart der Anmeldung geändert', { vorher, nachher: ziel, von: ich.email });
       void nachweis('zugang.rechte', { was: 'schutzart', vorher, nachher: ziel, von: ich.email });
     }
     return this.schutzartStand(ich);
@@ -69,7 +69,7 @@ export abstract class KontenSchutzart extends KontenAnmeldung {
     const vorher = await this.schutzart();
     if (vorher !== 'ohne') {
       await this.schreibeSchutzart('ohne');
-      log.warn('Passwort abgeschaltet: jeder im Netzwerk kommt ohne Anmeldung hinein', { vorher, von: ich.email });
+      sicherheitslog.warn('Passwort abgeschaltet: jeder im Netzwerk kommt ohne Anmeldung hinein', { vorher, von: ich.email });
       void nachweis('zugang.rechte', { was: 'schutzart', vorher, nachher: 'ohne', von: ich.email });
     }
     return this.schutzartStand(ich);
@@ -101,7 +101,7 @@ export abstract class KontenSchutzart extends KontenAnmeldung {
     }
     if (vorher === 'ohne') {
       await this.schreibeSchutzart('passwort');
-      log.warn('Passwort wieder eingeschaltet', { von: ich.email, neuesPasswort: !!neu });
+      sicherheitslog.warn('Passwort wieder eingeschaltet', { von: ich.email, neuesPasswort: !!neu });
       void nachweis('zugang.rechte', { was: 'schutzart', vorher, nachher: 'passwort', von: ich.email });
     }
     return this.schutzartStand(ich);
@@ -118,7 +118,7 @@ export abstract class KontenSchutzart extends KontenAnmeldung {
     await this.pruefeEigenesPasswort(ich, e.passwort);
     const hinweis = pruefeHinweis(e.hinweis, typeof e.passwort === 'string' ? e.passwort : '');
     await this.repo.setzeEinstellung(ich.id, KENNWORTHINWEIS, hinweis || null);
-    log.info(hinweis ? 'Kennworthinweis gesetzt' : 'Kennworthinweis entfernt', { person: ich.email });
+    sicherheitslog.info(hinweis ? 'Kennworthinweis gesetzt' : 'Kennworthinweis entfernt', { person: ich.email });
     return { hinweis };
   }
 }

@@ -61,7 +61,8 @@ const hash = (s: string) =>
     .update(s.toUpperCase().replace(/[^A-Z0-9]/g, ''))
     .digest('hex');
 const gleich = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-const log = protokoll.modul('konto');
+/** Jeder Eintrag mit der Kennzeichnung „Sicherheit“ (#2317). */
+const log = protokoll.sicherheit('konto');
 
 interface Gespeichert {
   geheimnis: string;

@@ -24,7 +24,9 @@ Under **Workbench → Reported problems** are the reports, newest first; the cou
 
 Every entry belongs to a **module**, such as *User accounts and sign-in* (`konto`) for sign-ins and locked accounts or *Backup* (`sicherung`). Which modules exist is listed under [Technology → Modules](technik.md#module).
 
-You can filter by level, module, user and text; **Live** updates the list every two seconds. A click on an entry shows all its data, including user and request id.
+You can filter by level, module, user and text; you search for the module in its field, modules without entries are at the bottom. **Security only** shows what concerns sign-in and administration rights: locks, passkeys, two-factor sign-in, protection type, granted rights and [administration mode](verwalten.md#spur). These entries carry the label **Security**.
+
+**Live** updates the list every two seconds. A click on an entry shows all its data, including user and request id.
 
 If Ablago runs with [several processes](technik.md#mehrere-prozesse) (`ABLAGO_PROZESSE`), each process has its own log. The workbench fetches the entries of all processes and merges them by time; each entry then names its process (*Process 1*, *Process 2*). The “stored” count adds them all up. Output and errors of the package runner and of package code are in the module *Packages* (`pakete`).
 
@@ -53,7 +55,7 @@ docker logs <app-container>
 
 Long database accesses and requests, the **server load** and what is currently running in the database are shown under **Workbench → Settings → Database connection**, below the connection – see [Long database accesses](installation.md#lange-datenbankzugriffe). If Ablago seems slow, look there first – and under **Maintenance and troubleshooting → [System health](speicherplatz.md#auslastung)** to see how busy CPU, memory and network are.
 
-Entries beginning with **Anfrage:** (request) concern a whole request; expanded, they show the **breakdown**: waiting before the handler, database (with the number of accesses), permissions, preparation and JSON. Details at the same time are in the [log](#protokoll) (module *datenbank*).
+**Requests** lists every long request as a whole; expanded, it shows the **breakdown**: waiting before the handler, database (with the number of accesses), permissions, preparation and JSON. Details at the same time are in the [log](#protokoll) (module *datenbank*).
 
 **Server load:** Ablago handles requests on one thread. If one request calculates for a long time, all others wait that long. The values show how long waiting typically took in the last minute, in 99 % of cases and at most. Below 50 ms is unremarkable; from 100 ms (99 %) a notice appears.
 

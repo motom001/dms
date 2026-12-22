@@ -196,6 +196,8 @@ interface Optionen {
   nachlauf?: Nachlauf;
 }
 
+const schluesselImKopf = (req: FastifyRequest) => /^Bearer\s+dms_/i.test(req.headers.authorization ?? '');
+
 /**
  * Person einer Anfrage im Protokoll (#819): im Verwaltungsmodus mit „im Verwaltungsmodus“, an der Konsole mit
  * „(Konsole)“; in einer Vertretung (#1357) auch, wer vertritt – ebenso in fachlichen Zeilen mit `von`.
@@ -203,9 +205,10 @@ interface Optionen {
 async function personImProtokoll(k: Kontext, a: Anfrage, konten: Konten) {
   const vertreter = a.benutzer && !a.konsole && a.sitzungsDaten?.vertretungId ? await konten.vertretenVon(a.sitzungsDaten) : null;
   if (vertreter && a.benutzer) k.vertretung = { person: a.benutzer.email, von: vertreter };
+  if (a.benutzer) k.zugang = a.apiSchluessel ? 'schluessel' : 'person';
   k.benutzer = a.konsole
     ? `${a.benutzer?.email ?? tDe('meldungen.http.ohne-verwaltungsrecht')} (Konsole)`
-    : `${wer(a.benutzer, a.apiSchluessel)}${a.verwaltungsmodus ? tDe('meldungen.http.im-verwaltungsmodus') : ''}${vertreter ? tDe('meldungen.http.vertreten-von', { wer: vertreter }) : ''}`;
+    : `${wer(a.benutzer, a.apiSchluessel) ?? ''}${a.verwaltungsmodus ? tDe('meldungen.http.im-verwaltungsmodus') : ''}${vertreter ? tDe('meldungen.http.vertreten-von', { wer: vertreter }) : ''}`;
 }
 
 export async function baueApp(dienst: Dienst, konten: Konten, opt: Optionen = {}) {
@@ -472,6 +475,8 @@ function definiereRoute(ziel: FastifyInstance, r: Route, u: RoutenUmgebung) {
         db: { anzahl: 0, ms: 0 },
         ursprung: ursprungAus(req, opt.proxy, opt.gateways).ursprung,
         nachAntwort: [],
+        // Schon beim Prüfen des Schlüssels (#2316): Dauert das lange, steht im Langläufer, dass ein Programm anfragte.
+        ...(schluesselImKopf(req) ? { zugang: 'schluessel' as const } : {}),
       };
       (req as MitKontext).dms = k;
       const antwort = await fuehreRouteAus(req, r, a, k, u);
@@ -627,6 +632,8 @@ function webdavHandler(wd: Webdav, opt: Pick<Optionen, 'proxy' | 'gateways'>) {
     const k: Kontext = {
       anfrage: req.id,
       pfad: `${req.method} ${req.url.split('?')[0]}`,
+      // Ohne den Pfad im Laufwerk (#2316): Er nennt Ordner und Dateien.
+      muster: `${req.method} /webdav/*`,
       db: { anzahl: 0, ms: 0 },
       ursprung: ursprungAus(req, opt.proxy, opt.gateways).ursprung,
     };

@@ -134,6 +134,9 @@
     "GET /api/werkbank/demo admin",
     "POST /api/werkbank/demo admin",
     "POST /api/werkbank/demo/abschaetzung admin {\"lesend\":true}",
+    "PUT /api/werkbank/demo/vektoren/:id admin",
+    "POST /api/werkbank/demo/vektoren admin",
+    "DELETE /api/werkbank/demo/vektoren admin",
     "DELETE /api/werkbank/demo admin",
     "GET /api/werkbank/auftrag admin",
     "POST /api/werkbank/auftrag/abbrechen admin",
@@ -926,11 +929,11 @@
     "GET /api/v1/openapi.json offen {\"api\":true}"
   ],
   "hookArten": [
-    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\"],\"onSend\":[\"anonymous()\",\"anonymous()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\"]}",
-    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\"],\"preParsing\":[\"preParsing()\"],\"onSend\":[\"anonymous()\",\"anonymous()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\"]}",
-    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\"],\"preParsing\":[\"preParsing()\"],\"onSend\":[\"anonymous()\",\"anonymous()\",\"headRouteOnSendHandler()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\"]}",
-    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\",\"onRequest()\"],\"onSend\":[\"anonymous()\",\"anonymous()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\"]}",
-    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\",\"onRequest()\"],\"onSend\":[\"anonymous()\",\"anonymous()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\",\"aufraeumen()\"],\"onRequestAbort\":[\"aufraeumen()\"]}"
+    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\"],\"preHandler\":[\"anonymous()\"],\"onSend\":[\"anonymous()\",\"anonymous()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\"]}",
+    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\"],\"preParsing\":[\"preParsing()\"],\"preHandler\":[\"anonymous()\"],\"onSend\":[\"anonymous()\",\"anonymous()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\"]}",
+    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\"],\"preParsing\":[\"preParsing()\"],\"preHandler\":[\"anonymous()\"],\"onSend\":[\"anonymous()\",\"anonymous()\",\"headRouteOnSendHandler()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\"]}",
+    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\",\"onRequest()\"],\"preHandler\":[\"anonymous()\"],\"onSend\":[\"anonymous()\",\"anonymous()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\"]}",
+    "{\"onRequest\":[\"anonymous()\",\"anonymous()\",\"anonymous()\",\"onRequest()\"],\"preHandler\":[\"anonymous()\"],\"onSend\":[\"anonymous()\",\"anonymous()\"],\"onResponse\":[\"anonymous()\",\"anonymous()\",\"aufraeumen()\"],\"onRequestAbort\":[\"aufraeumen()\"]}"
   ],
   "hooks": {
     "OPTIONS /": 0,
@@ -1260,6 +1263,9 @@
     "DELETE /api/werkbank/demo": 1,
     "HEAD /api/werkbank/demo": 2,
     "POST /api/werkbank/demo/abschaetzung": 1,
+    "POST /api/werkbank/demo/vektoren": 1,
+    "DELETE /api/werkbank/demo/vektoren": 1,
+    "PUT /api/werkbank/demo/vektoren/:id": 1,
     "GET /api/werkbank/demodaten": 1,
     "DELETE /api/werkbank/demodaten": 1,
     "HEAD /api/werkbank/demodaten": 2,

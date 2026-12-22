@@ -74,7 +74,7 @@ These entries **can't be deleted** or hidden; they also remain when the folder h
 
 ## Log { #protokoll }
 
-Start, end, expiry and getting back into the mode are recorded in the log, as are failed renewed sign-ins. Every request in administration mode carries the person in the log with the addition **"(im Verwaltungsmodus)"**. If you work on behalf of another person (representation), the log names both, e.g. `markus@example.org (vertreten von lena@example.org)` – for every request and in lines that name a person with `von=`.
+Start, end, expiry and getting back into the mode are recorded in the [log](fehlersuche.md#protokoll), as are failed renewed sign-ins – all with the label **Security**, which you can filter by there. As this is everyday business, it is only information. Ablago writes a **warning** when something stands out: when someone administers from an IP address they have never administered from before, or after failed attempts. Ablago remembers the known addresses per person for 90 days, only as a checksum. Every request in administration mode carries the person in the log with the addition **"(im Verwaltungsmodus)"**. If you work on behalf of another person (representation), the log names both, e.g. `markus@example.org (vertreten von lena@example.org)` – for every request and in lines that name a person with `von=`.
 
 ## Notices to the administration { #hinweise-an-die-verwaltung }
 

@@ -7,7 +7,7 @@ import { heuteIn } from '../../../shared/src/sichten';
 import { abwesenheitWirkt, type Benutzer, type Abwesenheit, KEINE_ABWESENHEIT } from '../../../shared/src/model';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t, mitSpracheVon } from '../sprache/sprache';
-import { text, type Ergebnis, pruefeEmail, log, schutzGesamt, zaehltAlsGesamt, ohneEmailAdresse } from './hilfen';
+import { text, type Ergebnis, pruefeEmail, log, sicherheitslog, schutzGesamt, zaehltAlsGesamt, ohneEmailAdresse } from './hilfen';
 import { istLeicht } from '../../../shared/src/schutzart';
 import { liesVerwaltung, verwaltungText, hatGesamt, gleicheVerwaltung, GESAMT } from '../../../shared/src/verwaltungsrecht';
 import { inSprache } from '../../../shared/src/sprache';
@@ -164,7 +164,7 @@ export abstract class KontenBenutzer extends KontenNotfall {
     // Ein zweites Konto (#1964): Ist das Passwort abgeschaltet, gilt es ab jetzt wieder.
     await this.wirksameSchutzart();
     if (benutzer.verwaltung?.length)
-      log.warn('Verwaltungsrecht vergeben', {
+      sicherheitslog.warn('Verwaltungsrecht vergeben', {
         person: benutzer.email,
         vorher: '–',
         nachher: verwaltungText(benutzer.verwaltung),
@@ -197,7 +197,10 @@ export abstract class KontenBenutzer extends KontenNotfall {
       von: ich.email,
       imVerwaltungsmodus: ich.rolle === 'admin',
     }));
-    log.warn(!neu.length ? 'Verwaltungsrecht entzogen' : !vorher.length ? 'Verwaltungsrecht vergeben' : 'Verwaltungsrecht geändert', daten);
+    sicherheitslog.warn(
+      !neu.length ? 'Verwaltungsrecht entzogen' : !vorher.length ? 'Verwaltungsrecht vergeben' : 'Verwaltungsrecht geändert',
+      daten,
+    );
     void nachweis('zugang.rechte', { was: 'verwaltung', konto: b.email, vorher, nachher: neu, von: ich.email });
     for (const x of await this.repo.listeBenutzer()) {
       if (!zaehltAlsGesamt(x) || x.email.endsWith('.invalid')) continue;

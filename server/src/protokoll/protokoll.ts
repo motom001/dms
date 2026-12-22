@@ -57,6 +57,8 @@ export interface Kontext {
   /** Methode und Routenmuster ohne Ids, z. B. „GET /api/mappen/:id“ (#909, für die Sammlung im Lasttest). */
   muster?: string;
   benutzer?: string;
+  /** Womit die Anfrage angemeldet ist (#2316): Sitzung einer Person oder API-Schlüssel; fehlt ohne Anmeldung. */
+  zugang?: 'person' | 'schluessel';
   /** Vertretung (#1357): E-Mail der vertretenen Person und wer vertritt – fachliche Zeilen mit `von` nennen beide. */
   vertretung?: { person: string; von: string };
   db: { anzahl: number; ms: number };
@@ -104,8 +106,17 @@ export interface ProtokollFilter {
   benutzer?: string;
   anfrage?: string;
   suche?: string;
+  /** Nur Einträge mit der Kennzeichnung „Sicherheit“ (#2317, `daten.sicherheit`). */
+  sicherheit?: boolean;
   max?: number;
 }
+
+/** Modul, Person, Anfrage und die Kennzeichnung „Sicherheit“ (#2317) – was nicht gefragt ist, passt. */
+const merkmalePassen = (e: Eintrag, f: ProtokollFilter): boolean =>
+  (!f.modul || e.modul === f.modul) &&
+  (!f.benutzer || e.benutzer === f.benutzer) &&
+  (!f.anfrage || e.anfrage === f.anfrage) &&
+  (!f.sicherheit || e.daten?.sicherheit === true);
 
 export class Protokoll {
   private puffer: Eintrag[] = [];
@@ -227,9 +238,7 @@ export class Protokoll {
       const e = this.puffer[i];
       if (f.seit && e.nr <= f.seit) break;
       if (f.stufe && RANG[e.stufe] < RANG[f.stufe]) continue;
-      if (f.modul && e.modul !== f.modul) continue;
-      if (f.benutzer && e.benutzer !== f.benutzer) continue;
-      if (f.anfrage && e.anfrage !== f.anfrage) continue;
+      if (!merkmalePassen(e, f)) continue;
       if (q && !`${e.text} ${e.daten ? JSON.stringify(e.daten) : ''}`.toLowerCase().includes(q)) continue;
       r.push(e);
     }
@@ -239,7 +248,7 @@ export class Protokoll {
   get anzahl() {
     return this.puffer.length;
   }
-  /** Einträge je Modul (#682), für „(keine Einträge)“ im Filter. */
+  /** Einträge je Modul (#682), für die Gruppen im Filter (#2318). */
   jeModul(): Record<string, number> {
     const z: Record<string, number> = {};
     for (const e of this.puffer) z[e.modul] = (z[e.modul] ?? 0) + 1;
@@ -258,6 +267,15 @@ export class Protokoll {
       warn: (t, d) => this.schreibe('warn', name, t, d),
       error: (t, d) => this.schreibe('error', name, t, d),
     };
+  }
+
+  /**
+   * Wie {@link modul}, jeder Eintrag aber mit der Kennzeichnung „Sicherheit“ (#2317): Anmeldung, Anmeldeschutz,
+   * Verwaltungsmodus und -recht. Danach filtert die Werkbank – die Stufe sagt nur noch, ob etwas auffällig ist.
+   */
+  sicherheit(name: Modul): Log {
+    const an = (stufe: Stufe) => (t: string, d?: Record<string, unknown>) => this.schreibe(stufe, name, t, { ...d, sicherheit: true });
+    return { trace: an('trace'), debug: an('debug'), info: an('info'), warn: an('warn'), error: an('error') };
   }
 
   /**

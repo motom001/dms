@@ -45,7 +45,7 @@
  * --schritt-dauer <s je Schritt von groß> (120), --bis <n> (groß: höchstens so viele gleichzeitig),
  * --code <Einrichtungscode> (sonst aus /data/geheim/EINRICHTUNGSCODE), --geraet <Text>, --speicher <HDD|SSD|NVMe>,
  * --bericht <Datei> (Markdown), --json <Datei>, --vorher <Datei> (JSON eines früheren Laufs), --grenzen,
- * --gleichzeitig <n> [--ohne-export] [--mit-speichern] (ein einzelner Durchgang), --einrichten [--mappen <n>] (nur
+ * --gleichzeitig <n> [--ohne-export] [--mit-speichern] [--mit-flut] (ein einzelner Durchgang), --einrichten [--mappen <n>] (nur
  * einrichten), --mappen <n> (extrem: 500000 oder 1000000; kleinere Zahlen nur zum Ausprobieren), --ohne-speichern,
  * scans [--anzahl <n>] [--startwert <Text>] (Mappen mit je einem „gescannten“ PDF, um die Texterkennung zu messen).
  * Die Lasttest-Daten gibt es nur im Lasttest-Modus oder mit ABLAGO_LASTTEST_DATEN=ja (#1919).
@@ -65,6 +65,8 @@
  */
 import { randomInt } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
+import { Agent as HttpAgent, request as httpRequest } from 'node:http';
+import { Agent as HttpsAgent, request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { crc32 } from 'node:zlib';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -116,9 +118,11 @@ const DEMO_JE_LAUF = 50_000;
  * Ziele und CI-Grenzen aller Durchgänge (#1453) – die eine Stelle dafür; das Administratorhandbuch („Die Stufen“,
  * „Ziel und CI-Grenze“) nennt dieselben Werte (Test: server/test/lasttest-grenzen.test.ts).
  *
- * Je Stufe der Durchgang `lesen` (wie bisher), `speichern` („+ Speichern“), `pakete` („+ Pakete und Tabellen“) und
- * `anmeldeschutz` („+ Anmeldeschutz“); bei gross die `grenze` (mindestens so viele gleichzeitig) und die drei
- * Durchgänge an der Grenze. extrem ist eine Messung ohne Ziel.
+ * Je Stufe der Durchgang `lesen` (wie bisher), `speichern` („+ Speichern“), `pakete` („+ Pakete und Tabellen“),
+ * `anmeldeschutz` („+ Anmeldeschutz“) und seit #2319 `programme` („+ Programme“), `aehnlich` („+ Ähnlichkeitssuche“) und
+ * `post` („+ neue Post“); bei gross die `grenze` (mindestens so viele gleichzeitig) und die Durchgänge an der Grenze.
+ * `ohne-anmeldung` (#2321): Personen arbeitsfähig – ohne CI-Grenze, ein Verfehlen steht nur im Bericht. extrem ist eine
+ * Messung ohne Ziel.
  *
  * - `p95Ms`: Ziel – p95 darunter. Abgeleitet aus den Messungen auf dem NAS des Maintainers (0.297.1 und 0.299.0) und
  *   auf den Rechnern von GitHub mit Aufschlag: bei klein und mittel der höchste Wert mal 2, bei gross mal 1,5 (die
@@ -127,6 +131,7 @@ const DEMO_JE_LAUF = 50_000;
  * - `ciP95Ms`: CI-Grenze – erster Lauf auf den Rechnern von GitHub + 20 %, nie unter dem Ziel; wird nur strenger,
  *   höchstens bis zum Ziel. Heute überall gleich dem Ziel (die Messungen auf GitHub × 1,2 liegen darunter).
  * - `fehlerquote`: 0 heißt keine Fehler und keine Anfrage ohne Antwort.
+ * - `erkanntMs` (nur `post`): So lange dauert es höchstens (p95) vom Hochladen einer Mail bis zu ihren Vorschlägen.
  *
  * Ziele sind Zusagen des Projekts: Verfehlt das Referenz-NAS eines, entsteht ein Issue „Beschleunigen“ – das Ziel wird
  * nicht aufgeweicht.
@@ -137,18 +142,30 @@ export const ZIELE = {
     speichern: { p95Ms: 300, ciP95Ms: 300, fehlerquote: 0 },
     pakete: { p95Ms: 400, ciP95Ms: 400, fehlerquote: 0 },
     anmeldeschutz: { p95Ms: 750, ciP95Ms: 750, fehlerquote: 0 },
+    programme: { p95Ms: 400, ciP95Ms: 400, fehlerquote: 0 },
+    aehnlich: { p95Ms: 400, ciP95Ms: 400, fehlerquote: 0 },
+    post: { p95Ms: 400, ciP95Ms: 400, fehlerquote: 0, erkanntMs: 15_000 },
+    'ohne-anmeldung': { p95Ms: 3000, fehlerquote: 0 },
   },
   mittel: {
     lesen: { p95Ms: 1000, ciP95Ms: 1000, fehlerquote: 0.001 },
     speichern: { p95Ms: 1000, ciP95Ms: 1000, fehlerquote: 0.001 },
     pakete: { p95Ms: 1000, ciP95Ms: 1000, fehlerquote: 0.001 },
     anmeldeschutz: { p95Ms: 1000, ciP95Ms: 1000, fehlerquote: 0.001 },
+    programme: { p95Ms: 1000, ciP95Ms: 1000, fehlerquote: 0.001 },
+    aehnlich: { p95Ms: 1000, ciP95Ms: 1000, fehlerquote: 0.001 },
+    post: { p95Ms: 1000, ciP95Ms: 1000, fehlerquote: 0.001, erkanntMs: 30_000 },
+    'ohne-anmeldung': { p95Ms: 3000, fehlerquote: 0 },
   },
   gross: {
     grenze: { mindestens: 200, ciMindestens: 200 },
     speichern: { p95Ms: 6000, ciP95Ms: 6000, fehlerquote: 0.01 },
     pakete: { p95Ms: 6000, ciP95Ms: 6000, fehlerquote: 0.01 },
     anmeldeschutz: { p95Ms: 4000, ciP95Ms: 4000, fehlerquote: 0.01 },
+    programme: { p95Ms: 6000, ciP95Ms: 6000, fehlerquote: 0.01 },
+    aehnlich: { p95Ms: 6000, ciP95Ms: 6000, fehlerquote: 0.01 },
+    post: { p95Ms: 6000, ciP95Ms: 6000, fehlerquote: 0.01, erkanntMs: 120_000 },
+    'ohne-anmeldung': { p95Ms: 3000, fehlerquote: 0 },
   },
 };
 
@@ -822,6 +839,7 @@ function naechsteAnfrage(v, p = null, wer = zufall(personenVon(v))) {
   }
   if (p && SCHREIBARTEN.has(art)) return schreibAnfrage(v, p, art, wer);
   if (p && art === 'Tabelle') return tabellenAnfrage(v, p, wer);
+  if (p && (art === 'Ähnliche Dokumente' || art === 'Vektorsuche')) return vektorAnfrage(p, art, wer);
   // Dokumente und Historie: Personen ohne Rolle nur in Mappentypen, die sie ganz sehen (#920) – wie früher mit dem
   // Administrator gibt es dafür kein 404. Personen mit Rolle (und die Sitzungen von früher) sehen alle.
   const alles = wer.art !== 'ohneRolle';
@@ -1920,9 +1938,23 @@ export const ZUSATZ = {
   offenParallel: 100,
   offenPauseMs: 100,
   offenArbeitsfaehigMs: 3000,
+  // #2319: „+ Programme“ – so viele Programme mit eigenem API-Schlüssel, alle im selben Takt.
+  programme: 10,
+  programmTaktMs: 5000,
+  // „+ Ähnlichkeitssuche“ – Länge der Vektoren wie bei kleinen Sprachmodellen, Pause nach jedem neuen Vektor.
+  vektorLaenge: 384,
+  vektorPauseMs: 100,
+  vektorModell: 'lasttest',
+  // „+ neue Post“ – Takt der Mails, Nachfragen nach den Vorschlägen, so lange höchstens nach dem Ende warten.
+  postTaktMs: 10_000,
+  postFrageMs: 500,
+  postWartenMs: 180_000,
 };
 /** Gewichte im Durchgang „+ Pakete und Tabellen“: das Leseprofil zu 85 %, dazu Tabelle und Mappe ändern. */
 export const PROFIL_PAKETE = [...PROFIL.map(([a, g]) => [a, g * 0.85]), ['Tabelle', 10], ['Mappe ändern', 5]];
+
+/** Gewichte im Durchgang „+ Ähnlichkeitssuche“ (#2319): das Leseprofil zu 85 %, dazu beide Wege der Suche nach Ähnlichem. */
+export const PROFIL_AEHNLICH = [...PROFIL.map(([a, g]) => [a, g * 0.85]), ['Ähnliche Dokumente', 10], ['Vektorsuche', 5]];
 
 /** Kleiner WebAssembly-Baustein (wie server/test/laeufer.test.ts), damit das Paket ohne Werkzeuge entsteht. */
 const leb = (n) => {
@@ -2270,11 +2302,43 @@ export function flutAdresse(netz, nr, einBereich) {
   return einBereich ? `10.${netz}.0.${(nr % 254) + 1}` : `10.${(netz + 1 + (nr >> 8)) % 256}.${nr & 255}.1`;
 }
 
+/**
+ * Eine Anfrage der Flut über ihre eigenen Verbindungen (#2321). Mit `fetch` teilte sie sich die Verbindungen mit den
+ * Personen des Tests: Die landeten dann ungleich auf den Prozessen von Ablago – ein echter Angreifer hat eigene.
+ */
+function flutAnfrage(agent, m, pfad, { body, koepfe, zeit }) {
+  const nutzlast = body === undefined ? null : JSON.stringify(body);
+  const sende = BASIS.startsWith('https:') ? httpsRequest : httpRequest;
+  return new Promise((ja, nein) => {
+    const r = sende(
+      BASIS + pfad,
+      {
+        method: m,
+        agent,
+        signal: AbortSignal.timeout(zeit),
+        headers: {
+          'x-dms': '1',
+          ...(nutzlast ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(nutzlast) } : {}),
+          ...koepfe,
+        },
+      },
+      (antwort) => {
+        antwort.resume();
+        antwort.once('end', () => ja(antwort.statusCode));
+        antwort.once('error', nein);
+      },
+    );
+    r.once('error', nein);
+    r.end(nutzlast ?? undefined);
+  });
+}
+
 /** Eine Gruppe der Flut bis `ende`: Antworten je Status und Zeiten der beantworteten (nicht abgewiesenen) Anfragen. */
 async function flutGruppe({ ende, parallel, netz, einBereich }) {
   let k = 0;
   const zeiten = [];
   const status = {};
+  const agent = new (BASIS.startsWith('https:') ? HttpsAgent : HttpAgent)({ keepAlive: true, maxSockets: parallel });
   await Promise.all(
     Array.from({ length: parallel }, async () => {
       while (Date.now() < ende) {
@@ -2282,14 +2346,13 @@ async function flutGruppe({ ende, parallel, netz, einBereich }) {
         const r0 = OFFENE_ROUTEN[nr % OFFENE_ROUTEN.length];
         const t = performance.now();
         try {
-          const r = await anfrage(r0.m, r0.pfad(nr), {
-            ...(r0.body ? { body: r0.body(nr) } : {}),
+          const s = await flutAnfrage(agent, r0.m, r0.pfad(nr), {
+            body: r0.body?.(nr),
             koepfe: { 'x-forwarded-for': flutAdresse(netz, nr, einBereich) },
             zeit: 30_000,
           });
-          await r.arrayBuffer();
-          status[r.status] = (status[r.status] ?? 0) + 1;
-          if (r.status === 503 || r.status === 429) await warte(ZUSATZ.offenPauseMs);
+          status[s] = (status[s] ?? 0) + 1;
+          if (s === 503 || s === 429) await warte(ZUSATZ.offenPauseMs);
           else zeiten.push(performance.now() - t);
         } catch (e) {
           status[e.name] = (status[e.name] ?? 0) + 1;
@@ -2298,6 +2361,7 @@ async function flutGruppe({ ende, parallel, netz, einBereich }) {
       }
     }),
   );
+  agent.destroy();
   return { anfragen: k, beantwortet: zeiten.length, median: rund(quantil(zeiten, 0.5)), p95: rund(quantil(zeiten, 0.95)), status };
 }
 
@@ -2338,7 +2402,7 @@ export async function flutOhneAnmeldung({ ende, parallel = ZUSATZ.offenParallel 
 }
 
 /**
- * Bleiben angemeldete Personen arbeitsfähig (#1206)? Ja, wenn keine ihrer Anfragen fehlschlägt, ohne Antwort bleibt oder
+ * Bleiben angemeldete Personen arbeitsfähig (#1206; seit #2321 das Ziel von „+ ohne Anmeldung“)? Ja, wenn keine ihrer Anfragen fehlschlägt, ohne Antwort bleibt oder
  * abgewiesen wird und p95 unter `ZUSATZ.offenArbeitsfaehigMs` liegt (die Abbruchgrenze von groß).
  */
 export const arbeitsfaehig = (d) => !d.fehler && !d.ohneAntwort && !d.abgewiesen && d.p95 !== null && d.p95 < ZUSATZ.offenArbeitsfaehigMs;
@@ -2347,7 +2411,300 @@ export const arbeitsfaehig = (d) => !d.fehler && !d.ohneAntwort && !d.abgewiesen
 export const verloreneNachweise = (protokoll) =>
   (protokoll?.eintraege ?? []).filter((m) => /^Nachweis.*nicht eingetragen/.test(m.text)).reduce((s, m) => s + m.anzahl, 0);
 
-/** Beide Zusatz-Durchgänge einer Stufe mit `n` gleichzeitig (#1254). */
+/* ---------- Programme mit API-Schlüssel, Ähnlichkeitssuche, neue Post (#2319) ---------- */
+
+const tagIn = (tage) => new Date(Date.now() + tage * 86_400_000).toISOString().slice(0, 10);
+/** Anfragen eines Programms je Takt – wie Homey, Home Assistant und eigene Skripte: Zähler, Aufgaben, Termine, Suche. */
+export const PROGRAMM_ANFRAGEN = [
+  ['Zusammenfassung', () => '/api/v1/konto/zusammenfassung'],
+  ['Aufgaben', () => '/api/v1/aufgaben'],
+  ['Termine', () => `/api/v1/termine?von=${tagIn(0)}&bis=${tagIn(14)}`],
+  ['Mappen suchen', (v) => `/api/v1/mappen?sicht=${zufall(v.ansichten)}&suche=${encodeURIComponent(zufall(WOERTER))}&anzahl=20`],
+];
+
+/**
+ * Schlüssel „nur lesen“ für jedes simulierte Programm, je eines anderen Kontos. Eine eigene, frische Anmeldung legt sie an
+ * (#1352 verlangt sie) – die Sitzungen der Personen sind bei den späteren Stufen älter.
+ */
+async function programmeAnlegen() {
+  const programme = [];
+  for (let nr = 1; nr <= ZUSATZ.programme; nr++) {
+    const k = personKonto(nr);
+    const cookie = await anmelden([k.email, k.passwort], { verwaltung: false });
+    const { daten } = await json('POST', '/api/konto/api-schluessel', {
+      cookie,
+      body: { name: `Lasttest-Programm ${nr}`, recht: 'lesen' },
+    });
+    programme.push({ nr, cookie, id: daten.id, schluessel: daten.schluessel });
+  }
+  return programme;
+}
+async function programmeEntfernen(programme) {
+  for (const p of programme) {
+    await json('DELETE', `/api/konto/api-schluessel/${p.id}`, { cookie: p.cookie }).catch(() => {});
+    await anfrage('POST', '/api/konto/abmelden', { cookie: p.cookie, body: {}, zeit: 30_000 })
+      .then(ohneInhalt)
+      .catch(() => {});
+  }
+}
+
+/** Alle Programme fragen im selben Takt bis `ende`; dauert eine Runde länger als der Takt, entfällt der nächste. */
+async function programmeFragen(v, programme, ende) {
+  const zeiten = [];
+  const jeArt = {};
+  const e = { programme: programme.length, taktMs: ZUSATZ.programmTaktMs, anfragen: 0, fehler: 0, abgewiesen: 0, status: {} };
+  const beginn = Date.now();
+  await Promise.all(
+    programme.map(async (p) => {
+      for (
+        let takt = beginn;
+        takt < ende;
+        takt = beginn + Math.ceil((Date.now() - beginn + 1) / ZUSATZ.programmTaktMs) * ZUSATZ.programmTaktMs
+      ) {
+        await warte(Math.max(0, takt - Date.now()));
+        for (const [art, pfad] of PROGRAMM_ANFRAGEN) {
+          const t0 = performance.now();
+          e.anfragen++;
+          try {
+            const r = await anfrage('GET', pfad(v), { koepfe: { authorization: `Bearer ${p.schluessel}` } });
+            await r.arrayBuffer();
+            e.status[r.status] = (e.status[r.status] ?? 0) + 1;
+            if (r.status === 503 || r.status === 429) e.abgewiesen++;
+            else if (!r.ok) e.fehler++;
+            else {
+              const ms = performance.now() - t0;
+              zeiten.push(ms);
+              (jeArt[art] ??= []).push(ms);
+            }
+          } catch {
+            e.fehler++;
+          }
+        }
+      }
+    }),
+  );
+  return {
+    ...e,
+    median: rund(quantil(zeiten, 0.5)),
+    p95: rund(quantil(zeiten, 0.95)),
+    jeArt: Object.fromEntries(
+      Object.entries(jeArt).map(([k, w]) => [k, { anzahl: w.length, median: rund(quantil(w, 0.5)), p95: rund(quantil(w, 0.95)) }]),
+    ),
+  };
+}
+
+/** Erfundener Vektor der Länge 1, auf vier Stellen gekürzt (wie ihn ein Paket schickt). */
+export function zufallsvektor(laenge = ZUSATZ.vektorLaenge) {
+  const v = Array.from({ length: laenge }, () => Math.random() - 0.5);
+  const betrag = Math.hypot(...v) || 1;
+  return v.map((x) => Math.round((x / betrag) * 10_000) / 10_000);
+}
+
+const setzeVektor = (admin, id) =>
+  json('PUT', `/api/werkbank/demo/vektoren/${id}`, { cookie: admin, body: { modell: ZUSATZ.vektorModell, vektor: zufallsvektor() } });
+
+/** Allen Dokumenten mit Volltext einen Vektor geben; gesucht wird zu denen, die alle Personen sehen. */
+async function vektorenAnlegen(v) {
+  const t0 = Date.now();
+  const body = { modell: ZUSATZ.vektorModell, laenge: ZUSATZ.vektorLaenge };
+  const { daten } = await mitTestdaten(() =>
+    json('POST', '/api/werkbank/demo/vektoren', { cookie: v.sitzungen.admin, body, zeit: 300_000 }),
+  );
+  console.log(`  ${daten.gesetzt} Vektoren (Länge ${ZUSATZ.vektorLaenge}) in ${sek(Date.now() - t0)} s gesetzt.`);
+  return { ids: v.dokumenteFrei.map((d) => d.id), anzahl: daten.gesetzt };
+}
+
+/** Suche nach Ähnlichem: zu einem Dokument (wie in der Mappe) oder zu einem Vektor (wie die Suche nach dem Sinn). */
+function vektorAnfrage(p, art, { cookie }) {
+  const modell = ZUSATZ.vektorModell;
+  return art === 'Ähnliche Dokumente'
+    ? { art, cookie, pfad: `/api/dokumente/${zufall(p.s.vektoren.ids)}/aehnliche?modell=${modell}&anzahl=10` }
+    : {
+        art,
+        cookie,
+        methode: 'POST',
+        pfad: '/api/vektoren/aehnliche',
+        body: { modell, vektor: zufallsvektor(), anzahl: 10 },
+      };
+}
+
+/** Ein Paket rechnet nebenher neue Vektoren und setzt sie, einen nach dem anderen, bis `ende`. */
+async function vektorenSetzen(v, { ids, anzahl }, ende) {
+  const zeiten = [];
+  let fehler = 0;
+  while (Date.now() < ende) {
+    const t0 = performance.now();
+    try {
+      await setzeVektor(v.sitzungen.admin, zufall(ids));
+      zeiten.push(performance.now() - t0);
+    } catch {
+      fehler++;
+    }
+    await warte(ZUSATZ.vektorPauseMs);
+  }
+  return { vektoren: anzahl, gesetzt: zeiten.length, fehler, median: rund(quantil(zeiten, 0.5)), p95: rund(quantil(zeiten, 0.95)) };
+}
+
+/** Kleinstes PDF mit Textebene: eine Seite, eine Zeile je Eintrag (nur ASCII) – der Volltext braucht keine Texterkennung. */
+export function kleinesPdf(zeilen) {
+  const inhalt = `BT /F1 11 Tf 60 780 Td 16 TL ${zeilen.map((x) => `(${x.replace(/[()\\]/g, '\\$&')}) Tj T*`).join(' ')} ET`;
+  const teile = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',
+    `<</Length ${inhalt.length}>>stream\n${inhalt}\nendstream`,
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const stellen = teile.map((x, i) => {
+    const ab = pdf.length;
+    pdf += `${i + 1} 0 obj${x}endobj\n`;
+    return ab;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${teile.length + 1}\n0000000000 65535 f \n${stellen.map((x) => `${String(x).padStart(10, '0')} 00000 n \n`).join('')}`;
+  return `${pdf}trailer<</Size ${teile.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF\n`;
+}
+
+/** Erfundene Mail mit einer Rechnung als PDF im Anhang – jede etwas anders, damit keine als Duplikat gilt. */
+export function lasttestMail(nr) {
+  const nummer = `LT-${nr}-${randomInt(1_000_000)}`;
+  const betrag = `${20 + randomInt(400)},${String(randomInt(100)).padStart(2, '0')}`;
+  const pdf = kleinesPdf([
+    'Stadtwerke Musterstadt GmbH, Musterweg 1, 12345 Musterstadt',
+    `Rechnung ${nummer}`,
+    `Rechnungsnummer: ${nummer}`,
+    `Rechnungsdatum: ${new Date().toLocaleDateString('de-DE', { dateStyle: 'medium' })}`,
+    `Gesamtbetrag: ${betrag} EUR, zahlbar innerhalb von 14 Tagen.`,
+  ]);
+  return [
+    'From: "Stadtwerke Musterstadt" <rechnung@example.org>',
+    'To: haushalt@example.org',
+    `Subject: Ihre Rechnung ${nummer}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${nummer}@example.org>`,
+    'MIME-Version: 1.0',
+    'Content-Type: multipart/mixed; boundary="lasttest"',
+    '',
+    '--lasttest',
+    'Content-Type: text/plain; charset=utf-8',
+    '',
+    `Anbei die Rechnung ${nummer}.`,
+    '--lasttest',
+    `Content-Type: application/pdf; name="${nummer}.pdf"`,
+    `Content-Disposition: attachment; filename="${nummer}.pdf"`,
+    'Content-Transfer-Encoding: base64',
+    '',
+    Buffer.from(pdf, 'latin1').toString('base64').replace(/.{76}/g, '$&\r\n'),
+    '--lasttest--',
+    '',
+  ].join('\r\n');
+}
+
+/**
+ * Neue Post bis `ende` (#2319): alle `ZUSATZ.postTaktMs` eine Mail mit PDF; gemessen wird vom Hochladen bis die Vorschläge fertig
+ * sind (Volltext, Mappentyp, Felder, Abgleich). Was bis `ZUSATZ.postWartenMs` nach dem Ende nicht fertig ist, zählt als offen.
+ */
+async function postEinliefern(v, ende) {
+  const cookie = v.sitzungen.admin;
+  const ids = [];
+  const hochladen = [];
+  const erkannt = [];
+  let fehler = 0;
+  let offen = 0;
+  const verfolgen = async (id, t0) => {
+    for (;;) {
+      const r = await json('GET', `/api/mappen/${id}/erkennung`, { cookie }).catch(() => null);
+      if (r?.daten?.vorberechnung?.stand === 'fertig') return void erkannt.push(performance.now() - t0);
+      if (Date.now() > ende + ZUSATZ.postWartenMs) return void offen++;
+      await warte(ZUSATZ.postFrageMs);
+    }
+  };
+  const laufend = [];
+  for (let nr = 1; Date.now() < ende; nr++) {
+    const naechste = Date.now() + ZUSATZ.postTaktMs;
+    const t0 = performance.now();
+    try {
+      const r = await fetch(`${BASIS}/api/post/maildatei?name=lasttest-${nr}.eml`, {
+        method: 'POST',
+        headers: { 'x-dms': '1', cookie, 'content-type': 'application/octet-stream' },
+        body: lasttestMail(nr),
+        signal: AbortSignal.timeout(ANTWORT_MAX_MS),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(String(r.status));
+      hochladen.push(performance.now() - t0);
+      ids.push(d.id);
+      laufend.push(verfolgen(d.id, t0));
+    } catch {
+      fehler++;
+    }
+    await warte(Math.max(0, Math.min(naechste, ende) - Date.now()));
+  }
+  await Promise.all(laufend);
+  return {
+    ids,
+    mails: ids.length,
+    fehler,
+    offen,
+    hochladenP95: rund(quantil(hochladen, 0.95)),
+    erkanntMedian: rund(quantil(erkannt, 0.5)),
+    erkanntP95: rund(quantil(erkannt, 0.95)),
+  };
+}
+
+/** Die drei Durchgänge aus #2319, jeder einzeln ausgewiesen. */
+async function nebenherDurchgaenge(v, lauf, { name, n, dauer }, stufe) {
+  const kurz = Math.min(dauer, 60);
+  melde({ art: 'schritt', schritt: 'vorbereiten' });
+  const programme = await programmeAnlegen();
+  const prog = await lauf({
+    name: `${name} + Programme`,
+    n,
+    dauer: kurz,
+    mitExport: false,
+    zusatz: 'programme',
+    neben: (ende) => programmeFragen(v, programme, ende),
+  });
+  zielPruefen(stufe, 'programme', prog);
+  await programmeEntfernen(programme);
+
+  // Ohne Dokumente (`--dokumente 0`) gibt es nichts Ähnliches zu suchen.
+  let aehnlich = null;
+  if (v.dokumenteFrei.length) {
+    melde({ art: 'schritt', schritt: 'vorbereiten' });
+    const vektoren = await vektorenAnlegen(v);
+    aehnlich = await lauf({
+      name: `${name} + Ähnlichkeitssuche`,
+      n,
+      dauer: kurz,
+      mitExport: false,
+      speichern: { profil: PROFIL_AEHNLICH, vektoren },
+      zusatz: 'aehnlich',
+      neben: (ende) => vektorenSetzen(v, vektoren, ende),
+    });
+    zielPruefen(stufe, 'aehnlich', aehnlich);
+    await json('DELETE', '/api/werkbank/demo/vektoren', { cookie: v.sitzungen.admin, zeit: 120_000 });
+  }
+
+  const post = await lauf({
+    name: `${name} + neue Post`,
+    n,
+    dauer: kurz,
+    mitExport: false,
+    zusatz: 'post',
+    neben: (ende) => postEinliefern(v, ende),
+  });
+  zielPruefen(stufe, 'post', post);
+  await nebenher(
+    post.neben.ids.map((id) => () => anfrage('DELETE', `/api/mappen/${id}`, { cookie: v.sitzungen.admin }).then(ohneInhalt)),
+    4,
+  );
+  delete post.neben.ids;
+  return { programme: prog, ...(aehnlich ? { aehnlich } : {}), post };
+}
+
+/** Alle Zusatz-Durchgänge einer Stufe mit `n` gleichzeitig (#1254, #2319). */
 async function zusatz(v, lauf, { name, n, dauer }, stufe) {
   if (hat('--ohne-zusatz')) return {};
   const admin = v.sitzungen.admin;
@@ -2382,10 +2739,11 @@ async function zusatz(v, lauf, { name, n, dauer }, stufe) {
   });
   anmeldung.anmeldung = { ...anmeldung.neben, verloren: verloreneNachweise(anmeldung.protokoll), gefuellt: journalGefuellt };
   zielPruefen(stufe, 'anmeldeschutz', anmeldung);
-  // #1206: Flut ohne Anmeldung nebenher – Messung ohne Ziel; nur gegen Ablago im eigenen Rechner oder Heimnetz.
+  const weitere = await nebenherDurchgaenge(v, lauf, { name, n, dauer }, stufe);
+  // #1206: Flut ohne Anmeldung nebenher; nur gegen Ablago im eigenen Rechner oder Heimnetz.
   if (!(await flutErlaubt())) {
     console.log(`Durchgang „${name} + ohne Anmeldung“ entfällt: ${BASIS} liegt nicht im eigenen Rechner oder Heimnetz.`);
-    return { pakete, anmeldung, zusatzAufgeraeumt: aufgeraeumt };
+    return { pakete, anmeldung, ...weitere, zusatzAufgeraeumt: aufgeraeumt };
   }
   const offen = await lauf({
     name: `${name} + ohne Anmeldung`,
@@ -2396,7 +2754,8 @@ async function zusatz(v, lauf, { name, n, dauer }, stufe) {
     neben: (ende) => flutOhneAnmeldung({ ende }),
   });
   offen.flut = { ...offen.neben, arbeitsfaehig: arbeitsfaehig(offen) };
-  return { pakete, anmeldung, offen, zusatzAufgeraeumt: aufgeraeumt };
+  zielPruefen(stufe, 'ohne-anmeldung', offen);
+  return { pakete, anmeldung, ...weitere, offen, zusatzAufgeraeumt: aufgeraeumt };
 }
 /** Ergebnis des Füllens (einmal je Lauf). */
 let journalGefuellt = null;
@@ -2465,7 +2824,8 @@ async function mitSpeichern(v, lauf, o, stufe) {
 }
 
 /**
- * Ziel eines Zusatz-Durchgangs (#1453): „+ Speichern“, „+ Pakete und Tabellen“, „+ Anmeldeschutz“. `verfehlt`
+ * Ziel eines Zusatz-Durchgangs (#1453, #2319): „+ Speichern“, „+ Pakete und Tabellen“, „+ Anmeldeschutz“, „+ Programme“,
+ * „+ Ähnlichkeitssuche“, „+ neue Post“ und „+ ohne Anmeldung“ (nur Ziel, keine CI-Grenze). `verfehlt`
  * (CI-Grenze, Fehler, Anfragen ohne Antwort, bei klein und mittel 503, verlorene Nachweise) bestimmt mit `--grenzen` den
  * Exit-Code, `zielVerfehlt` (p95 über dem Ziel, unter der CI-Grenze) steht nur im Bericht. null ohne Ziel.
  */
@@ -2474,6 +2834,13 @@ export function pruefeDurchgang(stufe, art, d) {
   if (!z || !d) return null;
   const verfehlt = [];
   const zielVerfehlt = [];
+  if (art === 'ohne-anmeldung') {
+    if (!arbeitsfaehig(d))
+      zielVerfehlt.push(
+        `${d.name}: Personen nicht arbeitsfähig (p95 ${d.p95} ms, ${d.abgewiesen ?? 0} abgewiesen, ${(d.fehler ?? 0) + (d.ohneAntwort ?? 0)} Fehler) – Ziel p95 < ${z.p95Ms} ms, keine Ablehnung, keine Fehler`,
+      );
+    return { p95Ms: z.p95Ms, fehlerquote: z.fehlerquote, verfehlt, zielVerfehlt };
+  }
   if (d.p95 !== null && d.p95 >= z.ciP95Ms) verfehlt.push(`${d.name}: p95 ${d.p95} ms ≥ CI-Grenze ${z.ciP95Ms} ms (Ziel < ${z.p95Ms} ms)`);
   else if (d.p95 !== null && d.p95 >= z.p95Ms)
     zielVerfehlt.push(`${d.name}: p95 ${d.p95} ms ≥ Ziel ${z.p95Ms} ms (CI-Grenze ${z.ciP95Ms} ms eingehalten)`);
@@ -2486,7 +2853,28 @@ export function pruefeDurchgang(stufe, art, d) {
   if (d.abgewiesen && !GRENZSTUFEN.has(stufe))
     verfehlt.push(`${d.name}: ${d.abgewiesen} Anfragen abgewiesen (503) – bei ${d.n} gleichzeitig darf der Überlastschutz nicht greifen`);
   if (art === 'anmeldeschutz' && d.anmeldung?.verloren) verfehlt.push(`${d.name}: ${d.anmeldung.verloren} Nachweis-Einträge verloren`);
-  return { p95Ms: z.p95Ms, ciP95Ms: z.ciP95Ms, fehlerquote: z.fehlerquote, verfehlt, zielVerfehlt };
+  nebenherPruefen(z, art, d, { verfehlt, zielVerfehlt }, GRENZSTUFEN.has(stufe));
+  return {
+    ...{ p95Ms: z.p95Ms, ciP95Ms: z.ciP95Ms, fehlerquote: z.fehlerquote },
+    ...(z.erkanntMs ? { erkanntMs: z.erkanntMs } : {}),
+    ...{ verfehlt, zielVerfehlt },
+  };
+}
+
+/**
+ * Was in „+ Programme“, „+ Ähnlichkeitssuche“ und „+ neue Post“ nebenher läuft (#2319), hat dasselbe Ziel wie die Personen:
+ * Fehler zählen als verfehlt, zu langsame Antworten und (nur `post`) Vorschläge nach mehr als `erkanntMs` als Ziel verfehlt.
+ */
+function nebenherPruefen(z, art, d, { verfehlt, zielVerfehlt }, grenzstufe) {
+  const m = d.neben;
+  if (!m || !['programme', 'aehnlich', 'post'].includes(art)) return;
+  if (m.fehler && !grenzstufe) verfehlt.push(`${d.name}: ${m.fehler} Fehler nebenher`);
+  if (m.abgewiesen && !grenzstufe) verfehlt.push(`${d.name}: ${m.abgewiesen} Anfragen der Programme abgewiesen (503 oder 429)`);
+  if (typeof m.p95 === 'number' && m.p95 >= z.p95Ms) zielVerfehlt.push(`${d.name}: nebenher p95 ${m.p95} ms ≥ Ziel ${z.p95Ms} ms`);
+  if (art !== 'post') return;
+  if (m.offen) verfehlt.push(`${d.name}: ${m.offen} Mails ohne Vorschläge nach ${ZUSATZ.postWartenMs / 1000} s`);
+  if (m.erkanntP95 !== null && m.erkanntP95 >= z.erkanntMs)
+    zielVerfehlt.push(`${d.name}: Post erkannt nach ${sek(m.erkanntP95)} s (p95) ≥ Ziel ${z.erkanntMs / 1000} s`);
 }
 
 /** Ziel eines Zusatz-Durchgangs prüfen, am Durchgang vermerken (`ziel`) und der Seite melden (Spalte „Ziel“, #1453). */
@@ -2500,7 +2888,7 @@ function zielPruefen(stufe, art, d) {
 /** Ergebnisse der Zusatz-Durchgänge in die Stufe übernehmen (#1453): zählen wie die des bisherigen Durchgangs. */
 function zieleUebernehmen(e) {
   e.zielVerfehlt ??= [];
-  for (const d of [e.speichern, e.pakete, e.anmeldung])
+  for (const d of [e.speichern, e.pakete, e.anmeldung, e.programme, e.aehnlich, e.post, e.offen])
     if (d?.ziel) {
       e.verfehlt.push(...d.ziel.verfehlt);
       e.zielVerfehlt.push(...d.ziel.zielVerfehlt);
@@ -2531,7 +2919,7 @@ export const grenzUrteil = (z) =>
 /** Kurzurteil eines Durchgangs mit Ziel (#1453), z. B. „Ziel eingehalten (Ziel < 300 ms, CI-Grenze 300 ms)“. */
 export function zielUrteil(z) {
   const u = z.verfehlt.length ? 'CI-Grenze verfehlt' : z.zielVerfehlt.length ? 'Ziel verfehlt, CI-Grenze eingehalten' : 'Ziel eingehalten';
-  return `${u} (Ziel < ${z.p95Ms} ms, CI-Grenze ${z.ciP95Ms} ms)`;
+  return `${u} (Ziel < ${z.p95Ms} ms${z.erkanntMs ? `, erkannt < ${z.erkanntMs / 1000} s` : ''}${z.ciP95Ms ? `, CI-Grenze ${z.ciP95Ms} ms` : ''})`;
 }
 
 /** Ziel und CI-Grenze in einem Satz, z. B. „Ziel p95 < 1000 ms, CI-Grenze 1000 ms, Fehler < 0,10 %“. */
@@ -2597,6 +2985,8 @@ async function grosseStufe(v, lauf, dauer, stufe = 'gross') {
   if (erholt.ms === null || erholt.ms > PFLICHT.erholungMs)
     verfehlt.push(`Erholung nach der Überlast: ${erholt.ms === null ? 'keine' : `${erholt.ms} ms`} > ${PFLICHT.erholungMs} ms`);
   if (!anmelde.wirkt) verfehlt.push('Anmeldeschutz wirkt unter Last nicht');
+  // #2320: Auch die Überlast hat ein Ziel – die Pflichten oben.
+  melde({ art: 'ziel', name: ueberlast.name, erreicht: !verfehlt.length });
   // #739: nach der Erholung so viele gleichzeitig wie an der Grenze (sonst wie der erste Schritt), mit Schreibanteil.
   // Erst nach allem Bisherigen, damit Schritte, Überlast und Erholung genau so laufen wie vorher.
   const nSpeichern = grenze?.n ?? stufenfolge[0] ?? start;
@@ -2829,7 +3219,7 @@ export function bericht(ergebnisse, x) {
       if (e.speicher) z.push(`Arbeitsspeicher (Pflicht): ${speicherText(e.speicher)}.`);
     }
     if (e.speichern) z.push('', ...speichernBericht(e));
-    if (e.pakete || e.anmeldung || e.offen) z.push('', ...zusatzBericht(e));
+    if (e.pakete || e.anmeldung || e.programme || e.offen) z.push('', ...zusatzBericht(e));
     if (e.daten) z.push('', datenText(e));
   }
   const verfehlt = ergebnisse.flatMap((e) => e.verfehlt);
@@ -2997,7 +3387,29 @@ export function zusatzZeilen(e) {
       `${a.name} ${String(a.n).padStart(4)} gleichzeitig: Fehlversuche ${String(m.jeSekunde).replace('.', ',')} je s (p50 ${f(m.median)} ms, p95 ${f(m.p95)} ms; ${m.bekannt} bekannte, ${m.unbekannt} unbekannte Konten, ${ZUSATZ.fehlParallel} gleichzeitig) · Mappe öffnen p95 ${f(mo?.p95)} ms · verlorene Nachweise ${m.verloren}${m.gefuellt ? ` – Journal vorher mit ${m.gefuellt.versuche} Fehlanmeldungen gefüllt (${String(m.gefuellt.jeSekunde).replace('.', ',')} je s)` : ''}${a.ziel ? ` · p95 ${f(a.p95)} ms – ${zielUrteil(a.ziel)}` : ''}`,
     );
   }
+  z.push(...nebenherZeilen(e));
   if (e.offen?.flut) z.push(offenZeile(e.offen));
+  return z;
+}
+
+/** „klein + Programme …“, „klein + Ähnlichkeitssuche …“, „klein + neue Post …“ (#2319) – je Durchgang eine Zeile. */
+export function nebenherZeilen(e) {
+  const kopf = (d) =>
+    `${d.name} ${String(d.n).padStart(4)} gleichzeitig: p50 ${f(d.median)} ms, p95 ${f(d.p95)} ms, p99 ${f(d.p99)} ms, Fehler ${prozent(d.fehlerquote)} – ${d.ziel ? zielUrteil(d.ziel) : 'Messung ohne Ziel'}`;
+  const z = [];
+  const { programme: p, aehnlich: a, post: b } = e;
+  if (p)
+    z.push(
+      `${kopf(p)} (${p.neben.programme} Programme alle ${p.neben.taktMs / 1000} s: ${p.neben.anfragen} Anfragen, p50 ${f(p.neben.median)} ms, p95 ${f(p.neben.p95)} ms, Fehler ${p.neben.fehler}, abgewiesen ${p.neben.abgewiesen})`,
+    );
+  if (a)
+    z.push(
+      `${kopf(a)} (Ähnliche Dokumente p95 ${f(a.jeArt?.['Ähnliche Dokumente']?.p95)} ms, Vektorsuche p95 ${f(a.jeArt?.Vektorsuche?.p95)} ms; ${a.neben.vektoren} Vektoren, ${a.neben.gesetzt} neu gesetzt, p95 ${f(a.neben.p95)} ms, Fehler ${a.neben.fehler})`,
+    );
+  if (b)
+    z.push(
+      `${kopf(b)} (${b.neben.mails} Mails: erkannt nach p50 ${b.neben.erkanntMedian === null ? '–' : sek(b.neben.erkanntMedian)} s, p95 ${b.neben.erkanntP95 === null ? '–' : sek(b.neben.erkanntP95)} s, Hochladen p95 ${f(b.neben.hochladenP95)} ms, offen ${b.neben.offen}, Fehler ${b.neben.fehler})`,
+    );
   return z;
 }
 
@@ -3012,7 +3424,7 @@ export const statusText = (st) =>
 export function offenZeile(d) {
   const fl = d.flut;
   const g = (x) => `${x.anfragen} Anfragen (beantwortet p95 ${f(x.p95)} ms; ${statusText(x.status)})`;
-  return `${d.name} ${String(d.n).padStart(4)} gleichzeitig: Personen p50 ${f(d.median)} ms, p95 ${f(d.p95)} ms, Fehler ${prozent(d.fehlerquote)}, 503 ${d.abgewiesen ?? 0} · Pool warten p95 ${f(d.dbWartenP95)} ms, höchstens ${f(d.dbWartenMax)} ms · Flut je ${fl.parallel} gleichzeitig aus einem IP-Bereich: ${g(fl.einBereich)}; aus vielen: ${g(fl.vieleBereiche)} – ${fl.arbeitsfaehig ? 'Personen arbeitsfähig' : 'PERSONEN NICHT ARBEITSFÄHIG (Folge-Issue)'}`;
+  return `${d.name} ${String(d.n).padStart(4)} gleichzeitig: Personen p50 ${f(d.median)} ms, p95 ${f(d.p95)} ms, Fehler ${prozent(d.fehlerquote)}, 503 ${d.abgewiesen ?? 0} · Pool warten p95 ${f(d.dbWartenP95)} ms, höchstens ${f(d.dbWartenMax)} ms · Flut je ${fl.parallel} gleichzeitig aus einem IP-Bereich: ${g(fl.einBereich)}; aus vielen: ${g(fl.vieleBereiche)} – ${fl.arbeitsfaehig ? 'Personen arbeitsfähig' : 'PERSONEN NICHT ARBEITSFÄHIG (Folge-Issue)'}${d.ziel ? `; ${zielUrteil(d.ziel)}` : ''}`;
 }
 
 /** Zusatz-Durchgänge im Bericht (#1254). */
@@ -3048,11 +3460,26 @@ function zusatzBericht(e) {
       `**${a.name}** (${a.n} gleichzeitig lesend, dazu ${ZUSATZ.fehlParallel} Fehlanmeldungen gleichzeitig, halb bekannte, halb unbekannte Konten): ${m.versuche} Fehlversuche, ${String(m.jeSekunde).replace('.', ',')} je s, p50 ${f(m.median)} ms, p95 ${f(m.p95)} ms; Mappe öffnen anderer Personen p95 ${f(a.jeArt?.['Mappe öffnen']?.p95)} ms; verlorene Nachweis-Einträge: ${m.verloren}; alle Anfragen p95 ${f(a.p95)} ms – ${a.ziel ? zielUrteil(a.ziel) : 'Messung ohne Ziel'}.${m.gefuellt ? ` Nachweis-Journal vorher gefüllt: ${m.gefuellt.versuche} Fehlanmeldungen in ${dauerText(m.gefuellt.sekunden)} (${String(m.gefuellt.jeSekunde).replace('.', ',')} je s, p95 ${f(m.gefuellt.p95)} ms).` : ''}`,
     );
   }
+  const [pr, ae, po] = [e.programme, e.aehnlich, e.post];
+  if (pr || ae || po)
+    z.push(
+      '',
+      `Nebenher (#2319): Programme mit eigenem API-Schlüssel, die regelmäßig und gleichzeitig nachfragen; Suche nach ähnlichen Dokumenten, während neue Vektoren dazukommen; neue Post, während die anderen arbeiten:`,
+      '',
+      ...nebenherZeilen(e).map((x) => `- ${x}`),
+    );
+  if (pr)
+    z.push(
+      '',
+      `Anfragen der Programme (${pr.name}):`,
+      '',
+      ...Object.entries(pr.neben.jeArt).map(([k, w]) => `- ${k}: ${w.anzahl} Anfragen, Median ${w.median} ms, p95 ${w.p95} ms`),
+    );
   if (e.offen?.flut) {
     const d = e.offen;
     z.push(
       '',
-      `**${d.name}** (${d.n} Personen lesend, dazu je ${d.flut.parallel} Anfragen ohne Anmeldung gleichzeitig an die offenen Routen mit Datenbank-Zugriff, einmal aus einem IP-Bereich, einmal aus vielen; Messung ohne Ziel):`,
+      `**${d.name}** (${d.n} Personen lesend, dazu je ${d.flut.parallel} Anfragen ohne Anmeldung gleichzeitig an die offenen Routen mit Datenbank-Zugriff, einmal aus einem IP-Bereich, einmal aus vielen; Ziel: Personen arbeitsfähig – p95 < ${ZUSATZ.offenArbeitsfaehigMs} ms, keine Ablehnung, keine Fehler):`,
       '',
       offenZeile(d),
     );
@@ -3121,6 +3548,15 @@ export function ablaufPlan(stufen, { dauer = 120, speichern = true, zusatz = tru
   const schritt = (x, optional = false) => ({ art: 'schritt', schritt: x, ...(optional ? { optional: true } : {}) });
   const d = (name, n, modus, dauerS, o = {}) => ({ art: 'durchgang', name, n, modus, ziel: false, dauerS, ...o });
   return stufen.map((st, i) => {
+    // #2320: Der Zielwert steht von Anfang an in der Spalte „Ziel“ – aus ZIELE, STUFEN und PFLICHT.
+    const zielwert = (art) => {
+      const z = zielVon(st, art);
+      if (!z) return { ziel: false };
+      const zusatz = art === 'post' ? { erkanntS: z.erkanntMs / 1000 } : art === 'ohne-anmeldung' ? { ohneAblehnung: true } : {};
+      return { ziel: true, zielwert: { p95Ms: z.p95Ms, ...zusatz } };
+    };
+    const grenzwert = { ziel: true, zielwert: { p95Ms: STUFEN[st].abbruch?.p95Ms } };
+    const pflicht = { ziel: true, zielwert: { erholungS: PFLICHT.erholungMs / 1000 } };
     const zeilen = [
       schritt('pruefen'),
       schritt('einrichten', true),
@@ -3133,14 +3569,14 @@ export function ablaufPlan(stufen, { dauer = 120, speichern = true, zusatz = tru
     let messDauer = dauer;
     if (GRENZSTUFEN.has(st)) {
       const g = grenzFolge(st);
-      for (const x of g.stufenfolge) zeilen.push(d(`${g.kurz} ${x}`, x, 'lesen', g.schrittDauer, { ziel: true, grenze: true }));
-      zeilen.push(d(g.ueberlastName, STUFEN[st].ueberlast, 'ueberlast', Math.min(dauer, 60)));
+      for (const x of g.stufenfolge) zeilen.push(d(`${g.kurz} ${x}`, x, 'lesen', g.schrittDauer, { ...grenzwert, grenze: true }));
+      zeilen.push(d(g.ueberlastName, STUFEN[st].ueberlast, 'ueberlast', Math.min(dauer, 60), pflicht));
       name = g.kurz;
       n = g.stufenfolge[0] ?? g.start;
       messDauer = g.schrittDauer;
-    } else zeilen.push(d(st, n, 'lesen', dauer, { ziel: true }));
+    } else zeilen.push(d(st, n, 'lesen', dauer, zielwert('lesen')));
     // #1453: Zusatz-Durchgänge mit Ziel zeigen „Ziel erreicht“ wie der bisherige.
-    const mitZiel = (art) => ({ ziel: !!zielVon(st, art) });
+    const mitZiel = zielwert;
     if (speichern) zeilen.push(d(`${name} + Speichern`, n, 'speichern', messDauer, mitZiel('speichern')), schritt('aufraeumen'));
     if (zusatz)
       zeilen.push(
@@ -3149,7 +3585,12 @@ export function ablaufPlan(stufen, { dauer = 120, speichern = true, zusatz = tru
         schritt('aufraeumen'),
         schritt('vorbereiten', true),
         d(`${name} + Anmeldeschutz`, n, 'anmeldeschutz', Math.min(messDauer, 60), mitZiel('anmeldeschutz')),
-        d(`${name} + ohne Anmeldung`, n, 'ohne-anmeldung', Math.min(messDauer, 60), { ziel: false }),
+        schritt('vorbereiten'),
+        d(`${name} + Programme`, n, 'programme', Math.min(messDauer, 60), mitZiel('programme')),
+        schritt('vorbereiten', true),
+        d(`${name} + Ähnlichkeitssuche`, n, 'aehnlich', Math.min(messDauer, 60), mitZiel('aehnlich')),
+        d(`${name} + neue Post`, n, 'post', Math.min(messDauer, 60), mitZiel('post')),
+        d(`${name} + ohne Anmeldung`, n, 'ohne-anmeldung', Math.min(messDauer, 60), mitZiel('ohne-anmeldung')),
       );
     if (i === stufen.length - 1) zeilen.push(schritt('auswerten'));
     return { stufe: st, zeilen };
@@ -3159,7 +3600,7 @@ export function ablaufPlan(stufen, { dauer = 120, speichern = true, zusatz = tru
 /* ---------- Ablauf ---------- */
 
 /** Ganze Durchgänge stehen schon unter `laeufe` – in `stufen` des JSON nur der Rest (#1254: auch die Zusatz-Durchgänge). */
-const OHNE_JSON = ['durchgang', 'schritte', 'ueberlast', 'speichern', 'pakete', 'anmeldung', 'offen'];
+const OHNE_JSON = ['durchgang', 'schritte', 'ueberlast', 'speichern', 'pakete', 'anmeldung', 'programme', 'aehnlich', 'post', 'offen'];
 
 async function messen(stufen) {
   const dauer = Number(arg('--dauer', 120));
@@ -3267,6 +3708,8 @@ async function einzeln(n) {
     dauer: Number(arg('--dauer', 120)),
     mitExport: !hat('--ohne-export'),
     speichern: runde,
+    // --mit-flut: Anfragen ohne Anmeldung nebenher (#1206), nur gegen Ablago im eigenen Rechner oder Heimnetz.
+    ...(hat('--mit-flut') && (await flutErlaubt()) ? { neben: (ende) => flutOhneAnmeldung({ ende }) } : {}),
   });
   const aufgeraeumt = runde ? await aufraeumen(v, runde) : undefined;
   await personenAbmelden(v);

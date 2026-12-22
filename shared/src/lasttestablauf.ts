@@ -8,11 +8,22 @@
 import type { LasttestSchritt, LasttestStand, LasttestStufe } from './lasttest';
 
 /**
- * Was ein Durchgang misst: lesen wie im Alltag, mit Speichern, Pakete und Tabellen, Anmeldeschutz, Flut ohne Anmeldung
- * (#1206), Überlast (groß).
+ * Was ein Durchgang misst: lesen wie im Alltag, mit Speichern, Pakete und Tabellen, Anmeldeschutz, Programme mit
+ * API-Schlüssel, Ähnlichkeitssuche, neue Post (#2319), Flut ohne Anmeldung (#1206), Überlast (groß).
  */
-type AblaufModus = 'lesen' | 'speichern' | 'pakete' | 'anmeldeschutz' | 'ohne-anmeldung' | 'ueberlast';
-const MODI: readonly AblaufModus[] = ['lesen', 'speichern', 'pakete', 'anmeldeschutz', 'ohne-anmeldung', 'ueberlast'];
+const MODI = ['lesen', 'speichern', 'pakete', 'anmeldeschutz', 'programme', 'aehnlich', 'post', 'ohne-anmeldung', 'ueberlast'] as const;
+type AblaufModus = (typeof MODI)[number];
+
+/** Zielwert eines Durchgangs (#2320), wie ihn das Skript meldet; die Seite macht daraus „p95 < 300 ms“. */
+export interface Zielwert {
+  p95Ms?: number;
+  /** „+ neue Post“: vom Hochladen bis zu den Vorschlägen höchstens so viele Sekunden. */
+  erkanntS?: number;
+  /** „+ ohne Anmeldung“: keine Anfrage einer angemeldeten Person abgewiesen. */
+  ohneAblehnung?: boolean;
+  /** Überlast: danach in höchstens so vielen Sekunden wieder schnell. */
+  erholungS?: number;
+}
 /** Schritte, die als eigene Zeile erscheinen (ohne „start“ und „messen“ – messen sind die Durchgänge). */
 const ZEILEN_SCHRITTE: readonly LasttestSchritt[] = [
   'pruefen',
@@ -32,7 +43,7 @@ type PlanZeile =
    * `ziel`: Der Durchgang hat ein Ziel (✓/✗); `grenze`: Schritt beim Suchen der Belastungsgrenze – wie viele davon
    * laufen, steht vorher nicht fest. `dauerS`: geplante Dauer.
    */
-  | { art: 'durchgang'; name: string; n: number; modus: AblaufModus; ziel: boolean; grenze?: boolean; dauerS: number };
+  | { art: 'durchgang'; name: string; n: number; modus: AblaufModus; ziel: boolean; zielwert?: Zielwert; grenze?: boolean; dauerS: number };
 
 export type ZeilenZustand = 'offen' | 'laeuft' | 'erledigt' | 'nicht-noetig';
 
@@ -72,18 +83,32 @@ export type AblaufMeldung =
 const ZEILEN_MAX = 200;
 const zahl = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 
+/** Zielwert übernehmen (#2320); null, wenn nichts Bekanntes darin steht (älteres Skript). */
+function liesZielwert(roh: unknown): Zielwert | null {
+  const x = (roh ?? {}) as Record<string, unknown>;
+  const z: Zielwert = {};
+  for (const k of ['p95Ms', 'erkanntS', 'erholungS'] as const) {
+    const n = zahl(x[k]);
+    if (n !== null) z[k] = n;
+  }
+  if (x.ohneAblehnung === true) z.ohneAblehnung = true;
+  return Object.keys(z).length ? z : null;
+}
+
 /** Eine Zeile des Plans prüfen und übernehmen; null, wenn sie nicht passt. */
 function planZeile(z: Record<string, unknown> | null): AblaufZeile | null {
   const leer = { zustand: 'offen' as const, beginn: null, ende: null };
   if (z?.art === 'schritt' && ZEILEN_SCHRITTE.includes(z.schritt as LasttestSchritt))
     return { art: 'schritt', schritt: z.schritt as LasttestSchritt, ...(z.optional === true ? { optional: true } : {}), ...leer };
   if (z?.art !== 'durchgang' || typeof z.name !== 'string' || !MODI.includes(z.modus as AblaufModus)) return null;
+  const zielwert = z.ziel === true ? liesZielwert(z.zielwert) : null;
   return {
     art: 'durchgang',
     name: z.name.replace(/[\r\n\t]+/g, ' ').slice(0, 80),
     n: zahl(z.n) ?? 0,
     modus: z.modus as AblaufModus,
     ziel: z.ziel === true,
+    ...(zielwert ? { zielwert } : {}),
     ...(z.grenze === true ? { grenze: true } : {}),
     dauerS: zahl(z.dauerS) ?? 0,
     ...leer,

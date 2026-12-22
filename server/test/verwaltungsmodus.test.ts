@@ -353,6 +353,51 @@ describe('Verwaltungsmodus (#819)', () => {
     assert.ok(protokoll.eintraege({ seit }).some((e) => e.text === 'Verwaltungsmodus beendet' && e.daten?.imVerwaltungsmodus === true));
   });
 
+  it('Protokoll (#2317): Beginn und Ende als Info „Sicherheit“; Warnung nur bei neuer Adresse oder nach Fehlversuchen', async () => {
+    const x = await aufbau();
+    offen.push(() => x.app.close());
+    const c = await x.anmelden('lena@example.org');
+    const beginne = async (ip: string, payload: Record<string, unknown> = {}) => {
+      const seit = marke();
+      const r = await x.app.inject({
+        method: 'POST',
+        url: '/api/konto/verwaltung',
+        payload,
+        headers: { 'x-dms': '1', cookie: c },
+        remoteAddress: ip,
+      });
+      return {
+        status: r.statusCode,
+        eintraege: protokoll.eintraege({ seit, sicherheit: true }).filter((e) => e.text.startsWith('Verwaltungsmodus')),
+      };
+    };
+    const erst = await beginne('192.0.2.10');
+    assert.deepEqual([erst.status, erst.eintraege.map((e) => e.stufe)], [200, ['info']], 'die erste Adresse ist kein Vergleich');
+    assert.equal(erst.eintraege[0].daten?.sicherheit, true);
+    const seit = marke();
+    await x.rufe(c, 'POST', '/api/konto/verwaltung/beenden');
+    assert.deepEqual(
+      protokoll.eintraege({ seit, sicherheit: true }).map((e) => [e.stufe, e.text]),
+      [['info', 'Verwaltungsmodus beendet']],
+    );
+    const neu = await beginne('198.51.100.7');
+    assert.deepEqual(
+      neu.eintraege.map((e) => [e.stufe, e.daten?.neueAdresse]),
+      [['warn', true]],
+    );
+    assert.deepEqual((await beginne('198.51.100.7')).eintraege.at(-1)?.stufe, 'info', 'danach ist die Adresse bekannt');
+    assert.equal((await beginne('192.0.2.10', { passwort: 'falsch-falsch' })).status, 401);
+    const nach = await beginne('192.0.2.10', { passwort: PW });
+    assert.deepEqual(
+      nach.eintraege.map((e) => [e.stufe, e.daten?.fehlversuche, e.daten?.neueAdresse]),
+      [['warn', 1, undefined]],
+    );
+    assert.equal((await beginne('192.0.2.10')).eintraege.at(-1)?.stufe, 'info', 'nach dem Erfolg wieder unauffällig');
+    // Der Filter lässt alles andere weg.
+    protokoll.modul('ablage').info('Mappe angelegt');
+    assert.ok(protokoll.eintraege({ sicherheit: true }).every((e) => e.daten?.sicherheit === true));
+  });
+
   it('endet nach 15 Minuten ohne Aktivität; Abfragen im Hintergrund verlängern nicht; Wiedereinstieg heute mit einem Klick', async (t) => {
     if (kurzVorMitternacht()) return t.skip('kurz vor Mitternacht (Europe/Berlin)');
     const x = await aufbau();

@@ -16,14 +16,15 @@ export const EXTREM_MAPPEN: readonly number[] = [500_000, 1_000_000];
 /**
  * Geschätzte Dauer je Stufe in Minuten (von–bis), wie im Administratorhandbuch – mit dem Durchgang „mit Speichern“
  * (#739, je Stufe gut 2 Minuten mehr) und den Durchgängen mit Paketen, Tabellen und Anmeldeschutz (#1254, je Stufe gut
- * 4 Minuten, dazu einmal das Füllen des Nachweis-Journals). extrem: 500.000 Mappen; mit 1 Mio. etwa doppelt so lange
+ * 4 Minuten, dazu einmal das Füllen des Nachweis-Journals) und den Durchgängen mit Programmen, Ähnlichkeitssuche und
+ * neuer Post (#2319, je Stufe gut 4 Minuten). extrem: 500.000 Mappen; mit 1 Mio. etwa doppelt so lange
  * (`dauerVon`).
  */
 export const LASTTEST_DAUER: Record<LasttestStufe, [number, number]> = {
-  klein: [10, 15],
-  mittel: [23, 42],
-  gross: [40, 77],
-  extrem: [65, 157],
+  klein: [14, 20],
+  mittel: [27, 47],
+  gross: [44, 82],
+  extrem: [69, 162],
 };
 
 /** Dauer einer Stufe; extrem mit 1 Mio. Mappen etwa doppelt so lang wie mit 500.000. */

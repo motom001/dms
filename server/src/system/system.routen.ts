@@ -592,7 +592,13 @@ function auslastungRouten(k: RoutenKontext): Route[] {
       handler: async () => {
         const verbindungen = x.verbindungen?.stand() ?? null;
         if (!messung) return ok({ einstellungen: null, langlaeufer: [], laufend: [], auslastung: null, verbindungen });
-        const [langlaeufer, laufend] = await Promise.all([messung.speicher.liste(500), messung.speicher.laufende()]);
+        // Je Art die neuesten (#2316): Sonst verdrängen unter Last hunderte lange Anfragen jeden Datenbankzugriff.
+        const [zugriffe, anfragen, laufend] = await Promise.all([
+          messung.speicher.liste(250, 'zugriff'),
+          messung.speicher.liste(250, 'anfrage'),
+          messung.speicher.laufende(),
+        ]);
+        const langlaeufer = [...zugriffe, ...anfragen].sort((a, b) => (a.zeit < b.zeit ? 1 : -1));
         // Verzögerung der Ereignisschleife (#477): wie lange Anfragen auf den Server warten.
         const p = await prozessZeilen(x).catch(() => null);
         return ok({

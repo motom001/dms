@@ -8,6 +8,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { L, ok, archivProtokoll, leer, b, ich } from '../http/routen-hilfen';
+import type { Zugriff } from '../kern';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 
@@ -23,6 +24,34 @@ function nurTestdaten(k: RoutenKontext, r: Route): Route {
       return r.handler(a);
     },
   };
+}
+
+/** Gedachtes Paket, dem die Vektoren des Lasttests gehören (#2319). */
+const VEKTOR_PAKET = 'lasttest';
+/** So viele Dokumente bekommen höchstens einen Vektor – sonst dauerte das Vorbereiten bei großen Beständen zu lange. */
+const VEKTOREN_MAX = 10_000;
+/** Zugriff wie ein Paket mit dms:vektoren – nur für den Lasttest. */
+const alsVektorpaket = (z: Zugriff): Zugriff => ({
+  ...z,
+  paket: { id: VEKTOR_PAKET, schreiben: new Set(), dokumente: 'lesen', schnittstellen: ['dms:vektoren'] },
+});
+
+/** Allen Dokumenten mit Volltext, die noch keinen haben, einen erfundenen Vektor geben. */
+async function fuelleVektoren(dienst: RoutenKontext['dienst'], z: Zugriff, e: { modell?: unknown; laenge?: unknown }) {
+  const laenge = Math.min(4096, Math.max(8, Number(e.laenge) || 384));
+  let gesetzt = 0;
+  let nach: string | null = null;
+  while (gesetzt < VEKTOREN_MAX) {
+    const teil = await dienst.kern.repoOhneTransaktion.ohneVektor(String(e.modell), 500, nach);
+    if (!teil.length) break;
+    for (const d of teil)
+      await dienst.suche.setzeVektor(alsVektorpaket(z), d.id, e.modell, {
+        vektor: Array.from({ length: laenge }, () => Math.random() - 0.5),
+      });
+    gesetzt += teil.length;
+    nach = teil.at(-1)!.id;
+  }
+  return { gesetzt };
 }
 
 export function typenRouten(k: RoutenKontext): Route[] {
@@ -206,6 +235,28 @@ function demoRouten(k: RoutenKontext): Route[] {
         },
       ] satisfies Route[]
     ).map((r) => nurTestdaten(k, r)),
+    // Lasttest „+ Ähnlichkeitssuche“ (#2319): Vektoren setzen, ohne ein Paket mit dms:vektoren zu installieren – derselbe
+    // Weg wie PUT /api/dokumente/:id/vektor, nur im Namen eines gedachten Pakets.
+    nurTestdaten(k, {
+      methode: 'PUT',
+      pfad: '/api/werkbank/demo/vektoren/:id',
+      zugang: 'admin',
+      handler: async (a) =>
+        ok(await dienst.suche.setzeVektor(alsVektorpaket(await k.zg(a)), a.params.id, (b(a) as { modell?: unknown }).modell, a.body)),
+    }),
+    // Bestand auffüllen: alle Dokumente mit Volltext bekommen einen erfundenen Vektor (höchstens VEKTOREN_MAX).
+    nurTestdaten(k, {
+      methode: 'POST',
+      pfad: '/api/werkbank/demo/vektoren',
+      zugang: 'admin',
+      handler: async (a) => ok(await fuelleVektoren(dienst, await k.zg(a), b(a) as { modell?: unknown; laenge?: unknown })),
+    }),
+    nurTestdaten(k, {
+      methode: 'DELETE',
+      pfad: '/api/werkbank/demo/vektoren',
+      zugang: 'admin',
+      handler: async () => ok(await dienst.suche.vektorenNeu(VEKTOR_PAKET)),
+    }),
     // Entfernen geht immer, auch ohne Lasttest-Modus: Lasttest-Mappen aus einem früheren Lauf sollen sich loswerden lassen.
     {
       methode: 'DELETE',
