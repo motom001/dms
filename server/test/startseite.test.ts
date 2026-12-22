@@ -52,6 +52,8 @@ describe('Startseite (#334)', () => {
     for (let i = 1; i <= 6; i++) m.push(await d.mappen.legeMappeAn({ typId: typ.id, werte: { nr: `V-${i}` } }, anna.id));
     const g = await d.mappen.legeMappeAn({ typId: geheim.id, werte: { nr: 'G' } }, admin.id);
     for (const x of m) await rufe(anna, 'GET', '/api/mappen/:id', { params: { id: x.id } });
+    // Im Voraus geladen (#2348) ist nicht geöffnet: V-6 bleibt vorn.
+    await rufe(anna, 'GET', '/api/mappen/:id', { params: { id: m[1].id }, query: { voraus: '1' } });
     await rufe(anna, 'GET', '/api/mappen/:id', { params: { id: m[0].id } });
     const s = (await rufe(anna, 'GET', '/api/startseite')).body as Start;
     assert.equal(s.leer, false);

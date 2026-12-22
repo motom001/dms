@@ -8,6 +8,7 @@ import { hinweis } from '../../rueckfrage';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
 import { useMappenZiel } from '../NeuePost';
+import { naechstePost } from '../mappe-formular/hilfen';
 import { merkeAufloesung } from '../Post';
 import type { UeMeldung } from './bruecke-zustand';
 
@@ -73,15 +74,17 @@ export function usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLad
   async function weiter(nach?: { id: string; typId: string; titel: string; vorhanden: boolean; leerseiten?: number }) {
     // Was rechts eingetragen war, gehört zu keiner Mappe mehr – ohne Rückfrage weiter.
     loeseWache();
-    await d.neuLaden();
     const np = d.zaehler.neuePost;
-    const naechste = np
-      ? (await mappenApi.seite(np, 0, 2).catch(() => null))?.mappen.find((x) => !x.verborgen && x.id !== m.id)
-      : undefined;
-    if (naechste && np) {
-      if (nach) merkeAufloesung({ fuer: naechste.id, ...nach });
-      geheZu(`/ablage/${np}/${naechste.id}/uebernehmen`);
-    } else if (nach) geheZu(`/ablage/${nach.typId}/${nach.id}`);
+    const naechste = await naechstePost(np, m.id, false);
+    if (naechste) {
+      // Sofort weiter (#2348): Zahlen und Ansichten kommen nach.
+      d.auffrischen();
+      if (nach) merkeAufloesung({ fuer: naechste, ...nach });
+      geheZu(`/ablage/${np}/${naechste}/uebernehmen`);
+      return;
+    }
+    await d.neuLaden();
+    if (nach) geheZu(`/ablage/${nach.typId}/${nach.id}`);
     else geheZu(`/ablage/${np ?? sicht}`);
   }
   /**

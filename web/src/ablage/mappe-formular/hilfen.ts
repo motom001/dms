@@ -18,6 +18,7 @@ import { mappenApi, type MappeDetails, type Rueckverweis } from '../../api/mappe
 import type { useDaten } from '../../daten';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
+import { erledigtWeiter } from '../uebernehmen/vorausladen';
 
 export const zeit = (iso: string) => new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -29,11 +30,17 @@ export const registerVon = (mappentyp: Mappentyp): Register[] =>
 let zaehler = 0;
 export const neueUid = () => `n${++zaehler}`;
 
-/** Die nächste Post aus „Neue Post“ (#936) – wie die Ansicht sie zuerst zeigt; ohne Ansicht oder Post keine. */
-export async function naechstePost(sicht: string | null | undefined): Promise<Mappe | undefined> {
+/**
+ * Die nächste Post aus „Neue Post“ (#936) nach dieser: die folgende in der Reihe, ohne den Server zu fragen (#2348). Ist
+ * die Reihe nicht bekannt oder zu Ende, die erste, die die Ansicht zeigt; ohne Ansicht oder Post keine. `neueMappe`: Aus
+ * dieser Post wurde eine neue Mappe.
+ */
+export async function naechstePost(sicht: string | null | undefined, nach: string, neueMappe: boolean): Promise<string | undefined> {
   if (!sicht) return undefined;
+  const bekannt = erledigtWeiter(sicht, nach, neueMappe);
+  if (bekannt) return bekannt;
   try {
-    return (await mappenApi.seite(sicht, 0, 1)).mappen.find((m) => !m.verborgen);
+    return (await mappenApi.seite(sicht, 0, 2)).mappen.find((m) => !m.verborgen && m.id !== nach)?.id;
   } catch {
     return undefined;
   }

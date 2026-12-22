@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { auswahlText, istVersendet, POST_STAND, type Mappentyp } from '../../../shared/src/model';
 import { mappenApi, type MappeDetails } from '../api/mappen';
 import { Dreiteilung } from '../bereiche';
@@ -7,6 +7,7 @@ import { geheZu } from '../ort';
 import { t } from '../sprache';
 import { textKommt, type Laden } from './uebernehmen/hilfen';
 import { Uebernehmen } from './uebernehmen/Uebernehmen';
+import { vorausMappe } from './uebernehmen/vorausladen';
 
 /**
  * Seite „Dokument übernehmen“ (#934): eine Seite für neue Post aus allen Eingängen und für „Aus Dokument ausfüllen“ an
@@ -26,14 +27,17 @@ import { Uebernehmen } from './uebernehmen/Uebernehmen';
 
 export function UebernehmenSeite({ id, sicht, links, suche }: { id: string; sicht: string; links: ReactNode; suche: URLSearchParams }) {
   const d = useDaten();
-  const [details, setDetails] = useState<Laden<MappeDetails>>(null);
+  const [geladen, setGeladen] = useState<{ id: string; details: Laden<MappeDetails> } | null>(null);
+  // Im Voraus geladen (#2348): Der Brief steht sofort da; was sich seitdem geändert hat, kommt mit `laden` nach.
+  const voraus = useMemo(() => vorausMappe(id) ?? null, [id]);
+  const details = geladen?.id === id ? geladen.details : voraus;
   const laden = useCallback(async () => {
-    try {
-      setDetails(await mappenApi.mappe(id));
-    } catch {
-      setDetails('fehlt');
-    }
-  }, [id]);
+    const neu = await mappenApi.mappe(id).catch(() => 'fehlt' as const);
+    setGeladen((alt) => {
+      const bisher = alt?.id === id ? alt.details : voraus;
+      return { id, details: JSON.stringify(bisher) === JSON.stringify(neu) ? bisher : neu };
+    });
+  }, [id, voraus]);
   useEffect(() => {
     void laden();
   }, [laden]);

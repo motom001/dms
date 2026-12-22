@@ -45,6 +45,8 @@ export async function baueDienst(bisher: Bisher) {
   void merkeVersion(nachweisEinstellungen, eigeneVersion()).catch((e) =>
     log.warn('Version für die Nachweise nicht gemerkt', { fehler: (e as Error).message }),
   );
+  // Eine neue Version erkennt vielleicht anders (#2348): Vorberechnetes gilt nur für die Version, die es gerechnet hat.
+  dienst.erkennung.vorberechnung.fassung = eigeneVersion();
   // Fehlende Dokumentdatei (#877): einmal je Datei mit Mappe ins Protokoll und als Hinweis in die Werkbank-Übersicht.
   beiFehlenderDatei((f) => {
     void dienst.dateienFehlen

@@ -12,6 +12,9 @@ export function speicherMappenLesen(sp: SpeicherKontext) {
     async zaehleMappen(typId) {
       return [...mappen.values()].filter((m) => m.typId === typId).length;
     },
+    async mappenGeaendertSeit(typIds, seit) {
+      return [...mappen.values()].some((m) => typIds.includes(m.typId) && m.geaendert > seit);
+    },
     async mappenKurz() {
       return [...mappen.values()].map((m) => ({ id: m.id, typId: m.typId, titel: m.titel ?? '' }));
     },

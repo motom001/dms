@@ -2,6 +2,7 @@ import { istLeer, type Mappentyp, type Wert } from '../../../../shared/src/model
 import type { Sicherheit } from '../../../../shared/src/erkennung';
 import type { Weg } from '../../../../shared/src/klassifizierung';
 import { ersteId } from '../../../../shared/src/folgtaus';
+import type { MappeDetails } from '../../api/mappen';
 import type { TypVorschlaege } from '../../api/werkbank';
 import { ausRoh, standardRoh, zuRoh, type Roh, type RohWerte } from '../../werte';
 
@@ -107,6 +108,7 @@ export interface ZuordnenNachher {
   dokumente: string[];
   kopieren: boolean;
   vorschlag: Record<string, Wert>;
+  /** Die geladene Post (#2348), wo sie schon da ist – sonst holt das Formular sie. */ details?: MappeDetails;
   aufloesen?: boolean;
   /** Original-E-Mail (#999): false = bleibt in der Post. */ originalEmail?: false;
   /** Was „Wohin gehört das?“ vorgeschlagen hat (#1681) – fehlt, wenn es nichts geliefert hat. */

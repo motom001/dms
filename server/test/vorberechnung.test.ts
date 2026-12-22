@@ -115,10 +115,87 @@ describe('Erkennung vorberechnen (#1567)', () => {
     assert.ok(await x.d.erkennung.vorberechnung.klass(eingabe, x.A));
   });
 
+  it('Felder wie die Oberfläche sie fragt (mit `positionen`) kommen aus der Vorberechnung, ohne neu zu rechnen (#2348)', async () => {
+    const x = await aufbau();
+    const v = await x.vorberechnet();
+    const felder = await x.d.erkennung.vorberechnung.felder(x.rechnung.id, { dokumente: [x.dok.id], positionen: true }, x.A);
+    assert.deepEqual(felder, v!.je[x.rechnung.id].vorschlaege);
+  });
+
+  it('neue Mappe des Typs seit der Rechnung: Felder und Abgleich mit dem Stand von jetzt, die Dublette fällt auf (#2348)', async () => {
+    const x = await aufbau();
+    const eingabe = { dokumente: [x.dok.id], typ: x.rechnung.id };
+    assert.ok(await x.d.erkennung.vorberechnung.abgleich(eingabe, x.A));
+    await new Promise((ok) => setTimeout(ok, 5));
+    await x.d.mappen.legeMappeAn({ typId: x.rechnung.id, werte: { nr: 'RE-2026-0815' } }, x.lena.id);
+    assert.equal(await x.d.erkennung.vorberechnung.abgleich(eingabe, x.A), null, 'live rechnen');
+    assert.equal((await x.d.erkennung.abgleichDokumente(eingabe, x.A)).doppelt.length, 1);
+    assert.ok(await x.d.erkennung.vorberechnung.klass(eingabe, x.A), '„Wohin gehört das?“ bleibt gültig');
+    const felder = await x.d.erkennung.vorberechnung.felder(x.rechnung.id, { dokumente: [x.dok.id] }, x.A);
+    assert.equal(felder?.vorschlaege.nr?.wert, 'RE-2026-0815');
+  });
+
+  it('hat eine KI die Felder gelesen, bleiben ihre Werte auch mit neuen Mappen, ohne sie noch einmal zu fragen (#2348)', async () => {
+    const x = await aufbau();
+    const ergebnis = (await x.d.kern.repo.erkennungLies(x.post.id))!.ergebnis as { vorberechnet: Vorberechnet };
+    const je = ergebnis.vorberechnet.je[x.rechnung.id].vorschlaege!;
+    je.engine = { art: 'paket', id: 'ki', name: 'KI' };
+    je.vorschlaege.nr = { wert: 'VON-DER-KI', sicherheit: 'hoch', fundstelle: 'x' };
+    await x.d.kern.repo.erkennungSchreibe(x.post.id, ergebnis, null);
+    await new Promise((ok) => setTimeout(ok, 5));
+    await x.d.mappen.legeMappeAn({ typId: x.rechnung.id, werte: { nr: 'RE-1' } }, x.lena.id);
+    const r = await x.d.erkennung.vorberechnung.felder(x.rechnung.id, { dokumente: [x.dok.id] }, x.A);
+    assert.equal(r?.vorschlaege.nr?.wert, 'VON-DER-KI');
+    assert.equal(r?.engine?.art, 'paket');
+  });
+
+  it('auffrischen (#2348): Veraltetes rechnet Ablago nach, wenn der Stand zur Ruhe kam – nur einmal, ohne etwas abzulegen', async () => {
+    const x = await aufbau();
+    const v = x.d.erkennung.vorberechnung;
+    const eingabe = { dokumente: [x.dok.id] };
+    let danach = 0;
+    v.danach = async () => void danach++;
+    const lauf = () => v.frischeAuf(() => x.d.erkennung.nachzubearbeiten(), { pause: async () => {} });
+    assert.equal(await lauf(), 0, 'erster Lauf merkt sich nur den Stand');
+    assert.equal(await lauf(), 0, 'nichts veraltet');
+    v.fassung = '99.0.0';
+    assert.equal(await v.klass(eingabe, x.A), null, 'andere Version: veraltet');
+    assert.equal(await lauf(), 0, 'Stand eben geändert: abwarten');
+    assert.equal(await lauf(), 1);
+    assert.ok(await v.klass(eingabe, x.A));
+    assert.equal(await lauf(), 0);
+    assert.equal(danach, 0);
+  });
+
+  it('auffrischen fragt keinen KI-Dienst; der Brief wird gerechnet, wenn er an die Reihe kommt (#2348)', async () => {
+    const x = await aufbau();
+    const v = x.d.erkennung.vorberechnung;
+    const k = x.d.erkennung.klassifizierung;
+    k.kiKlassifiziert = async () => true;
+    const echt = k.klassifiziere.bind(k);
+    let mitKi = 0;
+    k.klassifiziere = async (e, z, o) => {
+      if (!o?.ohneNetz) mitKi++;
+      const r = await echt(e, z, o);
+      return { ...r, typen: r.typen.map((t) => ({ ...t, sicherheit: 0.3 })) };
+    };
+    v.fassung = '99.0.0';
+    const lauf = () => v.frischeAuf(() => x.d.erkennung.nachzubearbeiten(), { pause: async () => {} });
+    await lauf();
+    assert.equal(await lauf(), 0);
+    assert.equal(mitKi, 0);
+    assert.equal(await v.bereiteVor(x.post.id, x.A), true);
+    assert.equal(mitKi, 1);
+    assert.equal((await x.vorberechnet())?.ki, 'gefragt');
+    await v.bereiteVor(x.post.id, x.A);
+    assert.equal(mitKi, 1, 'liegt schon bereit');
+  });
+
   it('„Nichts von sich aus“: nichts im Hintergrund, nur auf ausdrücklichen Wunsch', async () => {
     const x = await aufbau({ pakete: 'lokal', selbst: 'nichts' });
     assert.equal(await x.vorberechnet(), undefined);
     assert.equal(await x.d.erkennung.vorberechnung.rechne(x.post.id), false);
+    assert.equal(await x.d.erkennung.vorberechnung.bereiteVor(x.post.id, x.A), false);
     // Wie „Neu erkennen“ (POST /api/mappen/:id/erkennung): erst die Erkennung der Post, dann die Vorberechnung.
     await x.d.erkennung.fuerPost(x.post.id);
     assert.equal(await x.d.erkennung.vorberechnung.rechne(x.post.id, { auchWennAus: true }), true);

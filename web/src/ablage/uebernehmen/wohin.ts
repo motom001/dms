@@ -7,6 +7,7 @@ import { mappenApi, type Bezuege, type MappeDetails } from '../../api/mappen';
 import { useDaten } from '../../daten';
 import type { MappenVorschlag, Ziel } from '../WohinGehoert';
 import { DOKS_MAX } from './hilfen';
+import { ausVorrat, bereiteVor, folgender, gemerkteReihe, merkeReihe, schluessel } from './vorausladen';
 
 /** „Wohin gehört das?“ (#1217): Neue Mappe · Vorhandene Mappe · Nur erledigen – mit der gewählten vorhandenen Mappe. */
 export function useWohin(details: MappeDetails, post: boolean, erkennKey: string) {
@@ -64,7 +65,7 @@ function useMappenVorschlaege(erkennKey: string, ziele: Mappentyp[], postId: str
     let aktuell = true;
     setListe(null);
     const erlaubt = new Set(zieleKey.split(','));
-    mappenApi.abgleich({ dokumente: erkennKey.split(',') }).then(
+    ausVorrat(schluessel.abgleich('', erkennKey), () => mappenApi.abgleich({ dokumente: erkennKey.split(',') })).then(
       (r) => {
         if (!aktuell) return;
         const eigene = new Set(r.eigene ?? []);
@@ -156,12 +157,19 @@ export function useReihe(post: boolean, postId: string) {
   const np = d.zaehler.neuePost;
   // Neue Post kommt herein (#1668): mit der Zahl links ändert sich auch „Post 1 von n“.
   const zahl = np ? d.zaehler.sichten?.[np] : undefined;
-  const [reihe, setReihe] = useState<string[] | null>(null);
+  // Beim Weiterklicken gleich die bekannte Reihe (#2348), bis sie neu geladen ist.
+  const [reihe, setReihe] = useState<string[] | null>(() => gemerkteReihe(np));
   useEffect(() => {
     if (!post || !np) return;
     let aktuell = true;
     mappenApi.seite(np, 0, 200).then(
-      (s) => aktuell && setReihe(s.mappen.filter((x) => !x.verborgen).map((x) => x.id)),
+      (s) => {
+        if (!aktuell) return;
+        const ids = s.mappen.filter((x) => !x.verborgen).map((x) => x.id);
+        merkeReihe(np, ids);
+        // Dieselbe Reihe: nichts neu aufbauen.
+        setReihe((alt) => (alt?.join() === ids.join() ? alt : ids));
+      },
       () => {},
     );
     return () => {
@@ -169,4 +177,18 @@ export function useReihe(post: boolean, postId: string) {
     };
   }, [post, np, d.stand, zahl]);
   return { reihe, np, pos: reihe ? reihe.indexOf(postId) : -1 };
+}
+
+/** Der offene Brief geht vor: Kommt seine Erkennung nicht, beginnt das Vorausladen nach dieser Zeit trotzdem. */
+const SPAETESTENS_MS = 2_000;
+
+/** Sobald der offene Brief fertig ist (`fertig`): den nächsten laden und den übernächsten vorrechnen lassen (#2348). */
+export function useVorausladen(ids: string[] | null, id: string, fertig: boolean, typen: Mappentyp[]) {
+  const naechster = ids ? folgender(ids, id) : undefined;
+  const danach = ids && naechster ? folgender(ids, naechster) : undefined;
+  useEffect(() => {
+    if (!naechster) return;
+    const uhr = setTimeout(() => void bereiteVor(naechster, danach === id ? undefined : danach, typen), fertig ? 0 : SPAETESTENS_MS);
+    return () => clearTimeout(uhr);
+  }, [naechster, danach, id, fertig, typen]);
 }

@@ -79,6 +79,30 @@ function starteNachsehenAufraeumen(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiede
 }
 
 /**
+ * Vorberechnete Erkennung auffrischen (#2348): Nach einer geänderten Einstellung, einem Paket oder einem Update gilt sie
+ * nicht mehr. Wartende Post rechnet Ablago dann Brief für Brief neu, mit Pausen und ohne KI-Dienst. Nur im Leiter.
+ */
+function starteAuffrischen(b: Pick<Bisher, 'dienst' | 'wartung' | 'wiederherstellung' | 'nurEiner' | 'log'>) {
+  const { dienst, wartung, wiederherstellung, nurEiner, log } = b;
+  const ruht = () => wartung.aktiv || wiederherstellung.laeuft();
+  const { erkennung } = dienst;
+  // Dauert ein Stapel länger als der Takt, wartet der nächste Lauf nicht dahinter, sondern fällt aus.
+  let laeuft = false;
+  wiederkehrend('erkennung-auffrischen', 60_000, () => {
+    if (ruht() || laeuft) return;
+    laeuft = true;
+    void nurEiner('erkennung-auffrischen', async () => {
+      const n = await erkennung.vorberechnung.frischeAuf(() => erkennung.nachzubearbeiten(), { abbrechen: ruht });
+      if (n) log.info('Vorberechnete Erkennung aufgefrischt', { post: n });
+    })
+      .catch((e) => log.warn('Vorberechnete Erkennung nicht aufgefrischt', { fehler: (e as Error).message }))
+      .finally(() => {
+        laeuft = false;
+      });
+  });
+}
+
+/**
  * Debug-Modus (#1528): in jedem Prozess mit der Datenbank abgleichen – gleich und dann jede Minute. Bis hierher galt
  * die Stufe aus ABLAGO_LOG_LEVEL, damit Fehler beim Start vollständig im Protokoll stehen.
  */
@@ -195,6 +219,7 @@ export async function starteHintergrund(bisher: Bisher) {
       ).catch((e) => log.warn('PDFs mit nicht eingebetteten Schriften nicht neu erzeugt', { fehler: (e as Error).message }));
     });
     starteNachsehenAufraeumen({ dienst, wartung, wiederherstellung, nurEiner, log });
+    starteAuffrischen({ dienst, wartung, wiederherstellung, nurEiner, log });
     // Abgelaufenes aus dem Kurzzustand (#744) wegräumen – Fehlversuche, Tickets, Merker.
     wiederkehrend(
       'kurzzustand',

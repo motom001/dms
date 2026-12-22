@@ -229,7 +229,8 @@ Legst du aus einer Post eine Mappe an – oder legst du sie in eine **vorhandene
 - Die **Dokumente** liegen im Dokumentenregister der Mappe.
 - Die **ganze Historie der Post** steht in der [Historie](zusammenarbeit.md#historie) der Mappe – Eingang, Herkunft (Postfach, Eingangsordner, Ablegen …), Änderungen, Notizen und Aufgaben, jeweils mit dem Zeichen *aus der Post*. Dazu kommt der Eintrag „Aus Post „…“ angelegt“ bzw. bei einer vorhandenen Mappe „Post „…“ übernommen“. Notizen, Aufgaben und Erinnerungen der Post gehören jetzt der Mappe; die Aufgabe *Post für dich* ist erledigt.
 - Die Post selbst kommt in den [Papierkorb](ablage.md#papierkorb). Dort steht „Aufgelöst in *Rechnung* „…““ mit Link zur Mappe. **Wiederherstellen** gibt es für sie nicht – war die Mappe dabei neu, löschst du sie, um es rückgängig zu machen. Ist der Papierkorb ausgeschaltet, ist die leere Post gleich gelöscht.
-- Die Seite zeigt danach die **nächste Post** aus *Neue Post*, oben mit einem Link zur Mappe; die Zahl bei *Neue Post* ist um eins kleiner. Ist keine Post mehr da, öffnet sich die Mappe.
+- Die Seite zeigt danach die **nächste Post** in der Reihe von *Neue Post*, oben mit einem Link zur Mappe; die Zahl bei *Neue Post* ist um eins kleiner. Nach der letzten geht es vorn weiter. Ist keine Post mehr da, öffnet sich die Mappe.
+- Du musst nicht warten: Während du eine Post prüfst, lädt Ablago die folgende schon im Voraus, mit Seitenbild, Vorschlag und erkannten Feldern. Hast du unter *Was Ablago darf* **Nichts von sich aus** gewählt, erkennt es sie erst beim Öffnen.
 
 ??? info "Wann die Post stehen bleibt"
     Geht über die Schnittstelle (API) nur ein Teil der Dokumente mit, kommen die übrigen als **neue Post** nach *Neue Post* – Betreff mit „(abgetrennt)“, Datum, *Von* und *An* wie bisher, mit Verweis auf die Herkunft in ihrer Historie.

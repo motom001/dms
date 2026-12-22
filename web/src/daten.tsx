@@ -149,7 +149,8 @@ export function DatenProvider({ children }: { children: ReactNode }) {
         kontoApi.personen(),
         werkbankApi.sichtDefinitionen(),
       ]);
-      setTypen(eintrag);
+      // Unveränderte Mappentypen behalten ihr Objekt (#2348): Sonst erkennt die offene Post nach jedem Neuladen alles neu.
+      setTypen((alt) => (gleich(alt, eintrag) ? alt : eintrag));
       setZaehler((z) => ({ ...z, ...r }));
       setPersonen(p);
       setSichten(s);

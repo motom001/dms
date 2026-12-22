@@ -10,6 +10,7 @@ import { mappenApi } from '../../api/mappen';
 import { geheZu, Link, loeseWache } from '../../ort';
 import { hinweis, rueckfrage } from '../../rueckfrage';
 import { titelOder } from '../../seiten';
+import { vergissSichtbarkeit } from '../../sichtbarkeit';
 import { t, tn } from '../../sprache';
 import { ausRoh, werteAusRoh, zuRoh, type Roh, type RohWerte } from '../../werte';
 import { beimAnlegenVerborgen } from '../anzeige';
@@ -183,21 +184,28 @@ async function abschluss(z: Kern, gespeichert: Gespeichert, teilweise: boolean, 
     geheZu(`/ablage/${z.p.sicht}${z.p.anhang ?? ''}`);
     return;
   }
-  await z.d.neuLaden();
-  await z.p.neuLaden?.();
-  z.setSendet(false);
-  // Aufgelöst (#936): weiter mit der nächsten Post aus „Neue Post“; oben steht, was angelegt wurde.
-  const naechste = post.aufgeloest ? await naechstePost(z.d.zaehler.neuePost) : undefined;
-  if (naechste && z.d.zaehler.neuePost) {
+  // Aufgelöst (#936): weiter mit der nächsten Post aus „Neue Post“; oben steht, was angelegt wurde. Sofort (#2348): Zahlen
+  // und Ansichten kommen nach.
+  const np = post.aufgeloest ? z.d.zaehler.neuePost : undefined;
+  const naechste = np && (await naechstePost(np, z.p.zuordnen!.post, true));
+  if (naechste) {
+    z.setSendet(false);
+    vergissSichtbarkeit();
+    z.d.auffrischen();
     merkeAufloesung({
-      fuer: naechste.id,
+      fuer: naechste,
       id: gespeichert!.id,
       typId: typ.id,
       titel: gespeichert!.titel ?? '',
       leerseiten: post.leerseiten,
     });
-    geheZu(`/ablage/${z.d.zaehler.neuePost}/${naechste.id}/uebernehmen`);
-  } else if (!mappe) geheZu(`/ablage/${z.p.sicht}/${gespeichert!.id}`);
+    geheZu(`/ablage/${np}/${naechste}/uebernehmen`);
+    return;
+  }
+  await z.d.neuLaden();
+  await z.p.neuLaden?.();
+  z.setSendet(false);
+  if (!mappe) geheZu(`/ablage/${z.p.sicht}/${gespeichert!.id}`);
   else
     z.setMeldung(
       gespeichert?.hinweis ?? (teilweise ? t('ablage.mappeformular.teilweise-gespeichert') : t('ablage.mappeformular.gespeichert-2')),
