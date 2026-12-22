@@ -17,7 +17,7 @@ Videodateien.
 | `filme.mjs` | Was im Browser passiert, je Video eine Funktion |
 | `hilfe.mjs` | Browser mit Aufnahme (1920 × 1080), Mauszeiger, Schrittbalken, langsames Scrollen |
 | `aufnehmen.mjs` | Nimmt alle Videos nacheinander auf; jedes baut auf dem vorigen auf |
-| `nachbearbeiten.py` | Kürzt Wartezeiten, macht MP4, Vorschaubild und eine bewegte GIF-Vorschau (für die README des Repos), rechnet die Zeiten der Schritte um |
+| `nachbearbeiten.py` | Kürzt Wartezeiten, macht MP4, Vorschaubild und eine bewegte GIF-Vorschau (für die README des Repos), rechnet die Zeiten der Schritte um, schneidet die Loops für die Startseite |
 | `seite/` | Übersichtsseite: `bau.py` baut sie aus `videos.json` und den Zeiten |
 | `seite/rahmen/` | Gemeinsamer Kopf und Fuß aller Ablago-Seiten, geschrieben von motom001/dms-website (`werkzeuge/rahmen.py --bereich videos`); bitte nur dort ändern |
 
@@ -52,6 +52,15 @@ vorher sichern und zurückspielen).
 Die Adresse eines Videos steht fest, bevor es aufgenommen ist: `https://cdn.ablago.app/#<id>` (englisch `/en/#<id>`).
 So kann das Handbuch oder eine Release-Notiz gleich darauf verweisen. Die bewegte Vorschau liegt unter
 `https://cdn.ablago.app/videos/<id>.gif`; die README des Repos zeigt die von `neue-post-ablegen`.
+
+## Loops für die Startseite
+
+[ablago.app](https://ablago.app) zeigt neben den Bildschirmfotos kurze, stumme Loops (#1914). Sie werden nicht eigens
+aufgenommen, sondern aus den fertigen Videos geschnitten: Steht bei einem Video in `videos.json` ein `loop`, etwa
+`"loop": [3, 5]`, werden diese Schritte zu einem Ausschnitt ohne Schrittbalken, höchstens 8 Sekunden lang (längere
+laufen schneller) und höchstens 1 MB groß. Er liegt unter `https://cdn.ablago.app/loops/<id>.webm`, das Standbild
+daneben als `<id>.jpg`, englisch unter `/en/loops/`. Englische Loops gibt es nur für Videos, die auch auf Englisch
+aufgenommen werden (`ENGLISCH` in `aufnehmen.mjs`). Wer die Schritte eines solchen Videos ändert, prüft auch `loop`.
 
 ## Lizenz
 

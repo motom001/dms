@@ -826,7 +826,12 @@ export const filme = {
     await h.zeige(h.breite * 0.3, h.hoehe * 0.35);
     await pause(1200);
     await h.zeige(h.breite * 0.3, h.hoehe * 0.6);
-    await pause(2500);
+    await pause(1500);
+    // Dasselbe als Monat und zurück; daraus schneidet nachbearbeiten.py den Loop für die Startseite (#1914).
+    await klick(s.getByRole('radio', { name: 'Monat', exact: true }));
+    await pause(3000);
+    await klick(s.getByRole('radio', { name: 'Liste', exact: true }));
+    await pause(1500);
     /** Eintrag öffnen und erledigen. */
     const erledigen = async (titel) => {
       await klick(liste(s).getByText(titel).first());
