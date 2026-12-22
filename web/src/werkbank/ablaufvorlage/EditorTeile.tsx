@@ -35,7 +35,7 @@ export function TypenWahl({ typen, gewaehlt, setze }: { typen: Mappentyp[]; gewa
   const q = eingabe.trim().toLowerCase();
   const name = (id: string) => typen.find((x) => x.id === id)?.name ?? id;
   return (
-    <Feld beschriftung={t('automatisierung.vorlage.ui.typen')} id="vorlage-typen">
+    <Feld beschriftung={t('automatisierung.vorlage.ui.typen')} beschriftungVerbergen id="vorlage-typen">
       {(v) => (
         <Mehrfachauswahl
           id={v.id}
@@ -92,7 +92,7 @@ export function WannEditor({ wann, setze }: { wann: AblaufWann; setze: (w: Ablau
     }
   };
   return (
-    <FeldGruppe beschriftung={t('automatisierung.vorlage.ui.wann')}>
+    <FeldGruppe beschriftung={t('automatisierung.vorlage.ui.wann')} beschriftungVerbergen>
       <div className="wann-reihe">
         <Umschalter
           beschriftung={t('automatisierung.vorlage.ui.wann')}

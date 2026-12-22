@@ -54,6 +54,7 @@ Die Bibliotheken der Oberfläche bündelt Vite beim Bauen in eine Datei; im Imag
 
 | Paket | Wozu | Lizenz | Bringt mit |
 | --- | --- | --- | ---: |
+| `@basis-app/rules` | Gemeinsame Regeln der App-Familie aus basis-app: Karten eines Ablaufs einfügen, verschieben und duplizieren, Sätze in Text und Werte zerlegen (#2310). | Apache-2.0 | 0 |
 | `@basis-app/ui` | Gemeinsame Bausteine der App-Familie aus basis-app, zuerst das große Fenster für Abläufe mit Schritten. | Apache-2.0 | 0 |
 | `libphonenumber-js` | Telefonnummern lesen und einheitlich zeigen: Länge der Ortsvorwahlen je Land (nur die kleinen Daten „min“, #1609). | MIT | 0 |
 | `qrcode` | QR-Codes, z. B. für die Zwei-Faktor-Anmeldung und das Notfallblatt. | MIT | 28 |
@@ -126,7 +127,7 @@ Diese Pakete braucht nur, wer Ablago baut oder prüft (`devDependencies` und das
 
 <!-- mitgebracht:anfang -->
 
-Zusammen 231 Pakete, die nur für Entwicklung und Test installiert werden.
+Zusammen 232 Pakete, die nur für Entwicklung und Test installiert werden.
 
 <!-- mitgebracht:ende -->
 

@@ -222,9 +222,8 @@ rauchtest(
     await bearbeitung.getByRole('listbox', { name: 'Rollen' }).waitFor();
     // An der Dann-Karte: dasselbe Feld, ohne Wahl an alle.
     await s.goto(BASIS + `/werkbank/automatisierungen/${auto.id}`);
-    // Editor mit Bereichen (#1000): alles aufklappen, dann die Karte öffnen.
-    await bearbeitung.locator('[data-sprungleiste]').getByRole('button', { name: 'Alle aufklappen' }).click();
-    await bearbeitung.getByRole('button', { name: 'Favoriten-Änderungen melden', exact: true }).click();
+    // Seit #2310 am Wert im Satz der Karte.
+    await bearbeitung.getByRole('group', { name: 'Dann', exact: true }).getByRole('button', { name: 'alle', exact: true }).click();
     const feld = bearbeitung.getByRole('combobox', { name: 'Nur an Mitglieder dieser Rollen' });
     await feld.waitFor();
     await bearbeitung.getByText(/^Keine Rolle gewählt: an alle\./).waitFor();

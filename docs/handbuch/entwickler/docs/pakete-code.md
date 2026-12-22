@@ -291,7 +291,7 @@ code:
 
 ### Eigene Karten für Automatisierungen (`code.karten`) { #eigene-karten }
 
-Seit 0.287.0 (#680). Ein Paket mit Code kann eigene **Dann-Karten** anbieten. Sie stehen im Kartenvorrat der Automatisierungen als „*Paket*: *Name*“ – mit Hilfe und Feldern, die der Admin ausfüllt:
+Seit 0.287.0 (#680). Ein Paket mit Code kann eigene **Dann-Karten** anbieten. Sie stehen im Katalog der Automatisierungen als „*Paket*: *Name*“ – mit Hilfe und Feldern, die der Admin ausfüllt:
 
 ```yaml
 code:

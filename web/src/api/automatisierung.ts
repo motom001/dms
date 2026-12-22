@@ -116,6 +116,7 @@ export const automatisierungApi = {
       'GET',
       `/api/werkbank/automatisierungen/${id}/testmappen?suche=${encodeURIComponent(suche)}`,
     ),
-  automatisierungWiedergeben: (id: string, mappeId: string, trocken: boolean) =>
-    anfrage<Lauf>('POST', `/api/werkbank/automatisierungen/${id}/wiedergeben`, { mappeId, trocken }),
+  /** Testen (#2310): `ab` beginnt bei einer Karte, `entwurf` nimmt den ungespeicherten Stand (dann immer Probelauf). */
+  automatisierungWiedergeben: (id: string, x: { mappeId: string; trocken: boolean; ab?: string; entwurf?: AutomatisierungDaten }) =>
+    anfrage<Lauf>('POST', `/api/werkbank/automatisierungen/${id}/wiedergeben`, x),
 };

@@ -59,7 +59,7 @@ a.marke:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
 .auswahlliste { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow: auto; border: 1px solid var(--linie); border-radius: 6px; padding: 8px; }
 .refbox { display: flex; flex-direction: column; gap: 6px; }
 .zeile { display: flex; gap: 14px; flex-wrap: wrap; }
-.speicherleiste { position: sticky; bottom: 0; z-index: var(--ebene-leiste); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r); }
+.speicherleiste { position: sticky; bottom: 0; z-index: calc(var(--ebene-leiste) + 2); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r); }
 /* Knopfgruppe steht rechts; in einer schmalen Mappen-Spalte füllt sie eine eigene Zeile (#32). */
 .speicherleiste .knoepfe { margin-left: auto; }
 .spalte.mappe { container: mappe / inline-size; }

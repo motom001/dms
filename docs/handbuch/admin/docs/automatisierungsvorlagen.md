@@ -18,15 +18,15 @@ Du findest sie unter **Werkbank → Ablage aufbauen → Automatisierungsvorlagen
 
 ## Liste und Editor
 
-In der Mitte stehen alle Vorlagen mit **an/aus**, Herkunft als Chip (**Ablago** oder der Name des Pakets; eigene ohne Chip), Kurzform („Am gewählten Datum → Aufgabe an die gewählte Person“) und der Zahl der **offenen Abläufe**. Rechts stellst du ein:
+In der Mitte stehen alle Vorlagen mit **an/aus**, Herkunft als Chip (**Ablago** oder der Name des Pakets; eigene ohne Chip), Kurzform („Am gewählten Datum → Aufgabe an die gewählte Person“) und der Zahl der **offenen Abläufe**. Rechts steht die Vorlage wie eine [Automatisierung](automatisierungen.md) als **Sätze aus Karten**: Unter **Wenn** „Jemand wendet die Vorlage an einer Mappe vom Typ *Vertrag* an. Sie läuft *in 14 Tagen (änderbar)* und fragt nach: *Datum, Text*.“, unter **Dann** je Karte ein Satz. Ein Klick auf einen hervorgehobenen Wert öffnet seine Auswahl; verschieben, duplizieren und löschen stehen im Menü **…** der Karte. Einstellen kannst du:
 
 | Feld | Bedeutung |
 |---|---|
-| **Name**, **Reihenfolge**, **Beschreibung** | so steht sie im Menü „Mappe“; kleinere Zahl weiter oben (1–99) |
+| **Name** (oben), **Reihenfolge** und **Beschreibung** (unter **Weitere Angaben**) | so steht sie im Menü „Mappe“; kleinere Zahl weiter oben (1–99) |
 | **Im Menü „Mappe“ bei** | Mappentypen, an denen sie angeboten wird – gewählt wie in einem Verweisfeld: tippen, Treffer anklicken, mit **Entfernen** wieder heraus. Keiner gewählt: bei allen |
 | **Wann** | **Sofort**, **Am gewählten Datum** oder **In** – Anzahl und Einheit (Tage, Wochen, Monate) stehen immer direkt dahinter. Solange „In“ nicht gewählt ist, sind sie blass; ein Klick hinein wählt „In“ |
 | **Fragt beim Anwenden** | **Empfänger**, **Datum** und **Text** – genau das steht im kleinen Dialog an der Mappe. **Datum** ist bei „Am gewählten Datum“ immer an, bei „Sofort“ aus und bei „In“ frei wählbar (siehe [Datum vorschlagen](#datum-vorschlagen)); warum, steht unter den Haken |
-| **Dann** | eine oder mehrere Karten **Aufgabe / Benachrichtigung**: an die gewählte Person, wer die Vorlage anwendet, wer die Mappe angelegt hat oder die Person in einem Feld der Mappe (nur mit festen Mappentypen) |
+| **Dann** | eine oder mehrere Karten **Aufgabe** oder **Benachrichtigung** aus **Karte hinzufügen**: an die gewählte Person, wer die Vorlage anwendet, wer die Mappe angelegt hat oder die Person in einem Feld der Mappe (nur mit festen Mappentypen) |
 
 ### Datum vorschlagen: „Erinnere mich in 14 Tagen“ { #datum-vorschlagen }
 
@@ -53,7 +53,7 @@ Der **Schalter** oben im Editor (aus) nimmt die Vorlage aus dem Menü „Mappe�
 
 Darunter:
 
-- **Ausprobieren:** wähle eine Mappe und klicke auf **Ausprobieren**. Zur Wahl stehen Mappen aller Typen, für die die Vorlage gilt – ohne gewählte Mappentypen alle eigenen Typen, die aus Paketen und Post. Es öffnet sich **derselbe kleine Dialog wie an der Mappe** – mit genau den Fragen der Vorlage, gleicher Vorbelegung (z. B. das vorgeschlagene Datum), gleicher Beschriftung und Reihenfolge –, oben gekennzeichnet mit **„Probe – es wird nichts angelegt.“** Nach dem Bestätigen zeigt Ablago, was die Empfänger sähen: je Empfänger die Aufgabe (fällig wann) bzw. die Benachrichtigung mit Mappe und Text, und wer die Mappe nicht oder nicht ganz sehen dürfte; unter **Zusammenfassung** dieselben Zeilen kurz. Ablago probiert mit deinen Rechten als Person. Danach **Nochmal** oder **Vorlage anpassen**. Es entsteht nichts.
+- **Ausprobieren** (**Testen** in der Leiste unten springt hierher): wähle eine Mappe und klicke auf **Ausprobieren**. Zur Wahl stehen Mappen aller Typen, für die die Vorlage gilt – ohne gewählte Mappentypen alle eigenen Typen, die aus Paketen und Post. Es öffnet sich **derselbe kleine Dialog wie an der Mappe** – mit genau den Fragen der Vorlage, gleicher Vorbelegung (z. B. das vorgeschlagene Datum), gleicher Beschriftung und Reihenfolge –, oben gekennzeichnet mit **„Probe – es wird nichts angelegt.“** Nach dem Bestätigen zeigt Ablago, was die Empfänger sähen: je Empfänger die Aufgabe (fällig wann) bzw. die Benachrichtigung mit Mappe und Text, und wer die Mappe nicht oder nicht ganz sehen dürfte; unter **Zusammenfassung** dieselben Zeilen kurz. Ablago probiert mit deinen Rechten als Person. Danach **Nochmal** oder **Vorlage anpassen**. Es entsteht nichts.
 
   ![Ausprobieren: „Erinnere mich in 14 Tagen“ am Stromvertrag – die Aufgabe, wie der Empfänger sie sähe, fällig in 14 Tagen](bilder/werkbank-automatisierungsvorlage-probe.png)
 

@@ -26,6 +26,19 @@ type AuswahlProps = Omit<PickerProps, 'texts' | 'locale' | 'groups' | 'onPick' |
   waehle: (eintrag: AuswahlEintrag) => void;
 };
 
+/** Ablagos Texte für das Auswahlfeld, auch für den Kartenkatalog (#2310). */
+export const auswahlTexte = (beschriftung: string, platzhalter?: string, nichts?: string) => ({
+  label: beschriftung,
+  search: platzhalter ?? t('oberflaeche.auswahl.suchen'),
+  suggestions: t('oberflaeche.auswahl.vorschlaege'),
+  nothing: nichts ?? t('oberflaeche.auswahl.nichts'),
+  create: t('oberflaeche.auswahl.anlegen'),
+  createNew: t('oberflaeche.auswahl.neu'),
+  count: t('oberflaeche.auswahl.anzahl'),
+  one: t('oberflaeche.auswahl.eins'),
+  loading: t('oberflaeche.auswahl.laedt'),
+});
+
 export function Auswahl({ beschriftung, platzhalter, nichts, gruppen, vorschlaege, waehle, ...rest }: AuswahlProps) {
   return (
     <Picker
@@ -34,17 +47,7 @@ export function Auswahl({ beschriftung, platzhalter, nichts, gruppen, vorschlaeg
       suggestions={vorschlaege}
       onPick={waehle}
       locale={gebietsschema()}
-      texts={{
-        label: beschriftung,
-        search: platzhalter ?? t('oberflaeche.auswahl.suchen'),
-        suggestions: t('oberflaeche.auswahl.vorschlaege'),
-        nothing: nichts ?? t('oberflaeche.auswahl.nichts'),
-        create: t('oberflaeche.auswahl.anlegen'),
-        createNew: t('oberflaeche.auswahl.neu'),
-        count: t('oberflaeche.auswahl.anzahl'),
-        one: t('oberflaeche.auswahl.eins'),
-        loading: t('oberflaeche.auswahl.laedt'),
-      }}
+      texts={auswahlTexte(beschriftung, platzhalter, nichts)}
     />
   );
 }

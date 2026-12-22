@@ -103,6 +103,7 @@ nav:
       - Versions: bausteine-fassungen.md
       - Menu: bausteine-menue.md
       - Selection checkbox: bausteine-wahlhaken.md
+      - Card flow: bausteine-kartenfluss.md
       - Multiple selection: bausteine-mehrfachauswahl.md
       - Placeholders: bausteine-platzhalter.md
       - Expander: bausteine-aufklapper.md

@@ -3,56 +3,72 @@
  */
 import { randomUUID } from 'node:crypto';
 import { AutomatisierungAusloesen } from './ausloesen';
-import { type Automatisierung, type Lauf, istBetrieb, istAufruf, istPaketWenn, kontextTyp } from '../../../../shared/src/automatisierung';
+import {
+  bereinigeAutomatisierung,
+  type Automatisierung,
+  type Lauf,
+  type WennKarte,
+  istBetrieb,
+  istAufruf,
+  istPaketWenn,
+  kontextTyp,
+} from '../../../../shared/src/automatisierung';
 import { t } from './gemeinsam';
 import { eigeneVersion } from '../../system/system';
 import { istUuid } from '../../repo';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { tageBis } from './hilfen';
 
+/** Der Stand, der getestet wird: gespeichert oder der Entwurf aus dem Editor (#2310). */
+const teststand = (a: Automatisierung, entwurf: unknown): Automatisierung => (entwurf ? { ...a, ...bereinigeAutomatisierung(entwurf) } : a);
+
 /** Testlauf und Wiederholen fehlgeschlagener Läufe. */
 export abstract class AutomatisierungWiederholen extends AutomatisierungAusloesen {
   /* ---------- Testlauf und Wiederholen ---------- */
 
-  /** Mit einer gewählten Mappe ausführen – trocken (zeigt nur, was passieren würde) oder echt. */
-  async wiedergeben(id: string, mappeId: unknown, trocken: boolean): Promise<Lauf> {
-    const a = await this.gibt(id);
+  /**
+   * Mit einer gewählten Mappe ausführen – trocken (zeigt nur, was passieren würde) oder echt. Aus dem Editor (#2310):
+   * `ab` beginnt bei einer Dann- oder Sonst-Karte, `entwurf` nimmt den noch nicht gespeicherten Stand – immer trocken.
+   */
+  async wiedergeben(id: string, mappeId: unknown, probe: boolean, o: { ab?: unknown; entwurf?: unknown } = {}): Promise<Lauf> {
+    const a = teststand(await this.gibt(id), o.entwurf);
+    const ab = o.ab ? String(o.ab) : undefined;
+    if (ab && ![...a.dann, ...a.sonst].some((k) => k.id === ab)) throw new Fachfehler(422, t('automatisierung.test.karte'));
     await this.pruefe(a);
-    // Werkbank-Karten (#677): ohne Mappe – mit einer Beispielmeldung (der Probelauf ruft nichts ab).
-    if (istBetrieb(a.wenn)) {
-      const w = a.wenn;
-      const zeitpunkt = this.iso();
-      const daten: Record<string, unknown> =
-        w.art === 'fehler.gemeldet'
-          ? { fehlermeldung: null, benutzer: null, zeitpunkt, text: t('automatisierung.test.beispiel.fehler') }
-          : w.art === 'protokoll.meldung'
-            ? {
-                stufe: w.stufe,
-                modul: w.modul ?? 'system',
-                text: [t('automatisierung.test.beispiel.protokoll'), w.enthaelt].filter(Boolean).join(': '),
-                zeitpunkt,
-              }
-            : { version: eigeneVersion(), installiert: eigeneVersion() };
-      const l = await this.fuehreAus(a, { id: randomUUID(), art: w.art, daten, kette: 0 }, { trocken, test: true });
-      return l ?? this.lauf(id);
+    const { art, daten } = this.beispielDaten(a.wenn) ?? (await this.mappenDaten(a.wenn, mappeId));
+    const l = await this.fuehreAus(
+      a,
+      { id: randomUUID(), art, daten, kette: 0 },
+      { trocken: probe || !!o.entwurf, test: true, ...(ab ? { ab } : {}) },
+    );
+    return l ?? this.lauf(id);
+  }
+
+  /** Auslöser ohne Mappe: mit einer Beispielmeldung bzw. einem Beispielwert je Parameter; null = braucht eine Mappe. */
+  private beispielDaten(w: WennKarte): { art: string; daten: Record<string, unknown> } | null {
+    const zeitpunkt = this.iso();
+    // Werkbank-Karten (#677): Der Probelauf ruft nichts ab.
+    if (w.art === 'fehler.gemeldet')
+      return { art: w.art, daten: { fehlermeldung: null, benutzer: null, zeitpunkt, text: t('automatisierung.test.beispiel.fehler') } };
+    if (w.art === 'protokoll.meldung') {
+      const text = [t('automatisierung.test.beispiel.protokoll'), w.enthaelt].filter(Boolean).join(': ');
+      return { art: w.art, daten: { stufe: w.stufe, modul: w.modul ?? 'system', text, zeitpunkt } };
     }
-    // Aufruf von außen (#679): ohne Mappe – mit einem Beispielwert je Parameter.
-    if (istAufruf(a.wenn)) {
-      const daten = {
-        zeitpunkt: this.iso(),
-        parameter: Object.fromEntries(a.wenn.parameter.map((n) => [n, t('automatisierung.test.beispiel.parameter')])),
-      };
-      const l = await this.fuehreAus(a, { id: randomUUID(), art: 'aufruf', daten, kette: 0 }, { trocken, test: true });
-      return l ?? this.lauf(id);
+    if (istBetrieb(w)) return { art: w.art, daten: { version: eigeneVersion(), installiert: eigeneVersion() } };
+    // Aufruf von außen (#679).
+    if (istAufruf(w)) {
+      const parameter = Object.fromEntries(w.parameter.map((n) => [n, t('automatisierung.test.beispiel.parameter')]));
+      return { art: 'aufruf', daten: { zeitpunkt, parameter } };
     }
-    const paket = this.paketTestDaten(a.wenn);
-    if (paket?.ohneMappe) {
-      const l = await this.fuehreAus(a, { id: randomUUID(), art: 'paket', daten: paket.daten, kette: 0 }, { trocken, test: true });
-      return l ?? this.lauf(id);
-    }
+    const paket = this.paketTestDaten(w);
+    return paket?.ohneMappe ? { art: 'paket', daten: paket.daten } : null;
+  }
+
+  /** Auslöser mit der gewählten Mappe, als wäre das Ereignis an ihr eingetreten. */
+  private async mappenDaten(w: WennKarte, mappeId: unknown): Promise<{ art: string; daten: Record<string, unknown> }> {
     if (!istUuid(mappeId)) throw new Fachfehler(422, t('automatisierung.test.mappe'));
     const k = await this.kontext();
-    const typ = kontextTyp(a.wenn, k.typen);
+    const typ = kontextTyp(w, k.typen);
     // Rechte des Kontos „Automatisierung“, nicht die des Admins – die Meldung sagt das auch so (#709).
     const roh = await this.d.dienst.rechtepruefung.pruefeRecht(undefined, mappeId, 'R');
     const m = await this.d.dienst.rechtepruefung
@@ -65,14 +81,13 @@ export abstract class AutomatisierungWiederholen extends AutomatisierungAusloese
     if (typ && m.typId !== typ.id) throw new Fachfehler(422, t('automatisierung.test.typ', { typ: typ.name }));
     // Zeitplan „für jeden Benutzer“ (#1001, statt „Jetzt senden“ unter Werkbank → Aufgaben): die gewählte Benutzer-Mappe ist der Benutzer des Laufs.
     const daten: Record<string, unknown> = {
-      ...paket?.daten,
+      ...this.paketTestDaten(w)?.daten,
       mappe: m.id,
       typ: m.typId,
-      ...(a.wenn.art === 'datum' ? { feld: a.wenn.feld, datum: m.werte[a.wenn.feld] ?? null, tage: tageBis(m.werte[a.wenn.feld]) } : {}),
-      ...(a.wenn.art === 'zeitplan' && a.wenn.jeBenutzer ? { benutzer: m.id } : {}),
+      ...(w.art === 'datum' ? { feld: w.feld, datum: m.werte[w.feld] ?? null, tage: tageBis(m.werte[w.feld]) } : {}),
+      ...(w.art === 'zeitplan' && w.jeBenutzer ? { benutzer: m.id } : {}),
     };
-    const l = await this.fuehreAus(a, { id: randomUUID(), art: a.wenn.art, daten, kette: 0 }, { trocken, test: true });
-    return l ?? this.lauf(id);
+    return { art: w.art, daten };
   }
 
   /** Wenn-Karte eines Pakets (#1318): je Wert ein Beispiel; ohne Mappe läuft der Test sofort, mit Mappe mit der gewählten. */

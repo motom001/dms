@@ -6,7 +6,6 @@ import {
   VORLAGEN_REIHENFOLGE,
   vorlagenProbleme,
   vorlagenTypen,
-  wannText,
   type AblaufvorlageAnsicht,
   type Frage,
 } from '../../../../shared/src/ablaufvorlagen';
@@ -15,10 +14,10 @@ import { useDaten } from '../../daten';
 import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
 import { Speicherleiste, useEntwurf } from '../../Speicherleiste';
-import { Fassungen, Feld, FeldGruppe, HakenFeld, Knopf } from '../../bausteine';
+import { Fassungen, Feld, Knopf } from '../../bausteine';
 import { FEST, pfad, type AblaufvorlagenZustand, type Entwurf } from './zustand';
-import { KartenEditor } from './KartenEditor';
-import { DatumFrage, datumGrund, TypenWahl, VorlageKopf, WannEditor } from './EditorTeile';
+import { VorlagenAblauf } from './ablauf';
+import { VorlageKopf } from './EditorTeile';
 import { Ausprobieren } from './Ausprobieren';
 import { GeradeBenutzt, Verlauf } from './Verlauf';
 
@@ -97,7 +96,6 @@ export function AblaufvorlageEditor({ z, kennung }: { z: AblaufvorlagenZustand; 
       setSendet(false);
     }
   }
-  const frage = (f: Frage, an: boolean) => setE({ ...e, fragen: an ? [...new Set([...e.fragen, f])] : e.fragen.filter((x) => x !== f) });
   return (
     <div className="stapel">
       <form
@@ -107,14 +105,10 @@ export function AblaufvorlageEditor({ z, kennung }: { z: AblaufvorlagenZustand; 
           void speichern();
         }}>
         <VorlageKopf v={v} aktion={aktion} />
-        {grundangaben(e, setE)}
-        <TypenWahl typen={typen} gewaehlt={e.typen} setze={(x) => setE({ ...e, typen: x })} />
-        <WannEditor wann={e.wann} setze={(wann) => setE({ ...e, wann })} />
-        {fragenGruppe(e, frage)}
-        {kartenListe(e, setE, d.typen)}
-        <p className="leise klein">
-          {t('automatisierung.vorlage.ui.kurz', { wann: wannText(e.wann, e.wann.art === 'in' && fragtDatum(e)) })}
-        </p>
+        <Feld beschriftung={t('automatisierung.vorlage.ui.name')} id="vorlage-name">
+          <input value={e.name} maxLength={VORLAGEN_GRENZEN.name} onChange={(x) => setE({ ...e, name: x.target.value })} />
+        </Feld>
+        <VorlagenAblauf e={e} setE={setE} waehlbar={typen} typen={d.typen} />
         {probleme.length > 0 && (
           <ul className="fehlertext klein">
             {probleme.map((p) => (
@@ -122,6 +116,7 @@ export function AblaufvorlageEditor({ z, kennung }: { z: AblaufvorlagenZustand; 
             ))}
           </ul>
         )}
+        {weitereAngaben(e, setE)}
         {speicherleiste({ ent, sendet, probleme, meldung, v, aktion })}
       </form>
       {v && (
@@ -136,24 +131,20 @@ export function AblaufvorlageEditor({ z, kennung }: { z: AblaufvorlagenZustand; 
   );
 }
 
-/** Name, Reihenfolge im Menü und Beschreibung. */
-function grundangaben(e: Entwurf, setE: SetzeE) {
+/** Reihenfolge im Menü und Beschreibung – selten gebraucht, deshalb unter dem Ablauf. */
+function weitereAngaben(e: Entwurf, setE: SetzeE) {
   return (
     <>
-      <div className="raster">
-        <Feld beschriftung={t('automatisierung.vorlage.ui.name')} id="vorlage-name">
-          <input value={e.name} maxLength={VORLAGEN_GRENZEN.name} onChange={(x) => setE({ ...e, name: x.target.value })} />
-        </Feld>
-        <Feld beschriftung={t('automatisierung.vorlage.ui.reihenfolge')} hinweis={t('automatisierung.vorlage.ui.reihenfolge.text')}>
-          <input
-            type="number"
-            min={VORLAGEN_REIHENFOLGE.min}
-            max={VORLAGEN_REIHENFOLGE.max}
-            value={e.reihenfolge}
-            onChange={(x) => setE({ ...e, reihenfolge: Number(x.target.value) })}
-          />
-        </Feld>
-      </div>
+      <h3 className="h4">{t('automatisierung.ui.bereich.weitere')}</h3>
+      <Feld beschriftung={t('automatisierung.vorlage.ui.reihenfolge')} hinweis={t('automatisierung.vorlage.ui.reihenfolge.text')}>
+        <input
+          type="number"
+          min={VORLAGEN_REIHENFOLGE.min}
+          max={VORLAGEN_REIHENFOLGE.max}
+          value={e.reihenfolge}
+          onChange={(x) => setE({ ...e, reihenfolge: Number(x.target.value) })}
+        />
+      </Feld>
       <Feld beschriftung={t('automatisierung.vorlage.ui.beschreibung-feld')} optional>
         <textarea
           rows={2}
@@ -166,63 +157,14 @@ function grundangaben(e: Entwurf, setE: SetzeE) {
   );
 }
 
-/** Was beim Anwenden gefragt wird: Empfänger, Datum (#1180), Text. */
-function fragenGruppe(e: Entwurf, frage: (f: Frage, an: boolean) => void) {
-  return (
-    <FeldGruppe
-      beschriftung={t('automatisierung.vorlage.ui.fragen')}
-      hinweis={
-        <>
-          {t('automatisierung.vorlage.ui.fragen.text')} {t('automatisierung.vorlage.ui.frage.datum.hinweis', { grund: datumGrund(e) })}
-        </>
-      }>
-      <HakenFeld beschriftung={t('automatisierung.vorlage.ui.frage.empfaenger')}>
-        <input type="checkbox" checked={e.fragen.includes('empfaenger')} onChange={(x) => frage('empfaenger', x.target.checked)} />
-      </HakenFeld>
-      <DatumFrage e={e} setze={(an) => frage('datum', an)} />
-      <HakenFeld beschriftung={t('automatisierung.vorlage.ui.frage.text')}>
-        <input type="checkbox" checked={e.fragen.includes('text')} onChange={(x) => frage('text', x.target.checked)} />
-      </HakenFeld>
-    </FeldGruppe>
-  );
-}
+/** „Testen“ führt zum Ausprobieren unter dem Formular: Es fragt genau das, was die Vorlage an einer Mappe fragt. */
+const zumTest = () => {
+  const el = document.getElementById('vorlage-mappe');
+  el?.scrollIntoView({ block: 'center' });
+  el?.focus();
+};
 
-/** Karten der Vorlage (Aufgabe oder Benachrichtigung) mit „+ Karte“. */
-function kartenListe(e: Entwurf, setE: SetzeE, typen: ReturnType<typeof useDaten>['typen']) {
-  return (
-    <>
-      <h3 className="h4">{t('automatisierung.vorlage.ui.karten')}</h3>
-      <p className="leise klein">{t('automatisierung.vorlage.ui.karten.text')}</p>
-      {e.karten.map((k) => (
-        <KartenEditor
-          key={k.id}
-          karte={k}
-          typen={typen}
-          gewaehlt={e.typen}
-          setze={(n) => setE({ ...e, karten: e.karten.map((x) => (x.id === k.id ? n : x)) })}
-          entfernen={e.karten.length > 1 ? () => setE({ ...e, karten: e.karten.filter((x) => x.id !== k.id) }) : undefined}
-        />
-      ))}
-      {e.karten.length < VORLAGEN_GRENZEN.karten && (
-        <Knopf
-          groesse="klein"
-          onClick={() =>
-            setE({
-              ...e,
-              karten: [
-                ...e.karten,
-                { id: `k${Date.now().toString(36)}`, art: 'aufgabe', als: 'aufgabe', empfaenger: [{ art: 'selbst' }], text: '' },
-              ],
-            })
-          }>
-          {t('automatisierung.vorlage.ui.karte-neu')}
-        </Knopf>
-      )}
-    </>
-  );
-}
-
-/** Speicherleiste der Vorlage; eigene Vorlagen lassen sich löschen. */
+/** Speicherleiste der Vorlage mit „Testen“ (nur der gespeicherte Stand, #1176); eigene Vorlagen lassen sich löschen. */
 function speicherleiste({
   ent,
   sendet,
@@ -245,6 +187,17 @@ function speicherleiste({
       sendet={sendet}
       ungueltig={probleme.length > 0}
       meldung={meldung}
+      weitere={
+        <Knopf
+          gesperrt={
+            v && !ent.geaendert
+              ? false
+              : { titel: t('automatisierung.ui.testen'), grund: t('automatisierung.vorlage.ui.testen.erst-speichern') }
+          }
+          onClick={zumTest}>
+          {t('automatisierung.ui.testen')}
+        </Knopf>
+      }
       loeschen={
         v && v.herkunft === 'eigen'
           ? {
