@@ -7,13 +7,13 @@
 import { randomUUID } from 'node:crypto';
 import {
   aktiv,
-  GELERNT_SICHERHEIT,
   GELERNTES_EINSTELLUNG,
   kennwortVor,
   lerne,
   liesGelerntes,
   wertNachKennwort,
   type Gelernt,
+  gelerntSicherheit,
   type GelerntFuerWerkbank,
 } from '../../../shared/src/gelerntes';
 import { SICHER_AB, type Klassbeleg } from '../../../shared/src/klassifizierung';
@@ -24,10 +24,16 @@ import type { Zugriff } from '../kern';
 import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
-import { sichererAbsender } from '../../../shared/src/erkennung';
+import { briefartVon, sichererAbsender } from '../../../shared/src/erkennung';
 import type { ErkennungDienst } from './erkennung-basis';
 
 const log = protokoll.modul('ablage');
+
+/** Von wem ein Brief ist und welche Art Brief es ist (#2013). */
+interface Lernquelle {
+  mappeId: string;
+  briefart: string | null;
+}
 
 /** Was die Oberfläche beim Zuordnen mitschickt (#1681): Vorschlag von „Wohin gehört das?“ und Korrekturen an Feldern. */
 interface LernEingabe {
@@ -60,13 +66,15 @@ export class Gelerntes {
     log.warn('Gelerntes nicht gespeichert (gleichzeitig geändert)');
   }
 
-  /** Sicher erkannter Absender einer Post, nie das eigene Konto (#2013) – vor dem Zuordnen lesen. */
-  async absenderVon(postId: string): Promise<string | null> {
-    return sichererAbsender((await this.repo().erkennungLies(postId))?.ergebnis);
+  /** Sicher erkannter Absender einer Post, nie das eigene Konto, und die Art des Briefs (#2013) – vor dem Zuordnen lesen. */
+  async absenderVon(postId: string): Promise<Lernquelle | null> {
+    const e = (await this.repo().erkennungLies(postId))?.ergebnis;
+    const mappeId = sichererAbsender(e);
+    return mappeId ? { mappeId, briefart: briefartVon(e) } : null;
   }
 
   /** Absender der ersten Post unter diesen Mappen. */
-  private async absenderUnter(mappen: readonly string[]): Promise<string | null> {
+  private async absenderUnter(mappen: readonly string[]): Promise<Lernquelle | null> {
     for (const id of mappen) {
       const a = await this.absenderVon(id);
       if (a) return a;
@@ -79,7 +87,7 @@ export class Gelerntes {
    * aus dem Text der zugeordneten Dokumente.
    */
   async lerneAusZuordnen(
-    absender: string | null,
+    absender: Lernquelle | null,
     postId: string,
     e: { ziel?: unknown; dokumente?: unknown; lernen?: unknown },
     von: string | null,
@@ -95,7 +103,18 @@ export class Gelerntes {
     const bestaetigt = (Array.isArray(l.bestaetigt) ? l.bestaetigt : []).filter((x): x is string => typeof x === 'string');
     const am = new Date().toISOString();
     await this.aendere((liste) =>
-      lerne(liste, { absender, typId: typ.id, post: ziel.id, von, am, korrektur, felder, bestaetigt, neueId: randomUUID }),
+      lerne(liste, {
+        absender: absender.mappeId,
+        briefart: absender.briefart,
+        typId: typ.id,
+        post: ziel.id,
+        von,
+        am,
+        korrektur,
+        felder,
+        bestaetigt,
+        neueId: randomUUID,
+      }),
     );
     log.info('Erkennung hat aus einer Korrektur gelernt', { typ: typ.name, typGelernt: korrektur, felder: felder.length, post: postId });
   }
@@ -118,7 +137,8 @@ export class Gelerntes {
   }
 
   /**
-   * Gelernte Typen als Beleg für „Wohin gehört das?“ (#1681): je aktivem Eintrag des Absenders, jede Ablehnung halbiert.
+   * Gelernte Typen als Beleg für „Wohin gehört das?“ (#1681): je Typ der stärkste aktive Eintrag des Absenders für
+   * diese Art Brief (#2013), jede Ablehnung halbiert.
    * Die Mappe, aus der gelernt wurde, geht als Bezug mit, wenn die Person sie lesen darf.
    */
   async typBelege(
@@ -131,18 +151,24 @@ export class Gelerntes {
     const absender = await this.absenderUnter(mappen);
     if (!absender) return { belege: [], bezuege: {} };
     const ids = new Set(ziele.map((x) => x.id));
-    const liste = (await this.alle()).filter(
-      (g) => aktiv(g) && g.art === 'typ' && g.absender === absender && ids.has(g.typId) && (!ohne || g.post !== ohne),
+    const alle = (await this.alle()).filter(
+      (g) => aktiv(g) && g.art === 'typ' && g.absender === absender.mappeId && ids.has(g.typId) && (!ohne || g.post !== ohne),
     );
+    const jeTyp = new Map<string, { g: Gelernt; sicherheit: number }>();
+    for (const g of alle) {
+      const sicherheit = gelerntSicherheit(g, absender.briefart);
+      if (sicherheit > (jeTyp.get(g.typId)?.sicherheit ?? 0)) jeTyp.set(g.typId, { g, sicherheit });
+    }
+    const liste = [...jeTyp.values()];
     if (!liste.length) return { belege: [], bezuege: {} };
     const lesbar = await this.d.rechtepruefung.lesbare(
       z,
-      liste.flatMap((g) => (g.post ? [g.post] : [])),
+      liste.flatMap(({ g }) => (g.post ? [g.post] : [])),
     );
-    const belege = liste.map((g) => ({
+    const belege = liste.map(({ g, sicherheit }) => ({
       typId: g.typId,
       weg: 'gelernt' as const,
-      sicherheit: Math.round(GELERNT_SICHERHEIT * 0.5 ** g.abgelehnt * 100) / 100,
+      sicherheit,
       gelernt: { am: g.am, von: g.von },
       ...(g.post && lesbar.has(g.post) ? { mappeId: g.post } : {}),
     }));
@@ -165,7 +191,7 @@ export class Gelerntes {
     if (!absender) return {};
     const erg: Record<string, { wert: Wert; fundstelle: string; hinweis: string }> = {};
     const liste = (await this.alle())
-      .filter((g) => aktiv(g) && g.art === 'feld' && g.absender === absender && g.typId === typ.id && (!ohne || g.post !== ohne))
+      .filter((g) => aktiv(g) && g.art === 'feld' && g.absender === absender.mappeId && g.typId === typ.id && (!ohne || g.post !== ohne))
       .sort((a, b) => b.am.localeCompare(a.am));
     for (const g of liste) {
       const f = typ.felder.find((x) => x.key === g.feld);
