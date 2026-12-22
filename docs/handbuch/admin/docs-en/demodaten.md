@@ -34,7 +34,7 @@ As long as demo data is there, the [Overview](uebersicht.md) reminds you of it, 
 
 Under **Try email** there is an example email (`.eml`) to download. Drag it, or an email from Outlook or Thunderbird, into the Ablago window: Ablago files it as post, with its attachments.
 
-## Remove again
+## Remove again { #wieder-entfernen }
 
 **Remove demo data** deletes, after a question, all **unchanged** demo folders and the post still untouched in New post, with their documents, for good, without the recycle bin, with an entry in the deletion log. **Your own data stays untouched.** What you changed or what one of your own folders refers to also stays and is named in the message.
 
