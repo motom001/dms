@@ -54,7 +54,7 @@ Jede Installation bringt das Handbuch ihrer Version mit – auch ohne Internet. 
 !!! tip "Das ? neben Überschriften"
     In der Werkbank steht an jedem Bereich und an vielen Zwischenüberschriften ein kleines **?** – immer direkt hinter der Überschrift, nie am Ende des Textes darunter. Es öffnet in einem neuen Tab genau den passenden Abschnitt dieses Handbuchs. Ein **?** an einem einzelnen Feld oder Haken steht an dessen Beschriftung und erklärt nur dieses Feld.
 
-Wünsche und Fehler bitte als [Issue](https://github.com/motom001/dms/issues/new?template=wunsch.md) – beschreib kurz, was du tun willst und woran du merkst, dass es klappt; umgesetzt wird, was im Status *Backlog* steht.
+Wünsche und Fehler bitte als [Issue](https://github.com/motom001/dms/issues/new?template=wunsch.yml) – beschreib kurz, was du tun willst und woran du merkst, dass es klappt; umgesetzt wird, was im Status *Backlog* steht.
 
 ## Projekt unterstützen
 

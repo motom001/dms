@@ -9,7 +9,7 @@ const ANGEFRAGT = [{ name: 'bug' }, { name: 'abnahme: angefragt' }];
 const issue = (mehr) => ({
   number: 5,
   title: 'Suche geht nicht',
-  body: 'Die Seite ist leer.',
+  body: 'Die Seite ist leer, wenn ich suche.',
   state: 'open',
   state_reason: null,
   user: ERSTELLER,
@@ -21,11 +21,12 @@ const kommentar = (body, tage = 1, mehr) => ({ body, created_at: vor(tage), user
 const bot = (body, tage) => kommentar(body, tage, { user: { id: 1, type: 'Bot' }, author_association: 'CONTRIBUTOR' });
 
 /** Führt einen Befehl gegen ein nachgestelltes GitHub aus und liefert die schreibenden Aufrufe. */
-async function lauf(befehl, { i = issue(), gefragt = 2, kommentare = [], closer = null } = {}) {
+async function lauf(befehl, { i = issue(), gefragt = 2, kommentare = [], closer = null, releases = [] } = {}) {
   const geschrieben = [];
   const api = async (methode, pfad, daten) => {
-    if (methode === 'GRAPHQL') return { data: { repository: { issue: { timelineItems: { nodes: [{ closer }] } } } } };
+    if (methode === 'GRAPHQL') return { data: { repository: { issue: { timelineItems: { nodes: [{ closer, createdAt: vor(9) }] } } } } };
     if (methode !== 'GET') return void geschrieben.push([methode, decodeURIComponent(pfad), daten?.body ?? daten]);
+    if (pfad.startsWith('releases')) return releases;
     if (pfad.includes('/events')) return [{ event: 'labeled', label: { name: 'abnahme: angefragt' }, created_at: vor(gefragt) }];
     if (pfad.includes('/comments')) return kommentare;
     return pfad.startsWith('issues?') ? [i] : i;
@@ -76,10 +77,31 @@ test('ein Merge schließt: wieder öffnen; von Hand geschlossen, Team und Bot bl
 test('Nachfrage in der Sprache der Meldung', async () => {
   assert.match((await lauf('fragen')).text, /Hat alles geklappt\?/);
   assert.match(
-    (await lauf('fragen', { i: issue({ title: 'Search is broken', body: 'The page is empty.' }) })).text,
+    (await lauf('fragen', { i: issue({ title: 'Search is broken', body: 'The page is empty when I search.' }) })).text,
     /Did everything work\?/,
   );
   assert.equal((await lauf('fragen', { i: issue({ author_association: 'OWNER' }) })).text, undefined);
+});
+
+test('Nachfrage nennt die erste Version nach dem Merge, deren Notiz das Issue nennt', async () => {
+  const closer = { __typename: 'PullRequest' };
+  const version = (tag_name, tage, body) => ({ tag_name, published_at: vor(tage), body });
+  const releases = [
+    version('v1.3.0', 1, '- **Suche** (#5)'),
+    version('v1.2.1', 5, '- **Suche** (#5): geht wieder'),
+    version('v1.2.0', 6, '- **Anderes** (#55)'),
+    version('v1.1.0', 12, '- **Suche** (#5), erster Versuch'),
+  ];
+  const { text } = await lauf('fragen', { closer, releases });
+  assert.ok(text.startsWith('Hallo @melder,'));
+  assert.ok(text.includes('[1.2.1](https://github.com/o/r/releases/tag/v1.2.1)'));
+  for (const ohne of [{ closer, releases: releases.slice(2) }, { releases }])
+    assert.match((await lauf('fragen', ohne)).text, /in der neuen Version/);
+});
+
+test('Sprache der Texte folgt dem Label', async () => {
+  const labels = [...ANGEFRAGT, { name: 'language: english' }];
+  assert.match((await lauf('antwort', { i: issue({ labels }), kommentare: [kommentar('1')] })).text, /We are glad/);
 });
 
 test('1 und 2 schließen, 3 geht zurück', async () => {

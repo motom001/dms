@@ -54,7 +54,7 @@ Every installation brings the manual of its version – even without the interne
 !!! tip "The ? next to headings"
     In the workbench, every area and many subheadings have a small **?** – always directly after the heading, never at the end of the text below it. It opens exactly the matching section of this manual in a new tab. A **?** on a single field or checkbox sits at its label and explains just that field.
 
-Please submit wishes and bugs as an [issue](https://github.com/motom001/dms/issues/new?template=wunsch.md) – describe briefly what you want to do and how you notice that it works; what is in status *Backlog* gets built.
+Please submit wishes and bugs as an [issue](https://github.com/motom001/dms/issues/new?template=wunsch.yml) – describe briefly what you want to do and how you notice that it works; what is in status *Backlog* gets built.
 
 ## Support the project {#projekt-unterstutzen}
 

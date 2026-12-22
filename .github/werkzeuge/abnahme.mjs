@@ -11,7 +11,7 @@
  * lässt das Issue offen, damit ein Mensch es liest.
  */
 import { pathToFileURL } from 'node:url';
-import { sprache, vonAussen } from './begruessung.mjs';
+import { anrede, inSprache, sprache, vonAussen } from './begruessung.mjs';
 
 const OFFEN = 'abnahme: offen';
 const ANGEFRAGT = 'abnahme: angefragt';
@@ -33,44 +33,62 @@ const AUSWAHL = {
 
 export const TEXTE = {
   de: {
-    frage: `Hallo! Es gibt gute Nachrichten: Die Änderung zu deiner Meldung ist fertig. Sie steckt in der neuen Version, die du jetzt bei dir installieren kannst.
+    frage: ({ name, version }) => `Hallo @${name},
+
+es gibt gute Nachrichten: Die Änderung zu deiner Meldung ist fertig. ${
+      version
+        ? `Sie ist ab Version [${version.nummer}](${version.seite}) dabei, und du kannst sie jetzt bei dir installieren. Unter dem Link siehst du, was sich geändert hat.`
+        : 'Sie steckt in der neuen Version, die du jetzt bei dir installieren kannst.'
+    }
 
 Hat alles geklappt? Antworte hier einfach mit der passenden Zahl:
 
 ${AUSWAHL.de}
 
 Bei 3 schreib bitte in die nächste Zeile, was passiert. Wenn wir ${SCHLIESSEN} Tage nichts hören, schließen wir das Issue.`,
-    erinnerung: `Hallo, wir denken noch an deine Meldung und würden uns freuen, wenn du uns kurz sagst, ob alles geklappt hat. Dann können wir sie ganz abschließen. Eine Zahl genügt:
+    erinnerung: ({ name }) => `Hallo @${name},
+
+wir denken noch an deine Meldung und würden uns freuen, wenn du uns kurz sagst, ob alles geklappt hat. Dann können wir sie ganz abschließen. Eine Zahl genügt:
 
 ${AUSWAHL.de}
 
 Hören wir nichts, schließen wir das Issue in drei Tagen.`,
-    1: 'Das freut uns, danke für die Rückmeldung! Damit ist das Issue erledigt.',
-    2: (neu) =>
-      `Schön, dass es geklappt hat, danke! Dieses Issue ist damit erledigt. Für das Neue mach bitte [ein eigenes Issue auf](${neu}), dann geht es nicht unter.`,
-    3: 'Danke, dass du Bescheid sagst. Das Issue bleibt offen, und der Entwickler sieht es sich noch einmal an. Falls noch nicht geschehen, beschreib bitte kurz, was jetzt passiert.',
-    schluss:
+    1: () => 'Das freut uns, danke für die Rückmeldung. Damit ist das Issue erledigt.',
+    2: ({ neu }) =>
+      `Schön, dass es geklappt hat, und danke für die Rückmeldung. Dieses Issue ist damit erledigt. Für das Neue mach bitte [ein eigenes Issue auf](${neu}), dann geht es nicht unter.`,
+    3: () =>
+      'Danke, dass du Bescheid sagst. Das Issue bleibt offen, und die Entwickler sehen es sich noch einmal an. Falls noch nicht geschehen, beschreib bitte kurz, was jetzt passiert.',
+    schluss: () =>
       'Wir haben nichts mehr gehört und schließen das Issue. Klappt es doch noch nicht, schreib einfach hier. Dann sehen wir es uns wieder an.',
     fuss: 'Diese Nachricht kommt automatisch.',
   },
   en: {
-    frage: `Hello! Good news: the change for your report is ready. It is part of the new version, which you can now install.
+    frage: ({ name, version }) => `Hello @${name},
+
+good news: the change for your report is ready. ${
+      version
+        ? `It is included from version [${version.nummer}](${version.seite}) on, and you can install it now. The link shows what has changed.`
+        : 'It is part of the new version, which you can now install.'
+    }
 
 Did everything work? Just reply here with the number that fits:
 
 ${AUSWAHL.en}
 
 If it is 3, please write in the next line what happens. If we hear nothing for ${SCHLIESSEN} days, we will close the issue.`,
-    erinnerung: `Hello, we still have your report in mind and would be glad if you told us briefly whether everything worked. Then we can close it for good. A number is enough:
+    erinnerung: ({ name }) => `Hello @${name},
+
+we still have your report in mind and would be glad if you told us briefly whether everything worked. Then we can close it for good. A number is enough:
 
 ${AUSWAHL.en}
 
 If we hear nothing, we will close the issue in three days.`,
-    1: 'We are glad to hear that, thanks for letting us know! This issue is now done.',
-    2: (neu) =>
-      `Great that it worked, thank you! This issue is now done. For the new topic, please [open an issue of its own](${neu}) so that it does not get lost.`,
-    3: 'Thanks for letting us know. The issue stays open and the developer will take another look. If you have not done so yet, please describe briefly what happens now.',
-    schluss:
+    1: () => 'We are glad to hear that, thanks for letting us know. This issue is now done.',
+    2: ({ neu }) =>
+      `Great that it worked, and thanks for letting us know. This issue is now done. For the new topic, please [open an issue of its own](${neu}) so that it does not get lost.`,
+    3: () =>
+      'Thanks for letting us know. The issue stays open and the developers will take another look. If you have not done so yet, please describe briefly what happens now.',
+    schluss: () =>
       'We have not heard back and are closing the issue. If it does not work after all, just write here and we will look at it again.',
     fuss: 'This message is automatic.',
   },
@@ -96,11 +114,16 @@ export function abnahme(api, repo, jetzt = Date.now()) {
   const melden = (nr, was) => console.log(`#${nr}: ${was}`);
   const lesen = (nr) => api('GET', `issues/${nr}`);
   const hat = (issue, label) => issue.labels.some((l) => l.name === label);
-  const texte = (issue) => TEXTE[sprache(issue.title, issue.body ?? '')];
-  const schreiben = (issue, text, marke = '') =>
-    api('POST', `issues/${issue.number}/comments`, {
-      body: `${text}\n\n<sub>${texte(issue).fuss}</sub>${marke && `\n\n${marke}`}`,
-    });
+  const schreiben = (issue, welcher, { marke = '', ...werte } = {}) => {
+    const angaben = { name: anrede(issue.user.login), neu: `https://github.com/${repo}/issues/new/choose`, ...werte };
+    const erkannt = sprache(
+      issue.title,
+      issue.body ?? '',
+      issue.labels.map((l) => l.name),
+    );
+    const text = inSprache(erkannt, (s) => `${TEXTE[s][welcher](angaben)}\n\n<sub>${TEXTE[s].fuss}</sub>`);
+    return api('POST', `issues/${issue.number}/comments`, { body: marke ? `${text}\n\n${marke}` : text });
+  };
   const alle = async (pfad) => {
     const liste = [];
     for (let seite = 1; ; seite++) {
@@ -112,10 +135,33 @@ export function abnahme(api, repo, jetzt = Date.now()) {
   const labelWeg = async (issue, ...labels) => {
     for (const l of labels) if (hat(issue, l)) await api('DELETE', `issues/${issue.number}/labels/${encodeURIComponent(l)}`);
   };
-  const schliessen = async (issue, text) => {
-    await schreiben(issue, text);
+  const schliessen = async (issue, welcher) => {
+    await schreiben(issue, welcher);
     await api('PATCH', `issues/${issue.number}`, { state: 'closed', state_reason: 'completed' });
     await labelWeg(issue, OFFEN, ANGEFRAGT);
+  };
+  /** Wie das Issue geschlossen wurde, das Neueste zuerst. `closer` nennt nur die GraphQL-API; von Hand ist er null. */
+  const geschlossenVon = async (nr) => {
+    const [owner, name] = repo.split('/');
+    const { data } = await api('GRAPHQL', '', {
+      query: `query($owner: String!, $name: String!, $nr: Int!) { repository(owner: $owner, name: $name) { issue(number: $nr) {
+        timelineItems(last: 20, itemTypes: CLOSED_EVENT) { nodes { ... on ClosedEvent { createdAt closer { __typename } } } } } } }`,
+      variables: { owner, name, nr: Number(nr) },
+    });
+    return data.repository.issue.timelineItems.nodes.reverse();
+  };
+  /**
+   * Die erste Version nach dem Merge, deren Release-Notiz das Issue nennt; sonst null. Nicht über den Commit: Eine
+   * Korrektur zwischendurch liegt als eigener Commit neben main.
+   */
+  const ersteVersion = async (nr) => {
+    const merge = (await geschlossenVon(nr)).find((e) => e.closer);
+    if (!merge) return null;
+    const version = (await api('GET', 'releases?per_page=50'))
+      .filter((v) => !v.draft && !v.prerelease && /^v\d+\.\d+\.\d+$/.test(v.tag_name) && v.published_at > merge.createdAt)
+      .filter((v) => new RegExp(`#${Number(nr)}(?!\\d)`).test(v.body ?? ''))
+      .sort((a, b) => a.published_at.localeCompare(b.published_at))[0];
+    return version ? { nummer: version.tag_name.slice(1), seite: `https://github.com/${repo}/releases/tag/${version.tag_name}` } : null;
   };
   /** Kommentare seit der letzten Nachfrage; `seit` ist der Zeitpunkt, zu dem das Label gesetzt wurde. */
   const seitNachfrage = async (nr) => {
@@ -132,14 +178,7 @@ export function abnahme(api, repo, jetzt = Date.now()) {
       const issue = await lesen(nr);
       if (issue.state !== 'closed' || issue.state_reason !== 'completed' || !vonAussen(issue))
         return melden(nr, 'nicht von außen oder nicht als erledigt geschlossen.');
-      // Nur die GraphQL-API nennt den Pull Request oder Commit, der geschlossen hat; von Hand geschlossen ist es null.
-      const [owner, name] = repo.split('/');
-      const { data } = await api('GRAPHQL', '', {
-        query: `query($owner: String!, $name: String!, $nr: Int!) { repository(owner: $owner, name: $name) { issue(number: $nr) {
-          timelineItems(last: 1, itemTypes: CLOSED_EVENT) { nodes { ... on ClosedEvent { closer { __typename } } } } } } }`,
-        variables: { owner, name, nr: Number(nr) },
-      });
-      if (!data.repository.issue.timelineItems.nodes[0]?.closer) {
+      if (!(await geschlossenVon(nr))[0]?.closer) {
         await labelWeg(issue, OFFEN, ANGEFRAGT);
         return melden(nr, 'von Hand geschlossen, bleibt zu.');
       }
@@ -153,7 +192,7 @@ export function abnahme(api, repo, jetzt = Date.now()) {
     async fragen(nr) {
       const issue = await lesen(nr);
       if (issue.state !== 'open' || !hat(issue, ANGEFRAGT) || !vonAussen(issue)) return melden(nr, 'nichts zu fragen.');
-      await schreiben(issue, texte(issue).frage);
+      await schreiben(issue, 'frage', { version: await ersteVersion(nr) });
       await labelWeg(issue, OFFEN);
       melden(nr, 'Ersteller gefragt.');
     },
@@ -169,14 +208,13 @@ export function abnahme(api, repo, jetzt = Date.now()) {
         .filter(Boolean)
         .at(-1);
       if (!wahl) return melden(nr, 'freie Antwort, bitte ansehen.');
-      const t = texte(issue);
       if (wahl === 3) {
-        await schreiben(issue, t[3]);
+        await schreiben(issue, 3);
         await labelWeg(issue, OFFEN, ANGEFRAGT);
         await api('PATCH', `issues/${nr}`, { status: 'Backlog' });
         return melden(nr, 'nicht gelöst, zurück nach Backlog.');
       }
-      await schliessen(issue, wahl === 1 ? t[1] : t[2](`https://github.com/${repo}/issues/new/choose`));
+      await schliessen(issue, wahl);
       melden(nr, 'vom Ersteller bestätigt, geschlossen.');
     },
 
@@ -193,10 +231,10 @@ export function abnahme(api, repo, jetzt = Date.now()) {
         const tage = (jetzt - Date.parse(seit)) / TAG;
         const erinnert = kommentare.find((k) => k.user.type === 'Bot' && k.body.includes(ERINNERT));
         if (!erinnert && tage >= ERINNERN) {
-          await schreiben(issue, texte(issue).erinnerung, ERINNERT);
+          await schreiben(issue, 'erinnerung', { marke: ERINNERT });
           melden(nr, 'erinnert.');
         } else if (erinnert && tage >= SCHLIESSEN && (jetzt - Date.parse(erinnert.created_at)) / TAG >= ABSTAND) {
-          await schliessen(issue, texte(issue).schluss);
+          await schliessen(issue, 'schluss');
           melden(nr, 'keine Antwort, geschlossen.');
         } else melden(nr, `gefragt am ${seit}, Frist läuft.`);
       }
