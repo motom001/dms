@@ -103,59 +103,70 @@ rauchtest('Dokument umbenennen: Endung bleibt, ursprünglicher Name unter „Üb
   assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
 });
 
-rauchtest('Dokumentzeile: Rechtsklick öffnet „⋯“, Vorschau beim Darüberfahren, Name ohne Rahmen (#2207)', { als: LENA }, async (s) => {
-  const c = await sitzung(LENA);
-  const { m } = await mappeMit(c, 'Abschlag Juni.pdf', beispielPdf('Abschlag Juni 2027'), 'application/pdf');
-  await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
-  const mappe = s.getByRole('region', { name: 'Mappe' });
-  await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
-  const name = mappe.getByRole('button', { name: 'Abschlag Juni.pdf', exact: true });
-  await name.waitFor();
-  assert.equal(await name.evaluate((e) => getComputedStyle(e).borderTopStyle), 'none', 'der Name hat keinen Rahmen wie ein Eingabefeld');
-  // Rechtsklick auf die Infozeile: das Menü „⋯“ öffnet sich am Zeiger.
-  const zeile = mappe.locator('.dokumentliste li').filter({ hasText: 'Abschlag Juni.pdf' });
-  const info = zeile.locator('.dokname .leise').first();
-  const kasten = await info.boundingBox();
-  await info.click({ button: 'right' });
-  const menue = s.getByRole('menu', { name: 'Weitere Handlungen für Abschlag Juni.pdf' });
-  await menue.getByRole('menuitem', { name: 'Über dieses Dokument' }).waitFor();
-  const lage = await menue.boundingBox();
-  assert.ok(Math.abs(lage.x - (kasten.x + kasten.width / 2)) < 12, 'das Menü beginnt am Zeiger');
-  await s.keyboard.press('Escape');
-  await menue.waitFor({ state: 'detached' });
-  // Darüberfahren: nach kurzer Zeit die erste Seite groß, beim Verlassen wieder weg.
-  await zeile.locator('.vorschaubild').hover();
-  const gross = s.locator('img.vorschaubild-gross');
-  await gross.waitFor();
-  assert.match(await gross.getAttribute('src'), /\/seiten\/1\?/);
-  await name.hover();
-  await gross.waitFor({ state: 'detached' });
-});
+// Kleine Vorschaubilder entstehen nach dem Hochladen im Hintergrund; bis dahin antwortet Ablago mit 404.
+const VORSCHAU_FOLGT = [{ status: 404, pfad: /^\/api\/dokumente\/[^/]+\/vorschau$/ }];
 
-rauchtest('Großes Fenster: Klick aufs Vorschaubild, blättern mit →, Esc schließt (#2207)', { als: LENA }, async (s) => {
-  const c = await sitzung(LENA);
-  const { m } = await mappeMit(c, 'A Vertrag.pdf', beispielPdf('Vertrag'), 'application/pdf');
-  await api('POST', `/api/mappen/${m.id}/dokumente?register=dokumente&name=${encodeURIComponent('B Rechnung.pdf')}&typ=application/pdf`, {
-    cookie: c,
-    body: beispielPdf('Rechnung'),
-    roh: true,
-  });
-  await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
-  const mappe = s.getByRole('region', { name: 'Mappe' });
-  await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
-  await mappe.getByRole('button', { name: 'A Vertrag.pdf im großen Fenster öffnen' }).click();
-  const fenster = s.getByRole('dialog', { name: 'A Vertrag.pdf' });
-  await fenster.waitFor();
-  await fenster.getByText('1 von 2').waitFor();
-  await s.keyboard.press('ArrowRight');
-  await s.getByRole('dialog', { name: 'B Rechnung.pdf' }).getByText('2 von 2').waitFor();
-  await s.getByRole('dialog').getByRole('button', { name: 'Vorheriges' }).click();
-  await fenster.waitFor();
-  const funde = await axePruefen(s, ['dialog']);
-  assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
-  await s.keyboard.press('Escape');
-  await s.getByRole('dialog').waitFor({ state: 'detached' });
-});
+rauchtest(
+  'Dokumentzeile: Rechtsklick öffnet „⋯“, Vorschau beim Darüberfahren, Name ohne Rahmen (#2207)',
+  { als: LENA, erwartet: VORSCHAU_FOLGT },
+  async (s) => {
+    const c = await sitzung(LENA);
+    const { m } = await mappeMit(c, 'Abschlag Juni.pdf', beispielPdf('Abschlag Juni 2027'), 'application/pdf');
+    await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
+    const mappe = s.getByRole('region', { name: 'Mappe' });
+    await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
+    const name = mappe.getByRole('button', { name: 'Abschlag Juni.pdf', exact: true });
+    await name.waitFor();
+    assert.equal(await name.evaluate((e) => getComputedStyle(e).borderTopStyle), 'none', 'der Name hat keinen Rahmen wie ein Eingabefeld');
+    // Rechtsklick auf die Infozeile: das Menü „⋯“ öffnet sich am Zeiger.
+    const zeile = mappe.locator('.dokumentliste li').filter({ hasText: 'Abschlag Juni.pdf' });
+    const info = zeile.locator('.dokname .leise').first();
+    const kasten = await info.boundingBox();
+    await info.click({ button: 'right' });
+    const menue = s.getByRole('menu', { name: 'Weitere Handlungen für Abschlag Juni.pdf' });
+    await menue.getByRole('menuitem', { name: 'Über dieses Dokument' }).waitFor();
+    const lage = await menue.boundingBox();
+    assert.ok(Math.abs(lage.x - (kasten.x + kasten.width / 2)) < 12, 'das Menü beginnt am Zeiger');
+    await s.keyboard.press('Escape');
+    await menue.waitFor({ state: 'detached' });
+    // Darüberfahren: nach kurzer Zeit die erste Seite groß, beim Verlassen wieder weg.
+    await zeile.locator('.vorschaubild').hover();
+    const gross = s.locator('img.vorschaubild-gross');
+    await gross.waitFor();
+    assert.match(await gross.getAttribute('src'), /\/seiten\/1\?/);
+    await name.hover();
+    await gross.waitFor({ state: 'detached' });
+  },
+);
+
+rauchtest(
+  'Großes Fenster: Klick aufs Vorschaubild, blättern mit →, Esc schließt (#2207)',
+  { als: LENA, erwartet: VORSCHAU_FOLGT },
+  async (s) => {
+    const c = await sitzung(LENA);
+    const { m } = await mappeMit(c, 'A Vertrag.pdf', beispielPdf('Vertrag'), 'application/pdf');
+    await api('POST', `/api/mappen/${m.id}/dokumente?register=dokumente&name=${encodeURIComponent('B Rechnung.pdf')}&typ=application/pdf`, {
+      cookie: c,
+      body: beispielPdf('Rechnung'),
+      roh: true,
+    });
+    await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
+    const mappe = s.getByRole('region', { name: 'Mappe' });
+    await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
+    await mappe.getByRole('button', { name: 'A Vertrag.pdf im großen Fenster öffnen' }).click();
+    const fenster = s.getByRole('dialog', { name: 'A Vertrag.pdf' });
+    await fenster.waitFor();
+    await fenster.getByText('1 von 2').waitFor();
+    await s.keyboard.press('ArrowRight');
+    await s.getByRole('dialog', { name: 'B Rechnung.pdf' }).getByText('2 von 2').waitFor();
+    await s.getByRole('dialog').getByRole('button', { name: 'Vorheriges' }).click();
+    await fenster.waitFor();
+    const funde = await axePruefen(s, ['dialog']);
+    assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
+    await s.keyboard.press('Escape');
+    await s.getByRole('dialog').waitFor({ state: 'detached' });
+  },
+);
 
 rauchtest('Scan mit 600 dpi: Hinweis „von 600 auf 300 dpi verkleinert“ am Dokument (#1600)', { als: LENA }, async (s) => {
   const c = await sitzung(LENA);
