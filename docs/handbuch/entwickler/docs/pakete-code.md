@@ -474,7 +474,7 @@ code:
 ```
 
 - Dein Paket bekommt das genannte Ereignis wie sonst (`dms_ereignis`), dazu **`"probe": true`**. Unter `daten` stehen `dokument` (Id der Probedatei), `name`, `mime` und `groesse`; `einstellungen` sind die **gerade im Formular eingetragenen**, noch nicht gespeicherten Werte – ohne Änderung im Formular die gespeicherten.
-- Die Datei liest es mit `GET /dokumente/<id>` – wie bei [Aktionen im Menü „Mappe“](#aktionen-im-menue-mappe). Dazu kommen ihre Seiten (seit 0.357.0, #1275): `GET /dokumente/<id>/seiten`, `…/seiten/<nr>/scan?dpi=…` (bei PDFs) und `…/wortpositionen` (die Textebene der Datei; Seiten ohne Text haben die `quelle` `keine`, die Texterkennung läuft nicht). **Sonst nichts:** Im Probemodus gibt es weder das Dienstkonto noch Mappen oder andere Dokumente (403 bzw. 404), der eigene Speicher ist nur lesbar. Netz wie immer.
+- Die Datei liest es mit `GET /dokumente/<id>`, ab 0.357.0 auch `/volltext` und `/erechnung` – wie bei [Aktionen im Menü „Mappe“](#aktionen-im-menue-mappe). Dazu kommen ihre Seiten (seit 0.357.0, #1275): `GET /dokumente/<id>/seiten`, `…/seiten/<nr>/scan?dpi=…` (bei PDFs) und `…/wortpositionen` (die Textebene der Datei; Seiten ohne Text haben die `quelle` `keine`, die Texterkennung läuft nicht). **Sonst nichts:** Im Probemodus gibt es weder das Dienstkonto noch Mappen oder andere Dokumente (403 bzw. 404), der eigene Speicher ist nur lesbar. Netz wie immer.
 - **Ergebnis zum Anzeigen** über `ergebnis`: `{"zeilen": ["2 leere Seiten entfernt"], "seiten": [{"seite": 1, "text": "Barcode ABLAGO-TRENNEN"}]}` (auch unter `"ergebnis": {…}`); jede andere Antwort zeigt Ablago als Textzeilen. Höchstens 200 Zeilen bzw. Seiten, je 500 Zeichen.
 - **Erzeugte Datei** (z. B. die Archivfassung) mit `POST /dateien?name=…&typ=…` ablegen – höchstens 3 Dateien je 10 MB. Ablago bietet sie zum Ansehen und Herunterladen an; gespeichert wird nichts.
 - Dauer und Speicher zeigt Ablago mit; die Grenzen des Läufers gelten wie immer. Im Verlauf steht nur „ausprobiert von …“.
@@ -573,6 +573,8 @@ mappenaktionen:
 |---|---|
 | `GET /mappe` | die Mappe wie in der Eingabe |
 | `GET /dokumente/<id>` | Inhalt eines Dokuments **dieser** Mappe (nur mit Leserecht auf Dokumente) |
+| `GET /dokumente/<id>/volltext` | der gelesene Text dieses Dokuments → `{ "text": "…" }`, leer, solange er fehlt (ab 0.357.0, registry #162) |
+| `GET /dokumente/<id>/erechnung` | die Angaben einer E-Rechnung (XRechnung, ZUGFeRD) mit `positionen` (`beschreibung`, `menge`, `einheit`, `einzelpreis`, `gesamt`, `ustSatz` …); 404, wenn das Dokument keine ist (ab 0.357.0) |
 | `POST /dateien?name=…&typ=…` (`api_binaer`) | legt eine Datei für das Ergebnis ab (höchstens 3 je Schritt, je 10 MB) → `{ "datei": "d1" }` |
 
 Alles andere beantwortet Ablago mit 403; `speicher_schreiben` geht nicht, `speicher_lesen` schon. Neue Dokumente laufen durch dieselben Prüfungen wie ein Upload (Größe, Typ, PDFs müssen sich laden lassen).

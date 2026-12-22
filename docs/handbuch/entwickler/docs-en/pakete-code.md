@@ -473,7 +473,7 @@ code:
 ```
 
 - Your package gets the named event as usual (`dms_ereignis`), plus **`"probe": true`**. Under `daten` there are `dokument` (id of the trial file), `name`, `mime` and `groesse`; `einstellungen` are the values **currently entered in the form**, not yet saved – without changes in the form, the saved ones.
-- It reads the file with `GET /dokumente/<id>` – as with [actions in the “Folder” menu](#aktionen-im-menue-mappe). Its pages are available too (since 0.357.0, #1275): `GET /dokumente/<id>/seiten`, `…/seiten/<nr>/scan?dpi=…` (for PDFs) and `…/wortpositionen` (the file's text layer; pages without text have the `quelle` `keine`, text recognition doesn't run). **Nothing else:** in trial mode there is neither the service account nor folders or other documents (403 or 404), its own storage is read-only. Network as always.
+- It reads the file with `GET /dokumente/<id>`, from 0.357.0 also `/volltext` and `/erechnung` – as with [actions in the “Folder” menu](#aktionen-im-menue-mappe). Its pages are available too (since 0.357.0, #1275): `GET /dokumente/<id>/seiten`, `…/seiten/<nr>/scan?dpi=…` (for PDFs) and `…/wortpositionen` (the file's text layer; pages without text have the `quelle` `keine`, text recognition doesn't run). **Nothing else:** in trial mode there is neither the service account nor folders or other documents (403 or 404), its own storage is read-only. Network as always.
 - **Result to display** via `ergebnis`: `{"zeilen": ["2 blank pages removed"], "seiten": [{"seite": 1, "text": "Barcode ABLAGO-TRENNEN"}]}` (also under `"ergebnis": {…}`); Ablago shows any other answer as lines of text. At most 200 lines or pages, 500 characters each.
 - Put a **created file** (e.g. the archive version) with `POST /dateien?name=…&typ=…` – at most 3 files of 10 MB each. Ablago offers them to view and download; nothing is stored.
 - Ablago shows duration and memory as well; the runner's limits apply as always. The activity only records “tried out by …”.
@@ -572,6 +572,8 @@ mappenaktionen:
 |---|---|
 | `GET /mappe` | the folder as in the input |
 | `GET /dokumente/<id>` | content of a document of **this** folder (only with read access to documents) |
+| `GET /dokumente/<id>/volltext` | the text read from this document → `{ "text": "…" }`, empty as long as there is none (from 0.357.0, registry #162) |
+| `GET /dokumente/<id>/erechnung` | the details of an e-invoice (XRechnung, ZUGFeRD) with `positionen` (`beschreibung`, `menge`, `einheit`, `einzelpreis`, `gesamt`, `ustSatz` …); 404 if the document is not one (from 0.357.0) |
 | `POST /dateien?name=…&typ=…` (`api_binaer`) | stores a file for the result (at most 3 per step, 10 MB each) → `{ "datei": "d1" }` |
 
 Ablago answers everything else with 403; `speicher_schreiben` does not work, `speicher_lesen` does. New documents go through the same checks as an upload (size, type, PDFs must load).

@@ -27,7 +27,7 @@ import { speicherRepo } from '../src/repo/speicher';
 import { routen, type Anfrage } from '../src/http/routen';
 import { Tresor } from '../src/geheimnisse/tresor';
 import { zipPuffer } from '../src/formate/zip';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eigeneDatenbank, type EigeneDatenbank } from './hilfe-db';
@@ -707,6 +707,37 @@ describe('Paket-Läufer (#1039): Fragen aus einer Aktion gehen nie ans Dienstkon
       werte: { bezeichnung: 'Strom' },
     });
     assert.equal((await frage('GET', '/dokumente/00000000-0000-4000-8000-000000000001')).status, 404);
+    // Volltext und E-Rechnung (dms-registry #162): nur Dokumente dieser Mappe, sonst 404; nichts anderes unter /dokumente.
+    const eigen = '00000000-0000-4000-8000-0000000000d1';
+    const xml = await readFile(new URL('../../shared/leistungen/testdateien/rechnung.xml', import.meta.url));
+    d.kern.repo.volltext = async (id) => (id === eigen ? '3 Schrauben 12,99 38,97' : 'fremd');
+    d.kern.liesGanz = async () => xml;
+    innen.zugaenge.set(9, {
+      paket: 'vertraege',
+      zugang: {
+        mappe: { id: 'm1', dokumente: [{ id: eigen, name: 'rechnung.xml', mime: 'application/xml' }] },
+        dokumente: { [eigen]: 'sha' },
+      },
+      dateien: [],
+    });
+    const lies = async (pfad: string) => {
+      const r = await innen.beantworte('vertraege', { art: 'api', json: JSON.stringify({ methode: 'GET', pfad }) }, 9);
+      return { status: r.status, json: JSON.parse(new TextDecoder().decode(r.body)) };
+    };
+    assert.deepEqual(await lies(`/dokumente/${eigen}/volltext`), { status: 200, json: { text: '3 Schrauben 12,99 38,97' } });
+    const er = await lies(`/dokumente/${eigen}/erechnung`);
+    assert.equal(er.status, 200);
+    assert.equal(er.json.nummer, 'R-2026-0815');
+    assert.ok(er.json.positionen.length > 0);
+    assert.ok(
+      er.json.positionen.every((p: { einheit?: string }) => p.einheit !== 'C62'),
+      'Einheiten lesbar',
+    );
+    d.kern.liesGanz = async () => Buffer.from('<brief/>');
+    assert.equal((await lies(`/dokumente/${eigen}/erechnung`)).status, 404);
+    assert.equal((await lies('/dokumente/00000000-0000-4000-8000-0000000000d2/volltext')).status, 404);
+    assert.equal((await lies('/dokumente/00000000-0000-4000-8000-0000000000d2/erechnung')).status, 404);
+    assert.equal((await lies(`/dokumente/${eigen}/wortpositionen`)).status, 403);
     assert.equal((await frage('POST', '/dateien?name=a.txt&typ=text/plain', enc('A'))).status, 201);
     assert.equal(dateien[0].name, 'a.txt');
     assert.deepEqual(api, []);

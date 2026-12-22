@@ -247,6 +247,13 @@ begriffe:
     nicht_verwenden: [Warnung, Fehler, Meldung von Ablago]
     verwandt: [Berechnetes Feld, Paket]
     code: PaketHinweis, dms:hinweise
+  - begriff: Pflichtangaben
+    bereich: grundbegriffe
+    beschreibung: Was auf einer Rechnung stehen muss, damit man die Umsatzsteuer als Vorsteuer abziehen darf (§ 14 UStG), z. B. Rechnungsnummer, Leistungsdatum und Steuernummer des Ausstellers. Bei beruflicher Nutzung nennt ein Hinweis an der Rechnung, was vielleicht fehlt. Ablago prüft nur, ob die Angaben da sind, das ist keine Steuerberatung.
+    einsteiger: erklaeren
+    begegnet: alle
+    nicht_verwenden: [Pflichtfelder]
+    verwandt: [Hinweis von Paketen, Beruflich genutzt]
   - begriff: Anlage
     bereich: grundbegriffe
     beschreibung: Ein eigenes Dokument (PDF oder Bild), das an einem Hauptdokument hängt – z. B. HU/AU-Protokoll, Auflistung der Arbeiten und Teilebestellung hinter der Werkstattrechnung als Anlage 1, 2, 3. Sie steht eingeklappt unter dem Hauptdokument, wandert mit ihm (Übernehmen, Papierkorb) und hat dieselben Rechte. Erkennung und KI lesen nur das Hauptdokument; die Suche findet Anlagen mit „in Anlage 2“.

@@ -11,7 +11,7 @@
  * Bezeichnung (`artVon`) – etwa Betrag → Gesamtbetrag, „Netto“ → Nettobetrag, „Fällig am“ → Fälligkeit,
  * „Rechnungsnummer“/„Bestellnummer“/„Lieferscheinnummer“ → die passende Nummer. Das Original bleibt unverändert.
  */
-import { artVon, type Vorschlaege } from './erkennung';
+import { artVon, leistungszeitText, type Vorschlaege } from './erkennung';
 import { vonAussenFuellbar } from './berechnet';
 import type { Betrag, Feld, Mappentyp, Wert } from './model';
 import { zahlformat } from './region';
@@ -102,6 +102,8 @@ export interface ERechnung {
   referenz?: string;
   leistungVon?: string;
   leistungBis?: string;
+  /** Tatsächliches Lieferdatum (BT-72). */
+  lieferdatum?: string;
   positionen: ERechnungPosition[];
   /** Mehr Positionen, als übernommen werden (ERECHNUNG_POSITIONEN_MAX). */
   weiterePositionen?: number;
@@ -254,6 +256,10 @@ function nummerKandidat(f: Feld, er: ERechnung): Kandidat | undefined {
 
 function kandidat(f: Feld, er: ERechnung): Kandidat | undefined {
   const art = artVon(f);
+  if (art === 'leistungszeit') {
+    const w = leistungszeitText(er.leistungVon ?? er.lieferdatum, er.leistungBis);
+    return w ? { wert: w, was: t('gemeinsam.erechnung.leistungszeit'), text: w } : undefined;
+  }
   if (art === 'nummer') return nummerKandidat(f, er);
   if (f.typ === 'betrag' || (f.typ === 'zahl' && art === 'betrag')) return betragKandidat(f, er);
   if (f.typ === 'datum') return datumKandidat(f, er);

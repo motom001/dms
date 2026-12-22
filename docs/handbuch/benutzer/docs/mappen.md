@@ -122,6 +122,11 @@ Hast du eine **Visitenkarte**, einen Kassenbon oder einen Brief vor dir, musst d
 
     **Hinweise von Paketen:** Über den Registern kann ein gelber Hinweis eines Pakets stehen, etwa „Rechnungen · Die Positionen ergeben 118,40 €, die Rechnung sagt 120,80 €“. Vorne steht immer der Name des Pakets. Ein solcher Hinweis hält dich nie vom Speichern ab; das Paket nimmt ihn wieder weg, sobald er nicht mehr zutrifft.
 
+    <span id="pflichtangaben"></span>
+    **Pflichtangaben auf Rechnungen:** Nutzt du Ablago auch beruflich, prüft das Paket *Rechnungen und Bestellungen* (ab 1.13.0) bei Rechnungen, die du bekommst, ob die Angaben für den Vorsteuerabzug da sind (§ 14 UStG). Fehlt etwas, steht über den Registern etwa „Für den Vorsteuerabzug fehlen vielleicht: Leistungsdatum, Steuernummer oder USt-IdNr. des Ausstellers“. Sieh dann auf der Rechnung nach und trag die Angabe ein – oder bitte den Aussteller um eine berichtigte Rechnung. Bis 250 € brutto genügen weniger Angaben. Geprüft wird nicht bei Rechnungen ohne Umsatzsteuer, bei Versicherungsbeiträgen, Gutschriften und Rechnungen, die du selbst geschrieben hast. Ablago prüft nur, ob die Angaben da sind, nicht ob sie stimmen. Das ist keine Steuerberatung. Abschalten kann es die Verwaltung in den Einstellungen des Pakets.
+
+    **Positionen aus der Rechnung lesen:** Im Menü **Mappe** einer Rechnung liest **Rechnungspositionen auslesen** (ab Paket 1.13.0) Artikel, Menge und Preis aus dem Dokument. Ablago zeigt zuerst, was es gefunden hat und ob die Summe zum Rechnungsbetrag passt; angelegt werden nur die Zeilen, die du angehakt lässt. Vorhandene Positionen bleiben, wie sie sind. Bei einer E-Rechnung stimmen die Werte genau, bei einem Scan lies kurz gegen.
+
 <span id="formatierter-text"></span>
 ??? info "Formatierter Text"
     Manche längeren Texte lassen sich formatieren. Über dem Feld steht eine kleine **Werkzeugleiste**: Markiere Text und klicke auf **F** (fett), *K* (kursiv), eine Überschrift, eine Liste, eine nummerierte Liste, ein Zitat oder einen Link. Mit **Schreiben** und **Vorschau** wechselst du zwischen Eingabe und fertiger Ansicht. Im Feld steht dann eine einfache Schreibweise, z. B. `**fett**` – das ist richtig so. **Vorschau** zeigt, wie es aussieht.

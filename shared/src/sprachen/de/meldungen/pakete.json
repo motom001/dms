@@ -109,6 +109,7 @@
   "paketaktionen.aktion-fehlt": "Diese Aktion gibt es an dieser Mappe nicht.",
   "paketaktionen.recht-fehlt": "Für „{name}“ fehlen dir oder dem Paket Rechte an dieser Mappe.",
   "paketaktionen.zugang-dokument": "Dieses Dokument gehört nicht zu der Mappe der Aktion oder das Paket darf keine Dokumente lesen.",
+  "paketaktionen.zugang-keine-erechnung": "Dieses Dokument ist keine E-Rechnung.",
   "paketaktionen.zugang-dateien": "Höchstens {max} Dateien je Schritt.",
   "paketaktionen.zugang-groesse": "Die Datei ist leer oder größer als {max} MB.",
   "paketaktionen.probe-unlesbar": "Die Probedatei lässt sich nicht lesen.",

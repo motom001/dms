@@ -109,6 +109,7 @@
   "paketaktionen.aktion-fehlt": "This action is not available for this folder.",
   "paketaktionen.recht-fehlt": "You or the package lack rights to this folder for “{name}”.",
   "paketaktionen.zugang-dokument": "This document does not belong to the action's folder, or the package may not read documents.",
+  "paketaktionen.zugang-keine-erechnung": "This document is not an e-invoice.",
   "paketaktionen.zugang-dateien": "At most {max} files per step.",
   "paketaktionen.zugang-groesse": "The file is empty or larger than {max} MB.",
   "paketaktionen.probe-unlesbar": "The test file cannot be read.",
