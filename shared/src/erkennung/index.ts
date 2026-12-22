@@ -27,6 +27,7 @@ export * from './positionen';
 export * from './anschrift';
 export * from './zeitraum';
 export * from './steuerangaben';
+export * from './leistungszeit';
 export * from './auswahlliste';
 export * from './stammdaten';
 export * from './kennung';

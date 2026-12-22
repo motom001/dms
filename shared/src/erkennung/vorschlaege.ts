@@ -32,6 +32,7 @@ import { pruefePlausibel } from './plausibel';
 import { beiblaetter, ohneBeiblaetter, seiteVon } from './beiblatt';
 import { fundortPunkte, fundortVon, type Lage, seitenlage } from './fundort';
 import { wertBeiKennung } from './kennung';
+import { findeLeistungszeit } from './leistungszeit';
 import { findeSteuerangaben, steuerangabeWert } from './steuerangaben';
 
 /* ---------- Vorschläge für die Felder eines Mappentyps ---------- */
@@ -460,6 +461,9 @@ function vorschlagFuer(f: Feld, art: Erkennungsart, l: VorschlagLauf): void {
   else if (art === 'auswahl') vorschlagAuswahl(f, l);
   else if (art === 'steuerangabe') {
     const w = steuerangabeWert(l.a.ustids, findeSteuerangaben(l.text));
+    if (w) l.setze(f, w.wert, w);
+  } else if (art === 'leistungszeit') {
+    const w = findeLeistungszeit(l.text);
     if (w) l.setze(f, w.wert, w);
   }
 }
