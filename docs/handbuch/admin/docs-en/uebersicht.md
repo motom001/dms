@@ -24,7 +24,11 @@ Next to the areas it says how much is set up there – for instance the number o
 
 ## Finding settings { #einstellungen-suchen }
 
-The search field at the top of the bar (**Find setting …**) finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Becker › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
+The workbench has two search fields. On the left in the bar is the **quick search**: a few letters, one click, and you are in the right area. At the top in the header is the **detailed search**: it also searches the explanations and the manual and shows a preview.
+
+### Quick search in the bar { #schnellsuche }
+
+The quick search finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Becker › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
 
 - **Several words** must all occur – in the path, the name or the value: *absent jonas* finds Jonas's absence.
 - The **beginning of a word** is enough, from four letters on also part of a word (*mail* finds *Sending emails*); other word forms count too. Upper and lower case and umlauts do not matter.
@@ -33,7 +37,25 @@ The search field at the top of the bar (**Find setting …**) finds not only are
 - **Tab** completes the last word (*abs* → *Absence*); below it says what Tab would insert.
 - The list updates after a short pause in typing. The most precise result comes first, the levels above it follow below.
 
-The search never shows secrets such as passwords, only whether one is **set**. Anyone who administers only some areas finds only their settings.
+### Detailed search in the header { #ausfuehrliche-suche }
+
+The field at the top in the middle is the same as in the Library; the **/** key jumps into it. It searches the **path**, the **explanation** and the **current value** of a setting, also views and mailboxes, and the **admin manual** your installation brings along. With [developer mode](https://help.ablago.app/benutzer/aktuell/en/profil/) switched on, the developer manual is added.
+
+A window opens below the field:
+
+- **On the left the results** in three groups: *Settings*, *Entries* (users, packages, folder types, views, mailboxes) and *Manual*. Each group first shows five results and their number; **Show all …** or the filter at the top shows the rest. On the right of a row is the current value; a switch that is off is yellow.
+- **On the right the preview** of the selected result: the whole explanation, the value, what is next to it, and the matching page of the manual. You cannot change anything here.
+- **Jump there** (or a click on the result) opens the page and briefly highlights the setting. Results in the manual open in a new tab.
+
+You can write the way you speak: *mails are not arriving* finds sending emails and the page about it in the manual. Ablago leaves out words like “not” or “are” and says at the bottom of the window how it understands the search (**Understood as: mails**). Your browser works this out, without AI and without the internet.
+
+**In an area** such as *Packages* the field first searches only there and shows this as **in: Packages**. If there is more elsewhere, it says below how many results are outside; one click searches the whole workbench. The **×** on the area or Backspace in the empty field also removes the area.
+
+The arrow keys select a result, **Enter** jumps there, **Esc** or a click elsewhere closes the window.
+
+### What the search does not show { #suche-geheimnisse }
+
+Neither search finds or shows secrets such as passwords, only whether one is **set**. Anyone who administers only some areas finds only their settings and entries.
 
 ## How you work in the workbench {#so-arbeitest-du-in-der-werkbank}
 
@@ -47,7 +69,7 @@ Under every result it says **where** Ablago found the word – the area in bold,
 
 Where entries come from [packages](pakete.md), there is the filter **Package**: *All*, *Own (no package)* or one package, e.g. only *Household*. Built-in entries such as the folder types *User*, *Post* and *Role* are under *Ablago (built in)*, not among your own. You can choose the packages that occur in the list. Search and filter work together; the number of results shows the outcome.
 
-The Library's **search box at the top, in the header** does not exist in the Workbench – here you search in the lists in the middle. The **assistant** is here too, at the bottom right in the same place as in the library – on a phone as well, with its own strip at the bottom: under **Manual** it searches the **admin manual** in the Workbench (the user manual in the Library), without the internet, in the manual your installation brings along; plus **Tips** and, with an answering package, **Ask** ([User manual: Assistant](https://help.ablago.app/benutzer/aktuell/en/assistent/)).
+The **search box at the top, in the header** searches the workbench itself here, see [Detailed search](#ausfuehrliche-suche). The **assistant** is here too, at the bottom right in the same place as in the library – on a phone as well, with its own strip at the bottom: under **Manual** it searches the **admin manual** in the Workbench (the user manual in the Library), without the internet, in the manual your installation brings along; plus **Tips** and, with an answering package, **Ask** ([User manual: Assistant](https://help.ablago.app/benutzer/aktuell/en/assistent/)).
 
 All other areas have **two parts**: the areas on the left, the whole page on the right. Small or read-only lists – for instance the long database accesses, the blocked addresses, the existing exports or the latest accesses to the WebDAV drive – are there as a section of their own with a fixed height that you scroll.
 
@@ -83,7 +105,7 @@ You go in steps, as in the settings of a phone:
 2. **List or page** – without the areas above it, the content starts at the top. Above it there is only the way back: **‹ Build the Library** leads to the areas with this group, for the areas on the go **‹ Areas**.
 3. **Entry** – in collections such as folder types or users; **‹ To the list** leads back.
 
-On a phone **nothing is locked**: every area stays reachable, also through the search field. Setting up folder types, automations or packages works on a phone too, but is easier on a computer or tablet. At the top, as on a computer, is the quiet line of [administration mode](verwalten.md#der-verwaltungsmodus).
+On a phone **nothing is locked**: every area stays reachable, also through the quick search and the magnifier in the header. There you tap a result, first see its preview and then jump there. Setting up folder types, automations or packages works on a phone too, but is easier on a computer or tablet. At the top, as on a computer, is the quiet line of [administration mode](verwalten.md#der-verwaltungsmodus).
 
 ### What works on a phone { #was-am-handy-geht }
 
@@ -199,13 +221,14 @@ Two notices you close with a button of their own instead – they don't come bac
 | Packages paused – each with the reason in words ([Pausing](pakete.md#anhalten)) | yellow | `pakete.angehalten` |
 | Errors are piling up for a package – one per package, with the kind of error in words ([Activity](pakete.md#fehler-gehaeuft)) | yellow | `paket-fehler` |
 | Packages not complete – solutions on the package ([Damaged package](pakete.md#beschaedigt)) | yellow | `pakete.beschaedigt` |
-| So far only these areas go to services on the network – allow all? (once, for existing installations with “Also helpers that use services on the network” and their previous list; “Hide”) | notice | `ki.typen` |
+| So far only these folder types may go to services on the network – allow all? (once, for existing installations with “Also helpers that use services on the network” and their previous list; “Hide”) | notice | `ki.typen` |
 | Assigning post automatically now follows “What Ablago may do” (once, for existing installations with folder types whose switch was off; “View exceptions”, “Hide”) | notice | `post.zuordnen` |
 | New: What Ablago may do – please take a look once (once after the update; “Hide”) | notice | `darf.neu` |
 | Add Region Deutschland? ([depending on “What Ablago may do”](was-ablago-darf.md#region-deutschland); “Install”, “No, thanks”) | notice | `region.angebot` |
 | Region Deutschland is now included (Ablago installed it after the update; “View package”, “Hide”) | notice | `region.installiert` |
 | Skipped during setup (address and email sending; packages are under "Recommended packages") | notice | `einrichtung` |
 | Good if someone else can manage – only one person may manage | notice | `verwaltung.zweite-person` |
+| New since version … (after every update; “View” opens [What’s new](aktualisieren.md#was-ist-neu), “Hide” applies to everyone in administration) | notice | `version.neu` |
 | Environment variables that are no longer needed (each with a reason) | notice | `variablen` |
 | Email sending is not set up | yellow | `mail` |
 | Recommended packages: text recognition, notifications – **Install** per row | notice (yellow as soon as scans wait for text recognition) | `pakete.empfohlen` |
@@ -246,10 +269,10 @@ Not everyone needs every area. A household may never touch number sequences, mai
 
 At the top you pick the **level for everyone** from the list – five, ascending; each includes the previous one:
 
-- **Beginner**: only the essentials for setting up and backing up. Default for purely private use.
-- **Household**: adds what a household sets up itself – folder types, views, automations, post and intake, search, log and maintenance.
-- **Self-employed**: adds number sequences, retention expired and data protection – for the self-employed and landlords. Default for use at work.
-- **Business**: adds themes and tours – for businesses with several people. If you have already written your own tours or switched off an included one, “Tours” stays in the bar at a smaller level too.
+- **Beginner**: only the essentials – users, packages, demo data, backup and bin. Default for purely private use. If another area needs your help, it appears by itself.
+- **Household**: adds what a household sets up itself – folder types, views, automations, post and intake, search, the settings, encryption, system status, log and maintenance.
+- **Self-employed**: adds number sequences, retention expired and data protection – for the self-employed and landlords. Default if you use Ablago both at home and for work.
+- **Business**: adds themes and tours – for businesses with several people. Default if you use Ablago only for work. If you have already written your own tours or switched off an included one, “Tours” stays in the bar at a smaller level too.
 - **Everything**: every area, including the database connection and data for measurements. It stays like this for older installations until you choose something else.
 
 You choose the level in the setup wizard in the step “Use” and later here. Existing installations keep their template (Household, Business or Everything).
@@ -259,7 +282,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Overview | ● | ● | ● | ● | ● |
 | [Users](benutzer.md) | ● | ● | ● | ● | ● |
-| [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
+| [Encryption](verschluesselung.md) |   | ● | ● | ● | ● |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stamps](stempel.md) |   | ● | ● | ● | ● |
 | [Folder types](mappentypen.md) |   | ● | ● | ● | ● |
@@ -281,20 +304,20 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Backup](sicherung.md) | ● | ● | ● | ● | ● |
 | [Full export](export.md) |   | ● | ● | ● | ● |
 | [Bin](papierkorb.md) | ● | ● | ● | ● | ● |
-| [Email and address](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
-| [Limits and warnings](technik.md#last) | ● | ● | ● | ● | ● |
-| [Language and region](region.md) | ● | ● | ● | ● | ● |
+| [Email and address](installation.md#e-mail-und-adresse) |   | ● | ● | ● | ● |
+| [Limits and warnings](technik.md#last) |   | ● | ● | ● | ● |
+| [Language and region](region.md) |   | ● | ● | ● | ● |
 | [Own organisation](organisation.md) |   | ● | ● | ● | ● |
-| [Settings → Users](benutzerprofile.md) | ● | ● | ● | ● | ● |
+| [Settings → Users](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Sign-in protection](anmeldeschutz.md) |   | ● | ● | ● | ● |
 | [Themes](designs.md) |   |   |   | ● | ● |
 | [Database connection](installation.md#datenbank-anbindung) |   |   |   |   | ● |
-| [System health](speicherplatz.md) | ● | ● | ● | ● | ● |
+| [System health](speicherplatz.md) |   | ● | ● | ● | ● |
 | [Log](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Maintenance](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [User tasks](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
-| **Number** | **12** | **29** | **34** | **36** | **37** |
+| **Number** | **6** | **29** | **34** | **36** | **37** |
 <!-- /bereiche:stufen -->
 
 The data protection areas also follow only the level (from Self-employed) and your own shows and hides – whether Ablago is used for work does not matter for the bar. It still decides whether your own organisation appears in disclosures.
@@ -315,7 +338,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | Area | What for | Level |
 | --- | --- | --- |
 | [Users](benutzer.md) | Create users and roles | from Beginner |
-| [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
+| [Encryption](verschluesselung.md) | The key for passwords and backups | from Household |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
 | [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
 | [Folder types](mappentypen.md) | Build your own kinds of folders | from Household |
@@ -337,15 +360,15 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Backup](sicherung.md) | Set up, check and restore backups | from Beginner |
 | [Full export](export.md) | Take all data with you in open formats | from Household |
 | [Bin](papierkorb.md) | Bring back deleted folders | from Beginner |
-| [Email and address](installation.md#e-mail-und-adresse) | Email sending and Ablago’s address | from Beginner |
-| [Limits and warnings](technik.md#last) | Set when Ablago warns or holds back: storage space, long database accesses, prices and budget of the AI | from Beginner |
-| [Language and region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week; plus the allowed languages | from Beginner |
+| [Email and address](installation.md#e-mail-und-adresse) | Email sending and Ablago’s address | from Household |
+| [Limits and warnings](technik.md#last) | Set when Ablago warns or holds back: storage space, long database accesses, prices and budget of the AI | from Household |
+| [Language and region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week; plus the allowed languages | from Household |
 | [Own organisation](organisation.md) | Whether the Library is also used for work, plus name, address and controllers of your own business – kept at the organisation in the Library | from Household |
-| [Settings → Users](benutzerprofile.md) | What applies to all users: what they may do themselves, profile, tasks without recipient, own export and the sign-in type | from Beginner |
+| [Settings → Users](benutzerprofile.md) | What applies to all users: what they may do themselves, profile, tasks without recipient, own export and the sign-in type | from Household |
 | [Sign-in protection](anmeldeschutz.md) | Require two-factor, sign-in through a provider, locked addresses | from Household |
 | [Themes](designs.md) | Logo, colours and custom CSS | from Business |
 | [Database connection](installation.md#datenbank-anbindung) | The connection to the database | Everything only |
-| [System health](speicherplatz.md) | See how the server is doing: storage, shrink PDFs, load of CPU, memory, network and database, version and updates | from Beginner |
+| [System health](speicherplatz.md) | See how the server is doing: storage, shrink PDFs, load of CPU, memory, network and database, version and updates | from Household |
 | [Log](fehlersuche.md#protokoll) | Read the technical log | from Household |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) | Errors users have reported | from Household |
 | [Maintenance](wartungsmodus.md) | Temporarily lock users out (maintenance mode) and one-off upkeep work | from Household |

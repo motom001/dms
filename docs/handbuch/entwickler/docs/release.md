@@ -39,6 +39,7 @@ art: minor
 ```
 
 - **Erste Zeile** `art: minor` (neue Funktion), `art: patch` (Korrektur) oder `art: keine` (kein Release, etwa reine Tests oder CI). Darunter die Release-Notizen, gegliedert nach Abschnitten in dieser Reihenfolge: `## Sicherheit`, `## Beim Update beachten`, `## Neu`, `## Geändert`, `## Verbessert`, `## Behoben`, `## Entfernt`, `## Handbuch`, `## Für Administratoren`, `## Für Entwickler`, `## Intern`. Unter der Überschrift ist jede Änderung ein eigener Listenpunkt `- **Kurzer Titel** (#123): …`; Fortsetzungen und Codeblöcke sind eingerückt. Die CI prüft das (`gliederungPruefen` in `.github/werkzeuge/version.mjs`): Fließtext ohne Überschrift oder ohne Listenpunkt lief sonst unter „Geändert“ ineinander (v0.354.0).
+- **In Ablago zu sehen** (#2384): Image, Windows-Programm und Linux-Paket bringen `docs/releases/v*.md` unter `server/releases` mit. **Systemzustand → Was ist neu** zeigt daraus alles seit der vorigen Version, ohne `## Für Entwickler` und `## Intern`. Schreib die übrigen Abschnitte deshalb für Menschen, die Ablago verwalten.
 - **Name:** der Branch, klein (`fs-890.md`). Je Pull Request genau ein Schnipsel.
 - **Alle Merges der Woche:** Die höchste `art` gewinnt, die Notizen stehen gebündelt unter einer Version, nach Abschnitten sortiert; der Versions-Commit nennt alle Pull Requests. Schnipsel mit `art: keine` verschwinden mit dem nächsten Release.
 - **Ohne Schnipsel:** Pull Requests nur an Handbuch, CI oder Tests und Dependabot. Sie kommen mit dem nächsten Release mit.

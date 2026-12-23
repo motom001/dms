@@ -10,6 +10,7 @@ import { archivNeuText } from './paket-vorschau/teile';
 import { Kopf } from './Kopf';
 import { alsMeldung, sicherungVorher, VorschauBlock, type Meldung, type VorschauAntwort } from './PaketVorschau';
 import { useVorschauen, zaehler, type Eintrag, type Lauf, type LadeStand, type Zaehler } from './pakete/alle-lauf';
+import { useMitlaufen } from './pakete/mitlaufen';
 import type { PaketeZustand } from './paketeZustand';
 
 /**
@@ -332,8 +333,9 @@ function Vorschauen({ reihe, melder }: { reihe: Eintrag[]; melder: Record<string
 
 const SCHRITT = { wartet: 'wartet', laeuft: 'laeuft', fertig: 'fertig', fehler: 'fehler', ausgelassen: 'wartet' } as const;
 
-/** Fortschritt je Paket als Schritte; die Zusammenfassung steht oben im Fenster. */
+/** Fortschritt je Paket als Schritte, das laufende bleibt im Blick (#2383); die Zusammenfassung steht oben im Fenster. */
 function Fortschritt({ reihe, lauf }: { reihe: Eintrag[]; lauf: Record<string, Lauf> }) {
+  const laufend = useMitlaufen(reihe.find((e) => lauf[e.u.id]?.zustand === 'laeuft')?.u.id);
   return (
     <FensterSchritte beschriftung={t('werkbank.pakete.alle.fortschritt')}>
       {reihe.map((e) => {
@@ -343,7 +345,7 @@ function Fortschritt({ reihe, lauf }: { reihe: Eintrag[]; lauf: Record<string, L
             key={e.u.id}
             zustand={SCHRITT[l.zustand]}
             titel={
-              <span data-zustand={l.zustand}>
+              <span ref={l.zustand === 'laeuft' ? laufend : undefined} data-zustand={l.zustand}>
                 {e.u.name} {e.u.installiert} → {e.u.neu}
               </span>
             }>

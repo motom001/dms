@@ -31,7 +31,10 @@ Für zwei bis vier gleichrangige Wahlen, von denen genau eine gilt, und die änd
 | Maus darüber | – | Schrift `--tinte`, Fläche `--senke` (nicht bei der gewählten) |
 | Tastaturfokus | – | Ring 2 px in `--akzent` |
 | zwei, drei Wahlen | `wahlen` | nebeneinander |
-| lange Wahlen am Handy | `schmalUntereinander` | untereinander, so breit wie die Spalte |
+| Hauptfrage einer Seite | `gross` | Schrift und Höhe wie ein Feld, etwa in „Was Ablago darf“ (#2385) |
+| gesperrt | `gesperrt` an der Wahl | ausgegraut, nicht wählbar; die Pfeiltasten überspringen sie, der Grund steht daneben |
+| lange Wahlen am Handy | `gross` | für die Hauptfrage einer Seite: größere Schrift und Knöpfe, optional |
+| `schmalUntereinander` | untereinander, so breit wie die Spalte |
 
 ![Bereich „Umschalter“ der Musterseite: zwei und drei Wahlen, lange Wahlen](bilder/muster-umschalter.png){ loading=lazy }
 
@@ -56,9 +59,10 @@ import { Umschalter } from '../bausteine';
 | --- | --- |
 | `wert` | die gewählte Wahl |
 | `setze(wert)` | wird mit der neuen Wahl aufgerufen – per Klick, Tipp oder Pfeiltaste |
-| `wahlen` | `{ wert, text }` – zwei bis vier, kurz (ein Wort) |
+| `wahlen` | `{ wert, text }` – zwei bis vier, kurz (ein Wort); optional `zusatz` (Etikett hinter dem Text) und `gesperrt` |
 | `beschriftung` | Name der Gruppe für Bildschirmleser, z. B. „Fragen oder suchen“ |
 | `anker` | Sprungziel für Rundgänge und Tipps (`data-anker`), optional |
+| `gross` | für die Hauptfrage einer Seite: größere Schrift und Knöpfe, optional |
 | `schmalUntereinander` | lange Wahlen (#1217, „Neue Mappe · Vorhandene Mappe · Nur erledigen“): am Handy (bis 600 px) untereinander statt abgeschnitten, optional |
 
 **Lange Wahlen** passen am Handy nicht nebeneinander; mit `schmalUntereinander` stehen sie dort untereinander, so breit wie die Spalte (Beispiel: „Wohin gehört das?“ auf *Dokument übernehmen*, `web/src/ablage/WohinGehoert.tsx`).

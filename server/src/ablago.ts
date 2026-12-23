@@ -66,10 +66,14 @@ import { anmeldungsPruefer } from './http/ueberlast-pruefer';
 
 const pfad = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
 const env = process.env;
-const { cfg, log, ordnerPruefung, ordner, version, prozessEinstellung, verbund, leiter, lasttest } = await vorbereiten({ env, pfad });
+const { cfg, log, ordnerPruefung, ordner, version, prozessEinstellung, verbund, leiter, lasttest, updates } = await vorbereiten({
+  env,
+  pfad,
+});
 /** Grund, warum der Lasttest trotz ABLAGO_LASTTEST nicht läuft (echte Ablage) – für die Werkbank-Übersicht. */
 let lasttestAbbruch: string | null = null;
 const { ohneDatenbankVolume, ABSTURZ_MS, start, beimStartfehler } = await oeffneStartseite({
+  updates,
   env,
   leiter,
   log,
@@ -84,6 +88,7 @@ const { db, datenbankUrl } = await bindeDatenbankAn({ ordner, log, umgebung, env
 const { verbindungsZahl, verbindungsteile, eigeneVerbindungen } = await teileVerbindungen({ env, verbund, leiter, log, datenbankUrl });
 const { sql, sperren, pgVersion, verbindungswarten, datenbankpruefung, poolmessung, ueberlast, zustandDb, lebt, nurEiner } =
   await verbindeDatenbank({
+    updates,
     datenbankUrl,
     eigeneVerbindungen,
     leiter,
@@ -110,6 +115,7 @@ const { tresor, betrieb, messung, region, sprachen, spDeps, speicherplatz, hochl
   lebt,
 });
 const { dienst, konten, personenMitSprache, sprachpakete, wartung, anVerwaltendeVon } = await baueDienst({
+  updates,
   messung,
   sql,
   cfg,
@@ -730,6 +736,7 @@ const beenden = async () => {
 const beendenSignal = () => void beenden();
 beimBeenden(beendenSignal);
 await laufe({
+  updates,
   start,
   lasttestSeite,
   lasttestIntern,

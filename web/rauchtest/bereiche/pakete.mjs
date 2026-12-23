@@ -7,160 +7,9 @@ import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
 import { BASIS, LENA, rauchtest, schemaWechseln, verwalten, WERKBANK_BEREICHE } from '../hilfen.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
+import { installiertesPaket, katalogPaket, paketeAttrappe, updateVorschau } from '../paketattrappe.mjs';
 
 /* ---------- Werkbank → Pakete ohne Internet: Katalog und Pakete als Attrappe (#1167, #1168, #1047, #1048) ---------- */
-
-/** Ein Paket im Katalog der Attrappe: Versionen neueste zuerst; mehr: Angaben je Version (abhaengigkeiten, ergaenzt, sprache …). */
-function katalogPaket(id, name, versionen, mehr = {}, jeVersion = {}) {
-  return {
-    id,
-    name,
-    beschreibung: `${name} für die Ablage. Ein zweiter Satz.`,
-    autor: { name: 'Ablago-Projekt', github: '' },
-    lizenz: 'Apache-2.0',
-    aktuell: versionen[0],
-    herausgeber: 'app.ablago',
-    ...mehr,
-    versionen: versionen.map((version) => ({
-      version,
-      dms: '>=0.0.0',
-      abhaengigkeiten: {},
-      inhalt: { mappentypen: [], sichten: [], beispiele: 0 },
-      code: false,
-      archiv: `${id}.zip`,
-      sha256: '0'.repeat(64),
-      groesse: 2048,
-      veroeffentlicht: '2026-11-01T00:00:00Z',
-      quelle: '',
-      readme: '',
-      changelog: '',
-      ...jeVersion,
-    })),
-  };
-}
-/** Ein installiertes Paket der Attrappe (Herkunft: offizieller Katalog). */
-function installiertesPaket(id, name, version, mehr = {}) {
-  return {
-    id,
-    name,
-    version,
-    beschreibung: `${name} für die Ablage.`,
-    lizenz: 'Apache-2.0',
-    autor: { name: 'Ablago-Projekt', github: '' },
-    herausgeber: 'app.ablago',
-    herausgeberGeprueft: true,
-    herkunft: { art: 'katalog', url: '' },
-    installiert: '2026-10-01T08:00:00Z',
-    installiertVon: null,
-    aktualisiert: null,
-    aktualisiertVon: null,
-    typen: {},
-    sichten: {},
-    abhaengigkeiten: {},
-    ...mehr,
-  };
-}
-/** Vorschau eines Updates in der Attrappe – nur, was die Seite braucht; mehr: Rechte, Probleme, Abhängigkeiten … */
-function updateVorschau(p, version, mehr = {}) {
-  return {
-    paket: {
-      id: p.id,
-      name: p.name,
-      version,
-      beschreibung: p.beschreibung,
-      lizenz: p.lizenz,
-      autor: p.autor,
-      dms: '>=0.0.0',
-      abhaengigkeiten: {},
-      readme: null,
-      changelog: null,
-      quelle: null,
-      herausgeber: 'app.ablago',
-      herausgeberGeprueft: true,
-    },
-    dmsVersion: 'rauchtest',
-    dmsOk: true,
-    installiert: p.version,
-    update: true,
-    herkunft: p.herkunft,
-    umzug: null,
-    herausgeberBestaetigen: null,
-    pruefung: null,
-    abhaengigkeiten: [],
-    typen: [],
-    sichten: [],
-    beispiele: 0,
-    beispielDokumente: { anzahl: 0, bytes: 0 },
-    vorgaben: [],
-    ergaenzungen: [],
-    umbau: [],
-    probleme: [],
-    fehlercodes: [],
-    namenskonflikte: [],
-    hinweise: [],
-    automatisierungen: [],
-    einstellungen: null,
-    laeufer: null,
-    sprache: null,
-    ...mehr,
-  };
-}
-
-/**
- * Pakete ohne Internet: Die Rauchtests haben keinen Katalog – Katalog, installierte Pakete, Vorschau und Update kommen
- * aus dieser Attrappe. Der Rest der Seite (Selbst erstellt, Menü „Mappe“ …) ist echt. Liefert den Zustand: installierte
- * Pakete (ändern sich mit jedem Update) und die Reihenfolge der Updates. scheitert: Ids, deren Update 409 meldet.
- */
-async function paketeAttrappe(s, { installiert = [], katalog = [], vorschau = {}, scheitert = [], empfohlen }) {
-  const z = { installiert: installiert.map((p) => ({ ...p })), updates: [], anfragen: [], katalogUrl: '' };
-  await s.route('**/api/werkbank/pakete', async (r) => {
-    if (r.request().method() !== 'GET') return r.fallback();
-    const echt = await (await r.fetch()).json();
-    z.katalogUrl = echt.katalogUrl;
-    for (const p of z.installiert) if (!p.herkunft.url) p.herkunft = { art: 'katalog', url: echt.katalogUrl };
-    await r.fulfill({ json: { ...echt, installiert: z.installiert } });
-  });
-  await s.route('**/api/werkbank/pakete/katalog', (r) =>
-    r.fulfill({
-      json: {
-        kataloge: [
-          {
-            url: z.katalogUrl,
-            offiziell: true,
-            katalog: {
-              format: 1,
-              erstellt: '2026-11-14T08:00:00Z',
-              quelle: 'https://github.com/motom001/dms-registry',
-              pakete: katalog,
-              ...(empfohlen ? { empfohlen } : {}),
-            },
-            fehler: null,
-            pruefung: null,
-          },
-        ],
-        abgerufen: new Date().toISOString(),
-      },
-    }),
-  );
-  await s.route('**/api/werkbank/pakete/vorschau', (r) => {
-    const { id, version } = r.request().postDataJSON();
-    const p = z.installiert.find((x) => x.id === id);
-    return r.fulfill({ json: (vorschau[id] ?? ((x) => updateVorschau(x, version)))(p, version) });
-  });
-  // Die Paketseite fragt nach Umwandlungen (#534) – die Pakete der Attrappe haben keine.
-  await s.route('**/api/werkbank/pakete/*/umwandlungen', (r) => r.fulfill({ json: { felder: [], vorgaenge: [] } }));
-  await s.route('**/api/werkbank/pakete/*/aktualisieren', (r) => {
-    const id = decodeURIComponent(new URL(r.request().url()).pathname.split('/').at(-2));
-    const { version } = r.request().postDataJSON();
-    z.updates.push(id);
-    z.anfragen.push({ id, ...r.request().postDataJSON() });
-    if (scheitert.includes(id)) return r.fulfill({ status: 409, json: { fehler: 'Das Archiv lässt sich nicht laden.' } });
-    const p = z.installiert.find((x) => x.id === id);
-    Object.assign(p, { version, aktualisiert: new Date().toISOString() });
-    return r.fulfill({ json: p });
-  });
-  return z;
-}
 
 /** Zur Werkbank → Pakete im Verwaltungsmodus. */
 /** Einen Reiter der Paketliste öffnen (#2208): Installiert, Neue Versionen, Verfügbar. */
@@ -251,7 +100,8 @@ rauchtest('Paketseite: Was mitkommt, Kurzanleitung nach der Installation, „neu
   assert.equal(new URL(s.url()).search, '', 'der Merker verschwindet aus der Adresse');
   await anleitung.getByRole('button', { name: 'Schließen' }).click();
   await anleitung.waitFor({ state: 'detached' });
-  // Später über die Paketseite: Was mitkommt in der Reihenfolge des Katalogs, Automatisierung in Klartext.
+  // Später im eigenen Register (#2390): Was mitkommt in der Reihenfolge des Katalogs, Automatisierung in Klartext.
+  await bearbeitung.getByRole('tab', { name: 'Was mitkommt' }).click();
   const mit = bearbeitung.getByRole('region', { name: 'Was mitkommt' });
   const titel = await mit.locator('h3').allInnerTexts();
   assert.deepEqual(titel, [
@@ -268,8 +118,9 @@ rauchtest('Paketseite: Was mitkommt, Kurzanleitung nach der Installation, „neu
   await mit.getByText('60 Tage vor „Ende“ (Mietvertrag), geprüft um 07:00').waitFor();
   await mit.getByText('Aufgabe an „Verantwortlich“ (sonst an die Person, die die Mappe angelegt hat)').waitFor();
   await mit.getByText(/^Wiederkehrend \(jährlich\): nach dem Erledigen schlägt Ablago den Folgetermin vor/).waitFor();
-  await mit.getByText('So nutzt du es').click();
-  await mit.getByText('Ablago erinnert dich 60 Tage vorher.').waitFor();
+  await bearbeitung.getByRole('tab', { name: 'So nutzt du es' }).click();
+  await bearbeitung.getByRole('tabpanel').getByText('Ablago erinnert dich 60 Tage vorher.').waitFor();
+  await bearbeitung.getByRole('tab', { name: 'Übersicht' }).click();
   // Update: Was mitkommt in der Vorschau, Neues markiert.
   await s.getByRole('region', { name: 'Elemente' }).getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
   await bearbeitung.getByRole('button', { name: 'Auf 2.1.0 aktualisieren …' }).click();
@@ -558,6 +409,7 @@ async function paketSeiten(s, verwaltet = false) {
     name: 'Paketseite',
     weg: async () => {
       await s.goto(BASIS + '/werkbank/pakete/vermietung?neu=1');
+      await s.getByRole('tab', { name: 'Was mitkommt' }).click();
       await s.getByRole('region', { name: 'Was mitkommt' }).waitFor();
       const zu = s.locator('.spalte.mappe details:not([open]) > summary');
       while (await zu.count()) await zu.first().click();
@@ -586,6 +438,75 @@ const gerollt = (link) =>
       if (x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)) return x.scrollTop;
     return document.scrollingElement.scrollTop;
   });
+
+rauchtest('Pakete: Beim Aktualisieren läuft die Liste mit, danach „Installiert“ (#2383)', { als: LENA }, async (s) => {
+  const nr = Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, '0'));
+  // Drei Updates bleiben stehen, bis der Test sie weiterlässt.
+  const weiter = {};
+  const stopp = Object.fromEntries(['13', '16', '19'].map((n) => [`probe${n}`, new Promise((f) => (weiter[n] = f))]));
+  await paketeAttrappe(s, {
+    installiert: nr.map((n) => installiertesPaket(`probe${n}`, `Probe ${n}`, '1.0.0')),
+    katalog: nr.map((n) => katalogPaket(`probe${n}`, `Probe ${n}`, ['1.1.0', '1.0.0'])),
+    halt: (id) => stopp[id],
+  });
+  const elemente = await zuDenPaketen(s);
+  await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
+  await elemente.getByRole('link', { name: 'Alle aktualisieren (20)' }).click();
+  const fenster = s.getByRole('dialog');
+  await fenster.getByRole('button', { name: 'Alle 20 aktualisieren', exact: true }).click();
+  /** Wartet, bis dieses Paket dran ist, und dann, bis es im sichtbaren Teil der Liste ist – oder gerade nicht. */
+  const imBlick = async (n, soll) => {
+    const zeile = fenster.locator('[data-zustand="laeuft"]').filter({ hasText: `Probe ${n}` });
+    await zeile.waitFor();
+    await s.waitForTimeout(700); // das sanfte Rollen auslaufen lassen
+    const ist = await zeile.evaluate((el) => {
+      let e = el.parentElement;
+      while (e && !(e.scrollHeight > e.clientHeight && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement;
+      const [z, l] = [el.getBoundingClientRect(), e.getBoundingClientRect()];
+      return z.top >= l.top && z.bottom <= l.bottom;
+    });
+    assert.equal(ist, soll, `Probe ${n} im Blick`);
+  };
+  await imBlick('13', true);
+  // Nur die Liste rollt: Der Titel des Fensters bleibt stehen.
+  assert.ok((await fenster.getByRole('heading', { name: '20 Pakete aktualisieren' }).boundingBox()).y > 0);
+  // Wer selbst rollt, wird nicht zurückgezogen – bis das laufende Paket wieder zu sehen ist.
+  await fenster.locator('[data-zustand="laeuft"]').hover();
+  await s.mouse.wheel(0, -5000);
+  await s.waitForTimeout(300); // das Rad ist angekommen
+  weiter['13']();
+  await imBlick('16', false);
+  await s.mouse.wheel(0, 5000);
+  await s.waitForTimeout(1100); // fertig gerollt
+  weiter['16']();
+  await imBlick('19', true);
+  weiter['19']();
+  await fenster.getByRole('button', { name: 'Fertig' }).click();
+  await elemente.getByRole('tab', { name: /^Installiert/, selected: true }).waitFor();
+});
+
+rauchtest('Pakete: Zusatzsprachen nur mit Dokumenten; von selbst installierte stehen da (#2382)', { als: LENA }, async (s) => {
+  const zusatz = (k, name) =>
+    katalogPaket(`texterkennung.${k}`, `Texterkennung – Zusatzsprache ${name}`, ['1.0.0'], {}, { ergaenzt: { paket: 'texterkennung' } });
+  await paketeAttrappe(s, {
+    installiert: [installiertesPaket('texterkennung', 'Texterkennung', '1.0.0')],
+    katalog: [katalogPaket('texterkennung', 'Texterkennung', ['1.0.0']), zusatz('ara', 'Arabisch'), zusatz('fra', 'Französisch')],
+    sprachen: {
+      erkannt: { deu: 90, fra: 2, ita: 12 },
+      entfernt: [],
+      installiert: [{ id: 'texterkennung.ita', name: 'Texterkennung – Zusatzsprache Italienisch', anzahl: 12 }],
+    },
+  });
+  const elemente = await zuDenPaketen(s);
+  await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
+  await elemente.getByText('Neu für Texterkennung: Zusatzsprache Französisch (2 Dokumente)', { exact: true }).waitFor();
+  await elemente.getByText(/Ablago hat selbst installiert.*Zusatzsprache Italienisch \(12 Dokumente\)/).waitFor();
+  await elemente.getByText(/Alles aktuell · 1 neue Ergänzung$/).waitFor();
+  for (const schema of ['light', 'dark']) {
+    await schemaWechseln(s, schema);
+    assert.deepEqual(await axePruefen(s, WERKBANK_BEREICHE), [], `axe ${schema}`);
+  }
+});
 
 rauchtest('Pakete: Die Liste bleibt stehen, wenn man unten ein Paket wählt (#1508)', { als: LENA }, async (s) => {
   const viele = Array.from({ length: 40 }, (_, i) => katalogPaket(`paket${i + 1}`, `Paket ${String(i + 1).padStart(2, '0')}`, ['1.0.0']));

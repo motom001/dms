@@ -17,7 +17,7 @@ import { Knopf } from './bausteine';
 /**
  * Verschiebbare und einklappbare Bereiche der Dreiteilung (#23).
  *
- * Zwei Griffe sitzen mittig auf den Trennlinien; ziehen lässt sich auch die ganze Linie über die volle Höhe (#1949):
+ * Zwei Griffe sitzen auf halber Höhe rechts an den Trennlinien, neben der Bildlaufleiste (#2393); ziehen lässt sich auch die ganze Linie über die volle Höhe (#1949):
  *   links:  zwischen Ansichten und Liste – ziehen ändert die Breite der Ansichten, kurz klicken klappt sie ein
  *   rechts: zwischen Liste und Mappe     – ziehen ändert die Breite der Liste,     kurz klicken klappt die Mappe ein
  * Der Pfeil im Griff zeigt, wohin die Spalte verschwindet (#536). Eingeklappt bleibt am Rand eine schmale,

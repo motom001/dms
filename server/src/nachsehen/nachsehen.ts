@@ -17,7 +17,10 @@ import { randomUUID } from 'node:crypto';
 import type { KatalogEreignis } from '../../../shared/src/ereignisse';
 import {
   NACHSEHEN_SEITE,
+  NACHSEHEN_TAGE,
   istBewertung,
+  nurAmBrief,
+  offen,
   type NachsehenAnsicht,
   type NachsehenEintrag,
   type NachsehenFeld,
@@ -74,6 +77,10 @@ const AUFRAEUMEN_STAPEL = 500;
 const gleich = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const leer = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length);
 
+/** Ids aus der Anfrage: höchstens so viele, wie die Liste zeigt. */
+const idListe = (x: unknown): string[] =>
+  Array.isArray(x) ? [...new Set(x.filter((y): y is string => typeof y === 'string'))].slice(0, NACHSEHEN_SEITE) : [];
+
 export class Nachsehen {
   constructor(
     private readonly a: NachsehenAnschluss,
@@ -109,14 +116,20 @@ export class Nachsehen {
   /**
    * Einträge für die Person: neueste oben; nur, was sie lesen darf. Die Grenze (NACHSEHEN_SEITE) gilt nach dem
    * Rechtefilter (#1784): Wer wenig sehen darf, bekommt trotzdem seine Einträge, auch wenn viele andere neuer sind.
-   * Gelesen wird seitenweise, höchstens NACHSEHEN_SEITEN Seiten.
+   * Gelesen wird seitenweise, höchstens NACHSEHEN_SEITEN Seiten. `aktuell` (#2392): nur, was zählt – offen,
+   * höchstens NACHSEHEN_TAGE alt und nicht nur Von, Datum oder Betreff am Brief.
    */
-  async liste(w: NachsehenWer, o: { offen?: boolean; mappe?: string; nurZahl?: boolean } = {}): Promise<NachsehenAnsicht[]> {
+  async liste(
+    w: NachsehenWer,
+    o: { offen?: boolean; mappe?: string; nurZahl?: boolean; aktuell?: boolean } = {},
+  ): Promise<NachsehenAnsicht[]> {
+    const seit = new Date(Date.now() - NACHSEHEN_TAGE * 86_400_000).toISOString();
+    const filter = o.aktuell ? { offen: true, ohneBrief: true, seit } : { offen: o.offen };
     const typen = new Map<string, Mappentyp | undefined>();
     const aus: NachsehenAnsicht[] = [];
     let vor: NachsehenEintrag | undefined;
     for (let seite = 0; seite < NACHSEHEN_SEITEN && aus.length < NACHSEHEN_SEITE; seite++) {
-      const roh = await this.speicher.liste({ offen: o.offen, mappe: o.mappe, vor, grenze: NACHSEHEN_SEITE });
+      const roh = await this.speicher.liste({ ...filter, mappe: o.mappe, vor, grenze: NACHSEHEN_SEITE });
       for (const x of await this.sichtbare(w, roh, typen, o.nurZahl)) if (aus.length < NACHSEHEN_SEITE) aus.push(x);
       if (roh.length < NACHSEHEN_SEITE) break;
       vor = roh.at(-1);
@@ -146,6 +159,8 @@ export class Nachsehen {
         nurZahl || !typ || !e.felder.length ? {} : await this.a.texte(typ, Object.fromEntries(e.felder.map((f) => [f.key, f.neu])), w.z);
       aus.push({
         ...e,
+        // Vor #2392 stand hier der Name der Einstellung statt der Quelle.
+        ...(nurAmBrief(e) ? { grund: t('meldungen.nachsehen.grund-post-ausgefuellt') } : {}),
         titel: b.titel ?? '',
         typId: b.typId,
         ...(e.post && bezuege.get(e.post) ? { postTitel: bezuege.get(e.post)!.titel ?? '' } : {}),
@@ -157,9 +172,9 @@ export class Nachsehen {
     return aus;
   }
 
-  /** Wie viele offene Einträge die Person sehen kann (Hinweis auf der Startseite). */
+  /** Wie viele offene Einträge die Person sehen kann (Hinweis auf der Startseite) – ohne Angaben nur am Brief (#2392). */
   async offene(w: NachsehenWer): Promise<number> {
-    return (await this.liste(w, { offen: true, nurZahl: true })).length;
+    return (await this.liste(w, { aktuell: true, nurZahl: true })).length;
   }
 
   private async darf(w: NachsehenWer, mappe: string) {
@@ -225,8 +240,9 @@ export class Nachsehen {
     if (!e.post) return undefined;
     const anlass = { automatisch: true, rueckgaengig: true, system: 'Zum Nachsehen', text: t('meldungen.nachsehen.historie-rueckgaengig') };
     const hinweise: string[] = [];
-    for (const f of await this.speicher.liste({ offen: true, mappe: e.mappe, grenze: NACHSEHEN_SEITE })) {
-      if (f.art !== 'ausgefuellt' || f.post !== e.post || f.mappe !== e.mappe) continue;
+    for (const f of await this.speicher.liste({ mappe: e.mappe, grenze: NACHSEHEN_SEITE })) {
+      // Auch schon bestätigte (#2392): Nach „Alles passt“ gehören sie genauso zur falschen Zuordnung.
+      if (f.rueckgaengig || f.art !== 'ausgefuellt' || f.post !== e.post || f.mappe !== e.mappe) continue;
       let hinweis: string | undefined;
       try {
         hinweis = await this.felderZurueck(f, w, anlass);
@@ -273,6 +289,33 @@ export class Nachsehen {
     if (e.aufgabe) await this.a.erledigeAufgabe(e.aufgabe, w.ich.id).catch(leise('Aufgabe zum Nachsehen erledigen', 'ablage'));
     log.info('Zum Nachsehen bewertet', { art: e.art, bewertung: wert });
     return { eintrag: { ...e, bewertung }, ...(hinweis ? { hinweis } : {}) };
+  }
+
+  /**
+   * „Alles passt“ (#2392): genau diese Einträge auf einmal bestätigen – die, die die Person vor sich hatte. Was nicht mehr
+   * offen ist oder sie nicht bearbeiten darf, bleibt unberührt. Gibt die bestätigten Ids zurück (für den Rückweg).
+   */
+  async allesPasst(ids: unknown, w: NachsehenWer): Promise<{ ids: string[] }> {
+    const fertig: string[] = [];
+    for (const id of idListe(ids)) {
+      const e = await this.speicher.hole(id);
+      if (!e || !offen(e) || !(await this.darf(w, e.mappe))) continue;
+      await this.bewerte(id, 'passt', w);
+      fertig.push(id);
+    }
+    return { ids: fertig };
+  }
+
+  /** Rückweg zu „Alles passt“ (#2392): die eigene Bestätigung zurücknehmen. Eine erledigte Aufgabe dazu bleibt erledigt. */
+  async wiederOffen(ids: unknown, w: NachsehenWer): Promise<{ ids: string[] }> {
+    const fertig: string[] = [];
+    for (const id of idListe(ids)) {
+      const e = await this.speicher.hole(id);
+      if (e?.bewertung?.wert !== 'passt' || e.bewertung.von !== w.ich.id || e.rueckgaengig || !(await this.darf(w, e.mappe))) continue;
+      await this.speicher.setze(id, { bewertung: null });
+      fertig.push(id);
+    }
+    return { ids: fertig };
   }
 
   /** „Passt“ aus der Aufgabe „Automatisch zugeordnet – bitte prüfen“: den passenden Eintrag mit bewerten. */

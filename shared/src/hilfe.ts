@@ -9,7 +9,7 @@
 import { sprache as oberflaechensprache } from './sprache';
 
 export const HANDBUCH_BASIS = 'https://help.ablago.app';
-export type Handbuch = 'admin' | 'benutzer';
+export type Handbuch = 'admin' | 'benutzer' | 'entwickler';
 export interface Hilfeziel {
   handbuch: Handbuch;
   /** Seite mit Schrägstrich am Ende, z. B. „aufgaben/“. */ seite: string;
@@ -40,6 +40,8 @@ export const HILFE = {
   // Konfigurationsdatei (#806)
   'einrichtung.datei': admin('einrichtungsdatei/', 'Einrichtung als Datei'),
   'werkbank.uebersicht': admin('uebersicht/', 'Übersicht', 'ubersicht'),
+  // #2385: Entscheidungshilfe zu den beiden Fragen „Was Ablago darf“ – in der Karte und im Einrichtungsassistenten.
+  'werkbank.darf.entscheiden': admin('was-ablago-darf/', 'Was passt zu uns?', 'was-passt'),
   'werkbank.ansicht': admin('uebersicht/', 'Werkbank anpassen', 'werkbank-anpassen'),
   'werkbank.typen': admin('mappentypen/', 'Mappentypen'),
   'werkbank.titelfilter': admin('mappentypen/', 'Platzhalter formatieren', 'platzhalter-formatieren'),
@@ -391,4 +393,8 @@ export function hilfeUrl(ziel: Hilfeziel, version: string | null | undefined, sp
   return `${handbuchUrl(ziel.handbuch, version, ziel.seite, sprache)}${ziel.anker ? `#${ziel.anker}` : ''}`;
 }
 
-export const HANDBUCH_NAME: Record<Handbuch, string> = { admin: 'Administratorhandbuch', benutzer: 'Benutzerhandbuch' };
+export const HANDBUCH_NAME: Record<Handbuch, string> = {
+  admin: 'Administratorhandbuch',
+  benutzer: 'Benutzerhandbuch',
+  entwickler: 'Entwicklerhandbuch',
+};

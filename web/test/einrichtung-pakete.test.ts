@@ -83,7 +83,7 @@ describe('Ablago wählt die Pakete (#1566)', () => {
   it('folgt der Nutzung: Organisation bringt Basis, Installiertes und Unbekanntes fällt weg', () => {
     const v = vorschlag(katalog, stufen('netz'), { ...o, installiert: [{ id: 'haushalt' }] });
     assert.ok(!v.ids.includes('haushalt'), 'schon installiert');
-    assert.ok(!v.ids.includes('rechnungen'), 'nicht im Katalog');
+    assert.ok(!v.ids.includes('rechnung_bestellung'), 'nicht im Katalog');
     const ohne = vorschlag({ ...katalog, empfohlen: ['texterkennung'] }, stufen('netz'), { ...o, nutzung: null, organisation: true });
     assert.deepEqual(ohne.ids, ['basis', 'texterkennung']);
   });

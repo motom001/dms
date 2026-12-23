@@ -199,7 +199,7 @@
   "texterkennung.selbsttest.stichprobe": "Stichprobe ({anzahl} Mappen, bei jedem Lauf dieselben)",
   "texterkennung.selbsttest.alle": "Alle Mappen mit Dokumenten (dauert länger)",
   "texterkennung.selbsttest.ki": "Mit Sprachmodell ({paket})",
-  "texterkennung.selbsttest.ki.hinweis": "Wie bei neuer Post: Ein Paket mit Internet bekommt den Text der Dokumente nur, wenn du den Datenabfluss bestätigt hast und der Mappentyp nicht von Diensten im Netz ausgenommen ist. Ohne Haken misst Ablago nur, was es selbst kann.",
+  "texterkennung.selbsttest.ki.hinweis": "Wie bei neuer Post: Ein Paket mit Internet bekommt den Text der Dokumente nur, wenn du den Datenabfluss bestätigt hast und der Mappentyp an Dienste im Netz gehen darf. Ohne Haken misst Ablago nur, was es selbst kann.",
   "texterkennung.selbsttest.starten": "Selbsttest starten",
   "texterkennung.selbsttest.abbrechen": "Abbrechen",
   "texterkennung.selbsttest.leer": "Noch kein Selbsttest.",

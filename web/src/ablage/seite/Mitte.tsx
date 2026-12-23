@@ -61,7 +61,7 @@ function festeMitte({ sicht, dritt, papierkorb, kalender, ansicht }: MitteProps)
   if (sicht === 'start') return <Startseite offen={dritt} breit={!dritt} />;
   if (sicht === 'zuletzt') return <ZuletztListe offen={dritt} />;
   if (sicht === 'papierkorb') return <PapierkorbListe z={papierkorb} werkbank={false} offen={dritt} />;
-  if (sicht === 'nachsehen') return <NachsehenListe />;
+  if (sicht === 'nachsehen') return <NachsehenListe offen={dritt} />;
   if (sicht === 'eingang' && kalender) return <TermineSicht offen={dritt} a={ansicht} />;
   if (sicht === 'eingang')
     return (

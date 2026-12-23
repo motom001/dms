@@ -24,6 +24,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Aufruf von außen | `WennAufruf`, `art: aufruf`, `/api/aufruf/:kennung` | Call from outside |
 | Auftrag | `Auftrag` | Job |
 | Aus Dokument füllen | `Feld.erkennung` | Fill from document |
+| Ausführliche Suche | `Detailsuche` | Detailed search |
 | Automatisierungsvorlage | `Ablaufvorlage`, `ablaufvorlagen`, `inhalt.ablaufvorlagen` | Automation template |
 | Bedingung | `Bedingung` | Condition |
 | Beiblatt | `beiblatt` | Enclosure |
@@ -94,6 +95,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Register | `Register` | Tab |
 | Rolle | `rolle (Systemtyp)`, `Benutzer.rollen` | Role |
 | Rundgang | `Rundgang`, `rundgaenge.yaml` | Tour |
+| Schnellsuche | `useWerkbankSuche` | Quick search |
 | Schutzart | `schutzart (voll`, `passwort`, `ohne)` | Sign-in protection |
 | Selbsttest | `Selbsttest` | Self-test |
 | Sonst | `sonst` | Otherwise |

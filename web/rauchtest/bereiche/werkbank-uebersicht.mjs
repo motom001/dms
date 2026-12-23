@@ -217,12 +217,14 @@ for (const [name, geraet] of GERAETE)
     const selbst = karte.getByRole('group', { name: 'Wie viel soll Ablago von sich aus tun?' });
     assert.equal(await pakete.getByRole('radio').count(), 4);
     assert.equal(await selbst.getByRole('radio').count(), 3);
-    assert.ok(await pakete.getByRole('radio', { name: /Auch Helfer, die nur hier arbeiten/ }).isChecked());
-    // Der Satz steht nur unter der gewählten Antwort; darunter „Das heißt für euch“.
+    assert.ok(await pakete.getByRole('radio', { name: /^Nur hier/ }).isChecked());
+    // Der Satz steht nur unter der gewählten Antwort; mit ihrem vollen Namen (#2385).
     await pakete.getByText('Nichts verlässt Ablago.', { exact: false }).waitFor();
     assert.equal(await pakete.getByText('ohne eigenen Code', { exact: false }).count(), 0);
-    await pakete.getByRole('radio', { name: /Nur Vorlagen/ }).check();
-    await pakete.getByText('Pakete mit eigenem Code lassen sich nicht installieren.').waitFor();
+    await pakete.getByRole('radio', { name: 'Nur Vorlagen' }).click();
+    await pakete.getByText('Fertige Mappentypen und Ansichten', { exact: false }).waitFor();
+    const hilfe = karte.getByRole('link', { name: 'Was passt zu uns?' });
+    assert.match(await hilfe.getAttribute('href'), /was-ablago-darf\/#was-passt$/);
     if (name === 'Handy') await keineWaagerechteRolle(s);
     const funde = [];
     for (const schema of ['light', 'dark']) {
@@ -239,16 +241,16 @@ rauchtest('Werkbank-Übersicht: Was Ablago darf senken und wieder erhöhen (#156
   const karte = s.getByRole('region', { name: 'Was Ablago darf' });
   const aendern = async (pakete, selbst) => {
     await karte.getByRole('button', { name: 'Ändern …' }).click();
-    await karte.getByRole('radio', { name: pakete }).check();
-    await karte.getByRole('radio', { name: selbst }).check();
+    await karte.getByRole('radio', { name: pakete }).click();
+    await karte.getByRole('radio', { name: selbst }).click();
     await karte.getByRole('button', { name: 'Speichern' }).click();
     await karte.getByRole('button', { name: 'Ändern …' }).waitFor();
   };
   // Senken: ohne installierte Pakete gibt es nichts anzuhalten.
-  await aendern(/Keine – nur Ablago selbst/, /Nichts von sich aus/);
+  await aendern(/^Keine/, /^Nichts/);
   await karte.getByText('Ablago nutzt keine Pakete, nur was es mitbringt. Von sich aus tut Ablago nichts.').waitFor();
   // Wieder auf die Vorgabe: Erhöhen geht mit frischer Anmeldung (gerade angemeldet).
-  await aendern(/Auch Helfer, die nur hier arbeiten/, /Erkennen und vorlegen/);
+  await aendern(/^Nur hier/, /^Vorlegen/);
   await karte.getByText('Ablago nutzt auch Helfer mit eigenem Code, die nur hier arbeiten.', { exact: false }).waitFor();
 });
 
@@ -260,8 +262,8 @@ rauchtest(
     await zurUebersicht(s);
     const karte = s.getByRole('region', { name: 'Was Ablago darf' });
     await karte.getByRole('button', { name: 'Ändern …' }).click();
-    await karte.getByRole('radio', { name: /Alles erledigen, ich prüfe danach/ }).check();
-    await karte.getByText('Unter „Zum Nachsehen“ seht ihr', { exact: false }).waitFor();
+    await karte.getByRole('radio', { name: 'Alles erledigen' }).click();
+    await karte.getByText('Unter „Zum Nachsehen“ seht ihr alles', { exact: false }).waitFor();
     await karte.getByRole('button', { name: 'Speichern' }).click();
     const liste = karte.getByRole('alert').filter({ hasText: 'Das ändert dann direkt' });
     await liste.getByText('Ablago selbst: ordnet Post zu, füllt leere Felder und legt Mappen an', { exact: false }).waitFor();
@@ -269,7 +271,7 @@ rauchtest(
     await karte.getByText('Von sich aus erledigt Ablago alles, ihr prüft danach.').waitFor();
     // Zurück auf die Vorgabe für die übrigen Tests: Senken fragt nichts.
     await karte.getByRole('button', { name: 'Ändern …' }).click();
-    await karte.getByRole('radio', { name: /Erkennen und vorlegen/ }).check();
+    await karte.getByRole('radio', { name: /^Vorlegen/ }).click();
     await karte.getByRole('button', { name: 'Speichern' }).click();
     await karte.getByText('Von sich aus erkennt Ablago und legt euch vor.').waitFor();
   },
@@ -285,13 +287,13 @@ rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Be
     await zurUebersicht(s);
     const karte = s.getByRole('region', { name: 'Was Ablago darf' });
     await karte.waitFor();
-    const aufklapper = karte.getByRole('button', { name: /^Feinabstimmung: Mappentypen, die nicht an Dienste im Netz gehen/ });
+    const aufklapper = karte.getByRole('button', { name: /^Feinabstimmung: Welche Mappentypen dürfen an Dienste im Netz gehen\?/ });
     assert.equal(await aufklapper.count(), 0, 'nur bei „Auch Helfer, die Dienste im Netz nutzen“');
     await api('PUT', '/api/werkbank/darf', { cookie, body: { pakete: 'netz' } });
     await s.reload();
     await s.locator('.uebersicht-hinweise').waitFor();
     // Neue Installation: alle Mappentypen dürfen hinaus – auch Post.
-    await aufklapper.getByText('Keine Ausnahmen').waitFor();
+    await aufklapper.getByText('Alle', { exact: true }).waitFor();
     await aufklapper.click();
     const post = karte.getByRole('checkbox', { name: 'Post' });
     assert.ok(await post.isChecked());
@@ -305,6 +307,7 @@ rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Be
     // Der Haken zeigt den Stand des Servers – erst nach der Antwort ist er weg.
     await post.click();
     await karte.getByText('„Post“ bleibt in Ablago.').waitFor();
+    await aufklapper.getByText('Alle außer 1', { exact: true }).waitFor();
     assert.equal(await post.isChecked(), false);
     const k = (await api('GET', '/api/werkbank/ki-typen', { cookie })).daten;
     assert.equal(k.typen.find((t) => t.name === 'Post').zugelassen, false);
@@ -322,7 +325,7 @@ rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Be
 rauchtest('Werkbank-Suche: Einstellungen mit Pfad und Wert, Glossar, „Meintest du“, Tab, Sprung (#2204)', { als: LENA }, async (s) => {
   await zurUebersicht(s);
   const leiste = s.locator('.werkbankleiste');
-  const feld = leiste.getByRole('searchbox', { name: 'Werkbank durchsuchen: Bereiche und Einstellungen' });
+  const feld = leiste.getByRole('searchbox', { name: 'Schnellsuche: Bereiche und Einstellungen' });
   // „Urlaub“ steht im Glossar bei der Abwesenheit; der Treffer nennt Pfad, Art und Wert.
   await feld.fill('urlaub lena');
   const abwesenheit = leiste.getByRole('link', { name: /Benutzer › Lena .* › Vertretung › Abwesenheit/ });
@@ -347,3 +350,46 @@ rauchtest('Werkbank-Suche: Einstellungen mit Pfad und Wert, Glossar, „Meintest
   await s.waitForURL(/\/werkbank\/benutzer\/[^#]+#vertretung$/);
   await s.locator('#vertretung').getByRole('switch').first().waitFor();
 });
+
+rauchtest(
+  'Werkbank-Übersicht: „Neu seit Version …“ führt zu „Was ist neu“ und lässt sich dort abschließen (#2384)',
+  { als: LENA },
+  async (s) => {
+    let offen = true;
+    // Ein Update lässt sich hier nicht nachstellen (dafür müsste Ablago mit einer anderen Version neu starten): Antworten vorgeben.
+    await s.route('**/api/werkbank/uebersicht', async (r) => {
+      const antwort = await r.fetch();
+      await r.fulfill({
+        response: antwort,
+        json: { ...(await antwort.json()), neuigkeiten: offen ? { seit: '0.340.0', versionen: 2, neu: 1 } : null },
+      });
+    });
+    await s.route('**/api/werkbank/uebersicht/erledigt', async (r) => {
+      assert.equal(r.request().postDataJSON().schluessel, 'version.neu');
+      offen = false;
+      await r.fulfill({ status: 204 });
+    });
+    await s.route('**/api/werkbank/system/neuigkeiten', (r) =>
+      r.fulfill({
+        json: {
+          version: '0.342.0',
+          seit: '0.340.0',
+          offen,
+          versionen: ['0.342.0', '0.341.0'],
+          abschnitte: [{ art: 'neu', punkte: [{ version: '0.341.0', text: '**Mappen zusammenführen**: zwei Mappen werden eine.' }] }],
+          verlauf: [{ zeit: '2026-12-01T08:00:00.000Z', paket: null, name: null, aktion: 'aktualisiert', von: '0.340.0', nach: '0.342.0' }],
+          datei: '/data/sicherung/aktualisierungen.log',
+        },
+      }),
+    );
+    await zurUebersicht(s);
+    const hinweis = s.locator('.uebersicht-hinweisliste > li', { hasText: 'Neu seit Version 0.340.0' });
+    await hinweis.getByRole('link', { name: 'Ansehen' }).click();
+    const neu = s.getByRole('region', { name: 'Was ist neu' });
+    await neu.getByText('Mappen zusammenführen').waitFor();
+    await s.getByRole('region', { name: 'Verlauf der Updates' }).getByText('0.340.0 → 0.342.0').waitFor();
+    assert.deepEqual(await axePruefen(s, ['#neu', '#update-verlauf']), []);
+    await neu.getByRole('button', { name: 'Gelesen' }).click();
+    await neu.getByRole('button', { name: 'Gelesen' }).waitFor({ state: 'detached' });
+  },
+);

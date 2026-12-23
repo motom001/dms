@@ -38,12 +38,12 @@ const BEREICHE = [
   'eingangsordner',
   'webdav',
   // „texterkennung“ leitet seit #1570 auf Pakete → Von Ablago mitgeliefert; statt ihrer die Seiten der mitgelieferten Teile.
-  'pakete/ablago.text',
-  'pakete/ablago.archiv',
-  'pakete/ablago.umwandeln',
-  'pakete/ablago.pdf',
+  'pakete/ablago.text?reiter=einstellungen',
+  'pakete/ablago.archiv?reiter=einstellungen',
+  'pakete/ablago.umwandeln?reiter=einstellungen',
+  'pakete/ablago.pdf?reiter=einstellungen',
   'pakete/ablago.briefsatz',
-  'pakete/ablago.erechnung',
+  'pakete/ablago.erechnung?reiter=einstellungen',
   'woerter',
   'sicherung',
   'vollexport',
@@ -162,7 +162,7 @@ function pruefen({ name, handy, geraet, teile }) {
         const w = await oeffnen(s, seite);
         if (!w) continue;
         // Nichts gesperrt, nichts umgeleitet: Die Seite bleibt, wo sie ist.
-        if (new URL(s.url()).pathname !== w) funde.push(`${w}: umgeleitet nach ${new URL(s.url()).pathname}`);
+        if (new URL(s.url()).pathname !== w.split('?')[0]) funde.push(`${w}: umgeleitet nach ${new URL(s.url()).pathname}`);
         if (geraet) {
           const spalten = await s.evaluate(
             () => [...document.querySelectorAll('.drei > .spalte')].filter((e) => e.getClientRects().length).length,

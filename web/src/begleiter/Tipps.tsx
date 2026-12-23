@@ -15,12 +15,13 @@ import s from './Begleiter.module.css';
  *
  * Sobald die Karte den Tipp des Tages zeigt, meldet sie ihn als gezeigt – damit verschwindet der Punkt am Knopf.
  * „Nächster Tipp“ blättert durch die übrigen Tipps, die nicht ausgeblendet sind; „Zeig es mir“ schließt das Fenster,
- * öffnet die Stelle und hebt sie hervor.
+ * öffnet die Stelle und hebt sie hervor. „Verstanden“ (#2399) hakt den Tipp ab: Er kommt nicht wieder, steht aber
+ * weiter unter „Alle Tipps und Rundgänge“.
  */
 /** „Zeig es mir“ gibt es, wenn der Tipp an eine Stelle, in einen Rundgang oder ins Handbuch (#1524) führt. */
 const kannZeigen = (x: TippAnzeige) => !!(x.ziel || x.rundgang || x.handbuch);
 
-export function TippKarte({ schliessen }: { schliessen(): void }) {
+export function TippKarte({ schliessen, fertig }: { schliessen(): void; fertig(): void }) {
   const { stand } = useEntdecken();
   const d = useDaten();
   const liste = (stand?.tipps ?? []).filter((x) => !x.ausgeblendet);
@@ -64,6 +65,13 @@ export function TippKarte({ schliessen }: { schliessen(): void }) {
                 {t('oberflaeche.begleiter.tipps.zeigen')}
               </Knopf>
             )}
+            <Knopf
+              onClick={() => {
+                fertig();
+                void tippHandlung(x.schluessel, 'ausblenden');
+              }}>
+              {t('oberflaeche.begleiter.tipps.verstanden')}
+            </Knopf>
             {reihe.length > 1 && <Knopf onClick={() => setNr(nr + 1)}>{t('oberflaeche.begleiter.tipps.naechster')}</Knopf>}
           </div>
         </section>

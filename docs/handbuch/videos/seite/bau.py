@@ -168,6 +168,8 @@ def seite(sp):
 os.makedirs(os.path.join(ZIEL, 'en'), exist_ok=True)
 for bild in ('favicon.svg', 'favicon.ico', 'apple-touch-icon.png'):
     shutil.copy(os.path.join(HIER, bild), os.path.join(ZIEL, bild))
+# Source Sans 3 vom eigenen Server, wie auf ablago.app und help.ablago.app (#2416)
+shutil.copytree(os.path.join(HIER, 'schriften'), os.path.join(ZIEL, 'schriften'), dirs_exist_ok=True)
 open(os.path.join(ZIEL, 'index.html'), 'w', encoding='utf-8').write(seite('de'))
 open(os.path.join(ZIEL, 'en', 'index.html'), 'w', encoding='utf-8').write(seite('en'))
 json.dump(ZEITEN, open(os.path.join(ZIEL, 'zeiten.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

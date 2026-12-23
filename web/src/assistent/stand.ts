@@ -11,12 +11,13 @@ import {
   type PlanVerbindung,
   type Sammelschritt,
   type PlanDarf,
+  vorlageZurNutzung,
 } from '../../../shared/src/einrichtungsplan';
 import type { AblaufErgebnis } from '../../../shared/src/pakete';
-import { DARF_VORGABE } from '../../../shared/src/darf';
+import { DARF_VORGABE, ueberHoechstwert, type Darf } from '../../../shared/src/darf';
 import type { NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import type { PaketWahl } from '../werkbank/PaketAblauf';
-import { vorlageFuer, type Vorlage } from '../../../shared/src/werkbankansicht';
+import type { Vorlage } from '../../../shared/src/werkbankansicht';
 import { t } from '../sprache';
 
 /**
@@ -116,11 +117,6 @@ export interface Sammlung {
   werkbank?: Vorlage;
   /** Was Ablago darf (#1562): Schritt „Was darf Ablago?“ (#1566) bzw. Konfigurationsdatei, mit Höchstwerten vom Anbieter. */
   darf?: PlanDarf;
-  /**
-   * „Was darf Ablago?“ (#1997): „Anpassen“ gewählt – dann zeigt der Schritt „Pakete“ Rechte und Automatisierungen wie
-   * bisher einzeln. Fehlt bei Ständen von vorher und bei einer Konfigurationsdatei: dann zählt, ob `darf` von der Vorgabe abweicht.
-   */
-  darfAnpassen?: boolean;
   /** Schritte, die schon einmal mit „Weiter“ verlassen wurden. */
   besucht: Ansicht[];
   ansicht: Ansicht;
@@ -237,14 +233,26 @@ export const setzeSammlung = (f: (s: Sammlung) => Sammlung) => setzeStand((x) =>
 export const mitBeispielablage = (s: Sammlung) => !!s.optional.beispielablage;
 export const holeStand = () => zustand;
 
+/** Eine Antwort, aber nie über dem Höchstwert des Anbieters. */
+export const gedeckelt = <K extends keyof Darf>(frage: K, wert: Darf[K], hoechstens: Partial<Darf>): Darf[K] =>
+  ueberHoechstwert(hoechstens, { [frage]: wert }) ? (hoechstens[frage] ?? wert) : wert;
+
+/** Die empfohlenen Antworten unter „Was darf Ablago?“, höchstens so viel, wie der Anbieter erlaubt. */
+export const empfohlenesDarf = (hoechstens: Partial<Darf> = {}): Darf => ({
+  pakete: gedeckelt('pakete', DARF_VORGABE.pakete, hoechstens),
+  selbst: gedeckelt('selbst', DARF_VORGABE.selbst, hoechstens),
+});
+
 /**
- * Alles einzeln zeigen (#1997)? Wer unter „Was darf Ablago?“ „Anpassen“ wählt oder die Werkbank auf „Alles“ stellt, sieht
- * im Schritt „Pakete“ Rechte und Automatisierungen wie bisher als eigene Schritte. Sonst gilt die Zustimmung mit der
- * gewählten Grenze, und beides steht kurz zum Aufklappen da.
+ * Alles einzeln zeigen (#1997)? Wer unter „Was darf Ablago?“ von den empfohlenen Antworten abweicht oder die Werkbank auf
+ * „Alles“ stellt, sieht im Schritt „Pakete“ Rechte und Automatisierungen als eigene Schritte. Sonst gilt die Zustimmung mit
+ * den empfohlenen Antworten, und beides steht kurz zum Aufklappen da.
  */
-export const ausfuehrlich = (s: Pick<Sammlung, 'darf' | 'darfAnpassen' | 'werkbank'>): boolean =>
-  s.werkbank === 'alles' ||
-  (s.darfAnpassen ?? (!!s.darf && (s.darf.pakete !== DARF_VORGABE.pakete || s.darf.selbst !== DARF_VORGABE.selbst)));
+export const ausfuehrlich = (s: Pick<Sammlung, 'darf' | 'werkbank'>): boolean => {
+  if (s.werkbank === 'alles') return true;
+  const empfohlen = empfohlenesDarf(s.darf?.hoechstens);
+  return !!s.darf && (s.darf.pakete !== empfohlen.pakete || s.darf.selbst !== empfohlen.selbst);
+};
 
 /** Alles vergessen (nach „Einrichtung abschließen“ oder „Neu einrichten“ abgewählt). */
 export function vergiss() {
@@ -385,4 +393,4 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
  * der Werkbank.
  */
 export const inDieAblage = (s: Pick<Sammlung, 'nutzung' | 'werkbank'>): boolean =>
-  s.nutzung === 'privat' && (s.werkbank ?? vorlageFuer({ beruflich: false })) === 'einsteiger';
+  s.nutzung === 'privat' && (s.werkbank ?? vorlageZurNutzung(s.nutzung)) === 'einsteiger';

@@ -737,7 +737,7 @@ async function einrichtenImBrowser(browser, bild) {
   // Ohne Demo-Daten (#1918): Die Bilder legen ihre Daten danach selbst an (Beispiele, Lasttest-Mappen).
   await s.getByRole('radio', { name: w(/^Nein, gleich leer/) }).check();
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Was darf Ablago? (#1566, #1997): „Empfohlen“ vorgewählt, die beiden Fragen erst unter „Anpassen“.
+  // Was darf Ablago? (#1566, #1997): beide Fragen, die empfohlenen Antworten gewählt (#2385).
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
   await bild(s, 'einrichtung-darf', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();
@@ -2469,7 +2469,7 @@ async function main() {
       .waitFor();
   }
   await bild(s, 'werkbank-papierkorb');
-  await geheZu(s, '/werkbank/pakete/ablago.text');
+  await geheZu(s, '/werkbank/pakete/ablago.text?reiter=einstellungen');
   // #1189: „Werkzeuge“ nur, wenn eins fehlt – im Image sind alle da.
   await s.getByRole('heading', { name: w('Warteschlange'), exact: true }).waitFor();
   await s.getByRole('heading', { name: w('Aufträge'), exact: true }).waitFor();
@@ -3014,13 +3014,13 @@ async function paketBilder(s, bild, geheZu) {
     paket('fahrzeuge', 'Fahrzeuge', 'Fahrzeuge mit Kennzeichen, Versicherung und Wartung.', [version('1.1.0')]),
     paket('sprache_fr', 'Français', 'Ablago auf Französisch.', [version('1.0.0', { sprache: { kennung: 'fr', maschinell: true } })]),
     paket('sprache_es', 'Español', 'Ablago auf Spanisch.', [version('1.0.0', { sprache: { kennung: 'es', maschinell: true } })]),
-    paket('vermietung', 'Vermietung', 'Mietobjekte, Wohnungen und Nebenkostenabrechnungen.', [version('2.1.0'), version('2.0.0')]),
+    paket('vermietung', 'Vermietung', 'Wohnungen und Nebenkostenabrechnungen zu deinen Immobilien.', [version('2.1.0'), version('2.0.0')]),
   ];
   const vermietung = {
     id: 'vermietung',
     name: 'Vermietung',
     version: '2.0.0',
-    beschreibung: 'Mietobjekte, Wohnungen und Nebenkostenabrechnungen.',
+    beschreibung: 'Wohnungen und Nebenkostenabrechnungen zu deinen Immobilien.',
     lizenz: 'Apache-2.0',
     autor: { name: 'Ablago-Projekt', github: '' },
     herausgeber: 'app.ablago',
@@ -3035,19 +3035,18 @@ async function paketBilder(s, bild, geheZu) {
     abhaengigkeiten: {},
     kurzanleitung: {
       de: [
-        'Lege unter „+ Neu“ ein Mietobjekt und seine Wohnungen an.',
+        'Lege unter „+ Neu“ eine Immobilie und ihre Wohnungen an.',
         'Ordne jedem Mietvertrag die Wohnung zu.',
         'Ablago erinnert dich an Abrechnung und Kündigung.',
       ],
       en: [
-        'Create a rental property and its flats under “+ New”.',
+        'Create a property and its flats under “+ New”.',
         'Link every tenancy to its flat.',
         'Ablago reminds you of statements and notice.',
       ],
     },
     mitkommt: {
       mappentypen: [
-        { schluessel: 'mietobjekt', name: 'Mietobjekt', felder: 9 },
         { schluessel: 'wohnung', name: 'Wohnung', felder: 11 },
         { schluessel: 'nebenkostenabrechnung', name: 'Nebenkostenabrechnung', felder: 8 },
       ],
@@ -3115,8 +3114,9 @@ async function paketBilder(s, bild, geheZu) {
   await s.getByRole('tab', { name: w(/^Verfügbar/) }).click();
   await s.getByRole('region', { name: w('Für dich empfohlen') }).waitFor();
   await bild(s, 'werkbank-pakete-verfuegbar');
-  // Was mitkommt (#1047) mit der Kurzanleitung direkt nach der Installation.
+  // Was mitkommt (#1047) im eigenen Register (#2390) mit der Kurzanleitung direkt nach der Installation.
   await geheZu(s, '/werkbank/pakete/vermietung?neu=1');
+  await s.getByRole('tab', { name: w('Was mitkommt') }).click();
   await s.getByRole('region', { name: w('Was mitkommt') }).waitFor();
   await bild(s, 'werkbank-pakete-mitkommt', { fullPage: true });
   await s.unrouteAll({ behavior: 'ignoreErrors' });

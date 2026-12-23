@@ -19,7 +19,7 @@ Ablago fragt den Katalog **nur auf Knopfdruck** ab, nie im Hintergrund: Klicke *
 
 ![Werkbank → Pakete: „Für dich empfohlen“ und „Weitere Pakete“, darüber Suchfeld und Umschalter „Pakete · Sprachen“](bilder/werkbank-pakete-verfuegbar.png)
 
-Ein Klick auf ein Paket zeigt Name, Beschreibung, Version, Lizenz, Autor, die nötige Ablago-Version, Abhängigkeiten, Links zum README und zu den Änderungen und darunter [Was mitkommt](#was-mitkommt).
+Ein Klick auf ein Paket zeigt Name, Beschreibung, Version, Lizenz, Autor, die nötige Ablago-Version, Abhängigkeiten, Links zum README und zu den Änderungen und im Register daneben [Was mitkommt](#was-mitkommt).
 
 Ablago lädt den Katalog von `https://catalog.ablago.app/katalog.json` und prüft seine **Signatur** (siehe [Herkunft](#herkunft-signiert-oder-nicht)). Weiterleitungen folgt es dabei nur auf `https://`-Adressen. Dafür muss Ablago selbst ins Internet kommen. Einen Proxy für ausgehende Abrufe kann Ablago nicht einstellen. Ohne Internetzugang lädst du ein Paket als Datei hoch (siehe [Expertenmodus](#expertenmodus-weitere-kataloge-und-hochladen)).
 
@@ -108,7 +108,7 @@ Auf der Seite eines Pakets steht die Zeile **Prüfung**. Ihre Plaketten trägt d
 
 - **Vom Ablago-Projekt gepflegt** oder **von der Community gepflegt:** Wer sich um das Paket kümmert.
 - **Verwaist:** Der Pfleger hat sich drei Monate lang nicht gemeldet. Das Paket bekommt vorerst keine Korrekturen. Jemand anderes kann es übernehmen.
-- **Passt zu Ablago …:** Das Paket läuft mit der neuesten Ablago-Version. Ob es zu **deinem** Ablago passt, steht unter **Nötige Ablago-Version**.
+- **Passt zu Ablago …:** Das Paket läuft mit dem Ablago, das du gerade benutzt. **Passt nicht zu Ablago …** nennt die Version, mit der es nicht läuft: deine oder eine neuere, die der Katalog schon geprüft hat.
 - **Tests grün** oder **Tests rot:** Der Katalog hat das Paket mit der neuesten Ablago-Version probeweise installiert – mit Datum.
 
 In der Liste **Verfügbar** stehen nur die Warnungen: **Verwaist** und **Tests rot**.
@@ -143,6 +143,21 @@ Neben dem Namen eines Pakets steht sein **Herausgeber**, z. B. „Verträge · a
 
 ## Installierte Pakete
 
+### Die Seite eines Pakets { #paketseite }
+
+Die Seite ist bei jedem Paket gleich aufgebaut, auch bei dem, was [Ablago mitliefert](#von-ablago-mitgeliefert). Ein Register ohne Inhalt erscheint nicht; die Übersicht gibt es immer.
+
+| Register | Was darin steht |
+| --- | --- |
+| **Übersicht** | Version, Herkunft, Lizenz und wie es dem Paket geht. Zuletzt **Paket verwalten** mit [Anhalten](#anhalten) und [Entfernen](#entfernen). |
+| **So nutzt du es** | die [Kurzanleitung](#so-nutzt-du-es) |
+| **Einstellungen** | alles, was du [ändern](#einstellungen) kannst |
+| **Ausprobieren** | [Probelauf](#ausprobieren) mit einem Dokument |
+| **Was mitkommt** | was das Paket [mitbringt](#was-mitkommt) |
+| **Bietet an** | was das Paket [für Ablago übernehmen](#wer-macht-das) kann |
+| **Verlauf** | was das Paket [getan hat](#verlauf) |
+| **Fassungen** | wer wann welche Einstellung geändert hat, mit [Wiederherstellen](fassungen.md) |
+
 Je Paket merkt sich Ablago Version, **Herkunft** (der Katalog), **Herausgeber**, wann und von wem es installiert bzw. aktualisiert wurde und welche Mappentypen und Ansichten dazugehören. Diese Angaben sind Teil der [Sicherung](sicherung.md) und des [Vollexports](export.md) (`struktur/pakete.json`). Installieren, Aktualisieren und Entfernen stehen im Protokoll.
 
 ### Was mitkommt { #was-mitkommt }
@@ -159,11 +174,13 @@ Auf der Seite eines Pakets, in der Vorschau und im [gemeinsamen Ablauf](#mehrere
 
 ![Paketseite mit der Kurzanleitung nach der Installation und „Was mitkommt“](bilder/werkbank-pakete-mitkommt.png)
 
+Bei einem installierten Paket führen die Mappentypen und Ansichten mit einem Klick dorthin; was du gelöscht hast, ist als **(gelöscht)** gekennzeichnet.
+
 Beim **Update** trägt alles, was mit der neuen Version dazukommt, den Merker **neu in dieser Version**. Vor der Installation kennt die Paketseite nur, was der Katalog verrät (Mappentypen, Ansichten, Beispiele); alles Weitere zeigt die Vorschau beim Installieren. Pakete, die vor dieser Ablago-Version installiert wurden, zeigen es vollständig nach dem nächsten Update. Rundgänge und Tipps aus Paketen kommen dazu, sobald das Paketformat sie kennt.
 
 ### So nutzt du es { #so-nutzt-du-es }
 
-Bringt ein Paket eine **Kurzanleitung** mit (drei bis fünf kurze Schritte), zeigt Ablago sie **einmal direkt nach der Installation** oben auf der Paketseite – mit **Schließen**. Danach steht sie unter **Was mitkommt** bei **So nutzt du es** zum Aufklappen. Ablago zeigt sie in deiner Sprache, sonst auf Deutsch. Große Themen erklärt kein Paket in der Anleitung, sondern ein Rundgang.
+Bringt ein Paket eine **Kurzanleitung** mit (drei bis fünf kurze Schritte), zeigt Ablago sie **einmal direkt nach der Installation** oben auf der Paketseite – mit **Schließen**. Danach steht sie im Register **So nutzt du es**. Ablago zeigt sie in deiner Sprache, sonst auf Deutsch. Große Themen erklärt kein Paket in der Anleitung, sondern ein Rundgang.
 
 ## Von Ablago mitgeliefert { #von-ablago-mitgeliefert }
 
@@ -178,7 +195,7 @@ Was Ablago selbst mit Dokumenten macht, steht unter **Werkbank → Pakete** im e
 | Briefsatz | Brief aus Text erstellen, Brief aus Vorlage erstellen | – |
 | E-Rechnung lesen | E-Rechnung lesen (XRechnung, ZUGFeRD) | – |
 
-Die Seite eines Eintrags zeigt oben einen **Schalter**, darunter was er macht (für welche Dateitypen) und seine Einstellungen; die technischen Namen stehen aufgeklappt unter *Für Fachleute*. Entfernen lässt sich nichts davon. Das Suchfeld der Leiste findet die Seiten auch unter älteren Namen.
+Die Seite eines Eintrags ist aufgebaut wie die [eines Pakets](#paketseite): In der **Übersicht** steht, was er macht (für welche Dateitypen), und unter **Paket verwalten** der **Schalter**; seine Einstellungen haben ein eigenes Register. Die technischen Namen stehen aufgeklappt unter *Für Fachleute*. Entfernen lässt sich nichts davon. Das Suchfeld der Leiste findet die Seiten auch unter älteren Namen.
 
 **Ausschalten:** Vor dem Ausschalten sagt Ablago, was dann fehlt und ob ein anderes installiertes Paket es übernimmt, z. B. „Ohne „Text aus PDF und Texterkennung“ liest Ablago den Text neuer PDFs nicht mehr … Ein anderes Paket dafür ist nicht installiert.“ – mit **Im Katalog suchen …**. Ausgeschaltet bleibt die Zeile in der Liste stehen, mit dem Etikett **aus**. Wo Ablago die Tätigkeit dann braucht, steht statt eines Fehlers „macht hier gerade niemand“ mit der Adresse im Katalog; die Texterkennung lässt neue PDFs mit diesem Grund aus.
 
@@ -226,7 +243,9 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 **Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert jedes installierte Paket, für das es Neueres gibt, mit der neuen Version; der Reiter **Neue Versionen** zeigt nur diese. Im Paket öffnet **Auf … aktualisieren …** ein großes Fenster mit der Vorschau: was dazukommt, und ein Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
 
-**Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Installiert wird nichts von selbst, denn manche Ergänzungen holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
+**Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Solche Ergänzungen installiert Ablago nie von selbst, denn manche holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
+
+**Zusatzsprachen** (Texterkennung, Übersetzen) stehen dort nur, wenn du Dokumente in dieser Sprache hast, z. B. „Zusatzsprache Französisch (12 Dokumente)“. Alle anderen findest du beim Hauptpaket unter **Dazu passend**. Bei **Alles erledigen, ich prüfe danach** installiert Ablago passende Sprachen der Texterkennung bei der Suche gleich selbst, siehe [Was Ablago darf](was-ablago-darf.md#zusatzsprachen).
 
 Das Update läuft **in Schritten wie das Installieren**: oben die Schrittleiste, unten **Zurück** und **Weiter: …**, zuletzt **Aktualisieren**. Es gibt nur die Schritte, die das Update braucht:
 
@@ -291,7 +310,7 @@ Gibt es für mehrere Pakete Neues, steht im Reiter **Neue Versionen** der Knopf 
 
 Unten im Fenster stehen die Knöpfe nebeneinander, darüber ein Satz, warum. Fehlt noch eine Zustimmung, musst du nicht warten: **13 aktualisieren, Trennblatt später** aktualisiert alle anderen, das offene Paket bleibt auf seiner Version (und mit ihm, was davon abhängt). **Alle 14 aktualisieren** geht, sobald alles bestätigt ist. Die Reihenfolge legt Ablago fest: erst die Pakete, von denen andere abhängen, Ergänzungen (z. B. Zusatzsprachen der Texterkennung) nach ihrem Hauptpaket; braucht ein Paket eine neuere Version eines anderen aus derselben Runde, ist das kein Hindernis.
 
-Danach zeigt das Fenster den **Fortschritt je Paket**; solange es läuft, lässt es sich nicht schließen. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
+Danach zeigt das Fenster den **Fortschritt je Paket** und rollt mit, damit das laufende Paket im Blick bleibt (rollst du selbst, bleibt die Liste, wo du bist); solange es läuft, lässt es sich nicht schließen. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
 
 ## Umbau: Mappentypen ziehen in ein anderes Paket { #umbau }
 
@@ -362,7 +381,7 @@ Liefert das Paket Volltext oder wandelt es Dateien um (z. B. **Office und E-Mail
 
 ## Anhalten und Fortsetzen { #anhalten }
 
-Ein Paket mit Code lässt sich **anhalten**, statt es zu entfernen – von Hand mit **Anhalten** auf seiner Seite oder von selbst, wenn du [Was Ablago darf](was-ablago-darf.md) senkst und das Paket nicht mehr dazu passt. Angehalten heißt:
+Ein Paket mit Code lässt sich **anhalten**, statt es zu entfernen – von Hand mit **Anhalten** unter **Paket verwalten** auf seiner Seite oder von selbst, wenn du [Was Ablago darf](was-ablago-darf.md) senkst und das Paket nicht mehr dazu passt. Angehalten heißt:
 
 - Sein Code läuft nicht: keine Ereignisse, keine Aufträge, keine Leistungen; seine Aktionen stehen nicht im Menü „Mappe“, seine Automatisierungen ruhen. Auch wenn es durch einen Fehler doch liefe, käme es nicht ins Netz.
 - **Mappentypen, Mappen, Ansichten und Vorlagen bleiben** und sind normal nutzbar – sie gehören euch, nicht dem Paket. Einstellungen und Geheimnisse bleiben gespeichert.
@@ -383,13 +402,13 @@ Auch **Installieren und Aktualisieren** laufen ganz oder gar nicht: Scheitert es
 
 Manche Pakete brauchen Einstellungen – etwa Regeln, nach denen sie Post zuordnen, oder ein Zugangsschlüssel für einen Dienst. Das Paket **beschreibt** sie nur; Ablago baut daraus ein Formular, prüft die Werte und speichert sie. Du findest es unter **Werkbank → Pakete → *Paket* → Reiter „Einstellungen“** – den Reiter gibt es nur bei Paketen, die etwas einzustellen haben.
 
-**Übersicht liest, Einstellungen ändern:** Bei jedem Paket ist die Seite gleich aufgebaut. Der Reiter **Übersicht** zeigt nur, was das Paket ist und wie es ihm geht – Version, Herkunft, Lizenz, Inhalt, Zustand, Zahlen und was es bekommt. **Alles, was du ändern kannst**, steht im Reiter **Einstellungen**, mit **einem** Knopf zum Speichern; verlässt du den Reiter mit ungespeicherten Änderungen, fragt Ablago nach. Fehlt eine nötige Einstellung (ein Pflichtfeld, bei einem KI-Paket noch kein zugelassener Mappentyp), trägt der Reiter ein Warnzeichen.
+**Übersicht liest, Einstellungen ändern:** Bei jedem Paket ist die Seite gleich aufgebaut. Der Reiter **Übersicht** zeigt nur, was das Paket ist und wie es ihm geht – Version, Herkunft, Lizenz, Zustand, Zahlen und was es bekommt. **Alles, was du ändern kannst**, steht im Reiter **Einstellungen**, mit **einem** Knopf zum Speichern; verlässt du den Reiter mit ungespeicherten Änderungen, fragt Ablago nach. Fehlt eine nötige Einstellung (ein Pflichtfeld, bei einem KI-Paket noch kein zugelassener Mappentyp), trägt der Reiter ein Warnzeichen.
 
 Was Ablago selbst verwaltet, steht dort in eigenen Abschnitten **nach den Feldern des Pakets** – je nachdem, was das Paket kann:
 
 | Abschnitt | Bei Paketen, die … | gilt für |
 |---|---|---|
-| **Was an Dienste im Netz gehen darf** – was das Paket bekommt, was ausgenommen ist, mit **Zur Feinabstimmung** (geändert wird nur dort, [Was Ablago darf](was-ablago-darf.md#feinabstimmung)) | Pakete mit Netz sind, die Inhalte bekommen (siehe [Dienste im Netz](#ki-dienste)) | **alle** Pakete mit Netz |
+| **Was an Dienste im Netz gehen darf** – was das Paket bekommt, was in Ablago bleibt, mit **Zur Feinabstimmung** (geändert wird nur dort, [Was Ablago darf](was-ablago-darf.md#feinabstimmung)) | Pakete mit Netz sind, die Inhalte bekommen (siehe [Dienste im Netz](#ki-dienste)) | **alle** Pakete mit Netz |
 | **Frag deine Ablage: Höchstmenge je Frage** | Fragen beantworten (siehe [Frag deine Ablage](#frag-deine-ablage)) | das antwortende Paket |
 | **Aus Dokument ausfüllen** – als Standard nutzen | Felder vorschlagen (siehe [Aus Dokument ausfüllen](#erkennung-durch-ein-paket)) | alle Mappentypen |
 | **Aktionen im Menü „Mappe“** – je Aktion an oder aus | Aktionen mitbringen (siehe [Aktionen](#aktionen-im-menue-mappe)) | dieses Paket |
@@ -408,7 +427,7 @@ Kennzahlen und Zustände, die das Paket meldet (etwa „Dokumente mit Vektor: 1.
 - **Geheimnisse** (z. B. Zugangsdaten) verschlüsselt Ablago mit seinem Schlüssel (siehe [Verschlüsselung](verschluesselung.md)). Nach dem Speichern zeigt es sie nie wieder an, nur **gesetzt** mit **Ändern** und **Löschen**.
 - Beim **Speichern** prüft Ablago Mappentyp, Pflichtfelder, Auswahlwerte und ob Verweise existieren, dazu die **Prüfregeln**, die das Paket nennt: kleinste und größte Zahl, Länge eines Texts und eine erwartete Form (z. B. „wie AB-12“) mit eigener Meldung. Manche Pakete prüfen zusätzlich selbst (etwa, ob es ein Konto beim Dienst gibt) – ohne dabei etwas ändern zu können. Fehler stehen am Feld; gespeichert wird erst, wenn alles passt.
 - **Aktionen** des Pakets erscheinen als Knöpfe (z. B. „Regeln jetzt anwenden“), die Antwort des Pakets steht darüber. Eine Zeitgrenze verhindert, dass ein Knopf hängt.
-- Darunter stehen die **[Fassungen](fassungen.md)**: wer wann welche Einstellung geändert hat – auch das Paket selbst beim Installieren oder Aktualisieren. Geheimnisse erscheinen nur als „geändert“, nie mit Wert.
+- Im eigenen Register stehen die **[Fassungen](fassungen.md)**: wer wann welche Einstellung geändert hat – auch das Paket selbst beim Installieren oder Aktualisieren. Geheimnisse erscheinen nur als „geändert“, nie mit Wert.
 
 **Lebenszyklus:**
 
@@ -658,11 +677,11 @@ Ein **Paket mit Netz, das Inhalte bekommt** – das muss keine KI sein, etwa auc
 
 So ein Paket bekommt **nur Inhalte aus Mappentypen, die an Dienste im Netz gehen dürfen** – Inhalte dürfen Ablago also nur dort über ein Paket verlassen:
 
-- **Eine Entscheidung:** Wer unter [Was Ablago darf](was-ablago-darf.md) „Auch Helfer, die Dienste im Netz nutzen“ erlaubt, gibt **alle Mappentypen** frei – auch Post und Gesundheit, auch Mappentypen, die später dazukommen. Einzelne Mappentypen nimmst du an **einer Stelle** aus: in der [Feinabstimmung](was-ablago-darf.md#feinabstimmung) unter „Was Ablago darf“. Pakete **ohne Netz** sperrt diese Einstellung nie, auf keinem Weg.
+- **Eine Entscheidung:** Wer unter [Was Ablago darf](was-ablago-darf.md) „Auch Helfer, die Dienste im Netz nutzen“ erlaubt, gibt **alle Mappentypen** frei – auch Post und Gesundheit, auch Mappentypen, die später dazukommen. Welche Mappentypen hinausdürfen, legst du an **einer Stelle** fest: in der [Feinabstimmung](was-ablago-darf.md#feinabstimmung) unter „Was Ablago darf“. Pakete **ohne Netz** sperrt diese Einstellung nie, auf keinem Weg.
 - **Je Mappentyp:** Werkbank → Mappentypen → *Mappentyp* → Abschnitt **Berechtigungen**, direkt unter „Standard“: **Darf an Dienste im Netz gehen** – derselbe Haken wie in der Feinabstimmung. Ohne Haken bleibt der Mappentyp in Ablago: Kein Paket mit Netz bekommt etwas daraus – keine Mappen, keine Dokumente, keine Ausschnitte, keine Ereignisse. Im Editor wird der Haken wie alle anderen Felder mit **Mappentyp speichern** übernommen und mit **Änderungen verwerfen** zurückgenommen; er gilt dann für alle Pakete mit Netz. Es ist trotzdem keine Regel der Berechtigungen: Die Regeln sagen, wer eine Mappe sieht; der Haken sagt, wohin Inhalte fließen dürfen – auch, wenn eine Person mit ihren eigenen Rechten fragt (*Frag deine Ablage*).
-- **Auf der Seite des Pakets:** Werkbank → Pakete → *Paket mit Netz* zeigt in der **Übersicht** eine Zeile „Bekommt Inhalte aus *n* Mappentypen“ mit **Ändern**; der Reiter **Einstellungen** nennt, welche Mappentypen das Paket bekommt und welche ausgenommen sind, und führt mit **Zur Feinabstimmung** dorthin. Bei Paketen, die selbst Mappen lesen, zählen dafür auch ihre Rechte und [Pakete am Mappentyp](berechtigungen.md#pakete-am-mappentyp).
-- **Beim Installieren** sagt die Vorschau eines Pakets mit Netz, wer was bekommt: „*Paket* schickt Inhalte aus allen Mappentypen an *Adresse*, ausgenommen: …“. Beim Paket *Gesundheit* steht ein Hinweis nur, wenn schon ein Paket mit Netz aktiv ist.
-- **Neue Installationen** geben alle Mappentypen frei, ausgenommen ist nichts. **Bestehende Installationen** behalten ihre bisherige Liste – nichts wird still erweitert, neue Mappentypen gehen erst nach Zulassung hinaus. Die [Übersicht](uebersicht.md) fragt einmal „Bisher gehen nur diese Mappentypen an Dienste im Netz – alle erlauben?“ (bei „Auch Helfer, die Dienste im Netz nutzen“); **Alle Mappentypen erlauben** steht in der Feinabstimmung, **Ausblenden** lässt die Liste, wie sie ist.
+- **Auf der Seite des Pakets:** Werkbank → Pakete → *Paket mit Netz* zeigt in der **Übersicht** eine Zeile „Bekommt Inhalte aus *n* Mappentypen“ mit **Ändern**; der Reiter **Einstellungen** nennt, welche Mappentypen das Paket bekommt und welche in Ablago bleiben, und führt mit **Zur Feinabstimmung** dorthin. Bei Paketen, die selbst Mappen lesen, zählen dafür auch ihre Rechte und [Pakete am Mappentyp](berechtigungen.md#pakete-am-mappentyp).
+- **Beim Installieren** sagt die Vorschau eines Pakets mit Netz, wer was bekommt: „*Paket* schickt Inhalte aus allen erlaubten Mappentypen an *Adresse*. In Ablago bleiben: …“. Beim Paket *Gesundheit* steht ein Hinweis nur, wenn schon ein Paket mit Netz aktiv ist.
+- **Neue Installationen** geben alle Mappentypen frei. **Bestehende Installationen** behalten ihre bisherige Liste – nichts wird still erweitert, neue Mappentypen dürfen erst hinaus, wenn ihr sie erlaubt. Die [Übersicht](uebersicht.md) fragt einmal „Bisher dürfen nur diese Mappentypen an Dienste im Netz gehen – alle erlauben?“ (bei „Auch Helfer, die Dienste im Netz nutzen“); **Alle Mappentypen erlauben** steht in der Feinabstimmung, **Ausblenden** lässt die Liste, wie sie ist.
 - **Benutzer** gehen nie an ein Paket.
 
 **Was gesperrt heißt, je Weg:**

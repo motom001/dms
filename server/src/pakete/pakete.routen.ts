@@ -86,7 +86,12 @@ function katalogRouten(k: RoutenKontext): Route[] {
       methode: 'POST',
       pfad: '/api/werkbank/pakete/katalog',
       zugang: 'admin',
-      handler: async (a) => ok(await pakete.abrufen((a.body as { alle?: unknown } | null)?.alle === true)),
+      handler: async (a) => {
+        const e = (a.body ?? {}) as { alle?: unknown; sprachen?: unknown };
+        const abruf = await pakete.abrufen(e.alle === true);
+        // Passende Zusatzsprachen (#2382) nur für „Nach neuen Versionen suchen“, nicht für Assistent und Paketlinks.
+        return ok(e.sprachen === true ? { ...abruf, sprachen: await pakete.sprachenBeimAbruf(wer(a)) } : abruf);
+      },
     },
     // Eigener Katalog mit Schlüssel (#594): ohne passenden Fingerabdruck 409 mit dem Fingerabdruck zum Bestätigen.
     {

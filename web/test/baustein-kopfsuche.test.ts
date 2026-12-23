@@ -41,6 +41,8 @@ g.React = React;
 const WEB = new URL('../../web/src/', import.meta.url).href;
 const { KopfSuche } = await import(WEB + 'bausteine/index.ts');
 const { kopfsuche } = await import(WEB + 'ablage/kopfsuche.ts');
+const fragen = await import('../src/ablage/fragbereich');
+const { bereichOhneListe } = await import(WEB + 'ablage/seite/lage.ts');
 const nichts = () => {};
 const GRUND = { setze: nichts, beschriftung: 'In deiner Ablage suchen', platzhalter: 'Suchen in deiner Ablage …' };
 
@@ -57,6 +59,15 @@ describe('Baustein KopfSuche (#1218)', () => {
     );
     assert.doesNotMatch(html, /Bereich entfernen/);
     assert.doesNotMatch(html, /Suche leeren/);
+  });
+
+  it('mit Fenster darunter (#2409): Combobox mit Liste und gewähltem Treffer', () => {
+    const html = renderToStaticMarkup(
+      h(KopfSuche, { ...GRUND, wert: 'mail', darunter: h('p', null, 'Treffer'), kombi: { liste: 'l1', offen: true, aktiv: 'l1-0' } }),
+    );
+    assert.match(html, /role="combobox"[^>]*aria-expanded="true"[^>]*aria-controls="l1"[^>]*aria-activedescendant="l1-0"/);
+    assert.match(html, /<p>Treffer<\/p>/);
+    assert.doesNotMatch(renderToStaticMarkup(h(KopfSuche, { ...GRUND, wert: '' })), /combobox/);
   });
 
   it('in einer Ansicht: Chip mit „×“, „Suchen in ▾“ zu; mit Text das Leeren statt „/“', () => {
@@ -101,5 +112,53 @@ describe('Suchfeld oben und Liste teilen einen Stand (#1218)', () => {
     kopfsuche.abmelden('vertraege?');
     assert.equal(jetzt().text, 'x');
     kopfsuche.abmelden('eingang?');
+  });
+});
+
+describe('„Dokument übernehmen“: Suche und Fragen kennen das Offene (#2404)', () => {
+  it('Suche: Enter nimmt den Text in die Liste desselben Bereichs mit – nur einmal, nicht in eine andere', () => {
+    const np = { schluessel: 'np?', name: 'Neue Post' };
+    const seite = () => {
+      kopfsuche.anmelden({ ...np, liste: '/ablage/np' });
+      kopfsuche.setzeText('Haus');
+      kopfsuche.mitnehmen();
+      kopfsuche.abmelden('np?');
+      assert.equal(kopfsuche.jetzt().text, '');
+    };
+    seite();
+    kopfsuche.anmelden(np);
+    assert.deepEqual(kopfsuche.jetzt(), { text: 'Haus', bereich: np, aufgehoben: null });
+    kopfsuche.abmelden('np?');
+    kopfsuche.anmelden(np);
+    assert.equal(kopfsuche.jetzt().text, '', 'beim nächsten Mal beginnt das Feld leer');
+    kopfsuche.abmelden('np?');
+    seite();
+    kopfsuche.anmelden({ schluessel: 'vertraege?', name: 'Verträge' });
+    assert.equal(kopfsuche.jetzt().text, '');
+    kopfsuche.abmelden('vertraege?');
+  });
+
+  it('Bereich je Ansicht mit ihrer Liste; Start und Suche haben keinen', () => {
+    const l = { verwaltet: undefined, typ: undefined };
+    assert.deepEqual(bereichOhneListe('eingang', l), { schluessel: 'eingang?', name: 'Zu erledigen', liste: '/ablage/eingang' });
+    const typ = { id: 't1', schluessel: 'rechnung', name: 'Rechnung' };
+    assert.deepEqual(bereichOhneListe('t1', { ...l, typ }), { schluessel: 't1?', name: 'Rechnung', typ: 'rechnung', liste: '/ablage/t1' });
+    assert.equal(bereichOhneListe('start', l), null);
+    assert.equal(bereichOhneListe('suche', l), null);
+  });
+
+  it('Fragen: das Genaueste gilt, bei zwei Dokumenten das neueste; geschlossen gilt wieder das andere', () => {
+    const an = (art: 'sicht' | 'mappe' | 'dokument', id: string, post = false) => fragen.meldeFragbereich({ art, id, name: id, post });
+    const jetzt = () => fragen.genauesterBereich()?.id;
+    const weg = [an('sicht', 'np'), an('mappe', 'brief', true)];
+    assert.equal(jetzt(), 'brief');
+    assert.equal(fragen.nurHierText(fragen.genauesterBereich()!), 'Nur in dieser Post');
+    weg.push(an('dokument', 'links'));
+    const rechts = an('dokument', 'rechts');
+    assert.equal(jetzt(), 'rechts');
+    rechts();
+    assert.equal(jetzt(), 'links');
+    for (const w of weg) w();
+    assert.equal(fragen.genauesterBereich(), null);
   });
 });

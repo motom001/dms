@@ -47,6 +47,25 @@ Während des Neustarts ist Ablago kurz nicht erreichbar bzw. noch nicht bereit. 
 
 Welche Version läuft und ob es neuere gibt, zeigt **Werkbank → Systemzustand → Version und Updates** (siehe [Fehlersuche](fehlersuche.md#technik)).
 
+### Was ist neu { #was-ist-neu }
+
+Nach einem Update steht in der [Übersicht der Werkbank](uebersicht.md#meldungen) **„Neu seit Version …“**. **Ansehen** führt zu **Systemzustand → Version und Updates → Was ist neu**: alles, was seit deiner vorigen Version dazugekommen ist, nach Abschnitten geordnet (Sicherheit, Beim Update beachten, Neu …) – auch über mehrere übersprungene Versionen hinweg. Ablago bringt diese Notizen mit und fragt dafür nicht im Internet nach. Es gibt sie bisher nur auf Deutsch.
+
+**Ausblenden** in der Übersicht oder **Gelesen** unter der Liste schließt den Hinweis für alle in der Verwaltung ab. Aktualisierst du vorher noch einmal, bleibt die Liste vollständig: Sie zählt weiter ab der Version, die du zuletzt als gelesen kanntest.
+
+### Verlauf der Updates { #verlauf }
+
+Darunter zeigt **Verlauf der Updates**, wann Ablago und die Pakete von welcher auf welche Version gewechselt sind. Die Angaben kommen aus dem Nachweis-Journal, dessen Einträge 25 Monate bleiben und in jeder Sicherung liegen.
+
+Dasselbe schreibt Ablago in die Datei **`aktualisierungen.log`** im Ordner der Sicherungen (`/data/sicherung`). Sie hilft, wenn Ablago nach einem Update nicht mehr startet: Der Beginn steht schon darin, bevor sich die Datenbank ändert, danach die Migrationen und das Ende oder der Grund des Fehlers.
+
+```text
+2026-12-22 22:57:21 +00:00  Ablago 0.350.0 → 0.356.0: begonnen
+2026-12-22 22:57:22 +00:00  Ablago 0.350.0 → 0.356.0: fertig
+```
+
+In der Datei stehen keine Namen von Personen und nichts aus deinen Mappen. Die Zeiten sind in UTC.
+
 ### Welches Image-Tag? { #image-tag }
 
 Die Vorlagen nutzen **`:stabil`**. So bekommst du beim Aktualisieren nur Versionen mit Nummer und Release-Notes – nichts, was nirgends beschrieben ist.

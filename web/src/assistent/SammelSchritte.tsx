@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { PASSWORT_MINDESTLAENGE } from '../../../shared/src/model';
 import { HINWEIS_MAX, SCHUTZART_WAHL } from '../../../shared/src/schutzart';
-import { beruflichBei, leereOrganisation, NUTZUNGEN, type Nutzung } from '../../../shared/src/einrichtungsplan';
-import { STUFEN as WERKBANK_STUFEN, VORLAGEN, vorlageFuer, type Vorlage } from '../../../shared/src/werkbankansicht';
+import { beruflichBei, leereOrganisation, NUTZUNGEN, vorlageZurNutzung, type Nutzung } from '../../../shared/src/einrichtungsplan';
+import { STUFEN as WERKBANK_STUFEN, VORLAGEN, type Vorlage } from '../../../shared/src/werkbankansicht';
 import { Feld, FeldGruppe } from '../bausteine';
 import { usePasswortPruefung } from '../passwort-felder';
 import { t } from '../sprache';
@@ -200,7 +200,7 @@ export function KontoSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () 
 export function NutzungSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
   const [wahl, setWahl] = useState<Nutzung | null>(s.nutzung ?? (s.optional.beruflich ? 'beides' : null));
   const [org, setOrg] = useState(s.organisation ?? leereOrganisation());
-  // Stufe der Werkbank (#987): ohne eigene Wahl die Vorgabe zur Nutzung – privat Einsteiger, beruflich Selbständig.
+  // Stufe der Werkbank (#987): ohne eigene Wahl die Vorgabe zur Nutzung – privat Einsteiger, beides Selbständig, beruflich Betrieb (#2414).
   const [stufe, setStufe] = useState<Vorlage | null>(s.werkbank ?? null);
   // Beispiel-Ablage (#2000): eigene Frage, sichtbar vorgewählt – zu Hause „Ja“, beruflich „Nein“.
   const [beispiele, setBeispiele] = useState<boolean | null>(s.optional.beispielablage ?? null);
@@ -218,7 +218,7 @@ export function NutzungSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: (
       werkbank: stufe ?? undefined,
       optional: { ...a.optional, beruflich: beruflich || undefined, beispielablage: mitBeispielen },
     }));
-  const gewaehlt = stufe ?? vorlageFuer({ beruflich });
+  const gewaehlt = stufe ?? vorlageZurNutzung(wahl);
   const namensfehler = probleme?.find((p) => p === t('einrichtung.plan.organisation.name'));
   return (
     <Rahmen aktiv={NR.nutzung} titel={t('einrichtung.nutzung.titel')} unter={t('einrichtung.nutzung.unter')} leiste={leiste}>

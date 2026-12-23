@@ -60,7 +60,7 @@ vor;dur=0.1, app;dur=211.5, db;dur=154.7;desc="8", rechte;dur=2.6, json;dur=0.7,
 | `gesamt` | arrival until `onSend` |
 | `zs` | only for requests that need the views' numbers (#512): duration and in `desc` `treffer` (cache) or `neu` (counted) |
 
-If a request waits because Node.js's one thread is computing for another one, the server only accepts it afterwards – that is then not in `vor` but in the "line" part of the browser's timing. For this, `Auslastung` (`perf_hooks.monitorEventLoopDelay`) measures the event loop delay; Workbench → Database shows it. Whole requests over the threshold for long accesses land with their breakdown among the long-running accesses (`zugriff` begins with `Anfrage:`).
+If a request waits because Node.js's one thread is computing for another one, the server only accepts it afterwards – that is then not in `vor` but in the "line" part of the browser's timing. For this, `Auslastung` (`perf_hooks.monitorEventLoopDelay`) measures the event loop delay; Workbench → Database connection shows it. Whole requests over the threshold for long accesses land with their breakdown among the long-running accesses (`zugriff` begins with `Anfrage:`).
 
 In the browser, `shared/src/zeitmessung.ts` splits up the time further with Resource Timing: "Waiting (browser)" (`startTime` to `requestStart` without connection set-up – the browser sends at most about 6 requests at once) and "Line" (round trip minus `gesamt`).
 

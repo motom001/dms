@@ -19,7 +19,7 @@ Sie ist gegliedert in:
 3. **Ersetzendes Scannen** – Gerät, Kontrolle, wann das Papier vernichtet wird, Ausnahmen
 4. **Ablage und Ordnung** – Mappentypen, Pflichtfelder, Ansichten, Aufbewahrungsfristen, [Archivmodus](archiv.md) und „Aufbewahrung abgelaufen“
 5. **Nachvollziehbarkeit und Unveränderbarkeit** – Historie der Mappen, Prüfwerte, [Versionen](https://help.ablago.app/benutzer/aktuell/versionen/), Alle Dateien prüfen, Papierkorb
-6. **Zugriffsschutz** – Konten, Zwei-Faktor-Anmeldung, Anmeldeschutz, Rollen, Berechtigungen, Lesezugang für Prüfer
+6. **Zugriffsschutz** – Konten, Zwei-Faktor-Anmeldung, Anmeldeschutz, Rollen, Berechtigungen, bei Bedarf ein Benutzer mit Leserecht für die Betriebsprüfung
 7. **Datensicherung und Wiederherstellung** – Zeitplan, Kopie außer Haus, Notfallblatt, Probe
 8. **Betrieb** – Updates, Wartungsmodus, Protokoll
 9. **Datenzugriff bei einer Betriebsprüfung** – Export, Schnittstelle

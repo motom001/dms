@@ -9,7 +9,7 @@ import {
   type Einstellungsbeschreibung,
   type GeheimStand,
 } from '../../../shared/src/paketeinstellungen';
-import { Fassungen, Knopf, type KnopfErgebnis } from '../bausteine';
+import { Knopf, type KnopfErgebnis } from '../bausteine';
 import { ApiFehler } from '../api/anfrage';
 import { paketeApi, type PaketEinstellungenStand } from '../api/pakete';
 import { rueckfrage } from '../rueckfrage';
@@ -32,8 +32,6 @@ export { Eingabe } from './paket-einstellungen/eingabe';
 
 export const zeit = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'medium', timeStyle: 'short' }) : '–';
-/** Die Seite hat keine Sprungleiste: Bereiche stehen fest offen. */
-const FEST = { offen: true, umschalten: () => {}, fest: true };
 
 /** Gespeicherte Werte → Formular: Geheimnisse als „behalten“, wenn gesetzt. */
 function zumFormular(s: PaketEinstellungenStand): Werte {
@@ -167,18 +165,6 @@ export function PaketEinstellungen({
         speichern={() => void speichern(c)}
       />
       <Aktionen id={id} b={b} laeuft={laeuft} laeufer={stand.laeufer} />
-      {/* Fassungen (#1006): wer wann welche Einstellung geändert hat; Geheimnisse nur als „geändert“. */}
-      <Fassungen
-        art="paketeinstellungen"
-        eintrag={id}
-        stand={JSON.stringify(stand.werte)}
-        klappe={FEST}
-        nachher={async () => {
-          const s = await paketeApi.paketEinstellungen(id);
-          setStand(s);
-          if (!ent.geaendert) setWerte(formular(s, kern));
-        }}
-      />
     </div>
   );
 }

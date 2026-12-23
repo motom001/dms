@@ -8,7 +8,7 @@
  * Seit #821 gibt es nur noch „Dein Konto“: die Person, die einrichtet, mit „Gesamte Verwaltung“. Ein Administrator und
  * ein „erster Benutzer“ daneben entfallen; weitere Personen lädt man nach der Einrichtung ein.
  */
-import type { Vorlage } from './werkbankansicht';
+import { vorlageFuer, type Vorlage } from './werkbankansicht';
 import type { Darf, PaketeGrenze, SelbstStufe } from './darf';
 
 /** Formatversion der Konfigurationsdatei (Kopfzeile `ablago-einrichtung: 1`). */
@@ -57,15 +57,21 @@ export type Nutzung = (typeof NUTZUNGEN)[number];
 export const istNutzung = (v: unknown): v is Nutzung => typeof v === 'string' && (NUTZUNGEN as readonly string[]).includes(v);
 /** Merkmal „beruflich genutzt“ zur Antwort. */
 export const beruflichBei = (n: Nutzung) => n !== 'privat';
+/**
+ * Vorgabe für die Stufe der Werkbank zur Antwort (#987, #2414): „Für meine Arbeit oder meinen Betrieb“ → Betrieb,
+ * „Beides“ → Selbständig, zu Hause → Einsteiger. Ohne Antwort (ältere Datei) zählt das Merkmal wie in `vorlageFuer`.
+ */
+export const vorlageZurNutzung = (n: Nutzung | null | undefined, beruflich = false): Vorlage =>
+  n === 'beruflich' ? 'organisation' : vorlageFuer({ beruflich: n ? beruflichBei(n) : beruflich });
 
 /**
  * Pakete, die der Assistent je Antwort vorwählt (#1045) – nur, was es im Katalog gibt, zählt; der Rest fällt still weg.
  * Basis ist immer dabei: Personen und Organisationen braucht jede Ablage, die eigene Organisation sowieso.
  */
 export const PAKETE_JE_NUTZUNG: Record<Nutzung, readonly string[]> = {
-  privat: ['basis', 'haushalt', 'vertraege', 'rechnungen'],
-  beruflich: ['basis', 'vertraege', 'rechnungen', 'compliance'],
-  beides: ['basis', 'haushalt', 'vertraege', 'rechnungen', 'compliance'],
+  privat: ['basis', 'haushalt', 'vertraege', 'rechnung_bestellung'],
+  beruflich: ['basis', 'vertraege', 'rechnung_bestellung', 'finanzen', 'kontierung', 'compliance', 'auskunft'],
+  beides: ['basis', 'haushalt', 'vertraege', 'rechnung_bestellung', 'finanzen', 'kontierung', 'compliance'],
 };
 /** Ohne dieses Paket gibt es keinen Mappentyp mit dem Merkmal „eigene Organisation“ (#995). */
 export const PAKET_ORGANISATION = 'basis';

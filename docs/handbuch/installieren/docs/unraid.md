@@ -5,12 +5,11 @@
 
 So richtest du Ablago auf **Unraid 6.12 oder neuer** ein. Am einfachsten geht es mit der Vorlage **Ablago**: ein Container, die Datenbank ist eingebaut. Du brauchst kein Datenbank-Passwort und keinen Datenbank-Port.
 
-!!! info "Bald in Community Applications?"
-    Ablago soll in *Community Applications* ([#183](https://github.com/motom001/dms/issues/183)). Bis dahin holst du die Vorlage mit einem Befehl, wie unten beschrieben.
-
 ## 1. Vorlage holen
 
-Öffne oben rechts in Unraid das **Terminal** (Symbol `>_`) und füge diese Zeile ein:
+Ablago steht in **Community Applications**: Öffne **Apps**, suche nach *Ablago* und wähle bei **Ablago** (ohne Zusatz „alt“) **Install**. Unraid öffnet dann gleich die Vorlage, weiter geht es bei Schritt 2 mit den Werten.
+
+**Ohne Community Applications** holst du die Vorlage mit einem Befehl. Öffne oben rechts in Unraid das **Terminal** (Symbol `>_`) und füge diese Zeile ein:
 
 ```sh
 wget -O /boot/config/plugins/dockerMan/templates-user/my-Ablago.xml https://raw.githubusercontent.com/motom001/dms-appstore/main/unraid/ablago.xml
@@ -20,7 +19,7 @@ Damit liegt die Vorlage bei deinen eigenen Vorlagen. Das Terminal kannst du dana
 
 ## 2. Container anlegen
 
-1. **Docker → Add Container**, oben unter **Template** die Vorlage **Ablago** wählen.
+1. Hast du die Vorlage mit dem Befehl geholt: **Docker → Add Container**, oben unter **Template** die Vorlage **Ablago** wählen.
 2. Die Werte passen meist so, wie sie sind:
     - **Web-Oberfläche:** Port `8080`.
     - **Ordner:** `/mnt/user/appdata/ablago/files`, `…/geheim`, `…/sicherung` und `…/postgres` (die eingebaute Datenbank, nicht von Hand ändern).

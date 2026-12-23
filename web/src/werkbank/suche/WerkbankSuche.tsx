@@ -1,21 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { falte } from '../../../../shared/src/suche';
-import {
-  SUCHE_PAUSE_MS,
-  werkbankSuche,
-  type SuchEintrag,
-  type SuchErgebnis,
-  type WerkbankSucheDaten,
-} from '../../../../shared/src/werkbank-suche';
-import { werkbankApi } from '../../api/werkbank';
+import { werkbankSuche, type SuchEintrag, type SuchErgebnis } from '../../../../shared/src/werkbank-suche';
 import { Knopf } from '../../bausteine';
 import { useDaten } from '../../daten';
 import { Link } from '../../ort';
 import { t } from '../../sprache';
 import { sucheEintraege, type SucheBereich } from './eintraege';
+import { useSuchdaten, useTipppause } from './suchdaten';
 
-/** So lange gelten geladene Daten; eine neue Suche danach lädt frisch (Werte können sich geändert haben). */
-const FRISCH_MS = 60_000;
 /** So viele Felder nennt ein Abschnitt in der Trefferliste. */
 const FELDER_ZEIGEN = 6;
 
@@ -29,39 +21,13 @@ export interface WerkbankSucheZustand {
 }
 
 /**
- * Werkbank-Suche (#2204): sucht nach etwa einer Drittelsekunde Tipp-Pause. Die Daten mit Werten lädt sie beim ersten
+ * Schnellsuche in der Leiste (#2204; ausführlich in der Kopfzeile: `Detailsuche`): sucht nach etwa einer Drittelsekunde Tipp-Pause. Die Daten mit Werten lädt sie beim ersten
  * Suchen (und wieder, wenn sie älter als eine Minute sind); Bereiche und Mappentypen gehen schon vorher.
  */
 export function useWerkbankSuche(bereiche: readonly SucheBereich[], suche: string, setze: (s: string) => void): WerkbankSucheZustand {
   const d = useDaten();
-  const [gesucht, setGesucht] = useState(suche);
-  const [daten, setDaten] = useState<WerkbankSucheDaten | null>(null);
-  const [laedt, setLaedt] = useState(false);
-  const geladen = useRef(0);
-  const leer = !suche.trim();
-
-  useEffect(() => {
-    if (leer) {
-      setGesucht('');
-      return;
-    }
-    const z = setTimeout(() => setGesucht(suche), SUCHE_PAUSE_MS);
-    return () => clearTimeout(z);
-  }, [suche, leer]);
-
-  useEffect(() => {
-    if (leer || laedt || Date.now() - geladen.current < FRISCH_MS) return;
-    setLaedt(true);
-    geladen.current = Date.now();
-    werkbankApi
-      .suche()
-      .then(setDaten, (e: unknown) => {
-        // Ohne Daten bleibt die Suche über Bereiche und Mappentypen – sie ist dann nur nicht vollständig.
-        geladen.current = 0;
-        console.warn('Werkbank-Suche: Daten nicht geladen', e);
-      })
-      .finally(() => setLaedt(false));
-  }, [leer, laedt]);
+  const gesucht = useTipppause(suche);
+  const { daten, laedt } = useSuchdaten(!!suche.trim());
 
   const eintraege = useMemo(() => sucheEintraege(bereiche, daten, d.typen), [bereiche, daten, d.typen]);
   const ergebnis = useMemo(() => (gesucht.trim() ? werkbankSuche(eintraege, gesucht) : null), [eintraege, gesucht]);
@@ -72,7 +38,7 @@ export function useWerkbankSuche(bereiche: readonly SucheBereich[], suche: strin
     setze(`${e} `);
     return true;
   };
-  return { ergebnis: leer ? null : ergebnis, laedt, ergaenze };
+  return { ergebnis, laedt, ergaenze };
 }
 
 /** Pfad mit Trennern; der letzte Teil (der Name) hervorgehoben. */

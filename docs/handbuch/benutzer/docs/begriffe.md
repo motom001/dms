@@ -66,7 +66,7 @@ Ein Feld, dessen Wert ein Paket ausrechnet, z. B. „Kündigen bis“ oder der S
 Siehe auch: [Feld](#feld), [Paket](#paket), [Hinweis von Paketen](#hinweis-von-paketen).
 
 <a id="beruflich-genutzt"></a>**Beruflich genutzt** · ✓ Alltagswort · Verwaltung  
-Das eine Merkmal der Ablage – die Ablage wird auch beruflich genutzt (Selbständige, Verein, Betrieb). Vorgabe nein. Mappentypen zeigen damit ihre beruflichen Felder und Abschnitte; Rechte, Ansichten und Automatisierungen können darauf schauen. Gilt für die ganze Ablage, nicht je Person; einstellen in Werkbank → Nutzung.  
+Das eine Merkmal der Ablage – die Ablage wird auch beruflich genutzt (Selbständige, Verein, Betrieb). Vorgabe nein. Mappentypen zeigen damit ihre beruflichen Felder und Abschnitte; Rechte, Ansichten und Automatisierungen können darauf schauen. Gilt für die ganze Ablage, nicht je Person; einstellen in Werkbank → Eigene Organisation.  
 Siehe auch: [Anzeigen, wenn …](#anzeigen-wenn), [Bedingung](#bedingung).
 
 <a id="darstellung"></a>**Darstellung** · ✓ Alltagswort · alle  
@@ -190,7 +190,7 @@ Feldart ohne eigenen Wert – zeigt zwischen den Feldern einer Mappe die Mappen 
 Siehe auch: [Feldart](#feldart), [Register](#register), [Trefferliste](#trefferliste), [Verweis](#verweis).
 
 <a id="tipp"></a>**Tipp** · ✓ Alltagswort · alle  
-Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (ein Punkt am Knopf zeigt ihn an); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.  
+Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, zeigt das ein Punkt am Knopf); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.  
 Siehe auch: [Rundgang](#rundgang), [Ablago entdecken](#ablago-entdecken), [Assistent](#assistent).
 
 <a id="titel"></a>**Titel** · ✓ Alltagswort · alle  
@@ -405,7 +405,7 @@ Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine
 Siehe auch: [Aufgabe](#aufgabe), [Frist](#frist).
 
 <a id="zum-nachsehen"></a>**Zum Nachsehen** · ~ mit Erklärung · alle  
-Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund. Je Eintrag „Passt“, „Falsch“ (macht rückgängig und notiert, dass es falsch war) und „Rückgängig“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.  
+Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund und Quelle. Je Eintrag „Passt“ und „Rückgängig“, dazu „Alles passt“; bestätigen ist freiwillig, nach 30 Tagen verschwindet ein Eintrag von selbst. Von, Datum und Betreff eines Briefs zeigt erst „Alles zeigen“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.  
 Siehe auch: [Was Ablago darf](#was-ablago-darf), [Neue Post](#neue-post), [Historie](#historie).
 
 <a id="zuordnen"></a>**Zuordnen** · ✓ Alltagswort · alle  
@@ -448,6 +448,10 @@ Siehe auch: [Werkbank-Karte](#werkbank-karte), [Notfallblatt](#notfallblatt).
 <a id="aus-dokument-fullen"></a>**Aus Dokument füllen** · ~ mit Erklärung · Verwaltung  
 Haken an einem Feld – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.  
 Siehe auch: [Zum Wiederfinden nutzen](#zum-wiederfinden-nutzen).
+
+<a id="ausfuhrliche-suche"></a>**Ausführliche Suche** · ✓ Alltagswort · Verwaltung  
+Das Suchfeld oben in der Kopfzeile der Werkbank. Es sucht in Pfad, Erklärung und Wert der Einstellungen und im Handbuch, zeigt eine Vorschau und springt zur Einstellung. In einem Bereich sucht es zuerst dort („in: Pakete“). In der Ablage heißt das Suchformular Erweiterte Suche.  
+Siehe auch: [Schnellsuche](#schnellsuche), [Suchfeld oben](#suchfeld-oben).
 
 <a id="auskunft"></a>**Auskunft** · ~ mit Erklärung · alle  
 Die Antwort auf die Frage einer Person, welche Daten Ablago über sie hat (Art. 15 DSGVO). Die Verwaltung erstellt sie in der Werkbank und stellt sie zu; die Antwortfrist ist ein Monat. Ist „Meine Daten exportieren“ aus, bittet eine Person in Mein Konto mit „Auskunft anfragen“ selbst darum. Andere sagen dazu: Datenauskunft, Selbstauskunft, DSGVO-Auskunft.  
@@ -492,7 +496,7 @@ Wie die Oberfläche aussieht – Logo, Schriftzug, Farben (hell, dunkel, hoher K
 Siehe auch: [Darstellung](#darstellung).
 
 <a id="dienste-im-netz"></a>**Dienste im Netz** · ~ mit Erklärung · Verwaltung  
-Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen Inhalte aus allen Mappentypen außer denen, die in der Feinabstimmung unter „Was Ablago darf“ ausgenommen sind; dort steht „Keine Ausnahmen“ oder z. B. „3 Mappentypen ausgenommen“.  
+Was ein Paket außerhalb von Ablago anfragt – im Internet oder bei euch zu Hause, etwa ein KI-Assistent, ein Sprachmodell auf dem NAS, ein Versanddienst für Mails oder der Abruf beim Kraftfahrt-Bundesamt. Einzahl „Dienst im Netz“. Ein bestimmter Dienst heißt nach seinem Paket („KBA-Abruf“, „KI-Assistent“). Pakete, die Dienste im Netz nutzen, bekommen nur Inhalte aus Mappentypen, die laut Feinabstimmung unter „Was Ablago darf“ hinausdürfen; dort steht „Alle“, „Keine“ oder z. B. „Alle außer 3“.  
 Siehe auch: [Darf an Dienste im Netz gehen](#darf-an-dienste-im-netz-gehen), [Was Ablago darf](#was-ablago-darf), [Paket](#paket).
 
 <a id="dienstkonto"></a>**Dienstkonto** · ~ mit Erklärung · Verwaltung  
@@ -593,6 +597,10 @@ Siehe auch: [Tägliche Zusammenfassung](#tagliche-zusammenfassung).
 <a id="rolle"></a>**Rolle** · ~ mit Erklärung · Verwaltung  
 Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregeln. Nicht zu verwechseln mit der Systemrolle.  
 Siehe auch: [Systemrolle](#systemrolle).
+
+<a id="schnellsuche"></a>**Schnellsuche** · ✓ Alltagswort · Verwaltung  
+Das kleine Suchfeld links in der Leiste der Werkbank. Ein paar Buchstaben führen zu einem Bereich oder einer Einstellung.  
+Siehe auch: [Ausführliche Suche](#ausfuhrliche-suche).
 
 <a id="schutzart"></a>**Schutzart** · ~ mit Erklärung · alle  
 Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und in der Werkbank unter Anmeldeschutz.  
@@ -802,6 +810,10 @@ Siehe auch: [Systemzustand](#systemzustand).
 Wie es dem Server gerade geht – Speicherplatz mit Warnschwellen, große PDFs verkleinern und die Auslastung von CPU, Arbeitsspeicher und Netzwerk (Werkbank → Wartung und Fehlersuche → Systemzustand). Gemeint ist der Zustand im Betrieb, nicht die Konfiguration; eingestellt wird unter „Grenzen und Warnungen“.  
 Siehe auch: [Speicherplatz](#speicherplatz), [Grenzen und Warnungen](#grenzen-und-warnungen).
 
+<a id="verlauf-der-updates"></a>**Verlauf der Updates** · ✓ Alltagswort · Verwaltung  
+Wann Ablago und die Pakete von welcher auf welche Version gewechselt sind (Werkbank → Systemzustand). Dasselbe steht in der Datei „aktualisierungen.log“ im Ordner der Sicherungen.  
+Siehe auch: [Was ist neu](#was-ist-neu), [Systemzustand](#systemzustand).
+
 <a id="version-von-ablago"></a>**Version von Ablago** · ✓ Alltagswort · alle  
 Der Stand des Programms, z. B. 0.73. Ein Update bringt eine neue Version von Ablago; an Dokumenten und ihren Versionen ändert das nichts. Was neu ist, steht unter „Neu in dieser Version“.  
 Siehe auch: [Version](#version).
@@ -814,6 +826,10 @@ Eine vorübergehende Sperre für Benutzer mit Ankündigung, z. B. während einer
 
 <a id="wartungsoperationen"></a>**Wartungsoperationen** · ✗ Fachwort · Verwaltung  
 Einmalige Pflegearbeiten, z. B. Nummern nachträglich vergeben.
+
+<a id="was-ist-neu"></a>**Was ist neu** · ✓ Alltagswort · Verwaltung  
+Alles, was seit der vorigen Version von Ablago dazugekommen ist, auch über mehrere Versionen hinweg (Werkbank → Systemzustand). Der Hinweis „Neu seit Version …“ in der Übersicht führt nach einem Update dorthin.  
+Siehe auch: [Verlauf der Updates](#verlauf-der-updates), [Systemzustand](#systemzustand).
 
 <a id="wiederherstellen"></a>**Wiederherstellen** · ✓ Alltagswort · Verwaltung  
 Eine Sicherung in Ablago zurückspielen.
@@ -932,6 +948,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Aufruf von außen | Webhook (eingehend), Trigger-URL, Endpunkt | `WennAufruf, art: aufruf, /api/aufruf/:kennung` |
 | Auftrag | Job | `Auftrag` |
 | Aus Dokument füllen | Für die Erkennung nutzen (alter Name) | `Feld.erkennung` |
+| Ausführliche Suche | – | `Detailsuche` |
 | Automatisierungsvorlage | Makro, Workflow-Vorlage, Ablaufvorlage | `Ablaufvorlage, ablaufvorlagen, inhalt.ablaufvorlagen` |
 | Bedingung | – | `Bedingung` |
 | Beiblatt | Anlage (für ein Beiblatt – Anlage ist ein eigenes Dokument) | `beiblatt` |
@@ -1013,6 +1030,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Register | Tab, Reiter | `Register` |
 | Rolle | Gruppe, Weitere Rollen | `rolle (Systemtyp), Benutzer.rollen` |
 | Rundgang | Tour, Onboarding, Tutorial | `Rundgang, rundgaenge.yaml` |
+| Schnellsuche | – | `useWerkbankSuche` |
 | Schutzart | – | `schutzart (voll, passwort, ohne)` |
 | Selbsttest | – | `Selbsttest` |
 | Sicherung | Backup (in der Oberfläche) | – |
@@ -1022,7 +1040,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Startseite anpassen | Dashboard, Widget | `startseite_kacheln, StartKachel` |
 | Stichtag | – | `stichtag` |
 | Stufe | Expertenmodus (für die Werkbank-Leiste) | `STUFEN, Vorlage` |
-| Suchfeld oben | Schnellsuche, Schnell finden | `KopfSuche, SucheOben` |
+| Suchfeld oben | Schnell finden | `KopfSuche, SucheOben` |
 | Systemmappentyp | – | `Systemtyp` |
 | Systemrolle | Rolle (für Mitglied) | `Rolle, Benutzer.rolle` |
 | Systemzustand | Systemumgebung | – |
@@ -1048,6 +1066,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Vorlage | – | `inhalt/vorlagen/*.md` |
 | Vorschaubild | Thumbnail, Miniatur | `vorschau` |
 | Was Ablago darf | Vertrauensstufe, Stufe 1/2/3, Sicherheitsstufe | `darf, DarfStand, PAKETE_GRENZEN, SELBST_STUFEN (intern Vertrauensstufen)` |
+| Was ist neu | Changelog, Änderungsprotokoll | – |
 | Was mitkommt | – | `Mitkommt` |
 | Wenn-Karte eines Pakets | Trigger, Paket-Ereignis, Custom Event | `WennPaket, art: paket, code.wenn_karten, /api/v1/pakete/wenn/{karte}` |
 | Werkbank anpassen | – | `WerkbankAnsicht, VORLAGEN` |

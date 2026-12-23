@@ -19,7 +19,7 @@ Ablago only queries the catalogue **at the push of a button**, never in the back
 
 ![Workbench → Packages: “Recommended for you” and “More packages”, above them the search field and the switch “Packages · Languages”](bilder/werkbank-pakete-verfuegbar.png)
 
-A click on a package shows name, description, version, licence, author, the required Ablago version, dependencies, links to the README and the changes and below that [What comes with it](#was-mitkommt).
+A click on a package shows name, description, version, licence, author, the required Ablago version, dependencies, links to the README and the changes and, in the tab next to it, [What comes with it](#was-mitkommt).
 
 Ablago loads the catalogue from `https://catalog.ablago.app/katalog.json` and checks its **signature** (see [Origin](#herkunft-signiert-oder-nicht)). It only follows redirects to `https://` addresses. For this, Ablago itself must be able to reach the internet. Ablago can't configure a proxy for outgoing requests. Without internet access you upload a package as a file (see [Expert mode](#expertenmodus-weitere-kataloge-und-hochladen)).
 
@@ -108,7 +108,7 @@ On a package's page you find the row **Checks**. The catalogue fills in these ba
 
 - **Maintained by the Ablago project** or **maintained by the community:** who looks after the package.
 - **Orphaned:** the maintainer has not responded for three months. The package gets no fixes for now. Someone else can take it over.
-- **Works with Ablago …:** the package works with the newest Ablago version. Whether it works with **your** Ablago is shown under **Required Ablago version**.
+- **Works with Ablago …:** the package works with the Ablago you are using now. **Does not work with Ablago …** names the version it fails with: yours, or a newer one the catalogue has already checked.
 - **Tests passed** or **Tests failed:** the catalogue installed the package as a test with the newest Ablago version – with the date.
 
 The **Available** list only shows the warnings: **Orphaned** and **Tests failed**.
@@ -143,6 +143,21 @@ Next to a package's name is its **publisher**, e.g. "Contracts · app.ablago" �
 
 ## Installed packages { #installierte-pakete }
 
+### The page of a package { #paketseite }
+
+The page looks the same for every package, including what is [included with Ablago](#von-ablago-mitgeliefert). A tab without content does not appear; the overview is always there.
+
+| Tab | What is in it |
+| --- | --- |
+| **Overview** | version, origin, licence and how the package is doing. Last comes **Manage package** with [Pause](#anhalten) and [Remove](#entfernen). |
+| **How to use it** | the [quick guide](#so-nutzt-du-es) |
+| **Settings** | everything you can [change](#einstellungen) |
+| **Try out** | a [trial run](#ausprobieren) with a document |
+| **What comes with it** | what the package [brings](#was-mitkommt) |
+| **Offers** | what the package can [take over for Ablago](#wer-macht-das) |
+| **Activity** | what the package [has done](#verlauf) |
+| **Versions** | who changed which setting and when, with [Restore](fassungen.md) |
+
 Per package Ablago remembers version, **origin** (the catalogue), **publisher**, when and by whom it was installed or updated and which folder types and views belong to it. These details are part of the [backup](sicherung.md) and of the [full export](export.md) (`struktur/pakete.json`). Installing, updating and removing are in the log.
 
 ### What comes with it { #was-mitkommt }
@@ -159,11 +174,13 @@ On a package's page, in the preview and in the [joint flow](#mehrere-pakete-in-e
 
 ![Package page with the quick guide after installation and “What comes with it”](bilder/werkbank-pakete-mitkommt.png)
 
+For an installed package, a click on a folder type or view takes you there; anything you deleted is marked **(deleted)**.
+
 On an **update**, everything that comes with the new version is marked **new in this version**. Before installation the package page only knows what the catalogue tells (folder types, views, examples); the preview shows everything else when you install. Packages installed before this Ablago version show it completely after the next update. Tours and tips from packages will follow as soon as the package format knows them.
 
 ### How to use it { #so-nutzt-du-es }
 
-If a package brings a **quick guide** (three to five short steps), Ablago shows it **once right after the installation** at the top of the package page – with **Close**. After that it is under **What comes with it** at **How to use it**, to expand. Ablago shows it in your language, otherwise in German. Big topics are not explained in the guide but in a tour.
+If a package brings a **quick guide** (three to five short steps), Ablago shows it **once right after the installation** at the top of the package page – with **Close**. After that it is in the **How to use it** tab. Ablago shows it in your language, otherwise in German. Big topics are not explained in the guide but in a tour.
 
 ## Included with Ablago { #von-ablago-mitgeliefert }
 
@@ -178,7 +195,7 @@ What Ablago itself does with documents is under **Workbench → Packages** in it
 | Letter layout | Create letter from text, create letter from template | – |
 | Read e-invoice | Read e-invoice (XRechnung, ZUGFeRD) | – |
 
-The page of an entry shows a **switch** at the top, below it what it does (for which file types) and its settings; the technical names are under *For experts* when expanded. None of it can be removed. The search field of the bar also finds the pages under older names.
+The page of an entry is built like [that of a package](#paketseite): the **Overview** shows what it does (for which file types) and, under **Manage package**, the **switch**; its settings have a tab of their own. The technical names are under *For experts* when expanded. None of it can be removed. The search field of the bar also finds the pages under older names.
 
 **Switching off:** before switching off, Ablago says what will be missing and whether another installed package takes over, e.g. "Without “Text from PDF and text recognition”, Ablago no longer reads the text of new PDFs … No other package for this is installed." – with **Search the catalogue …**. When switched off, the row stays in the list with the label **off**. Where Ablago then needs the task, instead of an error it says "nobody does this here at the moment" with the address in the catalogue; text recognition skips new PDFs with this reason.
 
@@ -226,7 +243,9 @@ The deletion log records removed presets as "unused package presets removed".
 
 **Look for new versions** queries the catalogues (at the push of a button) and marks every installed package for which there is something newer, with the new version; the tab **New versions** shows only those. In the package, **Update to … …** opens a large window with the preview: what is added, and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
 
-**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Nothing is installed by itself, because some add-ons fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Ablago never installs such add-ons by itself, because some fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+
+**Additional languages** (text recognition, translation) are only listed there if you have documents in that language, e.g. "additional language French (12 documents)". You find all others at the main package under **Goes with it**. With **Do everything, I check afterwards**, Ablago installs fitting languages for text recognition itself during the search, see [What Ablago may do](was-ablago-darf.md#zusatzsprachen).
 
 The update runs **in steps like installing**: the step bar at the top, **Back** and **Next: …** at the bottom, **Update** last. There are only the steps the update needs:
 
@@ -292,7 +311,7 @@ If there is something new for several packages, the button **Update all (3)** ap
 
 At the bottom of the window the buttons sit side by side, with a sentence above them saying why. If a consent is still missing, you do not have to wait: **Update 13, Divider later** updates all others; the open package stays on its version (and so does whatever depends on it). **Update all 14** works once everything is confirmed. Ablago sets the order: first the packages others depend on, add-ons (e.g. additional languages of text recognition) after their main package; if a package needs a newer version of another one in the same round, that is no obstacle.
 
-Then the window shows the **progress per package**; while it runs it cannot be closed. If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
+Then the window shows the **progress per package** and scrolls along so that the package being updated stays in view (if you scroll yourself, the list stays where you are); while it runs it cannot be closed. If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
 
 ## Conversion: folder types move to another package { #umbau }
 
@@ -361,7 +380,7 @@ If the package supplies full text or converts files (e.g. **Office and email**, 
 
 ## Pausing and resuming { #anhalten }
 
-A package with code can be **paused** instead of removed – by hand with **Pause** on its page, or automatically when you lower [What Ablago may do](was-ablago-darf.md) and the package no longer fits. Paused means:
+A package with code can be **paused** instead of removed – by hand with **Pause** under **Manage package** on its page, or automatically when you lower [What Ablago may do](was-ablago-darf.md) and the package no longer fits. Paused means:
 
 - Its code does not run: no events, no tasks, no services; its actions are not in the "Folder" menu, its automations rest. Even if it ran by mistake, it would not reach the network.
 - **Folder types, folders, views and templates stay** and remain usable – they belong to you, not the package. Settings and secrets stay saved.
@@ -382,13 +401,13 @@ If an installed package is missing folder types or views of its own version – 
 
 Some packages need settings – for instance rules by which they assign post, or an access key for a service. The package only **describes** them; Ablago builds a form from them, checks the values and stores them. You find it under **Workbench → Packages → *package* → tab "Settings"** – the tab only exists for packages that have something to set.
 
-**Overview reads, Settings changes:** the page looks the same for every package. The **Overview** tab only shows what the package is and how it is doing – version, origin, licence, content, state, figures and what it receives. **Everything you can change** is in the **Settings** tab, with **one** button to save; if you leave the tab with unsaved changes, Ablago asks. If a necessary setting is missing (a required field, or no allowed folder type yet for an AI package), the tab shows a warning sign.
+**Overview reads, Settings changes:** the page looks the same for every package. The **Overview** tab only shows what the package is and how it is doing – version, origin, licence, state, figures and what it receives. **Everything you can change** is in the **Settings** tab, with **one** button to save; if you leave the tab with unsaved changes, Ablago asks. If a necessary setting is missing (a required field, or no allowed folder type yet for an AI package), the tab shows a warning sign.
 
 What Ablago manages itself appears there in sections of its own **after the package's fields** – depending on what the package can do:
 
 | Section | For packages that … | applies to |
 |---|---|---|
-| **What may go to services on the network** – what the package receives, what is excluded, with **To the fine-tuning** (changed only there, [What Ablago may do](was-ablago-darf.md#feinabstimmung)) | are packages with network access that receive content (see [Services on the network](#ki-dienste)) | **all** packages with network access |
+| **What may go to services on the network** – what the package receives, what stays in Ablago, with **To the fine-tuning** (changed only there, [What Ablago may do](was-ablago-darf.md#feinabstimmung)) | are packages with network access that receive content (see [Services on the network](#ki-dienste)) | **all** packages with network access |
 | **Ask your Library: limits per question** | answer questions (see [Ask your library](#frag-deine-ablage)) | the answering package |
 | **Fill in from document** – use as default | suggest fields (see [Recognition by a package](#erkennung-durch-ein-paket)) | all folder types |
 | **Actions in the “Folder” menu** – each action on or off | bring actions (see [Actions](#aktionen-im-menue-mappe)) | this package |
@@ -407,7 +426,7 @@ Figures and states the package reports (such as “Documents with vector: 1,234 
 - **Secrets** (e.g. credentials) Ablago encrypts with its key (see [Encryption](verschluesselung.md)). After saving it never shows them again, only **set** with **Change** and **Delete**.
 - On **saving**, Ablago checks folder type, required fields, choice values and whether links exist, plus the **checking rules** the package names: smallest and largest number, length of a text and an expected form (e.g. “like AB-12”) with its own message. Some packages also check for themselves (for instance whether an account exists at the service) – without being able to change anything while doing so. Errors appear at the field; nothing is saved until everything fits.
 - The package's **actions** appear as buttons (e.g. "Apply rules now"); the package's answer is shown above. A time limit prevents a button from hanging.
-- Below it are the **[versions](fassungen.md)**: who changed which setting when – including the package itself when it is installed or updated. Secrets only appear as “changed”, never with their value.
+- In a tab of their own are the **[versions](fassungen.md)**: who changed which setting when – including the package itself when it is installed or updated. Secrets only appear as “changed”, never with their value.
 
 **Life cycle:**
 
@@ -658,11 +677,11 @@ A **package with network access that receives content** – it need not be AI, a
 
 Such a package **only receives content from folder types that may go to services on the network** – so content may only leave Ablago through a package there:
 
-- **One decision:** If you allow “Also helpers that use services on the network” under [What Ablago may do](was-ablago-darf.md), you release **all folder types** – including post and health, including folder types added later. You exclude individual folder types in **one place**: the [fine-tuning](was-ablago-darf.md#feinabstimmung) under “What Ablago may do”. This setting never blocks packages **without** network access, on any path.
+- **One decision:** If you allow “Also helpers that use services on the network” under [What Ablago may do](was-ablago-darf.md), you release **all folder types** – including post and health, including folder types added later. Which folder types may go out is decided in **one place**: the [fine-tuning](was-ablago-darf.md#feinabstimmung) under “What Ablago may do”. This setting never blocks packages **without** network access, on any path.
 - **Per folder type:** Workbench → Folder types → *folder type* → section **Permissions**, right below “Default”: **May go to services on the network** – the same tick as in the fine-tuning. Without the tick the folder type stays in Ablago: no package with network access gets anything from it – no folders, no documents, no excerpts, no events. In the editor the tick is saved like all other fields with **Save folder type** and undone with **Discard changes**; it then applies to all packages with network access. It is still not a permission rule: the rules say who sees a folder; the tick says where content may flow – even when a person asks with their own rights (*Ask your library*).
-- **On the package's page:** Workbench → Packages → *package with network access* shows a line in the **Overview**, “Receives content from *n* folder types”, with **Change**; the **Settings** tab says which folder types the package receives and which are excluded, and leads there with **To the fine-tuning**. For packages that read folders themselves, their permissions and [Packages on the folder type](berechtigungen.md#pakete-am-mappentyp) also count.
-- **When installing**, the preview of a package with network access says who gets what: “*Package* sends content from all folder types to *address*, excluding: …”. For the *Health* package a notice appears only if a package with network access is already active.
-- **New installations** release all folder types, nothing is excluded. **Existing installations** keep their previous list – nothing is extended quietly, new folder types only go out once allowed. The [Overview](uebersicht.md) asks once “So far only these folder types go to services on the network – allow all?” (with “Also helpers that use services on the network”); **Allow all folder types** is in the fine-tuning, **Hide** keeps the list as it is.
+- **On the package's page:** Workbench → Packages → *package with network access* shows a line in the **Overview**, “Receives content from *n* folder types”, with **Change**; the **Settings** tab says which folder types the package receives and which stay in Ablago, and leads there with **To the fine-tuning**. For packages that read folders themselves, their permissions and [Packages on the folder type](berechtigungen.md#pakete-am-mappentyp) also count.
+- **When installing**, the preview of a package with network access says who gets what: “*Package* sends content from all allowed folder types to *address*. These stay in Ablago: …”. For the *Health* package a notice appears only if a package with network access is already active.
+- **New installations** release all folder types. **Existing installations** keep their previous list – nothing is extended quietly, new folder types only go out once allowed. The [Overview](uebersicht.md) asks once “So far only these folder types may go to services on the network – allow all?” (with “Also helpers that use services on the network”); **Allow all folder types** is in the fine-tuning, **Hide** keeps the list as it is.
 - **Users** never go to a package.
 
 **What blocked means, per path:**

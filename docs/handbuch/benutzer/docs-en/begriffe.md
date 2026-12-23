@@ -205,7 +205,7 @@ A folder type whose folders a link may point to; a link has one or several. With
 See also: [Link (field)](#verweis), [Folder type](#mappentyp).
 
 <a id="tipp"></a>**Tip** (*Tipp*) · ✓ everyday word · everyone  
-One sentence showing what else you can do in Ablago – at most one new one a day as the “tip of the day” in the assistant (a dot on its button shows it); “Show me” leads to the place, starts a tour or opens a page in the manual. Switch it off in My account.  
+One sentence showing what else you can do in Ablago – at most one new one a day as the “tip of the day” in the assistant (a dot on its button shows when it presents something new); “Show me” leads to the place, starts a tour or opens a page in the manual. Switch it off in My account.  
 See also: [Tour](#rundgang), [Discover Ablago](#ablago-entdecken), [Assistant](#assistent).
 
 <a id="titel"></a>**Title** (*Titel*) · ✓ everyday word · everyone  
@@ -219,7 +219,7 @@ See also: [Tip](#tipp), [Discover Ablago](#ablago-entdecken).
 A field value that may occur only once in this folder type, e.g. an invoice number.
 
 <a id="beruflich-genutzt"></a>**Used for work** (*Beruflich genutzt*) · ✓ everyday word · administration  
-The one attribute of the Library – the Library is also used for work (self-employed, club, business). Default no. Folder types then show their work-related fields and sections; permissions, views and automations can look at it. Applies to the whole Library, not per person; set it in Workbench → Use.  
+The one attribute of the Library – the Library is also used for work (self-employed, club, business). Default no. Folder types then show their work-related fields and sections; permissions, views and automations can look at it. Applies to the whole Library, not per person; set it in Workbench → Own organisation.  
 See also: [Show if …](#anzeigen-wenn), [Condition](#bedingung).
 
 <a id="version"></a>**Version** · ✓ everyday word · everyone  
@@ -416,7 +416,7 @@ The top view – as a list, the folders where I should do something (my open tas
 See also: [Task](#aufgabe), [Deadline](#frist).
 
 <a id="zum-nachsehen"></a>**To review** (*Zum Nachsehen*) · ~ with explanation · everyone  
-List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason. Each entry has “Correct”, “Wrong” (undoes it and notes that it was wrong) and “Undo”. On the left among the views while something is open, and as a notice on the home page.  
+List in the Library with everything Ablago applied on its own with “Do everything, I check afterwards” – post assigned, empty fields filled, folder created –, newest first, with the reason and source. Each entry has “Correct” and “Undo”, plus “All correct” for the whole list; confirming is optional, an entry disappears by itself after 30 days. From, Date and Subject of a letter only appear with “Show everything”. On the left among the views while something is open, and as a notice on the home page.  
 See also: [What Ablago may do](#was-ablago-darf), [New post](#neue-post), [History](#historie).
 
 <a id="hochlade-link"></a>**Upload link** (*Hochlade-Link*) · ~ with explanation · everyone  
@@ -491,6 +491,10 @@ See also: [Appearance](#darstellung).
 <a id="ziel-nach-auen"></a>**Destination outside** (*Ziel nach außen*) · ~ with explanation · administration  
 Approved beginning of an address (host and path) to which the Then card "Call URL" of an automation may report – under Workbench → Automations → Destinations outside. Only https; "On the home network" explicitly also allows http and devices on your own network. Ablago does not call other addresses and never follows redirects. The emergency sheet lists the hosts.  
 See also: [Call from outside](#aufruf-von-auen), [Emergency sheet](#notfallblatt).
+
+<a id="ausfuhrliche-suche"></a>**Detailed search** (*Ausführliche Suche*) · ✓ everyday word · administration  
+The search box at the top, in the header of the Workbench. It searches the path, explanation and value of the settings and the manual, shows a preview and jumps to the setting. In an area it searches there first (“in: Packages”). In the Library the search form is called Advanced search.  
+See also: [Quick search](#schnellsuche), [Search box at the top](#suchfeld-oben).
 
 <a id="expertenmodus"></a>**Expert mode** (*Expertenmodus*) · ✗ technical term · advanced users  
 An expandable section under Workbench → Packages, directly below the buttons. Expanded, it shows "Further sources" and "Upload package" – for package developers and Ablago without the internet. Collapsed at first; the browser remembers per user whether it is open.  
@@ -600,6 +604,10 @@ See also: [Mailbox](#postfach).
 Who publishes a package, as a reversed domain, e.g. app.ablago for the official packages. It is shown next to the name, e.g. "Contracts · app.ablago". Ablago never replaces an installed package with one of the same ID from a different publisher.  
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
 
+<a id="schnellsuche"></a>**Quick search** (*Schnellsuche*) · ✓ everyday word · administration  
+The small search box on the left in the Workbench's bar. A few letters lead to an area or a setting.  
+See also: [Detailed search](#ausfuhrliche-suche).
+
 <a id="stichtag"></a>**Reference date** (*Stichtag*) · ~ with explanation · administration  
 The date field from which the period runs in archive mode – until 31.12. of its year plus the years. If it is empty, the folder's creation date counts or, with "doesn't expire yet", the period only starts once it is filled in.  
 See also: [Archive mode](#archivmodus).
@@ -642,7 +650,7 @@ The account with which a package with code works in Ablago, e.g. "Package Text r
 See also: [Package runner](#paket-laufer), [User](#benutzer).
 
 <a id="dienste-im-netz"></a>**Services on the network** (*Dienste im Netz*) · ~ with explanation · administration  
-What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network get content from all folder types except those excluded in the fine-tuning under “What Ablago may do”; it says “No exceptions” or, for example, “3 folder types excluded”.  
+What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network only get content from folder types that may go out according to the fine-tuning under “What Ablago may do”; it says “All”, “None” or, for example, “All except 3”.  
 See also: [May go to services on the network](#darf-an-dienste-im-netz-gehen), [What Ablago may do](#was-ablago-darf), [Package](#paket).
 
 <a id="anmeldeschutz"></a>**Sign-in protection** (*Anmeldeschutz*) · ~ with explanation · administration  
@@ -821,9 +829,17 @@ See also: [Storage space](#speicherplatz), [Limits and warnings](#grenzen-und-wa
 <a id="probe-wiederherstellung"></a>**Test restore** (*Probe-Wiederherstellung*) · ~ with explanation · administration  
 Checks a backup without touching the real data.
 
+<a id="verlauf-der-updates"></a>**Update history** (*Verlauf der Updates*) · ✓ everyday word · administration  
+When Ablago and the packages changed from which version to which (Workbench → System health). The same is in the file “aktualisierungen.log” in the backup folder.  
+See also: [What’s new](#was-ist-neu), [System health](#systemzustand).
+
 <a id="version-von-ablago"></a>**Version of Ablago** (*Version von Ablago*) · ✓ everyday word · everyone  
 The state of the program, e.g. 0.73. An update brings a new version of Ablago; it changes nothing about documents and their versions. What's new is listed under "New in this version".  
 See also: [Version](#version).
+
+<a id="was-ist-neu"></a>**What’s new** (*Was ist neu*) · ✓ everyday word · administration  
+Everything added since the previous version of Ablago, even across several versions (Workbench → System health). After an update, the notice “New since version …” in the overview leads there.  
+See also: [Update history](#verlauf-der-updates), [System health](#systemzustand).
 
 ## Open questions and words to avoid {#noch-offen}
 

@@ -199,7 +199,7 @@
   "texterkennung.selbsttest.stichprobe": "Sample ({anzahl} folders, the same on every run)",
   "texterkennung.selbsttest.alle": "All folders with documents (takes longer)",
   "texterkennung.selbsttest.ki": "With language model ({paket})",
-  "texterkennung.selbsttest.ki.hinweis": "As with new mail: a package with internet access only gets the text of the documents if you have confirmed the data transfer and the folder type is not excluded from services on the network. Without the tick Ablago only measures what it can do itself.",
+  "texterkennung.selbsttest.ki.hinweis": "As with new mail: a package with internet access only gets the text of the documents if you have confirmed the data transfer and the folder type may go to services on the network. Without the tick Ablago only measures what it can do itself.",
   "texterkennung.selbsttest.starten": "Start self-test",
   "texterkennung.selbsttest.abbrechen": "Cancel",
   "texterkennung.selbsttest.leer": "No self-test yet.",

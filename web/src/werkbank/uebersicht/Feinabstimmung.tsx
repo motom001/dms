@@ -11,7 +11,7 @@ export const FEIN_ZIEL = '/werkbank#dienste-im-netz';
 const vonAdresse = () => location.hash === '#dienste-im-netz';
 
 /**
- * Feinabstimmung „Dienste im Netz“ (#1635) unter „Was Ablago darf“: die eine Stelle, an der man Mappentypen ausnimmt.
+ * Feinabstimmung „Dienste im Netz“ (#1635) unter „Was Ablago darf“: die eine Stelle, an der man festlegt, welche Mappentypen hinausdürfen.
  * „Auch Helfer, die Dienste im Netz nutzen“ heißt alle Mappentypen; wer Gesundheit oder Post in Ablago lassen
  * will, nimmt hier den Haken weg. Jeder Haken wirkt sofort (steht so am Abschnitt). Bestehende Installationen mit
  * ihrer bisherigen Liste sehen das und können „Alle erlauben“. Am Mappentyp steht derselbe Haken.
@@ -48,7 +48,7 @@ export function Feinabstimmung() {
       setSendet('');
     }
   };
-  // Ausnahmen zählen (#2195): „Keine Ausnahmen“ bzw. „3 Mappentypen ausgenommen“.
+  // Wie viele dürfen hinaus (#2195, #2385): „Alle“, „Alle außer 3“ oder „Keine“.
   const aus = k?.typen.filter((x) => !x.zugelassen).length ?? 0;
   return (
     <section id="dienste-im-netz" className="aufklappbereich" data-anker="werkbank.darf.feinabstimmung">
@@ -56,7 +56,11 @@ export function Feinabstimmung() {
         <span>{t('werkbank.darf.fein.titel')}</span>
         {k && (
           <span className="leise klein">
-            {aus === 0 ? t('werkbank.darf.fein.kurz.keine') : t('werkbank.darf.fein.kurz', { anzahl: aus })}
+            {aus === 0
+              ? t('werkbank.darf.fein.kurz.alle')
+              : aus === k.typen.length
+                ? t('werkbank.darf.fein.kurz.keine')
+                : t('werkbank.darf.fein.kurz.ausser', { anzahl: aus })}
           </span>
         )}
       </Aufklapper>
