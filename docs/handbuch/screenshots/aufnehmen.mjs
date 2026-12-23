@@ -3014,13 +3014,13 @@ async function paketBilder(s, bild, geheZu) {
     paket('fahrzeuge', 'Fahrzeuge', 'Fahrzeuge mit Kennzeichen, Versicherung und Wartung.', [version('1.1.0')]),
     paket('sprache_fr', 'Français', 'Ablago auf Französisch.', [version('1.0.0', { sprache: { kennung: 'fr', maschinell: true } })]),
     paket('sprache_es', 'Español', 'Ablago auf Spanisch.', [version('1.0.0', { sprache: { kennung: 'es', maschinell: true } })]),
-    paket('vermietung', 'Vermietung', 'Mietobjekte, Wohnungen und Nebenkostenabrechnungen.', [version('2.1.0'), version('2.0.0')]),
+    paket('vermietung', 'Vermietung', 'Wohnungen und Nebenkostenabrechnungen zu deinen Immobilien.', [version('2.1.0'), version('2.0.0')]),
   ];
   const vermietung = {
     id: 'vermietung',
     name: 'Vermietung',
     version: '2.0.0',
-    beschreibung: 'Mietobjekte, Wohnungen und Nebenkostenabrechnungen.',
+    beschreibung: 'Wohnungen und Nebenkostenabrechnungen zu deinen Immobilien.',
     lizenz: 'Apache-2.0',
     autor: { name: 'Ablago-Projekt', github: '' },
     herausgeber: 'app.ablago',
@@ -3035,19 +3035,18 @@ async function paketBilder(s, bild, geheZu) {
     abhaengigkeiten: {},
     kurzanleitung: {
       de: [
-        'Lege unter „+ Neu“ ein Mietobjekt und seine Wohnungen an.',
+        'Lege unter „+ Neu“ eine Immobilie und ihre Wohnungen an.',
         'Ordne jedem Mietvertrag die Wohnung zu.',
         'Ablago erinnert dich an Abrechnung und Kündigung.',
       ],
       en: [
-        'Create a rental property and its flats under “+ New”.',
+        'Create a property and its flats under “+ New”.',
         'Link every tenancy to its flat.',
         'Ablago reminds you of statements and notice.',
       ],
     },
     mitkommt: {
       mappentypen: [
-        { schluessel: 'mietobjekt', name: 'Mietobjekt', felder: 9 },
         { schluessel: 'wohnung', name: 'Wohnung', felder: 11 },
         { schluessel: 'nebenkostenabrechnung', name: 'Nebenkostenabrechnung', felder: 8 },
       ],
