@@ -1,6 +1,6 @@
 # Konzept: Pflichtangaben auf eingehenden Rechnungen (#1905)
 
-**Stand:** Freigegeben am 17.12.2026, wird gebaut. Kern: 0.355.0 und das folgende Release (Leistungsdatum, Steuersatz). Paket: `rechnung_bestellung` 1.13.0.
+**Stand:** Freigegeben am 17.12.2026, wird gebaut. Kern: 0.355.0 und das folgende Release (Leistungsdatum, Steuersatz). Paket: `rechnung_bestellung` 1.15.0.
 
 **Abweichungen beim Bauen:** Fehlende Positionen und fehlende Nettobeträge meldet das Paket nicht, wenn sie in Ablago nur nicht erfasst sind – sonst stünde der Hinweis an fast jeder Rechnung zu Unrecht. Ein leerer Rechnungsempfänger zählt als „wir“. Das Leistungsdatum füllt eine eigene Erkennungsart (`leistungszeit`), den Steuersatz liefert `steuerangabe` mit (`satz: 19`).
 
