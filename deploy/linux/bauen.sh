@@ -52,6 +52,8 @@ cp "$WURZEL/web/package.json" "$app/web/"
 sh "$WURZEL/deploy/image/abhaengigkeiten-verschlanken.sh" "$app/node_modules"
 cp -r "$WURZEL/server/dist" "$WURZEL/server/migrations" "$WURZEL/server/schriften" "$WURZEL/server/lizenzen" "$WURZEL/server/beigelegt" "$app/server/"
 cp -r "$WURZEL/shared/entdecken" "$app/shared/"
+# Release-Notizen für „Was ist neu“ (#2384) wie im Image.
+mkdir -p "$app/server/releases" && cp "$WURZEL"/docs/releases/v*.md "$app/server/releases/"
 cp -r "$WURZEL/web/dist" "$app/web/"
 if [ -n "${HILFE_ORDNER:-}" ]; then
   rm -rf "$app/web/dist/hilfe"

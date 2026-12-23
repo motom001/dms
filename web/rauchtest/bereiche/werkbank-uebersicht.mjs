@@ -350,3 +350,46 @@ rauchtest('Werkbank-Suche: Einstellungen mit Pfad und Wert, Glossar, „Meintest
   await s.waitForURL(/\/werkbank\/benutzer\/[^#]+#vertretung$/);
   await s.locator('#vertretung').getByRole('switch').first().waitFor();
 });
+
+rauchtest(
+  'Werkbank-Übersicht: „Neu seit Version …“ führt zu „Was ist neu“ und lässt sich dort abschließen (#2384)',
+  { als: LENA },
+  async (s) => {
+    let offen = true;
+    // Ein Update lässt sich hier nicht nachstellen (dafür müsste Ablago mit einer anderen Version neu starten): Antworten vorgeben.
+    await s.route('**/api/werkbank/uebersicht', async (r) => {
+      const antwort = await r.fetch();
+      await r.fulfill({
+        response: antwort,
+        json: { ...(await antwort.json()), neuigkeiten: offen ? { seit: '0.340.0', versionen: 2, neu: 1 } : null },
+      });
+    });
+    await s.route('**/api/werkbank/uebersicht/erledigt', async (r) => {
+      assert.equal(r.request().postDataJSON().schluessel, 'version.neu');
+      offen = false;
+      await r.fulfill({ status: 204 });
+    });
+    await s.route('**/api/werkbank/system/neuigkeiten', (r) =>
+      r.fulfill({
+        json: {
+          version: '0.342.0',
+          seit: '0.340.0',
+          offen,
+          versionen: ['0.342.0', '0.341.0'],
+          abschnitte: [{ art: 'neu', punkte: [{ version: '0.341.0', text: '**Mappen zusammenführen**: zwei Mappen werden eine.' }] }],
+          verlauf: [{ zeit: '2026-12-01T08:00:00.000Z', paket: null, name: null, aktion: 'aktualisiert', von: '0.340.0', nach: '0.342.0' }],
+          datei: '/data/sicherung/aktualisierungen.log',
+        },
+      }),
+    );
+    await zurUebersicht(s);
+    const hinweis = s.locator('.uebersicht-hinweisliste > li', { hasText: 'Neu seit Version 0.340.0' });
+    await hinweis.getByRole('link', { name: 'Ansehen' }).click();
+    const neu = s.getByRole('region', { name: 'Was ist neu' });
+    await neu.getByText('Mappen zusammenführen').waitFor();
+    await s.getByRole('region', { name: 'Verlauf der Updates' }).getByText('0.340.0 → 0.342.0').waitFor();
+    assert.deepEqual(await axePruefen(s, ['#neu', '#update-verlauf']), []);
+    await neu.getByRole('button', { name: 'Gelesen' }).click();
+    await neu.getByRole('button', { name: 'Gelesen' }).waitFor({ state: 'detached' });
+  },
+);

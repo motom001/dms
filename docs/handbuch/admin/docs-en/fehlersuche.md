@@ -121,6 +121,8 @@ In addition, each missing tool appears as a message on the start page of the wor
 
 If the start fails, the page at Ablago's address gives the reason in plain language and below it what you can do. The exact message is in the [container log](#container-logs). After about 5 minutes the container exits and Docker restarts it (`restart: unless-stopped`) – a temporary problem thus resolves itself.
 
+If the error came with an update, the file `aktualisierungen.log` in the backup folder shows from which version to which it went and at which step it stopped ([Update history](aktualisieren.md#verlauf)).
+
 | Reason on the page | What you can do |
 | --- | --- |
 | The database cannot be reached or does not accept connections. | With your own database container: check that it is running, restart it, then Ablago's container. With dms-komplett: restart the container. |

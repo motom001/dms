@@ -47,6 +47,25 @@ During the restart, Ablago is briefly unreachable or not yet ready. Open pages t
 
 Which version is running and whether there are newer ones is shown in **Workbench → system health → Version and updates** (see [Troubleshooting](fehlersuche.md#technik)).
 
+### What’s new { #was-ist-neu }
+
+After an update, the [overview of the workbench](uebersicht.md#meldungen) shows **“New since version …”**. **View** leads to **System health → Version and updates → What’s new**: everything added since your previous version, sorted by section (Security, Note when updating, New …) – even across several skipped versions. Ablago brings these notes along and does not ask the internet for them. So far they are only available in German.
+
+**Hide** in the overview or **Mark as read** below the list closes the notice for everyone in administration. If you update again before that, the list stays complete: it keeps counting from the version you last marked as read.
+
+### Update history { #verlauf }
+
+Below it, **Update history** shows when Ablago and the packages changed from which version to which. The entries come from the evidence journal; they are kept for 25 months and are part of every backup.
+
+Ablago writes the same to the file **`aktualisierungen.log`** in the backup folder (`/data/sicherung`). It helps when Ablago no longer starts after an update: the beginning is already in it before the database changes, followed by the migrations and the end or the reason for the error. The entries are in German.
+
+```text
+2026-12-22 22:57:21 +00:00  Ablago 0.350.0 → 0.356.0: begonnen
+2026-12-22 22:57:22 +00:00  Ablago 0.350.0 → 0.356.0: fertig
+```
+
+The file contains no names of people and nothing from your folders. The times are in UTC.
+
 ### Which image tag? { #image-tag }
 
 The templates use **`:stabil`**. That way, when updating you only get versions with a number and release notes – nothing that isn't described anywhere.

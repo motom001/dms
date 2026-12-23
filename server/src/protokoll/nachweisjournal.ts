@@ -105,6 +105,8 @@ export interface JournalSpeicher {
    * Sonst wie `trageEin`. Auch mit mehreren Prozessen an einer Datenbank genau ein Eintrag (Sperre je Art und Monat).
    */
   vermerke(monat: string, e: JournalEintrag, gleich: Record<string, PaketdatenWert>, grenze: number): Promise<void>;
+  /** Die letzten Einträge dieser Arten über alle Monate, neueste zuerst (#2384, Verlauf der Updates). */
+  letzte(arten: JournalArt[], anzahl: number): Promise<JournalEintrag[]>;
   /** Alle Monate bis einschließlich `bis` löschen. */
   raeume(bis: string): Promise<void>;
 }
@@ -146,6 +148,14 @@ export function speicherJournal(): JournalSpeicher {
       }
       da.daten.anzahl = (typeof da.daten.anzahl === 'number' ? da.daten.anzahl : 1) + 1;
       da.daten.letzte = e.zeit;
+    },
+    async letzte(arten, anzahl) {
+      return [...m.values()]
+        .flatMap((x) => structuredClone(x.eintraege))
+        .filter((e) => arten.includes(e.art))
+        .reverse()
+        .sort((a, b) => b.zeit.localeCompare(a.zeit))
+        .slice(0, anzahl);
     },
     async raeume(bis) {
       for (const k of [...m.keys()]) if (k <= bis) m.delete(k);
@@ -293,6 +303,12 @@ export function pgJournal(sql: postgres.Sql, haushaltId: string): JournalSpeiche
       await vorher();
       await sammleIn(sql, haushaltId, monat, { eintraege, zaehler, grenze });
     },
+    async letzte(arten, anzahl) {
+      await vorher();
+      const r = await sql<{ art: JournalArt; zeit: Date; daten: Record<string, PaketdatenWert> }[]>`SELECT art, zeit, daten
+        FROM nachweis_journal WHERE haushalt_id = ${haushaltId} AND art = ANY(${arten}) ORDER BY zeit DESC, nr DESC LIMIT ${anzahl}`;
+      return r.map((e) => ({ art: e.art, zeit: new Date(e.zeit).toISOString(), daten: e.daten }));
+    },
     async raeume(bis) {
       await vorher();
       await sql`DELETE FROM nachweis_journal WHERE haushalt_id = ${haushaltId} AND monat <= ${bis}`;
@@ -331,6 +347,11 @@ export class Nachweisjournal {
   async monat(monat: string): Promise<JournalMonat> {
     await this.leeren();
     return this.speicher.monat(monat);
+  }
+
+  /** Die letzten Einträge dieser Arten, neueste zuerst (#2384). */
+  letzte(arten: JournalArt[], anzahl: number): Promise<JournalEintrag[]> {
+    return this.speicher.letzte(arten, anzahl);
   }
 
   /** Fehlanmeldung (#1415): gesammelt oder – ohne `sammelnMs` – sofort. Konto nur, wenn es das Konto gibt. */
@@ -427,8 +448,16 @@ export function setzeNachweisjournal(j: Nachweisjournal | null) {
 }
 export const nachweisjournal = () => aktiv;
 
+type Mitschrift = (art: JournalArt, daten: Record<string, PaketdatenWert>) => void;
+let mitschrift: Mitschrift | null = null;
+/** Vom Start gesetzt (#2384): bekommt jeden Eintrag von `nachweis` mit, für die Datei mit dem Verlauf der Updates. */
+export function setzeMitschrift(f: Mitschrift | null) {
+  mitschrift = f;
+}
+
 /** Eintragen, ohne den Aufrufer aufzuhalten oder scheitern zu lassen. Gibt das Versprechen für Tests zurück. */
 export function nachweis(art: JournalArt, daten: Record<string, PaketdatenWert>): Promise<void> {
+  mitschrift?.(art, daten);
   if (!aktiv) return Promise.resolve();
   return aktiv.schreibe(art, daten).catch((e: Error) => log.warn('Nachweis nicht eingetragen', { art, fehler: e.message }));
 }
@@ -451,13 +480,27 @@ export function fehlanmeldung(email: string, ip: string, bekannt: boolean): Prom
 
 /**
  * Update-Verlauf: Läuft eine andere Version als beim letzten Start, steht das Update im Journal – genau einmal, auch
- * wenn mehrere Prozesse zugleich starten (`tausche`). Der erste Start überhaupt zählt nicht als Update.
+ * wenn mehrere Prozesse zugleich starten (`tausche`). Der erste Start überhaupt zählt nicht als Update. Gibt die
+ * vorige Version zurück, wenn dieser Aufruf das Update eingetragen hat, sonst `null`.
  */
-export async function merkeVersion(einst: Einstellungen, version: string): Promise<void> {
+export async function merkeVersion(einst: Einstellungen, version: string): Promise<string | null> {
   const alt = (await einst.lies('nachweise_version')) ?? null;
-  if (alt === version) return;
+  if (alt === version) return null;
   const getauscht = einst.tausche
     ? await einst.tausche('nachweise_version', alt, version)
     : (await einst.schreibe('nachweise_version', version), true);
-  if (getauscht && typeof alt === 'string') await nachweis('betrieb.update', { von: alt, nach: version });
+  if (!getauscht || typeof alt !== 'string') return null;
+  await nachweis('betrieb.update', { von: alt, nach: version });
+  return alt;
+}
+
+/**
+ * Version des letzten Starts, vor den Migrationen gelesen (#2384) – der Mandant steht da noch nicht fest. `null` bei
+ * einer neuen Datenbank.
+ */
+export async function versionVorDemStart(sql: postgres.Sql): Promise<string | null> {
+  const [da] = await sql`SELECT to_regclass('einstellungen') IS NOT NULL AS da`;
+  if (!da.da) return null;
+  const [r] = await sql`SELECT wert FROM einstellungen WHERE schluessel = 'nachweise_version' LIMIT 1`;
+  return typeof r?.wert === 'string' ? r.wert : null;
 }
