@@ -308,6 +308,7 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
       typId: (vw) => ziel(l, vw, false),
       fremd: (s.fremdeTypen ?? []).map((f) => fremderTyp(f.kennung, jetzt, installierte)?.id).filter((x): x is string => !!x),
       zieltypenIn: (b) => zieltypenIn(l, b),
+      alleTypen: jetzt,
     });
     if (!daten.typen.length && (s.fremdeTypen ?? []).length) return;
     try {

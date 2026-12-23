@@ -6,7 +6,7 @@ import { zieleVon, type Feld, type Mappentyp } from '../../../../shared/src/mode
 import { ALLE_TYPEN, type HerkunftPruefung, type InstalliertesPaket, type Katalog } from '../../../../shared/src/pakete';
 import { type Archiv } from '../../../../shared/src/archiv';
 import { typKennung } from '../../../../shared/src/kennungen';
-import { type Bedingung } from '../../../../shared/src/sichten';
+import { berichtigteBedingungen, typenDerSicht, type Bedingung } from '../../../../shared/src/sichten';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { istVerschluesselt } from '../../geheimnisse/tresor';
 import { t } from '../../sprache/sprache';
@@ -46,10 +46,11 @@ export const typWahlAus = (e: { typTeileErsetzen?: unknown; felderBehalten?: unk
 /**
  * Eine Ansicht des Pakets, wie Ablago sie anlegt (#1125: auch zum Vergleichen und Ersetzen). `typId` löst Typverweise auf
  * (null = gibt es nicht), `fremd` die Ids der `fremde_typen`, `zieltypenIn` „zeigt auf Mappe vom Typ …“ (#1036).
+ * Bedingungen, die nicht zur Feldart passen, aber eindeutig sind (#2386, „gleich true“ bei Ja/Nein), kommen berichtigt an.
  */
 export function sichtAusPaket(
   s: PaketSicht,
-  x: { typId: (vw: string) => string | null; fremd: string[]; zieltypenIn: (b: Bedingung) => Bedingung },
+  x: { typId: (vw: string) => string | null; fremd: string[]; zieltypenIn: (b: Bedingung) => Bedingung; alleTypen: Mappentyp[] },
 ) {
   const typen = [
     ...new Set([
@@ -57,10 +58,19 @@ export function sichtAusPaket(
       ...x.fremd,
     ]),
   ];
+  const ids = new Set(
+    typenDerSicht(
+      { typen },
+      x.alleTypen.map((y) => y.id),
+    ),
+  );
   return {
     beschreibung: s.beschreibung ?? '',
     typen,
-    bedingungen: (s.bedingungen ?? []).map(bedingungAus).map(x.zieltypenIn),
+    bedingungen: berichtigteBedingungen(
+      (s.bedingungen ?? []).map(bedingungAus).map(x.zieltypenIn),
+      x.alleTypen.filter((y) => ids.has(y.id)),
+    ),
     trefferliste: s.trefferliste ?? null,
     symbol: s.symbol ?? null,
   };

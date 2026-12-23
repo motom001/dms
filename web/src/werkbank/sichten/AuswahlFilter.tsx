@@ -19,6 +19,7 @@ import { Hilfe } from '../../Hilfe';
 import { t, tn } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { Feld, HakenFeld, Knopf } from '../../bausteine';
+import { BedingungsLoesung } from './BedingungsLoesung';
 import { FeldBedingung } from './FeldBedingung';
 
 type Daten = ReturnType<typeof useDaten>;
@@ -195,6 +196,7 @@ function filterZeile(b: Feldbedingung, i: number, k: ZeilenKontext, entfernen: (
           )}
         {eigen && !problem && <span> {t('werkbank.sichten.ist-dieses-feld-leer')}</span>}
       </p>
+      {eigen === null && <BedingungsLoesung b={b} typen={[ziel]} setze={(n) => aendere(i, n)} />}
     </li>
   );
 }

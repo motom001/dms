@@ -8,7 +8,7 @@ import type { oeffneStartseite } from './startseite';
 import type { baueDienst } from './dienst';
 import type { richteSicherungEin } from './sicherung';
 import type { richteAutomatisierungenEin } from './automatisierungen';
-import { nachAussen, nachAussenBestand } from '../pakete';
+import { berichtigeSichtBedingungen, nachAussen, nachAussenBestand } from '../pakete';
 import { testdatenAn } from '../lasttest/lasttestmodus';
 
 /** Was zieheNach von früher braucht. */
@@ -69,6 +69,9 @@ export async function zieheNach(bisher: Bisher) {
       await dienst.mappenTitel.typSchluesselNachziehen();
       // Haken „Neue Mappen/Löschen erlauben“ → Berechtigungen (#146), einmalig nach dem Update.
       await dienst.mappenTitel.hakenUeberfuehren();
+      // Bedingungen, die nicht zur Feldart passen, aber eindeutig sind (#2386), etwa aus Paketen.
+      const berichtigt = await berichtigeSichtBedingungen(dienst.kern);
+      if (berichtigt.length) log.info('Bedingungen von Ansichten berichtigt', { ansichten: berichtigt });
     });
     // Was die Migrationen geändert haben, bekommt seine Fassung – einmal je Version; Einträge ohne Fassung ihre erste.
     await dienst.fassungen

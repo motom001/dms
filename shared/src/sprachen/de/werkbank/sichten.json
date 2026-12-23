@@ -212,6 +212,8 @@
   "sichten.fehlt-4": "– {feld} (fehlt) –",
   "sichten.feld-dieser-mappe": "Feld dieser Mappe",
   "sichten.passt-nicht": "{wert} (passt nicht)",
+  "sichten.loesung.umstellen": "Auf „{bedingung}“ umstellen",
+  "sichten.loesung.wirkt-nicht": "Solange eine Bedingung nicht passt, lässt Ablago sie weg: Die Ansicht zeigt dann auch Mappen, die sie nicht erfüllen.",
   "sichten.dieser-mappe": "{label} dieser Mappe",
   "sichten.wert-aus-dieser-mappe": "Wert aus dieser Mappe",
   "sichten.entfernen": "Entfernen",

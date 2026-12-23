@@ -15,6 +15,7 @@ import { useDaten } from '../../daten';
 import { Hilfe } from '../../Hilfe';
 import { t, tn } from '../../sprache';
 import { Bereich, Feld, HakenFeld, Knopf, type Klappe } from '../../bausteine';
+import { BedingungsLoesung } from './BedingungsLoesung';
 import { FeldBedingung } from './FeldBedingung';
 import { bKey, neueBedingung as neu, ZIEL_GESAMT, zieleFuer, zielKey, zielName, type Ziel } from './ziele';
 
@@ -61,6 +62,7 @@ export function Bedingungen({
               wert: typen.length > 1 && t('werkbank.sichten.bei-mehreren-mappentypen-gibt-2'),
             })}
           </p>
+          {e.bedingungen.some((b) => bedingungsProblem(b, typen)) && <p>{t('werkbank.sichten.loesung.wirkt-nicht')}</p>}
           {e.bedingungen.length > 0 && (
             <ol className="bedingungen">
               {e.bedingungen.map((b, i) => bedingungsZeile({ b, i, typen, ziele, aus, d, titel, merke, setze, weg }))}
@@ -143,6 +145,7 @@ function bedingungsZeile({
             (id) => d.typ(id)?.name,
           )}
       </p>
+      <BedingungsLoesung b={b} typen={typen} setze={(n) => setze(i, n)} />
     </li>
   );
 }

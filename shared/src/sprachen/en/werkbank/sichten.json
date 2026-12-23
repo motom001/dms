@@ -212,6 +212,8 @@
   "sichten.fehlt-4": "– {feld} (missing) –",
   "sichten.feld-dieser-mappe": "Field of this folder",
   "sichten.passt-nicht": "{wert} (doesn’t fit)",
+  "sichten.loesung.umstellen": "Change to “{bedingung}”",
+  "sichten.loesung.wirkt-nicht": "As long as a condition doesn’t fit, Ablago leaves it out: the view then also shows folders that don’t meet it.",
   "sichten.dieser-mappe": "{label} of this folder",
   "sichten.wert-aus-dieser-mappe": "Value from this folder",
   "sichten.entfernen": "Remove",

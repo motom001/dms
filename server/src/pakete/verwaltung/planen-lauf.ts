@@ -201,10 +201,11 @@ function vorhandeneSicht(l: PlanLauf, s: PaketSicht, vorhanden: Sicht | undefine
   const { ich, typen, installierte } = l;
   const st = ich?.sichtStand?.[s.schluessel];
   const wieImPaket =
-    !st && vorhanden
+    ich && vorhanden
       ? {
-          name: vorhanden.name,
-          elternId: s.eltern ? (ich?.sichten[s.eltern] ?? null) : null,
+          // Mit Stand zählt der Name des Pakets: Einen eigenen Namen ersetzt das Update nicht.
+          name: st ? s.name : vorhanden.name,
+          elternId: s.eltern ? (ich.sichten[s.eltern] ?? null) : null,
           ...sichtAusPaket(s, {
             typId: typIdJetzt,
             fremd: (s.fremdeTypen ?? []).map((f) => fremderTyp(f.kennung, typen, installierte)?.id).filter((x): x is string => !!x),
@@ -212,6 +213,7 @@ function vorhandeneSicht(l: PlanLauf, s: PaketSicht, vorhanden: Sicht | undefine
               b.art === 'feld' && b.op === 'zeigtAufTyp' && b.wert?.art === 'fest' && Array.isArray(b.wert.wert)
                 ? { ...b, wert: { art: 'fest', wert: b.wert.wert.map((vw) => typIdJetzt(str(vw))).filter((x): x is string => !!x) } }
                 : b,
+            alleTypen: typen,
           }),
         }
       : null;

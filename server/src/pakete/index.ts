@@ -57,6 +57,8 @@ export { fuehreUmbauAus, nimmEinstellungenZurueck, uebernahmeDaten, type UmbauEr
 export { titelKennung, wandle, type TitelSuche } from './umbau-werte';
 /** Ansichten aus Paketen mit Prüfwert (#1125): ersetzen, solange unverändert; Stand zieht beim Umbau mit. */
 export { sichtFassung, sichtPruefwert, sichtStandNach, sichtZustand, standNachUmbau } from './sichtstand';
+/** Eindeutig falsche Bedingungen vorhandener Ansichten beim Start berichtigen (#2386). */
+export { berichtigeSichtBedingungen } from './bedingungen-berichtigen';
 /** Installieren unabhängig von der Reihenfolge (#1122): zweiter Durchgang, optionale Ziele in Bedingungen, Quellen. */
 export { anzeigeTypIds, anzeigeWartet, optionaleInTyp, quelleAnlegbar, quellenNachtragen, type SollQuelle } from './installation';
 /** Was mitkommt (#1047): Inhalt eines Pakets für Vorschau und Paketseite. */

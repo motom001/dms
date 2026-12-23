@@ -105,6 +105,14 @@ Register stehen zur Wahl, wenn **alle** Mappentypen der Ansicht ein Register mit
 
 Entfernst du ein Feld oder Register, auf das eine Bedingung zielt, wird die Ansicht nicht leer: Die Bedingung wird **ignoriert**, bis du sie korrigierst. In der Werkbank ist sie rot markiert, und die Liste der Ansichten zeigt „Bedingung ohne Wirkung – bitte prüfen“.
 
+Unter der Bedingung steht, was los ist und was hilft:
+
+- **Das Feld gibt es nicht mehr:** Es wurde gelöscht oder umbenannt. Wähle ein anderes Feld oder entferne die Bedingung.
+- **Das Feld fehlt bei manchen Mappentypen:** Ablago nennt sie. Nimm sie aus der Ansicht oder wähle ein Feld, das alle haben.
+- **Der Vergleich passt nicht zur Feldart:** Ablago nennt die Feldart und die möglichen Vergleiche. Ist eindeutig, was gemeint war, stellt ein Knopf die Bedingung um, etwa **Auf „Wichtig ja“ umstellen**.
+
+Solche eindeutigen Fälle berichtigt Ablago in Ansichten auch selbst: beim Installieren und Aktualisieren von Paketen und beim Start.
+
 ## Berechtigungen
 
 Mit Berechtigungen legst du fest, **wer eine Ansicht sieht**, **wer dort neue Mappen anlegen** und **wer aus ihr exportieren** kann – etwa damit die Ansicht *Haus* mit allem darunter nur bei den Eltern im Baum erscheint.

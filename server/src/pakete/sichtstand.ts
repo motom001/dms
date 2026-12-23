@@ -35,7 +35,8 @@ export const sichtFassung = (s: object): string => pruefwert(s);
 
 /**
  * Zustand einer vorhandenen Ansicht beim Update. `jetzt` = die Ansicht in Ablago (fehlt: gelöscht); `wieImPaket` = so
- * sähe die Fassung im Paket hier aus (nur nötig ohne Stand, also bei Installationen vor #1125).
+ * sähe die Fassung im Paket hier aus: ohne Stand (Installationen vor #1125) der einzige Vergleich, sonst erkennt Ablago
+ * daran, dass jemand die Ansicht schon selbst so berichtigt hat, wie das Paket sie jetzt bringt (#2386).
  */
 export function sichtZustand(x: {
   stand?: SichtStand;
@@ -46,7 +47,8 @@ export function sichtZustand(x: {
   if (!x.jetzt) return 'geloescht';
   if (!x.stand) return x.wieImPaket && sichtPruefwert(x.wieImPaket) === sichtPruefwert(x.jetzt) ? 'gleich' : 'unbekannt';
   if (x.stand.fassung === x.fassung) return 'gleich';
-  return sichtPruefwert(x.jetzt) === x.stand.stand ? 'aktualisiert' : 'geaendert';
+  const jetzt = sichtPruefwert(x.jetzt);
+  return jetzt === x.stand.stand || (x.wieImPaket && jetzt === sichtPruefwert(x.wieImPaket)) ? 'aktualisiert' : 'geaendert';
 }
 
 /** Ansichten, die ein Umbau geändert hat: Id → Prüfwert vorher (vor dem ersten Schritt) und nachher. */

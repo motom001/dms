@@ -11,6 +11,7 @@
 export * from './bedingungen';
 export * from './baum';
 export * from './felder';
+export * from './loesungen';
 export * from './aufloesen';
 export * from './bereinigen';
 export * from './trefferlisten';
