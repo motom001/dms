@@ -22,12 +22,14 @@
  * Werte mit Sicherheit „niedrig“ übernimmt Ablago nie von sich aus. Gerechnet wird ohne Person (volle Sicht); Inhalte
  * gehen nur an Pakete, die Frage 1 und die Freigabe der Bereiche erlauben – wie bei „Aus Dokument ausfüllen“.
  */
+import { ohneErkennung } from '../../../shared/src/anlagen';
 import { SICHER_AB } from '../../../shared/src/klassifizierung';
-import { auswahlText, darfErstellen, type Mappe, POST_RICHTUNG, POST_STAND, type Wert } from '../../../shared/src/model';
+import { auswahlText, darfErstellen, type Dokument, type Mappe, POST_RICHTUNG, POST_STAND, type Wert } from '../../../shared/src/model';
 import type { PostErkennung } from './erkennung-hilfen';
-import { type Abgleich, ohneSatzzeichenAmEnde } from '../../../shared/src/erkennung';
+import { type Abgleich, betreffzeile, ohneSatzzeichenAmEnde } from '../../../shared/src/erkennung';
 import type { NachsehenFeld, SelbstAbruf } from '../../../shared/src/nachsehen';
 import type { OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
+import { heuteIn } from '../../../shared/src/sichten';
 import { protokoll } from '../protokoll/protokoll';
 import type { Repo } from '../repo';
 import { t } from '../sprache/sprache';
@@ -81,17 +83,19 @@ export function betreffAusDatei(betreff: string, dateinamen: readonly string[]):
 export function postWerte(
   post: Pick<Mappe, 'werte' | 'erstellt'>,
   e: Pick<PostErkennung, 'angaben' | 'briefkopf'>,
-  x: { dateinamen: readonly string[]; typName: string; absender: string },
+  x: { dateinamen: readonly string[]; typName: string; absender: string; betreffzeile?: string | null },
 ): Record<string, Wert> {
   const werte: Record<string, Wert> = {};
   const von = ohneSatzzeichenAmEnde(x.absender || (e.briefkopf?.zeile ? (e.briefkopf.name ?? '') : '')).slice(0, 250);
   if (leer(post.werte.von) && von) werte.von = von;
   const datum = e.angaben.datum;
-  // Noch der Tag, an dem die Post ankam: Den hat beim Anlegen niemand gewählt.
-  if (datum && datum.sicherheit !== 'niedrig' && post.werte.datum === post.erstellt.slice(0, 10) && datum.wert !== post.werte.datum)
+  // Noch der Tag, an dem die Post ankam (Zeitzone des Haushalts, wie beim Anlegen): Den hat niemand gewählt.
+  if (datum && datum.sicherheit !== 'niedrig' && post.werte.datum === heuteIn(new Date(post.erstellt)) && datum.wert !== post.werte.datum)
     werte.datum = datum.wert;
   const name = x.absender || von;
-  const betreff = [x.typName, name].filter(Boolean).join(' – ').slice(0, 250);
+  // Ohne Mappentyp die Betreffzeile des Briefs (#2397) – nie nur der Absender, der steht schon bei „Von“.
+  const zeile = x.betreffzeile && x.betreffzeile !== name ? x.betreffzeile : '';
+  const betreff = (x.typName ? [x.typName, name].filter(Boolean).join(' – ') : zeile).slice(0, 250);
   if (betreff && betreffAusDatei(auswahlText(post.werte.betreff), x.dateinamen)) werte.betreff = betreff;
   return werte;
 }
@@ -113,6 +117,7 @@ export class Erledigen {
    * - **Von** (leer): der eindeutig erkannte Absender, sonst der Name aus der Absenderzeile über dem Anschriftfeld.
    * - **Datum** (noch der Tag, an dem die Post ankam): das Datum des Schreibens, wenn es nicht „unsicher“ ist.
    * - **Betreff** (noch der Dateiname vom Scanner oder „Neue Post“): Mappentyp und Absender, etwa „Rechnung – Stadtwerke Muster“.
+   *   Ohne Mappentyp die Betreffzeile aus dem Brief (#2397); findet Ablago keine, bleibt der Betreff, wie er ist.
    * Steht danach unter „Zum Nachsehen“.
    */
   async postFelder(postId: string, typId?: string | null) {
@@ -122,10 +127,12 @@ export class Erledigen {
       const e = (await this.repo().erkennungLies(postId))?.ergebnis as PostErkennung | undefined;
       if (!post || !e || auswahlText(post.werte.stand) !== POST_STAND.neu || auswahlText(post.werte.richtung) === POST_RICHTUNG.ausgehend)
         return;
-      const dateinamen = (await this.repo().listeDokumente(postId)).map((d) => d.name);
+      const dokumente = await this.repo().listeDokumente(postId);
+      const dateinamen = dokumente.map((d) => d.name);
       const typName = typId ? ((await this.repo().holeTyp(typId))?.name ?? '') : '';
       const absender = e.eindeutig ? ((await this.repo().bezuege([e.eindeutig])).get(e.eindeutig)?.titel ?? '') : '';
-      const werte = postWerte(post, e, { dateinamen, typName, absender });
+      const zeile = typName ? null : await this.betreffAusBrief(dokumente);
+      const werte = postWerte(post, e, { dateinamen, typName, absender, betreffzeile: zeile });
       const felder: NachsehenFeld[] = Object.entries(werte).map(([key, neu]) => ({ key, neu }));
       if (!felder.length) return;
       await this.d.mappen.aendereMappe(postId, { werte }, null, undefined, {
@@ -143,6 +150,16 @@ export class Erledigen {
     } catch (x) {
       log.info('Felder der Post nicht automatisch gefüllt', { post: postId, grund: (x as Error).message.slice(0, 300) });
     }
+  }
+
+  /** Betreffzeile (#2397) aus dem ersten Hauptdokument mit Text; Anlagen und die Original-E-Mail zählen nicht. */
+  private async betreffAusBrief(dokumente: readonly Dokument[]): Promise<string | null> {
+    for (const d of dokumente) {
+      if (ohneErkennung(d) || d.ocr?.stand !== 'fertig') continue;
+      const text = await this.repo().volltext(d.id);
+      if (text?.trim()) return betreffzeile(text);
+    }
+    return null;
   }
 
   /** Nach der automatischen Zuordnung (#337): Eintrag, dann leere Felder der Zielmappe füllen. */
