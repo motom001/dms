@@ -25,6 +25,9 @@ gekürzt mit server/werkzeuge/schriften/aufbereiten.py), stammen aus dem Noto-Pr
 Version 1.1 (server/schriften/OFL.txt):
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 
+Die Schrift der Videoseite cdn.ablago.app (docs/handbuch/videos/seite/schriften/: Source Sans 3) steht unter der
+SIL Open Font License, Version 1.1 (OFL-source-sans-3.txt im selben Ordner). Ablago selbst enthält sie nicht.
+
 Die eingebaute Kopie der Public Suffix List (server/src/grundlagen/public-suffix-liste.ts, erzeugt mit
 .github/werkzeuge/public-suffix-holen.mjs) stammt von https://publicsuffix.org und steht unter der
 Mozilla Public License, Version 2.0 (https://mozilla.org/MPL/2.0/).
