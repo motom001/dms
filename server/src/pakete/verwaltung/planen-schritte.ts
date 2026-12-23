@@ -16,9 +16,11 @@ import {
   passt,
   vergleicheVersion,
   darfStufe,
+  dienstNeu,
   paketStufe,
   type Katalog,
   type KatalogVersion,
+  type PaketDienst,
 } from '../../../../shared/src/pakete';
 import { archivAusPaket } from '../../../../shared/src/archiv';
 import { feldHerkunft } from '../../../../shared/src/feldherkunft';
@@ -172,7 +174,9 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
     const herausgeberErstmals = ich && !this.herausgeberVon(ich) && herausgeber ? herausgeber : null;
     const geprueft =
       !!herausgeber &&
-      (istOffiziellerHerausgeber(herausgeber) ? !!quelle && offiziellBelegt(quelle.pruefung) : quelle?.pruefung.art === 'anbieter');
+      !!quelle &&
+      // Fremde Herausgeber (#2431): Im offiziellen Katalog prüft das Projekt sie vor der Aufnahme (dms-registry #421).
+      (offiziellBelegt(quelle.pruefung) || (!istOffiziellerHerausgeber(herausgeber) && quelle.pruefung.art === 'anbieter'));
     return { herausgeberErstmals, geprueft };
   }
 
@@ -494,7 +498,8 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
     const { paket, ich, installierte, typen } = l;
     if (!paket.code) return null;
     const typName = (vw: string) => this.typName(vw, paket, installierte, typen);
-    const bestaetigen = !ich || !gleicheRechte(ich.laeufer, paket.code.info) || aktionen.some((a) => a.neu && !a.dialog);
+    const neuerDienst = dienstNeu(ich?.dienst, l.m.dienst);
+    const bestaetigen = !ich || neuerDienst || !gleicheRechte(ich.laeufer, paket.code.info) || aktionen.some((a) => a.neu && !a.dialog);
     return {
       rechte: rechtePunkte(
         paket.code.info,
@@ -503,6 +508,7 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
         paketZeitplaene(paket),
       ),
       bestaetigen,
+      ...(neuerDienst ? { dienstNeu: true as const } : {}),
       // Update (#1817): die Rechte von vorher, nur für den Vergleich der heiklen Punkte in der Oberfläche.
       ...(bestaetigen && ich ? { vorher: ich.laeufer ? rechtePunkte(ich.laeufer, typName) : [] } : {}),
     };
@@ -539,6 +545,12 @@ function neuerTypPlan(l: PlanLauf, paketTyp: PaketTyp, dmsSchluessel: string, be
   };
 }
 
+/** Anbieter und Kosten (#2431) – oder dass sie bei einer festen Adresse im Internet fehlen. */
+function dienstAngabe({ m, paket }: PlanLauf): { dienst?: PaketDienst; dienstFehlt?: true } {
+  if (m.dienst) return { dienst: m.dienst };
+  return paket.code?.info.netz.length ? { dienstFehlt: true } : {};
+}
+
 /** Kopf der Vorschau: das Paket, Ablago-Version, Installation, Umzug, Herausgeber und Herkunft. */
 function vorschauKopf(l: PlanLauf, h: { herausgeberErstmals: string | null; geprueft: boolean }) {
   const { m, v, ich, quelle, herausgeber } = l;
@@ -557,6 +569,7 @@ function vorschauKopf(l: PlanLauf, h: { herausgeberErstmals: string | null; gepr
       quelle: v?.quelle ?? null,
       herausgeber,
       herausgeberGeprueft: h.geprueft,
+      ...dienstAngabe(l),
     },
     dmsVersion: l.dmsVersion,
     dmsOk: l.dmsOk,

@@ -1,4 +1,13 @@
-import type { RechtePunkt, RechtHilfe } from '../../../../shared/src/pakete';
+import {
+  kostenTextIn,
+  kostetEtwas,
+  type Kostenart,
+  type PaketDienst,
+  type RechtePunkt,
+  type RechtHilfe,
+} from '../../../../shared/src/pakete';
+import type { PaketVorschau } from '../../api/pakete';
+import { sprache } from '../../../../shared/src/sprache';
 import { t } from '../../sprache';
 
 /**
@@ -184,6 +193,31 @@ export function updateSchritte(e: UpdateEingabe): UpdateSchritt[] {
     s.push({ schluessel: 'namen', name: t('pakete.ablauf.schritt.namen'), offen: e.namenOffen ? [t('pakete.ablauf.fehlt.namen')] : [] });
   s.push({ schluessel: 'aenderungen', name: t('pakete.update.schritt.aenderungen'), offen: [] });
   return s;
+}
+
+const KOSTENARTEN_TEXT: Record<Kostenart, () => string> = {
+  kostenlos: () => t('pakete.kosten.kostenlos'),
+  freikontingent: () => t('pakete.kosten.freikontingent'),
+  einmalig: () => t('pakete.kosten.einmalig'),
+  abo: () => t('pakete.kosten.abo'),
+  nutzung: () => t('pakete.kosten.nutzung'),
+};
+
+/** Kosten eines Dienstes (#2431): „laufende Kosten (Abo) – 5 € im Monat“. */
+export function kostenSatz(d: PaketDienst): string {
+  const text = kostenTextIn(d, sprache());
+  return d.kosten.map((k) => KOSTENARTEN_TEXT[k]()).join(', ') + (text ? ` – ${text}` : '');
+}
+
+/** Heikler Punkt zu Anbieter und Kosten (#2431), wenn der Server dazu (neu) nachfragt; sonst keiner. */
+export function dienstHeikel(v: Pick<PaketVorschau, 'paket' | 'laeufer'>): string[] {
+  const d = v.paket.dienst;
+  if (!d || !v.laeufer?.dienstNeu) return [];
+  return [
+    kostetEtwas(d)
+      ? t('pakete.ablauf.kurz.kosten', { anbieter: d.anbieter, kosten: kostenSatz(d) })
+      : t('pakete.ablauf.kurz.anbieter', { anbieter: d.anbieter }),
+  ];
 }
 
 /**

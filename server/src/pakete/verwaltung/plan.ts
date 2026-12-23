@@ -11,6 +11,7 @@ import {
   type EntfallPlan,
   type RegisterEntfallPlan,
   type TeilPlan,
+  type PaketDienst,
 } from '../../../../shared/src/pakete';
 import { type Archiv } from '../../../../shared/src/archiv';
 import { type FeldHerkunft } from '../../../../shared/src/feldherkunft';
@@ -114,6 +115,10 @@ export interface Vorschau {
     herausgeber: string | null;
     /** Belegt (offizieller Katalog bzw. Schlüssel eines weiteren signierten Katalogs) – sonst „laut Paket, nicht geprüft“. */
     herausgeberGeprueft: boolean;
+    /** Anbieter und Kosten des Dienstes im Internet (#2431). */
+    dienst?: PaketDienst;
+    /** Feste Adresse im Internet, aber keine Angabe zu Anbieter und Kosten – die Vorschau sagt es. */
+    dienstFehlt?: true;
   };
   dmsVersion: string;
   dmsOk: boolean;
@@ -189,8 +194,9 @@ export interface Vorschau {
   /**
    * `vorher` (#1817, nur beim Update mit geänderten Rechten): die Rechte der installierten Version – damit die
    * Oberfläche nur nach geänderten **heiklen** Rechten mit einem Haken fragt. Die Prüfung beim Aktualisieren bleibt.
+   * dienstNeu (#2431): Der Dienst kann Geld kosten bzw. kostet neu Geld oder kommt von einem anderen Anbieter.
    */
-  laeufer: { rechte: RechtePunkt[]; bestaetigen: boolean; vorher?: RechtePunkt[] } | null;
+  laeufer: { rechte: RechtePunkt[]; bestaetigen: boolean; dienstNeu?: true; vorher?: RechtePunkt[] } | null;
   /** Sprachpaket (#731): Sprache, Abdeckung gegen diese Version, übergangene Texte, Pakete mit Beschriftungen. */
   sprache?: (Sprachangabe & { abdeckung: Abdeckung; uebergangen: number; pakete: string[] }) | null;
   /**

@@ -4,7 +4,14 @@
 import { type Feld, type Mappentyp, type Register } from '../../../../shared/src/model';
 import { type Beschriftungen, type NamensTeile, type TypTeile } from '../../../../shared/src/beschriftung';
 import type { MappenAktion } from '../../../../shared/src/paketaktionen';
-import { ALLE_TYPEN, type PaketCode, type InstalliertesPaket, katalogPaketZu, type Ergaenzung } from '../../../../shared/src/pakete';
+import {
+  ALLE_TYPEN,
+  type PaketCode,
+  type InstalliertesPaket,
+  katalogPaketZu,
+  type PaketDienst,
+  type Ergaenzung,
+} from '../../../../shared/src/pakete';
 import { type PaketArchiv } from '../../../../shared/src/archiv';
 import type { PaketAblaufvorlage } from '../../aufgaben';
 import { typKennung } from '../../../../shared/src/kennungen';
@@ -28,6 +35,8 @@ export interface Manifest {
   ergaenzt?: Ergaenzung;
   /** Herausgeber (#1084) als umgedrehte Domain, z. B. `app.ablago`; fehlt bei älteren Paketen (dann gilt standardHerausgeber). */
   herausgeber?: string;
+  /** Anbieter und Kosten des Dienstes hinter `code.netz` (#2431, dms-registry #420). */
+  dienst?: PaketDienst;
   /** Ersetzte Ids (#1084): Ein Update zieht die Installation unter einer davon auf diese Id um (z. B. texterkennung_fra). */
   ersetzt?: string[];
 }

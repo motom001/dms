@@ -1,4 +1,5 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Versionen vergleichen, Abhängigkeiten auflösen, Katalog lesen. */
+import { liesDienst } from './dienst';
 import {
   type Katalog,
   type ErgaenzungAngebot,
@@ -334,6 +335,8 @@ export function liesKatalog(j: unknown): Katalog {
         darf: v.code ? liesKatalogDarf(v.darf) : undefined,
         // Wo das Paket hilft (#2403): für das Angebot an der passenden Stelle.
         bedarf: liesKatalogBedarf(v.bedarf),
+        // Anbieter und Kosten (#2431): Ungültiges zählt als fehlend.
+        dienst: liesDienst(v.dienst).dienst,
       }))
       .sort((a, b) => vergleicheVersion(b.version, a.version));
     if (!versionen.length) continue;

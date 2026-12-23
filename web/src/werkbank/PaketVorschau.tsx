@@ -7,6 +7,7 @@ import { t as tx, t } from '../sprache';
 import { KnopfLink } from '../bausteine';
 import { AktionenVorschau } from './PaketAktionen';
 import { automatisierungHinweis, AutomatisierungenSchalter, GeaenderteAutomatisierungen } from './PaketAutomatisierungen';
+import { DienstHinweis, FremderHerausgeber } from './PaketDienst';
 import { MitkommtAufklappen } from './PaketMitkommt';
 import { NamenskonfliktHinweis } from './Namenskonflikt';
 import { UmbauVorschau } from './PaketUmbau';
@@ -140,6 +141,8 @@ function VorschauListe({
       {/* Was mitkommt (#1047): alles, was das Paket mitbringt; beim Update mit „neu in dieser Version“. */}
       <MitkommtAufklappen m={v.mitkommt} />
       <HerkunftBestaetigen z={z} />
+      <FremderHerausgeber wer={v.paket.herausgeber} />
+      <DienstHinweis p={v.paket} />
       <LaeuferHinweis v={v} z={z} />
       <FremdeMappenVorschau v={v} />
       <AktionenVorschau aktionen={v.aktionen} update={v.update} />

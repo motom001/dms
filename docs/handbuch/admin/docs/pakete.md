@@ -137,9 +137,10 @@ Neben dem Namen eines Pakets steht sein **Herausgeber**, z. B. „Verträge · a
 
 - **Kein Ersatz durch Fremde:** Ist ein Paket schon installiert, nimmt Ablago kein Paket mit derselben Id von einem **anderen** Herausgeber – weder als Installation noch als Update, auch nicht hochgeladen. Die Meldung lautet etwa „Ein anderes Paket „vertraege“ von app.ablago ist schon installiert …“. Willst du wirklich wechseln, entferne zuerst das installierte Paket.
 - **`app.ablago` nur offiziell:** Ein Paket, das sich als `app.ablago` (oder `app.ablago.…`) ausgibt, installiert Ablago nur aus dem offiziellen Katalog, aus einer Sammeldatei mit dessen Signatur oder als Datei, deren Prüfsumme dort steht.
-- **Andere Herausgeber sind nicht geprüft:** Ablago zeigt sie als „Herausgeber laut Paket: org.example – nicht geprüft“ – das Paket sagt es nur selbst. Bei einem weiteren Katalog mit eigenem Schlüssel bindet Ablago den Herausgeber an diesen Schlüssel; ein Update mit anderem Schlüssel nimmt es nicht. Angezeigt wird der Herausgeber immer vollständig.
+- **Andere Herausgeber im offiziellen Katalog:** Auch Firmen, Vereine und Einzelne können dort Pakete anbieten. Das Ablago-Projekt prüft vor der Aufnahme das Paket und ob der Herausgeber dazu passt – nicht den Dienst, den es vielleicht nutzt. Vorschau und Paketseite sagen dann „Dieses Paket gibt nicht das Ablago-Projekt heraus, sondern org.example.“
+- **Andere Herausgeber aus anderen Quellen sind nicht geprüft:** Ablago zeigt sie als „Herausgeber laut Paket: org.example – nicht geprüft“ – das Paket sagt es nur selbst. Bei einem weiteren Katalog mit eigenem Schlüssel bindet Ablago den Herausgeber an diesen Schlüssel; ein Update mit anderem Schlüssel nimmt es nicht. Angezeigt wird der Herausgeber immer vollständig.
 - **Ergänzungen und Abhängigkeiten:** Ein Paket mit Punkt in der Id (z. B. `texterkennung.fra`) muss vom selben Herausgeber sein wie das Paket vor dem Punkt. Eine Abhängigkeit zählt nur, wenn das installierte Paket vom selben Herausgeber oder vom Ablago-Projekt stammt – ein fremdes „basis“ ersetzt nie das offizielle.
-- **Ältere Pakete** nennen noch keinen Herausgeber. Dann gilt der Herausgeber ihres Katalogs: Aus dem offiziellen Katalog ist das `app.ablago` – alle Pakete dort gibt das Ablago-Projekt heraus, und nur seine Signatur belegt es. Bei anderen Quellen ist er unbekannt; dann schützt wie bisher, dass Updates nur aus derselben Quelle kommen. Nennt ein solches Paket mit einem Update zum ersten Mal einen Herausgeber, fragt die Vorschau ausdrücklich nach („Ab diesem Update gilt … als Herausgeber dieses Pakets“); ohne den Haken gibt es kein Update. Danach gilt dieser Herausgeber.
+- **Ältere Pakete** nennen noch keinen Herausgeber. Dann gilt der Herausgeber ihres Katalogs: Aus dem offiziellen Katalog ist das `app.ablago`, und nur dessen Signatur belegt es. Bei anderen Quellen ist er unbekannt; dann schützt wie bisher, dass Updates nur aus derselben Quelle kommen. Nennt ein solches Paket mit einem Update zum ersten Mal einen Herausgeber, fragt die Vorschau ausdrücklich nach („Ab diesem Update gilt … als Herausgeber dieses Pakets“); ohne den Haken gibt es kein Update. Danach gilt dieser Herausgeber.
 
 ## Installierte Pakete
 
@@ -565,6 +566,18 @@ Steht keins von beiden in der Liste, sieht der Code keine Dokumente.
 - **„Zugriff auf Netzwerk/Internet nur zu: *Adressen*“** – Der Code darf nur diese Adressen erreichen (immer `https://`, auch Pfade darunter), z. B. einen Dienst im Internet oder ein Gerät in deinem Netzwerk. Alles andere sperrt der Paket-Läufer, auch Weiterleitungen. Wozu das Paket die Adressen braucht, erklärt sein README – was du dorthin schickst, verlässt dein Ablago.
 
 Will ein Update andere Adressen, fragt Ablago erneut.
+
+#### Dienste im Internet: Anbieter und Kosten { #dienste-im-internet }
+
+Nutzt ein Paket einen festen Dienst im Internet, zeigen die Vorschau und die Seite des Pakets, wer dahintersteht:
+
+- **Anbieter** und das Land, in dem er sitzt, z. B. „Kraftfahrt-Bundesamt (Deutschland)“
+- **Kosten:** kostenlos, bis zu einer Grenze kostenlos, einmalig, laufend (Abo) oder je Nutzung – mit einem Satz, was es kostet
+- Links zu den **Preisen** und zur **Datenschutzerklärung** des Anbieters
+
+Die Angaben macht der Autor des Pakets; es gelten die Seiten des Anbieters. Kann der Dienst etwas kosten, steht das bei den heiklen Rechten und braucht den Haken **Ich erlaube das.** Kommen mit einem Update Kosten dazu oder wechselt der Anbieter, fragt Ablago erneut. Ablago selbst schließt nichts ab und bezahlt nichts: Einen Vertrag gibt es nur zwischen dir und dem Anbieter.
+
+Fehlen die Angaben, steht dort „Das Paket nutzt einen Dienst im Internet, nennt aber weder Anbieter noch Kosten.“ Im offiziellen Katalog sind sie für neue Versionen Pflicht. Trägst du die Adresse des Dienstes selbst ein ([Dienst-Adresse](#dienst-adresse)), kennt das Paket den Anbieter nicht und nennt meist keinen.
 
 - **„… zu: der Adresse aus der Einstellung „*Name*“ (trägst du ein und bestätigst sie)“** – Das Paket bringt keine feste Adresse mit, sondern fragt nach einer [Dienst-Adresse](#dienst-adresse), etwa der deines Dienstes im Netz. Erst wenn du sie in den Einstellungen einträgst und bestätigst, erreicht der Code genau diese Adresse.
 

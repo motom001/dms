@@ -107,6 +107,8 @@ export const HILFE = {
   'pakete.vorgaben': admin('pakete/', 'Vorgaben', 'vorgaben'),
   'pakete.recht.vektoren': admin('pakete/', 'dem Recht „Vektoren zu Dokumenten“', 'recht-vektoren'),
   'pakete.recht.netz': admin('pakete/', 'dem Zugriff auf Netzwerk und Internet', 'recht-netzwerk-und-internet'),
+  // Anbieter und Kosten eines Dienstes im Internet (#2431).
+  'pakete.dienst': admin('pakete/', 'Diensten im Internet', 'dienste-im-internet'),
   'pakete.recht.antworten': admin('pakete/', 'dem Recht „Fragen an die Ablage beantworten“', 'recht-antworten'),
   'pakete.recht.erkennen': admin('pakete/', 'dem Recht „Felder aus Dokumenten vorschlagen“', 'recht-erkennen'),
   'pakete.recht.uebersetzen': admin('pakete/', 'dem Recht „Inhalte übersetzen“', 'recht-uebersetzen'),

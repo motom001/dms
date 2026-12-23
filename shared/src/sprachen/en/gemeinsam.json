@@ -746,6 +746,7 @@
   "pakete.ergaenzt-muss-auch-unter": "ergaenzt: “{paket}” must also be listed under abhaengigkeiten.",
   "pakete.ergaenzt-gruppe-ein-text": "ergaenzt.gruppe: a text with at most {ERGAENZUNG_GRUPPE_MAX} characters, e.g. “More languages”.",
   "pakete.ergaenzt-gibt-es-nicht": "ergaenzt: “{k}” doesn’t exist (only paket and gruppe).",
+  "pakete.dienst-ungueltig": "dienst.{feld} is missing or invalid – see “Services on the internet” in the registry rules.",
   "pakete.braucht-gewaehlt-ist": "“{name}” needs “{name2}” {bereich}, the one chosen is {version}.",
   "pakete.braucht-das-gibt-es": "“{name}” needs “{id}” – that doesn’t exist in the catalogue.",
   "pakete.braucht-dazu-passt-keine": "“{name}” needs “{name2}” {bereich}; no version of it fits Ablago {dms}.",

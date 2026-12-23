@@ -4,9 +4,10 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { RechtePunkt } from '../../shared/src/pakete';
+import type { PaketDienst, RechtePunkt } from '../../shared/src/pakete';
 import {
   ablaufSchritte,
+  dienstHeikel,
   kurzfassung,
   neueHeikle,
   updateSchritte,
@@ -160,5 +161,29 @@ describe('Update in Schritten (#1817)', () => {
     assert.equal(neueHeikle([lesen, netz(['a.example', 'b.example'])], [lesen, netz(['a.example'])]).length, 1);
     assert.deepEqual(neueHeikle([lesen, punkt('pakete.recht.schreiben'), netz([])], [lesen, netz([])]), []);
     assert.equal(neueHeikle([punkt('pakete.recht.sicherung')], undefined).length, 1);
+  });
+});
+
+describe('Anbieter und Kosten eines Dienstes (#2431)', () => {
+  const dienst: PaketDienst = {
+    anbieter: 'Beispiel GmbH',
+    ort: 'Deutschland',
+    kosten: ['freikontingent', 'abo'],
+    kostenText: { de: '5 € im Monat', en: '€5 a month' },
+    preise: 'https://example.org/preise',
+    datenschutz: 'https://example.org/datenschutz',
+  };
+  const heikel = (d: PaketDienst | undefined, neu: boolean) =>
+    dienstHeikel({
+      paket: { dienst: d } as Parameters<typeof dienstHeikel>[0]['paket'],
+      laeufer: { rechte: [], bestaetigen: true, ...(neu ? { dienstNeu: true as const } : {}) },
+    });
+
+  it('Kosten und ein neuer Anbieter sind heikel, wenn der Server nachfragt', () => {
+    const [satz] = heikel(dienst, true);
+    assert.match(satz, /Beispiel GmbH.*laufende Kosten \(Abo\) – 5 € im Monat/);
+    assert.match(heikel({ ...dienst, kosten: ['kostenlos'] }, true)[0], /jetzt von Beispiel GmbH/);
+    assert.deepEqual(heikel(dienst, false), []);
+    assert.deepEqual(heikel(undefined, true), []);
   });
 });
