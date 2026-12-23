@@ -207,6 +207,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Region Deutschland ist jetzt dabei (Ablago hat es nach dem Update installiert; „Paket ansehen“, „Ausblenden“) | Hinweis | `region.installiert` |
 | Aus der Einrichtung übersprungen (Adresse und E-Mail-Versand; Pakete stehen unter „Empfohlene Pakete“) | Hinweis | `einrichtung` |
 | Gut, wenn noch jemand verwalten kann – nur eine Person darf verwalten | Hinweis | `verwaltung.zweite-person` |
+| Neu seit Version … (nach jedem Update; „Ansehen“ öffnet [Was ist neu](aktualisieren.md#was-ist-neu), „Ausblenden“ gilt für alle in der Verwaltung) | Hinweis | `version.neu` |
 | Umgebungsvariablen, die nicht mehr nötig sind (je mit Grund) | Hinweis | `variablen` |
 | Der E-Mail-Versand ist nicht eingerichtet | gelb | `mail` |
 | Empfohlene Pakete: Texterkennung, Benachrichtigungen – je Zeile **Installieren** | Hinweis (gelb, sobald Scans auf die Texterkennung warten) | `pakete.empfohlen` |

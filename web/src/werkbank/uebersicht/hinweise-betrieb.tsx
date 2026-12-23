@@ -1,6 +1,7 @@
 import { t, tn } from '../../sprache';
 import { betriebApi, type WerkbankUebersicht } from '../../api/betrieb';
 import { variablenHinweis } from '../../../../shared/src/umgebungsvariablen';
+import { NEUIGKEITEN_HINWEIS } from '../../../../shared/src/neuigkeiten';
 import { TEXTERKENNUNG_PAKET } from '../../../../shared/src/volltext';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { sicherungsHinweise } from '../Sicherung';
@@ -225,6 +226,22 @@ export function paketeUndEinrichtung(u: WerkbankUebersicht, h: Hinweis[]) {
       ziel: '/werkbank/benutzer/neu',
       knopf: t('werkbank.uebersicht.zweite.knopf'),
       erledigen: t('werkbank.uebersicht.zweite.nein'),
+    });
+  // Neu seit Version X (#2384): nach einem Update, bis jemand den Hinweis ausblendet.
+  const neu = u.neuigkeiten;
+  if (neu)
+    h.push({
+      schluessel: NEUIGKEITEN_HINWEIS,
+      art: 'info',
+      text: (
+        <>
+          <strong>{t('werkbank.uebersicht.neuigkeiten', { seit: neu.seit })}</strong>{' '}
+          {t('werkbank.uebersicht.neuigkeiten.text', { anzahl: neu.versionen, zahl: zahl(neu.versionen) })}
+        </>
+      ),
+      ziel: '/werkbank/systemzustand#neu',
+      knopf: t('werkbank.uebersicht.neuigkeiten.knopf'),
+      erledigen: t('werkbank.uebersicht.ausblenden'),
     });
   // Überflüssige Umgebungsvariablen (#115, #119), je mit Grund (#478).
   const vh = variablenHinweis(u.variablen ?? []);

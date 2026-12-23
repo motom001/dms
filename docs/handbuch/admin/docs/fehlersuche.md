@@ -121,6 +121,8 @@ Außerdem steht jedes fehlende Werkzeug als Meldung auf der Startseite der Werkb
 
 Scheitert der Start, nennt die Seite unter der Adresse von Ablago den Grund in Klartext und darunter, was du tun kannst. Die genaue Meldung steht im [Container-Log](#container-logs). Danach beendet sich der Container nach etwa 5 Minuten, und Docker startet ihn neu (`restart: unless-stopped`) – ein vorübergehendes Problem löst sich so von selbst.
 
+Kam der Fehler mit einem Update, zeigt die Datei `aktualisierungen.log` im Ordner der Sicherungen, von welcher auf welche Version es ging und bei welchem Schritt es stehen blieb ([Verlauf der Updates](aktualisieren.md#verlauf)).
+
 | Grund auf der Seite | Was du tun kannst |
 | --- | --- |
 | Die Datenbank ist nicht erreichbar oder nimmt keine Verbindung an. | Mit eigenem Datenbank-Container: prüfen, ob er läuft, ihn neu starten, danach den Container von Ablago. Bei dms-komplett: den Container neu starten. |

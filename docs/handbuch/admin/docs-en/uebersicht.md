@@ -207,6 +207,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | Region Deutschland is now included (Ablago installed it after the update; “View package”, “Hide”) | notice | `region.installiert` |
 | Skipped during setup (address and email sending; packages are under "Recommended packages") | notice | `einrichtung` |
 | Good if someone else can manage – only one person may manage | notice | `verwaltung.zweite-person` |
+| New since version … (after every update; “View” opens [What’s new](aktualisieren.md#was-ist-neu), “Hide” applies to everyone in administration) | notice | `version.neu` |
 | Environment variables that are no longer needed (each with a reason) | notice | `variablen` |
 | Email sending is not set up | yellow | `mail` |
 | Recommended packages: text recognition, notifications – **Install** per row | notice (yellow as soon as scans wait for text recognition) | `pakete.empfohlen` |

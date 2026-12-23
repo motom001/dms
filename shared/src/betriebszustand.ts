@@ -87,6 +87,8 @@ export interface UebersichtEingabe {
   fehlerGehaeuft?: Array<{ id: string }> | null;
   darfNeu?: unknown;
   paketeBeiBedarf?: boolean;
+  /** Neu seit der vorigen Version (#2384). */
+  neuigkeiten?: unknown;
   regionspaket?: 'anbieten' | 'installieren' | 'installiert' | null;
   mail?: boolean;
   ohnePasswort?: boolean;
@@ -258,7 +260,12 @@ function einrichtung(u: UebersichtEingabe, h: Liste) {
   for (const x of u.einrichtung?.uebersprungen ?? [])
     if (nachholen.has(x) && !(x === 'optional' && u.mail)) m(h, `einrichtung:${x}`, 'info');
   if (u.zweitePerson) m(h, 'verwaltung.zweite-person', 'info');
+  if (u.neuigkeiten) m(h, 'version.neu', 'info');
   if (variablenHinweis(u.variablen ?? [])) m(h, 'variablen', 'info');
+  paketeUndDarf(u, h);
+}
+
+function paketeUndDarf(u: UebersichtEingabe, h: Liste) {
   if (u.beschaedigt?.length) m(h, 'pakete.beschaedigt', 'warn');
   if (u.angehalten?.length) m(h, 'pakete.angehalten', 'warn');
   for (const p of u.fehlerGehaeuft ?? []) m(h, `paket-fehler:${p.id}`, 'warn');

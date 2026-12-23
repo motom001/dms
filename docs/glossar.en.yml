@@ -586,6 +586,12 @@ begriffe:
   Systemzustand:
     begriff: System health
     beschreibung: How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.
+  Was ist neu:
+    begriff: What’s new
+    beschreibung: Everything added since the previous version of Ablago, even across several versions (Workbench → System health). After an update, the notice “New since version …” in the overview leads there.
+  Verlauf der Updates:
+    begriff: Update history
+    beschreibung: When Ablago and the packages changed from which version to which (Workbench → System health). The same is in the file “aktualisierungen.log” in the backup folder.
   Grenzen und Warnungen:
     begriff: Limits and warnings
     beschreibung: The page where you set when Ablago warns or holds back – thresholds for storage space, from when a database access counts as long, prices and budget of the AI (Workbench → Settings → Limits and warnings). System health shows the values in operation.

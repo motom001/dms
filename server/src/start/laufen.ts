@@ -5,6 +5,7 @@
 import { protokoll } from '../protokoll/protokoll';
 import { tDe } from '../sprache/sprache';
 import { lokaleUrl } from '../system/konsole';
+import { eigeneVersion } from '../system/system';
 import type { Lasttestmodus } from '../lasttest/lasttestmodus';
 import type { baueApp } from '../http/http';
 import type { Server } from 'node:http';
@@ -15,7 +16,7 @@ import type { richteZugaengeEin } from './zugaenge';
 
 /** Was laufe von früher braucht. */
 type Bisher = Pick<Awaited<ReturnType<typeof oeffneStartseite>>, 'start' | 'beimStartfehler' | 'ABSTURZ_MS'> &
-  Pick<Awaited<ReturnType<typeof vorbereiten>>, 'cfg' | 'verbund' | 'leiter' | 'log'> &
+  Pick<Awaited<ReturnType<typeof vorbereiten>>, 'cfg' | 'verbund' | 'leiter' | 'log' | 'updates'> &
   Pick<Awaited<ReturnType<typeof richteZeitplaeneEin>>, 'papierkorbLauf' | 'abwesenheiten' | 'fristen'> &
   Pick<Awaited<ReturnType<typeof richteZugaengeEin>>, 'konsole'> & {
     lasttestSeite: Lasttestmodus | null;
@@ -42,6 +43,7 @@ export async function laufe(bisher: Bisher) {
     fristen,
     intern,
     konsole,
+    updates,
   } = bisher;
 
   // Startseite (#802) weg, Ablago selbst an den Port – die Lücke dazwischen ist nur ein Augenblick.
@@ -79,6 +81,7 @@ export async function laufe(bisher: Bisher) {
   // Bei mehreren Prozessen meldet der Hauptprozess jeden bereiten Prozess.
   if (leiter) log.info('Ablago ist bereit', { sekunden: Math.round((Date.now() - start.stand.seit) / 100) / 10 });
   if (leiter) {
+    updates.fertig(eigeneVersion());
     // Lange Läufe erst jetzt im Hintergrund (#802, #724): Papierkorb, Abwesenheiten und der erste Fristenabgleich.
     void papierkorbLauf();
     void abwesenheiten();

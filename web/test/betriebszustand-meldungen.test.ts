@@ -136,6 +136,7 @@ const voll = (x: Record<string, unknown> = {}) =>
     darfNeu: true,
     paketeBeiBedarf: true,
     regionspaket: 'anbieten',
+    neuigkeiten: { seit: '0.340.0', versionen: 3, neu: 12 },
     mail: false,
     ohnePasswort: true,
     fehlermeldungen: 2,

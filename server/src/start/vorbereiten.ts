@@ -12,6 +12,7 @@ import { teileZwischenspeicher } from '../zwischenspeicher/zwischenspeicher';
 import { MB } from '../grundlagen/grenzen';
 import { tDe } from '../sprache/sprache';
 import { lasttestAus } from '../lasttest/lasttestmodus';
+import { Aktualisierungslog } from '../system/aktualisierungslog';
 
 /** Was vorbereiten von früher braucht. */
 type Bisher = { env: NodeJS.ProcessEnv; pfad: (rel: string) => string };
@@ -78,5 +79,7 @@ export async function vorbereiten(bisher: Bisher) {
   // Nur im Leiter: Die Seite mit Fortschritt und das Skript gibt es einmal.
   const lasttest = lasttestAus(leiter ? env : {});
   if (lasttest.fehler) log.warn(lasttest.fehler);
-  return { cfg, log, ordnerPruefung, ordner, version, prozessEinstellung, verbund, leiter, lasttest };
+  // Verlauf der Updates als Datei (#2384): auch lesbar, wenn Ablago nicht startet.
+  const updates = new Aktualisierungslog(ordner.sicherung);
+  return { updates, cfg, log, ordnerPruefung, ordner, version, prozessEinstellung, verbund, leiter, lasttest };
 }
