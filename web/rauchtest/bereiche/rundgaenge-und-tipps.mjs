@@ -209,6 +209,53 @@ rauchtest('Tipp „Erinnern“: öffnet eine lesbare Mappe und hebt „Mappe ▾
   await s.locator('[data-anker="mappe.aktionen"].anker-hervor').first().waitFor();
 });
 
+rauchtest('Assistent: Punkt nur bei Neuem, weg nach dem Ansehen, „Verstanden“ hakt ab (#2399)', { als: LENA }, async (s) => {
+  let neu = true;
+  await s.route('**/api/entdecken', async (r) => {
+    if (r.request().method() !== 'GET') return r.fallback();
+    const antwort = await r.fetch();
+    const echt = await antwort.json();
+    // Ein Update lässt sich hier nicht nachstellen: den ersten Tipp als neuen, ungesehenen Tipp des Tages ausgeben.
+    const tipps = echt.tipps.map((x, i) => ({ ...x, neu: i === 0 && neu }));
+    const tipp = { schluessel: tipps[0].schluessel, weitere: 0, gesehen: false };
+    await r.fulfill({ response: antwort, json: { ...echt, tipps, tipp, starten: null, beimBesuch: [] } });
+  });
+  await s.goto(BASIS + '/ablage/start');
+  await s.getByRole('button', { name: 'Assistent öffnen – ein neuer Tipp ist da' }).click();
+  // Der Tipp steht gleich vorn; damit ist er gesehen – ohne neu zu laden.
+  const fenster = s.getByRole('dialog', { name: 'Assistent' });
+  await fenster.getByRole('heading', { name: 'Tipp des Tages' }).waitFor();
+  await fenster.getByRole('radio', { name: 'Tipps', exact: true }).waitFor();
+  const gemeldet = s.waitForRequest((r) => r.method() === 'POST' && r.postData()?.includes('ausblenden'));
+  neu = false;
+  await fenster.getByRole('button', { name: 'Verstanden' }).click();
+  assert.match((await gemeldet).url(), /\/api\/entdecken\/tipps\//);
+  await fenster.waitFor({ state: 'detached' });
+  await s.getByRole('button', { name: 'Assistent öffnen – Fragen, Tipps und Handbuch' }).waitFor();
+  // Ein Tipp, der nichts Neues zeigt: kein Punkt, auch wenn er noch nicht angesehen ist.
+  await s.reload();
+  await s.getByRole('button', { name: 'Assistent öffnen – Fragen, Tipps und Handbuch' }).waitFor();
+});
+
+for (const handy of [false, true])
+  rauchtest(
+    `${handy ? 'Handy' : 'Rechner'}: Ablago entdecken – „Rundgang starten“ steht in jeder Zeile gleich (#2399)`,
+    { als: LENA, handy },
+    async (s) => {
+      await s.goto(BASIS + '/entdecken');
+      await s.getByRole('button', { name: 'Rundgang starten' }).first().waitFor();
+      const lagen = await s.locator('.ent-rundgaenge > li').evaluateAll((l) =>
+        l.map((li) => {
+          const [text, knopf] = [li.querySelector('div'), li.querySelector('button')].map((e) => e.getBoundingClientRect());
+          return { links: Math.round(knopf.left), darunter: knopf.top >= text.bottom };
+        }),
+      );
+      assert.ok(lagen.length > 2, 'mehrere Rundgänge');
+      assert.equal(new Set(lagen.map((x) => x.links)).size, 1, `Knöpfe nicht untereinander: ${JSON.stringify(lagen)}`);
+      assert.deepEqual(new Set(lagen.map((x) => x.darunter)), new Set([handy]));
+    },
+  );
+
 /* ---------- #1512, #1522, #1523: Rundgänge beim ersten Besuch einer Seite ---------- */
 
 /** Eine neue Person (Administratorin), die Ablago noch nicht kennt, mit eigener Mappe; angemeldet im Browser. */
@@ -382,10 +429,12 @@ rauchtest(
   },
 );
 
-rauchtest('Ohne Recht auf Ansichten: Ersatztext statt Formular (#1520)', { als: JONAS }, async (s) => {
+rauchtest('Ohne Verwaltungsrecht: keine Rundgänge und Tipps zur Werkbank (#1520, #2399)', { als: JONAS }, async (s) => {
   await rundgaengeGesehen(await sitzung(JONAS));
-  await eigeneAnsichtStarten(s);
-  const rundgang = s.getByRole('dialog');
-  await rundgang.getByText('Eigene Ansichten legt an, wer in Ablago Ansichten verwalten darf.', { exact: false }).waitFor();
-  assert.ok(!new URL(s.url()).pathname.startsWith('/werkbank'), 'keine Werkbank geöffnet');
+  await s.goto(BASIS + '/entdecken');
+  const rundgaenge = s.getByRole('region', { name: 'Rundgänge' });
+  await rundgaenge.getByText('Mein Konto', { exact: false }).first().waitFor();
+  for (const titel of ['Eigene Ansicht anlegen', 'Die Werkbank im Überblick'])
+    assert.equal(await rundgaenge.getByText(titel).count(), 0, titel);
+  assert.equal(await s.getByRole('main').getByText('Werkbank').count(), 0, 'nirgends auf der Seite');
 });

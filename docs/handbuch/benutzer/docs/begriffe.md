@@ -190,7 +190,7 @@ Feldart ohne eigenen Wert – zeigt zwischen den Feldern einer Mappe die Mappen 
 Siehe auch: [Feldart](#feldart), [Register](#register), [Trefferliste](#trefferliste), [Verweis](#verweis).
 
 <a id="tipp"></a>**Tipp** · ✓ Alltagswort · alle  
-Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (ein Punkt am Knopf zeigt ihn an); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.  
+Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, zeigt das ein Punkt am Knopf); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.  
 Siehe auch: [Rundgang](#rundgang), [Ablago entdecken](#ablago-entdecken), [Assistent](#assistent).
 
 <a id="titel"></a>**Titel** · ✓ Alltagswort · alle  
