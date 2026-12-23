@@ -99,7 +99,14 @@ jobs:
       url: ${ABLAGO_URL}
       maxDuration: 3
 
-  # Die Oberfläche ist eine Single-Page-App: Erst ein Browser findet die Seiten hinter den Knöpfen.
+  # Erst die Antworten der beiden Läufe davor bewerten: Sonst teilt sich der Browser den Rechner damit (#2427).
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  # Die Oberfläche ist eine Single-Page-App: Erst ein Browser findet die Seiten hinter den Knöpfen. Der Spider sammelt die
+  # Knöpfe einer Seite einmal, reloadWait Millisekunden nach dem Laden. Ist die Oberfläche dann noch nicht aufgebaut (Vorgabe
+  # 1000), findet er kaum etwas und hört nach einer Minute auf (#2427).
   - type: spiderAjax
     parameters:
       context: ablago
@@ -107,6 +114,7 @@ jobs:
       maxDuration: 6
       browserId: firefox-headless
       numberOfBrowsers: 2
+      reloadWait: 3000
 
   - type: passiveScan-wait
     parameters:

@@ -136,7 +136,12 @@ jobs:
           status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "Cookie: $(cat "$RUNNER_TEMP/sitzung")" "$ABLAGO_URL/api/benutzer")
           [ "$status" = 200 ] || { echo "::error title=Web-Scanner::Sitzung des Scanners nach dem Lauf ungültig (HTTP $status) – der Scan lief womöglich abgemeldet"; exit 1; }
           gefunden=$(grep -oE 'Job spiderAjax found [0-9,]+ URLs' "$RUNNER_TEMP/zap.log" | grep -oE '[0-9,]+' | tr -d , | tail -1)
-          [ "${gefunden:-0}" -ge 500 ] || { echo "::error title=Web-Scanner::Browser-Spider fand nur ${gefunden:-0} Adressen (erwartet mindestens 500) – Anmeldung oder Oberfläche prüfen"; exit 1; }
+          if [ "${gefunden:-0}" -lt 500 ]; then
+            echo "::error title=Web-Scanner::Browser-Spider fand nur ${gefunden:-0} Adressen (erwartet mindestens 500) – Anmeldung oder Oberfläche prüfen"
+            # Warum er früh aufhörte (#2427): Warnungen und Fehler von ZAP, Spider und Browser; die Sitzung ist maskiert.
+            grep -E '^[0-9]+ \[.*(WARN|ERROR)' "$RUNNER_TEMP/zap.log" | cut -c1-300 | tail -n 40 || true
+            exit 1
+          fi
           echo "Browser-Spider: $gefunden Adressen, Sitzung gilt noch."
       # Nicht öffentlich (wie der Sicherheitsabgleich, #1417): Das Repository ist öffentlich, also stehen Funde nur unter
       # Security → Code scanning (Kategorie web-scanner). Am Lauf nur die Zahl je Stufe, kein Anhang mit dem Bericht.
