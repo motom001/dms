@@ -213,7 +213,8 @@
       "standard": {
         "uhrzeit": "07:00",
         "tage": [1, 2, 3, 4, 5],
-        "bundesland": null
+        "bundesland": null,
+        "feiertageIn": null
       },
       "versand": false
     }
@@ -307,7 +308,8 @@
       "standard": {
         "uhrzeit": "07:00",
         "tage": [1, 2, 3, 4, 5],
-        "bundesland": "SN"
+        "bundesland": "SN",
+        "feiertageIn": null
       },
       "versand": false
     }
