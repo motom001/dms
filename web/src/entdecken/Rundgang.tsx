@@ -250,6 +250,12 @@ const ersatzSchritt = (rundgang: Rundgang): RundgangSchritt => ({
   text: rundgang.ersatz ?? t('entdecken.fuehrung.ersatz'),
 });
 
+/** Warten, bis keine Leiste mehr lädt (`aria-busy`), höchstens 5 Sekunden. */
+async function warteAufLeiste() {
+  const ende = Date.now() + 5000;
+  while (document.querySelector('nav[aria-busy="true"]') && Date.now() < ende) await new Promise((r) => setTimeout(r, 100));
+}
+
 /**
  * Schritte, deren Ziel sichtbar ist (oder die keins haben), samt der Frage nach der Schrift vorweg. `null`, wenn vom
  * Rundgang selbst nichts übrig bleibt – dann startet er gar nicht, auch nicht mit der Frage.
@@ -262,8 +268,11 @@ async function sichtbareSchritte(rundgang: Rundgang, schrift: RundgangSchritt | 
       continue;
     }
     const z = await warteAufAnker(s.ziel, liste.length ? 600 : 2500);
-    if (z) liste.push({ schritt: s, anker: z.anker });
-    else
+    if (z) {
+      liste.push({ schritt: s, anker: z.anker });
+      // Die Übersicht steht sofort da, die übrigen Bereiche erst mit der Stufe – sonst fehlt auf langsamen Rechnern der nächste Schritt.
+      if (liste.length === 1) await warteAufLeiste();
+    } else
       console.debug(
         `Rundgang „${rundgang.schluessel}“: Schritt „${s.schluessel}“ übersprungen – kein Ziel sichtbar (${s.ziel.join(', ')}).`,
       );
