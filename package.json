@@ -24,6 +24,7 @@
     "lint:zaehlen": "node .github/werkzeuge/ausnahmen-zaehlen.mjs",
     "lint:farben": "node .github/werkzeuge/farben-pruefen.mjs",
     "lint:klassen": "node .github/werkzeuge/klassen-pruefen.mjs",
+    "lint:seiten": "node .github/werkzeuge/seiten-pruefen.mjs",
     "lint:tot": "node .github/werkzeuge/knip-pruefen.mjs",
     "lint:umtragen": "node .github/werkzeuge/lint.mjs --umtragen && depcruise server/src server/test web/src web/test shared/src shared/test --config .dependency-cruiser.cjs --output-type baseline --output-to .dependency-cruiser-known-violations.json && node .github/werkzeuge/ausnahmen-zaehlen.mjs",
     "abhaengigkeitsbild": "node .github/werkzeuge/abhaengigkeitsbild.mjs",

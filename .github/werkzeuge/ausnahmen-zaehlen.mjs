@@ -7,7 +7,8 @@
  * - lint-bestand.json (OXLint, bis #1844 eslint-suppressions.json): Summe der `count` über alle Dateien und Regeln,
  * - .dependency-cruiser-known-violations.json: Zahl der bekannten Verstöße,
  * - knip-bestand.json: Zahl der ungenutzten Exporte und Typen von heute (#1286, Namen je Datei).
- * Steigt eine der beiden Zahlen, schlägt der Aufruf fehl. Zieht Code in eine andere Datei um, dürfen die Einträge
+ * - seiten-bestand.json: Zahl der CSS-Angaben mit links/rechts von heute (#2437).
+ * Steigt eine der Zahlen, schlägt der Aufruf fehl. Zieht Code in eine andere Datei um, dürfen die Einträge
  * mitwandern – solange die Summe gleich bleibt oder sinkt. Gibt es die Datei in der Basis noch nicht, gilt der
  * jetzige Stand als Ausgangspunkt – außer beim Lint-Bestand: Fehlt lint-bestand.json in der Basis, gilt deren
  * eslint-suppressions.json (Wechsel auf OXLint, #1844).
@@ -25,6 +26,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { zaehleKnip } from './knip-pruefen.mjs';
+import { zaehleSeiten } from './seiten-pruefen.mjs';
 
 const KONFIG_BESTAND = 'lint-bestand.json';
 const KONFIG = 'oxlint.config.ts';
@@ -33,6 +35,7 @@ export const LISTEN = [
   { datei: 'lint-bestand.json', vorher: 'eslint-suppressions.json', name: 'Lint-Bestand', zaehle: zaehleEslint },
   { datei: '.dependency-cruiser-known-violations.json', name: 'Bestand dependency-cruiser', zaehle: (j) => j.length },
   { datei: 'knip-bestand.json', name: 'Bestand knip', zaehle: zaehleKnip },
+  { datei: 'seiten-bestand.json', name: 'Bestand feste Seiten', zaehle: zaehleSeiten },
 ];
 
 /** Summe der Einträge in lint-bestand.json (Format wie eslint-suppressions.json), gesamt und je Regel. */

@@ -518,6 +518,11 @@ jobs:
         run: |
           node --test .github/werkzeuge/klassen-pruefen.test.mjs
           node .github/werkzeuge/klassen-pruefen.mjs
+      # Neue Gestaltung nennt Anfang und Ende statt links und rechts (#2437); der Bestand darf nur kleiner werden.
+      - name: Anfang und Ende statt links und rechts
+        run: |
+          node --test .github/werkzeuge/seiten-pruefen.test.mjs
+          node .github/werkzeuge/seiten-pruefen.mjs
       # Jeder Fachordner mit *.dienst.ts hat index.ts und README.md (#1072); was darin steht, prüft niemand.
       - name: Fachordner mit Tür und README
         run: |
