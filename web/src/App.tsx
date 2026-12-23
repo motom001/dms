@@ -48,12 +48,6 @@ import { Profilbild } from './profil/Profilbild';
 import { AuftragFertigZeilen, useAuftragWache } from './AuftragFertig';
 import { useAuftragFertig } from './auftrag-fertig';
 
-/**
- * Suchfeld oben in der Werkbank (#1218)? Vorschlag Qualität (bis Thomas entscheidet): nein – die Werkbank hat ihre
- * eigenen Suchen in den Listen. Auf `true` gestellt steht es auch dort und sucht wie überall in der Ablage.
- */
-export const SUCHE_OBEN_IN_DER_WERKBANK = false;
-
 export function App() {
   const { pfad, suche } = useOrt();
   const d = useDaten();
@@ -74,6 +68,7 @@ export function App() {
   } = useKonto();
   // Nach einem Ausfall (#122): gemeinsame Daten neu holen; „Ansicht neu laden“ baut den Inhalt neu auf.
   const [ansicht, setAnsicht] = useState(0);
+  const [suchplatz, setSuchplatz] = useState<HTMLElement | null>(null);
   useBeiWiederErreichbar(() => void d.neuLaden());
   // Verwaltungsmodus (#819): Der Server liefert `rolle: 'admin'` nur, solange er läuft.
   const admin = ich.rolle === 'admin';
@@ -143,7 +138,7 @@ export function App() {
   if (!d.geladen) inhalt = <p className="leise">{t('oberflaeche.app.lade')}</p>;
   else if (bereich === 'werkbank' && !admin)
     inhalt = <OhneModus paket={teile[1] === 'pakete' && new URLSearchParams(location.search).has('installieren')} />;
-  else if (bereich === 'werkbank') inhalt = <Werkbank teile={teile} />;
+  else if (bereich === 'werkbank') inhalt = <Werkbank teile={teile} suchplatz={suchplatz} />;
   else if (teile[0] === 'api-doku') inhalt = <ApiDoku />;
   else if (entdeckenSeite) inhalt = <Entdecken />;
   // Teilen → Ablago (#2002): nach dem Teilen aus einer anderen App, nach der Anmeldung.
@@ -247,8 +242,9 @@ export function App() {
             </Link>
           )}
         </nav>
-        {/* #1218: ein Suchfeld oben auf jeder Seite; Enter führt in die erweiterte Suche. */}
-        {(bereich !== 'werkbank' || SUCHE_OBEN_IN_DER_WERKBANK) && d.geladen && <SucheOben />}
+        {/* #1218: ein Suchfeld oben auf jeder Seite; Enter führt in die erweiterte Suche. In der Werkbank (#2409) füllt
+            ihre ausführliche Suche den Platz selbst – nur sie kennt die Bereiche, die die Person verwalten darf. */}
+        {bereich === 'werkbank' ? <div className="suchplatz" ref={setSuchplatz} /> : d.geladen && <SucheOben />}
         {/* #649: „+ Neu“ nur in der Ablage – in der Werkbank wird eingerichtet, nicht abgelegt. */}
         {bereich === 'ablage' && <NeuKnopf />}
         <div className="konto">

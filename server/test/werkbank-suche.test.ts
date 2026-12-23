@@ -21,6 +21,25 @@ import { Tresor } from '../src/geheimnisse/tresor';
 import { paketWert } from '../src/werkbank';
 import { wieImModus } from './hilfen';
 
+/** Postfächer, wie der Dienst sie zeigt; ein Feld mehr, als die Suche kennt, darf nicht durchrutschen. */
+const postfaecher = {
+  ansicht: () =>
+    Promise.resolve([
+      {
+        id: 'p1',
+        name: 'Familie',
+        aktiv: true,
+        server: 'imap.example.org',
+        port: 993,
+        benutzer: 'familie@example.org',
+        passwortGesetzt: true,
+        geheimerRest: 'streng-geheim',
+        ordner: 'INBOX',
+        abstand: 15,
+      },
+    ]),
+} as unknown as NonNullable<Parameters<typeof routen>[2]>['postfaecher'];
+
 async function aufbau() {
   const einstellungen = speicherEinstellungen();
   const tresor = new Tresor(einstellungen, join(await mkdtemp(join(tmpdir(), 'dms-2204-')), 'dms.schluessel'), () => null);
@@ -47,7 +66,7 @@ async function aufbau() {
     },
     lena.email,
   );
-  const tabelle = routen(d, konten, { betrieb });
+  const tabelle = routen(d, konten, { betrieb, postfaecher });
   const suche = async (wer: Benutzer) =>
     (await tabelle
       .find((t) => t.methode === 'GET' && t.pfad === '/api/werkbank/sucheintraege')!
@@ -88,5 +107,29 @@ describe('Werkbank-Suche (#2204): Daten vom Server', () => {
       'x',
       'y',
     ]);
+  });
+
+  it('Zugangsdaten in einer Adresse stehen nicht in der Antwort (#2409)', () => {
+    const wert = paketWert({ schluessel: 'a', name: 'A', typ: 'text' }, 'https://haus:streng-geheim@192.0.2.20/api', new Map());
+    assert.equal(wert, 'https://…@192.0.2.20/api');
+  });
+
+  it('Postfächer (#2409): nur mit Recht darauf, das Passwort nur als „gesetzt“', async () => {
+    const { lena, suche } = await aufbau();
+    const r = await suche(wieImModus(lena));
+    assert.deepEqual(r.body.postfaecher, [
+      {
+        id: 'p1',
+        name: 'Familie',
+        aktiv: true,
+        server: 'imap.example.org',
+        port: 993,
+        benutzer: 'familie@example.org',
+        passwort: true,
+        ordner: 'INBOX',
+        abstand: 15,
+      },
+    ]);
+    assert.equal((await suche({ ...wieImModus(lena), verwaltung: ['pakete'] })).body.postfaecher, undefined);
   });
 });

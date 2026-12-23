@@ -83,7 +83,7 @@ const z = useListenSuche(liste, {
 
 ### Search box in the header (`KopfSuche`) { #kopfsuche }
 
-`KopfSuche` (#1218, [pattern catalogue C16](https://help.ablago.app/en/grundsaetze/musterkatalog/#c16)) is the search box at the top of the header, the same on every page. The Library uses it in `web/src/ablage/SucheOben.tsx`; it is not shown in the Workbench (switch `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
+`KopfSuche` (#1218, [pattern catalogue C16](https://help.ablago.app/en/grundsaetze/musterkatalog/#c16)) is the search box at the top of the header, the same on every page. The Library uses it in `web/src/ablage/SucheOben.tsx`; the Workbench fills the same place with its detailed search (#2409, `web/src/werkbank/suche/Detailsuche.tsx`).
 
 | Property | What for |
 | --- | --- |
@@ -92,6 +92,9 @@ const z = useListenSuche(liste, {
 | `bereich` | Chip in the box, e.g. “in: Contracts ×”. “×” or **Backspace** in the empty box calls `weg()`. |
 | `suchenIn` | “Search in ▾” on the right of the box: opens tick boxes and links below it (a group, not an ARIA menu); Esc or a click elsewhere closes it. |
 | `tastenkuerzel` | The **“/”** key jumps into the box (on by default) – not from input fields and not while a dialog is open. The empty box shows the hint `/`. |
+| `darunter` | Window below the header, e.g. with its own results (#2409); `null` = closed. Full width up to 767 px. |
+| `kombi` | If a list of results belongs to the box: its id, whether it is visible, and the selected result. The box is then a `combobox`, and the focus stays in it. |
+| `onTaste`, `onFokus`, `onDaneben` | Arrows, Enter and Esc before anything else (`true` = handled); focus in the box; click or Tab out of it. |
 
 - **Esc** clears the box; if it is empty and opened on a phone, it closes.
 - **On a phone** (up to 600 px) there is only the magnifier (44 px). It opens the box across the whole header, with chip and “Search in”; “Close search” clears and closes. With text it stays open.

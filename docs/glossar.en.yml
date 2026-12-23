@@ -289,6 +289,12 @@ begriffe:
   Suchfeld oben:
     begriff: Search box at the top
     beschreibung: 'The one search box in the header, on every page of the Library. Enter shows all hits in the advanced search; in a view it filters the list and shows the scope as a chip “in: …”.'
+  Schnellsuche:
+    begriff: Quick search
+    beschreibung: The small search box on the left in the Workbench's bar. A few letters lead to an area or a setting.
+  Ausführliche Suche:
+    begriff: Detailed search
+    beschreibung: 'The search box at the top, in the header of the Workbench. It searches the path, explanation and value of the settings and the manual, shows a preview and jumps to the setting. In an area it searches there first (“in: Packages”). In the Library the search form is called Advanced search.'
   Allgemeine Suche:
     begriff: General search
     beschreibung: The search across all folder types – the search box at the top and the advanced search without a chosen folder type – and the sources of “Ask your library”. A folder type can be left out of it (“Show in the general search” off, e.g. pure choice lists like “Contract type”); if you choose it in the advanced search, it is found.

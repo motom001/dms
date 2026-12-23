@@ -492,6 +492,10 @@ See also: [Appearance](#darstellung).
 Approved beginning of an address (host and path) to which the Then card "Call URL" of an automation may report – under Workbench → Automations → Destinations outside. Only https; "On the home network" explicitly also allows http and devices on your own network. Ablago does not call other addresses and never follows redirects. The emergency sheet lists the hosts.  
 See also: [Call from outside](#aufruf-von-auen), [Emergency sheet](#notfallblatt).
 
+<a id="ausfuhrliche-suche"></a>**Detailed search** (*Ausführliche Suche*) · ✓ everyday word · administration  
+The search box at the top, in the header of the Workbench. It searches the path, explanation and value of the settings and the manual, shows a preview and jumps to the setting. In an area it searches there first (“in: Packages”). In the Library the search form is called Advanced search.  
+See also: [Quick search](#schnellsuche), [Search box at the top](#suchfeld-oben).
+
 <a id="expertenmodus"></a>**Expert mode** (*Expertenmodus*) · ✗ technical term · advanced users  
 An expandable section under Workbench → Packages, directly below the buttons. Expanded, it shows "Further sources" and "Upload package" – for package developers and Ablago without the internet. Collapsed at first; the browser remembers per user whether it is open.  
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
@@ -599,6 +603,10 @@ See also: [Mailbox](#postfach).
 <a id="herausgeber"></a>**Publisher** (*Herausgeber*) · ~ with explanation · administration  
 Who publishes a package, as a reversed domain, e.g. app.ablago for the official packages. It is shown next to the name, e.g. "Contracts · app.ablago". Ablago never replaces an installed package with one of the same ID from a different publisher.  
 See also: [Package](#paket), [Package catalogue](#paketkatalog).
+
+<a id="schnellsuche"></a>**Quick search** (*Schnellsuche*) · ✓ everyday word · administration  
+The small search box on the left in the Workbench's bar. A few letters lead to an area or a setting.  
+See also: [Detailed search](#ausfuhrliche-suche).
 
 <a id="stichtag"></a>**Reference date** (*Stichtag*) · ~ with explanation · administration  
 The date field from which the period runs in archive mode – until 31.12. of its year plus the years. If it is empty, the folder's creation date counts or, with "doesn't expire yet", the period only starts once it is filled in.  

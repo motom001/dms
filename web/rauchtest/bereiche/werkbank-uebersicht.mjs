@@ -325,7 +325,7 @@ rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Be
 rauchtest('Werkbank-Suche: Einstellungen mit Pfad und Wert, Glossar, „Meintest du“, Tab, Sprung (#2204)', { als: LENA }, async (s) => {
   await zurUebersicht(s);
   const leiste = s.locator('.werkbankleiste');
-  const feld = leiste.getByRole('searchbox', { name: 'Werkbank durchsuchen: Bereiche und Einstellungen' });
+  const feld = leiste.getByRole('searchbox', { name: 'Schnellsuche: Bereiche und Einstellungen' });
   // „Urlaub“ steht im Glossar bei der Abwesenheit; der Treffer nennt Pfad, Art und Wert.
   await feld.fill('urlaub lena');
   const abwesenheit = leiste.getByRole('link', { name: /Benutzer › Lena .* › Vertretung › Abwesenheit/ });

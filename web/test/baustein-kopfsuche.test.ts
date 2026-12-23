@@ -61,6 +61,15 @@ describe('Baustein KopfSuche (#1218)', () => {
     assert.doesNotMatch(html, /Suche leeren/);
   });
 
+  it('mit Fenster darunter (#2409): Combobox mit Liste und gewähltem Treffer', () => {
+    const html = renderToStaticMarkup(
+      h(KopfSuche, { ...GRUND, wert: 'mail', darunter: h('p', null, 'Treffer'), kombi: { liste: 'l1', offen: true, aktiv: 'l1-0' } }),
+    );
+    assert.match(html, /role="combobox"[^>]*aria-expanded="true"[^>]*aria-controls="l1"[^>]*aria-activedescendant="l1-0"/);
+    assert.match(html, /<p>Treffer<\/p>/);
+    assert.doesNotMatch(renderToStaticMarkup(h(KopfSuche, { ...GRUND, wert: '' })), /combobox/);
+  });
+
   it('in einer Ansicht: Chip mit „×“, „Suchen in ▾“ zu; mit Text das Leeren statt „/“', () => {
     const html = renderToStaticMarkup(
       h(KopfSuche, {

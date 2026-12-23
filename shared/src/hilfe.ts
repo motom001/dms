@@ -9,7 +9,7 @@
 import { sprache as oberflaechensprache } from './sprache';
 
 export const HANDBUCH_BASIS = 'https://help.ablago.app';
-export type Handbuch = 'admin' | 'benutzer';
+export type Handbuch = 'admin' | 'benutzer' | 'entwickler';
 export interface Hilfeziel {
   handbuch: Handbuch;
   /** Seite mit Schrägstrich am Ende, z. B. „aufgaben/“. */ seite: string;
@@ -393,4 +393,8 @@ export function hilfeUrl(ziel: Hilfeziel, version: string | null | undefined, sp
   return `${handbuchUrl(ziel.handbuch, version, ziel.seite, sprache)}${ziel.anker ? `#${ziel.anker}` : ''}`;
 }
 
-export const HANDBUCH_NAME: Record<Handbuch, string> = { admin: 'Administratorhandbuch', benutzer: 'Benutzerhandbuch' };
+export const HANDBUCH_NAME: Record<Handbuch, string> = {
+  admin: 'Administratorhandbuch',
+  benutzer: 'Benutzerhandbuch',
+  entwickler: 'Entwicklerhandbuch',
+};

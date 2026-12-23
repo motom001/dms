@@ -2,6 +2,8 @@
  * Einträge der Werkbank-Suche (#2204): Bereiche, Benutzer, Mappentypen, Pakete und eine Auswahl der Einstellungen des
  * Haushalts, je mit Pfad, Art und aktuellem Wert. Gesucht wird in `shared/src/werkbank-suche.ts`.
  */
+import { feldHilfe, typBeschreibung } from '../../../../shared/src/beschriftung';
+import type { Hilfeort } from '../../../../shared/src/hilfe';
 import { feldtypName, type Mappentyp } from '../../../../shared/src/model';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { bereichName, bereichWoerter } from '../../../../shared/src/werkbankansicht';
@@ -15,10 +17,10 @@ export interface SucheBereich {
   weg?: string;
 }
 
-const artText = (a: FeldArt) => t(`werkbank.suche.feldart.${a}`);
+export const artText = (a: FeldArt) => t(`werkbank.suche.feldart.${a}`);
 
 /** Wert als Text: an/aus, gesetzt, Listen mit Komma; leer bleibt leer. */
-function wertText(w: SuchWert | undefined): string | undefined {
+export function wertText(w: SuchWert | undefined): string | undefined {
   if (w === null || w === undefined || w === '') return undefined;
   if (typeof w === 'boolean') return w ? t('werkbank.suche.wert.an') : t('werkbank.suche.wert.aus');
   if (typeof w === 'number') return w.toLocaleString(gebietsschema());
@@ -36,18 +38,25 @@ function abwesenheitText(a: NonNullable<NonNullable<WerkbankSucheDaten['benutzer
   return t('werkbank.suche.wert.an');
 }
 
+/** Ein Feld in einem Abschnitt; `hilfe`, `haupt`, `geheim` und `handbuch` liest nur die ausführliche Suche (#2409). */
+type Feldangabe = { name: string; art?: string; wert?: string } & Pick<SuchEintrag, 'hilfe' | 'haupt' | 'geheim' | 'handbuch'>;
+
 /** Ein Abschnitt mit seinen Feldern: der Abschnitt selbst (er nennt seine Felder) und je Feld ein Eintrag. */
-function abschnitt(
-  pfad: readonly string[],
-  ziel: string,
-  felder: Array<{ name: string; art?: string; wert?: string }>,
-  auch?: string[],
-): SuchEintrag[] {
+export function abschnitt(pfad: readonly string[], ziel: string, felder: Feldangabe[], auch?: string[]): SuchEintrag[] {
   return [
     { pfad, art: 'abschnitt', ziel, felder: felder.map((f) => f.name), auch },
-    ...felder.map((f): SuchEintrag => ({ pfad: [...pfad, f.name], art: 'feld', artText: f.art, wert: f.wert, ziel })),
+    ...felder.map(({ name, art, ...rest }): SuchEintrag => ({ ...rest, pfad: [...pfad, name], art: 'feld', artText: art, ziel })),
   ];
 }
+
+/** Ein Geheimnis: nur, ob es gesetzt ist. */
+export const geheimesFeld = (name: string, gesetzt: boolean, handbuch?: Hilfeort): Feldangabe => ({
+  name,
+  art: artText('geheim'),
+  wert: wertText({ gesetzt }),
+  geheim: true,
+  handbuch,
+});
 
 /** Abschnitte im Benutzer, die die Suche kennt (Anker wie in `benutzerBereiche`). */
 const TEIL = {
@@ -69,6 +78,7 @@ function benutzerEintraege(liste: NonNullable<WerkbankSucheDaten['benutzer']>): 
         art: 'abschnitt',
         ziel,
         auch: [u.email],
+        eintrag: t('werkbank.detailsuche.eintrag.benutzer'),
         felder: (['grunddaten', 'rechte', 'vertretung'] as const).map((k) => TEIL[k]()),
       } satisfies SuchEintrag,
       ...abschnitt(teil('grunddaten'), `${ziel}#grunddaten`, [
@@ -108,11 +118,13 @@ function typEintraege(typen: readonly Mappentyp[]): SuchEintrag[] {
         ziel,
         felder: m.felder.map((f) => f.label),
         auch: m.schluessel ? [m.schluessel] : undefined,
+        eintrag: t('werkbank.detailsuche.eintrag.typ'),
+        hilfe: typBeschreibung(m) || undefined,
       } satisfies SuchEintrag,
       ...abschnitt(
         [...pfad, t('mappentypen.bereich.felder')],
         `${ziel}#felder`,
-        m.felder.map((f) => ({ name: f.label, art: feldtypName(f.typ) })),
+        m.felder.map((f) => ({ name: f.label, art: feldtypName(f.typ), hilfe: feldHilfe(f) || undefined })),
       ),
       ...abschnitt(
         [...pfad, t('mappentypen.bereich.register')],
@@ -129,12 +141,25 @@ function paketEintraege(liste: NonNullable<WerkbankSucheDaten['pakete']>): SuchE
     const ziel = `/werkbank/pakete/${encodeURIComponent(p.id)}?reiter=einstellungen`;
     const pfad = [b, p.name];
     return [
-      { pfad, art: 'abschnitt', ziel, felder: p.abschnitte.map((a) => a.titel), auch: [p.id] } satisfies SuchEintrag,
+      {
+        pfad,
+        art: 'abschnitt',
+        ziel,
+        felder: p.abschnitte.map((a) => a.titel),
+        auch: [p.id],
+        eintrag: t('werkbank.detailsuche.eintrag.paket'),
+      } satisfies SuchEintrag,
       ...p.abschnitte.flatMap((a) =>
         abschnitt(
           [...pfad, a.titel],
           ziel,
-          a.felder.map((f) => ({ name: f.name, art: artText(f.art), wert: wertText(f.wert) })),
+          a.felder.map((f) => ({
+            name: f.name,
+            art: artText(f.art),
+            wert: wertText(f.wert),
+            hilfe: f.hilfe,
+            ...(f.art === 'geheim' ? { geheim: true as const } : {}),
+          })),
         ),
       ),
     ];
@@ -152,8 +177,18 @@ function haushaltEintraege(e: SucheEinstellungen): SuchEintrag[] {
       t('werkbank.region.titel'),
       [
         { name: t('werkbank.region.land'), art: artText('auswahl'), wert: e.region.land },
-        { name: t('werkbank.region.bundesland'), art: artText('auswahl'), wert: e.region.bundesland ?? undefined },
-        { name: t('werkbank.region.zeitzone'), art: artText('auswahl'), wert: e.region.zeitzone },
+        {
+          name: t('werkbank.region.bundesland'),
+          art: artText('auswahl'),
+          wert: e.region.bundesland ?? undefined,
+          hilfe: t('werkbank.region.bundesland.hinweis'),
+        },
+        {
+          name: t('werkbank.region.zeitzone'),
+          art: artText('auswahl'),
+          wert: e.region.zeitzone,
+          hilfe: t('werkbank.region.zeitzone.hinweis'),
+        },
       ],
       '#region',
     );
@@ -162,20 +197,34 @@ function haushaltEintraege(e: SucheEinstellungen): SuchEintrag[] {
       'sicherung',
       t('werkbank.sicherung.schalter'),
       [
-        { name: t('werkbank.suche.feld.eingeschaltet'), art: artText('schalter'), wert: wertText(e.sicherung.aktiv) },
+        { name: t('werkbank.suche.feld.eingeschaltet'), art: artText('schalter'), wert: wertText(e.sicherung.aktiv), haupt: true },
         { name: t('werkbank.sicherung.uhrzeit'), art: artText('uhrzeit'), wert: e.sicherung.uhrzeit ?? undefined },
       ],
       '#zeitplan',
     );
-  if (e.mail)
-    zu('betrieb', t('werkbank.mail.schalter'), [
-      { name: t('werkbank.suche.feld.eingeschaltet'), art: artText('schalter'), wert: wertText(e.mail.aktiv) },
-      { name: t('werkbank.mail.server'), art: artText('text'), wert: e.mail.server || undefined },
-      { name: t('werkbank.mail.port'), art: artText('zahl'), wert: wertText(e.mail.port) },
-      { name: t('werkbank.mail.benutzer'), art: artText('text'), wert: e.mail.benutzer || undefined },
-      { name: t('werkbank.mail.passwort'), art: artText('geheim'), wert: wertText({ gesetzt: e.mail.passwort }) },
-      { name: t('werkbank.mail.absender'), art: artText('text'), wert: e.mail.absender || undefined },
-    ]);
+  if (e.mail) {
+    const handbuch = 'werkbank.mail';
+    zu(
+      'betrieb',
+      t('werkbank.mail.schalter'),
+      [
+        {
+          name: t('werkbank.suche.feld.eingeschaltet'),
+          art: artText('schalter'),
+          wert: wertText(e.mail.aktiv),
+          haupt: true,
+          hilfe: t('werkbank.mail.unter'),
+          handbuch,
+        },
+        { name: t('werkbank.mail.server'), art: artText('text'), wert: e.mail.server || undefined, handbuch },
+        { name: t('werkbank.mail.port'), art: artText('zahl'), wert: wertText(e.mail.port), handbuch },
+        { name: t('werkbank.mail.benutzer'), art: artText('text'), wert: e.mail.benutzer || undefined, handbuch },
+        geheimesFeld(t('werkbank.mail.passwort'), e.mail.passwort, handbuch),
+        { name: t('werkbank.mail.absender'), art: artText('text'), wert: e.mail.absender || undefined, handbuch },
+      ],
+      '#mail',
+    );
+  }
   if (e.webdav) {
     zu(
       'webdav',
@@ -186,7 +235,14 @@ function haushaltEintraege(e: SucheEinstellungen): SuchEintrag[] {
     zu(
       'webdav',
       t('werkbank.webdav.verhalten'),
-      [{ name: t('werkbank.webdav.nur-lesend'), art: artText('schalter'), wert: wertText(e.webdav.nurLesend) }],
+      [
+        {
+          name: t('werkbank.webdav.nur-lesend'),
+          art: artText('schalter'),
+          wert: wertText(e.webdav.nurLesend),
+          hilfe: t('werkbank.webdav.nur-lesend.hinweis'),
+        },
+      ],
       '#verhalten',
     );
   }
@@ -212,6 +268,7 @@ export function sucheEintraege(
       art: 'bereich',
       ziel: b.weg ?? (b.pfad === 'uebersicht' ? '/werkbank' : `/werkbank/${b.pfad}`),
       auch: bereichWoerter(b.pfad),
+      hilfe: bereichWoerter(b.pfad)[0],
     })),
     ...(daten ? haushaltEintraege(daten.einstellungen) : []),
     ...(daten?.benutzer ? benutzerEintraege(daten.benutzer) : []),

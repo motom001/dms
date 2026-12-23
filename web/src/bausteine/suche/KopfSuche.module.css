@@ -23,9 +23,19 @@
 /* „Suchen in ▾“: Haken und Wege, rechts unter dem Feld (im Rahmen, damit es am Handy darin weiterläuft). */
 .panel { position: absolute; z-index: var(--ebene-menue); top: calc(100% + 6px); right: 0; width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--flaeche); border: 1px solid var(--linie-stark); border-radius: var(--r); box-shadow: 0 10px 30px var(--schatten); }
 
+/* Fenster unter der Kopfzeile (#2409): so breit wie nötig, mittig zur Seite – die .kopf ist positioniert. Solange es offen
+   ist, liegt die Kopfzeile über den Griffen zwischen den Spalten. */
+.mitFenster { position: static; }
+.fenster { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: min(940px, calc(100vw - 32px)); }
+:global(.kopf):has(.fenster) { z-index: var(--ebene-aufklapper); }
+
 /* Lupe und „Suche schließen“ gibt es nur am Handy. */
 .kopfsuche .lupenknopf, .rahmen .zu { display: none; }
 
+/* Wie die Werkbank (#1204): bis 767 px über die volle Breite. */
+@media (max-width: 767px) {
+  .fenster { top: 100%; left: 0; transform: none; width: 100%; }
+}
 @media (max-width: 600px) {
   /* Kopfzeile am Handy: nur die Lupe; aufgeklappt liegt das Feld über der ganzen Kopfzeile (die .kopf ist positioniert). */
   .kopfsuche { position: static; flex: none; }

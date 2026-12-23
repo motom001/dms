@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { handbuchVerzeichnis, sucheImHandbuch, type HandbuchAbschnitt } from '../../../shared/src/handbuchsuche';
+import { useMemo, useState } from 'react';
+import { sucheImHandbuch } from '../../../shared/src/handbuchsuche';
 import { handbuchSuchverzeichnisUrl, type Handbuch } from '../../../shared/src/hilfe';
 import { Hervorgehoben, Suchfeld } from '../bausteine';
 import { useHandbuch } from '../Hilfe';
+import { useHandbuchVerzeichnis } from '../handbuchverzeichnis';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
 import s from './Begleiter.module.css';
@@ -15,38 +16,10 @@ import s from './Begleiter.module.css';
  * neuen Tab.
  */
 
-/** Verzeichnis je Adresse, einmal je Laden der Seite; null = gibt es hier nicht. */
-const verzeichnisse = new Map<string, Promise<HandbuchAbschnitt[] | null>>();
-function ladeVerzeichnis(url: string): Promise<HandbuchAbschnitt[] | null> {
-  let p = verzeichnisse.get(url);
-  if (!p) {
-    p = fetch(url, { redirect: 'error', credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: unknown) => (j ? handbuchVerzeichnis(j) : null))
-      .catch(() => null);
-    verzeichnisse.set(url, p);
-  }
-  return p;
-}
-
-function useVerzeichnis(url: string) {
-  const [stand, setStand] = useState<{ url: string; abschnitte: HandbuchAbschnitt[] | null } | null>(null);
-  useEffect(() => {
-    let aktuell = true;
-    void ladeVerzeichnis(url).then((abschnitte) => {
-      if (aktuell) setStand({ url, abschnitte });
-    });
-    return () => {
-      aktuell = false;
-    };
-  }, [url]);
-  return stand?.url === url ? stand : null;
-}
-
 export function HandbuchSuche({ handbuch }: { handbuch: Handbuch }) {
   const zu = useHandbuch();
   const [such, setSuch] = useState('');
-  const v = useVerzeichnis(handbuchSuchverzeichnisUrl(handbuch));
+  const v = useHandbuchVerzeichnis(handbuchSuchverzeichnisUrl(handbuch));
   const treffer = useMemo(() => (v?.abschnitte ? sucheImHandbuch(v.abschnitte, such) : []), [v, such]);
   const name = handbuch === 'admin' ? t('oberflaeche.begleiter.handbuch.admin') : t('oberflaeche.begleiter.handbuch.benutzer');
   return (

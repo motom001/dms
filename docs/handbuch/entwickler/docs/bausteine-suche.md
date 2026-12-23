@@ -83,7 +83,7 @@ const z = useListenSuche(liste, {
 
 ### Suchfeld in der Kopfzeile (`KopfSuche`) { #kopfsuche }
 
-`KopfSuche` (#1218, [Musterkatalog C16](https://help.ablago.app/grundsaetze/musterkatalog/#c16)) ist das Suchfeld oben in der Kopfzeile, auf jeder Seite gleich. Die Ablage setzt es in `web/src/ablage/SucheOben.tsx` ein; in der Werkbank steht es nicht (Schalter `SUCHE_OBEN_IN_DER_WERKBANK` in `web/src/App.tsx`).
+`KopfSuche` (#1218, [Musterkatalog C16](https://help.ablago.app/grundsaetze/musterkatalog/#c16)) ist das Suchfeld oben in der Kopfzeile, auf jeder Seite gleich. Die Ablage setzt es in `web/src/ablage/SucheOben.tsx` ein; die Werkbank füllt denselben Platz mit ihrer ausführlichen Suche (#2409, `web/src/werkbank/suche/Detailsuche.tsx`).
 
 | Eigenschaft | Wofür |
 | --- | --- |
@@ -92,6 +92,9 @@ const z = useListenSuche(liste, {
 | `bereich` | Chip im Feld, z. B. „in: Verträge ×“. „×“ oder die **Rücktaste** im leeren Feld ruft `weg()`. |
 | `suchenIn` | „Suchen in ▾“ rechts im Feld: klappt darunter Haken und Links auf (Gruppe, kein ARIA-Menü); Esc oder ein Klick daneben klappt zu. |
 | `tastenkuerzel` | Taste **„/“** springt ins Feld (Vorgabe an) – nicht aus Eingabefeldern und nicht bei offenem Dialog. Im leeren Feld steht der Hinweis `/`. |
+| `darunter` | Fenster unter der Kopfzeile, z. B. mit eigenen Treffern (#2409); `null` = zu. Bis 767 px über die volle Breite. |
+| `kombi` | Gehört eine Trefferliste zum Feld: ihre Id, ob sie zu sehen ist, und der gewählte Treffer. Das Feld ist dann eine `combobox`, der Fokus bleibt darin. |
+| `onTaste`, `onFokus`, `onDaneben` | Pfeile, Enter und Esc vor allem anderen (`true` = behandelt); Fokus im Feld; Klick oder Tab hinaus. |
 
 - **Esc** leert das Feld; ist es leer und am Handy aufgeklappt, klappt es zu.
 - **Am Handy** (bis 600 px) steht nur die Lupe (44 px). Sie klappt das Feld über die ganze Kopfzeile auf, mit Chip und „Suchen in“; „Suche schließen“ leert und schließt. Mit Text bleibt es offen.

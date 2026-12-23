@@ -604,9 +604,23 @@ begriffe:
     beschreibung: 'Das eine Suchfeld in der Kopfzeile, auf jeder Seite der Ablage. Enter zeigt alle Treffer in der erweiterten Suche; in einer Ansicht filtert es die Liste und zeigt den Bereich als Chip „in: …“.'
     einsteiger: alltag
     begegnet: alle
-    nicht_verwenden: [Schnellsuche, Schnell finden]
+    nicht_verwenden: [Schnell finden]
     verwandt: [Erweiterte Suche, Ansicht]
     code: KopfSuche, SucheOben
+  - begriff: Schnellsuche
+    bereich: werkbank
+    beschreibung: Das kleine Suchfeld links in der Leiste der Werkbank. Ein paar Buchstaben führen zu einem Bereich oder einer Einstellung.
+    einsteiger: alltag
+    begegnet: admin
+    verwandt: [Ausführliche Suche]
+    code: useWerkbankSuche
+  - begriff: Ausführliche Suche
+    bereich: werkbank
+    beschreibung: 'Das Suchfeld oben in der Kopfzeile der Werkbank. Es sucht in Pfad, Erklärung und Wert der Einstellungen und im Handbuch, zeigt eine Vorschau und springt zur Einstellung. In einem Bereich sucht es zuerst dort („in: Pakete“). In der Ablage heißt das Suchformular Erweiterte Suche.'
+    einsteiger: alltag
+    begegnet: admin
+    verwandt: [Schnellsuche, Suchfeld oben]
+    code: Detailsuche
   - begriff: Allgemeine Suche
     bereich: ablage
     beschreibung: Die Suche über alle Mappentypen – das Suchfeld oben und die erweiterte Suche ohne gewählten Mappentyp – und die Quellen von „Frag deine Ablage“. Ein Mappentyp kann darin fehlen („In der allgemeinen Suche zeigen“ aus, z. B. reine Auswahllisten wie „Vertragsart“); wählt man ihn in der erweiterten Suche, findet sie ihn.
