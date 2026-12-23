@@ -5,6 +5,8 @@
   "email-geaendert.text": "the email address of your Ablago account has been changed from {alt} to {neu}. From now on you can only sign in with the new address.",
   "passwort-geaendert.betreff": "Your Ablago password has been changed",
   "passwort-geaendert.text": "the password of your Ablago account has just been changed. All other sign-ins were ended.",
+  "fremdes-geraet.betreff": "Unknown connection attempt for {person}",
+  "fremdes-geraet.text": "{person} reported in Ablago: someone else tried to connect {geraet} to the account. The request was declined and the device got no access.\n\nIt is best to ask where the code came from. Under My account → My devices, {person} can see what else is connected.",
   "neuer-zugang.betreff": "New access to your Ablago account",
   "neuer-zugang.passkey": "a new passkey has just been added to your Ablago account: “{name}”. From now on it can be used to sign in as you.",
   "neuer-zugang.zweifaktor": "two-factor sign-in with an app has just been set up for your Ablago account. From now on only the code from this app is valid; an app connected before is no longer valid.",

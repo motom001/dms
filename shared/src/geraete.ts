@@ -127,6 +127,3 @@ export function koppelcodeAus(eingabe: unknown): string | null {
 
 /** Ungenutzt seit so vielen Tagen: Ablago schlägt vor, das Gerät zu trennen (#1922). */
 export const LANGE_NICHT_TAGE = 90;
-
-/** Grobe Herkunft der letzten Anfrage (#1922): aus dem Heimnetz oder von außen – keine Adresse. */
-export type Herkunft = 'heimnetz' | 'aussen';

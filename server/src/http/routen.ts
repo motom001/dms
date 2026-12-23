@@ -50,7 +50,6 @@ import { betriebRouten, systemRouten, systemzustandRouten } from '../system/syst
 import { maildateiRouten, postfaecherRouten } from '../post/post.routen';
 import { hochladeLinksRouten } from '../post/hochladelinks.routen';
 import { geraeteRouten } from '../anmeldung/geraete.routen';
-import { herkunftVon } from '../anmeldung';
 import { automatisierungRouten } from '../automatisierung/automatisierung.routen';
 import { fassungenRouten } from '../fassungen/fassungen.routen';
 import { ablageRouten } from '../sichten/sichten.routen';
@@ -277,7 +276,7 @@ export async function pruefeZugang(
   // Öffentliche API: Anmeldung per API-Schlüssel statt Sitzung; kein X-DMS nötig (kein Cookie im Spiel).
   const auth = kopf('authorization');
   if (r.api && auth && schluessel) {
-    const s = await schluessel.pruefe(auth, herkunftVon(a.ip));
+    const s = await schluessel.pruefe(auth);
     const b = s ? await konten.benutzerMitId(s.benutzerId) : undefined;
     if (!s || !b) throw new Fachfehler(401, t('meldungen.routen.der-benutzer-dieses-schluessels'));
     a.benutzer = b;

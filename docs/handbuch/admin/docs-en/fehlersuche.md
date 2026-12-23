@@ -10,6 +10,8 @@ Everything about this is in the workbench under **Maintenance and troubleshootin
 
 Users report problems via **Report a problem** in their menu or under *My account* – with their own description, up to two screenshots and technical details (version, browser, screen size, language, time zone, the last 25 pages visited, the last 10 errors in the browser and failed requests). Passwords, contents of folders and cookies are not sent along. The report stays in your Ablago – it never goes to the project. Whoever wants to make a GitHub issue out of it does so themselves.
 
+This is also where it shows up when someone reported an unknown connection attempt under *My account → My devices* with **That wasn't me – report**. It has already been declined by then; if sending email is set up, everyone who may manage Ablago gets an email as well.
+
 If a page cannot be displayed because the interface runs into an error while drawing it, you see “Something went wrong here” with **Reload** and **Report an error** instead of a blank page. When signed in, the button leads to **Report an error**; without signing in (for example in the setup assistant) it copies the technical details to the clipboard, and the message itself is under “Technical details”.
 
 ![Workbench → Reported problems](bilder/werkbank-fehlermeldung.png)

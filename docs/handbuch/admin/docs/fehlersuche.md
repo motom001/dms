@@ -10,6 +10,8 @@ Alles dazu steht in der Werkbank unter **Wartung und Fehlersuche**. Die Gruppe e
 
 Benutzer melden Fehler über **Fehler melden** in ihrem Menü bzw. unter *Mein Konto* – mit eigener Beschreibung, bis zu zwei Screenshots und technischen Angaben (Version, Browser, Bildschirmgröße, Sprache, Zeitzone, die letzten 25 besuchten Seiten, die letzten 10 Fehler im Browser und fehlgeschlagenen Anfragen). Passwörter, Inhalte von Mappen und Cookies gehen nicht mit. Die Meldung bleibt in deinem Ablago – sie geht nie an das Projekt. Wer daraus ein GitHub-Issue machen will, tut das selbst.
 
+Hier steht auch, wenn jemand unter *Mein Konto → Meine Geräte* mit **Das war ich nicht – melden** einen fremden Verbindungsversuch gemeldet hat. Abgelehnt ist er dann schon; mit eingerichtetem E-Mail-Versand bekommen alle, die verwalten dürfen, zusätzlich eine Mail.
+
 Lässt sich eine Seite nicht anzeigen, weil die Oberfläche beim Zeichnen auf einen Fehler stößt, erscheint statt einer leeren Seite „Hier ist etwas schiefgegangen“ mit **Neu laden** und **Fehler melden**. Wer angemeldet ist, kommt damit zu **Fehler melden**; ohne Anmeldung (etwa im Einrichtungsassistenten) kopiert der Knopf die technischen Angaben in die Zwischenablage, die Meldung selbst steht unter „Technische Angaben“.
 
 ![Werkbank → Gemeldete Fehler](bilder/werkbank-fehlermeldung.png)

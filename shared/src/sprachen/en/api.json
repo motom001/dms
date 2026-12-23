@@ -39,6 +39,7 @@
   "schluessel.nur-einliefern": "This key belongs to an email program and may only deliver emails into “New post” (POST /api/v1/post/maildatei). For anything else you need a “read only” or “read and write” key.",
   "schluessel.nur-einliefern-laufwerk": "This key belongs to an email program and doesn’t open the drive.",
   "stufe.einliefern": "Deliver post",
+  "geraete.gemeldet": "Someone else tried to connect {name} to my account. I didn't start this myself and declined it.",
   "geraete.unbekannt": "Ablago doesn’t know this device. Possible: thunderbird, iphone.",
   "geraete.zu-viele": "Too many devices want to connect right now. Try again in a few minutes.",
   "geraete.zu-viele-versuche": "Too many wrong codes. Wait a few minutes and have the device show you a new code.",

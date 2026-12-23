@@ -5,6 +5,8 @@
   "email-geaendert.text": "die E-Mail-Adresse deines Zugangs zu Ablago wurde von {alt} auf {neu} geändert. Anmelden kannst du dich ab jetzt nur noch mit der neuen Adresse.",
   "passwort-geaendert.betreff": "Dein Passwort für Ablago wurde geändert",
   "passwort-geaendert.text": "das Passwort deines Zugangs zu Ablago wurde soeben geändert. Alle anderen Anmeldungen wurden dabei beendet.",
+  "fremdes-geraet.betreff": "Fremder Verbindungsversuch bei {person}",
+  "fremdes-geraet.text": "{person} hat in Ablago gemeldet: Jemand anderes wollte {geraet} mit dem Konto verbinden. Die Anfrage ist abgelehnt, das Gerät hat keinen Zugang bekommen.\n\nFrag am besten nach, woher der Code kam. Unter Mein Konto → Meine Geräte sieht {person}, was sonst noch verbunden ist.",
   "neuer-zugang.betreff": "Neuer Zugang zu deinem Konto in Ablago",
   "neuer-zugang.passkey": "für deinen Zugang zu Ablago wurde soeben ein neuer Passkey hinzugefügt: „{name}“. Mit ihm kann man sich ab jetzt bei dir anmelden.",
   "neuer-zugang.zweifaktor": "für deinen Zugang zu Ablago wurde soeben die Zwei-Faktor-Anmeldung mit einer App eingerichtet. Ab jetzt gilt nur der Code aus dieser App; eine bisher verbundene App gilt nicht mehr.",

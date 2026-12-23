@@ -330,8 +330,6 @@ export interface VerbundenesGeraet {
   recht: ApiSchluesselRecht;
   erstellt: string;
   zuletztBenutzt: string | null;
-  herkunft: 'heimnetz' | 'aussen' | null;
-  auffaellig: boolean;
   langeNicht: boolean;
 }
 /** Was hinter einem Kopplungscode steht (#1921). */
@@ -339,7 +337,6 @@ export interface Kopplung {
   art: string;
   name: string;
   recht: ApiSchluesselRecht;
-  herkunft: 'heimnetz' | 'aussen';
 }
 export interface ApiSchluesselEingabe {
   name: string;
@@ -543,8 +540,9 @@ export const kontoApi = {
     anfrage<{ id: string; name: string; recht: ApiSchluesselRecht; schluessel: string }>('POST', '/api/konto/geraete/schluessel', { art }),
   geraetTrennen: (id: string) => anfrage<null>('DELETE', `/api/konto/geraete/${id}`),
   kopplungPruefen: (code: string) => anfrage<Kopplung>('POST', '/api/konto/geraete/koppeln/pruefen', { code }),
-  kopplungEntscheiden: (code: string, erlauben: boolean) =>
-    anfrage<{ erlaubt: boolean; name: string }>('POST', '/api/konto/geraete/koppeln', { code, erlauben }),
+  /** `melden`: ablehnen und der Verwaltung Bescheid geben („Das war ich nicht“). */
+  kopplungEntscheiden: (code: string, erlauben: boolean, melden = false) =>
+    anfrage<{ erlaubt: boolean; gemeldet: boolean; name: string }>('POST', '/api/konto/geraete/koppeln', { code, erlauben, melden }),
   einstellungSetzen: (schluessel: string, wert: unknown) =>
     anfrage<null>('PUT', `/api/konto/einstellungen/${encodeURIComponent(schluessel)}`, { wert }),
   /** Werkbank (#921): wer außer mir gerade im Verwaltungsmodus ist (Name und Beginn), nur im Verwaltungsmodus. */

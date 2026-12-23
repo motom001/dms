@@ -4,12 +4,14 @@
  * und ohne X-DMS – es gibt kein Cookie, das eine fremde Seite ausnutzen könnte). Erlauben, Ablehnen, Liste und
  * Trennen gehen nur angemeldet aus der eigenen Oberfläche.
  */
+import type { Benutzer } from '../../../shared/src/model';
 import { geraeteArt, LANGE_NICHT_TAGE, schluesselArt } from '../../../shared/src/geraete';
 import { Fachfehler } from '../grundlagen/fehler';
 import { L, ok, leer, b, ich, ohneVertretung, verlangeFrisch } from '../http/routen-hilfen';
 import { ueberlastBereich } from '../http/ueberlast';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
+import { mailtexte } from '../mail/mail';
 import { t } from '../sprache/sprache';
 import { brauchtBestaetigung, EINLIEFERN, type ApiSchluessel } from './apischluessel';
 import { Koppeln } from '.';
@@ -30,11 +32,23 @@ function geraetAnsicht(s: ApiSchluessel, jetzt = Date.now()) {
     recht: s.recht,
     erstellt: s.erstellt,
     zuletztBenutzt: s.zuletztBenutzt,
-    herkunft: s.herkunftZuletzt ?? null,
-    // „Warst du das?“: gekoppelt im Heimnetz, zuletzt von außen.
-    auffaellig: s.herkunftErst === 'heimnetz' && s.herkunftZuletzt === 'aussen',
     langeNicht: jetzt - seit > LANGE_NICHT_TAGE * TAG_MS,
   };
+}
+
+/**
+ * „Das war ich nicht“: Jemand anderes wollte ein Gerät mit dem Konto verbinden. Steht unter Gemeldete Fehler und geht
+ * per Mail an die Verwaltung. Abgelehnt ist da schon; scheitert das Melden, sagt die Seite es.
+ */
+async function meldeFremde({ x, konten }: RoutenKontext, person: Benutzer, name: string): Promise<boolean> {
+  L.konto.warn('Fremder Verbindungsversuch gemeldet', { person: person.email, geraet: name, sicherheit: true });
+  const text = t('api.geraete.gemeldet', { name });
+  const abgelegt = await x.fehlermeldungen?.melde(person.id, { text }).catch((f: Error) => {
+    L.konto.warn('Fremder Verbindungsversuch: Meldung nicht gespeichert', { fehler: f.message });
+    return undefined;
+  });
+  const mails = await konten.meldeVerwaltung(person, (wer) => mailtexte.fremdesGeraet(wer, name));
+  return !!abgelegt || mails > 0;
 }
 
 export function geraeteRouten(k: RoutenKontext): Route[] {
@@ -50,7 +64,7 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
       zugang: 'offen',
       ohneSitzung: true,
       handler: async (a) => {
-        const r = await kop().anfrage(a.body, a.ip, ueberlastBereich(a.ip));
+        const r = await kop().anfrage(a.body, ueberlastBereich(a.ip));
         L.konto.info('Gerät möchte sich verbinden', { art: (b(a) as { art?: string }).art, ip: a.ip });
         return ok(r, 201);
       },
@@ -62,7 +76,7 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
       ohneSitzung: true,
       lesend: true,
       handler: async (a) => {
-        const r = await kop().abholen(a.body, a.ip);
+        const r = await kop().abholen(a.body);
         if (r.stand === 'erlaubt') L.konto.info('Gerät verbunden: Schlüssel abgeholt', { name: r.name, recht: r.recht, ip: a.ip });
         return ok(r, r.stand === 'wartet' ? 202 : r.stand === 'abgelehnt' ? 403 : 200);
       },
@@ -82,7 +96,7 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         ohneVertretung(a);
         const p = await kop().pruefe(ich(a), (b(a) as { code?: unknown }).code);
-        return ok({ art: p.art.kennung, name: p.art.name, recht: p.art.recht, herkunft: p.herkunft });
+        return ok({ art: p.art.kennung, name: p.art.name, recht: p.art.recht });
       },
     },
     {
@@ -91,17 +105,18 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => {
         ohneVertretung(a);
-        const e = b(a) as { code?: unknown; erlauben?: unknown };
+        const e = b(a) as { code?: unknown; erlauben?: unknown; melden?: unknown };
         // #2369: Was mehr darf als „Post einliefern“ (die iPhone-App), braucht eine frische Anmeldung. Vor dem Entscheiden,
         // sonst wäre der Code verbraucht.
         if (e.erlauben === true && (await kop().pruefe(ich(a), e.code)).art.recht !== EINLIEFERN)
           verlangeFrisch(konten, a, 'api-schluessel');
         const r = await kop().entscheide(ich(a), e.code, e.erlauben === true);
         if (e.erlauben === true) {
-          L.konto.info('Gerät erlaubt', { art: r.art.kennung, herkunft: r.herkunft });
+          L.konto.info('Gerät erlaubt', { art: r.art.kennung });
           await konten.meldeNeuenZugang(ich(a), 'api-schluessel', { name: r.art.name, recht: t.frei(`api.stufe.${r.art.recht}`) });
-        } else L.konto.info('Gerät abgelehnt', { art: r.art.kennung, herkunft: r.herkunft });
-        return ok({ erlaubt: e.erlauben === true, art: r.art.kennung, name: r.art.name });
+        } else L.konto.info('Gerät abgelehnt', { art: r.art.kennung });
+        const gemeldet = e.erlauben !== true && e.melden === true && (await meldeFremde(k, ich(a), r.art.name));
+        return ok({ erlaubt: e.erlauben === true, gemeldet, art: r.art.kennung, name: r.art.name });
       },
     },
     {
@@ -115,7 +130,7 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
         const art = schluesselArt((b(a) as { art?: unknown }).art);
         if (!art) throw new Fachfehler(422, t('api.geraete.unbekannt'));
         if (brauchtBestaetigung(null, { recht: art.recht, passwoerter: false, ablauf: null })) verlangeFrisch(konten, a, 'api-schluessel');
-        const r = await schluessel().fuerGeraet(ich(a), art, null);
+        const r = await schluessel().fuerGeraet(ich(a), art);
         L.konto.info('Schlüssel für ein Programm erzeugt', { art: art.kennung, recht: r.recht, praefix: r.praefix });
         if (r.recht !== 'zaehler')
           await konten.meldeNeuenZugang(ich(a), 'api-schluessel', { name: r.name, recht: t.frei(`api.stufe.${r.recht}`) });

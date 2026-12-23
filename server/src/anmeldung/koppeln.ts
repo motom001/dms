@@ -6,11 +6,9 @@ import {
   koppelcodeAus,
   zeigeKoppelcode,
   type GeraeteArt,
-  type Herkunft,
   type KoppelArt,
 } from '../../../shared/src/geraete';
 import type { Benutzer } from '../../../shared/src/model';
-import { istPrivat } from '../datenschutz/abruf';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { hashe, type Kurzzustand } from '../zwischenspeicher/kurzzustand';
@@ -44,16 +42,12 @@ const FEHLER = 'koppeln-fehlversuch';
 
 /** Was das Koppeln vom Schlüsseldienst braucht: einen Schlüssel für ein Gerät anlegen. */
 interface GeraeteSchluessel {
-  fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt, herkunft: Herkunft): Promise<{ schluessel: string; name: string; recht: string }>;
+  fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt): Promise<{ schluessel: string; name: string; recht: string }>;
 }
-
-/** Grobe Herkunft einer Anfrage (#1922): private Adresse = Heimnetz, sonst von außen. */
-export const herkunftVon = (ip: string | undefined): Herkunft => (istPrivat(ip) ? 'heimnetz' : 'aussen');
 
 interface CodeWert {
   art: string;
   abholen: string;
-  herkunft: Herkunft;
 }
 type AbholWert = { stand: 'wartet'; code: string } | { stand: 'erlaubt'; benutzerId: string; art: string } | { stand: 'abgelehnt' };
 
@@ -74,7 +68,7 @@ export class Koppeln {
   ) {}
 
   /** Das Gerät fragt einen Code an (ohne Anmeldung). `bereich`: IP-Bereich wie beim Überlastschutz (/24, /64). */
-  async anfrage(e: unknown, ip: string | undefined, bereich = ip ?? '–') {
+  async anfrage(e: unknown, bereich: string) {
     const art = koppelArt((e as { art?: unknown } | null)?.art);
     if (!art) throw new Fachfehler(422, t('api.geraete.unbekannt'));
     const n = await this.zustand.zaehle(BEREICH, bereich, GUELTIG_MS);
@@ -84,14 +78,14 @@ export class Koppeln {
     const abholen = randomBytes(32).toString('base64url');
     let code = neuerCode();
     for (let i = 0; i < 5 && !(await this.zustand.belege(CODE, code, GUELTIG_MS)); i++) code = neuerCode();
-    const wert: CodeWert = { art: art.kennung, abholen: hashe(abholen), herkunft: herkunftVon(ip) };
+    const wert: CodeWert = { art: art.kennung, abholen: hashe(abholen) };
     await this.zustand.setze(CODE, code, wert, bis);
     await this.zustand.setze(ABHOLEN, hashe(abholen), { stand: 'wartet', code } satisfies AbholWert, bis);
     return { code: zeigeKoppelcode(code), abholen, gueltigBis: new Date(bis).toISOString(), intervall: ABHOLEN_ALLE_S };
   }
 
   /** Was hinter einem Code steht – für die Frage „Thunderbird möchte Post einliefern. Erlauben?“. */
-  async pruefe(ich: Pick<Benutzer, 'id'>, eingabe: unknown): Promise<{ code: string; art: KoppelArt; herkunft: Herkunft }> {
+  async pruefe(ich: Pick<Benutzer, 'id'>, eingabe: unknown): Promise<{ code: string; art: KoppelArt }> {
     const versuche = await this.zustand.lies(FEHLER, ich.id);
     if (versuche && versuche.anzahl >= FEHLVERSUCHE_MAX) throw new Fachfehler(429, t('api.geraete.zu-viele-versuche'));
     const code = koppelcodeAus(eingabe);
@@ -102,7 +96,7 @@ export class Koppeln {
       await this.zustand.zaehle(FEHLER, ich.id, GUELTIG_MS);
       throw new Fachfehler(404, t('api.geraete.code-unbekannt'));
     }
-    return { code, art, herkunft: w.herkunft };
+    return { code, art };
   }
 
   /** Die Person erlaubt oder lehnt ab. Der Code ist danach verbraucht. */
@@ -115,11 +109,11 @@ export class Koppeln {
     if (!offen) throw new Fachfehler(404, t('api.geraete.code-unbekannt'));
     const wert: AbholWert = erlauben ? { stand: 'erlaubt', benutzerId: ich.id, art: w.art } : { stand: 'abgelehnt' };
     await this.zustand.setze(ABHOLEN, w.abholen, wert, offen.bis);
-    return { art: p.art, herkunft: p.herkunft };
+    return { art: p.art };
   }
 
   /** Das Gerät holt ab: wartet noch, abgelehnt oder – genau einmal – der Schlüssel. 410, wenn abgelaufen. */
-  async abholen(e: unknown, ip: string | undefined): Promise<Abholung> {
+  async abholen(e: unknown): Promise<Abholung> {
     const geheim = (e as { abholen?: unknown } | null)?.abholen;
     if (typeof geheim !== 'string' || geheim.length < 20 || geheim.length > 100) throw new Fachfehler(422, t('api.geraete.abholen-fehlt'));
     const h = hashe(geheim);
@@ -133,7 +127,7 @@ export class Koppeln {
     if (genommen.stand === 'abgelehnt') return { stand: 'abgelehnt' };
     const art = koppelArt(genommen.art);
     if (!art) throw new Fachfehler(410, t('api.geraete.abgelaufen'));
-    const s = await this.schluessel().fuerGeraet({ id: genommen.benutzerId }, art, herkunftVon(ip));
+    const s = await this.schluessel().fuerGeraet({ id: genommen.benutzerId }, art);
     return { stand: 'erlaubt', schluessel: s.schluessel, name: s.name, recht: s.recht };
   }
 }
