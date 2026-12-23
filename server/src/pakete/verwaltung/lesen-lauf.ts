@@ -3,7 +3,7 @@
  * Manifest und was alle Schritte brauchen – dazu das Lesen der YAML-Dateien und die Prüfung der Kopfangaben im Manifest.
  */
 import { parse as yamlLesen } from 'yaml';
-import { BEREICH, PAKET_ID, VERSION, liesErgaenzt, liesErsetzt, punktIdFehler } from '../../../../shared/src/pakete';
+import { BEREICH, PAKET_ID, VERSION, liesDienst, liesErgaenzt, liesErsetzt, punktIdFehler } from '../../../../shared/src/pakete';
 import { istHerausgeber } from '../../../../shared/src/kennungen';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
@@ -71,7 +71,7 @@ export function neuerLeseLauf(dateien: Map<string, Buffer>, fehler: string[], m:
   };
 }
 
-/** Kopfangaben: Format, Id, Version, Name, Ablago-Version, Abhängigkeiten, Ergänzung, ersetzte Ids und Herausgeber. */
+/** Kopfangaben: Format, Id, Version, Name, Ablago-Version, Abhängigkeiten, Ergänzung, ersetzte Ids, Herausgeber und Dienst. */
 export function pruefeKopf(l: LeseLauf) {
   const { m, abh, fehler } = l;
   if (m.schema !== 1) fehler.push(t('meldungen.pakete.manifest-yaml-format-kennt', { wert: str(m.schema) || '–' }));
@@ -94,7 +94,10 @@ export function pruefeKopf(l: LeseLauf) {
   // Herausgeber (#1084): umgedrehte Domain. Fehlt er (ältere Pakete), gilt der Herausgeber des Katalogs (standardHerausgeber).
   if (m.herausgeber !== undefined && !istHerausgeber(m.herausgeber))
     fehler.push(t('meldungen.pakete.manifest-yaml-herausgeber', { wert: str(m.herausgeber) }));
-  return { erg, fr };
+  // Anbieter und Kosten (#2431): fehlen sie, sagt es die Vorschau; falsche Angaben sind ein Fehler.
+  const dienst = liesDienst(m.dienst);
+  fehler.push(...dienst.fehler.map((f) => `manifest.yaml: ${f}`));
+  return { erg, fr, dienst: dienst.dienst ? { dienst: dienst.dienst } : {} };
 }
 
 /** Die Liste einer Inhaltsangabe (`inhalt.<art>`); fehlt die Angabe, leer – sonst Fehler, wenn es keine Liste von Objekten ist. */

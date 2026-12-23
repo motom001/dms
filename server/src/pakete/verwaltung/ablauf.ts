@@ -94,7 +94,12 @@ export abstract class PaketAblauf extends PaketInstallieren {
     // Ein Haken für alle Rechte: gilt nur für genau die Rechte, die der Administrator gesehen hat.
     const zuBestaetigen = pakete
       .filter((p) => p.vorschau.laeufer?.bestaetigen)
-      .map((p) => [p.id, p.version, rechteZeilen(p.vorschau.laeufer!.rechte)]);
+      .map((p) => [
+        p.id,
+        p.version,
+        rechteZeilen(p.vorschau.laeufer!.rechte),
+        ...(p.vorschau.laeufer!.dienstNeu ? [p.vorschau.paket.dienst] : []),
+      ]);
     const q = await this.verweisquelle(null);
     const plan: AblaufPlan<Vorschau> = {
       pakete,

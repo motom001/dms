@@ -9,6 +9,7 @@ import { HerkunftZeile } from '../Herkunft';
 import { FEIN_ZIEL } from '../uebersicht/Feinabstimmung';
 import { NamenskonfliktHinweis } from '../Namenskonflikt';
 import { automatisierungHinweis, AutomatisierungenSchalter } from '../PaketAutomatisierungen';
+import { DienstHinweis, FremderHerausgeber } from '../PaketDienst';
 import { MitkommtAufklappen } from '../PaketMitkommt';
 import { Eingabe } from '../PaketEinstellungen';
 import { AblaufMeldung } from './auswahl';
@@ -24,7 +25,7 @@ import {
   type FragenZustand,
 } from './fragen-zustand';
 import type { PaketVorgabe, PaketWahl } from './kontext';
-import { ablaufSchritte, kurzfassung, type AblaufSchritt } from './schritte';
+import { ablaufSchritte, dienstHeikel, kurzfassung, type AblaufSchritt } from './schritte';
 
 /**
  * Fragen im Paket-Ablauf (#405; #1279 aus PaketAblauf.tsx gezogen; #1515 in Schritten): jede Frage einmal und nur, wenn
@@ -159,7 +160,7 @@ function heikleSaetze(z: Z): string[] {
     .flatMap((p) => {
       const satz = p.vorschau.dienste?.satz;
       const h = kurzfassung(p.vorschau.laeufer!.rechte).heikel.filter((x) => !satz || x !== allgemein);
-      return (satz ? [...h, satz] : h).map((x) => (z.mitCode.length > 1 ? `${p.name}: ${x}` : x));
+      return [...h, ...(satz ? [satz] : []), ...dienstHeikel(p.vorschau)].map((x) => (z.mitCode.length > 1 ? `${p.name}: ${x}` : x));
     });
 }
 
@@ -186,6 +187,9 @@ function Rechte({ z, plan, heikel, letzter }: { z: Z; plan: Plan; heikel: string
           </ul>
           {!p.vorschau.laeufer!.bestaetigen && <p className="leise klein">{t('pakete.ablauf.rechte.gleich')}</p>}
         </div>
+      ))}
+      {z.mitCode.map((p) => (
+        <DienstHinweis key={p.schluessel} p={p.vorschau.paket} mitName={!eins} />
       ))}
       {heikel.length > 0 && (
         <div className="hinweis warn stapel">
@@ -438,6 +442,7 @@ function ReihenEintrag({ p, pk }: { p: AblaufPaketV; pk: AblaufPaketV[] }) {
           – {t('pakete.ablauf.ergaenzt', { name: pk.find((x) => x.id === p.ergaenzt!.paket)?.name ?? p.ergaenzt.paket })}
         </span>
       )}
+      <FremderHerausgeber wer={p.vorschau.paket.herausgeber} />
       {/* Was mitkommt (#1047) je Paket zum Aufklappen. */}
       <MitkommtAufklappen m={p.vorschau.mitkommt} />
       {p.vorschau.hinweise.length > 0 && (

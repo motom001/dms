@@ -746,6 +746,7 @@
   "pakete.ergaenzt-muss-auch-unter": "ergaenzt: „{paket}“ muss auch unter abhaengigkeiten stehen.",
   "pakete.ergaenzt-gruppe-ein-text": "ergaenzt.gruppe: ein Text mit höchstens {ERGAENZUNG_GRUPPE_MAX} Zeichen, z. B. „Weitere Sprachen“.",
   "pakete.ergaenzt-gibt-es-nicht": "ergaenzt: „{k}“ gibt es nicht (nur paket und gruppe).",
+  "pakete.dienst-ungueltig": "dienst.{feld} fehlt oder ist ungültig – siehe „Dienste im Internet“ in den Regeln der Registry.",
   "pakete.braucht-gewaehlt-ist": "„{name}“ braucht „{name2}“ {bereich}, gewählt ist {version}.",
   "pakete.braucht-das-gibt-es": "„{name}“ braucht „{id}“ – das gibt es im Katalog nicht.",
   "pakete.braucht-dazu-passt-keine": "„{name}“ braucht „{name2}“ {bereich}; dazu passt keine Version für Ablago {dms}.",

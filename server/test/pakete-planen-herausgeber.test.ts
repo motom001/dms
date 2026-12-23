@@ -80,6 +80,20 @@ describe('Paket-Vorschau: Herausgeber', () => {
     });
   });
 
+  it('fremder Herausgeber aus dem offiziellen Katalog ist geprüft (#2431)', async () => {
+    const mit = (art: 'projekt' | 'ungueltig') => ({ quelle: { herkunft: ausKatalog, pruefung: pruefung({ art, offiziell: true }) } });
+    const fremd = extra('fremd', '1.0.0', 'herausgeber: org.example\n');
+    pruefe(await plane(x, fremd, undefined, undefined, {}, {}, mit('projekt')), {
+      herausgeber: 'org.example',
+      herausgeberGeprueft: true,
+      herausgeberSchluessel: null,
+    });
+    pruefe(await plane(x, fremd, undefined, undefined, {}, {}, mit('ungueltig')), {
+      herausgeber: 'org.example',
+      herausgeberGeprueft: false,
+    });
+  });
+
   it('erstmals ein Herausgeber, geprüft über einen weiteren signierten Katalog', async () => {
     const v = await plane(x, basis('1.1.0', 'herausgeber: org.example\n'), undefined, undefined, {}, {}, vomAnbieter('AB:CD'));
     pruefe(v, {
@@ -234,7 +248,7 @@ describe('Paket-Vorschau: Ergänzung zu einem Paket im Katalog', () => {
     );
     pruefe(v, {
       herausgeber: 'org.other',
-      herausgeberGeprueft: false,
+      herausgeberGeprueft: true,
       herausgeberBestaetigen: null,
       herausgeberSchluessel: null,
       abhaengigkeiten: [{ id: 'haupt', bereich: '>=1.0.0', verfuegbar: '1.0.0' }],

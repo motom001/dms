@@ -105,6 +105,9 @@ export interface PaketVorschau {
     quelle: string | null;
     herausgeber?: string | null;
     herausgeberGeprueft?: boolean;
+    /** Anbieter und Kosten des Dienstes im Internet (#2431); dienstFehlt: feste Adresse ohne diese Angabe. */
+    dienst?: import('../../../shared/src/pakete').PaketDienst;
+    dienstFehlt?: true;
   };
   dmsVersion: string;
   dmsOk: boolean;
@@ -201,7 +204,7 @@ export interface PaketVorschau {
   /** Automatisierungsvorlagen (#1044) für die Rechte-Vorschau: Karten in Klartext, ersetzte Kern-Vorlage, neu bzw. mit anderen Karten. */
   ablaufvorlagen?: Array<{ schluessel: string; name: string; karten: string[]; ersetzt: string | null; neu: boolean; geaendert: boolean }>;
   /** Paket mit Code (#338): Rechte, Netzwerkzugriff und Ereignisse (#449); bestaetigen = muss ausdrücklich erlaubt werden. */
-  laeufer?: { rechte: RechtePunkt[]; bestaetigen: boolean; vorher?: RechtePunkt[] } | null;
+  laeufer?: { rechte: RechtePunkt[]; bestaetigen: boolean; dienstNeu?: true; vorher?: RechtePunkt[] } | null;
   /** Sprachpaket (#731): Sprache, Abdeckung gegen diese Version, übergangene Texte, Pakete mit Beschriftungen. */
   sprache?: (Sprachangabe & { abdeckung: Abdeckung; uebergangen: number; pakete: string[] }) | null;
   /** Aktionen im Menü „Mappe“ (#1039) mit ihren Rechten; neu = beim Update dazu oder mit anderen Rechten. */

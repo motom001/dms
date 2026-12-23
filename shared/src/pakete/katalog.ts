@@ -2,6 +2,7 @@
 import { ALLE_TYPEN, PAKET_ID, hauptpaket } from '../kennungen';
 import { t } from '../texte';
 import type { KatalogBedarf } from './bedarf';
+import type { PaketDienst } from './dienst';
 import type { BeispielStand, PaketCode } from './schnittstellen';
 import type { Mitkommt } from '../mitkommt';
 
@@ -63,6 +64,8 @@ export interface KatalogVersion {
   darf?: KatalogDarf;
   /** Wo das Paket hilft (#2403); fehlt in älteren Katalogen und bei Paketen ohne solche Stelle. */
   bedarf?: KatalogBedarf;
+  /** Anbieter und Kosten des Dienstes im Internet (#2431); fehlt in älteren Katalogen und bei Paketen ohne Dienst. */
+  dienst?: PaketDienst;
 }
 
 /** Ein Paket, das an einer Stelle hilft (#2403), mit dem, was der Katalog über es sagt. */
@@ -456,6 +459,8 @@ export interface InstalliertesPaket {
   code?: boolean;
   /** Code des Pakets (#338): Ereignisse, bestätigte Rechte und erlaubte Adressen im Netzwerk/Internet, Prüfwert des Moduls. */
   laeufer?: PaketCode;
+  /** Anbieter und Kosten des Dienstes im Internet, wie im Manifest (#2431). */
+  dienst?: PaketDienst;
   /** Links aus dem Katalog (README, Changelog, Quelle), sofern bekannt. */
   links?: { readme?: string; changelog?: string; quelle?: string };
   /** Nötige DMS-Version laut Manifest (seit #458 gespeichert; fehlt bei älteren Installationen). */

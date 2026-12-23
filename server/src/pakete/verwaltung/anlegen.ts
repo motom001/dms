@@ -207,6 +207,7 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
       beschreibung: m.beschreibung,
       lizenz: m.lizenz,
       autor: m.autor,
+      ...(m.dienst ? { dienst: m.dienst } : {}),
       herkunft,
       ...herausgeberAngaben(l, this.katalogUrl),
       installiert: alt?.installiert ?? jetzt,

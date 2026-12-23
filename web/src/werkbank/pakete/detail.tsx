@@ -12,6 +12,7 @@ import {
   katalogSeiteMitVersion,
 } from '../../../../shared/src/pakete';
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
+import { istOffiziellerHerausgeber } from '../../../../shared/src/kennungen';
 import { fragtPaketdatenAn } from '../../../../shared/src/paketdaten';
 import { sprachname } from '../../../../shared/src/beschriftung';
 import { paketeApi } from '../../api/pakete';
@@ -30,7 +31,9 @@ import { PaketDruckvorlagen } from '../PaketDruckvorlagen';
 import { PaketAnzeigen } from '../PaketAnzeigen';
 import { PaketDatenZeile } from '../PaketDaten';
 import type { PaketeZustand } from '../paketeZustand';
+import { DienstLinks } from '../PaketDienst';
 import { Kurzanleitung } from '../PaketMitkommt';
+import { kostenSatz } from '../paket-ablauf/schritte';
 import { PaketUmwandeln } from '../PaketUmwandeln';
 import { LaeuferUebersicht } from '../PaketVerlauf';
 import { Herausgeber, MeldungBox, SprachHerkunft, VorschauBlock } from '../PaketVorschau';
@@ -103,6 +106,48 @@ function Herkunft({ x, dms }: { x: DetailZustand; dms: string | undefined }) {
       )}
       {/* Plaketten aus der Katalog-CI (dms-registry #24): gepflegt, passt zu diesem Ablago, Tests. */}
       <PlakettenZeile p={kp?.plaketten} dms={dms} bereich={inst ? inst.dms : v?.dms} />
+    </>
+  );
+}
+
+/** Herausgeber (#2431): Ablago-Projekt oder jemand anderes – und ob wir ihn vor der Aufnahme in den Katalog geprüft haben. */
+function HerausgeberZeile({ x }: { x: DetailZustand }) {
+  const { inst, kp, offiziell } = x;
+  const wer = inst?.herausgeber ?? kp?.herausgeber;
+  if (!wer) return null;
+  const geprueft = inst ? inst.herausgeberGeprueft : offiziell;
+  return (
+    <>
+      <dt>{t('werkbank.pakete.herausgeber')}</dt>
+      <dd>
+        {wer}
+        <span className="leise">
+          {' – '}
+          {!geprueft
+            ? t('werkbank.pakete.herausgeber.ungeprueft')
+            : istOffiziellerHerausgeber(wer)
+              ? t('werkbank.pakete.herausgeber.projekt')
+              : t(offiziell ? 'werkbank.pakete.herausgeber.fremd' : 'werkbank.pakete.herausgeber.anbieter')}
+        </span>
+      </dd>
+    </>
+  );
+}
+
+/** Dienst im Internet (#2431): Anbieter, Kosten, Preise und Datenschutzerklärung – der installierten bzw. gewählten Version. */
+function Dienst({ x }: { x: DetailZustand }) {
+  const d = x.inst ? x.inst.dienst : x.v?.dienst;
+  if (!d) return null;
+  return (
+    <>
+      <dt>{t('werkbank.pakete.dienst.titel')}</dt>
+      <dd>
+        {t('werkbank.pakete.dienst.anbieter', { anbieter: d.anbieter, ort: d.ort })}
+        <br />
+        {t('werkbank.pakete.dienst.kosten', { kosten: kostenSatz(d) })}
+        <br />
+        <DienstLinks d={d} />
+      </dd>
     </>
   );
 }
@@ -585,7 +630,9 @@ function Uebersicht({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: stri
         <dl className="eigenschaften">
           <Installation x={x} />
           <Herkunft x={x} dms={z.stand?.dms} />
+          <HerausgeberZeile x={x} />
           <Lizenz x={x} />
+          <Dienst x={x} />
           <VersionUndSprache z={z} x={x} />
           <Mehr z={z} x={x} id={id} />
         </dl>

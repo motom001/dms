@@ -9,9 +9,10 @@ import { FEIN_ZIEL } from '../uebersicht/Feinabstimmung';
 import { NamenskonfliktHinweis } from '../Namenskonflikt';
 import { AktionenVorschau } from '../PaketAktionen';
 import { automatisierungHinweis, AutomatisierungenSchalter, GeaenderteAutomatisierungen } from '../PaketAutomatisierungen';
+import { DienstHinweis } from '../PaketDienst';
 import { MitkommtAufklappen } from '../PaketMitkommt';
 import { UmbauVorschau } from '../PaketUmbau';
-import { kurzfassung, neueHeikle, updateSchritte, type UpdateSchritt } from '../paket-ablauf/schritte';
+import { dienstHeikel, kurzfassung, neueHeikle, updateSchritte, type UpdateSchritt } from '../paket-ablauf/schritte';
 import { FremdeMappenVorschau, SprachVorschau, VorgabenVorschau } from './abschnitte';
 import { Abhaengigkeiten, Ablaufvorlagen, EinstellungenHinweis, HinweisListe, SichtenListe, TypenListe } from './teile';
 import type { VorschauAntwort, VorschauZustand } from './zustand';
@@ -77,6 +78,7 @@ function Rechte({ v, z, heikel, letzter }: { v: PaketVorschau; z: Z; heikel: str
           <li key={x}>{x}</li>
         ))}
       </ul>
+      <DienstHinweis p={v.paket} />
       {heikel.length > 0 ? (
         <div className="hinweis warn stapel">
           <p>
@@ -266,7 +268,7 @@ function heikleVon(v: PaketVorschau): string[] {
   const allgemein = t('pakete.ablauf.kurz.ki');
   const h = neueHeikle(v.laeufer.rechte, v.laeufer.vorher);
   const ohne = h.filter((x) => !satz || x !== allgemein);
-  return satz && ohne.length < h.length ? [...ohne, satz] : ohne;
+  return [...ohne, ...(satz && ohne.length < h.length ? [satz] : []), ...dienstHeikel(v)];
 }
 
 export function UpdateSchritte({

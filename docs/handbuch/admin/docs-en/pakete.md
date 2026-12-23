@@ -137,9 +137,10 @@ Next to a package's name is its **publisher**, e.g. "Contracts · app.ablago" �
 
 - **No replacement by others:** if a package is already installed, Ablago doesn't accept a package with the same ID from a **different** publisher – neither as installation nor as update, not even uploaded. The message reads something like "Another package “vertraege” from app.ablago is already installed …". If you really want to switch, remove the installed package first.
 - **`app.ablago` only official:** Ablago only installs a package that claims to be `app.ablago` (or `app.ablago.…`) from the official catalogue, from a bundle file with its signature or as a file whose checksum is listed there.
-- **Other publishers are not verified:** Ablago shows them as "Publisher according to the package: org.example – not verified" – only the package itself says so. For a further catalogue with its own key, Ablago binds the publisher to that key; it won't take an update with a different key. The publisher is always shown in full.
+- **Other publishers in the official catalogue:** companies, associations and individuals can offer packages there too. Before adding a package, the Ablago project checks the package and whether the publisher belongs to it – not the service it may use. The preview and the package page then say "This package is not published by the Ablago project but by org.example."
+- **Other publishers from other sources are not verified:** Ablago shows them as "Publisher according to the package: org.example – not verified" – only the package itself says so. For a further catalogue with its own key, Ablago binds the publisher to that key; it won't take an update with a different key. The publisher is always shown in full.
 - **Add-ons and dependencies:** a package with a dot in its ID (e.g. `texterkennung.fra`) must come from the same publisher as the package before the dot. A dependency only counts if the installed package comes from the same publisher or from the Ablago project – a foreign "basis" never replaces the official one.
-- **Older packages** don't name a publisher yet. Then the publisher of their catalogue applies: from the official catalogue that's `app.ablago` – the Ablago project publishes all packages there, and only its signature proves it. For other sources it is unknown; then, as before, the protection is that updates only come from the same source. If such a package names a publisher for the first time with an update, the preview asks explicitly ("From this update on, … counts as the publisher of this package"); without the tick there is no update. After that this publisher applies.
+- **Older packages** don't name a publisher yet. Then the publisher of their catalogue applies: from the official catalogue that's `app.ablago`, and only its signature proves it. For other sources it is unknown; then, as before, the protection is that updates only come from the same source. If such a package names a publisher for the first time with an update, the preview asks explicitly ("From this update on, … counts as the publisher of this package"); without the tick there is no update. After that this publisher applies.
 
 ## Installed packages { #installierte-pakete }
 
@@ -564,6 +565,18 @@ If neither is on the list, the code sees no documents.
 - **"Access to network/internet only to: *addresses*"** – the code may only reach these addresses (always `https://`, also paths below), e.g. a service on the internet or a device in your network. The package runner blocks everything else, including redirects. What the package needs the addresses for is explained in its README – what you send there leaves your Ablago.
 
 If an update wants other addresses, Ablago asks again.
+
+#### Services on the internet: provider and costs { #dienste-im-internet }
+
+If a package uses a fixed service on the internet, the preview and the package's page show who is behind it:
+
+- **Provider** and the country it is based in, e.g. "Kraftfahrt-Bundesamt (Deutschland)"
+- **Costs:** free, free up to a limit, one-off, ongoing (subscription) or per use – with a sentence saying what it costs
+- Links to the provider's **prices** and **privacy policy**
+
+The details come from the author of the package; the provider's pages apply. If the service may cost money, this is listed with the sensitive permissions and needs the tick **I allow this.** If an update adds costs or changes the provider, Ablago asks again. Ablago itself signs up for nothing and pays nothing: any contract is only between you and the provider.
+
+If the details are missing, it says "The package uses a service on the internet but states neither the provider nor the costs." In the official catalogue they are mandatory for new versions. If you enter the address of the service yourself ([service address](#dienst-adresse)), the package doesn't know the provider and usually names none.
 
 - **"… to: the address from the setting "*name*" (you enter and confirm it)"** – the package brings no fixed address but asks for a [service address](#dienst-adresse), for instance that of your service on the network. Only once you enter and confirm it in the settings does the code reach exactly this address.
 
