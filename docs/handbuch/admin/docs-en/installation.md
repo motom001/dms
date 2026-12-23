@@ -92,9 +92,9 @@ First you choose **how you all sign in**: **With email address and password** (o
 
 ![What may Ablago do?](bilder/einrichtung-darf.png)
 
-Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). At the top is the choice **Recommended** with one sentence on what it means; it is preselected and suits most people. With **Recommended**, the packages' permissions within this limit count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again.
+Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). The recommended answers are already chosen and suit most people; then **Continue** is enough. Below each question it says what the chosen answer means. **What suits us?** leads to a [guide for deciding](was-ablago-darf.md#was-passt).
 
-Only **Customise** opens the two questions as rows of buttons; below, it says what the chosen answer means. There too the recommended answers are preselected. **What suits us?** leads to a [guide for deciding](was-ablago-darf.md#was-passt). If you chose the Workbench level *Everything* in the [Use](#nutzung) step, the questions are open straight away.
+With the recommended answers, the packages' permissions count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again. If you choose other answers, or the Workbench level *Everything* in the [Use](#nutzung) step, it shows the permissions one by one.
 
 - **Which packages may Ablago use?** *None – only Ablago itself*, *Templates only*, **Also helpers that only work here** (recommended) or *Also helpers that use services on the network*. What comes with Ablago, such as text recognition, runs with every answer.
 - **How much should Ablago do on its own?** *Nothing on its own*, **Recognise and propose** (recommended) or *Do everything, I check afterwards*.

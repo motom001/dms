@@ -175,18 +175,17 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
       // #1566: Ablago wählt die Pakete – die Liste kommt erst aus dem Netz.
       if (ansicht === 'pakete') assert.match(html, /Diese Pakete richtet Ablago für euch ein/, 'Pakete: Ablagos Auswahl');
       if (ansicht === 'darf') {
-        // #1997: oben „Empfohlen“ (gewählt) mit einem Satz, die beiden Fragen erst unter „Anpassen“.
-        assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
-        assert.equal((html.match(/checked=""/g) ?? []).length, 1);
-        assert.match(html, /Ablago nutzt auch Helfer mit eigenem Code, die nur hier arbeiten\./, 'Satz zu „Empfohlen“');
-        assert.doesNotMatch(html, /Welche Pakete darf Ablago nutzen\?/, 'Fragen zugeklappt');
+        // #2385: gleich die beiden Fragen, die empfohlenen Antworten gewählt; keine Wahl davor.
+        assert.equal((html.match(/type="radio"/g) ?? []).length, 0);
+        assert.equal((html.match(/aria-checked="true"/g) ?? []).length, 2);
+        assert.match(html, /gelten die Rechte der Pakete als erteilt/);
         assert.match(html, /Was darf Ablago\?/);
       }
     });
   }
 
-  it('„Was darf Ablago?“ mit „Anpassen“ (#1997) zeigt beide Fragen wie bisher', () => {
-    for (const sammlung of [{ darfAnpassen: true }, { werkbank: 'alles' }]) {
+  it('„Was darf Ablago?“ mit eigenen Antworten oder Werkbank „Alles“ (#1997): Rechte je Paket einzeln', () => {
+    for (const sammlung of [{ darf: { pakete: 'lokal', selbst: 'alles' } }, { werkbank: 'alles' }]) {
       setzeStand((x: Record<string, unknown>) => ({
         ...x,
         neu: true,
@@ -202,11 +201,11 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
         // Zwei Knopfreihen (#2385), die Vorgaben gewählt und als „Empfohlen“ markiert, der Satz nur unter der gewählten.
         assert.match(html, /Welche Pakete darf Ablago nutzen\?/);
         assert.match(html, /Wie viel soll Ablago von sich aus tun\?/);
-        assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
+        assert.match(html, /siehst du die Rechte jedes Pakets einzeln/);
         assert.equal((html.match(/role="radio"/g) ?? []).length, 7);
         assert.equal((html.match(/aria-checked="true"/g) ?? []).length, 2);
         assert.match(html, /was-ablago-darf\/#was-passt"/, 'Weg zur Entscheidungshilfe (#2385)');
-        assert.equal((html.match(/>Empfohlen</g) ?? []).length, 3, 'Wahl „Empfohlen“ und die Marken an beiden Vorgaben');
+        assert.equal((html.match(/>Empfohlen</g) ?? []).length, 2, 'Marken an beiden Vorgaben');
         assert.match(html, /Nichts verlässt Ablago\./, 'Satz unter „Auch Helfer, die nur hier arbeiten“');
         assert.doesNotMatch(html, /Sicherung an ein entferntes Ziel/, 'kein Satz unter nicht gewählten Antworten');
       }
