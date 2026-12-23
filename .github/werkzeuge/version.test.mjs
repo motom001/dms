@@ -13,6 +13,9 @@ import {
   setzeLockVersion,
   setzeVersion,
   zusammenfassen,
+  neuOhneTipp,
+  setzeTippVersion,
+  tippIssues,
 } from './version.mjs';
 
 const SKRIPT = resolve(import.meta.dirname, 'version.mjs');
@@ -101,6 +104,26 @@ test('Version im Lockfile: oben, Wurzel und Arbeitsbereiche, sonst nichts; Forma
   assert.equal(neu, t.replaceAll('"version": "0.1.0"', '"version": "0.2.0"'));
 });
 
+const NEU = (kopf, nr = '#7') =>
+  `art: minor\n${kopf}\n## Neu\n\n- **Etwas** (${nr}): y\n- **Anderes** (dms-registry #3, #8): z\n\n## Behoben\n\n- **Fehler** (#9): w\n`;
+
+test('Neues braucht einen Tipp mit seiner Issue-Nummer oder einen Grund (#2398)', () => {
+  const issues = tippIssues('# issue: 1\n- schluessel: a\n  issue: 7\n- schluessel: b\n  ab_version: 0.1.0\n  issue: 8\n');
+  assert.deepEqual([...issues], [7, 8]);
+  assert.deepEqual(neuOhneTipp(liesSchnipsel('a.md', NEU('')), issues), []);
+  assert.deepEqual(neuOhneTipp(liesSchnipsel('a.md', NEU('', '#6')), issues), ['Etwas']);
+  const mitGrund = liesSchnipsel('a.md', NEU('tipp: keiner – nur für Entwickler\n', '#6'));
+  assert.equal(mitGrund.ohneTipp, 'nur für Entwickler');
+  assert.ok(mitGrund.inhalt.startsWith('## Neu'), 'die Kopfzeile steht nicht in den Release-Notizen');
+  assert.deepEqual(neuOhneTipp(mitGrund, issues), []);
+  assert.throws(() => liesSchnipsel('a.md', NEU('tipp: keiner\n')), /Grund/);
+});
+
+test('ab_version: naechste bekommt beim Release die Nummer (#2398)', () => {
+  const yaml = '# ab_version: naechste\n- schluessel: a\n  ab_version: naechste\n- schluessel: b\n  ab_version: 0.1.0\n';
+  assert.equal(setzeTippVersion(yaml, '0.9.0'), yaml.replace('  ab_version: naechste', '  ab_version: 0.9.0'));
+});
+
 test('Programm oder nicht', () => {
   for (const p of [
     'server/src/dienst/dienst.ts',
@@ -165,6 +188,21 @@ test('pruefen: Programm ohne Notiz schlägt fehl, mit Notiz geht es', () => {
   g('add', '-A');
   g('commit', '-qm', 'zwei');
   assert.match(lauf(d, 'pruefen', basis).out, /genau einen/);
+});
+
+test('pruefen: Neues ohne Tipp schlägt fehl, mit Tipp geht es; vergeben trägt die Version ein (#2398)', () => {
+  const { d, g, basis } = repo();
+  writeFileSync(join(d, 'docs/releases/neu/fs-1.md'), 'art: minor\n\n## Neu\n\n- **x** (#5): y\n');
+  g('add', '-A');
+  g('commit', '-qm', 'neu');
+  assert.match(lauf(d, 'pruefen', basis).out, /„x“ steht unter „## Neu“, hat aber keinen Tipp/);
+  mkdirSync(join(d, 'shared/entdecken'), { recursive: true });
+  writeFileSync(join(d, 'shared/entdecken/tipps.yaml'), '- schluessel: x\n  ab_version: naechste\n  issue: 5\n');
+  g('add', '-A');
+  g('commit', '-qm', 'tipp');
+  assert.ok(lauf(d, 'pruefen', basis).ok);
+  assert.ok(lauf(d, 'vergeben').ok);
+  assert.match(readFileSync(join(d, 'shared/entdecken/tipps.yaml'), 'utf8'), /ab_version: 0\.220\.0\n/);
 });
 
 test('pruefen: alte Art warnt nur, nur Doku braucht nichts', () => {

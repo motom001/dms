@@ -49,12 +49,12 @@ Manche Pakete bringen eigene Rundgänge mit, zum Beispiel „Verträge im Überb
 Den Tipp des Tages zeigt der [Assistent](assistent.md#tipps) unten rechts unter **Tipps** – als Karte, zum Beispiel: „Steht auf einem Papier eine Archivnummer? Tippe sie oben ins Suchfeld und drück Enter, dann öffnet sich genau dieses Dokument.“
 
 ??? info "Mehr dazu"
-    - **Höchstens ein neuer Tipp am Tag.** Stellt er etwas Neues vor, steht ein kleiner Punkt am Knopf des Assistenten; sobald du den Tipp angesehen hast, ist der Punkt weg. Mit **Verstanden** hakst du einen Tipp ab, dann kommt er nicht wieder. Der Tipp bleibt bis zum Abend derselbe. Gibt es nach einem Update mehrere Neuheiten, steht dort eine mit „… und 2 weitere“ – nicht mehrere Karten.
+    - **Höchstens ein neuer Tipp am Tag.** Stellt er etwas Neues vor, [öffnet sich der Assistent](assistent.md#vorstellen) dafür einmal; alle anderen Tipps warten dort still. Mit **Verstanden** hakst du einen Tipp ab, dann kommt er nicht wieder. Der Tipp bleibt bis zum Abend derselbe. Gibt es nach einem Update mehrere Neuheiten, steht dort eine mit „… und 2 weitere“ – nicht mehrere Karten.
     - **Auch aus Paketen:** Installierte Pakete bringen eigene Tipps mit, etwa „Neu in Verträge 2.1 – …“ nach einem Update; als „neu“ gelten sie 30 Tage lang. Tipps zu Mappen bekommst du nur, wenn du diese Mappen lesen darfst.
     - **Zeig es mir** führt an die passende Stelle und hebt sie kurz hervor – oder startet den Rundgang bzw. öffnet die passende Seite in diesem Handbuch, etwa [So sehen Knöpfe aus](knoepfe.md). Liegt die Stelle in einer Mappe, etwa „Mappe ▾“ beim Tipp zum Erinnern, öffnet Ablago dafür die zuletzt geänderte Mappe, die du lesen darfst; gibt es noch keine, steht dort nur ein kurzer Satz. **Nächster Tipp** blättert weiter.
     - **Nur, was du nutzen kannst:** Tipps zu Dingen, die du nicht darfst oder die bei euch nicht eingerichtet sind, bekommst du nicht.
 
-    Den Punkt für den Tipp des Tages schaltest du jederzeit unter [Mein Konto](profil.md#startseite) → **Darstellung → Startseite → Tipp des Tages** ein und aus.
+    Den Tipp des Tages schaltest du jederzeit unter [Mein Konto](profil.md#startseite) → **Darstellung → Startseite → Tipp des Tages** ein und aus.
 
 ## Die Seite „Ablago entdecken“ { #seite }
 

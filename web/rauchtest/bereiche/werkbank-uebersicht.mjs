@@ -402,7 +402,15 @@ rauchtest(
           seit: '0.340.0',
           offen,
           versionen: ['0.342.0', '0.341.0'],
-          abschnitte: [{ art: 'neu', punkte: [{ version: '0.341.0', text: '**Mappen zusammenführen**: zwei Mappen werden eine.' }] }],
+          abschnitte: [
+            {
+              art: 'neu',
+              punkte: [
+                { version: '0.341.0', text: '**Mappen zusammenführen**: zwei Mappen werden eine.' },
+                { version: '0.341.0', text: '**Zum Nachsehen**: was Ablago selbst erledigt hat.', issues: [2392] },
+              ],
+            },
+          ],
           verlauf: [{ zeit: '2026-12-01T08:00:00.000Z', paket: null, name: null, aktion: 'aktualisiert', von: '0.340.0', nach: '0.342.0' }],
           datei: '/data/sicherung/aktualisierungen.log',
         },
@@ -417,5 +425,8 @@ rauchtest(
     assert.deepEqual(await axePruefen(s, ['#neu', '#update-verlauf']), []);
     await neu.getByRole('button', { name: 'Gelesen' }).click();
     await neu.getByRole('button', { name: 'Gelesen' }).waitFor({ state: 'detached' });
+    // „Zeig es mir“ (#2398) nur an der Änderung, zu der es einen Tipp gibt.
+    await neu.getByRole('button', { name: 'Zeig es mir' }).click();
+    await s.waitForURL('**/ablage/nachsehen');
   },
 );

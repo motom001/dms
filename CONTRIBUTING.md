@@ -7,7 +7,7 @@ Danke für dein Interesse an Ablago! **Issues und Pull Requests sind auf Deutsch
 1. **Erst ein Issue**, als User Story („Als … möchte ich …, damit …“) mit Akzeptanzkriterien. Das gilt für Wünsche wie für Fehler.
 2. **Diskussion im Issue**, bis klar ist, was gebaut wird.
 3. **Umgesetzt wird nur, was im Status *Backlog* oder weiter steht.** Neue Issues beginnen als *Draft*; wer im Repository mitarbeitet (Collaborator, etwa der Maintainer [@motom001](https://github.com/motom001)), schiebt sie nach *Backlog*, sobald klar ist, was gebaut wird. Das ist die Freigabe. Ein Pull Request zu einem Issue im *Draft* geht automatisch zurück in den Entwurf, bis das Issue geklärt ist (siehe unten).
-4. **Pull Request** mit `Closes #…`, Tests, angepasstem Handbuch und – wenn er das Programm ändert – einem Notizschnipsel `docs/releases/neu/<branch>.md` (erste Zeile `art: patch`, `art: minor` oder `art: keine`, darunter die Release-Notizen). Die Versionsnummer entsteht erst beim Merge (Entwicklerhandbuch → Release). Gemergt wird nur vom Maintainer.
+4. **Pull Request** mit `Closes #…`, Tests, angepasstem Handbuch und – wenn er das Programm ändert – einem Notizschnipsel `docs/releases/neu/<branch>.md` (erste Zeile `art: patch`, `art: minor` oder `art: keine`, darunter die Release-Notizen). Neues bringt einen Tipp in `shared/entdecken/tipps.yaml` mit der Issue-Nummer mit, sonst steht im Schnipsel `tipp: keiner – <Grund>`. Die Versionsnummer entsteht erst beim Merge (Entwicklerhandbuch → Release). Gemergt wird nur vom Maintainer.
 
 ## Wo ein Issue steht
 

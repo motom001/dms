@@ -1,6 +1,7 @@
 # Ablagos eigene Tipps (#832) – im selben Format wie inhalt/tipps.yaml in Paketen (Stufe 2).
 #
-# Regel: Jede sichtbare neue Funktion bringt ihren Tipp im selben PR mit. Der Wortlaut ist für Lena verständlich, nutzt
+# Regel: Jede sichtbare neue Funktion bringt ihren Tipp im selben PR mit – mit „issue“ und „ab_version: naechste“ (#2398).
+# `npm run pruefen` verlangt ihn zu jedem Punkt unter „## Neu“ im Release-Schnipsel. Der Wortlaut ist für Lena verständlich, nutzt
 # nur Begriffe aus dem Glossar (docs/glossar.yml), spricht mit „du“ und hat höchstens zwei Sätze und 160 Zeichen.
 # Die Texte stehen in den Sprachdateien (shared/src/sprachen/<sprache>/entdecken.json) unter tipp.<schluessel>
 # (Unterstriche werden dort zu Bindestrichen). Pakete schreiben den Text direkt hierher (text).
@@ -16,9 +17,18 @@
 #   recht       bei fuer: verwalten: Bereich der Werkbank, von dem der Satz spricht (#2399), z. B. sicherung – nur, wer ihn
 #               verwalten darf, bekommt den Tipp. Nicht nötig, wenn schon das Ziel in der Werkbank liegt.
 #   funktion    nur, wenn eingeschaltet: fragen (Antwort-Paket) | laufwerk | mail (E-Mail-Versand)
-#   ab_version  „Neu seit deinem letzten Besuch“ für alle, die auf diese Version aktualisiert haben
+#   ab_version  „Neu seit deinem letzten Besuch“ für alle, die auf diese Version aktualisiert haben; im Pull Request
+#               „naechste“ – das Release trägt die Nummer ein
+#   issue       Nummer des Issues: verbindet den Tipp mit den Release-Notizen („Zeig es mir“ unter „Was ist neu“)
+#   wenn        nachsehen – der Tipp wartet, bis dort etwas für die Person liegt, und kommt dann als Nächstes (#2398)
 # Die Reihenfolge hier ist die Reihenfolge des Tipps des Tages.
 
+# Zum Nachsehen (#1568, #2392): stellt sich vor, sobald Ablago zum ersten Mal etwas von sich aus erledigt hat.
+- schluessel: zum_nachsehen
+  bereich: post
+  ziel: nachsehen.liste
+  wenn: nachsehen
+  issue: 2392
 - schluessel: suche_in_dokumenten
   bereich: suche
   ziel: startseite.suche
@@ -88,6 +98,7 @@
   ziel: benutzermenue
   fuer: verwalten
   recht: demodaten
+  issue: 1918
 - schluessel: benutzer_einladen
   bereich: verwalten
   ziel: benutzermenue
@@ -103,6 +114,7 @@
   bereich: verwalten
   rundgang: eigene_ansicht
   fuer: verwalten
+  issue: 1520
 - schluessel: meintest_auch_bei_treffern
   bereich: suche
   ziel: werkbank.suche.meintest
@@ -113,37 +125,44 @@
   ziel: werkbank.pakete.mitgeliefert
   fuer: verwalten
   ab_version: 0.318.0
+  issue: 1570
 # Betriebszustand (#1822): Updates, Sicherung und Warnungen in Home Assistant – Seite im Benutzerhandbuch.
 - schluessel: ablago_system
   bereich: verwalten
   handbuch: benutzer/hausautomatisierung/#ablago-system
   fuer: verwalten
   ab_version: 0.349.0
+  issue: 1822
 # Selbsttest (#1675) und Trefferquote (#1676): wie gut die Erkennung mit den eigenen Dokumenten ist.
 - schluessel: trefferquote
   bereich: verwalten
   ziel: werkbank.erkennung.trefferquote
   fuer: verwalten
+  issue: 1676
 - schluessel: selbsttest
   bereich: verwalten
   ziel: werkbank.erkennung.selbsttest
   fuer: verwalten
+  issue: 1675
 # Warum liegt das in Neue Post? (#1879): woran es hängt, wenn viel Post liegen bleibt (z. B. beim Aufarbeiten alter Akten).
 - schluessel: neue_post_gruende
   bereich: post
   ziel: werkbank.erkennung.neuepost
   fuer: verwalten
   ab_version: 0.350.0
+  issue: 1879
 # E-Mail als Original lesen (#1322): Kopf, Text und Anhänge in Ablago, ohne die .eml herunterzuladen.
 - schluessel: mail_original
   bereich: post
   handbuch: benutzer/dokumente/#archivfassung-pdfa
   ab_version: 0.350.0
+  issue: 1322
 # Klingt ähnlich (#510): gleich klingende Namen finden.
 - schluessel: klingt_aehnlich
   bereich: suche
   handbuch: benutzer/ablage/#tippfehler-und-andere-worter
   ab_version: 0.350.0
+  issue: 510
 # Archivfassungen neu erstellen (#1165): nach einem Update des Pakets PDF/A, ohne neue Texterkennung.
 - schluessel: archivfassungen_neu
   bereich: verwalten
@@ -151,6 +170,7 @@
   fuer: verwalten
   recht: wartung
   ab_version: 0.350.0
+  issue: 1165
 # Auskunftsanfrage melden (#669): Anfragen nach Art. 15 DSGVO aus einer Mappe an die Datenschutz-Auskünfte.
 - schluessel: auskunftsanfrage_melden
   bereich: verwalten
@@ -158,6 +178,7 @@
   fuer: verwalten
   recht: automatisierungen
   ab_version: 0.350.0
+  issue: 669
 # Auskunft für Benutzer (#471): Daten eines Benutzerkontos nach Art. 15 DSGVO, auch für deaktivierte.
 - schluessel: auskunft_benutzer
   bereich: verwalten
@@ -165,21 +186,25 @@
   fuer: verwalten
   recht: auskuenfte
   ab_version: 0.350.0
+  issue: 471
 # Mail aus Outlook ziehen (#1884): .msg/.eml in „Neue Post“ wird eine Post wie aus dem Postfach.
 - schluessel: mail_ins_fenster
   bereich: post
   handbuch: benutzer/post/#neue-post-anlegen-von-uberall
   fuer: lesen
   ab_version: 0.350.0
+  issue: 1884
 # Teilen → Ablago (#2002): am Android-Handy PDFs aus anderen Apps in „Neue Post“ teilen.
 - schluessel: teilen_an_ablago
   bereich: post
   handbuch: benutzer/post/#teilen
   fuer: lesen
   ab_version: 0.355.0
+  issue: 2002
 # Meine Geräte (#1921, #1922): Mailprogramm verbinden, Mails mit einem Klick in „Neue Post“.
 - schluessel: meine_geraete
   bereich: post
   handbuch: benutzer/profil/#meine-geraete
   fuer: lesen
   ab_version: 0.355.0
+  issue: 1921

@@ -5,6 +5,7 @@
  * Ein Pull Request bringt statt einer Versionsnummer einen Notizschnipsel `docs/releases/neu/<name>.md` mit:
  *
  *   art: minor          ← patch, minor oder keine
+ *   tipp: keiner – …    ← nur, wenn unter „## Neu“ etwas ohne Tipp steht (#2398), mit Grund
  *
  *   ## Neu
  *   - **Etwas Neues** (#123): …
@@ -48,6 +49,9 @@ export const ABSCHNITTE = [
 ];
 const BEISPIEL = '„## Neu“ und darunter „- **Kurzer Titel** (#123): Was sich ändert …“';
 
+/** Tipps von Ablago (#832): Jede neue Funktion stellt sich mit einem vor (#2398). */
+export const TIPPS = 'shared/entdecken/tipps.yaml';
+
 /** Kopfzeile und Text eines Schnipsels. Wirft mit verständlicher Meldung. */
 export function liesSchnipsel(name, text) {
   if (!NAME.test(name)) throw new Error(`${ORDNER}/${name}: Dateiname nur aus a–z, 0–9, Punkt, Bindestrich, Unterstrich, Endung .md`);
@@ -55,9 +59,17 @@ export function liesSchnipsel(name, text) {
   const kopf = /^art:\s*([a-z]+)\s*$/.exec(zeilen[0] ?? '');
   if (!kopf || !ARTEN.includes(kopf[1]))
     throw new Error(`${ORDNER}/${name}: erste Zeile muss „art: patch“, „art: minor“ oder „art: keine“ sein`);
-  const inhalt = zeilen.slice(1).join('\n').trim();
+  let ab = 1;
+  while (ab < zeilen.length && !zeilen[ab].trim()) ab++;
+  const tipp = /^tipp:\s*(.*)$/.exec(zeilen[ab] ?? '');
+  const ohneTipp = tipp && /^keiner\s*[–-]\s*(\S.*)$/.exec(tipp[1])?.[1];
+  if (tipp && !ohneTipp) throw new Error(`${ORDNER}/${name}: „tipp:“ kennt nur „tipp: keiner – <Grund>“`);
+  const inhalt = zeilen
+    .slice(tipp ? ab + 1 : 1)
+    .join('\n')
+    .trim();
   if (kopf[1] !== 'keine' && !inhalt) throw new Error(`${ORDNER}/${name}: Release-Notizen fehlen (unter der Kopfzeile)`);
-  return { name, art: kopf[1], inhalt };
+  return { name, art: kopf[1], inhalt, ...(ohneTipp ? { ohneTipp } : {}) };
 }
 
 /**
@@ -82,6 +94,28 @@ export function gliederungPruefen(name, inhalt) {
   }
   return probleme;
 }
+
+/** Issue-Nummern der Tipps in tipps.yaml – ohne YAML-Paket, damit es vor `npm ci` läuft. */
+export const tippIssues = (yaml) => new Set([...yaml.matchAll(/^ +issue: *(\d+)/gm)].map((m) => Number(m[1])));
+
+/**
+ * Punkte unter „## Neu“, zu denen kein Tipp gehört (#2398): Eine neue Funktion stellt sich im selben Pull Request mit
+ * einem Tipp vor, verbunden über die Issue-Nummer. Gibt die Titel zurück; mit „tipp: keiner – <Grund>“ keine.
+ */
+export function neuOhneTipp(schnipsel, issues) {
+  if (schnipsel.ohneTipp) return [];
+  const neu = [];
+  let ueber = null;
+  for (const zeile of schnipsel.inhalt.split('\n')) {
+    ueber = /^##\s+(.+?)\s*$/.exec(zeile)?.[1] ?? ueber;
+    const punkt = ueber === 'Neu' && /^- \*\*([^*]+)\*\*\s*(?:\(([^)]*)\))?/.exec(zeile);
+    if (punkt && ![...(punkt[2] ?? '').matchAll(/#(\d+)/g)].some((m) => issues.has(Number(m[1])))) neu.push(punkt[1]);
+  }
+  return neu;
+}
+
+/** Trägt die Version bei Tipps mit „ab_version: naechste“ ein (#2398). */
+export const setzeTippVersion = (yaml, version) => yaml.replace(/^( +ab_version: *)naechste\b/gm, `$1${version}`);
 
 /** Nächste Version: minor → x.(y+1).0, patch → x.y.(z+1); `belegt` (Tags/Dateien) werden übersprungen. */
 export function naechsteVersion(jetzt, art, belegt = () => false) {
@@ -185,7 +219,12 @@ function pruefen(basis) {
   for (const p of neu) {
     try {
       const s = liesSchnipsel(p.slice(ORDNER.length + 1), readFileSync(p, 'utf8'));
-      if (s.art !== 'keine') for (const problem of gliederungPruefen(s.name, s.inhalt)) fehler(problem);
+      if (s.art === 'keine') continue;
+      for (const problem of gliederungPruefen(s.name, s.inhalt)) fehler(problem);
+      for (const titel of neuOhneTipp(s, tippIssues(existsSync(TIPPS) ? readFileSync(TIPPS, 'utf8') : '')))
+        fehler(
+          `${p}: „${titel}“ steht unter „## Neu“, hat aber keinen Tipp. Bitte in ${TIPPS} einen Tipp mit „issue: <Nummer>“ und „ab_version: naechste“ ergänzen – oder unter „art:“ die Zeile „tipp: keiner – <Grund>“ (#2398).`,
+        );
     } catch (e) {
       fehler(e.message);
     }
@@ -222,6 +261,7 @@ function vergeben() {
   for (const p of PAKETE) writeFileSync(p, setzeVersion(readFileSync(p, 'utf8'), version));
   if (existsSync('package-lock.json'))
     writeFileSync('package-lock.json', setzeLockVersion(readFileSync('package-lock.json', 'utf8'), version));
+  if (existsSync(TIPPS)) writeFileSync(TIPPS, setzeTippVersion(readFileSync(TIPPS, 'utf8'), version));
   writeFileSync(`docs/releases/v${version}.md`, zusammenfassen(schnipsel));
   for (const n of namen) unlinkSync(join(ORDNER, n));
   console.log(`Version ${jetzt} → ${version} (${art}) aus ${namen.join(', ')}`);

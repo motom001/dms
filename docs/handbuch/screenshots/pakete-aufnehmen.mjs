@@ -254,6 +254,10 @@ async function main() {
   const rundgaenge = new Set(['ablago', 'werkbank', 'mappe', 'konto']);
   for (const r of entdecken?.rundgaenge ?? []) if (r?.schluessel) rundgaenge.add(r.schluessel);
   for (const r of rundgaenge) await api('POST', `/api/entdecken/rundgaenge/${encodeURIComponent(r)}`, { stand: 'gesehen' }).catch(() => {});
+  // Dasselbe für Tipps, mit denen sich der Assistent von selbst öffnet (#2398).
+  for (const x of entdecken?.tipps ?? [])
+    if (x.neu || x.gilt || x.wartet)
+      await api('POST', `/api/entdecken/tipps/${encodeURIComponent(x.schluessel)}`, { aktion: 'gezeigt' }).catch(() => {});
 
   const typen = await api('GET', '/api/typen');
   const browser = await chromium.launch({ channel: 'chromium', args: ['--lang=de-DE'] });

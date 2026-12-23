@@ -57,7 +57,8 @@ await mkdir(ROH, { recursive: true });
 const SITZUNG = join(ROH, 'sitzung.json');
 
 /**
- * Alle Rundgänge als gesehen markieren, damit kein Fenster das Video verdeckt. `r` ist ein angemeldeter Request-Kontext
+ * Alle Rundgänge als gesehen markieren und die Tipps, mit denen sich der Assistent von selbst öffnet (#2398), damit kein
+ * Fenster das Video verdeckt. `r` ist ein angemeldeter Request-Kontext
  * (der eines Browsers kennt keine Basisadresse, darum die volle Adresse).
  */
 async function rundgaengeGesehen(r) {
@@ -69,6 +70,10 @@ async function rundgaengeGesehen(r) {
   for (const k of schluessel)
     await r
       .post(`${BASIS}/api/entdecken/rundgaenge/${encodeURIComponent(k)}`, { headers: { 'x-dms': '1' }, data: { stand: 'gesehen' } })
+      .catch(() => {});
+  for (const x of (st?.tipps ?? []).filter((y) => y.neu || y.gilt || y.wartet))
+    await r
+      .post(`${BASIS}/api/entdecken/tipps/${encodeURIComponent(x.schluessel)}`, { headers: { 'x-dms': '1' }, data: { aktion: 'gezeigt' } })
       .catch(() => {});
 }
 

@@ -206,13 +206,13 @@ describe('Einstellungen je Benutzer (#2163)', () => {
     await pb.aktion(ANNA, 'kalender', 'pruefen');
     assert.deepEqual(aufrufe.at(-1), { adresse: 'https://nextcloud.fritz.box/dav/', heimnetz: true });
 
-    await speichere('https://caldav.icloud.com/123/');
+    await speichere('https://caldav.icloud.com/annas-kalender/');
     await pb.aktion(ANNA, 'kalender', 'pruefen');
-    assert.deepEqual(aufrufe.at(-1), { adresse: 'https://caldav.icloud.com/123/', heimnetz: false });
+    assert.deepEqual(aufrufe.at(-1), { adresse: 'https://caldav.icloud.com/annas-kalender/', heimnetz: false });
     const w = await pb.werkbank('kalender', async () => new Map());
     assert.equal(w.adresse, true);
     assert.equal(w.verbunden[0].host, 'caldav.icloud.com');
     assert.deepEqual(w.heimnetz, ['nextcloud.fritz.box']);
-    assert.doesNotMatch(JSON.stringify(w), /123/, 'nie der Pfad');
+    assert.doesNotMatch(JSON.stringify(w), /annas-kalender/, 'nie der Pfad');
   });
 });

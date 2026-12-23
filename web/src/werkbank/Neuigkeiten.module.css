@@ -8,3 +8,5 @@
 }
 /* Verweise in den Notizen in der Akzentfarbe, nicht im Blau des Browsers (dunkles Aussehen). */
 .liste a { color: var(--akzent); }
+/* „ab Version …“ und „Zeig es mir“ (#2398) stehen in einer Zeile. */
+.liste span + button { margin-left: 12px; }

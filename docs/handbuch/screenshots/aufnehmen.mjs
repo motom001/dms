@@ -293,13 +293,21 @@ function fotoPdf(zeilen, dpi = 600) {
   return Buffer.concat(teile);
 }
 
+/**
+ * Rundgänge beim ersten Besuch (#831, #1512, #1522, #1523) und Tipps, mit denen sich der Assistent von selbst öffnet
+ * (#2398): Die Konten der Bilder kennen Ablago schon – sie lägen sonst über jedem Bild.
+ */
+async function entdeckenGesehen() {
+  for (const r of ['ablago', 'werkbank', 'mappe', 'konto']) await api('POST', `/api/entdecken/rundgaenge/${r}`, { stand: 'gesehen' });
+  for (const x of (await api('GET', '/api/entdecken')).tipps)
+    if (x.neu || x.gilt || x.wartet) await api('POST', `/api/entdecken/tipps/${encodeURIComponent(x.schluessel)}`, { aktion: 'gezeigt' });
+}
+
 async function vorbereiten() {
   // Administrator und Schlüssel hat der Einrichtungsassistent angelegt (einrichtenImBrowser).
   const admin = (await api('GET', '/api/konto/status')).benutzer;
   const adminCookie = cookie;
-  // Rundgänge beim ersten Besuch (#831, #1512, #1522, #1523): Die Konten der Bilder kennen Ablago schon – sie lägen sonst
-  // über jedem Bild.
-  for (const r of ['ablago', 'werkbank', 'mappe', 'konto']) await api('POST', `/api/entdecken/rundgaenge/${r}`, { stand: 'gesehen' });
+  await entdeckenGesehen();
   // Die Bilder zeigen alle Bereiche der Werkbank; der Assistent stellt sonst eine kleinere Stufe ein (#281, #987).
   await api('PUT', '/api/werkbank/ansicht', { installation: { vorlage: 'alles', ein: [], aus: [] } });
   await api('POST', '/api/beispiele');
@@ -323,7 +331,7 @@ async function vorbereiten() {
   const schluessel = einladung.link.split('/passwort/')[1];
   await api('POST', '/api/konto/passwort-setzen', { schluessel, passwort: MITGLIED.passwort });
   await api('POST', '/api/konto/anmelden', { email: MITGLIED.email, passwort: MITGLIED.passwort });
-  for (const r of ['ablago', 'werkbank', 'mappe', 'konto']) await api('POST', `/api/entdecken/rundgaenge/${r}`, { stand: 'gesehen' });
+  await entdeckenGesehen();
   cookie = adminCookie;
 
   // Vertrag bekommt einen verantwortlichen Benutzer (#26)

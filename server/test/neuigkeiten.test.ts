@@ -75,6 +75,14 @@ describe('Release-Notizen zerlegen (#2384)', () => {
     );
   });
 
+  it('merkt sich die eigenen Issues einer Änderung für „Zeig es mir“ (#2398)', () => {
+    const md = '## Neu\n\n- **Eins** (#12, #13): Text.\n- **Zwei** (dms-registry #151): Text.\n- **Drei** (#12) und (#14).\n';
+    assert.deepEqual(
+      zerlegeNotizen(md).map((p) => p.issues),
+      [[12, 13], undefined, [12, 14]],
+    );
+  });
+
   it('alle ausgelieferten Notizen seit 0.300 ergeben Änderungen', async () => {
     const alle = readdirSync(new URL('../../docs/releases/', import.meta.url)).filter((n) => /^v0\.3\d\d\.\d+\.md$/.test(n));
     const gelesen = await notizenSeit('0.299.9', '0.399.0');

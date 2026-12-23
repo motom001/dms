@@ -12,6 +12,7 @@ import {
   JONAS,
   keineWaagerechteRolle,
   LENA,
+  mitHandbuch,
   rauchtest,
   rundgaengeGesehen,
   schemaWechseln,
@@ -209,20 +210,19 @@ rauchtest('Tipp „Erinnern“: öffnet eine lesbare Mappe und hebt „Mappe ▾
   await s.locator('[data-anker="mappe.aktionen"].anker-hervor').first().waitFor();
 });
 
-rauchtest('Assistent: Punkt nur bei Neuem, weg nach dem Ansehen, „Verstanden“ hakt ab (#2399)', { als: LENA }, async (s) => {
+rauchtest('Assistent: öffnet sich nur für Neues, „Verstanden“ hakt ab (#2399, #2398)', { als: LENA }, async (s) => {
   let neu = true;
   await s.route('**/api/entdecken', async (r) => {
     if (r.request().method() !== 'GET') return r.fallback();
     const antwort = await r.fetch();
     const echt = await antwort.json();
-    // Ein Update lässt sich hier nicht nachstellen: den ersten Tipp als neuen, ungesehenen Tipp des Tages ausgeben.
-    const tipps = echt.tipps.map((x, i) => ({ ...x, neu: i === 0 && neu }));
-    const tipp = { schluessel: tipps[0].schluessel, weitere: 0, gesehen: false };
+    // Ein Update lässt sich hier nicht nachstellen: einen Tipp als neuen, ungesehenen Tipp des Tages ausgeben.
+    const tipps = echt.tipps.map((x) => ({ ...x, neu: x.schluessel === 'favoriten' && neu }));
+    const tipp = { schluessel: 'favoriten', weitere: 0, gesehen: false };
     await r.fulfill({ response: antwort, json: { ...echt, tipps, tipp, starten: null, beimBesuch: [] } });
   });
   await s.goto(BASIS + '/ablage/start');
-  await s.getByRole('button', { name: 'Assistent öffnen – ein neuer Tipp ist da' }).click();
-  // Der Tipp steht gleich vorn; damit ist er gesehen – ohne neu zu laden.
+  // Der Assistent öffnet sich beim Tipp; mit „Verstanden“ ist er erledigt – ohne neu zu laden.
   const fenster = s.getByRole('dialog', { name: 'Assistent' });
   await fenster.getByRole('heading', { name: 'Tipp des Tages' }).waitFor();
   await fenster.getByRole('radio', { name: 'Tipps', exact: true }).waitFor();
@@ -232,10 +232,80 @@ rauchtest('Assistent: Punkt nur bei Neuem, weg nach dem Ansehen, „Verstanden�
   assert.match((await gemeldet).url(), /\/api\/entdecken\/tipps\//);
   await fenster.waitFor({ state: 'detached' });
   await s.getByRole('button', { name: 'Assistent öffnen – Fragen, Tipps und Handbuch' }).waitFor();
-  // Ein Tipp, der nichts Neues zeigt: kein Punkt, auch wenn er noch nicht angesehen ist.
+  // Ein Tipp, der nichts Neues zeigt: Das Fenster bleibt zu, auch wenn er noch nicht angesehen ist.
   await s.reload();
   await s.getByRole('button', { name: 'Assistent öffnen – Fragen, Tipps und Handbuch' }).waitFor();
 });
+
+for (const handy of [false, true])
+  rauchtest(`${handy ? 'Handy' : 'Rechner'}: Der Assistent stellt eine Funktion einmal vor (#2398)`, { als: LENA, handy }, async (s) => {
+    const gemeldet = [];
+    let gesehen = false;
+    let wartet = true;
+    await s.route('**/api/entdecken**', async (r) => {
+      if (r.request().method() !== 'GET') {
+        gemeldet.push(r.request().postDataJSON().aktion);
+        gesehen = true;
+        return r.fulfill({ status: 204 });
+      }
+      const antwort = await r.fetch();
+      const echt = await antwort.json();
+      const tipps = echt.tipps.map((x) => {
+        const { wartet: _, gilt: __, ...rest } = { ...x, neu: false, ausgeblendet: false };
+        if (x.schluessel !== 'zum_nachsehen' || gesehen) return rest;
+        return { ...rest, ...(wartet ? { wartet: 'nachsehen' } : { gilt: 'nachsehen' }) };
+      });
+      const tipp = gesehen || wartet ? null : { schluessel: 'zum_nachsehen', weitere: 0, gesehen: false };
+      await r.fulfill({ response: antwort, json: { ...echt, tipps, tipp, starten: null, beimBesuch: [] } });
+    });
+    await s.route('**/api/nachsehen/anzahl', (r) => r.fulfill({ json: { offen: wartet ? 0 : 1 } }));
+    const fenster = s.getByRole('dialog', { name: 'Assistent' });
+    const fokusDrin = () => fenster.evaluate((e) => e.contains(document.activeElement));
+    await s.goto(BASIS + '/ablage/start');
+    await s.getByRole('button', { name: 'Assistent öffnen – Fragen, Tipps und Handbuch' }).waitFor();
+    assert.equal(await fenster.count(), 0, 'nichts zum Nachsehen, das Fenster bleibt zu');
+
+    // Jetzt liegt etwas da: Das Fenster öffnet sich klein beim Tipp und nimmt den Fokus nicht.
+    wartet = false;
+    await s.reload();
+    await fenster.waitFor();
+    await fenster.getByText('Unter „Zum Nachsehen“', { exact: false }).waitFor();
+    assert.equal(await fokusDrin(), false);
+    const [k, breite] = [await fenster.boundingBox(), await s.evaluate(() => innerWidth)];
+    assert.ok(k.x >= 0 && k.x + k.width <= breite && k.y >= 0 && k.height < 380, JSON.stringify(k));
+    await fenster.getByRole('button', { name: 'Assistent schließen' }).click();
+    await fenster.waitFor({ state: 'detached' });
+    assert.deepEqual(gemeldet, ['gezeigt'], 'geschlossen heißt gesehen');
+    assert.match(await s.evaluate(() => document.activeElement.getAttribute('aria-label')), /^Assistent öffnen/);
+
+    // Nur ansehen reicht: nach drei Sekunden gemerkt, steht noch da, kommt nach dem Neuladen nicht wieder.
+    gesehen = false;
+    gemeldet.length = 0;
+    await s.reload();
+    await fenster.waitFor();
+    await s.waitForRequest((r) => r.method() === 'POST' && r.postData()?.includes('gezeigt'));
+    assert.ok(await fenster.isVisible());
+    await s.reload();
+    await s.getByRole('button', { name: 'Assistent öffnen – Fragen, Tipps und Handbuch' }).waitFor();
+    assert.equal(await fenster.count(), 0);
+
+    // Ein Klick auf den Satz führt zur Funktion.
+    gesehen = false;
+    await s.reload();
+    await fenster.getByRole('button', { name: /Zeig es mir/ }).click();
+    await s.waitForURL('**/ablage/nachsehen');
+    await s.locator('[data-anker="nachsehen.liste"].anker-hervor').waitFor();
+    assert.equal(await fenster.count(), 0);
+
+    await mitHandbuch(s);
+    // Wer einen Reiter wählt, benutzt den Assistenten: Er bleibt offen, in voller Größe.
+    gesehen = false;
+    await s.goto(BASIS + '/ablage/start');
+    await fenster.getByRole('radio', { name: 'Handbuch' }).click();
+    await fenster.getByRole('searchbox').first().waitFor();
+    assert.ok((await fenster.boundingBox()).height > 380);
+    assert.ok(await fokusDrin());
+  });
 
 for (const handy of [false, true])
   rauchtest(

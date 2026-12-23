@@ -13,7 +13,7 @@ import s from './Begleiter.module.css';
  * darunter „Alle Tipps und Rundgänge ›“ (Ablago entdecken) – seit #1331 der einzige Weg dorthin, das Benutzermenü
  * führt ihn nicht mehr. Früher stand der Tipp als leise Zeile auf der Startseite.
  *
- * Sobald die Karte den Tipp des Tages zeigt, meldet sie ihn als gezeigt – damit verschwindet der Punkt am Knopf.
+ * Sobald die Karte den Tipp des Tages zeigt, meldet sie ihn als gezeigt.
  * „Nächster Tipp“ blättert durch die übrigen Tipps, die nicht ausgeblendet sind; „Zeig es mir“ schließt das Fenster,
  * öffnet die Stelle und hebt sie hervor. „Verstanden“ (#2399) hakt den Tipp ab: Er kommt nicht wieder, steht aber
  * weiter unter „Alle Tipps und Rundgänge“.
@@ -21,10 +21,12 @@ import s from './Begleiter.module.css';
 /** „Zeig es mir“ gibt es, wenn der Tipp an eine Stelle, in einen Rundgang oder ins Handbuch (#1524) führt. */
 const kannZeigen = (x: TippAnzeige) => !!(x.ziel || x.rundgang || x.handbuch);
 
-export function TippKarte({ schliessen, fertig }: { schliessen(): void; fertig(): void }) {
+/** `vonSelbst`: Der Assistent hat sich für den Tipp geöffnet (#2398) – dann zählt erst `useVorstellung` ihn als gesehen. */
+export function TippKarte({ vonSelbst, schliessen, fertig }: { vonSelbst: boolean; schliessen(): void; fertig(): void }) {
   const { stand } = useEntdecken();
   const d = useDaten();
-  const liste = (stand?.tipps ?? []).filter((x) => !x.ausgeblendet);
+  // Was noch darauf wartet, etwas zu zeigen (#2398), steht nur unter „Ablago entdecken“.
+  const liste = (stand?.tipps ?? []).filter((x) => !x.ausgeblendet && !x.wartet);
   // Vorn der Tipp des Tages, dann die übrigen in ihrer Reihenfolge.
   const heute = stand?.tipp ? liste.find((x) => x.schluessel === stand.tipp!.schluessel) : undefined;
   const reihe = heute ? [heute, ...liste.filter((x) => x !== heute)] : liste;
@@ -33,10 +35,10 @@ export function TippKarte({ schliessen, fertig }: { schliessen(): void; fertig()
   const desTages = !!heute && x === heute;
   const gemeldet = useRef<string | null>(null);
   useEffect(() => {
-    if (!x || gemeldet.current === x.schluessel) return;
+    if (!x || vonSelbst || gemeldet.current === x.schluessel) return;
     gemeldet.current = x.schluessel;
     if (desTages && !stand?.tipp?.gesehen) void tippHandlung(x.schluessel, 'gezeigt');
-  }, [x, desTages, stand?.tipp?.gesehen]);
+  }, [x, desTages, vonSelbst, stand?.tipp?.gesehen]);
 
   if (!stand) return <p className="leise">{t('oberflaeche.begleiter.tipps.lade')}</p>;
   return (
@@ -58,8 +60,8 @@ export function TippKarte({ schliessen, fertig }: { schliessen(): void; fertig()
             {kannZeigen(x) && (
               <Knopf
                 onClick={() => {
-                  schliessen();
                   if (desTages) void tippHandlung(x.schluessel, 'erledigt');
+                  schliessen();
                   void zeigeZiel(x);
                 }}>
                 {t('oberflaeche.begleiter.tipps.zeigen')}
@@ -67,8 +69,8 @@ export function TippKarte({ schliessen, fertig }: { schliessen(): void; fertig()
             )}
             <Knopf
               onClick={() => {
-                fertig();
                 void tippHandlung(x.schluessel, 'ausblenden');
+                fertig();
               }}>
               {t('oberflaeche.begleiter.tipps.verstanden')}
             </Knopf>

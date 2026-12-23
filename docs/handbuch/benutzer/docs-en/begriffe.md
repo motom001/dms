@@ -31,7 +31,7 @@ The number on a sticker on the paper original (e.g. A-000123); the same number i
 See also: [Storage location](#ablageort), [Number sequence](#nummernkreis), [Document](#dokument).
 
 <a id="assistent"></a>**Assistant** (*Assistent*) · ✓ everyday word · everyone  
-The round button at the bottom right of every page (a folder with a face) with the window “Ask · Tips · Manual”. It never opens by itself.  
+The round button at the bottom right of every page (a folder with a face) with the window “Ask · Tips · Manual”. It opens by itself only to introduce a new feature, at most once a day.  
 See also: [Tip](#tipp), [Discover Ablago](#ablago-entdecken).
 
 <a id="papierkorb"></a>**Bin** (*Papierkorb*) · ✓ everyday word · everyone  
@@ -205,7 +205,7 @@ A folder type whose folders a link may point to; a link has one or several. With
 See also: [Link (field)](#verweis), [Folder type](#mappentyp).
 
 <a id="tipp"></a>**Tip** (*Tipp*) · ✓ everyday word · everyone  
-One sentence showing what else you can do in Ablago – at most one new one a day as the “tip of the day” in the assistant (a dot on its button shows when it presents something new); “Show me” leads to the place, starts a tour or opens a page in the manual. Switch it off in My account.  
+One sentence showing what else you can do in Ablago – at most one new one a day as the “tip of the day” in the assistant (if it presents something new, the assistant opens for it once); “Show me” leads to the place, starts a tour or opens a page in the manual. Switch it off in My account.  
 See also: [Tour](#rundgang), [Discover Ablago](#ablago-entdecken), [Assistant](#assistent).
 
 <a id="titel"></a>**Title** (*Titel*) · ✓ everyday word · everyone  

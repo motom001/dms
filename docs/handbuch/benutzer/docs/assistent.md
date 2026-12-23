@@ -4,8 +4,8 @@ Unten rechts steht auf jeder Seite ein runder Knopf mit einer kleinen **Mappe mi
 
 ![Assistent mit dem Reiter „Tipps“](bilder/assistent.png)
 
-- Der Assistent **öffnet sich nie von selbst**. Er springt nicht und winkt nicht.
-- Ein kleiner **Punkt** am Knopf zeigt, dass der [Tipp des Tages](#tipps) etwas Neues vorstellt. Sobald du den Tipp angesehen hast, ist er weg.
+- Der Assistent springt nicht und winkt nicht.
+- <span id="vorstellen"></span>**Von selbst öffnet er sich nur, um dir eine Funktion vorzustellen:** Neues nach einem Update oder etwas, das dir zum ersten Mal etwas zeigt, zum Beispiel [Zum Nachsehen](nachsehen.md). Er steht dann klein beim Tipp und stört nicht beim Tippen. **Zeig es mir** führt dich hin, **✕** schließt ihn. Das passiert höchstens einmal am Tag, mit jedem Tipp nur einmal.
 - Fährst du mit der Maus über den Knopf (oder steht der Tastaturfokus darauf), klappt die Lasche der Mappe kurz nach hinten und sie zwinkert – nur dann, ohne Ton. Ist auf deinem Gerät **Bewegung reduzieren** eingeschaltet, bewegt sich nichts.
 - **×** oben rechts oder **Esc** schließt das Fenster. Mit der Tastatur erreichst du den Knopf wie jeden anderen; beim Öffnen springt der Fokus ins Fenster, beim Schließen zurück auf den Knopf.
 - Am Handy öffnet sich das Fenster als **Blatt von unten** über die ganze Breite. Der Knopf hat dort unten einen eigenen Streifen und verdeckt weder Inhalt noch die Leiste mit **Speichern**. Am großen Bildschirm bleibt er fest unten rechts und schwebt über den Spalten, die bis unten reichen; am Ende jeder Spalte ist Platz frei, sodass du alles darüber hinaus rollen kannst, und eine Leiste mit **Speichern** lässt rechts Platz für ihn. Menüs klappen nach oben auf, wenn unten (samt dem Platz des Assistenten) kein Raum ist. In der Werkbank steht der Knopf am Handy oben in der Kopfzeile.
@@ -38,7 +38,7 @@ Der Reiter **Tipps** zeigt den **Tipp des Tages** als Karte – höchstens einen
 - **Nächster Tipp** blättert zum nächsten Tipp.
 - **Alle Tipps und Rundgänge ›** führt zu [Ablago entdecken](entdecken.md#seite) – dem einzigen Weg dorthin: Alles zur Hilfe steckt im Assistenten, das Menü unter deinem Namen ist für dein Konto.
 
-Den Punkt für den Tipp des Tages schaltest du unter [Mein Konto](profil.md#startseite) → **Darstellung** mit **Tipp des Tages** aus und ein.
+Den Tipp des Tages schaltest du unter [Mein Konto](profil.md#startseite) → **Darstellung** mit **Tipp des Tages** aus und ein.
 
 ## Handbuch { #handbuch }
 
