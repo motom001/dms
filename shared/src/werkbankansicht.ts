@@ -54,6 +54,8 @@ export interface Bereich {
 }
 
 // Stufen (#987): ab Einsteiger, Haushalt, Selbständig, Betrieb bzw. nur in Alles.
+// Einsteiger zeigt seit #2413 nur, was Lena nach der Einrichtung wirklich öffnet: Benutzer, Pakete, Demo-Daten, Sicherung
+// und Papierkorb. Den Rest stellt der Einrichtungsassistent; mit einer Warnung erscheint ein Bereich in jeder Stufe.
 const E = 'einsteiger',
   H = 'haushalt',
   S = 'selbstaendig',
@@ -126,7 +128,7 @@ type MitgelieferteKennung = `ablago.${string}`;
 const EINTRAEGE = [
   // Benutzer und Sicherheit (#1947: als erste Gruppe – nach der Einrichtung am häufigsten gebraucht).
   { pfad: 'benutzer', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.benutzer', mitte: true, zaehler: 'benutzer' },
-  { pfad: 'verschluesselung', gruppe: 'benutzer', ab: E, hilfe: 'werkbank.verschluesselung' },
+  { pfad: 'verschluesselung', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.verschluesselung' },
   // „Aufbewahrung abgelaufen“ (#725, früher „Darf weg“) und Stempel (#717) regeln, was die Ablage verlässt.
   { pfad: 'aufbewahrung', gruppe: 'benutzer', ab: S, hilfe: 'werkbank.aufbewahrung', zaehler: 'darfWeg' },
   { pfad: 'stempel', gruppe: 'benutzer', ab: H, hilfe: 'werkbank.stempel', mitte: true, zaehler: 'stempel' },
@@ -167,13 +169,13 @@ const EINTRAEGE = [
   { pfad: 'sicherung', gruppe: 'sichern', ab: E, hilfe: 'werkbank.sicherung' },
   { pfad: 'vollexport', gruppe: 'sichern', ab: H, hilfe: 'werkbank.vollexport' },
   { pfad: 'papierkorb', gruppe: 'sichern', ab: E, hilfe: 'werkbank.papierkorb', mitte: true },
-  { pfad: 'betrieb', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.betrieb' },
+  { pfad: 'betrieb', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.betrieb' },
   // Grenzen und Warnungen (#1603): was man am Systemzustand einstellt – Schwellen für den Speicherplatz, ab wann ein
   // Datenbankzugriff lang ist, Preise und Budget der KI. Der Systemzustand zeigt nur noch die Werte; wer ihn sehen darf,
   // darf auch hier ändern (wie bis #1603 dort).
-  { pfad: 'grenzen', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.grenzen-warnungen', auchMit: ['systemzustand'] },
+  { pfad: 'grenzen', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.grenzen-warnungen', auchMit: ['systemzustand'] },
   // Sprache und Region (#2308): Land, Bundesland, Zeitzone (#726) und darunter die Sprachen (#729) an einer Stelle.
-  { pfad: 'region', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.region', auchMit: ['sprachen'] },
+  { pfad: 'region', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.region', auchMit: ['sprachen'] },
   // Sprachen: Abschnitt von „Sprache und Region“, sichtbar ab ihrer bisherigen Stufe.
   { pfad: 'sprachen', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.sprachen', teilVon: 'region#sprachen' },
   // Eigene Organisation (#995) mit der Nutzung obenauf (#1170): einmal gesetzt, dann ist Ruhe – darum unter Einstellungen.
@@ -181,14 +183,14 @@ const EINTRAEGE = [
   { pfad: 'organisation', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.organisation' },
   // Benutzer (#2305): was für alle Benutzer gilt – was sie selbst dürfen, Profil, Aufgaben ohne Empfänger, eigener Export,
   // Anmeldeart. Unter „Benutzer und Sicherheit → Benutzer“ stehen nur noch Personen und Rollen.
-  { pfad: 'benutzerregeln', gruppe: 'einstellungen', ab: E, hilfe: 'werkbank.benutzerregeln', auchMit: ['benutzer', 'benutzerprofile'] },
+  { pfad: 'benutzerregeln', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.benutzerregeln', auchMit: ['benutzer', 'benutzerprofile'] },
   // Benutzerprofile (#431): Abschnitt „Profil“ davon.
   { pfad: 'benutzerprofile', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.benutzerprofile', teilVon: 'benutzerregeln#profil' },
   { pfad: 'anmeldeschutz', gruppe: 'einstellungen', ab: H, hilfe: 'werkbank.anmeldeschutz', zaehler: 'anmeldeschutz' },
   { pfad: 'designs', gruppe: 'einstellungen', ab: B, hilfe: 'werkbank.designs', mitte: true },
   { pfad: 'anbindung', gruppe: 'einstellungen', ab: A, hilfe: 'werkbank.anbindung' },
   // Systemzustand nimmt „Technik“ (Version und Updates) und die Auslastung der Datenbank auf (#725).
-  { pfad: 'systemzustand', gruppe: 'wartung', ab: E, hilfe: 'werkbank.speicherplatz' },
+  { pfad: 'systemzustand', gruppe: 'wartung', ab: H, hilfe: 'werkbank.speicherplatz' },
   { pfad: 'protokoll', gruppe: 'wartung', ab: H, hilfe: 'werkbank.protokoll', mitte: true },
   { pfad: 'fehlermeldungen', gruppe: 'wartung', ab: H, hilfe: 'werkbank.fehlermeldungen', mitte: true },
   // Wartung (#725): Wartungsmodus und Wartungsoperationen auf einer Seite.

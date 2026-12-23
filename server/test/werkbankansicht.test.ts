@@ -39,6 +39,7 @@ import {
   imHandySchwerpunkt,
   einDatentraeger,
 } from '../../shared/src/werkbankansicht';
+import { NUTZUNGEN, vorlageZurNutzung } from '../../shared/src/einrichtungsplan';
 import { EINGEBAUTE_ANBIETER } from '../../shared/src/leistungen';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
@@ -57,19 +58,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
         `${STUFEN[i]} enthält ${STUFEN[i - 1]}`,
       );
     const [e, h, s, b] = je;
-    assert.deepEqual(e, [
-      'benutzer',
-      'verschluesselung',
-      'pakete',
-      'demodaten',
-      'sicherung',
-      'papierkorb',
-      'betrieb',
-      'grenzen',
-      'region',
-      'benutzerregeln',
-      'systemzustand',
-    ]);
+    assert.deepEqual(e, ['benutzer', 'pakete', 'demodaten', 'sicherung', 'papierkorb']);
     assert.ok(
       h.includes('automatisierungen') &&
         h.includes('texterkennung') &&
@@ -92,7 +81,7 @@ describe('Werkbank-Ansicht: Regeln', () => {
     assert.equal(BEREICHE.filter((x) => inVorlage('alles', x.pfad)).length, BEREICHE.length);
     // Anzahl der Einträge in der Leiste samt Übersicht – so im Handbuch und im Rauchtest. Seit #1570 ohne „Suche und
     // Volltext“ (steht unter Pakete → Von Ablago mitgeliefert), seit #2305 und #2308 Benutzer und Sprache je eine Seite.
-    assert.deepEqual(STUFEN.map(anzahlInVorlage), [12, 29, 34, 36, 37]);
+    assert.deepEqual(STUFEN.map(anzahlInVorlage), [6, 29, 34, 36, 37]);
     assert.deepEqual(BEREICHE.find((x) => x.pfad === 'stempel')?.in, ['haushalt', 'selbstaendig', 'organisation']);
   });
 
@@ -124,6 +113,12 @@ describe('Werkbank-Ansicht: Regeln', () => {
   it('Vorgabe zur Nutzung (#1032, #987): privat Einsteiger, beruflich Selbständig', () => {
     assert.equal(vorlageFuer({ beruflich: false }), 'einsteiger');
     assert.equal(vorlageFuer({ beruflich: true }), 'selbstaendig');
+    // Im Assistenten (#2414): nur beruflich → Betrieb; ohne Antwort zählt das Merkmal.
+    assert.deepEqual(
+      [...NUTZUNGEN, null].map((n) => vorlageZurNutzung(n)),
+      ['einsteiger', 'organisation', 'selbstaendig', 'einsteiger'],
+    );
+    assert.equal(vorlageZurNutzung(undefined, true), 'selbstaendig');
   });
 });
 
@@ -349,8 +344,8 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
     assert.equal(abschnittUmleitung('benutzer', 'benutzer-duerfen'), '/werkbank/benutzerregeln#benutzer-duerfen');
     assert.equal(abschnittUmleitung('anmeldeschutz', 'anmeldeart'), '/werkbank/benutzerregeln#anmeldeart');
     assert.equal(abschnittUmleitung('benutzerprofile', 'profilbilder'), '/werkbank/benutzerregeln#profil');
-    // Die Seite steht ab Einsteiger da, die Sprachen erst ab ihrer bisherigen Stufe.
-    assert.ok(inVorlage('einsteiger', 'region') && !inVorlage('einsteiger', 'sprachen') && inVorlage('haushalt', 'sprachen'));
+    // Die Seite und die Sprachen stehen beide ab Haushalt da (#2413).
+    assert.ok(!inVorlage('einsteiger', 'region') && inVorlage('haushalt', 'region') && inVorlage('haushalt', 'sprachen'));
   });
 
   it('#417: Anmeldeschutz steht unter Einstellungen', () => {

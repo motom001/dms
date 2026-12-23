@@ -11,12 +11,13 @@ import {
   type PlanVerbindung,
   type Sammelschritt,
   type PlanDarf,
+  vorlageZurNutzung,
 } from '../../../shared/src/einrichtungsplan';
 import type { AblaufErgebnis } from '../../../shared/src/pakete';
 import { DARF_VORGABE } from '../../../shared/src/darf';
 import type { NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
 import type { PaketWahl } from '../werkbank/PaketAblauf';
-import { vorlageFuer, type Vorlage } from '../../../shared/src/werkbankansicht';
+import type { Vorlage } from '../../../shared/src/werkbankansicht';
 import { t } from '../sprache';
 
 /**
@@ -385,4 +386,4 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
  * der Werkbank.
  */
 export const inDieAblage = (s: Pick<Sammlung, 'nutzung' | 'werkbank'>): boolean =>
-  s.nutzung === 'privat' && (s.werkbank ?? vorlageFuer({ beruflich: false })) === 'einsteiger';
+  s.nutzung === 'privat' && (s.werkbank ?? vorlageZurNutzung(s.nutzung)) === 'einsteiger';

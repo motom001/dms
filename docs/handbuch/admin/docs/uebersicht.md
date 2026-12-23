@@ -246,10 +246,10 @@ Nicht jeder braucht jeden Bereich. Ein Haushalt fasst Nummernkreise, Postfächer
 
 Oben wählst du die **Stufe für alle** aus der Liste – fünf, aufsteigend; jede enthält die vorige:
 
-- **Einsteiger**: nur das Nötigste zum Einrichten und Sichern. Vorgabe bei rein privater Nutzung.
-- **Haushalt**: dazu, was ein Haushalt selbst einrichtet – Mappentypen, Ansichten, Automatisierungen, Post und Eingänge, Suche, Protokoll und Wartung.
-- **Selbständig**: dazu Nummernkreise, Aufbewahrung abgelaufen und Datenschutz – für Selbständige und Vermieter. Vorgabe bei beruflicher Nutzung.
-- **Betrieb**: dazu Designs und Rundgänge – für Betriebe mit mehreren Leuten. Wer schon eigene Rundgänge geschrieben oder einen mitgelieferten ausgeschaltet hat, behält „Rundgänge“ auch in einer kleineren Stufe in der Leiste.
+- **Einsteiger**: nur das Nötigste – Benutzer, Pakete, Demo-Daten, Sicherung und Papierkorb. Vorgabe bei rein privater Nutzung. Braucht ein anderer Bereich deine Hilfe, erscheint er von selbst.
+- **Haushalt**: dazu, was ein Haushalt selbst einrichtet – Mappentypen, Ansichten, Automatisierungen, Post und Eingänge, Suche, die Einstellungen, Verschlüsselung, Systemzustand, Protokoll und Wartung.
+- **Selbständig**: dazu Nummernkreise, Aufbewahrung abgelaufen und Datenschutz – für Selbständige und Vermieter. Vorgabe, wenn du Ablago zu Hause und beruflich nutzt.
+- **Betrieb**: dazu Designs und Rundgänge – für Betriebe mit mehreren Leuten. Vorgabe, wenn du Ablago nur beruflich nutzt. Wer schon eigene Rundgänge geschrieben oder einen mitgelieferten ausgeschaltet hat, behält „Rundgänge“ auch in einer kleineren Stufe in der Leiste.
 - **Alles**: jeder Bereich, auch Datenbank-Anbindung und Daten für Messungen. So bleibt es bei älteren Installationen bis du etwas anderes wählst.
 
 Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und später hier. Bestehende Installationen behalten ihre Vorlage (Haushalt, Betrieb oder Alles).
@@ -259,7 +259,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Übersicht | ● | ● | ● | ● | ● |
 | [Benutzer](benutzer.md) | ● | ● | ● | ● | ● |
-| [Verschlüsselung](verschluesselung.md) | ● | ● | ● | ● | ● |
+| [Verschlüsselung](verschluesselung.md) |   | ● | ● | ● | ● |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stempel](stempel.md) |   | ● | ● | ● | ● |
 | [Mappentypen](mappentypen.md) |   | ● | ● | ● | ● |
@@ -281,20 +281,20 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Sicherung](sicherung.md) | ● | ● | ● | ● | ● |
 | [Vollexport](export.md) |   | ● | ● | ● | ● |
 | [Papierkorb](papierkorb.md) | ● | ● | ● | ● | ● |
-| [E-Mail und Adresse](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
-| [Grenzen und Warnungen](technik.md#last) | ● | ● | ● | ● | ● |
-| [Sprache und Region](region.md) | ● | ● | ● | ● | ● |
+| [E-Mail und Adresse](installation.md#e-mail-und-adresse) |   | ● | ● | ● | ● |
+| [Grenzen und Warnungen](technik.md#last) |   | ● | ● | ● | ● |
+| [Sprache und Region](region.md) |   | ● | ● | ● | ● |
 | [Eigene Organisation](organisation.md) |   | ● | ● | ● | ● |
-| [Einstellungen → Benutzer](benutzerprofile.md) | ● | ● | ● | ● | ● |
+| [Einstellungen → Benutzer](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Anmeldeschutz](anmeldeschutz.md) |   | ● | ● | ● | ● |
 | [Designs](designs.md) |   |   |   | ● | ● |
 | [Datenbank-Anbindung](installation.md#datenbank-anbindung) |   |   |   |   | ● |
-| [Systemzustand](speicherplatz.md) | ● | ● | ● | ● | ● |
+| [Systemzustand](speicherplatz.md) |   | ● | ● | ● | ● |
 | [Protokoll](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Wartung](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
-| **Anzahl** | **12** | **29** | **34** | **36** | **37** |
+| **Anzahl** | **6** | **29** | **34** | **36** | **37** |
 <!-- /bereiche:stufen -->
 
 Auch die Datenschutz-Bereiche folgen nur der Stufe (ab Selbständig) und deinen Ein- und Ausblendungen – ob Ablago beruflich genutzt wird, spielt für die Leiste keine Rolle. Es entscheidet weiter, ob die eigene Organisation in Auskünften erscheint.
@@ -315,7 +315,7 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | Bereich | Wofür | Stufe |
 | --- | --- | --- |
 | [Benutzer](benutzer.md) | Benutzer und Rollen anlegen | ab Einsteiger |
-| [Verschlüsselung](verschluesselung.md) | Den Schlüssel für Passwörter und Sicherungen | ab Einsteiger |
+| [Verschlüsselung](verschluesselung.md) | Den Schlüssel für Passwörter und Sicherungen | ab Haushalt |
 | [Aufbewahrung abgelaufen](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Mappen, deren Aufbewahrungsfrist abgelaufen ist, prüfen und löschen (nur mit Archivmodus) | ab Selbständig |
 | [Stempel](stempel.md) | Vorlagen für Stempel und Wasserzeichen beim Weitergeben | ab Haushalt |
 | [Mappentypen](mappentypen.md) | Eigene Arten von Mappen bauen | ab Haushalt |
@@ -337,15 +337,15 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Sicherung](sicherung.md) | Sicherungen einrichten, prüfen und zurückspielen | ab Einsteiger |
 | [Vollexport](export.md) | Alle Daten in offenen Formaten mitnehmen | ab Haushalt |
 | [Papierkorb](papierkorb.md) | Gelöschte Mappen zurückholen | ab Einsteiger |
-| [E-Mail und Adresse](installation.md#e-mail-und-adresse) | E-Mail-Versand und Adresse von Ablago | ab Einsteiger |
-| [Grenzen und Warnungen](technik.md#last) | Einstellen, ab wann Ablago warnt oder bremst: Speicherplatz, lange Datenbankzugriffe, Preise und Budget der KI | ab Einsteiger |
-| [Sprache und Region](region.md) | Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn; dazu die erlaubten Sprachen | ab Einsteiger |
+| [E-Mail und Adresse](installation.md#e-mail-und-adresse) | E-Mail-Versand und Adresse von Ablago | ab Haushalt |
+| [Grenzen und Warnungen](technik.md#last) | Einstellen, ab wann Ablago warnt oder bremst: Speicherplatz, lange Datenbankzugriffe, Preise und Budget der KI | ab Haushalt |
+| [Sprache und Region](region.md) | Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn; dazu die erlaubten Sprachen | ab Haushalt |
 | [Eigene Organisation](organisation.md) | Ob die Ablage auch beruflich genutzt wird, dazu Name, Anschrift und Verantwortliche des eigenen Betriebs – gepflegt an der Organisation in der Ablage | ab Haushalt |
-| [Einstellungen → Benutzer](benutzerprofile.md) | Was für alle Benutzer gilt: was sie selbst dürfen, Profil, Aufgaben ohne Empfänger, eigener Export und die Anmeldeart | ab Einsteiger |
+| [Einstellungen → Benutzer](benutzerprofile.md) | Was für alle Benutzer gilt: was sie selbst dürfen, Profil, Aufgaben ohne Empfänger, eigener Export und die Anmeldeart | ab Haushalt |
 | [Anmeldeschutz](anmeldeschutz.md) | Zwei-Faktor vorschreiben, Anmeldung über einen Anbieter, gesperrte Adressen | ab Haushalt |
 | [Designs](designs.md) | Logo, Farben und eigenes CSS | ab Betrieb |
 | [Datenbank-Anbindung](installation.md#datenbank-anbindung) | Die Verbindung zur Datenbank | nur Alles |
-| [Systemzustand](speicherplatz.md) | Sehen, wie es dem Server geht: Speicherplatz, PDFs verkleinern, Auslastung von CPU, Arbeitsspeicher, Netzwerk und Datenbank, Version und Updates | ab Einsteiger |
+| [Systemzustand](speicherplatz.md) | Sehen, wie es dem Server geht: Speicherplatz, PDFs verkleinern, Auslastung von CPU, Arbeitsspeicher, Netzwerk und Datenbank, Version und Updates | ab Haushalt |
 | [Protokoll](fehlersuche.md#protokoll) | Das technische Protokoll lesen | ab Haushalt |
 | [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) | Fehler, die Benutzer gemeldet haben | ab Haushalt |
 | [Wartung](wartungsmodus.md) | Benutzer vorübergehend aussperren (Wartungsmodus) und einmalige Pflegearbeiten | ab Haushalt |

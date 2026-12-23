@@ -5,9 +5,9 @@ import { kontoApi } from '../api/konto';
 import { paketeApi } from '../api/pakete';
 import { werkbankApi } from '../api/werkbank';
 import { t } from '../sprache';
+import { vorlageZurNutzung } from '../../../shared/src/einrichtungsplan';
 import { sprache } from '../../../shared/src/sprache';
 import { DEMODATEN_START } from '../../../shared/src/demodaten-release';
-import { vorlageFuer } from '../../../shared/src/werkbankansicht';
 import { geheim, holeStand, mitBeispielablage, setzeStand, STUFEN, type Lauf, type Stufe, type StufeStand } from './stand';
 
 /**
@@ -87,7 +87,7 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
     const s = holeStand().sammlung;
     if (s.optional.beruflich) await werkbankApi.setzeMerkmale({ beruflich: true });
     await werkbankApi.setzeWerkbankAnsicht({
-      installation: { vorlage: s.werkbank ?? vorlageFuer({ beruflich: !!s.optional.beruflich }), ein: [], aus: [] },
+      installation: { vorlage: s.werkbank ?? vorlageZurNutzung(s.nutzung, !!s.optional.beruflich), ein: [], aus: [] },
     });
   },
   // Was Ablago darf (#1562, #1566): die Antworten aus dem Schritt „Was darf Ablago?“ bzw. der Konfigurationsdatei, mit

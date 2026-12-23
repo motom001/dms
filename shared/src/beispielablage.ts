@@ -8,7 +8,7 @@
 /** Ohne diese Pakete fehlt der Familie Wesentliches – die Werkbank nennt fehlende vorher. Reihenfolge = Abhängigkeiten. */
 export const BEISPIEL_NOETIG = ['basis', 'haushalt', 'vertraege'] as const;
 /** Pakete, deren Beispiele dazukommen, wenn sie installiert sind. */
-export const BEISPIEL_DAZU = ['rechnungen', 'haus', 'fahrzeuge'] as const;
+export const BEISPIEL_DAZU = ['rechnung_bestellung', 'haus', 'fahrzeuge'] as const;
 /** In dieser Reihenfolge legt die Beispiel-Ablage an: erst die Pakete, auf deren Beispiele andere verweisen. */
 export const BEISPIEL_PAKETE: readonly string[] = [...BEISPIEL_NOETIG, ...BEISPIEL_DAZU];
 

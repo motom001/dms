@@ -385,20 +385,14 @@ rauchtest('Werkbank: Mappentypen als Datei exportieren und die Vorschau beim Ein
 
 // Bereiche je Stufe, aufsteigend (shared/src/werkbankansicht.ts, Feld `ab`); jede Stufe enthält die vorige.
 const STUFE_NEU = {
-  einsteiger: [
-    'pakete',
-    'demodaten',
-    'benutzer',
+  einsteiger: ['pakete', 'demodaten', 'benutzer', 'sicherung', 'papierkorb'],
+  haushalt: [
     'verschluesselung',
-    'sicherung',
-    'papierkorb',
     'betrieb',
     'grenzen',
     'region',
     'benutzerregeln',
     'systemzustand',
-  ],
-  haushalt: [
     'typen',
     'sichten',
     'automatisierungen',
@@ -464,7 +458,7 @@ rauchtest('Werkbank: fünf Stufen – Einträge je Stufe; Reihenfolge per Ziehen
       const fehlt = bisher.filter((p) => !leiste.includes(p) && !BEDINGT.includes(p));
       assert.deepEqual([fremd, fehlt], [[], []], `Stufe ${stufe}: nicht in der Stufe ${fremd.join(', ')} | fehlt ${fehlt.join(', ')}`);
       assert.ok(leiste.length > vorher, `Stufe ${stufe} zeigt mehr als die vorige (${leiste.length} > ${vorher})`);
-      if (stufe === 'einsteiger') assert.equal(leiste.length, 12, 'Einsteiger: Übersicht und elf Bereiche');
+      if (stufe === 'einsteiger') assert.equal(leiste.length, 6, 'Einsteiger: Übersicht und fünf Bereiche (#2413)');
       vorher = leiste.length;
     }
     // Reihenfolge (#1957): Gruppe „Ablage aufbauen“ vor „Benutzer und Sicherheit“, darin „Demo-Daten“ vor „Pakete“ –

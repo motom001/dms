@@ -246,10 +246,10 @@ Not everyone needs every area. A household may never touch number sequences, mai
 
 At the top you pick the **level for everyone** from the list – five, ascending; each includes the previous one:
 
-- **Beginner**: only the essentials for setting up and backing up. Default for purely private use.
-- **Household**: adds what a household sets up itself – folder types, views, automations, post and intake, search, log and maintenance.
-- **Self-employed**: adds number sequences, retention expired and data protection – for the self-employed and landlords. Default for use at work.
-- **Business**: adds themes and tours – for businesses with several people. If you have already written your own tours or switched off an included one, “Tours” stays in the bar at a smaller level too.
+- **Beginner**: only the essentials – users, packages, demo data, backup and bin. Default for purely private use. If another area needs your help, it appears by itself.
+- **Household**: adds what a household sets up itself – folder types, views, automations, post and intake, search, the settings, encryption, system status, log and maintenance.
+- **Self-employed**: adds number sequences, retention expired and data protection – for the self-employed and landlords. Default if you use Ablago both at home and for work.
+- **Business**: adds themes and tours – for businesses with several people. Default if you use Ablago only for work. If you have already written your own tours or switched off an included one, “Tours” stays in the bar at a smaller level too.
 - **Everything**: every area, including the database connection and data for measurements. It stays like this for older installations until you choose something else.
 
 You choose the level in the setup wizard in the step “Use” and later here. Existing installations keep their template (Household, Business or Everything).
@@ -259,7 +259,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | --- | :-: | :-: | :-: | :-: | :-: |
 | Overview | ● | ● | ● | ● | ● |
 | [Users](benutzer.md) | ● | ● | ● | ● | ● |
-| [Encryption](verschluesselung.md) | ● | ● | ● | ● | ● |
+| [Encryption](verschluesselung.md) |   | ● | ● | ● | ● |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) |   |   | ● | ● | ● |
 | [Stamps](stempel.md) |   | ● | ● | ● | ● |
 | [Folder types](mappentypen.md) |   | ● | ● | ● | ● |
@@ -281,20 +281,20 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Backup](sicherung.md) | ● | ● | ● | ● | ● |
 | [Full export](export.md) |   | ● | ● | ● | ● |
 | [Bin](papierkorb.md) | ● | ● | ● | ● | ● |
-| [Email and address](installation.md#e-mail-und-adresse) | ● | ● | ● | ● | ● |
-| [Limits and warnings](technik.md#last) | ● | ● | ● | ● | ● |
-| [Language and region](region.md) | ● | ● | ● | ● | ● |
+| [Email and address](installation.md#e-mail-und-adresse) |   | ● | ● | ● | ● |
+| [Limits and warnings](technik.md#last) |   | ● | ● | ● | ● |
+| [Language and region](region.md) |   | ● | ● | ● | ● |
 | [Own organisation](organisation.md) |   | ● | ● | ● | ● |
-| [Settings → Users](benutzerprofile.md) | ● | ● | ● | ● | ● |
+| [Settings → Users](benutzerprofile.md) |   | ● | ● | ● | ● |
 | [Sign-in protection](anmeldeschutz.md) |   | ● | ● | ● | ● |
 | [Themes](designs.md) |   |   |   | ● | ● |
 | [Database connection](installation.md#datenbank-anbindung) |   |   |   |   | ● |
-| [System health](speicherplatz.md) | ● | ● | ● | ● | ● |
+| [System health](speicherplatz.md) |   | ● | ● | ● | ● |
 | [Log](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
 | [Maintenance](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [User tasks](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
-| **Number** | **12** | **29** | **34** | **36** | **37** |
+| **Number** | **6** | **29** | **34** | **36** | **37** |
 <!-- /bereiche:stufen -->
 
 The data protection areas also follow only the level (from Self-employed) and your own shows and hides – whether Ablago is used for work does not matter for the bar. It still decides whether your own organisation appears in disclosures.
@@ -315,7 +315,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | Area | What for | Level |
 | --- | --- | --- |
 | [Users](benutzer.md) | Create users and roles | from Beginner |
-| [Encryption](verschluesselung.md) | The key for passwords and backups | from Beginner |
+| [Encryption](verschluesselung.md) | The key for passwords and backups | from Household |
 | [Retention expired](archiv.md#nach-der-frist-aufbewahrung-abgelaufen) | Check and delete folders whose retention period has expired (only with archive mode) | from Self-employed |
 | [Stamps](stempel.md) | Templates for stamps and watermarks when passing on | from Household |
 | [Folder types](mappentypen.md) | Build your own kinds of folders | from Household |
@@ -337,15 +337,15 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Backup](sicherung.md) | Set up, check and restore backups | from Beginner |
 | [Full export](export.md) | Take all data with you in open formats | from Household |
 | [Bin](papierkorb.md) | Bring back deleted folders | from Beginner |
-| [Email and address](installation.md#e-mail-und-adresse) | Email sending and Ablago’s address | from Beginner |
-| [Limits and warnings](technik.md#last) | Set when Ablago warns or holds back: storage space, long database accesses, prices and budget of the AI | from Beginner |
-| [Language and region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week; plus the allowed languages | from Beginner |
+| [Email and address](installation.md#e-mail-und-adresse) | Email sending and Ablago’s address | from Household |
+| [Limits and warnings](technik.md#last) | Set when Ablago warns or holds back: storage space, long database accesses, prices and budget of the AI | from Household |
+| [Language and region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week; plus the allowed languages | from Household |
 | [Own organisation](organisation.md) | Whether the Library is also used for work, plus name, address and controllers of your own business – kept at the organisation in the Library | from Household |
-| [Settings → Users](benutzerprofile.md) | What applies to all users: what they may do themselves, profile, tasks without recipient, own export and the sign-in type | from Beginner |
+| [Settings → Users](benutzerprofile.md) | What applies to all users: what they may do themselves, profile, tasks without recipient, own export and the sign-in type | from Household |
 | [Sign-in protection](anmeldeschutz.md) | Require two-factor, sign-in through a provider, locked addresses | from Household |
 | [Themes](designs.md) | Logo, colours and custom CSS | from Business |
 | [Database connection](installation.md#datenbank-anbindung) | The connection to the database | Everything only |
-| [System health](speicherplatz.md) | See how the server is doing: storage, shrink PDFs, load of CPU, memory, network and database, version and updates | from Beginner |
+| [System health](speicherplatz.md) | See how the server is doing: storage, shrink PDFs, load of CPU, memory, network and database, version and updates | from Household |
 | [Log](fehlersuche.md#protokoll) | Read the technical log | from Household |
 | [Reported errors](fehlersuche.md#gemeldete-fehler) | Errors users have reported | from Household |
 | [Maintenance](wartungsmodus.md) | Temporarily lock users out (maintenance mode) and one-off upkeep work | from Household |
