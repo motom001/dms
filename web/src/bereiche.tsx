@@ -30,9 +30,9 @@ import { Knopf } from './bausteine';
  */
 /**
  * `uebernehmen` (#934): Seite „Dokument übernehmen“ – eigene Breiten, die Mitte (das Dokument) ist breiter.
- * `konto` (#1826): Mein Konto.
+ * `konto` (#1826): Mein Konto. `entdecken` (#2405): Ablago entdecken.
  */
-export type Ort = 'ablage' | 'werkbank' | 'uebernehmen' | 'konto';
+export type Ort = 'ablage' | 'werkbank' | 'uebernehmen' | 'konto' | 'entdecken';
 interface Stand {
   l: number;
   m: number;
@@ -81,7 +81,7 @@ function lies(k: string, ort?: Ort): Stand {
 
 /** Für das Profil: gemerkte Breiten dieses Benutzers auf diesem Gerät löschen. */
 export function bereicheZuruecksetzen(benutzer: string) {
-  for (const ort of ['ablage', 'werkbank', 'uebernehmen', 'konto'] as Ort[]) {
+  for (const ort of ['ablage', 'werkbank', 'uebernehmen', 'konto', 'entdecken'] as Ort[]) {
     try {
       localStorage.removeItem(schluessel(ort, benutzer));
     } catch {

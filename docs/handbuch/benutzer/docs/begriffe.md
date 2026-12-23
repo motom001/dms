@@ -31,7 +31,7 @@ Der Name des Programms – eine Dokumentenablage für zu Hause und kleine Betrie
 Siehe auch: [Ablage](#ablage), [Werkbank](#werkbank).
 
 <a id="ablago-entdecken"></a>**Ablago entdecken** · ✓ Alltagswort · alle  
-Seite im Benutzermenü (bei der Hilfe) mit allem, was Ablago noch kann – Neues seit dem letzten Besuch, Rundgänge und alle Tipps nach Bereich. Ausgeblendete Tipps bleiben dort sichtbar.  
+Großes Fenster mit allem, was Ablago noch kann – links die Themen, in der Mitte die Tipps, rechts die Karte zum gewählten Tipp oder Rundgang. Öffnet sich über den Assistenten unter „Tipps“; Tipps, die man schon kennt, bleiben dort sichtbar.  
 Siehe auch: [Rundgang](#rundgang), [Tipp](#tipp).
 
 <a id="anlage"></a>**Anlage** · ✓ Alltagswort · alle  
@@ -176,6 +176,10 @@ Ein Trennblatt in einer Mappe, z. B. Allgemein (mit Feldern), Dokumente, Verknü
 
 <a id="rundgang"></a>**Rundgang** · ✓ Alltagswort · alle  
 Kurze Führung an der echten Oberfläche in wenigen Schritten, jeder Schritt hebt eine Stelle hervor. Ablagos eigene Rundgänge starten beim ersten Besuch einer Seite (Ablage, Mappe, Werkbank; Mein Konto nur mit einem stillen Hinweis); alle finden sie unter „Ablago entdecken“.  
+Siehe auch: [Tipp](#tipp), [Ablago entdecken](#ablago-entdecken).
+
+<a id="schlagwort"></a>**Schlagwort** · ✓ Alltagswort · alle  
+Kleines Wort an einem Tipp unter „Ablago entdecken“, das ihn einordnet – Neu, Geht am Handy, Im Handbuch, Mit Rundgang, Zum Verwalten oder der Name des Pakets. Ein Klick über der Liste zeigt nur die passenden Tipps.  
 Siehe auch: [Tipp](#tipp), [Ablago entdecken](#ablago-entdecken).
 
 <a id="standardwert"></a>**Standardwert** · ~ mit Erklärung · Verwaltung  
@@ -1034,6 +1038,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Register | Tab, Reiter | `Register` |
 | Rolle | Gruppe, Weitere Rollen | `rolle (Systemtyp), Benutzer.rollen` |
 | Rundgang | Tour, Onboarding, Tutorial | `Rundgang, rundgaenge.yaml` |
+| Schlagwort | Tag, Label, Hashtag | – |
 | Schnellsuche | – | `useWerkbankSuche` |
 | Schutzart | – | `schutzart (voll, passwort, ohne)` |
 | Selbsttest | – | `Selbsttest` |

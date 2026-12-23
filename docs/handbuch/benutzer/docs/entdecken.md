@@ -58,15 +58,19 @@ Den Tipp des Tages zeigt der [Assistent](assistent.md#tipps) unten rechts unter 
 
 ## Die Seite „Ablago entdecken“ { #seite }
 
-Du erreichst sie über den [Assistenten](assistent.md#tipps) unten rechts → **Tipps** → **Alle Tipps und Rundgänge ›**. Sie beginnt mit dem Satz „Was Ablago noch kann, kurz erklärt.“ und hat diese Abschnitte – jeweils nur mit dem, was du nutzen darfst. Rundgänge und Tipps zur Werkbank sieht nur, wer den Bereich verwalten darf, um den es geht:
-
-- **Neu seit deinem letzten Besuch** – nur, wenn nach einem Update etwas Neues dazugekommen ist.
-- **Rundgänge** – Ablagos eigene und die der installierten Pakete; mit **Rundgang starten** siehst du einen (noch einmal).
-- **Tipps** – alle Tipps nach Bereich (Suche, Post, Zu erledigen und Fristen, Mappen, Mein Konto), mit einem kleinen Suchfeld. Ein Klick auf einen Tipp zeigt die Stelle.
+Du erreichst sie über den [Assistenten](assistent.md#tipps) unten rechts → **Tipps** → **Alle Tipps und Rundgänge ›**. Sie öffnet sich als großes Fenster, wie *Mein Konto*: **✕** oben rechts oder ++esc++ bringt dich dorthin zurück, wo du warst. Aufgebaut ist sie wie ein Karteikasten – ein Tipp, eine Karte –, und sie zeigt nur, was du nutzen darfst. Rundgänge und Tipps zur Werkbank sieht nur, wer den Bereich verwalten darf, um den es geht.
 
 ![Ablago entdecken](bilder/entdecken.png)
 
-Ausgeblendete Tipps stehen hier weiter, mit dem Hinweis *ausgeblendet*; **Wieder zeigen** holt sie in den Assistenten zurück. Auch wenn du den Tipp des Tages abgeschaltet hast, findest du hier alles.
+- **Links** steht, wie viele Tipps du schon kennst, darunter **Heute für dich**, **Rundgänge** und die Themen: Suche, Post, Zu erledigen und Fristen, Mappen, Mein Konto. Die Zahl sagt, wie viele Tipps du dort noch nicht kennst; ein Haken heißt: alle bekannt.
+- **In der Mitte** stehen die Tipps. **Heute für dich** zeigt den Tipp des Tages, drei weitere und einen Rundgang, den du noch nicht kennst. Das Suchfeld findet Tipps aus allen Themen.
+- **Rechts** liegt die Karte. „Hier findest du es“ zeigt auf einer kleinen Skizze, wo die Stelle auf dem Bildschirm ist. **Zeig es mir** führt dich hin, **Im Handbuch lesen** öffnet die passende Seite, **Rundgang starten** den Rundgang. Mit den Links unter der Karte blätterst du weiter.
+
+**Verstanden** legt einen Tipp unter **Kenne ich schon** ab; er kommt nicht mehr als Tipp des Tages. **Wieder zeigen** holt ihn zurück. Auch wenn du den Tipp des Tages abgeschaltet hast, findest du hier alles.
+
+**Schlagworte** stehen klein am Tipp: *Neu* (seit deinem letzten Besuch dazugekommen), *Geht am Handy*, *Im Handbuch*, *Mit Rundgang*, *Zum Verwalten* oder der Name des Pakets, aus dem er kommt. Über der Liste klickst du ein Schlagwort an und siehst nur die passenden Tipps; ein zweiter Klick zeigt wieder alle.
+
+Am Handy gehst du Schritt für Schritt: oben die Karte des Tages, darunter die Themen als Kacheln, dann die Liste, dann die Karte. **Zurück** und **Weiter** unten blättern.
 
 ## Was Ablago sich merkt
 

@@ -913,7 +913,7 @@ begriffe:
     verwandt: [Design, Mein Konto]
   - begriff: Ablago entdecken
     bereich: grundbegriffe
-    beschreibung: Seite im Benutzermenü (bei der Hilfe) mit allem, was Ablago noch kann – Neues seit dem letzten Besuch, Rundgänge und alle Tipps nach Bereich. Ausgeblendete Tipps bleiben dort sichtbar.
+    beschreibung: Großes Fenster mit allem, was Ablago noch kann – links die Themen, in der Mitte die Tipps, rechts die Karte zum gewählten Tipp oder Rundgang. Öffnet sich über den Assistenten unter „Tipps“; Tipps, die man schon kennt, bleiben dort sichtbar.
     einsteiger: alltag
     begegnet: alle
     verwandt: [Rundgang, Tipp]
@@ -933,6 +933,13 @@ begriffe:
     nicht_verwenden: [Hinweis (für Tipps), Hilfe-Tipp]
     verwandt: [Rundgang, Ablago entdecken, Assistent]
     code: Tipp, tipps.yaml
+  - begriff: Schlagwort
+    bereich: grundbegriffe
+    beschreibung: Kleines Wort an einem Tipp unter „Ablago entdecken“, das ihn einordnet – Neu, Geht am Handy, Im Handbuch, Mit Rundgang, Zum Verwalten oder der Name des Pakets. Ein Klick über der Liste zeigt nur die passenden Tipps.
+    einsteiger: alltag
+    begegnet: alle
+    nicht_verwenden: [Tag, Label, Hashtag]
+    verwandt: [Tipp, Ablago entdecken]
   - begriff: Assistent
     bereich: grundbegriffe
     beschreibung: Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Von selbst öffnet er sich nur, um eine neue Funktion vorzustellen, höchstens einmal am Tag.

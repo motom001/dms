@@ -21,6 +21,9 @@
 #               „naechste“ – das Release trägt die Nummer ein
 #   issue       Nummer des Issues: verbindet den Tipp mit den Release-Notizen („Zeig es mir“ unter „Was ist neu“)
 #   wenn        nachsehen – der Tipp wartet, bis dort etwas für die Person liegt, und kommt dann als Nächstes (#2398)
+#   handy       true: geht am Handy, obwohl der Tipp auf keinen Anker zeigt (sonst sagt es der Anker)
+# Zu jedem Tipp gehört eine Überschrift (höchstens 40 Zeichen) für seine Karte unter „Ablago entdecken“ (#2405):
+# tipp.<schluessel>.titel in den Sprachdateien.
 # Die Reihenfolge hier ist die Reihenfolge des Tipps des Tages.
 
 # Zum Nachsehen (#1568, #2392): stellt sich vor, sobald Ablago zum ersten Mal etwas von sich aus erledigt hat.
@@ -198,6 +201,7 @@
 - schluessel: teilen_an_ablago
   bereich: post
   handbuch: benutzer/post/#teilen
+  handy: true
   fuer: lesen
   ab_version: 0.355.0
   issue: 2002

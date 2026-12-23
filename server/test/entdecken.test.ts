@@ -83,6 +83,8 @@ describe('Format und Inhalt (Build-Test, #831, #832)', () => {
       );
       assert.ok(x.tipps.length >= 15, `${spr}: rund 15 Tipps, sind ${x.tipps.length}`);
       for (const t of x.tipps) assert.ok(t.text.length <= TIPP_TEXT_MAX, `${spr} ${t.schluessel}: ${t.text.length} Zeichen`);
+      // Karten unter „Ablago entdecken“ (#2405): jede hat eine Überschrift, die am Handy in ein, zwei Zeilen passt.
+      for (const t of x.tipps) assert.ok(t.titel && t.titel.length <= 40, `${spr} ${t.schluessel}: Überschrift „${t.titel}“`);
       for (const s of x.rundgaenge.flatMap((r) => r.schritte)) assert.ok(s.text.length <= RUNDGANG_TEXT_MAX);
     }
   });
@@ -99,6 +101,13 @@ describe('Format und Inhalt (Build-Test, #831, #832)', () => {
       texte: (k) => (k.endsWith('.favoriten') ? undefined : texteIn('en')(k)),
     });
     assert.match(ohne.fehler.join('\n'), /Tipp „favoriten“: Text „text“ fehlt/);
+    const ohneTitel = pruefeTipps(yaml('tipps.yaml'), {
+      herkunft: 'ablago',
+      anker: ANKER,
+      rundgaenge: ['ablago'],
+      texte: (k) => (k.endsWith('.favoriten.titel') ? undefined : texteIn('en')(k)),
+    });
+    assert.match(ohneTitel.fehler.join('\n'), /Tipp „favoriten“: Überschrift „entdecken\.tipp\.favoriten\.titel“ fehlt/);
   });
 
   it('jeder dokumentierte Anker kommt in der Oberfläche vor (data-anker bzw. anker)', () => {
@@ -517,6 +526,16 @@ describe('Server: Stand je Person und Merker (#831, #832)', () => {
       false,
       'gesehen bleibt gesehen',
     );
+    // Karteikasten (#2405): gesehene Rundgänge, Überschrift und Schlagworte.
+    assert.deepEqual([sj.gesehen, (await e.stand(jonas)).gesehen], [[], ['ablago']]);
+    const wort = (k: string) => {
+      const x = sl.tipps.find((y) => y.schluessel === k)!;
+      return [!!x.titel, x.handy, x.verwalten, x.paket];
+    };
+    assert.deepEqual(wort('suche_in_dokumenten'), [true, true, false, undefined], 'am Handy sichtbar, weil sein Anker es ist');
+    assert.deepEqual(wort('teilen_an_ablago'), [true, true, false, undefined], 'ohne Anker sagt es der Tipp selbst');
+    assert.deepEqual(wort('favoriten'), [true, false, false, undefined]);
+    assert.equal(wort('sicherung')[2], true);
     await assert.rejects(e.rundgang(jonas, 'gibt_es_nicht', 'gesehen'));
     await assert.rejects(e.rundgang(jonas, 'ablago', 'irgendwas'));
   });

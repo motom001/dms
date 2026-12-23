@@ -36,3 +36,30 @@ export function ablageUnterKonto(adresse: string, mitStart: boolean): string {
   if (pfad === '/ablage') return mitStart ? '/ablage/start' : '/ablage/eingang';
   return adresse;
 }
+
+/**
+ * Weg zurück aus „Ablago entdecken“ (#2405): die Seite, von der man kam – auch aus der Werkbank oder „Mein Konto“, denn
+ * der Assistent führt von überall dorthin. Ohne Merker die letzte Seite der Ablage.
+ */
+const SCHLUESSEL_ENTDECKEN = 'dms.vor-entdecken';
+let vor: string | null = null;
+
+export function merkeVorEntdecken(adresse: string) {
+  vor = adresse;
+  try {
+    sessionStorage.setItem(SCHLUESSEL_ENTDECKEN, adresse);
+  } catch {
+    /* ohne Speicher: nur bis zum Neuladen */
+  }
+}
+
+export function vorEntdecken(): string {
+  if (!vor) {
+    try {
+      vor = sessionStorage.getItem(SCHLUESSEL_ENTDECKEN);
+    } catch {
+      /* ohne Speicher */
+    }
+  }
+  return vor && /^\/(ablage|werkbank|profil)(\/|\?|$)/.test(vor) ? vor : letzteAblage();
+}

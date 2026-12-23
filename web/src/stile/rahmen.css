@@ -64,6 +64,9 @@
   .kontofenster .drei[data-ebene="liste"] > .spalte:not(.liste),
   .kontofenster .drei[data-ebene="mappe"] > .spalte:not(.mappe) { display: none; }
   .kontofenster .spalte.sichten { border-bottom: 0; overflow-y: auto; }
+  /* Die eine Spalte füllt das Fenster und rollt selbst (#2405) – sonst liefe eine lange Liste unten hinaus. */
+  .kontofenster .drei.drei[data-ebene] { grid-template-rows: minmax(0, 1fr); }
+  .kontofenster .spalte.liste { border-right: 0; }
 }
 @media (max-width: 820px) {
   .kopf { gap: 12px; }

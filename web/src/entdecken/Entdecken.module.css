@@ -1,0 +1,109 @@
+/* Karteikasten „Ablago entdecken“ (#2405) im großen Fenster; Höhe und Schritte am Handy stehen bei `.kontofenster` in
+   stile/rahmen.css. Werte nur aus web/src/tokens.css. */
+.lade { margin: 0; padding: 24px; }
+.grund.grund { background: var(--senke); }
+
+/* ---------- Links: Fortschritt und Fächer ---------- */
+.fortschritt { padding: 0 10px; }
+.fortschritt p { margin: 0 0 8px; font-size: calc(13px * var(--skala, 1)); color: var(--leise); }
+.fortschritt progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--linie); appearance: none; }
+.fortschritt progress::-webkit-progress-bar { background: var(--linie); }
+.fortschritt progress::-webkit-progress-value { background: var(--gruen); border-radius: 3px; }
+.fortschritt progress::-moz-progress-bar { background: var(--gruen); border-radius: 3px; }
+.faecher :global(.nm) { white-space: normal; }
+.fertig { margin-left: auto; color: var(--gruen); }
+.ueber { margin: 12px 2px 0; font-size: calc(11.5px * var(--skala, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--leise); }
+.faecher .ueber { margin: 14px 10px 4px; }
+
+/* ---------- Mitte: Schlagworte und Einträge ---------- */
+.filter { display: flex; flex-wrap: wrap; gap: 6px; }
+[data-knopf="eigen"].filterknopf { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 3px 11px; border: 1px solid var(--linie-stark); border-radius: 22px; background: var(--flaeche); color: var(--tinte); font-size: calc(12.5px * var(--skala, 1)); font-weight: 600; white-space: nowrap; }
+[data-knopf="eigen"].filterknopf:hover { background: var(--knopf-hover); }
+[data-knopf="eigen"].filterknopf[aria-pressed="true"] { border-color: var(--akzent); background: var(--akzent-zart); color: var(--akzent); }
+.filterzahl { font-weight: 400; color: var(--leise); }
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.eintrag { display: flex; align-items: flex-start; gap: 12px; padding: 11px 12px; border: 1px solid var(--linie); border-radius: 8px; background: var(--flaeche); color: inherit; text-decoration: none; }
+.eintrag:hover { border-color: var(--linie-stark); background: var(--senke); }
+.eintrag.an { border-color: var(--akzent); background: var(--akzent-zart); box-shadow: inset 3px 0 0 var(--akzent); }
+.zeilen { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.titel { font-weight: 600; overflow-wrap: anywhere; }
+.kennt:not(.an) .titel { color: var(--leise); }
+.unter { font-size: calc(12.5px * var(--skala, 1)); line-height: 1.4; color: var(--leise); }
+.eintrag .unter { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.worte { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+
+.zeichen { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 7px; background: var(--akzent-zart); color: var(--akzent); font-size: 16px; }
+.an > .zeichen { background: var(--akzent); color: var(--akzent-tinte); }
+.zeichen.bekannt { background: var(--gruen-zart); color: var(--gruen); }
+.zeichen.gross { width: 46px; height: 46px; border-radius: 11px; font-size: 23px; }
+
+/* ---------- Die Karte: Reiter, Blatt und die Karten dahinter ---------- */
+.karte { max-width: 620px; padding-bottom: 14px; }
+.reiter { position: relative; display: inline-flex; align-items: center; gap: 8px; margin: 0 0 -1px 18px; padding: 8px 16px 9px; border: 1px solid var(--linie-stark); border-bottom: 0; border-radius: 9px 9px 0 0; background: var(--flaeche); color: var(--akzent); font-size: calc(13px * var(--skala, 1)); font-weight: 600; z-index: var(--ebene-innen); }
+.blatt { position: relative; padding: 20px 24px 22px; border: 1px solid var(--linie-stark); border-radius: 12px; background: var(--flaeche); box-shadow: 0 5px 0 -1px var(--flaeche), 0 5px 0 0 var(--linie-stark), 0 10px 0 -2px var(--flaeche), 0 10px 0 -1px var(--linie-stark), 0 16px 26px var(--schatten-zart); }
+.blatt h2 { margin: 4px 0 8px; font-size: calc(23px * var(--skala, 1)); line-height: 1.25; overflow-wrap: anywhere; }
+.kartenkopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; min-height: 28px; margin: 0; }
+.stempel { margin-left: auto; }
+.text { margin: 0; font-size: calc(15.5px * var(--skala, 1)); line-height: 1.55; }
+.blatt > .worte { margin-top: 16px; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.schritte { list-style: none; counter-reset: schritt; margin: 18px 0 0; padding: 14px 16px; border-radius: 10px; background: var(--senke); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px 18px; }
+.schritte li { counter-increment: schritt; display: flex; align-items: center; gap: 10px; font-size: calc(14px * var(--skala, 1)); }
+.schritte li::before { content: counter(schritt); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--akzent-zart); color: var(--akzent); font-size: 12px; font-weight: 700; }
+.blaettern { max-width: 620px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: calc(13.5px * var(--skala, 1)); }
+.blaettern a { display: inline-flex; align-items: center; gap: 4px; padding: 6px 0; color: var(--akzent); font-weight: 600; text-decoration: none; }
+.blaettern a:hover { text-decoration: underline; }
+.nach { margin-left: auto; text-align: right; }
+
+/* ---------- „Hier findest du es“: die Oberfläche als Skizze ---------- */
+.skizze { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin: 18px 0 0; padding: 14px; border-radius: 10px; background: var(--senke); }
+.skizze figcaption { flex: 1 1 180px; display: flex; gap: 8px; font-size: calc(13.5px * var(--skala, 1)); line-height: 1.5; color: var(--leise); }
+.skizze figcaption strong { color: var(--tinte); }
+.skizze figcaption svg { flex: none; margin-top: 3px; color: var(--akzent); }
+.schirm { position: relative; flex: none; width: 236px; height: 142px; display: flex; flex-direction: column; border: 1px solid var(--linie-stark); border-radius: 7px; background: var(--flaeche); overflow: hidden; }
+.schirm i { display: block; height: 7px; border-radius: 3px; background: var(--linie); }
+.schirmkopf { display: grid; grid-template-columns: 26px 1fr 20px 26px; align-items: center; gap: 8px; padding: 7px 9px; border-bottom: 1px solid var(--linie); }
+.schirmkopf i { height: 11px; }
+.schirmkopf i:nth-child(2) { margin: 0 12px; }
+.schirmrumpf { flex: 1; display: grid; grid-template-columns: 54px 72px 1fr; }
+.schirmrumpf > div { display: flex; flex-direction: column; gap: 7px; padding: 9px 8px; border-right: 1px solid var(--linie); }
+.schirmrumpf > div:last-child { border-right: 0; }
+.schirmliste i { height: 14px; }
+.schirmmappe i:first-child { align-self: flex-end; width: 16px; height: 11px; }
+.schirm .schirmassistent { position: absolute; right: 9px; bottom: 9px; width: 16px; height: 16px; border-radius: 50%; }
+.schirm .hier { background: var(--akzent); box-shadow: 0 0 0 3px var(--akzent-zart), 0 0 0 4.5px var(--akzent); }
+
+/* ---------- Am Handy: Kacheln, kurze Zeilen, Knöpfe unten am Rand ---------- */
+.themenkopf { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; margin-top: 8px; }
+.themenkopf h2 { margin: 0; font-size: calc(18px * var(--skala, 1)); }
+.themenkopf .fortschritt { display: contents; }
+.themenkopf progress { grid-column: 1 / -1; }
+.kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kachel { display: flex; flex-direction: column; gap: 3px; padding: 13px; border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); color: inherit; text-decoration: none; font-size: calc(14.5px * var(--skala, 1)); }
+.kachel strong { overflow-wrap: anywhere; hyphens: auto; }
+.kachel > .zeichen { margin-bottom: 7px; }
+.kachel.quer { flex-direction: row; align-items: center; gap: 12px; }
+.kachel.quer > .zeichen { margin: 0; }
+.weiter { flex: none; margin-left: auto; color: var(--leise); }
+.fachkopf { display: flex; align-items: center; gap: 14px; }
+.fachkopf h1 { margin: 0; font-size: calc(22px * var(--skala, 1)); }
+.fachkopf p { margin: 0; }
+.zeilenliste { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); overflow: hidden; }
+.zeilenliste li + li { border-top: 1px solid var(--linie); }
+.zeile { display: flex; align-items: center; gap: 12px; min-height: 60px; box-sizing: border-box; padding: 10px 13px; color: inherit; text-decoration: none; }
+.handykarte { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.fuss { margin-top: auto; }
+@media (max-width: 820px) {
+  .filter { flex-wrap: nowrap; overflow-x: auto; flex: none; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+  [data-knopf="eigen"].filterknopf { flex: none; min-height: 44px; padding: 0 14px; font-size: calc(13px * var(--skala, 1)); }
+  .blatt { padding: 16px 16px 18px; }
+  .blatt h2 { font-size: calc(21px * var(--skala, 1)); }
+  .handykarte .blatt { padding: 22px 20px 24px; }
+  .handykarte .blatt h2 { margin-top: 14px; font-size: calc(24px * var(--skala, 1)); }
+  .handykarte .text { font-size: calc(17px * var(--skala, 1)); }
+  .knoepfe > * { flex: 1; min-height: 44px; justify-content: center; }
+  .blaettern { margin-top: 6px; }
+  .blaettern > span { flex: 1; }
+  .blaettern > span:not(.vor, .nach) { flex: none; }
+  .blaettern a { min-height: 44px; box-sizing: border-box; }
+}

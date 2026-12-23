@@ -17,7 +17,10 @@
  * der Sprache der Person, Text in der Datei, Sprachdatei (Ablago) bzw. Grundsprache des Pakets. Fehlt alles, ist der
  * Eintrag fehlerhaft.
  */
+import { tippRecht, tippTitel, tippVorstellen, type Melde, type TippWenn } from './entdecken-eigene';
 import { vergleicheVersion } from './pakete';
+
+export type { TippWenn };
 
 /** Höchstens so viele Schritte hat ein Rundgang, so lang ist ein Text darin (Zeichen). */
 export const RUNDGANG_SCHRITTE_MAX = 8;
@@ -57,9 +60,6 @@ export type TippBereich = (typeof TIPP_BEREICHE)[number];
 /** Funktionen, die eingeschaltet sein müssen, damit ein Tipp passt. */
 export const FUNKTIONEN = ['fragen', 'laufwerk', 'mail'] as const;
 export type Funktion = (typeof FUNKTIONEN)[number];
-/** Worauf ein Tipp warten kann (`wenn`, #2398): nachsehen = unter „Zum Nachsehen“ liegt etwas für die Person. */
-const TIPP_WENN = ['nachsehen'] as const;
-export type TippWenn = (typeof TIPP_WENN)[number];
 /** `ab_version` bis zum Release (#2398): Die Nummer steht erst dann fest; version.mjs trägt sie ein. */
 const AB_NAECHSTE = 'naechste';
 /** Seiten, die ein Rundgang vor dem ersten Schritt öffnen kann (`oeffne: { seite }`). */
@@ -193,6 +193,10 @@ export interface Tipp {
   wenn?: TippWenn;
   /** Nur Ablagos eigene (#2398): Issue der Funktion – verbindet den Tipp mit den Release-Notizen („Was ist neu“). */
   issue?: number;
+  /** Nur Ablagos eigene (#2405): Überschrift der Karte unter „Ablago entdecken“, aus der Sprachdatei. */
+  titel?: string;
+  /** Geht am Handy, obwohl der Tipp auf keinen Anker zeigt (#2405, z. B. „Teilen“); sonst sagt es der Anker. */
+  handy?: boolean;
 }
 
 /** Ein Tipp, wie ihn die Person sieht (GET /api/entdecken). */
@@ -200,6 +204,8 @@ export interface TippAnzeige {
   schluessel: string;
   herkunft: Herkunft;
   bereich: TippBereich;
+  /** Überschrift der Karte (#2405); fehlt bei Tipps aus Paketen und eigenen. */
+  titel?: string;
   /** In der Sprache der Person. */
   text: string;
   /**
@@ -223,6 +229,10 @@ export interface TippAnzeige {
   ausgeblendet: boolean;
   /** Eignet sich für Clients (die Stelle gibt es dort auch); keine Werkbank- und Rundgang-Tipps. */
   clients: boolean;
+  /** Schlagworte (#2405): nur für Personen, die verwalten; geht auch am Handy; Name des Pakets, aus dem er kommt. */
+  verwalten: boolean;
+  handy: boolean;
+  paket?: string;
 }
 
 /** Antwort von GET /api/entdecken: alles, was die Person sehen darf. */
@@ -243,6 +253,8 @@ export interface EntdeckenStand {
    * Die Oberfläche startet sie auf ihrer Seite bzw. zeigt dort den stillen Hinweis (`leise`).
    */
   beimBesuch: Array<{ schluessel: string; seite: BesuchSeite; leise: boolean }>;
+  /** Rundgänge, die die Person schon gesehen hat (#2405). */
+  gesehen: string[];
 }
 
 /** Text aus der Sprachdatei (`entdecken.<schluessel>`); `undefined`, wenn es ihn nicht gibt. */
@@ -260,6 +272,7 @@ export const textSchluesselSchritt = (
   feld: 'titel' | 'text' | 'text-handy' | 'text-verwalten' | 'ort' | 'sonst-verwalten',
 ) => `entdecken.rundgang.${teil(r)}.${teil(s)}.${feld}`;
 export const textSchluesselTipp = (t: string) => `entdecken.tipp.${teil(t)}`;
+const textSchluesselTippTitel = (t: string) => `${textSchluesselTipp(t)}.titel`;
 
 /* ---------- Prüfen ---------- */
 
@@ -303,6 +316,7 @@ const FELDER_TIPP = new Set([
   'recht',
   'wenn',
   'issue',
+  'handy',
 ]);
 const VERSION = /^\d+\.\d+\.\d+$/;
 
@@ -323,8 +337,6 @@ export function ankerBekannt(anker: string, liste: readonly Anker[]): boolean {
  * Zeile (#941); `fehler[i]` gehört zu `orte[i]`.
  */
 export type Pfad = Array<string | number>;
-/** Meldet einen Fehler; `feld`: am Feld des Eintrags (sonst am Eintrag selbst). */
-type Melde = (text: string, feld?: string) => void;
 /** Sammelt Fehler mit ihrem Ort. */
 function fehlerliste() {
   const fehler: string[] = [];
@@ -692,6 +704,7 @@ function pruefeTipp(
     m(`${o2}: „ab_version“ muss eine Version wie 1.2.0 sein.`, 'ab_version');
   tippRecht(x.recht, fuer, o, o2, m);
   tippVorstellen(x, o, o2, m);
+  const titel = tippTitel(x, textSchluesselTippTitel(schluessel), o, o2, m);
   if (k.jetzt() > k.vorher()) return null;
   const frei = {
     ziel,
@@ -703,23 +716,10 @@ function pruefeTipp(
     recht: x.recht as string | undefined,
     wenn: x.wenn as TippWenn | undefined,
     issue: x.issue as number | undefined,
+    titel,
+    handy: x.handy === true || undefined,
   };
   return { schluessel, herkunft: o.herkunft, bereich, text: text!, fuer, ...ohneLeere(frei) };
-}
-
-/** `recht` (#2399): nur an Ablagos eigenen Tipps fürs Verwalten. */
-function tippRecht(recht: unknown, fuer: Fuer, o: TippPruefung, o2: string, m: Melde) {
-  if (recht === undefined) return;
-  if (o.herkunft !== 'ablago' || fuer !== 'verwalten' || typeof recht !== 'string')
-    m(`${o2}: „recht“ (Bereich der Werkbank) gibt es nur an Ablagos eigenen Tipps mit „fuer: verwalten“.`, 'recht');
-}
-
-/** `wenn` und `issue` (#2398): nur an Ablagos eigenen Tipps. */
-function tippVorstellen(x: Record<string, unknown>, o: TippPruefung, o2: string, m: Melde) {
-  if (x.wenn !== undefined && (o.herkunft !== 'ablago' || !TIPP_WENN.includes(x.wenn as TippWenn)))
-    m(`${o2}: „wenn“ gibt es nur an Ablagos eigenen Tipps, möglich: ${TIPP_WENN.join(', ')}.`, 'wenn');
-  if (x.issue !== undefined && (o.herkunft !== 'ablago' || !Number.isInteger(x.issue) || Number(x.issue) < 1))
-    m(`${o2}: „issue“ gibt es nur an Ablagos eigenen Tipps und ist eine Nummer.`, 'issue');
 }
 
 /** Wohin der Satz eines Tipps führt: genau eines von Anker (`ziel`), Rundgang oder Handbuchseite (#1524). */

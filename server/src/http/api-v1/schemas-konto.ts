@@ -161,6 +161,7 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
             schluessel: { type: 'string' },
             herkunft: { type: 'string' },
             bereich: { type: 'string', enum: ['suche', 'post', 'fristen', 'mappen', 'konto', 'verwalten'] },
+            titel: { type: 'string', description: 'Überschrift; fehlt bei Tipps aus Paketen und eigenen' },
             text: { type: 'string' },
             ziel: {
               type: 'object',
@@ -177,6 +178,9 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
             issue: { type: 'integer', description: 'Issue der Funktion, passend zu den Release-Notizen' },
             ausgeblendet: { type: 'boolean' },
             clients: { type: 'boolean' },
+            verwalten: { type: 'boolean', description: 'Nur für Personen, die Ablago verwalten' },
+            handy: { type: 'boolean', description: 'Geht auch am Handy' },
+            paket: { type: 'string', description: 'Name des Pakets, aus dem der Tipp kommt' },
           },
         },
       },
@@ -187,6 +191,7 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
       },
       tippsAn: { type: 'boolean' },
       starten: { type: 'string', nullable: true },
+      gesehen: { type: 'array', items: { type: 'string' }, description: 'Schlüssel der Rundgänge, die die Person schon gesehen hat' },
     },
   },
   TippHandlung: {

@@ -517,16 +517,14 @@ rauchtest('Rundgang beim ersten Anmelden und „Ablago entdecken“', { schriftF
   await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
   await s.getByRole('radio', { name: /^Tipps/ }).click();
   await s.getByRole('dialog', { name: 'Assistent' }).getByRole('link', { name: 'Alle Tipps und Rundgänge ›' }).click();
-  await s.getByRole('heading', { name: 'Ablago entdecken', level: 1 }).waitFor();
-  await s.getByRole('region', { name: 'Tipps' }).getByRole('link').first().waitFor();
-  const rundgaenge = s.getByRole('region', { name: 'Rundgänge' });
+  const kasten = s.getByRole('dialog', { name: 'Ablago entdecken' });
+  await kasten.getByRole('region', { name: 'Heute für dich' }).getByRole('link').first().waitFor();
+  await kasten.getByRole('link', { name: 'Rundgänge' }).click();
+  const rundgaenge = kasten.getByRole('region', { name: 'Rundgänge' });
   // Die Werkbank hat ihren Rundgang nur für Verwaltende (#1512).
   assert.equal(await rundgaenge.getByText('Die Werkbank im Überblick').count(), 0);
-  await rundgaenge
-    .getByRole('listitem')
-    .filter({ hasText: 'Deine Ablage im Überblick' })
-    .getByRole('button', { name: 'Rundgang starten' })
-    .click();
+  await rundgaenge.getByRole('link', { name: 'Deine Ablage im Überblick' }).click();
+  await kasten.getByRole('button', { name: 'Rundgang starten' }).click();
   await rundgang.getByText('Schritt 1 von 7').waitFor();
   await rundgang.getByRole('button', { name: 'Überspringen' }).click();
   await rundgang.waitFor({ state: 'detached' });
