@@ -42,6 +42,11 @@ export const regeln = (basis) => [
   },
   { name: 'Bestandslisten wachsen nicht', befehl: ['node', '.github/werkzeuge/ausnahmen-zaehlen.mjs', basis] },
   {
+    name: 'Anfang und Ende statt links und rechts',
+    befehl: ['node', '.github/werkzeuge/seiten-pruefen.mjs'],
+    hilfe: 'margin-inline-start statt margin-left (Entwicklerhandbuch → Stil und Abhängigkeiten).',
+  },
+  {
     name: 'Formatierung der geänderten Dateien',
     befehl: () => {
       const dateien = fuerPrettier(geaenderteDateien(basis));

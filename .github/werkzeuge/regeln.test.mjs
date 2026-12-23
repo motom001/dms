@@ -18,7 +18,13 @@ test('alle Regeln haben Namen; ohne Schnipsel (Dependabot) entfällt nur die Rel
   const alle = regeln('abc');
   assert.deepEqual(
     alle.map((r) => r.name),
-    ['Release-Schnipsel', 'Bestandslisten wachsen nicht', 'Formatierung der geänderten Dateien', 'Reihenfolge der Rauchtest-Bereiche'],
+    [
+      'Release-Schnipsel',
+      'Bestandslisten wachsen nicht',
+      'Anfang und Ende statt links und rechts',
+      'Formatierung der geänderten Dateien',
+      'Reihenfolge der Rauchtest-Bereiche',
+    ],
   );
   assert.deepEqual(alle[0].befehl(), ['node', '.github/werkzeuge/version.mjs', 'pruefen', 'abc']);
   process.env.OHNE_SCHNIPSEL = '1';

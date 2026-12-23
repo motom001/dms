@@ -17,6 +17,7 @@ Two tools check the code before it reaches `main` (#899): **OXLint** (since #184
 | `npm run lint:aufraeumen` | drop entries without a finding ([clean-up](#aufraeumen)) |
 | `npm run lint:farben` | [no fixed colours](#farben) outside `tokens.css` |
 | `npm run lint:klassen` | [every class once and with its owner](#klassen), no unused classes, `z-index` only as a layer |
+| `npm run lint:seiten` | [start and end instead of left and right](#anfang-ende) in new styles |
 | `npm run lint:tot` | [dead code](#toter-code): unused files, exports and dependencies (knip, a few seconds) |
 | `node .github/werkzeuge/fachordner-pruefen.mjs` | every subject folder with a `*.dienst.ts` has `index.ts` and `README.md` (#1072) |
 | `npm run abhaengigkeitsbild` | regenerate the [dependency graph](#abhaengigkeitsbild) |
@@ -127,6 +128,21 @@ Every class of the styles stands **at top level in exactly one file**, that of i
 `z-index` has **layers** in `tokens.css` (`--ebene-innen`, `--ebene-leiste`, `--ebene-kopf`, `--ebene-menue`, `--ebene-blatt`, `--ebene-panel` …); a part that must lie above its own layer writes `calc(var(--ebene-blatt) + 1)`.
 
 **Check:** `npm run lint:klassen` (`.github/werkzeuge/klassen-pruefen.mjs`) reports a class in more than one file, a class the interface never sets (no word in a string under `web/src`, for modules no `s.name`), and every `z-index` except a layer, `0`, `-1` and `auto`. CI runs it in the **stil** job.
+
+## Start and end instead of left and right { #anfang-ende }
+
+New styles name the **reading direction** instead of a fixed side (#2437). The interface can then be mirrored for Arabic or Hebrew without touching every rule; in German and English everything looks the same.
+
+| Instead of | better |
+| --- | --- |
+| `margin-left`, `padding-right` | `margin-inline-start`, `padding-inline-end` |
+| `border-left`, `border-right-color` | `border-inline-start`, `border-inline-end-color` |
+| `left: 0`, `right: 0` | `inset-inline-start: 0`, `inset-inline-end: 0` |
+| `border-top-left-radius`, `border-bottom-right-radius` | `border-start-start-radius`, `border-end-end-radius` |
+| `text-align: left`, `float: right` | `text-align: start`, `float: inline-end` |
+| `padding: 0 8px 0 4px` | `padding-block: 0; padding-inline: 4px 8px` |
+
+**Check:** `npm run lint:seiten` (`.github/werkzeuge/seiten-pruefen.mjs`, also part of `npm run pruefen` and the **stil** job) counts such declarations per file under `web/src`. Today's numbers are in `seiten-bestand.json`; one more in a file is an error, and the total must not grow. After a move, or when there are fewer, `npm run lint:seiten -- --umtragen` rewrites the list. Whatever really belongs to one side, such as a mark on a document page, gets a reason on the same line: `/* seite-fest: mark on the document page */`.
 
 ## Dead code (knip) { #toter-code }
 

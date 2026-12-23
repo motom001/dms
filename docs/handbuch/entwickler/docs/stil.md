@@ -17,6 +17,7 @@ Zwei Werkzeuge prüfen den Code, bevor er nach `main` kommt (#899): **OXLint** (
 | `npm run lint:aufraeumen` | Einträge ohne Fund streichen ([Aufräumen](#aufraeumen)) |
 | `npm run lint:farben` | [keine festen Farben](#farben) außerhalb von `tokens.css` |
 | `npm run lint:klassen` | [jede Klasse einmal und beim Besitzer](#klassen), keine ungenutzten Klassen, `z-index` nur als Stufe |
+| `npm run lint:seiten` | [Anfang und Ende statt links und rechts](#anfang-ende) in neuer Gestaltung |
 | `npm run lint:tot` | [toter Code](#toter-code): ungenutzte Dateien, Exporte und Abhängigkeiten (knip, wenige Sekunden) |
 | `node .github/werkzeuge/fachordner-pruefen.mjs` | jeder Fachordner mit `*.dienst.ts` hat `index.ts` und `README.md` (#1072) |
 | `npm run abhaengigkeitsbild` | [Abhängigkeitsbild](#abhaengigkeitsbild) neu erzeugen |
@@ -127,6 +128,21 @@ Jede Klasse der Gestaltung steht **auf oberster Ebene in genau einer Datei**, de
 `z-index` hat **Stufen** in `tokens.css` (`--ebene-innen`, `--ebene-leiste`, `--ebene-kopf`, `--ebene-menue`, `--ebene-blatt`, `--ebene-panel` …); ein Teil, das über seiner eigenen Stufe liegen muss, schreibt `calc(var(--ebene-blatt) + 1)`.
 
 **Prüfung:** `npm run lint:klassen` (`.github/werkzeuge/klassen-pruefen.mjs`) meldet eine Klasse in mehr als einer Datei, eine Klasse, die die Oberfläche nirgends setzt (kein Wort in einer Zeichenkette unter `web/src`, bei Modulen kein `s.name`), und jeden `z-index` außer einer Stufe, `0`, `-1` und `auto`. Die CI führt sie im Job **stil** aus.
+
+## Anfang und Ende statt links und rechts { #anfang-ende }
+
+Neue Gestaltung nennt die **Leserichtung** statt einer festen Seite (#2437). Für Arabisch oder Hebräisch lässt sich die Oberfläche dann spiegeln, ohne jede Regel anzufassen; bei Deutsch und Englisch sieht alles gleich aus.
+
+| Statt | besser |
+| --- | --- |
+| `margin-left`, `padding-right` | `margin-inline-start`, `padding-inline-end` |
+| `border-left`, `border-right-color` | `border-inline-start`, `border-inline-end-color` |
+| `left: 0`, `right: 0` | `inset-inline-start: 0`, `inset-inline-end: 0` |
+| `border-top-left-radius`, `border-bottom-right-radius` | `border-start-start-radius`, `border-end-end-radius` |
+| `text-align: left`, `float: right` | `text-align: start`, `float: inline-end` |
+| `padding: 0 8px 0 4px` | `padding-block: 0; padding-inline: 4px 8px` |
+
+**Prüfung:** `npm run lint:seiten` (`.github/werkzeuge/seiten-pruefen.mjs`, auch in `npm run pruefen` und im Job **stil**) zählt solche Angaben je Datei unter `web/src`. Die Zahlen von heute stehen in `seiten-bestand.json`; kommt in einer Datei eine dazu, ist das ein Fehler, und die Summe darf nicht steigen. Nach einem Umzug oder wenn es weniger geworden sind, schreibt `npm run lint:seiten -- --umtragen` die Liste neu. Was wirklich an einer Seite hängt, etwa eine Marke auf einer Dokumentseite, bekommt in derselben Zeile einen Grund: `/* seite-fest: Marke auf der Dokumentseite */`.
 
 ## Toter Code (knip) { #toter-code }
 
