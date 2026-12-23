@@ -222,6 +222,31 @@ export function mitkommtAusKatalog(v: {
   };
 }
 
+/**
+ * Was auf der Paketseite unter „Was mitkommt“ steht (#2390): was die installierte Version mitbrachte, sonst was der Katalog
+ * verrät. Mappentypen und Ansichten, die zum installierten Paket gehören, dort aber fehlen (ältere Installationen,
+ * hochgeladen ohne Katalog), kommen mit ihrem Namen aus der Ablage dazu. null: weder installiert noch im Katalog.
+ */
+export function mitkommtVon(
+  inst: { mitkommt?: Mitkommt; typen: Record<string, string>; sichten: Record<string, string>; code?: boolean; sprache?: unknown } | null,
+  v: Parameters<typeof mitkommtAusKatalog>[0] | null | undefined,
+  name: { typ(id: string): string | undefined; sicht(id: string): string | undefined },
+): Mitkommt | null {
+  if (!inst) return v ? mitkommtAusKatalog(v) : null;
+  const m =
+    inst.mitkommt ??
+    mitkommtAusKatalog(v ?? { inhalt: { mappentypen: [], sichten: [], beispiele: 0 }, code: !!inst.code, sprache: inst.sprache });
+  const dazu = (da: MitkommtEintrag[], alle: Record<string, string>, wie: (id: string) => string | undefined) =>
+    Object.entries(alle)
+      .filter(([k]) => !da.some((e) => e.schluessel === k))
+      .map(([schluessel, id]) => ({ schluessel, name: wie(id) ?? schluessel }));
+  return {
+    ...m,
+    mappentypen: [...m.mappentypen, ...dazu(m.mappentypen, inst.typen, name.typ).map((e) => ({ ...e, felder: 0 }))],
+    sichten: [...m.sichten, ...dazu(m.sichten, inst.sichten, name.sicht)],
+  };
+}
+
 /* ---------- Kurzanleitung ---------- */
 
 /** Höchstens so viele Schritte und Zeichen je Schritt (Katalog: 3–5 kurze Schritte). */

@@ -10,7 +10,7 @@ So you can see why a view suddenly looks different, compare two states and bring
 
 ## Where to find them { #wo }
 
-At the bottom of the editor of each of these entries there is the **Versions** section – in the [jump bar](mappentypen.md#aufbau-des-editors) like all other sections, collapsed with a short summary (“5 versions · last 12/11/26, 10:14, Markus”). A new entry only has it once it has been created. For the settings of a package it sits below the status.
+At the bottom of the editor of each of these entries there is the **Versions** section – in the [jump bar](mappentypen.md#aufbau-des-editors) like all other sections, collapsed with a short summary (“5 versions · last 12/11/26, 10:14, Markus”). A new entry only has it once it has been created. For the settings of a package it has its own tab on the [package page](pakete.md#paketseite).
 
 One line per version, like the history of a folder: date and time, who, the first changes; the newest is marked **Current**. Expanded, it shows all changes and the buttons **Select for comparison** and **Restore this version**.
 

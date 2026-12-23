@@ -13,6 +13,7 @@ import {
   liesErgaenzt,
   liesKatalogDarf,
   liesKatalogSprache,
+  type KatalogPlaketten,
   liesKatalogPlaketten,
   liesErsetzt,
   type Herkunft,
@@ -156,6 +157,26 @@ export function passt(version: string, bereich: string): boolean {
 /** Eine DMS-Version ohne Zahl (z. B. „Entwicklung“) gilt als passend. */
 export const dmsPasst = (dms: string, bereich: string) =>
   !/^\d+\.\d+\.\d+/.test(dms.replace(/^v/, '')) || passt(dms.replace(/^v/, ''), bereich);
+
+/** Version ohne den Zusatz des Baus („0.356.0+525fb4c“ → „0.356.0“). */
+const ohneBau = (version: string) => version.replace(/\+.*$/, '');
+
+/**
+ * „Passt zu Ablago …“ (#2390) meint das laufende Ablago (`dms`, nötige Version `bereich`). Der Katalog kennt nur die neueste
+ * Version bei seiner letzten Prüfung – sein Urteil steht da, wenn eine neuere Version das Paket nicht mehr trägt oder
+ * wenn die eigene Version unbekannt ist.
+ */
+export function passtPlakette(
+  p: KatalogPlaketten,
+  dms: string | undefined,
+  bereich: string | undefined,
+): { passt: boolean; version: string } | null {
+  const eigene = dms && /^v?\d+\.\d+\.\d+/.test(dms) && bereich ? ohneBau(dms) : null;
+  if (eigene && !dmsPasst(eigene, bereich!)) return { passt: false, version: eigene };
+  if (p.passt === false && p.ablago && (!eigene || vergleicheVersion(p.ablago, eigene) > 0)) return { passt: false, version: p.ablago };
+  if (eigene) return { passt: true, version: eigene };
+  return p.ablago && p.passt !== undefined ? { passt: p.passt, version: p.ablago } : null;
+}
 
 /** Neueste Version eines Katalogpakets, die zu einem Bereich passt. */
 export function neuestePassende(p: KatalogPaket, bereich?: string): KatalogVersion | undefined {

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Etikett, Feld, Fenster, HakenFeld, Knopf } from '../../bausteine';
-import { Angehalten } from './angehalten';
+import { Angehalten, AnhaltenKnopf } from './angehalten';
 import { FehlerGehaeuft } from './fehler-gehaeuft';
 import { Beschaedigt } from './beschaedigt';
 import {
@@ -17,12 +17,13 @@ import { sprachname } from '../../../../shared/src/beschriftung';
 import { paketeApi } from '../../api/pakete';
 import { useDaten } from '../../daten';
 import { Hilfe } from '../../Hilfe';
-import { geheZu, Link } from '../../ort';
+import { geheZu } from '../../ort';
 import { t as tx, t, tn } from '../../sprache';
 import { archivNeuText } from '../paket-vorschau/teile';
 import { Symbol } from '../../Symbol';
 import { VektorStandBlock } from '../../ablage/Aehnlich';
 import { KlassifizierenBlock } from '../ErkennungPaket';
+import { Kopf } from '../Kopf';
 import { KiTypenZeile } from '../KiTypen';
 import { PaketAblauf } from '../PaketAblauf';
 import { PaketDruckvorlagen } from '../PaketDruckvorlagen';
@@ -36,34 +37,31 @@ import { Herausgeber, MeldungBox, SprachHerkunft, VorschauBlock } from '../Paket
 import { usePaketDetail, type DetailZustand } from './detail-zustand';
 import { datum } from './pfade';
 import { PlakettenZeile } from './plaketten';
-import { MitFlaeche, PaketReiterBlock } from './reiter';
+import { PaketFlaeche, PaketReiter, PaketReiterInhalt } from './reiter';
 import { BietetAn, bietetAn } from '../mitgeliefert/wer-macht';
 import type { MitgeliefertZustand } from '../mitgeliefert/zustand';
 import { ErgaenzungenBlock, fertigText, LizenzAngabe, PaketMitkommt } from './teile';
 
 /**
- * Seite eines Pakets (#188; #1279 aus Pakete.tsx gezogen): Kopf, Reiter (#996), Übersicht mit Angaben, Zusätzen der
- * Pakete mit Code, „Gehört dazu“, Knöpfen, Entfernen, „Was mitkommt“, Ablauf zum Installieren und Update-Vorschau.
+ * Seite eines Pakets (#188; #1279 aus Pakete.tsx gezogen): Kopf, Register (#996), Übersicht in Karten, Ablauf zum
+ * Installieren und Update-Vorschau. Bei allen Paketen gleich aufgebaut (#2390) – auch bei denen, die Ablago mitliefert
+ * (`mitgeliefert/seite.tsx`).
  */
 
-/** Installiert und aktualisiert – wann und von wem. */
+/** Installierte Version, wann und von wem zuerst installiert und zuletzt aktualisiert – je eine Zeile (#2390). */
 function Installation({ x }: { x: DetailZustand }) {
   const { inst } = x;
+  if (!inst) return null;
   return (
     <>
-      {inst && (
-        <>
-          <dt>{t('werkbank.pakete.installiert')}</dt>
-          <dd>
-            {t('werkbank.pakete.version-4', {
-              version: inst.version,
-              datum: datum(inst.installiert),
-              wert: inst.installiertVon ? t('werkbank.pakete.von-2', { installiertVon: inst.installiertVon }) : '',
-            })}
-          </dd>
-        </>
-      )}
-      {inst?.aktualisiert && (
+      <dt>{t('werkbank.pakete.version-6')}</dt>
+      <dd>{inst.version}</dd>
+      <dt>{inst.aktualisiert ? t('werkbank.pakete.zuerst-installiert') : t('werkbank.pakete.installiert')}</dt>
+      <dd>
+        {datum(inst.installiert)}
+        {inst.installiertVon ? t('werkbank.pakete.von-2', { installiertVon: inst.installiertVon }) : ''}
+      </dd>
+      {inst.aktualisiert && (
         <>
           <dt>{t('werkbank.pakete.aktualisiert')}</dt>
           <dd>
@@ -77,8 +75,8 @@ function Installation({ x }: { x: DetailZustand }) {
 }
 
 /** Herkunft und Stand im Katalog. */
-function Herkunft({ x }: { x: DetailZustand }) {
-  const { inst, aus, kp, neuer } = x;
+function Herkunft({ x, dms }: { x: DetailZustand; dms: string | undefined }) {
+  const { inst, aus, kp, neuer, v } = x;
   return (
     <>
       <dt>{t('werkbank.pakete.herkunft')}</dt>
@@ -103,8 +101,8 @@ function Herkunft({ x }: { x: DetailZustand }) {
           </dd>
         </>
       )}
-      {/* Plaketten aus der Katalog-CI (dms-registry #24): gepflegt, passt zur neuesten Ablago-Version, Tests. */}
-      <PlakettenZeile p={kp?.plaketten} />
+      {/* Plaketten aus der Katalog-CI (dms-registry #24): gepflegt, passt zu diesem Ablago, Tests. */}
+      <PlakettenZeile p={kp?.plaketten} dms={dms} bereich={inst ? inst.dms : v?.dms} />
     </>
   );
 }
@@ -137,42 +135,48 @@ function Lizenz({ x }: { x: DetailZustand }) {
   );
 }
 
+/** Sprachpaket (#731): Sprache und wie übersetzt – aus dem Katalog bzw. vom installierten Paket. */
+function Sprache({ x }: { x: DetailZustand }) {
+  const { inst, v } = x;
+  if (!inst?.sprache && !v?.sprache) return null;
+  return (
+    <>
+      <dt>{t('werkbank.pakete.sprache')}</dt>
+      <dd>
+        {inst?.sprache
+          ? t('werkbank.pakete.sprache.info', {
+              sprache: sprachname(inst.sprache.kennung),
+              prozent: inst.spracheAbdeckung ?? '–',
+              ablago: inst.sprache.ablago,
+            })
+          : sprachname(v!.sprache!.kennung)}
+        <SprachHerkunft maschinell={(inst?.sprache ?? v!.sprache!).maschinell} geprueftVon={(inst?.sprache ?? v!.sprache!).geprueftVon} />
+      </dd>
+    </>
+  );
+}
+
 /** Nötige Ablago-Version, Sprachpaket (#731) und Abhängigkeiten der gewählten Version. */
 function VersionUndSprache({ z, x }: { z: PaketeZustand; x: DetailZustand }) {
   const { inst, v } = x;
+  // Installiert zählt, was diese Version braucht – nicht die neueste im Katalog (#2390).
+  const dms = inst?.dms ?? v?.dms;
+  const abhaengigkeiten = inst?.abhaengigkeiten ?? v?.abhaengigkeiten;
   return (
     <>
-      {v && (
+      {dms && (
         <>
           <dt>{t('werkbank.pakete.noetige-ablago-version')}</dt>
-          <dd>{tn('werkbank.pakete.dieser-installation-2', { dms: v.dms, dms2: z.stand?.dms })}</dd>
+          <dd>{tn('werkbank.pakete.dieser-installation-2', { dms, dms2: z.stand?.dms })}</dd>
         </>
       )}
-      {/* Sprachpaket (#731): Sprache und wie übersetzt – aus dem Katalog bzw. vom installierten Paket. */}
-      {(inst?.sprache || v?.sprache) && (
-        <>
-          <dt>{t('werkbank.pakete.sprache')}</dt>
-          <dd>
-            {inst?.sprache
-              ? t('werkbank.pakete.sprache.info', {
-                  sprache: sprachname(inst.sprache.kennung),
-                  prozent: inst.spracheAbdeckung ?? '–',
-                  ablago: inst.sprache.ablago,
-                })
-              : sprachname(v!.sprache!.kennung)}
-            <SprachHerkunft
-              maschinell={(inst?.sprache ?? v!.sprache!).maschinell}
-              geprueftVon={(inst?.sprache ?? v!.sprache!).geprueftVon}
-            />
-          </dd>
-        </>
-      )}
-      {v && (
+      <Sprache x={x} />
+      {abhaengigkeiten && (
         <>
           <dt>{t('werkbank.pakete.abhaengigkeiten')}</dt>
           <dd>
-            {Object.keys(v.abhaengigkeiten).length
-              ? Object.entries(v.abhaengigkeiten)
+            {Object.keys(abhaengigkeiten).length
+              ? Object.entries(abhaengigkeiten)
                   .map(([k, b]) => `${k} ${b}`)
                   .join(', ')
               : t('werkbank.pakete.keine')}
@@ -226,17 +230,32 @@ function Mehr({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: string }) 
   );
 }
 
-/** Was Pakete mit Code zeigen: Läufer, Anzeigen (code.anzeigen bzw. Statusbereich), dann die Zusätze des Codes. */
+/** Eine Karte der Übersicht; bleibt weg, solange nichts darin steht (der Inhalt lädt oder hat nichts zu zeigen). */
+const Karte = ({ children }: { children: ReactNode }) => <section className="blatt paketkarte">{children}</section>;
+
+/** Was Pakete mit Code zeigen: Druckvorlagen, Läufer, Anzeigen (code.anzeigen bzw. Statusbereich), dann die Zusätze des Codes. */
 function Zusaetze({ x }: { x: DetailZustand }) {
   const { inst, r } = x;
   if (!inst) return null;
   const l = inst.laeufer;
   return (
     <>
-      {!!l?.reiter?.druckvorlagen && <PaketDruckvorlagen paket={inst.id} vorlagen={l.reiter.druckvorlagen} />}
-      {l && <LaeuferUebersicht inst={inst} zumVerlauf={() => r.zu('verlauf')} />}
+      {!!l?.reiter?.druckvorlagen && (
+        <Karte>
+          <PaketDruckvorlagen paket={inst.id} vorlagen={l.reiter.druckvorlagen} />
+        </Karte>
+      )}
+      {l && (
+        <Karte>
+          <LaeuferUebersicht inst={inst} />
+        </Karte>
+      )}
       {/* Nur, wenn das Paket etwas meldet (code.anzeigen) oder einen Statusbereich hat (Einstellungen im Manifest). */}
-      {(!!l?.reiter?.anzeigen?.length || !!inst.einstellungen) && <PaketAnzeigen paket={inst.id} />}
+      {(!!l?.reiter?.anzeigen?.length || !!inst.einstellungen) && (
+        <Karte>
+          <PaketAnzeigen paket={inst.id} />
+        </Karte>
+      )}
       {l && <CodeZusaetze id={inst.id} l={l} r={r} />}
     </>
   );
@@ -246,59 +265,28 @@ function Zusaetze({ x }: { x: DetailZustand }) {
 function CodeZusaetze({ id, l, r }: { id: string; l: NonNullable<InstalliertesPaket['laeufer']>; r: DetailZustand['r'] }) {
   return (
     <>
-      {hatSchnittstelle(l, 'dms:vektoren') && <VektorStandBlock paket={id} />}
-      {hatSchnittstelle(l, 'dms:klassifizieren') && <KlassifizierenBlock netz={hatNetz(l)} />}
+      {hatSchnittstelle(l, 'dms:vektoren') && (
+        <Karte>
+          <VektorStandBlock paket={id} />
+        </Karte>
+      )}
+      {hatSchnittstelle(l, 'dms:klassifizieren') && (
+        <Karte>
+          <KlassifizierenBlock netz={hatNetz(l)} />
+        </Karte>
+      )}
       {/* KI-Dienste (#796, #996): nur, aus wie vielen Mappentypen das Paket Inhalte bekommt – zulassen in den Einstellungen. */}
       {istKiPaket(l) && (
-        <>
+        <Karte>
           <h2 className="h3">{t('pakete.ki.titel')}</h2>
           <KiTypenZeile paket={id} aendern={() => r.zu('einstellungen', 'pakete.ki-typen')} />
-        </>
+        </Karte>
       )}
       {/* Einrichtung und Nachweise (#1054): hier nur, was freigegeben ist – anhaken in den Einstellungen. */}
-      {fragtPaketdatenAn(l) && <PaketDatenZeile paket={id} aendern={() => r.zu('einstellungen', 'pakete.paketdaten')} />}
-    </>
-  );
-}
-
-/** Mappentypen und Ansichten des Pakets – gelöschte leise. */
-function GehoertDazu({ x }: { x: DetailZustand }) {
-  const { inst } = x;
-  const d = useDaten();
-  return (
-    <>
-      {inst && (Object.keys(inst.typen).length > 0 || Object.keys(inst.sichten).length > 0) && (
-        <>
-          <h2 className="h3">{t('werkbank.pakete.gehoert-dazu')}</h2>
-          <ul className="klein">
-            {Object.values(inst.typen).map((text) => (
-              <li key={text}>
-                {tn('werkbank.pakete.mappentyp', {
-                  wert: d.typ(text) ? (
-                    <Link to={`/werkbank/typen/${text}`} className="verweis">
-                      {d.typ(text)!.name}
-                    </Link>
-                  ) : (
-                    <span className="leise">{t('werkbank.pakete.geloescht')}</span>
-                  ),
-                })}
-              </li>
-            ))}
-            {Object.values(inst.sichten).map((s) => (
-              <li key={s}>
-                {tn('werkbank.pakete.ansicht', {
-                  wert: d.sicht(s) ? (
-                    <Link to={`/ablage/${s}`} className="verweis">
-                      {d.sicht(s)!.name}
-                    </Link>
-                  ) : (
-                    <span className="leise">{t('werkbank.pakete.geloescht')}</span>
-                  ),
-                })}
-              </li>
-            ))}
-          </ul>
-        </>
+      {fragtPaketdatenAn(l) && (
+        <Karte>
+          <PaketDatenZeile paket={id} aendern={() => r.zu('einstellungen', 'pakete.paketdaten')} />
+        </Karte>
       )}
     </>
   );
@@ -346,9 +334,10 @@ function VersionText({ x }: { x: DetailZustand }) {
   );
 }
 
-/** Version (als Text), Installieren, Aktualisieren, Beispiele entfernen (#878), Entfernen (mit Einstellungen erst die Wahl, #197). */
+/** Version (als Text) mit Installieren bzw. Aktualisieren – unter den Angaben. */
 function Knoepfe({ x }: { x: DetailZustand }) {
   const { inst, kp, laeuft, ablauf, katalog, neuer } = x;
+  if (inst && !neuer) return null;
   return (
     <>
       {kp && !inst && !ablauf && <VersionText x={x} />}
@@ -363,52 +352,72 @@ function Knoepfe({ x }: { x: DetailZustand }) {
             {t('werkbank.pakete.auf-aktualisieren', { neuer })}
           </Knopf>
         )}
-        {inst && <Entfernen x={x} inst={inst} />}
       </div>
     </>
   );
 }
 
-/** Beispiele entfernen (#878) und Entfernen – mit Einstellungen erst die Wahl (#197); Hinweis bei hochgeladenen. */
-function Entfernen({ x, inst }: { x: DetailZustand; inst: InstalliertesPaket }) {
+/**
+ * „Paket verwalten“ (#2390), immer die letzte Karte: Anhalten (#1563), Beispiele entfernen (#878) und Entfernen – mit
+ * Einstellungen erst die Wahl (#197). Neben jedem Knopf steht, was er bewirkt.
+ */
+function Verwalten({ x, inst }: { x: DetailZustand; inst: InstalliertesPaket }) {
   const { laeuft, entfernenOffen } = x;
+  const zeile = (knopf: ReactNode, satz: string) => (
+    <li>
+      {knopf}
+      <span className="leise klein">{satz}</span>
+    </li>
+  );
   return (
-    <>
-      {(inst.beispielMappen?.length ?? 0) > 0 && (
-        <Knopf
-          art="gefahr"
-          symbol="geloescht"
-          gesperrt={laeuft}
-          onClick={x.beispieleEntfernen}
-          rueckfrage={{
-            titel: t('werkbank.pakete.beispiele-entfernen.frage', { name: inst.name }),
-            text: t('werkbank.pakete.beispiele-entfernen.text'),
-            ja: t('werkbank.pakete.beispiele-entfernen'),
-          }}>
-          {t('werkbank.pakete.beispiele-entfernen')}
-        </Knopf>
-      )}
-      {/* Mit Einstellungen öffnet „Entfernen“ erst die Wahl „Einstellungen behalten“ (#197); entfernt wird dort nach Rückfrage. */}
-      {inst.einstellungen ? (
-        <Knopf symbol="geloescht" gesperrt={laeuft} aria-expanded={entfernenOffen} onClick={x.entfernen}>
-          {t('werkbank.pakete.entfernen')}
-        </Knopf>
-      ) : (
-        <Knopf
-          art="gefahr"
-          symbol="geloescht"
-          gesperrt={laeuft}
-          onClick={x.entfernen}
-          rueckfrage={{
-            titel: t('werkbank.pakete.entfernen-2', { name: inst.name }),
-            text: t('werkbank.pakete.seine-mappentypen-und-ansichten'),
-            ja: t('werkbank.pakete.entfernen'),
-          }}>
-          {t('werkbank.pakete.entfernen')}
-        </Knopf>
-      )}
-      {inst.herkunft.art === 'hochgeladen' && <span className="leise klein">{t('werkbank.pakete.ein-hochgeladenes-paket')}</span>}
-    </>
+    <section className="blatt" aria-labelledby="paket-verwalten-titel" data-anker="pakete.verwalten">
+      <h2 className="h3" id="paket-verwalten-titel">
+        {t('werkbank.pakete.verwalten.titel')}
+      </h2>
+      <ul className="paket-verwalten">
+        {inst.code && !inst.angehalten && zeile(<AnhaltenKnopf x={x} inst={inst} />, t('werkbank.darf.anhalten.erklaerung'))}
+        {(inst.beispielMappen?.length ?? 0) > 0 &&
+          zeile(
+            <Knopf
+              art="gefahr"
+              symbol="geloescht"
+              gesperrt={laeuft}
+              onClick={x.beispieleEntfernen}
+              rueckfrage={{
+                titel: t('werkbank.pakete.beispiele-entfernen.frage', { name: inst.name }),
+                text: t('werkbank.pakete.beispiele-entfernen.text'),
+                ja: t('werkbank.pakete.beispiele-entfernen'),
+              }}>
+              {t('werkbank.pakete.beispiele-entfernen')}
+            </Knopf>,
+            t('werkbank.pakete.verwalten.beispiele'),
+          )}
+        {zeile(
+          // Mit Einstellungen öffnet „Entfernen“ erst die Wahl „Einstellungen behalten“ (#197); entfernt wird dort nach Rückfrage.
+          inst.einstellungen ? (
+            <Knopf symbol="geloescht" gesperrt={laeuft} aria-expanded={entfernenOffen} onClick={x.entfernen}>
+              {t('werkbank.pakete.entfernen')}
+            </Knopf>
+          ) : (
+            <Knopf
+              art="gefahr"
+              symbol="geloescht"
+              gesperrt={laeuft}
+              onClick={x.entfernen}
+              rueckfrage={{
+                titel: t('werkbank.pakete.entfernen-2', { name: inst.name }),
+                text: t('werkbank.pakete.seine-mappentypen-und-ansichten'),
+                ja: t('werkbank.pakete.entfernen'),
+              }}>
+              {t('werkbank.pakete.entfernen')}
+            </Knopf>
+          ),
+          t('werkbank.pakete.verwalten.entfernen'),
+        )}
+      </ul>
+      {inst.herkunft.art === 'hochgeladen' && <p className="leise klein">{t('werkbank.pakete.ein-hochgeladenes-paket')}</p>}
+      <EntfernenWahl x={x} />
+    </section>
   );
 }
 
@@ -538,22 +547,57 @@ function Update({ x: zustand, id, quelle }: { x: DetailZustand; id: string; quel
 function PaketKopf({ x }: { x: DetailZustand }) {
   const { inst, kp, offiziell } = x;
   return (
-    <div className="mappenkopf">
-      <p className="ueber">
-        {t('werkbank.pakete.paket')}
-        {!offiziell && (
-          <>
-            {' '}
-            · <Etikett art="warn">{t('werkbank.pakete.nicht-vom-ablago-projekt')}</Etikett>
-          </>
-        )}
-      </p>
-      <h1>
-        {inst?.name ?? kp!.name}
-        <Herausgeber wer={inst?.herausgeber ?? kp?.herausgeber} geprueft={inst ? inst.herausgeberGeprueft : offiziell} />
-      </h1>
+    <Kopf
+      ueber={
+        <>
+          {t('werkbank.pakete.paket')}
+          {!offiziell && (
+            <>
+              {' '}
+              · <Etikett art="warn">{t('werkbank.pakete.nicht-vom-ablago-projekt')}</Etikett>
+            </>
+          )}
+        </>
+      }
+      titel={
+        <>
+          {inst?.name ?? kp!.name}
+          <Herausgeber wer={inst?.herausgeber ?? kp?.herausgeber} geprueft={inst ? inst.herausgeberGeprueft : offiziell} />
+        </>
+      }>
       <p className="leise">{inst?.beschreibung ?? kp?.beschreibung}</p>
-    </div>
+    </Kopf>
+  );
+}
+
+/** Register „Übersicht“ (#2390): Hinweise, Angaben, was das Paket tut und meldet, Umwandeln, „Dazu passend“, verwalten. */
+function Uebersicht({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: string }) {
+  const { inst, aus, katalog } = x;
+  return (
+    <>
+      <Beschaedigt x={x} />
+      <FehlerGehaeuft x={x} />
+      <Angehalten x={x} />
+      <section className="blatt" aria-labelledby="paket-angaben-titel" data-anker="pakete.angaben">
+        <h2 className="h3" id="paket-angaben-titel">
+          {t('werkbank.pakete.angaben')}
+        </h2>
+        <dl className="eigenschaften">
+          <Installation x={x} />
+          <Herkunft x={x} dms={z.stand?.dms} />
+          <Lizenz x={x} />
+          <VersionUndSprache z={z} x={x} />
+          <Mehr z={z} x={x} id={id} />
+        </dl>
+        <Knoepfe x={x} />
+      </section>
+      <Zusaetze x={x} />
+      {inst && <PaketUmwandeln key={`${inst.id}|${inst.version}`} paket={inst.id} />}
+      {inst && katalog && z.stand && (
+        <ErgaenzungenBlock z={z} inst={inst} katalog={katalog} quelle={aus?.offiziell ? undefined : aus?.url} />
+      )}
+      {inst && <Verwalten x={x} inst={inst} />}
+    </>
   );
 }
 
@@ -570,7 +614,7 @@ export function PaketDetail({
   mitgeliefert?: MitgeliefertZustand;
 }) {
   const x = usePaketDetail(z, id, quelle, bietetAn(mitgeliefert, id).length > 0);
-  const { inst, kp, r, meldung, anleitungNeu, setAnleitungNeu, v, aus, katalog } = x;
+  const { inst, kp, r, meldung, anleitungNeu, setAnleitungNeu, v } = x;
   if (!inst && !kp)
     return (
       <div className="leer">
@@ -579,45 +623,26 @@ export function PaketDetail({
       </div>
     );
   return (
-    <div className="einspaltig">
+    <div className="einspaltig paketseite">
       <PaketKopf x={x} />
       <MeldungBox m={meldung} />
-      {inst && anleitungNeu && <Kurzanleitung k={inst.kurzanleitung} neu schliessen={() => setAnleitungNeu(false)} />}
-      <PaketReiterBlock r={r} inst={inst} z={z} bietetAn={<BietetAn z={mitgeliefert} paket={id} />} />
-      {r.reiter === 'uebersicht' && (
-        <MitFlaeche an={r.liste.length > 1} wert={r.reiter}>
-          <section className="blatt">
-            <dl className="eigenschaften">
-              <Installation x={x} />
-              <Herkunft x={x} />
-              <Lizenz x={x} />
-              <VersionUndSprache z={z} x={x} />
-              <Mehr z={z} x={x} id={id} />
-            </dl>
-            <Zusaetze x={x} />
-            <GehoertDazu x={x} />
-            <Beschaedigt x={x} />
-            <FehlerGehaeuft x={x} />
-            <Angehalten x={x} />
-            <Knoepfe x={x} />
-            <EntfernenWahl x={x} />
-          </section>
-
+      {inst && anleitungNeu && r.reiter !== 'anleitung' && (
+        <Kurzanleitung k={inst.kurzanleitung} neu schliessen={() => setAnleitungNeu(false)} />
+      )}
+      <PaketReiter reiter={r.reiter} liste={r.liste} noetig={!!inst?.einstellungenNoetig} setze={r.wechsel} />
+      <PaketFlaeche reiter={r.reiter}>
+        {r.reiter === 'uebersicht' && <Uebersicht z={z} x={x} id={id} />}
+        {r.reiter === 'mitkommt' && (
           <PaketMitkommt
             inst={inst}
             v={inst ? kp?.versionen.find((x) => x.version === inst.version) : v}
             installiert={z.stand?.installiert ?? []}
           />
-          {inst && <PaketUmwandeln key={`${inst.id}|${inst.version}`} paket={inst.id} />}
-
-          <Installieren z={z} x={x} id={id} />
-          {inst && katalog && z.stand && (
-            <ErgaenzungenBlock z={z} inst={inst} katalog={katalog} quelle={aus?.offiziell ? undefined : aus?.url} />
-          )}
-
-          <Update x={x} id={id} quelle={quelle} />
-        </MitFlaeche>
-      )}
+        )}
+        {inst && <PaketReiterInhalt r={r} inst={inst} z={z} bietetAn={<BietetAn z={mitgeliefert} paket={id} />} />}
+      </PaketFlaeche>
+      <Installieren z={z} x={x} id={id} />
+      <Update x={x} id={id} quelle={quelle} />
     </div>
   );
 }
