@@ -4,7 +4,14 @@
  * bekommen und Pakete.tsx diese Teile zeigt.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { neueVersionen, type HerkunftPruefung, type InstalliertesPaket, type Katalog, type KatalogPaket } from '../../../shared/src/pakete';
+import {
+  neueVersionen,
+  type HerkunftPruefung,
+  type InstalliertesPaket,
+  type Katalog,
+  type KatalogPaket,
+  type SprachenBeimAbruf,
+} from '../../../shared/src/pakete';
 import type { SelbstErstellt } from '../../../shared/src/paketerstellung';
 import { paketeApi, type PaketQuelle, type PaketVorschau, type Sammeldatei } from '../api/pakete';
 
@@ -13,7 +20,7 @@ export function usePakete(offen: boolean) {
   const [stand, setStand] = useState<{ installiert: InstalliertesPaket[]; katalogUrl: string; quellen: PaketQuelle[]; dms: string } | null>(
     null,
   );
-  const [kataloge, setKataloge] = useState<{ liste: Abruf[]; abgerufen: string } | null>(null);
+  const [kataloge, setKataloge] = useState<{ liste: Abruf[]; abgerufen: string; sprachen?: SprachenBeimAbruf } | null>(null);
   const [upload, setUpload] = useState<{ upload: string; vorschau: PaketVorschau; datei: string } | null>(null);
   const [sammel, setSammel] = useState<{ sammeldatei: Sammeldatei; datei: string } | null>(null);
   const [fehler, setFehler] = useState<string>();
@@ -35,18 +42,23 @@ export function usePakete(offen: boolean) {
   }, [offen, laden]);
   // Abgefragt werden der offizielle Katalog und die eingeschalteten weiteren Quellen (#369);
   // der Link aus der Katalog-Webseite (#191) fragt nur den offiziellen ab (alle = false).
-  const abrufen = useCallback(async (alle = true) => {
-    setLaedt(true);
-    setFehler(undefined);
-    try {
-      const k = await paketeApi.paketKatalog(alle);
-      setKataloge({ liste: k.kataloge, abgerufen: k.abgerufen });
-    } catch (e) {
-      setFehler((e as Error).message);
-    } finally {
-      setLaedt(false);
-    }
-  }, []);
+  const abrufen = useCallback(
+    async (alle = true) => {
+      setLaedt(true);
+      setFehler(undefined);
+      try {
+        const k = await paketeApi.paketKatalog(alle, alle);
+        setKataloge({ liste: k.kataloge, abgerufen: k.abgerufen, sprachen: k.sprachen });
+        // Von selbst installierte Zusatzsprachen (#2382) stehen gleich unter „Installiert“.
+        if (k.sprachen?.installiert.length) await laden();
+      } catch (e) {
+        setFehler((e as Error).message);
+      } finally {
+        setLaedt(false);
+      }
+    },
+    [laden],
+  );
   // Neuere Versionen (#1167): aus den abgerufenen Katalogen und dem Stand der Installation abgeleitet, nicht gemerkt –
   // nach einem Update stimmt der Merker sofort, ohne erneut zu prüfen.
   // Gemerkt, solange sich beides nicht ändert (#1508): Das Ergebnis am Knopf „Nach neuen Versionen suchen“ hängt daran.

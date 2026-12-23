@@ -355,6 +355,7 @@ const UEBERSICHT_BEREICHE: Record<string, { bereich: Bereichskennung | Bereichsk
   werkzeugeFehlen: { bereich: 'systemzustand', leer: [] },
   schriftenFehlen: { bereich: 'systemzustand', leer: false },
   variablen: { bereich: 'systemzustand', leer: [] },
+  neuigkeiten: { bereich: 'systemzustand', leer: null },
   bestand: { bereich: 'systemzustand', leer: null },
   lasttestAbbruch: { bereich: 'systemzustand', leer: null },
   demodaten: { bereich: 'demodaten', leer: 0 },

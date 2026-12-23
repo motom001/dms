@@ -5,12 +5,11 @@
 
 This is how you set up Ablago on **Unraid 6.12 or newer**. The easiest way is the template **Ablago**: one container with the database built in. You need no database password and no database port.
 
-!!! info "Soon in Community Applications?"
-    Ablago is meant to go into *Community Applications* ([#183](https://github.com/motom001/dms/issues/183)). Until then, you fetch the template with one command, as described below.
-
 ## 1. Fetch the template {#1-vorlage-holen}
 
-Open the **Terminal** at the top right in Unraid (icon `>_`) and paste this line:
+Ablago is listed in **Community Applications**: open **Apps**, search for *Ablago* and choose **Install** at **Ablago** (without "alt" in the name). Unraid then opens the template right away; continue with the values in step 2.
+
+**Without Community Applications** you fetch the template with one command. Open the **Terminal** at the top right in Unraid (icon `>_`) and paste this line:
 
 ```sh
 wget -O /boot/config/plugins/dockerMan/templates-user/my-Ablago.xml https://raw.githubusercontent.com/motom001/dms-appstore/main/unraid/ablago.xml
@@ -20,7 +19,7 @@ The template is now among your own templates. You can close the terminal afterwa
 
 ## 2. Create the container {#2-container-anlegen}
 
-1. **Docker → Add Container**, at the top under **Template** choose the template **Ablago**.
+1. If you fetched the template with the command: **Docker → Add Container**, at the top under **Template** choose the template **Ablago**.
 2. The values usually fit as they are:
     - **Web interface:** port `8080`.
     - **Folders:** `/mnt/user/appdata/ablago/files`, `…/geheim`, `…/sicherung` and `…/postgres` (the built-in database, do not change by hand).

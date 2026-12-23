@@ -66,7 +66,7 @@ Wirkt eine Seite langsam, schalte unter **Mein Konto** den **Entwicklermodus** e
 | Abschnitt | Was es ist |
 |---|---|
 | Warten (Browser) | Die Anfrage wartet im Browser. Er schickt höchstens etwa 6 Anfragen gleichzeitig an einen Server, die übrigen warten. |
-| Leitung | Hin- und Rückweg ohne die Zeit im Server – eine Näherung. Sie enthält auch das Warten, bevor der Server die Anfrage überhaupt annimmt; ist er beschäftigt, zeigt das die **Auslastung** unter Werkbank → Datenbank. |
+| Leitung | Hin- und Rückweg ohne die Zeit im Server – eine Näherung. Sie enthält auch das Warten, bevor der Server die Anfrage überhaupt annimmt; ist er beschäftigt, zeigt das die **Auslastung** unter Werkbank → Datenbank-Anbindung. |
 | Warten (Server) | Vom Eingang im Server bis zur Bearbeitung, z. B. Körper der Anfrage lesen. |
 | Rechte | Berechtigungen auswerten (Zugriff bilden, Lesefilter, Rechte je Mappe), ohne die Datenbankzugriffe darin. |
 | Datenbank | Anzahl und Dauer der Datenbankzugriffe. |
@@ -120,6 +120,8 @@ Außerdem steht jedes fehlende Werkzeug als Meldung auf der Startseite der Werkb
 ## Startseite: „Ablago konnte nicht starten“ { #start-datenbank }
 
 Scheitert der Start, nennt die Seite unter der Adresse von Ablago den Grund in Klartext und darunter, was du tun kannst. Die genaue Meldung steht im [Container-Log](#container-logs). Danach beendet sich der Container nach etwa 5 Minuten, und Docker startet ihn neu (`restart: unless-stopped`) – ein vorübergehendes Problem löst sich so von selbst.
+
+Kam der Fehler mit einem Update, zeigt die Datei `aktualisierungen.log` im Ordner der Sicherungen, von welcher auf welche Version es ging und bei welchem Schritt es stehen blieb ([Verlauf der Updates](aktualisieren.md#verlauf)).
 
 | Grund auf der Seite | Was du tun kannst |
 | --- | --- |

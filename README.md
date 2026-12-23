@@ -134,7 +134,7 @@ Alle Wege im Überblick: **[Wie komme ich an ein DMS?](https://help.ablago.app/i
 - **Mappentypen selbst gestalten:** Felder, Verweise, Register, Titel-Vorlagen und Trefferlisten – in der Werkbank, ohne Programmieren. Fertige **Pakete** aus dem [Paketkatalog](https://github.com/motom001/dms-registry).
 - **Post** aus Postfächern (IMAP) und einem Eingangsordner, **Versionierung** von Dokumenten, **erweiterte Suche** über Felder und Volltext.
 - **Berechtigungen** je Mappentyp und Ansicht mit Regeln und Testlauf; **Zwei-Faktor-Anmeldung** und **Anmeldung über einen Anbieter** (OpenID Connect).
-- **Archivmodus** mit Löschsperre bis Fristende, **Werkbank anpassen** mit den Vorlagen Haushalt, Betrieb und Alles.
+- **Archivmodus** mit Löschsperre bis Fristende, **Werkbank anpassen** in fünf Stufen von Einsteiger bis Alles.
 - **Konsole** `dms` im Container für Notfall und Betrieb, **Schnittstelle** `/api/v1` mit API-Schlüsseln.
 - Ein Image für **amd64 und arm64**, öffentlich unter `ghcr.io/motom001/dms`.
 

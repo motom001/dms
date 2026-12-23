@@ -12,6 +12,7 @@ import type {
   Katalog,
   LaeuferZustand,
   RechtePunkt,
+  SprachenBeimAbruf,
 } from '../../../shared/src/pakete';
 import type { BenutzerNutzungStand, BenutzerPaket, PaketNutzung } from '../../../shared/src/benutzereinstellungen';
 import type { Einstellungsbeschreibung } from '../../../shared/src/paketeinstellungen';
@@ -282,7 +283,8 @@ export const paketeApi = {
       quellen: PaketQuelle[];
       dms: string;
     }>('GET', '/api/werkbank/pakete'),
-  paketKatalog: (alle: boolean) =>
+  /** `sprachen` (#2382): „Nach neuen Versionen suchen“ – mit den Sprachen der Dokumente; installiert ggf. passende. */
+  paketKatalog: (alle: boolean, sprachen = false) =>
     anfrage<{
       kataloge: Array<{
         url: string;
@@ -292,7 +294,8 @@ export const paketeApi = {
         pruefung?: HerkunftPruefung | null;
       }>;
       abgerufen: string;
-    }>('POST', '/api/werkbank/pakete/katalog', { alle }),
+      sprachen?: SprachenBeimAbruf;
+    }>('POST', '/api/werkbank/pakete/katalog', { alle, sprachen }),
   /** Mit Schlüssel (#594): ohne passenden Fingerabdruck 409 mit details.fingerabdruck zum Bestätigen. */
   paketQuelleHinzu: (url: string, fingerabdruck?: string) =>
     anfrage<PaketQuelle[]>('POST', '/api/werkbank/pakete/quellen', { url, fingerabdruck }),

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { t } from '../../sprache';
+import { Etikett } from '../etikett/Etikett';
 import { Umschalter } from './Umschalter';
 import s from '../muster.module.css';
 
@@ -18,6 +19,7 @@ function Karte({ zustand, titel, children }: { zustand: string; titel: string; c
 export function UmschalterMuster() {
   const [zwei, setZwei] = useState<'fragen' | 'suchen'>('fragen');
   const [drei, setDrei] = useState<'liste' | 'monat' | 'jahr'>('monat');
+  const [gross, setGross] = useState<'fragen' | 'suchen' | 'liste'>('suchen');
   const [lang, setLang] = useState<'neu' | 'vorhanden' | 'erledigen'>('neu');
   return (
     <div className={s.raster}>
@@ -54,6 +56,24 @@ export function UmschalterMuster() {
             { wert: 'neu', text: t('oberflaeche.muster.umschalter.neu') },
             { wert: 'vorhanden', text: t('oberflaeche.muster.umschalter.vorhanden') },
             { wert: 'erledigen', text: t('oberflaeche.muster.umschalter.erledigen') },
+          ]}
+        />
+      </Karte>
+      <Karte zustand="umschalter-gross" titel={t('oberflaeche.muster.umschalter.gross')}>
+        <Umschalter
+          wert={gross}
+          setze={setGross}
+          beschriftung={t('oberflaeche.muster.umschalter.gross')}
+          schmalUntereinander
+          gross
+          wahlen={[
+            { wert: 'fragen', text: t('oberflaeche.muster.umschalter.fragen') },
+            {
+              wert: 'suchen',
+              text: t('oberflaeche.muster.umschalter.suchen'),
+              zusatz: <Etikett klein>{t('werkbank.darf.empfohlen')}</Etikett>,
+            },
+            { wert: 'liste', text: t('oberflaeche.muster.umschalter.liste'), gesperrt: true },
           ]}
         />
       </Karte>

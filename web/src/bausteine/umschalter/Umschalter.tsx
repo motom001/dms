@@ -19,6 +19,10 @@ const klassen = (...k: Array<string | false | undefined | null>) => k.filter(Boo
 export interface UmschalterWahl<T extends string> {
   wert: T;
   text: ReactNode;
+  /** Kleiner Zusatz hinter dem Text, z. B. das Etikett „Empfohlen“ (#2385). */
+  zusatz?: ReactNode;
+  /** Nicht wählbar (#2385), z. B. vom Anbieter gesperrt – ausgegraut, die Pfeiltasten überspringen sie. Der Grund steht daneben. */
+  gesperrt?: boolean;
 }
 
 export interface UmschalterProps<T extends string> {
@@ -36,6 +40,8 @@ export interface UmschalterProps<T extends string> {
    * statt abgeschnitten nebeneinander. Am Rechner bleibt alles in einer Reihe.
    */
   schmalUntereinander?: boolean;
+  /** Hauptfrage einer Seite (#2385, „Was Ablago darf“): Schrift und Höhe wie ein Feld statt unauffällig daneben. */
+  gross?: boolean;
 }
 
 /**
@@ -60,6 +66,7 @@ export function Umschalter<T extends string>({
   className,
   anker,
   schmalUntereinander,
+  gross,
 }: UmschalterProps<T>) {
   const knoepfe = useRef<Array<HTMLButtonElement | null>>([]);
   const jetzt = Math.max(
@@ -68,7 +75,9 @@ export function Umschalter<T extends string>({
   );
 
   const taste = (e: KeyboardEvent<HTMLDivElement>) => {
-    const ziel = zielDerTaste(e.key, jetzt, wahlen.length);
+    // Gesperrte Wahlen überspringen (#2385): nur unter den freien weitergehen.
+    const frei = wahlen.flatMap((w, i) => (w.gesperrt && i !== jetzt ? [] : [i]));
+    const ziel = frei[zielDerTaste(e.key, frei.indexOf(jetzt), frei.length)] ?? -1;
     if (ziel < 0) return;
     e.preventDefault();
     setze(wahlen[ziel].wert);
@@ -79,7 +88,7 @@ export function Umschalter<T extends string>({
     <div
       role="radiogroup"
       aria-label={beschriftung}
-      className={klassen(s.umschalter, schmalUntereinander && s.untereinander, className)}
+      className={klassen(s.umschalter, schmalUntereinander && s.untereinander, gross && s.gross, className)}
       data-anker={anker}
       onKeyDown={taste}>
       {wahlen.map((w, i) => {
@@ -93,6 +102,7 @@ export function Umschalter<T extends string>({
             type="button"
             role="radio"
             aria-checked={an}
+            disabled={w.gesperrt && !an}
             tabIndex={an ? 0 : -1}
             className={klassen(s.wahl, an && s.an)}
             onClick={() => {
@@ -102,6 +112,8 @@ export function Umschalter<T extends string>({
             <span className={s.text} data-text={typeof w.text === 'string' ? w.text : undefined}>
               {w.text}
             </span>
+            {/* Mit Leerzeichen, damit Bildschirmleser „Nur hier Empfohlen“ als zwei Wörter lesen. */}
+            {w.zusatz && <> {w.zusatz}</>}
           </button>
         );
       })}

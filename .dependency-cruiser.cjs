@@ -263,10 +263,12 @@ const OHNE_TUER = {
   `),
   suche: 'fragen|vektoren',
   system: namen(`
+    aktualisierungslog
     extern-ziele
     externmessung
     fehlermeldungen
     konsole
+    neuigkeiten
     system
     systemlast
   `),

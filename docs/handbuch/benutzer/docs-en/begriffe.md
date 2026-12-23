@@ -219,7 +219,7 @@ See also: [Tip](#tipp), [Discover Ablago](#ablago-entdecken).
 A field value that may occur only once in this folder type, e.g. an invoice number.
 
 <a id="beruflich-genutzt"></a>**Used for work** (*Beruflich genutzt*) · ✓ everyday word · administration  
-The one attribute of the Library – the Library is also used for work (self-employed, club, business). Default no. Folder types then show their work-related fields and sections; permissions, views and automations can look at it. Applies to the whole Library, not per person; set it in Workbench → Use.  
+The one attribute of the Library – the Library is also used for work (self-employed, club, business). Default no. Folder types then show their work-related fields and sections; permissions, views and automations can look at it. Applies to the whole Library, not per person; set it in Workbench → Own organisation.  
 See also: [Show if …](#anzeigen-wenn), [Condition](#bedingung).
 
 <a id="version"></a>**Version** · ✓ everyday word · everyone  
@@ -645,7 +645,7 @@ The account with which a package with code works in Ablago, e.g. "Package Text r
 See also: [Package runner](#paket-laufer), [User](#benutzer).
 
 <a id="dienste-im-netz"></a>**Services on the network** (*Dienste im Netz*) · ~ with explanation · administration  
-What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network get content from all folder types except those excluded in the fine-tuning under “What Ablago may do”; it says “No exceptions” or, for example, “3 folder types excluded”.  
+What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network only get content from folder types that may go out according to the fine-tuning under “What Ablago may do”; it says “All”, “None” or, for example, “All except 3”.  
 See also: [May go to services on the network](#darf-an-dienste-im-netz-gehen), [What Ablago may do](#was-ablago-darf), [Package](#paket).
 
 <a id="anmeldeschutz"></a>**Sign-in protection** (*Anmeldeschutz*) · ~ with explanation · administration  
@@ -824,9 +824,17 @@ See also: [Storage space](#speicherplatz), [Limits and warnings](#grenzen-und-wa
 <a id="probe-wiederherstellung"></a>**Test restore** (*Probe-Wiederherstellung*) · ~ with explanation · administration  
 Checks a backup without touching the real data.
 
+<a id="verlauf-der-updates"></a>**Update history** (*Verlauf der Updates*) · ✓ everyday word · administration  
+When Ablago and the packages changed from which version to which (Workbench → System health). The same is in the file “aktualisierungen.log” in the backup folder.  
+See also: [What’s new](#was-ist-neu), [System health](#systemzustand).
+
 <a id="version-von-ablago"></a>**Version of Ablago** (*Version von Ablago*) · ✓ everyday word · everyone  
 The state of the program, e.g. 0.73. An update brings a new version of Ablago; it changes nothing about documents and their versions. What's new is listed under "New in this version".  
 See also: [Version](#version).
+
+<a id="was-ist-neu"></a>**What’s new** (*Was ist neu*) · ✓ everyday word · administration  
+Everything added since the previous version of Ablago, even across several versions (Workbench → System health). After an update, the notice “New since version …” in the overview leads there.  
+See also: [Update history](#verlauf-der-updates), [System health](#systemzustand).
 
 ## Open questions and words to avoid {#noch-offen}
 

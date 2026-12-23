@@ -165,7 +165,7 @@ begriffe:
     beschreibung: Setting on a field or section of a folder type – the folder only shows it when the conditions apply, e.g. section "Rent" only for contract type rent. A hidden section hides all fields up to the next section. Hiding is for tidiness, not protection – values stay saved and appear in the API, exports and data access requests; a field is only required while it is shown.
   Beruflich genutzt:
     begriff: Used for work
-    beschreibung: The one attribute of the Library – the Library is also used for work (self-employed, club, business). Default no. Folder types then show their work-related fields and sections; permissions, views and automations can look at it. Applies to the whole Library, not per person; set it in Workbench → Use.
+    beschreibung: The one attribute of the Library – the Library is also used for work (self-employed, club, business). Default no. Folder types then show their work-related fields and sections; permissions, views and automations can look at it. Applies to the whole Library, not per person; set it in Workbench → Own organisation.
   Eigene Organisation:
     begriff: Own organisation
     beschreibung: The organisation in the Library that is "us" – your own business, company or trade. Marked by the field "Own organisation" (package Basis); only someone managing the own organisation may set it. Name, address, contact, controller and data protection officer are kept there once and used by requests and the deletion concept; recognition never takes it as sender ("from"); if it is the issuer, recognition only suggests "outgoing" with a note. Several are possible.
@@ -446,7 +446,7 @@ begriffe:
     beschreibung: Tick on the folder type, in the Permissions section right below “Default” – content of this folder type may leave Ablago through a package with network access, for example for “Ask your library” or a translation. Without the tick the folder type stays in Ablago. Applies to every package with network access that receives content, not only AI. Short form in lists “allowed on the network” or “stays in Ablago”. Not a permission rule – those decide who sees a folder, the tick decides where content flows.
   Dienste im Netz:
     begriff: Services on the network
-    beschreibung: What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network get content from all folder types except those excluded in the fine-tuning under “What Ablago may do”; it says “No exceptions” or, for example, “3 folder types excluded”.
+    beschreibung: What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network only get content from folder types that may go out according to the fine-tuning under “What Ablago may do”; it says “All”, “None” or, for example, “All except 3”.
   Was Ablago darf:
     begriff: What Ablago may do
     beschreibung: Two answers for the whole installation – which packages Ablago may use (none, templates only, also helpers that only work here, also helpers that use services on the network) and how much it does on its own (nothing, recognise and propose, do everything). Ablago keeps to this in the server and no longer asks each time within this limit. What comes with Ablago, such as text recognition, works with every answer. Shown as a card at the top of the workbench overview; raising it needs a fresh sign-in.
@@ -589,6 +589,12 @@ begriffe:
   Systemzustand:
     begriff: System health
     beschreibung: How the server is doing right now – storage space with warning thresholds, shrinking large PDFs and the load of CPU, memory and network (Workbench → Maintenance and troubleshooting → system health). It means the state in operation, not the configuration.
+  Was ist neu:
+    begriff: What’s new
+    beschreibung: Everything added since the previous version of Ablago, even across several versions (Workbench → System health). After an update, the notice “New since version …” in the overview leads there.
+  Verlauf der Updates:
+    begriff: Update history
+    beschreibung: When Ablago and the packages changed from which version to which (Workbench → System health). The same is in the file “aktualisierungen.log” in the backup folder.
   Grenzen und Warnungen:
     begriff: Limits and warnings
     beschreibung: The page where you set when Ablago warns or holds back – thresholds for storage space, from when a database access counts as long, prices and budget of the AI (Workbench → Settings → Limits and warnings). System health shows the values in operation.

@@ -69,6 +69,24 @@ describe('Baustein Umschalter (#1002)', () => {
     assert.match(knoepfe[1].attr, /aria-checked="true"[^>]*tabindex="0"/i);
   });
 
+  it('gesperrte Wahl (#2385) ist nicht wählbar, der Zusatz steht hinter dem Text', () => {
+    const html = renderToStaticMarkup(
+      h(Umschalter, {
+        wert: 'fragen',
+        setze: nichts,
+        beschriftung: 'Art',
+        gross: true,
+        wahlen: [
+          { wert: 'fragen', text: 'Fragen', zusatz: h('em', null, 'Empfohlen') },
+          { wert: 'suchen', text: 'Suchen', gesperrt: true },
+        ],
+      }),
+    );
+    assert.match(html, /Fragen<\/span> <em>Empfohlen<\/em><\/button>/);
+    assert.equal((html.match(/disabled=""/g) ?? []).length, 1);
+    assert.match(html, /<button[^>]*disabled=""[^>]*><span[^>]*>Suchen/);
+  });
+
   it('Pfeiltasten wählen die nächste bzw. vorige Wahl (am Ende wieder vorn), Pos1 und Ende die erste und letzte', () => {
     assert.equal(zielDerTaste('ArrowRight', 0, 2), 1);
     assert.equal(zielDerTaste('ArrowDown', 1, 2), 0);

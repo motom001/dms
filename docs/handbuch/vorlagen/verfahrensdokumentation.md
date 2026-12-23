@@ -77,14 +77,14 @@ Die Post wird **zeitnah**, spätestens [z. B. innerhalb von 10 Tagen], einer pas
 ## 8. Betrieb
 
 - Updates von Ablago: [Wer], [wie oft, z. B. monatlich], vorher Sicherung; Wartungsmodus während des Updates.
-- Protokoll und Fehler: Werkbank → Protokoll und Technik.
+- Protokoll und Fehler: Werkbank → Protokoll und Systemzustand.
 - [Stromausfall / USV, Festplatten-Überwachung des Geräts …]
 
 ## 9. Datenzugriff bei einer Betriebsprüfung
 
 - Belege lassen sich aus jeder Ansicht **exportieren**: Tabelle (CSV, XLSX), ZIP mit Dokumenten oder PDF (in der Ansicht **Exportieren …**, für ausgewählte oder alle Treffer), sofern das Recht zum Exportieren an der Ansicht besteht.
 - Die Schnittstelle (API, `/api/v1`) liefert alle Daten maschinell auswertbar.
-- Bei Bedarf Lesezugang für Prüfer, siehe Abschnitt 6.
+- Bei Bedarf bekommt die prüfende Person einen eigenen Benutzer mit einer Rolle, die nur die nötigen Mappentypen lesen darf; danach wird er gesperrt. Siehe Abschnitt 6.
 - Ansprechpartner: [Name].
 
 ## 10. Änderungen dieser Dokumentation
