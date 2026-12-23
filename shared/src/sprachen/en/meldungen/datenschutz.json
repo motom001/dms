@@ -88,6 +88,7 @@
   "auskunft.konto.aktiv": "Active",
   "auskunft.konto.angelegt": "Created",
   "auskunft.konto.letzte-anmeldung": "Last sign-in",
+  "auskunft.konto.anbieter": "Sign-in with provider",
   "auskunft.konto.deaktiviert": "Deactivated",
   "auskunft.konto.verwaltung": "Administration rights",
   "auskunft.konto.zwei-faktor": "Two-factor sign-in set up",

@@ -28,6 +28,8 @@ const alsBenutzer = (r: Zeile): Benutzer => ({
   verwaltung: Array.isArray(r.verwaltung) ? (r.verwaltung as string[]) : [],
   aktiv: r.aktiv as boolean,
   hatPasswort: r.passwort_hash != null,
+  ...(r.anbieter_aussteller ? { anbieter: { aussteller: r.anbieter_aussteller as string, seit: iso(r.anbieter_seit)! } } : {}),
+  ...(r.anbieter_frei_bis ? { anbieterFreiBis: iso(r.anbieter_frei_bis)! } : {}),
   erstellt: iso(r.erstellt)!,
   letzteAnmeldung: iso(r.letzte_anmeldung),
   entwicklermodus: !!r.entwicklermodus,
@@ -154,6 +156,12 @@ function pgPersonen(sql: postgres.Sql, haushaltId: string) {
         RETURNING *`;
       return alsBenutzer(r);
     },
+    async holeMitAnbieter(aussteller, kennung) {
+      const [r] = await sql`
+        SELECT * FROM benutzer WHERE haushalt_id = ${haushaltId} AND art = 'person'
+          AND anbieter_aussteller = ${aussteller} AND anbieter_kennung = ${kennung}`;
+      return r ? alsBenutzer(r) : undefined;
+    },
     async loescheBenutzer(id) {
       await sql`DELETE FROM benutzer WHERE id = ${id} AND haushalt_id = ${haushaltId}`;
     },
@@ -208,6 +216,18 @@ function pgAenderungen(sql: postgres.Sql, haushaltId: string) {
           vertreter_id = ${istUuid(a.vertreterId) ? a.vertreterId : null}::uuid
         WHERE id = ${id} AND haushalt_id = ${haushaltId}
         RETURNING *`;
+      return alsBenutzer(r);
+    },
+    async setzeAnbieter(id, a) {
+      const [r] = await sql`
+        UPDATE benutzer SET anbieter_aussteller = ${a?.aussteller ?? null}, anbieter_kennung = ${a?.kennung ?? null},
+          anbieter_seit = CASE WHEN ${!!a}::boolean THEN now() END, anbieter_frei_bis = NULL
+        WHERE id = ${id} AND haushalt_id = ${haushaltId}
+        RETURNING *`;
+      return alsBenutzer(r);
+    },
+    async erlaubeAnbieter(id, bis) {
+      const [r] = await sql`UPDATE benutzer SET anbieter_frei_bis = ${bis} WHERE id = ${id} AND haushalt_id = ${haushaltId} RETURNING *`;
       return alsBenutzer(r);
     },
     async setzeHash(id, hash) {

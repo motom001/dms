@@ -22,6 +22,10 @@ import {
   KENNWORTHINWEIS,
   zaehltAlsKonto,
   sicherheitslog,
+  type Verknuepfung,
+  type OffeneVerknuepfung,
+  ANBIETER_VERKNUEPFEN,
+  ANBIETER_VERKNUEPFEN_MS,
 } from './hilfen';
 import { hatEchteEmail, hinweisVerraetPasswort, istLeicht } from '../../../shared/src/schutzart';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -230,57 +234,153 @@ export abstract class KontenAnmeldung extends KontenBasis {
   }
 
   /** Nach Passwort oder Anbieter: zweiter Faktor (Code #242, Passkey #811) oder gleich die Sitzung. */
-  private async nachErstemFaktor(b: Benutzer, g: Geraet) {
-    const wege = await this.zweiteWege(b);
-    if (wege) return { zweiterSchritt: await this.merkeZweitenSchritt(b.id, b.email, g), wege } as const;
+  private async nachErstemFaktor(person: Benutzer, g: Geraet, verknuepfung?: Verknuepfung) {
+    const wege = await this.zweiteWege(person);
+    if (wege) return { zweiterSchritt: await this.merkeZweitenSchritt(person.id, person.email, g, verknuepfung), wege } as const;
+    const b = verknuepfung ? await this.schliesseVerknuepfungAb(person, verknuepfung) : person;
     await this.repo.notiereAnmeldung(b.id);
     return { benutzer: b, schluessel: await this.neueSitzung(b.id, { ...g, voll: true }) };
   }
 
   /**
-   * Anmeldung über einen Anbieter (#241): Zuordnung über die E-Mail-Adresse; unbekannte Adressen nur,
-   * wenn eingestellt. Mit Verwaltungsgruppe (#818, früher Admin-Gruppe) folgt „Gesamte Verwaltung“ bei jeder Anmeldung
-   * der Gruppe: Mitglieder bekommen sie, wer nicht mehr dazugehört, verliert sie (die letzte Person behält sie).
-   * Eine Auswahl einzelner Bereiche bleibt unberührt.
+   * Anmeldung über einen Anbieter (#241). Erkannt wird ein Benutzer nur an der festen Kennung beim Anbieter, nie allein an
+   * der E-Mail-Adresse. Kennt Ablago die Kennung noch nicht, gibt es drei Wege:
+   *   - Die Adresse ist neu: Benutzer anlegen, wenn eingestellt.
+   *   - Die Adresse hat schon ein Konto mit Passwort: Die Person beweist mit dem Passwort, dass es ihres ist (`verknuepfen`).
+   *   - Das Konto hat kein Passwort: nur mit der E-Mail-Adresse des Anbieters (nicht dem Anmeldenamen) und nur, wenn es bei
+   *     diesem Anbieter noch zu niemandem gehört; sonst erlaubt es die Verwaltung.
    */
   async anmeldenMitAnbieter(id: AnbieterIdentitaet, e: OidcEinstellung, g: Geraet) {
-    const gruppeAdmin = e.adminGruppe ? id.gruppen.includes(e.adminGruppe) : null;
-    let b = (await this.repo.holeHash(id.email))?.benutzer;
-    if (!b) {
-      if (!e.anlegen)
-        throw new Fachfehler(403, t('anmeldung.fehler.anbieter.unbekannt', { email: id.email }), { anmeldefehler: 'kein-konto' });
-      const gesamt = gruppeAdmin ?? e.standardrolle === 'admin';
-      b = await this.repo.legeBenutzerAn({
-        id: randomUUID(),
-        email: id.email,
-        name: id.name || id.email,
-        verwaltung: gesamt ? [GESAMT] : [],
-        passwortHash: null,
+    const bekannt = await this.repo.holeMitAnbieter(e.aussteller, id.sub);
+    if (bekannt) return this.weiterMitAnbieter(bekannt, id, e, g);
+    if (!id.email)
+      throw new Fachfehler(
+        403,
+        t(id.ohneEmail === 'unbestaetigt' ? 'meldungen.oidc.der-anbieter-hat-die' : 'meldungen.oidc.der-anbieter-liefert-keine'),
+        {
+          anmeldefehler: 'email-fehlt',
+        },
+      );
+    const vorhanden = (await this.repo.holeHash(id.email))?.benutzer;
+    if (!vorhanden) return this.weiterMitAnbieter(await this.legeAnbieterBenutzerAn(id, e), id, e, g);
+    if (!vorhanden.aktiv) throw new Fachfehler(403, t('anmeldung.fehler.deaktiviert'), { anmeldefehler: 'deaktiviert' });
+    const erlaubt = !!vorhanden.anbieterFreiBis && Date.parse(vorhanden.anbieterFreiBis) > Date.now();
+    const v: Verknuepfung = { aussteller: e.aussteller, sub: id.sub, gruppen: id.gruppen };
+    if (!erlaubt && vorhanden.hatPasswort) return { verknuepfen: await this.merkeVerknuepfung(vorhanden, v, g) } as const;
+    if (!erlaubt && (id.ausAnmeldename || vorhanden.anbieter?.aussteller === e.aussteller)) {
+      sicherheitslog.warn('Anmeldung über den Anbieter abgelehnt: Die Verwaltung muss das Verknüpfen erlauben', {
+        person: vorhanden.email,
+        ip: g.ip,
       });
-      await this.spiegle(b, b.id);
-      // Ein zweites Konto (#1964): Ist das Passwort abgeschaltet, gilt es ab jetzt wieder.
-      await this.wirksameSchutzart();
-      log.info('Benutzer über den Anbieter angelegt', { email: b.email, verwaltung: verwaltungText(b.verwaltung) });
-    } else if (gruppeAdmin !== null && gruppeAdmin !== hatGesamt(b) && b.aktiv) {
-      const neu = gruppeAdmin ? [GESAMT] : [];
-      const r = await this.repo.aendereGeschuetzt(b.id, { verwaltung: neu }, schutzGesamt);
-      if ('grund' in r)
-        sicherheitslog.warn('Verwaltungsrecht nicht aus der Gruppe übernommen: letzte Person mit „Gesamte Verwaltung“', { email: b.email });
-      else {
-        sicherheitslog.warn('Verwaltungsrecht aus der Gruppe des Anbieters übernommen', {
-          person: b.email,
-          vorher: verwaltungText(b.verwaltung),
-          nachher: verwaltungText(neu),
-          von: 'Anbieter',
-        });
-        if (!gruppeAdmin) await this.repo.vergissVerwaltungVon(b.id);
-        b = r.benutzer;
-      }
+      throw new Fachfehler(403, t('anmeldung.fehler.anbieter.verknuepfen'), { anmeldefehler: 'verknuepfen-noetig' });
     }
+    return this.weiterMitAnbieter(await this.verknuepfe(vorhanden, v, erlaubt ? 'Verwaltung' : 'E-Mail-Adresse'), id, e, g);
+  }
+
+  /** Unbekannte Adresse: neuer Benutzer mit Herkunft – nur, wenn eingestellt. */
+  private async legeAnbieterBenutzerAn(id: AnbieterIdentitaet, e: OidcEinstellung): Promise<Benutzer> {
+    if (!e.anlegen)
+      throw new Fachfehler(403, t('anmeldung.fehler.anbieter.unbekannt', { email: id.email }), { anmeldefehler: 'kein-konto' });
+    const gesamt = e.adminGruppe ? id.gruppen.includes(e.adminGruppe) : e.standardrolle === 'admin';
+    const neu = await this.repo.legeBenutzerAn({
+      id: randomUUID(),
+      email: id.email,
+      name: id.name || id.email,
+      verwaltung: gesamt ? [GESAMT] : [],
+      passwortHash: null,
+    });
+    const b = await this.repo.setzeAnbieter(neu.id, { aussteller: e.aussteller, kennung: id.sub });
+    await this.spiegle(b, b.id);
+    // Ein zweites Konto (#1964): Ist das Passwort abgeschaltet, gilt es ab jetzt wieder.
+    await this.wirksameSchutzart();
+    log.info('Benutzer über den Anbieter angelegt', { email: b.email, verwaltung: verwaltungText(b.verwaltung) });
+    return b;
+  }
+
+  /** Der Benutzer steht fest: Verwaltungsrecht aus der Gruppe, Profilbild, dann zweiter Schritt oder Sitzung. */
+  private async weiterMitAnbieter(benutzer: Benutzer, id: AnbieterIdentitaet, e: OidcEinstellung, g: Geraet) {
+    const b = await this.folgeAnbieterGruppe(benutzer, id.gruppen, e);
     if (!b.aktiv) throw new Fachfehler(403, t('anmeldung.fehler.deaktiviert'), { anmeldefehler: 'deaktiviert' });
     // Profilbild vom Anbieter (#431): vor dem zweiten Faktor, Fehler nur im Protokoll.
-    await this.profilbilder.vomAnbieter(b.id, id.bild);
+    if (e.bilder) await this.profilbilder.vomAnbieter(b.id, id.bild);
+    else await this.profilbilder.ohneAnbieter(b.id);
     return this.nachErstemFaktor(b, g);
+  }
+
+  /**
+   * Mit Verwaltungsgruppe (#818, früher Admin-Gruppe) folgt „Gesamte Verwaltung“ bei jeder Anmeldung der Gruppe: Mitglieder
+   * bekommen sie, wer nicht mehr dazugehört, verliert sie (die letzte Person behält sie). Eine Auswahl einzelner Bereiche
+   * bleibt unberührt.
+   */
+  private async folgeAnbieterGruppe(b: Benutzer, gruppen: string[], e: OidcEinstellung): Promise<Benutzer> {
+    const gruppeAdmin = e.adminGruppe ? gruppen.includes(e.adminGruppe) : null;
+    if (gruppeAdmin === null || gruppeAdmin === hatGesamt(b) || !b.aktiv) return b;
+    const neu = gruppeAdmin ? [GESAMT] : [];
+    const r = await this.repo.aendereGeschuetzt(b.id, { verwaltung: neu }, schutzGesamt);
+    if ('grund' in r) {
+      sicherheitslog.warn('Verwaltungsrecht nicht aus der Gruppe übernommen: letzte Person mit „Gesamte Verwaltung“', { email: b.email });
+      return b;
+    }
+    sicherheitslog.warn('Verwaltungsrecht aus der Gruppe des Anbieters übernommen', {
+      person: b.email,
+      vorher: verwaltungText(b.verwaltung),
+      nachher: verwaltungText(neu),
+      von: 'Anbieter',
+    });
+    if (!gruppeAdmin) await this.repo.vergissVerwaltungVon(b.id);
+    return r.benutzer;
+  }
+
+  /* ---------- Vorhandenes Konto mit dem Anbieter verknüpfen ---------- */
+
+  private async verknuepfe(b: Benutzer, v: Verknuepfung, durch: 'Passwort' | 'Verwaltung' | 'E-Mail-Adresse') {
+    const r = await this.repo.setzeAnbieter(b.id, { aussteller: v.aussteller, kennung: v.sub });
+    sicherheitslog.warn('Benutzer mit dem Anbieter verknüpft', { person: b.email, aussteller: v.aussteller, durch });
+    return r;
+  }
+
+  private async merkeVerknuepfung(b: Benutzer, v: Verknuepfung, g: Geraet) {
+    const kennung = neuerSchluessel();
+    const wert: OffeneVerknuepfung = { ...v, benutzerId: b.id, email: b.email.toLowerCase(), ip: g.ip };
+    await this.zustand.setze(ANBIETER_VERKNUEPFEN, hashe(kennung), wert, Date.now() + ANBIETER_VERKNUEPFEN_MS);
+    return kennung;
+  }
+
+  /**
+   * Passwort des vorhandenen Kontos: Stimmt es, gehört das Konto der Person, die der Anbieter bestätigt hat. Anmeldeschutz
+   * (#240) wie beim Anmelden, höchstens 5 Versuche je Kennung, einmal einlösbar. Hat das Konto einen zweiten Faktor, wird
+   * erst danach verknüpft. Gilt auch, wenn Passwörter sonst nur Verwaltenden bleiben.
+   */
+  async verknuepfeMitPasswort(e: { kennung?: unknown; passwort?: unknown }, g: Geraet) {
+    const schluessel = typeof e.kennung === 'string' && e.kennung ? hashe(e.kennung) : '';
+    const k = schluessel
+      ? ((await this.zustand.lies(ANBIETER_VERKNUEPFEN, schluessel))?.wert as OffeneVerknuepfung | undefined)
+      : undefined;
+    const abgelaufen = () => new Fachfehler(401, t('anmeldung.fehler.abgelaufen'));
+    if (!k || k.ip !== g.ip) throw abgelaufen();
+    const v = await this.sperre.versuch(k.email, g.ip);
+    const n = await this.zustand.erhoehe(ANBIETER_VERKNUEPFEN, schluessel);
+    if (n === null || n > 5) {
+      await this.zustand.loesche(ANBIETER_VERKNUEPFEN, schluessel);
+      throw abgelaufen();
+    }
+    const treffer = await this.repo.holeHash(k.email);
+    const passwort = typeof e.passwort === 'string' ? e.passwort : '';
+    const ok = await this.passwortStimmt(treffer?.benutzer.id, passwort, treffer?.hash, () => this.sperre.zurueck(k.email, g.ip, v));
+    if (!ok || !treffer?.benutzer.aktiv || treffer.benutzer.id !== k.benutzerId) {
+      await this.sperre.fehlschlag(k.email, g.ip, !!treffer?.benutzer.aktiv, v);
+      throw new Fachfehler(401, t('anmeldung.verknuepfen.fehler.falsch'));
+    }
+    await this.sperre.erfolg(k.email, g.ip, v);
+    if (!(await this.zustand.nimm(ANBIETER_VERKNUEPFEN, schluessel))) throw abgelaufen();
+    return this.nachErstemFaktor(treffer.benutzer, g, { aussteller: k.aussteller, sub: k.sub, gruppen: k.gruppen });
+  }
+
+  /** Alle Faktoren stimmen: verknüpfen – nur, wenn derselbe Anbieter noch eingerichtet ist. */
+  protected async schliesseVerknuepfungAb(b: Benutzer, v: Verknuepfung): Promise<Benutzer> {
+    const e = await this.anbieter();
+    if (e?.aussteller !== v.aussteller) throw new Fachfehler(401, t('anmeldung.fehler.abgelaufen'));
+    return this.folgeAnbieterGruppe(await this.verknuepfe(b, v, 'Passwort'), v.gruppen, e);
   }
 
   /**
@@ -306,12 +406,12 @@ export abstract class KontenAnmeldung extends KontenBasis {
   }
 
   /** Zweiter Schritt (#242): Code aus der App oder ein Wiederherstellungscode. */
-  protected async merkeZweitenSchritt(benutzerId: string, email: string, g: Geraet) {
+  protected async merkeZweitenSchritt(benutzerId: string, email: string, g: Geraet, verknuepfung?: Verknuepfung) {
     const kennung = neuerSchluessel();
     await this.zustand.setze(
       ZWEITER_SCHRITT,
       hashe(kennung),
-      { benutzerId, email, ip: g.ip, geraet: g.geraet } satisfies ZweiterSchritt,
+      { benutzerId, email, ip: g.ip, geraet: g.geraet, ...(verknuepfung ? { verknuepfung } : {}) } satisfies ZweiterSchritt,
       Date.now() + ZWEITER_SCHRITT_MS,
     );
     return kennung;
@@ -339,8 +439,9 @@ export abstract class KontenAnmeldung extends KontenBasis {
     await this.sperre.erfolg(k.email, ip, v);
     // Einmal einlösbar: Von zwei gleichzeitigen Anfragen mit derselben Kennung bekommt nur eine die Sitzung.
     if (!(await this.zustand.nimm(ZWEITER_SCHRITT, schluessel))) throw new Fachfehler(401, t('anmeldung.fehler.abgelaufen'));
-    const benutzer = await this.repo.holeBenutzer(k.benutzerId);
-    if (!benutzer || !benutzer.aktiv) throw new Fachfehler(401, t('anmeldung.fehler.falsch'));
+    const person = await this.repo.holeBenutzer(k.benutzerId);
+    if (!person || !person.aktiv) throw new Fachfehler(401, t('anmeldung.fehler.falsch'));
+    const benutzer = k.verknuepfung ? await this.schliesseVerknuepfungAb(person, k.verknuepfung) : person;
     await this.repo.notiereAnmeldung(benutzer.id);
     return {
       benutzer,

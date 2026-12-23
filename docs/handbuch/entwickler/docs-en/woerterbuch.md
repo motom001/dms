@@ -58,6 +58,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Gleich eingeschaltet | `eingeschaltet (Paket)` | Switched on straight away |
 | Gutschrift | `Feld.negativ` | Credit note |
 | Herausgeber | `herausgeber`, `InstalliertesPaket.herausgeber` | Publisher |
+| Herkunft (eines Benutzers) | `Benutzer.anbieter` | Origin (of a user) |
 | Hinweis von Paketen | `PaketHinweis`, `dms:hinweise` | Note from a package |
 | Historie | `Historieneintrag` | History |
 | Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |

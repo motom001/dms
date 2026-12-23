@@ -290,8 +290,15 @@ describe('Anmeldung über OpenID Connect (#241)', () => {
       'Bob B',
     );
     assert.deepEqual(identitaetAus({ sub: '1', email: 'a@b.example', rollen: 'x' }, 'rollen').gruppen, ['x']);
-    assert.throws(() => identitaetAus({ sub: '1', email: 'a@b.example', email_verified: false }, 'groups'), status(403));
-    assert.throws(() => identitaetAus({ sub: '1', preferred_username: 'bob' }, 'groups'), /E-Mail-Adresse/);
+    assert.equal(identitaetAus({ sub: '1', email: 'a@b.example', email_verified: false }, 'groups').ohneEmail, 'unbestaetigt');
+    assert.equal(identitaetAus({ sub: '1', preferred_username: 'bob' }, 'groups').ohneEmail, 'fehlt');
+    // Der Anmeldename ist als solcher gekennzeichnet, die echte Adresse nicht; „unbestätigt“ weicht nie auf ihn aus.
+    assert.equal(identitaetAus({ sub: '1', preferred_username: 'bob@firma.example' }, 'groups').ausAnmeldename, true);
+    assert.equal(identitaetAus({ sub: '1', email: 'a@b.example', preferred_username: 'x@y.example' }, 'groups').ausAnmeldename, undefined);
+    assert.equal(
+      identitaetAus({ sub: '1', email: 'a@b.example', email_verified: false, preferred_username: 'a@b.example' }, 'groups').email,
+      '',
+    );
   });
 
   it('Zuordnung zu Benutzern: vorhandene, anlegen, Admin-Gruppe, letzter Admin, deaktiviert, Passwort nur für Admins', async () => {
@@ -310,9 +317,14 @@ describe('Anmeldung über OpenID Connect (#241)', () => {
       gruppenClaim: 'groups',
       lokalNurAdmins: false,
       abmeldenBeimAnbieter: false,
+      bilder: true,
+      bildAendern: true,
     };
     const g = { ip: '1.1.1.1', geraet: '' };
-    // Vorhandener Benutzer
+    // Vorhandener Benutzer: einmal mit Passwort verknüpfen, danach an der Kennung erkannt
+    konten.verbindeAnbieter(async () => basis);
+    const offen = await konten.anmeldenMitAnbieter({ sub: 'x', email: 'chef@example.org', name: '', gruppen: [] }, basis, g);
+    await konten.verknuepfeMitPasswort({ kennung: (offen as { verknuepfen: string }).verknuepfen, passwort: 'ein-langes-passwort' }, g);
     const r = await konten.anmeldenMitAnbieter({ sub: 'x', email: 'chef@example.org', name: '', gruppen: [] }, basis, g);
     assert.equal((r as { benutzer: { id: string } }).benutzer.id, chef.id);
     // Unbekannt, ohne Anlegen

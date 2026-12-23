@@ -27,7 +27,7 @@ Unter **Werkbank → [Benutzer](benutzer.md)** steht bei einer Person mit Bild o
 
 ### Bild vom Anmeldedienst { #anbieter }
 
-Melden sich Benutzer über einen [Anbieter (OpenID Connect)](anmeldeschutz.md#anmeldung-uber-einen-anbieter-openid-connect) an, übernimmt Ablago bei jeder Anmeldung ein dort vorhandenes Bild: das Feld `picture` (eine `https`-Adresse), bei **Microsoft Entra ID** das Foto aus Microsoft Graph (dafür braucht die Anwendung beim Anbieter die übliche Berechtigung *User.Read*). Ablago lädt das Bild dabei herunter und speichert es selbst; der Browser lädt nie etwas vom Anbieter nach. Bilder über 1024 × 1024 Pixel oder 512 KB übernimmt Ablago nicht. Ein Bild, das die Verwaltung gesetzt hat, überschreibt der Anbieter nicht – ein selbst gesetztes nur, solange Benutzer ihr Bild nicht selbst ändern dürfen.
+Melden sich Benutzer über einen [Anbieter (OpenID Connect)](anmeldeschutz.md#anmeldung-uber-einen-anbieter-openid-connect) an, übernimmt Ablago bei jeder Anmeldung ein dort vorhandenes Bild: das Feld `picture` (eine `https`-Adresse), bei **Microsoft Entra ID** das Foto aus Microsoft Graph (dafür braucht die Anwendung beim Anbieter die übliche Berechtigung *User.Read*). Ablago lädt das Bild dabei herunter und speichert es selbst; der Browser lädt nie etwas vom Anbieter nach. Bilder über 1024 × 1024 Pixel oder 512 KB übernimmt Ablago nicht. Ein Bild, das die Verwaltung gesetzt hat, überschreibt der Anbieter nicht – ein selbst gesetztes nur, solange Benutzer ihr Bild nicht selbst ändern dürfen. Beim Anbieter kannst du außerdem einstellen, dass Ablago gar keine Bilder abruft oder dass seine Benutzer immer das Bild von dort behalten. Im eigenen Netz ruft Ablago Bilder nur vom Anbieter selbst ab.
 
 ### Datenschutz { #datenschutz }
 

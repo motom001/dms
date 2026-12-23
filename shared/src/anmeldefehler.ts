@@ -13,6 +13,7 @@ export const ANMELDEFEHLER = [
   'token-ungueltig',
   'email-fehlt',
   'kein-konto',
+  'verknuepfen-noetig',
   'deaktiviert',
   'wartung',
   'unbekannt',

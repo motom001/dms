@@ -22,6 +22,11 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
       },
       aktiv: { type: 'boolean' },
       hatPasswort: { type: 'boolean' },
+      anbieter: {
+        type: 'object',
+        description: 'Herkunft: Anbieter, über den sich der Benutzer anmeldet; fehlt bei lokalen Benutzern',
+        properties: { aussteller: { type: 'string' }, seit: zeit },
+      },
       erstellt: zeit,
       letzteAnmeldung: { ...zeit, nullable: true },
       rollen: weitereRollen,

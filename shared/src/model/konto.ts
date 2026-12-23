@@ -39,6 +39,10 @@ export interface Benutzer {
   profilbild?: { stand: string; quelle: 'eigen' | 'anbieter' | 'verwaltung' } | null;
   /** false, solange der Benutzer sein Passwort noch nicht über den Link gesetzt hat. */
   hatPasswort: boolean;
+  /** Herkunft: Anbieter, über den sich der Benutzer anmeldet (Aussteller, verknüpft seit); fehlt bei lokalen Benutzern. */
+  anbieter?: { aussteller: string; seit: string };
+  /** Bis dahin verknüpft die nächste Anmeldung über den Anbieter das Konto ohne Passwort (von der Verwaltung erlaubt). */
+  anbieterFreiBis?: string;
   erstellt: string;
   letzteAnmeldung: string | null;
   /** Letzte Aktivität in irgendeiner gültigen Sitzung (nur in der Benutzerverwaltung). */

@@ -58,7 +58,8 @@ export abstract class KontenPasskeys extends KontenSchutzart {
     if (z) await this.zaehleZweitenSchritt(z.schluessel);
     const treffer = await this.pruefePasskey(e, z, { email, ip, v, bekannt: !!z || !!kandidat?.aktiv });
     if (z && !(await this.zustand.nimm(ZWEITER_SCHRITT, z.schluessel))) throw new Fachfehler(401, t('anmeldung.fehler.abgelaufen'));
-    const benutzer = await this.passkeyPerson(treffer.benutzerId, !z);
+    const person = await this.passkeyPerson(treffer.benutzerId, !z);
+    const benutzer = z?.k.verknuepfung ? await this.schliesseVerknuepfungAb(person, z.k.verknuepfung) : person;
     await this.repo.notiereAnmeldung(benutzer.id);
     return {
       benutzer,

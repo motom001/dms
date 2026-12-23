@@ -105,6 +105,7 @@ async function pruefeBetriebsart(hole: Hole) {
     '/werkbank/pakete/ablago.steuer',
     '/ablage/email/lena@example.org',
     '/anmelden/code',
+    '/anmelden/verknuepfen',
     '/passwort/abc',
   ]) {
     const r = await hole(pfad);

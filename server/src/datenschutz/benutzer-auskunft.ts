@@ -15,6 +15,7 @@ import { t } from '../sprache/sprache';
 import { istVerschluesselt } from '../geheimnisse/tresor';
 import { nummerVon } from '../../../shared/src/loeschprotokoll';
 import { HISTORIENARTEN, type Benutzer, type Historienart, type Mappentyp, type Sitzung, type Vertretung } from '../../../shared/src/model';
+import { anbieterName } from '../../../shared/src/anbieter';
 import { sprache } from '../../../shared/src/sprache';
 import { zeitText } from '../../../shared/src/region';
 import type { BenutzerAuskunftVorschau } from '../../../shared/src/auskunft';
@@ -43,6 +44,8 @@ export interface KontoAuskunft {
     aktiv: boolean;
     erstellt: string;
     letzteAnmeldung: string | null;
+    /** Anbieter, über den sich die Person anmeldet; null = lokaler Benutzer. */
+    anbieter: { aussteller: string; seit: string } | null;
     deaktiviert: string | null;
     verwaltung: string[];
     abwesenheit: { an: boolean; von: string | null; bis: string | null } | null;
@@ -131,6 +134,7 @@ export async function kontoAuskunft(repo: KontoRepo, typen: Map<string, Mappenty
       aktiv: b.aktiv,
       erstellt: b.erstellt,
       letzteAnmeldung: b.letzteAnmeldung,
+      anbieter: b.anbieter ?? null,
       deaktiviert: b.deaktiviert ?? null,
       verwaltung: b.verwaltung ?? [],
       abwesenheit: a ? { an: !!a.an, von: a.von ?? null, bis: a.bis ?? null } : null,
@@ -235,6 +239,9 @@ function kontoHtml(k: KontoAuskunft, titel: string): string {
     [t('meldungen.auskunft.konto.aktiv'), ja(p.aktiv)],
     [t('meldungen.auskunft.konto.angelegt'), zeit(p.erstellt)],
     [t('meldungen.auskunft.konto.letzte-anmeldung'), zeit(p.letzteAnmeldung)],
+    ...(p.anbieter
+      ? [[t('meldungen.auskunft.konto.anbieter'), `${anbieterName(p.anbieter.aussteller)} (${zeit(p.anbieter.seit)})`] as [string, string]]
+      : []),
     ...(p.deaktiviert ? [[t('meldungen.auskunft.konto.deaktiviert'), zeit(p.deaktiviert)] as [string, string]] : []),
     [t('meldungen.auskunft.konto.verwaltung'), p.verwaltung.join(', ') || '–'],
     [t('meldungen.auskunft.konto.zwei-faktor'), ja(k.zweiFaktor)],

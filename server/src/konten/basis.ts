@@ -82,6 +82,11 @@ export abstract class KontenBasis {
     return (this.bilderTeil ??= new Profilbilder(
       () => this.repo,
       () => this.schutzSpeicher,
+      async (id) => {
+        const e = await this.anbieter();
+        if (!e?.bilder || e.bildAendern) return false;
+        return (await this.repo.holeBenutzer(id))?.anbieter?.aussteller === e.aussteller;
+      },
     ));
   }
   protected async schreibeSchutzart(s: Schutzart) {

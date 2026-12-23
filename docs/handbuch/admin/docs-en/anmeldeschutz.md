@@ -196,14 +196,34 @@ Under **Workbench → Sign-in protection → Sign-in via a provider** you enter:
 
 Then click **Check connection**. Afterwards turn on the switch **Sign-in with this provider** and save. The client secret is stored in the database encrypted with [Ablago's key](verschluesselung.md).
 
-- **Matching:** via the email address. If it doesn't exist in Ablago, Ablago refuses – unless **Create unknown addresses as new users** is on; then a user is created – with "Full administration" or without management permission, depending on **Manage new users**. With Entra ID, the sign-in name (UPN) also serves as the address.
-- **Profile picture:** If "Use profile pictures" is on under [Settings → Users](benutzerprofile.md#anbieter), Ablago takes the provider's picture at every sign-in (`picture`, with Entra ID from Microsoft Graph) and stores it itself.
+- **Matching:** via the fixed ID the provider gives each person – not via the email address. If the address changes at the provider, it stays the same user. How Ablago recognises a person the first time is explained under [Origin and linking](#herkunft).
+- **Create unknown addresses as new users:** if the address doesn't exist in Ablago, a user is created – with "Full administration" or without management permission, depending on **Manage new users**. If the switch is off, Ablago refuses.
+- **Use profile pictures from the provider** – on by default: Ablago takes the provider's picture at every sign-in (`picture`, with Entra ID from Microsoft Graph) and stores it itself, as long as "Use profile pictures" is on under [Settings → Users](benutzerprofile.md#anbieter). Off: Ablago doesn't fetch pictures, and pictures already taken over are removed at the next sign-in.
+- **Users may still change their profile picture themselves** – on by default. Off: anyone who signs in with the provider always keeps the picture from there. Local users are not affected.
 - **Group for "Full administration":** if it is set, "Full administration" follows the group at every sign-in: whoever is in the group gets it, whoever no longer belongs loses it. The last person with "Full administration" keeps it. A selection of individual areas stays untouched (see [Who may manage Ablago?](verwalten.md)).
 - **Password sign-in only for people who may manage:** everyone else only signs in via the provider. Whoever may manage keeps their password as emergency access in case the provider can't be reached.
 - **On signing out, also sign out at the provider:** whoever signed in via the provider is also signed out there on signing out (if the provider offers this).
 - A set-up [two-factor sign-in](#zwei-faktor-anmeldung) in Ablago also applies here. If the provider already requires a second factor, don't additionally require it in Ablago for these roles.
 
 Every sign-in, refusal and created user is in the [log](fehlersuche.md#protokoll). If a sign-in fails, the sign-in page shows the reason as a fixed sentence from Ablago (e.g. “The sign-in provider cannot be reached right now” or “There is no account in Ablago for this provider account”); the details, such as the provider’s message, are only in the log. The address only carries a short code, never text – so nobody can build a link that shows a foreign sentence on the real sign-in page.
+
+### Origin and linking { #herkunft }
+
+Local users and users from a provider exist side by side. Under **Workbench → Users**, the *Basic details* show the **origin**: *Local* or the name of the provider; the list names the provider too. When someone signs in with the provider for the first time:
+
+| For this address, Ablago has … | What happens |
+| --- | --- |
+| no user | Ablago creates one if that is switched on – otherwise it refuses |
+| a user **with a password** | Ablago asks once for this user's password (and the second factor, if set up). If it is correct, the user is linked |
+| a user **without a password**, such as an open invitation | Ablago links it if the provider sends the email address. If only a sign-in name arrives (common with Entra ID), the administration allows it |
+
+The password in Ablago stays valid after linking.
+
+- **Allow linking without a password** (at the user under *Sign-in and security*) – if someone no longer knows their password or the provider doesn't supply an email address. It applies for 24 hours and to one sign-in only.
+- **Remove link** – afterwards it is a local user, and all their sessions end. Needed, for example, if the account was created anew at the provider: it then has a different ID.
+
+!!! warning "After the update"
+    Until now, Ablago recognised people by their email address. Anyone with a password in Ablago therefore enters it once at the first sign-in with the provider. With Entra ID, Microsoft assigns different IDs per application: if you enter a different **client ID**, everyone has to link again.
 
 !!! tip "In your own network"
     If the provider runs in the home network (e.g. Keycloak on the NAS), `http://` also works – but only for addresses in your own network. Ablago must be able to reach the provider itself.

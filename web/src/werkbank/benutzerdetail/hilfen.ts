@@ -1,5 +1,6 @@
 import type { Benutzer } from '../../../../shared/src/model';
 import { gebietsschema } from '../../../../shared/src/sprache';
+import { anbieterName } from '../../../../shared/src/anbieter';
 import { t } from '../../sprache';
 import type { BereichListe } from '../../bausteine';
 
@@ -8,9 +9,12 @@ export const datumZeit = (iso: string | null) =>
 export const status = (b: Benutzer) =>
   !b.aktiv
     ? { text: t('werkbank.benutzer.status.deaktiviert'), art: '' }
-    : !b.hatPasswort
+    : !b.hatPasswort && !b.anbieter
       ? { text: t('werkbank.benutzer.status.eingeladen'), art: 'warn' }
       : { text: t('werkbank.benutzer.status.aktiv'), art: 'gut' };
+
+/** Herkunft: „Lokal“ oder der Name des Anbieters, über den sich der Benutzer anmeldet. */
+export const herkunft = (b: Benutzer) => (b.anbieter ? anbieterName(b.anbieter.aussteller) : t('werkbank.benutzer.herkunft.lokal'));
 
 /** Bereiche eines Benutzers (#1000). „Zugang“ fehlt bei dir selbst, solange du aktiv bist – dort gäbe es nichts zu tun. */
 export type BenutzerBereich = 'grunddaten' | 'rechte' | 'vertretung' | 'sicherheit' | 'zugang';

@@ -11,7 +11,7 @@ import { Hilfe } from '../../Hilfe';
 import { Bereich, type BereicheZustand, Etikett, etikettArt, Feld, Knopf, useBereiche } from '../../bausteine';
 import { Profilbild } from '../../profil/Profilbild';
 import { WasSiehtBlatt } from '../Berechtigungen';
-import { benutzerBereiche, datumZeit, status, type Aktion, type BenutzerBereich } from './hilfen';
+import { benutzerBereiche, datumZeit, herkunft, status, type Aktion, type BenutzerBereich } from './hilfen';
 import { entwurfVon, rechteKurz, speichereBenutzer, teilweiseText, vertretungKurz, type Entwurf, type Teil } from './entwurf';
 import { WeitereRollen } from './Rollen';
 import { Sicherheit } from './Sicherheit';
@@ -273,6 +273,15 @@ function grunddaten(b: Benutzer, e: Entwurf, setE: SetzeE, selbst: boolean, klap
           beschriftung={t('werkbank.benutzer.e-mail-adresse-2')}
           hinweis={selbst ? t('werkbank.benutzer.aenderst-du-unter-mein') : t('werkbank.benutzer.aendert-der-benutzer-selbst')}>
           <input value={emailAnzeige(b.email)} placeholder={t('werkbank.benutzer.ohne-email')} readOnly />
+        </Feld>
+        <Feld
+          beschriftung={t('werkbank.benutzer.herkunft')}
+          hinweis={
+            b.anbieter
+              ? t('werkbank.benutzer.herkunft.anbieter.hinweis', { datumZeit: datumZeit(b.anbieter.seit) })
+              : t('werkbank.benutzer.herkunft.lokal.hinweis')
+          }>
+          <input id="benutzer-herkunft" value={herkunft(b)} readOnly />
         </Feld>
       </div>
     </Bereich>

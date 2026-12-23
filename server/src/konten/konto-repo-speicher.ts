@@ -15,9 +15,12 @@ import { dienstEmail } from '../repo';
 
 /* ---------------- Arbeitsspeicher (Tests) ---------------- */
 
+/** Benutzer mit dem, was die Ablage nie herausgibt: Passwort-Hash und Kennung beim Anbieter. */
+type MitGeheimem = Benutzer & { hash: string | null; kennung?: string };
+
 /** Was die Teile der Ablage im Arbeitsspeicher gemeinsam halten. */
 interface Stand {
-  benutzer: Map<string, Benutzer & { hash: string | null }>;
+  benutzer: Map<string, MitGeheimem>;
   sitzungen: Map<string, SitzungIntern & { erstellt: Date; geraet: string; ip: string }>;
   vertretungen: Map<string, Vertretung & { gesehen: Date | null }>;
   einstellungen: Map<string, Record<string, unknown>>;
@@ -26,7 +29,7 @@ interface Stand {
   bilder: Map<string, GespeichertesBild>;
 }
 const OHNE_MODUS: SitzungsVerwaltung = { verwaltungSeit: null, verwaltungAktiv: null, verwaltungBestaetigt: null, frisch: null };
-const ohneHash = ({ hash: _h, ...b }: Benutzer & { hash: string | null }): Benutzer => ({ ...b, hatPasswort: !!_h });
+const ohneHash = ({ hash: _h, kennung: _k, ...b }: MitGeheimem): Benutzer => ({ ...b, hatPasswort: !!_h });
 
 /** Die Ablage aus ihren Teilen (#1278, Schritt 6b-1: nach Fachgruppen zerlegt, Rümpfe unverändert). */
 export function speicherKontoRepo(): KontoRepo {
@@ -123,6 +126,10 @@ function speicherPersonen(s: Stand) {
       benutzer.set(n.id, b);
       return ohneHash(b);
     },
+    async holeMitAnbieter(aussteller, kennung) {
+      const b = [...benutzer.values()].find((x) => !x.art && x.anbieter?.aussteller === aussteller && x.kennung === kennung);
+      return b && ohneHash(b);
+    },
     async loescheBenutzer(id) {
       benutzer.delete(id);
       s.bilder.delete(id);
@@ -175,6 +182,19 @@ function speicherAenderungen(s: Stand) {
     },
     async setzeAbwesenheit(id, a) {
       const b = { ...benutzer.get(id)!, abwesenheit: { ...a } };
+      benutzer.set(id, b);
+      return ohneHash(b);
+    },
+    async setzeAnbieter(id, a) {
+      if (a && [...benutzer.values()].some((x) => x.id !== id && x.anbieter?.aussteller === a.aussteller && x.kennung === a.kennung))
+        throw Object.assign(new Error('doppelt'), { code: '23505' });
+      const { anbieter: _a, kennung: _k, anbieterFreiBis: _f, ...rest } = benutzer.get(id)!;
+      const b = a ? { ...rest, anbieter: { aussteller: a.aussteller, seit: new Date().toISOString() }, kennung: a.kennung } : rest;
+      benutzer.set(id, b);
+      return ohneHash(b);
+    },
+    async erlaubeAnbieter(id, bis) {
+      const b = { ...benutzer.get(id)!, anbieterFreiBis: bis.toISOString() };
       benutzer.set(id, b);
       return ohneHash(b);
     },

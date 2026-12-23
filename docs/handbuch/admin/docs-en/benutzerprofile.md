@@ -27,7 +27,7 @@ Under **Workbench → [Users](benutzer.md)** a person with a picture shows it at
 
 ### Picture from the sign-in service { #anbieter }
 
-When users sign in via a [provider (OpenID Connect)](anmeldeschutz.md#anmeldung-uber-einen-anbieter-openid-connect), Ablago takes a picture from there at every sign-in: the `picture` field (an `https` address), with **Microsoft Entra ID** the photo from Microsoft Graph (the application at the provider needs the usual *User.Read* permission for this). Ablago downloads the picture and stores it itself; the browser never loads anything from the provider. Ablago does not take pictures over 1024 × 1024 pixels or 512 KB. The provider does not overwrite a picture set by the administration – a picture set by the user only while users may not change their picture themselves.
+When users sign in via a [provider (OpenID Connect)](anmeldeschutz.md#anmeldung-uber-einen-anbieter-openid-connect), Ablago takes a picture from there at every sign-in: the `picture` field (an `https` address), with **Microsoft Entra ID** the photo from Microsoft Graph (the application at the provider needs the usual *User.Read* permission for this). Ablago downloads the picture and stores it itself; the browser never loads anything from the provider. Ablago does not take pictures over 1024 × 1024 pixels or 512 KB. The provider does not overwrite a picture set by the administration – a picture set by the user only while users may not change their picture themselves. At the provider settings you can also choose that Ablago fetches no pictures at all, or that its users always keep the picture from there. In your own network, Ablago only fetches pictures from the provider itself.
 
 ### Data protection { #datenschutz }
 

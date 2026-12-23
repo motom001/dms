@@ -635,6 +635,19 @@ function AnbieterBlatt() {
           onChange={(x) => setE({ ...e, abmeldenBeimAnbieter: x.target.checked })}
         />
       </HakenFeld>
+      <HakenFeld beschriftung={t('werkbank.anmeldeschutz.bilder')} hinweis={t('werkbank.anmeldeschutz.bilder.hinweis')}>
+        <input id="oidc-bilder" type="checkbox" checked={e.bilder} onChange={(x) => setE({ ...e, bilder: x.target.checked })} />
+      </HakenFeld>
+      {e.bilder && (
+        <HakenFeld beschriftung={t('werkbank.anmeldeschutz.bild-aendern')} hinweis={t('werkbank.anmeldeschutz.bild-aendern.hinweis')}>
+          <input
+            id="oidc-bild-aendern"
+            type="checkbox"
+            checked={e.bildAendern}
+            onChange={(x) => setE({ ...e, bildAendern: x.target.checked })}
+          />
+        </HakenFeld>
+      )}
       <Schalter
         id="oidc-aktiv"
         an={e.aktiv}

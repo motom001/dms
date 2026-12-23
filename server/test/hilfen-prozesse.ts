@@ -13,6 +13,11 @@ if (cluster.isPrimary) {
   await leite({ anzahl: 3, quelle: 'umgebung', kerne: 4, speicher: null });
 } else {
   const v = await verbundFuerProzess();
+  // Vor der ersten Ausgabe: Der Test beendet, sobald er das Ergebnis liest – ohne Horcher endete der Prozess wortlos.
+  process.on('SIGTERM', () => {
+    zeige({ art: 'ende', nr: v.nr });
+    process.exit(0);
+  });
   v.bediene('stand', () => ({ nr: v.nr }));
   if (v.leiter) {
     v.bediene('summe', ([a, b]) => Number(a) + Number(b));
@@ -63,8 +68,4 @@ if (cluster.isPrimary) {
       v.melde('alle', { von: 3 }, 'alle');
     }
   }
-  process.on('SIGTERM', () => {
-    zeige({ art: 'ende', nr: v.nr });
-    process.exit(0);
-  });
 }

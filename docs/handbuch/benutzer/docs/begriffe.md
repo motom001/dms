@@ -525,6 +525,9 @@ Siehe auch: [Paket](#paket), [Paket nach Zeitplan ausführen](#paket-nach-zeitpl
 Wer ein Paket herausgibt, als umgedrehte Domain, z. B. app.ablago für die offiziellen Pakete. Steht neben dem Namen, z. B. „Verträge · app.ablago“. Ablago ersetzt ein installiertes Paket nie durch eines mit derselben Id von einem anderen Herausgeber.  
 Siehe auch: [Paket](#paket), [Paketkatalog](#paketkatalog).
 
+<a id="herkunft-eines-benutzers"></a>**Herkunft (eines Benutzers)** · ~ mit Erklärung · Verwaltung  
+Woher ein Benutzer kommt – „Lokal“, also in Ablago angelegt, oder der Name des Anbieters, über den er sich anmeldet.
+
 <a id="ist-teil-einer-anderen-mappe"></a>**Ist Teil einer anderen Mappe** · ~ mit Erklärung · Verwaltung  
 Haken in den Grunddaten eines Mappentyps mit dem Verweisfeld, über das die Mappe dazugehört („Gehört dazu über“). Seine Mappen sind dann Teile, z. B. Rechnungspositionen einer Rechnung – nur an der übergeordneten Mappe, ohne eigene Ansicht, nicht in Suche und „+ Neu“. Das Feld wird Pflicht; keine Ketten. Die Leserechte der übergeordneten übernimmt der Typ einmal beim Einschalten als Vorgabe, danach gelten Änderungen dort nicht mit. Im Paketformat gehoertZu.  
 Siehe auch: [Teil](#teil), [Übergeordnete Mappe](#ubergeordnete-mappe), [Tabelle](#tabelle), [Mappentyp](#mappentyp).
@@ -987,6 +990,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Grenzen und Warnungen | Limits, Schwellwerte | – |
 | Gutschrift | – | `Feld.negativ` |
 | Herausgeber | Anbieter (für Pakete), Autor (ist die Person, die es geschrieben hat), Publisher | `herausgeber, InstalliertesPaket.herausgeber` |
+| Herkunft (eines Benutzers) | – | `Benutzer.anbieter` |
 | Hinweis von Paketen | Warnung, Fehler, Meldung von Ablago | `PaketHinweis, dms:hinweise` |
 | Historie | Protokoll (an der Mappe), Verlauf (an der Mappe) | `Historieneintrag` |
 | Hochlade-Link | Upload-Link, Freigabelink | `hochladeLinks, hochlade_links` |

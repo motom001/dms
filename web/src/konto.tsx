@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { hatEchteEmail } from '../../shared/src/schutzart';
 import { PASSWORT_MINDESTLAENGE } from '../../shared/src/model';
 import { anmeldefehlerCode } from '../../shared/src/anmeldefehler';
@@ -14,6 +14,8 @@ import { AssistentAngemeldet, Einrichtungsassistent } from './einrichtung';
 import { geheZu, useOrt } from './ort';
 import { Karte, setzeMarke } from './kartenseite';
 import { NurPasswortAnmelden } from './anmelden-passwort';
+import { AnbieterVerknuepfen } from './anbieter-verknuepfen';
+import { useAbsenden } from './absenden';
 import { Hilfe } from './Hilfe';
 import { ZweifaktorEinrichten } from './profil/Zweifaktor';
 import { PasskeyHinzufuegen, PasskeyOhneHttps } from './profil/Passkeys';
@@ -29,7 +31,7 @@ import '../../shared/src/telefon';
 import { zielNachAnmeldung } from '../../shared/src/startseite';
 import { darfVerwalten, type Verwaltungsstand } from '../../shared/src/verwaltungsrecht';
 import { Verwaltungsanmeldung, verwaltungBeginnen } from './verwaltungsmodus';
-import { abfangen, Feld, Knopf, KnopfLink } from './bausteine';
+import { Feld, Knopf, KnopfLink } from './bausteine';
 import { usePasswortPruefung } from './passwort-felder';
 
 const OHNE_MODUS: Verwaltungsstand = {
@@ -159,6 +161,21 @@ export function KontoProvider({ children }: { children: ReactNode }) {
       />,
     );
   }
+  // Anbieter bestätigt, aber die Adresse hat schon ein Konto: einmal mit dessen Passwort verknüpfen.
+  if (pfad === '/anmelden/verknuepfen' && location.hash.length > 1)
+    return seite(
+      <AnbieterVerknuepfen
+        kennung={location.hash.slice(1)}
+        fertig={async () => {
+          geheZu(nachAnmeldung(false) ?? '/', true);
+          await laden();
+        }}
+        zweiterSchritt={(kennung, wege, fertig) => (
+          <CodeSchritt kennung={kennung} wege={wege} fertig={fertig} zurueck={() => geheZu('/', true)} />
+        )}
+        zurueck={() => geheZu('/', true)}
+      />,
+    );
   if (pfad.startsWith('/passwort/'))
     return seite(<PasswortSetzen schluessel={decodeURIComponent(pfad.slice('/passwort/'.length))} fertig={laden} />);
   if (fehler)
@@ -344,23 +361,6 @@ function nachAnmeldung(entfernen = true): string | null {
   } catch {
     return null;
   }
-}
-
-function useAbsenden(fn: () => Promise<void>) {
-  const [sendet, setSendet] = useState(false);
-  const [fehler, setFehler] = useState<string>();
-  // Fehler stehen im Formular (fehler); abfangen gibt React kein Promise zurück (#1011).
-  const absenden = abfangen(async (e: FormEvent) => {
-    e.preventDefault();
-    setSendet(true);
-    setFehler(undefined);
-    try {
-      await fn();
-    } finally {
-      setSendet(false);
-    }
-  }, setFehler);
-  return { sendet, fehler, absenden };
 }
 
 /** Mit Passkey anmelden (#811): ohne E-Mail-Adresse oder – mit `zweiterSchritt` – als zweiter Faktor. */
