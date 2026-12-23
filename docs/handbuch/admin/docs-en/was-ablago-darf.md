@@ -71,6 +71,14 @@ The package **Region Deutschland** (Germany) comes with Ablago. It keeps the pub
 - If you decline or remove the package, it is not offered again. You can still install it under [Packages](pakete.md).
 - If you only switch to “Do everything, I check afterwards” later, Ablago installs the package at the next start unless you have already declined it.
 
+### Additional languages for text recognition { #zusatzsprachen }
+
+With **Do everything, I check afterwards**, Ablago installs an additional language for [text recognition](texterkennung.md#weitere-sprachen) itself if there are at least three documents in that language. This happens when someone clicks **Look for new versions** under **Workbench → Packages** – Ablago does not query the catalogue on its own. The page then says what was added.
+
+- With the other answers, Ablago only offers the fitting language.
+- This only concerns packages from the official, signed catalogue that contain nothing but language data: no permissions and no network. You install all other add-ons yourselves.
+- If you remove a language, Ablago does not install it or show it in the notice again. You still find it at the package Text recognition under **Goes with it**.
+
 ### Assign post automatically { #post-zuordnen }
 
 The answer applies to **all folder types** – you do not have to switch on “Do everything” again per folder type. Ablago assigns post when recognition is certain (sender unambiguous, exactly one fitting folder); the recipient gets the task **Assigned automatically – please check** with **Undo**. If exactly one folder links to the sender – such as their contract – the post goes there, otherwise to the sender itself. With **Nothing on its own** and **Recognise and propose**, Ablago does not assign by itself but proposes in **Where does this belong?**.
@@ -95,7 +103,7 @@ With every answer, Ablago still asks separately about:
 
 ## During setup { #einrichtung }
 
-The setup assistant asks both questions in the step [What may Ablago do?](installation.md#was-darf-ablago), before the packages. Afterwards Ablago chooses the packages itself – matching the first answer, the use and the recommendation in the official, signed catalogue; what is not allowed is shown next to it with the reason. This only happens during setup: no packages from the catalogue are added on their own later. The only exception comes with Ablago: [Region Deutschland](#region-deutschland).
+The setup assistant asks both questions in the step [What may Ablago do?](installation.md#was-darf-ablago), before the packages. Afterwards Ablago chooses the packages itself – matching the first answer, the use and the recommendation in the official, signed catalogue; what is not allowed is shown next to it with the reason. This only happens during setup: no packages are added on their own later, with two exceptions: [Region Deutschland](#region-deutschland), which comes with Ablago, and fitting [additional languages](#zusatzsprachen).
 
 ## Provider and setup file { #anbieter }
 

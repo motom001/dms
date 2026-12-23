@@ -24,6 +24,7 @@ export { DMS_UEBERSETZEN_AB };
 
 export * from './katalog';
 export * from './versionen';
+export * from './passende-sprachen';
 export * from './schnittstellen';
 export * from './code';
 export * from './rechtepunkte';

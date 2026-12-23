@@ -74,6 +74,8 @@ export {
   REGIONSPAKET_INSTALLIERT,
   regionspaketLage,
 } from './regionspaket';
+// Zusatzsprachen der Texterkennung von selbst (#2382).
+export { dokumenteFuer, entfernteSprachen, merkeEntfernteSprache, nurSprachdaten, TEXTERKENNUNG } from './zusatzsprachen';
 export { NACH_AUSSEN_BESTAND, nachAussen, nachAussenBestand } from './nach-aussen';
 export { UPDATE_WERTE, UpdateWerte, type WerteAuftrag, type WerteAuftragNeu } from './update-werte';
 // Gehäufte Fehler eines Pakets (#1314): Übersicht der Werkbank und Liste der Pakete.

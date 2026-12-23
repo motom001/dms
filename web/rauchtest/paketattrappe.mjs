@@ -1,0 +1,156 @@
+/** Werkbank → Pakete ohne Internet: Katalog, installierte Pakete, Vorschau und Update als Attrappe für die Rauchtests. */
+
+/** Ein Paket im Katalog der Attrappe: Versionen neueste zuerst; mehr: Angaben je Version (abhaengigkeiten, ergaenzt, sprache …). */
+export function katalogPaket(id, name, versionen, mehr = {}, jeVersion = {}) {
+  return {
+    id,
+    name,
+    beschreibung: `${name} für die Ablage. Ein zweiter Satz.`,
+    autor: { name: 'Ablago-Projekt', github: '' },
+    lizenz: 'Apache-2.0',
+    aktuell: versionen[0],
+    herausgeber: 'app.ablago',
+    ...mehr,
+    versionen: versionen.map((version) => ({
+      version,
+      dms: '>=0.0.0',
+      abhaengigkeiten: {},
+      inhalt: { mappentypen: [], sichten: [], beispiele: 0 },
+      code: false,
+      archiv: `${id}.zip`,
+      sha256: '0'.repeat(64),
+      groesse: 2048,
+      veroeffentlicht: '2026-11-01T00:00:00Z',
+      quelle: '',
+      readme: '',
+      changelog: '',
+      ...jeVersion,
+    })),
+  };
+}
+/** Ein installiertes Paket der Attrappe (Herkunft: offizieller Katalog). */
+export function installiertesPaket(id, name, version, mehr = {}) {
+  return {
+    id,
+    name,
+    version,
+    beschreibung: `${name} für die Ablage.`,
+    lizenz: 'Apache-2.0',
+    autor: { name: 'Ablago-Projekt', github: '' },
+    herausgeber: 'app.ablago',
+    herausgeberGeprueft: true,
+    herkunft: { art: 'katalog', url: '' },
+    installiert: '2026-10-01T08:00:00Z',
+    installiertVon: null,
+    aktualisiert: null,
+    aktualisiertVon: null,
+    typen: {},
+    sichten: {},
+    abhaengigkeiten: {},
+    ...mehr,
+  };
+}
+/** Vorschau eines Updates in der Attrappe – nur, was die Seite braucht; mehr: Rechte, Probleme, Abhängigkeiten … */
+export function updateVorschau(p, version, mehr = {}) {
+  return {
+    paket: {
+      id: p.id,
+      name: p.name,
+      version,
+      beschreibung: p.beschreibung,
+      lizenz: p.lizenz,
+      autor: p.autor,
+      dms: '>=0.0.0',
+      abhaengigkeiten: {},
+      readme: null,
+      changelog: null,
+      quelle: null,
+      herausgeber: 'app.ablago',
+      herausgeberGeprueft: true,
+    },
+    dmsVersion: 'rauchtest',
+    dmsOk: true,
+    installiert: p.version,
+    update: true,
+    herkunft: p.herkunft,
+    umzug: null,
+    herausgeberBestaetigen: null,
+    pruefung: null,
+    abhaengigkeiten: [],
+    typen: [],
+    sichten: [],
+    beispiele: 0,
+    beispielDokumente: { anzahl: 0, bytes: 0 },
+    vorgaben: [],
+    ergaenzungen: [],
+    umbau: [],
+    probleme: [],
+    fehlercodes: [],
+    namenskonflikte: [],
+    hinweise: [],
+    automatisierungen: [],
+    einstellungen: null,
+    laeufer: null,
+    sprache: null,
+    ...mehr,
+  };
+}
+
+/**
+ * Pakete ohne Internet: Die Rauchtests haben keinen Katalog – Katalog, installierte Pakete, Vorschau und Update kommen
+ * aus dieser Attrappe. Der Rest der Seite (Selbst erstellt, Menü „Mappe“ …) ist echt. Liefert den Zustand: installierte
+ * Pakete (ändern sich mit jedem Update) und die Reihenfolge der Updates. scheitert: Ids, deren Update 409 meldet;
+ * sprachen: Sprachen der Dokumente beim Abruf (#2382); halt: hält ein Update an, bis sein Versprechen erfüllt ist.
+ */
+export async function paketeAttrappe(s, { installiert = [], katalog = [], vorschau = {}, scheitert = [], empfohlen, sprachen, halt }) {
+  const z = { installiert: installiert.map((p) => ({ ...p })), updates: [], anfragen: [], katalogUrl: '' };
+  await s.route('**/api/werkbank/pakete', async (r) => {
+    if (r.request().method() !== 'GET') return r.fallback();
+    const echt = await (await r.fetch()).json();
+    z.katalogUrl = echt.katalogUrl;
+    for (const p of z.installiert) if (!p.herkunft.url) p.herkunft = { art: 'katalog', url: echt.katalogUrl };
+    await r.fulfill({ json: { ...echt, installiert: z.installiert } });
+  });
+  await s.route('**/api/werkbank/pakete/katalog', (r) =>
+    r.fulfill({
+      json: {
+        kataloge: [
+          {
+            url: z.katalogUrl,
+            offiziell: true,
+            katalog: {
+              format: 1,
+              erstellt: '2026-11-14T08:00:00Z',
+              quelle: 'https://github.com/motom001/dms-registry',
+              pakete: katalog,
+              ...(empfohlen ? { empfohlen } : {}),
+            },
+            fehler: null,
+            pruefung: null,
+          },
+        ],
+        abgerufen: new Date().toISOString(),
+        ...(sprachen ? { sprachen } : {}),
+      },
+    }),
+  );
+  await s.route('**/api/werkbank/pakete/vorschau', (r) => {
+    const { id, version } = r.request().postDataJSON();
+    const p = z.installiert.find((x) => x.id === id);
+    return r.fulfill({ json: (vorschau[id] ?? ((x) => updateVorschau(x, version)))(p, version) });
+  });
+  // Die Paketseite fragt nach Umwandlungen (#534) – die Pakete der Attrappe haben keine.
+  await s.route('**/api/werkbank/pakete/*/umwandlungen', (r) => r.fulfill({ json: { felder: [], vorgaenge: [] } }));
+  await s.route('**/api/werkbank/pakete/*/aktualisieren', async (r) => {
+    const id = decodeURIComponent(new URL(r.request().url()).pathname.split('/').at(-2));
+    await halt?.(id);
+    const { version } = r.request().postDataJSON();
+    z.updates.push(id);
+    z.anfragen.push({ id, ...r.request().postDataJSON() });
+    if (scheitert.includes(id)) return r.fulfill({ status: 409, json: { fehler: 'Das Archiv lässt sich nicht laden.' } });
+    const p = z.installiert.find((x) => x.id === id);
+    Object.assign(p, { version, aktualisiert: new Date().toISOString() });
+    return r.fulfill({ json: p });
+  });
+  return z;
+}
