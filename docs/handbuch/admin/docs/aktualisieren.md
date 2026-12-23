@@ -51,6 +51,8 @@ Welche Version läuft und ob es neuere gibt, zeigt **Werkbank → Systemzustand 
 
 Nach einem Update steht in der [Übersicht der Werkbank](uebersicht.md#meldungen) **„Neu seit Version …“**. **Ansehen** führt zu **Systemzustand → Version und Updates → Was ist neu**: alles, was seit deiner vorigen Version dazugekommen ist, nach Abschnitten geordnet (Sicherheit, Beim Update beachten, Neu …) – auch über mehrere übersprungene Versionen hinweg. Ablago bringt diese Notizen mit und fragt dafür nicht im Internet nach. Es gibt sie bisher nur auf Deutsch.
 
+Steht an einer Zeile **Zeig es mir**, führt dich ein Klick zur neuen Funktion oder zur passenden Seite im Handbuch.
+
 **Ausblenden** in der Übersicht oder **Gelesen** unter der Liste schließt den Hinweis für alle in der Verwaltung ab. Aktualisierst du vorher noch einmal, bleibt die Liste vollständig: Sie zählt weiter ab der Version, die du zuletzt als gelesen kanntest.
 
 ### Verlauf der Updates { #verlauf }

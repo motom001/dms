@@ -51,6 +51,8 @@ Which version is running and whether there are newer ones is shown in **Workbenc
 
 After an update, the [overview of the workbench](uebersicht.md#meldungen) shows **“New since version …”**. **View** leads to **System health → Version and updates → What’s new**: everything added since your previous version, sorted by section (Security, Note when updating, New …) – even across several skipped versions. Ablago brings these notes along and does not ask the internet for them. So far they are only available in German.
 
+Where a line offers **Show me**, a click takes you to the new feature or to the matching page of the manual.
+
 **Hide** in the overview or **Mark as read** below the list closes the notice for everyone in administration. If you update again before that, the list stays complete: it keeps counting from the version you last marked as read.
 
 ### Update history { #verlauf }

@@ -9,6 +9,7 @@ import { gebietsschema, sprache } from '../../../shared/src/sprache';
 import { Formatiert } from '../ablage/Formatiert';
 import { betriebApi } from '../api/betrieb';
 import { Aufklapper, Knopf } from '../bausteine';
+import { useEntdecken, zeigeZiel } from '../entdecken/stand';
 import { Link } from '../ort';
 import { t } from '../sprache';
 import s from './Neuigkeiten.module.css';
@@ -95,6 +96,8 @@ function WasIstNeu({ stand, laden }: { stand: NeuigkeitenStand; laden: () => Pro
 function Abschnitt({ art, punkte, mitVersion }: { art: NeuigkeitenAbschnitt; punkte: Neuigkeit[]; mitVersion: boolean }) {
   const [offen, setOffen] = useState(OFFEN.includes(art));
   const [alle, setAlle] = useState(false);
+  // Tipps, die die Person sehen darf (#2398): Nennt einer das Issue der Änderung, führt „Zeig es mir“ dorthin.
+  const tipps = useEntdecken().stand?.tipps ?? [];
   const id = `neuigkeiten-${art}`;
   const liste = alle ? punkte : punkte.slice(0, ZUERST);
   return (
@@ -106,16 +109,24 @@ function Abschnitt({ art, punkte, mitVersion }: { art: NeuigkeitenAbschnitt; pun
       {offen && (
         <div id={id} className="aufklappinhalt">
           <ul className={s.liste} lang="de">
-            {liste.map((p, i) => (
-              <li key={`${p.version}-${i}`}>
-                <Formatiert text={p.text} />
-                {mitVersion && (
-                  <span className="leise klein" lang={sprache()}>
-                    {t('werkbank.neuigkeiten.ab-version', { version: p.version })}
-                  </span>
-                )}
-              </li>
-            ))}
+            {liste.map((p, i) => {
+              const tipp = tipps.find((x) => x.issue && p.issues?.includes(x.issue));
+              return (
+                <li key={`${p.version}-${i}`}>
+                  <Formatiert text={p.text} />
+                  {mitVersion && (
+                    <span className="leise klein" lang={sprache()}>
+                      {t('werkbank.neuigkeiten.ab-version', { version: p.version })}
+                    </span>
+                  )}
+                  {tipp && (
+                    <Knopf art="eigen" className="verweis" lang={sprache()} onClick={() => void zeigeZiel(tipp)}>
+                      {t('oberflaeche.begleiter.tipps.zeigen')}
+                    </Knopf>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           {punkte.length > liste.length && (
             <Knopf onClick={() => setAlle(true)}>{t('werkbank.neuigkeiten.alle', { zahl: zahl(punkte.length) })}</Knopf>

@@ -8,9 +8,6 @@
 .ort .knopf { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; min-width: 56px; min-height: 56px; padding: 0; border: 1px solid var(--linie-stark); border-radius: 50%; background: var(--flaeche); color: var(--akzent); text-decoration: none; box-shadow: 0 6px 18px var(--schatten); }
 .ort .knopf:hover { background: var(--flaeche); text-decoration: none; filter: none; }
 .ort .knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
-/* Punkt: ein neuer Tipp des Tages ist da (nur Farbe und Lage, keine Bewegung). */
-.punkt { position: absolute; top: 4px; right: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--akzent); border: 2px solid var(--flaeche); pointer-events: none; }
-.punktKlein { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--akzent); vertical-align: middle; }
 
 /* Figur: Mappe in der Akzentfarbe, Gesicht in der Fläche. */
 .figur { display: block; overflow: visible; }
@@ -29,6 +26,8 @@
 
 /* Fenster über dem Knopf. */
 .fenster { position: fixed; z-index: calc(var(--ebene-begleiter) + 1); right: max(24px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 66px); width: 400px; height: 560px; max-width: calc(100vw - 32px); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); display: flex; flex-direction: column; background: var(--flaeche); color: var(--tinte); border: 1px solid var(--linie-stark); border-radius: 12px; box-shadow: 0 16px 40px var(--schatten-stark); overflow: hidden; }
+/* Von selbst geöffnet (#2398): nur so hoch wie der Tipp. */
+.fenster.klein { height: auto; min-height: 0; }
 .fenster:focus { outline: none; }
 .fenster:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
 /* Immer dieselbe Stelle (#1283): 10 px über dem Rand – im eigenen Streifen unten (rahmen.css, .rumpf), schmal überall,

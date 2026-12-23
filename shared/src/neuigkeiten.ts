@@ -22,6 +22,8 @@ export type NeuigkeitenAbschnitt = (typeof NEUIGKEITEN_ABSCHNITTE)[number];
 export interface Neuigkeit {
   version: string;
   text: string;
+  /** Issues dazu, wenn die Notiz welche nennt – darüber findet „Zeig es mir“ den passenden Tipp (#2398). */
+  issues?: number[];
 }
 /** Eine Zeile im Verlauf der Updates: Ablago selbst (`paket` leer) oder ein Paket. */
 export interface UpdateEintrag {
@@ -90,14 +92,21 @@ const saeubere = (text: string) =>
     .replace(/\[([^\]\n]+)\]\((?!https?:|mailto:)[^)\s]*\)/g, '$1')
     .trim();
 
+/** Nummern der eigenen Issues in den Klammern einer Notiz, z. B. „(#2384, #2398)“; fremde (dms-registry #151) nicht. */
+const issuesIn = (text: string): number[] => [
+  ...new Set([...text.matchAll(/\((#\d+(?:, ?#\d+)*)\)/g)].flatMap((m) => m[1].match(/\d+/g)!.map(Number))),
+];
+
 /** Release-Notizen in einzelne Änderungen je Abschnitt zerlegen. Tabellen und Codeblöcke am Rand fallen weg. */
-export function zerlegeNotizen(md: string): Array<{ art: NeuigkeitenAbschnitt; text: string }> {
-  const aus: Array<{ art: NeuigkeitenAbschnitt; text: string }> = [];
+export function zerlegeNotizen(md: string): Array<Omit<Neuigkeit, 'version'> & { art: NeuigkeitenAbschnitt }> {
+  const aus: ReturnType<typeof zerlegeNotizen> = [];
   let art: NeuigkeitenAbschnitt | null = null;
   let zeilen: string[] = [];
   const fertig = () => {
-    const text = saeubere(zeilen.join('\n'));
-    if (art && text) aus.push({ art, text });
+    const roh = zeilen.join('\n');
+    const text = saeubere(roh);
+    const issues = issuesIn(roh);
+    if (art && text) aus.push({ art, text, ...(issues.length ? { issues } : {}) });
     zeilen = [];
   };
   for (const z of md.replace(/\r\n?/g, '\n').split('\n')) {
@@ -130,6 +139,6 @@ export function fasseZusammen(releases: Array<{ version: string; notizen: string
   const alle = releases.flatMap((r) => zerlegeNotizen(r.notizen).map((p) => ({ ...p, version: r.version })));
   return NEUIGKEITEN_ABSCHNITTE.map((art) => ({
     art,
-    punkte: alle.filter((p) => p.art === art).map(({ version, text }) => ({ version, text })),
+    punkte: alle.filter((p) => p.art === art).map(({ art: _, ...p }) => p),
   })).filter((a) => a.punkte.length > 0);
 }

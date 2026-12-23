@@ -51,6 +51,9 @@ function baueEntdecken(dienst: Dienst, konten: Konten, x: RoutenExtras): Entdeck
       if (konten.mailAktiv) f.add('mail');
       return f;
     },
+    // „Zum Nachsehen“ stellt sich vor, sobald dort etwas für die Person liegt (#2398).
+    gilt: async (b, wenn) =>
+      wenn === 'nachsehen' && (await dienst.nachsehen.offene({ ich: b, z: await dienst.rechtepruefung.zugriff(b) })) > 0,
     // Rundgänge aus Paketen (#831): Pakete, Mappentypen und die Rechte der Person daran.
     pakete: () => dienst.kern.repo.listePakete(),
     typen: async () =>

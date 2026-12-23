@@ -4,8 +4,8 @@ At the bottom right of every page there is a round button with a small **folder 
 
 ![Assistant with the “Tips” tab](bilder/assistent.png)
 
-- The assistant **never opens by itself**. It doesn't jump and doesn't wave.
-- A small **dot** on the button shows that the [tip of the day](#tipps) presents something new. As soon as you have looked at the tip, it is gone.
+- The assistant doesn't jump and doesn't wave.
+- <span id="vorstellen"></span>**It opens by itself only to introduce a feature:** something new after an update, or something that has something to show you for the first time, for example [To review](nachsehen.md). It then stays small, showing the tip, and does not interrupt your typing. **Show me** takes you there, **✕** closes it. This happens at most once a day, and only once for each tip.
 - When you move the mouse over the button (or the keyboard focus is on it), the folder's flap folds back briefly and it winks – only then, without sound. If **reduce motion** is switched on on your device, nothing moves.
 - **×** at the top right or **Esc** closes the window. With the keyboard you reach the button like any other; when it opens, the focus moves into the window, and when it closes, back to the button.
 - On a phone the window opens as a **sheet from the bottom** across the full width. The button has its own strip at the bottom there and covers neither content nor the bar with **Save**. On a large screen it stays fixed at the bottom right and floats above the columns, which reach to the bottom; at the end of each column there is free space so you can scroll everything past it, and a bar with **Save** leaves room for it on the right. Menus open upwards when there is no room below (counting the assistant's space). In the Workbench on a phone the button is at the top, in the header.
@@ -38,7 +38,7 @@ The **Tips** tab shows the **tip of the day** as a card – at most one new one 
 - **Next tip** moves on to the next tip.
 - **All tips and tours ›** leads to [Discover Ablago](entdecken.md#seite) – the only way there: everything about help is in the assistant, the menu under your name is for your account.
 
-You switch the dot for the tip of the day on and off under [My account](profil.md#startseite) → **Appearance** with **Tip of the day**.
+You switch the tip of the day on and off under [My account](profil.md#startseite) → **Appearance** with **Tip of the day**.
 
 ## Manual {#handbuch}
 

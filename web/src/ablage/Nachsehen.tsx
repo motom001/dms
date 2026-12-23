@@ -7,6 +7,7 @@ import { Etikett, HakenFeld, Knopf } from '../bausteine';
 import { useDaten } from '../daten';
 import { Listenkopf } from '../Listenkopf';
 import { Link } from '../ort';
+import { funktionZeigtEtwas } from '../entdecken/stand';
 import { titelOder } from '../seiten';
 import { t } from '../sprache';
 
@@ -275,7 +276,11 @@ export function useNachsehenAnzahl(): number {
   useEffect(() => {
     let aktuell = true;
     nachsehenApi.anzahl().then(
-      (x) => aktuell && setN(x.offen),
+      (x) => {
+        if (!aktuell) return;
+        setN(x.offen);
+        if (x.offen > 0) funktionZeigtEtwas('nachsehen');
+      },
       () => {},
     );
     return () => {

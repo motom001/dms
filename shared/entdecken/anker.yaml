@@ -132,6 +132,13 @@
   handy: true
   clients: false
 
+# ---------- Zum Nachsehen (#1568) ----------
+- anker: nachsehen.liste
+  seite: /ablage/nachsehen
+  beschreibung: Überschrift der Liste „Zum Nachsehen“ – was Ablago von sich aus erledigt hat
+  handy: true
+  clients: false
+
 # ---------- Eine Mappe (nur, wenn eine geöffnet ist) ----------
 - anker: mappe.aktionen
   beschreibung: Menü „Mappe ▾“ einer geöffneten Mappe (Aufgabe vergeben, Erinnern, E-Mail …)

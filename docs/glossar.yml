@@ -913,7 +913,7 @@ begriffe:
     code: Rundgang, rundgaenge.yaml
   - begriff: Tipp
     bereich: grundbegriffe
-    beschreibung: Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, zeigt das ein Punkt am Knopf); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.
+    beschreibung: Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, öffnet sich der Assistent dafür einmal); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Hinweis (für Tipps), Hilfe-Tipp]
@@ -921,7 +921,7 @@ begriffe:
     code: Tipp, tipps.yaml
   - begriff: Assistent
     bereich: grundbegriffe
-    beschreibung: Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Öffnet sich nie von selbst.
+    beschreibung: Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Von selbst öffnet er sich nur, um eine neue Funktion vorzustellen, höchstens einmal am Tag.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Chatbot, Helferlein, Büroklammer]
