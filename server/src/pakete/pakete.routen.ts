@@ -123,6 +123,8 @@ function katalogRouten(k: RoutenKontext): Route[] {
           katalogUrl: pakete.katalogUrl,
           quellen: await pakete.quellen(),
           dms: eigeneVersion(),
+          // Land der Ablage (#2435): Pakete für andere Länder stehen in der Oberfläche weiter unten.
+          land: await pakete.land(),
         }),
     },
     {

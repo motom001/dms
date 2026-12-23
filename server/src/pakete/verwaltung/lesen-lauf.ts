@@ -3,7 +3,16 @@
  * Manifest und was alle Schritte brauchen – dazu das Lesen der YAML-Dateien und die Prüfung der Kopfangaben im Manifest.
  */
 import { parse as yamlLesen } from 'yaml';
-import { BEREICH, PAKET_ID, VERSION, liesDienst, liesErgaenzt, liesErsetzt, punktIdFehler } from '../../../../shared/src/pakete';
+import {
+  BEREICH,
+  PAKET_ID,
+  VERSION,
+  liesDienst,
+  liesErgaenzt,
+  liesErsetzt,
+  liesPaketLaender,
+  punktIdFehler,
+} from '../../../../shared/src/pakete';
 import { istHerausgeber } from '../../../../shared/src/kennungen';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
@@ -71,7 +80,7 @@ export function neuerLeseLauf(dateien: Map<string, Buffer>, fehler: string[], m:
   };
 }
 
-/** Kopfangaben: Format, Id, Version, Name, Ablago-Version, Abhängigkeiten, Ergänzung, ersetzte Ids, Herausgeber und Dienst. */
+/** Kopfangaben: Format, Id, Version, Name, Ablago-Version, Abhängigkeiten, Ergänzung, ersetzte Ids, Herausgeber, Dienst und Länder. */
 export function pruefeKopf(l: LeseLauf) {
   const { m, abh, fehler } = l;
   if (m.schema !== 1) fehler.push(t('meldungen.pakete.manifest-yaml-format-kennt', { wert: str(m.schema) || '–' }));
@@ -97,7 +106,11 @@ export function pruefeKopf(l: LeseLauf) {
   // Anbieter und Kosten (#2431): fehlen sie, sagt es die Vorschau; falsche Angaben sind ein Fehler.
   const dienst = liesDienst(m.dienst);
   fehler.push(...dienst.fehler.map((f) => `manifest.yaml: ${f}`));
-  return { erg, fr, dienst: dienst.dienst ? { dienst: dienst.dienst } : {} };
+  // Länder (#2435): fehlen sie, passt das Paket überall; falsche Angaben sind ein Fehler.
+  const laender = liesPaketLaender(m.laender);
+  fehler.push(...laender.fehler.map((f) => `manifest.yaml: ${f}`));
+  const angaben = { ...(dienst.dienst ? { dienst: dienst.dienst } : {}), ...(laender.laender ? { laender: laender.laender } : {}) };
+  return { erg, fr, angaben };
 }
 
 /** Die Liste einer Inhaltsangabe (`inhalt.<art>`); fehlt die Angabe, leer – sonst Fehler, wenn es keine Liste von Objekten ist. */

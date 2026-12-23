@@ -81,6 +81,10 @@ export function RegionBereich({ z, klappe }: { z: RegionZustand; klappe: Klappe 
   }
   // Eine gespeicherte Zone, die nicht in der Liste steht (z. B. über die Schnittstelle), bleibt wählbar.
   const zonen = s.zeitzonen.includes(e.zeitzone) ? s.zeitzonen : [e.zeitzone, ...s.zeitzonen];
+  // Regionen des gewählten Landes (#2436); ohne Regionspaket gibt es für andere Länder als Deutschland keine.
+  const regionen = s.regionenJeLand[e.land];
+  const hatRegionen = !!regionen && Object.keys(regionen).length > 0;
+  const deutsch = e.land === 'DE';
   const jahr = s.feiertage[0]?.datum.slice(0, 4) ?? '';
   return (
     <Bereich id="region" titel={t('werkbank.region.titel')} beschreibung={t('werkbank.region.einleitung')} klappe={klappe}>
@@ -97,7 +101,7 @@ export function RegionBereich({ z, klappe }: { z: RegionZustand; klappe: Klappe 
         }}
         onKeyDown={ent.tasten}>
         <Feld beschriftung={t('werkbank.region.land')}>
-          <select id="region-land" value={e.land} onChange={(x) => setE({ ...e, land: x.target.value })}>
+          <select id="region-land" value={e.land} onChange={(x) => setE({ ...e, land: x.target.value, bundesland: null })}>
             {Object.entries(s.laender).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
@@ -105,16 +109,22 @@ export function RegionBereich({ z, klappe }: { z: RegionZustand; klappe: Klappe 
             ))}
           </select>
         </Feld>
-        <Feld beschriftung={t('werkbank.region.bundesland')} optional hinweis={t('werkbank.region.bundesland.hinweis')}>
-          <select id="region-bundesland" value={e.bundesland ?? ''} onChange={(x) => setE({ ...e, bundesland: x.target.value || null })}>
-            <option value="">{t('werkbank.region.bundesland.keins')}</option>
-            {Object.entries(s.bundeslaender).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </Feld>
+        {!regionen && <p className="leise klein">{t('werkbank.region.ohne-paket')}</p>}
+        {hatRegionen && (
+          <Feld
+            beschriftung={t(deutsch ? 'werkbank.region.bundesland' : 'werkbank.region.region')}
+            optional
+            hinweis={t('werkbank.region.bundesland.hinweis')}>
+            <select id="region-bundesland" value={e.bundesland ?? ''} onChange={(x) => setE({ ...e, bundesland: x.target.value || null })}>
+              <option value="">{t('werkbank.region.bundesland.keins')}</option>
+              {Object.entries(regionen).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </Feld>
+        )}
         <Feld beschriftung={t('werkbank.region.zeitzone')} hinweis={t('werkbank.region.zeitzone.hinweis')}>
           <select id="region-zeitzone" value={e.zeitzone} onChange={(x) => setE({ ...e, zeitzone: x.target.value })}>
             {zonen.map((zz) => (
@@ -133,8 +143,8 @@ export function RegionBereich({ z, klappe }: { z: RegionZustand; klappe: Klappe 
           {jahr ? t('werkbank.region.feiertage.jahr', { jahr }) : t('werkbank.region.feiertage')}
         </h3>
         {ent.geaendert && <p className="leise klein">{t('werkbank.region.feiertage.gespeichert')}</p>}
-        {!s.region.bundesland ? (
-          <p className="leise">{t('werkbank.region.feiertage.ohne')}</p>
+        {!s.feiertage.length ? (
+          <p className="leise">{t(s.regionenJeLand[s.region.land] ? 'werkbank.region.feiertage.ohne' : 'werkbank.region.ohne-paket')}</p>
         ) : (
           <ul>
             {s.feiertage.map((f) => (
@@ -144,7 +154,7 @@ export function RegionBereich({ z, klappe }: { z: RegionZustand; klappe: Klappe 
             ))}
           </ul>
         )}
-        {s.region.bundesland && <Feiertagsquelle paket={s.feiertagsquelle} />}
+        {s.feiertage.length > 0 && <Feiertagsquelle paket={s.feiertagsquelle} />}
         <p className="leise klein">{t('werkbank.region.feiertage.wofuer')}</p>
       </section>
     </Bereich>

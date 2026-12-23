@@ -361,7 +361,7 @@ export function ErgaenzungenBlock({
         </>
       ) : (
         <PaketAblauf
-          quelle={{ art: 'katalog', katalog, quelle, dms: stand.dms, installiert: stand.installiert }}
+          quelle={{ art: 'katalog', katalog, quelle, dms: stand.dms, installiert: stand.installiert, land: stand.land }}
           start={[]}
           nur={[inst.id]}
           aktionen={<Knopf onClick={() => setOffen(false)}>{t('werkbank.pakete.abbrechen')}</Knopf>}

@@ -32,6 +32,7 @@ import { PaketAnzeigen } from '../PaketAnzeigen';
 import { PaketDatenZeile } from '../PaketDaten';
 import type { PaketeZustand } from '../paketeZustand';
 import { DienstLinks } from '../PaketDienst';
+import { landname } from '../../../../shared/src/laender';
 import { Kurzanleitung } from '../PaketMitkommt';
 import { kostenSatz } from '../paket-ablauf/schritte';
 import { PaketUmwandeln } from '../PaketUmwandeln';
@@ -148,6 +149,18 @@ function Dienst({ x }: { x: DetailZustand }) {
         <br />
         <DienstLinks d={d} />
       </dd>
+    </>
+  );
+}
+
+/** Für welche Länder das Paket gemacht ist (#2435); ohne Angabe passt es überall und die Zeile fehlt. */
+function Laender({ x }: { x: DetailZustand }) {
+  const laender = x.inst ? x.inst.laender : x.kp?.laender;
+  if (!laender?.length) return null;
+  return (
+    <>
+      <dt>{t('werkbank.pakete.land')}</dt>
+      <dd>{laender.map((l) => landname(l)).join(', ')}</dd>
     </>
   );
 }
@@ -632,6 +645,7 @@ function Uebersicht({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: stri
           <Herkunft x={x} dms={z.stand?.dms} />
           <HerausgeberZeile x={x} />
           <Lizenz x={x} />
+          <Laender x={x} />
           <Dienst x={x} />
           <VersionUndSprache z={z} x={x} />
           <Mehr z={z} x={x} id={id} />

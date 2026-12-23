@@ -273,6 +273,8 @@ export interface KatalogPaket {
   ersetzt?: string[];
   /** Plaketten aus der Katalog-CI (dms-registry #24): gepflegt, passt zur neuesten Ablago-Version, Tests; fehlt in älteren Katalogen. */
   plaketten?: KatalogPlaketten;
+  /** Länder, für die das Paket gemacht ist (#2435, neueste Version); fehlt: passt überall. */
+  laender?: string[];
 }
 
 /**
@@ -461,6 +463,8 @@ export interface InstalliertesPaket {
   laeufer?: PaketCode;
   /** Anbieter und Kosten des Dienstes im Internet, wie im Manifest (#2431). */
   dienst?: PaketDienst;
+  /** Länder, für die das Paket gemacht ist, wie im Manifest (#2435); fehlt: passt überall. */
+  laender?: string[];
   /** Links aus dem Katalog (README, Changelog, Quelle), sofern bekannt. */
   links?: { readme?: string; changelog?: string; quelle?: string };
   /** Nötige DMS-Version laut Manifest (seit #458 gespeichert; fehlt bei älteren Installationen). */

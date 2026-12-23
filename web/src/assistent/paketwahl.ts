@@ -20,13 +20,13 @@ export interface NichtDabei {
 export function vorschlag(
   k: Katalog,
   stufen: readonly KatalogStufe[],
-  o: { nutzung: Nutzung | null; organisation: boolean; dms: string; installiert: Array<{ id: string }>; sprache?: string },
+  o: { nutzung: Nutzung | null; organisation: boolean; dms: string; installiert: Array<{ id: string }>; sprache?: string; land?: string },
 ): { ids: string[]; nicht: NichtDabei[] } {
   const beruflich = !!o.nutzung && beruflichBei(o.nutzung);
   const kandidaten = [
     ...(o.organisation ? [PAKET_ORGANISATION] : []),
     ...(o.nutzung ? PAKETE_JE_NUTZUNG[o.nutzung] : []),
-    ...empfehlungen(k, { beruflich, dms: o.dms, installiert: o.installiert }).map((p) => p.id),
+    ...empfehlungen(k, { beruflich, dms: o.dms, installiert: o.installiert, land: o.land }).map((p) => p.id),
     ...paketeJeSprache(o.sprache ?? ''),
   ];
   const ids: string[] = [];

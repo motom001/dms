@@ -10,13 +10,17 @@ Nach der Region richten sich:
 
 ## Einstellungen
 
-- **Land** – zunächst nur Deutschland; weitere Länder mit ihren Feiertagen kommen später dazu.
-- **Bundesland** – für die gesetzlichen Feiertage. Ablago berechnet sie selbst: die bundesweiten und die landesweiten des gewählten Landes, Ostern und die davon abhängigen Tage nach der Gaußschen Osterformel. Feiertage, die nur in einzelnen Gemeinden gelten – etwa Mariä Himmelfahrt in Teilen Bayerns oder das Augsburger Friedensfest –, und einmalige Feiertage fehlen. *Keins – ohne Feiertage* schaltet sie ab.
+- **Land** – jedes Land ist wählbar, Vorgabe ist Deutschland. Danach richten sich Regionen und Feiertage und welche [Pakete](pakete.md#pakete-fuer-andere-laender) Ablago empfiehlt. Wechselst du das Land, wählst du die Region neu. Sprache, Zeitzone und Formate bleiben, wie sie sind.
+- **Bundesland**, in anderen Ländern **Region** – für die gesetzlichen Feiertage. Die deutschen berechnet Ablago selbst: die bundesweiten und die landesweiten des gewählten Landes, Ostern und die davon abhängigen Tage nach der Gaußschen Osterformel. Feiertage, die nur in einzelnen Gemeinden gelten – etwa Mariä Himmelfahrt in Teilen Bayerns oder das Augsburger Friedensfest –, und einmalige Feiertage fehlen. *Keins – ohne Feiertage* schaltet sie ab.
 - **Zeitzone** – Vorgabe *Europe/Berlin*. Zur Auswahl stehen die gängigen Zeitzonen Europas und einige weitere.
 
 Unter den Einstellungen siehst du die **Feiertage des laufenden Jahres**, wie sie gespeichert sind.
 
-**Feiertage aus einem Paket**: Ist ein Regionspaket für das Land installiert (etwa „Region Deutschland“), nimmt Ablago dessen Feiertage und dessen Liste der Bundesländer; unter der Vorschau steht dann *Die Feiertage kommen aus dem Paket „…“*. Sonst steht dort, dass Ablago sie selbst berechnet. Das gewählte Bundesland bleibt beim Installieren erhalten – du musst nichts neu einstellen. „Region Deutschland“ liegt Ablago bei; ob Ablago es anbietet oder selbst installiert, richtet sich nach [Was Ablago darf](was-ablago-darf.md#region-deutschland).
+**Feiertage aus einem Paket**: Ist ein Regionspaket für das Land installiert (etwa „Region Deutschland“), nimmt Ablago dessen Feiertage und dessen Liste der Bundesländer; unter der Vorschau steht dann *Die Feiertage kommen aus dem Paket „…“*. Sonst steht dort, dass Ablago sie selbst berechnet.
+
+**Andere Länder als Deutschland** bekommen Regionen und Feiertage nur aus einem Regionspaket. Gibt es für dein Land keines, sagt Ablago das unter dem Land und berücksichtigt keine Feiertage; alles andere funktioniert wie sonst. Hat ein Land in seinem Paket keine Regionen, gelten die Feiertage im ganzen Land.
+
+**Region Deutschland**: Dein Bundesland bleibt beim Installieren erhalten – du musst nichts neu einstellen. „Region Deutschland“ liegt Ablago bei; ob Ablago es anbietet oder selbst installiert, richtet sich nach [Was Ablago darf](was-ablago-darf.md#region-deutschland).
 
 ## Formate
 

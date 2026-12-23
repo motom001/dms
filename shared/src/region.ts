@@ -1,5 +1,6 @@
 import { BUNDESLAENDER, istBundesland } from './feiertage';
 import { REGION_KENNUNG } from './regionspaket';
+import { istLand } from './laender';
 import { gebietsschema } from './sprache';
 
 /**
@@ -10,11 +11,6 @@ import { gebietsschema } from './sprache';
  * Der Server liest sie aus der Datenbank (Einstellung „region“) und setzt sie hier mit `setzeZeitzone`;
  * die Oberfläche übernimmt sie aus dem Kontostatus. Vorgabe ist Europe/Berlin – so ändert ein Update nichts.
  */
-
-/** Länder, für die es Feiertage gibt. Weitere kommen hier dazu (Schlüssel nach ISO 3166-1). */
-export const LAENDER = { DE: 'Deutschland' } as const;
-export type Land = keyof typeof LAENDER;
-export const istLand = (v: unknown): v is Land => typeof v === 'string' && v in LAENDER;
 
 export const STANDARD_ZEITZONE = 'Europe/Berlin';
 
@@ -135,7 +131,8 @@ export function liesFormate(v: unknown): Formate {
 }
 
 export interface Region {
-  land: Land;
+  /** Land nach ISO 3166-1 (#2436: jedes wählbar, siehe laender.ts). */
+  land: string;
   /**
    * Gewählte Region für die Feiertage, z. B. SN. Seit #1696 eine Kennung der Feiertagsquelle: ein Bundesland des Kerns
    * oder eine Region aus einem Regionspaket (gleiche Kennungen bei „Region Deutschland“, darum ohne Umzug).

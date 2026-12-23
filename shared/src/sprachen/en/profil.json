@@ -337,7 +337,7 @@
   "zusammenfassung.wochentage": "Weekdays",
   "zusammenfassung.kein-wochentag-gewaehlt-die": "No weekday chosen – the summary then never comes.",
   "zusammenfassung.gesetzliche-feiertage-in": "Public holidays in {land}.",
-  "zusammenfassung.dafuer-muss-in-der": "For this, the federal state must be chosen in the Workbench.",
+  "zusammenfassung.dafuer-muss-in-der": "For this, the federal state or region must be chosen in the Workbench.",
   "zusammenfassung.nicht-an-feiertagen": "Not on public holidays",
   "zusammenfassung.der-e-mail-versand": "Email sending or the automation “Daily summary” is not set up or switched off at the moment; your setting applies as soon as both are running.",
   "zusammenfassung.gespeichert": "Saved.",

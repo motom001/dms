@@ -199,6 +199,7 @@
   "pakete.nutzt-mappentypen-aus-ablago": "Uses folder types from Ablago: {map}.",
   "pakete.bringt-gruppen-gleichbedeutender_one": "Brings one group of synonyms for the search (Workbench → Synonyms).",
   "pakete.bringt-gruppen-gleichbedeutender_other": "Brings {anzahl} groups of synonyms for the search (Workbench → Synonyms).",
+  "pakete.anderes-land": "This package is made for another country ({fuer}); your library is set to {land}. You can still install it, but deadlines, authorities and forms may not fit.",
   "pakete.einige-beispiele-zeigen-auf": "Some examples point to examples of “{name}”. Those aren’t installed here – these references stay empty.",
   "pakete.entdecken.texte-in-datei": "The tours and tips of this package exist in one language only: their texts are written directly in the file instead of texte/<language>/entdecken.json.",
   "pakete.entdecken.uebersetzung-fehlt_one": "Tours and tips in {sprache}: one text is missing, the German one appears there.",

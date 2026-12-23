@@ -566,6 +566,12 @@ If neither is on the list, the code sees no documents.
 
 If an update wants other addresses, Ablago asks again.
 
+#### Packages for other countries { #pakete-fuer-andere-laender }
+
+Some packages are made for a particular country because their deadlines, authorities or forms are only right there. The package's page then says **Made for** with the countries. If the line is missing, the package fits everywhere.
+
+Ablago compares this with the country under [Language and region](region.md): packages for other countries come at the end of the list, carry a label such as "For: Austria" and are not recommended. You can still install them; the preview points it out first.
+
 #### Services on the internet: provider and costs { #dienste-im-internet }
 
 If a package uses a fixed service on the internet, the preview and the package's page show who is behind it:

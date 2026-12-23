@@ -337,7 +337,7 @@
   "zusammenfassung.wochentage": "Wochentage",
   "zusammenfassung.kein-wochentag-gewaehlt-die": "Kein Wochentag gewählt – die Zusammenfassung kommt dann nie.",
   "zusammenfassung.gesetzliche-feiertage-in": "Gesetzliche Feiertage in {land}.",
-  "zusammenfassung.dafuer-muss-in-der": "Dafür muss in der Werkbank das Bundesland gewählt sein.",
+  "zusammenfassung.dafuer-muss-in-der": "Dafür muss in der Werkbank das Bundesland oder die Region gewählt sein.",
   "zusammenfassung.nicht-an-feiertagen": "Nicht an Feiertagen",
   "zusammenfassung.der-e-mail-versand": "Der E-Mail-Versand oder die Automatisierung „Tägliche Zusammenfassung“ ist gerade nicht eingerichtet oder ausgeschaltet; deine Einstellung gilt, sobald beides läuft.",
   "zusammenfassung.gespeichert": "Gespeichert.",

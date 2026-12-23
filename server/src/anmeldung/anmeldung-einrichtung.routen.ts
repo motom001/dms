@@ -70,7 +70,7 @@ export function einrichtungPaketeRouten(k: RoutenKontext): Route[] {
       zugang: 'offen',
       handler: async (a) => {
         await einrichtungZugang(a);
-        return ok({ installiert: await pakete.installierte(), dms: eigeneVersion() });
+        return ok({ installiert: await pakete.installierte(), dms: eigeneVersion(), land: await pakete.land() });
       },
     },
     {

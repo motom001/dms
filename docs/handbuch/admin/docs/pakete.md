@@ -567,6 +567,12 @@ Steht keins von beiden in der Liste, sieht der Code keine Dokumente.
 
 Will ein Update andere Adressen, fragt Ablago erneut.
 
+#### Pakete für andere Länder { #pakete-fuer-andere-laender }
+
+Manche Pakete sind für ein bestimmtes Land gemacht, weil ihre Fristen, Ämter oder Vordrucke nur dort stimmen. Auf der Seite des Pakets steht dann **Gemacht für** mit den Ländern. Fehlt die Zeile, passt das Paket überall.
+
+Ablago vergleicht das mit dem Land unter [Sprache und Region](region.md): Pakete für andere Länder stehen am Ende der Liste, tragen ein Etikett wie „Für: Österreich“ und werden nicht empfohlen. Installieren kannst du sie trotzdem; die Vorschau weist vorher darauf hin.
+
 #### Dienste im Internet: Anbieter und Kosten { #dienste-im-internet }
 
 Nutzt ein Paket einen festen Dienst im Internet, zeigen die Vorschau und die Seite des Pakets, wer dahintersteht:

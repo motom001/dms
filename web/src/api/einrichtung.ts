@@ -165,7 +165,7 @@ export const einrichtungApi = {
     anfrage<{ plan: Einrichtungsplan | null; fehler: DateiFehler[]; hinweise: string[] }>('POST', '/api/einrichtung/datei/lesen', { text }),
   einrichtungDateiSchreiben: (plan: Einrichtungsplan) =>
     anfrage<{ text: string; name: string }>('POST', '/api/einrichtung/datei/schreiben', { plan }),
-  einrichtungPakete: () => anfrage<{ installiert: InstalliertesPaket[]; dms: string }>('GET', '/api/einrichtung/pakete'),
+  einrichtungPakete: () => anfrage<{ installiert: InstalliertesPaket[]; dms: string; land: string }>('GET', '/api/einrichtung/pakete'),
   einrichtungPaketKatalog: () =>
     anfrage<{ kataloge: Array<{ url: string; offiziell: boolean; katalog: Katalog | null; fehler: string | null }>; abgerufen: string }>(
       'POST',

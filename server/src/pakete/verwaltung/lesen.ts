@@ -33,7 +33,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
   const m = liesManifest(dateien, fehler);
   const l = neuerLeseLauf(dateien, fehler, m);
   const abh = l.abh;
-  const { erg, fr, dienst } = pruefeKopf(l);
+  const { erg, fr, angaben } = pruefeKopf(l);
   // Sprachpaket (#731): nur Texte – kein Code, keine Mappentypen, keine anderen Dateien.
   const sprache = m.sprache !== undefined ? liesSprachteil(m, dateien, fehler) : null;
   const typen = liesTypen(l);
@@ -65,7 +65,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
       ...(erg.ergaenzt ? { ergaenzt: erg.ergaenzt } : {}),
       ...(istHerausgeber(m.herausgeber) ? { herausgeber: m.herausgeber } : {}),
       ...(fr.ersetzt.length ? { ersetzt: fr.ersetzt } : {}),
-      ...dienst,
+      ...angaben,
     },
     typen,
     sichten,

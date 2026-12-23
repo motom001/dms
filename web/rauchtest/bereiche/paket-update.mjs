@@ -187,7 +187,7 @@ rauchtest(
       assert.equal(await wahl.locator('option').count(), 2, 'keins und die Region aus dem Paket');
       await wahl.selectOption('SN');
       await s.getByRole('button', { name: 'Region speichern' }).click();
-      await s.getByText('Die Feiertage kommen aus dem Paket „Regionsprobe“; das Bundesland wählst du oben.').waitFor();
+      await s.getByText('Die Feiertage kommen aus dem Paket „Regionsprobe“; Bundesland oder Region wählst du oben.').waitFor();
       await s.getByText('Probetag').waitFor();
     } finally {
       await api('PUT', '/api/werkbank/region', { cookie, body: { bundesland: null } }).catch(() => {});

@@ -292,6 +292,8 @@ export const paketeApi = {
       katalogUrl: string;
       quellen: PaketQuelle[];
       dms: string;
+      /** Land der Ablage (#2435). */
+      land: string;
     }>('GET', '/api/werkbank/pakete'),
   /** `sprachen` (#2382): „Nach neuen Versionen suchen“ – mit den Sprachen der Dokumente; installiert ggf. passende. */
   paketKatalog: (alle: boolean, sprachen = false) =>

@@ -65,7 +65,7 @@ export function PaketeDazuholen({
   /** Nach der Installation (z. B. Daten neu laden). */
   geaendert?(): void;
 }) {
-  const [stand, setStand] = useState<{ dms: string; installiert: InstalliertesPaket[] } | null>(null);
+  const [stand, setStand] = useState<{ dms: string; installiert: InstalliertesPaket[]; land?: string } | null>(null);
   const [katalog, setKatalog] = useState<Katalog | null>(null);
   const [fehler, setFehler] = useState<string>();
   const [versuch, setVersuch] = useState(0);
@@ -166,7 +166,7 @@ export function PaketeDazuholen({
     <>
       {schonDa}
       <PaketAblauf
-        quelle={{ art: 'katalog', katalog: sortiert, dms: stand.dms, installiert: stand.installiert }}
+        quelle={{ art: 'katalog', katalog: sortiert, dms: stand.dms, installiert: stand.installiert, land: stand.land }}
         start={start ?? (erneut ? [] : empfohlen)}
         empfohlen={empfohlen}
         sammeln={sammeln}

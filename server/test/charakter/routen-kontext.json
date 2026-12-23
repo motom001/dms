@@ -223,7 +223,7 @@
     "ok": false
   },
   "regionStand": {
-    "schluessel": ["region", "laender", "bundeslaender", "zeitzonen", "feiertage", "feiertagsquelle"],
+    "schluessel": ["region", "laender", "bundeslaender", "regionenJeLand", "zeitzonen", "feiertage", "feiertagsquelle"],
     "region": {
       "land": "DE",
       "bundesland": "SN",

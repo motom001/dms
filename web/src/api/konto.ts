@@ -232,7 +232,7 @@ export interface Zusammenfassung {
   uhrzeit: string | null;
   tage: number[];
   feiertage: boolean;
-  standard: { uhrzeit: string; tage: number[]; bundesland: string | null };
+  standard: { uhrzeit: string; tage: number[]; bundesland: string | null; feiertageIn: string | null };
   versand: boolean;
 }
 /** Ein Konto, das kein Mensch ist (#673): Systemkonto „Automatisierung“ oder Dienstkonto eines Pakets. */
