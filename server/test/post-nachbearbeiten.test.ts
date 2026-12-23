@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DARF_EINSTELLUNG } from '../../shared/src/darf';
-import { findeAngaben } from '../../shared/src/erkennung';
+import { betreffzeile, findeAngaben } from '../../shared/src/erkennung';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
@@ -26,7 +26,10 @@ Lena Muster  12.03.1960     12 345 678 9
 Versicherungsnummer: 123456789
 Vers.-Nr. 12 345 678 9
 
-Ihr Beitrag ab Februar`;
+Ihr Beitrag ab Februar
+
+Sehr geehrte Frau Muster,
+ab Februar gilt ein neuer Beitrag.`;
 
 async function aufbau() {
   const einst = speicherEinstellungen();
@@ -64,7 +67,7 @@ describe('Neue Post nachbearbeiten (#2186)', () => {
     const w = (await x.d.mappen.holeMappe(x.post.id)).mappe.werte;
     assert.equal(w.von, 'Beispiel Versicherung AG', 'ohne Komma am Ende');
     assert.equal(w.datum, '2026-01-14', 'das Datum des Schreibens, nicht das Geburtsdatum');
-    assert.equal(w.betreff, 'Beispiel Versicherung AG', 'nicht mehr der Dateiname vom Scanner');
+    assert.equal(w.betreff, 'Ihr Beitrag ab Februar', 'die Betreffzeile, nicht noch einmal der Absender (#2397)');
     const liste = await x.d.nachsehen.liste({ ich: { id: x.lena.id, rolle: 'admin' }, z: x.A });
     assert.equal(liste.length, 1);
     assert.equal(liste[0].art, 'ausgefuellt');
@@ -89,16 +92,39 @@ describe('Neue Post nachbearbeiten (#2186)', () => {
     assert.deepEqual(postWerte(post, e, x), {});
     const neu = { erstellt: '2026-01-15T08:00:00Z', werte: { von: null, datum: '2026-01-15', betreff: 'brief' } };
     assert.deepEqual(postWerte(neu, e, x), { von: 'Stadtwerke Muster', datum: '2026-01-14', betreff: 'Rechnung – Stadtwerke Muster' });
+    // Kurz nach Mitternacht angekommen: In UTC ist noch der Tag davor (#2397).
+    const nachts = { erstellt: '2026-01-15T23:30:00Z', werte: { ...neu.werte, datum: '2026-01-16' } };
+    assert.equal(postWerte(nachts, e, x).datum, '2026-01-14');
   });
 
-  it('Post von kurz nach Mitternacht bekommt auch das Datum des Schreibens', () => {
-    const e = {
-      angaben: { datum: { wert: '2026-01-14', sicherheit: 'hoch' as const, fundstelle: '' }, betrag: null, nummern: [] },
-      briefkopf: null,
-    };
-    // In UTC noch der 15., in Ablagos Zeitzone (Europe/Berlin) schon der 16. Januar.
-    const post = { erstellt: '2026-01-15T23:30:00Z', werte: { von: 'Von Hand', datum: '2026-01-16', betreff: 'Strom Januar' } };
-    assert.deepEqual(postWerte(post, e, { dateinamen: [], typName: '', absender: '' }), { datum: '2026-01-14' });
+  it('der Betreff ist nie nur der Absender (#2397)', () => {
+    const e = { angaben: { datum: null, betrag: null, nummern: [] }, briefkopf: null };
+    const x = { dateinamen: ['brief.pdf'], typName: '', absender: 'Stadtwerke Muster' };
+    const neu = { erstellt: '2026-01-15T08:00:00Z', werte: { von: null, datum: '2026-01-15', betreff: 'brief' } };
+    assert.deepEqual(postWerte(neu, e, x), { von: 'Stadtwerke Muster' }, 'ohne Betreffzeile bleibt der Dateiname');
+    assert.deepEqual(postWerte(neu, e, { ...x, betreffzeile: 'Stadtwerke Muster' }), { von: 'Stadtwerke Muster' });
+    assert.equal(postWerte(neu, e, { ...x, betreffzeile: 'Neue Preise ab März' }).betreff, 'Neue Preise ab März');
+    assert.equal(postWerte(neu, e, { ...x, typName: 'Rechnung', betreffzeile: 'Neue Preise' }).betreff, 'Rechnung – Stadtwerke Muster');
+  });
+
+  it('Betreffzeile nach ihrem Platz im Brief (#2397)', () => {
+    const kopf = 'Stadtwerke Muster · Werkweg 1 · 01067 Musterstadt\nLena Muster\nLindenweg 4\n01234 Beispielort\n\n';
+    const brief = (mitte: string) => `${kopf}${mitte}\n\nSehr geehrte Frau Muster,\nvielen Dank.`;
+    for (const [mitte, soll] of [
+      ['Musterstadt, 14.01.2026\n\nNeue Preise ab März', 'Neue Preise ab März'],
+      ['Ihr Antrag vom 03.01.2026\nVorgangsnummer: 4711-22', 'Ihr Antrag vom 03.01.2026'],
+      ['Ihre neuen Gaspreise\n\nKundennummer: 600 4521 · Vertragsnummer: G-1', 'Ihre neuen Gaspreise'],
+      ['Betreff: Zählertausch im Lindenweg\n\nMusterstadt, den 14. Januar 2026', 'Zählertausch im Lindenweg'],
+      // Kein Betreff: nur Anschrift, Datum, Kennzahl, Informationsblock in Spalten oder unlesbarer Text.
+      ['', null],
+      ['Musterstadt, den 14. Januar 2026', null],
+      ['Kundennummer: 4711 22 33', null],
+      ['Ansprechpartner Max Beispiel', null],
+      ['Rechnungsdatum      Kundennummer      Seite', null],
+      ['|_ 7.;: Abr~ 3/% 11 ..', null],
+    ] as const)
+      assert.equal(betreffzeile(brief(mitte)), soll, mitte);
+    assert.equal(betreffzeile('Lena Muster\nLindenweg 4\n01234 Beispielort'), null, 'ohne Anrede keine Vermutung');
   });
 
   it('Dateinamen vom Scanner erkennen', () => {
