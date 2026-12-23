@@ -17,15 +17,16 @@
  * der Sprache der Person, Text in der Datei, Sprachdatei (Ablago) bzw. Grundsprache des Pakets. Fehlt alles, ist der
  * Eintrag fehlerhaft.
  */
+import { tippRecht, tippTitel, tippVorstellen, type Melde, type TippWenn } from './entdecken-eigene';
 import { vergleicheVersion } from './pakete';
+
+export type { TippWenn };
 
 /** Höchstens so viele Schritte hat ein Rundgang, so lang ist ein Text darin (Zeichen). */
 export const RUNDGANG_SCHRITTE_MAX = 8;
 export const RUNDGANG_TEXT_MAX = 200;
 /** Höchstens so lang ist ein Tipp (Zeichen); höchstens so viele bringt eine Quelle mit. */
 export const TIPP_TEXT_MAX = 160;
-/** Überschrift einer Karte (#2405): passt am Handy in eine Zeile. */
-const TIPP_TITEL_MAX = 40;
 export const TIPPS_MAX = 20;
 /** Ablagos eigene Quelle darf mehr Tipps haben als ein Paket. */
 export const TIPPS_MAX_ABLAGO = 60;
@@ -59,9 +60,6 @@ export type TippBereich = (typeof TIPP_BEREICHE)[number];
 /** Funktionen, die eingeschaltet sein müssen, damit ein Tipp passt. */
 export const FUNKTIONEN = ['fragen', 'laufwerk', 'mail'] as const;
 export type Funktion = (typeof FUNKTIONEN)[number];
-/** Worauf ein Tipp warten kann (`wenn`, #2398): nachsehen = unter „Zum Nachsehen“ liegt etwas für die Person. */
-const TIPP_WENN = ['nachsehen'] as const;
-export type TippWenn = (typeof TIPP_WENN)[number];
 /** `ab_version` bis zum Release (#2398): Die Nummer steht erst dann fest; version.mjs trägt sie ein. */
 const AB_NAECHSTE = 'naechste';
 /** Seiten, die ein Rundgang vor dem ersten Schritt öffnen kann (`oeffne: { seite }`). */
@@ -339,8 +337,6 @@ export function ankerBekannt(anker: string, liste: readonly Anker[]): boolean {
  * Zeile (#941); `fehler[i]` gehört zu `orte[i]`.
  */
 export type Pfad = Array<string | number>;
-/** Meldet einen Fehler; `feld`: am Feld des Eintrags (sonst am Eintrag selbst). */
-type Melde = (text: string, feld?: string) => void;
 /** Sammelt Fehler mit ihrem Ort. */
 function fehlerliste() {
   const fehler: string[] = [];
@@ -708,7 +704,7 @@ function pruefeTipp(
     m(`${o2}: „ab_version“ muss eine Version wie 1.2.0 sein.`, 'ab_version');
   tippRecht(x.recht, fuer, o, o2, m);
   tippVorstellen(x, o, o2, m);
-  const titel = tippTitel(x, schluessel, o, o2, m);
+  const titel = tippTitel(x, textSchluesselTippTitel(schluessel), o, o2, m);
   if (k.jetzt() > k.vorher()) return null;
   const frei = {
     ziel,
@@ -724,35 +720,6 @@ function pruefeTipp(
     handy: x.handy === true || undefined,
   };
   return { schluessel, herkunft: o.herkunft, bereich, text: text!, fuer, ...ohneLeere(frei) };
-}
-
-/** `recht` (#2399): nur an Ablagos eigenen Tipps fürs Verwalten. */
-function tippRecht(recht: unknown, fuer: Fuer, o: TippPruefung, o2: string, m: Melde) {
-  if (recht === undefined) return;
-  if (o.herkunft !== 'ablago' || fuer !== 'verwalten' || typeof recht !== 'string')
-    m(`${o2}: „recht“ (Bereich der Werkbank) gibt es nur an Ablagos eigenen Tipps mit „fuer: verwalten“.`, 'recht');
-}
-
-/** `wenn` und `issue` (#2398): nur an Ablagos eigenen Tipps. */
-function tippVorstellen(x: Record<string, unknown>, o: TippPruefung, o2: string, m: Melde) {
-  if (x.wenn !== undefined && (o.herkunft !== 'ablago' || !TIPP_WENN.includes(x.wenn as TippWenn)))
-    m(`${o2}: „wenn“ gibt es nur an Ablagos eigenen Tipps, möglich: ${TIPP_WENN.join(', ')}.`, 'wenn');
-  if (x.issue !== undefined && (o.herkunft !== 'ablago' || !Number.isInteger(x.issue) || Number(x.issue) < 1))
-    m(`${o2}: „issue“ gibt es nur an Ablagos eigenen Tipps und ist eine Nummer.`, 'issue');
-}
-
-/** Überschrift und `handy` (#2405): nur an Ablagos eigenen Tipps; die Überschrift steht in jeder Sprachdatei. */
-function tippTitel(x: Record<string, unknown>, schluessel: string, o: TippPruefung, o2: string, m: Melde): string | undefined {
-  if (o.herkunft !== 'ablago') {
-    if (x.handy !== undefined) m(`${o2}: „handy“ gibt es nur an Ablagos eigenen Tipps.`, 'handy');
-    return undefined;
-  }
-  if (x.handy !== undefined && x.handy !== true) m(`${o2}: „handy“ ist true oder fehlt.`, 'handy');
-  const titel = o.texte?.(textSchluesselTippTitel(schluessel));
-  if (o.texte && !titel) m(`${o2}: Überschrift „${textSchluesselTippTitel(schluessel)}“ fehlt in der Sprachdatei.`);
-  else if (titel && titel.length > TIPP_TITEL_MAX)
-    m(`${o2}: Die Überschrift ist ${titel.length} Zeichen lang, höchstens ${TIPP_TITEL_MAX}.`);
-  return titel;
 }
 
 /** Wohin der Satz eines Tipps führt: genau eines von Anker (`ziel`), Rundgang oder Handbuchseite (#1524). */
