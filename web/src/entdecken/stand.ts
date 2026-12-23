@@ -56,8 +56,15 @@ export function useEntdecken(frisch = false): { stand: EntdeckenStand | null; fe
   return { stand: s, fehler };
 }
 
-/** Handlung an einem Tipp; danach den Stand neu holen. */
+/**
+ * Handlung an einem Tipp; danach den Stand neu holen. „gezeigt“ gilt sofort in der offenen Seite (#2399): Der Punkt am
+ * Assistenten verschwindet, ohne dass die Karte dafür neu lädt.
+ */
 export async function tippHandlung(schluessel: string, aktion: 'gezeigt' | 'erledigt' | 'ausblenden' | 'einblenden') {
+  if (aktion === 'gezeigt' && stand?.tipp?.schluessel === schluessel && !stand.tipp.gesehen) {
+    stand = { ...stand, tipp: { ...stand.tipp, gesehen: true } };
+    melde();
+  }
   try {
     await kontoApi.tippHandlung(schluessel, aktion);
   } catch {

@@ -140,11 +140,11 @@
       handbuch: admin/was-ablago-darf/#feinabstimmung
 
 # Eigene Ansicht anlegen (#1520): am Beispiel „Offene Rechnungen“ im leeren Formular – gespeichert wird nur, was die
-# Person selbst speichert. Startet nie von selbst; Tipp „eigene_ansicht“ und „Ablago entdecken“. Wer keine Ansichten
-# verwalten darf, liest den Ersatztext.
+# Person selbst speichert. Startet nie von selbst; Tipp „eigene_ansicht“ und „Ablago entdecken“. Nur, wer Ansichten
+# verwalten darf (#2399); der Ersatztext bleibt fürs Ausprobieren in der Werkbank.
 - schluessel: eigene_ansicht
   start: manuell
-  fuer: lesen
+  fuer: verwalten
   oeffne: { seite: ansicht_neu }
   schritte:
     - schluessel: grunddaten

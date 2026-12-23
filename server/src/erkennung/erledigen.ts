@@ -27,6 +27,7 @@ import { SICHER_AB } from '../../../shared/src/klassifizierung';
 import { auswahlText, darfErstellen, type Dokument, type Mappe, POST_RICHTUNG, POST_STAND, type Wert } from '../../../shared/src/model';
 import type { PostErkennung } from './erkennung-hilfen';
 import { type Abgleich, betreffzeile, ohneSatzzeichenAmEnde } from '../../../shared/src/erkennung';
+import { kiSaetze } from '../../../shared/src/erkennungsmeldung';
 import type { NachsehenFeld, SelbstAbruf } from '../../../shared/src/nachsehen';
 import type { OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
 import { heuteIn } from '../../../shared/src/sichten';
@@ -98,6 +99,12 @@ export function postWerte(
   const betreff = (x.typName ? [x.typName, name].filter(Boolean).join(' – ') : zeile).slice(0, 250);
   if (betreff && betreffAusDatei(auswahlText(post.werte.betreff), x.dateinamen)) werte.betreff = betreff;
   return werte;
+}
+
+/** Woher die Angaben kommen, für „Zum Nachsehen“ (#2392): aus dem Dokument oder von einem Paket, etwa einem KI-Dienst im Netz. */
+export function quelleText(e: TypVorschlaege['engine'] | undefined): string {
+  if (e?.art !== 'paket') return t('meldungen.nachsehen.quelle-dokument');
+  return t(e.netz ? 'meldungen.nachsehen.quelle-netz' : 'meldungen.nachsehen.quelle-paket', { paket: e.name });
 }
 
 export class Erledigen {
@@ -205,7 +212,7 @@ export class Erledigen {
         mappe: mappeId,
         post: postId,
         felder,
-        grund: t('meldungen.nachsehen.grund-ausgefuellt'),
+        grund: quelleText(r.engine),
       });
       return felder;
     } catch (x) {
@@ -317,7 +324,10 @@ export class Erledigen {
       return;
     }
     const { werte, felder } = uebernehmbar(je?.vorschlaege, () => true);
-    const grund = t('meldungen.nachsehen.grund-angelegt', { typ: typ.name });
+    const ki = kiSaetze(v.klass).find((s) => s.art === 'vorschlag' && s.typId === typ.id);
+    const grund = ki
+      ? t('meldungen.nachsehen.grund-angelegt-ki', { typ: typ.name, paket: ki.paket.name })
+      : t('meldungen.nachsehen.grund-angelegt', { typ: typ.name });
     let ziel: Mappe | null;
     try {
       ziel = await this.d.post.legeAusPostAn(postId, grund, () => this.d.mappen.legeMappeAn({ typId: typ.id, werte }, null));
@@ -326,7 +336,13 @@ export class Erledigen {
       return;
     }
     if (!ziel) return;
-    await this.d.nachsehen.notiere({ art: 'angelegt', mappe: ziel.id, post: postId, felder, grund });
+    await this.d.nachsehen.notiere({
+      art: 'angelegt',
+      mappe: ziel.id,
+      post: postId,
+      felder,
+      grund: felder.length ? `${grund}. ${quelleText(je?.vorschlaege?.engine)}` : grund,
+    });
     const dokumente = (await this.repo().listeDokumente(ziel.id)).map((d) => d.id);
     await this.rufeAb(ziel.id, dokumente.slice(0, 10), postId, felder);
   }

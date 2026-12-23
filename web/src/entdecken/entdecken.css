@@ -49,7 +49,11 @@ dialog.rundgang.schmal .rg-karte { left: 16px; right: 16px; width: auto; }
 /* Seite „Ablago entdecken“ */
 .entdecken .mappenkopf p { margin: 4px 0 0; }
 .ent-rundgaenge, .ent-tipps { list-style: none; margin: 0; padding: 0; }
-.ent-rundgaenge li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* Text und Knopf (#2399): Der Text nimmt den Rest der Zeile und bricht um, der Knopf steht rechts – erst wo neben ihm
+   keine 16em bleiben (Handy), steht er in jeder Zeile darunter. */
+.ent-rundgaenge li { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--linie); }
+.ent-rundgaenge li:last-child { border-bottom: 0; padding-bottom: 0; }
+.ent-rundgaenge li > div { flex: 1 1 16em; min-width: 0; }
 .ent-tipps li { padding: 7px 0; border-bottom: 1px solid var(--linie); }
 .ent-tipps li:last-child { border-bottom: 0; }
 .ent-aus .tipp-satz { color: var(--leise); }

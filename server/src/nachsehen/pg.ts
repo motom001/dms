@@ -44,6 +44,8 @@ export function pgNachsehen(sql: postgres.Sql, haushaltId: string): Nachsehspeic
           ${o.offen ? sql`AND bewertung IS NULL AND rueckgaengig IS NULL` : sql``}
           ${o.mappe ? sql`AND (mappe = ${o.mappe} OR post = ${o.mappe})` : sql``}
           ${o.aufgabe ? sql`AND aufgabe = ${o.aufgabe}` : sql``}
+          ${o.ohneBrief ? sql`AND NOT (art = 'ausgefuellt' AND mappe IS NOT DISTINCT FROM post)` : sql``}
+          ${o.seit ? sql`AND zeit >= ${o.seit}::timestamptz` : sql``}
           ${o.vor ? sql`AND (zeit, id) < (${o.vor.zeit}::timestamptz, ${o.vor.id}::uuid)` : sql``}
         ORDER BY zeit DESC, id DESC LIMIT ${o.grenze}`;
       return rows.map(alsEintrag);

@@ -182,6 +182,8 @@ export interface Tipp {
   abVersion?: string;
   /** Nur für Personen, die diesen Mappentyp (Kennung) lesen dürfen; Ziele an einer Mappe öffnen die erste davon. */
   typ?: string;
+  /** Nur Ablagos eigene (#2399): Bereich der Werkbank, von dem der Tipp spricht, wenn ihn nicht schon das Ziel nennt. */
+  recht?: string;
 }
 
 /** Ein Tipp, wie ihn die Person sieht (GET /api/entdecken). */
@@ -272,7 +274,19 @@ const FELDER_SCHRITT = new Set([
   'handbuch',
   'sonst_verwalten',
 ]);
-const FELDER_TIPP = new Set(['schluessel', 'bereich', 'text', 'fuer', 'ziel', 'rundgang', 'handbuch', 'funktion', 'ab_version', 'typ']);
+const FELDER_TIPP = new Set([
+  'schluessel',
+  'bereich',
+  'text',
+  'fuer',
+  'ziel',
+  'rundgang',
+  'handbuch',
+  'funktion',
+  'ab_version',
+  'typ',
+  'recht',
+]);
 const VERSION = /^\d+\.\d+\.\d+$/;
 
 const istObjekt = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -658,6 +672,7 @@ function pruefeTipp(
     m(`${o2}: unbekannte Funktion „${String(x.funktion)}“.`, 'funktion');
   const ab = x.ab_version === undefined ? undefined : String(x.ab_version);
   if (ab !== undefined && !VERSION.test(ab)) m(`${o2}: „ab_version“ muss eine Version wie 1.2.0 sein.`, 'ab_version');
+  tippRecht(x.recht, fuer, o, o2, m);
   if (k.jetzt() > k.vorher()) return null;
   const frei = {
     ziel,
@@ -666,8 +681,16 @@ function pruefeTipp(
     funktion: x.funktion as Funktion | undefined,
     abVersion: ab,
     typ: typ?.kennung,
+    recht: x.recht as string | undefined,
   };
   return { schluessel, herkunft: o.herkunft, bereich, text: text!, fuer, ...ohneLeere(frei) };
+}
+
+/** `recht` (#2399): nur an Ablagos eigenen Tipps fürs Verwalten. */
+function tippRecht(recht: unknown, fuer: Fuer, o: TippPruefung, o2: string, m: Melde) {
+  if (recht === undefined) return;
+  if (o.herkunft !== 'ablago' || fuer !== 'verwalten' || typeof recht !== 'string')
+    m(`${o2}: „recht“ (Bereich der Werkbank) gibt es nur an Ablagos eigenen Tipps mit „fuer: verwalten“.`, 'recht');
 }
 
 /** Wohin der Satz eines Tipps führt: genau eines von Anker (`ziel`), Rundgang oder Handbuchseite (#1524). */
@@ -754,18 +777,25 @@ export interface Fuerwen {
   verwalten: boolean;
   funktionen: ReadonlySet<Funktion>;
   lesbar?: ReadonlySet<string>;
+  /** Darf die Person diese Seite der Werkbank öffnen (#2399)? Ohne Angabe darf es jede Person mit Verwaltungsrecht. */
+  darfWerkbank?(seite: string): boolean;
 }
 
 export const passtFuer = (fuer: Fuer, p: Fuerwen) => fuer === 'lesen' || p.verwalten;
 /** Darf die Person diesen Mappentyp lesen? */
 export const liestTyp = (typ: string | undefined, p: Fuerwen) => !typ || !p.lesbar || p.lesbar.has(typ);
 
+/** Seite, auf die ein Tipp oder Rundgang führt: In die Werkbank nur, wer sie dort öffnen darf (#2399). */
+const darfSeiteOeffnen = (seite: string | undefined, p: Fuerwen) =>
+  !seite || !/^\/werkbank(\/|$)/.test(seite) || (p.verwalten && (p.darfWerkbank?.(seite) ?? true));
+
 /**
  * Rundgang für diese Person: ohne Schritte, die sie nicht betreffen (Jonas bekommt keine Werkbank-Schritte). Öffnet er
- * einen Mappentyp, bekommt ihn nur, wer den Typ lesen darf. Wer nicht verwaltet, liest den Satz `sonst_verwalten` mit.
+ * einen Mappentyp, bekommt ihn nur, wer den Typ lesen darf; öffnet er die Werkbank, nur, wer die Seite dort öffnen darf. Wer nicht verwaltet, liest den Satz `sonst_verwalten` mit.
  */
 export function rundgangFuer(r: Rundgang, p: Fuerwen): Rundgang | null {
   if (!passtFuer(r.fuer, p) || !liestTyp(oeffneTyp(r.oeffne), p)) return null;
+  if (r.oeffne && 'seite' in r.oeffne && !darfSeiteOeffnen(OEFFNE_SEITEN[r.oeffne.seite], p)) return null;
   const schritte = r.schritte
     .filter((s) => passtFuer(s.fuer, p))
     .map((s) => {
@@ -776,8 +806,13 @@ export function rundgangFuer(r: Rundgang, p: Fuerwen): Rundgang | null {
   return schritte.length ? { ...r, schritte } : null;
 }
 
-export const tippPasst = (x: Tipp, p: Fuerwen) =>
-  passtFuer(x.fuer, p) && (!x.funktion || p.funktionen.has(x.funktion)) && liestTyp(x.typ, p);
+/** Passt der Tipp zur Person? `seite`: die Seite seines Ziels, wenn der Anker eine feste hat. */
+export const tippPasst = (x: Tipp, p: Fuerwen, seite?: string) =>
+  passtFuer(x.fuer, p) &&
+  (!x.funktion || p.funktionen.has(x.funktion)) &&
+  liestTyp(x.typ, p) &&
+  darfSeiteOeffnen(seite, p) &&
+  darfSeiteOeffnen(x.recht && `/werkbank/${x.recht}`, p);
 
 /**
  * „Neu seit deinem letzten Besuch“: Tipp mit `ab_version` über der Version, die die Person zuletzt benutzt hat, und

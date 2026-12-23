@@ -48,7 +48,8 @@ import { paketGrundtexte, paketUebersetzung, type PaketTexte } from '../../../sh
 import { sprache } from '../../../shared/src/sprache';
 import type { Benutzer } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
-import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
+import { darfVerwalten, hatGesamt } from '../../../shared/src/verwaltungsrecht';
+import { darfOffeneSeite } from '../../../shared/src/werkbankansicht';
 import { eigeneRundgaenge, tippsMitWerkbank, werkbankAus } from './entdecken-werkbank';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -161,6 +162,15 @@ export function paketTipps(
       ...(y.rundgang ? { rundgang: `${p.id}:${y.rundgang}` } : {}),
     })),
     fehler: x.fehler.map((f) => `${p.id}: ${f}`),
+  };
+}
+
+/** Darf die Person eine Seite der Werkbank (`/werkbank/pakete/ablago.text`) öffnen (#2399)? Wie in der Oberfläche (#818). */
+function darfWerkbankSeite(b: Benutzer): (seite: string) => boolean {
+  const bereiche = hatGesamt(b) || !darfVerwalten(b) ? null : (b.verwaltung ?? []);
+  return (seite) => {
+    const [, , bereich = 'uebersicht', id] = seite.split('/');
+    return darfOffeneSeite(bereiche, bereich, id);
   };
 }
 
@@ -361,6 +371,7 @@ export class Entdecken {
     return {
       verwalten: b.rolle === 'admin' || darfVerwalten(b),
       funktionen: await this.o.funktionen(b),
+      darfWerkbank: darfWerkbankSeite(b),
       ...(mitTyp && this.o.lesbareTypen ? { lesbar: await this.o.lesbareTypen(b) } : {}),
     };
   }
@@ -386,7 +397,11 @@ export class Entdecken {
     const aus = new Set(stand.aus);
     // Tipps, die einen Rundgang starten, nur, wenn die Person ihn auch bekommt.
     const tipps: TippAnzeige[] = q.tipps
-      .filter((x) => tippPasst(x, p) && (!x.rundgang || rundgaenge.some((r) => r.schluessel === x.rundgang)))
+      .filter(
+        (x) =>
+          tippPasst(x, p, q.anker.find((y) => y.anker === x.ziel)?.seite) &&
+          (!x.rundgang || rundgaenge.some((r) => r.schluessel === x.rundgang)),
+      )
       .map((x) => {
         const a = x.ziel ? q.anker.find((y) => y.anker === x.ziel) : undefined;
         return {

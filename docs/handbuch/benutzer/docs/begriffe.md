@@ -190,7 +190,7 @@ Feldart ohne eigenen Wert – zeigt zwischen den Feldern einer Mappe die Mappen 
 Siehe auch: [Feldart](#feldart), [Register](#register), [Trefferliste](#trefferliste), [Verweis](#verweis).
 
 <a id="tipp"></a>**Tipp** · ✓ Alltagswort · alle  
-Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (ein Punkt am Knopf zeigt ihn an); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.  
+Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, zeigt das ein Punkt am Knopf); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.  
 Siehe auch: [Rundgang](#rundgang), [Ablago entdecken](#ablago-entdecken), [Assistent](#assistent).
 
 <a id="titel"></a>**Titel** · ✓ Alltagswort · alle  
@@ -405,7 +405,7 @@ Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine
 Siehe auch: [Aufgabe](#aufgabe), [Frist](#frist).
 
 <a id="zum-nachsehen"></a>**Zum Nachsehen** · ~ mit Erklärung · alle  
-Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund. Je Eintrag „Passt“, „Falsch“ (macht rückgängig und notiert, dass es falsch war) und „Rückgängig“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.  
+Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund und Quelle. Je Eintrag „Passt“ und „Rückgängig“, dazu „Alles passt“; bestätigen ist freiwillig, nach 30 Tagen verschwindet ein Eintrag von selbst. Von, Datum und Betreff eines Briefs zeigt erst „Alles zeigen“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.  
 Siehe auch: [Was Ablago darf](#was-ablago-darf), [Neue Post](#neue-post), [Historie](#historie).
 
 <a id="zuordnen"></a>**Zuordnen** · ✓ Alltagswort · alle  
