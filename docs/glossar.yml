@@ -339,7 +339,7 @@ begriffe:
     code: anzeigen (Anzeigeregel)
   - begriff: Beruflich genutzt
     bereich: grundbegriffe
-    beschreibung: Das eine Merkmal der Ablage – die Ablage wird auch beruflich genutzt (Selbständige, Verein, Betrieb). Vorgabe nein. Mappentypen zeigen damit ihre beruflichen Felder und Abschnitte; Rechte, Ansichten und Automatisierungen können darauf schauen. Gilt für die ganze Ablage, nicht je Person; einstellen in Werkbank → Nutzung.
+    beschreibung: Das eine Merkmal der Ablage – die Ablage wird auch beruflich genutzt (Selbständige, Verein, Betrieb). Vorgabe nein. Mappentypen zeigen damit ihre beruflichen Felder und Abschnitte; Rechte, Ansichten und Automatisierungen können darauf schauen. Gilt für die ganze Ablage, nicht je Person; einstellen in Werkbank → Eigene Organisation.
     einsteiger: alltag
     begegnet: admin
     verwandt: ["Anzeigen, wenn …", Bedingung]

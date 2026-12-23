@@ -326,6 +326,18 @@ export class FragenAnDieAblage {
   }
 
   /**
+   * Gefragt nur in einer Mappe oder einem Dokument, deren Mappentyp nicht an Dienste im Netz darf (#2404): nichts
+   * hinausgeben und den Grund sagen – sonst ginge nur die Frage hinaus, und die Antwort klänge, als stünde dort nichts.
+   */
+  private async pruefeSperre(b: FrageBereichAufgeloest | null, gesperrt: (typId: string) => boolean, name: string): Promise<void> {
+    if (!b || b.art === 'sicht') return;
+    const typId = (await this.repo().typenVon(b.mappen)).get(b.mappen[0]);
+    if (!typId || !gesperrt(typId)) return;
+    const typ = (await this.repo().holeTyp(typId))?.name ?? '';
+    throw new Fachfehler(409, t('meldungen.fragen.bereich-gesperrt', { typ, name }));
+  }
+
+  /**
    * Eine Frage beantworten: Zeilen (NDJSON) an `schreibe` – zuerst die Ausschnitte, dann Teile der Antwort, zum
    * Schluss die Antwort mit geprüften Quellen oder ein Fehler. Wirft nur vor dem ersten Schreiben (Fachfehler).
    */
@@ -338,6 +350,8 @@ export class FragenAnDieAblage {
     if (this.laufend.has(z.ich.id)) throw new Fachfehler(429, t('meldungen.fragen.deine-vorige-frage-laeuft'));
     if (this.laufend.size >= GLEICHZEITIG) throw new Fachfehler(429, t('meldungen.fragen.gerade-werden-schon-mehrere'));
     const bereich = await this.bereichAus(z, liesBereich(e.bereich));
+    const kiGesperrt = await this.d.ki.kiSperreFuer(paket.id);
+    await this.pruefeSperre(bereich, kiGesperrt, paket.name);
     const imBereich = bereichFeld(bereich);
     // Monatsbudget mit harter Grenze (#565): gleich sagen, bis wann die KI-Funktionen pausieren – vor den Ausschnitten.
     await extern.pruefePause(paket.id);
@@ -352,7 +366,7 @@ export class FragenAnDieAblage {
         .filter((v) => v.rolle === 'frage')
         .slice(-1)
         .map((v) => v.text);
-      ausschnitte = await this.ausschnitte(z, frage, vorige, g, { kiGesperrt: await this.d.ki.kiSperreFuer(paket.id), bereich });
+      ausschnitte = await this.ausschnitte(z, frage, vorige, g, { kiGesperrt, bereich });
       const mappen = new Set(ausschnitte.map((a) => a.mappe.id)).size;
       schreibe({ art: 'ausschnitte', ausschnitte, mappen, ...imBereich });
       geschrieben = true;

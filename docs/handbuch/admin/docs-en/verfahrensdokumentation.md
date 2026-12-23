@@ -19,7 +19,7 @@ It is structured into:
 3. **Replacement scanning** – device, checks, when the paper is destroyed, exceptions
 4. **Filing and order** – folder types, required fields, views, retention periods, [archive mode](archiv.md) and "Retention expired"
 5. **Traceability and immutability** – history of the folders, checksums, [versions](https://help.ablago.app/benutzer/aktuell/en/versionen/), Check all files, bin
-6. **Access protection** – accounts, two-factor sign-in, sign-in protection, roles, permissions, read access for auditors
+6. **Access protection** – accounts, two-factor sign-in, sign-in protection, roles, permissions, if needed a user with read access for a tax audit
 7. **Data backup and restore** – schedule, off-site copy, emergency sheet, test
 8. **Operation** – updates, maintenance mode, log
 9. **Data access during a tax audit** – export, interface

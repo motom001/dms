@@ -3,7 +3,7 @@
 This manual is for everyone who **installs, sets up and runs** Ablago. How to work with folders day to day is described in the [User manual](https://help.ablago.app/benutzer/aktuell/en/) – this manual refers to it instead of repeating it.
 
 !!! tip "Just installed?"
-    What you should still do now is summarised under [Set up in five steps](fuenf-schritte.md). The table below is the reference for later.
+    What you should still do now is summarised under [Set up in five steps](fuenf-schritte.md), for businesses also under [Introducing it in a business](betrieb.md). The table below is the reference for later.
 
 ![Workbench: editing a folder type](bilder/werkbank-mappentyp.png)
 

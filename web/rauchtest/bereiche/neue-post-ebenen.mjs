@@ -96,6 +96,9 @@ async function lieferschein(s, betreff, zeilen = `${betreff}\nNiederlassung Nord
   await mappe.getByRole('combobox', { name: 'Mappentyp suchen …' }).click();
   await mappe.getByRole('option', { name: /^Lieferschein/ }).click();
   await mappe.locator('[data-anker="mappe.feld:lieferant"]').getByRole('combobox').waitFor();
+  // Erst wenn die Vorschläge eingetragen sind: Kommen sie genau beim Aufklappen einer Liste, verschieben sie das Formular
+  // unter dem Zeiger, und der nächste Klick trifft daneben.
+  await mappe.getByRole('button', { name: 'Alle Vorschläge zurücknehmen' }).waitFor();
   return { mappe, dokument: s.getByRole('region', { name: 'Dokument' }) };
 }
 

@@ -19,6 +19,7 @@
   "bereich.wo": "Where to ask?",
   "bereich.nur.sicht": "Only in “{name}”",
   "bereich.nur.mappe": "Only in this folder",
+  "bereich.nur.post": "Only in this post",
   "bereich.nur.dokument": "Only in “{name}”",
   "bereich.ganz": "Whole library",
   "geschickt.gekuerzt_one": "Sent to the AI: {geschickt} of {anzahl} excerpt (shortened)",

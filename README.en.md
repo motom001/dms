@@ -139,7 +139,7 @@ All ways at a glance: **[How do I get a DMS?](https://help.ablago.app/installier
 - **Design Mappe types yourself:** fields, links, tabs, title templates and result lists – in the workbench ("Werkbank"), without programming. Ready-made **packages** from the [package catalogue](https://github.com/motom001/dms-registry).
 - **Incoming mail** from mailboxes (IMAP) and an inbox folder, **versioning** of documents, **advanced search** across fields and full text.
 - **Permissions** per Mappe type and view with rules and a test run; **two-factor sign-in** and **sign-in via a provider** (OpenID Connect).
-- **Archive mode** with deletion lock until the retention period ends, **customisable workbench** with the presets Household, Business and Everything.
+- **Archive mode** with deletion lock until the retention period ends, **customisable workbench** in five levels from Beginner to Everything.
 - **Console** `dms` in the container for emergencies and operations, **API** `/api/v1` with API keys.
 - One image for **amd64 and arm64**, public at `ghcr.io/motom001/dms`.
 

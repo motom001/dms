@@ -187,10 +187,10 @@ Briefly recorded so that later changes know why something is the way it is.
 
 ## Customising the Workbench (#281) {#werkbank-anpassen-281}
 
-- **Hiding doesn't mean switching off.** The templates *Household*, *Business* (up to 0.73 "Organisation") and *Everything* only determine which areas are on the left of the Workbench. What is hidden keeps running (e.g. mailboxes, log) and stays reachable via the address and the overview. New installations start with *Household* so that the Workbench stays clear for families; businesses choose *Business*.
-- **Areas in one place:** `shared/src/werkbankansicht.ts` lists all areas with group and templates; the manual generates its tables from it. A later regrouping and graded administrator permissions start there.
-- **Graded administrator permissions** (#282) – for instance an administrator only for users – are postponed: at home there is usually one administrator, and every additional level makes the Workbench harder to understand. Since the self-employed and small businesses became part of the focus (03.11.2026), this is an **open point**: in a business there may be several administrators with different tasks.
+- **Hiding doesn't mean switching off.** The five levels *Beginner*, *Household*, *Self-employed*, *Business* and *Everything* (#987) only determine which areas are on the left of the Workbench. What is hidden keeps running (e.g. mailboxes, log) and stays reachable via the address and the overview. New installations start with *Beginner* at home and *Self-employed* for work, so that the Workbench stays clear; larger businesses choose *Business*.
+- **Areas in one place:** `shared/src/werkbankansicht.ts` lists all areas with group and levels; the manual generates its tables from it. The administration rights per area build on it too.
+- **Administration rights per area** (#282, #818): They were postponed at first, because at home there is usually one person who manages Ablago, and every additional level makes the Workbench harder to understand. Since the self-employed and small businesses became part of the focus, single areas can be given to different people, for example only the users. Nothing changes at home.
 
 ## Deliberately not in yet {#bewusst-noch-nicht-drin}
 
-Field permissions (hiding individual fields), text recognition for Office documents, a calendar subscription for deadlines, graded administrator permissions (#282; open since small businesses became part of the focus). Backup (#48), two-factor sign-in and the calendar export in the full export are there by now.
+Field permissions (hiding individual fields), a calendar subscription for deadlines (an address that a calendar fetches regularly) and separate access for a tax audit. Backup (#48), two-factor sign-in, administration rights per area (#818) and reading Office documents (package "Office and email") are there by now.

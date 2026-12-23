@@ -84,6 +84,7 @@ Ist eine Ansicht offen, etwa *Verträge*, zeigt das Feld oben den Bereich als Ch
     - **×** am Chip oder die **Rücktaste** im leeren Feld nimmt den Bereich weg: Das Feld sucht dann wieder in allem, die Liste zeigt alles, und **Enter** führt in die erweiterte Suche.
     - **Suchen in ▾** rechts im Feld legt fest, worin gesucht wird: **Titel und Felder** (immer), **Text der Dokumente** und **Notizen**. Ablago merkt sich die beiden Haken für dich. Darunter führt **Mehr Filter …** in die erweiterte Suche, mit dem Mappentyp der Ansicht schon gewählt.
     - Wechselst du die Ansicht, beginnt das Feld leer.
+    - Ist ein Brief aus **Neue Post** offen, steht oben **in: Neue Post ×**. Die Liste ist dort nicht zu sehen; **Enter** öffnet sie mit den Treffern.
 
     **Am Handy** steht oben nur eine Lupe. Ein Tipp darauf öffnet das Feld über die ganze Breite der Kopfzeile, mit Chip und **Suchen in**; **×** rechts schließt es wieder.
 

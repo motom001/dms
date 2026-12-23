@@ -35,6 +35,7 @@
   "fragen.bitte-eine-frage-eingeben": "Bitte eine Frage eingeben.",
   "fragen.es-ist-kein-paket": "Es ist kein Paket installiert, das Fragen beantwortet.",
   "fragen.bereich-fehlt": "Diese Mappe, dieses Dokument oder diese Ansicht gibt es nicht oder du darfst sie nicht lesen.",
+  "fragen.bereich-gesperrt": "„{typ}“ darf nicht an Dienste im Netz gehen. An „{name}“ ging nichts. Das legt fest, wer Ablago verwaltet.",
   "fragen.deine-vorige-frage-laeuft": "Deine vorige Frage läuft noch. Bitte warte die Antwort ab.",
   "fragen.gerade-werden-schon-mehrere": "Gerade werden schon mehrere Fragen beantwortet. Bitte gleich noch einmal.",
   "fragen.angaben-der-mappe": "Angaben der Mappe",

@@ -322,7 +322,7 @@
   "nutzung.stufe.einsteiger": "Only the essentials: packages, users, backup. Good to start with.",
   "nutzung.stufe.haushalt": "Adds folder types, views, automations, post and search – for households that set up more themselves.",
   "nutzung.stufe.selbstaendig": "Adds number sequences, retention and data protection – for the self-employed and landlords.",
-  "nutzung.stufe.organisation": "Adds themes – for businesses with several people.",
+  "nutzung.stufe.organisation": "Adds tours and themes – for businesses with several people.",
   "nutzung.stufe.alles": "Every area, including troubleshooting and measurements.",
   "nutzung.beispiele": "Would you like to start with demo data?",
   "nutzung.beispiele.hinweis": "This way you see right away what a finished Library looks like. Ablago fetches the documents from the internet and installs the packages needed. Under Workbench → Demo data they are gone again with one click.",

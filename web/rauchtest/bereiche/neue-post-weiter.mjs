@@ -2,11 +2,12 @@
 /**
  * Rauchtests: Neue Post Brief für Brief (#2348) – der folgende Brief ist im Voraus geladen und steht nach dem Speichern
  * sofort da, auch wenn der Server gerade nicht antwortet.
+ * Suche und Fragen beziehen sich auf den offenen Brief, auch nach dem Blättern (#2404).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/neue-post-weiter.mjs [fehlerordner]
  */
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
-import { api, BASIS, beispielPdf, LENA, rauchtest, sitzung } from '../hilfen.mjs';
+import { api, BASIS, beispielPdf, LENA, mitFragen, rauchtest, sitzung } from '../hilfen.mjs';
 
 /** Post mit einem Brief als PDF; wartet, bis der Text gelesen ist. */
 async function brief(betreff, cookie) {
@@ -48,4 +49,56 @@ rauchtest('Neue Post Brief für Brief: Der folgende steht nach dem Erledigen sof
   await mappe.getByRole('group', { name: 'Vorschläge' }).getByRole('button', { name: 'Rechnung', pressed: true }).waitFor();
   freigeben();
   await s.unrouteAll({ behavior: 'wait' });
+});
+
+rauchtest('Neue Post: Suche und Fragen kennen den offenen Brief, auch nach dem Blättern (#2404)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  const erster = await brief('Schreiben Muster Alpha 2041', cookie);
+  const zweiter = await brief('Schreiben Muster Beta 2042', cookie);
+  const np = (await api('GET', '/api/sichten/rahmen', { cookie })).daten.neuePost;
+  const gefragt = [];
+  await mitFragen(s);
+  await s.route('**/api/fragen', async (r) => {
+    if (r.request().method() !== 'POST') return r.fallback();
+    gefragt.push(r.request().postDataJSON().bereich ?? null);
+    const zeilen = [
+      { art: 'ausschnitte', ausschnitte: [], mappen: 0 },
+      { art: 'fertig', text: `Antwort ${gefragt.length}`, quellen: [], ms: 1 },
+    ];
+    await r.fulfill({ contentType: 'application/x-ndjson', body: zeilen.map((z) => JSON.stringify(z) + '\n').join('') });
+  });
+  await s.goto(BASIS + `/ablage/${np}/${erster}/uebernehmen`);
+  await s.getByRole('heading', { name: 'Schreiben Muster Alpha 2041', level: 2 }).waitFor();
+  const feld = s.getByRole('banner').getByRole('searchbox', { name: 'Neue Post durchsuchen' });
+  await feld.waitFor();
+
+  await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
+  const assistent = s.getByRole('dialog', { name: 'Assistent' });
+  await assistent.getByRole('radio', { name: /^Fragen/ }).click();
+  const frage = async () => {
+    const nr = gefragt.length + 1;
+    await assistent.getByRole('textbox', { name: 'Frag deine Ablage' }).fill('Worum geht es?');
+    await assistent.getByRole('button', { name: 'Fragen', exact: true }).click();
+    await assistent.getByText(`Antwort ${nr}`).waitFor();
+  };
+  const nurHier = assistent.getByRole('radio', { name: 'Nur in dieser Post' });
+  assert.ok(await nurHier.isChecked(), '„Nur in dieser Post“ ist vorgewählt');
+  await frage();
+  await assistent.getByRole('radio', { name: 'Ganze Ablage' }).click();
+  await frage();
+  await s.getByRole('button', { name: 'Nächste Post' }).click();
+  await s.waitForURL(new RegExp(`/${zweiter}/uebernehmen$`));
+  await s.getByRole('heading', { name: 'Schreiben Muster Beta 2042', level: 2 }).waitFor();
+  assert.ok(await nurHier.isChecked(), 'nach dem Blättern gilt wieder „nur hier“');
+  await frage();
+  assert.deepEqual(gefragt, [{ art: 'mappe', id: erster }, null, { art: 'mappe', id: zweiter }]);
+
+  // Suche: Enter öffnet die Liste „Neue Post“ mit dem Suchtext.
+  await feld.fill('Muster Alpha');
+  await feld.press('Enter');
+  await s.waitForURL(new RegExp(`/ablage/${np}$`));
+  assert.equal(await feld.inputValue(), 'Muster Alpha');
+  const liste = s.getByRole('region', { name: 'Mappen' });
+  await liste.getByText('1 Treffer', { exact: true }).waitFor();
+  await liste.locator(`a[href*="${erster}"]`).first().waitFor();
 });
