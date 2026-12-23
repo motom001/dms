@@ -620,9 +620,22 @@ async function blendeNeuigkeitenAus(dienst: RoutenKontext['dienst'], wer: Return
   L.werkbank.info('Hinweis „Neu seit Version …“ ausgeblendet', { von: wer.email });
 }
 
+/** Einmalige Hinweise, die nur „Gesamte Verwaltung“ sieht und abschließt (#821, #815, #1562, #2389). */
+async function schliesseFuerGesamt(kontext: RoutenKontext, k: string, wer: ReturnType<typeof ich>) {
+  if (k === 'verwaltung.zweite-person') {
+    const e = kontext.dienst.kern.einstellungen;
+    if (!e) throw new Fachfehler(500, t('werkbank.uebersicht.akzeptiert.ohne-speicher'));
+    await e.schreibe(ZWEITE_ABGELEHNT, { von: wer.name || wer.email, am: new Date().toISOString() });
+    L.werkbank.info('Empfehlung „zweite Person mit Verwaltungsrecht“ abgelehnt', { meldung: k, von: wer.email });
+  } else if (k === DARF_HINWEIS) await darfHinweisGesehen(kontext.dienst, wer.email);
+  else if (k === BEDARF_HINWEIS) await merkeBedarfBekannt(kontext.dienst.kern.einstellungen, wer.email);
+  else if (k.startsWith('notfallzugang.benutzt:')) await kontext.nf().gelesen(k.slice('notfallzugang.benutzt:'.length), wer);
+  else throw new Fachfehler(400, t('werkbank.uebersicht.akzeptiert.ungueltig'));
+}
+
 /** Im Verwaltungsmodus angesehen (#820), Meldungen akzeptieren (#816) und Hinweise abschließen (#821, #815). */
-function meldungenRouten(k: RoutenKontext): Route[] {
-  const { dienst, konten, x, nf } = k;
+function meldungenRouten(kontext: RoutenKontext): Route[] {
+  const { dienst, konten, x } = kontext;
   return [
     // Im Verwaltungsmodus angesehen (#820): Person, Mappe, Zeit – nur für „Gesamte Verwaltung“ (verwaltungsbereiche.ts).
     {
@@ -693,15 +706,7 @@ function meldungenRouten(k: RoutenKontext): Route[] {
           return leer;
         }
         if (!hatGesamt(ich(a))) throw new Fachfehler(403, t('konten.verwaltung.fehler.vergeben'));
-        if (k === 'verwaltung.zweite-person') {
-          const e = dienst.kern.einstellungen;
-          if (!e) throw new Fachfehler(500, t('werkbank.uebersicht.akzeptiert.ohne-speicher'));
-          await e.schreibe(ZWEITE_ABGELEHNT, { von: ich(a).name || ich(a).email, am: new Date().toISOString() });
-          L.werkbank.info('Empfehlung „zweite Person mit Verwaltungsrecht“ abgelehnt', { meldung: k, von: ich(a).email });
-        } else if (k === DARF_HINWEIS) await darfHinweisGesehen(dienst, ich(a).email);
-        else if (k === BEDARF_HINWEIS) await merkeBedarfBekannt(dienst.kern.einstellungen, ich(a).email);
-        else if (k.startsWith('notfallzugang.benutzt:')) await nf().gelesen(k.slice('notfallzugang.benutzt:'.length), ich(a));
-        else throw new Fachfehler(400, t('werkbank.uebersicht.akzeptiert.ungueltig'));
+        await schliesseFuerGesamt(kontext, k, ich(a));
         return leer;
       },
     },
