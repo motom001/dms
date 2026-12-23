@@ -14,6 +14,7 @@ import { werkbankApi } from '../../api/werkbank';
 import { useDaten } from '../../daten';
 import { t } from '../../sprache';
 import { FeldBedingung } from '../Sichten';
+import { BedingungsLoesung } from '../sichten/BedingungsLoesung';
 import { MappenSuche } from '../MappenSuche';
 import { ARTEN, NAECHSTE, WIRKUNG_TEXT, type Art } from './hilfen';
 
@@ -251,6 +252,7 @@ function bedingungZeile(b: RegelBedingung, i: number, z: Zeile) {
         </Knopf>
       </div>
       <p className="leise klein">{bedText(b)}</p>
+      {b.art === 'feld' && <BedingungsLoesung b={b.bedingung} typen={[typ]} setze={(n) => setzeB(i, { ...b, bedingung: n })} />}
     </li>
   );
 }

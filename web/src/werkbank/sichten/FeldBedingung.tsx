@@ -37,7 +37,9 @@ export function FeldBedingung({
   const d = useDaten();
   // „zeigt auf Mappe vom Typ …“ (#1036) nur bei Verweisen mit mehreren Zieltypen; eine gespeicherte Bedingung bleibt wählbar.
   const ops = operatorenFuer(feld).concat(b.op === 'zeigtAufTyp' && !operatorenFuer(feld).includes('zeigtAufTyp') ? ['zeigtAufTyp'] : []);
-  const ohneWert = ['leer', 'nichtLeer', 'ja', 'nein'].includes(b.op);
+  // Passt der gespeicherte Vergleich nicht zum Feld (#2386), steht er trotzdem da – sonst zeigte die Auswahl einen anderen.
+  const unpassend = !ops.includes(b.op);
+  const ohneWert = unpassend || ['leer', 'nichtLeer', 'ja', 'nein'].includes(b.op);
   const zwei = b.op === 'zwischen' || b.op === 'ausserhalb';
   const datum = feld.art === 'datum' || feld.art === 'zeit';
   const standardWert = (op: Operator): WertAngabe | undefined => {
@@ -74,6 +76,7 @@ export function FeldBedingung({
     <>
       <Feld beschriftung={t('werkbank.sichten.vergleich')} beschriftungVerbergen>
         <select value={b.op} onChange={(x) => wechsleOp(x.target.value as Operator)}>
+          {unpassend && <option value={b.op}>{t('werkbank.sichten.passt-nicht', { wert: OPERATOREN[b.op] })}</option>}
           {ops.map((o) => (
             <option key={o} value={o}>
               {OPERATOREN[o]}

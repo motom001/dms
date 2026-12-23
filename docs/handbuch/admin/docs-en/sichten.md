@@ -105,6 +105,14 @@ Tabs can be chosen if **all** folder types of the view have a tab with **the sam
 
 If you remove a field or tab that a condition targets, the view doesn't become empty: the condition is **ignored** until you correct it. In the workbench it is marked red, and the list of views shows "Condition without effect – please check".
 
+Below the condition you see what is wrong and what helps:
+
+- **The field no longer exists:** it was deleted or renamed. Pick another field or remove the condition.
+- **The field is missing in some folder types:** Ablago names them. Take them out of the view or pick a field they all have.
+- **The comparison doesn't fit the field kind:** Ablago names the field kind and the possible comparisons. If it is clear what was meant, a button changes the condition, for example **Change to "Important yes"**.
+
+Ablago also corrects such clear cases in views by itself: when installing and updating packages and at startup.
+
 ## Permissions {#berechtigungen}
 
 With permissions you decide **who sees a view**, **who can create new folders there** and **who can export from it** – for instance so that the view *House* with everything under it only appears in the tree for the parents.
