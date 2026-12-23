@@ -80,10 +80,13 @@ export function abschnittVon(ueberschrift: string): NeuigkeitenAbschnitt | null 
   return z ? z[1] : 'geaendert';
 }
 
+/** Klammer nur mit Issue-Nummern, z. B. „(#12, motom001/dms-registry#3)“ oder „(dms-registry #151)“. */
+const nurIssues = (innen: string) => innen.split(',').every((x) => /^(?:[\w./-]+ ?)?#\d+$/.test(x.trim()));
+
 /** Verweise auf Issues und relative Links weglassen: In Ablago führen sie nirgendwohin. */
 const saeubere = (text: string) =>
   text
-    .replace(/\s*\((?:(?:[\w.-]+\/[\w.-]+)?#\d+(?:,\s*)?)+\)/g, '')
+    .replace(/ ?\(([^()]*)\)/g, (alles, innen: string) => (nurIssues(innen) ? '' : alles))
     .replace(/\[([^\]\n]+)\]\((?!https?:|mailto:)[^)\s]*\)/g, '$1')
     .trim();
 
