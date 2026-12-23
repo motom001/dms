@@ -2,7 +2,7 @@
 
 A lamp in the hallway that lights up when new post has arrived. A notification on your phone when a deadline is coming up. The number of open tasks on the wall tablet. For this you connect Ablago to your **home automation** – without anyone having to open Ablago.
 
-The home automation only gets **numbers**: how much new post, how much is under *To do*, how much is **due within 7 days** and how much is overdue. It never sees titles, senders, names or documents.
+The home automation only gets **numbers**: how much new post, how much is under *To do* and how much is overdue. It never sees titles, senders, names or documents.
 
 ## What's available {#was-es-gibt}
 

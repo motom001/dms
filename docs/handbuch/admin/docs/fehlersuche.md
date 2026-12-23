@@ -66,7 +66,7 @@ Wirkt eine Seite langsam, schalte unter **Mein Konto** den **Entwicklermodus** e
 | Abschnitt | Was es ist |
 |---|---|
 | Warten (Browser) | Die Anfrage wartet im Browser. Er schickt höchstens etwa 6 Anfragen gleichzeitig an einen Server, die übrigen warten. |
-| Leitung | Hin- und Rückweg ohne die Zeit im Server – eine Näherung. Sie enthält auch das Warten, bevor der Server die Anfrage überhaupt annimmt; ist er beschäftigt, zeigt das die **Auslastung** unter Werkbank → Datenbank. |
+| Leitung | Hin- und Rückweg ohne die Zeit im Server – eine Näherung. Sie enthält auch das Warten, bevor der Server die Anfrage überhaupt annimmt; ist er beschäftigt, zeigt das die **Auslastung** unter Werkbank → Datenbank-Anbindung. |
 | Warten (Server) | Vom Eingang im Server bis zur Bearbeitung, z. B. Körper der Anfrage lesen. |
 | Rechte | Berechtigungen auswerten (Zugriff bilden, Lesefilter, Rechte je Mappe), ohne die Datenbankzugriffe darin. |
 | Datenbank | Anzahl und Dauer der Datenbankzugriffe. |

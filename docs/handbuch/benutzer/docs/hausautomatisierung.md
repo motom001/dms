@@ -2,7 +2,7 @@
 
 Eine Lampe im Flur, die leuchtet, wenn neue Post da ist. Eine Mitteilung aufs Handy, wenn eine Frist ansteht. Die Zahl der offenen Aufgaben auf dem Wand-Tablet. Dafür bindest du Ablago in deine **Hausautomatisierung** ein – ohne dass jemand Ablago öffnen muss.
 
-Die Hausautomatisierung bekommt dabei **nur Zahlen**: wie viel neue Post, wie viel unter *Zu erledigen*, wie viel **fällig in 7 Tagen** und wie viel überfällig ist. Titel, Absender, Namen oder Dokumente sieht sie nie.
+Die Hausautomatisierung bekommt dabei **nur Zahlen**: wie viel neue Post, wie viel unter *Zu erledigen* und wie viel überfällig ist. Titel, Absender, Namen oder Dokumente sieht sie nie.
 
 ## Was es gibt
 
