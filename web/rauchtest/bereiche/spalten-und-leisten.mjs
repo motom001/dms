@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
 import { api, BASIS, LENA, rauchtest, sitzung, verwalten } from '../hilfen.mjs';
+import { seiteRuhig } from '../muster.mjs';
 
 const typVon = async (cookie, name) => (await api('GET', '/api/typen', { cookie })).daten.find((x) => x.name === name);
 
@@ -38,12 +39,18 @@ const assistent = (s) =>
     };
   });
 
-/** Alle rollenden Flächen der Spalten ans Ende rollen. */
-const ansEnde = (s) =>
-  s.evaluate(() => {
+/**
+ * Alle rollenden Flächen der Spalten ans Ende rollen – erst, wenn die Seite ruhig ist (#2433): Die Speicherleiste steht
+ * schon da, während die Teile darüber noch laden (Grenzen und Warnungen). Bis dahin ist die Seite kürzer als das Fenster,
+ * und die Leiste steht mitten darin statt am Rand.
+ */
+const ansEnde = async (s) => {
+  await seiteRuhig(s);
+  await s.evaluate(() => {
     for (const e of document.querySelectorAll('.spalte, .listenrumpf'))
       if (/auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = e.scrollHeight;
   });
+};
 
 /* ---------- Assistent ohne verdeckte Spalten (#1590, #1602) ---------- */
 
