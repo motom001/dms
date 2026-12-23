@@ -1,11 +1,12 @@
 /** Was die Ablage aus der Adresse ableitet (#1279): Ansicht, Mappentyp, Spalten; das Formular der erweiterten Suche. */
 import { useEffect, useState } from 'react';
-import { typName } from '../../../../shared/src/beschriftung';
+import { sichtName, typName } from '../../../../shared/src/beschriftung';
 import { GEMISCHTE_SPALTEN, standardliste, type Mappentyp } from '../../../../shared/src/model';
 import { spaltenDerSicht, wirksameTypen } from '../../../../shared/src/sichten';
 import { liesDirektlink } from '../../../../shared/src/direktlink';
 import type { useDaten } from '../../daten';
 import { t } from '../../sprache';
+import type { Suchbereich } from '../kopfsuche';
 
 type Daten = ReturnType<typeof useDaten>;
 
@@ -46,6 +47,25 @@ export function sichtLage(d: Daten, sicht: string) {
       ? { key: 'standard', spalten: standardliste(typ).spalten }
       : { key: null, spalten: GEMISCHTE_SPALTEN };
   return { verwaltet, typ, typListe, sichtTypen, wahl };
+}
+
+/**
+ * Bereich für das Suchfeld oben auf der Seite „Dokument übernehmen“ (#2404): dieselbe Kennung und derselbe Name wie die
+ * Liste der Ansicht, die dort gerade nicht zu sehen ist. Start, Suche, Link … haben keinen.
+ */
+export function bereichOhneListe(sicht: string, l: Pick<ReturnType<typeof sichtLage>, 'verwaltet' | 'typ'>): Suchbereich | null {
+  const { verwaltet, typ } = l;
+  const name = verwaltet
+    ? sichtName(verwaltet)
+    : typ
+      ? typName(typ)
+      : sicht === 'eingang'
+        ? t('ablage.ablage.zu-erledigen')
+        : sicht === 'favoriten'
+          ? t('ablage.ablage.favoriten')
+          : null;
+  if (!name) return null;
+  return { schluessel: `${sicht}?`, name, ...(typ ? { typ: typ.schluessel ?? typ.id } : {}), liste: `/ablage/${sicht}` };
 }
 
 /** Erweiterte Suche (#199): am Handy erst das Formular, nach „Suchen“ die Treffer. */

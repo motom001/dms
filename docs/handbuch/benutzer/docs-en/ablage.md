@@ -84,6 +84,7 @@ When a view is open, such as *Contracts*, the box at the top shows the scope as 
     - **×** on the chip or **Backspace** in the empty box removes the scope: the box then searches everything again, the list shows everything, and **Enter** leads to the advanced search.
     - **Search in ▾** on the right of the box sets what is searched: **Titles and fields** (always), **Text of documents** and **Notes**. Ablago remembers the two ticks for you. Below them, **More filters …** leads to the advanced search with the view's folder type already chosen.
     - If you change the view, the box starts empty.
+    - When a letter from **New post** is open, the box shows **in: New post ×**. The list isn't on screen there; **Enter** opens it with the matches.
 
     **On the phone** there is only a magnifier at the top. Tapping it opens the box across the full width of the header, with the chip and **Search in**; **×** on the right closes it again.
 

@@ -19,6 +19,7 @@
   "bereich.wo": "Wo fragen?",
   "bereich.nur.sicht": "Nur in „{name}“",
   "bereich.nur.mappe": "Nur in dieser Mappe",
+  "bereich.nur.post": "Nur in dieser Post",
   "bereich.nur.dokument": "Nur in „{name}“",
   "bereich.ganz": "Ganze Ablage",
   "geschickt.gekuerzt_one": "An die KI geschickt: {geschickt} von {anzahl} Ausschnitt (gekürzt)",

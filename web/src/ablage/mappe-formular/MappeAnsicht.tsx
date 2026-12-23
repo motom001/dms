@@ -89,7 +89,7 @@ function usePaketAktionen(mappe: Mappe) {
 export function MappeAnsicht({ typ, details, sicht, anhang = '', neuLaden, vorschlagStart }: AnsichtProps) {
   const mappe = details.mappe;
   // „Frag deine Ablage“ (#1553): an einer Mappe standardmäßig nur in ihr.
-  useAlsFragbereich({ art: 'mappe', id: mappe.id, name: mappe.titel || typ.name });
+  useAlsFragbereich({ art: 'mappe', id: mappe.id, name: mappe.titel || typ.name, post: typ.system === 'post' });
   const bekannt = new Set(typ.felder.map((f) => f.key));
   const verwaist = Object.entries(mappe.werte).filter(([k, v]) => !bekannt.has(k) && !istLeer(v));
   // Sprung auf einen Register von außen, z. B. „Zur Notiz“ im Aufgaben-Banner (#427).

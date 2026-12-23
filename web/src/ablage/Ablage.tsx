@@ -7,7 +7,8 @@ import { usePapierkorb } from './Papierkorb';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
 import { useErledigenAnsicht } from './Termine';
-import { favoritenSichtVon, linkLage, sichtLage, useSuchformular } from './seite/lage';
+import { useSucheImBereich } from './kopfsuche';
+import { bereichOhneListe, favoritenSichtVon, linkLage, sichtLage, useSuchformular } from './seite/lage';
 import { Mitte } from './seite/Mitte';
 import { Rechts } from './seite/Rechts';
 import { Seitenleiste } from './seite/Seitenleiste';
@@ -60,9 +61,11 @@ export function Ablage({ teile, suche }: { teile: string[]; suche: URLSearchPara
   const { anhang, link } = linkLage(d, sicht, suche);
 
   const links = <Seitenleiste sicht={sicht} istSuche={istSuche} mitStart={mitStart} name={verwaltet?.name ?? typListe} />;
-  // „Dokument übernehmen“ (#934): links die gewohnten Ansichten, in der Mitte das Dokument, rechts die Mappe.
-  if (dritt && viert === 'uebernehmen' && sicht)
-    return <UebernehmenSeite key={dritt} id={dritt} sicht={sicht} links={links} suche={suche} />;
+  // „Dokument übernehmen“ (#934): links die gewohnten Ansichten, in der Mitte das Dokument, rechts die Mappe. Das Suchfeld
+  // oben behält den Bereich (#2404) – hier angemeldet, damit er beim Blättern zur nächsten Post stehen bleibt.
+  const uebernehmen = !!dritt && viert === 'uebernehmen' && !!sicht;
+  useSucheImBereich(uebernehmen ? bereichOhneListe(sicht, { verwaltet, typ }) : null);
+  if (uebernehmen) return <UebernehmenSeite key={dritt} id={dritt} sicht={sicht} links={links} suche={suche} />;
 
   return (
     // Startseite ohne geöffnete Mappe (#429): ein großes Dashboard über Mitte und rechts. Ebenso die erweiterte

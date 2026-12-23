@@ -2,7 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import type { FrageAusschnitt, FrageGekuerzt, VerlaufEintrag } from '../../../shared/src/fragen';
 import { frageStellen } from '../api/suche';
 import { Feld, Knopf, Umschalter } from '../bausteine';
-import { useFragbereich, type Fragbereich } from './fragbereich';
+import { nurHierText, useFragbereich, type Fragbereich } from './fragbereich';
 import { Link } from '../ort';
 import { titelOder } from '../seiten';
 import { t } from '../sprache';
@@ -139,7 +139,7 @@ export function FragAblage({ eingabe, setEingabe, paket }: { eingabe: string; se
             wert={bereich ? 'hier' : 'ganz'}
             setze={(w) => setGanzFuer(w === 'ganz' ? schluessel : null)}
             wahlen={[
-              { wert: 'hier', text: t(`fragen.bereich.nur.${offen.art}`, { name: offen.name }) },
+              { wert: 'hier', text: nurHierText(offen) },
               { wert: 'ganz', text: t('fragen.bereich.ganz') },
             ]}
           />
@@ -224,7 +224,7 @@ function RundeAnzeige({ r }: { r: Runde }) {
                 {r.gekuerzt
                   ? t('fragen.geschickt.gekuerzt', { geschickt: geschickt!.length, anzahl: r.ausschnitte.length })
                   : t('fragen.geschickt', { anzahl: r.ausschnitte.length, mappen: r.mappen ?? 0 })}
-                {r.bereich && ` · ${t(`fragen.bereich.nur.${r.bereich.art}`, { name: r.bereich.name })}`}
+                {r.bereich && ` · ${nurHierText(r.bereich)}`}
               </summary>
               <ol className="frag-ausschnitte">
                 {geschickt!.map((a) => (
