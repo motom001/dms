@@ -10,31 +10,30 @@ export const angehaltenGrund = (p: Pick<InstalliertesPaket, 'name' | 'angehalten
     ? t.frei(`werkbank.darf.grund.${p.angehalten.stufe}`, { name: p.name })
     : t('werkbank.darf.angehalten.hand', { name: p.name });
 
+/** „Anhalten“ (#1563) für Pakete mit Code – in der Karte „Paket verwalten“, was es bewirkt, steht daneben. */
+export function AnhaltenKnopf({ x, inst }: { x: DetailZustand; inst: InstalliertesPaket }) {
+  return (
+    <Knopf
+      gesperrt={x.laeuft}
+      onClick={() =>
+        void x.tu(async () => {
+          await paketeApi.paketAnhalten(inst.id);
+          return angehaltenGrund({ name: inst.name, angehalten: { grund: 'hand', am: '', von: '' } });
+        })
+      }>
+      {t('werkbank.darf.anhalten')}
+    </Knopf>
+  );
+}
+
 /**
- * Anhalten und Fortsetzen am Paket (#1563): angehalten steht der Grund in Worten da, dazu „Erlauben …“ (öffnet „Was
- * Ablago darf“, wenn die Grenze der Grund ist) und „Fortsetzen“; sonst „Anhalten“ für Pakete mit Code. Entfernen steht
- * wie immer bei den Knöpfen darunter.
+ * Angehaltenes Paket (#1563): oben in der Übersicht der Grund in Worten, dazu „Erlauben …“ (öffnet „Was Ablago darf“, wenn
+ * die Grenze der Grund ist) und „Fortsetzen“.
  */
 export function Angehalten({ x }: { x: DetailZustand }) {
   const inst = x.inst;
-  if (!inst) return null;
+  if (!inst?.angehalten) return null;
   const id = inst.id;
-  if (!inst.angehalten)
-    return inst.code ? (
-      <div className="knoepfe">
-        <Knopf
-          gesperrt={x.laeuft}
-          title={t('werkbank.darf.anhalten.erklaerung')}
-          onClick={() =>
-            void x.tu(async () => {
-              await paketeApi.paketAnhalten(id);
-              return angehaltenGrund({ name: inst.name, angehalten: { grund: 'hand', am: '', von: '' } });
-            })
-          }>
-          {t('werkbank.darf.anhalten')}
-        </Knopf>
-      </div>
-    ) : null;
   return (
     <div className="hinweis warn">
       <p>

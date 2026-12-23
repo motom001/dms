@@ -75,7 +75,7 @@
   "darf.angehalten.knopf": "Go to packages",
   "darf.anhalten": "Pause",
   "darf.fortsetzen": "Resume",
-  "darf.anhalten.erklaerung": "While paused, the package's code does not run: no events, no tasks, no actions, its automations rest. Folder types, folders, views, templates and settings stay; “Resume” works without setting it up again.",
+  "darf.anhalten.erklaerung": "Silences the package without deleting anything: its code no longer runs, its actions and automations rest. Folder types, folders, views and settings stay. “Resume” starts it again without setting it up anew.",
   "darf.senken.anhalten": "They will be paused: their code no longer runs, folder types, folders and settings stay. Resuming later works without setting them up again.",
   "darf.senken.bestaetigen": "Pause and save",
   "darf.fein.titel": "Fine-tuning: folder types that do not go to services on the network",

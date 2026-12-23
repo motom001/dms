@@ -257,17 +257,44 @@ rauchtest(
   },
 );
 
+rauchtest(
+  'Paketseite: dieselben Register, „Was mitkommt“ mit Wegen, Anhalten erklärt (#2390)',
+  { als: LENA, timeout: 90_000 },
+  async (s) => {
+    await attrappe(s);
+    await zumPaket(s);
+    const register = (await s.getByRole('tablist', { name: 'Paket', exact: true }).getByRole('tab').allInnerTexts()).map((x) => x.trim());
+    assert.deepEqual(register, ['Übersicht', 'Einstellungen', 'Ausprobieren', 'Was mitkommt', 'Verlauf', 'Fassungen']);
+    // „Paket verwalten“ steht zuletzt und sagt neben dem Knopf, was Anhalten bewirkt.
+    const karten = await s.locator('#paket-flaeche h2').allInnerTexts();
+    assert.equal(karten[0], 'Angaben');
+    assert.equal(karten.at(-1), 'Paket verwalten');
+    const anhalten = s.getByRole('listitem').filter({ has: s.getByRole('button', { name: 'Anhalten' }) });
+    await anhalten.getByText(/ohne etwas zu löschen/).waitFor();
+    // Das Register steht in der Adresse und übersteht ein Neuladen.
+    await s.getByRole('tab', { name: 'Was mitkommt' }).click();
+    assert.equal(new URL(s.url()).search, '?reiter=mitkommt');
+    await s.reload();
+    await s.getByRole('region', { name: 'Was mitkommt' }).waitFor();
+    await s.getByRole('tab', { name: 'Fassungen' }).click();
+    await s.locator('#paket-flaeche').getByRole('heading', { name: 'Fassungen' }).waitFor();
+  },
+);
+
 rauchtest('Paketseite: Verlauf mit Auslastung, Ampel und „Nur Fehler zeigen“ (#1003)', { als: LENA, timeout: 90_000 }, async (s) => {
   const z = await attrappe(s);
   await zumPaket(s);
   // Übersicht: nur eine Zeile zum Läufer, mit Link in den Verlauf.
   await s.getByText('1 Fehler in 7 Tagen').waitFor();
-  await s.getByRole('button', { name: 'Verlauf', exact: true }).click();
+  await s.locator('#paket-flaeche').getByRole('link', { name: 'Verlauf', exact: true }).click();
   await s.getByRole('tab', { name: 'Verlauf', selected: true }).waitFor();
   await s.getByText('stößt oft an seine Grenzen').waitFor();
   const liste = s.getByRole('list', { name: 'Verlauf' });
   await liste.getByText('Einstellungen geändert: Modell').waitFor();
   assert.equal(await liste.locator('li').count(), 3);
+  // #2390: Zeichen zum Aufklappen und Text in einer Zeile; Einträge mit und ohne Zeichen beginnen gleich weit links.
+  const links = await liste.locator('.verlauf-zeile > .mono').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().left)));
+  assert.equal(new Set(links).size, 1, `Einträge nicht bündig: ${links}`);
   // #1491: Einträge mit Ergebnis, Mappe oder Netzaufrufen lassen sich aufklappen; ohne bleibt es eine Zeile.
   assert.equal(await liste.locator('details').count(), 2);
   await liste.locator('details').nth(1).locator('summary').click();

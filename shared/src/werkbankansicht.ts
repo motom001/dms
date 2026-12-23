@@ -639,7 +639,11 @@ function anbieterUmleitung(bereich: string, suche: string, marke: string | undef
   const ziel = EINTRAEGE.find((e) => e.pfad === (UMGEZOGEN[bereich] ?? bereich));
   if (!ziel || !('anbieter' in ziel)) return null;
   const m = marke || UMGEZOGEN_ABSCHNITT[bereich] || '';
-  return `${anbieterSeite(ziel.anbieter)}${suche}${m ? `#${m}` : ''}`;
+  if (m) return `${anbieterSeite(ziel.anbieter)}${suche}#${m}`;
+  // Ohne Sprungmarke zu den Einstellungen (#2390): Dort steht, was früher der ganze Bereich war (Warteschlange, Suche …).
+  const q = new URLSearchParams(suche);
+  if (!q.has('reiter')) q.set('reiter', 'einstellungen');
+  return `${anbieterSeite(ziel.anbieter)}?${q}`;
 }
 
 /** Plakette links für den Wartungsmodus (#366): „angekündigt“, solange er noch nicht wirkt, „an“ erst danach. */

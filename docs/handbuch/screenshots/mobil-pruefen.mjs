@@ -54,7 +54,7 @@ const SEITEN = [
   '/werkbank/sicherung',
   '/werkbank/wartung',
   '/werkbank/sichten',
-  '/werkbank/pakete/ablago.text',
+  '/werkbank/pakete/ablago.text?reiter=einstellungen',
 ];
 const GROESSEN = [
   { name: 'iPhone SE', breite: 375, hoehe: 667 },

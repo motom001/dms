@@ -75,7 +75,7 @@
   "darf.angehalten.knopf": "Zu den Paketen",
   "darf.anhalten": "Anhalten",
   "darf.fortsetzen": "Fortsetzen",
-  "darf.anhalten.erklaerung": "Angehalten läuft der Code des Pakets nicht: keine Ereignisse, keine Aufträge, keine Aktionen, seine Automatisierungen ruhen. Mappentypen, Mappen, Ansichten, Vorlagen und Einstellungen bleiben; „Fortsetzen“ geht ohne Neueinrichtung.",
+  "darf.anhalten.erklaerung": "Schaltet das Paket stumm, ohne etwas zu löschen: Sein Code läuft nicht mehr, seine Aktionen und Automatisierungen ruhen. Mappentypen, Mappen, Ansichten und Einstellungen bleiben. Mit „Fortsetzen“ läuft es ohne neue Einrichtung weiter.",
   "darf.senken.anhalten": "Sie werden angehalten: Ihr Code läuft nicht mehr, Mappentypen, Mappen und Einstellungen bleiben. Fortsetzen geht später ohne Neueinrichtung.",
   "darf.senken.bestaetigen": "Anhalten und speichern",
   "darf.fein.titel": "Feinabstimmung: Mappentypen, die nicht an Dienste im Netz gehen",

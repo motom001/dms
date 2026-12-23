@@ -1,16 +1,24 @@
 import type { ReactNode } from 'react';
-import { Etikett, PaketChip, Schalter } from '../../bausteine';
+import { Etikett, Schalter } from '../../bausteine';
 import type { MitgelieferterAnbieter } from '../../../../shared/src/leistungen';
 import { KATALOG_LINK_REL } from '../../../../shared/src/pakete';
+import { darfVerlassen } from '../../ort';
 import { rueckfrage } from '../../rueckfrage';
 import { t } from '../../sprache';
 import { Symbol } from '../../Symbol';
 import { Kopf } from '../Kopf';
+import { PaketFlaeche, PaketReiter, useReiterAdresse, type PaketReiterArt } from '../pakete/reiter';
+import { Herausgeber } from '../PaketVorschau';
 import { dateitypenText, folgeDesAusschaltens, type MitgeliefertZustand } from './zustand';
 
+const REITER_ALLE: PaketReiterArt[] = ['uebersicht', 'einstellungen'];
+const REITER_OHNE: PaketReiterArt[] = ['uebersicht'];
+/** Abschnitte der Übersicht mit Sprungmarke; jede andere steht in den Einstellungen. */
+const UEBERSICHT = new Set(['macht', 'schalter']);
+
 /**
- * Seite eines mitgelieferten Anbieters (#1570) unter Werkbank → Pakete: Schalter an/aus (Muster A7, kein Entfernen),
- * was er macht, und seine Einstellungen – die aus den früheren Bereichen (Suche und Volltext, Archivfassung, andere
+ * Seite eines mitgelieferten Anbieters (#1570) unter Werkbank → Pakete, aufgebaut wie die eines Pakets (#2390): Übersicht
+ * (was er macht, Schalter an/aus nach Muster A7, kein Entfernen) und seine Einstellungen – die aus den früheren Bereichen (Suche und Volltext, Archivfassung, andere
  * Dateitypen, „Neue PDFs automatisch verkleinern“) hierher umgezogen sind (`children`). Vor dem Ausschalten sagt eine
  * Rückfrage die Folge, ob es Ersatz gibt, und führt in den Katalog; ausgeschaltet steht das oben auf der Seite.
  */
@@ -25,6 +33,14 @@ export function MitgeliefertSeite({
   darfSchalten: boolean;
   children?: ReactNode;
 }) {
+  // Dieselben Register wie bei einem Paket (#2390). Sprungmarken alter Adressen (#1570) zeigen in die Einstellungen.
+  const liste = children ? REITER_ALLE : REITER_OHNE;
+  const marke = location.hash.slice(1);
+  const { reiter, setze } = useReiterAdresse(liste, children && marke && !UEBERSICHT.has(marke) ? 'einstellungen' : 'uebersicht');
+  const wechsel = (r: typeof reiter) =>
+    void darfVerlassen().then((ok) => {
+      if (ok) setze(r);
+    });
   if (z.fehler)
     return (
       <div className="hinweis schlecht">
@@ -40,13 +56,14 @@ export function MitgeliefertSeite({
       </div>
     );
   return (
-    <div className="einspaltig">
+    <div className="einspaltig paketseite">
       <Kopf
         ueber={t('werkbank.pakete.mitgeliefert.ueber')}
         hilfe="werkbank.pakete.mitgeliefert"
         titel={
           <>
-            {a.name} <PaketChip paket="ablago" />
+            {a.name}
+            <Herausgeber wer="app.ablago" geprueft />
             {!a.an && (
               <>
                 {' '}
@@ -57,14 +74,19 @@ export function MitgeliefertSeite({
         }>
         <p className="leise">{t('werkbank.pakete.mitgeliefert.text')}</p>
       </Kopf>
-      <AnAus a={a} z={z} darfSchalten={darfSchalten} />
-      <Macht a={a} />
-      {children ?? (
-        <section className="blatt" id="einstellungen">
-          <h2 className="h3">{t('werkbank.pakete.mitgeliefert.einstellungen')}</h2>
-          <p className="leise">{t('werkbank.pakete.mitgeliefert.keine-einstellungen')}</p>
-        </section>
-      )}
+      <PaketReiter reiter={reiter} liste={liste} setze={wechsel} />
+      <PaketFlaeche reiter={reiter}>
+        {reiter === 'einstellungen' ? (
+          children
+        ) : (
+          <>
+            <IstAus a={a} />
+            <Angaben />
+            <Macht a={a} />
+            <Verwalten a={a} z={z} darfSchalten={darfSchalten} />
+          </>
+        )}
+      </PaketFlaeche>
     </div>
   );
 }
@@ -77,8 +99,8 @@ function KatalogLink({ href }: { href: string }) {
   );
 }
 
-/** Schalter (Muster A7): Einschalten sofort, Ausschalten erst nach der Rückfrage mit Folge und Ersatz. */
-function AnAus({ a, z, darfSchalten }: { a: MitgelieferterAnbieter; z: MitgeliefertZustand; darfSchalten: boolean }) {
+/** „Paket verwalten“ mit dem Schalter (Muster A7): Einschalten sofort, Ausschalten erst nach der Rückfrage mit Folge und Ersatz. */
+function Verwalten({ a, z, darfSchalten }: { a: MitgelieferterAnbieter; z: MitgeliefertZustand; darfSchalten: boolean }) {
   const f = folgeDesAusschaltens(a);
   const setze = async (an: boolean) => {
     if (!an) {
@@ -96,7 +118,10 @@ function AnAus({ a, z, darfSchalten }: { a: MitgelieferterAnbieter; z: Mitgelief
     await z.schalten(a.id, an);
   };
   return (
-    <section className="blatt" id="schalter" data-anker="werkbank.pakete.mitgeliefert.schalter">
+    <section className="blatt" id="schalter" aria-labelledby="paket-verwalten-titel" data-anker="werkbank.pakete.mitgeliefert.schalter">
+      <h2 className="h3" id="paket-verwalten-titel">
+        {t('werkbank.pakete.verwalten.titel')}
+      </h2>
       <Schalter
         an={a.an}
         setze={setze}
@@ -104,13 +129,36 @@ function AnAus({ a, z, darfSchalten }: { a: MitgelieferterAnbieter; z: Mitgelief
         beschriftung={t('werkbank.pakete.mitgeliefert.schalter')}
         hinweis={darfSchalten ? t('werkbank.pakete.mitgeliefert.schalter.hinweis') : t('werkbank.pakete.mitgeliefert.schalter.nur-pakete')}
       />
-      {!a.an && (
-        <div className="hinweis warn" role="status">
-          <p>
-            {t('werkbank.pakete.mitgeliefert.ist-aus', { folge: f.folge, ersatz: f.ersatz })} <KatalogLink href={f.katalog} />
-          </p>
-        </div>
-      )}
+    </section>
+  );
+}
+
+/** Ausgeschaltet: oben in der Übersicht, was fehlt und wer es macht – wie bei einem angehaltenen Paket. */
+function IstAus({ a }: { a: MitgelieferterAnbieter }) {
+  if (a.an) return null;
+  const f = folgeDesAusschaltens(a);
+  return (
+    <div className="hinweis warn" role="status">
+      <p>
+        {t('werkbank.pakete.mitgeliefert.ist-aus', { folge: f.folge, ersatz: f.ersatz })} <KatalogLink href={f.katalog} />
+      </p>
+    </div>
+  );
+}
+
+/** Angaben wie bei jedem Paket: woher es kommt und wie es aktuell bleibt – mit Ablago selbst. */
+function Angaben() {
+  return (
+    <section className="blatt" aria-labelledby="paket-angaben-titel">
+      <h2 className="h3" id="paket-angaben-titel">
+        {t('werkbank.pakete.angaben')}
+      </h2>
+      <dl className="eigenschaften">
+        <dt>{t('werkbank.pakete.herkunft')}</dt>
+        <dd>{t('werkbank.pakete.mitgeliefert.herkunft')}</dd>
+        <dt>{t('werkbank.pakete.mitgeliefert.updates')}</dt>
+        <dd>{t('werkbank.pakete.mitgeliefert.updates.wert')}</dd>
+      </dl>
     </section>
   );
 }

@@ -251,7 +251,8 @@ rauchtest('Paketseite: Was mitkommt, Kurzanleitung nach der Installation, „neu
   assert.equal(new URL(s.url()).search, '', 'der Merker verschwindet aus der Adresse');
   await anleitung.getByRole('button', { name: 'Schließen' }).click();
   await anleitung.waitFor({ state: 'detached' });
-  // Später über die Paketseite: Was mitkommt in der Reihenfolge des Katalogs, Automatisierung in Klartext.
+  // Später im eigenen Register (#2390): Was mitkommt in der Reihenfolge des Katalogs, Automatisierung in Klartext.
+  await bearbeitung.getByRole('tab', { name: 'Was mitkommt' }).click();
   const mit = bearbeitung.getByRole('region', { name: 'Was mitkommt' });
   const titel = await mit.locator('h3').allInnerTexts();
   assert.deepEqual(titel, [
@@ -268,8 +269,9 @@ rauchtest('Paketseite: Was mitkommt, Kurzanleitung nach der Installation, „neu
   await mit.getByText('60 Tage vor „Ende“ (Mietvertrag), geprüft um 07:00').waitFor();
   await mit.getByText('Aufgabe an „Verantwortlich“ (sonst an die Person, die die Mappe angelegt hat)').waitFor();
   await mit.getByText(/^Wiederkehrend \(jährlich\): nach dem Erledigen schlägt Ablago den Folgetermin vor/).waitFor();
-  await mit.getByText('So nutzt du es').click();
-  await mit.getByText('Ablago erinnert dich 60 Tage vorher.').waitFor();
+  await bearbeitung.getByRole('tab', { name: 'So nutzt du es' }).click();
+  await bearbeitung.getByRole('tabpanel').getByText('Ablago erinnert dich 60 Tage vorher.').waitFor();
+  await bearbeitung.getByRole('tab', { name: 'Übersicht' }).click();
   // Update: Was mitkommt in der Vorschau, Neues markiert.
   await s.getByRole('region', { name: 'Elemente' }).getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
   await bearbeitung.getByRole('button', { name: 'Auf 2.1.0 aktualisieren …' }).click();
@@ -558,6 +560,7 @@ async function paketSeiten(s, verwaltet = false) {
     name: 'Paketseite',
     weg: async () => {
       await s.goto(BASIS + '/werkbank/pakete/vermietung?neu=1');
+      await s.getByRole('tab', { name: 'Was mitkommt' }).click();
       await s.getByRole('region', { name: 'Was mitkommt' }).waitFor();
       const zu = s.locator('.spalte.mappe details:not([open]) > summary');
       while (await zu.count()) await zu.first().click();
