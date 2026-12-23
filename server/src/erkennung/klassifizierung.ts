@@ -167,7 +167,10 @@ export class Klassifizierung {
     const text = teile.join('\n\n');
     const ziele = await this.d.mappentypen.ausPostZiele(z);
     const name = (id: string) => ziele.find((x) => x.id === id)?.name ?? '';
-    if (!text.trim() || !ziele.length) return { vorschlag: null, typen: [], wege: [], ohneText, bezuege: {} };
+    const nichts = { vorschlag: null, typen: [], wege: [], ohneText, bezuege: {} };
+    if (!text.trim()) return nichts;
+    // Noch kein Mappentyp für Post (frische Installation): Gerade dann hilft ein fehlendes Paket (#2389).
+    if (!ziele.length) return { ...nichts, ...(await this.fehlendesPaket(text, [], ohne.mappe)) };
 
     const start = Date.now();
     const leer = { belege: [], bezuege: {} };

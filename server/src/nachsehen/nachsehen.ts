@@ -211,6 +211,7 @@ export class Nachsehen {
 
   private async macheRueckgaengig(e: NachsehenEintrag, w: NachsehenWer): Promise<string | undefined> {
     const anlass = { automatisch: true, rueckgaengig: true, system: 'Zum Nachsehen', text: t('meldungen.nachsehen.historie-rueckgaengig') };
+    if (e.art === 'paket') throw new Fachfehler(409, t('meldungen.nachsehen.paket-entfernen'));
     if (e.art === 'ausgefuellt') return this.felderZurueck(e, w, anlass);
     if (e.art === 'zugeordnet') {
       if (!e.post) throw new Fachfehler(409, t('meldungen.nachsehen.post-fehlt'));

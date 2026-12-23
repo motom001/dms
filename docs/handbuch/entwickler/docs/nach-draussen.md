@@ -2,7 +2,7 @@
 
 ## Wege nach draußen { #wege-nach-draussen }
 
-Ablago baut **von sich aus keine Verbindung** ins Internet auf. Jeder Weg nach draußen ist abgeschaltet, bis ein Mensch ihn auslöst oder die Verwaltung ihn einschaltet. Die Übersicht für Nutzer steht im Administratorhandbuch unter [Was deine Ablage verlässt](https://help.ablago.app/admin/aktuell/datenschutz/#was-deine-ablage-verlasst).
+Ablago baut **von sich aus keine Verbindung** ins Internet auf. Jeder Weg nach draußen ist abgeschaltet, bis ein Mensch ihn auslöst oder die Verwaltung ihn einschaltet – dazu zählt die Antwort „Alles erledigen, ich prüfe danach“, mit der Ablago fehlende Pakete selbst aus dem Katalog holt. Die Übersicht für Nutzer steht im Administratorhandbuch unter [Was deine Ablage verlässt](https://help.ablago.app/admin/aktuell/datenschutz/#was-deine-ablage-verlasst).
 
 | Weg | Wer schaltet ihn ein | Was geht hinaus | Wo im Code |
 | --- | --- | --- | --- |

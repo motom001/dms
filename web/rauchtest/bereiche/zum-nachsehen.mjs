@@ -79,6 +79,23 @@ for (const [name, geraet] of GERAETE)
     await eintrag.getByRole('button', { name: 'Rückgängig', exact: true }).waitFor();
   });
 
+// #2389: Ein Paket, das Ablago für einen Brief installiert hat, bestätigt man nur; entfernen geht in der Werkbank.
+rauchtest('Zum Nachsehen: installiertes Paket ohne „Rückgängig“ (#2389)', { als: LENA }, async (s) => {
+  const e = {
+    ...EINTRAG,
+    ...{ art: 'paket', mappe: 'p-rauchtest', titel: 'Prüfbericht vom Prüfzentrum', felder: [], labels: {}, texte: {} },
+    grund: '„Fahrzeuge – Abruf beim KBA“ installiert: gebraucht für „Hauptuntersuchung“',
+  };
+  await s.route(/\/api\/nachsehen\/anzahl$/, (r) => r.fulfill({ json: { offen: 1 } }));
+  await s.route(/\/api\/nachsehen(\?.*)?$/, (r) => r.fulfill({ json: [e] }));
+  await s.goto(BASIS + '/ablage/nachsehen');
+  const eintrag = s.getByRole('listitem').filter({ hasText: 'Paket installiert' });
+  await eintrag.getByText('gebraucht für „Hauptuntersuchung“', { exact: false }).waitFor();
+  await eintrag.getByRole('button', { name: 'Passt', exact: true }).waitFor();
+  assert.equal(await eintrag.getByRole('button', { name: 'Rückgängig', exact: true }).count(), 0);
+  assert.deepEqual(await axePruefen(s, ['.spalte.liste']), []);
+});
+
 rauchtest('Zum Nachsehen: ohne Einträge kein Hinweis, die Liste sagt es in Worten (#1568)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
   await s.getByRole('heading', { level: 1 }).waitFor();

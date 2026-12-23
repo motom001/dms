@@ -331,6 +331,22 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
       knopf: t('werkbank.darf.hinweis.neu.knopf'),
       erledigen: t('werkbank.uebersicht.ausblenden'),
     });
+  // Fehlende Pakete selbst holen (#2389): Wer „Alles erledigen“ schon vorher gewählt hatte, stimmt einmal zu.
+  const grenze = u.darf?.pakete ?? 'keine';
+  if (u.paketeBeiBedarf && grenze !== 'keine')
+    h.push({
+      schluessel: 'pakete.bei-bedarf',
+      art: 'info',
+      text: (
+        <>
+          <strong>{t('werkbank.darf.bedarf.hinweis')}</strong>{' '}
+          {t('werkbank.darf.bedarf.hinweis.text', { folge: t(`werkbank.darf.selbst.alles.pakete.${grenze}`) })}
+        </>
+      ),
+      ziel: '/werkbank#was-ablago-darf',
+      knopf: t('werkbank.darf.bedarf.hinweis.knopf'),
+      erledigen: t('werkbank.darf.bedarf.hinweis.ja'),
+    });
   regionspaketHinweis(u, h);
 }
 

@@ -40,6 +40,7 @@ import { einzuschalten } from './automatisierungen';
 import { ersetzenAus, herkunftFehler, installierteErsetzt, meldungen, sammelKennungen, typWahlAus } from './hilfen';
 import { type Handelnder, log, type Quelle } from './optionen';
 import { type InstallierenEingabe, type UmbauEingabe, type Vorschau } from './plan';
+import { Bedarfspakete } from './bedarfspakete';
 import { PaketEntfernen } from './entfernen';
 import {
   beigelegtesRegionspaket,
@@ -65,6 +66,30 @@ type AblaufTeileIntern = AblaufIntern['teile'];
  * brauchen: Fingerabdruck einer Quelle, Herausgeber und Rechte beim Installieren, Aktualisieren und im Ablauf.
  */
 export class Paketverwaltung extends PaketEntfernen {
+  /** Pakete im Moment des Bedarfs selbst holen (#2389). */
+  readonly beiBedarf = new Bedarfspakete({
+    einstellungen: () => this.d.kern.einstellungen,
+    installiert: () => this.d.kern.repo.listePakete(),
+    ergaenzungen: async (paket) =>
+      (await this.d.erkennung.fehlendePakete.katalogWissen()).ergaenzungen.filter((e) => e.paket === paket).map((e) => e.id),
+    codeLeser: async () => (await this.d.erkennung.fehlendePakete.katalogWissen()).codeLeser,
+    typName: async (typId) => (await this.d.kern.repo.holeTyp(typId))?.name,
+    plane: async (id, version) => {
+      const { paket, v, katalog, pruefung, url } = await this.lade(id, version);
+      const plan = await this.plane(paket, v, katalog, {}, {}, { quelle: { herkunft: { art: 'katalog', url }, pruefung } });
+      return { paket, plan, offiziell: pruefung.offiziell && !pruefung.bestaetigen };
+    },
+    // Die Rechte sind mit „Was Ablago darf“ bestätigt: Die Antwort nennt die Folge, bevor man sie wählt.
+    installiere: (liste) =>
+      this.mitSperre(async () => {
+        for (const x of liste) await this.installiere({ ...x, rechteBestaetigt: true }, { id: null, email: null });
+      }),
+    notiere: async (post, paket, typ) => {
+      const grund = t('meldungen.nachsehen.grund-paket', { paket, typ });
+      await this.d.nachsehen.notiere({ art: 'paket', mappe: post, post, felder: [], grund });
+    },
+  });
+
   /** Fingerabdruck muss genau der sein, den der Admin gesehen und bestätigt hat (wie beim ersten Kontakt mit SSH). */
   private static fingerabdruckBestaetigt(k: Schluessel, e: { fingerabdruck?: unknown }) {
     if (String(e.fingerabdruck ?? '') === k.fingerabdruck) return;

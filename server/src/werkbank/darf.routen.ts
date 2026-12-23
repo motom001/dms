@@ -52,7 +52,7 @@ export function darfRouten(k: RoutenKontext): Route[] {
             // Nach außen (#1564): eingeschaltete Automatisierungen mit Karten nach außen stehen beim Senken in der Liste.
             ...(x.automatisierungen ? { nachAussen: async () => (await x.automatisierungen!.mitNachAussen()).filter((y) => y.aktiv) } : {}),
             // „Alles erledigen“ (#1568): vorher nennen, was dann direkt ändert.
-            direkt: () => wasDirektAendert(dienst),
+            direkt: (neu) => wasDirektAendert(dienst, neu),
             von: ich(a).email,
             mail: async (alt, neu) => {
               const von = ich(a).name || ich(a).email;
@@ -138,7 +138,7 @@ export async function darfHinweisGesehen(dienst: Dienst, von: string) {
  * ausgenommen sind) und Pakete, deren Erkennung dann direkt übernommen wird. Automatisierungen mit gedeuteten Ergebnissen
  * gibt es noch nicht (Leistungen in Automatisierungen kommen mit #1571).
  */
-async function wasDirektAendert(dienst: Dienst): Promise<string[]> {
+async function wasDirektAendert(dienst: Dienst, neu: Darf): Promise<string[]> {
   const folgt = await dienst.mappentypen.zuordnenFolgt();
   const aus = (await dienst.kern.repo.listeTypen()).filter((x) => !x.system && !x.archiv && !folgt(x.id)).map((x) => `„${x.name}“`);
   const pakete = (await dienst.kern.repo.listePakete()).filter(
@@ -147,5 +147,7 @@ async function wasDirektAendert(dienst: Dienst): Promise<string[]> {
   return [
     aus.length ? t('werkbank.darf.direkt.ablago-ausser', { typen: aus.join(', ') }) : t('werkbank.darf.direkt.ablago'),
     ...pakete.map((p) => t('werkbank.darf.direkt.paket', { name: p.name })),
+    // Fehlende Pakete selbst holen (#2389) – auch über das Internet.
+    ...(neu.pakete === 'keine' ? [] : [t(`werkbank.darf.selbst.alles.pakete.${neu.pakete}`)]),
   ];
 }

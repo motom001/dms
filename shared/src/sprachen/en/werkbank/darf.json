@@ -24,7 +24,7 @@
   "darf.pakete.lokal.satz": "Ablago also uses helpers with code of their own that only work here.",
   "darf.pakete.netz": "Also helpers that use services on the network",
   "darf.pakete.netz.kurz": "Also on the network",
-  "darf.pakete.netz.text": "Packages may send content from all folder types to services on the network, such as for a backup to a remote target or an AI assistant. For each package you see beforehand where it goes. You decide in the fine-tuning which folder types may go out.",
+  "darf.pakete.netz.text": "Packages may send content from all folder types to services on the network, such as for a backup to a remote target or an AI assistant. Each package says where it goes. You decide in the fine-tuning which folder types may go out.",
   "darf.pakete.netz.satz": "Ablago also uses helpers that use services on the network.",
   "darf.selbst.nichts": "Nothing on its own",
   "darf.selbst.nichts.kurz": "Nothing",
@@ -38,6 +38,9 @@
   "darf.selbst.alles.kurz": "Do everything",
   "darf.selbst.alles.text": "Ablago assigns post it recognises with certainty, fills empty fields and creates missing folders. It never overwrites what you entered. Under “To review” you see everything and undo what is wrong.",
   "darf.selbst.alles.netz": "It then also fetches data from the network, such as the inspection report from the KBA.",
+  "darf.selbst.alles.pakete.vorlagen": "If a letter needs a package of templates that is missing, Ablago connects to the catalogue on the internet by itself and installs it without asking.",
+  "darf.selbst.alles.pakete.lokal": "If a letter needs a missing package, Ablago connects to the catalogue on the internet by itself and installs it without asking. This includes packages with code of their own that only work here.",
+  "darf.selbst.alles.pakete.netz": "If a letter needs a missing package, Ablago connects to the catalogue on the internet by itself and installs it without asking. This includes packages that send data to services on the network: the KBA package, for example, sends the link from the QR code of an inspection report to the German motor transport authority (KBA).",
   "darf.selbst.alles.satz": "On its own, Ablago does everything and you check afterwards.",
   "darf.senken.titel": "These packages would no longer fit",
   "darf.grund.vorlagen": "“{name}” is a package – you decided that Ablago uses no packages.",
@@ -113,5 +116,9 @@
   "darf.direkt.ablago": "Ablago itself: assigns post, fills empty fields and creates folders, in all folder types.",
   "darf.direkt.ablago-ausser": "Ablago itself: assigns post, fills empty fields and creates folders – except in {typen} (set to “Never assign automatically here”).",
   "darf.direkt.paket": "“{name}”: Ablago applies what it recognises directly.",
+  "darf.bedarf.hinweis": "May Ablago now load missing packages by itself?",
+  "darf.bedarf.hinweis.text": "You chose “Do everything, I check afterwards”. This is new: {folge} Until you agree, Ablago only offers missing packages.",
+  "darf.bedarf.hinweis.ja": "Agree",
+  "darf.bedarf.hinweis.knopf": "See what Ablago may do",
   "darf.direkt.bestaetigen": "Understood, save"
 }

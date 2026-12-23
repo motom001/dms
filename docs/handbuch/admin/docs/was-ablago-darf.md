@@ -1,6 +1,6 @@
 # Was Ablago darf
 
-Statt bei jedem Paket und jedem Mappentyp einzeln nachzufragen, legst du **einmal** fest, was Ablago darf. Ablago hält sich im Server daran – auch, wenn jemand die Oberfläche umgeht – und fragt innerhalb dieser Grenze bei der Einrichtung nicht mehr einzeln nach. Installierst du später in der Werkbank ein neues Paket mit Code, zeigt die Vorschau seine Rechte, und du bestätigst sie einmal mit einem Haken – auch innerhalb der Grenze. So weißt du bei jedem Paket, was es darf.
+Statt bei jedem Paket und jedem Mappentyp einzeln nachzufragen, legst du **einmal** fest, was Ablago darf. Ablago hält sich im Server daran – auch, wenn jemand die Oberfläche umgeht – und fragt innerhalb dieser Grenze bei der Einrichtung nicht mehr einzeln nach. Installierst du später in der Werkbank ein neues Paket mit Code, zeigt die Vorschau seine Rechte, und du bestätigst sie einmal mit einem Haken – auch innerhalb der Grenze. Nur bei **Alles erledigen, ich prüfe danach** installiert Ablago [Pakete, die ein Brief braucht](#fehlende-pakete), ohne diese Rückfrage. So weißt du bei jedem Paket, was es darf.
 
 Die Karte **Was Ablago darf** steht ganz oben in der [Übersicht der Werkbank](uebersicht.md). Sie zeigt deine beiden Antworten als zwei Sätze. Mit **Ändern …** siehst du die beiden Fragen als Knopfreihen, von wenig nach viel. Darunter steht, was die gewählte Antwort bedeutet, mit ihrem vollen Namen: Der Knopf **Nur hier** steht für „Auch Helfer, die nur hier arbeiten“. Ändern darf nur, wer **Gesamte Verwaltung** hat; sehen können die Karte alle, die verwalten.
 
@@ -24,6 +24,8 @@ Wie viel soll Ablago von sich aus tun?
 | Wir ordnen jeden Brief selbst ein und möchten keine Vorschläge. | **Nichts** |
 | Wir möchten Tipparbeit sparen, aber jeden Brief kurz ansehen. | **Vorlegen** (empfohlen) |
 | Bei uns kommt viel Post an, und es genügt uns, danach darüberzuschauen. | **Alles erledigen** |
+
+**Vor der Wahl von Alles erledigen:** Fehlt für einen Brief ein Paket, verbindet sich Ablago dann selbst mit dem Katalog im Internet und installiert es, ohne zu fragen. Welche Pakete das sein dürfen, sagt eure erste Antwort – mit **Auch im Netz** also auch solche, die Daten an Dienste im Netz schicken. Mehr dazu unter [Fehlende Pakete](#fehlende-pakete).
 
 **Unterlagen, die niemand sonst sehen soll:** Auch mit **Auch im Netz** könnt ihr einzelne Mappentypen in Ablago lassen, etwa Gesundheit. Das legt ihr in der [Feinabstimmung](#feinabstimmung) fest.
 
@@ -66,7 +68,7 @@ Den Weg zeigt auch der Rundgang **Festlegen, was an Dienste im Netz gehen darf**
 | --- | --- |
 | **Nichts von sich aus** | Ablago erkennt nichts und schlägt nichts vor; Post ordnet ihr selbst zu. Was mitgelieferte Abläufe tun, läuft weiter: Erinnerungen aus Paketen, „Post für dich“ und genau gelesene Werte, die ein Ablauf übernimmt. |
 | **Erkennen und vorlegen** | Ablago erkennt Post und schlägt in **Wohin gehört das?** vor, wohin sie gehört und was in die Felder kommt. Übernommen wird erst, wenn ihr es bestätigt. |
-| **Alles erledigen, ich prüfe danach** | Ablago ordnet sicher erkannte Post selbst zu, füllt dort **nur leere Felder** aus dem Dokument (überschreibt nie), trägt in die Post selbst **Von**, **Datum** und **Betreff** ein, solange dort noch nichts bzw. nur der Tag der Ankunft oder der Dateiname vom Scanner steht (als Betreff Mappentyp und Absender, ohne erkannten Mappentyp die Betreffzeile des Briefs), und legt eine neue Mappe an, wenn der Mappentyp sicher erkannt ist und es noch keine passende Mappe gibt. Das steht unter [Zum Nachsehen](https://help.ablago.app/benutzer/aktuell/nachsehen/) – mit **Rückgängig**; bestätigen muss es niemand. |
+| **Alles erledigen, ich prüfe danach** | Ablago ordnet sicher erkannte Post selbst zu, füllt dort **nur leere Felder** aus dem Dokument (überschreibt nie), trägt in die Post selbst **Von**, **Datum** und **Betreff** ein, solange dort noch nichts bzw. nur der Tag der Ankunft oder der Dateiname vom Scanner steht (als Betreff Mappentyp und Absender, ohne erkannten Mappentyp die Betreffzeile des Briefs), und legt eine neue Mappe an, wenn der Mappentyp sicher erkannt ist und es noch keine passende Mappe gibt. Das steht unter [Zum Nachsehen](https://help.ablago.app/benutzer/aktuell/nachsehen/) – mit **Rückgängig**; bestätigen muss es niemand. **Fehlt für einen Brief ein Paket, verbindet sich Ablago selbst mit dem Katalog im Internet und installiert es, ohne zu fragen** ([Fehlende Pakete](#fehlende-pakete)). |
 
 **Dienste im Netz:** Steht bei Frage 1 zusätzlich **Auch Helfer, die Dienste im Netz nutzen**, holt Ablago dabei auch Daten, die ein Paket zu einem Code auf dem Dokument anbietet – etwa beim KBA den Prüfbericht zum QR-Code einer Hauptuntersuchung. Einmal je Mappe, direkt nach dem Zuordnen oder Anlegen. Liegt die Post noch in *Neue Post*, holt Ablago die Daten beim Prüfen ohne Nachfrage, für die nächste Post schon im Voraus. Ohne diese Erlaubnis wartet das Angebot auf den Knopf. Abgerufene Werte kommen in leere Felder und ersetzen nur, was Ablago eben selbst gelesen hat (etwa einen falsch gelesenen Kilometerstand). Fehlt für einen Verweis die Mappe, etwa die Prüfstelle, legt Ablago sie an. Mappentypen, die laut [Feinabstimmung](#feinabstimmung) nicht hinausdürfen, bleiben außen vor; jeder Abruf steht unter [Externe Dienste](speicherplatz.md#externe-dienste) und unter Zum Nachsehen.
 
@@ -94,9 +96,33 @@ Das Paket **Region Deutschland** liegt Ablago bei. Es hält die Feiertage der Bu
 - Wer das Paket ablehnt oder entfernt, bekommt es nicht noch einmal angeboten. Installieren lässt es sich weiter unter [Pakete](pakete.md).
 - Wechselt ihr erst später auf „Alles erledigen, ich prüfe danach“, installiert Ablago das Paket beim nächsten Start, wenn ihr es nicht schon abgelehnt habt.
 
+### Fehlende Pakete { #fehlende-pakete }
+
+Bei **Alles erledigen, ich prüfe danach** holt Ablago ein Paket selbst, sobald ein Brief in *Neue Post* es braucht. Danach erkennt es den Brief neu. Das geschieht in zwei Fällen:
+
+- **Ein Mappentyp fehlt:** Der Brief passt sicher zu einem Mappentyp aus einem [Paket, das nicht installiert ist](texterkennung.md#fehlende-pakete), etwa ein Kontoauszug zu *Finanzen*.
+- **Eine Ergänzung hilft:** Der Brief gehört sicher zu einem Mappentyp, für den es im Katalog eine Ergänzung gibt. Bei einer Hauptuntersuchung ist das *Fahrzeuge – Abruf beim KBA*. Liest noch kein Paket den QR-Code, kommt *Barcodes* dazu.
+
+Wie weit Ablago dabei geht, sagt eure Antwort auf Frage 1:
+
+| Frage 1 | Was Ablago selbst installiert |
+| --- | --- |
+| **Keine – nur Ablago selbst** | nichts |
+| **Nur Vorlagen** | Pakete ohne eigenen Code, etwa *Finanzen* oder *Gesundheit* |
+| **Auch Helfer, die nur hier arbeiten** | dazu Pakete mit eigenem Code, die nichts hinausschicken, etwa *Verträge* oder *Barcodes* |
+| **Auch Helfer, die Dienste im Netz nutzen** | dazu Pakete, die Daten an Dienste im Netz schicken, etwa der Abruf beim KBA. Dorthin geht der Link aus dem QR-Code des Prüfberichts. Mappentypen, die laut [Feinabstimmung](#feinabstimmung) in Ablago bleiben, gehen nicht hinaus. |
+
+- Eine Rückfrage gibt es nicht. Was dazukam, steht an der Post unter [Zum Nachsehen](https://help.ablago.app/benutzer/aktuell/nachsehen/) und unter **Werkbank → Pakete**.
+- An den Katalog geht nur die Anfrage nach der Liste und dem Paket, nichts aus dem Brief.
+- Braucht das Paket weitere Pakete, kommen sie mit. Dürfte eines davon nicht dazukommen, installiert Ablago keines.
+- **Beim Angebot bleibt es**, wenn ihr erst etwas eintragen müsst (Adresse oder Zugangsdaten, etwa beim KI-Assistenten), wenn es Namen schon gibt, wenn das Paket von sich aus E-Mails oder Aufrufe verschicken würde und bei allem, was [immer eine eigene Entscheidung bleibt](#immer).
+- Was ihr entfernt, installiert Ablago nicht noch einmal von selbst.
+- Bei **Erkennen und vorlegen** bietet Ablago fehlende Pakete am Brief an, bei **Nichts von sich aus** geschieht nichts.
+- **Schon vorher Alles erledigen gewählt?** Dann fragt die Übersicht einmal, ob ihr damit einverstanden seid. Bis zu eurem **Einverstanden** bietet Ablago fehlende Pakete nur an.
+
 ### Zusatzsprachen der Texterkennung { #zusatzsprachen }
 
-Bei **Alles erledigen, ich prüfe danach** installiert Ablago eine Zusatzsprache der [Texterkennung](texterkennung.md#weitere-sprachen) selbst, wenn mindestens drei Dokumente in dieser Sprache da sind. Das geschieht, wenn jemand unter **Werkbank → Pakete** auf **Nach neuen Versionen suchen** klickt – von sich aus ruft Ablago den Katalog nicht ab. Was dazugekommen ist, steht danach auf der Seite.
+Bei **Alles erledigen, ich prüfe danach** installiert Ablago eine Zusatzsprache der [Texterkennung](texterkennung.md#weitere-sprachen) selbst, wenn mindestens drei Dokumente in dieser Sprache da sind. Das geschieht, wenn jemand unter **Werkbank → Pakete** auf **Nach neuen Versionen suchen** klickt – für Sprachen ruft Ablago den Katalog nicht von sich aus ab. Was dazugekommen ist, steht danach auf der Seite.
 
 - Bei den anderen Antworten bietet Ablago die passende Sprache nur an.
 - Es geht nur um Pakete aus dem offiziellen, signierten Katalog, die nichts als Sprachdaten enthalten: ohne Rechte und ohne Netz. Alle anderen Ergänzungen installiert ihr selbst.
@@ -126,7 +152,7 @@ Auf jeder Antwort fragt Ablago weiter einzeln nach bei:
 
 ## Bei der Einrichtung { #einrichtung }
 
-Der Einrichtungsassistent stellt beide Fragen im Schritt [Was darf Ablago?](installation.md#was-darf-ablago), vor den Paketen. Danach wählt Ablago die Pakete selbst – passend zur ersten Antwort, zur Nutzung und zur Empfehlung im offiziellen, signierten Katalog; was nicht erlaubt ist, steht mit Grund daneben. Das gibt es nur bei der Einrichtung: Später kommen keine Pakete von selbst dazu, mit zwei Ausnahmen: [Region Deutschland](#region-deutschland), das Ablago beiliegt, und passende [Zusatzsprachen](#zusatzsprachen).
+Der Einrichtungsassistent stellt beide Fragen im Schritt [Was darf Ablago?](installation.md#was-darf-ablago), vor den Paketen. Danach wählt Ablago die Pakete selbst – passend zur ersten Antwort, zur Nutzung und zur Empfehlung im offiziellen, signierten Katalog; was nicht erlaubt ist, steht mit Grund daneben. Das gibt es nur bei der Einrichtung: Später kommen keine Pakete von selbst dazu, mit drei Ausnahmen: [Region Deutschland](#region-deutschland), das Ablago beiliegt, [fehlende Pakete](#fehlende-pakete), die ein Brief braucht, und passende [Zusatzsprachen](#zusatzsprachen).
 
 ## Anbieter und Einrichtungsdatei { #anbieter }
 

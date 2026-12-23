@@ -5,6 +5,8 @@
  *
  * - **Nichts geht hinaus:** Ablago ruft dafür den Katalog nicht ab. Es merkt sich die Mappentypen (Name, „Woran man ihn
  *   erkennt“) des offiziellen Katalogs, wann immer er ohnehin abgerufen wird (Pakete, Einrichtung), und gleicht nur damit ab.
+ * - **Von selbst holen (#2389):** Bei „Alles erledigen, ich prüfe danach“ installiert die Paketverwaltung es danach selbst
+ *   (`pakete/verwaltung/bedarfspakete.ts`); erst dafür geht eine Anfrage an den Katalog.
  * - **Nur sicher:** Überschrift (Name oder eine der Dokumentarten) **und** „Woran man ihn erkennt“ zusammen müssen „sicher“ ergeben (ab 75 %, wie bei den
  *   installierten Typen), und der Treffer muss sicherer sein als jeder installierte Typ – sonst nervt der Hinweis.
  * - **Abschaltbar:** Werkbank → Texterkennung („Ablago schlägt keine weiteren Pakete vor“); bei „Was Ablago darf: nichts
@@ -82,7 +84,16 @@ export class FehlendePakete {
   /** Nach jedem Abruf des offiziellen Katalogs: seine Mappentypen merken (alle Pakete; installierte zählen später nicht). */
   async merkeKatalog(k: Pick<Katalog, 'pakete'>): Promise<void> {
     const typen = katalogTypen(k, new Set());
-    await this.einst()?.schreibe(KATALOG_TYPEN_EINSTELLUNG, { zeit: new Date().toISOString(), typen });
+    // Für „Alles erledigen“ (#2389): welche Pakete andere ergänzen und welche Codes auf Dokumenten lesen.
+    const ergaenzungen = k.pakete.flatMap((p) => (p.versionen[0]?.ergaenzt ? [{ id: p.id, paket: p.versionen[0].ergaenzt.paket }] : []));
+    const codeLeser = k.pakete.filter((p) => p.versionen[0]?.darf?.schnittstellen.includes('dms:codes')).map((p) => p.id);
+    await this.einst()?.schreibe(KATALOG_TYPEN_EINSTELLUNG, { zeit: new Date().toISOString(), typen, ergaenzungen, codeLeser });
+  }
+
+  /** Was der zuletzt abgerufene offizielle Katalog über Ergänzungen und Code-Leser sagt (#2389), ohne Abruf. */
+  async katalogWissen(): Promise<{ ergaenzungen: Array<{ id: string; paket: string }>; codeLeser: string[] }> {
+    const v = (await this.einst()?.lies(KATALOG_TYPEN_EINSTELLUNG)) as Partial<Awaited<ReturnType<FehlendePakete['katalogWissen']>>> | null;
+    return { ergaenzungen: v?.ergaenzungen ?? [], codeLeser: v?.codeLeser ?? [] };
   }
 
   /** Ist der Hinweis an? Nicht, wenn abgeschaltet oder bei „Nichts von sich aus“. */

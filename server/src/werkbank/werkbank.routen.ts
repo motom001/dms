@@ -25,7 +25,16 @@ import { L, ok, leer, b, ich, grenzenUndEngpaesse, ZWEITE_ABGELEHNT, nurEigeneBe
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Anfrage, Route } from '../http/routen-typen';
 import { darfHinweisGesehen, darfUebersicht } from './darf.routen';
-import { DARF_HINWEIS, merkeRegionspaket, REGIONSPAKET_ANGEBOT, REGIONSPAKET_INSTALLIERT, regionspaketLage } from '../pakete/index';
+import {
+  BEDARF_HINWEIS,
+  bedarfLage,
+  DARF_HINWEIS,
+  merkeBedarfBekannt,
+  merkeRegionspaket,
+  REGIONSPAKET_ANGEBOT,
+  REGIONSPAKET_INSTALLIERT,
+  regionspaketLage,
+} from '../pakete/index';
 import { liesDateienErgebnis } from '../mappen';
 import { liesLauf, liesPruefplan, speicherePruefplan } from './dateien-pruefplan';
 import { betriebszustandRouten } from './betriebszustand.routen';
@@ -563,6 +572,8 @@ async function uebersichtBetrieb(k: RoutenKontext, sicher: Sicher, anb: Anbindun
       })) ?? null,
     // Region Deutschland (#2333): je nach „Was Ablago darf“ anbieten bzw. sagen, dass es installiert wurde.
     regionspaket: (await sicher(() => regionspaketLage(dienst.kern.einstellungen, () => dienst.kern.repo.listePakete()))) ?? null,
+    // Fehlende Pakete selbst holen (#2389): einmal fragen, wer „Alles erledigen“ schon vorher gewählt hatte.
+    paketeBeiBedarf: (await sicher(() => bedarfLage(dienst.kern.einstellungen))) === 'fragen',
     // Post automatisch zuordnen (#1639): Ausnahmen am Mappentyp (Karte „Was Ablago darf“) und einmal „alle angleichen?“.
     zuordnen: (await sicher(() => dienst.mappentypen.zuordnenAusnahmen())) ?? null,
     // Zahlen für die linke Spalte (#375), bis der Bereich selbst geladen ist.
@@ -672,6 +683,7 @@ function meldungenRouten(k: RoutenKontext): Route[] {
           await e.schreibe(ZWEITE_ABGELEHNT, { von: ich(a).name || ich(a).email, am: new Date().toISOString() });
           L.werkbank.info('Empfehlung „zweite Person mit Verwaltungsrecht“ abgelehnt', { meldung: k, von: ich(a).email });
         } else if (k === DARF_HINWEIS) await darfHinweisGesehen(dienst, ich(a).email);
+        else if (k === BEDARF_HINWEIS) await merkeBedarfBekannt(dienst.kern.einstellungen, ich(a).email);
         else if (k.startsWith('notfallzugang.benutzt:')) await nf().gelesen(k.slice('notfallzugang.benutzt:'.length), ich(a));
         else throw new Fachfehler(400, t('werkbank.uebersicht.akzeptiert.ungueltig'));
         return leer;

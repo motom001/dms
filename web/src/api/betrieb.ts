@@ -3,7 +3,7 @@ import type { Konfigurationsbefunde } from '../../../shared/src/betriebszustand'
 import type { Dienstbenutzer } from '../../../shared/src/dienstbenutzer';
 import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariablen';
 import type { Akzeptiert, Schwere } from '../../../shared/src/meldungen';
-import type { Darf, DarfStand } from '../../../shared/src/darf';
+import type { Darf, DarfHinweise, DarfStand } from '../../../shared/src/darf';
 import type { EmpfohlenesPaket } from '../../../shared/src/pakete';
 import type { GehaeufteFehler } from '../../../shared/src/paketreiter';
 import type { Auftrag } from '../../../shared/src/auftrag';
@@ -341,7 +341,7 @@ export interface DatenbankStand {
   /** Mehrere Prozesse (#745): je Prozess; fehlt mit einem. */
   prozesse?: import('../../../shared/src/systemlast').ProzessZeile[];
 }
-export interface WerkbankUebersicht {
+export interface WerkbankUebersicht extends DarfHinweise {
   tresor: { zustand: string; eingebunden: boolean | null; betroffen: number } | null;
   mail: boolean;
   adresse: boolean;
@@ -450,8 +450,6 @@ export interface WerkbankUebersicht {
   akzeptiert?: Akzeptiert;
   /** Was Ablago darf (#1562): Karte oben in der Übersicht. */
   darf?: DarfStand;
-  /** Einmal nach dem Update (#1562): „Neu: Was Ablago darf – bitte einmal ansehen“. */
-  darfNeu?: boolean;
   /** Region Deutschland (#2333): anbieten oder sagen, dass Ablago es installiert hat. */
   regionspaket?: 'anbieten' | 'installieren' | 'installiert' | null;
   /** Die Installation kommt von einer älteren Version (#1511): nur dann Umstiegs-Hinweise. */
