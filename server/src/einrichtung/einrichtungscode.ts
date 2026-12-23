@@ -17,12 +17,11 @@ const gueltigeLaenge = (s: string) => norm(s).length >= 12 && norm(s).length <= 
  * Rechner im Netz abfragen. Er steht im Container-Protokoll und in /data/geheim/EINRICHTUNGSCODE
  * und wird nach dem Anlegen des Administrators gelöscht.
  *
- * App-Stores (#176): Mit ABLAGO_EINRICHTUNGSCODE=aus entfällt der Code. Die Umbrel-Vorlage schaltet die
- * Umbrel-Anmeldung vor der App ab (PROXY_AUTH_ADD: "false"), weil Familienmitglieder sich mit eigenem
- * DMS-Konto anmelden; dort wie auf ZimaOS/CasaOS gilt das Heimnetz bis zur Einrichtung als
- * vertrauenswürdig. Der Code ließe sich dort nur über Protokoll oder Kommandozeile finden. Durchgesetzt wird das
- * (#1359): Ohne Code geht die Einrichtung nur aus dem Heimnetz (dieselbe Prüfung wie beim Notfallzugang, mit
- * ABLAGO_TRUST_PROXY); Anfragen von außen bekommen 403 mit Hinweis.
+ * App-Stores (#176): Mit ABLAGO_EINRICHTUNGSCODE=aus entfällt der Code, etwa auf ZimaOS/CasaOS. Dort gilt das Heimnetz
+ * bis zur Einrichtung als vertrauenswürdig; der Code ließe sich nur über Protokoll oder Kommandozeile finden.
+ * Durchgesetzt wird das (#1359): Ohne Code geht die Einrichtung nur aus dem Heimnetz (dieselbe Prüfung wie beim
+ * Notfallzugang, mit ABLAGO_TRUST_PROXY), auch in den ersten Minuten; Anfragen von außen bekommen 403 mit Hinweis.
+ * Umbrel nutzt seit #2032 die Vorgabe `heimnetz`, damit die Einrichtung im Zeitfenster auch über Tailscale geht.
  *
  * Vorgabe für Docker und NAS (#1965): aus dem Heimnetz kein Code, von außerhalb weiterhin Pflicht – dieselbe Prüfung
  * mit ABLAGO_TRUST_PROXY. Der Code wird trotzdem erzeugt und ins Protokoll geschrieben, für die Einrichtung von unterwegs.

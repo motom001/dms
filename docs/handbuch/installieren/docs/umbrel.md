@@ -25,12 +25,15 @@ Im **Ablago App Store** die App **Ablago** öffnen und **Installieren** wählen.
 ## 3. Einrichten
 
 1. Öffne die App **direkt nach der Installation**, über das Symbol auf dem Startbildschirm oder unter `http://umbrel.local:8478`.
-2. Einen Einrichtungscode gibt es hier nicht, und die Datenbank ist schon eingetragen.
+2. Zu Hause brauchst du keinen Einrichtungscode, und die Datenbank ist schon eingetragen.
 
 --8<-- "assistent-weiter.md"
 
 !!! warning "Gleich nach der Installation einrichten"
     Richte Ablago gleich ein – dann legst du als Erste oder Erster dein Konto an; es darf Ablago verwalten.
+
+!!! tip "Von unterwegs einrichten"
+    Über Tailscale oder einen anderen Zugang von außen geht die Einrichtung in den ersten 5 Minuten nach dem Start ohne Code. Bist du später dran, starte die App in umbrelOS neu und öffne sie gleich danach. Sonst fragt Ablago nach dem [Einrichtungscode](https://help.ablago.app/admin/aktuell/installation/#einrichtungscode).
 
 !!! info "Keine Umbrel-Anmeldung vor Ablago"
     umbrelOS schaltet vor Ablago **keine** Umbrel-Anmeldung, denn die hat nur der Besitzer des Geräts. Familienmitglieder melden sich mit ihrem eigenen Ablago-Konto an. Auch Links aus E-Mails und die [Schnittstelle](https://help.ablago.app/admin/aktuell/api/) funktionieren so.

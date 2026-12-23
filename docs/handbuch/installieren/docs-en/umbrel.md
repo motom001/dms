@@ -25,12 +25,15 @@ In the **Ablago App Store**, open the app **Ablago** and choose **Install**. umb
 ## 3. Set up {#3-einrichten}
 
 1. Open the app **right after the installation**, via the icon on the home screen or at `http://umbrel.local:8478`.
-2. There is no setup code here, and the database is already filled in.
+2. At home you need no setup code, and the database is already filled in.
 
 --8<-- "assistent-weiter.md"
 
 !!! warning "Set up right after the installation"
     Set up Ablago straight away – then you are the first to create your account; it may administer Ablago.
+
+!!! tip "Set up from outside"
+    Over Tailscale or another access from outside, the setup works without a code in the first 5 minutes after the start. If you are later, restart the app in umbrelOS and open it right after that. Otherwise Ablago asks for the [setup code](https://help.ablago.app/admin/aktuell/en/installation/#einrichtungscode).
 
 !!! info "No Umbrel sign-in in front of Ablago"
     umbrelOS puts **no** Umbrel sign-in in front of Ablago, because only the owner of the device has one. Family members sign in with their own Ablago account. Links from emails and the [interface (API)](https://help.ablago.app/admin/aktuell/en/api/) work this way too.
