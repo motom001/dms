@@ -454,7 +454,7 @@ describe('Pakete dazuholen: Art, Empfehlungen, Liste aus dem Katalog (#1048)', (
     kp('basis', ['1.7.0']),
     kp('haushalt', ['1.0.0']),
     kp('vertraege', ['1.1.0']),
-    kp('rechnungen', ['1.1.0']),
+    kp('rechnung_bestellung', ['1.1.0']),
     kp('compliance', ['1.0.0']),
     kp('texterkennung', ['2.0.0']),
     kp('trennblatt', ['1.0.0']),
@@ -470,11 +470,11 @@ describe('Pakete dazuholen: Art, Empfehlungen, Liste aus dem Katalog (#1048)', (
     const k = katalog(pakete);
     assert.deepEqual(
       empfehlungen(k, { beruflich: false, dms: '', installiert: [] }).map((p) => p.id),
-      ['basis', 'haushalt', 'vertraege', 'rechnungen', 'texterkennung'],
+      ['basis', 'haushalt', 'vertraege', 'rechnung_bestellung', 'texterkennung'],
     );
     assert.deepEqual(
       empfehlungen(k, { beruflich: true, dms: '', installiert: [{ id: 'basis' }] }).map((p) => p.id),
-      ['haushalt', 'vertraege', 'rechnungen', 'texterkennung', 'compliance'],
+      ['haushalt', 'vertraege', 'rechnung_bestellung', 'texterkennung', 'compliance'],
     );
   });
 

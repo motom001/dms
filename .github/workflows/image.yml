@@ -591,6 +591,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: dms-registry main holen
         run: git clone --quiet --depth 1 https://github.com/motom001/dms-registry "$RUNNER_TEMP/registry"
+      # Eine unbekannte Kennung fiele im Assistenten still weg (#2414: „rechnungen“ hieß längst rechnung_bestellung).
+      - name: Der Einrichtungsassistent schlägt nur Pakete vor, die es gibt
+        run: |
+          for id in $(node --import tsx -e 'import("./shared/src/einrichtungsplan.ts").then((m) => console.log([...new Set(Object.values(m.PAKETE_JE_NUTZUNG).flat())].join(" ")))'); do
+            [ -f "$RUNNER_TEMP/registry/pakete/$id/manifest.yaml" ] || { echo "::error::PAKETE_JE_NUTZUNG nennt „$id“, das Paket gibt es im Katalog nicht"; exit 1; }
+          done
       - name: Alle Pakete mit diesem Stand installieren
         shell: bash
         run: |

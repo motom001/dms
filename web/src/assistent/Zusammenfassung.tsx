@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
-import { beruflichBei } from '../../../shared/src/einrichtungsplan';
-import { VORLAGEN, vorlageFuer } from '../../../shared/src/werkbankansicht';
+import { beruflichBei, vorlageZurNutzung } from '../../../shared/src/einrichtungsplan';
+import { VORLAGEN } from '../../../shared/src/werkbankansicht';
 import { DARF_VORGABE } from '../../../shared/src/darf';
 import { Knopf } from '../bausteine';
 import { t } from '../sprache';
@@ -102,7 +102,7 @@ function ZfNutzung({ s }: { s: Sammlung }) {
       <p>{t(`einrichtung.nutzung.${s.nutzung}`)}</p>
       <p className="leise klein">
         {t('einrichtung.nutzung.vorlage', {
-          vorlage: VORLAGEN[s.werkbank ?? vorlageFuer({ beruflich: beruflichBei(s.nutzung) })].name,
+          vorlage: VORLAGEN[s.werkbank ?? vorlageZurNutzung(s.nutzung)].name,
         })}
       </p>
       <p>
