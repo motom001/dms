@@ -89,8 +89,6 @@ function GeraeteListe() {
       setMeldung({ art: 'schlecht', text: (e as Error).message });
     }
   }
-  // Auffälliges zuerst (#1922): „Warst du das?“ steht oben.
-  const sortiert = [...(liste ?? [])].sort((a, b) => Number(b.auffaellig) - Number(a.auffaellig));
   return (
     <div className="blatt" data-anker="konto.geraete">
       <h2 className="h3">{t('profil.geraete.titel')}</h2>
@@ -101,15 +99,14 @@ function GeraeteListe() {
         <p className="leise">{t('profil.geraete.noch-keine')}</p>
       ) : (
         <ul className="sitzungsliste">
-          {sortiert.map((g) => (
-            <li key={g.id} className={g.auffaellig ? 'hinweis warn' : undefined}>
+          {liste.map((g) => (
+            <li key={g.id}>
               <div>
                 <strong>{g.name}</strong> <Etikett>{t.frei(`api.stufe.${g.recht}`)}</Etikett>
                 <span className="leise klein blockzeile">
                   {g.zuletztBenutzt
                     ? t('profil.geraete.zuletzt', { wann: vorWann(g.zuletztBenutzt) })
                     : t('profil.geraete.noch-nie', { wann: vorWann(g.erstellt) })}
-                  {g.herkunft && ` · ${t.frei(`profil.geraete.herkunft.${g.herkunft}`)}`}
                 </span>
                 {!g.art && (
                   <span className="leise klein blockzeile">
@@ -122,8 +119,7 @@ function GeraeteListe() {
                     })}
                   </span>
                 )}
-                {g.auffaellig && <p>{t('profil.geraete.warst-du-das', { name: g.name })}</p>}
-                {!g.auffaellig && g.langeNicht && <p className="leise klein">{t('profil.geraete.lange-nicht', { name: g.name })}</p>}
+                {g.langeNicht && <p className="leise klein">{t('profil.geraete.lange-nicht', { name: g.name })}</p>}
               </div>
               {!vertretung && (
                 <Knopf
@@ -154,6 +150,7 @@ function GeraeteListe() {
           </KnopfLink>
         </div>
       )}
+      {!!liste?.length && <p className="leise klein">{t('profil.geraete.unbekannt')}</p>}
       <p className="leise klein">
         {t('profil.geraete.browser')}{' '}
         <Link to="/profil/sicherheit/geraete" className="verweis">
@@ -310,7 +307,6 @@ function koppelTexte(art: KoppelArt) {
       codeEingeben: t('profil.geraete.ip.code.text'),
       code: t('profil.geraete.ip.code'),
       frage: (code: string) => t('profil.geraete.ip.frage', { name: art.name, code }),
-      vonAussen: t('profil.geraete.ip.frage.aussen'),
       recht: t('profil.geraete.ip.frage.recht'),
       verbunden: t('profil.geraete.ip.verbunden'),
       verbundenText: t('profil.geraete.ip.verbunden.text'),
@@ -326,7 +322,6 @@ function koppelTexte(art: KoppelArt) {
     codeEingeben: t('profil.geraete.tb.code.text'),
     code: t('profil.geraete.tb.code'),
     frage: (code: string) => t('profil.geraete.tb.frage', { name: art.name, code }),
-    vonAussen: t('profil.geraete.tb.frage.aussen'),
     recht: t('profil.geraete.tb.frage.recht', { name: art.name }),
     verbunden: t('profil.geraete.tb.verbunden'),
     verbundenText: t('profil.geraete.tb.verbunden.text'),
@@ -354,7 +349,7 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
   const [code, setCode] = useState('');
   const [anfrage, setAnfrage] = useState<(Kopplung & { code: string }) | null>(null);
   const [fehler, setFehler] = useState<string>();
-  const [fertig, setFertig] = useState<boolean | null>(null);
+  const [fertig, setFertig] = useState<'erlaubt' | 'abgelehnt' | 'gemeldet' | 'nicht-gemeldet' | null>(null);
   const [kopiert, setKopiert] = useState(false);
   // Was gefragt wird, richtet sich nach dem Gerät hinter dem Code – auch wenn jemand hier einen Code aus einem anderen eingibt.
   const gefragt = koppelTexte(koppelArt(anfrage?.art) ?? art);
@@ -375,12 +370,13 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
       setFehler((x as Error).message);
     }
   }
-  async function entscheiden(erlauben: boolean) {
+  async function entscheiden(erlauben: boolean, melden = false) {
     if (!anfrage) return;
     setFehler(undefined);
     try {
-      await kontoApi.kopplungEntscheiden(anfrage.code, erlauben);
-      setFertig(erlauben);
+      const r = await kontoApi.kopplungEntscheiden(anfrage.code, erlauben, melden);
+      if (melden) setFertig(r.gemeldet ? 'gemeldet' : 'nicht-gemeldet');
+      else setFertig(erlauben ? 'erlaubt' : 'abgelehnt');
     } catch (x) {
       setFehler((x as Error).message);
       setAnfrage(null);
@@ -390,11 +386,13 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
   if (fertig !== null)
     return (
       <div className="blatt" data-anker="konto.geraete.fertig">
-        <div className={fertig ? 'hinweis gut' : 'hinweis'} role="status">
+        <div className={fertig === 'erlaubt' ? 'hinweis gut' : 'hinweis'} role="status">
           <p>
-            <strong>{fertig ? texte.verbunden : texte.abgelehnt}</strong>
+            <strong>{fertig === 'erlaubt' ? gefragt.verbunden : gefragt.abgelehnt}</strong>
           </p>
-          {fertig && <p>{texte.verbundenText}</p>}
+          {fertig === 'erlaubt' && <p>{gefragt.verbundenText}</p>}
+          {fertig === 'gemeldet' && <p>{t('profil.geraete.gemeldet')}</p>}
+          {fertig === 'nicht-gemeldet' && <p>{t('profil.geraete.nicht-gemeldet')}</p>}
         </div>
         <div className="knoepfe">
           <Knopf art="haupt" onClick={() => geheZu(BASIS)}>
@@ -474,18 +472,23 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
         </form>
       )}
       {schritt === 2 && anfrage && (
-        <div className={anfrage.herkunft === 'aussen' ? 'hinweis warn stapel' : 'hinweis stapel'}>
+        <div className="hinweis stapel">
           <p>
             <strong>{gefragt.frage(zeigeKoppelcode(anfrage.code))}</strong>
           </p>
-          <p>{anfrage.herkunft === 'aussen' ? gefragt.vonAussen : t('profil.geraete.tb.frage.heimnetz')}</p>
           <p className="leise">{gefragt.recht}</p>
+          <p>
+            <strong>{t('profil.geraete.selbst')}</strong> {t('profil.geraete.selbst.text')}
+          </p>
           {fehler && <p className="fehlertext">{fehler}</p>}
           <div className="knoepfe">
             <Knopf art="haupt" onClick={() => entscheiden(true)}>
               {t('profil.geraete.tb.erlauben')}
             </Knopf>
             <Knopf onClick={() => entscheiden(false)}>{t('profil.geraete.tb.ablehnen')}</Knopf>
+            <Knopf symbol="warnung" onClick={() => entscheiden(false, true)}>
+              {t('profil.geraete.melden')}
+            </Knopf>
           </div>
         </div>
       )}

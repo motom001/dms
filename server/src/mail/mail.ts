@@ -70,6 +70,11 @@ export const mailtexte = {
     betreff: t('mail.neuer-zugang.betreff'),
     text: brief(name || email, t.frei(`mail.neuer-zugang.${was}`, werte), t('mail.nicht-du')),
   }),
+  /** „Das war ich nicht“ beim Verbinden eines Geräts – an alle, die verwalten dürfen. */
+  fremdesGeraet: (person: string, geraet: string) => ({
+    betreff: t('mail.fremdes-geraet.betreff', { person }),
+    text: `${[t('mail.verwaltung.anrede'), t('mail.fremdes-geraet.text', { person, geraet })].join('\n\n')}\n`,
+  }),
   einladung: (name: string, email: string, link: string, tage: number) => ({
     betreff: t('mail.einladung.betreff'),
     text: brief(

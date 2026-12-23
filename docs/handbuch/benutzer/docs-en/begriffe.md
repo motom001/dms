@@ -132,7 +132,7 @@ See also: [Note from a package](#hinweis-von-paketen), [Used for work](#beruflic
 The personal settings of the signed-in user – one click on your own name at the top right, then "My account". We describe paths the way you click, e.g. "My account → Security → Passkeys".
 
 <a id="meine-gerate"></a>**My devices** (*Meine Geräte*) · ✓ everyday word · everyone  
-Section in My account with all programs and devices connected to your own Ablago – such as the iPhone app, Thunderbird, Homey, Home Assistant or CustosHome, including those with an API key you created yourself. Each entry shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device from the wizard may do. Where you are signed in with a browser is under Security → Where you're signed in.  
+Section in My account with all programs and devices connected to your own Ablago – such as the iPhone app, Thunderbird, Homey, Home Assistant or CustosHome, including those with an API key you created yourself. Each entry shows when it was last used; "Disconnect" takes effect immediately. Ablago decides what a device from the wizard may do. Where you are signed in with a browser is under Security → Where you're signed in.  
 See also: [API](#api), [Deliver post](#post-einliefern), [Where you're signed in](#wo-du-angemeldet-bist).
 
 <a id="hinweis-von-paketen"></a>**Note from a package** (*Hinweis von Paketen*) · ✓ everyday word · everyone  

@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
-import { BASIS, LENA, MUSTERORDNER, rauchtest } from '../hilfen.mjs';
+import { api, BASIS, LENA, MUSTERORDNER, rauchtest, sitzung } from '../hilfen.mjs';
 import { axePruefen } from '../muster.mjs';
 
 const EML = [
@@ -53,7 +53,7 @@ rauchtest('Meine Geräte: Thunderbird per Code verbinden, Mail einliefern, trenn
   await s.getByLabel('Code aus Thunderbird').fill(code.toLowerCase());
   await s.getByRole('button', { name: 'Weiter' }).click();
   await s.getByText(`Thunderbird möchte Post einliefern (Code ${code}). Erlauben?`).waitFor();
-  await s.getByText('Die Anfrage kam aus deinem Heimnetz.').waitFor();
+  await s.getByText('Hast du das gerade selbst gestartet?').waitFor();
   assert.deepEqual(await axePruefen(s, ['.konto-formular']), []);
   if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-erlauben.png` });
   await s.getByRole('button', { name: 'Erlauben' }).click();
@@ -79,7 +79,6 @@ rauchtest('Meine Geräte: Thunderbird per Code verbinden, Mail einliefern, trenn
   await s.getByRole('button', { name: 'Zu meinen Geräten' }).click();
   const zeile = s.locator('.sitzungsliste li', { hasText: 'Thunderbird' });
   await zeile.getByText(/Zuletzt benutzt/).waitFor();
-  await zeile.getByText(/aus deinem Heimnetz/).waitFor();
   if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-liste.png` });
   await zeile.getByRole('button', { name: 'Trennen' }).click();
   await s.getByRole('alertdialog').getByRole('button', { name: 'Trennen' }).click();
@@ -126,4 +125,29 @@ rauchtest('Meine Geräte: iPhone mit QR-Code und Code verbinden (#2369)', { als:
   await zeile.getByRole('button', { name: 'Trennen' }).click();
   await s.getByRole('alertdialog').getByRole('button', { name: 'Trennen' }).click();
   await s.getByText('iPhone ist getrennt.').waitFor();
+});
+
+rauchtest('Meine Geräte: eine fremde Anfrage ablehnen und der Verwaltung melden', { als: LENA }, async (s) => {
+  await s.goto(`${BASIS}/profil/meine-geraete/verbinden/thunderbird`);
+  await s.getByRole('button', { name: 'Weiter' }).click();
+  await s.getByRole('button', { name: 'Weiter' }).click();
+  const { code, abholen } = await codeAnfragen();
+  await s.getByLabel('Code aus Thunderbird').fill(code);
+  await s.getByRole('button', { name: 'Weiter' }).click();
+  await s.getByRole('button', { name: 'Das war ich nicht – melden' }).click();
+  await s.getByText('Abgelehnt. Thunderbird bekommt keinen Zugang.').waitFor();
+  await s.getByText(/^Die Verwaltung weiß Bescheid\./).waitFor();
+  const abgeholt = await fetch(`${BASIS}/api/v1/geraete/koppeln/abholen`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ abholen }),
+  });
+  assert.equal((await abgeholt.json()).schluessel, undefined, 'das fremde Gerät bekommt keinen Schlüssel');
+  // Die Meldung liegt bei der Verwaltung; danach wieder weg, damit spätere Tests keinen zusätzlichen Hinweis sehen.
+  const verwaltung = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie: verwaltung, body: { passwort: LENA.passwort } });
+  const liste = (await api('GET', '/api/werkbank/fehlermeldungen', { cookie: verwaltung })).daten;
+  const meldung = liste.find((m) => m.text.includes('Thunderbird'));
+  assert.ok(meldung, 'Meldung über das fremde Gerät');
+  await api('DELETE', `/api/werkbank/fehlermeldungen/${meldung.id}`, { cookie: verwaltung });
 });

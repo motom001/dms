@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type postgres from 'postgres';
 import type { Benutzer } from '../../../shared/src/model';
-import type { GeraeteArt, Herkunft } from '../../../shared/src/geraete';
+import type { GeraeteArt } from '../../../shared/src/geraete';
 import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { Fachfehler } from '../grundlagen/fehler';
 import { hasheSchluessel } from './passwort';
@@ -58,9 +58,6 @@ export interface ApiSchluessel {
   zuletztBenutzt: string | null;
   /** Gehört zu einem verbundenen Gerät (#1922): Kennung aus `shared/src/geraete.ts`; sonst null. */
   geraet?: string | null;
-  /** Grobe Herkunft beim Koppeln und bei der letzten Anfrage (#1922). */
-  herkunftErst?: Herkunft | null;
-  herkunftZuletzt?: Herkunft | null;
 }
 export interface ApiSchluesselRepo {
   liste(benutzerId: string): Promise<ApiSchluessel[]>;
@@ -69,8 +66,8 @@ export interface ApiSchluesselRepo {
   lege(s: ApiSchluessel & { hash: string }): Promise<void>;
   aendere(id: string, d: Pick<ApiSchluessel, 'name' | 'recht' | 'ablauf' | 'passwoerter'>): Promise<ApiSchluessel>;
   loesche(id: string): Promise<void>;
-  /** „Zuletzt benutzt“ merken; ohne `herkunft` nur, wenn es über eine Minute her ist (#2316). */
-  benutzt(id: string, herkunft?: Herkunft): Promise<void>;
+  /** „Zuletzt benutzt“ merken, nur wenn es über eine Minute her ist (#2316). */
+  benutzt(id: string): Promise<void>;
 }
 
 export const PRAEFIX = 'dms_';
@@ -182,7 +179,7 @@ export class ApiSchluesselDienst {
    * Schlüssel für ein gekoppeltes Gerät (#1921, #1922): Stufe aus der Geräte-Tabelle, nie frei gewählt. Liefert den
    * vollständigen Schlüssel – nur dieses eine Mal, für das Gerät, das ihn abholt.
    */
-  async fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt, herkunft: Herkunft | null) {
+  async fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt) {
     if ((await this.repo.liste(ich.id)).length >= 50) throw new Fachfehler(409, t('meldungen.apischluessel.hoechstens-50-schluessel-je'));
     const schluessel = `${PRAEFIX}${randomBytes(30).toString('base64url')}`;
     const s: ApiSchluessel = {
@@ -196,8 +193,6 @@ export class ApiSchluesselDienst {
       erstellt: new Date().toISOString(),
       zuletztBenutzt: null,
       geraet: art.kennung,
-      herkunftErst: herkunft,
-      herkunftZuletzt: herkunft,
     };
     await this.repo.lege({ ...s, hash: hasheSchluessel(schluessel) });
     return { ...s, schluessel };
@@ -237,7 +232,7 @@ export class ApiSchluesselDienst {
   }
 
   /** Schlüssel aus dem Authorization-Header prüfen; undefined, wenn keiner angegeben ist. */
-  async pruefe(kopf: string | undefined, herkunft?: Herkunft): Promise<ApiSchluessel | undefined> {
+  async pruefe(kopf: string | undefined): Promise<ApiSchluessel | undefined> {
     const m = /^Bearer\s+(\S+)$/i.exec(kopf ?? '');
     if (!m) return undefined;
     if (!m[1].startsWith(PRAEFIX)) throw new Fachfehler(401, t('meldungen.apischluessel.unbekanntes-schluesselformat'));
@@ -245,16 +240,13 @@ export class ApiSchluesselDienst {
     if (!s) throw new Fachfehler(401, t('meldungen.apischluessel.dieser-api-schluessel-ist'));
     if (s.ablauf && Date.parse(s.ablauf) < Date.now())
       throw new Fachfehler(401, t('meldungen.apischluessel.dieser-api-schluessel-ist-2', { ablauf: s.ablauf.slice(0, 10) }));
-    // „Zuletzt benutzt“ höchstens einmal je Minute schreiben – sofort, wenn ein Gerät von anderswo kommt (#1922).
-    const woanders = !!s.geraet && !!herkunft && herkunft !== s.herkunftZuletzt;
+    // „Zuletzt benutzt“ höchstens einmal je Minute schreiben.
     // Der Stand aus der Datenbank zählt mit (#2316): Er gilt für alle Prozesse, auch nach einem Neustart.
     const zuletzt = Math.max(this.zuletzt.get(s.id) ?? 0, s.zuletztBenutzt ? Date.parse(s.zuletztBenutzt) : 0);
-    if (woanders || Date.now() - zuletzt > BENUTZT_JE_MS) {
+    if (Date.now() - zuletzt > BENUTZT_JE_MS) {
       this.zuletzt.set(s.id, Date.now());
-      const merken = this.repo.benutzt(s.id, s.geraet ? herkunft : undefined);
-      // Die Anfrage wartet nicht auf diesen Vermerk (#2316) – nur bei neuer Herkunft, die eine Warnung auslösen kann.
-      if (woanders) await merken;
-      else void merken.catch(leise('Schlüssel: „zuletzt benutzt“ nicht gemerkt', 'konto'));
+      // Die Anfrage wartet nicht auf diesen Vermerk (#2316).
+      void this.repo.benutzt(s.id).catch(leise('Schlüssel: „zuletzt benutzt“ nicht gemerkt', 'konto'));
     }
     return s;
   }
@@ -288,10 +280,9 @@ export function speicherApiSchluesselRepo(): ApiSchluesselRepo {
     async loesche(id) {
       liste.delete(id);
     },
-    async benutzt(id, herkunft) {
+    async benutzt(id) {
       const s = liste.get(id);
       if (s) s.zuletztBenutzt = new Date().toISOString();
-      if (s && herkunft) s.herkunftZuletzt = herkunft;
     },
   };
 }
@@ -309,8 +300,6 @@ export function pgApiSchluesselRepo(sql: postgres.Sql): ApiSchluesselRepo {
     erstellt: iso(r.erstellt)!,
     zuletztBenutzt: iso(r.zuletzt_benutzt),
     geraet: (r.geraet as string | null) ?? null,
-    herkunftErst: (r.herkunft_erst as Herkunft | null) ?? null,
-    herkunftZuletzt: (r.herkunft_zuletzt as Herkunft | null) ?? null,
   });
   return {
     async liste(b) {
@@ -325,9 +314,9 @@ export function pgApiSchluesselRepo(sql: postgres.Sql): ApiSchluesselRepo {
       return r ? als(r) : undefined;
     },
     async lege(s) {
-      await sql`INSERT INTO api_schluessel (id, benutzer_id, name, praefix, hash, recht, passwoerter, ablauf, geraet, herkunft_erst, herkunft_zuletzt)
+      await sql`INSERT INTO api_schluessel (id, benutzer_id, name, praefix, hash, recht, passwoerter, ablauf, geraet)
         VALUES (${s.id}, ${s.benutzerId}, ${s.name}, ${s.praefix}, ${s.hash}, ${s.recht}, ${s.passwoerter}, ${s.ablauf},
-          ${s.geraet ?? null}, ${s.herkunftErst ?? null}, ${s.herkunftZuletzt ?? null})`;
+          ${s.geraet ?? null})`;
     },
     async aendere(id, d) {
       const [r] =
@@ -337,11 +326,9 @@ export function pgApiSchluesselRepo(sql: postgres.Sql): ApiSchluesselRepo {
     async loesche(id) {
       await sql`DELETE FROM api_schluessel WHERE id = ${id}`;
     },
-    async benutzt(id, herkunft) {
-      if (herkunft) await sql`UPDATE api_schluessel SET zuletzt_benutzt = now(), herkunft_zuletzt = ${herkunft} WHERE id = ${id}`;
-      else
-        // Bedingung in der Datenbank (#2316): Fragen mehrere Prozesse gleichzeitig, schreibt nur der erste.
-        await sql`UPDATE api_schluessel SET zuletzt_benutzt = now()
+    async benutzt(id) {
+      // Bedingung in der Datenbank (#2316): Fragen mehrere Prozesse gleichzeitig, schreibt nur der erste.
+      await sql`UPDATE api_schluessel SET zuletzt_benutzt = now()
           WHERE id = ${id} AND (zuletzt_benutzt IS NULL OR zuletzt_benutzt < now() - ${BENUTZT_JE_MS / 1000} * interval '1 second')`;
     },
   };

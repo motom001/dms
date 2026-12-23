@@ -2,14 +2,15 @@
  * Persönliche Einstellungen und eigenes Profil (#1278, Teil von `Konten`).
  */
 import { KontenSitzungen } from './sitzungen';
-import type { Benutzer } from '../../../shared/src/model';
+import { type Benutzer, istPerson } from '../../../shared/src/model';
 import { ZULETZT_MERKEN, text, pruefeEmail, type Geraet, OHNE_GERAET, pruefePasswortRegeln, log } from './hilfen';
 import { Fachfehler } from '../grundlagen/fehler';
-import { t } from '../sprache/sprache';
+import { mitSpracheVon, t } from '../sprache/sprache';
 import { hashePasswort } from '../anmeldung/passwort';
 import { erlaubteSprachen } from '../../../shared/src/beschriftung';
 import { mailtexte } from '../mail/mail';
 import { hatEchteEmail } from '../../../shared/src/schutzart';
+import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 
 /** Präfix der Konto-Einstellungen, die nur Ablago selbst schreibt (über das Repo, nicht über setzeEinstellung). */
 export const NUR_INTERN = 'hinweis:';
@@ -104,6 +105,23 @@ export abstract class KontenProfil extends KontenSitzungen {
    */
   async meldeNeuenZugang(ich: Benutzer, was: 'passkey' | 'zweifaktor' | 'api-schluessel', werte: { name?: string; recht?: string } = {}) {
     await this.benachrichtige(ich.email, mailtexte.neuerZugang(ich.name, ich.email, was, werte), (m) => log.warn(m));
+  }
+
+  /** Mail an alle anderen, die verwalten dürfen, je in ihrer Sprache (#729). Ergebnis: wie viele hinausgingen. */
+  async meldeVerwaltung(von: Benutzer, m: (von: string) => { betreff: string; text: string }): Promise<number> {
+    if (!this.mailer) return 0;
+    let n = 0;
+    for (const b of await this.repo.listeBenutzer()) {
+      if (b.id === von.id || !istPerson(b) || !b.aktiv || !darfVerwalten(b) || !hatEchteEmail(b.email)) continue;
+      const x = mitSpracheVon(b, () => m(von.name || von.email));
+      try {
+        await this.mailer.sende(b.email, x.betreff, x.text);
+        n++;
+      } catch (e) {
+        log.warn('Mail an die Verwaltung nicht verschickt', { an: b.email, fehler: (e as Error).message });
+      }
+    }
+    return n;
   }
 
   protected async nachNeuemPasswort(ich: Benutzer, aktuelleSitzung: string | undefined, mailLog: (m: string) => void) {

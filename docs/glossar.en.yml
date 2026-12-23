@@ -630,7 +630,7 @@ begriffe:
     beschreibung: The interface through which programs work with Ablago. Access with a personal API key.
   Meine Geräte:
     begriff: My devices
-    beschreibung: Section in My account with all programs and devices connected to your own Ablago – such as the iPhone app, Thunderbird, Homey, Home Assistant or CustosHome, including those with an API key you created yourself. Each entry shows when it was last used and whether it came from the home network or from outside; "Disconnect" takes effect immediately. Ablago decides what a device from the wizard may do. Where you are signed in with a browser is under Security → Where you're signed in.
+    beschreibung: Section in My account with all programs and devices connected to your own Ablago – such as the iPhone app, Thunderbird, Homey, Home Assistant or CustosHome, including those with an API key you created yourself. Each entry shows when it was last used; "Disconnect" takes effect immediately. Ablago decides what a device from the wizard may do. Where you are signed in with a browser is under Security → Where you're signed in.
   Wo du angemeldet bist:
     begriff: Where you're signed in
     beschreibung: Item under My account → Security with every running sign-in of the person – browser, device and last activity; "this device" is marked. Single sign-ins or all others can be ended. Programs with a key are not listed here but under My devices.
