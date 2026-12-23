@@ -213,7 +213,10 @@ rauchtest(
     await gefragt;
     await sichtbar(true);
     try {
+      // Der Titel wechselt sofort, gespeichert wird danach: erst die Antwort abwarten, dann nachsehen.
+      const gespeichert = s.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/api/konto/einstellungen/tab_neues'));
       await schalter.click();
+      assert.ok((await gespeichert).ok(), 'gespeichert');
       await s.waitForFunction(() => !/^\(\d+\+?\) /.test(document.title));
       assert.equal((await api('GET', '/api/konto/einstellungen', { cookie: c })).daten.tab_neues, false, 'je Konto gespeichert');
       // Aus: Im Hintergrund keine Nachfrage. Eine Anfrage danach zeigt, dass keine davor lag (Reihenfolge der Ereignisse).
