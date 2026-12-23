@@ -737,7 +737,7 @@ async function einrichtenImBrowser(browser, bild) {
   // Ohne Demo-Daten (#1918): Die Bilder legen ihre Daten danach selbst an (Beispiele, Lasttest-Mappen).
   await s.getByRole('radio', { name: w(/^Nein, gleich leer/) }).check();
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Was darf Ablago? (#1566, #1997): „Empfohlen“ vorgewählt, die beiden Fragen erst unter „Anpassen“.
+  // Was darf Ablago? (#1566, #1997): beide Fragen, die empfohlenen Antworten gewählt (#2385).
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
   await bild(s, 'einrichtung-darf', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();

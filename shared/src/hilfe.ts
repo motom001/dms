@@ -40,6 +40,8 @@ export const HILFE = {
   // Konfigurationsdatei (#806)
   'einrichtung.datei': admin('einrichtungsdatei/', 'Einrichtung als Datei'),
   'werkbank.uebersicht': admin('uebersicht/', 'Übersicht', 'ubersicht'),
+  // #2385: Entscheidungshilfe zu den beiden Fragen „Was Ablago darf“ – in der Karte und im Einrichtungsassistenten.
+  'werkbank.darf.entscheiden': admin('was-ablago-darf/', 'Was passt zu uns?', 'was-passt'),
   'werkbank.ansicht': admin('uebersicht/', 'Werkbank anpassen', 'werkbank-anpassen'),
   'werkbank.typen': admin('mappentypen/', 'Mappentypen'),
   'werkbank.titelfilter': admin('mappentypen/', 'Platzhalter formatieren', 'platzhalter-formatieren'),

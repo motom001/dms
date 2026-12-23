@@ -642,7 +642,7 @@ The account with which a package with code works in Ablago, e.g. "Package Text r
 See also: [Package runner](#paket-laufer), [User](#benutzer).
 
 <a id="dienste-im-netz"></a>**Services on the network** (*Dienste im Netz*) · ~ with explanation · administration  
-What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network get content from all folder types except those excluded in the fine-tuning under “What Ablago may do”; it says “No exceptions” or, for example, “3 folder types excluded”.  
+What a package asks for outside Ablago – on the internet or in your home, such as an AI assistant, a language model on the NAS, a mail sending service or the lookup at the German Federal Motor Transport Authority. Singular “service on the network”. A specific service is named after its package (“KBA lookup”, “AI assistant”). Packages that use services on the network only get content from folder types that may go out according to the fine-tuning under “What Ablago may do”; it says “All”, “None” or, for example, “All except 3”.  
 See also: [May go to services on the network](#darf-an-dienste-im-netz-gehen), [What Ablago may do](#was-ablago-darf), [Package](#paket).
 
 <a id="anmeldeschutz"></a>**Sign-in protection** (*Anmeldeschutz*) · ~ with explanation · administration  

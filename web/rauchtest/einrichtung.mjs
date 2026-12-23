@@ -196,36 +196,30 @@ rauchtest(
 
 /**
  * „Was darf Ablago?“ (#1566): zwei Optionsgruppen, die empfohlenen Antworten gewählt, der Satz nur unter der gewählten.
- * Seit #1997 oben „Empfohlen“ mit einem Klick; die Fragen klappt erst „Anpassen“ auf. Die Rauchtests bleiben bei
- * „Empfohlen“ (Vorgabe „Auch Helfer, die nur hier arbeiten“).
+ * Seit #2385 stehen die Fragen gleich da. Die Rauchtests bleiben bei den empfohlenen Antworten (Vorgabe „Auch Helfer, die nur hier arbeiten“).
  */
 async function wasDarfAblago(s) {
   await s.getByRole('heading', { name: 'Was darf Ablago?' }).waitFor();
-  const art = s.getByRole('group', { name: 'Wie möchtest du das festlegen?' });
-  assert.ok(await art.getByRole('radio', { name: /^Empfohlen/ }).isChecked(), 'Vorgabe: Empfohlen');
-  assert.equal(await s.getByRole('group', { name: 'Welche Pakete darf Ablago nutzen?' }).count(), 0, 'Fragen zugeklappt');
-  await assistentAxe(s, 'Was darf Ablago? (Empfohlen)');
-  await art.getByRole('radio', { name: /^Anpassen/ }).check();
   const pakete = s.getByRole('group', { name: 'Welche Pakete darf Ablago nutzen?' });
-  assert.ok(await pakete.getByRole('radio', { name: /^Auch Helfer, die nur hier arbeiten/ }).isChecked(), 'Vorgabe Frage 1');
+  assert.ok(await pakete.getByRole('radio', { name: /^Nur hier/ }).isChecked(), 'Vorgabe Frage 1');
   assert.ok(
     await s
       .getByRole('group', { name: 'Wie viel soll Ablago von sich aus tun?' })
-      .getByRole('radio', { name: /^Erkennen und vorlegen/ })
+      .getByRole('radio', { name: /^Vorlegen/ })
       .isChecked(),
     'Vorgabe Frage 2',
   );
   await pakete.getByText('Nichts verlässt Ablago.', { exact: false }).waitFor();
   assert.equal(await pakete.getByText(/Sicherung an ein entferntes Ziel/).count(), 0, 'Satz nur unter der gewählten Antwort');
   // Tastatur: Pfeil nach unten wählt die nächste Antwort, Pfeil nach oben wieder die Vorgabe.
-  await pakete.getByRole('radio', { name: /^Auch Helfer, die nur hier arbeiten/ }).focus();
+  await pakete.getByRole('radio', { name: /^Nur hier/ }).focus();
   await s.keyboard.press('ArrowDown');
   await pakete.getByText(/Sicherung an ein entferntes Ziel/).waitFor();
+  await s.getByText('Im nächsten Schritt siehst du die Rechte jedes Pakets einzeln.', { exact: false }).waitFor();
   await s.keyboard.press('ArrowUp');
   await pakete.getByText('Nichts verlässt Ablago.', { exact: false }).waitFor();
+  await s.getByText('gelten die Rechte der Pakete als erteilt', { exact: false }).waitFor();
   await assistentAxe(s, 'Was darf Ablago?');
-  await art.getByRole('radio', { name: /^Empfohlen/ }).check();
-  await s.getByRole('group', { name: 'Welche Pakete darf Ablago nutzen?' }).waitFor({ state: 'detached' });
   await s.getByRole('button', { name: 'Weiter' }).click();
 }
 

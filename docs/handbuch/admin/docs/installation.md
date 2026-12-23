@@ -92,14 +92,14 @@ Zuerst wählst du, **wie ihr euch anmeldet**: **Mit E-Mail-Adresse und Passwort*
 
 ![Was darf Ablago?](bilder/einrichtung-darf.png)
 
-Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (siehe [Was Ablago darf](was-ablago-darf.md)). Oben steht die Wahl **Empfohlen** mit einem Satz, was das heißt; sie ist vorgewählt und passt für die meisten. Mit **Empfohlen** gelten die Rechte der Pakete innerhalb dieser Grenze als erteilt: Der Schritt [Pakete](#pakete-dazuholen) fragt nicht noch einmal einzeln nach.
+Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (siehe [Was Ablago darf](was-ablago-darf.md)). Die empfohlenen Antworten sind schon gewählt und passen für die meisten; dann genügt **Weiter**. Unter jeder Frage steht, was die gewählte Antwort bedeutet. **Was passt zu uns?** führt zu einer [Entscheidungshilfe](was-ablago-darf.md#was-passt).
 
-Erst **Anpassen** klappt die beiden Fragen auf, je eine Zeile pro Antwort; der erklärende Satz steht unter der gewählten, darunter in einem Satz, was das für euch heißt. Vorgewählt sind auch dort die empfohlenen Antworten. Hast du im Schritt [Nutzung](#nutzung) die Werkbank-Stufe *Alles* gewählt, sind die Fragen gleich offen.
+Mit den empfohlenen Antworten gelten die Rechte der Pakete als erteilt: Der Schritt [Pakete](#pakete-dazuholen) fragt nicht noch einmal einzeln nach. Wählst du andere Antworten oder im Schritt [Nutzung](#nutzung) die Werkbank-Stufe *Alles*, zeigt er die Rechte einzeln.
 
 - **Welche Pakete darf Ablago nutzen?** *Keine – nur Ablago selbst*, *Nur Vorlagen*, **Auch Helfer, die nur hier arbeiten** (empfohlen) oder *Auch Helfer, die Dienste im Netz nutzen*. Was Ablago mitbringt, etwa die Texterkennung, läuft auf jeder Antwort.
 - **Wie viel soll Ablago von sich aus tun?** *Nichts von sich aus*, **Erkennen und vorlegen** (empfohlen) oder *Alles erledigen, ich prüfe danach*.
 
-Gespeichert wird mit **Jetzt einrichten**, vor den Paketen. Hat dein Anbieter in der [Einrichtungsdatei](einrichtungsdatei.md) Höchstwerte festgelegt, sind höhere Antworten gesperrt („Von eurem Anbieter festgelegt“). Ändern kannst du alles später in der [Werkbank-Übersicht](uebersicht.md) unter **Was Ablago darf**. Änderst du hier die Antwort auf die erste Frage, wählt Ablago die Pakete im nächsten Schritt neu.
+Gespeichert wird mit **Jetzt einrichten**, vor den Paketen. Hat dein Anbieter in der [Einrichtungsdatei](einrichtungsdatei.md) Höchstwerte festgelegt, sind höhere Antworten ausgegraut und gesperrt. Ändern kannst du alles später in der [Werkbank-Übersicht](uebersicht.md) unter **Was Ablago darf**. Änderst du hier die Antwort auf die erste Frage, wählt Ablago die Pakete im nächsten Schritt neu.
 
 ### Pakete dazuholen { #pakete-dazuholen }
 
