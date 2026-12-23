@@ -356,7 +356,7 @@ describe('Archivmodus aus dem Paket (#1051)', () => {
         name: 'Verfahren (eigen)',
         version: '1.0.0',
         beschreibung: 'Verfahren.',
-        autor: { name: 'Lena Beispiel', github: 'lena' },
+        autor: { name: 'Lena Becker', github: 'lena' },
         lizenz: 'MIT',
         dms: `>=${DMS_ARCHIV_PAKET_AB}`,
         aenderungen: '',

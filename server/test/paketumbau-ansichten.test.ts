@@ -22,7 +22,7 @@ const HAUSHALT_ID = '00000000-0000-4000-8000-000000000002';
 const VERSION = '0.248.0';
 
 const manifest = (id: string, name: string, version: string, extra = '') =>
-  `schema: 1\nid: ${id}\nname: ${name}\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\nherausgeber: org.example\n${extra}`;
+  `schema: 1\nid: ${id}\nname: ${name}\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\nherausgeber: org.example\n${extra}`;
 const zip = (d: Record<string, string>) =>
   zipPuffer(
     Object.entries(d).map(([name, inhalt]) => ({ name, daten: Buffer.from(inhalt) })),

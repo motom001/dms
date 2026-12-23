@@ -114,7 +114,7 @@ describe('Server aus der Adresse finden (#813)', () => {
   });
 
   it('Absender-Vorschlag: „Ablago – Name der Ablage <adresse>“', () => {
-    assert.equal(absenderVorschlag('lena@example.org', 'Familie Beispiel'), 'Ablago – Familie Beispiel <lena@example.org>');
+    assert.equal(absenderVorschlag('lena@example.org', 'Familie Becker'), 'Ablago – Familie Becker <lena@example.org>');
     assert.equal(absenderVorschlag(' lena@example.org ', ''), 'Ablago <lena@example.org>');
     assert.equal(absenderVorschlag('lena@example.org', 'A <b> "c"'), 'Ablago – A b c <lena@example.org>');
   });
@@ -559,7 +559,7 @@ describe('E-Mail-Versand im Einrichtungsassistenten (#813, #804)', () => {
     // Gespeichert ist dabei nichts (#804).
     assert.equal(betrieb.ansicht().mail.host, '');
     await einrichtung.einrichten(
-      { mandant: 'Familie Beispiel', name: 'Lena', email: 'lena@example.org', passwort: 'ein-langes-passwort' },
+      { mandant: 'Familie Becker', name: 'Lena', email: 'lena@example.org', passwort: 'ein-langes-passwort' },
       c,
       { ip: '1', geraet: '' },
     );

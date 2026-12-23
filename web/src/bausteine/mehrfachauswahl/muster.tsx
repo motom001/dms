@@ -8,7 +8,7 @@ import s from '../muster.module.css';
  * Mehrfachauswahl auf der Musterseite (#1211, #1288): leer, offen mit Treffern, ohne Treffer (mit „+ … anlegen“ als
  * letztem Eintrag), gesetzt (ein Verweis mit ✕) und mehrfach (zum Ausprobieren).
  */
-const ALLE = ['Lena Beispiel', 'Jonas Beispiel', 'Markus Beispiel', 'Petra Beispiel'];
+const ALLE = ['Lena Becker', 'Jonas Becker', 'Markus Winkler', 'Petra Krüger'];
 const nichts = () => {};
 /** Was im Zustand „ohne Treffer“ getippt ist. */
 const GETIPPT = 'Kim Beispiel';
@@ -55,7 +55,7 @@ function Zustand(p: {
 
 /** Mehrfach: zum Ausprobieren – wählen, mit ✕ entfernen, Pfeiltasten und Enter. */
 function Mehrfach() {
-  const [gewaehlt, setGewaehlt] = useState<string[]>(['Jonas Beispiel', 'Petra Beispiel']);
+  const [gewaehlt, setGewaehlt] = useState<string[]>(['Jonas Becker', 'Petra Krüger']);
   const [eingabe, setEingabe] = useState('');
   const [offen, setOffen] = useState(false);
   const vorschlaege = ALLE.filter((x) => !gewaehlt.includes(x) && x.toLowerCase().includes(eingabe.toLowerCase())).map((x) => ({
@@ -119,7 +119,7 @@ export function MehrfachauswahlMuster() {
         id="gesetzt"
         zustand={zustand('gesetzt')}
         beschriftung={halter}
-        gewaehlt={['Lena Beispiel']}
+        gewaehlt={['Lena Becker']}
         entfernenText={t('oberflaeche.muster.mehrfachauswahl.halter-entfernen')}
       />
       <Mehrfach />

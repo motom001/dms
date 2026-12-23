@@ -73,7 +73,7 @@ async function umgebung(o: { repo?: Repo; zustand?: Kurzzustand; mailer?: Mailer
   ]);
   d.notfallkontakte.verbinde({
     mailer: () => mailer,
-    ablageName: async () => o.ablage ?? 'Familie Beispiel',
+    ablageName: async () => o.ablage ?? 'Familie Becker',
     person: async (id) => personen.get(id),
   });
   return {
@@ -123,7 +123,7 @@ describe('Notfallkontakte (#812): Mails je Kontakt', () => {
     assert.equal(post.mails.length, 1);
     assert.equal(post.mails[0].an, 'jonas@example.org');
     const id = r.kontakt!.id;
-    assert.equal((await n.aendern(id, jonas({ name: 'Jonas Beispiel', telefon: '0152 1111111' }), LENA)).mail, 'keine');
+    assert.equal((await n.aendern(id, jonas({ name: 'Jonas Becker', telefon: '0152 1111111' }), LENA)).mail, 'keine');
     assert.equal(post.mails.length, 1, 'Name und Telefon geändert: keine Mail');
     assert.equal((await n.aendern(id, jonas({ email: 'jonas.neu@example.org' }), LENA)).mail, 'verschickt');
     assert.equal(post.mails.length, 2);
@@ -171,7 +171,7 @@ describe('Notfallkontakte (#812): Inhalt der Mail', () => {
     assert.ok(!m.o?.anhaenge, 'kein Anhang');
     assert.ok(!/ablage\.example|localhost|127\.0\.0\.1|\d+\.\d+\.\d+\.\d+/.test(m.text), 'keine Adresse von Ablago');
     assert.match(m.text, /Hallo Jonas,/);
-    assert.match(m.text, /Lena hat dich als Notfallkontakt für die Ablage „Familie Beispiel“/);
+    assert.match(m.text, /Lena hat dich als Notfallkontakt für die Ablage „Familie Becker“/);
     assert.match(m.text, /keinen Zugang/);
     assert.match(m.text, /Möchtest du nicht als Notfallkontakt eingetragen sein, sag es Lena\./);
     assert.match(m.text, /Kennst du Lena nicht/);
@@ -192,7 +192,7 @@ describe('Notfallkontakte (#812): Inhalt der Mail', () => {
     const b = await umgebung({ ablage: 'Ablage www.example.org' });
     await assert.rejects(b.n.anlegen(jonas(), LENA), fehler(422));
     // Platzhalter nur drei Namen – auch auf Englisch.
-    const [betreff, text] = notfallMail('info', { wer: 'Lena', ablage: 'Familie Beispiel', kontakt: 'Jonas' });
+    const [betreff, text] = notfallMail('info', { wer: 'Lena', ablage: 'Familie Becker', kontakt: 'Jonas' });
     assert.ok(betreff && text.includes('Jonas'));
   });
 
@@ -276,7 +276,7 @@ describe('Notfallkontakte (#812): Protokoll und Notfallblatt', () => {
     const { n } = await umgebung();
     const { kontakt } = await n.anlegen(jonas(), LENA);
     const blatt = {
-      name: 'Familie Beispiel',
+      name: 'Familie Becker',
       haushaltId: HAUSHALT,
       adresse: 'https://ablage.example.org',
       version: '0.257.0',
@@ -308,7 +308,7 @@ describe('Notfallkontakte (#812): Protokoll und Notfallblatt', () => {
       notiz: 'Schwester, kennt das NAS im Keller und weiß, wo der Ordner mit den Unterlagen steht. '.repeat(2).slice(0, 120),
     }));
     const d = {
-      name: 'Familie Beispiel',
+      name: 'Familie Becker',
       haushaltId: HAUSHALT,
       adresse: 'https://ablage.example.org',
       version: '0.257.0',
@@ -330,7 +330,7 @@ describe('Notfallkontakte (#812): Exporte', () => {
     await n.anlegen(jonas(), LENA);
     await n.anlegen(jonas({ name: 'Petra', email: 'petra@example.org' }), MARKUS);
     const voll = d.vollexport.vollexportQuelle({
-      mandant: 'Familie Beispiel',
+      mandant: 'Familie Becker',
       version: '0',
       benutzer: async () => ({ benutzer: [], vertretungen: [] }),
       designs: async () => [],
@@ -339,7 +339,7 @@ describe('Notfallkontakte (#812): Exporte', () => {
     assert.equal((await voll.notfallkontakte!()).length, 2);
     const z = await d.rechtepruefung.zugriff({ id: LENA.id, rolle: 'mitglied' });
     const eigen = await d.vollexport.persoenlicheQuelle(z, {
-      mandant: 'Familie Beispiel',
+      mandant: 'Familie Becker',
       version: '0',
       ich: { benutzer: [], vertretungen: [] },
     });

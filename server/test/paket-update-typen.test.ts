@@ -24,7 +24,7 @@ const ICH = { id: '00000000-0000-4000-8000-0000000000ab', email: 'admin@example.
 const HAUSHALT_ID = '00000000-0000-4000-8000-000000000002';
 
 const manifest = (version: string, extra = '') =>
-  `schema: 1\nid: finanzen\nname: Finanzen\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\nherausgeber: org.example\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n${extra}`;
+  `schema: 1\nid: finanzen\nname: Finanzen\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\nherausgeber: org.example\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n${extra}`;
 const zip = (d: Record<string, string>) =>
   zipPuffer(
     Object.entries(d).map(([name, inhalt]) => ({ name, daten: Buffer.from(inhalt) })),

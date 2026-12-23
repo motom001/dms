@@ -530,7 +530,7 @@ for (const pg of [false, true]) {
           await x.d.mappen.legeMappeAn(
             {
               typId: x.inst.typen.person,
-              werte: { vorname: 'Lena', nachname: 'Beispiel', strasse: 'Lindenweg', hausnummer: '3', plz: '01099', ort: 'Dresden' },
+              werte: { vorname: 'Lena', nachname: 'Becker', strasse: 'Lindenweg', hausnummer: '3', plz: '01099', ort: 'Dresden' },
             },
             x.katrin.id,
           )
@@ -538,13 +538,13 @@ for (const pg of [false, true]) {
         await x.d.mappen.aendereMappe(x.vertrag, { werte: { an: lena } }, x.katrin.id);
         const v = ((await x.als(x.katrin, 'GET', '/api/mappen/:id/vorlagen', { params: { id: x.vertrag } })).body as VorlagenListe)
           .vorlagen[0];
-        assert.equal(v.absender, 'Lena Beispiel');
+        assert.equal(v.absender, 'Lena Becker');
         const e = (
           await x.als(x.katrin, 'POST', '/api/mappen/:id/vorlagen/:dokument/setzen', { params: { id: x.vertrag, dokument: v.dokumentId } })
         ).body as TextGesetzt;
         const text = pdfText(await x.d.kern.liesGanz(e.pdf.sha256));
         if (text !== null) {
-          assert.ok(text.includes('Lena Beispiel · Lindenweg 3 · 01099 Dresden'), text);
+          assert.ok(text.includes('Lena Becker · Lindenweg 3 · 01099 Dresden'), text);
           assert.ok(!text.includes('Tischlerei'), text);
         }
       });

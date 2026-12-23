@@ -47,7 +47,7 @@ const archiv = (d: Record<string, string | Buffer>) =>
     new Date('2026-01-01T12:00:00Z'),
   );
 const manifest = (id: string, name: string, version: string, extra: string) =>
-  `schema: 1\nid: ${id}\nname: ${name}\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.231.0"\nherausgeber: org.example\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\ncode:\n  sprache: c\n  quelle: code/\n  ereignisse: [mappe.geaendert]\n  mappentypen: [rechnung, rechnungsposition]\n  rechte:\n    lesen: [rechnung, rechnungsposition]\n    schreiben: [rechnung, rechnungsposition]\n${extra}`;
+  `schema: 1\nid: ${id}\nname: ${name}\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.231.0"\nherausgeber: org.example\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\ncode:\n  sprache: c\n  quelle: code/\n  ereignisse: [mappe.geaendert]\n  mappentypen: [rechnung, rechnungsposition]\n  rechte:\n    lesen: [rechnung, rechnungsposition]\n    schreiben: [rechnung, rechnungsposition]\n${extra}`;
 
 /** Rechnungen 1.3.0: Status und USt-Betrag berechnet; Dokumente im Register „Anlagen“ (und „Belege“). */
 const rechnungen = {

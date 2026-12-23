@@ -28,8 +28,8 @@ async function aufbau() {
   await tresor.erzeuge();
   const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen, tresor });
   const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
-  const { benutzer: lena } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'ein-langes-passwort' });
-  const { benutzer: jonas } = await konten.legeBenutzerAn({ email: 'jonas@example.org', name: 'Jonas Beispiel' }, lena.id);
+  const { benutzer: lena } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena Becker', passwort: 'ein-langes-passwort' });
+  const { benutzer: jonas } = await konten.legeBenutzerAn({ email: 'jonas@example.org', name: 'Jonas Becker' }, lena.id);
   await d.postSystemmappen.gleicheBenutzerAb(await konten.listeBenutzer());
   const konto = async (id: string) => (await konten.listeBenutzer()).find((b) => b.id === id)!;
   await konten.setzeAbwesenheit(await konto(jonas.id), jonas.id, { an: true, von: '2026-12-20', bis: '2027-01-06', vertreterId: lena.id });
@@ -60,8 +60,8 @@ describe('Werkbank-Suche (#2204): Daten vom Server', () => {
     const { lena, suche } = await aufbau();
     const r = await suche(wieImModus(lena));
     assert.equal(r.status, 200);
-    const jonas = r.body.benutzer!.find((b) => b.name === 'Jonas Beispiel')!;
-    assert.deepEqual(jonas.abwesenheit, { an: true, von: '2026-12-20', bis: '2027-01-06', vertreter: 'Lena Beispiel' });
+    const jonas = r.body.benutzer!.find((b) => b.name === 'Jonas Becker')!;
+    assert.deepEqual(jonas.abwesenheit, { an: true, von: '2026-12-20', bis: '2027-01-06', vertreter: 'Lena Becker' });
     assert.equal(jonas.aktiv, true);
     assert.equal(r.body.einstellungen.mail?.server, 'smtp.example.org');
     assert.equal(r.body.einstellungen.mail?.passwort, true);
@@ -79,8 +79,8 @@ describe('Werkbank-Suche (#2204): Daten vom Server', () => {
   });
 
   it('Werte der Paket-Einstellungen: Optionen und Verweise mit Namen, Geheimnisse ohne Wert', () => {
-    const namen = new Map([['u1', 'Jonas Beispiel']]);
-    assert.equal(paketWert({ schluessel: 'a', name: 'A', typ: 'benutzer' }, 'u1', namen), 'Jonas Beispiel');
+    const namen = new Map([['u1', 'Jonas Becker']]);
+    assert.equal(paketWert({ schluessel: 'a', name: 'A', typ: 'benutzer' }, 'u1', namen), 'Jonas Becker');
     assert.deepEqual(paketWert({ schluessel: 'a', name: 'A', typ: 'geheim' }, { gesetzt: true }, namen), { gesetzt: true });
     assert.equal(paketWert({ schluessel: 'a', name: 'A', typ: 'janein' }, true, namen), true);
     assert.equal(paketWert({ schluessel: 'a', name: 'A', typ: 'text' }, '', namen), null);

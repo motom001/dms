@@ -141,8 +141,8 @@ async function dokMenue(zeile, punkt) {
     .click();
 }
 // Persona-Namen (Lena: Einsteigerin, richtet ein; Jonas: Familienmitglied) und nur Beispiel-Domains (example.org).
-const ADMIN = { email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'handbuch-passwort-1' };
-const MITGLIED = { email: 'jonas@example.org', name: 'Jonas Beispiel', passwort: 'handbuch-passwort-2' };
+const ADMIN = { email: 'lena@example.org', name: 'Lena Becker', passwort: 'handbuch-passwort-1' };
+const MITGLIED = { email: 'jonas@example.org', name: 'Jonas Becker', passwort: 'handbuch-passwort-2' };
 
 /* ---------- Daten über die Schnittstelle vorbereiten ---------- */
 
@@ -354,7 +354,7 @@ async function vorbereiten() {
 
   const alle = await api('GET', '/api/mappen');
   const mappe = (feld, wert) => alle.find((m) => m.werte[feld] === wert);
-  const strom = mappe('bezeichnung', 'Stromvertrag Haus');
+  const strom = mappe('bezeichnung', 'Stromvertrag Wohnung');
   await api('PUT', `/api/mappen/${strom.id}`, { werte: { ...strom.werte, verantwortlich: admin.id } });
   // Bemerkung mit Erwähnung (#56), Notizen (#55), eine Aufgabe (#54); dabei füllt sich das Protokoll (#57)
   const mitgliedId = einladung.benutzer.id;
@@ -365,7 +365,7 @@ async function vorbereiten() {
       bemerkung: `**Preisanpassung zum 1. April.** Bitte bis Ende März prüfen:\n\n- neuer Arbeitspreis\n- Grundgebühr\n\n@[${MITGLIED.name}](benutzer:${mitgliedId}), magst du die Angebote vergleichen?`,
     },
   });
-  // Erwähnung einer Mappe (#889): der Vertragspartner – dort steht dann „Erwähnt in einer Notiz bei Stromvertrag Haus“.
+  // Erwähnung einer Mappe (#889): der Vertragspartner – dort steht dann „Erwähnt in einer Notiz bei Stromvertrag Wohnung“.
   const stadtwerkeErw = mappe('name', 'Stadtwerke Musterstadt');
   await api('POST', `/api/mappen/${strom.id}/notizen`, {
     text: `Kundenservice von @[Stadtwerke Musterstadt](mappe:${stadtwerkeErw.id}) angerufen: Sonderkündigung wegen Preisanpassung ist **bis 31. März** möglich.`,
@@ -385,7 +385,7 @@ async function vorbereiten() {
   await api(
     'POST',
     `/api/mappen/${strom.id}/dokumente?register=dokumente&name=${encodeURIComponent('Stromvertrag 2022.pdf')}&typ=application/pdf`,
-    beispielPdf('Stromvertrag Haus - Vertragsunterlagen'),
+    beispielPdf('Stromvertrag Wohnung - Vertragsunterlagen'),
     true,
   );
   await api(
@@ -556,7 +556,7 @@ function briefPdf(zeilen) {
 }
 
 /**
- * Der Beispielbrief für „Neue Post“ (#1916): Preisanpassung der Stadtwerke Musterstadt zum Stromvertrag Haus – mit
+ * Der Beispielbrief für „Neue Post“ (#1916): Preisanpassung der Stadtwerke Musterstadt zum Stromvertrag Wohnung – mit
  * Absender, Kundennummer 100234 und Vertragsnummer SV-4711 aus den Beispieldaten, Datum und neuem Abschlag. Daran
  * erkennt Ablago den Brief und schlägt die passende Mappe vor. Adressen nur unter example.org. Auf Englisch steht
  * derselbe Brief in englischen Worten (Absender und Nummern bleiben die der Beispieldaten).
@@ -566,7 +566,7 @@ const BRIEF = {
     betreff: 'Preisanpassung Strom 2027',
     datei: 'Preisanpassung 2027.pdf',
     absenderzeile: 'Stadtwerke Musterstadt · Am Werk 1 · 12345 Musterstadt',
-    an: ['Familie Beispiel', 'Musterweg 5', '12345 Musterstadt'],
+    an: ['Familie Becker', 'Musterweg 5', '12345 Musterstadt'],
     kopf: [
       'Stadtwerke Musterstadt',
       'Am Werk 1, 12345 Musterstadt',
@@ -711,7 +711,7 @@ async function einrichtenImBrowser(browser, bild) {
   await bild(s, 'einrichtung-wahl');
   await s.getByRole('button', { name: w(/^Neu einrichten/) }).click();
   // Erst sammeln, dann Zusammenfassung, dann einrichten (#804): bis „Jetzt einrichten“ legt Ablago nichts an.
-  await s.getByLabel(w(/Name deiner Ablage/)).fill('Familie Beispiel');
+  await s.getByLabel(w(/Name deiner Ablage/)).fill('Familie Becker');
   await bild(s, 'einrichtung-mandant');
   await s.getByRole('button', { name: w('Weiter') }).click();
   // „Dein Konto“ (#821): nur das eigene Konto – Mitglieder legt das Skript danach an (vorbereiten).
@@ -752,7 +752,7 @@ async function einrichtenImBrowser(browser, bild) {
   // „Wen fragen?“ und unter Werkbank → Verschlüsselung (ohne E-Mail-Versand: „wird verschickt, sobald …“).
   const nk = s.locator('#notfallkontakte');
   await nk.getByRole('button', { name: w('+ Notfallkontakt') }).click();
-  await nk.getByLabel(w('Name'), { exact: true }).fill('Markus Beispiel');
+  await nk.getByLabel(w('Name'), { exact: true }).fill('Markus Winkler');
   await nk.getByLabel(w('E-Mail'), { exact: true }).fill('markus@example.org');
   await nk.getByLabel(w('Telefon')).fill('0151 0000000');
   await nk.getByLabel(w('Notiz')).fill('mein Bruder, hat beim Einrichten geholfen');
@@ -1066,7 +1066,7 @@ async function main() {
 
   // Ablage: drei Spalten mit geöffneter Mappe
   await geheZu(s, `/ablage/${vertrag.id}/${d.strom.id}`);
-  await s.getByRole('heading', { name: 'Stromvertrag Haus' }).waitFor();
+  await s.getByRole('heading', { name: 'Stromvertrag Wohnung' }).waitFor();
   await bild(s, 'ablage');
   // README (#290): hell und dunkel – feste Namen, die README holt sie vom Handbuch.
   for (const [schema, name] of [
@@ -1091,7 +1091,7 @@ async function main() {
     );
     const sr = await kr.newPage();
     await geheZu(sr, `/ablage/${vertrag.id}/${d.strom.id}`);
-    await sr.getByRole('heading', { name: 'Stromvertrag Haus' }).waitFor();
+    await sr.getByRole('heading', { name: 'Stromvertrag Wohnung' }).waitFor();
     await bild(sr, name);
     // Lage der drei Spalten im Bild (dms-website #19): „Ein Blick hinein“ auf ablago.app legt beim Antippen von
     // „links“, „Mitte“ oder „rechts“ einen Rahmen um den passenden Teil. Die Lage entsteht mit dem Bild, damit der
@@ -1201,7 +1201,7 @@ async function main() {
   await api(
     'POST',
     `/api/mappen/${d.strom.id}/dokumente?register=dokumente&name=${encodeURIComponent('Kontoauszug.pdf')}&typ=application/pdf`,
-    beispielPdf('Lena Beispiel - IBAN DE89 3704 0044 0532 0130 00 - Telefon 0351 1234567'),
+    beispielPdf('Lena Becker - IBAN DE89 3704 0044 0532 0130 00 - Telefon 0351 1234567'),
     true,
   );
   await geheZu(s, `/ablage/${vertrag.id}/${d.strom.id}`);
@@ -1392,9 +1392,9 @@ async function main() {
   await s.locator('.ue-wohin').waitFor();
   await s.locator('.ue-dokument figure[data-seite] img').first().waitFor();
   // Vorschlag der Erkennung (#1916): Im Brief stehen Kundennummer und Vertragsnummer – unter „Vorhandene Mappe“ schlägt
-  // Ablago den Stromvertrag Haus vor. Ein Klick auf den Vorschlag bestätigt ihn; unten steht „Zu „Stromvertrag Haus“ legen“.
+  // Ablago den Stromvertrag Wohnung vor. Ein Klick auf den Vorschlag bestätigt ihn; unten steht „Zu „Stromvertrag Wohnung“ legen“.
   await s.getByRole('radio', { name: w('Vorhandene Mappe') }).click();
-  const vorschlagChip = s.locator('.ue-chips').getByRole('button', { name: /^Stromvertrag Haus/ });
+  const vorschlagChip = s.locator('.ue-chips').getByRole('button', { name: /^Stromvertrag Wohnung/ });
   await vorschlagChip.waitFor();
   await vorschlagChip.click();
   await s.locator('.ue-kurz').waitFor();
@@ -1424,12 +1424,12 @@ async function main() {
   await s.waitForURL(/\/uebernehmen$/);
   await s.locator('.ue-dokument figure[data-seite] img').first().waitFor();
   await s.getByRole('radio', { name: w('Vorhandene Mappe') }).click();
-  const stromChip = s.locator('.ue-chips').getByRole('button', { name: /^Stromvertrag Haus/ });
+  const stromChip = s.locator('.ue-chips').getByRole('button', { name: /^Stromvertrag Wohnung/ });
   await s.locator('.ue-chips, .ue-wahl > p.leise').first().waitFor();
   if (await stromChip.count()) await stromChip.click();
   else {
     await s.getByRole('combobox', { name: w('Mappe suchen …') }).fill('Stromvertrag');
-    await s.getByRole('option', { name: 'Stromvertrag Haus' }).click();
+    await s.getByRole('option', { name: 'Stromvertrag Wohnung' }).click();
   }
   await s.locator('.ue-kurz').waitFor();
   await bild(s, 'post-vorhanden');
@@ -1629,7 +1629,7 @@ async function main() {
     [breitSchluessel],
   );
   await geheZu(s, `/ablage/${vertrag.id}/${d.strom.id}`);
-  await s.locator('.spl-lasche-rechts').getByText('Stromvertrag Haus').waitFor();
+  await s.locator('.spl-lasche-rechts').getByText('Stromvertrag Wohnung').waitFor();
   await bild(s, 'spalten-eingeklappt');
   await s.evaluate(([key]) => localStorage.removeItem(key), [breitSchluessel]);
 
@@ -1637,7 +1637,7 @@ async function main() {
   await api('PUT', `/api/mappen/${d.strom.id}/favorit`);
   await api('PUT', `/api/mappen/${d.stadtwerke.id}/favorit`);
   await geheZu(s, `/ablage/favoriten/${d.strom.id}`);
-  await s.getByRole('heading', { name: 'Stromvertrag Haus' }).waitFor();
+  await s.getByRole('heading', { name: 'Stromvertrag Wohnung' }).waitFor();
   await bild(s, 'favoriten');
   // Favorit = Abo (#422): Jonas ändert einen Favoriten von Lena – Punkt in der Liste, „Geändert“ unter Zu erledigen.
   {
@@ -2277,7 +2277,7 @@ async function main() {
     // Ausprobieren (#1176): derselbe Dialog wie an der Mappe als Probe, danach die Vorschau so, wie die Empfänger es sähen.
     const bearbeitung = s.getByRole('region', { name: w('Bearbeitung') });
     await bearbeitung.getByRole('combobox', { name: w('Mappe'), exact: true }).fill('Stromvertrag');
-    await s.getByRole('option', { name: /Stromvertrag Haus/ }).click();
+    await s.getByRole('option', { name: /Stromvertrag Wohnung/ }).click();
     await bearbeitung.getByRole('button', { name: w('Ausprobieren'), exact: true }).click();
     const probe = bearbeitung.getByRole('region', { name: v.name });
     await probe.getByLabel(w('Text')).fill(SPRACHE === 'en' ? 'Compare new tariffs' : 'Neue Tarife vergleichen');
@@ -2293,7 +2293,7 @@ async function main() {
   await api('PUT', '/api/werkbank/merkmale', { beruflich: true });
   // Datenschutz (#396): Vertragspartner „betrifft eine Person“, Auskunft für die Stadtwerke gesammelt – Prüfliste.
   await api('PUT', '/api/werkbank/datenschutz', {
-    verantwortlicher: 'Familie Beispiel\nMusterweg 1, 01234 Musterstadt',
+    verantwortlicher: 'Familie Becker\nMusterweg 1, 01234 Musterstadt',
     empfaenger: '',
     typen: { [d.typ('Vertragspartner').id]: { person: true, zweck: 'Verträge und Rechnungen des Haushalts' } },
   });

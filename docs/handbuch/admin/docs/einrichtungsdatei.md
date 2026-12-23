@@ -40,10 +40,10 @@ datenbank:
   benutzer: dms
   passwort: ${ABLAGO_DB_PASSWORT}
 # Name der Ablage – Schriftzug in Kopfzeile und Browser-Tab.
-ablage: Familie Beispiel
+ablage: Familie Becker
 # Dein Konto: richtet Ablago ein, darf es verwalten und arbeitet auch in der Ablage.
 konto:
-  name: Lena Beispiel
+  name: Lena Becker
   email: lena@example.org
   passwort: ${ABLAGO_KONTO_PASSWORT}
 # Wofür Ablago genutzt wird: privat, beruflich oder beides.

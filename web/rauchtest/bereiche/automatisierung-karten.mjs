@@ -74,7 +74,7 @@ rauchtest('Automatisierung als Karten: Katalog, Sätze, verschieben, in Sonst, d
   await bereich('Und').getByRole('button', { name: 'wem?' }).waitFor();
   assert.ok(await speichern.isDisabled(), 'gesperrt, solange etwas fehlt');
   await bereich('Und').getByRole('button', { name: 'wem?' }).click();
-  await bearbeitung.getByRole('option', { name: 'Lena Beispiel' }).click();
+  await bearbeitung.getByRole('option', { name: 'Lena Becker' }).click();
   await bereich('Und').getByRole('button', { name: 'wem?' }).waitFor({ state: 'detached' });
   // Reihenfolge und Zweig über „…“, ohne Maus zu ziehen.
   assert.deepEqual(await aufgaben(bereich('Dann')), ['„Akku laden“', '„Koffer beschriften“']);

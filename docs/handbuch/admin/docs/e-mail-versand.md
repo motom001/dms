@@ -18,7 +18,7 @@ Den Rest schlägt der Assistent aus der Adresse vor und kennzeichnet ihn mit **v
 | --- | --- |
 | Server, Port, Verbindungsart | aus der Liste bekannter Anbieter oder gefunden (siehe unten) |
 | Benutzer | die Adresse selbst (laut Einstellungsdatei mancher Anbieter nur der Teil vor dem @) |
-| Absender | `Ablago – {Name der Ablage} <adresse>`, z. B. `Ablago – Familie Beispiel <lena@example.org>` |
+| Absender | `Ablago – {Name der Ablage} <adresse>`, z. B. `Ablago – Familie Becker <lena@example.org>` |
 | Testmail an | dieselbe Adresse |
 
 Übernommen wird nur, was sichtbar dasteht. Änderst du ein Feld selbst, ist es kein Vorschlag mehr und bleibt, wie du es eingetragen hast. Im Assistenten setzt du zuerst das Häkchen **E-Mail-Versand jetzt einrichten**; ohne Häkchen bleibt der Versand aus. **Weiter** übernimmt die Angaben in die Zusammenfassung, eigene Speichern-Knöpfe gibt es dort nicht. Gespeichert wird erst mit **Jetzt einrichten**. Das Passwort behält der Assistent bis dahin nur, solange die Seite offen ist; nach dem Neuladen fragt er es erneut ab. In der Werkbank speicherst du wie überall über die Leiste unten.

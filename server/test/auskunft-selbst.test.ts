@@ -17,7 +17,7 @@ async function aufbau() {
   const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
   const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
   d.verbindeKonten(konten.papierkorbHaken());
-  const { benutzer } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'ein-langes-passwort' });
+  const { benutzer } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena Becker', passwort: 'ein-langes-passwort' });
   await d.postSystemmappen.gleicheBenutzerAb(await konten.listeBenutzer());
   return { d, benutzer };
 }

@@ -920,7 +920,7 @@ describe('Geburtsdatum und eigene Nummern des Absenders (#2338)', () => {
       assert.equal(datum(`Praxis Beispiel\n${z}\nBericht`), null, z);
   });
   it('das Datum daneben zählt weiter', () => {
-    assert.equal(datum('Lena Beispiel geb. Muster\nRechnung vom 05.01.2026'), '2026-01-05');
+    assert.equal(datum('Lena Becker geb. Muster\nRechnung vom 05.01.2026'), '2026-01-05');
     assert.equal(datum('Patientin geboren 14.03.1987, Rechnung vom 05.01.2026'), '2026-01-05');
     assert.equal(datum('Musterstadt, 05.01.2026\nJonas, geboren am 02.01.2026'), '2026-01-05');
   });

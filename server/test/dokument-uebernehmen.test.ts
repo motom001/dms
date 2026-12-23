@@ -31,7 +31,7 @@ const FELDREG = { key: 'allgemein', name: 'Allgemein', art: 'felder' };
 /** Brief der Stadtwerke an Lena: Vertragsnummer, Kundennummer, Rechnungsnummer. */
 const RECHNUNG = [
   'Stadtwerke Musterstadt GmbH · Hauptstraße 1 · 01067 Musterstadt',
-  'Frau Lena Beispiel, Am Hang 3, 01099 Musterstadt',
+  'Frau Lena Becker, Am Hang 3, 01099 Musterstadt',
   'Kundennummer: 100 4711',
   'Ihr Vertrag WV-1043 (Strom)',
   'Rechnung Nr. R-2026-0815 vom 03.11.2026',

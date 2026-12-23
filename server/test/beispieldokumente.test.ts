@@ -23,7 +23,7 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(32, 2)]);
 
 const MANIFEST =
-  'schema: 1\nid: demo\nname: Demo-Ablage\nversion: 1.0.0\nbeschreibung: Beispiele mit Dokumenten.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.223.0"\nabhaengigkeiten: {}\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n  sichten: inhalt/sichten.yaml\n  beispiele: inhalt/beispiele.yaml\n';
+  'schema: 1\nid: demo\nname: Demo-Ablage\nversion: 1.0.0\nbeschreibung: Beispiele mit Dokumenten.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.223.0"\nabhaengigkeiten: {}\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n  sichten: inhalt/sichten.yaml\n  beispiele: inhalt/beispiele.yaml\n';
 const TYPEN = [
   '- schluessel: firma',
   '  name: Firma',

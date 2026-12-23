@@ -23,10 +23,10 @@ Ablago derives all other colours from these two. If a colour is hard to read on 
 
 ## Logo and lettering {#logo-und-schriftzug}
 
-Every design has its own **logo** (default: the Ablago symbol) and a **lettering**. The [setup wizard](installation.md#haushalt) sets the lettering of the default design to the household's name, e.g. "The Example Family". Designs without their own lettering show "Ablago". Logo and lettering appear
+Every design has its own **logo** (default: the Ablago symbol) and a **lettering**. The [setup wizard](installation.md#haushalt) sets the lettering of the default design to the household's name, e.g. "The Becker Family". Designs without their own lettering show "Ablago". Logo and lettering appear
 
 - at the top left in the header,
-- in the title and icon of the browser tab (e.g. "The Example Family – Filing"),
+- in the title and icon of the browser tab (e.g. "The Becker Family – Filing"),
 - for the **default design** also on the sign-in page.
 
 They don't appear in e-mails.

@@ -43,7 +43,7 @@ rauchtest(
         .click();
       await s
         .getByRole('region', { name: 'Mappen' })
-        .getByRole('link', { name: /Stromvertrag Haus/ })
+        .getByRole('link', { name: /Stromvertrag Wohnung/ })
         .first()
         .click();
       await s.getByRole('region', { name: 'Mappe' }).getByRole('button', { name: 'Mappe speichern' }).waitFor();
@@ -407,7 +407,7 @@ rauchtest('Ansichten: Baum ohne Neuladen nach Verwaltungsmodus und Änderungen (
       const liste = s.getByRole('region', { name: 'Mappen' });
       await liste.getByRole('heading', { name: /^Alle Mappen: Vertrag/, level: 1 }).waitFor();
       await liste
-        .getByRole('link', { name: /Stromvertrag Haus/ })
+        .getByRole('link', { name: /Stromvertrag Wohnung/ })
         .first()
         .waitFor();
       assert.equal(await s.getByText('Rauchtest Verträge gesperrt').count(), 0, 'kein Name der gesperrten Ansicht');

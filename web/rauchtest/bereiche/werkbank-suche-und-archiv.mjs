@@ -395,8 +395,8 @@ rauchtest('Werkbank: Texterkennung – Zeitgrenze je Auftrag einstellen (#1550)'
 /** Eine kleine E-Mail (nur Persona-Adressen), wie sie ein Postfach oder Hochladen ablegt. */
 const BEISPIEL_EML = Buffer.from(
   [
-    'From: Lena Beispiel <lena@example.org>',
-    'To: Jonas Beispiel <jonas@example.org>',
+    'From: Lena Becker <lena@example.org>',
+    'To: Jonas Becker <jonas@example.org>',
     'Subject: Termin Heizungswartung',
     'Date: Mon, 15 Nov 2027 09:30:00 +0100',
     'MIME-Version: 1.0',
@@ -435,7 +435,7 @@ rauchtest(
     const liste = s.locator('.dokzeile').filter({ hasText: 'Termin Heizungswartung.eml' });
     await liste.locator('.vorschaubild.ohne', { hasText: 'EML' }).waitFor();
     // Archivfassung fertig: Ohne die Mappe neu zu laden, kommt das Bild aus ihrer ersten Seite – gekennzeichnet.
-    await archivfassungAblegen(mail.sha256, beispielPdf('Von: Lena Beispiel\nBetreff: Termin Heizungswartung'));
+    await archivfassungAblegen(mail.sha256, beispielPdf('Von: Lena Becker\nBetreff: Termin Heizungswartung'));
     const bild = liste.locator('img.vorschaubild');
     await bild.waitFor({ timeout: 45_000 });
     assert.equal(await bild.getAttribute('title'), 'Vorschau aus der umgewandelten Fassung eines Pakets');

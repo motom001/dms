@@ -121,7 +121,7 @@ const typen = await holen('/api/typen');
 const zaehler = await holen('/api/sichten');
 const postTyp = typen.find((t) => t.system === 'post');
 const eineMappe =
-  mappen.find((m) => m.titel === 'Stromvertrag Haus') ?? mappen.find((m) => typen.find((t) => t.id === m.typId && !t.system));
+  mappen.find((m) => m.titel === 'Stromvertrag Wohnung') ?? mappen.find((m) => typen.find((t) => t.id === m.typId && !t.system));
 const einePost = mappen.find((m) => m.typId === postTyp?.id);
 const rechnung = typen.find((t) => t.name === 'Rechnung');
 const HANDY = [

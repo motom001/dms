@@ -313,7 +313,7 @@ describe('Erkennung und „Dokument übernehmen“ (#1035, #939)', () => {
 
   it('findet Zeitraum neben der Bezeichnung und Prozent im Text', () => {
     const text =
-      'Stromvertrag für Lena Beispiel\nMindestlaufzeit: 24 Monate\nDie Kündigungsfrist beträgt\n3 Monate zum Monatsende.\nEnthält 19 % MwSt.';
+      'Stromvertrag für Lena Becker\nMindestlaufzeit: 24 Monate\nDie Kündigungsfrist beträgt\n3 Monate zum Monatsende.\nEnthält 19 % MwSt.';
     const v = vorschlaegeAus(typ, text);
     assert.deepEqual(v.kuendigungsfrist?.wert, { anzahl: 3, einheit: 'monate' });
     assert.equal(v.kuendigungsfrist?.sicherheit, 'mittel');
@@ -395,7 +395,7 @@ describe('Paketformat (#1035)', () => {
     name: 'Verträge (Test)',
     version: '1.0.0',
     beschreibung: 'Verträge mit Kündigungsfrist und Steuersatz.',
-    autor: { name: 'Lena Beispiel', github: 'lena' },
+    autor: { name: 'Lena Becker', github: 'lena' },
     lizenz: 'MIT',
     dms: dmsBereich,
     aenderungen: '',

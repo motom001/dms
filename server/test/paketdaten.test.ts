@@ -64,7 +64,7 @@ const quellen = (mehr: Partial<EinrichtungQuellen> = {}): EinrichtungQuellen => 
       id: 'o1',
       angaben: { name: 'Tischlerei Brandt', ort: 'Musterstadt' },
       verantwortlicher: null,
-      datenschutzbeauftragter: 'Petra Beispiel',
+      datenschutzbeauftragter: 'Petra Krüger',
     },
   ],
   postfaecher: async () => [
@@ -131,7 +131,7 @@ describe('Einrichtung je Bereich (#1053)', () => {
     assert.equal(wert(s.eintraege, 'allgemein.version'), '0.285.0');
     assert.equal(wert(s.eintraege, 'allgemein.beruflich'), true);
     assert.equal(wert(s.eintraege, 'allgemein.organisation:o1/name'), 'Tischlerei Brandt');
-    assert.equal(wert(s.eintraege, 'allgemein.datenschutzbeauftragter:o1'), 'Petra Beispiel');
+    assert.equal(wert(s.eintraege, 'allgemein.datenschutzbeauftragter:o1'), 'Petra Krüger');
   });
 
   it('Belegeingang: Postfach nur mit Rechner und „Anmeldung eingerichtet“, Pakete für Texterkennung', async () => {

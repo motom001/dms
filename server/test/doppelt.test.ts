@@ -50,7 +50,7 @@ async function aufbau() {
       ],
     },
   } as never);
-  const strom = await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { nr: 'Stromvertrag Haus' } }, admin.id);
+  const strom = await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { nr: 'Stromvertrag Wohnung' } }, admin.id);
   await d.dokumente.ladeHoch(strom.id, { register: 'dokumente', name: 'Scan_2026-10-12.pdf' }, SCAN, admin.id);
   const arzt = await d.mappen.legeMappeAn({ typId: gesundheit.id, werte: { nr: 'Arztbrief' } }, admin.id);
   await d.dokumente.ladeHoch(arzt.id, { register: 'dokumente', name: 'Befund.pdf' }, BEFUND, admin.id);
@@ -76,7 +76,7 @@ describe('Doppelte Dateien (#333)', () => {
     assert.deepEqual(Object.keys(f), [sha(SCAN)], 'Befund liegt nur in einer Mappe, die Anna nicht lesen darf: kein Hinweis');
     const [x] = f[sha(SCAN)];
     assert.equal(x.mappeId, strom.id);
-    assert.equal(x.titel, 'Stromvertrag Haus');
+    assert.equal(x.titel, 'Stromvertrag Wohnung');
     assert.equal(x.typ, 'Vertrag');
     assert.equal(x.register, 'Dokumente');
     assert.equal(x.name, 'Scan_2026-10-12.pdf');
@@ -107,7 +107,7 @@ describe('Doppelte Dateien (#333)', () => {
       ).body.gleicherInhalt;
     assert.deepEqual(
       (await hoch(SCAN, 'a.pdf')).map((g) => g.titel),
-      ['Stromvertrag Haus'],
+      ['Stromvertrag Wohnung'],
     );
     assert.deepEqual(await hoch(BEFUND, 'b.pdf'), [], 'kein Titel aus der Gesundheitsmappe');
   });

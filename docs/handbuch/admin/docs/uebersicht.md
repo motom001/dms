@@ -24,7 +24,7 @@ Neben den Bereichen steht, wie viel dort eingerichtet ist – etwa die Zahl der 
 
 ## Einstellungen suchen { #einstellungen-suchen }
 
-Das Suchfeld oben in der Leiste (**Einstellung suchen …**) findet nicht nur Bereiche, sondern auch **Abschnitte und Einstellungen** darin – in Benutzern, Paketen und Mappentypen ebenso wie bei Sicherung, E-Mail-Versand, Region, WebDAV-Laufwerk und Papierkorb. Jeder Treffer zeigt seinen **Pfad**, etwa *Benutzer › Jonas Beispiel › Vertretung › Abwesenheit*, darunter bei Einstellungen die **Art** (Schalter, Zahl, Auswahl …) und den **aktuellen Wert** („an, 22.12.2026 bis 06.01.2027“). Ein Abschnitt nennt die Einstellungen, die er enthält. Ein Klick springt dorthin und öffnet den Abschnitt.
+Das Suchfeld oben in der Leiste (**Einstellung suchen …**) findet nicht nur Bereiche, sondern auch **Abschnitte und Einstellungen** darin – in Benutzern, Paketen und Mappentypen ebenso wie bei Sicherung, E-Mail-Versand, Region, WebDAV-Laufwerk und Papierkorb. Jeder Treffer zeigt seinen **Pfad**, etwa *Benutzer › Jonas Becker › Vertretung › Abwesenheit*, darunter bei Einstellungen die **Art** (Schalter, Zahl, Auswahl …) und den **aktuellen Wert** („an, 22.12.2026 bis 06.01.2027“). Ein Abschnitt nennt die Einstellungen, die er enthält. Ein Klick springt dorthin und öffnet den Abschnitt.
 
 - **Mehrere Wörter** müssen alle vorkommen – im Pfad, im Namen oder im Wert: *abwesend jonas* findet die Abwesenheit von Jonas.
 - Der **Wortanfang** reicht, ab vier Buchstaben auch ein Teil eines Worts (*korb* findet den Papierkorb); andere Wortformen zählen mit (*abwesend* findet *Abwesenheit*). Groß und klein und Umlaute sind egal.

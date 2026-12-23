@@ -24,8 +24,8 @@ const DOKU = ['docs/handbuch/admin/docs/einrichtungsdatei', 'docs/handbuch/entwi
 /** Die Beispieldatei aus den Handbüchern – nur Persona-Namen und Beispiel-Domains. */
 const BEISPIEL: Einrichtungsplan = {
   datenbank: { host: 'db', port: 5432, datenbank: 'dms', benutzer: 'dms', passwort: '${ABLAGO_DB_PASSWORT}' },
-  ablage: 'Familie Beispiel',
-  konto: { name: 'Lena Beispiel', email: 'lena@example.org', passwort: '${ABLAGO_KONTO_PASSWORT}' },
+  ablage: 'Familie Becker',
+  konto: { name: 'Lena Becker', email: 'lena@example.org', passwort: '${ABLAGO_KONTO_PASSWORT}' },
   nutzung: 'privat',
   werkbank: 'einsteiger',
   darf: { pakete: 'lokal', selbst: 'vorschlag' },
@@ -256,7 +256,7 @@ describe('Konfigurationsdatei: Nutzung und eigene Organisation (#1045)', () => {
 
 describe('Konfigurationsdatei (#806): keine Geheimnisse', () => {
   it('ein Passwort im Klartext wird abgelehnt – mit Zeile und Feld', () => {
-    const f = fehlerVon('ablago-einrichtung: 1\nablage: Familie Beispiel\nkonto:\n  email: lena@example.org\n  passwort: geheim123\n');
+    const f = fehlerVon('ablago-einrichtung: 1\nablage: Familie Becker\nkonto:\n  email: lena@example.org\n  passwort: geheim123\n');
     assert.equal(f.length, 1);
     assert.deepEqual([f[0].zeile, f[0].feld], [5, 'konto.passwort']);
     assert.match(f[0].text, /Passwörter gehören nicht in die Datei/);
@@ -348,7 +348,7 @@ describe('Konfigurationsdatei (#806): Prüfung gegen das Schema', () => {
 
   it('#821: Dateien aus 0.191/0.192 – „administrator“ gilt als „Dein Konto“, „erster-benutzer“ fällt mit Hinweis weg', () => {
     const alt =
-      'ablago-einrichtung: 1\nablage: Familie Beispiel\nadministrator:\n  name: Lena\n  email: lena@example.org\n  passwort: ${ABLAGO_ADMIN_PASSWORT}\nerster-benutzer:\n  name: Jonas\n  email: jonas@example.org\n';
+      'ablago-einrichtung: 1\nablage: Familie Becker\nadministrator:\n  name: Lena\n  email: lena@example.org\n  passwort: ${ABLAGO_ADMIN_PASSWORT}\nerster-benutzer:\n  name: Jonas\n  email: jonas@example.org\n';
     const r = liesEinrichtungsdatei(alt);
     assert.deepEqual(r.fehler, []);
     assert.deepEqual(r.plan?.konto, { name: 'Lena', email: 'lena@example.org', passwort: '${ABLAGO_ADMIN_PASSWORT}' });
@@ -443,7 +443,7 @@ describe('Erst sammeln, dann einrichten (#804)', () => {
     await assert.rejects(e.pruefeZugang(undefined, false), /Einrichtungscode eingeben/);
     await assert.rejects(e.pruefeZugang('AAAA-AAAA-AAAA', false), /stimmt nicht/);
     await e.pruefeZugang(c, false);
-    await e.einrichten({ mandant: 'Familie Beispiel', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' }, c, {
+    await e.einrichten({ mandant: 'Familie Becker', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' }, c, {
       ip: '1',
       geraet: '',
     });
@@ -456,7 +456,7 @@ describe('Erst sammeln, dann einrichten (#804)', () => {
   it('„Einrichtung abschließen“ erst mit heruntergeladenem Notfallblatt', async () => {
     let geladen = false;
     const { e, c } = await neueEinrichtung({ notfallblatt: () => geladen });
-    await e.einrichten({ mandant: 'Familie Beispiel', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' }, c, {
+    await e.einrichten({ mandant: 'Familie Becker', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' }, c, {
       ip: '1',
       geraet: '',
     });
@@ -510,7 +510,7 @@ describe('Schnittstellen des Assistenten über HTTP (#804, #806)', { skip: echte
       assert.deepEqual(gelesen.plan, BEISPIEL);
       assert.equal(await konten.einrichtungNoetig(), true, 'bis „Jetzt einrichten“ ist nichts angelegt');
       const e = await post('/api/konto/einrichten', {
-        mandant: 'Familie Beispiel',
+        mandant: 'Familie Becker',
         name: 'Admin',
         email: 'admin@example.org',
         passwort: 'ein-langes-passwort',
@@ -571,7 +571,7 @@ describe('Schnittstellen des Assistenten über HTTP (#804, #806)', { skip: echte
     try {
       const post = (url: string, payload: unknown, remoteAddress: string, kopf: Record<string, string> = {}) =>
         app.inject({ method: 'POST', url, remoteAddress, headers: { 'x-dms': '1', ...kopf }, payload });
-      const konto = { mandant: 'Familie Beispiel', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' };
+      const konto = { mandant: 'Familie Becker', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' };
       // Öffentliche Adresse, auch über einen Proxy im Heimnetz (X-Forwarded-For): 403 mit Hinweis, nichts angelegt.
       for (const [ip, kopf] of [
         ['203.0.113.7', {}],

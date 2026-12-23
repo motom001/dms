@@ -24,7 +24,7 @@ const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 // Ein Schlüssel mit allen verwechselbaren Zeichen (43 Zeichen wie echte, ohne „dms“ darin).
 const SCHLUESSEL = 'O0o1lI-_AbCdEfGhJkMnPqRsTuVwXyZ23456789aBcD';
 const daten = (x: Partial<Notfalldaten> = {}): Notfalldaten => ({
-  name: 'Familie Beispiel',
+  name: 'Familie Becker',
   haushaltId: '3f6c2a9e-8b1d-4c7e-9a52-1d0e6b7f4c21',
   adresse: 'https://ablage.example.org',
   version: '0.184.0',
@@ -87,7 +87,7 @@ describe('Notfallblatt (#814): Gestaltung und Umfang', () => {
       ziele: Array.from({ length: 7 }, (_, i) => `hooks-${i}.example.org`),
     };
     // Mit vielen Aufrufen und Zielen darf das Blatt die Kontakte auf Seite 2 legen (#812) – es wirft nie „zu lang“ (#671).
-    for (const d of [aussen, { ...lang, ziele: aussen.ziele }, daten({ ...aussen, name: 'Familie Beispiel' })])
+    for (const d of [aussen, { ...lang, ziele: aussen.ziele }, daten({ ...aussen, name: 'Familie Becker' })])
       assert.ok((await ladePdf(await notfallblatt(d))).getPageCount() <= 2);
     const knapp = notfallblattPlan(daten({ aufrufe: aussen.aufrufe.slice(0, 1), ziele: ['hooks.example.org'] })).ablage.zeilen.find(
       (z) => z.kurz,
@@ -109,7 +109,7 @@ describe('Notfallblatt (#814): Gestaltung und Umfang', () => {
 
   it('ohne Notfallkontakte und mit vielen Zeilen (#2110): Zeilen zum Eintragen auf Seite 2 statt Abbruch', async () => {
     const voll = daten({
-      name: 'Familie Beispiel mit einem recht langen Namen der Ablage',
+      name: 'Familie Becker mit einem recht langen Namen der Ablage',
       adresse: 'http://nas-im-keller.home.arpa:8080',
       notfallcode: 'WXYZ2345ABCDEFGHJKLMNPQRSTUV',
       aussenziele: [
@@ -137,7 +137,7 @@ describe('Notfallblatt (#814): Gestaltung und Umfang', () => {
     for (const f of ['0x1f / 255, 0x4e / 255, 0x79', '0xe8 / 255, 0xa3 / 255, 0x3d', '0x14 / 255, 0x1a / 255, 0x22'])
       assert.ok(quelle.includes(f), f);
     const p = notfallblattPlan(daten());
-    assert.equal(p.kopf.name, 'Familie Beispiel');
+    assert.equal(p.kopf.name, 'Familie Becker');
     assert.match(p.kopf.unter, /4\. November 2026.*Ablago 0\.184\.0/);
     assert.deepEqual(
       [p.schluessel.titel, p.ablage.titel, p.fragen.titel, p.hilfe.titel],
@@ -241,7 +241,7 @@ describe('Notfallblatt (#814): Links und Inhalt', () => {
         'Wen fragen?',
         'Etwas ist passiert?',
         'https://help.ablago.app/notfall',
-        'Familie Beispiel',
+        'Familie Becker',
       ])
         assert.ok(text.includes(s), s);
       const mitCode = textAus(await notfallblatt(daten({ ...d, notfallcode: 'WXYZ2345ABCDEFGHJKLMNPQRSTUV' })));

@@ -67,7 +67,7 @@ With **Show** under *What does this user see?* (area *Roles and rights*) you see
 
 If a user reports an error, you can sign in as this user with **Sign in as …** and see Ablago exactly as they do – with their permissions. A yellow warning with **Back to your own account** is at the top all the time – on every page, also on the phone. That is the only way back; the menu under the name has no entry for it, so that you don't end the impersonation by mistake. During this time the menu entry for the account is called **Account of …** and shows the user's account, not yours.
 
-![Signed in as Jonas: yellow warning at the top, in the menu "Account of Jonas Beispiel"](bilder/vertretung.png)
+![Signed in as Jonas: yellow warning at the top, in the menu "Account of Jonas Becker"](bilder/vertretung.png)
 
 At their next sign-in, the user sees who worked in their name and when. Everything you do during this time happens under their account. You don't change their access while doing so: password, email address, passkeys, two-factor sign-in, API keys, where they are signed in, passwords for documents and the export with passwords are blocked – Ablago answers with a notice.
 

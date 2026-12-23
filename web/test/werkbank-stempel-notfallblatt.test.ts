@@ -108,7 +108,7 @@ describe('Werkbank → Stempel in der Dreiteilung (#990)', () => {
   });
 });
 
-const NB = { am: '2026-11-01T10:00:00Z', von: 'Lena Beispiel', fingerabdruck: 'AAAA-BBBB', aktuell: true, grund: null };
+const NB = { am: '2026-11-01T10:00:00Z', von: 'Lena Becker', fingerabdruck: 'AAAA-BBBB', aktuell: true, grund: null };
 const zustand = (nb: Record<string, unknown>) => ({
   letzte: { name: 's1', ende: '2026-11-09T02:00:00Z', art: 'automatisch' },
   fehler: null,
@@ -214,7 +214,7 @@ describe('Notfallblatt nur unter Verschlüsselung (#993, Thomas 10.11.2026)', ()
     const da = renderToStaticMarkup(h(Notfallblatt, { stand: NB, schluessel: true, geladen() {} }));
     assert.ok(da.includes('id="notfallblatt"'));
     assert.ok(da.includes('href="/api/werkbank/notfallblatt"'));
-    assert.ok(da.includes('Lena Beispiel'));
+    assert.ok(da.includes('Lena Becker'));
     const benutzt = renderToStaticMarkup(
       h(Notfallblatt, { stand: { ...NB, aktuell: false, grund: 'benutzt' }, schluessel: true, geladen() {} }),
     );

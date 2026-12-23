@@ -30,7 +30,7 @@
   "einrichtungsdatei.was-der-einrichtungsassistent": "What the setup assistant has collected – without passwords and without the key. Format version 1.",
   "einrichtungsdatei.formatversion-dieser-datei": "Format version of this file.",
   "einrichtungsdatei.verbindung-zu-postgresql-gilt": "Connection to PostgreSQL. Only applies as long as Ablago has no database yet.",
-  "einrichtungsdatei.name-der-ablage-z": "Name of the library, e.g. “The Example family”.",
+  "einrichtungsdatei.name-der-ablage-z": "Name of the library, e.g. “The Becker family”.",
   "einrichtungsdatei.dein-konto-die-person": "Your account: the person who sets up Ablago. They get “Full administration” and also work in the library. Until 0.192 the section was called “administrator” – Ablago still reads that.",
   "einrichtungsdatei.pakete-aus-dem-offiziellen": "Packages from the official catalogue, each the newest matching version. If the list is missing, you choose in the assistant.",
   "einrichtungsdatei.beispiel-mappen-des-pakets": "Counts like optionales.beispiele: start with an example Library.",

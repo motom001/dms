@@ -135,7 +135,7 @@ if [ "${RAUCHTEST:-1}" != 0 ]; then
     || fehler "Rauchtest im Browser (frisch installiert)"
 else
   api -X POST "$URL/api/konto/einrichten" -H "x-einrichtungscode: $code" \
-    -d "{\"mandant\":\"Familie Probe\",\"name\":\"Lena Beispiel\",\"email\":\"$EMAIL\",\"passwort\":\"$PASSWORT\"}" >/dev/null || fehler "Einrichten scheitert"
+    -d "{\"mandant\":\"Familie Probe\",\"name\":\"Lena Becker\",\"email\":\"$EMAIL\",\"passwort\":\"$PASSWORT\"}" >/dev/null || fehler "Einrichten scheitert"
 fi
 im 'systemctl restart ablago'
 warte
