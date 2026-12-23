@@ -162,7 +162,7 @@ function pruefen({ name, handy, geraet, teile }) {
         const w = await oeffnen(s, seite);
         if (!w) continue;
         // Nichts gesperrt, nichts umgeleitet: Die Seite bleibt, wo sie ist.
-        if (new URL(s.url()).pathname !== w) funde.push(`${w}: umgeleitet nach ${new URL(s.url()).pathname}`);
+        if (new URL(s.url()).pathname !== w.split('?')[0]) funde.push(`${w}: umgeleitet nach ${new URL(s.url()).pathname}`);
         if (geraet) {
           const spalten = await s.evaluate(
             () => [...document.querySelectorAll('.drei > .spalte')].filter((e) => e.getClientRects().length).length,

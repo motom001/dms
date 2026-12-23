@@ -608,9 +608,9 @@ describe('Umzug unter Pakete → Von Ablago mitgeliefert (#1570)', () => {
   });
 
   it('alte Adressen führen auf die Seite des mitgelieferten Teils, samt Suche und Sprungmarke', () => {
-    assert.equal(werkbankUmleitung('texterkennung'), '/werkbank/pakete/ablago.text');
+    assert.equal(werkbankUmleitung('texterkennung'), '/werkbank/pakete/ablago.text?reiter=einstellungen');
     assert.equal(werkbankUmleitung('texterkennung', undefined, '?x=1', 'warteschlange'), '/werkbank/pakete/ablago.text?x=1#warteschlange');
-    assert.equal(werkbankUmleitung('texterkennung', 'irgendwas'), '/werkbank/pakete/ablago.text');
+    assert.equal(werkbankUmleitung('texterkennung', 'irgendwas'), '/werkbank/pakete/ablago.text?reiter=einstellungen');
     assert.equal(werkbankUmleitung('suche'), '/werkbank/pakete/ablago.text#suche');
     assert.equal(abschnittUmleitung('texterkennung', 'archivfassung'), '/werkbank/pakete/ablago.archiv#archivfassung');
     assert.equal(abschnittUmleitung('texterkennung', 'umwandlung'), '/werkbank/pakete/ablago.umwandeln#umwandlung');

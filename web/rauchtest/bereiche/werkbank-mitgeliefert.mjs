@@ -209,7 +209,7 @@ for (const handy of [false, true])
       await s.goto(BASIS + '/ablage/start');
       await verwalten(s);
       for (const [alt, neu] of [
-        ['/werkbank/texterkennung', /\/werkbank\/pakete\/ablago\.text$/],
+        ['/werkbank/texterkennung', /\/werkbank\/pakete\/ablago\.text\?reiter=einstellungen$/],
         ['/werkbank/texterkennung#zeitgrenze', /\/werkbank\/pakete\/ablago\.text#zeitgrenze$/],
         ['/werkbank/suche', /\/werkbank\/pakete\/ablago\.text#suche$/],
         ['/werkbank/texterkennung#archivfassung', /\/werkbank\/pakete\/ablago\.archiv#archivfassung$/],
