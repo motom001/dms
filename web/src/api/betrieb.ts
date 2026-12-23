@@ -358,7 +358,7 @@ export interface WerkbankUebersicht extends DarfHinweise {
   werkzeugeFehlen?: WerkzeugArt[];
   aufgaben: { offen: number; ohneEmpfaenger: number };
   /** #1920: Bitten um ein Paket, das zu einem Brief in „Neue Post“ passt (nur noch nicht installierte). */
-  paketBitten?: Array<{ paket: string; paketName: string; typName: string; post: string; von: { id: string; name: string }; am: string }>;
+  paketBitten?: Array<{ paket: string; paketName: string; typName?: string; post?: string; von: { id: string; name: string }; am: string }>;
   /** #798: offene Fälle – Aufgaben bei Personen ohne Leserecht. */
   ohneLeserecht?: number;
   /** #877: Dokumentdateien, die beim Lesen fehlten und noch fehlen. */

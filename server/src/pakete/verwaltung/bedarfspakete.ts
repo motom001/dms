@@ -5,12 +5,14 @@
  * - **Ergänzung:** Ablago schlägt für den Brief einen Mappentyp aus einem Paket vor, das da ist oder eben kam, und eine
  *   Ergänzung dieses Pakets arbeitet mit genau diesem Typ (Angebot oder Aktion im Menü „Mappe“) – etwa der Abruf beim KBA.
  *   Braucht sie einen Code vom Dokument und liest noch kein Paket Codes, kommt auch das dazu.
+ * - **Dateityp** (#2403): Ein Dokument bekommt weder Vorschau noch Volltext, weil das Paket dafür fehlt (etwa Bildformate).
  *
  * Die Grenze ist Frage 1 („Welche Pakete darf Ablago nutzen?“): Nur Vorlagen, auch Code oder auch Dienste im Netz. Nur aus
  * dem offiziellen, gültig signierten Katalog; an ihn geht nur die Anfrage, nichts aus dem Brief. Beim Angebot bleibt es,
  * wo eine Person etwas eintragen oder ausdrücklich entscheiden muss (`hindernis`). Was dazukam, steht unter „Zum Nachsehen“.
  */
 import { SICHER_AB, type Einschaetzung, type FehlendesPaket, type Klassifizierung } from '../../../../shared/src/klassifizierung';
+import { dateitypName } from '../../../../shared/src/dateiumwandlung';
 import { hatSchnittstelle, type InstalliertesPaket } from '../../../../shared/src/pakete';
 import { abschnittsfelder } from '../../../../shared/src/paketeinstellungen';
 import type { Einstellungen } from '../../einstellungen/einstellungen';
@@ -32,7 +34,11 @@ export interface BedarfsUmfeld {
   /** Aus dem gemerkten Katalog, ohne Abruf: Ergänzungen eines Pakets und Pakete, die Codes lesen. */
   ergaenzungen(paket: string): Promise<string[]>;
   codeLeser(): Promise<string[]>;
+  /** Pakete, die Ablago für diesen Dateityp anbietet (#2403). */
+  fuerDateityp(mime: string): Promise<string[]>;
   typName(typId: string): Promise<string | undefined>;
+  /** Hat der Mappentyp ein Feld, das Ablago aus einem Code auf dem Dokument füllt? */
+  mitCodeFeld(typId: string): Promise<boolean>;
   plane(id: string, version?: string): Promise<BedarfsPlan>;
   /** In dieser Reihenfolge, unter der Sperre der Paketverwaltung. */
   installiere(liste: Array<{ id: string; version: string }>): Promise<void>;
@@ -102,10 +108,27 @@ export class Bedarfspakete {
       try {
         if ((await bedarfLage(this.u.einstellungen())) !== 'an') return false;
         if (k.fehlendesPaket) return await this.fehlendes(post, k.fehlendesPaket);
-        return !!k.vorschlag && kenntTyp(k, k.vorschlag) && (await this.ergaenzung(post, k.vorschlag.typId));
+        if (!k.vorschlag || !kenntTyp(k, k.vorschlag)) return false;
+        const neu = await this.ergaenzung(post, k.vorschlag.typId);
+        return (await this.codeLeser(post, k.vorschlag.typId)) || neu;
       } catch (x) {
         log.warn('Pakete für einen Brief nicht geprüft', { post, grund: (x as Error).message.slice(0, 300) });
         return false;
+      }
+    });
+    this.kette = p;
+    return p;
+  }
+
+  /** Ein Dokument, das ohne ein weiteres Paket weder Vorschau noch Volltext bekommt (#2403). Wirft nie. */
+  fuerDatei(mappe: string, mime: string): Promise<void> {
+    const p = this.kette.then(async () => {
+      try {
+        if ((await bedarfLage(this.u.einstellungen())) !== 'an') return;
+        // Nach dem Installieren gehen vorhandene Dateien dieses Typs von selbst an das Paket.
+        for (const id of await this.u.fuerDateityp(mime)) if (await this.hole(mappe, id, dateitypName(mime))) return;
+      } catch (x) {
+        log.warn('Pakete für einen Dateityp nicht geprüft', { typ: mime, grund: (x as Error).message.slice(0, 300) });
       }
     });
     this.kette = p;
@@ -125,6 +148,15 @@ export class Bedarfspakete {
     const haupt = alle.find((p) => Object.values(p.typen).includes(typId));
     const typ = haupt && Object.entries(haupt.typen).find(([, id]) => id === typId)?.[0];
     return !!haupt && !!typ && this.ergaenzungen(post, haupt.id, typ);
+  }
+
+  /** Der Mappentyp hat ein Feld für einen Code, und noch kein Paket liest Codes (#2403). */
+  private async codeLeser(post: string, typId: string): Promise<boolean> {
+    if (!(await this.u.mitCodeFeld(typId))) return false;
+    if ((await this.u.installiert()).some((p) => hatSchnittstelle(p.laeufer, 'dms:codes'))) return false;
+    const name = (await this.u.typName(typId)) ?? '';
+    for (const id of await this.u.codeLeser()) if (await this.hole(post, id, name)) return true;
+    return false;
   }
 
   private async ergaenzungen(post: string, paket: string, typ: string): Promise<boolean> {

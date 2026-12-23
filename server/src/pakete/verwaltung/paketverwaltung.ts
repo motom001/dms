@@ -31,6 +31,7 @@ import {
   type EinstellungFeld,
   type Einstellungsbeschreibung,
 } from '../../../../shared/src/paketeinstellungen';
+import { artVon } from '../../../../shared/src/erkennung';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { type Schluessel } from '../katalogsignatur';
 import { t } from '../../sprache/sprache';
@@ -41,6 +42,7 @@ import { ersetzenAus, herkunftFehler, installierteErsetzt, meldungen, sammelKenn
 import { type Handelnder, log, type Quelle } from './optionen';
 import { type InstallierenEingabe, type UmbauEingabe, type Vorschau } from './plan';
 import { Bedarfspakete } from './bedarfspakete';
+import { Paketangebote } from './paketangebote';
 import { PaketEntfernen } from './entfernen';
 import {
   beigelegtesRegionspaket,
@@ -66,6 +68,14 @@ type AblaufTeileIntern = AblaufIntern['teile'];
  * brauchen: Fingerabdruck einer Quelle, Herausgeber und Rechte beim Installieren, Aktualisieren und im Ablauf.
  */
 export class Paketverwaltung extends PaketEntfernen {
+  /** Ergänzungen dort anbieten, wo sie fehlen (#2403). */
+  readonly angebote = new Paketangebote({
+    einstellungen: () => this.d.kern.einstellungen,
+    installiert: () => this.d.kern.repo.listePakete(),
+    an: () => this.d.erkennung.fehlendePakete.an(),
+    helfer: async () => (await this.d.erkennung.fehlendePakete.katalogWissen()).helfer,
+  });
+
   /** Pakete im Moment des Bedarfs selbst holen (#2389). */
   readonly beiBedarf = new Bedarfspakete({
     einstellungen: () => this.d.kern.einstellungen,
@@ -73,6 +83,9 @@ export class Paketverwaltung extends PaketEntfernen {
     ergaenzungen: async (paket) =>
       (await this.d.erkennung.fehlendePakete.katalogWissen()).ergaenzungen.filter((e) => e.paket === paket).map((e) => e.id),
     codeLeser: async () => (await this.d.erkennung.fehlendePakete.katalogWissen()).codeLeser,
+    fuerDateityp: async (mime) =>
+      (await this.angebote.liste()).filter((a) => a.volltext?.includes(mime) || a.umwandeln?.includes(mime)).map((a) => a.paket),
+    mitCodeFeld: async (typId) => !!(await this.d.kern.repo.holeTyp(typId))?.felder.some((f) => artVon(f) === 'code'),
     typName: async (typId) => (await this.d.kern.repo.holeTyp(typId))?.name,
     plane: async (id, version) => {
       const { paket, v, katalog, pruefung, url } = await this.lade(id, version);

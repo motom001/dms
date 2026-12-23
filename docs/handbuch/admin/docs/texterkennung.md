@@ -147,6 +147,22 @@ Habt ihr **Alles erledigen, ich prüfe danach** gewählt, [holt Ablago das Paket
 
 Installieren dürfen nur, wer die Pakete verwaltet; **Gleich installieren und verarbeiten** führt durch denselben Ablauf wie in der Werkbank und erkennt den Brief danach neu. Familienmitglieder **bitten** darum: Die Bitte steht auf der [Übersicht](uebersicht.md) mit dem Weg zum Paket, bis es installiert ist. Abschalten: **Ablago schlägt fehlende Pakete vor** auf dieser Seite. Bei *Was Ablago darf: nichts von sich aus* ist der Vorschlag ganz aus.
 
+### Ergänzungen dort, wo sie fehlen { #ergaenzungen }
+
+Manche Pakete helfen nur an einer Stelle. Dort bietet Ablago sie an, solange kein installiertes Paket die Aufgabe übernimmt:
+
+| Paket | Wo das Angebot steht |
+| --- | --- |
+| *Fahrzeuge – Abruf beim KBA* | an der Mappe und am Brief zu Fahrzeug und Hauptuntersuchung, wenn die nötige Angabe da ist |
+| *Barcodes* | nach *Aus Dokument ausfüllen*, wenn ein leeres Feld aus einem QR-Code oder Strichcode kommt |
+| *Bildformate* | an einem TIFF-, WebP-, GIF- oder BMP-Bild ohne Vorschau |
+| *Office und E-Mail* | an einer Word-, Excel-, PowerPoint-, OpenDocument- oder E-Mail-Datei ohne Volltext |
+
+- Im Angebot steht vorher, ob das Paket nur bei euch arbeitet oder welche Angaben es an welchen Dienst schickt.
+- **Paket ansehen** führt zur Vorschau in der Werkbank. Nach dem Installieren geht es zurück an dieselbe Stelle. Familienmitglieder **bitten** darum.
+- **Nicht mehr anbieten** gilt für alle. Auf dieser Seite steht unter **Fehlende Pakete**, was Ablago nicht mehr anbietet, mit **Wieder anbieten**.
+- Ablago vergleicht auch hier nur mit dem zuletzt abgerufenen Katalog. Nicht angeboten wird, was über eurer Antwort auf Frage 1 liegt, was ihr entfernt habt und alles bei *nichts von sich aus*.
+
 ## Expertenmodus: Schwellen für den Mappentyp und den Dienst im Netz { #schwelle }
 
 Ganz unten auf der Seite klappt **Expertenmodus** die **Schwelle für den Vorschlag** auf: Ab dieser Sicherheit wählt Ablago unter *Wohin gehört das?* einen Mappentyp vor (Vorgabe 30 %, erlaubt 5 bis 95 %). Darunter zeigt Ablago die besten Typen nur zur Auswahl. **Zurück zur Vorgabe** stellt 30 % wieder her. Wie sicher Ablago bei einem Dokument war, sieht man dort unter **Wie sicher ist Ablago?** ([Post](https://help.ablago.app/benutzer/aktuell/post/)). Meist hilft ein besserer Satz unter *Woran man ihn erkennt* am Mappentyp mehr als eine andere Schwelle.

@@ -545,6 +545,7 @@ const app = await baueApp(dienst, konten, {
 });
 // Fehlende Pakete (#2389): bei „Alles erledigen, ich prüfe danach“ holt Ablago sie, sobald ein Brief sie braucht.
 dienst.erkennung.vorberechnung.holePakete = async (post, k) => !wartung.aktiv && (await pakete.beiBedarf.fuerBrief(post, k));
+texterkennung.fehltPaket = (mappe, mime) => void (!wartung.aktiv && pakete.beiBedarf.fuerDatei(mappe, mime));
 await zieheNach({ betrieb, leiter, log, start, dienst, konten, wartung, wiederherstellung, automatisierungen, version });
 // Region Deutschland (#2333): bei „Alles erledigen, ich prüfe danach“ nach dem Update von selbst; hält den Start nie auf.
 if (leiter && !einrichtungNoetig && !wartung.aktiv)

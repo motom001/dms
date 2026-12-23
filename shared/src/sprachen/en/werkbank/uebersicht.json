@@ -162,6 +162,7 @@
   "uebersicht.empfohlen": "Recommended packages.",
   "uebersicht.paket-bitte": "Request for the package “{paket}”.",
   "uebersicht.paket-bitte.text": "{von} asks for it: a letter in “New post” looks like “{typ}” from this package.",
+  "uebersicht.paket-bitte.ergaenzung": "{von} asks for it. Ablago offered it in a place where it is missing.",
   "uebersicht.paket-bitte.knopf": "View package",
   "uebersicht.empfohlen.text": "Most installations need these packages:",
   "uebersicht.empfohlen.texterkennung": "Text recognition",

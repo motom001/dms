@@ -11,6 +11,7 @@ import type {
   InstalliertesPaket,
   Katalog,
   LaeuferZustand,
+  PaketAngebot,
   RechtePunkt,
   SprachenBeimAbruf,
 } from '../../../shared/src/pakete';
@@ -264,6 +265,12 @@ export interface PaketlaeuferStand {
 }
 
 export const paketeApi = {
+  /** Ergänzungen, die an einer Stelle fehlen (#2403): ansehen, darum bitten, nicht mehr anbieten. */
+  paketangebote: () => anfrage<PaketAngebot[]>('GET', '/api/paketangebote'),
+  paketangebotBitte: (paket: string) => anfrage<unknown>('POST', '/api/paketangebote/bitte', { paket }),
+  nichtMehrAnbieten: () => anfrage<Array<{ id: string; name: string }>>('GET', '/api/werkbank/pakete/nicht-mehr-anbieten'),
+  setzeNichtMehrAnbieten: (paket: string, weg: boolean) =>
+    anfrage<Array<{ id: string; name: string }>>('PUT', '/api/paketangebote/nicht-mehr', { paket, weg }),
   paketAktionWeiter: (lauf: string, antworten: Record<string, unknown>) =>
     anfrage<AktionsSchritt>('POST', `/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}`, { antworten }),
   paketAktionAbbrechen: (lauf: string) => anfrage<null>('DELETE', `/api/paketaktionen/laeufe/${encodeURIComponent(lauf)}`),

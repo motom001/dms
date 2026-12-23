@@ -98,10 +98,11 @@ The package **Region Deutschland** (Germany) comes with Ablago. It keeps the pub
 
 ### Missing packages { #fehlende-pakete }
 
-With **Do everything, I check afterwards**, Ablago fetches a package by itself as soon as a letter in *New post* needs it. It then recognises the letter again. This happens in two cases:
+With **Do everything, I check afterwards**, Ablago fetches a package by itself as soon as a letter in *New post* needs it. It then recognises the letter again. This happens in three cases:
 
 - **A folder type is missing:** the letter clearly fits a folder type from a [package that isn't installed](texterkennung.md#fehlende-pakete), for example a bank statement and *Finances*.
 - **An add-on helps:** the letter clearly belongs to a folder type for which the catalogue has an add-on. For a vehicle inspection that is the KBA package for *Vehicles*. If no package reads the QR code yet, *Barcodes* comes along.
+- **A file has no preview or text:** Ablago doesn't read the file type itself, but a package does, such as *Bildformate* for TIFF or *Office und E-Mail* for Word. This applies to every new document, not only to post.
 
 How far Ablago goes depends on your answer to question 1:
 
@@ -117,7 +118,7 @@ How far Ablago goes depends on your answer to question 1:
 - If the package needs further packages, they come along. If one of them may not be added, Ablago installs none.
 - **It stays with the offer** if you first have to enter something (an address or credentials, such as for the AI assistant), if names already exist, if the package would send e-mails or calls on its own, and for everything that [always stays a decision of its own](#immer).
 - What you remove, Ablago does not install by itself again.
-- With **Recognise and propose** Ablago offers missing packages at the letter; with **Nothing on its own** nothing happens.
+- With **Recognise and propose** Ablago offers missing packages at the letter and [add-ons where they are missing](texterkennung.md#ergaenzungen); with **Nothing on its own** nothing happens.
 - **Already chose Do everything before?** Then the overview asks once whether you agree. Until you choose **Agree**, Ablago only offers missing packages.
 
 ### Additional languages for text recognition { #zusatzsprachen }

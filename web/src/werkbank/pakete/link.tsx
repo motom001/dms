@@ -195,7 +195,8 @@ function LinkAblauf({ z, id, version, katalog }: { z: PaketeZustand; id: string;
             .finally(() => geheZu(zurueck));
           return;
         }
-        geheZu(da ? `/werkbank/pakete/${id}?${NEU}` : '/werkbank/pakete');
+        // Ergänzung (#2403): zurück an die Stelle, die sie angeboten hat.
+        geheZu(da ? (zurueck ?? `/werkbank/pakete/${id}?${NEU}`) : '/werkbank/pakete');
       }}
     />
   );

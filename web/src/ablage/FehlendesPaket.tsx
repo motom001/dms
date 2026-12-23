@@ -17,21 +17,8 @@ export function FehlendesPaket({ treffer, postId }: { treffer: Treffer | undefin
 
 function Hinweis({ treffer, postId }: { treffer: Treffer; postId: string }) {
   const { ich } = useKonto();
-  const [gebeten, setGebeten] = useState<'nein' | 'laeuft' | 'ja'>('nein');
-  const [fehler, setFehler] = useState('');
   const darf = darfBereich(ich, 'pakete');
   const zurueck = encodeURIComponent(location.pathname);
-  const bitten = () => {
-    setGebeten('laeuft');
-    setFehler('');
-    mappenApi.paketBitte(postId, treffer.paket, treffer.typ).then(
-      () => setGebeten('ja'),
-      (x: Error) => {
-        setGebeten('nein');
-        setFehler(x.message);
-      },
-    );
-  };
   return (
     <div className="hinweis info ue-fehlendes-paket" role="note" data-anker="uebernehmen.fehlendes-paket">
       <p>{t('ablage.uebernehmen.fehlendes-paket', { typ: treffer.name, paket: treffer.paketName })}</p>
@@ -44,22 +31,46 @@ function Hinweis({ treffer, postId }: { treffer: Treffer; postId: string }) {
             {t('ablage.uebernehmen.fehlendes-paket.zeigen')}
           </KnopfLink>
         </div>
-      ) : gebeten === 'ja' ? (
-        <p className="gutertext" role="status">
-          {t('ablage.uebernehmen.fehlendes-paket.gebeten')}
-        </p>
       ) : (
-        <div className="knoepfe">
-          <Knopf laeuft={gebeten === 'laeuft'} onClick={bitten}>
-            {t('ablage.uebernehmen.fehlendes-paket.bitten')}
-          </Knopf>
-        </div>
+        <Bitten bitte={() => mappenApi.paketBitte(postId, treffer.paket, treffer.typ)} />
       )}
+    </div>
+  );
+}
+
+/** „Verwaltende darum bitten“: für alle, die keine Pakete installieren dürfen (#1920, #2403). */
+export function Bitten({ bitte }: { bitte(): Promise<unknown> }) {
+  const [gebeten, setGebeten] = useState<'nein' | 'laeuft' | 'ja'>('nein');
+  const [fehler, setFehler] = useState('');
+  const bitten = () => {
+    setGebeten('laeuft');
+    setFehler('');
+    bitte().then(
+      () => setGebeten('ja'),
+      (x: Error) => {
+        setGebeten('nein');
+        setFehler(x.message);
+      },
+    );
+  };
+  if (gebeten === 'ja')
+    return (
+      <p className="gutertext" role="status">
+        {t('ablage.uebernehmen.fehlendes-paket.gebeten')}
+      </p>
+    );
+  return (
+    <>
+      <div className="knoepfe">
+        <Knopf laeuft={gebeten === 'laeuft'} onClick={bitten}>
+          {t('ablage.uebernehmen.fehlendes-paket.bitten')}
+        </Knopf>
+      </div>
       {fehler && (
         <p className="fehlertext" role="alert">
           {fehler}
         </p>
       )}
-    </div>
+    </>
   );
 }

@@ -147,6 +147,22 @@ If you chose **Do everything, I check afterwards**, [Ablago fetches the package 
 
 Only those who manage the packages may install; **Install now and process** leads through the same flow as in the Workbench and recognises the letter again afterwards. Family members **ask** for it: the request is shown on the [overview](uebersicht.md) with the way to the package until it is installed. To switch it off: **Ablago suggests missing packages** on this page. With *What Ablago may do: nothing on its own* the suggestion is off entirely.
 
+### Add-ons where they are missing { #ergaenzungen }
+
+Some packages help in one place only. Ablago offers them there as long as no installed package does the job:
+
+| Package | Where the offer appears |
+| --- | --- |
+| *Fahrzeuge – Abruf beim KBA* | on the folder and the letter for a vehicle or a vehicle inspection, if the detail it needs is there |
+| *Barcodes* | after *Fill in from document*, if an empty field comes from a QR code or barcode |
+| *Bildformate* | on a TIFF, WebP, GIF or BMP image without a preview |
+| *Office und E-Mail* | on a Word, Excel, PowerPoint, OpenDocument or e-mail file without full text |
+
+- The offer says beforehand whether the package works only on your premises, or which details it sends to which service.
+- **View package** leads to the preview in the Workbench. After installing, you return to the same place. Family members **ask** for it.
+- **Don’t offer again** applies to everyone. On this page, **Missing packages** lists what Ablago no longer offers, with **Offer again**.
+- Here too, Ablago only compares with the catalogue it last fetched. It doesn't offer anything beyond your answer to question 1, anything you removed, or anything at all with *nothing on its own*.
+
 ## Expert mode: thresholds for the folder type and the service on the network { #schwelle }
 
 At the very bottom of the page, **Expert mode** opens the **Threshold for the suggestion**: from this certainty on, Ablago preselects a folder type under *Where does this belong?* (default 30 %, allowed 5 to 95 %). Below it, Ablago only lists the best types to choose from. **Back to the default** restores 30 %. How sure Ablago was for a document is shown there under **How sure is Ablago?** ([Post](https://help.ablago.app/benutzer/aktuell/en/post/)). Usually a better sentence under *How to recognise it* on the folder type helps more than another threshold.

@@ -15,7 +15,7 @@
 import { liesDarf, DARF_EINSTELLUNG } from '../../../shared/src/darf';
 import { typAusText } from '../../../shared/src/erkennung';
 import { erkennbarImText, erkennbarSicherheit, SICHER_AB, type FehlendesPaket } from '../../../shared/src/klassifizierung';
-import type { Katalog } from '../../../shared/src/pakete';
+import type { Katalog, KatalogHelfer } from '../../../shared/src/pakete';
 import { katalogTypen, type KatalogTyp } from '../../../shared/src/postdiagnose';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -40,8 +40,9 @@ const BITTEN_MAX = 50;
 export interface PaketBitte {
   paket: string;
   paketName: string;
-  typName: string;
-  post: string;
+  /** Mappentyp, nach dem der Brief aussieht; fehlt bei einer Ergänzung, die an ihrer Stelle angeboten wurde (#2403). */
+  typName?: string;
+  post?: string;
   von: { id: string; name: string };
   am: string;
 }
@@ -87,13 +88,19 @@ export class FehlendePakete {
     // Für „Alles erledigen“ (#2389): welche Pakete andere ergänzen und welche Codes auf Dokumenten lesen.
     const ergaenzungen = k.pakete.flatMap((p) => (p.versionen[0]?.ergaenzt ? [{ id: p.id, paket: p.versionen[0].ergaenzt.paket }] : []));
     const codeLeser = k.pakete.filter((p) => p.versionen[0]?.darf?.schnittstellen.includes('dms:codes')).map((p) => p.id);
-    await this.einst()?.schreibe(KATALOG_TYPEN_EINSTELLUNG, { zeit: new Date().toISOString(), typen, ergaenzungen, codeLeser });
+    // Für das Angebot an der passenden Stelle (#2403): Pakete, die laut Katalog irgendwo helfen, und Code-Leser.
+    const helfer = k.pakete.flatMap((p): KatalogHelfer[] => {
+      const { bedarf, darf, code } = p.versionen[0] ?? {};
+      return bedarf || codeLeser.includes(p.id) ? [{ id: p.id, name: p.name, code: !!code, darf, bedarf }] : [];
+    });
+    const zeit = new Date().toISOString();
+    await this.einst()?.schreibe(KATALOG_TYPEN_EINSTELLUNG, { zeit, typen, ergaenzungen, codeLeser, helfer });
   }
 
   /** Was der zuletzt abgerufene offizielle Katalog über Ergänzungen und Code-Leser sagt (#2389), ohne Abruf. */
-  async katalogWissen(): Promise<{ ergaenzungen: Array<{ id: string; paket: string }>; codeLeser: string[] }> {
+  async katalogWissen(): Promise<{ ergaenzungen: Array<{ id: string; paket: string }>; codeLeser: string[]; helfer: KatalogHelfer[] }> {
     const v = (await this.einst()?.lies(KATALOG_TYPEN_EINSTELLUNG)) as Partial<Awaited<ReturnType<FehlendePakete['katalogWissen']>>> | null;
-    return { ergaenzungen: v?.ergaenzungen ?? [], codeLeser: v?.codeLeser ?? [] };
+    return { ergaenzungen: v?.ergaenzungen ?? [], codeLeser: v?.codeLeser ?? [], helfer: v?.helfer ?? [] };
   }
 
   /** Ist der Hinweis an? Nicht, wenn abgeschaltet oder bei „Nichts von sich aus“. */
@@ -141,6 +148,17 @@ export class FehlendePakete {
     const b = { paket: k.paket, paketName: k.paketName ?? k.paket, typName: k.name, post, von };
     await this.bitte(b);
     return (await this.bitten()).find((x) => x.paket === b.paket && x.von.id === von.id)!;
+  }
+
+  /** Um eine Ergänzung bitten, die Ablago an ihrer Stelle anbietet (#2403); `angebote` ist, was gerade angeboten wird. */
+  async bitteUmErgaenzung(
+    paket: unknown,
+    angebote: ReadonlyArray<{ paket: string; name: string }>,
+    von: PaketBitte['von'],
+  ): Promise<PaketBitte> {
+    const a = angebote.find((x) => x.paket === paket);
+    if (!a) throw new Fachfehler(422, t('meldungen.erkennung.paket-unbekannt'));
+    return (await this.bitte({ paket: a.paket, paketName: a.name, von }))[0];
   }
 
   private async bitte(b: Omit<PaketBitte, 'am'>): Promise<PaketBitte[]> {

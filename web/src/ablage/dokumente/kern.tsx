@@ -11,6 +11,7 @@ import { eingangsreihenfolge, gruppiere } from '../../../../shared/src/anlagen';
 import { dokumenteApi, type Fundstelle } from '../../api/dokumente';
 import { mappenApi } from '../../api/mappen';
 import { useDaten } from '../../daten';
+import { useAngebotAnDatei } from './AngebotAnDatei';
 import { t } from '../../sprache';
 import { fundstellenFuer } from '../Doppelt';
 import { useLeerseiten } from '../Leerseiten';
@@ -252,13 +253,18 @@ export function useDokumente(p: DokumenteProps) {
   const leer = useLeerseiten(p.post ? p.dokumente : []);
   const w = useDokAuswahl(r.dokumente, p.entfernt);
   const ocr = useTexterkennung(r.dokumente);
+  const angebot = useAngebotAnDatei(
+    r.dokumente.filter((x) => !p.entfernt.includes(x.id)),
+    bearbeitbar,
+    ocr.standVon,
+  );
   const a = useAnsicht(p.dokumente, p.entfernt);
   // „Frag deine Ablage“ (#1553): Ist ein Dokument aufgeklappt, fragt der Assistent standardmäßig nur in ihm.
   const offenesDok = a.ansicht ? p.dokumente.find((x) => x.id === a.ansicht) : undefined;
   useAlsFragbereich(offenesDok ? { art: 'dokument', id: offenesDok.id, name: offenesDok.name } : null);
   // Ablegen irgendwo im Fenster (#193): diese Mappe ist dann ein Ziel neben „als neue Post“.
   useMappenZiel(p.nurLesen ? null : { name: registerName(p.register), nimm: h.nimm });
-  return { p, d, o, h, r, w, a, ocr, leer, doppelt, sofort, sortierung, stempelPflicht, versioniert, bearbeitbar };
+  return { p, d, o, h, r, w, a, ocr, leer, doppelt, sofort, sortierung, angebot, stempelPflicht, versioniert, bearbeitbar };
 }
 
 export type Kern = ReturnType<typeof useDokumente>;

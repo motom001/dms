@@ -8,6 +8,7 @@ import { Reiter, ReiterFlaeche, Speicherleiste, type Entwurf } from '../../baust
 import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
 import { AusDokumentErgebnisse, AusDokumentLeiste } from './AusDokumentTeile';
+import { ErgaenzungAnbieten } from './ErgaenzungAnbieten';
 import { feldHinweise } from './hinweise';
 import { springeZu } from './Pruefliste';
 import { verknuepfungsGruppen } from './hilfen';
@@ -54,6 +55,7 @@ export function Formular(p: FormularProps) {
         alternativeUebernehmen={ad.alternativeUebernehmen}
         vorschlagZuruecknehmen={ad.vorschlagZuruecknehmen}
       />
+      <ErgaenzungAnbieten z={z} />
       <form
         className="blatt mitregistern"
         onSubmit={(e) => {

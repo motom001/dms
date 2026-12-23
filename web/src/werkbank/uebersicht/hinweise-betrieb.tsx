@@ -277,6 +277,7 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
   for (const x of u.paketBitten ?? []) jePaket.set(x.paket, [...(jePaket.get(x.paket) ?? []), x]);
   for (const [paket, bitten] of jePaket) {
     const b = bitten[0];
+    const von = [...new Set(bitten.map((x) => x.von.name))].join(', ');
     h.push({
       schluessel: `paket.bitte:${paket}`,
       datum: b.am,
@@ -284,7 +285,9 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
       text: (
         <>
           <strong>{t('werkbank.uebersicht.paket-bitte', { paket: b.paketName })}</strong>{' '}
-          {t('werkbank.uebersicht.paket-bitte.text', { von: [...new Set(bitten.map((x) => x.von.name))].join(', '), typ: b.typName })}
+          {b.typName
+            ? t('werkbank.uebersicht.paket-bitte.text', { von, typ: b.typName })
+            : t('werkbank.uebersicht.paket-bitte.ergaenzung', { von })}
         </>
       ),
       ziel: `/werkbank/pakete?installieren=${encodeURIComponent(paket)}`,

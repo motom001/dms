@@ -98,10 +98,11 @@ Das Paket **Region Deutschland** liegt Ablago bei. Es hält die Feiertage der Bu
 
 ### Fehlende Pakete { #fehlende-pakete }
 
-Bei **Alles erledigen, ich prüfe danach** holt Ablago ein Paket selbst, sobald ein Brief in *Neue Post* es braucht. Danach erkennt es den Brief neu. Das geschieht in zwei Fällen:
+Bei **Alles erledigen, ich prüfe danach** holt Ablago ein Paket selbst, sobald ein Brief in *Neue Post* es braucht. Danach erkennt es den Brief neu. Das geschieht in drei Fällen:
 
 - **Ein Mappentyp fehlt:** Der Brief passt sicher zu einem Mappentyp aus einem [Paket, das nicht installiert ist](texterkennung.md#fehlende-pakete), etwa ein Kontoauszug zu *Finanzen*.
 - **Eine Ergänzung hilft:** Der Brief gehört sicher zu einem Mappentyp, für den es im Katalog eine Ergänzung gibt. Bei einer Hauptuntersuchung ist das *Fahrzeuge – Abruf beim KBA*. Liest noch kein Paket den QR-Code, kommt *Barcodes* dazu.
+- **Eine Datei bleibt ohne Vorschau oder Text:** Ablago liest den Dateityp nicht selbst, ein Paket aber schon, etwa *Bildformate* für TIFF oder *Office und E-Mail* für Word. Das gilt für jedes neue Dokument, nicht nur für Post.
 
 Wie weit Ablago dabei geht, sagt eure Antwort auf Frage 1:
 
@@ -117,7 +118,7 @@ Wie weit Ablago dabei geht, sagt eure Antwort auf Frage 1:
 - Braucht das Paket weitere Pakete, kommen sie mit. Dürfte eines davon nicht dazukommen, installiert Ablago keines.
 - **Beim Angebot bleibt es**, wenn ihr erst etwas eintragen müsst (Adresse oder Zugangsdaten, etwa beim KI-Assistenten), wenn es Namen schon gibt, wenn das Paket von sich aus E-Mails oder Aufrufe verschicken würde und bei allem, was [immer eine eigene Entscheidung bleibt](#immer).
 - Was ihr entfernt, installiert Ablago nicht noch einmal von selbst.
-- Bei **Erkennen und vorlegen** bietet Ablago fehlende Pakete am Brief an, bei **Nichts von sich aus** geschieht nichts.
+- Bei **Erkennen und vorlegen** bietet Ablago fehlende Pakete am Brief an und [Ergänzungen dort, wo sie fehlen](texterkennung.md#ergaenzungen); bei **Nichts von sich aus** geschieht nichts.
 - **Schon vorher Alles erledigen gewählt?** Dann fragt die Übersicht einmal, ob ihr damit einverstanden seid. Bis zu eurem **Einverstanden** bietet Ablago fehlende Pakete nur an.
 
 ### Zusatzsprachen der Texterkennung { #zusatzsprachen }

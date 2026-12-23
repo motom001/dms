@@ -23,3 +23,5 @@ export { fremderSichtName, zeitText } from './hilfen';
 export { diensteImNetz } from './dienste-im-netz';
 // Neue Register beim Update an ihrer Stelle (#1719) – der Test prüft das von außen.
 export { fuegeRegisterEin } from './typ-update';
+export { Bedarfspakete } from './bedarfspakete';
+export { Paketangebote } from './paketangebote';
