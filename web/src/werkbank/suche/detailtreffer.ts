@@ -6,7 +6,8 @@ import { sucheImHandbuch, ersteWorte, type HandbuchAbschnitt } from '../../../..
 import { HILFE, type Handbuch, type Hilfeort } from '../../../../shared/src/hilfe';
 import { markiere, type Textteil } from '../../../../shared/src/listensuche';
 import { BEREICHE, bereichHilfe, type Bereichskennung } from '../../../../shared/src/werkbankansicht';
-import { bereichVon, imBereich, werkbankDetailsuche, type Suchabsicht } from '../../../../shared/src/werkbank-detailsuche';
+import { bereichVon, grundform, imBereich, werkbankDetailsuche, type Suchabsicht } from '../../../../shared/src/werkbank-detailsuche';
+import { falte } from '../../../../shared/src/suche';
 import type { SuchEintrag } from '../../../../shared/src/werkbank-suche';
 import { t } from '../../sprache';
 
@@ -86,19 +87,33 @@ function ausEintrag(e: SuchEintrag, absicht: Suchabsicht): Treffer {
   };
 }
 
-/** Erst der ganze Satz („E-Mails kommen nicht an“ als Überschrift), dann die Wörter, auf die es ankommt. */
+/** Ausschnitt um das Suchwort; steht es nur in der Überschrift, die ersten Worte. */
+function handbuchtext(text: string, marken: readonly string[]): Textteil[] {
+  const teile = markiere(text, marken, true);
+  return teile.some((x) => x.treffer) ? teile : [{ text: ersteWorte(text), treffer: false }];
+}
+
+/**
+ * Zuerst Überschriften, in denen der ganze Satz steht („E-Mails kommen nicht an“). Dann die Wörter, auf die es ankommt,
+ * auch in ihrer Grundform („mails“ → „mail“): Füllwörter zählen allein nicht, sonst passte „an“ auf jede Seite.
+ */
 function imHandbuch({ welches, abschnitte }: Verzeichnis, suche: string, absicht: Suchabsicht): Treffer[] {
-  const kern = absicht.woerter.join(' ');
-  const roh = [suche, ...(kern === suche.trim() ? [] : [kern])].flatMap((s) => sucheImHandbuch(abschnitte, s, HANDBUCH_MAX));
-  const einmal = [...new Map(roh.map((x) => [x.abschnitt.adresse, x])).values()].slice(0, HANDBUCH_MAX);
-  return einmal.map(({ abschnitt: a, ausschnitt }) => ({
+  const satz = falte(suche.trim());
+  const woertlich = abschnitte.filter((a) => falte(a.titel).includes(satz));
+  const formen = new Set([absicht.woerter.join(' '), absicht.woerter.map(grundform).join(' ')]);
+  const funde = [...formen].flatMap((s) => sucheImHandbuch(abschnitte, s, HANDBUCH_MAX));
+  // Eine ganze Seite zum Thema vor einzelnen Abschnitten, Überschriften vor Text.
+  const rang = (x: (typeof funde)[number]) => (x.titel ? (x.abschnitt.istSeite ? 0 : 1) : 2);
+  const geordnet = [...woertlich, ...funde.sort((a, b) => rang(a) - rang(b)).map((x) => x.abschnitt)];
+  const einmal = [...new Map(geordnet.map((a) => [a.adresse, a])).values()].slice(0, HANDBUCH_MAX);
+  return einmal.map((a) => ({
     schluessel: `${welches}|${a.adresse}`,
     gruppe: 'handbuch',
     weg: a.istSeite || !a.seite ? [] : [a.seite],
     name: a.titel,
     art: welches === 'entwickler' ? t('werkbank.detailsuche.entwicklerhandbuch') : t('oberflaeche.begleiter.handbuch.admin'),
     text: ersteWorte(a.text, 420),
-    ausschnitt,
+    ausschnitt: handbuchtext(a.text, absicht.marken),
     aus: false,
     felder: [],
     istFeld: false,

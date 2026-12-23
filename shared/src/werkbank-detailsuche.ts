@@ -46,10 +46,13 @@ export function verstehe(suche: string, fuell: readonly string[], spr?: string):
   };
 }
 
-/** Ein Wort und sein grober Stamm; auch die Mehrzahl auf -s kurzer Wörter („mails“ → „mail“). */
+/** Die Mehrzahl auf -s kurzer Wörter ohne ihr -s („mails“ → „mail“), sonst das Wort selbst. */
+export const grundform = (wort: string): string => (/^\p{L}{4,5}s$/u.test(wort) ? wort.slice(0, -1) : wort);
+
+/** Ein Wort, sein grober Stamm und seine Grundform. */
 function formen(wort: string): string[] {
   const w = falte(wort);
-  return [...new Set([w, suchstamm(w), /^\p{L}{4,5}s$/u.test(w) ? w.slice(0, -1) : w])];
+  return [...new Set([w, suchstamm(w), grundform(w)])];
 }
 
 interface Text {

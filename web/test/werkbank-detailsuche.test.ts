@@ -90,6 +90,21 @@ describe('Ausführliche Werkbank-Suche (#2409)', () => {
     assert.equal(suche('heimnetz', 'pakete').gruppen.handbuch.length, 1);
   });
 
+  it('Handbuch: Füllwörter allein treffen nichts, ein Satz als Überschrift steht zuerst', () => {
+    const abschnitte = [
+      { adresse: 'a/', titel: 'Andere Dateitypen', seite: 'Andere Dateitypen', istSeite: true, text: 'Mails kommen hier nicht an.' },
+      { adresse: 'b/', titel: 'E-Mail-Versand', seite: 'E-Mail-Versand', istSeite: true, text: 'So richtest du ihn ein.' },
+      { adresse: 'c/', titel: 'E-Mails kommen nicht an', seite: 'Hilfe', istSeite: false, text: 'Prüfe den Server.' },
+      { adresse: 'd/', titel: 'Anlagen', seite: 'Anlagen', istSeite: true, text: 'Dateien anhängen.' },
+    ];
+    const s = 'mails kommen nicht an';
+    const r = detailtreffer([], [{ welches: 'admin', abschnitte }], s, verstehe(s, ['nicht', 'kommen', 'an']), null);
+    assert.deepEqual(
+      r.gruppen.handbuch.map((x) => x.name),
+      ['E-Mails kommen nicht an', 'E-Mail-Versand', 'Andere Dateitypen'],
+    );
+  });
+
   it('viele Treffer: zuerst fünf und „Alle … zeigen“, mit Filter höchstens hundert Zeilen', () => {
     const r = suche('abwesenheit');
     assert.equal(r.gruppen.einstellungen.length, 200);
