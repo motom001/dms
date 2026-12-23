@@ -214,7 +214,9 @@ rauchtest(
     await sichtbar(true);
     try {
       // Der Titel wechselt sofort, gespeichert wird danach: erst die Antwort abwarten, dann nachsehen.
-      const gespeichert = s.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/api/konto/einstellungen/tab_neues'));
+      const gespeichert = s.waitForResponse(
+        (r) => r.request().method() === 'PUT' && r.url().endsWith('/api/konto/einstellungen/tab_neues'),
+      );
       await schalter.click();
       assert.ok((await gespeichert).ok(), 'gespeichert');
       await s.waitForFunction(() => !/^\(\d+\+?\) /.test(document.title));
