@@ -1,6 +1,6 @@
 # Set up in five steps {#einrichten-in-funf-schritten}
 
-You've just installed Ablago and gone through the setup wizard? Then only a few things are missing so that your paperwork is safe and everyone can get going. Everything else you look up when you need it.
+You've just installed Ablago and gone through the setup wizard? Then only a few things are missing so that your paperwork is safe and everyone can get going. Everything else you look up when you need it. In a business, continue with [Introducing it in a business](betrieb.md).
 
 ## 1. Switch on backup {#1-sicherung-einschalten}
 

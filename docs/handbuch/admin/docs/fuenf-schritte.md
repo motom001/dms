@@ -1,6 +1,6 @@
 # Einrichten in fünf Schritten
 
-Du hast Ablago gerade installiert und den Einrichtungsassistenten durchlaufen? Dann fehlen nur noch wenige Dinge, damit deine Unterlagen sicher sind und alle loslegen können. Alles Weitere schlägst du nach, wenn du es brauchst.
+Du hast Ablago gerade installiert und den Einrichtungsassistenten durchlaufen? Dann fehlen nur noch wenige Dinge, damit deine Unterlagen sicher sind und alle loslegen können. Alles Weitere schlägst du nach, wenn du es brauchst. Im Betrieb kommt danach [Im Betrieb einführen](betrieb.md) dazu.
 
 ## 1. Sicherung einschalten
 
