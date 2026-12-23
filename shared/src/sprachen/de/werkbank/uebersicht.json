@@ -162,6 +162,7 @@
   "uebersicht.empfohlen": "Empfohlene Pakete.",
   "uebersicht.paket-bitte": "Bitte um das Paket „{paket}“.",
   "uebersicht.paket-bitte.text": "{von} bittet darum: Ein Brief in „Neue Post“ sieht aus wie „{typ}“ aus diesem Paket.",
+  "uebersicht.paket-bitte.ergaenzung": "{von} bittet darum. Ablago hat es an einer Stelle angeboten, an der es fehlt.",
   "uebersicht.paket-bitte.knopf": "Paket ansehen",
   "uebersicht.empfohlen.text": "Diese Pakete brauchen die meisten Ablagen:",
   "uebersicht.empfohlen.texterkennung": "Texterkennung",

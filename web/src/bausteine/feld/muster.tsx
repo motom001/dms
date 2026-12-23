@@ -83,7 +83,7 @@ export function FeldMuster() {
       </Karte>
       <Karte zustand="nur-lesen" titel={t('oberflaeche.muster.zustand.nur-lesen')}>
         <Feld beschriftung={t('oberflaeche.muster.beschriftung.angelegt')}>
-          <input type="text" readOnly value="Jonas Beispiel" />
+          <input type="text" readOnly value="Jonas Becker" />
         </Feld>
       </Karte>
       {/* Ein Aussehen für alles, was sich nicht ändern lässt (#1034, Hinweis Qualität) – nur die Herkunft unterscheidet sich. */}

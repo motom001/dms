@@ -141,9 +141,27 @@ Liest ein Paket die Texte, gelten zusätzlich die Grenzen des [Paket-Läufers](p
 
 ## Fehlende Pakete { #fehlende-pakete }
 
-Passt ein Brief in *Neue Post* sicher zu einem Mappentyp aus einem Paket, das nicht installiert ist, steht das bei *Wohin gehört das?* – für alle, die den Brief sehen ([Post](https://help.ablago.app/benutzer/aktuell/post/#wohin-gehort-das)). „Sicher“ heißt: Der Brief nennt sich wie der Typ (Name oder eine der Dokumentarten aus *Woran man ihn erkennt*) **und** viele Angaben aus *Woran man ihn erkennt* stehen darin, zusammen mindestens 75 % – und das ist sicherer als jeder installierte Mappentyp. Ablago gleicht dafür nur mit den Mappentypen des offiziellen Katalogs ab, den es zuletzt abgerufen hat (beim Öffnen der Pakete oder in der Einrichtung); es ruft den Katalog dafür nie eigens ab, und nichts aus dem Brief geht hinaus.
+Passt ein Brief in *Neue Post* sicher zu einem Mappentyp aus einem Paket, das nicht installiert ist, steht das bei *Wohin gehört das?* – für alle, die den Brief sehen ([Post](https://help.ablago.app/benutzer/aktuell/post/#wohin-gehort-das)). „Sicher“ heißt: Der Brief nennt sich wie der Typ (Name oder eine der Dokumentarten aus *Woran man ihn erkennt*) **und** viele Angaben aus *Woran man ihn erkennt* stehen darin, zusammen mindestens 75 % – und das ist sicherer als jeder installierte Mappentyp. Ablago gleicht dafür nur mit den Mappentypen des offiziellen Katalogs ab, den es zuletzt abgerufen hat (beim Öffnen der Pakete oder in der Einrichtung); für den Vergleich ruft es den Katalog nie eigens ab, und nichts aus dem Brief geht hinaus.
+
+Habt ihr **Alles erledigen, ich prüfe danach** gewählt, [holt Ablago das Paket selbst](was-ablago-darf.md#fehlende-pakete), soweit eure Antwort auf Frage 1 es erlaubt, und erkennt den Brief gleich neu.
 
 Installieren dürfen nur, wer die Pakete verwaltet; **Gleich installieren und verarbeiten** führt durch denselben Ablauf wie in der Werkbank und erkennt den Brief danach neu. Familienmitglieder **bitten** darum: Die Bitte steht auf der [Übersicht](uebersicht.md) mit dem Weg zum Paket, bis es installiert ist. Abschalten: **Ablago schlägt fehlende Pakete vor** auf dieser Seite. Bei *Was Ablago darf: nichts von sich aus* ist der Vorschlag ganz aus.
+
+### Ergänzungen dort, wo sie fehlen { #ergaenzungen }
+
+Manche Pakete helfen nur an einer Stelle. Dort bietet Ablago sie an, solange kein installiertes Paket die Aufgabe übernimmt:
+
+| Paket | Wo das Angebot steht |
+| --- | --- |
+| *Fahrzeuge – Abruf beim KBA* | an der Mappe und am Brief zu Fahrzeug und Hauptuntersuchung, wenn die nötige Angabe da ist |
+| *Barcodes* | nach *Aus Dokument ausfüllen*, wenn ein leeres Feld aus einem QR-Code oder Strichcode kommt |
+| *Bildformate* | an einem TIFF-, WebP-, GIF- oder BMP-Bild ohne Vorschau |
+| *Office und E-Mail* | an einer Word-, Excel-, PowerPoint-, OpenDocument- oder E-Mail-Datei ohne Volltext |
+
+- Im Angebot steht vorher, ob das Paket nur bei euch arbeitet oder welche Angaben es an welchen Dienst schickt.
+- **Paket ansehen** führt zur Vorschau in der Werkbank. Nach dem Installieren geht es zurück an dieselbe Stelle. Familienmitglieder **bitten** darum.
+- **Nicht mehr anbieten** gilt für alle. Auf dieser Seite steht unter **Fehlende Pakete**, was Ablago nicht mehr anbietet, mit **Wieder anbieten**.
+- Ablago vergleicht auch hier nur mit dem zuletzt abgerufenen Katalog. Nicht angeboten wird, was über eurer Antwort auf Frage 1 liegt, was ihr entfernt habt und alles bei *nichts von sich aus*.
 
 ## Expertenmodus: Schwellen für den Mappentyp und den Dienst im Netz { #schwelle }
 

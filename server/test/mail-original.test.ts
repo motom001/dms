@@ -19,8 +19,8 @@ import { wieImModus } from './hilfen';
 
 const MEHRTEILIG = Buffer.from(
   [
-    'From: Lena Beispiel <lena@example.org>',
-    'To: Jonas Beispiel <jonas@example.org>, kita@example.org',
+    'From: Lena Becker <lena@example.org>',
+    'To: Jonas Becker <jonas@example.org>, kita@example.org',
     'Cc: Oma <oma@example.org>',
     'Subject: =?UTF-8?Q?Anmeldung_f=C3=BCr_die_Kita?=',
     'Date: Tue, 01 Dec 2026 09:30:00 +0100',
@@ -58,8 +58,8 @@ describe('E-Mail lesen (#1322)', () => {
   it('Kopf, Text und Anhänge; HTML nur als Text, ohne Skript, Zählpixel und eingebettete Bilder', async () => {
     const m = await mailAnsicht(MEHRTEILIG);
     assert.equal(m.betreff, 'Anmeldung für die Kita');
-    assert.deepEqual(m.von, ['Lena Beispiel <lena@example.org>']);
-    assert.deepEqual(m.an, ['Jonas Beispiel <jonas@example.org>', 'kita@example.org']);
+    assert.deepEqual(m.von, ['Lena Becker <lena@example.org>']);
+    assert.deepEqual(m.an, ['Jonas Becker <jonas@example.org>', 'kita@example.org']);
     assert.deepEqual(m.cc, ['Oma <oma@example.org>']);
     assert.equal(m.datum, '2026-12-01T08:30:00.000Z');
     assert.match(m.text, /Hallo Jonas/);

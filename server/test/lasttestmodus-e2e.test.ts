@@ -227,7 +227,7 @@ describe('Lasttest-Modus Ende zu Ende (#612)', { skip: !URL_DB && 'TEST_DATABASE
     // Erst normal einrichten – mit einem eigenen Administrator wie in einem echten Haushalt.
     const a = await starte(db, wurzel, { ABLAGO_EINRICHTUNGSCODE: 'aus' });
     const r = await post(a.basis, '/api/konto/einrichten', {
-      mandant: 'Familie Beispiel',
+      mandant: 'Familie Becker',
       email: 'katrin@example.org',
       name: 'Katrin',
       passwort: 'echtes-passwort-123',

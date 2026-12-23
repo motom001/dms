@@ -34,7 +34,7 @@ export async function fundstellenFuer<T extends { datei: File }>(liste: T[], ohn
 
 const tag = (iso: string) => new Date(iso).toLocaleDateString(gebietsschema(), { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-/** „Diese Datei liegt schon in Stromvertrag Haus (Register Dokumente, hochgeladen am …).“ */
+/** „Diese Datei liegt schon in Stromvertrag Wohnung (Register Dokumente, hochgeladen am …).“ */
 export function Fundstellen({ f, beiKlick }: { f: Fundstelle[]; beiKlick?: () => void }) {
   return (
     <span className="doppelt klein">

@@ -28,7 +28,7 @@ The workbench has two search fields. On the left in the bar is the **quick searc
 
 ### Quick search in the bar { #schnellsuche }
 
-The quick search finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Beispiel › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
+The quick search finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Becker › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
 
 - **Several words** must all occur – in the path, the name or the value: *absent jonas* finds Jonas's absence.
 - The **beginning of a word** is enough, from four letters on also part of a word (*mail* finds *Sending emails*); other word forms count too. Upper and lower case and umlauts do not matter.
@@ -224,6 +224,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | So far only these folder types may go to services on the network – allow all? (once, for existing installations with “Also helpers that use services on the network” and their previous list; “Hide”) | notice | `ki.typen` |
 | Assigning post automatically now follows “What Ablago may do” (once, for existing installations with folder types whose switch was off; “View exceptions”, “Hide”) | notice | `post.zuordnen` |
 | New: What Ablago may do – please take a look once (once after the update; “Hide”) | notice | `darf.neu` |
+| May Ablago now load missing packages by itself? ([once](was-ablago-darf.md#fehlende-pakete), if “Do everything” was chosen before the update; “Agree”) | notice | `pakete.bei-bedarf` |
 | Add Region Deutschland? ([depending on “What Ablago may do”](was-ablago-darf.md#region-deutschland); “Install”, “No, thanks”) | notice | `region.angebot` |
 | Region Deutschland is now included (Ablago installed it after the update; “View package”, “Hide”) | notice | `region.installiert` |
 | Skipped during setup (address and email sending; packages are under "Recommended packages") | notice | `einrichtung` |

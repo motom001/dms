@@ -59,7 +59,7 @@ try {
   await warten();
   const passwort = randomBytes(24).toString('base64url');
   const { r } = await anfrage('POST', '/api/konto/einrichten', {
-    body: { mandant: 'Familie Beispiel', email: 'lena@example.org', name: 'Lena Beispiel', passwort },
+    body: { mandant: 'Familie Becker', email: 'lena@example.org', name: 'Lena Becker', passwort },
     koepfe: CODE ? { 'x-einrichtungscode': CODE } : {},
   });
   const cookie = r.headers.get('set-cookie')?.split(';')[0];

@@ -141,9 +141,27 @@ If a package reads the texts, the limits of the [package runner](pakete.md) appl
 
 ## Missing packages { #fehlende-pakete }
 
-If a letter in *New post* clearly fits a folder type from a package that isn't installed, *Where does this belong?* says so – for everyone who sees the letter ([Post](https://help.ablago.app/benutzer/aktuell/en/post/#wohin-gehort-das)). "Clearly" means: the letter calls itself like the type (its name or one of the document kinds from *How to recognise it*) **and** many details from *How to recognise it* are in it, together at least 75 % – and that is surer than any installed folder type. For this, Ablago only compares with the folder types of the official catalogue it last fetched (when opening the packages or during setup); it never fetches the catalogue just for this, and nothing from the letter goes out.
+If a letter in *New post* clearly fits a folder type from a package that isn't installed, *Where does this belong?* says so – for everyone who sees the letter ([Post](https://help.ablago.app/benutzer/aktuell/en/post/#wohin-gehort-das)). "Clearly" means: the letter calls itself like the type (its name or one of the document kinds from *How to recognise it*) **and** many details from *How to recognise it* are in it, together at least 75 % – and that is surer than any installed folder type. For this, Ablago only compares with the folder types of the official catalogue it last fetched (when opening the packages or during setup); it never fetches the catalogue just for the comparison, and nothing from the letter goes out.
+
+If you chose **Do everything, I check afterwards**, [Ablago fetches the package by itself](was-ablago-darf.md#fehlende-pakete), as far as your answer to question 1 allows, and recognises the letter again right away.
 
 Only those who manage the packages may install; **Install now and process** leads through the same flow as in the Workbench and recognises the letter again afterwards. Family members **ask** for it: the request is shown on the [overview](uebersicht.md) with the way to the package until it is installed. To switch it off: **Ablago suggests missing packages** on this page. With *What Ablago may do: nothing on its own* the suggestion is off entirely.
+
+### Add-ons where they are missing { #ergaenzungen }
+
+Some packages help in one place only. Ablago offers them there as long as no installed package does the job:
+
+| Package | Where the offer appears |
+| --- | --- |
+| *Fahrzeuge – Abruf beim KBA* | on the folder and the letter for a vehicle or a vehicle inspection, if the detail it needs is there |
+| *Barcodes* | after *Fill in from document*, if an empty field comes from a QR code or barcode |
+| *Bildformate* | on a TIFF, WebP, GIF or BMP image without a preview |
+| *Office und E-Mail* | on a Word, Excel, PowerPoint, OpenDocument or e-mail file without full text |
+
+- The offer says beforehand whether the package works only on your premises, or which details it sends to which service.
+- **View package** leads to the preview in the Workbench. After installing, you return to the same place. Family members **ask** for it.
+- **Don’t offer again** applies to everyone. On this page, **Missing packages** lists what Ablago no longer offers, with **Offer again**.
+- Here too, Ablago only compares with the catalogue it last fetched. It doesn't offer anything beyond your answer to question 1, anything you removed, or anything at all with *nothing on its own*.
 
 ## Expert mode: thresholds for the folder type and the service on the network { #schwelle }
 

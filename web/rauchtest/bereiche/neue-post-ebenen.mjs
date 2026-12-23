@@ -76,7 +76,12 @@ async function textGelesen(id, cookie) {
 }
 
 /** Post mit einem Lieferschein öffnen und „Lieferschein“ als neue Mappe wählen; gibt die rechte Spalte zurück. */
-async function lieferschein(s, betreff, zeilen = `${betreff}\nNiederlassung Nord · Musterweg 1 · 01234 Musterstadt`) {
+async function lieferschein(
+  s,
+  betreff,
+  zeilen = `${betreff}\nNiederlassung Nord · Musterweg 1 · 01234 Musterstadt`,
+  { ohneVorschlaege = false } = {},
+) {
   await ebenenTypen();
   const cookie = await sitzung(LENA);
   const brief = (await api('POST', '/api/post', { cookie, body: { betreff } })).daten;
@@ -98,7 +103,7 @@ async function lieferschein(s, betreff, zeilen = `${betreff}\nNiederlassung Nord
   await mappe.locator('[data-anker="mappe.feld:lieferant"]').getByRole('combobox').waitFor();
   // Erst wenn die Vorschläge eingetragen sind: Kommen sie genau beim Aufklappen einer Liste, verschieben sie das Formular
   // unter dem Zeiger, und der nächste Klick trifft daneben.
-  await mappe.getByRole('button', { name: 'Alle Vorschläge zurücknehmen' }).waitFor();
+  if (!ohneVorschlaege) await mappe.getByRole('button', { name: 'Alle Vorschläge zurücknehmen' }).waitFor();
   return { mappe, dokument: s.getByRole('region', { name: 'Dokument' }) };
 }
 
@@ -177,6 +182,48 @@ rauchtest(
   },
 );
 
+rauchtest(
+  'Handy: Neue Post steht still, wenn die Vorschläge genau beim Aufklappen einer Auswahl eintreffen (#2425)',
+  { handy: true, als: LENA },
+  async (s) => {
+    // React zeichnet über einen MessageChannel „gleich danach“. Mit `traege` dauert das 1,5 s: Aus den Millisekunden
+    // zwischen dem Eintreffen und dem Zeichnen wird Zeit genug, um genau dort zu drücken.
+    await s.addInitScript(() => {
+      const sende = MessagePort.prototype.postMessage;
+      MessagePort.prototype.postMessage = function (...x) {
+        if (window.traege) setTimeout(() => sende.apply(this, x), 1500);
+        else sende.apply(this, x);
+      };
+    });
+    const antworten = [];
+    let freigeben;
+    const frei = new Promise((ok) => (freigeben = ok));
+    await s.route(/\/(vorschlaege|abgleich)$/, async (route) => {
+      await frei;
+      await route.continue();
+    });
+    s.on('response', (r) => /\/(vorschlaege|abgleich)$/.test(r.url()) && antworten.push(r.finished()));
+    const { mappe } = await lieferschein(s, 'Lieferschein L-2425', undefined, { ohneVorschlaege: true });
+    const feld = mappe.locator('[data-anker="mappe.feld:lieferant"]').getByRole('combobox');
+    await feld.scrollIntoViewIfNeeded();
+    await s.evaluate(() => (window.traege = true));
+    freigeben();
+    while (antworten.length < 2) await s.waitForTimeout(20);
+    await Promise.all(antworten);
+    await s.waitForTimeout(200);
+    // Jetzt drücken, wo das Feld gerade steht, und so lange halten, bis auch das späte Zeichnen vorbei wäre.
+    const vorher = await feld.boundingBox();
+    await s.mouse.move(vorher.x + vorher.width / 2, vorher.y + vorher.height / 2);
+    await s.mouse.down();
+    await s.waitForTimeout(2500);
+    const gedrueckt = await feld.boundingBox();
+    await s.mouse.up();
+    assert.equal(Math.round(gedrueckt.y), Math.round(vorher.y), 'Das Feld ist unter dem Finger verrutscht');
+    await s.evaluate(() => (window.traege = false));
+    await mappe.getByRole('button', { name: 'Alle Vorschläge zurücknehmen' }).waitFor();
+  },
+);
+
 rauchtest('Neue Post: drei Ebenen in der rechten Spalte, auf der dritten gesperrt (#1596)', { als: LENA }, async (s) => {
   const { mappe, dokument } = await lieferschein(s, 'Lieferschein L-1');
   const wo = mappe.getByRole('navigation', { name: 'Wo du gerade bist' });
@@ -202,11 +249,11 @@ rauchtest('Neue Post: drei Ebenen in der rechten Spalte, auf der dritten gesperr
   await s.keyboard.press('Escape');
   assert.deepEqual(await axePruefen(s, ['.spalte.mappe']), []);
   // Speichern auf Ebene 3: zurück auf Ebene 2, dort steht der Ansprechpartner im Feld.
-  await mappe.getByRole('textbox', { name: 'Name', exact: true }).fill('Jonas Beispiel');
+  await mappe.getByRole('textbox', { name: 'Name', exact: true }).fill('Jonas Becker');
   await mappe.getByRole('button', { name: 'Speichern und zurück zu „Niederlassung (neu)“' }).click();
   const feld = mappe.locator('[data-anker="mappe.feld:ansprechpartner"]').locator('visible=true');
-  await feld.getByRole('link', { name: 'Jonas Beispiel' }).waitFor();
-  await feld.getByText('„Jonas Beispiel“ angelegt und eingetragen.').waitFor();
+  await feld.getByRole('link', { name: 'Jonas Becker' }).waitFor();
+  await feld.getByText('„Jonas Becker“ angelegt und eingetragen.').waitFor();
   assert.equal(await mappe.getByRole('textbox', { name: 'Name', exact: true }).inputValue(), 'Niederlassung Nord');
   // Zurück zum Lieferschein über den Brotkrümel: erst die Rückfrage, dann ist der Entwurf weg und das Feld leer.
   await wo.getByRole('button', { name: 'Lieferschein' }).click();

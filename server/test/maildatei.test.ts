@@ -40,7 +40,7 @@ describe('Outlook-Nachricht lesen (#1884)', () => {
     assert.equal(m.absenderName, 'Stadtwerke Musterstadt');
     assert.equal(m.absenderAdresse, 'rechnung@example.org');
     assert.equal(m.datum, '2026-11-30T23:30:00.000Z');
-    assert.deepEqual(m.an, ['Jonas Beispiel <jonas@example.org>']);
+    assert.deepEqual(m.an, ['Jonas Becker <jonas@example.org>']);
     assert.match(m.text, /anbei die Rechnung/);
     assert.deepEqual(
       m.anhaenge.map((a) => [a.name, a.mime, a.groesse, a.eingebettet]),

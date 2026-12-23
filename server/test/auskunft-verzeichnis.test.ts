@@ -38,8 +38,8 @@ function quelle(x: Partial<VerzeichnisQuelle>): VerzeichnisQuelle {
     bereit: [],
     fristen: [],
     titel: new Map([
-      [P, 'Lena Beispiel'],
-      [Q, 'Jonas Beispiel'],
+      [P, 'Lena Becker'],
+      [Q, 'Jonas Becker'],
     ]),
     namen: new Map([['u1', 'Markus']]),
     ...x,
@@ -85,7 +85,7 @@ describe('Datenschutz-Auskünfte: Verzeichnis (#668)', () => {
       ],
     );
     const a3 = v.find((e) => e.id === A3)!;
-    assert.equal(a3.titel, 'Jonas Beispiel');
+    assert.equal(a3.titel, 'Jonas Becker');
     assert.equal(a3.bereit, undefined, 'ohne Datei');
     assert.equal(a3.verlauf[0].text, 'Auskunft abgerufen', 'Verlauf neueste zuerst');
     assert.equal(a3.verlauf.at(-1)!.von, 'Markus');
@@ -138,7 +138,7 @@ describe('Datenschutz-Auskünfte: Verzeichnis (#668)', () => {
         bereit: [bereit(A1, P, '2026-11-03T10:00:00Z')],
         historie: [erstellt(A1, '2026-11-03T10:00:00Z')],
         fristen,
-        laufend: { id: 'x', titel: 'Auskunft für Jonas Beispiel', gestartet: '2026-11-04T08:00:00Z' },
+        laufend: { id: 'x', titel: 'Auskunft für Jonas Becker', gestartet: '2026-11-04T08:00:00Z' },
       }),
     );
     assert.deepEqual(
@@ -149,7 +149,7 @@ describe('Datenschutz-Auskünfte: Verzeichnis (#668)', () => {
         ['anfrage', 'angefragt', '2026-11-20'],
       ],
     );
-    assert.equal(v.find((e) => e.art === 'anfrage')!.titel, 'Jonas Beispiel');
+    assert.equal(v.find((e) => e.art === 'anfrage')!.titel, 'Jonas Becker');
     assert.ok(v.every((e) => istOffen(e.zustand)));
     // Frist vor einer älteren Auskunft wird nicht an diese gehängt.
     const alt = auskunftVerzeichnis(

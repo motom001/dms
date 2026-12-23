@@ -124,6 +124,8 @@
   "nachsehen.gibt-es-nicht": "Diesen Eintrag gibt es nicht (mehr).",
   "nachsehen.schon-rueckgaengig": "Das ist schon rückgängig gemacht.",
   "nachsehen.post-fehlt": "Die Post dazu gibt es nicht mehr – die Zuordnung lässt sich nicht zurücknehmen.",
+  "nachsehen.grund-paket": "„{paket}“ installiert: gebraucht für „{typ}“",
+  "nachsehen.paket-entfernen": "Ein Paket entfernst du unter Werkbank → Pakete.",
   "nachsehen.historie-rueckgaengig": "Rückgängig gemacht unter „Zum Nachsehen“",
   "nachsehen.mappe-bleibt-geaendert": "Die Dokumente sind zurück in der Post. „{titel}“ bleibt, weil sie seitdem jemand geändert hat.",
   "nachsehen.mappe-bleibt": "Die Dokumente sind zurück in der Post. „{titel}“ bleibt: {grund}",

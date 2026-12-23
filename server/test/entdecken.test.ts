@@ -19,6 +19,7 @@ import {
   startetVonSelbst,
   beimBesuch,
   TIPP_TEXT_MAX,
+  stelltVor,
   tippDesTages,
   tippHandlung,
   tippPasst,
@@ -307,6 +308,40 @@ describe('Für die Person (#831, #832)', () => {
     assert.ok(!ablago.tipps.filter((x) => tippPasst(x, lena)).some((x) => x.funktion === 'laufwerk'));
   });
 
+  it('Tipps, die auf etwas warten, kommen dann vor allen anderen – höchstens einer am Tag (#2398)', () => {
+    const [neu, still] = [
+      { schluessel: 'neu', neu: true },
+      { schluessel: 'still', neu: false },
+    ];
+    const wartet = { schluessel: 'w', neu: false, wartet: 'nachsehen' as const };
+    const gilt = { schluessel: 'w', neu: false, gilt: 'nachsehen' as const };
+    assert.equal(tippDesTages([wartet, still], {}, '2026-12-01')?.tipp.schluessel, 'still', 'wer wartet, kommt nicht dran');
+    assert.equal(tippDesTages([wartet], {}, '2026-12-01'), null);
+    assert.equal(tippDesTages([neu, still, gilt], {}, '2026-12-01')?.tipp.schluessel, 'w');
+    assert.deepEqual(
+      [neu, still, wartet, gilt].map((x) => stelltVor(x)),
+      [true, false, false, true],
+    );
+    // Heute schon ein anderer Tipp angesehen: morgen.
+    const nach = tippHandlung({}, 'still', 'erledigt', '2026-12-01');
+    assert.equal(tippDesTages([still, gilt], nach, '2026-12-01'), null);
+    assert.equal(tippDesTages([still, gilt], nach, '2026-12-02')?.tipp.schluessel, 'w');
+  });
+
+  it('wenn, issue und ab_version: naechste gibt es nur an Ablagos eigenen Tipps (#2398)', () => {
+    const roh = (x: object) => [{ schluessel: 'a', bereich: 'post', ziel: 'neu', text: 'Ein Satz.', ...x }];
+    const pruefe = (herkunft: Herkunft, x: object) => pruefeTipps(roh(x), { herkunft, anker: ANKER, rundgaenge: [] }).fehler;
+    const alles = { wenn: 'nachsehen', issue: 7, ab_version: 'naechste' };
+    assert.deepEqual(pruefe('ablago', alles), []);
+    assert.equal(pruefe('paket:x', alles).length, 3);
+    assert.equal(pruefe('ablago', { wenn: 'vollmond', issue: 0, ab_version: 'bald' }).length, 3);
+    // Bis zum Release ist der Tipp noch nicht „neu“.
+    const [x] = pruefeTipps(roh(alles), { herkunft: 'ablago', anker: ANKER, rundgaenge: [] }).tipps;
+    assert.equal(istNeu(x, '0.1.0', '0.2.0'), false);
+    const nummern = ablago.tipps.flatMap((y) => y.issue ?? []);
+    assert.equal(new Set(nummern).size, nummern.length, 'je Issue ein Tipp');
+  });
+
   it('In die Werkbank führt nur, was die Person dort öffnen darf (#2399)', () => {
     const seite = (x: Tipp) => ablago.anker.find((a) => a.anker === x.ziel)?.seite;
     const zurWerkbank = (x: Tipp) => x.recht ?? (seite(x)?.startsWith('/werkbank') ? seite(x) : undefined);
@@ -367,7 +402,7 @@ describe('Für die Person (#831, #832)', () => {
 });
 
 describe('Server: Stand je Person und Merker (#831, #832)', () => {
-  async function aufbau(o: { fragen?: boolean } = {}) {
+  async function aufbau(o: { fragen?: boolean; gilt?: () => Promise<boolean> } = {}) {
     const konten = new Konten(speicherKontoRepo(), null, 'http://nas');
     const { benutzer: lena } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena', passwort: 'ein-langes-passwort' });
     const { benutzer: jonas } = await konten.legeBenutzerAn({ email: 'jonas@example.org', name: 'Jonas' }, lena.id);
@@ -377,6 +412,7 @@ describe('Server: Stand je Person und Merker (#831, #832)', () => {
       setzeEinstellung: (b, k, w) => konten.setzeEinstellung(b, k, w),
       version: () => '0.215.0',
       heute: () => heute,
+      gilt: o.gilt,
       funktionen: async () => new Set(o.fragen ? ['fragen' as const] : []),
     });
     return {
@@ -389,6 +425,38 @@ describe('Server: Stand je Person und Merker (#831, #832)', () => {
       },
     };
   }
+
+  it('„Zum Nachsehen“ stellt sich vor, sobald dort etwas liegt – einmal, nicht in Vertretung (#2398)', async () => {
+    let da = false;
+    let gefragt = 0;
+    const { e, jonas, morgen } = await aufbau({
+      gilt: async () => {
+        gefragt++;
+        return da;
+      },
+    });
+    const tipp = async () => (await e.stand(jonas)).tipps.find((x) => x.schluessel === 'zum_nachsehen');
+    assert.deepEqual([(await tipp())?.wartet, (await tipp())?.gilt], ['nachsehen', undefined]);
+    assert.notEqual((await e.stand(jonas)).tipp?.schluessel, 'zum_nachsehen');
+    da = true;
+    assert.equal((await tipp())?.gilt, 'nachsehen');
+    assert.deepEqual((await e.stand(jonas)).tipp, { schluessel: 'zum_nachsehen', weitere: 0, gesehen: false });
+    assert.equal((await e.stand(jonas, { vertretung: true })).tipp, null);
+    await e.tipp(jonas, 'zum_nachsehen', 'erledigt');
+    assert.equal((await e.stand(jonas)).tipp, null);
+    morgen();
+    const vorher = gefragt;
+    assert.notEqual((await e.stand(jonas)).tipp?.schluessel, 'zum_nachsehen');
+    assert.deepEqual([(await tipp())?.wartet, (await tipp())?.gilt], [undefined, undefined]);
+    assert.equal(gefragt, vorher, 'bekannt: nicht mehr fragen');
+  });
+
+  it('eine gescheiterte Bedingung hält „Ablago entdecken“ nicht auf (#2398)', async () => {
+    const { e, jonas } = await aufbau({ gilt: () => Promise.reject(new Error('weg')) });
+    const s = await e.stand(jonas);
+    assert.equal(s.tipps.find((x) => x.schluessel === 'zum_nachsehen')?.wartet, 'nachsehen');
+    assert.ok(s.tipp);
+  });
 
   it('eingeschränkte Verwaltung: nur Tipps und Rundgänge zu den eigenen Bereichen (#2399)', async () => {
     const { e, lena, jonas } = await aufbau();

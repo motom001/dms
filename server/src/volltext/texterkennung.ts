@@ -331,6 +331,8 @@ export class Texterkennung {
   umwandlung: TexterkennungUmwandlung | null = null;
   /** Volltext aus Paketen (#614); ohne: andere Dateitypen wie bisher (Umwandlung oder ausgelassen). */
   volltextPaket: TexterkennungVolltextPaket | null = null;
+  /** Für diesen Dateityp fehlt ein Paket (#2403): Bei „Alles erledigen“ holt die Paketverwaltung es. */
+  fehltPaket: ((mappe: string, mime: string) => void) | null = null;
   /**
    * Leistungen (#1570): Die Textebene liest Ablago über „Text lesen“ (`dokument.lesen.text@1`) – eingebaut ist das
    * `leseTextebene` hier, ein Paket kann es übernehmen. Ohne (Tests, Werkzeuge einzeln): direkt.
@@ -652,6 +654,7 @@ export class Texterkennung {
       return { stand: 'paket', info: infoUmwandlung(p), seiten: d.ocr?.seiten ?? null, fassung: 'wartet' } as OcrErgebnis;
     }
     if (p) return { stand: 'ausgelassen', info: t('pakete.fassung.zu-gross', { typ: name, mb: UMWANDELN_MAX_BYTES / MB }), text: null };
+    this.fehltPaket?.(d.mappeId, d.mime);
     const k = katalogUmwandlung(d.mime);
     if (k) return { stand: 'ausgelassen', info: t('pakete.fassung.ohne-paket', { typ: name, paket: k.name }), text: null };
     // Ein Paket aus dem Katalog liefert den Volltext (#614, z. B. Office und E-Mail): Hinweis darauf.

@@ -49,12 +49,12 @@ Some packages bring their own tours, for example “Contracts at a glance”. Th
 The [assistant](assistent.md#tipps) at the bottom right shows the tip of the day under **Tips** – as a card, for example: “Is there an archive number on a paper? Type it into the search box at the top and press Enter to open exactly that document.”
 
 ??? info "More"
-    - **At most one new tip a day.** If it presents something new, there is a small dot on the assistant's button; as soon as you have looked at the tip, the dot is gone. **Got it** ticks a tip off, and it will not come back. The tip stays the same until the evening. If there are several new things after an update, you see one with “… and 2 more” – not several cards.
+    - **At most one new tip a day.** If it presents something new, [the assistant opens](assistent.md#vorstellen) for it once; all other tips wait there quietly. **Got it** ticks a tip off, and it will not come back. The tip stays the same until the evening. If there are several new things after an update, you see one with “… and 2 more” – not several cards.
     - **Also from packages:** installed packages bring their own tips, such as “New in Contracts 2.1 – …” after an update; they count as “new” for 30 days. You only get tips about folders you are allowed to read.
     - **Show me** takes you to the right place and highlights it briefly – or starts the tour or opens the matching page in this manual, such as [What buttons look like](knoepfe.md). If the place is in a folder, such as “Folder ▾” for the tip about reminders, Ablago opens the most recently changed folder you may read; if there is none yet, you only see a short sentence. **Next tip** moves on.
     - **Only what you can use:** you do not get tips about things you are not allowed to do or that are not set up for you.
 
-    You can switch the dot for the tip of the day on and off at any time under [My account](profil.md#startseite) → **Appearance → Start page → Tip of the day**.
+    You can switch the tip of the day on and off at any time under [My account](profil.md#startseite) → **Appearance → Start page → Tip of the day**.
 
 ## The page “Discover Ablago” { #seite }
 

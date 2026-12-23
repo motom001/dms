@@ -54,13 +54,13 @@ async function aufbau(pg: boolean) {
   const d = new Dienst(repo, speicherDateien(), { einstellungen: speicherEinstellungen() });
   const konten = new Konten(kontoRepo, null, 'http://nas', d.systemtypen.benutzerspiegel());
   d.verbindeKonten(konten.papierkorbHaken());
-  d.hochladeLinks.verbinde({ ablageName: async () => 'Familie Beispiel' });
+  d.hochladeLinks.verbinde({ ablageName: async () => 'Familie Becker' });
   const { benutzer: petra } = await konten.einrichten({
     email: 'petra@example.org',
-    name: 'Petra Beispiel',
+    name: 'Petra Krüger',
     passwort: 'ein-langes-passwort',
   });
-  const jonas = (await konten.legeBenutzerAn({ email: 'jonas@example.org', name: 'Jonas Beispiel' }, petra.id)).benutzer;
+  const jonas = (await konten.legeBenutzerAn({ email: 'jonas@example.org', name: 'Jonas Becker' }, petra.id)).benutzer;
   await d.postSystemmappen.gleicheBenutzerAb(await konten.listeBenutzer());
   // Eine Mappe, von der die Hochladeseite nichts verraten darf.
   const typ = await d.mappentypen.legeTypAn({
@@ -170,7 +170,7 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])])
       const { seite, ticket } = await oeffne({ schluessel });
       // Nur Name der Ablage, Titel, Text und Grenzen – nichts aus der Ablage selbst.
       assert.deepEqual(Object.keys(seite).sort(), ['ablage', 'bis', 'maxGroesse', 'rest', 'text', 'titel']);
-      assert.equal(seite.ablage, 'Familie Beispiel');
+      assert.equal(seite.ablage, 'Familie Becker');
       assert.equal(seite.rest, 3);
       assert.ok(!JSON.stringify(seite).includes('Geheimer Vertrag'));
       assert.ok(!JSON.stringify(seite).includes(petra.id) && !JSON.stringify(seite).includes(jonas.id));

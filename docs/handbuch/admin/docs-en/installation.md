@@ -63,7 +63,7 @@ With an empty database, Ablago asks whether you are starting anew or bringing ba
 
 ![Name of your Library](bilder/einrichtung-mandant.png)
 
-The name of your Library, usually the family's name ("The Example family") or your business's ("Example office"). It appears as the lettering in the header, in the browser tab and on the sign-in page (can be changed under **Workbench → [Themes](designs.md)**).
+The name of your Library, usually the family's name ("The Becker family") or your business's ("Example office"). It appears as the lettering in the header, in the browser tab and on the sign-in page (can be changed under **Workbench → [Themes](designs.md)**).
 
 ### Your account { #dein-konto }
 

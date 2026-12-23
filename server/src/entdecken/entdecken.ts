@@ -41,6 +41,8 @@ import {
   type Texte,
   type Tipp,
   type TippAnzeige,
+  type TippStand,
+  type TippWenn,
   type TypInfo,
 } from '../../../shared/src/entdecken';
 import { ausSchluessel } from '../../../shared/src/entdecken-werkbank';
@@ -174,6 +176,28 @@ function darfWerkbankSeite(b: Benutzer): (seite: string) => boolean {
   };
 }
 
+/** Was an einem Tipp für alle gleich ist: Text und Weg dorthin. */
+function anzeige(x: Tipp, anker: readonly Anker[]): Omit<TippAnzeige, 'neu' | 'ausgeblendet'> {
+  const a = x.ziel ? anker.find((y) => y.anker === x.ziel) : undefined;
+  return {
+    schluessel: x.schluessel,
+    herkunft: x.herkunft,
+    bereich: x.bereich,
+    text: x.text,
+    ...(a?.seite
+      ? { ziel: { anker: a.anker, seite: a.seite } }
+      : x.ziel && x.typ
+        ? { ziel: { anker: x.ziel, typ: x.typ } }
+        : x.ziel && anJederMappe(x.ziel)
+          ? { ziel: { anker: x.ziel } }
+          : {}),
+    ...(x.rundgang ? { rundgang: x.rundgang } : {}),
+    ...(x.handbuch ? { handbuch: x.handbuch } : {}),
+    ...(x.issue ? { issue: x.issue } : {}),
+    clients: x.rundgang || x.handbuch ? false : !!a?.clients,
+  };
+}
+
 const TAG_MS = 24 * 3600 * 1000;
 /** Liegt der Zeitpunkt höchstens {@link ANGEBOT_TAGE} zurück? */
 const kuerzlich = (wann: string | null | undefined, jetzt: number) => !!wann && jetzt - Date.parse(wann) <= ANGEBOT_TAGE * TAG_MS;
@@ -207,6 +231,8 @@ export interface EntdeckenOptionen {
   heute(): string;
   /** Eingeschaltete Funktionen für diese Person. */
   funktionen(b: Benutzer): Promise<ReadonlySet<Funktion>>;
+  /** Gilt die Bedingung eines Tipps für diese Person gerade (`wenn`, #2398)? Ohne: nie. */
+  gilt?(b: Benutzer, wenn: TippWenn): Promise<boolean>;
   /** Installierte Pakete (#831): ihre Rundgänge und Tipps stehen unter `entdecken`. Ohne: nur Ablagos eigene. */
   pakete?(): Promise<InstalliertesPaket[]>;
   /** Mappentypen mit Kennung, Feldern und Registern – zum Prüfen der Rundgänge aus Paketen. */
@@ -377,6 +403,26 @@ export class Entdecken {
   }
 
   /**
+   * Tipps mit `wenn` (#2398), je Schlüssel: Gilt die Bedingung? Gefragt wird nur, solange die Person den Tipp noch nicht
+   * kennt; danach ist er ein Tipp wie jeder andere und wartet still.
+   */
+  private async bedingungen(b: Benutzer, tipps: readonly Tipp[], stand: TippStand, fragen: boolean) {
+    const kennt = new Set([...(stand.gesehen ?? []), ...(stand.aus ?? [])]);
+    const aus = new Map<string, Pick<TippAnzeige, 'gilt' | 'wartet'>>();
+    for (const x of tipps) {
+      if (!x.wenn || !fragen || kennt.has(x.schluessel)) continue;
+      aus.set(x.schluessel, { wartet: x.wenn });
+      try {
+        if (await this.o.gilt?.(b, x.wenn)) aus.set(x.schluessel, { gilt: x.wenn });
+      } catch (e) {
+        // Ein Tipp hält „Ablago entdecken“ nicht auf: Dann kommt er später.
+        this.o.log?.warn('Tipps: Bedingung nicht geprüft', { wenn: x.wenn, grund: (e as Error).message });
+      }
+    }
+    return aus;
+  }
+
+  /**
    * Was die Person sehen darf, mit Tipp des Tages und dem Rundgang, der jetzt von selbst startet. In Vertretung
    * (#418) startet nichts von selbst und Ablago merkt sich nichts für die vertretene Person.
    */
@@ -395,36 +441,23 @@ export class Entdecken {
     }
     const stand = tippStandAus(e[EINSTELLUNG.tipps]);
     const aus = new Set(stand.aus);
+    const tippsAn = e[EINSTELLUNG.tippsAn] !== false;
+    const bedingung = await this.bedingungen(b, q.tipps, stand, tippsAn && !o.vertretung);
     // Tipps, die einen Rundgang starten, nur, wenn die Person ihn auch bekommt.
-    const tipps: TippAnzeige[] = q.tipps
+    const tipps = q.tipps
       .filter(
         (x) =>
           tippPasst(x, p, q.anker.find((y) => y.anker === x.ziel)?.seite) &&
           (!x.rundgang || rundgaenge.some((r) => r.schluessel === x.rundgang)),
       )
-      .map((x) => {
-        const a = x.ziel ? q.anker.find((y) => y.anker === x.ziel) : undefined;
-        return {
-          schluessel: x.schluessel,
-          herkunft: x.herkunft,
-          bereich: x.bereich,
-          text: x.text,
-          ...(a?.seite
-            ? { ziel: { anker: a.anker, seite: a.seite } }
-            : x.ziel && x.typ
-              ? { ziel: { anker: x.ziel, typ: x.typ } }
-              : x.ziel && anJederMappe(x.ziel)
-                ? { ziel: { anker: x.ziel } }
-                : {}),
-          ...(x.rundgang ? { rundgang: x.rundgang } : {}),
-          ...(x.handbuch ? { handbuch: x.handbuch } : {}),
-          neu: q.neu.get(x.schluessel) ?? istNeu(x, vorher, jetzt),
-          ausgeblendet: aus.has(x.schluessel),
-          clients: x.rundgang || x.handbuch ? false : !!a?.clients,
-        };
-      });
-    const tippsAn = e[EINSTELLUNG.tippsAn] !== false;
-    const heute = tippsAn ? tippDesTages(tipps, stand, this.o.heute()) : null;
+      .map((x) => ({
+        ...anzeige(x, q.anker),
+        neu: q.neu.get(x.schluessel) ?? istNeu(x, vorher, jetzt),
+        ...bedingung.get(x.schluessel),
+        ausgeblendet: aus.has(x.schluessel),
+      }));
+    // In Vertretung keiner: Ablago merkt sich dort nichts, er käme bei jedem Laden wieder.
+    const heute = tippsAn && !o.vertretung ? tippDesTages(tipps, stand, this.o.heute()) : null;
     const merker = rundgangMerkerAus(e[EINSTELLUNG.rundgaenge]);
     const starten = o.vertretung ? null : (rundgaenge.find((r) => startetVonSelbst(r, merker, b.letzteAnmeldung))?.schluessel ?? null);
     const besuch = o.vertretung ? [] : beimBesuch(rundgaenge, merker, b.letzteAnmeldung);

@@ -18,7 +18,7 @@ import { zipPuffer } from '../src/formate/zip';
 const ICH = { id: '00000000-0000-4000-8000-0000000000ab', email: 'admin@example.org' };
 
 const manifest = (id: string, name: string, version: string, extra = '') =>
-  `schema: 1\nid: ${id}\nname: ${name}\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\nherausgeber: org.example\n${extra}`;
+  `schema: 1\nid: ${id}\nname: ${name}\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\nherausgeber: org.example\n${extra}`;
 const zip = (d: Record<string, string>) =>
   zipPuffer(
     Object.entries(d).map(([name, inhalt]) => ({ name, daten: Buffer.from(inhalt) })),

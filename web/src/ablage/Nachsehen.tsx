@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { NACHSEHEN_TAGE, nurAmBrief, offen as istOffen, type NachsehenAnsicht, type NachsehenEintrag } from '../../../shared/src/nachsehen';
+import { NACHSEHEN_TAGE, offen as istOffen, type NachsehenAnsicht, type NachsehenEintrag } from '../../../shared/src/nachsehen';
 import { typName } from '../../../shared/src/beschriftung';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { nachsehenApi } from '../api/nachsehen';
@@ -7,6 +7,7 @@ import { Etikett, HakenFeld, Knopf } from '../bausteine';
 import { useDaten } from '../daten';
 import { Listenkopf } from '../Listenkopf';
 import { Link } from '../ort';
+import { funktionZeigtEtwas } from '../entdecken/stand';
 import { titelOder } from '../seiten';
 import { t } from '../sprache';
 
@@ -186,7 +187,7 @@ function Inhalt({ e, kennung }: { e: NachsehenAnsicht; kennung: string }) {
         </Link>
         {typ && <Etikett art="leise">{typName(typ)}</Etikett>}
       </p>
-      {e.postTitel !== undefined && e.post && !nurAmBrief(e) && (
+      {e.postTitel !== undefined && e.post && e.post !== e.mappe && (
         <p className="klein nachsehen-zeile">
           <span>{t('ablage.nachsehen.aus-post')}</span>
           <Link to={daneben(e.post)} className="verweis nachsehen-text" title={titelOder(e.postTitel)}>
@@ -248,7 +249,8 @@ function Eintrag({ e, offen, fertig }: { e: NachsehenAnsicht; offen?: string; fe
             {t('ablage.nachsehen.passt')}
           </Knopf>
         )}
-        {entscheidbar && (
+        {/* Ein Paket (#2389) entfernt man in der Werkbank, nicht hier. */}
+        {entscheidbar && e.art !== 'paket' && (
           <Knopf groesse="klein" laeuft={laeuft === 'rueckgaengig'} gesperrt={!!laeuft} onClick={() => tun('rueckgaengig')}>
             {t('ablage.nachsehen.rueckgaengig')}
           </Knopf>
@@ -275,7 +277,11 @@ export function useNachsehenAnzahl(): number {
   useEffect(() => {
     let aktuell = true;
     nachsehenApi.anzahl().then(
-      (x) => aktuell && setN(x.offen),
+      (x) => {
+        if (!aktuell) return;
+        setN(x.offen);
+        if (x.offen > 0) funktionZeigtEtwas('nachsehen');
+      },
       () => {},
     );
     return () => {

@@ -49,7 +49,7 @@ rauchtest('Werkbank: Mappentyp bearbeiten (Felder)', { als: LENA }, async (s) =>
     .click();
   await s
     .getByRole('region', { name: 'Mappen' })
-    .getByRole('link', { name: /Stromvertrag Haus/ })
+    .getByRole('link', { name: /Stromvertrag Wohnung/ })
     .first()
     .click();
   await s.getByRole('region', { name: 'Mappe' }).getByRole('textbox', { name: 'Kundenportal' }).waitFor();

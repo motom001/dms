@@ -17,8 +17,8 @@ const FEHLERORDNER = process.argv[2] ?? process.env.ABLAGO_RAUCHTEST_BILDER ?? '
 // Bilder der Musterseite (#967): immer, nicht nur bei Fehlern – zum Ansehen im Pull Request.
 export const MUSTERORDNER = process.argv[3] ?? process.env.ABLAGO_MUSTER_BILDER ?? 'rauchtest-muster';
 // Persona-Namen (Lena richtet ein, Jonas ist neu dabei) und nur Beispiel-Domains.
-export const LENA = { email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'rauchtest-passwort-1' };
-export const JONAS = { email: 'jonas@example.org', name: 'Jonas Beispiel', passwort: 'rauchtest-passwort-2' };
+export const LENA = { email: 'lena@example.org', name: 'Lena Becker', passwort: 'rauchtest-passwort-1' };
+export const JONAS = { email: 'jonas@example.org', name: 'Jonas Becker', passwort: 'rauchtest-passwort-2' };
 export const DESKTOP = { viewport: { width: 1366, height: 900 } };
 const HANDY = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 /** iPad hoch und quer (#1292): Touch wie am Handy, die Breite wie am Tablet – dort zeigt die Werkbank alles wie am Rechner. */
@@ -250,7 +250,7 @@ export async function archivfassungAblegen(sha, pdf) {
  * Konsole und der Seite, fehlgeschlagene Anfragen und Antworten ab 400; am Ende muss die Liste leer sein.
  *
  * optionen.erwartet: Antworten, die zu diesem Weg gehören – je { status, pfad: RegExp }.
- * optionen.neustart: Pfade, bei denen eine abgelehnte Verbindung erwartet ist, weil Ablago gerade neu startet.
+ * optionen.neustart: Pfade, bei denen eine abgelehnte oder abgebrochene Verbindung erwartet ist, weil Ablago gerade neu startet.
  * optionen.timeout: eigene Zeitgrenze in ms (Vorgabe und höchstens 120 s).
  * optionen.geraet: eigener Kontext statt Desktop oder Handy (z. B. TABLET_HOCH, #1292).
  * optionen.schriftFrage: Frage nach der Schriftgröße vor dem ersten Rundgang zeigen (#1737). Sonst gilt sie in jedem
@@ -303,8 +303,10 @@ export function rauchtest(name, optionen, ablauf) {
     k.on('requestfailed', (r) => {
       const text = r.failure()?.errorText;
       if (text === 'net::ERR_ABORTED') return;
-      // Während eines erwarteten Neustarts lauscht kurz niemand auf dem Port (optionen.neustart: Pfade, z. B. der Status).
-      if (text === 'net::ERR_CONNECTION_REFUSED' && (optionen.neustart ?? []).some((p) => p.test(new URL(r.url()).pathname))) return;
+      // Während eines erwarteten Neustarts lauscht kurz niemand auf dem Port (optionen.neustart: Pfade, z. B. der Status);
+      // eine Verbindung, die Ablago beim Beenden gerade noch angenommen hatte, bricht dabei ab.
+      const getrennt = ['net::ERR_CONNECTION_REFUSED', 'net::ERR_CONNECTION_RESET'].includes(text);
+      if (getrennt && (optionen.neustart ?? []).some((p) => p.test(new URL(r.url()).pathname))) return;
       fehler.push(`Anfrage fehlgeschlagen: ${r.method()} ${r.url()} (${r.failure()?.errorText})`);
     });
     k.on('response', (r) => {

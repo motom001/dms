@@ -24,7 +24,7 @@
   "darf.pakete.lokal.satz": "Ablago nutzt auch Helfer mit eigenem Code, die nur hier arbeiten.",
   "darf.pakete.netz": "Auch Helfer, die Dienste im Netz nutzen",
   "darf.pakete.netz.kurz": "Auch im Netz",
-  "darf.pakete.netz.text": "Pakete dürfen Inhalte aus allen Mappentypen an Dienste im Netz schicken, etwa für eine Sicherung an ein entferntes Ziel oder einen KI-Assistenten. Bei jedem Paket seht ihr vorher, wohin. Welche Mappentypen hinausdürfen, legt ihr in der Feinabstimmung fest.",
+  "darf.pakete.netz.text": "Pakete dürfen Inhalte aus allen Mappentypen an Dienste im Netz schicken, etwa für eine Sicherung an ein entferntes Ziel oder einen KI-Assistenten. Wohin, steht an jedem Paket. Welche Mappentypen hinausdürfen, legt ihr in der Feinabstimmung fest.",
   "darf.pakete.netz.satz": "Ablago nutzt auch Helfer, die Dienste im Netz nutzen.",
   "darf.selbst.nichts": "Nichts von sich aus",
   "darf.selbst.nichts.kurz": "Nichts",
@@ -38,6 +38,9 @@
   "darf.selbst.alles.kurz": "Alles erledigen",
   "darf.selbst.alles.text": "Ablago ordnet sicher erkannte Post zu, füllt leere Felder und legt fehlende Mappen an. Was ihr eingetragen habt, überschreibt es nie. Unter „Zum Nachsehen“ seht ihr alles und macht Falsches rückgängig.",
   "darf.selbst.alles.netz": "Dabei holt es auch Daten aus dem Netz, etwa den Prüfbericht beim KBA.",
+  "darf.selbst.alles.pakete.vorlagen": "Fehlt für einen Brief ein Paket mit Vorlagen, verbindet sich Ablago selbst mit dem Katalog im Internet und installiert es, ohne zu fragen.",
+  "darf.selbst.alles.pakete.lokal": "Fehlt für einen Brief ein Paket, verbindet sich Ablago selbst mit dem Katalog im Internet und installiert es, ohne zu fragen. Das gilt auch für Pakete mit eigenem Code, die nur hier arbeiten.",
+  "darf.selbst.alles.pakete.netz": "Fehlt für einen Brief ein Paket, verbindet sich Ablago selbst mit dem Katalog im Internet und installiert es, ohne zu fragen. Das gilt auch für Pakete, die Daten an Dienste im Netz schicken: Beim KBA-Abruf geht zum Beispiel der Link aus dem QR-Code eines Prüfberichts ans Kraftfahrt-Bundesamt.",
   "darf.selbst.alles.satz": "Von sich aus erledigt Ablago alles, ihr prüft danach.",
   "darf.senken.titel": "Diese Pakete passen dann nicht mehr dazu",
   "darf.grund.vorlagen": "„{name}“ ist ein Paket – ihr habt festgelegt, dass Ablago keine Pakete nutzt.",
@@ -113,5 +116,9 @@
   "darf.direkt.ablago": "Ablago selbst: ordnet Post zu, füllt leere Felder und legt Mappen an, in allen Mappentypen.",
   "darf.direkt.ablago-ausser": "Ablago selbst: ordnet Post zu, füllt leere Felder und legt Mappen an – außer in {typen} (dort „Hier nie automatisch zuordnen“).",
   "darf.direkt.paket": "„{name}“: was es erkennt, übernimmt Ablago direkt.",
+  "darf.bedarf.hinweis": "Darf Ablago fehlende Pakete jetzt selbst laden?",
+  "darf.bedarf.hinweis.text": "Ihr habt „Alles erledigen, ich prüfe danach“ gewählt. Neu gehört dazu: {folge} Bis ihr zustimmt, bietet Ablago fehlende Pakete nur an.",
+  "darf.bedarf.hinweis.ja": "Einverstanden",
+  "darf.bedarf.hinweis.knopf": "Was Ablago darf ansehen",
   "darf.direkt.bestaetigen": "Verstanden und speichern"
 }

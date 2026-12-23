@@ -13,6 +13,7 @@ Click a folder or a letter and it opens next to the list, so you can compare the
 | **Post assigned** | The sender was recognised with certainty (for example by the customer number), and there was exactly one matching folder. The documents are there now. |
 | **Fields filled in** | In the folder Ablago assigned the post to, some fields were empty. Ablago filled them from the document. Ablago never overwrites what was already there. |
 | **Fields fetched** | A package offers data from a service on the network for a code on the document, such as the inspection report from the KBA, and the administration allowed it. Ablago fetched it once and entered it into empty fields – or into fields it had just read from the document itself. *Undo* then brings back the value it read. If the folder for a link was missing, such as the testing body, it is listed as **Folder created**. |
+| **Package installed** | The letter needed a missing package, and the administration allowed Ablago to fetch it by itself. There is no *Undo* here: you remove it under **Workbench → Packages**. |
 | **Folder created** | The folder type was recognised with certainty, but there was no matching folder yet. Ablago created one, entered the recognised values and assigned the post. |
 
 ??? info "More"

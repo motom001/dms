@@ -53,10 +53,10 @@ rauchtest('Handy: Suche über die Lupe oben', { handy: true, als: LENA }, async 
   await feld.press('Enter');
   await s.waitForURL(/\/ablage\/suche\?volltext=Stromvertrag$/);
   await s
-    .getByRole('link', { name: /Stromvertrag Haus/ })
+    .getByRole('link', { name: /Stromvertrag Wohnung/ })
     .first()
     .click();
-  await s.getByRole('heading', { name: 'Stromvertrag Haus', level: 1 }).waitFor();
+  await s.getByRole('heading', { name: 'Stromvertrag Wohnung', level: 1 }).waitFor();
   await keineWaagerechteRolle(s);
 });
 

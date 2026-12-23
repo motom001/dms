@@ -21,7 +21,7 @@ import { speicherRepo } from '../src/repo/speicher';
 import { routen } from '../src/http/routen';
 
 const KARTE = `Musterbau GmbH
-Jonas Beispiel
+Jonas Becker
 Bauleiter
 Tel. 0351 7654321
 jonas.beispiel@musterbau.example
@@ -85,8 +85,8 @@ async function aufbau() {
   const eingaenge: Array<Record<string, unknown>> = [];
   let antwort: () => Promise<string> = async () =>
     JSON.stringify({
-      vorname: { wert: 'Jonas', sicherheit: 'hoch', fundstelle: 'Jonas Beispiel' },
-      nachname: { wert: 'Beispiel', sicherheit: 'hoch' },
+      vorname: { wert: 'Jonas', sicherheit: 'hoch', fundstelle: 'Jonas Becker' },
+      nachname: { wert: 'Becker', sicherheit: 'hoch' },
       funktion: 'Bauleiter',
       geburtstag: { wert: '31.02.2026' }, // falsches Format → verworfen
       anrede: { wert: 'Divers' }, // nicht in der Auswahl → verworfen
@@ -149,7 +149,7 @@ describe('Aus Dokument ausfüllen per Paket (#511)', () => {
           .filter(([k]) => k !== 'organisation')
           .map(([k, v]) => [k, v.wert]),
       ),
-      { vorname: 'Jonas', nachname: 'Beispiel', funktion: 'Bauleiter' },
+      { vorname: 'Jonas', nachname: 'Becker', funktion: 'Bauleiter' },
     );
     assert.equal(r.vorschlaege.vorname.sicherheit, 'hoch');
     assert.equal(r.verworfen, 4, 'Datum, Auswahl, unbekanntes Feld, Passwort');

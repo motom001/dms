@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { registerName } from '../../../../shared/src/beschriftung';
 import type { AnsichtsRegister } from '../../../../shared/src/mappenansicht';
 import type { Wert } from '../../../../shared/src/model';
@@ -8,6 +8,7 @@ import { Reiter, ReiterFlaeche, Speicherleiste, type Entwurf } from '../../baust
 import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
 import { AusDokumentErgebnisse, AusDokumentLeiste } from './AusDokumentTeile';
+import { ErgaenzungAnbieten } from './ErgaenzungAnbieten';
 import { feldHinweise } from './hinweise';
 import { springeZu } from './Pruefliste';
 import { verknuepfungsGruppen } from './hilfen';
@@ -54,6 +55,7 @@ export function Formular(p: FormularProps) {
         alternativeUebernehmen={ad.alternativeUebernehmen}
         vorschlagZuruecknehmen={ad.vorschlagZuruecknehmen}
       />
+      <ErgaenzungAnbieten z={z} />
       <form
         className="blatt mitregistern"
         onSubmit={(e) => {
@@ -224,7 +226,8 @@ function anzahl(z: Kern, r: AnsichtsRegister): number | undefined {
 function useVorschlagStart(z: Kern, uebernimmVorschlaege: ReturnType<typeof ausDokumentWege>['uebernimmVorschlaege']) {
   const [vorschlagRunde, setVorschlagRunde] = useState(0);
   const { vorschlagStart, mappe } = z.p;
-  useEffect(() => {
+  // Noch vor dem Zeichnen (#2425): Zwischen „Hand frei?“ (useWennRuhig) und dem fertigen Formular passt kein Klick.
+  useLayoutEffect(() => {
     if (!vorschlagStart) return;
     const werte = uebernimmVorschlaege({ r: vorschlagStart, dateien: [], ablegen: null });
     // Neue Mappe: Die Vorschläge sind der Ausgangsstand – erst eigene Eingaben sind „ungespeichert“ (Blättern ohne Rückfrage).

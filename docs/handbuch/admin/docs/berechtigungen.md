@@ -102,7 +102,7 @@ Der Testlauf nutzt die Regeln, **wie sie gerade im Editor stehen** – auch unge
 
 **Leserecht auf Zeit:** Hat die Person an dieser Mappe ein [Leserecht für die Dauer einer Aufgabe](aufgaben.md#aufgaben-bei-personen-ohne-leserecht), steht es unter dem Ergebnis mit seinem Grund (die Aufgabe), seit wann und von wem. Es erlaubt nur das Lesen.
 
-![Testlauf: Jonas an „Stromvertrag Haus“](bilder/werkbank-berechtigungen-testlauf.png)
+![Testlauf: Jonas an „Stromvertrag Wohnung“](bilder/werkbank-berechtigungen-testlauf.png)
 
 Was ein Benutzer über alle Mappentypen hinweg lesen darf, zeigt [Was sieht ein Benutzer?](benutzer.md#was-sieht-ein-benutzer) in der Benutzerverwaltung.
 

@@ -140,7 +140,7 @@ When you click a post in **New post**, the page **Take over document** opens –
 
 If the letter contains something Ablago recognises – such as a customer or contract number – it suggests the matching folder right away. You only confirm the suggestion:
 
-![Letter from Stadtwerke Musterstadt with customer number and contract number; on the right under “Existing folder” Ablago suggests “Stromvertrag Haus”, below it the short view of the contract and the button “Put it into “Stromvertrag Haus””](bilder/post-vorschlag.png)
+![Letter from Stadtwerke Musterstadt with customer number and contract number; on the right under “Existing folder” Ablago suggests “Stromvertrag Wohnung”, below it the short view of the contract and the button “Put it into “Stromvertrag Wohnung””](bilder/post-vorschlag.png)
 
 If the post came by email, the [original email](#original-e-mail) is shown with its label in the middle below the document it hangs on, and it goes into the folder too. **The original email contains all attachments of the email. If not all of them belong in this folder, free it first or delete it.** The quickest way is to untick **Take original email along** there – it then stays in the post as a document of its own.
 
@@ -181,6 +181,8 @@ You can also use the toggle with the keyboard: Tab jumps to the chosen option, t
 If none of the suggestions fits, search for the folder type in the search box. Only folder types that can be created from post and in which you may create folders are offered – never users, roles or post. Choosing another type replaces the folder below.
 
 **Is a package missing?** If the letter clearly looks like a folder type that your Ablago doesn't have yet, but a package from the catalogue does – say a roadworthiness report without the package *Vehicles* –, the top of *Where does this belong?* says: "This looks like “Roadworthiness test” from the package “Vehicles”." So you know why the letter is in *New post*. Whoever manages the packages can **Install now and process** (Ablago then recognises the letter again) or **First show what's behind it**. Everyone else taps **Ask the administrators**; they see the request in the Workbench overview.
+
+**Is an add-on missing?** Some packages help in a certain place, such as fetching data from the KBA on a vehicle's folder or *Bildformate* on a TIFF image without a preview. If one is missing, a sentence there says what it can do and which details go where. Whoever manages the packages chooses **View package** or **Don’t offer again**, everyone else **Ask the administrators**.
 
 ![“Existing folder”: the electricity contract as a suggestion, the short view below](bilder/post-vorhanden.png)
 

@@ -64,7 +64,7 @@ describe('Zelle eines formatierten Felds mit erwähnten Personen (#1333)', () =>
   const SYSTEM = '00000000-0000-4000-8000-0000000000a3';
   const JONAS = '00000000-0000-4000-8000-0000000000a4';
   const personen = [
-    { id: LENA, name: 'Lena Beispiel' },
+    { id: LENA, name: 'Lena Becker' },
     { id: DEAKTIVIERT, name: 'Paul Muster', aktiv: false },
     { id: SYSTEM, name: 'Automatisierung', aktiv: false, art: 'system' as const },
   ];
@@ -78,7 +78,7 @@ describe('Zelle eines formatierten Felds mit erwähnten Personen (#1333)', () =>
 
   it('Name aus der Personenliste – auch deaktiviert und Systemkonto (ohne Benutzer-Mappe)', () => {
     const text = `@[](mappe:${LENA}), @[](benutzer:${DEAKTIVIERT}) und @[Alt](mappe:${SYSTEM})`;
-    assert.equal(zelle('text', mappe(text), typ, bezuegeP, mit), '@Lena Beispiel, @Paul Muster und @Automatisierung');
+    assert.equal(zelle('text', mappe(text), typ, bezuegeP, mit), '@Lena Becker, @Paul Muster und @Automatisierung');
   });
 
   it('nicht in der Personenliste: wie in der Mappe, nie der gespeicherte Name', () => {

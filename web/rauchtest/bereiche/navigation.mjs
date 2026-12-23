@@ -64,7 +64,7 @@ async function kernseiten(s) {
         await s.goto(BASIS + `/ablage/${vertrag}`);
         await s
           .getByRole('region', { name: 'Mappen' })
-          .getByRole('link', { name: /Stromvertrag Haus/ })
+          .getByRole('link', { name: /Stromvertrag Wohnung/ })
           .first()
           .click();
         await s.getByRole('region', { name: 'Mappe' }).getByRole('button', { name: 'Mappe speichern' }).waitFor();

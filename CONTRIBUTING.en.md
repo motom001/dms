@@ -7,7 +7,7 @@ Thank you for your interest in Ablago! **Issues and pull requests are welcome in
 1. **Start with an issue**, written as a user story ("As a … I want …, so that …") with acceptance criteria. This applies to feature requests and bugs alike.
 2. **Discussion happens in the issue** until it is clear what will be built.
 3. **Only issues in status *Backlog* or later get implemented.** New issues start as *Draft*; a collaborator of the repository (such as the maintainer [@motom001](https://github.com/motom001)) moves them to *Backlog* once it is clear what will be built. That is the approval. A pull request for an issue still in *Draft* goes back to draft automatically until the issue is refined (see below).
-4. **Pull request** with `Closes #…`, tests, an updated manual and – if it changes the program – a notes snippet `docs/releases/neu/<branch>.md` (first line `art: patch`, `art: minor` or `art: keine`, below it the release notes). The version number is assigned on merge (developer manual → Release). Only the maintainer merges.
+4. **Pull request** with `Closes #…`, tests, an updated manual and – if it changes the program – a notes snippet `docs/releases/neu/<branch>.md` (first line `art: patch`, `art: minor` or `art: keine`, below it the release notes). Anything new brings a tip in `shared/entdecken/tipps.yaml` with the issue number; otherwise the snippet says `tipp: keiner – <reason>`. The version number is assigned on merge (developer manual → Release). Only the maintainer merges.
 
 ## Where an issue stands
 

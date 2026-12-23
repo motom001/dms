@@ -22,6 +22,7 @@ export { DMS_ARCHIVFASSUNG_AB };
 /** Ab dieser Version (#732) kennt das DMS Inhalte übersetzen; siehe shared/src/uebersetzung.ts. */
 export { DMS_UEBERSETZEN_AB };
 
+export * from './bedarf';
 export * from './katalog';
 export * from './versionen';
 export * from './passende-sprachen';

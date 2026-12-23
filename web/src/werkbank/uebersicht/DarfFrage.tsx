@@ -16,6 +16,8 @@ export function DarfFrage<A extends string>(p: {
   gesperrt(a: A): boolean;
   /** Ergänzt die Erklärung, wenn beide Antworten zusammen mehr bedeuten. */
   zusatz?: string;
+  /** Eine Folge der gewählten Antwort, die man vor der Wahl sehen soll (#2389): eigener, hervorgehobener Absatz. */
+  folge?: string;
   setze(a: A): void;
 }) {
   return (
@@ -37,6 +39,11 @@ export function DarfFrage<A extends string>(p: {
         <strong>{t.frei(`werkbank.darf.${p.bereich}.${p.wert}`)}:</strong> {t.frei(`werkbank.darf.${p.bereich}.${p.wert}.text`)}
         {p.zusatz && ` ${p.zusatz}`}
       </p>
+      {p.folge && (
+        <p className="klein darf-erklaerung">
+          <strong>{p.folge}</strong>
+        </p>
+      )}
       {p.antworten.some((a) => p.gesperrt(a)) && <p className="leise klein">{t('werkbank.darf.anbieter')}</p>}
     </FeldGruppe>
   );

@@ -33,6 +33,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { nachweis } from '../protokoll/nachweisjournal';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
+import { istBedarfBekannt, merkeBedarfBekannt } from './bei-bedarf';
 
 const log = protokoll.modul('pakete');
 
@@ -109,7 +110,7 @@ export interface DarfKontext {
    * Erhöhen auf „Alles erledigen, ich prüfe danach“ (#1568): was dann direkt ändert, in Worten (Ablago selbst, Pakete
    * mit Erkennung). Mit: erst nach Bestätigung (`bestaetigt`), sonst 409 mit der Liste `direkt`.
    */
-  direkt?: () => Promise<string[]>;
+  direkt?: (neu: Darf) => Promise<string[]>;
   /**
    * Nach außen (#1564): eingeschaltete Automatisierungen mit „URL aufrufen“ oder „E-Mail senden“. Senken unter „Dienste
    * im Netz“ nennt sie in der Liste – die Karten laufen danach nicht mehr; angehalten wird dafür nichts.
@@ -140,6 +141,15 @@ async function nachAussenBetroffen(alt: Darf, neu: Darf, k: DarfKontext) {
     stufe: 'netz' as const,
     grund: t('werkbank.darf.nach-aussen.senken', { name: a.name }),
   }));
+}
+
+/** Holt Ablago mit diesen Antworten fehlende Pakete selbst (#2389)? */
+const holtPakete = (d: Darf) => d.selbst === 'alles' && erlaubt(d.pakete, 'vorlagen');
+
+/** Fehlende Pakete (#2389): `an` = selbst holen · `fragen` = erst den Hinweis bestätigen lassen · null = nur anbieten bzw. nichts tun. */
+export async function bedarfLage(einst: Einstellungen | undefined): Promise<'an' | 'fragen' | null> {
+  if (!einst || !holtPakete(await darfStand(einst))) return null;
+  return (await istBedarfBekannt(einst)) ? 'an' : 'fragen';
 }
 
 const wert = (d: Darf) => `${d.pakete}, ${d.selbst}`;
@@ -176,10 +186,12 @@ export async function setzeDarf(einst: Einstellungen | undefined, e: unknown, k:
   if (ueberHoechstwert(hoechstens, neu)) throw new Fachfehler(422, t('werkbank.darf.fehler.anbieter'), { hoechstens });
   if (hoeher(alt, neu)) k.frisch();
   if (neu.selbst === 'alles' && alt.selbst !== 'alles' && k.direkt && x.bestaetigt !== true)
-    throw new Fachfehler(409, t('werkbank.darf.fehler.direkt'), { direkt: await k.direkt() });
+    throw new Fachfehler(409, t('werkbank.darf.fehler.direkt'), { direkt: await k.direkt(neu) });
   const angehalten = strenger(alt, neu) ? await senken(alt, neu, k, x.bestaetigt === true) : [];
   const stand: DarfStand = { ...neu, hoechstens, herkunft: alt.herkunft };
   await einst.schreibe(DARF_EINSTELLUNG, stand);
+  // #2389: An der Antwort steht, dass Ablago dann auch fehlende Pakete aus dem Internet holt – damit ist es gewählt.
+  if (holtPakete(neu) && !holtPakete(alt)) await merkeBedarfBekannt(einst, k.von);
   if (wert(alt) !== wert(neu) || hoechstens !== alt.hoechstens) {
     void nachweis('zugang.rechte', {
       was: 'darf',

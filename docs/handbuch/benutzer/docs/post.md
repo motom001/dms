@@ -140,7 +140,7 @@ Klickst du in **Neue Post** eine Post an, öffnet sich die Seite **Dokument übe
 
 Steht im Brief etwas, das Ablago wiedererkennt – etwa Kunden- oder Vertragsnummer –, schlägt es die passende Mappe gleich vor. Du bestätigst den Vorschlag nur noch:
 
-![Brief der Stadtwerke Musterstadt mit Kundennummer und Vertragsnummer; rechts unter „Vorhandene Mappe“ schlägt Ablago „Stromvertrag Haus“ vor, darunter die Kurzansicht des Vertrags und der Knopf „Zu „Stromvertrag Haus“ legen“](bilder/post-vorschlag.png)
+![Brief der Stadtwerke Musterstadt mit Kundennummer und Vertragsnummer; rechts unter „Vorhandene Mappe“ schlägt Ablago „Stromvertrag Wohnung“ vor, darunter die Kurzansicht des Vertrags und der Knopf „Zu „Stromvertrag Wohnung“ legen“](bilder/post-vorschlag.png)
 
 Kam die Post per E-Mail, steht die [Original-E-Mail](#original-e-mail) mit ihrem Kennzeichen in der Mitte unter dem Dokument, an dem sie hängt, und geht mit in die Mappe. **Die Original-E-Mail enthält alle Anhänge der Mail. Gehören nicht alle in diese Mappe, lös sie vorher oder lösch sie.** Am schnellsten nimmst du dort den Haken bei **Original-E-Mail mit übernehmen** weg – dann bleibt sie als eigenes Dokument in der Post.
 
@@ -181,6 +181,8 @@ Den Umschalter bedienst du auch mit der Tastatur: Tab springt auf die gewählte 
 Passt keiner der Vorschläge, suchst du den Mappentyp im Suchfeld. Zur Wahl stehen nur Mappentypen, die man aus Post anlegen kann und in denen du Mappen anlegen darfst – nie Benutzer, Rollen oder Post. Ein anderer Typ tauscht die Mappe darunter aus.
 
 **Fehlt ein Paket?** Sieht der Brief sicher nach einem Mappentyp aus, den es in deiner Ablago noch nicht gibt, aber in einem Paket aus dem Katalog – etwa ein HU-Bericht ohne das Paket *Fahrzeuge* –, steht oben unter *Wohin gehört das?*: „Das sieht aus wie „Hauptuntersuchung“ aus dem Paket „Fahrzeuge“.“ So weißt du, warum der Brief in *Neue Post* liegt. Wer die Pakete verwaltet, kann **Gleich installieren und verarbeiten** (danach erkennt Ablago den Brief neu) oder **Erst zeigen, was dahintersteckt**. Alle anderen tippen auf **Verwaltende darum bitten**; die Verwaltenden sehen die Bitte in der Werkbank auf der Übersicht.
+
+**Fehlt eine Ergänzung?** Manche Pakete helfen an einer bestimmten Stelle, etwa der Abruf beim KBA an der Mappe eines Fahrzeugs oder *Bildformate* an einem TIFF-Bild ohne Vorschau. Fehlt so eins, steht dort ein Satz, was es kann und welche Angaben dafür wohin gehen. Wer die Pakete verwaltet, wählt **Paket ansehen** oder **Nicht mehr anbieten**, alle anderen **Verwaltende darum bitten**.
 
 ![„Vorhandene Mappe“: der Stromvertrag als Vorschlag, darunter die Kurzansicht](bilder/post-vorhanden.png)
 

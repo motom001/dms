@@ -75,7 +75,7 @@ export function baueMsg(m: TestMsg): Buffer {
     ]),
   );
   const r = ordner(0, '__recip_version1.0_#00000000');
-  strom(r, '__substg1.0_3001001F', u16('Jonas Beispiel'));
+  strom(r, '__substg1.0_3001001F', u16('Jonas Becker'));
   strom(r, '__substg1.0_3003001F', u16('jonas@example.org'));
   strom(r, '__substg1.0_39FE001F', u16('jonas@example.org'));
   strom(r, '__properties_version1.0', eigenschaften(Buffer.alloc(8), [[0x0c150003, u32(1)]]));

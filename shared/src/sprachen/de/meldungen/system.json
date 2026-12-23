@@ -30,7 +30,7 @@
   "einrichtungsdatei.was-der-einrichtungsassistent": "Was der Einrichtungsassistent gesammelt hat – ohne Passwörter und ohne Schlüssel. Formatversion 1.",
   "einrichtungsdatei.formatversion-dieser-datei": "Formatversion dieser Datei.",
   "einrichtungsdatei.verbindung-zu-postgresql-gilt": "Verbindung zu PostgreSQL. Gilt nur, solange Ablago noch keine Datenbank hat.",
-  "einrichtungsdatei.name-der-ablage-z": "Name der Ablage, z. B. „Familie Beispiel“.",
+  "einrichtungsdatei.name-der-ablage-z": "Name der Ablage, z. B. „Familie Becker“.",
   "einrichtungsdatei.dein-konto-die-person": "Dein Konto: die Person, die Ablago einrichtet. Sie bekommt „Gesamte Verwaltung“ und arbeitet auch in der Ablage. Bis 0.192 hieß der Abschnitt „administrator“ – das liest Ablago weiter.",
   "einrichtungsdatei.pakete-aus-dem-offiziellen": "Pakete aus dem offiziellen Katalog, jeweils die neueste passende Version. Fehlt die Liste, wählst du im Assistenten.",
   "einrichtungsdatei.beispiel-mappen-des-pakets": "Zählt wie optionales.beispiele: mit einer Beispiel-Ablage starten.",

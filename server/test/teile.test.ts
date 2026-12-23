@@ -625,7 +625,7 @@ ${gehoert}
       name: 'Rechnungen (eigen)',
       version: '1.0.0',
       beschreibung: 'Rechnungen mit Positionen.',
-      autor: { name: 'Lena Beispiel', github: 'lena' },
+      autor: { name: 'Lena Becker', github: 'lena' },
       lizenz: 'MIT',
       dms: `>=${DMS_TEILE_AB}`,
       aenderungen: '',

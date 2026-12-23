@@ -62,7 +62,7 @@ const zip = (d: Record<string, string>) =>
     new Date('2026-01-01T12:00:00Z'),
   );
 const paket = (version: string, typ: string) => ({
-  'manifest.yaml': `schema: 1\nid: vertraege\nname: Verträge\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n`,
+  'manifest.yaml': `schema: 1\nid: vertraege\nname: Verträge\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n`,
   'inhalt/mappentypen.yaml': `- schluessel: vertrag\n  name: Vertrag\n${typ}  felder:\n    - { key: name, label: Name, typ: text }\n  register:\n    - { key: allgemein, name: Allgemein, art: felder, felder: [name] }\n`,
 });
 

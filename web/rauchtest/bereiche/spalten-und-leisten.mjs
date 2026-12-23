@@ -158,7 +158,7 @@ rauchtest('Werkbank → Aufgaben: Auswahl in Knopfhöhe, keine Auswahl je Zeile 
     // in eine eigene Zeile – so lief der Fall im ganzen Lauf rot, als dort mehr Personen da waren.
     await wahl.evaluate((e) => {
       const o = document.createElement('option');
-      o.textContent = 'Jonas Beispiel – abwesend bis 31.12.2026, Vertretung: Lena Beispiel';
+      o.textContent = 'Jonas Becker – abwesend bis 31.12.2026, Vertretung: Lena Becker';
       e.append(o);
     });
     await zeilePruefen('mit langem Namen');

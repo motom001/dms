@@ -221,7 +221,7 @@
   "pakete.adresse-eines-weiteren-katalogs": "Adresse eines weiteren Katalogs",
   "pakete.hinzufuegen": "Hinzufügen",
   "pakete.werkbank": "Werkbank",
-  "pakete.ein-paket-bringt-fertige": "Ein Paket bringt fertige Mappentypen, Ansichten und auf Wunsch Beispiel-Mappen mit – etwa eine „Organisation“ mit Kontakt und Anschrift. Pakete kommen aus dem offiziellen Katalog des Ablago-Projekts; Ablago fragt ihn nur ab, wenn du „Katalog abrufen“ bzw. „Nach neuen Versionen suchen“ klickst.",
+  "pakete.ein-paket-bringt-fertige": "Ein Paket bringt fertige Mappentypen, Ansichten und auf Wunsch Beispiel-Mappen mit – etwa eine „Organisation“ mit Kontakt und Anschrift. Pakete kommen aus dem offiziellen Katalog des Ablago-Projekts; Ablago fragt ihn ab, wenn du „Katalog abrufen“ bzw. „Nach neuen Versionen suchen“ klickst – und von selbst nur, wenn ihr bei „Was Ablago darf“ „Alles erledigen, ich prüfe danach“ gewählt habt und für einen Brief ein Paket fehlt.",
   "pakete.ein-update-ergaenzt-nur": "Ein Update bringt neue Felder, Register und Ansichten und übernimmt Änderungen an Mappentypen, die du nicht selbst geändert hast. Was du geändert hast, bleibt. Baut ein Update Mappentypen um, sagt die Vorschau das vorher und fragt nach.",
   "pakete.eigene-mappentypen-und-ansichten": "Eigene Mappentypen und Ansichten nimmst du mit „Paket erstellen“ als Paket in eine andere Ablago-Installation mit.",
   "pakete.der-katalog-laesst-sich": "Der Katalog lässt sich nicht abrufen.",

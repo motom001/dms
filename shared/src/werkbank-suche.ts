@@ -17,7 +17,7 @@ export const TREFFER_MAX = 40;
 export type FeldArt = 'schalter' | 'zahl' | 'text' | 'auswahl' | 'datum' | 'uhrzeit' | 'geheim' | 'liste' | 'verweis';
 
 export interface SuchEintrag {
-  /** Weg dorthin, vom Bereich bis zum Eintrag selbst: „Benutzer › Jonas Beispiel › Vertretung › Abwesenheit“. */
+  /** Weg dorthin, vom Bereich bis zum Eintrag selbst: „Benutzer › Jonas Becker › Vertretung › Abwesenheit“. */
   pfad: readonly string[];
   art: 'bereich' | 'abschnitt' | 'feld';
   /** Bei Feldern: welche Art, in Worten („Schalter“, „Datum“, „Geheimnis“). */

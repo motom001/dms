@@ -86,6 +86,7 @@ export interface UebersichtEingabe {
   angehalten?: unknown[] | null;
   fehlerGehaeuft?: Array<{ id: string }> | null;
   darfNeu?: unknown;
+  paketeBeiBedarf?: boolean;
   /** Neu seit der vorigen Version (#2384). */
   neuigkeiten?: unknown;
   regionspaket?: 'anbieten' | 'installieren' | 'installiert' | null;
@@ -268,8 +269,14 @@ function paketeUndDarf(u: UebersichtEingabe, h: Liste) {
   if (u.beschaedigt?.length) m(h, 'pakete.beschaedigt', 'warn');
   if (u.angehalten?.length) m(h, 'pakete.angehalten', 'warn');
   for (const p of u.fehlerGehaeuft ?? []) m(h, `paket-fehler:${p.id}`, 'warn');
-  if (u.darfNeu) m(h, 'darf.neu', 'info');
+  darfHinweise(u, h);
   if (u.regionspaket) m(h, u.regionspaket === 'installiert' ? 'region.installiert' : 'region.angebot', 'info');
+}
+
+/** Einmalige Hinweise zu „Was Ablago darf“ (#1562, #2389). */
+function darfHinweise(u: UebersichtEingabe, h: Liste) {
+  if (u.darfNeu) m(h, 'darf.neu', 'info');
+  if (u.paketeBeiBedarf) m(h, 'pakete.bei-bedarf', 'info');
 }
 
 function mailUndTexterkennung(u: UebersichtEingabe, h: Liste) {

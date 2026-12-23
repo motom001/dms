@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 const LICHT_RAND = 12;
 const LICHT_MIN = 64;
 /**
- * Klein ist ein Ziel bis zu dieser Höhe und Breite (Logo mit dem Namen der Ablage, etwa „Familie Beispiel“, Knopf im Kopf): Ort sichtbar auf der Karte. Beide
+ * Klein ist ein Ziel bis zu dieser Höhe und Breite (Logo mit dem Namen der Ablage, etwa „Familie Becker“, Knopf im Kopf): Ort sichtbar auf der Karte. Beide
  * wachsen mit der gewählten Schriftgröße (#1737, `--skala`), sonst wäre das Logo bei „Groß“ nicht mehr klein.
  */
 const KLEIN_HOCH = 48;

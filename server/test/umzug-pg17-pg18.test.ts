@@ -75,7 +75,7 @@ describe('Umzug PostgreSQL 17 → 18 über die Sicherung', { skip: ZIEL && QUELL
     const sql = verbinde(url, 3);
     offen.push(sql);
     await migriere(sql, MIGRATIONEN, () => {});
-    await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Familie Beispiel') ON CONFLICT DO NOTHING`;
+    await sql`INSERT INTO haushalte (id, name) VALUES (${HAUSHALT}, 'Familie Becker') ON CONFLICT DO NOTHING`;
     const wurzel = await mkdtemp(join(tmpdir(), 'dms-umzug18-'));
     const einstellungen = pgEinstellungen(sql, HAUSHALT);
     const tresor = new Tresor(einstellungen, join(wurzel, 'geheim', 'dms.schluessel'), () => null);

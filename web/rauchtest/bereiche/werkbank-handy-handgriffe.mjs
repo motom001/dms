@@ -204,10 +204,10 @@ rauchtest(
     const jonasCookie = await sitzung(JONAS);
     const jonas = (await api('GET', '/api/benutzer', { cookie })).daten.find((b) => b.email === JONAS.email);
     await s.goto(BASIS + `/werkbank/benutzer/${jonas.id}`);
-    await s.getByRole('group', { name: 'Sofort für Jonas Beispiel' }).getByRole('button', { name: 'Überall abmelden' }).click();
-    dialog = await rueckfrageAmHandy(s, 'Jonas Beispiel überall abmelden?');
+    await s.getByRole('group', { name: 'Sofort für Jonas Becker' }).getByRole('button', { name: 'Überall abmelden' }).click();
+    dialog = await rueckfrageAmHandy(s, 'Jonas Becker überall abmelden?');
     await dialog.getByRole('button', { name: 'Überall abmelden' }).click();
-    await s.getByText('Jonas Beispiel ist überall abgemeldet.').waitFor();
+    await s.getByText('Jonas Becker ist überall abgemeldet.').waitFor();
     const r = await fetch(BASIS + '/api/konto/status', { headers: { 'x-dms': '1', cookie: jonasCookie } });
     const st = r.ok ? await r.json() : null;
     assert.ok(!st?.benutzer, 'Die Sitzung von Jonas ist beendet');
@@ -444,11 +444,11 @@ rauchtest(
       if (r.url().endsWith('/link/qr')) qrAnfragen++;
     });
     await s.goto(BASIS + '/werkbank/benutzer/neu');
-    await s.getByLabel('Name', { exact: true }).fill('Mia Beispiel');
+    await s.getByLabel('Name', { exact: true }).fill('Mia Becker');
     const email = s.getByLabel('E-Mail-Adresse', { exact: true });
     await email.fill(`mia-${Date.now()}@example.org`);
     await email.press('Enter');
-    await s.getByRole('heading', { name: 'Mia Beispiel ist angelegt' }).waitFor();
+    await s.getByRole('heading', { name: 'Mia Becker ist angelegt' }).waitFor();
     const link = await s.getByRole('textbox', { name: 'Link zum Passwort setzen' }).inputValue();
     await s.getByRole('button', { name: 'Als QR-Code zeigen' }).click();
     const dialog = s.getByRole('dialog', { name: 'Link als QR-Code' });

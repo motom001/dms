@@ -927,7 +927,7 @@ begriffe:
     code: Rundgang, rundgaenge.yaml
   - begriff: Tipp
     bereich: grundbegriffe
-    beschreibung: Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, zeigt das ein Punkt am Knopf); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.
+    beschreibung: Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, öffnet sich der Assistent dafür einmal); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Hinweis (für Tipps), Hilfe-Tipp]
@@ -935,7 +935,7 @@ begriffe:
     code: Tipp, tipps.yaml
   - begriff: Assistent
     bereich: grundbegriffe
-    beschreibung: Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Öffnet sich nie von selbst.
+    beschreibung: Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Von selbst öffnet er sich nur, um eine neue Funktion vorzustellen, höchstens einmal am Tag.
     einsteiger: alltag
     begegnet: alle
     nicht_verwenden: [Chatbot, Helferlein, Büroklammer]
@@ -1033,7 +1033,7 @@ begriffe:
     code: umbau, shared/src/umbau.ts
   - begriff: Paketkatalog
     bereich: werkbank
-    beschreibung: Die Liste der Pakete, die ein DMS installieren kann (eine Datei katalog.json im Internet). Ablago fragt den offiziellen Katalog nur auf Knopfdruck ab („Katalog abrufen“, mit installierten Paketen „Nach neuen Versionen suchen“). Weitere Kataloge trägt man im Expertenmodus unter „Weitere Quellen“ ein.
+    beschreibung: Die Liste der Pakete, die ein DMS installieren kann (eine Datei katalog.json im Internet). Ablago fragt den offiziellen Katalog auf Knopfdruck ab („Katalog abrufen“, mit installierten Paketen „Nach neuen Versionen suchen“), von selbst nur bei „Alles erledigen, ich prüfe danach“, wenn für einen Brief ein Paket fehlt. Weitere Kataloge trägt man im Expertenmodus unter „Weitere Quellen“ ein.
     einsteiger: erklaeren
     begegnet: admin
     verwandt: [Paket, Expertenmodus, Was mitkommt]

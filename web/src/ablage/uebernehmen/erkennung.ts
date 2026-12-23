@@ -201,7 +201,9 @@ export function useMarken(
   doks: Dokument[],
 ) {
   const [marken, setMarken] = useState<Marke[]>([]);
+  const wennRuhig = useWennRuhig();
   useEffect(() => {
+    let aktuell = true;
     const liste: Marke[] = [];
     const schritte = markenSchritte({ zielTyp, vorschlagStart, abgleich: erkannt?.abgleich ?? null, woerter, doks }, liste);
     let i = 0;
@@ -212,12 +214,17 @@ export function useMarken(
       while (i < schritte.length && performance.now() < ende) schritte[i++]();
       if (i >= schritte.length || liste.length > gezeigt) {
         gezeigt = liste.length;
-        setMarken([...liste]);
+        // Die Nummern an den Feldern machen deren Zeile höher (#2425): auch sie erst, wenn die Hand frei ist.
+        const stand = [...liste];
+        wennRuhig(() => aktuell && setMarken(stand));
       }
       if (i < schritte.length) zeit = setTimeout(haeppchen, 0);
     };
     zeit = setTimeout(haeppchen, 0);
-    return () => clearTimeout(zeit);
-  }, [zielTyp, vorschlagStart, erkannt, woerter, doks]);
+    return () => {
+      aktuell = false;
+      clearTimeout(zeit);
+    };
+  }, [zielTyp, vorschlagStart, erkannt, woerter, doks, wennRuhig]);
   return marken;
 }

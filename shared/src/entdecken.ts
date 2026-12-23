@@ -26,7 +26,7 @@ export const RUNDGANG_TEXT_MAX = 200;
 export const TIPP_TEXT_MAX = 160;
 export const TIPPS_MAX = 20;
 /** Ablagos eigene Quelle darf mehr Tipps haben als ein Paket. */
-export const TIPPS_MAX_ABLAGO = 40;
+export const TIPPS_MAX_ABLAGO = 60;
 /** Titel eines Rundgangs oder Schritts (Zeichen). */
 export const TITEL_MAX = 60;
 
@@ -57,6 +57,11 @@ export type TippBereich = (typeof TIPP_BEREICHE)[number];
 /** Funktionen, die eingeschaltet sein müssen, damit ein Tipp passt. */
 export const FUNKTIONEN = ['fragen', 'laufwerk', 'mail'] as const;
 export type Funktion = (typeof FUNKTIONEN)[number];
+/** Worauf ein Tipp warten kann (`wenn`, #2398): nachsehen = unter „Zum Nachsehen“ liegt etwas für die Person. */
+const TIPP_WENN = ['nachsehen'] as const;
+export type TippWenn = (typeof TIPP_WENN)[number];
+/** `ab_version` bis zum Release (#2398): Die Nummer steht erst dann fest; version.mjs trägt sie ein. */
+const AB_NAECHSTE = 'naechste';
 /** Seiten, die ein Rundgang vor dem ersten Schritt öffnen kann (`oeffne: { seite }`). */
 export const OEFFNE_SEITEN = {
   start: '/ablage/start',
@@ -184,6 +189,10 @@ export interface Tipp {
   typ?: string;
   /** Nur Ablagos eigene (#2399): Bereich der Werkbank, von dem der Tipp spricht, wenn ihn nicht schon das Ziel nennt. */
   recht?: string;
+  /** Nur Ablagos eigene (#2398): erst Tipp des Tages, wenn die Funktion etwas zu zeigen hat – dann vor allen anderen. */
+  wenn?: TippWenn;
+  /** Nur Ablagos eigene (#2398): Issue der Funktion – verbindet den Tipp mit den Release-Notizen („Was ist neu“). */
+  issue?: number;
 }
 
 /** Ein Tipp, wie ihn die Person sieht (GET /api/entdecken). */
@@ -204,6 +213,12 @@ export interface TippAnzeige {
   handbuch?: string;
   /** „Neu seit deinem letzten Besuch“. */
   neu: boolean;
+  /** Wartet darauf, dass die Funktion etwas zu zeigen hat (`wenn`, #2398): vorerst kein Tipp des Tages. */
+  wartet?: TippWenn;
+  /** Die Funktion hat jetzt etwas zu zeigen, und die Person kennt den Tipp noch nicht: vor allen anderen. */
+  gilt?: TippWenn;
+  /** Issue der Funktion, für „Zeig es mir“ unter „Was ist neu“. */
+  issue?: number;
   /** Mit × ausgeblendet – auf „Ablago entdecken“ trotzdem sichtbar. */
   ausgeblendet: boolean;
   /** Eignet sich für Clients (die Stelle gibt es dort auch); keine Werkbank- und Rundgang-Tipps. */
@@ -286,6 +301,8 @@ const FELDER_TIPP = new Set([
   'ab_version',
   'typ',
   'recht',
+  'wenn',
+  'issue',
 ]);
 const VERSION = /^\d+\.\d+\.\d+$/;
 
@@ -671,8 +688,10 @@ function pruefeTipp(
   if (x.funktion !== undefined && !FUNKTIONEN.includes(x.funktion as Funktion))
     m(`${o2}: unbekannte Funktion „${String(x.funktion)}“.`, 'funktion');
   const ab = x.ab_version === undefined ? undefined : String(x.ab_version);
-  if (ab !== undefined && !VERSION.test(ab)) m(`${o2}: „ab_version“ muss eine Version wie 1.2.0 sein.`, 'ab_version');
+  if (ab !== undefined && !VERSION.test(ab) && !(ab === AB_NAECHSTE && o.herkunft === 'ablago'))
+    m(`${o2}: „ab_version“ muss eine Version wie 1.2.0 sein.`, 'ab_version');
   tippRecht(x.recht, fuer, o, o2, m);
+  tippVorstellen(x, o, o2, m);
   if (k.jetzt() > k.vorher()) return null;
   const frei = {
     ziel,
@@ -682,6 +701,8 @@ function pruefeTipp(
     abVersion: ab,
     typ: typ?.kennung,
     recht: x.recht as string | undefined,
+    wenn: x.wenn as TippWenn | undefined,
+    issue: x.issue as number | undefined,
   };
   return { schluessel, herkunft: o.herkunft, bereich, text: text!, fuer, ...ohneLeere(frei) };
 }
@@ -691,6 +712,14 @@ function tippRecht(recht: unknown, fuer: Fuer, o: TippPruefung, o2: string, m: M
   if (recht === undefined) return;
   if (o.herkunft !== 'ablago' || fuer !== 'verwalten' || typeof recht !== 'string')
     m(`${o2}: „recht“ (Bereich der Werkbank) gibt es nur an Ablagos eigenen Tipps mit „fuer: verwalten“.`, 'recht');
+}
+
+/** `wenn` und `issue` (#2398): nur an Ablagos eigenen Tipps. */
+function tippVorstellen(x: Record<string, unknown>, o: TippPruefung, o2: string, m: Melde) {
+  if (x.wenn !== undefined && (o.herkunft !== 'ablago' || !TIPP_WENN.includes(x.wenn as TippWenn)))
+    m(`${o2}: „wenn“ gibt es nur an Ablagos eigenen Tipps, möglich: ${TIPP_WENN.join(', ')}.`, 'wenn');
+  if (x.issue !== undefined && (o.herkunft !== 'ablago' || !Number.isInteger(x.issue) || Number(x.issue) < 1))
+    m(`${o2}: „issue“ gibt es nur an Ablagos eigenen Tipps und ist eine Nummer.`, 'issue');
 }
 
 /** Wohin der Satz eines Tipps führt: genau eines von Anker (`ziel`), Rundgang oder Handbuchseite (#1524). */
@@ -819,7 +848,7 @@ export const tippPasst = (x: Tipp, p: Fuerwen, seite?: string) =>
  * höchstens der laufenden. Ohne gültige Versionen (Entwicklung) ist nichts neu.
  */
 export function istNeu(x: Tipp, vorher: string | null, jetzt: string): boolean {
-  if (!x.abVersion || !vorher || !VERSION.test(vorher) || !VERSION.test(jetzt)) return false;
+  if (!x.abVersion || !vorher || !VERSION.test(x.abVersion) || !VERSION.test(vorher) || !VERSION.test(jetzt)) return false;
   return vergleicheVersion(x.abVersion, vorher) > 0 && vergleicheVersion(x.abVersion, jetzt) <= 0;
 }
 
@@ -851,10 +880,11 @@ export const tippStandAus = (x: unknown): TippStand => {
 
 /**
  * Höchstens ein Tipp am Tag (#832): Der Tipp, der heute schon gezeigt wird, bleibt bis Tagesende (es sei denn, er ist
- * erledigt – dann kommt heute keiner mehr). Sonst der erste, der weder gesehen noch ausgeblendet ist; Neues zuerst.
+ * erledigt – dann kommt heute keiner mehr). Sonst der erste, der weder gesehen noch ausgeblendet ist: zuerst
+ * Funktionen, die gerade zum ersten Mal etwas zeigen (`gilt`, #2398), dann Neues. Was noch wartet, kommt nicht dran.
  * `weitere`: wie viele Neuheiten außerdem warten („und 2 weitere“).
  */
-export function tippDesTages<T extends { schluessel: string; neu: boolean }>(
+export function tippDesTages<T extends { schluessel: string; neu: boolean; wartet?: TippWenn; gilt?: TippWenn }>(
   tipps: readonly T[],
   stand: TippStand,
   heute: string,
@@ -868,10 +898,13 @@ export function tippDesTages<T extends { schluessel: string; neu: boolean }>(
     const x = tipps.find((y) => y.schluessel === stand.schluessel);
     return x ? { tipp: x, weitere: x.neu ? neuOffen(x.schluessel) : 0 } : null;
   }
-  const offen = tipps.filter((x) => !aus.has(x.schluessel) && !gesehen.has(x.schluessel));
-  const x = offen.find((y) => y.neu) ?? offen[0];
+  const offen = tipps.filter((x) => !x.wartet && !aus.has(x.schluessel) && !gesehen.has(x.schluessel));
+  const x = offen.find((y) => y.gilt) ?? offen.find((y) => y.neu) ?? offen[0];
   return x ? { tipp: x, weitere: x.neu ? neuOffen(x.schluessel) : 0 } : null;
 }
+
+/** Stellt der Tipp etwas vor (#2398)? Dann öffnet sich der Assistent dafür einmal; alle anderen Tipps warten dort still. */
+export const stelltVor = (x: Pick<TippAnzeige, 'neu' | 'gilt'>) => x.neu || !!x.gilt;
 
 /** Stand nach einer Handlung an einem Tipp. */
 export function tippHandlung(

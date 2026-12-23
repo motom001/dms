@@ -18,7 +18,7 @@ The wizard suggests the rest from the address and marks it with **suggested by t
 | --- | --- |
 | Server, port, connection type | from the list of known providers or found (see below) |
 | User | the address itself (according to some providers' settings file, only the part before the @) |
-| Sender | `Ablago – {name of the Library} <address>`, e.g. `Ablago – Familie Beispiel <lena@example.org>` |
+| Sender | `Ablago – {name of the Library} <address>`, e.g. `Ablago – Familie Becker <lena@example.org>` |
 | Test email to | the same address |
 
 Only what is visibly there is taken over. If you change a field yourself, it is no longer a suggestion and stays as you entered it. In the wizard you first tick **Set up email sending now**; without the tick, sending stays off. **Next** takes the details into the summary; there are no separate save buttons there. Saving only happens with **Set up now**. Until then, the wizard only keeps the password as long as the page is open; after reloading it asks for it again. In the workbench you save as everywhere via the bar at the bottom.

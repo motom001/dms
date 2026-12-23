@@ -55,7 +55,7 @@ Nummer auf einem Aufkleber am Papieroriginal (z. B. A-000123), dieselbe steht am
 Siehe auch: [Ablageort](#ablageort), [Nummernkreis](#nummernkreis), [Dokument](#dokument).
 
 <a id="assistent"></a>**Assistent** · ✓ Alltagswort · alle  
-Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Öffnet sich nie von selbst.  
+Der runde Knopf unten rechts auf jeder Seite (eine Mappe mit Gesicht) mit dem Fenster „Fragen · Tipps · Handbuch“. Von selbst öffnet er sich nur, um eine neue Funktion vorzustellen, höchstens einmal am Tag.  
 Siehe auch: [Tipp](#tipp), [Ablago entdecken](#ablago-entdecken).
 
 <a id="bedingung"></a>**Bedingung** · ~ mit Erklärung · Verwaltung  
@@ -190,7 +190,7 @@ Feldart ohne eigenen Wert – zeigt zwischen den Feldern einer Mappe die Mappen 
 Siehe auch: [Feldart](#feldart), [Register](#register), [Trefferliste](#trefferliste), [Verweis](#verweis).
 
 <a id="tipp"></a>**Tipp** · ✓ Alltagswort · alle  
-Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, zeigt das ein Punkt am Knopf); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.  
+Ein Satz, der zeigt, was man in Ablago noch tun kann – höchstens ein neuer am Tag als „Tipp des Tages“ im Assistenten (stellt er etwas Neues vor, öffnet sich der Assistent dafür einmal); „Zeig es mir“ führt an die Stelle, startet einen Rundgang oder öffnet eine Seite im Handbuch. In Mein Konto abschalten.  
 Siehe auch: [Rundgang](#rundgang), [Ablago entdecken](#ablago-entdecken), [Assistent](#assistent).
 
 <a id="titel"></a>**Titel** · ✓ Alltagswort · alle  
@@ -564,7 +564,7 @@ Der Teil von Ablago, der den Code von Paketen ausführt – abgeschottet in eine
 Siehe auch: [Paket](#paket), [Dienstkonto](#dienstkonto).
 
 <a id="paketkatalog"></a>**Paketkatalog** · ~ mit Erklärung · Verwaltung  
-Die Liste der Pakete, die ein DMS installieren kann (eine Datei katalog.json im Internet). Ablago fragt den offiziellen Katalog nur auf Knopfdruck ab („Katalog abrufen“, mit installierten Paketen „Nach neuen Versionen suchen“). Weitere Kataloge trägt man im Expertenmodus unter „Weitere Quellen“ ein.  
+Die Liste der Pakete, die ein DMS installieren kann (eine Datei katalog.json im Internet). Ablago fragt den offiziellen Katalog auf Knopfdruck ab („Katalog abrufen“, mit installierten Paketen „Nach neuen Versionen suchen“), von selbst nur bei „Alles erledigen, ich prüfe danach“, wenn für einen Brief ein Paket fehlt. Weitere Kataloge trägt man im Expertenmodus unter „Weitere Quellen“ ein.  
 Siehe auch: [Paket](#paket), [Expertenmodus](#expertenmodus), [Was mitkommt](#was-mitkommt).
 
 <a id="passkey"></a>**Passkey** · ~ mit Erklärung · alle  

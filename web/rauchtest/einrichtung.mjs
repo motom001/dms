@@ -76,7 +76,7 @@ rauchtest(
       await s.getByRole('list', { name: `Schritt ${4 - weg} von ${12 - weg}: Neu oder Sicherung` }).waitFor();
       await s.getByText(`Einrichtung · Schritt ${4 - weg} von ${12 - weg}`).waitFor();
       await s.getByRole('button', { name: /^Neu einrichten/ }).click();
-      await s.getByLabel(/Name deiner Ablage/).fill('Familie Beispiel');
+      await s.getByLabel(/Name deiner Ablage/).fill('Familie Becker');
       await s.getByRole('button', { name: 'Weiter' }).click();
       await s.getByRole('heading', { name: 'Dein Konto' }).waitFor();
       await s.getByLabel('Name', { exact: true }).fill(LENA.name);
@@ -142,7 +142,7 @@ rauchtest(
       // Notfallkontakt (#1215): „+ Notfallkontakt“ klein, Entfernen leise mit Rückfrage – danach ist die Liste wieder leer.
       const nk = s.locator('#notfallkontakte');
       await nk.getByRole('button', { name: '+ Notfallkontakt' }).click();
-      await nk.getByLabel('Name', { exact: true }).fill('Markus Beispiel');
+      await nk.getByLabel('Name', { exact: true }).fill('Markus Winkler');
       await nk.getByLabel('E-Mail', { exact: true }).fill('markus@example.org');
       await nk.getByRole('button', { name: 'Übernehmen' }).click();
       await nk.getByText('markus@example.org').waitFor();

@@ -154,16 +154,16 @@ describe('Schneller (#740, #743) – PostgreSQL', { skip: !process.env.TEST_DATA
 
   it('Treffer aus Mappe, Notizen und Textfilter als eine Menge – wie vorher; „Meintest du“ fragt nur, ob es etwas gibt', async () => {
     const { r, d, vertrag, zettel } = await pgAufbau();
-    const a = await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { name: 'Stromvertrag Haus' } });
+    const a = await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { name: 'Stromvertrag Wohnung' } });
     const b = await d.mappen.legeMappeAn({ typId: zettel.id, werte: { name: 'Einkauf' } });
     await d.mappenNotizen.legeNotizAn(b.id, 'Strom ablesen am Freitag', ICH.id);
     const c = await d.mappen.legeMappeAn({ typId: zettel.id, werte: { name: 'Garten', nr: 'Heizstrom-Tarif' } });
     await d.mappen.legeMappeAn({ typId: zettel.id, werte: { name: 'Fahrrad' } });
     const alle = { sicht: 'suche', link: '' };
     const s1 = await d.sichten.seite(ICH, { ...alle, suche: 'strom' });
-    assert.deepEqual(titel(s1).sort(), ['Garten', 'Stromvertrag Haus']);
+    assert.deepEqual(titel(s1).sort(), ['Garten', 'Stromvertrag Wohnung']);
     const s2 = await d.sichten.seite(ICH, { ...alle, suche: 'strom', notizen: 'true' });
-    assert.deepEqual(titel(s2).sort(), ['Einkauf', 'Garten', 'Stromvertrag Haus']);
+    assert.deepEqual(titel(s2).sort(), ['Einkauf', 'Garten', 'Stromvertrag Wohnung']);
     assert.equal(s2.gesamt, 3);
     assert.match(s2.ausschnitte?.[b.id]?.text ?? '', /Strom/);
     // Ein Typ: Typ und Treffer zusammen.

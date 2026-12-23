@@ -14,7 +14,7 @@ import { speicherRepo } from '../src/repo/speicher';
 import { zipPuffer } from '../src/formate/zip';
 import { pdfMitText } from './hilfen';
 
-const ICH = { id: '00000000-0000-4000-8000-0000000000aa', email: 'lena@example.org', name: 'Lena Beispiel' };
+const ICH = { id: '00000000-0000-4000-8000-0000000000aa', email: 'lena@example.org', name: 'Lena Becker' };
 
 const zip = (dateien: Record<string, string | Buffer>) =>
   zipPuffer(
@@ -25,7 +25,7 @@ const zip = (dateien: Record<string, string | Buffer>) =>
 // Paket mit zwei Mappentypen (erfundene Namen, reservierte Domains).
 const PAKET = zip({
   'manifest.yaml':
-    'schema: 1\nid: haushalt\nname: Haushalt\nversion: 1.0.0\nbeschreibung: Test.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.223.0"\nabhaengigkeiten: {}\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n',
+    'schema: 1\nid: haushalt\nname: Haushalt\nversion: 1.0.0\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.223.0"\nabhaengigkeiten: {}\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n',
   'inhalt/mappentypen.yaml': [
     '- schluessel: firma',
     '  name: Firma',

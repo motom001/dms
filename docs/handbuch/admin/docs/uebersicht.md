@@ -28,7 +28,7 @@ Die Werkbank hat zwei Suchfelder. Links in der Leiste steht die **Schnellsuche**
 
 ### Schnellsuche in der Leiste { #schnellsuche }
 
-Die Schnellsuche findet nicht nur Bereiche, sondern auch **Abschnitte und Einstellungen** darin – in Benutzern, Paketen und Mappentypen ebenso wie bei Sicherung, E-Mail-Versand, Region, WebDAV-Laufwerk und Papierkorb. Jeder Treffer zeigt seinen **Pfad**, etwa *Benutzer › Jonas Beispiel › Vertretung › Abwesenheit*, darunter bei Einstellungen die **Art** (Schalter, Zahl, Auswahl …) und den **aktuellen Wert** („an, 22.12.2026 bis 06.01.2027“). Ein Abschnitt nennt die Einstellungen, die er enthält. Ein Klick springt dorthin und öffnet den Abschnitt.
+Die Schnellsuche findet nicht nur Bereiche, sondern auch **Abschnitte und Einstellungen** darin – in Benutzern, Paketen und Mappentypen ebenso wie bei Sicherung, E-Mail-Versand, Region, WebDAV-Laufwerk und Papierkorb. Jeder Treffer zeigt seinen **Pfad**, etwa *Benutzer › Jonas Becker › Vertretung › Abwesenheit*, darunter bei Einstellungen die **Art** (Schalter, Zahl, Auswahl …) und den **aktuellen Wert** („an, 22.12.2026 bis 06.01.2027“). Ein Abschnitt nennt die Einstellungen, die er enthält. Ein Klick springt dorthin und öffnet den Abschnitt.
 
 - **Mehrere Wörter** müssen alle vorkommen – im Pfad, im Namen oder im Wert: *abwesend jonas* findet die Abwesenheit von Jonas.
 - Der **Wortanfang** reicht, ab vier Buchstaben auch ein Teil eines Worts (*korb* findet den Papierkorb); andere Wortformen zählen mit (*abwesend* findet *Abwesenheit*). Groß und klein und Umlaute sind egal.
@@ -224,6 +224,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Bisher dürfen nur diese Mappentypen an Dienste im Netz gehen – alle erlauben? (einmal, bei bestehenden Installationen mit „Auch Helfer, die Dienste im Netz nutzen“ und ihrer bisherigen Liste; „Ausblenden“) | Hinweis | `ki.typen` |
 | Post automatisch zuordnen richtet sich jetzt nach „Was Ablago darf“ (einmal, bei bestehenden Installationen mit Mappentypen, deren Schalter aus war; „Ausnahmen ansehen“, „Ausblenden“) | Hinweis | `post.zuordnen` |
 | Neu: Was Ablago darf – bitte einmal ansehen (einmal nach dem Update; „Ausblenden“) | Hinweis | `darf.neu` |
+| Darf Ablago fehlende Pakete jetzt selbst laden? ([einmal](was-ablago-darf.md#fehlende-pakete), wenn „Alles erledigen“ schon vor dem Update gewählt war; „Einverstanden“) | Hinweis | `pakete.bei-bedarf` |
 | Region Deutschland dazunehmen? ([je nach „Was Ablago darf“](was-ablago-darf.md#region-deutschland); „Installieren“, „Nein, danke“) | Hinweis | `region.angebot` |
 | Region Deutschland ist jetzt dabei (Ablago hat es nach dem Update installiert; „Paket ansehen“, „Ausblenden“) | Hinweis | `region.installiert` |
 | Aus der Einrichtung übersprungen (Adresse und E-Mail-Versand; Pakete stehen unter „Empfohlene Pakete“) | Hinweis | `einrichtung` |

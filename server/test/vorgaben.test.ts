@@ -23,7 +23,7 @@ const ICH = { id: '00000000-0000-4000-8000-0000000000aa', email: 'admin@example.
 const VERSION = '0.236.0';
 
 const manifest = (id: string, version: string, extra = '') =>
-  `schema: 1\nid: ${id}\nname: ${id === 'vertraege' ? 'Verträge' : 'Fahrzeuge'}\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.223.0"\n${extra}`;
+  `schema: 1\nid: ${id}\nname: ${id === 'vertraege' ? 'Verträge' : 'Fahrzeuge'}\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.223.0"\n${extra}`;
 const TYPEN = [
   '- schluessel: vertragsart',
   '  name: Vertragsart',
@@ -480,7 +480,7 @@ function faelle(pg: boolean) {
           name: 'Mietobjekte',
           version: '1.0.0',
           beschreibung: 'Mietobjekte mit ihrer Vertragsart.',
-          autor: { name: 'Lena Beispiel', github: 'lena-beispiel' },
+          autor: { name: 'Lena Becker', github: 'lena-beispiel' },
           lizenz: 'MIT',
           dms: `>=${VERSION}`,
           aenderungen: '',

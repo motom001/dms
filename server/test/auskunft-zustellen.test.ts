@@ -165,12 +165,12 @@ describe('Auskunft zustellen: reine Funktionen (#455)', () => {
   });
 
   it('E-Mail-Texte: Du-Form, Link ohne Code, Hinweis auf den anderen Weg', () => {
-    const l = auskunftMail.link('du', 'https://dms.example.org/abruf#abc', '01.12.2026', 3, 'Familie Beispiel');
+    const l = auskunftMail.link('du', 'https://dms.example.org/abruf#abc', '01.12.2026', 3, 'Familie Becker');
     assert.match(l.nachricht, /du hast eine Auskunft/);
     assert.match(l.nachricht, /https:\/\/dms\.example\.org\/abruf#abc/);
     assert.match(l.nachricht, /bis 01\.12\.2026 hier abrufen \(höchstens 3-mal\):/);
     assert.match(l.nachricht, /anderen Weg/);
-    assert.match(l.nachricht, /\nFamilie Beispiel\n$/);
+    assert.match(l.nachricht, /\nFamilie Becker\n$/);
     assert.doesNotMatch(l.nachricht, /\bSie\b|\bIhre?\b/);
     assert.match(auskunftMail.link('du', 'x', '01.12.2026', 1, '').nachricht, /\(einmal\):/);
     const z = auskunftMail.zip('du');
@@ -179,7 +179,7 @@ describe('Auskunft zustellen: reine Funktionen (#455)', () => {
   });
 
   it('Anrede für Dritte (#474): Sie-Fassung je Text, ohne „du“; beide Fassungen mit denselben Schlüsseln und Platzhaltern', () => {
-    const l = auskunftMail.link('sie', 'https://dms.example.org/abruf#abc', '01.12.2026', 3, 'Familie Beispiel');
+    const l = auskunftMail.link('sie', 'https://dms.example.org/abruf#abc', '01.12.2026', 3, 'Familie Becker');
     assert.equal(l.betreff, 'Ihre Auskunft nach Art. 15 DSGVO zum Abrufen');
     assert.match(l.nachricht, /^Guten Tag,\n\nSie haben eine Auskunft/);
     assert.match(l.nachricht, /Ihren Abrufcode/);

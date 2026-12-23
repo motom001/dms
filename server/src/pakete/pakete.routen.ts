@@ -4,6 +4,7 @@
 import { ARCHIV_MAX, SAMMEL_MAX, type InstallierenEingabe, type UmbauEingabe } from './verwaltung/index';
 import { archivNeuBeimUpdate, type AblaufEingabe, type AblaufInstallation } from '../../../shared/src/pakete';
 import { eigeneVersion } from '../system/system';
+import { Fachfehler } from '../grundlagen/fehler';
 import { KOERPER_SPIELRAUM, PROBE_KOERPER_MAX } from '../grundlagen/grenzen';
 import { ich, ohneVertretung, ok, verlangeFrisch } from '../http/routen-hilfen';
 import { starteArchivNeu } from '../wartung/wartung.routen';
@@ -11,7 +12,7 @@ import { t } from '../sprache/sprache';
 import { extern } from '../system/externmessung';
 import { mitZielen } from '../system/extern-ziele';
 import { nachweis } from '../protokoll/nachweisjournal';
-import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
+import { darfBereich, hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Anfrage, Route } from '../http/routen-typen';
 import type { ProbeQuelle } from './verwaltung/einstellungen';
@@ -54,7 +55,49 @@ async function mitArchivNeu<V extends { paket: { id: string }; archivNeuAb: stri
 }
 
 export function paketeRouten(k: RoutenKontext): Route[] {
-  return [...katalogRouten(k), ...erstellenRouten(k), ...installierenRouten(k)];
+  return [...angebotsRouten(k), ...katalogRouten(k), ...erstellenRouten(k), ...installierenRouten(k)];
+}
+
+/** Ergänzungen an ihrer Stelle anbieten (#2403): sehen und darum bitten dürfen alle, „Nicht mehr anbieten“ die Verwaltenden. */
+function angebotsRouten({ pakete, dienst }: RoutenKontext): Route[] {
+  return [
+    {
+      methode: 'GET',
+      pfad: '/api/paketangebote',
+      zugang: 'angemeldet',
+      handler: async () => ok(await pakete.angebote.liste()),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/paketangebote/bitte',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        const { paket } = (a.body ?? {}) as { paket?: unknown };
+        const i = ich(a);
+        const von = { id: i.id, name: i.name || i.email };
+        return ok(await dienst.erkennung.fehlendePakete.bitteUmErgaenzung(paket, await pakete.angebote.liste(), von));
+      },
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/pakete/nicht-mehr-anbieten',
+      zugang: 'admin',
+      handler: async () => ok(await pakete.angebote.nichtMehr()),
+    },
+    // Vom Angebot in der Ablage aus, also ohne Verwaltungsmodus: Es blendet nur ein Angebot aus und lässt sich zurücknehmen.
+    {
+      methode: 'PUT',
+      pfad: '/api/paketangebote/nicht-mehr',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        const i = ich(a);
+        if (!darfBereich(i, 'pakete')) throw new Fachfehler(403, t('meldungen.erkennung.paketangebot-verwaltende'));
+        const { paket, weg } = (a.body ?? {}) as { paket?: unknown; weg?: unknown };
+        return ok(await pakete.angebote.setzeNichtMehr(paket, weg !== false, i.id));
+      },
+    },
+  ];
 }
 
 /** Paketverwaltung (#188, #189): installierte Pakete, Katalog und Quellen (#594). */

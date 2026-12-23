@@ -29,8 +29,8 @@ const E: SuchEintrag[] = [
     ziel: `${POSTFACH}#grunddaten`,
     hilfe: 'Holt Mails aus diesem Postfach ab.',
   },
-  { pfad: ['Benutzer', 'Lena Beispiel', 'Vertretung', 'Abwesenheit'], art: 'feld', wert: 'an', ziel: '/werkbank/benutzer/l#vertretung' },
-  { pfad: ['Benutzer', 'Jonas Beispiel', 'Vertretung', 'Abwesenheit'], art: 'feld', wert: 'aus', ziel: '/werkbank/benutzer/j#vertretung' },
+  { pfad: ['Benutzer', 'Lena Becker', 'Vertretung', 'Abwesenheit'], art: 'feld', wert: 'an', ziel: '/werkbank/benutzer/l#vertretung' },
+  { pfad: ['Benutzer', 'Jonas Becker', 'Vertretung', 'Abwesenheit'], art: 'feld', wert: 'aus', ziel: '/werkbank/benutzer/j#vertretung' },
 ];
 const suche = (s: string, eintraege = E) => werkbankDetailsuche(eintraege, verstehe(s, FUELL, 'de'), 'de');
 const namen = (l: readonly SuchEintrag[]) => l.map((e) => e.pfad.join(' › '));
@@ -54,7 +54,7 @@ describe('Ausführliche Werkbank-Suche (#2409)', () => {
   });
 
   it('„abwesenheit an“ sucht den Wert; nur Füllwörter zählen doch; Glossar', () => {
-    assert.deepEqual(namen(suche('abwesenheit an').einstellungen), ['Benutzer › Lena Beispiel › Vertretung › Abwesenheit']);
+    assert.deepEqual(namen(suche('abwesenheit an').einstellungen), ['Benutzer › Lena Becker › Vertretung › Abwesenheit']);
     assert.deepEqual(verstehe('nicht', FUELL).woerter, ['nicht']);
     assert.equal(verstehe('versand', FUELL).gedeutet, false);
     assert.equal(suche('urlaub').einstellungen.length, 2);

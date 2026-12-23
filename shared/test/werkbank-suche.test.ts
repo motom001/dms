@@ -7,28 +7,28 @@ const E: SuchEintrag[] = [
   { pfad: ['Benutzer'], art: 'bereich', ziel: '/werkbank/benutzer', auch: ['Personen anlegen'] },
   { pfad: ['Sicherung'], art: 'bereich', ziel: '/werkbank/sicherung' },
   { pfad: ['Papierkorb'], art: 'bereich', ziel: '/werkbank/papierkorb' },
-  { pfad: ['Benutzer', 'Jonas Beispiel'], art: 'abschnitt', ziel: '/werkbank/benutzer/j', felder: ['Grunddaten', 'Vertretung'] },
+  { pfad: ['Benutzer', 'Jonas Becker'], art: 'abschnitt', ziel: '/werkbank/benutzer/j', felder: ['Grunddaten', 'Vertretung'] },
   {
-    pfad: ['Benutzer', 'Jonas Beispiel', 'Vertretung'],
+    pfad: ['Benutzer', 'Jonas Becker', 'Vertretung'],
     art: 'abschnitt',
     ziel: '/werkbank/benutzer/j#vertretung',
     felder: ['Abwesenheit', 'Vertreter'],
   },
   {
-    pfad: ['Benutzer', 'Jonas Beispiel', 'Vertretung', 'Abwesenheit'],
+    pfad: ['Benutzer', 'Jonas Becker', 'Vertretung', 'Abwesenheit'],
     art: 'feld',
     artText: 'Schalter',
     wert: 'an',
     ziel: '/werkbank/benutzer/j#vertretung',
   },
   {
-    pfad: ['Benutzer', 'Jonas Beispiel', 'Vertretung', 'Vertreter'],
+    pfad: ['Benutzer', 'Jonas Becker', 'Vertretung', 'Vertreter'],
     art: 'feld',
-    wert: 'Lena Beispiel',
+    wert: 'Lena Becker',
     ziel: '/werkbank/benutzer/j#vertretung',
   },
   {
-    pfad: ['Benutzer', 'Lena Beispiel', 'Vertretung', 'Abwesenheit'],
+    pfad: ['Benutzer', 'Lena Becker', 'Vertretung', 'Abwesenheit'],
     art: 'feld',
     artText: 'Schalter',
     wert: 'aus',
@@ -48,17 +48,17 @@ describe('Werkbank-Suche (#2204)', () => {
 
   it('mehrere Wörter gelten mit UND über Pfad, Name und Wert', () => {
     assert.deepEqual(pfade('abwesenheit jonas'), [
-      'Benutzer › Jonas Beispiel › Vertretung › Abwesenheit',
-      'Benutzer › Jonas Beispiel › Vertretung',
+      'Benutzer › Jonas Becker › Vertretung › Abwesenheit',
+      'Benutzer › Jonas Becker › Vertretung',
     ]);
-    assert.deepEqual(pfade('abwesenheit aus'), ['Benutzer › Lena Beispiel › Vertretung › Abwesenheit']);
+    assert.deepEqual(pfade('abwesenheit aus'), ['Benutzer › Lena Becker › Vertretung › Abwesenheit']);
     assert.deepEqual(pfade('uhrzeit 03'), ['Sicherung › Automatische Sicherung › Uhrzeit']);
   });
 
   it('Wortanfang reicht, Groß/klein und Umlaute egal, andere Wortformen auch', () => {
     assert.ok(pfade('kündi').includes('Mappentypen › Vertrag › Felder › Kündigungsfrist'));
     assert.ok(pfade('KUNDIGUNG').includes('Mappentypen › Vertrag › Felder › Kündigungsfrist'));
-    assert.ok(pfade('abwesend jonas').includes('Benutzer › Jonas Beispiel › Vertretung › Abwesenheit'));
+    assert.ok(pfade('abwesend jonas').includes('Benutzer › Jonas Becker › Vertretung › Abwesenheit'));
     assert.equal(suchstamm('abwesend'), 'abwes');
   });
 
@@ -68,7 +68,7 @@ describe('Werkbank-Suche (#2204)', () => {
   });
 
   it('Wörter aus dem Glossar: „Urlaub“ findet die Abwesenheit, „Backup“ die Sicherung', () => {
-    assert.ok(pfade('urlaub').includes('Benutzer › Jonas Beispiel › Vertretung › Abwesenheit'));
+    assert.ok(pfade('urlaub').includes('Benutzer › Jonas Becker › Vertretung › Abwesenheit'));
     assert.ok(pfade('backup').includes('Sicherung'));
     assert.ok(pfade('mülleimer').includes('Papierkorb'));
   });
@@ -76,10 +76,10 @@ describe('Werkbank-Suche (#2204)', () => {
   it('tiefster Treffer zuerst, bei Gleichstand der mit dem letzten Wort im Namen; Elternebenen darunter', () => {
     const p = pfade('jonas vertret');
     assert.deepEqual(p, [
-      'Benutzer › Jonas Beispiel › Vertretung › Vertreter',
-      'Benutzer › Jonas Beispiel › Vertretung › Abwesenheit',
-      'Benutzer › Jonas Beispiel › Vertretung',
-      'Benutzer › Jonas Beispiel',
+      'Benutzer › Jonas Becker › Vertretung › Vertreter',
+      'Benutzer › Jonas Becker › Vertretung › Abwesenheit',
+      'Benutzer › Jonas Becker › Vertretung',
+      'Benutzer › Jonas Becker',
     ]);
   });
 

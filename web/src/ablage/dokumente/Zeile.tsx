@@ -12,11 +12,12 @@ import { Uebersetzbar } from '../Uebersetzung';
 import { Vorschaubild } from '../Vorschaubild';
 import { anlagenFertig, entfernen, erneut, waehle } from './aktionen';
 import { grossesVorschaubild, rechtsklickOeffnetMenue } from './gross';
+import { ZustandOderAngebot } from './AngebotAnDatei';
 import { ansichtVon } from './hilfen';
 import type { Kern } from './kern';
 import { PdfSchutzAnzeige } from './PdfSchutzAnzeige';
 import { punkte, type Zeilenlage } from './punkte';
-import { DokTeilen, Infozeile, Zustand } from './teile';
+import { DokTeilen, Infozeile } from './teile';
 import { Versionen } from './Versionen';
 import { ZeileDialoge } from './ZeileDialoge';
 import { DokumentUmbenennen, nachRegel } from './Umbenennen';
@@ -140,8 +141,7 @@ function DokName({ k, x, s, weg, klickbar, auf }: { k: Kern; x: Dokument; s?: Oc
           mitStempel={k.stempelPflicht && kannStempeln(x.mime) ? (n) => o.setStempelOffen({ id: x.id, version: n }) : undefined}
         />
       )}
-      {/* Zustand nur, wenn etwas nicht stimmt (#1211): ruhige Zeile mit Ausweg. */}
-      {!weg && <Zustand s={s} archiv={x.archivfassung} erneut={() => void erneut(k, x.id)} />}
+      {!weg && <ZustandOderAngebot angebot={k.angebot} x={x} s={s} erneut={() => void erneut(k, x.id)} />}
       {!weg && x.pdfSchutz && <PdfSchutzAnzeige x={x} betreff={p.mappeTitel ?? ''} fertig={() => void p.neuLaden?.()} />}
       {!weg &&
         ocr.text?.id === x.id &&

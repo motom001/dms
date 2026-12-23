@@ -33,7 +33,7 @@ const vertrag = {
 const k: Kontextdaten = {
   typen: [vertrag],
   sichten: [{ id: 's1', name: 'Alle Verträge', typen: ['vertrag'] }] as Kontextdaten['sichten'],
-  benutzer: [{ id: 'b1', name: 'Lena Beispiel' }],
+  benutzer: [{ id: 'b1', name: 'Lena Becker' }],
   rollen: [{ id: 'r1', name: 'Eltern' }],
   pakete: [],
   ziele: [],
@@ -86,7 +86,7 @@ describe('Karten als Sätze (#2310)', () => {
       text: 'Prüfen: {name}',
       faellig: 7,
     };
-    assert.equal(text(dannSatz(karte, umfeld, nichts)), 'Gib Lena Beispiel die Aufgabe „Prüfen: {Name}“, fällig in 7 Tagen.');
+    assert.equal(text(dannSatz(karte, umfeld, nichts)), 'Gib Lena Becker die Aufgabe „Prüfen: {Name}“, fällig in 7 Tagen.');
     const feld: DannKarte = { id: 'f', art: 'feld', werte: { name: 'geprüft', status: 'erledigt' } };
     assert.equal(text(dannSatz(feld, umfeld, nichts)), 'Setze Name auf geprüft, Status auf erledigt + Feld.');
   });

@@ -57,7 +57,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 30,
-      "description": "Name der Ablage, z. B. „Familie Beispiel“."
+      "description": "Name der Ablage, z. B. „Familie Becker“."
     },
     "konto": {
       "type": "object",

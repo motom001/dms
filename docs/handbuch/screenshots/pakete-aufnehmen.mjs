@@ -32,7 +32,7 @@ const KATALOG = process.env.ABLAGO_KATALOG;
 const DEMODATEN = process.env.ABLAGO_DEMODATEN;
 const ZIEL = process.argv[2] ?? 'bilder/pakete';
 // Persona und Beispiel-Domain wie im Handbuch.
-const ADMIN = { email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'handbuch-passwort-1' };
+const ADMIN = { email: 'lena@example.org', name: 'Lena Becker', passwort: 'handbuch-passwort-1' };
 
 /** Wessen Ablage ein Paket zeigt. Andere Pakete nehmen die erste Persona, die etwas dazu hat. */
 const PERSONA = {
@@ -113,7 +113,7 @@ async function einrichten() {
   const r = await fetch(`${BASIS}/api/konto/einrichten`, {
     method: 'POST',
     headers: { 'x-dms': '1', 'x-einrichtungscode': await einrichtungscode(), 'content-type': 'application/json' },
-    body: JSON.stringify({ mandant: 'Familie Beispiel', name: ADMIN.name, email: ADMIN.email, passwort: ADMIN.passwort, sprache: 'de' }),
+    body: JSON.stringify({ mandant: 'Familie Becker', name: ADMIN.name, email: ADMIN.email, passwort: ADMIN.passwort, sprache: 'de' }),
   });
   if (!r.ok) throw new Error(`Einrichten: ${r.status} ${await r.text()}`);
   cookie = '';
@@ -254,6 +254,10 @@ async function main() {
   const rundgaenge = new Set(['ablago', 'werkbank', 'mappe', 'konto']);
   for (const r of entdecken?.rundgaenge ?? []) if (r?.schluessel) rundgaenge.add(r.schluessel);
   for (const r of rundgaenge) await api('POST', `/api/entdecken/rundgaenge/${encodeURIComponent(r)}`, { stand: 'gesehen' }).catch(() => {});
+  // Dasselbe für Tipps, mit denen sich der Assistent von selbst öffnet (#2398).
+  for (const x of entdecken?.tipps ?? [])
+    if (x.neu || x.gilt || x.wartet)
+      await api('POST', `/api/entdecken/tipps/${encodeURIComponent(x.schluessel)}`, { aktion: 'gezeigt' }).catch(() => {});
 
   const typen = await api('GET', '/api/typen');
   const browser = await chromium.launch({ channel: 'chromium', args: ['--lang=de-DE'] });

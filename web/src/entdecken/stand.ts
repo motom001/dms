@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { HANDBUCH_VERWEIS, type EntdeckenStand, type Rundgang, type TippAnzeige } from '../../../shared/src/entdecken';
+import { HANDBUCH_VERWEIS, type EntdeckenStand, type Rundgang, type TippAnzeige, type TippWenn } from '../../../shared/src/entdecken';
 import { handbuchUrl, type Handbuch } from '../../../shared/src/hilfe';
 import { kontoApi } from '../api/konto';
 import { geheZu } from '../ort';
@@ -57,11 +57,11 @@ export function useEntdecken(frisch = false): { stand: EntdeckenStand | null; fe
 }
 
 /**
- * Handlung an einem Tipp; danach den Stand neu holen. „gezeigt“ gilt sofort in der offenen Seite (#2399): Der Punkt am
- * Assistenten verschwindet, ohne dass die Karte dafür neu lädt.
+ * Handlung an einem Tipp; danach den Stand neu holen. Gesehen ist er sofort in der offenen Seite (#2399): Er stellt
+ * sich nicht noch einmal vor, während der Server antwortet.
  */
 export async function tippHandlung(schluessel: string, aktion: 'gezeigt' | 'erledigt' | 'ausblenden' | 'einblenden') {
-  if (aktion === 'gezeigt' && stand?.tipp?.schluessel === schluessel && !stand.tipp.gesehen) {
+  if (aktion !== 'einblenden' && stand?.tipp?.schluessel === schluessel && !stand.tipp.gesehen) {
     stand = { ...stand, tipp: { ...stand.tipp, gesehen: true } };
     melde();
   }
@@ -71,6 +71,14 @@ export async function tippHandlung(schluessel: string, aktion: 'gezeigt' | 'erle
     /* nur ein Merker – die Seite geht weiter */
   }
   if (aktion !== 'gezeigt') await ladeEntdecken();
+}
+
+/** Ist dieser Tipp des Tages in der offenen Seite schon gesehen? Auch, wenn er keiner (mehr) ist. */
+export const tippGesehen = (schluessel: string) => stand?.tipp?.schluessel !== schluessel || stand.tipp.gesehen;
+
+/** Eine Funktion hat jetzt etwas zu zeigen (#2398): Wartet ein Tipp darauf, den Stand neu holen – er stellt sie dann vor. */
+export function funktionZeigtEtwas(wenn: TippWenn) {
+  if (stand?.tipps.some((x) => x.wartet === wenn)) void ladeEntdecken();
 }
 
 /* ---------- Rundgang starten (von selbst, aus einem Tipp, von „Ablago entdecken“) ---------- */

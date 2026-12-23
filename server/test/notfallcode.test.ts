@@ -124,7 +124,7 @@ describe('Notfallcode (#815): Format und Speicherung', () => {
 
   it('auf dem Notfallblatt: Code in Vierergruppen und die eigene Adresse mit /notfall', () => {
     const d = {
-      name: 'Familie Beispiel',
+      name: 'Familie Becker',
       haushaltId: 'x',
       version: '0.192.0',
       erstellt: new Date(),

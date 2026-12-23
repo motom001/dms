@@ -17,7 +17,7 @@ const ICH = { id: '00000000-0000-4000-8000-0000000000aa', email: 'markus@example
 // Ein kleines Paket mit zwei Beispielen, eines verweist auf das andere (erfundene Namen, reservierte Domains).
 const DATEIEN: Record<string, string> = {
   'manifest.yaml':
-    'schema: 1\nid: haushalt\nname: Haushalt\nversion: 1.0.0\nbeschreibung: Beispiele der Familie.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.223.0"\nabhaengigkeiten: {}\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n  sichten: inhalt/sichten.yaml\n  beispiele: inhalt/beispiele.yaml\n',
+    'schema: 1\nid: haushalt\nname: Haushalt\nversion: 1.0.0\nbeschreibung: Beispiele der Familie.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.223.0"\nabhaengigkeiten: {}\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n  sichten: inhalt/sichten.yaml\n  beispiele: inhalt/beispiele.yaml\n',
   'inhalt/mappentypen.yaml': [
     '- schluessel: firma',
     '  name: Firma',

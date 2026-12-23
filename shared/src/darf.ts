@@ -31,6 +31,14 @@ export const DARF_VORGABE: Darf = { pakete: 'lokal', selbst: 'vorschlag' };
 /** Name der Einstellung (eine für die ganze Installation). */
 export const DARF_EINSTELLUNG = 'darf';
 
+/** Einmalige Hinweise dazu in der Übersicht der Werkbank. */
+export interface DarfHinweise {
+  /** Einmal nach dem Update (#1562): „Neu: Was Ablago darf – bitte einmal ansehen“. */
+  darfNeu?: boolean;
+  /** Einmal fragen (#2389): Bei „Alles erledigen“ holt Ablago fehlende Pakete selbst aus dem Katalog. */
+  paketeBeiBedarf?: boolean;
+}
+
 /** Stand für Oberfläche und Server: die Werte, Höchstwerte vom Anbieter und ob die Werte beim Update gesetzt wurden. */
 export interface DarfStand extends Darf {
   /** Höchstwerte vom Anbieter (Einrichtungsdatei, #1562); fehlt = keine Grenze. */

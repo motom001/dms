@@ -108,10 +108,14 @@ texte/en/entdecken.json      weitere Sprachen, z. B. Englisch, pt-BR …
   fuer: lesen                   # lesen | verwalten
   # recht: sicherung            # bei fuer: verwalten: Bereich der Werkbank, von dem der Satz spricht (nur Ablagos eigene, #2399)
   funktion: fragen              # optional: fragen | laufwerk | mail – nur, wenn eingeschaltet
-  ab_version: 0.216.0           # optional: „Neu seit deinem letzten Besuch“
+  ab_version: naechste          # optional: „Neu seit deinem letzten Besuch“; das Release trägt die Nummer ein (#2398)
+  issue: 832                    # Issue der Funktion: verbindet den Tipp mit den Release-Notizen (nur Ablagos eigene)
+  # wenn: nachsehen             # optional: wartet, bis die Funktion der Person etwas zeigt (nur Ablagos eigene)
 ```
 
-Text unter `tipp.<schluessel>`: höchstens 160 Zeichen und zwei Sätze, Du-Form, nur Begriffe aus dem [Glossar](https://github.com/motom001/dms/blob/main/docs/glossar.yml). **Jede sichtbare neue Funktion bringt ihren Tipp im selben PR mit** (mit `ab_version` der Version, in der sie erscheint); den Wortlaut prüft die laufende Qualitätskontrolle. Höchstens 20 Tipps je Paket.
+Text unter `tipp.<schluessel>`: höchstens 160 Zeichen und zwei Sätze, Du-Form, nur Begriffe aus dem [Glossar](https://github.com/motom001/dms/blob/main/docs/glossar.yml). **Jede sichtbare neue Funktion bringt ihren Tipp im selben PR mit** (mit `issue` und `ab_version: naechste`); `npm run pruefen` verlangt ihn zu jedem Punkt unter `## Neu` ([Release](release.md#tipp-zu-neuem)); den Wortlaut prüft die laufende Qualitätskontrolle. Höchstens 20 Tipps je Paket.
+
+**Eine Funktion stellt sich vor (#2398):** Tipps, die neu sind oder deren Bedingung `wenn` gerade gilt (`stelltVor`), öffnen den Assistenten von selbst, klein und ohne den Fokus zu nehmen (`web/src/begleiter/vorstellung.ts`) – als Tipp des Tages, also höchstens einmal am Tag. Nach drei Sekunden im Blick gilt der Tipp als gesehen und stellt sich nicht wieder vor. Der Server prüft `wenn` je Person (`gilt` in `EntdeckenOptionen`), aber nur, solange sie den Tipp nicht kennt; bis dahin trägt er `wartet`. Merkt die Oberfläche, dass die Funktion jetzt etwas zeigt, ruft sie `funktionZeigtEtwas`. Eine neue Bedingung braucht einen Eintrag in `TIPP_WENN`, die Prüfung in `baueEntdecken` und diesen Aufruf. „Zeig es mir“ unter „Was ist neu“ vergleicht `issue` mit den Nummern in den Release-Notizen.
 
 **Nur, was die Person öffnen darf (#2399):** Führt ein Tipp oder Rundgang auf eine Seite der Werkbank (Seite des Ankers bzw. `oeffne: { seite }`), bekommt ihn nur, wer diese Seite verwalten darf – auch bei eingeschränkter Verwaltung. Liegt das Ziel woanders (Benutzermenü, Handbuch), nennt `recht` den Bereich.
 
