@@ -5,6 +5,8 @@
 /* Kopf */
 .kopf { position: sticky; top: 0; z-index: var(--ebene-kopf); display: flex; align-items: center; gap: 24px; padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background: var(--flaeche); border-bottom: 1px solid var(--linie); }
 .bereiche { display: flex; gap: 4px; }
+/* Platz der ausführlichen Suche (#2409): Die Werkbank zeichnet ihr Suchfeld hierher. */
+.suchplatz { display: contents; }
 /* #1302: Auch nicht gewählt als Weg erkennbar – dieselbe Reiter-Form mit Rand, nur ohne Fläche. */
 .bereiche a { padding: 5px 11px; border: 1px solid var(--linie-stark); border-radius: 6px; color: var(--tinte); text-decoration: none; font-weight: 600; }
 .bereiche a:hover { background: var(--senke); color: var(--tinte); }

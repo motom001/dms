@@ -1,7 +1,8 @@
 import { Symbol } from '../Symbol';
 import { usePakete } from './paketeZustand';
 import { automatisierungWarnungen, useAutomatisierungen } from './Automatisierungen';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useKonto } from '../konto';
 import { Dreiteilung } from '../bereiche';
 import { useDaten } from '../daten';
@@ -24,6 +25,8 @@ import type { Kontext } from './rahmen/inhalt';
 import { seiteVon } from './rahmen/seiten';
 import { leistenEintraege } from './rahmen/leiste';
 import { HandyKopf } from './rahmen/handykopf';
+import { Detailsuche } from './suche/Detailsuche';
+import type { SucheBereich } from './suche/eintraege';
 import { useWerkbankHandy, WERKBANK_SCHMAL } from './rahmen/schmal';
 import { useAuftragFertig, type Fertig } from '../auftrag-fertig';
 
@@ -83,7 +86,7 @@ import { useAuftragFertig, type Fertig } from '../auftrag-fertig';
  *   /werkbank?bereiche[=<gruppe>]   die Bereiche: oben der Handy-Schwerpunkt, darunter „Alle Bereiche“ mit den Gruppen
  *   Liste oder Seite                ohne die Bereiche darüber, oben nur der Weg zurück (`HandyKopf`)
  */
-export function Werkbank({ teile }: { teile: string[] }) {
+export function Werkbank({ teile, suchplatz }: { teile: string[]; suchplatz: HTMLElement | null }) {
   const d = useDaten();
   const handbuch = useHandbuch();
   const [, bereich = 'uebersicht', id] = teile;
@@ -152,46 +155,56 @@ export function Werkbank({ teile }: { teile: string[] }) {
     .filter((e) => darfEintrag(e, darf))
     .sort((x, y) => ansicht.rang(x.pfad) - ansicht.rang(y.pfad))
     .map((e) => mitAuftrag(e, fertig));
+  const suchbereiche = useSuchbereiche(eigene);
 
   return (
-    <Dreiteilung
-      ort="werkbank"
-      ebene={h.bereiche ? 'bereiche' : ebene}
-      mitte={hatMitte(bereich)}
-      rechts={bereich !== 'uebersicht'}
-      offen={id}
-      schmalBis={WERKBANK_SCHMAL}>
-      <aside className="spalte sichten" aria-label={t('werkbank.werkbank.bereiche')} data-anker="werkbank.navigation">
-        <WerkbankNavigation
-          bereich={bereich}
-          eintraege={eigene}
-          gruppen={ansicht.gruppen}
-          zeigen={ansicht.zeigen}
-          benutzt={ansicht.stand?.benutzt}
-          laedt={ansicht.laedt}
-          handy={h.handy}
-        />
-        {/* Freiwillig, ohne Gebühren für beide Seiten (GitHub Sponsors von persönlichen Konten). */}
-        <a className="unterstuetzen" href="https://github.com/sponsors/motom001" target="_blank" rel="noreferrer">
-          {tn('werkbank.werkbank.projekt-unterstuetzen', {
-            symbol: <Symbol name="herz" />,
-            span: <span className="leise klein">{t('werkbank.werkbank.freiwillig-betrag-frei-waehlbar')}</span>,
-          })}
-        </a>
-        <a className="unterstuetzen handbuchlink" href={handbuch('admin')} target="_blank" rel="noreferrer">
-          {t('werkbank.handbuch.link')} <Symbol name="extern" />
-        </a>
-      </aside>
-      <section className="spalte liste" aria-label={t('werkbank.werkbank.elemente')} data-anker="werkbank.mitte">
-        <HandyKopf an={h.schmal} bereich={bereich} ebene="liste" />
-        {liste}
-      </section>
-      <section className="spalte mappe" aria-label={t('werkbank.werkbank.bearbeitung')}>
-        <HandyKopf an={h.schmal} bereich={bereich} ebene="mappe" />
-        <StufenKontext.Provider value={ansicht.stand?.installation.vorlage ?? 'einsteiger'}>{rechts}</StufenKontext.Provider>
-      </section>
-    </Dreiteilung>
+    <>
+      {suchplatz && createPortal(<Detailsuche key={bereich} bereich={darfHier ? bereich : null} bereiche={suchbereiche} />, suchplatz)}
+      <Dreiteilung
+        ort="werkbank"
+        ebene={h.bereiche ? 'bereiche' : ebene}
+        mitte={hatMitte(bereich)}
+        rechts={bereich !== 'uebersicht'}
+        offen={id}
+        schmalBis={WERKBANK_SCHMAL}>
+        <aside className="spalte sichten" aria-label={t('werkbank.werkbank.bereiche')} data-anker="werkbank.navigation">
+          <WerkbankNavigation
+            bereich={bereich}
+            eintraege={eigene}
+            gruppen={ansicht.gruppen}
+            zeigen={ansicht.zeigen}
+            benutzt={ansicht.stand?.benutzt}
+            laedt={ansicht.laedt}
+            handy={h.handy}
+          />
+          {/* Freiwillig, ohne Gebühren für beide Seiten (GitHub Sponsors von persönlichen Konten). */}
+          <a className="unterstuetzen" href="https://github.com/sponsors/motom001" target="_blank" rel="noreferrer">
+            {tn('werkbank.werkbank.projekt-unterstuetzen', {
+              symbol: <Symbol name="herz" />,
+              span: <span className="leise klein">{t('werkbank.werkbank.freiwillig-betrag-frei-waehlbar')}</span>,
+            })}
+          </a>
+          <a className="unterstuetzen handbuchlink" href={handbuch('admin')} target="_blank" rel="noreferrer">
+            {t('werkbank.handbuch.link')} <Symbol name="extern" />
+          </a>
+        </aside>
+        <section className="spalte liste" aria-label={t('werkbank.werkbank.elemente')} data-anker="werkbank.mitte">
+          <HandyKopf an={h.schmal} bereich={bereich} ebene="liste" />
+          {liste}
+        </section>
+        <section className="spalte mappe" aria-label={t('werkbank.werkbank.bearbeitung')}>
+          <HandyKopf an={h.schmal} bereich={bereich} ebene="mappe" />
+          <StufenKontext.Provider value={ansicht.stand?.installation.vorlage ?? 'einsteiger'}>{rechts}</StufenKontext.Provider>
+        </section>
+      </Dreiteilung>
+    </>
   );
+}
+
+/** Die eigenen Bereiche für die ausführliche Suche; bleibt gleich, solange sich keiner ändert – sonst suchte sie bei jeder Zahl neu. */
+function useSuchbereiche(eigene: readonly WerkbankEintrag[]): readonly SucheBereich[] {
+  const stand = JSON.stringify(eigene.map(({ pfad, name, weg }) => ({ pfad, name, weg })));
+  return useMemo(() => JSON.parse(stand) as SucheBereich[], [stand]);
 }
 
 /** Eintrag mit „fertig“ oder „Fehler“, wenn ein dort angestoßener Auftrag zu Ende ist (#2181); ein Fehlschlag geht vor. */

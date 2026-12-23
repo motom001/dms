@@ -66,6 +66,7 @@ function sucheQuellen(k: RoutenKontext): SucheQuellen {
     mail: () => k.betrieb().ansicht().mail,
     webdav: x.webdav ? async () => (await x.webdav!.stand()).einstellung : null,
     papierkorbTage: () => dienst.kern.papierkorbTage(),
+    postfaecher: x.postfaecher ? () => x.postfaecher!.ansicht() : null,
   };
 }
 

@@ -13,6 +13,8 @@ import s from './KopfSuche.module.css';
  *   leeren Feld steht der Hinweis `/`.
  * - **Bereich** (`bereich`): ein Chip „in: Verträge ×“ im Feld. „×“ oder die **Rücktaste** im leeren Feld nimmt ihn weg.
  * - **„Suchen in ▾“** (`suchenIn`): klappt darunter Haken und Wege auf (keine Menüpunkte, darum kein ARIA-Menü).
+ * - **Fenster darunter** (`darunter`, #2409): eigene Treffer in einem breiten Fenster unter der Kopfzeile. Das Feld meldet
+ *   sich dann als `combobox` (`kombi`), `onTaste` bekommt die Pfeiltasten, `onDaneben` den Klick oder Tab hinaus.
  * - **Am Handy** (bis 600 px) steht nur die Lupe (44 px) in der Kopfzeile; sie öffnet das Feld über die volle Breite,
  *   mit Chip und „Suchen in“. „Suche schließen“ leert es und schließt.
  */
@@ -40,6 +42,15 @@ export interface KopfSucheProps {
   /** Sprungziel für Rundgänge und Tests (`data-anker`). */
   anker?: string;
   className?: string;
+  /** Fenster unter der Kopfzeile, z. B. mit Treffern; null = zu. */
+  darunter?: ReactNode;
+  /** Gehört zum Feld eine Trefferliste: ihre Id, ob sie zu sehen ist, und die Id des gewählten Treffers. */
+  kombi?: { liste: string; offen: boolean; aktiv?: string };
+  /** Tasten im Feld vor allem anderen (Pfeile, Enter, Esc); true = behandelt. */
+  onTaste?(e: KeyboardEvent<HTMLInputElement>): boolean;
+  onFokus?(): void;
+  /** Klick daneben, oder der Fokus verlässt Feld und Fenster. */
+  onDaneben?(): void;
 }
 
 const klassen = (...k: Array<string | false | undefined | null>) => k.filter(Boolean).join(' ');
@@ -79,6 +90,18 @@ function useAufklapper(rahmen: RefObject<HTMLElement | null>) {
   return [offen, setOffen] as const;
 }
 
+/** Klick außerhalb von Feld und Fenster melden, solange das Fenster offen ist. */
+function useDaneben(rahmen: RefObject<HTMLElement | null>, an: boolean, daneben?: () => void) {
+  useEffect(() => {
+    if (!an || !daneben) return;
+    const klick = (e: Event) => {
+      if (!rahmen.current?.contains(e.target as Node)) daneben();
+    };
+    addEventListener('pointerdown', klick);
+    return () => removeEventListener('pointerdown', klick);
+  }, [rahmen, an, daneben]);
+}
+
 export function KopfSuche({
   wert,
   setze,
@@ -90,6 +113,11 @@ export function KopfSuche({
   tastenkuerzel = true,
   anker,
   className,
+  darunter,
+  kombi,
+  onTaste,
+  onFokus,
+  onDaneben,
 }: KopfSucheProps) {
   const feld = useRef<HTMLInputElement>(null);
   const lupe = useRef<HTMLButtonElement>(null);
@@ -112,6 +140,11 @@ export function KopfSuche({
     feld.current?.focus();
   });
   useTastenkuerzel(tastenkuerzel, oeffnen);
+  useDaneben(rahmen, !!darunter, onDaneben);
+  // Von außen geleert (nach dem Hinspringen, #2409): Am Handy klappt das Feld mit zu.
+  useEffect(() => {
+    if (!wert && !rahmen.current?.contains(document.activeElement)) setAuf(false);
+  }, [wert]);
 
   // Die Lupe ist erst nach dem Zuklappen wieder zu sehen – dann bekommt sie den Fokus zurück.
   const schliessen = () => {
@@ -121,6 +154,11 @@ export function KopfSuche({
     requestAnimationFrame(() => lupe.current?.focus());
   };
   const taste = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (onTaste?.(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (e.key === 'Escape') {
       if (wert) {
         e.preventDefault();
@@ -144,10 +182,13 @@ export function KopfSuche({
   return (
     <div
       ref={rahmen}
-      className={klassen(s.kopfsuche, offen && s.offen, className)}
+      className={klassen(s.kopfsuche, offen && s.offen, darunter !== undefined && s.mitFenster, className)}
       role="search"
       aria-label={beschriftung}
-      data-anker={anker}>
+      data-anker={anker}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) onDaneben?.();
+      }}>
       <Knopf
         ref={lupe}
         art="eigen"
@@ -191,6 +232,14 @@ export function KopfSuche({
           aria-keyshortcuts={tastenkuerzel ? '/' : undefined}
           onChange={(e) => setze(e.target.value)}
           onKeyDown={taste}
+          onFocus={onFokus}
+          {...(kombi && {
+            role: 'combobox',
+            'aria-autocomplete': 'list',
+            'aria-expanded': kombi.offen,
+            'aria-controls': kombi.offen ? kombi.liste : undefined,
+            'aria-activedescendant': kombi.offen ? kombi.aktiv : undefined,
+          })}
         />
         {tastenkuerzel && !wert && (
           <kbd className={s.taste} aria-hidden="true">
@@ -239,6 +288,7 @@ export function KopfSuche({
           </div>
         )}
       </div>
+      {darunter && <div className={s.fenster}>{darunter}</div>}
     </div>
   );
 }

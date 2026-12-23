@@ -5,6 +5,7 @@
  * Die Einträge baut die Oberfläche (`web/src/werkbank/suche`), die Daten dazu liefert `GET /api/werkbank/sucheintraege`.
  */
 import { andereSagen, begriffsstamm } from './andere-sagen';
+import type { Hilfeort } from './hilfe';
 import { AEHNLICH_AB, aehnlichkeit, falte, TIPPFEHLER_MIN } from './suche';
 
 /** Nach so vielen Millisekunden Tipp-Pause sucht die Werkbank (Akzeptanzkriterium: etwa eine Drittelsekunde). */
@@ -29,6 +30,17 @@ export interface SuchEintrag {
   auch?: readonly string[];
   /** Bei Abschnitten: die Felder, die er enthält. */
   felder?: readonly string[];
+  /* Nur für die ausführliche Suche in der Kopfzeile (#2409, `werkbank-detailsuche.ts`): */
+  /** Erklärung (Hilfetext, Beschreibung); wird mit durchsucht und in der Vorschau gezeigt. */
+  hilfe?: string;
+  /** Etwas selbst Angelegtes oder Installiertes, mit seiner Art in Worten („Benutzer“, „Paket“, „Postfach“). */
+  eintrag?: string;
+  /** Hauptschalter seines Abschnitts („E-Mail-Versand › Eingeschaltet“): Dort steht der Abschnitt mit diesem Wert. */
+  haupt?: true;
+  /** Geheimnis: `wert` sagt nur „gesetzt“ und wird nicht durchsucht. */
+  geheim?: true;
+  /** Passende Stelle im Handbuch; sonst die des Bereichs. */
+  handbuch?: Hilfeort;
 }
 
 export interface SuchErgebnis {
@@ -42,7 +54,7 @@ export interface SuchErgebnis {
 }
 
 const TRENNER = /[^\p{L}\p{N}]+/u;
-const zerlege = (s: string) => s.split(TRENNER).filter(Boolean);
+export const zerlege = (s: string) => s.split(TRENNER).filter(Boolean);
 
 interface Vorbereitet {
   /** Gefaltete Wörter aus Pfad, Wert, weiteren Wörtern und Feldern. */
@@ -70,13 +82,13 @@ function vorbereitet(e: SuchEintrag): Vorbereitet {
 const suchwoerter = (suche: string) => zerlege(falte(suche));
 
 /** Ab so vielen Zeichen zählt ein Suchwort auch mitten im Wort („sicherung“ in „Datensicherung“). */
-const TEILWORT_AB = 4;
+export const TEILWORT_AB = 4;
 
 /** Passt ein Suchwort direkt: als Anfang eines Worts, ab {@link TEILWORT_AB} Zeichen auch darin (zusammengesetzte Wörter)? */
 const direkt = (v: Vorbereitet, w: string) => v.woerter.some((x) => x.startsWith(w) || (w.length >= TEILWORT_AB && x.includes(w)));
 
 /** Glossarwörter (#1917) eines Suchworts als gefaltete Stämme: „urlaub“ → „abwesenheit“ (Stamm „abwesenheit“). */
-function glossar(wort: string, spr?: string): string[] {
+export function glossar(wort: string, spr?: string): string[] {
   return andereSagen(wort, spr).map((b) => zerlege(falte(begriffsstamm(b))).join(' '));
 }
 
@@ -209,12 +221,27 @@ export interface SuchePaketFeld {
   name: string;
   art: FeldArt;
   wert: SuchWert;
+  /** Hilfetext des Felds (#2409). */
+  hilfe?: string;
 }
 
 export interface SuchePaket {
   id: string;
   name: string;
   abschnitte: Array<{ titel: string; felder: SuchePaketFeld[] }>;
+}
+
+/** Ein Postfach (#2409), ohne Passwort: nur, ob eins gespeichert ist. */
+export interface SuchePostfach {
+  id: string;
+  name: string;
+  aktiv: boolean;
+  server: string;
+  port: number;
+  benutzer: string;
+  passwort: boolean;
+  ordner: string;
+  abstand: number;
 }
 
 /** Einstellungen des Haushalts mit Wert (eine Auswahl; jeder Bereich ist darüber hinaus selbst auffindbar). */
@@ -230,5 +257,6 @@ export interface SucheEinstellungen {
 export interface WerkbankSucheDaten {
   benutzer?: SucheBenutzer[];
   pakete?: SuchePaket[];
+  postfaecher?: SuchePostfach[];
   einstellungen: SucheEinstellungen;
 }

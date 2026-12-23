@@ -145,6 +145,25 @@ export function ausschnitt(text: string, bereiche: Array<[number, number]>, umfe
 }
 
 /**
+ * Text mit hervorgehobenen Suchwörtern (#2409), auf Wunsch als `ausschnitt`. Kurze Wörter (unter vier Zeichen) zählen
+ * nur am Wortanfang, damit „an“ nicht mitten in „Einstellung“ leuchtet.
+ */
+export function markiere(text: string, woerter: readonly string[], alsAusschnitt = false): Textteil[] {
+  const mitte = woerter.filter((w) => w.length >= 4).map(faltWort);
+  const kurz = woerter.filter((w) => w.length < 4).map(faltWort);
+  const anfang = (a: number) => a === 0 || !/[\p{L}\p{N}]/u.test(text[a - 1]);
+  const b = [...stellen(text, mitte), ...stellen(text, kurz).filter(([a]) => anfang(a))].sort((x, y) => x[0] - y[0]);
+  // Überlappendes zusammenlegen: „mail“ und „mai“ an derselben Stelle.
+  const eins: Array<[number, number]> = [];
+  for (const [von, bis] of b) {
+    const letzte = eins.at(-1);
+    if (letzte && von <= letzte[1]) letzte[1] = Math.max(letzte[1], bis);
+    else eins.push([von, bis]);
+  }
+  return alsAusschnitt ? ausschnitt(text, eins) : zerlege(text, eins);
+}
+
+/**
  * Einträge durchsuchen: Jedes Suchwort (oder eine seiner Varianten) muss in mindestens einer Quelle des Eintrags
  * vorkommen. Ohne Suchwort kommen alle Einträge unverändert zurück (ohne Fundstellen). Die Reihenfolge bleibt.
  */

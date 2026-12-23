@@ -119,7 +119,7 @@ rauchtest('Werkbank: Gruppe Datenschutz, Löschprotokoll eigener Bereich, Lösch
   await bereiche.getByRole('link', { name: /^Eigene Organisation/ }).waitFor();
   for (const name of [/^Datenschutz-Auskünfte/, /^Löschkonzept/, /^Löschprotokoll/])
     assert.equal(await bereiche.getByRole('link', { name }).count(), 0, String(name));
-  const suche = bereiche.getByRole('searchbox', { name: 'Werkbank durchsuchen: Bereiche und Einstellungen' });
+  const suche = bereiche.getByRole('searchbox', { name: 'Schnellsuche: Bereiche und Einstellungen' });
   await suche.fill('Löschprotokoll');
   await bereiche.getByRole('link', { name: /^Löschprotokoll/ }).waitFor();
   await suche.fill('');

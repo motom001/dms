@@ -24,7 +24,11 @@ Next to the areas it says how much is set up there – for instance the number o
 
 ## Finding settings { #einstellungen-suchen }
 
-The search field at the top of the bar (**Find setting …**) finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Beispiel › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
+The workbench has two search fields. On the left in the bar is the **quick search**: a few letters, one click, and you are in the right area. At the top in the header is the **detailed search**: it also searches the explanations and the manual and shows a preview.
+
+### Quick search in the bar { #schnellsuche }
+
+The quick search finds not only areas but also **sections and settings** inside them – in users, packages and folder types as well as for backup, sending emails, region, WebDAV drive and bin. Each result shows its **path**, for instance *Users › Jonas Beispiel › Stand-in › Absence*, and below it, for settings, the **kind** (switch, number, choice …) and the **current value** ("on, 22 Dec 2026 to 6 Jan 2027"). A section names the settings it contains. One click jumps there and opens the section.
 
 - **Several words** must all occur – in the path, the name or the value: *absent jonas* finds Jonas's absence.
 - The **beginning of a word** is enough, from four letters on also part of a word (*mail* finds *Sending emails*); other word forms count too. Upper and lower case and umlauts do not matter.
@@ -33,7 +37,25 @@ The search field at the top of the bar (**Find setting …**) finds not only are
 - **Tab** completes the last word (*abs* → *Absence*); below it says what Tab would insert.
 - The list updates after a short pause in typing. The most precise result comes first, the levels above it follow below.
 
-The search never shows secrets such as passwords, only whether one is **set**. Anyone who administers only some areas finds only their settings.
+### Detailed search in the header { #ausfuehrliche-suche }
+
+The field at the top in the middle is the same as in the Library; the **/** key jumps into it. It searches the **path**, the **explanation** and the **current value** of a setting, also views and mailboxes, and the **admin manual** your installation brings along. With [developer mode](https://help.ablago.app/benutzer/aktuell/en/profil/) switched on, the developer manual is added.
+
+A window opens below the field:
+
+- **On the left the results** in three groups: *Settings*, *Entries* (users, packages, folder types, views, mailboxes) and *Manual*. Each group first shows five results and their number; **Show all …** or the filter at the top shows the rest. On the right of a row is the current value; a switch that is off is yellow.
+- **On the right the preview** of the selected result: the whole explanation, the value, what is next to it, and the matching page of the manual. You cannot change anything here.
+- **Jump there** (or a click on the result) opens the page and briefly highlights the setting. Results in the manual open in a new tab.
+
+You can write the way you speak: *mails are not arriving* finds sending emails and the page about it in the manual. Ablago leaves out words like “not” or “are” and says at the bottom of the window how it understands the search (**Understood as: mails**). Your browser works this out, without AI and without the internet.
+
+**In an area** such as *Packages* the field first searches only there and shows this as **in: Packages**. If there is more elsewhere, it says below how many results are outside; one click searches the whole workbench. The **×** on the area or Backspace in the empty field also removes the area.
+
+The arrow keys select a result, **Enter** jumps there, **Esc** or a click elsewhere closes the window.
+
+### What the search does not show { #suche-geheimnisse }
+
+Neither search finds or shows secrets such as passwords, only whether one is **set**. Anyone who administers only some areas finds only their settings and entries.
 
 ## How you work in the workbench {#so-arbeitest-du-in-der-werkbank}
 
@@ -47,7 +69,7 @@ Under every result it says **where** Ablago found the word – the area in bold,
 
 Where entries come from [packages](pakete.md), there is the filter **Package**: *All*, *Own (no package)* or one package, e.g. only *Household*. Built-in entries such as the folder types *User*, *Post* and *Role* are under *Ablago (built in)*, not among your own. You can choose the packages that occur in the list. Search and filter work together; the number of results shows the outcome.
 
-The Library's **search box at the top, in the header** does not exist in the Workbench – here you search in the lists in the middle. The **assistant** is here too, at the bottom right in the same place as in the library – on a phone as well, with its own strip at the bottom: under **Manual** it searches the **admin manual** in the Workbench (the user manual in the Library), without the internet, in the manual your installation brings along; plus **Tips** and, with an answering package, **Ask** ([User manual: Assistant](https://help.ablago.app/benutzer/aktuell/en/assistent/)).
+The **search box at the top, in the header** searches the workbench itself here, see [Detailed search](#ausfuehrliche-suche). The **assistant** is here too, at the bottom right in the same place as in the library – on a phone as well, with its own strip at the bottom: under **Manual** it searches the **admin manual** in the Workbench (the user manual in the Library), without the internet, in the manual your installation brings along; plus **Tips** and, with an answering package, **Ask** ([User manual: Assistant](https://help.ablago.app/benutzer/aktuell/en/assistent/)).
 
 All other areas have **two parts**: the areas on the left, the whole page on the right. Small or read-only lists – for instance the long database accesses, the blocked addresses, the existing exports or the latest accesses to the WebDAV drive – are there as a section of their own with a fixed height that you scroll.
 
@@ -83,7 +105,7 @@ You go in steps, as in the settings of a phone:
 2. **List or page** – without the areas above it, the content starts at the top. Above it there is only the way back: **‹ Build the Library** leads to the areas with this group, for the areas on the go **‹ Areas**.
 3. **Entry** – in collections such as folder types or users; **‹ To the list** leads back.
 
-On a phone **nothing is locked**: every area stays reachable, also through the search field. Setting up folder types, automations or packages works on a phone too, but is easier on a computer or tablet. At the top, as on a computer, is the quiet line of [administration mode](verwalten.md#der-verwaltungsmodus).
+On a phone **nothing is locked**: every area stays reachable, also through the quick search and the magnifier in the header. There you tap a result, first see its preview and then jump there. Setting up folder types, automations or packages works on a phone too, but is easier on a computer or tablet. At the top, as on a computer, is the quiet line of [administration mode](verwalten.md#der-verwaltungsmodus).
 
 ### What works on a phone { #was-am-handy-geht }
 

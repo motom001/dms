@@ -449,6 +449,10 @@ Siehe auch: [Werkbank-Karte](#werkbank-karte), [Notfallblatt](#notfallblatt).
 Haken an einem Feld – der Knopf „Aus Dokument ausfüllen“ darf dieses Feld aus einem Foto oder Dokument als Vorschlag füllen. Mit Art („Was steht im Feld?“) und Erkennungshinweis.  
 Siehe auch: [Zum Wiederfinden nutzen](#zum-wiederfinden-nutzen).
 
+<a id="ausfuhrliche-suche"></a>**Ausführliche Suche** · ✓ Alltagswort · Verwaltung  
+Das Suchfeld oben in der Kopfzeile der Werkbank. Es sucht in Pfad, Erklärung und Wert der Einstellungen und im Handbuch, zeigt eine Vorschau und springt zur Einstellung. In einem Bereich sucht es zuerst dort („in: Pakete“). In der Ablage heißt das Suchformular Erweiterte Suche.  
+Siehe auch: [Schnellsuche](#schnellsuche), [Suchfeld oben](#suchfeld-oben).
+
 <a id="auskunft"></a>**Auskunft** · ~ mit Erklärung · alle  
 Die Antwort auf die Frage einer Person, welche Daten Ablago über sie hat (Art. 15 DSGVO). Die Verwaltung erstellt sie in der Werkbank und stellt sie zu; die Antwortfrist ist ein Monat. Ist „Meine Daten exportieren“ aus, bittet eine Person in Mein Konto mit „Auskunft anfragen“ selbst darum. Andere sagen dazu: Datenauskunft, Selbstauskunft, DSGVO-Auskunft.  
 Siehe auch: [Mein Konto](#mein-konto).
@@ -593,6 +597,10 @@ Siehe auch: [Tägliche Zusammenfassung](#tagliche-zusammenfassung).
 <a id="rolle"></a>**Rolle** · ~ mit Erklärung · Verwaltung  
 Eine Gruppe von Benutzern, z. B. „Eltern“. Grundlage für Berechtigungsregeln. Nicht zu verwechseln mit der Systemrolle.  
 Siehe auch: [Systemrolle](#systemrolle).
+
+<a id="schnellsuche"></a>**Schnellsuche** · ✓ Alltagswort · Verwaltung  
+Das kleine Suchfeld links in der Leiste der Werkbank. Ein paar Buchstaben führen zu einem Bereich oder einer Einstellung.  
+Siehe auch: [Ausführliche Suche](#ausfuhrliche-suche).
 
 <a id="schutzart"></a>**Schutzart** · ~ mit Erklärung · alle  
 Wie ein Konto beim Anmelden geschützt ist – mit E-Mail-Adresse und Passwort, nur mit Passwort oder bewusst ohne Passwort (nur solange es genau ein Konto gibt). Auf dem Bildschirm als Frage „Wie meldest du dich an?“ in der Einrichtung und in der Werkbank unter Anmeldeschutz.  
@@ -932,6 +940,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Aufruf von außen | Webhook (eingehend), Trigger-URL, Endpunkt | `WennAufruf, art: aufruf, /api/aufruf/:kennung` |
 | Auftrag | Job | `Auftrag` |
 | Aus Dokument füllen | Für die Erkennung nutzen (alter Name) | `Feld.erkennung` |
+| Ausführliche Suche | – | `Detailsuche` |
 | Automatisierungsvorlage | Makro, Workflow-Vorlage, Ablaufvorlage | `Ablaufvorlage, ablaufvorlagen, inhalt.ablaufvorlagen` |
 | Bedingung | – | `Bedingung` |
 | Beiblatt | Anlage (für ein Beiblatt – Anlage ist ein eigenes Dokument) | `beiblatt` |
@@ -1013,6 +1022,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Register | Tab, Reiter | `Register` |
 | Rolle | Gruppe, Weitere Rollen | `rolle (Systemtyp), Benutzer.rollen` |
 | Rundgang | Tour, Onboarding, Tutorial | `Rundgang, rundgaenge.yaml` |
+| Schnellsuche | – | `useWerkbankSuche` |
 | Schutzart | – | `schutzart (voll, passwort, ohne)` |
 | Selbsttest | – | `Selbsttest` |
 | Sicherung | Backup (in der Oberfläche) | – |
@@ -1022,7 +1032,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Startseite anpassen | Dashboard, Widget | `startseite_kacheln, StartKachel` |
 | Stichtag | – | `stichtag` |
 | Stufe | Expertenmodus (für die Werkbank-Leiste) | `STUFEN, Vorlage` |
-| Suchfeld oben | Schnellsuche, Schnell finden | `KopfSuche, SucheOben` |
+| Suchfeld oben | Schnell finden | `KopfSuche, SucheOben` |
 | Systemmappentyp | – | `Systemtyp` |
 | Systemrolle | Rolle (für Mitglied) | `Rolle, Benutzer.rolle` |
 | Systemzustand | Systemumgebung | – |

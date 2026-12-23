@@ -17,6 +17,7 @@ import type {
   FeldArt,
   SuchePaket,
   SuchePaketFeld,
+  SuchePostfach,
   SucheEinstellungen,
   SuchWert,
   WerkbankSucheDaten,
@@ -48,6 +49,7 @@ export interface SucheQuellen {
   mail(): { aktiv: boolean; host: string; port: number; benutzer: string; passwortGesetzt: boolean; absender: string };
   webdav: (() => Promise<{ aktiv: boolean; nurLesend: boolean }>) | null;
   papierkorbTage(): Promise<number>;
+  postfaecher: (() => Promise<Array<Omit<SuchePostfach, 'passwort'> & { passwortGesetzt: boolean }>>) | null;
 }
 
 const ART: Partial<Record<EinstellungTyp, FeldArt>> = {
@@ -66,6 +68,9 @@ const ART: Partial<Record<EinstellungTyp, FeldArt>> = {
 
 type Namen = Map<string, string>;
 
+/** Zugangsdaten in einer Adresse („http://name:passwort@server“) gehören nicht in die Suche (#2409). */
+const ohneZugang = (s: string) => s.replace(/(\b[a-z][a-z0-9+.-]*:\/\/)[^/\s]*@/gi, '$1…@');
+
 /** Wert eines Felds aus den Paket-Einstellungen, wie die Suche ihn zeigt (Verweise mit Namen, Optionen beschriftet). */
 export function paketWert(f: EinstellungFeld, v: unknown, namen: Namen): SuchWert {
   if (v === undefined || v === null || v === '' || istKernFeld(f)) return null;
@@ -74,7 +79,7 @@ export function paketWert(f: EinstellungFeld, v: unknown, namen: Namen): SuchWer
   if (f.typ === 'zahl') return typeof v === 'number' ? v : null;
   const liste = Array.isArray(v) ? v.map(String) : [String(v)];
   const text = liste.map((x) =>
-    f.typ === 'auswahl' || f.typ === 'mehrfachauswahl' ? optionName(f, x) : ART[f.typ] === 'verweis' ? (namen.get(x) ?? x) : x,
+    f.typ === 'auswahl' || f.typ === 'mehrfachauswahl' ? optionName(f, x) : ART[f.typ] === 'verweis' ? (namen.get(x) ?? x) : ohneZugang(x),
   );
   return Array.isArray(v) ? text : (text[0] ?? null);
 }
@@ -93,6 +98,7 @@ async function pakete(q: SucheQuellen): Promise<SuchePaket[]> {
       name: f.name,
       art: ART[f.typ] ?? 'text',
       wert: paketWert(f, w, namen),
+      ...(f.hilfe ? { hilfe: f.hilfe } : {}),
     });
     const abschnitte = beschreibungInSprache(e.beschreibung).bloecke.map((b) =>
       b.art === 'abschnitt'
@@ -119,6 +125,21 @@ async function benutzer(q: SucheQuellen) {
     abwesenheit: b.abwesenheit
       ? { an: b.abwesenheit.an, von: b.abwesenheit.von, bis: b.abwesenheit.bis, vertreter: name(b.abwesenheit.vertreterId) }
       : null,
+  }));
+}
+
+/** Postfächer: nur diese Felder – Passwort und Token bleiben auf dem Server. */
+async function postfaecher(q: SucheQuellen): Promise<SuchePostfach[]> {
+  return ((await q.postfaecher?.()) ?? []).map((p) => ({
+    id: p.id,
+    name: p.name,
+    aktiv: p.aktiv,
+    server: p.server,
+    port: p.port,
+    benutzer: p.benutzer,
+    passwort: p.passwortGesetzt,
+    ordner: p.ordner,
+    abstand: p.abstand,
   }));
 }
 
@@ -166,6 +187,7 @@ export async function werkbankSucheDaten(q: SucheQuellen, wer: Benutzer): Promis
   return {
     benutzer: darf('benutzer') ? await benutzer(q) : undefined,
     pakete: darf('pakete') ? await pakete(q) : undefined,
+    postfaecher: darf('postfaecher') ? await postfaecher(q) : undefined,
     einstellungen: await einstellungen(q, darf),
   };
 }

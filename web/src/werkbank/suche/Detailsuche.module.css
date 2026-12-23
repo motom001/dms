@@ -1,0 +1,66 @@
+/* Ausführliche Suche der Werkbank (#2409): Fenster unter dem Suchfeld der Kopfzeile. Nur Werte aus tokens.css. */
+
+.fenster { display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; background: var(--flaeche); border: 1px solid var(--linie-stark); border-radius: calc(var(--r) + 4px); box-shadow: 0 16px 40px var(--schatten); }
+
+.kopf { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--linie); }
+.filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter .filterwahl { min-height: 28px; padding: 2px 12px; border: 1px solid var(--linie-stark); border-radius: 14px; background: transparent; color: var(--tinte); font: inherit; font-size: calc(13px * var(--skala, 1)); text-decoration: none; cursor: pointer; }
+.filter .filterwahl:hover { background: var(--senke); }
+.filter .filterwahl[aria-pressed="true"] { border-color: var(--akzent-zart); background: var(--akzent-zart); color: var(--akzent); font-weight: 600; }
+.suchtin { flex: none; }
+
+.mitte { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.mitte:has(> .vorschau) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.links { min-height: 0; overflow-y: auto; padding: 8px; }
+.gruppe + .gruppe { margin-top: 8px; }
+.gruppentitel { padding: 6px 10px 4px; color: var(--leise); font-size: calc(12px * var(--skala, 1)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.gruppentitel span { font-weight: 400; }
+.zeile { margin: 0; padding: 6px 10px; }
+
+.treffer { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: var(--r); color: var(--tinte); text-decoration: none; }
+.treffer[aria-selected="true"], .mehr[aria-selected="true"] { background: var(--akzent-zart); }
+.symbol { flex: none; margin-top: 3px; color: var(--leise); }
+.text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pfad { overflow-wrap: anywhere; color: var(--leise); }
+.pfad strong { color: var(--tinte); }
+.unter { overflow-wrap: anywhere; }
+.wert.wert { display: block; flex: none; box-sizing: border-box; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mehr { padding: 6px 10px 6px 38px; border-radius: var(--r); color: var(--akzent); font-size: calc(13px * var(--skala, 1)); font-weight: 600; cursor: pointer; }
+
+.links .ausserhalb { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; width: calc(100% - 20px); margin: 10px; padding: 10px 12px; border: 1px dashed var(--linie-stark); border-radius: var(--r); background: transparent; color: var(--tinte); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.links .ausserhalb strong { color: var(--akzent); }
+.links .ausserhalb:hover { background: var(--senke); }
+.nichts { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
+.nichts p { margin: 0; }
+
+.vorschau { min-width: 0; overflow-y: auto; padding: 16px 18px; border-left: 1px solid var(--linie); }
+.vorschau p { margin: 0; overflow-wrap: anywhere; }
+.titel { margin: 2px 0 10px; font-size: calc(18px * var(--skala, 1)); overflow-wrap: anywhere; }
+.angaben { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 14px 0; }
+.angaben dt { color: var(--leise); }
+.angaben dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.angaben .wert.wert { display: inline-block; max-width: 100%; vertical-align: bottom; white-space: normal; }
+.vorschau .hin { width: 100%; justify-content: center; }
+
+.fuss { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 8px 14px; border-top: 1px solid var(--linie); }
+.tasten { display: flex; align-items: center; gap: 5px; }
+.tasten kbd { padding: 0 6px; border: 1px solid var(--linie-stark); border-radius: 4px; font: inherit; font-size: calc(12px * var(--skala, 1)); line-height: 1.5; }
+.tasten kbd:not(:first-child):not(:nth-child(2)) { margin-left: 10px; }
+.verstanden { overflow-wrap: anywhere; }
+
+/* Am Handy (#1204): über die volle Breite; Liste und Vorschau sind zwei Schritte. */
+@media (max-width: 767px) {
+  .fenster { border-width: 0 0 1px; border-radius: 0 0 var(--r) var(--r); }
+  .suchtin, .tasten { display: none; }
+  .fuss:not(:has(.verstanden)) { display: none; }
+  .vorschau { border-left: 0; }
+  .vorschau .zurueck { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 8px; padding: 0; color: var(--akzent); font-weight: 600; text-decoration: none; }
+  .wert.wert { white-space: normal; overflow-wrap: anywhere; }
+}
+/* Tippflächen (#1027, D6). */
+@media (pointer: coarse) {
+  .filter .filterwahl { min-height: 44px; border-radius: 22px; }
+  .treffer, .mehr { min-height: 44px; box-sizing: border-box; }
+  .angaben dd > a { display: inline-flex; align-items: center; min-height: 44px; }
+  .angaben { align-items: baseline; }
+}

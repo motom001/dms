@@ -24,7 +24,11 @@ Neben den Bereichen steht, wie viel dort eingerichtet ist – etwa die Zahl der 
 
 ## Einstellungen suchen { #einstellungen-suchen }
 
-Das Suchfeld oben in der Leiste (**Einstellung suchen …**) findet nicht nur Bereiche, sondern auch **Abschnitte und Einstellungen** darin – in Benutzern, Paketen und Mappentypen ebenso wie bei Sicherung, E-Mail-Versand, Region, WebDAV-Laufwerk und Papierkorb. Jeder Treffer zeigt seinen **Pfad**, etwa *Benutzer › Jonas Beispiel › Vertretung › Abwesenheit*, darunter bei Einstellungen die **Art** (Schalter, Zahl, Auswahl …) und den **aktuellen Wert** („an, 22.12.2026 bis 06.01.2027“). Ein Abschnitt nennt die Einstellungen, die er enthält. Ein Klick springt dorthin und öffnet den Abschnitt.
+Die Werkbank hat zwei Suchfelder. Links in der Leiste steht die **Schnellsuche**: ein paar Buchstaben, ein Klick, und du bist im richtigen Bereich. Oben in der Kopfzeile steht die **ausführliche Suche**: Sie sucht auch in den Erklärungen und im Handbuch und zeigt eine Vorschau.
+
+### Schnellsuche in der Leiste { #schnellsuche }
+
+Die Schnellsuche findet nicht nur Bereiche, sondern auch **Abschnitte und Einstellungen** darin – in Benutzern, Paketen und Mappentypen ebenso wie bei Sicherung, E-Mail-Versand, Region, WebDAV-Laufwerk und Papierkorb. Jeder Treffer zeigt seinen **Pfad**, etwa *Benutzer › Jonas Beispiel › Vertretung › Abwesenheit*, darunter bei Einstellungen die **Art** (Schalter, Zahl, Auswahl …) und den **aktuellen Wert** („an, 22.12.2026 bis 06.01.2027“). Ein Abschnitt nennt die Einstellungen, die er enthält. Ein Klick springt dorthin und öffnet den Abschnitt.
 
 - **Mehrere Wörter** müssen alle vorkommen – im Pfad, im Namen oder im Wert: *abwesend jonas* findet die Abwesenheit von Jonas.
 - Der **Wortanfang** reicht, ab vier Buchstaben auch ein Teil eines Worts (*korb* findet den Papierkorb); andere Wortformen zählen mit (*abwesend* findet *Abwesenheit*). Groß und klein und Umlaute sind egal.
@@ -33,7 +37,25 @@ Das Suchfeld oben in der Leiste (**Einstellung suchen …**) findet nicht nur Be
 - **Tab** vervollständigt das letzte Wort (*abwes* → *Abwesenheit*); darunter steht, was Tab einsetzen würde.
 - Die Liste aktualisiert sich nach einer kurzen Tipp-Pause. Zuoberst steht der genaueste Treffer, die Ebenen darüber folgen darunter.
 
-Geheimnisse wie Passwörter zeigt die Suche nie, nur ob eins **gesetzt** ist. Wer nur einzelne Bereiche verwaltet, findet nur deren Einstellungen.
+### Ausführliche Suche in der Kopfzeile { #ausfuehrliche-suche }
+
+Das Feld oben in der Mitte ist dasselbe wie in der Ablage; die Taste **/** springt hinein. Es sucht im **Pfad**, in der **Erklärung** und im **aktuellen Wert** einer Einstellung, dazu in Ansichten und Postfächern und im **Admin-Handbuch**, das deine Installation mitbringt. Mit eingeschaltetem [Entwicklermodus](https://help.ablago.app/benutzer/aktuell/profil/) kommt das Entwicklerhandbuch dazu.
+
+Unter dem Feld öffnet sich ein Fenster:
+
+- **Links die Treffer** in drei Gruppen: *Einstellungen*, *Einträge* (Benutzer, Pakete, Mappentypen, Ansichten, Postfächer) und *Handbuch*. Jede Gruppe zeigt zuerst fünf Treffer und ihre Anzahl; **Alle … zeigen** oder der Filter oben zeigt den Rest. Rechts in der Zeile steht der aktuelle Wert, ein ausgeschalteter Schalter ist gelb.
+- **Rechts die Vorschau** des gewählten Treffers: die ganze Erklärung, der Wert, was daneben steht, und die passende Handbuchseite. Ändern kannst du hier nichts.
+- **Hinspringen** (oder ein Klick auf den Treffer) öffnet die Seite und hebt die Einstellung kurz hervor. Treffer im Handbuch öffnen sich in einem neuen Tab.
+
+Du kannst schreiben, wie du sprichst: *mails kommen nicht an* findet den E-Mail-Versand und die Handbuchseite dazu. Wörter wie „nicht“ oder „kommen“ lässt Ablago dabei weg und sagt unten im Fenster, wie es die Suche versteht (**Verstanden als: mails**). Das rechnet dein Browser, ohne KI und ohne Internet.
+
+**In einem Bereich** wie *Pakete* sucht das Feld zuerst nur dort und zeigt das als **in: Pakete**. Gibt es anderswo mehr, steht darunter, wie viele Treffer außerhalb liegen; ein Klick sucht in der ganzen Werkbank. Das **×** am Bereich oder die Rücktaste im leeren Feld nimmt den Bereich ebenfalls weg.
+
+Pfeiltasten wählen einen Treffer, **Enter** springt hin, **Esc** oder ein Klick daneben schließt das Fenster.
+
+### Was die Suche nicht zeigt { #suche-geheimnisse }
+
+Geheimnisse wie Passwörter findet und zeigt keine der beiden Suchen, nur ob eins **gesetzt** ist. Wer nur einzelne Bereiche verwaltet, findet nur deren Einstellungen und Einträge.
 
 ## So arbeitest du in der Werkbank
 
@@ -47,7 +69,7 @@ Unter jedem Treffer steht, **wo** Ablago das Wort gefunden hat – fett der Bere
 
 Wo Einträge aus [Paketen](pakete.md) kommen, gibt es den Filter **Paket**: *Alle*, *Eigene (ohne Paket)* oder ein Paket, z. B. nur *Haushalt*. Fest eingebaute Einträge wie die Mappentypen *Benutzer*, *Post* und *Rolle* stehen unter *Ablago (eingebaut)*, nicht bei den eigenen. Zur Wahl stehen die Pakete, die in der Liste vorkommen. Suche und Filter wirken zusammen; die Trefferzahl zeigt das Ergebnis.
 
-Das **Suchfeld oben in der Kopfzeile** der Ablage gibt es in der Werkbank nicht – hier suchst du in den Listen der Mitte. Der **Assistent** steht auch hier unten rechts, an derselben Stelle wie in der Ablage – am Handy ebenso, mit eigenem Streifen unten: Unter **Handbuch** sucht er in der Werkbank im **Admin-Handbuch** (in der Ablage im Benutzerhandbuch), ohne Internet im Handbuch, das deine Installation mitbringt; dazu **Tipps** und, mit einem Antwort-Paket, **Fragen** ([Benutzerhandbuch: Assistent](https://help.ablago.app/benutzer/aktuell/assistent/)).
+Das **Suchfeld oben in der Kopfzeile** durchsucht hier die Werkbank selbst, siehe [Ausführliche Suche](#ausfuehrliche-suche). Der **Assistent** steht auch hier unten rechts, an derselben Stelle wie in der Ablage – am Handy ebenso, mit eigenem Streifen unten: Unter **Handbuch** sucht er in der Werkbank im **Admin-Handbuch** (in der Ablage im Benutzerhandbuch), ohne Internet im Handbuch, das deine Installation mitbringt; dazu **Tipps** und, mit einem Antwort-Paket, **Fragen** ([Benutzerhandbuch: Assistent](https://help.ablago.app/benutzer/aktuell/assistent/)).
 
 Alle anderen Bereiche sind **zweiteilig**: links die Bereiche, rechts die ganze Seite. Kleine oder nur lesende Listen – etwa die langen Datenbankzugriffe, die gesperrten Adressen, die vorhandenen Exporte oder die letzten Zugriffe auf das WebDAV-Laufwerk – stehen dort als eigener Abschnitt mit fester Höhe, in dem du scrollst.
 
@@ -83,7 +105,7 @@ Du gehst in Schritten wie in den Einstellungen eines Handys:
 2. **Liste oder Seite** – ohne die Bereiche darüber, der Inhalt beginnt oben. Darüber steht nur der Weg zurück: **‹ Ablage aufbauen** führt zu den Bereichen mit dieser Gruppe, bei den Bereichen für unterwegs **‹ Bereiche**.
 3. **Eintrag** – bei Sammlungen wie Mappentypen oder Benutzern; **‹ Zur Liste** führt zurück.
 
-Am Handy ist **nichts gesperrt**: Jeder Bereich bleibt erreichbar, auch über das Suchfeld. Mappentypen, Automatisierungen oder Pakete einstellen geht auch am Handy, am Rechner oder Tablet aber bequemer. Oben steht wie am Rechner die ruhige Zeile des [Verwaltungsmodus](verwalten.md#der-verwaltungsmodus).
+Am Handy ist **nichts gesperrt**: Jeder Bereich bleibt erreichbar, auch über die Schnellsuche und über die Lupe in der Kopfzeile. Dort tippst du auf einen Treffer, siehst erst seine Vorschau und springst dann hin. Mappentypen, Automatisierungen oder Pakete einstellen geht auch am Handy, am Rechner oder Tablet aber bequemer. Oben steht wie am Rechner die ruhige Zeile des [Verwaltungsmodus](verwalten.md#der-verwaltungsmodus).
 
 ### Was am Handy geht { #was-am-handy-geht }
 
