@@ -277,6 +277,7 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
   for (const x of u.paketBitten ?? []) jePaket.set(x.paket, [...(jePaket.get(x.paket) ?? []), x]);
   for (const [paket, bitten] of jePaket) {
     const b = bitten[0];
+    const von = [...new Set(bitten.map((x) => x.von.name))].join(', ');
     h.push({
       schluessel: `paket.bitte:${paket}`,
       datum: b.am,
@@ -284,7 +285,9 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
       text: (
         <>
           <strong>{t('werkbank.uebersicht.paket-bitte', { paket: b.paketName })}</strong>{' '}
-          {t('werkbank.uebersicht.paket-bitte.text', { von: [...new Set(bitten.map((x) => x.von.name))].join(', '), typ: b.typName })}
+          {b.typName
+            ? t('werkbank.uebersicht.paket-bitte.text', { von, typ: b.typName })
+            : t('werkbank.uebersicht.paket-bitte.ergaenzung', { von })}
         </>
       ),
       ziel: `/werkbank/pakete?installieren=${encodeURIComponent(paket)}`,
@@ -347,6 +350,22 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
       ziel: '/werkbank#was-ablago-darf',
       knopf: t('werkbank.darf.hinweis.neu.knopf'),
       erledigen: t('werkbank.uebersicht.ausblenden'),
+    });
+  // Fehlende Pakete selbst holen (#2389): Wer „Alles erledigen“ schon vorher gewählt hatte, stimmt einmal zu.
+  const grenze = u.darf?.pakete ?? 'keine';
+  if (u.paketeBeiBedarf && grenze !== 'keine')
+    h.push({
+      schluessel: 'pakete.bei-bedarf',
+      art: 'info',
+      text: (
+        <>
+          <strong>{t('werkbank.darf.bedarf.hinweis')}</strong>{' '}
+          {t('werkbank.darf.bedarf.hinweis.text', { folge: t(`werkbank.darf.selbst.alles.pakete.${grenze}`) })}
+        </>
+      ),
+      ziel: '/werkbank#was-ablago-darf',
+      knopf: t('werkbank.darf.bedarf.hinweis.knopf'),
+      erledigen: t('werkbank.darf.bedarf.hinweis.ja'),
     });
   regionspaketHinweis(u, h);
 }

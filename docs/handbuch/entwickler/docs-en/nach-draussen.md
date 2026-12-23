@@ -2,7 +2,7 @@
 
 ## Routes to the outside { #wege-nach-draussen }
 
-Ablago **never opens a connection** to the internet on its own. Every route to the outside is switched off until a person triggers it or the administration switches it on. The overview for users is in the administration handbook under [What leaves your library](https://help.ablago.app/admin/aktuell/en/datenschutz/#was-deine-ablage-verlasst).
+Ablago **never opens a connection** to the internet on its own. Every route to the outside is switched off until a person triggers it or the administration switches it on – this includes the answer “Do everything, I check afterwards”, with which Ablago fetches missing packages from the catalogue by itself. The overview for users is in the administration handbook under [What leaves your library](https://help.ablago.app/admin/aktuell/en/datenschutz/#was-deine-ablage-verlasst).
 
 | Route | Who switches it on | What goes out | Where in the code |
 | --- | --- | --- | --- |

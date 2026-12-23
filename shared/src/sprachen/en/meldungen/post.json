@@ -124,6 +124,8 @@
   "nachsehen.gibt-es-nicht": "This entry does not exist (any more).",
   "nachsehen.schon-rueckgaengig": "This has already been undone.",
   "nachsehen.post-fehlt": "The mail item no longer exists – the assignment cannot be undone.",
+  "nachsehen.grund-paket": "Installed “{paket}”: needed for “{typ}”",
+  "nachsehen.paket-entfernen": "You remove a package under Workbench → Packages.",
   "nachsehen.historie-rueckgaengig": "Undone under “To review”",
   "nachsehen.mappe-bleibt-geaendert": "The documents are back in the mail item. “{titel}” stays because someone has changed it since.",
   "nachsehen.mappe-bleibt": "The documents are back in the mail item. “{titel}” stays: {grund}",

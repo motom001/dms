@@ -221,7 +221,7 @@
   "pakete.adresse-eines-weiteren-katalogs": "Address of a further catalogue",
   "pakete.hinzufuegen": "Add",
   "pakete.werkbank": "Workbench",
-  "pakete.ein-paket-bringt-fertige": "A package brings ready-made folder types, views and, if you like, example folders – for example an “Organisation” with contact and address. Packages come from the official catalogue of the Ablago project; Ablago only queries it when you click “Fetch catalogue” or “Look for new versions”.",
+  "pakete.ein-paket-bringt-fertige": "A package brings ready-made folder types, views and, if you like, example folders – for example an “Organisation” with contact and address. Packages come from the official catalogue of the Ablago project; Ablago queries it when you click “Fetch catalogue” or “Look for new versions” – and by itself only if you chose “Do everything, I check afterwards” under “What Ablago may do” and a letter needs a missing package.",
   "pakete.ein-update-ergaenzt-nur": "An update brings new fields, tabs and views and takes over changes to folder types you have not changed yourself. Whatever you have changed stays. If an update converts folder types, the preview says so beforehand and asks.",
   "pakete.eigene-mappentypen-und-ansichten": "You take your own folder types and views to another Ablago installation as a package with “Create package”.",
   "pakete.der-katalog-laesst-sich": "The catalogue can’t be fetched.",

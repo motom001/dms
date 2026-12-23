@@ -264,6 +264,11 @@ rauchtest(
     await karte.getByRole('button', { name: 'Ändern …' }).click();
     await karte.getByRole('radio', { name: 'Alles erledigen' }).click();
     await karte.getByText('Unter „Zum Nachsehen“ seht ihr alles', { exact: false }).waitFor();
+    // #2389: Die Folge steht vor der Wahl da und passt zur ersten Antwort.
+    await karte.getByRole('radio', { name: 'Nur Vorlagen' }).click();
+    await karte.getByText('Fehlt für einen Brief ein Paket mit Vorlagen', { exact: false }).waitFor();
+    await karte.getByRole('radio', { name: /^Nur hier/ }).click();
+    await karte.getByText('Das gilt auch für Pakete mit eigenem Code, die nur hier arbeiten.', { exact: false }).waitFor();
     await karte.getByRole('button', { name: 'Speichern' }).click();
     const liste = karte.getByRole('alert').filter({ hasText: 'Das ändert dann direkt' });
     await liste.getByText('Ablago selbst: ordnet Post zu, füllt leere Felder und legt Mappen an', { exact: false }).waitFor();
@@ -276,6 +281,27 @@ rauchtest(
     await karte.getByText('Von sich aus erkennt Ablago und legt euch vor.').waitFor();
   },
 );
+
+// #2389: Wer „Alles erledigen“ schon vorher gewählt hatte, wird einmal gefragt – mit der Folge zur ersten Antwort.
+rauchtest('Werkbank-Übersicht: einmal fragen, ob Ablago fehlende Pakete selbst lädt (#2389)', { als: LENA }, async (s) => {
+  let gefragt = true;
+  await s.route(/\/api\/werkbank\/uebersicht$/, async (r) => {
+    const a = await r.fetch();
+    const u = await a.json();
+    await r.fulfill({ response: a, json: { ...u, darf: { ...u.darf, pakete: 'netz', selbst: 'alles' }, paketeBeiBedarf: gefragt } });
+  });
+  await s.route(/\/api\/werkbank\/uebersicht\/erledigt$/, (r) => {
+    assert.deepEqual(r.request().postDataJSON(), { schluessel: 'pakete.bei-bedarf' });
+    gefragt = false;
+    return r.fulfill({ json: null });
+  });
+  await zurUebersicht(s);
+  const hinweis = s.getByRole('listitem').filter({ hasText: 'Darf Ablago fehlende Pakete jetzt selbst laden?' });
+  await hinweis.getByText('ans Kraftfahrt-Bundesamt', { exact: false }).waitFor();
+  assert.deepEqual(await axePruefen(s, WERKBANK_BEREICHE), []);
+  await hinweis.getByRole('button', { name: 'Einverstanden' }).click();
+  await hinweis.waitFor({ state: 'detached' });
+});
 
 /* ---------- Dienste im Netz (#1635): eine Entscheidung, Feinabstimmung unter „Was Ablago darf“ ---------- */
 

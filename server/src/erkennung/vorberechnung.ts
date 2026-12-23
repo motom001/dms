@@ -100,6 +100,8 @@ interface RechneOptionen {
   nurRechnen?: boolean;
   /** Bräuchte der Brief einen KI-Dienst, nicht rechnen – sonst fragte jede geänderte Einstellung ihn für alle wartenden Briefe. */
   ohneKi?: boolean;
+  /** So oft kamen für diesen Brief eben schon Pakete dazu (#2389): erst das fehlende, dann seine Ergänzung. */
+  geholt?: number;
 }
 
 const prozent = (x: number) => Math.round(x * 100);
@@ -130,6 +132,12 @@ export class Vorberechnung {
 
   /** Danach (#1568, „Alles erledigen“): die Erkennung legt bei sicherem Mappentyp eine Mappe an. Fehler hier kosten nichts. */
   danach?: (postId: string, v: Vorberechnet) => Promise<void>;
+
+  /**
+   * Braucht der Brief ein Paket (#2389, „Alles erledigen“)? Die Paketverwaltung holt es, wenn sie darf. true = es kam etwas
+   * dazu, der Brief wird neu erkannt. Nie beim bloßen Auffrischen (`nurRechnen`).
+   */
+  holePakete?: (postId: string, klass: Klass) => Promise<boolean>;
 
   /** Version von Ablago: Eine neue erkennt vielleicht besser, Vorberechnetes gilt dann nicht mehr (gesetzt beim Start). */
   fassung = '';
@@ -293,6 +301,8 @@ export class Vorberechnung {
       await this.repo().erkennungSchreibe(postId, { ...ergebnis, vorberechnet }, gemerkterAbsender(ergebnis));
       log.info('Erkennung vorberechnet', { post: postId, typen: Object.keys(je).length, ki: ki ?? '', ms: vorberechnet.ms });
       if (opt.nurRechnen) return true;
+      const geholt = opt.geholt ?? 0;
+      if (geholt < 2 && (await this.holePakete?.(postId, klass))) return this.rechne(postId, { ...opt, geholt: geholt + 1 });
       await this.danach?.(postId, vorberechnet).catch((x: Error) =>
         log.warn('Nach der Vorberechnung nichts erledigt', { post: postId, fehler: x.message.slice(0, 300) }),
       );

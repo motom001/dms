@@ -66,7 +66,7 @@ export { mitkommtVon, type MitkommtNamen } from './mitkommt';
 /** Namenskonflikte in der Vorschau (#1123). */
 export { abhaengigeTypen, abhaengigkeitsKonflikte, eigeneKonflikte, Namensherkunft, type AbhaengigeTypen } from './namen';
 // Was Ablago darf (#1562): Grenze für Pakete, Stand, Ändern.
-export { DARF_HINWEIS, darfStand, setzeDarf, ueberGrenze, type DarfKontext } from './darf';
+export { bedarfLage, DARF_HINWEIS, darfStand, setzeDarf, ueberGrenze, type DarfKontext } from './darf';
 // „Region Deutschland“ anbieten oder installieren (#2333).
 export {
   beigelegtesRegionspaket,
@@ -78,6 +78,8 @@ export {
 } from './regionspaket';
 // Zusatzsprachen der Texterkennung von selbst (#2382).
 export { dokumenteFuer, entfernteSprachen, merkeEntfernteSprache, nurSprachdaten, TEXTERKENNUNG } from './zusatzsprachen';
+// Fehlende Pakete im Moment des Bedarfs selbst holen (#2389).
+export { BEDARF_HINWEIS, entferntePakete, merkeBedarfBekannt, merkeEntferntesPaket } from './bei-bedarf';
 export { NACH_AUSSEN_BESTAND, nachAussen, nachAussenBestand } from './nach-aussen';
 export { UPDATE_WERTE, UpdateWerte, type WerteAuftrag, type WerteAuftragNeu } from './update-werte';
 // Gehäufte Fehler eines Pakets (#1314): Übersicht der Werkbank und Liste der Pakete.

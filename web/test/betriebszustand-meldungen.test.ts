@@ -134,6 +134,7 @@ const voll = (x: Record<string, unknown> = {}) =>
     beschaedigt: [{ id: 'paket.b', name: 'B' }],
     angehalten: [{ id: 'paket.c', name: 'C' }],
     darfNeu: true,
+    paketeBeiBedarf: true,
     regionspaket: 'anbieten',
     neuigkeiten: { seit: '0.340.0', versionen: 3, neu: 12 },
     mail: false,

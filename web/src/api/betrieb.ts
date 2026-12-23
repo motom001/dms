@@ -4,7 +4,7 @@ import type { Dienstbenutzer } from '../../../shared/src/dienstbenutzer';
 import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariablen';
 import type { Akzeptiert, Schwere } from '../../../shared/src/meldungen';
 import type { NeuigkeitenHinweis, NeuigkeitenStand } from '../../../shared/src/neuigkeiten';
-import type { Darf, DarfStand } from '../../../shared/src/darf';
+import type { Darf, DarfHinweise, DarfStand } from '../../../shared/src/darf';
 import type { EmpfohlenesPaket } from '../../../shared/src/pakete';
 import type { GehaeufteFehler } from '../../../shared/src/paketreiter';
 import type { Auftrag } from '../../../shared/src/auftrag';
@@ -343,7 +343,7 @@ export interface DatenbankStand {
   /** Mehrere Prozesse (#745): je Prozess; fehlt mit einem. */
   prozesse?: import('../../../shared/src/systemlast').ProzessZeile[];
 }
-export interface WerkbankUebersicht {
+export interface WerkbankUebersicht extends DarfHinweise {
   tresor: { zustand: string; eingebunden: boolean | null; betroffen: number } | null;
   mail: boolean;
   adresse: boolean;
@@ -358,7 +358,7 @@ export interface WerkbankUebersicht {
   werkzeugeFehlen?: WerkzeugArt[];
   aufgaben: { offen: number; ohneEmpfaenger: number };
   /** #1920: Bitten um ein Paket, das zu einem Brief in „Neue Post“ passt (nur noch nicht installierte). */
-  paketBitten?: Array<{ paket: string; paketName: string; typName: string; post: string; von: { id: string; name: string }; am: string }>;
+  paketBitten?: Array<{ paket: string; paketName: string; typName?: string; post?: string; von: { id: string; name: string }; am: string }>;
   /** #798: offene Fälle – Aufgaben bei Personen ohne Leserecht. */
   ohneLeserecht?: number;
   /** #877: Dokumentdateien, die beim Lesen fehlten und noch fehlen. */
@@ -452,8 +452,6 @@ export interface WerkbankUebersicht {
   akzeptiert?: Akzeptiert;
   /** Was Ablago darf (#1562): Karte oben in der Übersicht. */
   darf?: DarfStand;
-  /** Einmal nach dem Update (#1562): „Neu: Was Ablago darf – bitte einmal ansehen“. */
-  darfNeu?: boolean;
   /** Neu seit der vorigen Version (#2384), bis jemand den Hinweis ausblendet. */
   neuigkeiten?: NeuigkeitenHinweis | null;
   /** Region Deutschland (#2333): anbieten oder sagen, dass Ablago es installiert hat. */

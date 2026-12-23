@@ -19,6 +19,7 @@ import {
   type Herkunft,
   OFFIZIELLER_KATALOG,
 } from './katalog';
+import { liesKatalogBedarf } from './bedarf';
 import { t } from '../texte';
 import { PAKET_ID, istHerausgeber } from '../kennungen';
 import { gebietsschema } from '../sprache';
@@ -331,6 +332,8 @@ export function liesKatalog(j: unknown): Katalog {
         sprache: liesKatalogSprache(v.sprache),
         // Was Ablago darf (#2022): nur bei Paketen mit Code; Ungültiges zählt als fehlend.
         darf: v.code ? liesKatalogDarf(v.darf) : undefined,
+        // Wo das Paket hilft (#2403): für das Angebot an der passenden Stelle.
+        bedarf: liesKatalogBedarf(v.bedarf),
       }))
       .sort((a, b) => vergleicheVersion(b.version, a.version));
     if (!versionen.length) continue;

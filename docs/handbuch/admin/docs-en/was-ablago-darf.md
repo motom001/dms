@@ -25,6 +25,8 @@ How much should Ablago do on its own?
 | We want to save typing but take a quick look at every letter. | **Propose** (recommended) |
 | We get a lot of post, and looking it over afterwards is enough for us. | **Do everything** |
 
+**Before you choose Do everything:** if a letter needs a missing package, Ablago then connects to the catalogue on the internet by itself and installs it without asking. Your first answer decides which packages these may be – with **Also on the network** this includes packages that send data to services on the network. More under [Missing packages](#fehlende-pakete).
+
 **Documents nobody else should see:** even with **Also on the network** you can keep individual folder types in Ablago, such as health. You decide that in the [fine-tuning](#feinabstimmung).
 
 ## Question 1: Which packages may Ablago use? { #pakete }
@@ -66,7 +68,7 @@ The tour **Decide what may go to services on the network** (assistant → Tips) 
 | --- | --- |
 | **Nothing on its own** | Ablago recognises nothing and proposes nothing; you assign post yourselves. What bundled routines do keeps running: reminders from packages, “Post for you” and exactly read values that a routine applies. |
 | **Recognise and propose** | Ablago recognises post and proposes in **Where does this belong?** where it belongs and what goes into the fields. Nothing is applied until you confirm it. |
-| **Do everything, I check afterwards** | Ablago assigns post recognised with certainty on its own, fills **only empty fields** there from the document (never overwrites), enters **From**, **date** and **subject** in the post itself as long as nothing, only the day of arrival or the scanner's file name is there (as the subject: folder type and sender, or the letter's own subject line if no folder type is recognised), and creates a new folder if the folder type is recognised with certainty and there is no fitting folder yet. This is listed under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) – with **Undo**; nobody has to confirm it. |
+| **Do everything, I check afterwards** | Ablago assigns post recognised with certainty on its own, fills **only empty fields** there from the document (never overwrites), enters **From**, **date** and **subject** in the post itself as long as nothing, only the day of arrival or the scanner's file name is there (as the subject: folder type and sender, or the letter's own subject line if no folder type is recognised), and creates a new folder if the folder type is recognised with certainty and there is no fitting folder yet. This is listed under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) – with **Undo**; nobody has to confirm it. **If a letter needs a missing package, Ablago connects to the catalogue on the internet by itself and installs it without asking** ([Missing packages](#fehlende-pakete)). |
 
 **Services on the network:** If question 1 also says **Also helpers that use services on the network**, Ablago also fetches data a package offers for a code on the document – for example the inspection report from the KBA for the QR code of a vehicle inspection. Once per folder, right after assigning or creating it. If the post is still in *New post*, Ablago fetches the data while you check it without asking, for the next post already in advance. Without this permission the offer waits for the button. Fetched values go into empty fields and only replace what Ablago has just read itself (such as a misread mileage). If the folder for a link is missing, such as the testing body, Ablago creates it. Folder types that may not go out according to the [fine-tuning](#feinabstimmung) are left out; every fetch is listed under [External services](speicherplatz.md#externe-dienste) and under To review.
 
@@ -94,9 +96,34 @@ The package **Region Deutschland** (Germany) comes with Ablago. It keeps the pub
 - If you decline or remove the package, it is not offered again. You can still install it under [Packages](pakete.md).
 - If you only switch to “Do everything, I check afterwards” later, Ablago installs the package at the next start unless you have already declined it.
 
+### Missing packages { #fehlende-pakete }
+
+With **Do everything, I check afterwards**, Ablago fetches a package by itself as soon as a letter in *New post* needs it. It then recognises the letter again. This happens in three cases:
+
+- **A folder type is missing:** the letter clearly fits a folder type from a [package that isn't installed](texterkennung.md#fehlende-pakete), for example a bank statement and *Finances*.
+- **An add-on helps:** the letter clearly belongs to a folder type for which the catalogue has an add-on. For a vehicle inspection that is the KBA package for *Vehicles*. If no package reads the QR code yet, *Barcodes* comes along.
+- **A file has no preview or text:** Ablago doesn't read the file type itself, but a package does, such as *Bildformate* for TIFF or *Office und E-Mail* for Word. This applies to every new document, not only to post.
+
+How far Ablago goes depends on your answer to question 1:
+
+| Question 1 | What Ablago installs by itself |
+| --- | --- |
+| **None – only Ablago itself** | nothing |
+| **Templates only** | packages without code of their own, such as *Finances* or *Health* |
+| **Also helpers that only work here** | plus packages with code of their own that send nothing out, such as *Contracts* or *Barcodes* |
+| **Also helpers that use services on the network** | plus packages that send data to services on the network, such as the KBA package. The link from the QR code of the inspection report goes there. Folder types that stay in Ablago according to the [fine-tuning](#feinabstimmung) do not go out. |
+
+- Ablago does not ask. What was added is listed at the post under [To review](https://help.ablago.app/benutzer/aktuell/en/nachsehen/) and under **Workbench → Packages**.
+- Only the request for the list and the package goes to the catalogue, nothing from the letter.
+- If the package needs further packages, they come along. If one of them may not be added, Ablago installs none.
+- **It stays with the offer** if you first have to enter something (an address or credentials, such as for the AI assistant), if names already exist, if the package would send e-mails or calls on its own, and for everything that [always stays a decision of its own](#immer).
+- What you remove, Ablago does not install by itself again.
+- With **Recognise and propose** Ablago offers missing packages at the letter and [add-ons where they are missing](texterkennung.md#ergaenzungen); with **Nothing on its own** nothing happens.
+- **Already chose Do everything before?** Then the overview asks once whether you agree. Until you choose **Agree**, Ablago only offers missing packages.
+
 ### Additional languages for text recognition { #zusatzsprachen }
 
-With **Do everything, I check afterwards**, Ablago installs an additional language for [text recognition](texterkennung.md#weitere-sprachen) itself if there are at least three documents in that language. This happens when someone clicks **Look for new versions** under **Workbench → Packages** – Ablago does not query the catalogue on its own. The page then says what was added.
+With **Do everything, I check afterwards**, Ablago installs an additional language for [text recognition](texterkennung.md#weitere-sprachen) itself if there are at least three documents in that language. This happens when someone clicks **Look for new versions** under **Workbench → Packages** – for languages, Ablago does not query the catalogue on its own. The page then says what was added.
 
 - With the other answers, Ablago only offers the fitting language.
 - This only concerns packages from the official, signed catalogue that contain nothing but language data: no permissions and no network. You install all other add-ons yourselves.
@@ -126,7 +153,7 @@ With every answer, Ablago still asks separately about:
 
 ## During setup { #einrichtung }
 
-The setup assistant asks both questions in the step [What may Ablago do?](installation.md#was-darf-ablago), before the packages. Afterwards Ablago chooses the packages itself – matching the first answer, the use and the recommendation in the official, signed catalogue; what is not allowed is shown next to it with the reason. This only happens during setup: no packages are added on their own later, with two exceptions: [Region Deutschland](#region-deutschland), which comes with Ablago, and fitting [additional languages](#zusatzsprachen).
+The setup assistant asks both questions in the step [What may Ablago do?](installation.md#was-darf-ablago), before the packages. Afterwards Ablago chooses the packages itself – matching the first answer, the use and the recommendation in the official, signed catalogue; what is not allowed is shown next to it with the reason. This only happens during setup: no packages are added on their own later, with three exceptions: [Region Deutschland](#region-deutschland), which comes with Ablago, [missing packages](#fehlende-pakete) a letter needs, and fitting [additional languages](#zusatzsprachen).
 
 ## Provider and setup file { #anbieter }
 

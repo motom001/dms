@@ -1,6 +1,7 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Katalog der Registry und installierte Pakete – Adressen, Typen, Ergänzungen. */
 import { ALLE_TYPEN, PAKET_ID, hauptpaket } from '../kennungen';
 import { t } from '../texte';
+import type { KatalogBedarf } from './bedarf';
 import type { BeispielStand, PaketCode } from './schnittstellen';
 import type { Mitkommt } from '../mitkommt';
 
@@ -60,6 +61,17 @@ export interface KatalogVersion {
   sprache?: KatalogSprache;
   /** Angaben für „Was Ablago darf“ (#2022, dms-registry #342), nur bei Paketen mit Code; fehlt in älteren Katalogen. */
   darf?: KatalogDarf;
+  /** Wo das Paket hilft (#2403); fehlt in älteren Katalogen und bei Paketen ohne solche Stelle. */
+  bedarf?: KatalogBedarf;
+}
+
+/** Ein Paket, das an einer Stelle hilft (#2403), mit dem, was der Katalog über es sagt. */
+export interface KatalogHelfer {
+  id: string;
+  name: string;
+  code: boolean;
+  darf?: KatalogDarf;
+  bedarf?: KatalogBedarf;
 }
 
 /**

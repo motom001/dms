@@ -63,6 +63,7 @@ export function DarfSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () =
           vorgabe={DARF_VORGABE.selbst}
           gesperrt={(a) => ueberHoechstwert(hoechstens, { selbst: a })}
           zusatz={wahl.selbst === 'alles' && wahl.pakete === 'netz' ? t('werkbank.darf.selbst.alles.netz') : undefined}
+          folge={wahl.selbst === 'alles' && wahl.pakete !== 'keine' ? t(`werkbank.darf.selbst.alles.pakete.${wahl.pakete}`) : undefined}
           setze={(selbst) => setWahl((w) => ({ ...w, selbst }))}
         />
         <p className="leise klein" aria-live="polite">

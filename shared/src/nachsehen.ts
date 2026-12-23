@@ -9,11 +9,13 @@
  * - `angelegt`: Mappe aus Post neu angelegt, weil der Mappentyp sicher erkannt war und es keine passende Mappe gab.
  * - `ausgefuellt`: leere Felder einer Mappe aus dem Dokument gefüllt (nie überschrieben) – oder aus einem Dienst im Netz
  *   abgerufen (#2185).
+ * - `paket`: Paket selbst installiert, weil die Post es braucht (#2389); steht an der Post. Nur zur Kenntnis – entfernen
+ *   lässt es sich in der Werkbank.
  */
 import type { Vorschlaege } from './erkennung';
 import type { Wert } from './model';
 
-type NachsehenArt = 'zugeordnet' | 'angelegt' | 'ausgefuellt';
+type NachsehenArt = 'zugeordnet' | 'angelegt' | 'ausgefuellt' | 'paket';
 const BEWERTUNGEN = ['passt', 'falsch'] as const;
 export type Bewertung = (typeof BEWERTUNGEN)[number];
 export const istBewertung = (x: unknown): x is Bewertung => (BEWERTUNGEN as readonly unknown[]).includes(x);
