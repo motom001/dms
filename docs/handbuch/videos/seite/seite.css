@@ -1,3 +1,9 @@
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('/schriften/source-sans-3.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
 :root {
   --blau: #1f4e79;
   --blau-tief: #163a5b;
