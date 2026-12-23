@@ -2,13 +2,17 @@
  * Wo die Einträge von „Zum Nachsehen“ (#1568) liegen: in der Datenbank (`pg.ts`, Tabelle `nachsehen`, Migration 128),
  * in Tests im Arbeitsspeicher (hier).
  */
-import type { NachsehenEintrag } from '../../../shared/src/nachsehen';
+import { nurAmBrief, type NachsehenEintrag } from '../../../shared/src/nachsehen';
 
 /** Was `liste` filtert. `vor`: nur Einträge älter als dieser (Zeit, dann Id) – zum seitenweisen Lesen (#1784). */
 interface NachsehFilter {
   offen?: boolean;
   mappe?: string;
   aufgabe?: string;
+  /** Ohne Einträge, die nur den Brief selbst betreffen (`nurAmBrief`, #2392). */
+  ohneBrief?: boolean;
+  /** Nur Einträge ab diesem Zeitpunkt (#2392). */
+  seit?: string;
   vor?: Pick<NachsehenEintrag, 'zeit' | 'id'>;
   grenze: number;
 }
@@ -44,6 +48,8 @@ export function speicherNachsehen(): Nachsehspeicher {
           (e) =>
             (!o.offen || (!e.bewertung && !e.rueckgaengig)) &&
             (!o.mappe || e.mappe === o.mappe || e.post === o.mappe) &&
+            (!o.ohneBrief || !nurAmBrief(e)) &&
+            (!o.seit || e.zeit >= o.seit) &&
             (!o.aufgabe || e.aufgabe === o.aufgabe) &&
             (!vor || e.zeit < vor.zeit || (e.zeit === vor.zeit && e.id < vor.id)),
         )

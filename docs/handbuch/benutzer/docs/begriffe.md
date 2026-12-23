@@ -405,7 +405,7 @@ Die oberste Ansicht – als Liste die Mappen, an denen ich etwas tun soll (meine
 Siehe auch: [Aufgabe](#aufgabe), [Frist](#frist).
 
 <a id="zum-nachsehen"></a>**Zum Nachsehen** · ~ mit Erklärung · alle  
-Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund. Je Eintrag „Passt“, „Falsch“ (macht rückgängig und notiert, dass es falsch war) und „Rückgängig“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.  
+Liste in der Ablage mit allem, was Ablago bei „Alles erledigen, ich prüfe danach“ von sich aus übernommen hat – Post zugeordnet, leere Felder ausgefüllt, Mappe angelegt –, neueste oben, mit Grund und Quelle. Je Eintrag „Passt“ und „Rückgängig“, dazu „Alles passt“; bestätigen ist freiwillig, nach 30 Tagen verschwindet ein Eintrag von selbst. Von, Datum und Betreff eines Briefs zeigt erst „Alles zeigen“. Links bei den Ansichten, solange etwas offen ist, und als Hinweis auf der Startseite.  
 Siehe auch: [Was Ablago darf](#was-ablago-darf), [Neue Post](#neue-post), [Historie](#historie).
 
 <a id="zuordnen"></a>**Zuordnen** · ✓ Alltagswort · alle  

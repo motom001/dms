@@ -210,12 +210,20 @@
 /* „Zum Nachsehen“ (#1568): je Eintrag ein Blatt – was, warum, welche Felder, dann Passt · Falsch · Rückgängig. */
 .nachsehen-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .nachsehen-eintrag { display: flex; flex-direction: column; gap: 6px; }
+.nachsehen-eintrag.an { border-color: var(--akzent); box-shadow: inset 3px 0 0 var(--akzent); }
 .nachsehen-eintrag p { margin: 0; }
-.nachsehen-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.nachsehen-felder { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; }
+.nachsehen-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.nachsehen-kopf > .leise { flex: none; }
+.nachsehen-zeile { display: flex; align-items: baseline; gap: 4px 8px; min-width: 0; }
+.nachsehen-zeile > :not(.nachsehen-text) { flex: none; }
+.nachsehen-eintrag > .knoepfe:empty { display: none; }
+.nachsehen-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nachsehen-eintrag.ganz .nachsehen-text { white-space: normal; overflow-wrap: anywhere; }
+.nachsehen-felder { margin: 0; display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 2px 12px; }
 .nachsehen-felder > div { display: contents; }
 .nachsehen-felder dt { font-weight: 600; }
-.nachsehen-felder dd { margin: 0; overflow-wrap: anywhere; }
+.nachsehen-felder dd { margin: 0; flex-wrap: wrap; }
+.nachsehen-felder dd > .nachsehen-text { max-width: 100%; }
 .nachsehen-hinweis { margin-bottom: 12px; }
 /* Startseite selbst zusammenstellen (#2142): ein Raster mit Kacheln in drei Größen. Am Rechner vier Spalten
    (klein = 1, mittel = 2, groß = ganze Breite), in der schmalen Mitte zwei, am Handy alles untereinander. */
