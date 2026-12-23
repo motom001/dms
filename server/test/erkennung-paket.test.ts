@@ -86,7 +86,7 @@ async function aufbau() {
   let antwort: () => Promise<string> = async () =>
     JSON.stringify({
       vorname: { wert: 'Jonas', sicherheit: 'hoch', fundstelle: 'Jonas Becker' },
-      nachname: { wert: 'Beispiel', sicherheit: 'hoch' },
+      nachname: { wert: 'Becker', sicherheit: 'hoch' },
       funktion: 'Bauleiter',
       geburtstag: { wert: '31.02.2026' }, // falsches Format → verworfen
       anrede: { wert: 'Divers' }, // nicht in der Auswahl → verworfen
