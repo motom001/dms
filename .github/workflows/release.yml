@@ -200,7 +200,7 @@ jobs:
           {
             echo
             echo "---"
-            echo "Aktualisieren: Image \`ghcr.io/motom001/dms:${TAG#v}\` bzw. \`ghcr.io/motom001/dms-komplett:${TAG#v}\` (oder \`:latest\`) neu ziehen und neu starten. Anleitung im [Administratorhandbuch](https://help.ablago.app/admin/aktualisieren/)."
+            echo "Aktualisieren: Image \`ghcr.io/motom001/dms:${TAG#v}\` bzw. \`ghcr.io/motom001/dms-komplett:${TAG#v}\` (oder \`:latest\`) neu ziehen und neu starten. Anleitung im [Administratorhandbuch](https://help.ablago.app/admin/aktuell/aktualisieren/)."
           } >> notizen.md
       - name: Release anlegen oder Text setzen
         run: |

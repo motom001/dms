@@ -12,7 +12,7 @@ Bei vielen Mappentypen hilft das Suchfeld über der Liste ([so funktioniert es](
 
 ![Mappentyp Vertrag in der Werkbank](bilder/werkbank-mappentyp.png)
 
-Wie Benutzer mit den Mappen arbeiten, beschreibt das [Benutzerhandbuch](https://help.ablago.app/benutzer/mappen/).
+Wie Benutzer mit den Mappen arbeiten, beschreibt das [Benutzerhandbuch](https://help.ablago.app/benutzer/aktuell/mappen/).
 
 ## Aufbau des Editors
 
@@ -438,7 +438,7 @@ Du kannst Mappentypen jederzeit ändern, auch wenn es schon Mappen gibt:
 - **Felder ausblenden** statt entfernen: Das Feld verschwindet aus der Mappe, alles andere bleibt (siehe [Felder ausblenden](#felder-ausblenden)).
 - **Felder entfernen** löscht keine Werte. Sie bleiben an der Mappe und erscheinen dort als „Werte ohne Felddefinition“. Fügst du das Feld mit derselben Kennung wieder hinzu, sind sie wieder da.
 - **Formate und Datumsgrenzen** machen gespeicherte Angaben nicht ungültig (siehe [oben](#formate-und-datumsgrenzen)).
-- **Neue Pflichtfelder, strengere Regeln, entfernte Auswahlwerte:** Mappen, die nicht mehr passen, werden markiert und bekommen eine [Aufgabe](aufgaben.md) „Passt nicht“ für ihren Ersteller; so landen sie bei ihm unter [Zu erledigen](https://help.ablago.app/benutzer/eingang/). Die Aufgabe erledigt sich, sobald die Mappe wieder passt. Nichts wird stillschweigend geändert. Über dem Mappentyp steht, wie viele Mappen betroffen sind.
+- **Neue Pflichtfelder, strengere Regeln, entfernte Auswahlwerte:** Mappen, die nicht mehr passen, werden markiert und bekommen eine [Aufgabe](aufgaben.md) „Passt nicht“ für ihren Ersteller; so landen sie bei ihm unter [Zu erledigen](https://help.ablago.app/benutzer/aktuell/eingang/). Die Aufgabe erledigt sich, sobald die Mappe wieder passt. Nichts wird stillschweigend geändert. Über dem Mappentyp steht, wie viele Mappen betroffen sind.
 
 ![Zu erledigen in der Ablage](bilder/eingang.png)
 
@@ -551,8 +551,8 @@ Das ändert nur den Entwurf; übernommen wird es wie alles andere mit **Mappenty
 - Du kannst sie um eigene Felder und Register erweitern, z. B. eine Telefonnummer.
 - Ihre **Systemfelder** (Name, E-Mail-Adresse, Rollen, Aktiv bzw. Name der Rolle) sind fest: Bezeichnung, Hilfetext und Register darfst du ändern, Feldart und Eigenschaften nicht.
 - Mappen vom Mappentyp *Benutzer* lassen sich in der Ablage weder anlegen noch löschen (Systemregel) – Benutzer entstehen in der Benutzerverwaltung.
-- **Post** ist alles, was in Ablago kommt oder hinausgeht ([Benutzerhandbuch: Post](https://help.ablago.app/benutzer/post/)). Systemfelder: *Betreff*, *Stand* (Neu, Zugeordnet, Erledigt), *Kanal* (Hochgeladen, E-Mail, Scan, Ordner, Import, API, WebDAV), *Richtung*, *Datum*, *Von*, *An*, *An (Adresse)*, *Zugeordnet zu* und *Nachricht*.
-    - Post entsteht über **+ Post** in den Ansichten mit Post, über die [Schnittstelle](api.md) (`POST /api/v1/post`) und beim [Versenden per E-Mail](https://help.ablago.app/benutzer/versenden/). Über das allgemeine Formular „+ Neu“ legt man keine Post an. Wer Post anlegen darf, regeln die [Berechtigungen](berechtigungen.md) (C) wie bei jedem Mappentyp.
+- **Post** ist alles, was in Ablago kommt oder hinausgeht ([Benutzerhandbuch: Post](https://help.ablago.app/benutzer/aktuell/post/)). Systemfelder: *Betreff*, *Stand* (Neu, Zugeordnet, Erledigt), *Kanal* (Hochgeladen, E-Mail, Scan, Ordner, Import, API, WebDAV), *Richtung*, *Datum*, *Von*, *An*, *An (Adresse)*, *Zugeordnet zu* und *Nachricht*.
+    - Post entsteht über **+ Post** in den Ansichten mit Post, über die [Schnittstelle](api.md) (`POST /api/v1/post`) und beim [Versenden per E-Mail](https://help.ablago.app/benutzer/aktuell/versenden/). Über das allgemeine Formular „+ Neu“ legt man keine Post an. Wer Post anlegen darf, regeln die [Berechtigungen](berechtigungen.md) (C) wie bei jedem Mappentyp.
     - *Kanal* hält Ablago fest, *Zugeordnet zu* setzt **Zuordnen**. Bei versendeten E-Mails sind auch Betreff, *An (Adresse)*, *Von*, Datum, Nachricht und Richtung fest.
     - *Zugeordnet zu* darf als einziges Feld auf Mappen *jedes* Mappentyps zeigen, auch auf mehrere. Wird eine dieser Mappen gelöscht, bleibt die Post erhalten; nur der Verweis entfällt.
     - *An* verweist auf einen Benutzer: Solange die Post neu ist, hat er die Aufgabe *Post für dich* unter „Zu erledigen“ – nur ein Benutzer bekommt sie. *An (Adresse)* hält bei versendeten E-Mails die Adressen fest.

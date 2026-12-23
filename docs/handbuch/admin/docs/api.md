@@ -68,7 +68,7 @@ Content-Type: application/json; charset=utf-8
 
 | Feld | Bedeutung |
 | --- | --- |
-| `neuePost` | [Post](https://help.ablago.app/benutzer/post/) im Stand *Neu*, deren *An* der Benutzer oder eine seiner Rollen ist oder leer ist – nur Post, die er lesen darf |
+| `neuePost` | [Post](https://help.ablago.app/benutzer/aktuell/post/) im Stand *Neu*, deren *An* der Benutzer oder eine seiner Rollen ist oder leer ist – nur Post, die er lesen darf |
 | `zuErledigen` | wie **Zu erledigen** in der Ablage: Mappen mit offenen Aufgaben für ihn oder eine seiner Rollen |
 | `ueberfaellig` | eigene offene Fristen, Erinnerungen und Aufgaben mit Datum vor heute, auch die der eigenen Rollen |
 | `stand` | zählt um eins hoch, sobald sich eine der Zahlen gegenüber dem letzten Abruf geändert hat |
@@ -138,7 +138,7 @@ Die API-Dokumentation beschreibt alle Endpunkte mit ihren Parametern. Ein Überb
 
 ### Post anlegen und zuordnen
 
-Ein Skript, ein Scanner oder Home Assistant legt neue [Post](https://help.ablago.app/benutzer/post/) an und lädt die Datei dazu hoch:
+Ein Skript, ein Scanner oder Home Assistant legt neue [Post](https://help.ablago.app/benutzer/aktuell/post/) an und lädt die Datei dazu hoch:
 
 ```sh
 curl -X POST -H "Authorization: Bearer dms_…" -H "Content-Type: application/json" \

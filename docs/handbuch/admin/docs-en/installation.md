@@ -79,7 +79,7 @@ First you choose **how you all sign in**: **With email address and password** (o
 
 ![Use](bilder/einrichtung-nutzung.png)
 
-**What will you use Ablago for?** Three answers: **For home**, **For my work or my business** or **Both**. You can only continue with an answer; you can change it later under **Workbench → [Use](organisation.md#nutzung)**.
+**What will you use Ablago for?** Three answers: **For home**, **For my work or my business** or **Both**. You can only continue with an answer; you can change it later under **Workbench → [Own organisation](organisation.md#nutzung)**.
 
 - **For my work or my business** and **Both** set the attribute [used for work](organisation.md#nutzung): folder types then show their work-related fields, and packages that keep records longer for work use set this up straight away when installed.
 - The answer **helps decide which packages Ablago chooses** ([Packages](#pakete-dazuholen)): for home Basis, Household, Contracts and Invoices; for work Basis, Contracts, Invoices and Compliance; for "Both" all of them – as far as they exist in the catalogue and [What may Ablago do?](#was-darf-ablago) allows them.

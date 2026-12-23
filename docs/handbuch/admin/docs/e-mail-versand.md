@@ -1,6 +1,6 @@
 # E-Mail-Versand
 
-Ablago verschickt Einladungen, Passwort-Links, die [Tägliche Zusammenfassung](aufgaben.md#tagliche-zusammenfassung) und Mappen, die jemand [per E-Mail versendet](https://help.ablago.app/benutzer/versenden/). Dafür braucht es ein Postfach, über dessen Mailserver (SMTP) Ablago schreibt. Den Versand richtest du im [Einrichtungsassistenten](installation.md#optionales) ein oder später unter **Werkbank → E-Mail und Adresse**. Beide Stellen sind gleich aufgebaut; nur **Verbindung prüfen** und die Testmail gibt es erst in der Werkbank, weil sie eine Anmeldung brauchen.
+Ablago verschickt Einladungen, Passwort-Links, die [Tägliche Zusammenfassung](aufgaben.md#tagliche-zusammenfassung) und Mappen, die jemand [per E-Mail versendet](https://help.ablago.app/benutzer/aktuell/versenden/). Dafür braucht es ein Postfach, über dessen Mailserver (SMTP) Ablago schreibt. Den Versand richtest du im [Einrichtungsassistenten](installation.md#optionales) ein oder später unter **Werkbank → E-Mail und Adresse**. Beide Stellen sind gleich aufgebaut; nur **Verbindung prüfen** und die Testmail gibt es erst in der Werkbank, weil sie eine Anmeldung brauchen.
 
 Was dabei hinausgeht, steht unter [Was deine Ablage verlässt](datenschutz.md#was-deine-ablage-verlasst): nur Mails, die jemand auslöst oder einschaltet, über deinen Mailserver.
 

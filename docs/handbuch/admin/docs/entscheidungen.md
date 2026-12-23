@@ -187,10 +187,10 @@ Kurz festgehalten, damit spätere Änderungen wissen, warum etwas so ist.
 
 ## Werkbank anpassen (#281)
 
-- **Ausblenden heißt nicht abschalten.** Die Vorlagen *Haushalt*, *Betrieb* (bis 0.73 „Organisation“) und *Alles* bestimmen nur, welche Bereiche links in der Werkbank stehen. Was ausgeblendet ist, läuft weiter (z. B. Postfächer, Protokoll) und bleibt über die Adresse und die Übersicht erreichbar. Neue Installationen starten mit *Haushalt*, damit die Werkbank für Familien übersichtlich bleibt; Betriebe wählen *Betrieb*.
-- **Bereiche an einer Stelle:** `shared/src/werkbankansicht.ts` führt alle Bereiche mit Gruppe und Vorlagen; das Handbuch erzeugt seine Tabellen daraus. Eine spätere Neugruppierung und abgestufte Administratorrechte setzen dort an.
-- **Abgestufte Administratorrechte** (#282, seit #818 umgesetzt als Verwaltungsrecht je Bereich) – etwa ein Administrator nur für Benutzer – sind zurückgestellt: Zu Hause gibt es meist einen Administrator, und jede Stufe mehr macht die Werkbank schwerer zu verstehen. Seit Selbständige und kleine Betriebe zum Fokus gehören (03.11.2026), ist das ein **offener Punkt**: Im Betrieb kann es mehrere Administratoren mit verschiedenen Aufgaben geben.
+- **Ausblenden heißt nicht abschalten.** Die fünf Stufen *Einsteiger*, *Haushalt*, *Selbständig*, *Betrieb* und *Alles* (#987) bestimmen nur, welche Bereiche links in der Werkbank stehen. Was ausgeblendet ist, läuft weiter (z. B. Postfächer, Protokoll) und bleibt über die Adresse und die Übersicht erreichbar. Neue Installationen starten zu Hause mit *Einsteiger* und beruflich mit *Selbständig*, damit die Werkbank übersichtlich bleibt; größere Betriebe wählen *Betrieb*.
+- **Bereiche an einer Stelle:** `shared/src/werkbankansicht.ts` führt alle Bereiche mit Gruppe und Stufen; das Handbuch erzeugt seine Tabellen daraus. Auch die Verwaltungsrechte je Bereich setzen dort an.
+- **Verwaltungsrechte je Bereich** (#282, #818): Zuerst waren sie zurückgestellt, weil es zu Hause meist nur eine Person gibt, die Ablago verwaltet, und jede Stufe mehr die Werkbank schwerer macht. Seit Selbständige und kleine Betriebe zum Fokus gehören, lassen sich einzelne Bereiche an verschiedene Personen geben, etwa nur die Benutzer. Zu Hause ändert sich dadurch nichts.
 
 ## Bewusst noch nicht drin
 
-Feldrechte (einzelne Felder ausblenden), Texterkennung für Office-Dokumente, ein Kalender-Abo für Fristen, abgestufte Administratorrechte (#282; offen, seit Kleinbetriebe zum Fokus gehören). Sicherung (#48), Zwei-Faktor-Anmeldung und der Kalender-Export im Vollexport sind inzwischen da.
+Feldrechte (einzelne Felder ausblenden), ein Kalender-Abo für Fristen (als Adresse, die ein Kalender regelmäßig abruft) und ein eigener Zugang für die Betriebsprüfung. Sicherung (#48), Zwei-Faktor-Anmeldung, Verwaltungsrechte je Bereich (#818) und das Lesen von Office-Dokumenten (Paket „Office und E-Mail“) sind inzwischen da.

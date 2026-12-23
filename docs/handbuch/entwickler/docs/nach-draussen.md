@@ -7,7 +7,7 @@ Ablago baut **von sich aus keine Verbindung** ins Internet auf. Jeder Weg nach d
 | Weg | Wer schaltet ihn ein | Was geht hinaus | Wo im Code |
 | --- | --- | --- | --- |
 | Paketkatalog | Verwaltung auf Knopfdruck, Einrichtungsassistent im Schritt „Pakete“ | nur die Anfrage an den Katalog | `server/src/pakete/verwaltung/kataloge.ts`, `katalogsignatur.ts` |
-| Versionsabgleich | Verwaltung auf Knopfdruck (Werkbank → Technik) | Commit-Kennung, keine Daten der Ablage | `server/src/system/system.ts` |
+| Versionsabgleich | Verwaltung auf Knopfdruck (Werkbank → Systemzustand → Version und Updates) | Commit-Kennung, keine Daten der Ablage | `server/src/system/system.ts` |
 | E-Mail | Verwaltung richtet den Mailserver ein; Benutzer versenden | versandte Mappen und Dokumente, Tägliche Zusammenfassung (Titel, Links), Einladungen, Auskünfte, Info-Mail an Notfallkontakte (#812: nur Text, kein Link, nur drei Namen; höchstens 20 je Tag) | `server/src/mail/mail.ts`, `aufgabenmail.ts`, `notfallkontakte/` |
 | Postfach | Verwaltung richtet es ein | Abruf beim eigenen Mailserver | `server/src/post/postfach.ts`, `postfach-oauth.ts` |
 | Anmeldung über einen Anbieter | Verwaltung | Anmeldevorgang beim Anbieter | `server/src/anmeldung/oidc.ts` |
