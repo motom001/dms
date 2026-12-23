@@ -404,7 +404,8 @@ describe('Verbund mit node:cluster (#745)', () => {
         );
         // Beenden: SIGTERM an den Hauptprozess beendet alle.
         p.kill('SIGTERM');
-        const code = await new Promise((r) => p.once('exit', (c) => r(c)));
+        // „close“ statt „exit“: erst dann ist auch die letzte Ausgabe gelesen.
+        const code = await new Promise((r) => p.once('close', (c) => r(c)));
         assert.equal(code, 0);
         assert.deepEqual(
           zeilen
