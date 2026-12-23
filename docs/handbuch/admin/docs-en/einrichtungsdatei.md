@@ -42,10 +42,10 @@ datenbank:
   benutzer: dms
   passwort: ${ABLAGO_DB_PASSWORT}
 # Name of the Library – lettering in the header and browser tab.
-ablage: Familie Beispiel
+ablage: Familie Becker
 # Your account: sets up Ablago, may administer it and also works in the Library.
 konto:
-  name: Lena Beispiel
+  name: Lena Becker
   email: lena@example.org
   passwort: ${ABLAGO_KONTO_PASSWORT}
 # Wofür Ablago genutzt wird: privat, beruflich oder beides.

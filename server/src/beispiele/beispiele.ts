@@ -107,7 +107,7 @@ const vertragTyp = (id: BeispielIds, verbleib: Feld[]) => ({
     { key: 'dokumente', name: 'Vertragsunterlagen', art: 'dokumente' },
   ],
   felder: [
-    feld('bezeichnung', 'Bezeichnung', 'text', { pflicht: true, hilfe: 'z. B. Stromvertrag Haus', maxLen: 120 }),
+    feld('bezeichnung', 'Bezeichnung', 'text', { pflicht: true, hilfe: 'z. B. Stromvertrag Wohnung', maxLen: 120 }),
     feld('vertragspartner', 'Vertragspartner', 'referenz', { pflicht: true, zielTypen: [id.partner], verweisart: 'zugehoerigkeit' }),
     feld('vertragsnummer', 'Vertragsnummer', 'text', { eindeutig: true, maxLen: 60, wiederfinden: true }),
     feld('beginn', 'Vertragsbeginn', 'datum'),
@@ -214,7 +214,7 @@ async function legeVertraegeAn(dienst: Dienst, id: BeispielIds, { roterOrdner }:
     {
       typId: id.vertrag,
       werte: {
-        bezeichnung: 'Stromvertrag Haus',
+        bezeichnung: 'Stromvertrag Wohnung',
         vertragspartner: sw.id,
         vertragsnummer: 'SV-4711',
         ...im(roterOrdner),

@@ -36,7 +36,7 @@ it('mehrere neue hintereinander behalten ihre Reihenfolge', () => {
 describe('Paket-Update: weggefallene Register auf Wunsch entfernen (Folge #1719)', () => {
   const ICH = { id: '00000000-0000-4000-8000-0000000000ab', email: 'admin@example.org' };
   const manifest = (version: string) =>
-    `schema: 1\nid: haushalt\nname: Haushalt\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Beispiel, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n`;
+    `schema: 1\nid: haushalt\nname: Haushalt\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n`;
   const paket = (version: string, typ: string[]) => ({
     'manifest.yaml': manifest(version),
     'inhalt/mappentypen.yaml': ['- schluessel: geraet', '  name: Gerät', '  titelVorlage: "{name}"', ...typ, ''].join('\n'),

@@ -471,7 +471,7 @@ ${quelle}
       name: 'Rechnungen (Test)',
       version: '1.0.0',
       beschreibung: 'Rechnungen mit Positionen.',
-      autor: { name: 'Lena Beispiel', github: 'lena' },
+      autor: { name: 'Lena Becker', github: 'lena' },
       lizenz: 'MIT',
       dms: '>=0.86.0',
       aenderungen: '',

@@ -11,14 +11,14 @@ const text = (key: string, label: string, mehr: Partial<Feld> = {}) => ({ key, l
 
 describe('Bereich markieren: Blöcke erkennen (#1597)', () => {
   it('Anschrift mit Name, Straße und Nummer, PLZ und Ort; die Rücksendezeile darüber zählt nicht', () => {
-    const b = liesBlock(['Heizungsbau Muster KG · Musterweg 9 · 01234 Musterstadt', 'Lena Beispiel', 'Musterweg 1', '01234 Musterstadt']);
+    const b = liesBlock(['Heizungsbau Muster KG · Musterweg 9 · 01234 Musterstadt', 'Lena Becker', 'Musterweg 1', '01234 Musterstadt']);
     assert.equal(b?.art, 'anschrift');
     assert.equal(b?.text, 'Musterweg 1, 01234 Musterstadt');
-    assert.deepEqual(b?.werte, { name: 'Lena Beispiel', strasse: 'Musterweg', hausnummer: '1', plz: '01234', ort: 'Musterstadt' });
+    assert.deepEqual(b?.werte, { name: 'Lena Becker', strasse: 'Musterweg', hausnummer: '1', plz: '01234', ort: 'Musterstadt' });
   });
   it('Hausnummern wie „12a“ und „12-14“, Anrede fällt weg', () => {
-    assert.equal(liesAnschrift(['Herrn', 'Jonas Beispiel', 'Hauptstr. 12a', '01234 Musterstadt'])?.werte.hausnummer, '12a');
-    assert.equal(liesAnschrift(['Herrn', 'Jonas Beispiel', 'Hauptstr. 12a', '01234 Musterstadt'])?.werte.name, 'Jonas Beispiel');
+    assert.equal(liesAnschrift(['Herrn', 'Jonas Becker', 'Hauptstr. 12a', '01234 Musterstadt'])?.werte.hausnummer, '12a');
+    assert.equal(liesAnschrift(['Herrn', 'Jonas Becker', 'Hauptstr. 12a', '01234 Musterstadt'])?.werte.name, 'Jonas Becker');
     assert.equal(liesAnschrift(['Am Hang 12-14', '01234 Musterstadt'])?.werte.hausnummer, '12-14');
   });
   it('Nur die Rücksendezeile ist keine Anschrift', () => {
@@ -50,7 +50,7 @@ describe('Bereich markieren: Blöcke erkennen (#1597)', () => {
 });
 
 describe('Bereich markieren: Block in die Felder (#1597)', () => {
-  const block = liesBlock(['Lena Beispiel', 'Musterweg 1', '01234 Musterstadt'])!;
+  const block = liesBlock(['Lena Becker', 'Musterweg 1', '01234 Musterstadt'])!;
   it('Nur passende Felder; Name, Straße, Hausnummer, PLZ und Ort', () => {
     const felder = [
       text('name', 'Name'),
@@ -63,7 +63,7 @@ describe('Bereich markieren: Block in die Felder (#1597)', () => {
     assert.deepEqual(
       felderAusBlock(block, felder).map((x) => [x.feld.key, x.wert]),
       [
-        ['name', 'Lena Beispiel'],
+        ['name', 'Lena Becker'],
         ['strasse', 'Musterweg'],
         ['hausnummer', '1'],
         ['plz', '01234'],
@@ -79,7 +79,7 @@ describe('Bereich markieren: Block in die Felder (#1597)', () => {
   });
   it('Ein Feld „Anschrift“ (Langtext) bekommt die ganze Anschrift', () => {
     const [x] = felderAusBlock(block, [{ key: 'anschrift', label: 'Anschrift', typ: 'langtext' } as Feld]);
-    assert.equal(x.wert, 'Lena Beispiel\nMusterweg 1\n01234 Musterstadt');
+    assert.equal(x.wert, 'Lena Becker\nMusterweg 1\n01234 Musterstadt');
   });
   it('Gesäubert nach #1606: Komma am Ende fällt weg; Nummern nach ihrer Beschriftung', () => {
     const anschrift = liesBlock(['Heizungsbau Muster KG,', 'Musterweg 1', '01234 Musterstadt'])!;

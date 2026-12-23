@@ -4,10 +4,10 @@ import { positionenAusText, positionsSumme } from '../src/erkennung';
 import { positionAusERechnung } from '../src/erechnung';
 import type { Feld } from '../src/model';
 
-// Erfundene Zahnarztrechnung (Persona Jonas Beispiel, Praxis Dr. Muster), wie die Abrechnungsstellen sie drucken.
+// Erfundene Zahnarztrechnung (Persona Jonas Becker, Praxis Dr. Muster), wie die Abrechnungsstellen sie drucken.
 const GOZ = `Praxis Dr. Erika Muster · Zahnärztin
 Rechnung Nr. 2025-0815 vom 02.04.2025
-Patient: Jonas Beispiel
+Patient: Jonas Becker
 
 Datum      GOZ   Leistung                              Faktor  Anz.  Betrag
 12.03.2025 0010  Eingehende Untersuchung                2,3     1    12,94 €

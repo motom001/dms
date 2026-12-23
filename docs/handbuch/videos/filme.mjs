@@ -185,7 +185,7 @@ export const filme = {
     await pause(1500);
     await klick(s.getByRole('button', { name: t(/^Neu einrichten/, /^Set up new/) }));
     await schritt(3);
-    await tippe(s.getByLabel(t(/Name deiner Ablage/, /Name of your library/)), t('Familie Beispiel', 'The Example Family'));
+    await tippe(s.getByLabel(t(/Name deiner Ablage/, /Name of your library/)), t('Familie Becker', 'The Becker Family'));
     await klick(s.getByRole('button', { name: t('Weiter', 'Continue') }));
     await s.getByRole('heading', { name: t('Dein Konto', 'Your account') }).waitFor();
     await schritt(4);

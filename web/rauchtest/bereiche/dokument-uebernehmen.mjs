@@ -131,18 +131,18 @@ rauchtest('Dokument übernehmen: in eine vorhandene Mappe legen, auch dann wird 
   await mappe.getByRole('radio', { name: 'Vorhandene Mappe' }).click();
   assert.ok(await mappe.getByRole('button', { name: 'Zur Mappe legen' }).isDisabled(), 'Ohne Wahl ist „Zur Mappe legen“ blass');
   await mappe.getByRole('combobox', { name: 'Mappe suchen …' }).fill('Stromvertrag');
-  await mappe.getByRole('option', { name: 'Stromvertrag Haus' }).click();
+  await mappe.getByRole('option', { name: 'Stromvertrag Wohnung' }).click();
   // Kurzansicht der Mappe: Typ, Titel, Felder, wohin die Dokumente kommen.
   await mappe.locator('.ue-kurz').getByText('Vertragsnummer').waitFor();
   await mappe.getByText('Dokumente und Historie der Post wandern dorthin, die Post kommt in den Papierkorb.').waitFor();
-  await mappe.getByRole('button', { name: 'Zu „Stromvertrag Haus“ legen' }).click();
+  await mappe.getByRole('button', { name: 'Zu „Stromvertrag Wohnung“ legen' }).click();
   // Weiter mit der nächsten Post; oben der Link zum Vertrag.
-  await mappe.getByText(/^Die Post liegt jetzt in Vertrag „Stromvertrag Haus“/).waitFor();
-  await mappe.getByRole('link', { name: 'Stromvertrag Haus' }).click();
-  await mappe.getByRole('heading', { name: 'Stromvertrag Haus', level: 1 }).waitFor();
+  await mappe.getByText(/^Die Post liegt jetzt in Vertrag „Stromvertrag Wohnung“/).waitFor();
+  await mappe.getByRole('link', { name: 'Stromvertrag Wohnung' }).click();
+  await mappe.getByRole('heading', { name: 'Stromvertrag Wohnung', level: 1 }).waitFor();
   await mappe.getByRole('tab', { name: 'Vertragsunterlagen 1' }).waitFor();
   await s.goto(BASIS + `/ablage/papierkorb/${daten.brief.id}`);
-  await s.getByText(/^Aufgelöst in Vertrag „Stromvertrag Haus“\. Dokumente und Historie liegen dort/).waitFor();
+  await s.getByText(/^Aufgelöst in Vertrag „Stromvertrag Wohnung“\. Dokumente und Historie liegen dort/).waitFor();
 });
 
 // #1217: „Wohin gehört das?“ mit Umschalter – Tastatur, Vorschläge für „Vorhandene Mappe“ aus dem Brief, „Nur erledigen“.
@@ -362,8 +362,8 @@ rauchtest('Handy: Dokument übernehmen mit 44-px-Tippflächen in allen drei Wahl
 /** Eine kleine E-Mail (nur Persona-Adressen) für Post mit Archivfassung (#1137). */
 const MAIL_EML = Buffer.from(
   [
-    'From: Lena Beispiel <lena@example.org>',
-    'To: Jonas Beispiel <jonas@example.org>',
+    'From: Lena Becker <lena@example.org>',
+    'To: Jonas Becker <jonas@example.org>',
     'Subject: Angebot Dachrinne',
     'Date: Tue, 16 Nov 2027 08:15:00 +0100',
     'MIME-Version: 1.0',
@@ -385,7 +385,7 @@ async function postMitMail(betreff) {
       { cookie, body: MAIL_EML, roh: true },
     )
   ).daten.dokument;
-  await archivfassungAblegen(mail.sha256, beispielPdf(`Angebot Dachrinne Beispiel 2027\nVon: Lena Beispiel`));
+  await archivfassungAblegen(mail.sha256, beispielPdf(`Angebot Dachrinne Beispiel 2027\nVon: Lena Becker`));
   return brief;
 }
 

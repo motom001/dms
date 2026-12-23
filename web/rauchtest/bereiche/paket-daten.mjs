@@ -44,7 +44,7 @@ const NAMEN = { zugang: 'Zugang und Berechtigungen', betrieb: 'Betrieb', sicheru
 async function attrappe(s) {
   const z = {
     angehakt: new Set(['einrichtung:zugang']),
-    benutzer: 'Jonas Beispiel',
+    benutzer: 'Jonas Becker',
     am: '2026-11-10T09:00:00Z',
     verlauf: [{ am: '2026-11-10T09:00:00Z', von: 'jonas@example.org', einrichtung: ['zugang'], nachweise: [] }],
     gespeichert: [],
@@ -58,7 +58,7 @@ async function attrappe(s) {
           bereich: b,
           name: NAMEN[b],
           angehakt,
-          wirksam: angehakt && !(art === 'einrichtung' && b === 'zugang' && z.benutzer === 'Jonas Beispiel'),
+          wirksam: angehakt && !(art === 'einrichtung' && b === 'zugang' && z.benutzer === 'Jonas Becker'),
           darf: b !== 'betrieb',
           frisch: art === 'nachweise' || b === 'zugang',
         };
@@ -107,7 +107,7 @@ rauchtest('Paketseite: Einrichtung und Nachweise je Bereich freigeben (#1054)', 
   assert.equal(await einrichtung.getByRole('checkbox', { name: 'Sicherung' }).isChecked(), false);
   assert.equal(await einrichtung.getByRole('checkbox', { name: 'Betrieb' }).isDisabled(), true);
   await einrichtung.getByText('Nur, wer diesen Bereich verwaltet').waitFor();
-  await einrichtung.getByText(/Angehakt, wirkt aber nicht: Jonas Beispiel/).waitFor();
+  await einrichtung.getByText(/Angehakt, wirkt aber nicht: Jonas Becker/).waitFor();
   await nachweise
     .getByText(
       'Enthält Benutzer und Fehlanmeldungen. Überleg, wer den Mappentyp lesen soll, in dem das Paket sie ablegt – das stellst du an seinen Berechtigungen ein.',
@@ -119,7 +119,7 @@ rauchtest('Paketseite: Einrichtung und Nachweise je Bereich freigeben (#1054)', 
   await nachweise.getByRole('checkbox', { name: 'Sicherung' }).check();
   await speichern.click();
   await b.getByText('Freigabe gespeichert.').waitFor();
-  await b.getByText(/^Freigegeben von Lena Beispiel am/).waitFor();
+  await b.getByText(/^Freigegeben von Lena Becker am/).waitFor();
   assert.deepEqual(z.gespeichert.at(-1), { einrichtung: ['zugang', 'sicherung'], nachweise: ['sicherung'] });
   await b.getByText('Änderungen der Freigabe').click();
   await b.getByText(/lena@example\.org: Einrichtung zugang, sicherung; Nachweise sicherung/).waitFor();

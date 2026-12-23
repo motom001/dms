@@ -288,7 +288,7 @@ describe('Worin die Werkbank-Listen suchen (#978)', () => {
   } as unknown as Mappentyp;
   const typen = [rechnung, position];
   const pakete = [{ id: 'haushalt', name: 'Haushalt', typen: { position: 't-pos' }, sichten: { offen: 's-1' } }];
-  const person = (id: string) => (id === 'u-lena' ? 'Lena Beispiel' : '');
+  const person = (id: string) => (id === 'u-lena' ? 'Lena Becker' : '');
   const fundorte = (q: Fundquelle[], wort: string) => durchsuche([q], (x) => x, wort)[0]?.funde.map((f) => f.wo) ?? [];
 
   it('Mappentyp: Felder samt Hilfetext, Register, Trefferliste, Berechtigung (Regel und Benutzer), Paket, gehört zu', () => {

@@ -17,8 +17,8 @@ const FEHLERORDNER = process.argv[2] ?? process.env.ABLAGO_RAUCHTEST_BILDER ?? '
 // Bilder der Musterseite (#967): immer, nicht nur bei Fehlern – zum Ansehen im Pull Request.
 export const MUSTERORDNER = process.argv[3] ?? process.env.ABLAGO_MUSTER_BILDER ?? 'rauchtest-muster';
 // Persona-Namen (Lena richtet ein, Jonas ist neu dabei) und nur Beispiel-Domains.
-export const LENA = { email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'rauchtest-passwort-1' };
-export const JONAS = { email: 'jonas@example.org', name: 'Jonas Beispiel', passwort: 'rauchtest-passwort-2' };
+export const LENA = { email: 'lena@example.org', name: 'Lena Becker', passwort: 'rauchtest-passwort-1' };
+export const JONAS = { email: 'jonas@example.org', name: 'Jonas Becker', passwort: 'rauchtest-passwort-2' };
 export const DESKTOP = { viewport: { width: 1366, height: 900 } };
 const HANDY = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 /** iPad hoch und quer (#1292): Touch wie am Handy, die Breite wie am Tablet – dort zeigt die Werkbank alles wie am Rechner. */

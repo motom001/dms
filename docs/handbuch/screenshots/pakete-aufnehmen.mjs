@@ -32,7 +32,7 @@ const KATALOG = process.env.ABLAGO_KATALOG;
 const DEMODATEN = process.env.ABLAGO_DEMODATEN;
 const ZIEL = process.argv[2] ?? 'bilder/pakete';
 // Persona und Beispiel-Domain wie im Handbuch.
-const ADMIN = { email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'handbuch-passwort-1' };
+const ADMIN = { email: 'lena@example.org', name: 'Lena Becker', passwort: 'handbuch-passwort-1' };
 
 /** Wessen Ablage ein Paket zeigt. Andere Pakete nehmen die erste Persona, die etwas dazu hat. */
 const PERSONA = {
@@ -113,7 +113,7 @@ async function einrichten() {
   const r = await fetch(`${BASIS}/api/konto/einrichten`, {
     method: 'POST',
     headers: { 'x-dms': '1', 'x-einrichtungscode': await einrichtungscode(), 'content-type': 'application/json' },
-    body: JSON.stringify({ mandant: 'Familie Beispiel', name: ADMIN.name, email: ADMIN.email, passwort: ADMIN.passwort, sprache: 'de' }),
+    body: JSON.stringify({ mandant: 'Familie Becker', name: ADMIN.name, email: ADMIN.email, passwort: ADMIN.passwort, sprache: 'de' }),
   });
   if (!r.ok) throw new Error(`Einrichten: ${r.status} ${await r.text()}`);
   cookie = '';

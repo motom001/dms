@@ -123,7 +123,7 @@ Zahlbar bis 20.03.2026. Der Betrag wird von Ihrem Konto DE89 3704 0044 0532 0130
 Tel. 0351 123456-0 · service@stadtwerke.example.org · www.stadtwerke.example.org
 USt-IdNr. DE123456789`,
   `Beispielfunk AG, Postfach 10 20 30, 10115 Berlin
-Herrn Markus Beispiel, Musterweg 2, 01069 Musterstadt
+Herrn Markus Winkler, Musterweg 2, 01069 Musterstadt
 
 Ihr Mobilfunkvertrag V-2025-0815 – Vertragsbestätigung
 Tarif: Beispiel Allnet M, SIM-Karte 8949 0000 0000 0000 001

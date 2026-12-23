@@ -140,7 +140,7 @@ When you click a post in **New post**, the page **Take over document** opens –
 
 If the letter contains something Ablago recognises – such as a customer or contract number – it suggests the matching folder right away. You only confirm the suggestion:
 
-![Letter from Stadtwerke Musterstadt with customer number and contract number; on the right under “Existing folder” Ablago suggests “Stromvertrag Haus”, below it the short view of the contract and the button “Put it into “Stromvertrag Haus””](bilder/post-vorschlag.png)
+![Letter from Stadtwerke Musterstadt with customer number and contract number; on the right under “Existing folder” Ablago suggests “Stromvertrag Wohnung”, below it the short view of the contract and the button “Put it into “Stromvertrag Wohnung””](bilder/post-vorschlag.png)
 
 If the post came by email, the [original email](#original-e-mail) is shown with its label in the middle below the document it hangs on, and it goes into the folder too. **The original email contains all attachments of the email. If not all of them belong in this folder, free it first or delete it.** The quickest way is to untick **Take original email along** there – it then stays in the post as a document of its own.
 

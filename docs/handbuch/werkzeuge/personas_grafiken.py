@@ -52,13 +52,6 @@ def person(x, y, s=1.0, kleid='#5c6bc0', haar='#5d4037', haut=HAUT, alt=False, k
     return beine + koerper + kopf + haare + stock
 
 
-def kind_auf_arm(x, y, s=1.0):
-    """Kleines Kind auf dem linken Arm einer Figur mit Füßen bei (x, y)."""
-    return (f'<circle cx="{x - 22 * s}" cy="{y - 92 * s}" r="{9 * s}" fill="{HAUT}"/>'
-            f'<path d="M{x - 30 * s} {y - 60 * s} q0 {-24 * s} {8 * s} {-24 * s} q{8 * s} 0 {8 * s} {24 * s}z" fill="#ffb74d"/>'
-            f'<path d="M{x - 18 * s} {y - 68 * s} q{-10 * s} {4 * s} {-16 * s} {-2 * s}" stroke="{HAUT}" stroke-width="{6 * s}" stroke-linecap="round" fill="none"/>')
-
-
 def handy(x, y, s=1.0):
     return f'<rect x="{x}" y="{y}" width="{14 * s}" height="{24 * s}" rx="{3 * s}" fill="#263238"/><rect x="{x + 2 * s}" y="{y + 3 * s}" width="{10 * s}" height="{16 * s}" rx="1" fill="#80deea"/>'
 
@@ -84,15 +77,16 @@ def haus(x, y, w=110, h=80, farbe='#ffe0b2', dach='#8d6e63', pv=False):
     return d
 
 
-def mietshaus(x, y, w=120, h=120):
+def mietshaus(x, y, w=120, h=120, pv=True):
     d = f'<rect x="{x}" y="{y - h}" width="{w}" height="{h}" fill="#ffccbc" stroke="#bcaaa4"/>'
     d += f'<path d="M{x - 6} {y - h} L{x + w / 2} {y - h - 34} L{x + w + 6} {y - h}z" fill="#795548"/>'
-    for i in range(4):
+    for i in range(4 if pv else 0):
         d += f'<path d="M{x + 8 + i * 26} {y - h - 4 - (i if i < 2 else 3 - i) * 12} l20 -10 l6 6 l-20 10z" fill="#1e3a5f" stroke="#90caf9" stroke-width="0.8"/>'
     for r in range(3):
         for c in range(3):
             d += f'<rect x="{x + 12 + c * 36}" y="{y - h + 12 + r * 34}" width="22" height="20" fill="#bbdefb" stroke="#90a4ae"/>'
-    d += f'<circle cx="{x + w + 20}" cy="{y - h - 50}" r="12" fill="#ffca28"/>'
+    if pv:
+        d += f'<circle cx="{x + w + 20}" cy="{y - h - 50}" r="12" fill="#ffca28"/>'
     return d
 
 
@@ -181,7 +175,7 @@ def karte(datei, stufe, name, wer, fokus, szene, braucht, satz, sprache='de'):
 
 # Englische Texte der Karten (#730): je Datei Name, Wer, Sprechblase, Braucht, Satz.
 KARTEN_EN = {
-    'persona-1-lena.svg': ('Beginner family · Lena', 'Lena (38), Tom, two children · rented flat · no IT background', 'Where is the receipt?',
+    'persona-1-lena.svg': ('Beginner family · Lena', 'Lena (38), Tom, Jonas (16) · rented flat · no IT background', 'Where is the receipt?',
                            ['ready-made packages', 'deadline reminders', 'effortless backup', 'app store install', 'help with pictures'],
                            ['Success: after an hour the first folder with a', 'document is in Ablago – without opening the manual.']),
     'persona-2-jonas.svg': ('Family member · Jonas', 'Jonas (16) or Tom, who "just has a look" · mostly on the phone', 'Found my report!',
@@ -201,7 +195,7 @@ KARTEN_EN = {
                              ['We don\'t promise a certificate – we provide tools', 'and honest documentation.']),
     'persona-7-brandt.svg': ('Small business · Brandt joinery', '12 employees · office manager · external IT service provider', 'Sign in with Microsoft 365',
                              ['sign-in via a provider', 'two-factor', 'archive mode', 'permissions per role', 'mailboxes', 'stand-ins'],
-                             ['Gap today: graded administrator permissions –', 'an open point since small businesses joined the focus.']),
+                             ['The provider installs, the office manager looks after', 'users and folder types: each with their own rights.']),
     'persona-8-mittelstand.svg': ('Mid-sized company · tax firm group', '120 employees · 3 locations · own IT · data protection', 'Data protection officer',
                                   ['single sign-on with groups', 'graded admin permissions', 'four-eyes principle', 'log export (SIEM)', 'multilingual', 'support'],
                                   ['Supported: what doesn\'t burden families may go in –', 'but much would make setup harder.']),
@@ -247,9 +241,9 @@ def _zeichne(nur):
 
 def _alle_karten(karte):
     B = 290  # Boden der Szene
-    karte('persona-1-lena.svg', 1, 'Einsteiger-Familie · Lena', 'Lena (38), Tom, zwei Kinder · Mietwohnung · kein IT-Hintergrund', 'kern',
-          boden(24, 330, B) + haus(190, B, 120, 86) + person(110, B, 1.45, '#ec407a') + kind_auf_arm(110, B, 1.45)
-          + papiere(42, 80) + sprechblase(150, 36, 'Wo ist der Kaufbeleg?'),
+    karte('persona-1-lena.svg', 1, 'Einsteiger-Familie · Lena', 'Lena (38), Tom, Jonas (16) · Mietwohnung · kein IT-Wissen', 'kern',
+          boden(24, 330, B) + mietshaus(196, B, 120, 116, pv=False) + person(84, B, 1.45, '#ec407a') + person(142, B, 1.4, '#26a69a', '#3e2723')
+          + papiere(30, 60, 2) + sprechblase(110, 24, 'Wo ist der Kaufbeleg?'),
           ['fertige Pakete', 'Fristen-Erinnerung', 'Sicherung ohne Mühe', 'App-Store-Installation', 'Hilfe mit Bildern'],
           ['Erfolg: Nach einer Stunde liegt die erste Mappe mit', 'Dokument in Ablago – ohne ins Handbuch zu schauen.'])
     karte('persona-2-jonas.svg', 2, 'Familienmitglied · Jonas', 'Jonas (16) oder Tom, der „nur mal nachschaut“ · fast nur am Handy', 'kern',
@@ -283,7 +277,7 @@ def _alle_karten(karte):
           boden(24, 330, B) + buero(180, B, 140, 110, 3, '#d7ccc8') + person(70, B, 1.35, '#ef6c00') + person(130, B, 1.35, '#546e7a', '#263238')
           + laptop(150, B - 62, 0.8) + sprechblase(30, 34, 'Anmeldung mit Microsoft 365', 196),
           ['Anmeldung über einen Anbieter', 'Zwei-Faktor', 'Archivmodus', 'Rechte je Rolle', 'Postfächer', 'Vertretung'],
-          ['Lücke heute: abgestufte Administratorrechte –', 'seit Kleinbetriebe zum Fokus gehören, ein offener Punkt.'])
+          ['Der Dienstleister installiert, die Büroleiterin pflegt', 'Benutzer und Mappentypen: jeder mit eigenen Rechten.'])
     karte('persona-8-mittelstand.svg', 8, 'Mittelstand · Steuerkanzlei-Verbund', '120 Mitarbeitende · 3 Standorte · eigene IT · Datenschutz', 'unterstuetzt',
           boden(24, 330, B) + buero(160, B, 160, 150, 5) + person(60, B, 1.25, '#3949ab') + person(112, B, 1.25, '#5d4037', '#212121')
           + schild(86, 74, 1.1, '#3949ab') + sprechblase(30, 26, 'Datenschutzbeauftragter', 176),

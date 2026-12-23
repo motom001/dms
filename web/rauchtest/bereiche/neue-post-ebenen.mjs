@@ -249,11 +249,11 @@ rauchtest('Neue Post: drei Ebenen in der rechten Spalte, auf der dritten gesperr
   await s.keyboard.press('Escape');
   assert.deepEqual(await axePruefen(s, ['.spalte.mappe']), []);
   // Speichern auf Ebene 3: zurück auf Ebene 2, dort steht der Ansprechpartner im Feld.
-  await mappe.getByRole('textbox', { name: 'Name', exact: true }).fill('Jonas Beispiel');
+  await mappe.getByRole('textbox', { name: 'Name', exact: true }).fill('Jonas Becker');
   await mappe.getByRole('button', { name: 'Speichern und zurück zu „Niederlassung (neu)“' }).click();
   const feld = mappe.locator('[data-anker="mappe.feld:ansprechpartner"]').locator('visible=true');
-  await feld.getByRole('link', { name: 'Jonas Beispiel' }).waitFor();
-  await feld.getByText('„Jonas Beispiel“ angelegt und eingetragen.').waitFor();
+  await feld.getByRole('link', { name: 'Jonas Becker' }).waitFor();
+  await feld.getByText('„Jonas Becker“ angelegt und eingetragen.').waitFor();
   assert.equal(await mappe.getByRole('textbox', { name: 'Name', exact: true }).inputValue(), 'Niederlassung Nord');
   // Zurück zum Lieferschein über den Brotkrümel: erst die Rückfrage, dann ist der Entwurf weg und das Feld leer.
   await wo.getByRole('button', { name: 'Lieferschein' }).click();

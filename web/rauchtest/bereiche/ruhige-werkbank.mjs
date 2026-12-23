@@ -75,8 +75,8 @@ rauchtest('Navigation: Zahlen ruhig, Gelb nur für Warnungen, die 0 steht da (#1
 
 const RECHNUNG_EML = Buffer.from(
   [
-    'From: Lena Beispiel <lena@example.org>',
-    'To: Jonas Beispiel <jonas@example.org>',
+    'From: Lena Becker <lena@example.org>',
+    'To: Jonas Becker <jonas@example.org>',
     'Subject: Rechnung Schornsteinfeger',
     'Date: Tue, 16 Nov 2027 08:00:00 +0100',
     'MIME-Version: 1.0',
@@ -107,7 +107,7 @@ rauchtest(
         { cookie, body: RECHNUNG_EML, roh: true },
       )
     ).daten.dokument;
-    await archivfassungAblegen(mail.sha256, beispielPdf('Von: Lena Beispiel\nBetreff: Rechnung Schornsteinfeger'));
+    await archivfassungAblegen(mail.sha256, beispielPdf('Von: Lena Becker\nBetreff: Rechnung Schornsteinfeger'));
     await s.goto(BASIS + `/ablage/${typ.id}/${mappe.id}`);
     const bereich = s.getByRole('region', { name: 'Mappe' });
     await bereich.getByRole('tab', { name: 'Dokumente 1' }).click();
@@ -139,7 +139,7 @@ rauchtest(
     await fassung.getByRole('radio', { name: 'Original' }).click();
     const mailansicht = s.locator('.dokansicht').getByRole('article', { name: 'E-Mail Rechnung Schornsteinfeger.eml' });
     await mailansicht.getByText('Rechnung Schornsteinfeger', { exact: true }).waitFor();
-    await mailansicht.getByText('Lena Beispiel <lena@example.org>').waitFor();
+    await mailansicht.getByText('Lena Becker <lena@example.org>').waitFor();
     await mailansicht.getByText('Hallo Jonas, anbei die Rechnung vom Schornsteinfeger.').waitFor();
     await s.locator('.dokansicht').getByRole('button', { name: 'Original herunterladen' }).waitFor();
     assert.equal(await s.locator('.dokansicht figure[data-seite], .dokansicht iframe').count(), 0, 'kein Betrachter für das Original');

@@ -140,7 +140,7 @@ Klickst du in **Neue Post** eine Post an, öffnet sich die Seite **Dokument übe
 
 Steht im Brief etwas, das Ablago wiedererkennt – etwa Kunden- oder Vertragsnummer –, schlägt es die passende Mappe gleich vor. Du bestätigst den Vorschlag nur noch:
 
-![Brief der Stadtwerke Musterstadt mit Kundennummer und Vertragsnummer; rechts unter „Vorhandene Mappe“ schlägt Ablago „Stromvertrag Haus“ vor, darunter die Kurzansicht des Vertrags und der Knopf „Zu „Stromvertrag Haus“ legen“](bilder/post-vorschlag.png)
+![Brief der Stadtwerke Musterstadt mit Kundennummer und Vertragsnummer; rechts unter „Vorhandene Mappe“ schlägt Ablago „Stromvertrag Wohnung“ vor, darunter die Kurzansicht des Vertrags und der Knopf „Zu „Stromvertrag Wohnung“ legen“](bilder/post-vorschlag.png)
 
 Kam die Post per E-Mail, steht die [Original-E-Mail](#original-e-mail) mit ihrem Kennzeichen in der Mitte unter dem Dokument, an dem sie hängt, und geht mit in die Mappe. **Die Original-E-Mail enthält alle Anhänge der Mail. Gehören nicht alle in diese Mappe, lös sie vorher oder lösch sie.** Am schnellsten nimmst du dort den Haken bei **Original-E-Mail mit übernehmen** weg – dann bleibt sie als eigenes Dokument in der Post.
 

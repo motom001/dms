@@ -37,7 +37,7 @@ const stempelVorlage = (x: Partial<Stempel> = {}): Stempel => ({
   seiten: 'alle',
   ...x,
 });
-const TEXT = 'Gehaltsabrechnung Oktober fuer Lena Beispiel';
+const TEXT = 'Gehaltsabrechnung Oktober fuer Lena Becker';
 const PW = 'Lena-2026!';
 
 const hatQpdf = (() => {
@@ -86,8 +86,8 @@ async function aufbau() {
   const d = new Dienst(repo, dateien, { einstellungen });
   const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());
   d.verbindeKonten(konten.papierkorbHaken());
-  const { benutzer: lena } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena Beispiel', passwort: 'ein-langes-passwort' });
-  const { benutzer: jonas } = await konten.legeBenutzerAn({ email: 'jonas@example.org', name: 'Jonas Beispiel' }, lena.id);
+  const { benutzer: lena } = await konten.einrichten({ email: 'lena@example.org', name: 'Lena Becker', passwort: 'ein-langes-passwort' });
+  const { benutzer: jonas } = await konten.legeBenutzerAn({ email: 'jonas@example.org', name: 'Jonas Becker' }, lena.id);
   await d.postSystemmappen.gleicheBenutzerAb(await konten.listeBenutzer());
   const t = new Texterkennung(repo, dateien, einstellungen, textebeneEngine, async () => ({ pdftotext: true, pdftoppm: true }));
   d.dokumente.verbindeTexterkennung(t);
@@ -319,7 +319,7 @@ describe('Passwörter für Dokumente merken (#827, Variante A)', { skip: ohneQpd
     const x = await aufbau();
     await x.e.merke(x.jonas.id, 'Sonstiges', 'passt-nicht');
     await x.e.merke(x.jonas.id, 'Arztbrief', PW);
-    const { m, id } = await x.ablegen(await geschuetzt('aes', 'Befund der Praxis fuer Jonas Beispiel'), { fuer: x.jonas.id });
+    const { m, id } = await x.ablegen(await geschuetzt('aes', 'Befund der Praxis fuer Jonas Becker'), { fuer: x.jonas.id });
     await warte(async () => (await x.inMappe(m.id, id)).pdfSchutz?.entsperrt != null);
     const s = (await x.inMappe(m.id, id)).pdfSchutz!;
     assert.equal(s.entsperrt?.art, 'gemerkt');
@@ -334,7 +334,7 @@ describe('Passwörter für Dokumente merken (#827, Variante A)', { skip: ohneQpd
     await new Promise((r) => setTimeout(r, 300));
     assert.equal((await x.inMappe(b.m.id, b.id)).pdfSchutz?.entsperrt, null);
     // Post für Lena: Jonas' Passwörter gelten nicht.
-    const c = await x.ablegen(await geschuetzt('aes', 'Brief an Lena Beispiel vom Amt'), { fuer: x.lena.id });
+    const c = await x.ablegen(await geschuetzt('aes', 'Brief an Lena Becker vom Amt'), { fuer: x.lena.id });
     await new Promise((r) => setTimeout(r, 300));
     assert.equal((await x.inMappe(c.m.id, c.id)).pdfSchutz?.entsperrt, null);
   });
