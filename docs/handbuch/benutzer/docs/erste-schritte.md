@@ -86,7 +86,7 @@ Solange noch keine eigene Post in der Ablage liegt, zeigt die [Startseite](start
 
 ## Was Ablago darf { #was-ablago-darf }
 
-Wer Ablago verwaltet, legt einmal fest, **was Ablago darf**: welche Pakete es nutzen darf – etwa nur Vorlagen oder auch Helfer, die Dienste im Netz nutzen – und wie viel es von sich aus tut. Bei der Einrichtung reicht dafür ein Klick auf **Empfohlen**. Ablago hält sich daran und fragt innerhalb dieser Grenze nicht mehr einzeln nach, auch nicht nach den Rechten einzelner Pakete. Für dich ändert sich beim Arbeiten nichts; fehlt dir eine Funktion aus einem Paket, frag die Person, die Ablago verwaltet. Was Ablago mitbringt, etwa die Texterkennung, arbeitet immer.
+Wer Ablago verwaltet, legt einmal fest, **was Ablago darf**: welche Pakete es nutzen darf – etwa nur Vorlagen oder auch Helfer, die Dienste im Netz nutzen – und wie viel es von sich aus tut. Bei der Einrichtung sind die empfohlenen Antworten schon gewählt. Ablago hält sich daran und fragt innerhalb dieser Grenze nicht mehr einzeln nach, auch nicht nach den Rechten einzelner Pakete. Für dich ändert sich beim Arbeiten nichts; fehlt dir eine Funktion aus einem Paket, frag die Person, die Ablago verwaltet. Was Ablago mitbringt, etwa die Texterkennung, arbeitet immer.
 
 ## Abmelden
 

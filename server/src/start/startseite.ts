@@ -15,14 +15,14 @@ import type { vorbereiten } from './vorbereiten';
 /** Was oeffneStartseite von früher braucht. */
 type Bisher = Pick<
   Awaited<ReturnType<typeof vorbereiten>>,
-  'leiter' | 'log' | 'ordnerPruefung' | 'ordner' | 'cfg' | 'verbund' | 'lasttest'
+  'leiter' | 'log' | 'ordnerPruefung' | 'ordner' | 'cfg' | 'verbund' | 'lasttest' | 'updates'
 > & {
   env: NodeJS.ProcessEnv;
 };
 
 /** Prüfungen, Ordner und Startseite. */
 export async function oeffneStartseite(bisher: Bisher) {
-  const { env, leiter, log, ordner, cfg, verbund, lasttest } = bisher;
+  const { env, leiter, log, ordner, cfg, verbund, lasttest, updates } = bisher;
   // dms-komplett (#943): /data/postgres nicht eingebunden – die Datenbank ginge beim nächsten Update verloren.
   // Einmal beim Start geprüft (Einhängepunkte ändern sich zur Laufzeit nicht); Übersicht und Anbindung zeigen es rot.
   // Im Lasttest-Modus (#1251) ist das gewollt: nur ein Hinweis, keine Schreckmeldung.
@@ -69,6 +69,7 @@ export async function oeffneStartseite(bisher: Bisher) {
   let fehlerNeustart: NodeJS.Timeout | null = null;
   const beimStartfehler = (e: unknown) => {
     const f = start.fehler(e);
+    updates.gescheitert(e);
     log.error(`Start abgebrochen: ${(e as Error)?.message ?? String(e)}`, {
       schritt: start.stand.schritt,
       ...(e instanceof NeuereDatenbankFehler ? { unbekannt: e.unbekannt.join(', ') } : { fehler: (e as Error)?.stack ?? String(e) }),

@@ -75,6 +75,44 @@ rauchtest('Ablage: Spaltenbreite an der ganzen Trennlinie ziehen, gemerkt, per T
   assert.equal(await s.locator('.spl-linie').count(), 0, 'Am Handy keine Trennlinie zum Ziehen');
 });
 
+/**
+ * Was liegt auf halber Höhe des Griffs an der Trennlinie? Links davon (Bildlaufleiste, bis 20 px) darf nichts vom Griff
+ * sein, rechts davon muss er zu fassen sein, und er bleibt im freien Rand der rechten Spalte (16 px).
+ */
+async function griffNebenLeiste(s, seite, spalte) {
+  await s.locator(`.griff-${seite}`).waitFor();
+  const lage = await s.evaluate(
+    ([seite, spalte]) => {
+      const griff = document.querySelector(`.griff-${seite}`);
+      const g = griff.getBoundingClientRect();
+      const kante = document.querySelector(spalte).getBoundingClientRect().right;
+      const y = g.top + g.height / 2;
+      const trifft = (x) => !!document.elementFromPoint(x, y)?.closest('.griff, .spl-linie');
+      return {
+        links: g.left - kante,
+        breit: g.width,
+        leiste: [2, 6, 11, 16, 20].filter((d) => trifft(kante - d)),
+        griff: trifft(kante + 8),
+      };
+    },
+    [seite, spalte],
+  );
+  assert.ok(lage.links >= -0.5, `Griff ${seite} beginnt an der Trennlinie (${lage.links} px)`);
+  assert.ok(lage.links + lage.breit <= 16.5, `Griff ${seite} bleibt im Rand der rechten Spalte (${lage.breit} px breit)`);
+  assert.deepEqual(lage.leiste, [], `Griff ${seite}: die Bildlaufleiste links davon ist frei`);
+  assert.ok(lage.griff, `Griff ${seite} ist rechts der Linie zu fassen`);
+}
+
+rauchtest('Griffe lassen die Bildlaufleiste links davon frei (#2393)', { als: LENA }, async (s) => {
+  await s.setViewportSize({ width: 1366, height: 800 });
+  await s.goto(BASIS + '/werkbank/pakete');
+  await verwalten(s);
+  await griffNebenLeiste(s, 'links', '.spalte.sichten');
+  await griffNebenLeiste(s, 'rechts', '.spalte.liste');
+  await s.goto(BASIS + '/ablage/start');
+  await griffNebenLeiste(s, 'links', '.spalte.sichten');
+});
+
 rauchtest('Werkbank: Trennlinie zieht die Leiste genauso (#1949)', { als: LENA }, async (s) => {
   await s.setViewportSize({ width: 1366, height: 800 });
   await s.goto(BASIS + '/werkbank');

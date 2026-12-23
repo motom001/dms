@@ -79,7 +79,7 @@ function useLaeuferStand() {
  * Übersicht eines Pakets mit Code (#338, #1003): Stand, Dienstkonto, was es bekommt – und nur eine Zeile, wann es
  * zuletzt lief und wie oft es in 7 Tagen scheiterte, mit Link zum Verlauf.
  */
-export function LaeuferUebersicht({ inst, zumVerlauf }: { inst: InstalliertesPaket; zumVerlauf: () => void }) {
+export function LaeuferUebersicht({ inst }: { inst: InstalliertesPaket }) {
   const { s, laden } = useLaeuferStand();
   const [a, setA] = useState<Auslastung | null>(null);
   useEffect(() => {
@@ -124,8 +124,10 @@ export function LaeuferUebersicht({ inst, zumVerlauf }: { inst: InstalliertesPak
         <dt>{t('pakete.verlauf.zuletzt')}</dt>
         <dd>
           {a?.zuletzt ? seit(a.zuletzt) : t('pakete.verlauf.nie')} ·{' '}
-          {fehler7 ? <strong>{t('pakete.verlauf.fehler-7', { anzahl: fehler7 })}</strong> : t('pakete.verlauf.fehler-7', { anzahl: 0 })}{' '}
-          <Knopf onClick={zumVerlauf}>{t('pakete.verlauf.ansehen')}</Knopf>
+          {fehler7 ? <strong>{t('pakete.verlauf.fehler-7', { anzahl: fehler7 })}</strong> : t('pakete.verlauf.fehler-7', { anzahl: 0 })} ·{' '}
+          <Link to={`/werkbank/pakete/${encodeURIComponent(inst.id)}?reiter=verlauf`} className="verweis">
+            {t('pakete.verlauf.ansehen')}
+          </Link>
         </dd>
       </dl>
     </>
@@ -261,7 +263,7 @@ function ErgebnisChip({ e }: { e: VerlaufEintrag }) {
 /** Was in einem Eintrag steht: Art, Ergebnis, Dauer, Speicher – aufgeklappt (#1491) Mappe, Ergebnistext und Netzaufrufe. */
 function Eintrag({ e }: { e: VerlaufEintrag }) {
   const kopf = (
-    <span className="zeile1">
+    <span className="verlauf-zeile">
       <span className="mono klein">{datum(e.zeit)}</span> <strong>{wasText(e)}</strong> <ErgebnisChip e={e} />
       {e.ms !== null && (
         <span className="leise klein"> · {t('pakete.verlauf.messung', { sekunden: sekunden(e.ms), mb: e.speicherMB ?? 0 })}</span>
@@ -376,7 +378,7 @@ export function PaketVerlauf({ inst }: { inst: InstalliertesPaket }) {
           </p>
         )}
         {l && l.eintraege.length > 0 && (
-          <ul className="stapel" aria-label={t('pakete.verlauf.titel')}>
+          <ul className="paket-verlauf" aria-label={t('pakete.verlauf.titel')}>
             {l.eintraege.map((e) => (
               <Eintrag key={e.nr} e={e} />
             ))}
@@ -388,7 +390,11 @@ export function PaketVerlauf({ inst }: { inst: InstalliertesPaket }) {
           </div>
         )}
       </section>
-      {hatNetz(inst.laeufer) && <PaketExternBlock paket={inst.id} />}
+      {hatNetz(inst.laeufer) && (
+        <div className="blatt paketkarte">
+          <PaketExternBlock paket={inst.id} />
+        </div>
+      )}
       <EreignisKatalogListe />
     </div>
   );

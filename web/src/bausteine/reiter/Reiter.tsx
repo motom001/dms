@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { t } from '../../sprache';
 import { zielDerTaste } from '../umschalter/Umschalter';
 import s from './Reiter.module.css';
@@ -53,6 +53,17 @@ export function Reiter<T extends string>({ id, wert, setze, wahlen, beschriftung
     0,
     wahlen.findIndex((w) => w.wert === wert),
   );
+
+  // Breiter als der Platz (Handy): den aktiven Reiter in der Reihe zeigen – nur waagerecht, die Seite bleibt stehen (#2390).
+  useEffect(() => {
+    const el = knoepfe.current[jetzt];
+    const reihe = el?.parentElement;
+    if (!el || !reihe || reihe.scrollWidth <= reihe.clientWidth) return;
+    const r = reihe.getBoundingClientRect();
+    const e = el.getBoundingClientRect();
+    if (e.left < r.left) reihe.scrollLeft -= r.left - e.left;
+    else if (e.right > r.right) reihe.scrollLeft += e.right - r.right;
+  }, [jetzt, wahlen.length]);
 
   const taste = (e: KeyboardEvent<HTMLDivElement>) => {
     const ziel = zielDerTaste(e.key, jetzt, wahlen.length);

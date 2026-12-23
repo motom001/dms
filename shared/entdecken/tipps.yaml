@@ -13,6 +13,8 @@
 #   handbuch    … oder der Satz öffnet diese Seite im mitgelieferten Handbuch, z. B. benutzer/knoepfe/ (#1524)
 #               (genau eines der drei)
 #   fuer        lesen (alle, Vorgabe) | verwalten (nur Personen mit Verwaltungsrecht)
+#   recht       bei fuer: verwalten: Bereich der Werkbank, von dem der Satz spricht (#2399), z. B. sicherung – nur, wer ihn
+#               verwalten darf, bekommt den Tipp. Nicht nötig, wenn schon das Ziel in der Werkbank liegt.
 #   funktion    nur, wenn eingeschaltet: fragen (Antwort-Paket) | laufwerk | mail (E-Mail-Versand)
 #   ab_version  „Neu seit deinem letzten Besuch“ für alle, die auf diese Version aktualisiert haben
 # Die Reihenfolge hier ist die Reihenfolge des Tipps des Tages.
@@ -79,19 +81,23 @@
   bereich: verwalten
   ziel: benutzermenue
   fuer: verwalten
+  recht: pakete
 # Demo-Daten (#1918): erst einmal mit erfundenen Unterlagen ausprobieren, mit einem Klick wieder weg.
 - schluessel: demodaten
   bereich: verwalten
   ziel: benutzermenue
   fuer: verwalten
+  recht: demodaten
 - schluessel: benutzer_einladen
   bereich: verwalten
   ziel: benutzermenue
   fuer: verwalten
+  recht: benutzer
 - schluessel: sicherung
   bereich: verwalten
   ziel: benutzermenue
   fuer: verwalten
+  recht: sicherung
 # Eigene Ansichten (#1520): Pakete bringen nur wenige Ansichten mit – der Tipp startet den Rundgang dazu.
 - schluessel: eigene_ansicht
   bereich: verwalten
@@ -143,18 +149,21 @@
   bereich: verwalten
   handbuch: admin/texterkennung/#archivfassungen-neu-erstellen
   fuer: verwalten
+  recht: wartung
   ab_version: 0.350.0
 # Auskunftsanfrage melden (#669): Anfragen nach Art. 15 DSGVO aus einer Mappe an die Datenschutz-Auskünfte.
 - schluessel: auskunftsanfrage_melden
   bereich: verwalten
   handbuch: admin/automatisierungen/#auskunftsanfrage-melden
   fuer: verwalten
+  recht: automatisierungen
   ab_version: 0.350.0
 # Auskunft für Benutzer (#471): Daten eines Benutzerkontos nach Art. 15 DSGVO, auch für deaktivierte.
 - schluessel: auskunft_benutzer
   bereich: verwalten
   handbuch: admin/datenschutz/#auskunft-an-einen-benutzer
   fuer: verwalten
+  recht: auskuenfte
   ab_version: 0.350.0
 # Mail aus Outlook ziehen (#1884): .msg/.eml in „Neue Post“ wird eine Post wie aus dem Postfach.
 - schluessel: mail_ins_fenster

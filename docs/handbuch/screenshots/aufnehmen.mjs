@@ -737,7 +737,7 @@ async function einrichtenImBrowser(browser, bild) {
   // Ohne Demo-Daten (#1918): Die Bilder legen ihre Daten danach selbst an (Beispiele, Lasttest-Mappen).
   await s.getByRole('radio', { name: w(/^Nein, gleich leer/) }).check();
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Was darf Ablago? (#1566, #1997): „Empfohlen“ vorgewählt, die beiden Fragen erst unter „Anpassen“.
+  // Was darf Ablago? (#1566, #1997): beide Fragen, die empfohlenen Antworten gewählt (#2385).
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
   await bild(s, 'einrichtung-darf', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();
@@ -2469,7 +2469,7 @@ async function main() {
       .waitFor();
   }
   await bild(s, 'werkbank-papierkorb');
-  await geheZu(s, '/werkbank/pakete/ablago.text');
+  await geheZu(s, '/werkbank/pakete/ablago.text?reiter=einstellungen');
   // #1189: „Werkzeuge“ nur, wenn eins fehlt – im Image sind alle da.
   await s.getByRole('heading', { name: w('Warteschlange'), exact: true }).waitFor();
   await s.getByRole('heading', { name: w('Aufträge'), exact: true }).waitFor();
@@ -3115,8 +3115,9 @@ async function paketBilder(s, bild, geheZu) {
   await s.getByRole('tab', { name: w(/^Verfügbar/) }).click();
   await s.getByRole('region', { name: w('Für dich empfohlen') }).waitFor();
   await bild(s, 'werkbank-pakete-verfuegbar');
-  // Was mitkommt (#1047) mit der Kurzanleitung direkt nach der Installation.
+  // Was mitkommt (#1047) im eigenen Register (#2390) mit der Kurzanleitung direkt nach der Installation.
   await geheZu(s, '/werkbank/pakete/vermietung?neu=1');
+  await s.getByRole('tab', { name: w('Was mitkommt') }).click();
   await s.getByRole('region', { name: w('Was mitkommt') }).waitFor();
   await bild(s, 'werkbank-pakete-mitkommt', { fullPage: true });
   await s.unrouteAll({ behavior: 'ignoreErrors' });

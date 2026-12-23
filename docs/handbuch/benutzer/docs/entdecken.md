@@ -33,7 +33,7 @@ Wer Ablago schon vor diesem Update benutzt hat, bekommt den Rundgang der Ablage 
 
 ### Eigene Ansicht anlegen { #eigene-ansicht }
 
-Der Rundgang **Eigene Ansicht anlegen** startet nie von selbst. Du findest ihn unter **Ablago entdecken → Rundgänge**; wer Ablago verwalten darf, bekommt ihn ab und zu auch als Tipp angeboten. Er öffnet in der Werkbank ein leeres Formular für eine neue Ansicht und zeigt am Beispiel „Offene Rechnungen“ den Namen und den Platz links in der Ablage, den Mappentyp, eine Bedingung („Bezahlt am“ ist leer) und **Ansicht anlegen**. Gespeichert wird nur, was du selbst speicherst. Die fertige Ansicht sehen alle, die sie laut ihren Berechtigungen sehen dürfen. Darfst du keine Ansichten verwalten, steht dort nur ein Satz, wen du fragen kannst. Mehr dazu im [Administratorhandbuch unter Ansichten](https://help.ablago.app/admin/aktuell/sichten/).
+Der Rundgang **Eigene Ansicht anlegen** startet nie von selbst. Du findest ihn unter **Ablago entdecken → Rundgänge**; ihn sieht nur, wer Ansichten verwalten darf, und bekommt ihn ab und zu auch als Tipp angeboten. Er öffnet in der Werkbank ein leeres Formular für eine neue Ansicht und zeigt am Beispiel „Offene Rechnungen“ den Namen und den Platz links in der Ablage, den Mappentyp, eine Bedingung („Bezahlt am“ ist leer) und **Ansicht anlegen**. Gespeichert wird nur, was du selbst speicherst. Die fertige Ansicht sehen alle, die sie laut ihren Berechtigungen sehen dürfen. Mehr dazu im [Administratorhandbuch unter Ansichten](https://help.ablago.app/admin/aktuell/sichten/).
 
 ### Rundgänge aus Paketen { #paket-rundgaenge }
 
@@ -49,7 +49,7 @@ Manche Pakete bringen eigene Rundgänge mit, zum Beispiel „Verträge im Überb
 Den Tipp des Tages zeigt der [Assistent](assistent.md#tipps) unten rechts unter **Tipps** – als Karte, zum Beispiel: „Steht auf einem Papier eine Archivnummer? Tippe sie oben ins Suchfeld und drück Enter, dann öffnet sich genau dieses Dokument.“
 
 ??? info "Mehr dazu"
-    - **Höchstens ein neuer Tipp am Tag.** Ein kleiner Punkt am Knopf des Assistenten zeigt ihn an; sobald du die Tipps angesehen hast, ist der Punkt weg. Der Tipp bleibt bis zum Abend derselbe. Gibt es nach einem Update mehrere Neuheiten, steht dort eine mit „… und 2 weitere“ – nicht mehrere Karten.
+    - **Höchstens ein neuer Tipp am Tag.** Stellt er etwas Neues vor, steht ein kleiner Punkt am Knopf des Assistenten; sobald du den Tipp angesehen hast, ist der Punkt weg. Mit **Verstanden** hakst du einen Tipp ab, dann kommt er nicht wieder. Der Tipp bleibt bis zum Abend derselbe. Gibt es nach einem Update mehrere Neuheiten, steht dort eine mit „… und 2 weitere“ – nicht mehrere Karten.
     - **Auch aus Paketen:** Installierte Pakete bringen eigene Tipps mit, etwa „Neu in Verträge 2.1 – …“ nach einem Update; als „neu“ gelten sie 30 Tage lang. Tipps zu Mappen bekommst du nur, wenn du diese Mappen lesen darfst.
     - **Zeig es mir** führt an die passende Stelle und hebt sie kurz hervor – oder startet den Rundgang bzw. öffnet die passende Seite in diesem Handbuch, etwa [So sehen Knöpfe aus](knoepfe.md). Liegt die Stelle in einer Mappe, etwa „Mappe ▾“ beim Tipp zum Erinnern, öffnet Ablago dafür die zuletzt geänderte Mappe, die du lesen darfst; gibt es noch keine, steht dort nur ein kurzer Satz. **Nächster Tipp** blättert weiter.
     - **Nur, was du nutzen kannst:** Tipps zu Dingen, die du nicht darfst oder die bei euch nicht eingerichtet sind, bekommst du nicht.
@@ -58,7 +58,7 @@ Den Tipp des Tages zeigt der [Assistent](assistent.md#tipps) unten rechts unter 
 
 ## Die Seite „Ablago entdecken“ { #seite }
 
-Du erreichst sie über den [Assistenten](assistent.md#tipps) unten rechts → **Tipps** → **Alle Tipps und Rundgänge ›**. Sie beginnt mit dem Satz „Was Ablago noch kann, kurz erklärt.“ und hat diese Abschnitte – jeweils nur mit dem, was du nutzen darfst:
+Du erreichst sie über den [Assistenten](assistent.md#tipps) unten rechts → **Tipps** → **Alle Tipps und Rundgänge ›**. Sie beginnt mit dem Satz „Was Ablago noch kann, kurz erklärt.“ und hat diese Abschnitte – jeweils nur mit dem, was du nutzen darfst. Rundgänge und Tipps zur Werkbank sieht nur, wer den Bereich verwalten darf, um den es geht:
 
 - **Neu seit deinem letzten Besuch** – nur, wenn nach einem Update etwas Neues dazugekommen ist.
 - **Rundgänge** – Ablagos eigene und die der installierten Pakete; mit **Rundgang starten** siehst du einen (noch einmal).

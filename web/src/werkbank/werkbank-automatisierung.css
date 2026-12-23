@@ -82,6 +82,7 @@
 .auskunft-verlauf { list-style: none; padding-left: 0; }
 .loeschkonzept-luecken { list-style: none; padding-left: 0; }
 .loeschkonzept-luecken > li { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; justify-content: space-between; }
+.loeschkonzept-luecken > li > :first-child:not(:last-child) { flex: 1 1 16em; min-width: 0; }
 .loeschkonzept-luecken .knoepfe { margin: 0; }
 .weitere-typen > summary { cursor: pointer; margin: .5rem 0; }
 .auskunft-verlauf li { padding: 4px 0; border-bottom: 1px solid var(--linie); }
@@ -133,3 +134,23 @@ pre.yaml-datei { margin: 0; padding: 8px 10px; background: var(--senke); border-
 .mitkommt ul, .mitkommt ol { margin: 0; padding-left: 18px; }
 .mitkommt-auf > summary { cursor: pointer; padding-block: 4px; }
 .mitkommt-auf[open] > summary { margin-bottom: 8px; }
+
+/* Paketseite (#2390): bei allen Paketen dieselben Karten; die Beschriftungen stehen über alle Karten bündig. */
+.paketseite .eigenschaften { grid-template-columns: clamp(8em, 30%, 13em) minmax(0, 1fr); }
+.paketkarte:empty { display: none; }
+.paketkarte ul { margin: 0; padding-left: 18px; }
+.paket-verwalten { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 16px; }
+.paket-verwalten > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+@media (max-width: 600px) {
+  .paket-verwalten > li { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 4px; }
+}
+/* Verlauf eines Pakets (#1003): Zeichen zum Aufklappen und Text in einer Zeile; Einträge ohne Zeichen rücken gleich weit ein. */
+.paket-verlauf { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.paket-verlauf > li > .verlauf-zeile { padding-left: 20px; }
+.paket-verlauf summary { display: flex; align-items: baseline; cursor: pointer; list-style: none; border-radius: 6px; }
+.paket-verlauf summary::-webkit-details-marker { display: none; }
+.paket-verlauf summary::before { content: '▸'; flex: 0 0 20px; color: var(--leise); }
+.paket-verlauf details[open] > summary::before { content: '▾'; }
+.paket-verlauf summary:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+.paket-verlauf details > .eigenschaften { margin: 6px 0 6px 20px; }
+.verlauf-zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }

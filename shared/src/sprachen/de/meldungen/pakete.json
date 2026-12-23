@@ -380,9 +380,9 @@
   "leistungen.an-ungueltig": "Ein- oder ausschalten: an muss true oder false sein.",
   "leistungen.wahl-ungueltig": "„{name}“ kann das gewählte Paket nicht.",
   "pakete.netz.alle": "„{name}“ schickt Inhalte aus allen Mappentypen an {ziele} – auch aus denen, die später dazukommen.",
-  "pakete.netz.alle-ausser": "„{name}“ schickt Inhalte aus allen Mappentypen an {ziele}, ausgenommen: {aus}.",
-  "pakete.netz.liste": "„{name}“ schickt Inhalte aus diesen Mappentypen an {ziele}: {bereiche}. Neue Mappentypen erst, wenn ihr sie zulasst.",
-  "pakete.netz.keine": "„{name}“ bekommt zurzeit aus keinem Mappentyp etwas für {ziele} – zulassen lässt es sich in der Feinabstimmung.",
-  "pakete.netz.gesundheit": "Gesundheit geht dann ebenfalls an Dienste im Netz ({pakete}). Wer Gesundheit in Ablago lassen will, nimmt es in der Feinabstimmung aus.",
+  "pakete.netz.alle-ausser": "„{name}“ schickt Inhalte aus allen erlaubten Mappentypen an {ziele}. In Ablago bleiben: {aus}.",
+  "pakete.netz.liste": "„{name}“ schickt Inhalte aus diesen Mappentypen an {ziele}: {bereiche}. Neue Mappentypen erst, wenn ihr sie erlaubt.",
+  "pakete.netz.keine": "„{name}“ bekommt zurzeit aus keinem Mappentyp etwas für {ziele} – erlauben lässt es sich in der Feinabstimmung.",
+  "pakete.netz.gesundheit": "Gesundheit geht dann ebenfalls an Dienste im Netz ({pakete}). Soll Gesundheit in Ablago bleiben, nehmt in der Feinabstimmung den Haken weg.",
   "pakete.netz.adresse": "die Adresse aus der Einstellung „{a}“"
 }

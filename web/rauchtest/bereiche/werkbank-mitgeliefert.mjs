@@ -115,6 +115,14 @@ for (const handy of [false, true])
       await seite.locator('#macht').getByRole('cell', { name: 'Text lesen' }).waitFor();
       await seite.locator('#macht').getByText('Für Fachleute: technische Namen').waitFor();
       assert.equal(await seite.getByText('dokument.lesen.text@1').isVisible(), false, 'technischer Name nur aufgeklappt');
+      assert.equal(
+        await seite.getByRole('heading', { name: 'Warteschlange', exact: true }).count(),
+        0,
+        'Einstellungen im eigenen Register',
+      );
+      await s.waitForLoadState('networkidle');
+      funde.push(...(await axeHellDunkel(s, WERKBANK_BEREICHE, 'Übersicht')));
+      await seite.getByRole('tab', { name: 'Einstellungen' }).click();
       await seite.getByRole('heading', { name: 'Warteschlange', exact: true }).waitFor();
       await seite.locator('#suche').getByRole('heading', { name: 'Suche: Tippfehler' }).waitFor();
       assert.equal(await seite.getByText(/Anbieter|Leistung/).count(), 0, 'keine Wörter „Anbieter“ oder „Leistung“');
@@ -122,13 +130,14 @@ for (const handy of [false, true])
       funde.push(...(await axeHellDunkel(s, WERKBANK_BEREICHE, 'Seite')));
       if (handy) await keineWaagerechteRolle(s);
       // PDF bearbeiten: „Neue PDFs automatisch verkleinern“ steht jetzt hier; Briefsatz hat nichts einzustellen.
-      await s.goto(BASIS + '/werkbank/pakete/ablago.pdf');
+      await s.goto(BASIS + '/werkbank/pakete/ablago.pdf?reiter=einstellungen');
       await s
         .locator('#automatisch-verkleinern')
         .getByRole('heading', { name: /Neue PDFs automatisch verkleinern/ })
         .waitFor();
       await s.goto(BASIS + '/werkbank/pakete/ablago.briefsatz');
-      await s.getByText('Hier gibt es nichts einzustellen.').waitFor();
+      await s.getByRole('tab', { name: 'Übersicht' }).waitFor();
+      assert.equal(await s.getByRole('tab').filter({ hasText: 'Einstellungen' }).count(), 0, 'kein leeres Register');
       if (handy) await keineWaagerechteRolle(s);
       assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
     },
@@ -163,7 +172,7 @@ for (const handy of [false, true])
         await schalter.click();
         await s.getByRole('alertdialog').getByRole('button', { name: 'Ausschalten' }).click();
         await s.waitForFunction(() => document.querySelector('.spalte.mappe [role="switch"]')?.getAttribute('aria-checked') === 'false');
-        const hinweis = seite.locator('#schalter [role="status"]');
+        const hinweis = seite.locator('.hinweis[role="status"]');
         await hinweis.getByText(/^Ausgeschaltet\. Ohne „Text aus PDF und Texterkennung“/).waitFor();
         await hinweis.getByRole('link', { name: /Im Katalog suchen/ }).waitFor();
         await seite.locator('h1').getByText('aus', { exact: true }).waitFor();
@@ -200,7 +209,7 @@ for (const handy of [false, true])
       await s.goto(BASIS + '/ablage/start');
       await verwalten(s);
       for (const [alt, neu] of [
-        ['/werkbank/texterkennung', /\/werkbank\/pakete\/ablago\.text$/],
+        ['/werkbank/texterkennung', /\/werkbank\/pakete\/ablago\.text\?reiter=einstellungen$/],
         ['/werkbank/texterkennung#zeitgrenze', /\/werkbank\/pakete\/ablago\.text#zeitgrenze$/],
         ['/werkbank/suche', /\/werkbank\/pakete\/ablago\.text#suche$/],
         ['/werkbank/texterkennung#archivfassung', /\/werkbank\/pakete\/ablago\.archiv#archivfassung$/],

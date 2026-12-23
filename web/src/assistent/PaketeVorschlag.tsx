@@ -16,7 +16,7 @@ import type { Sammlung } from './stand';
  * Antwort nicht erlaubt, steht darunter mit einem Satz Grund (#1591). „Weiter“ führt zu den Fragen des Ablaufs (Rechte,
  * Einstellungen, Automatisierungen); „Selbst auswählen“ zeigt den Katalog.
  *
- * Knapp (#1997, „Empfohlen“ unter „Was darf Ablago?“): kein zweiter Durchgang. Die Auswahl steht mit je einer Zeile für
+ * Knapp (#1997, empfohlene Antworten unter „Was darf Ablago?“): kein zweiter Durchgang. Die Auswahl steht mit je einer Zeile für
  * Rechte („Rechte ansehen“) und Automatisierungen („Ansehen und ändern“) auf einer Seite; nur was noch fehlt (Pflicht-
  * Einstellungen, Namen, Heikles) bekommt einen eigenen Schritt.
  */

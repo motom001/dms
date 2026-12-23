@@ -17,7 +17,9 @@ export function nachsehenRouten(k: RoutenKontext): Route[] {
       lesend: true,
       handler: async (a) => {
         const mappe = typeof a.query.mappe === 'string' && a.query.mappe ? a.query.mappe : undefined;
-        return ok(await dienst.nachsehen.liste(await wer(a), { offen: a.query.offen === '1', ...(mappe ? { mappe } : {}) }));
+        // Von sich aus nur, was zählt; mit `alles=1` auch Erledigtes, Älteres und Angaben nur am Brief (#2392).
+        const aktuell = !mappe && a.query.alles !== '1';
+        return ok(await dienst.nachsehen.liste(await wer(a), { offen: a.query.offen === '1', aktuell, ...(mappe ? { mappe } : {}) }));
       },
     },
     // Für Startseite und Seitenleiste: nur die Zahl der offenen Einträge.
@@ -28,6 +30,20 @@ export function nachsehenRouten(k: RoutenKontext): Route[] {
       lesend: true,
       handler: async (a) => ok({ offen: await dienst.nachsehen.offene(await wer(a)) }),
     },
+    // „Alles passt“ und der Rückweg (#2392): die Ids, die in der Liste standen.
+    {
+      methode: 'POST',
+      pfad: '/api/nachsehen/passt',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await dienst.nachsehen.allesPasst(b(a).ids, await wer(a))),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/nachsehen/wieder-offen',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await dienst.nachsehen.wiederOffen(b(a).ids, await wer(a))),
+    },
+    // Die Oberfläche schickt nur noch „passt“ (#2392); „falsch“ wirkt wie Rückgängig und bleibt für die Schnittstelle.
     {
       methode: 'POST',
       pfad: '/api/nachsehen/:id/bewertung',

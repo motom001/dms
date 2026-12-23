@@ -8,7 +8,9 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { umzugHinweis } from '../export/exportordner';
 import { t } from '../sprache/sprache';
 import { darfBereich, darfVerwalten, hatGesamt } from '../../../shared/src/verwaltungsrecht';
-import { uebersicht } from '../system/system';
+import { eigeneVersion, uebersicht } from '../system/system';
+import { neuigkeitenGelesen, neuigkeitenHinweis } from '../system/neuigkeiten';
+import { NEUIGKEITEN_HINWEIS } from '../../../shared/src/neuigkeiten';
 import { werkzeugAbschirmung } from '../prozesse/hintergrund';
 import { gatewayBeobachtung, gegenstellenBeobachtung } from '../http/gateway';
 import { proxyNetzHinweis } from '../http/proxy';
@@ -533,6 +535,8 @@ async function uebersichtHinweise(k: RoutenKontext, sicher: Sicher) {
 async function uebersichtBetrieb(k: RoutenKontext, sicher: Sicher, anb: Anbindungsstand | null) {
   const { dienst, konten, x, pakete } = k;
   return {
+    // „Neu seit Version X“ (#2384), bis jemand den Hinweis ausblendet.
+    neuigkeiten: await sicher(() => neuigkeitenHinweis(dienst.kern.einstellungen, eigeneVersion())),
     // Je Variable mit Grund (#478).
     variablen: ueberfluessigeVariablen({ datenbank: anb?.umgebung === 'gleich' }),
     // ABLAGO_DATABASE_URL weicht von der Anbindung in /data/geheim ab und wird ignoriert (#119); dms-komplett ohne Volume
@@ -598,6 +602,14 @@ async function uebersichtBetrieb(k: RoutenKontext, sicher: Sicher, anb: Anbindun
   };
 }
 
+/** Neu seit Version X (#2384): „Ausblenden“ gilt für die ganze Installation, bis zum nächsten Update. */
+async function blendeNeuigkeitenAus(dienst: RoutenKontext['dienst'], wer: ReturnType<typeof ich>) {
+  if (!darfBereich(wer, 'systemzustand')) throw new Fachfehler(403, t('konten.verwaltung.fehler.vergeben'));
+  const e = dienst.kern.einstellungen;
+  if (e) await neuigkeitenGelesen(e);
+  L.werkbank.info('Hinweis „Neu seit Version …“ ausgeblendet', { von: wer.email });
+}
+
 /** Im Verwaltungsmodus angesehen (#820), Meldungen akzeptieren (#816) und Hinweise abschließen (#821, #815). */
 function meldungenRouten(k: RoutenKontext): Route[] {
   const { dienst, konten, x, nf } = k;
@@ -648,6 +660,10 @@ function meldungenRouten(k: RoutenKontext): Route[] {
           if (!darfBereich(ich(a), 'pakete')) throw new Fachfehler(403, t('konten.verwaltung.fehler.vergeben'));
           await merkeRegionspaket(dienst.kern.einstellungen, k === REGIONSPAKET_ANGEBOT ? 'abgelehnt' : 'installiert');
           L.werkbank.info('Hinweis zu „Region Deutschland“ abgeschlossen', { meldung: k, von: ich(a).email });
+          return leer;
+        }
+        if (k === NEUIGKEITEN_HINWEIS) {
+          await blendeNeuigkeitenAus(dienst, ich(a));
           return leer;
         }
         // Post automatisch zuordnen (#1639): „Ausblenden“ – die bisherigen Ausnahmen bleiben.

@@ -11,8 +11,10 @@
  *   des Pakets, die noch so sind, wie das Paket sie geschrieben hat (Prüfwert, #1125, pakete/sichtstand.ts).
  */
 import {
+  ergaenzungenVon,
   fehlendeTeile,
   rechteZeilen,
+  type SprachenBeimAbruf,
   type PaketAngehalten,
   type InstalliertesPaket,
   type AblaufErgebnis,
@@ -39,7 +41,17 @@ import { ersetzenAus, herkunftFehler, installierteErsetzt, meldungen, sammelKenn
 import { type Handelnder, log, type Quelle } from './optionen';
 import { type InstallierenEingabe, type UmbauEingabe, type Vorschau } from './plan';
 import { PaketEntfernen } from './entfernen';
-import { beigelegtesRegionspaket, darfStand, merkeRegionspaket, regionspaketLage, ueberGrenze } from '../index';
+import {
+  beigelegtesRegionspaket,
+  darfStand,
+  dokumenteFuer,
+  entfernteSprachen,
+  merkeRegionspaket,
+  nurSprachdaten,
+  regionspaketLage,
+  TEXTERKENNUNG,
+  ueberGrenze,
+} from '../index';
 import { liesPaket } from './lesen';
 import { liesZip } from './zip-lesen';
 
@@ -156,6 +168,40 @@ export class Paketverwaltung extends PaketEntfernen {
     log.info('Beigelegtes Regionspaket installiert', { von: von.email, paket: p.id, version: p.version, vonSelbst });
     void nachweis('betrieb.paket', { aktion: 'installiert', paket: p.id, version: p.version, vorher: null, von: von.email });
     return p;
+  }
+
+  /**
+   * Nach dem Abruf der Kataloge (#2382): welche Sprachen die Dokumente haben, damit die Oberfläche nur passende
+   * Zusatzsprachen anbietet. Bei „Alles erledigen, ich prüfe danach“ installiert Ablago passende der Texterkennung gleich.
+   */
+  async sprachenBeimAbruf(von: Handelnder): Promise<SprachenBeimAbruf> {
+    const erkannt = await this.d.kern.repo.ocrSprachen();
+    const entfernt = await entfernteSprachen(this.d.kern.einstellungen);
+    return { erkannt, entfernt, installiert: await this.installiereSprachen(erkannt, entfernt, von) };
+  }
+
+  /** Scheitert eine Sprache, steht das im Protokoll; der Abruf und die übrigen laufen weiter, der Hinweis bietet sie an. */
+  private async installiereSprachen(erkannt: Record<string, number>, entfernt: string[], von: Handelnder) {
+    const fertig: SprachenBeimAbruf['installiert'] = [];
+    const katalog = this.kataloge.get(this.katalogUrl);
+    if (!katalog?.pruefung.offiziell || katalog.pruefung.bestaetigen) return fertig;
+    if ((await darfStand(this.d.kern.einstellungen)).selbst !== 'alles') return fertig;
+    const alle = await this.d.kern.repo.listePakete();
+    const haupt = alle.find((p) => p.id === TEXTERKENNUNG);
+    if (!haupt || haupt.angehalten || haupt.herkunft.art !== 'katalog' || haupt.herkunft.url !== this.katalogUrl) return fertig;
+    for (const e of ergaenzungenVon(katalog.katalog, TEXTERKENNUNG, this.o.version(), alle)) {
+      const anzahl = dokumenteFuer(e.id, erkannt, entfernt);
+      if (!anzahl) continue;
+      try {
+        if (!nurSprachdaten((await this.lade(e.id, e.version)).paket)) continue;
+        await this.mitSperre(() => this.installiere({ id: e.id, version: e.version, rechteBestaetigt: true }, von));
+        fertig.push({ id: e.id, name: e.name, anzahl });
+        log.info('Zusatzsprache von selbst installiert', { paket: e.id, version: e.version, dokumente: anzahl });
+      } catch (f) {
+        log.warn('Zusatzsprache nicht von selbst installiert', { paket: e.id, grund: (f as Error).message });
+      }
+    }
+    return fertig;
   }
 
   /**

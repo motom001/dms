@@ -106,11 +106,14 @@ texte/en/entdecken.json      weitere Sprachen, z. B. Englisch, pt-BR …
   # rundgang: ablago            # … oder ein Rundgang …
   # handbuch: benutzer/knoepfe/ # … oder eine Seite im mitgelieferten Handbuch (benutzer/ oder admin/, #1524) – genau eines der drei
   fuer: lesen                   # lesen | verwalten
+  # recht: sicherung            # bei fuer: verwalten: Bereich der Werkbank, von dem der Satz spricht (nur Ablagos eigene, #2399)
   funktion: fragen              # optional: fragen | laufwerk | mail – nur, wenn eingeschaltet
   ab_version: 0.216.0           # optional: „Neu seit deinem letzten Besuch“
 ```
 
 Text unter `tipp.<schluessel>`: höchstens 160 Zeichen und zwei Sätze, Du-Form, nur Begriffe aus dem [Glossar](https://github.com/motom001/dms/blob/main/docs/glossar.yml). **Jede sichtbare neue Funktion bringt ihren Tipp im selben PR mit** (mit `ab_version` der Version, in der sie erscheint); den Wortlaut prüft die laufende Qualitätskontrolle. Höchstens 20 Tipps je Paket.
+
+**Nur, was die Person öffnen darf (#2399):** Führt ein Tipp oder Rundgang auf eine Seite der Werkbank (Seite des Ankers bzw. `oeffne: { seite }`), bekommt ihn nur, wer diese Seite verwalten darf – auch bei eingeschränkter Verwaltung. Liegt das Ziel woanders (Benutzermenü, Handbuch), nennt `recht` den Bereich.
 
 #### Tipps aus Paketen { #paket-tipps }
 

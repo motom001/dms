@@ -63,6 +63,9 @@ if (-not $Stufe) {
   Pruefe 'abhaengigkeiten-verschlanken.sh'
   foreach ($d in 'dist', 'migrations', 'schriften', 'lizenzen', 'beigelegt') { Copy-Item -Recurse (Join-Path $Wurzel "server\$d") (Join-Path $Stufe 'server') }
   Copy-Item -Recurse (Join-Path $Wurzel 'shared\entdecken') (Join-Path $Stufe 'shared')
+  # Release-Notizen für „Was ist neu“ (#2384) wie im Image.
+  $notizen = New-Item -ItemType Directory (Join-Path $Stufe 'server\releases')
+  Copy-Item (Join-Path $Wurzel 'docs\releases\v*.md') $notizen
   Copy-Item -Recurse (Join-Path $Wurzel 'web\dist') (Join-Path $Stufe 'web')
   Copy-Item (Join-Path $Wurzel 'LICENSE'), (Join-Path $Wurzel 'NOTICE') $Stufe
 

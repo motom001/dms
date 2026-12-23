@@ -10,7 +10,7 @@ So kannst du nachvollziehen, warum eine Ansicht plötzlich anders aussieht, zwei
 
 ## Wo du sie findest { #wo }
 
-Im Editor jedes dieser Einträge steht ganz unten der Bereich **Fassungen** – in der [Sprungleiste](mappentypen.md#aufbau-des-editors) wie alle anderen Bereiche, eingeklappt mit einer Kurzinfo („5 Fassungen · zuletzt 12.11.26, 10:14, Markus“). Ein neuer Eintrag hat ihn erst nach dem Anlegen. Bei den Einstellungen eines Pakets steht er unter dem Status.
+Im Editor jedes dieser Einträge steht ganz unten der Bereich **Fassungen** – in der [Sprungleiste](mappentypen.md#aufbau-des-editors) wie alle anderen Bereiche, eingeklappt mit einer Kurzinfo („5 Fassungen · zuletzt 12.11.26, 10:14, Markus“). Ein neuer Eintrag hat ihn erst nach dem Anlegen. Bei den Einstellungen eines Pakets hat er ein eigenes Register auf der [Paketseite](pakete.md#paketseite).
 
 Je Fassung eine Zeile wie in der Historie einer Mappe: Datum und Uhrzeit, wer, die ersten Änderungen; die neueste trägt **Aktuell**. Aufgeklappt stehen alle Änderungen und die Knöpfe **Zum Vergleich wählen** und **Diese Fassung wiederherstellen**.
 

@@ -7,7 +7,7 @@ import { type Sicht } from '../../../../shared/src/sichten';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
 import { nachweis } from '../../protokoll/nachweisjournal';
-import { merkeRegionspaket, setzePaketEinstellungen, setzePaketSpeicher, vorgabeMappen } from '../index';
+import { merkeEntfernteSprache, merkeRegionspaket, setzePaketEinstellungen, setzePaketSpeicher, vorgabeMappen } from '../index';
 import { type VorgabeFrage } from '../../../../shared/src/vorgaben';
 import { meldungen, ohneZiele } from './hilfen';
 import { type Handelnder, log } from './optionen';
@@ -333,6 +333,8 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
     if (!behalten) await this.jeBenutzer.paketEntfernt(id);
     // #2333: Wer ein Regionspaket entfernt, bekommt es nicht wieder angeboten.
     if (p.region) await merkeRegionspaket(this.d.kern.einstellungen, 'entfernt');
+    // #2382: Ebenso eine Zusatzsprache.
+    await merkeEntfernteSprache(this.d.kern.einstellungen, id);
     log.info('Paket entfernt', {
       von: von.email,
       paket: id,

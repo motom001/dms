@@ -10,6 +10,7 @@ import { describe, it } from 'node:test';
 import { parse } from 'yaml';
 import {
   istNeu,
+  OEFFNE_SEITEN,
   pruefeAnker,
   pruefeRundgaenge,
   pruefeTipps,
@@ -25,6 +26,7 @@ import {
   type Texte,
   type Tipp,
 } from '../../shared/src/entdecken';
+import { BEREICHE } from '../../shared/src/werkbankansicht';
 import { Entdecken, entdeckenOrdner, ladeAblago } from '../src/entdecken/entdecken';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
@@ -305,6 +307,22 @@ describe('Für die Person (#831, #832)', () => {
     assert.ok(!ablago.tipps.filter((x) => tippPasst(x, lena)).some((x) => x.funktion === 'laufwerk'));
   });
 
+  it('In die Werkbank führt nur, was die Person dort öffnen darf (#2399)', () => {
+    const seite = (x: Tipp) => ablago.anker.find((a) => a.anker === x.ziel)?.seite;
+    const zurWerkbank = (x: Tipp) => x.recht ?? (seite(x)?.startsWith('/werkbank') ? seite(x) : undefined);
+    // Jeder Tipp fürs Verwalten nennt seinen Bereich: über das Ziel, den Rundgang oder „recht“.
+    const ohne = ablago.tipps.filter((x) => x.fuer === 'verwalten' && !zurWerkbank(x) && !x.rundgang).map((x) => x.schluessel);
+    assert.deepEqual(ohne, ['ablago_system'], 'einen Schlüssel „Betriebszustand“ gibt es für alle, die etwas verwalten');
+    const kennungen = BEREICHE.map((b) => b.pfad);
+    for (const x of ablago.tipps) if (x.recht) assert.ok(kennungen.includes(x.recht), `${x.schluessel}: ${x.recht}`);
+    // Umgekehrt führt nichts für alle in die Werkbank.
+    for (const x of ablago.tipps) if (x.fuer === 'lesen') assert.equal(zurWerkbank(x), undefined, x.schluessel);
+    const seiten: Record<string, string> = OEFFNE_SEITEN;
+    for (const r of ablago.rundgaenge)
+      if (r.oeffne && 'seite' in r.oeffne && seiten[r.oeffne.seite].startsWith('/werkbank'))
+        assert.equal(r.fuer, 'verwalten', r.schluessel);
+  });
+
   it('Tipp des Tages: höchstens einer am Tag, Neues zuerst mit „und n weitere“, Ausgeblendetes nie', () => {
     const l = [
       { schluessel: 'a', neu: false },
@@ -371,6 +389,32 @@ describe('Server: Stand je Person und Merker (#831, #832)', () => {
       },
     };
   }
+
+  it('eingeschränkte Verwaltung: nur Tipps und Rundgänge zu den eigenen Bereichen (#2399)', async () => {
+    const { e, lena, jonas } = await aufbau();
+    const zurWerkbank = async (verwaltung: string[]) => {
+      const s = await e.stand({ ...jonas, verwaltung });
+      return {
+        tipps: s.tipps.filter((x) => x.bereich === 'verwalten' || x.ziel?.seite?.startsWith('/werkbank')).map((x) => x.schluessel),
+        rundgaenge: s.rundgaenge.map((r) => r.schluessel).filter((k) => !['ablago', 'mappe', 'konto'].includes(k)),
+      };
+    };
+    assert.deepEqual(await zurWerkbank([]), { tipps: [], rundgaenge: [] });
+    assert.deepEqual(await zurWerkbank(['sicherung']), {
+      tipps: ['sicherung', 'ablago_system'],
+      rundgaenge: ['werkbank', 'dienste_im_netz'],
+    });
+    const sichten = await zurWerkbank(['sichten']);
+    assert.deepEqual(sichten, {
+      tipps: ['eigene_ansicht', 'ablago_system'],
+      rundgaenge: ['werkbank', 'dienste_im_netz', 'eigene_ansicht'],
+    });
+    // „Text aus PDF und Texterkennung“ liegt unter Pakete, öffnen darf es auch, wer die Texterkennung verwaltet (#1570).
+    const text = await zurWerkbank(['texterkennung']);
+    assert.ok(text.tipps.includes('trefferquote') && !text.tipps.includes('pakete') && !text.tipps.includes('mitgeliefert_umzug'));
+    const alle = await e.stand(lena);
+    assert.ok(['pakete', 'sicherung', 'eigene_ansicht', 'trefferquote'].every((k) => alle.tipps.some((x) => x.schluessel === k)));
+  });
 
   it('liest Ablagos Dateien, filtert nach der Person und bietet jeden Rundgang beim ersten Besuch einmal an', async () => {
     assert.ok(entdeckenOrdner(), 'shared/entdecken gefunden');

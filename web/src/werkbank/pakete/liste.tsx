@@ -25,7 +25,7 @@ import type { PaketeZustand } from '../paketeZustand';
 import { Herausgeber } from '../PaketVorschau';
 import { ALLE, datum, SAMMEL, UPLOAD } from './pfade';
 import { MitgeliefertListe } from '../mitgeliefert/liste';
-import { NeueErgaenzungen, useNeueErgaenzungen } from './neue-ergaenzungen';
+import { NeueErgaenzungen, useNeueErgaenzungen, VonSelbstInstalliert } from './neue-ergaenzungen';
 import type { MitgeliefertZustand } from '../mitgeliefert/zustand';
 
 /**
@@ -203,7 +203,8 @@ type ListenReiter = 'installiert' | 'neu' | 'verfuegbar';
 
 /**
  * Welcher Reiter der Liste offen ist (#2208): zuerst „Installiert“; bringt ein Abruf neue Versionen, „Neue Versionen“,
- * sonst nach dem ersten Abruf ohne installierte Pakete „Verfügbar“.
+ * sonst nach dem ersten Abruf ohne installierte Pakete „Verfügbar“. Ist die letzte neue Version installiert, geht es von
+ * „Neue Versionen“ zurück zu „Installiert“ (#2383) – dort stünde sonst nur eine leere Liste.
  */
 function useListenReiter(z: PaketeZustand): [ListenReiter, (r: ListenReiter) => void] {
   const [reiter, setReiter] = useState<ListenReiter>(() => (z.updates.length ? 'neu' : 'installiert'));
@@ -215,6 +216,11 @@ function useListenReiter(z: PaketeZustand): [ListenReiter, (r: ListenReiter) => 
     if (z.updates.length) setReiter('neu');
     else if (!z.stand?.installiert.length) setReiter('verfuegbar');
   }, [z.kataloge?.abgerufen, z.updates.length, z.stand?.installiert.length]);
+  const vorher = useRef(z.updates.length);
+  useEffect(() => {
+    if (vorher.current && !z.updates.length) setReiter((r) => (r === 'neu' ? 'installiert' : r));
+    vorher.current = z.updates.length;
+  }, [z.updates.length]);
   return [reiter, setReiter];
 }
 
@@ -295,6 +301,7 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
           <p>{z.fehler}</p>
         </div>
       )}
+      <VonSelbstInstalliert n={ergaenzungen} />
       <NeueErgaenzungen n={ergaenzungen} />
       {/* Drei Reiter mit Anzahl, in jeder App gleich (#2208, nach basis-app #416). */}
       <Reiter
