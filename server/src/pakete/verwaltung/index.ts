@@ -25,3 +25,4 @@ export { diensteImNetz } from './dienste-im-netz';
 export { fuegeRegisterEin } from './typ-update';
 export { Bedarfspakete } from './bedarfspakete';
 export { Paketangebote } from './paketangebote';
+export { erkennbarMit } from './typ-zusatz';

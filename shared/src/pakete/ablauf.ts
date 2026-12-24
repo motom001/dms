@@ -185,6 +185,8 @@ export interface AblaufPlan<V> {
    * Sie werden übersprungen, die übrigen lassen sich trotzdem installieren.
    */
   ausgelassen?: AblaufAusgelassen[];
+  /** Regionen aus einem Regionspaket der Auswahl (#2446), damit der Assistent sie vor dem Installieren zeigen kann. */
+  regionen?: Record<string, string>;
   /** Auswahl für Einstellungen mit Verweisen (Mappentypen, Benutzer, Rollen, Ansichten). */
   auswahl: {
     typen: Array<{ id: string; name: string; felder: Array<{ key: string; label: string }> }>;

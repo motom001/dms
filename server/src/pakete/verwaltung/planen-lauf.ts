@@ -15,13 +15,14 @@ import { beispielVerweise } from './beispiele';
 import { fremdeEltern, fremderTyp, type Manifest, type Paket, type PaketSicht, str } from './format';
 import { freierName, fremdeElternId, fremderSichtName, sichtAusPaket } from './hilfen';
 import { type PlanQuelle, type SichtPlan } from './plan';
+import { type Zusatzpaket } from './typ-zusatz';
 
 /** Was `plane` außer dem Paket bekommt (#405: `geplant`, #1084: `quelle`, `sammel`, `ablauf`). */
 export interface PlanMehr {
   geplant?: { typen: Set<string>; sichten: Set<string> };
   quelle?: PlanQuelle;
   sammel?: Set<string>;
-  /** Pakete, die im selben Durchgang kommen (#1998) – für die Namen in „Was mitkommt“. */
+  /** Pakete, die im selben Durchgang kommen (#1998) – für die Namen in „Was mitkommt“ und ihre Zusätze an Mappentypen (#2441). */
   mit?: Paket[];
   ablauf?: boolean;
   /**
@@ -29,6 +30,8 @@ export interface PlanMehr {
    * mit der dort gewählten Antwort plant – gespeichert ist dann noch nichts.
    */
   grenze?: PaketeGrenze;
+  /** Land aus dem Einrichtungsassistenten statt des gespeicherten (#2446) – wie `grenze`. */
+  land?: string;
 }
 
 /** Stand einer Planung. */
@@ -53,6 +56,8 @@ export interface PlanLauf extends PlanMehr {
   dmsOk: boolean;
   /** Herausgeber laut Paket, sonst der des Katalogs. */
   herausgeber: string | null;
+  /** Andere Pakete, installiert oder im selben Durchgang, mit ihren Zusätzen an Mappentypen (#2441). */
+  zusatzPakete: Zusatzpaket[];
 }
 
 /** Übernahme des früheren Ablageorts (#883): Typen und Ansichten mit der Id des alten. */

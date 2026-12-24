@@ -1,5 +1,6 @@
 import { beruflichBei, PAKET_ORGANISATION, PAKETE_JE_NUTZUNG, type Nutzung } from '../../../shared/src/einrichtungsplan';
-import { empfehlungen, paketArt, type Katalog, type KatalogStufe } from '../../../shared/src/pakete';
+import { REGION_STANDARD } from '../../../shared/src/region';
+import { empfehlungen, paketArt, regionspaketId, type Katalog, type KatalogStufe } from '../../../shared/src/pakete';
 
 /**
  * Ablago wählt die Pakete (#1566): nach „Wofür nutzt du Ablago?“ (#1045), der Empfehlung im Katalog (`empfohlen`,
@@ -8,8 +9,12 @@ import { empfehlungen, paketArt, type Katalog, type KatalogStufe } from '../../.
  * offiziellen, signierten Katalog; später kommt daraus kein Paket von selbst dazu.
  */
 
-/** Pakete nach der Sprache (#2333): „Region Deutschland“ bei Deutsch – Bundesländer, Feiertage, Hinweise auf Werbung. */
-export const paketeJeSprache = (kennung: string): string[] => (kennung.split('-')[0] === 'de' ? ['region_de'] : []);
+/**
+ * Regionspaket (#2333, #2446) – Regionen, Feiertage, Hinweise auf Werbung: „Region Deutschland“ bei deutscher Sprache, in
+ * anderen Ländern immer das des Landes, wenn es der Katalog kennt.
+ */
+export const regionspakete = (kennung: string, land: string = REGION_STANDARD.land): string[] =>
+  land !== REGION_STANDARD.land || kennung.split('-')[0] === 'de' ? [regionspaketId(land)] : [];
 
 /** Ein Paket, das Ablago nicht vorschlägt, mit dem Grund in einem Satz. */
 export interface NichtDabei {
@@ -27,7 +32,7 @@ export function vorschlag(
     ...(o.organisation ? [PAKET_ORGANISATION] : []),
     ...(o.nutzung ? PAKETE_JE_NUTZUNG[o.nutzung] : []),
     ...empfehlungen(k, { beruflich, dms: o.dms, installiert: o.installiert, land: o.land }).map((p) => p.id),
-    ...paketeJeSprache(o.sprache ?? ''),
+    ...regionspakete(o.sprache ?? '', o.land),
   ];
   const ids: string[] = [];
   const nicht: NichtDabei[] = [];

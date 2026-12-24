@@ -100,7 +100,12 @@ export interface Sammlung {
    */
   optional: {
     adresse: string;
+    /** Land (#2446) aus dem Schritt „Pakete“; fehlt = Deutschland. */
+    land?: string;
+    /** Bundesland; in einem anderen Land (#2446) die Region aus dessen Regionspaket, gesetzt nach den Paketen. */
     bundesland: string;
+    /** Name der Region in einem anderen Land, für die Zusammenfassung. */
+    regionName?: string;
     beispiele: boolean;
     mail: MailSammlung | null;
     beruflich?: boolean;
@@ -294,8 +299,23 @@ function kontoAus(s: Sammlung): Einrichtungsplan['konto'] {
   };
 }
 
-export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Einrichtungsplan {
+/** E-Mail-Versand für den Plan; das Passwort nur als Verweis. */
+function mailAus(s: Sammlung): Einrichtungsplan['optional']['mail'] {
   const m = s.optional.mail;
+  if (!m) return null;
+  return {
+    aktiv: m.aktiv,
+    host: m.host.trim(),
+    port: m.port,
+    verbindung: m.verbindung,
+    benutzer: m.benutzer.trim(),
+    absender: m.absender.trim(),
+    selbstsigniert: m.selbstsigniert,
+    ...(s.verweise.mail ? { passwort: s.verweise.mail } : {}),
+  };
+}
+
+export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Einrichtungsplan {
   return {
     datenbank: db ? { ...db, ...(s.verweise.datenbank ? { passwort: s.verweise.datenbank } : {}) } : null,
     ablage: s.ablage.replace(/\s+/g, ' ').trim(),
@@ -305,23 +325,14 @@ export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Ei
       : (s.paketeVorgabe ?? (s.besucht.includes('pakete') ? [] : null)),
     optional: {
       adresse: s.optional.adresse.trim() || null,
-      bundesland: s.optional.bundesland || null,
+      ...(s.optional.land ? { land: s.optional.land } : {}),
+      // Die Datei kennt nur die deutschen Bundesländer; in anderen Ländern fragt der Assistent.
+      bundesland: (!s.optional.land && s.optional.bundesland) || null,
       // Eine Frage nach Beispielen (#1592): „Mit einer Beispiel-Ablage starten?“.
       beispiele: !!s.optional.beispielablage,
       ...(s.optional.beruflich ? { beruflich: true } : {}),
       ...(s.optional.hilfeOnline ? { hilfeOnline: true } : {}),
-      mail: m
-        ? {
-            aktiv: m.aktiv,
-            host: m.host.trim(),
-            port: m.port,
-            verbindung: m.verbindung,
-            benutzer: m.benutzer.trim(),
-            absender: m.absender.trim(),
-            selbstsigniert: m.selbstsigniert,
-            ...(s.verweise.mail ? { passwort: s.verweise.mail } : {}),
-          }
-        : null,
+      mail: mailAus(s),
     },
     ...(s.nutzung ? { nutzung: s.nutzung } : {}),
     ...(s.organisation && s.nutzung && beruflichBei(s.nutzung) ? { organisation: s.organisation } : {}),
@@ -360,6 +371,7 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
     ...(p.darf ? { darf: p.darf } : {}),
     optional: {
       adresse: p.optional.adresse ?? '',
+      ...(p.optional.land ? { land: p.optional.land } : {}),
       bundesland: p.optional.bundesland ?? '',
       beispiele: false,
       // Die Datei beantwortet die Frage (#2000) – auch mit Nein, sonst gälte im Schritt „Nutzung“ die Vorgabe.

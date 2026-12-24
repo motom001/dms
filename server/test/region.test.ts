@@ -50,6 +50,14 @@ describe('Region (#726)', () => {
     assert.equal((await r.lies()).bundesland, null, 'kein Rückfall auf das alte Bundesland, sobald die Region gespeichert ist');
   });
 
+  it('Mit dem Land wechselt die Vorwahl, eine eigene Wahl bleibt (#2446)', async () => {
+    const r = new RegionDienst(speicherEinstellungen());
+    // Die Werkbank schickt die Formate immer mit, auch unverändert.
+    assert.equal((await r.speichere({ land: 'AT', formate: FORMATE_STANDARD })).formate.vorwahl, '43');
+    assert.equal((await r.speichere({ formate: { vorwahl: '49' } })).formate.vorwahl, '49', 'im selben Land frei wählbar');
+    assert.equal((await r.speichere({ land: 'CH' })).formate.vorwahl, '49', 'eigene Wahl bleibt');
+  });
+
   it('prüft Land, Bundesland und Zeitzone', async () => {
     const r = new RegionDienst(speicherEinstellungen());
     await assert.rejects(r.speichere({ land: 'XX' }), status(422));

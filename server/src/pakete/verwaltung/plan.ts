@@ -269,6 +269,8 @@ export interface InstallierenEingabe {
   typTeileErsetzen?: string[];
   /** Entfallende Felder (EntfallPlan.teil), die als eigenes Feld bleiben (#1658, „Feld behalten“). */
   felderBehalten?: string[];
+  /** Länderteile (#2442), die nicht von selbst mitkommen sollen, weil sie im selben Durchgang ohnehin dran sind. */
+  ohneTeile?: readonly string[];
 }
 
 /** Was ein Update mit Umbau zusätzlich braucht (#1041); setzt die Route aus Anfrage und Anmeldung. */

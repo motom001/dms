@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { setzeFormate, setzeZeitzone } from '../../../shared/src/region';
+import { Link } from '../ort';
+import { landname } from '../../../shared/src/laender';
+import { paketeZumLand } from '../../../shared/src/pakete';
+import { REGION_STANDARD, setzeFormate, setzeZeitzone } from '../../../shared/src/region';
+import { paketeApi } from '../api/pakete';
 import { werkbankApi, type Region, type RegionStand } from '../api/werkbank';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t } from '../sprache';
@@ -38,6 +42,64 @@ function Feiertagsquelle({ paket }: { paket: RegionStand['feiertagsquelle'] }) {
     <p className="leise klein">
       {paket ? t('werkbank.region.feiertage.quelle.paket', { paket: paket.name }) : t('werkbank.region.feiertage.quelle.ablago')}
     </p>
+  );
+}
+
+/**
+ * Pakete zum gespeicherten Land (#2446): was dafür noch fehlt und welche Länderteile für ein anderes Land gemacht sind. In
+ * Deutschland ohne fremde Teile fragt die Seite den Katalog nicht und zeigt nichts.
+ */
+function PaketeZumLand({ land }: { land: string }) {
+  const [pakete, setPakete] = useState<ReturnType<typeof paketeZumLand> | null>(null);
+  useEffect(() => {
+    let aktiv = true;
+    const lade = async () => {
+      const { installiert, dms } = await paketeApi.pakete();
+      const ohne = paketeZumLand(null, land, dms, installiert);
+      if (land === REGION_STANDARD.land && !ohne.fremd.length) return ohne;
+      const k = await paketeApi.paketKatalog(false).catch(() => null);
+      return paketeZumLand(k?.kataloge.find((x) => x.offiziell)?.katalog ?? null, land, dms, installiert);
+    };
+    // Wer Pakete nicht verwalten darf, sieht hier nichts – die Region lässt sich trotzdem einstellen.
+    lade().then(
+      (x) => aktiv && setPakete(x),
+      () => aktiv && setPakete(null),
+    );
+    return () => {
+      aktiv = false;
+    };
+  }, [land]);
+  if (!pakete || (!pakete.dazu.length && !pakete.fremd.length)) return null;
+  const liste = (l: Array<{ id: string; name: string }>) => (
+    <ul>
+      {l.map((p) => (
+        <li key={p.id}>
+          <Link className="verweis" to={`/werkbank/pakete/${encodeURIComponent(p.id)}`}>
+            {p.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section className="stapel" aria-labelledby="region-pakete">
+      <h3 className="h4" id="region-pakete">
+        {t('werkbank.region.pakete', { land: landname(land) })}
+      </h3>
+      {pakete.dazu.length > 0 && (
+        <>
+          <p>{t('werkbank.region.pakete.dazu', { land: landname(land) })}</p>
+          {liste(pakete.dazu)}
+        </>
+      )}
+      {pakete.fremd.length > 0 && (
+        <>
+          <p>{t('werkbank.region.pakete.fremd')}</p>
+          {liste(pakete.fremd)}
+          <p className="leise klein">{t('werkbank.region.pakete.fremd.hinweis')}</p>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -138,6 +200,7 @@ export function RegionBereich({ z, klappe }: { z: RegionZustand; klappe: Klappe 
         <RegionFormate f={e.formate} setze={(formate) => setE({ ...e, formate })} />
         <Speicherleiste ent={ent} gegenstand={t('werkbank.region.titel')} sendet={sendet} />
       </form>
+      <PaketeZumLand land={s.region.land} />
       <section className="stapel" aria-labelledby="region-feiertage">
         <h3 className="h4" id="region-feiertage">
           {jahr ? t('werkbank.region.feiertage.jahr', { jahr }) : t('werkbank.region.feiertage')}

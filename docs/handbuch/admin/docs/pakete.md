@@ -573,6 +573,8 @@ Manche Pakete sind für ein bestimmtes Land gemacht, weil ihre Fristen, Ämter o
 
 Ablago vergleicht das mit dem Land unter [Sprache und Region](region.md): Pakete für andere Länder stehen am Ende der Liste, tragen ein Etikett wie „Für: Österreich“ und werden nicht empfohlen. Installieren kannst du sie trotzdem; die Vorschau weist vorher darauf hin.
 
+**Länderteile:** Manche Pakete, etwa „Ämter & Papiere“, enthalten nur, was überall gilt. Was ein Land eigen hat, bringt ein Länderteil wie „Ämter & Papiere Österreich“ mit: Auswahlwerte, Suchwörter, Hilfetexte und verbreitete Briefe. Der Teil für dein Land kommt beim Installieren und Aktualisieren von selbst mit. Bekommst du auch Post aus einem anderen Land, wähle dessen Teil auf der Seite des Pakets unter **Dazu passend** dazu; beide arbeiten nebeneinander in denselben Mappentypen. Entfernst du einen Länderteil, bleiben deine Mappen und alle Werte, die du dort benutzt.
+
 #### Dienste im Internet: Anbieter und Kosten { #dienste-im-internet }
 
 Nutzt ein Paket einen festen Dienst im Internet, zeigen die Vorschau und die Seite des Pakets, wer dahintersteht:

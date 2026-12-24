@@ -8,6 +8,7 @@ import { ok, b } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { DARF_VORGABE, istPaketeGrenze } from '../../../shared/src/darf';
+import { istLand } from '../../../shared/src/laender';
 
 /** Einrichtungsassistent (#119): Code, Sammeln (#804) und Konfigurationsdatei (#806). */
 export function einrichtungRouten(k: RoutenKontext): Route[] {
@@ -90,12 +91,12 @@ export function einrichtungPaketeRouten(k: RoutenKontext): Route[] {
       lesend: true,
       handler: async (a) => {
         await einrichtungZugang(a);
-        const { pakete: liste, darf } = b(a) as { pakete?: unknown; darf?: unknown };
-        // Frage 1 aus dem Assistenten (#1591): geplant wird mit der dort gewählten Antwort, gespeichert ist noch nichts.
+        const { pakete: liste, darf, land } = b(a) as { pakete?: unknown; darf?: unknown; land?: unknown };
+        // Frage 1 aus dem Assistenten (#1591): geplant wird mit der dort gewählten Antwort und dem dort gewählten Land (#2446), gespeichert ist noch nichts.
         return ok(
           await pakete.ablaufPlan(
             { pakete: Array.isArray(liste) ? liste.filter((p): p is string => typeof p === 'string').slice(0, 100) : [] },
-            istPaketeGrenze(darf) ? darf : undefined,
+            { ...(istPaketeGrenze(darf) ? { grenze: darf } : {}), ...(istLand(land) ? { land } : {}) },
           ),
         );
       },

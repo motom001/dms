@@ -4,7 +4,7 @@
  * sammelt seine Fehler im Lauf, in der Reihenfolge wie vorher.
  */
 import { liesWortgruppe } from '../../../../shared/src/suche';
-import { WORTLISTEN_MAX } from '../../../../shared/src/pakete';
+import { type Ergaenzung, pruefeTypzusaetze, type TypZusatz, WORTLISTEN_MAX } from '../../../../shared/src/pakete';
 import { undEingabeFehler } from '../../../../shared/src/automatisierung';
 import {
   bereinigeVorlage,
@@ -412,9 +412,22 @@ const felderJeTyp = (typen: PaketTyp[]) =>
   );
 
 /** Steckbriefe (#2331, `inhalt.steckbriefe`): Kennzeichen verbreiteter Standardbriefe, streng geprüft gegen die eigenen Mappentypen. */
-export function liesSteckbriefe(l: LeseLauf, typen: PaketTyp[]): { steckbriefe?: Steckbrief[] } {
+export function liesSteckbriefe(l: LeseLauf, typen: PaketTyp[], ergaenzt: Ergaenzung | null): { steckbriefe?: Steckbrief[] } {
   if (!l.inhalt.steckbriefe) return {};
-  const { steckbriefe, fehler } = pruefeSteckbriefe(liste(l, 'steckbriefe'), felderJeTyp(typen));
+  const { steckbriefe, fehler } = pruefeSteckbriefe(liste(l, 'steckbriefe'), felderJeTyp(typen), ergaenzt?.paket);
   l.fehler.push(...fehler.map((f) => `${str(l.inhalt.steckbriefe)}: ${f}`));
   return steckbriefe.length ? { steckbriefe } : {};
+}
+
+/** Zusätze (#2441, `inhalt.typzusaetze`) an Mappentypen des Pakets, das dieses ergänzt – nur Angaben, die etwas hinzufügen. */
+export function liesTypzusaetze(l: LeseLauf, ergaenzt: Ergaenzung | null): { typzusaetze?: TypZusatz[] } {
+  if (!l.inhalt.typzusaetze) return {};
+  const roh = liste(l, 'typzusaetze');
+  if (!ergaenzt) {
+    l.fehler.push(t('meldungen.pakete.typzusaetze-ohne-ergaenzt'));
+    return {};
+  }
+  const { zusaetze, fehler } = pruefeTypzusaetze(roh, ergaenzt.paket);
+  l.fehler.push(...fehler.map((f) => `${str(l.inhalt.typzusaetze)}: ${f}`));
+  return zusaetze.length ? { typzusaetze: zusaetze } : {};
 }

@@ -13,8 +13,9 @@ import { mitkommtVon } from '../index';
 import { vorgabeVerweis } from '../../../../shared/src/vorgaben';
 import { log } from './optionen';
 import { type LegeAuftrag } from './plan';
-import { type AnlegeLauf, herausgeberAngaben, mitgeliefertAngaben, typStandNach, vorgabeId, ziel } from './anlegen-lauf';
+import { type AnlegeLauf, ergaenzungAngaben, herausgeberAngaben, mitgeliefertAngaben, typStandNach, vorgabeId, ziel } from './anlegen-lauf';
 import { PaketAnlegenSchritte } from './anlegen-schritte';
+import { gruendeAusPaket, paketMit } from './typ-zusatz';
 
 /** Alter Stand außerhalb der Typen: kommt bei einem Fehler zurück, wenn er geschrieben wurde. */
 interface Sicherung {
@@ -37,7 +38,7 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
     const l = await this.bereiteVor(a);
     const s = await this.sichere(l);
     const { ids, vorher, geaendert, typMap } = l;
-    const { paket } = a;
+    const { paket } = l.a;
     try {
       await this.legeNeueTypen(l);
       await this.ergaenzeTypen(l);
@@ -54,6 +55,8 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
         geaendert,
         typId: (vw) => ziel(l, vw, false)!,
       });
+      // 2d. Zusätze (#2441) an den Mappentypen des Pakets, das dieses ergänzt.
+      await this.wechsleTypzusaetze(paket.manifest.id, paket.typzusaetze ?? [], geaendert);
       await this.legeSichten(l);
       await this.legeVorgabenAn(l);
       await this.bauUm(l);
@@ -68,8 +71,15 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
     }
   }
 
+  private mitZusaetzen(auftrag: LegeAuftrag): Pick<AnlegeLauf, 'a' | 'typGrund'> {
+    const andere = this.zusatzPakete.get(auftrag.plan) ?? [];
+    return { a: { ...auftrag, paket: paketMit(auftrag.paket, andere) }, typGrund: gruendeAusPaket(auftrag.paket, andere) };
+  }
+
   /** Stand vor dem Anlegen: Typen, Übernahme, Umbau, Ids, Vorgaben; dazu, was beim Zurückrollen zählt. */
-  private async bereiteVor(a: LegeAuftrag): Promise<AnlegeLauf> {
+  private async bereiteVor(auftrag: LegeAuftrag): Promise<AnlegeLauf> {
+    // Mappentypen mit den Zusätzen anderer Pakete (#2441), wie die Vorschau sie geplant hat.
+    const { a, typGrund } = this.mitZusaetzen(auftrag);
     const { paket, plan, alt } = a;
     const m = paket.manifest;
     const installierte = await this.d.kern.repo.listePakete();
@@ -108,6 +118,7 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
     };
     return {
       a,
+      typGrund,
       m,
       installierte,
       vorher,
@@ -245,6 +256,8 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
       ...(paket.notfall ? { notfall: paket.notfall } : {}),
       // Steckbriefe (#2331): Angaben dieser Version; ein Update ohne die Datei nimmt sie weg.
       ...(paket.steckbriefe ? { steckbriefe: paket.steckbriefe } : {}),
+      // Ergänzung (#2442) und Zusätze an fremden Mappentypen (#2441); an eigenen, was ohne die Zusätze anderer gilt.
+      ...ergaenzungAngaben(l),
       typStand,
       // Angehalten (#1563) bleibt angehalten, auch nach einem Update.
       ...(alt?.angehalten ? { angehalten: alt.angehalten } : {}),

@@ -10,7 +10,8 @@ Nach der Region richten sich:
 
 ## Einstellungen
 
-- **Land** – jedes Land ist wählbar, Vorgabe ist Deutschland. Danach richten sich Regionen und Feiertage und welche [Pakete](pakete.md#pakete-fuer-andere-laender) Ablago empfiehlt. Wechselst du das Land, wählst du die Region neu. Sprache, Zeitzone und Formate bleiben, wie sie sind.
+- **Land** – jedes Land ist wählbar, Vorgabe ist Deutschland. Danach richten sich Regionen und Feiertage und welche [Pakete](pakete.md#pakete-fuer-andere-laender) Ablago empfiehlt. Wechselst du das Land, wählst du die Region neu. Die Standard-Ländervorwahl wechselt mit, wenn du keine eigene eingetragen hast. Sprache, Zeitzone und die übrigen Formate bleiben, wie sie sind.
+- **Pakete für dein Land** – darunter steht nach dem Speichern, was für das Land noch fehlt, etwa „Region Österreich“, und welche Teile für ein anderes Land gemacht sind. Ein Klick führt zum Paket. In Deutschland steht dort meist nichts.
 - **Bundesland**, in anderen Ländern **Region** – für die gesetzlichen Feiertage. Die deutschen berechnet Ablago selbst: die bundesweiten und die landesweiten des gewählten Landes, Ostern und die davon abhängigen Tage nach der Gaußschen Osterformel. Feiertage, die nur in einzelnen Gemeinden gelten – etwa Mariä Himmelfahrt in Teilen Bayerns oder das Augsburger Friedensfest –, und einmalige Feiertage fehlen. *Keins – ohne Feiertage* schaltet sie ab.
 - **Zeitzone** – Vorgabe *Europe/Berlin*. Zur Auswahl stehen die gängigen Zeitzonen Europas und einige weitere.
 

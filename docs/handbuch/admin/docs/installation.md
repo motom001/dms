@@ -107,6 +107,8 @@ Gespeichert wird mit **Jetzt einrichten**, vor den Paketen. Hat dein Anbieter in
 
 Installiert wird erst mit **Jetzt einrichten**; hier siehst du nur, was kommt. Erst in diesem Schritt fragt Ablago den [offiziellen Paketkatalog](pakete.md) ab – vorher baut es keine Verbindung dafür auf. Die Anfrage geht an catalog.ablago.app (ausgeliefert von GitHub Pages); dabei geht nur die Anfrage selbst hinaus, keine Daten aus deiner Ablage.
 
+**Land:** Ganz oben steht das Land, in dem du lebst; Deutschland ist vorgewählt. Danach richten sich Ämter, Vorlagen und Feiertage. Wechselst du es, wählt Ablago die Pakete neu: In Österreich kommt etwa „Region Österreich“ statt „Region Deutschland“, und zu „Ämter & Papiere“ der österreichische Teil. Später änderst du es unter [Sprache und Region](region.md).
+
 **Diese Pakete richtet Ablago für euch ein:** Ablago wählt die Pakete selbst – passend zu [Was darf Ablago?](#was-darf-ablago), zu deiner Antwort im Schritt [Nutzung](#nutzung) und zu dem, was der Katalog empfiehlt (darunter Texterkennung und Benachrichtigungen). Die Liste zeigt je Paket einen Satz, ohne Haken. Nutzt ein Paket Dienste im Netz, steht das Ziel dabei („Nutzt Dienste im Netz: …“). Was die Antwort auf die erste Frage nicht erlaubt, steht darunter unter **Nicht dabei**, mit einem Satz Grund – etwa „„Sicherung WebDAV“ nutzt Dienste im Netz – das habt ihr nicht erlaubt.“ Dabei gilt:
 
 - Ablago wählt **nur bei der Einrichtung** und **nur aus dem offiziellen, gültig signierten Katalog**. Ist der Katalog nicht gültig signiert, wählt es nichts von selbst.
@@ -135,7 +137,7 @@ Ist der Katalog nicht erreichbar (kein Internet), sagt der Schritt das deutlich:
 Fünf gleich aufgebaute Abschnitte, ohne eigene Speichern-Knöpfe:
 
 - **Adresse von Ablago**, vorgeschlagen mit der Adresse im Browser. Feld leeren, wenn Ablago keine feste Adresse haben soll.
-- **Region:** das Bundesland für die Feiertage, anfangs *keins*. Land und Zeitzone stellst du unter [Werkbank → Einstellungen → Sprache und Region](region.md) ein.
+- **Region:** das Bundesland für die Feiertage, anfangs *keins*. Das Land wählst du beim Schritt [Pakete dazuholen](#pakete-dazuholen); in anderen Ländern stehen hier dessen Regionen, wenn du sein Regionspaket mitnimmst. Die Zeitzone stellst du unter [Werkbank → Einstellungen → Sprache und Region](region.md) ein.
 - **E-Mail-Versand:** erst nach dem Häkchen „E-Mail-Versand jetzt einrichten“. Für den [E-Mail-Versand](e-mail-versand.md) genügen meist deine Adresse und dein Passwort; Server, Benutzer und Absender schlägt der Assistent vor und kennzeichnet sie, **Weiter** übernimmt sie in die Zusammenfassung. Eingerichtet wird der Versand erst mit **Jetzt einrichten**. Testen kannst du ihn nach der Einrichtung unter **Werkbank → E-Mail und Adresse**.
 - **Notfallkontakte:** Vertrauenspersonen für den Ernstfall, mit Name, E-Mail und wahlweise Telefon und Notiz. Sie bekommen keinen Zugang, nur eine kurze Info-Mail ohne Link, sobald der Versand eingerichtet ist, und stehen auf dem Notfallblatt unter „Wen fragen?“. Eingetragen werden sie mit **Jetzt einrichten**, später pflegst du sie unter [Werkbank → Verschlüsselung](verschluesselung.md#notfallkontakte). In der Konfigurationsdatei stehen sie bewusst nicht – es sind Daten Dritter.
 

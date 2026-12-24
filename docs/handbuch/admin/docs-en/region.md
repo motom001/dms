@@ -10,7 +10,8 @@ The following depend on the region:
 
 ## Settings {#einstellungen}
 
-- **Country** – you can choose any country; the default is Germany. Regions and public holidays follow from it, and which [packages](pakete.md#pakete-fuer-andere-laender) Ablago recommends. If you change the country, choose the region again. Language, time zone and formats stay as they are.
+- **Country** – you can choose any country; the default is Germany. Regions and public holidays follow from it, and which [packages](pakete.md#pakete-fuer-andere-laender) Ablago recommends. If you change the country, choose the region again. The default country code changes with it unless you entered your own. Language, time zone and the other formats stay as they are.
+- **Packages for your country** – after saving, it says below what is still missing for the country, such as "Region Österreich", and which parts are made for another country. A click takes you to the package. In Germany there is usually nothing here.
 - **Federal state**, in other countries **Region** – for the statutory public holidays. Ablago calculates the German ones itself: the nationwide ones and those of the chosen state, Easter and the days depending on it using Gauss's Easter formula. Public holidays that only apply in individual municipalities – such as the Assumption in parts of Bavaria or the Augsburg Peace Festival – and one-off public holidays are missing. *None – without public holidays* switches them off.
 - **Time zone** – default *Europe/Berlin*. The usual time zones of Europe and a few more are available.
 

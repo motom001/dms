@@ -23,6 +23,7 @@ Whoever administers Ablago sets up which folder types exist and which details th
 | want to create or change a folder | [Folders](mappen.md) |
 | want to file or view files | [Documents](dokumente.md) |
 | want to file a letter or an email and assign it later | [Post](post.md) |
+| don't live in Germany or get post from two countries | [Post from another country](anderes-land.md) |
 | want to know what is under "To do" | [To do](eingang.md) |
 | want to enter someone as responsible | [Users and roles](benutzer-und-rollen.md) |
 | want to change your password, design or font size | [My account and settings](profil.md) |
