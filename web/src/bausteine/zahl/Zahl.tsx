@@ -1,6 +1,6 @@
+import { Count, CountPending, PendingDots, type CountKind } from '@basis-app/ui';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { t } from '../../sprache';
-import s from './Zahl.module.css';
 
 /**
  * Baustein Zahl (#1287, Leitsatz 9 „Zahlen in der Navigation“): die Zahl hinter einem Eintrag der Navigation – in der
@@ -14,6 +14,9 @@ import s from './Zahl.module.css';
  *
  * Die 0 steht immer da (leise grau); nur während des Ladens oder Neuzählens steht der Platzhalter `ZahlWarte`. `beschriftung` ersetzt den
  * Text für Screenreader (z. B. „1 – Hinweis in Automatisierungen“), `title` den Tooltip.
+ *
+ * Kein eigener Code (#2448): Verhalten und Aussehen kommen aus `@basis-app/ui` (`Count`) mit Ablagos Texten; die Farben
+ * folgen Ablagos Tokens (stile/basis-app.css). `data-zahl` bleibt der Griff für die Rauchtests.
  */
 export type ZahlArt = 'menge' | 'wartet' | 'warnung';
 
@@ -24,25 +27,14 @@ export interface ZahlProps {
   title?: string;
 }
 
-const anzeige = (wert: number | string) => (typeof wert === 'number' ? wert.toLocaleString(gebietsschema()) : wert);
+const KINDS: Record<ZahlArt, CountKind> = { menge: 'amount', wartet: 'waiting', warnung: 'warning' };
 
 export function Zahl({ wert, art = 'menge', beschriftung, title }: ZahlProps) {
   // Nichts wartet: dann ist es nur eine Menge.
   const wirklich: ZahlArt = art === 'wartet' && wert === 0 ? 'menge' : art;
   const text =
     beschriftung ?? (wirklich === 'wartet' && typeof wert === 'number' ? t('oberflaeche.zahl.wartet', { anzahl: wert }) : undefined);
-  return (
-    <span className={`${s.zahl} ${s[wirklich]}`} data-zahl={wirklich} title={title}>
-      {text ? (
-        <>
-          <span aria-hidden="true">{anzeige(wert)}</span>
-          <span className={s.sr}>{text}</span>
-        </>
-      ) : (
-        anzeige(wert)
-      )}
-    </span>
-  );
+  return <Count value={wert} kind={KINDS[wirklich]} label={text} locale={gebietsschema()} title={title} data-zahl={wirklich} />;
 }
 
 /**
@@ -53,23 +45,10 @@ export function Zahl({ wert, art = 'menge', beschriftung, title }: ZahlProps) {
  * laufende Ansage; Screenreader lesen „wird gezählt“ mit dem Eintrag.
  */
 export function ZahlWarte() {
-  return (
-    <span className={`${s.zahl} ${s.menge} ${s.warte}`} data-zahl="warte" title={t('oberflaeche.zahl.wird-gezaehlt-titel')}>
-      <WartePunkte />
-    </span>
-  );
+  return <CountPending label={t('oberflaeche.zahl.wird-gezaehlt')} title={t('oberflaeche.zahl.wird-gezaehlt-titel')} data-zahl="warte" />;
 }
 
 /** Die Punkte samt Text für Screenreader – auch in der Kachel (#1878: gleiche Sache, gleicher Platzhalter). */
 export function WartePunkte() {
-  return (
-    <>
-      <span aria-hidden="true">
-        <span className={s.punkt}>.</span>
-        <span className={s.punkt}>.</span>
-        <span className={s.punkt}>.</span>
-      </span>
-      <span className={s.sr}>{t('oberflaeche.zahl.wird-gezaehlt')}</span>
-    </>
-  );
+  return <PendingDots label={t('oberflaeche.zahl.wird-gezaehlt')} />;
 }

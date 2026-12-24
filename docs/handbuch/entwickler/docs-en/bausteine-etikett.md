@@ -83,6 +83,6 @@ import { Etikett, etikettArt } from '../bausteine';
 
 ### Files and tests { #dateien }
 
-- Component: `web/src/bausteine/etikett/Etikett.tsx`, look: `Etikett.module.css`
+- Component: `web/src/bausteine/etikett/Etikett.tsx`, behaviour and look: `Tag` from `@basis-app/ui` (#2448)
 - Pattern page: `web/src/bausteine/etikett/muster.tsx`
 - Test: `web/test/baustein-etikett.test.ts`

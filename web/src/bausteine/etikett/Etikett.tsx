@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { Symbol } from '../../Symbol';
-import { Knopf } from '../knopf/Knopf';
-import s from './Etikett.module.css';
+import { Tag, type Tone } from '@basis-app/ui';
 
 /**
  * Baustein Etikett (#1289, Leitsatz 8): ein reines Kennzeichen – Art, Verweisart, Zustand wie „Warnung“, „aus Paket“.
@@ -14,6 +12,9 @@ import s from './Etikett.module.css';
  * - `entfernen`: gewählter Eintrag mit ✕ (Musterkatalog A1) – ein Etikett mit einem Knopf ✕ darin; nur der ✕ ist
  *   klickbar, `entfernenText` ist sein Name für Screenreader.
  * - `className` nur für Abstände und Umbruch in der Umgebung (`.bereich .etikett-…`), nie für Farbe oder Rand.
+ *
+ * Kein eigener Code (#2448): Verhalten und Aussehen kommen aus `@basis-app/ui` (`Tag`); die Farben folgen Ablagos Tokens
+ * (stile/basis-app.css). `data-etikett` bleibt der Griff für die Umgebung und die Rauchtests.
  */
 export type EtikettArt = 'leise' | 'info' | 'gut' | 'warn' | 'schlecht';
 
@@ -30,22 +31,24 @@ export interface EtikettProps {
   entfernenText?: string;
 }
 
-const ARTEN: readonly string[] = ['leise', 'info', 'gut', 'warn', 'schlecht'];
+const TONES: Record<EtikettArt, Tone> = { leise: 'muted', info: 'info', gut: 'good', warn: 'warn', schlecht: 'bad' };
 /** Art aus einem Wert, der aus einer Tabelle kommt (`'gut'`, `'warn'` … oder leer): Unbekanntes und Leeres ist `leise`. */
 export function etikettArt(x: string | null | undefined): EtikettArt {
-  return x && ARTEN.includes(x) ? (x as EtikettArt) : 'leise';
+  return x && Object.hasOwn(TONES, x) ? (x as EtikettArt) : 'leise';
 }
 
 export function Etikett({ art = 'leise', punkt, klein, title, className, children, entfernen, entfernenText }: EtikettProps) {
-  const klassen = [s.etikett, s[art], punkt && s.punkt, klein && 'klein', className].filter(Boolean).join(' ');
   return (
-    <span className={klassen} title={title} data-etikett={art}>
-      {entfernen ? <span className={s.text}>{children}</span> : children}
-      {entfernen && (
-        <Knopf art="eigen" className={s.weg} nurSymbol={entfernenText ?? ''} onClick={entfernen}>
-          <Symbol name="schliessen" />
-        </Knopf>
-      )}
-    </span>
+    <Tag
+      tone={TONES[art]}
+      dot={punkt}
+      small={klein}
+      title={title}
+      className={className}
+      onRemove={entfernen}
+      removeLabel={entfernenText}
+      data-etikett={art}>
+      {children}
+    </Tag>
   );
 }

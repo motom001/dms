@@ -39,8 +39,8 @@ Neuer Baustein: Ordner anlegen, in `index.ts` ausgeben, in `BAUSTEINE` in `muste
 | `Auswahl` | Einen Eintrag aus einer langen Liste wählen (#2192, #2193, #2206), aus `@basis-app/ui` (`Picker`): Suche, Gruppen mit Überschrift, Einrückung und Symbole wie die Navigation, „Vorschläge“ oben, „+ … anlegen“; `inline` oder als Klappliste, Suche auf dem Server mit `filter={false}` |
 | `Speicherleiste`, `useEntwurf` | Leiste unten in Formularen (#370, #1210): „… löschen“ links (`loeschen`, Gefahr mit Rückfrage, auf Wunsch `mitGrund`), „Verwerfen“ mit Rand, Hauptknopf blau; `nurLesen` ohne Verwerfen und Speichern |
 | `Schalter` | Schiebeschalter für an/aus (#1188), `role="switch"`, Zustand auch als Wort, sofort wirksam mit Promise |
-| `Etikett`, `etikettArt` | Reines Kennzeichen ohne Rand (#1289): Arten leise, info, gut, warn, schlecht; Punkt, klein; gewählter Eintrag mit Knopf zum Entfernen |
-| `Zahl` | Zahl hinter einem Eintrag der Navigation (#1287, Leitsatz 9): Arten menge (leise), wartet (fett, mit Text für Screenreader), warnung (gelb); die 0 steht immer da |
+| `Etikett`, `etikettArt` | Reines Kennzeichen ohne Rand (#1289), aus `@basis-app/ui` (`Tag`): Arten leise, info, gut, warn, schlecht; Punkt, klein; gewählter Eintrag mit Knopf zum Entfernen |
+| `Zahl` | Zahl hinter einem Eintrag der Navigation (#1287, Leitsatz 9), aus `@basis-app/ui` (`Count`): Arten menge (leise), wartet (fett, mit Text für Screenreader), warnung (gelb); die 0 steht immer da |
 | `Kachel`, `Kacheln` | Ein Weg mit einer Zahl (#1271, #1284): Startseite der Ablage und Übersicht der Werkbank gleich; leer grün nur mit `leerGut`; Raster, schmal als Zeilen |
 | `PaketChip` | Herkunft aus einem Paket (#1192): Symbol und Name, Tooltip mit Version, Link zur Paketseite; sieht aus wie ein Etikett; „Ablago“ für Mitgeliefertes |
 | `Aufklapper` | Kopf eines Abschnitts oder Zeile einer Liste zum Auf- und Zuklappen (#1270): Pfeil, `aria-expanded`, `aria-controls` |

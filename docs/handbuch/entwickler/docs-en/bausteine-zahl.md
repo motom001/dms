@@ -71,6 +71,6 @@ import { Zahl, ZahlWarte } from '../bausteine';
 
 ### Files and tests { #dateien }
 
-- Component: `web/src/bausteine/zahl/Zahl.tsx`, appearance: `Zahl.module.css`
+- Component: `web/src/bausteine/zahl/Zahl.tsx`, behaviour and appearance: `Count`, `CountPending` and `PendingDots` from `@basis-app/ui` (#2448)
 - Pattern page: `web/src/bausteine/zahl/muster.tsx`
 - Test: `web/test/baustein-etikett.test.ts`

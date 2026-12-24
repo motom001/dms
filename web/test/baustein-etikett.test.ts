@@ -46,20 +46,23 @@ const nichts = () => {};
 
 describe('Baustein Etikett (#1289)', () => {
   it('Arten: Klasse der Art und data-etikett, Vorgabe leise, kein Knopf', () => {
+    const tones = { leise: 'muted', info: 'info', gut: 'good', warn: 'warn', schlecht: 'bad' };
     for (const art of ['leise', 'info', 'gut', 'warn', 'schlecht'] as const) {
       const html = zeichne(h(Etikett, { art }, 'Text'));
-      assert.equal(html, `<span class="etikett ${art}" data-etikett="${art}">Text</span>`);
+      assert.equal(html, `<span data-etikett="${art}" class="ba-tag ba-tag--${tones[art]}" data-tag="${tones[art]}">Text</span>`);
     }
-    assert.equal(zeichne(h(Etikett, null, 'Text')), '<span class="etikett leise" data-etikett="leise">Text</span>');
+    assert.match(zeichne(h(Etikett, null, 'Text')), /data-etikett="leise" class="ba-tag ba-tag--muted"/);
     assert.doesNotMatch(zeichne(h(Etikett, { art: 'warn', punkt: true, klein: true }, 'x')), /<button|chip/);
-    assert.match(zeichne(h(Etikett, { art: 'gut', punkt: true, klein: true }, 'x')), /class="etikett gut punkt klein"/);
+    assert.match(
+      zeichne(h(Etikett, { art: 'gut', punkt: true, klein: true }, 'x')),
+      /class="ba-tag ba-tag--good ba-tag--dot ba-tag--small"/,
+    );
   });
 
   it('gewählter Eintrag: nur der ✕ ist ein Knopf, mit Namen für Screenreader', () => {
     const html = zeichne(h(Etikett, { entfernen: nichts, entfernenText: 'Kfz entfernen' }, 'Kfz'));
-    assert.match(html, /^<span class="etikett leise" data-etikett="leise"><span class="text">Kfz<\/span><button/);
+    assert.match(html, /^<span data-etikett="leise" [^>]*><span class="ba-tag__text">Kfz<\/span><button type="button"/);
     assert.match(html, /aria-label="Kfz entfernen"/);
-    assert.match(html, /data-knopf="eigen"/);
   });
 
   it('etikettArt: Werte aus Tabellen, Unbekanntes und Leeres leise', () => {
@@ -98,30 +101,31 @@ describe('Baustein Aufklapper (#1270)', () => {
 
 describe('Baustein Zahl (#1287)', () => {
   it('Arten: Menge als Vorgabe, Warnung, wartet mit Text für Screenreader', () => {
-    assert.equal(zeichne(h(Zahl, { wert: 14 })), '<span class="zahl menge" data-zahl="menge">14</span>');
-    assert.match(zeichne(h(Zahl, { wert: '!', art: 'warnung' })), /class="zahl warnung" data-zahl="warnung">!</);
+    assert.equal(zeichne(h(Zahl, { wert: 14 })), '<span data-zahl="menge" class="ba-count ba-count--amount" data-count="amount">14</span>');
+    assert.match(zeichne(h(Zahl, { wert: '!', art: 'warnung' })), /data-zahl="warnung" class="ba-count ba-count--warning"[^>]*>!</);
     const wartet = zeichne(h(Zahl, { wert: 2, art: 'wartet' }));
-    assert.match(wartet, /data-zahl="wartet"><span aria-hidden="true">2<\/span><span class="sr">2 warten auf dich<\/span>/);
+    assert.match(wartet, /data-zahl="wartet"[^>]*><span aria-hidden="true">2<\/span><span class="ba-sr">2 warten auf dich<\/span>/);
   });
 
   it('0 wartet nicht: leise Menge, ohne Zusatztext', () => {
-    assert.equal(zeichne(h(Zahl, { wert: 0, art: 'wartet' })), '<span class="zahl menge" data-zahl="menge">0</span>');
+    assert.match(zeichne(h(Zahl, { wert: 0, art: 'wartet' })), /^<span data-zahl="menge" [^>]*>0<\/span>$/);
   });
 
   it('Platzhalter (#1878): „…“ leise wie eine Menge, Screenreader „wird gezählt“, ohne laufende Ansage', () => {
     const html = zeichne(h(ZahlWarte));
-    assert.match(html, /^<span class="zahl menge warte" data-zahl="warte" title="Wird gerade gezählt">/);
-    assert.match(html, /<span aria-hidden="true">(<span class="punkt">\.<\/span>){3}<\/span>/);
-    assert.match(html, /<span class="sr">wird gezählt<\/span>/);
+    assert.match(html, /^<span title="Wird gerade gezählt" data-zahl="warte" class="ba-count ba-count--amount ba-count--pending"/);
+    assert.match(html, /<span aria-hidden="true">(<span class="ba-pending-dot">\.<\/span>){3}<\/span>/);
+    assert.match(html, /<span class="ba-sr">wird gezählt<\/span>/);
     assert.doesNotMatch(html, /aria-live|role="status"/);
   });
 
   it('Platzhalter bewegt sich erst nach 1 s und nie bei „Bewegung reduzieren“ (#1878)', async () => {
     const { readFileSync } = await import('node:fs');
-    const css = readFileSync(new URL('../../web/src/bausteine/zahl/Zahl.module.css', import.meta.url), 'utf8');
-    const bewegt = css.match(/@media \(prefers-reduced-motion: no-preference\) \{([^@]*)\}/)?.[1] ?? '';
-    assert.match(bewegt, /animation: welle [\d.]+s ease-in-out 1s infinite/);
-    assert.doesNotMatch(css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[^@]*\}/, ''), /animation:/);
+    const css = readFileSync(new URL(import.meta.resolve('@basis-app/ui/parts.css')), 'utf8');
+    // Nur die Regeln der Punkte: parts.css bewegt auch anderes.
+    const ohneBewegung = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{(?:[^{}]*\{[^{}]*\})*\s*\}/g, '');
+    assert.match(css, /\.ba-pending-dot \{\s*animation: ba-pending [\d.]+s ease-in-out 1s infinite;/);
+    assert.doesNotMatch(ohneBewegung, /\.ba-pending-dot[^{}]*\{[^}]*animation/);
   });
 
   it('keine gelbe Klasse .zaehler mehr in der Gestaltung', async () => {
@@ -153,7 +157,7 @@ describe('Baustein Kachel (#1271)', () => {
     const laedt = k({ wert: null });
     assert.match(
       laedt,
-      /class="wert laedt" title="Wird gerade gezählt"><span aria-hidden="true">(<span class="punkt">\.<\/span>){3}<\/span><span class="sr">wird gezählt<\/span>/,
+      /class="wert laedt" title="Wird gerade gezählt"><span aria-hidden="true">(<span class="ba-pending-dot">\.<\/span>){3}<\/span><span class="ba-sr">wird gezählt<\/span>/,
     );
   });
 });
