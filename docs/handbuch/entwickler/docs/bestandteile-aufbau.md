@@ -11,6 +11,7 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 
 | Paket | Wozu | Lizenz | Bringt mit |
 | --- | --- | --- | ---: |
+| `@basis-app/packages` | Gemeinsame Adressprüfung der App-Familie aus basis-app: welche Netzadressen ein Aufruf erreichen darf, mit der Public Suffix List (#2444). | Apache-2.0 | 0 |
 | `@kenjiuno/msgreader` | Outlook-Nachrichten (.msg) in Text und Anhänge zerlegen, die man aus Outlook in „Neue Post“ zieht (#1884); nur im Arbeiter-Faden. | Apache-2.0 | 3 |
 | `@pdf-lib/fontkit` | Eigene Schriften (Noto Sans) als Teilmenge in PDFs einbetten. | MIT | 1 |
 | `@simplewebauthn/server` | Passkeys prüfen (WebAuthn: CBOR, COSE-Schlüssel, Signaturen, Zähler). | MIT | 23 |
