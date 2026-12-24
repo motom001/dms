@@ -204,6 +204,20 @@ describe('Konfigurationsdatei: Nutzung und eigene Organisation (#1045)', () => {
     );
   });
 
+  it('Land (#2446): nur ein anderes als Deutschland steht in der Datei', () => {
+    const plan: Einrichtungsplan = { ...BEISPIEL, optional: { ...BEISPIEL.optional, land: 'AT', bundesland: null } };
+    const text = schreibeEinrichtungsdatei(plan);
+    assert.match(text, /land: AT/);
+    assert.deepEqual(liesEinrichtungsdatei(text).plan!.optional.land, 'AT');
+    assert.equal(planAusEingabe(plan).optional.land, 'AT');
+    const kopf = 'ablago-einrichtung: 1\nablage: X\nkonto: { email: a@example.org }\n';
+    assert.equal(liesEinrichtungsdatei(`${kopf}optionales:\n  land: DE\n`).plan!.optional.land, undefined);
+    assert.deepEqual(
+      fehlerVon(`${kopf}optionales:\n  land: Wien\n`).map((x) => x.feld),
+      ['optionales.land'],
+    );
+  });
+
   it('Widersprüche und fehlende Angaben mit Zeile und Feld', () => {
     const kopf = 'ablago-einrichtung: 1\nablage: X\nkonto: { email: a@example.org }\n';
     const f1 = fehlerVon(`${kopf}nutzung: privat\noptionales:\n  beruflich: true\n`);

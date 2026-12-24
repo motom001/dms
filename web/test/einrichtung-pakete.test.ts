@@ -99,6 +99,19 @@ describe('Ablago wählt die Pakete (#1566)', () => {
     assert.ok(!vorschlag(mitRegion, st(false), { ...o, sprache: 'de' }).ids.includes('region_de'));
   });
 
+  it('Ein anderes Land bringt sein Regionspaket statt „Region Deutschland“, in jeder Sprache (#2446)', () => {
+    const k = { ...katalog, pakete: [...katalog.pakete, paket('region_de', false), paket('region_at', false)] } as Katalog;
+    const st = [
+      ...stufen('netz'),
+      ...['region_de', 'region_at'].map((id) => ({ id, stufe: 'vorlagen' as const, erlaubt: true, netz: [], adressen: [] })),
+    ];
+    for (const sprache of ['de', 'en']) {
+      const { ids } = vorschlag(k, st, { ...o, sprache, land: 'AT' });
+      assert.ok(ids.includes('region_at') && !ids.includes('region_de'), sprache);
+    }
+    assert.ok(!vorschlag(k, st, { ...o, sprache: 'de', land: 'CH' }).ids.some((id) => id.startsWith('region_')), 'gibt es noch nicht');
+  });
+
   it('ohne Einordnung schlägt Ablago nichts vor – lieber zu wenig als zu viel', () => {
     assert.deepEqual(vorschlag(katalog, [], o), { ids: [], nicht: [] });
   });

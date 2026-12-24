@@ -172,9 +172,16 @@ export const einrichtungApi = {
       '/api/einrichtung/pakete/katalog',
       {},
     ),
-  /** `darf`: Antwort auf „Welche Pakete darf Ablago nutzen?“ aus dem Assistenten (#1591) – der Server plant damit. */
-  einrichtungPaketPlan: (e: AblaufEingabe, darf?: PaketeGrenze) =>
-    anfrage<AblaufPlan<PaketVorschau>>('POST', '/api/einrichtung/pakete/plan', { pakete: e.pakete ?? [], ...(darf ? { darf } : {}) }),
+  /**
+   * `darf`: Antwort auf „Welche Pakete darf Ablago nutzen?“ aus dem Assistenten (#1591), `land`: das dort gewählte Land
+   * (#2446) – der Server plant damit.
+   */
+  einrichtungPaketPlan: (e: AblaufEingabe, darf?: PaketeGrenze, land?: string) =>
+    anfrage<AblaufPlan<PaketVorschau>>('POST', '/api/einrichtung/pakete/plan', {
+      pakete: e.pakete ?? [],
+      ...(darf ? { darf } : {}),
+      ...(land ? { land } : {}),
+    }),
   /** Pakete des offiziellen Katalogs nach „Was Ablago darf“ eingeordnet (#1566). */
   einrichtungPaketStufen: (darf: PaketeGrenze) => anfrage<KatalogStufen>('POST', '/api/einrichtung/pakete/stufen', { darf }),
   /** Server zur Adresse finden (#813) im Assistenten, bevor es einen Administrator gibt. */

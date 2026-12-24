@@ -162,7 +162,7 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
   /** Für ein anderes Land gemacht (#2435): beim ersten Installieren ein Hinweis, nie eine Sperre. */
   protected async pruefeLand(l: PlanLauf) {
     if (l.ich || !l.m.laender) return;
-    const land = await this.land();
+    const land = l.land ?? (await this.land());
     if (passtZumLand(l.m.laender, land)) return;
     const fuer = l.m.laender.map((x) => landname(x)).join(', ');
     l.hinweise.push(t('meldungen.pakete.anderes-land', { fuer, land: landname(land) }));

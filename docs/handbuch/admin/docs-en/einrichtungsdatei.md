@@ -88,6 +88,7 @@ optionales:
 - `werkbank` is the [workbench level](uebersicht.md#werkbank-anpassen) for the whole installation: `einsteiger`, `haushalt`, `selbstaendig`, `organisation` (Business) or `alles`. If missing, the default for the use applies (Business for `beruflich`, Self-employed for `beides`, otherwise Beginner).
 - `darf` sets [what Ablago may do](was-ablago-darf.md): `pakete` (`keine`, `vorlagen`, `lokal`, `netz`) and `selbst` (`nichts`, `vorschlag`, `alles`). Anything missing takes the default `lokal` and `vorschlag`. With `hoechstens`, a provider sets maximum values: higher answers can then not be chosen in Ablago, and the server rejects them. Maximum values only come from the file, not from the workbench.
 - **Older files** don't know `nutzung` yet and set the attribute with `optionales: beruflich: true`. Ablago still reads this; the wizard then suggests "Both" in the "Use" step. If both are in the file, they must match.
+- `land` under `optionales` is the country with two letters, e.g. `AT`. If it is missing, Germany applies. `bundesland` only exists there.
 - A package's automations are keys with `true` (switched on) or `false` (off); if one is missing, it is switched on as in the wizard.
 
 ## Sign-in with a password only { #schutzart }

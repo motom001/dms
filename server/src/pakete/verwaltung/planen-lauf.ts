@@ -30,6 +30,8 @@ export interface PlanMehr {
    * mit der dort gewählten Antwort plant – gespeichert ist dann noch nichts.
    */
   grenze?: PaketeGrenze;
+  /** Land aus dem Einrichtungsassistenten statt des gespeicherten (#2446) – wie `grenze`. */
+  land?: string;
 }
 
 /** Stand einer Planung. */

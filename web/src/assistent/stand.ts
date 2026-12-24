@@ -100,6 +100,8 @@ export interface Sammlung {
    */
   optional: {
     adresse: string;
+    /** Land (#2446) aus dem Schritt „Pakete“; fehlt = Deutschland. */
+    land?: string;
     bundesland: string;
     beispiele: boolean;
     mail: MailSammlung | null;
@@ -305,6 +307,7 @@ export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Ei
       : (s.paketeVorgabe ?? (s.besucht.includes('pakete') ? [] : null)),
     optional: {
       adresse: s.optional.adresse.trim() || null,
+      ...(s.optional.land ? { land: s.optional.land } : {}),
       bundesland: s.optional.bundesland || null,
       // Eine Frage nach Beispielen (#1592): „Mit einer Beispiel-Ablage starten?“.
       beispiele: !!s.optional.beispielablage,
@@ -360,6 +363,7 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
     ...(p.darf ? { darf: p.darf } : {}),
     optional: {
       adresse: p.optional.adresse ?? '',
+      ...(p.optional.land ? { land: p.optional.land } : {}),
       bundesland: p.optional.bundesland ?? '',
       beispiele: false,
       // Die Datei beantwortet die Frage (#2000) – auch mit Nein, sonst gälte im Schritt „Nutzung“ die Vorgabe.

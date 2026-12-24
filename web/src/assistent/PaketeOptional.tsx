@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
+import { laenderNamen, landname } from '../../../shared/src/laender';
 import { REGION_STANDARD } from '../../../shared/src/region';
 import { sprache } from '../../../shared/src/sprache';
 import { regionenAusRegeln, regionspaketFuer } from '../../../shared/src/regionspaket';
@@ -14,7 +15,7 @@ import { PaketeDazuholen, VORAUSWAHL } from '../werkbank/PaketeDazuholen';
 import { MailSammeln, type MailGriff } from '../werkbank/MailVersand';
 import { eingabeFehler, KontaktFormular, leererKontakt } from '../werkbank/NotfallkontaktFormular';
 import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
-import { gesperrteAus, paketeJeSprache } from './paketwahl';
+import { gesperrteAus, regionspakete } from './paketwahl';
 import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
 import { NR, Rahmen, type Leiste } from './rahmen';
 import { ausfuehrlich, geheim, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
@@ -22,11 +23,12 @@ import { ausfuehrlich, geheim, setzeSammlung, type MailSammlung, type Sammlung }
 /** Schritte „Pakete dazuholen“ und „Optionales“ mit Notfallkontakten (#1279 aus Schritte.tsx gezogen). */
 
 /** Im Assistenten wählt man Pakete über die Schnittstellen mit Einrichtungscode – installiert wird noch nichts. */
-const einrichtungPakete = (darf: PaketeGrenze): PaketApi => ({
-  stand: () => einrichtungApi.einrichtungPakete(),
+const einrichtungPakete = (darf: PaketeGrenze, land: string): PaketApi => ({
+  stand: async () => ({ ...(await einrichtungApi.einrichtungPakete()), land }),
   katalog: () => einrichtungApi.einrichtungPaketKatalog(),
-  // Geplant wird mit der Antwort auf „Welche Pakete darf Ablago nutzen?“ (#1591) – gespeichert ist sie noch nicht.
-  plan: (e) => einrichtungApi.einrichtungPaketPlan(e, darf),
+  // Geplant wird mit der Antwort auf „Welche Pakete darf Ablago nutzen?“ (#1591) und dem Land (#2446) – beides ist noch
+  // nicht gespeichert.
+  plan: (e) => einrichtungApi.einrichtungPaketPlan(e, darf, land),
 });
 
 /**
@@ -37,7 +39,8 @@ const einrichtungPakete = (darf: PaketeGrenze): PaketApi => ({
 export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
   const darf = s.darf?.pakete ?? DARF_VORGABE.pakete;
   const [selbst, setSelbst] = useState(s.paketeAuswahl === 'selbst' || !!s.paketeVorgabe);
-  const api = useMemo(() => einrichtungPakete(darf), [darf]);
+  const land = s.optional.land ?? REGION_STANDARD.land;
+  const api = useMemo(() => einrichtungPakete(darf, land), [darf, land]);
   const gesammelt = (w: PaketWahl | null, auswahl?: Sammlung['paketeAuswahl']) => {
     geheim.paketEinstellungen = w?.eingabe.einstellungen;
     setzeSammlung((x) => ({ ...x, pakete: w, paketeVorgabe: null, paketeAuswahl: w ? auswahl : undefined }));
@@ -51,6 +54,7 @@ export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: ()
       leiste={leiste}
       unter={selbst ? t('einrichtung.pakete.unter') : t('einrichtung.pakete.vorschlag.unter')}>
       <Probleme liste={s.probleme.pakete} />
+      <Landwahl land={land} />
       {selbst && <p className="leise klein">{t('einrichtung.pakete.erst')}</p>}
       {s.organisation && (
         <div className="hinweis info">
@@ -60,6 +64,7 @@ export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: ()
       <PaketApiKontext.Provider value={api}>
         {selbst ? (
           <PaketeSelbst
+            key={land}
             s={s}
             darf={darf}
             sammeln={(w) => gesammelt(w, 'selbst')}
@@ -69,6 +74,7 @@ export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: ()
           />
         ) : (
           <PaketeVorschlag
+            key={land}
             s={s}
             darf={darf}
             selbst={() => setSelbst(true)}
@@ -80,6 +86,35 @@ export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: ()
         )}
       </PaketApiKontext.Provider>
     </Rahmen>
+  );
+}
+
+/**
+ * Land (#2446) vor der Auswahl, weil Ämter, Vorlagen und Feiertage davon abhängen; Deutschland ist vorgewählt. Ein Wechsel
+ * wählt die Pakete neu – gesammelte Antworten gehörten zum alten Land, ebenso das Bundesland.
+ */
+function Landwahl({ land }: { land: string }) {
+  const setze = (neu: string) => {
+    geheim.paketEinstellungen = undefined;
+    setzeSammlung((x) => {
+      const { land: _alt, ...optional } = x.optional;
+      return {
+        ...x,
+        pakete: null,
+        optional: { ...optional, ...(neu === REGION_STANDARD.land ? {} : { land: neu }), bundesland: '' },
+      };
+    });
+  };
+  return (
+    <Feld beschriftung={t('werkbank.region.land')} hinweis={t('einrichtung.pakete.land.hinweis')}>
+      <select id="einrichtung-land" value={land} onChange={(e) => setze(e.target.value)}>
+        {Object.entries(laenderNamen()).map(([k, v]) => (
+          <option key={k} value={k}>
+            {v}
+          </option>
+        ))}
+      </select>
+    </Feld>
   );
 }
 
@@ -131,8 +166,10 @@ function PaketeSelbst({
     ),
   };
   // Vorschlag nach der Antwort auf „Wofür nutzt du Ablago?“ (#1045), dazu die bisherige Empfehlung; nur was es im Katalog gibt.
-  // Region Deutschland bei deutscher Sprache (#2333).
-  const empfohlen = [...new Set([...(s.nutzung ? PAKETE_JE_NUTZUNG[s.nutzung] : []), ...VORAUSWAHL, ...paketeJeSprache(sprache())])];
+  // Regionspaket des Landes (#2333, #2446).
+  const empfohlen = [
+    ...new Set([...(s.nutzung ? PAKETE_JE_NUTZUNG[s.nutzung] : []), ...VORAUSWAHL, ...regionspakete(sprache(), s.optional.land)]),
+  ];
   if (!sperren) return <Laedt />;
   return (
     <>
@@ -309,16 +346,20 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
         <section className="blatt">
           <h2 className="h3">{t('einrichtung.optional.region')}</h2>
           <p className="leise klein">{t('einrichtung.optional.region.text')}</p>
-          <Feld beschriftung={t('einrichtung.optional.bundesland')}>
-            <select value={o.bundesland} onChange={(e) => setO({ ...o, bundesland: e.target.value })}>
-              <option value="">{t('einrichtung.optional.bundesland.keins')}</option>
-              {Object.entries(regionen).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </Feld>
+          {o.land ? (
+            <p>{t('einrichtung.optional.region.spaeter', { land: landname(o.land) })}</p>
+          ) : (
+            <Feld beschriftung={t('einrichtung.optional.bundesland')}>
+              <select value={o.bundesland} onChange={(e) => setO({ ...o, bundesland: e.target.value })}>
+                <option value="">{t('einrichtung.optional.bundesland.keins')}</option>
+                {Object.entries(regionen).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </Feld>
+          )}
         </section>
         <section className="blatt" id="mail">
           <h2 className="h3">{t('einrichtung.optional.mail')}</h2>

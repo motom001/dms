@@ -36,8 +36,8 @@ export abstract class PaketPlanung extends PaketPlanSchritte {
     sichtNamen: Record<string, string> = {},
     mehr: PlanMehr = {},
   ): Promise<Vorschau> {
-    const { geplant, quelle, sammel, mit, ablauf, grenze } = mehr;
-    const l = await this.neuerPlanLauf(roh, { v, katalog, namen, sichtNamen, geplant, quelle, sammel, mit, ablauf, grenze });
+    const { geplant, quelle, sammel, mit, ablauf, grenze, land } = mehr;
+    const l = await this.neuerPlanLauf(roh, { v, katalog, namen, sichtNamen, geplant, quelle, sammel, mit, ablauf, grenze, land });
     // Mit den Zusätzen anderer Pakete an den Mappentypen (#2441).
     const { paket } = l;
     const herkunft = this.pruefeHerkunft(l);

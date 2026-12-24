@@ -1,4 +1,5 @@
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
+import { istLand } from '../../../shared/src/laender';
 import {
   beruflichBei,
   istNutzung,
@@ -128,6 +129,7 @@ export function planAusEingabe(x: unknown): Einrichtungsplan {
     pakete: paketeAus(o.pakete),
     optional: {
       adresse: text(op.adresse) || null,
+      ...(istLand(op.land) && op.land !== 'DE' ? { land: op.land } : {}),
       bundesland: typeof op.bundesland === 'string' && op.bundesland in BUNDESLAENDER ? op.bundesland : null,
       beispiele: ja(op.beispiele),
       ...(beruflich ? { beruflich: true } : {}),

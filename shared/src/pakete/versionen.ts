@@ -64,6 +64,31 @@ export const laenderteileFuer = (
 ): ErgaenzungAngebot[] =>
   ergaenzungenVon(k, basis, dms, installiert).filter((e) => istLaenderteil({ ...e, ergaenzt: basis }) && passtZumLand(e.laender, land));
 
+/** Regionspaket eines Landes (#2446) nach der Regel der Registry: `region_at` für Österreich. */
+export const regionspaketId = (land: string): string => `region_${land.toLowerCase()}`;
+
+/**
+ * Pakete nach einem Wechsel des Landes (#2446): `dazu` fehlt noch (Regionspaket und Länderteile zu installierten Paketen),
+ * `fremd` sind installierte Länderteile für andere Länder. Beides nur zum Zeigen; wer Post aus zwei Ländern bekommt,
+ * behält beide.
+ */
+export function paketeZumLand(
+  k: Katalog | null,
+  land: string,
+  dms: string,
+  installiert: ReadonlyArray<{ id: string; name: string; laender?: string[]; ergaenzt?: unknown; code?: boolean }>,
+): { dazu: Array<{ id: string; name: string }>; fremd: Array<{ id: string; name: string }> } {
+  const da = [...installiert];
+  const region = k?.pakete.filter(
+    (p) => p.id === regionspaketId(land) && !da.some((x) => x.id === p.id) && p.versionen.some((v) => dmsPasst(dms, v.dms)),
+  );
+  const teile = k ? da.flatMap((p) => laenderteileFuer(k, p.id, dms, land, da)) : [];
+  return {
+    dazu: [...(region ?? []), ...teile].map(({ id, name }) => ({ id, name })),
+    fremd: da.filter((p) => istLaenderteil(p) && !passtZumLand(p.laender, land)).map(({ id, name }) => ({ id, name })),
+  };
+}
+
 /**
  * Neuere Versionen der installierten Pakete (#1167, #1168): je Paket aus dem Katalog, aus dem es stammt, die aktuelle
  * Version – nur, wenn sie neuer ist. Abgeleitet aus den abgerufenen Katalogen und dem Stand der Installation, nicht

@@ -64,6 +64,14 @@ interface AblaufTeile {
   herkunft: HerkunftPruefung | null;
 }
 type Installierte = InstalliertesPaket[];
+/**
+ * Antworten aus dem Einrichtungsassistenten statt der gespeicherten, nur zum Planen: was Pakete dürfen (#1591) und das
+ * Land (#2446).
+ */
+export interface AusEinrichtung {
+  grenze?: PaketeGrenze;
+  land?: string;
+}
 
 /** Ablauf über mehrere Pakete. */
 export abstract class PaketAblauf extends PaketInstallieren {
@@ -72,16 +80,15 @@ export abstract class PaketAblauf extends PaketInstallieren {
    * eine Vorschau (Namenskonflikte auch zwischen den Paketen), die Pflicht-Einstellungen, eine Herkunft und ein Prüfwert
    * aller zu bestätigenden Rechte. Es wird nichts gespeichert – die Installation rechnet den Plan neu.
    */
-  async ablaufPlan(e: AblaufEingabe, grenze?: PaketeGrenze): Promise<AblaufPlan<Vorschau>> {
-    return (await this.ablaufIntern(e, {}, {}, grenze)).plan;
+  async ablaufPlan(e: AblaufEingabe, einrichtung?: AusEinrichtung): Promise<AblaufPlan<Vorschau>> {
+    return (await this.ablaufIntern(e, {}, {}, einrichtung)).plan;
   }
 
-  /** `grenze`: Antwort auf Frage 1 aus dem Einrichtungsassistenten statt der gespeicherten (#1591, nur zum Planen). */
   protected async ablaufIntern(
     e: AblaufEingabe,
     namen: Record<string, Record<string, string>> = {},
     sichtNamen: Record<string, Record<string, string>> = {},
-    grenze?: PaketeGrenze,
+    einrichtung: AusEinrichtung = {},
   ) {
     const installierte = await this.d.kern.repo.listePakete();
     const dms = this.o.version();
@@ -90,8 +97,8 @@ export abstract class PaketAblauf extends PaketInstallieren {
     const uploads = Array.isArray(e.uploads) ? [...new Set(e.uploads.map(String))] : [];
     const { teile, herkunft } = uploads.length
       ? await this.teileAusUploads(uploads, installierte, probleme)
-      : await this.teileAusKatalog(e, installierte, dms, probleme, ausgelassen);
-    const pakete = await this.planeTeile(teile, namen, sichtNamen, grenze);
+      : await this.teileAusKatalog(e, installierte, dms, probleme, ausgelassen, einrichtung.land);
+    const pakete = await this.planeTeile(teile, namen, sichtNamen, einrichtung);
     // Ein Haken für alle Rechte: gilt nur für genau die Rechte, die der Administrator gesehen hat.
     const zuBestaetigen = pakete
       .filter((p) => p.vorschau.laeufer?.bestaetigen)
@@ -171,6 +178,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     dms: string,
     probleme: string[],
     ausgelassen: AblaufAusgelassen[],
+    land?: string,
   ): Promise<AblaufTeile> {
     const { ids, versionen } = idsAusEingabe(e);
     const { katalog, url, pruefung } = await this.aktuellerKatalog(e.quelle ? String(e.quelle) : undefined);
@@ -199,7 +207,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
       installierte,
       versionen,
     );
-    const mit = mitLaenderteilen(katalog, aus, { dms, installiert: installierte, land: await this.land() });
+    const mit = mitLaenderteilen(katalog, aus, { dms, installiert: installierte, land: land ?? (await this.land()) });
     probleme.push(...mit.probleme);
     const teile = await this.ladeKatalogTeile(mit.pakete, katalog, url, pruefung, ausgelassen);
     return { teile, herkunft: pruefung };
@@ -259,7 +267,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     teile: AblaufTeil[],
     namen: Record<string, Record<string, string>>,
     sichtNamen: Record<string, Record<string, string>>,
-    grenze?: PaketeGrenze,
+    einrichtung: AusEinrichtung,
   ): Promise<AblaufPlan<Vorschau>['pakete']> {
     const geplant = { typen: new Set<string>(), sichten: new Set<string>() };
     const offizieller = await this.offiziell();
@@ -272,7 +280,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
           quelle: { herkunft: x.herkunft, pruefung: x.pruefung },
           ablauf: true,
           mit: teile.map((y) => y.paket),
-          ...(grenze ? { grenze } : {}),
+          ...einrichtung,
           ...(x.upload ? { sammel: sammelKennungen(teile.map((y) => y.paket)) } : {}),
         }),
         x.pruefung,

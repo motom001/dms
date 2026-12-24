@@ -20,8 +20,8 @@ import {
 import { istLand } from '../../../shared/src/laender';
 import type { Einstellungen } from './einstellungen';
 import { feiertagsquelle, type Feiertagsquelle } from '../../../shared/src/feiertagsquelle';
-// Telefonnummern (#1609): meldet die Anzeige an (formatiere, tel:-Link) – im Server, nicht im Paket-Läufer.
-import '../../../shared/src/telefon';
+// Telefonnummern (#1609): meldet auch die Anzeige an (formatiere, tel:-Link) – im Server, nicht im Paket-Läufer.
+import { vorwahlVon } from '../../../shared/src/telefon';
 import { Fachfehler } from '../grundlagen/fehler';
 import { leise, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
@@ -86,6 +86,10 @@ export class RegionDienst {
       zeitzone: x.zeitzone === undefined ? alt.zeitzone : (x.zeitzone as string),
       formate: x.formate === undefined ? alt.formate : pruefeFormate(x.formate, alt.formate),
     };
+    // Mit dem Land wechselt die Vorwahl (#2446), wenn es die des alten Landes war – eine eigene Wahl bleibt.
+    const { vorwahl } = neu.formate;
+    if (land !== alt.land && vorwahl === alt.formate.vorwahl && vorwahl === vorwahlVon(alt.land))
+      neu.formate = { ...neu.formate, vorwahl: vorwahlVon(land) ?? vorwahl };
     await this.einstellungen.schreibe('region', neu);
     setzeZeitzone(neu.zeitzone);
     setzeFormate(neu.formate);

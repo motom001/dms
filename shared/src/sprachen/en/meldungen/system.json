@@ -36,6 +36,7 @@
   "einrichtungsdatei.beispiel-mappen-des-pakets": "Counts like optionales.beispiele: start with an example Library.",
   "einrichtungsdatei.mitgelieferte-automatisierungen": "Included automations: key → switched on (true) or off (false).",
   "einrichtungsdatei.adresse-von-ablago-fuer": "Ablago’s address for links in emails.",
+  "einrichtungsdatei.land": "Country with two letters, e.g. AT (Workbench → Language and region). If it is missing, Germany applies; bundesland exists only there.",
   "einrichtungsdatei.fuer-die-feiertage-werkbank": "For public holidays (Workbench → Language and region).",
   "einrichtungsdatei.beispiel-mappentypen-laden": "Start with an example Library: creates the example folders of the installed packages after the packages.",
   "einrichtungsmodus.interner-fehler-details-stehen": "Internal error. Details are in the container’s log.",

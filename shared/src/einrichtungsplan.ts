@@ -140,7 +140,9 @@ export interface Einrichtungsplan {
   optional: {
     /** null: keine Adresse gepflegt – Links nutzen die Adresse der Anfrage. */
     adresse: string | null;
-    /** Bundesland für die Feiertage (#726); null: keins. */
+    /** Land (#2446); fehlt = Deutschland. */
+    land?: string;
+    /** Bundesland für die Feiertage (#726), nur in Deutschland; null: keins. */
     bundesland: string | null;
     /** Beispiel-Mappentypen laden. */
     beispiele: boolean;

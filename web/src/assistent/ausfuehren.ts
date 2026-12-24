@@ -72,9 +72,10 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
     await betriebApi.adresseSpeichern(a);
   },
   async region() {
-    const b = holeStand().sammlung.optional.bundesland;
-    if (!b) return 'ausgelassen';
-    await werkbankApi.regionSetzen({ bundesland: b as never });
+    const { bundesland, land } = holeStand().sammlung.optional;
+    if (!bundesland && !land) return 'ausgelassen';
+    // Vor den Paketen (#2446): Der Server nimmt beim Installieren die Teile für dieses Land mit.
+    await werkbankApi.regionSetzen({ ...(land ? { land } : {}), ...(bundesland ? { bundesland } : {}) });
   },
   // „Hilfe online öffnen“ (#1783): nur aus der Konfigurationsdatei; aus ist die Vorgabe, dann nichts zu tun.
   async hilfe() {

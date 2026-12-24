@@ -3,6 +3,7 @@ import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { beruflichBei, vorlageZurNutzung } from '../../../shared/src/einrichtungsplan';
 import { VORLAGEN } from '../../../shared/src/werkbankansicht';
 import { DARF_VORGABE } from '../../../shared/src/darf';
+import { landname } from '../../../shared/src/laender';
 import { Knopf } from '../bausteine';
 import { t } from '../sprache';
 import { ausfuehren, neuerLauf } from './ausfuehren';
@@ -167,9 +168,11 @@ function ZfOptional({ s }: { s: Sammlung }) {
     <dl className="eigenschaften klein">
       <dt>{t('einrichtung.optional.adresse')}</dt>
       <dd>{s.optional.adresse.trim() || <span className="leise">{t('einrichtung.zf.adresse.keine')}</span>}</dd>
-      <dt>{t('einrichtung.optional.bundesland')}</dt>
+      <dt>{t(s.optional.land ? 'werkbank.region.land' : 'einrichtung.optional.bundesland')}</dt>
       <dd>
-        {s.optional.bundesland ? (
+        {s.optional.land ? (
+          landname(s.optional.land)
+        ) : s.optional.bundesland ? (
           BUNDESLAENDER[s.optional.bundesland as keyof typeof BUNDESLAENDER]
         ) : (
           <span className="leise">{t('einrichtung.optional.bundesland.keins')}</span>

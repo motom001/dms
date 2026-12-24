@@ -5,8 +5,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
-import { DMS_TYPZUSAETZE_AB, pruefeTypzusaetze } from '../../shared/src/pakete';
+import { DMS_TYPZUSAETZE_AB, paketeZumLand, pruefeTypzusaetze } from '../../shared/src/pakete';
 import { steckbriefFund } from '../../shared/src/steckbriefe';
+import type { Katalog } from '../../shared/src/pakete';
 import { typUnterschiede, typBild } from '../../shared/src/typvergleich';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
@@ -196,6 +197,38 @@ describe('Länderteil kommt mit (#2442)', () => {
     await p.ablaufInstallieren({ pakete: ['aemter'] }, ICH);
     assert.deepEqual(await y.ids(), ['aemter', 'aemter.de']);
     assert.deepEqual((await y.feld('art')).optionen, ['Steuer', 'Kfz-Steuer', 'Sonstiges']);
+  });
+
+  it('Einrichtung: geplant wird mit dem gewählten Land, auch wenn es noch nicht gespeichert ist (#2446)', async () => {
+    const x = ablage();
+    const plan = await x.mit(KERN(), DE, AT()).ablaufPlan({ pakete: ['aemter'] }, { land: 'AT' });
+    assert.deepEqual(
+      plan.pakete.map((p) => p.id),
+      ['aemter', 'aemter.at'],
+    );
+    assert.ok(!plan.pakete[1].vorschau.hinweise.some((h) => h.includes('Deutschland')), plan.pakete[1].vorschau.hinweise.join());
+  });
+
+  it('Nach einem Wechsel des Landes: was fehlt und was für ein anderes Land gemacht ist (#2446)', () => {
+    const v = { version: '1.0.0', dms: '>=0.1.0', code: false };
+    const teil = (land: string) => ({
+      id: `aemter.${land}`,
+      name: `Ämter ${land}`,
+      laender: [land.toUpperCase()],
+      versionen: [{ ...v, ergaenzt: { paket: 'aemter' } }],
+    });
+    const k = { pakete: [{ id: 'region_at', name: 'Region Österreich', versionen: [v] }, teil('de'), teil('at')] } as unknown as Katalog;
+    const da = [
+      { id: 'aemter', name: 'Ämter' },
+      { id: 'aemter.de', name: 'Ämter de', laender: ['DE'], ergaenzt: 'aemter' },
+    ];
+    const ids = (land: string) => {
+      const { dazu, fremd } = paketeZumLand(k, land, '1.0.0', da);
+      return { dazu: dazu.map((p) => p.id), fremd: fremd.map((p) => p.id) };
+    };
+    assert.deepEqual(ids('AT'), { dazu: ['region_at', 'aemter.at'], fremd: ['aemter.de'] });
+    assert.deepEqual(ids('DE'), { dazu: [], fremd: [] });
+    assert.deepEqual(paketeZumLand(null, 'AT', '1.0.0', da).dazu, [], 'ohne Katalog nur, was da ist');
   });
 
   it('Der Teil eines anderen Landes geht dazu, beide bleiben nebeneinander und einzeln entfernbar', async () => {

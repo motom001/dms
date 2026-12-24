@@ -9,19 +9,22 @@ Du lebst nicht in Deutschland, oder du bekommst Post aus zwei Ländern? Ablago k
 
 ## Dein Land einstellen { #land-einstellen }
 
+Richtest du Ablago neu ein, wählst du das Land bei den Paketen. Alles Passende kommt dann von selbst mit. Später geht es so:
+
 1. Öffne das Menü unter deinem Namen → **Ablago verwalten**.
 2. Gehe in der Werkbank zu **Einstellungen → Sprache und Region**.
 3. Wähle dein **Land** und speichere.
-4. Steht darunter, dass es keine Feiertage gibt, such unter **Pakete** nach „Region“ und dem Namen deines Landes, etwa „Region Österreich“. Installiere das Paket und wähle danach dein Bundesland oder deine Region.
+4. Darunter steht, welche Pakete für dein Land noch fehlen, etwa „Region Österreich“. Klick darauf und installiere sie.
+5. Wähle danach dein **Bundesland** oder deine **Region**. Erst dann kennt Ablago die Feiertage.
 
-Findest du kein Regionspaket, funktioniert alles andere trotzdem, nur ohne Feiertage. Mehr dazu steht unter [Sprache und Region](https://help.ablago.app/admin/aktuell/region/).
+Gibt es für dein Land noch kein Paket, funktioniert alles andere trotzdem, nur ohne Feiertage. Mehr dazu steht unter [Sprache und Region](https://help.ablago.app/admin/aktuell/region/).
 
 ## Passende Pakete finden { #pakete-finden }
 
 Pakete bringen Ablago bei, was es in einem Land gibt: Ämter, übliche Briefe, Feiertage. Auf der Seite eines Pakets steht unter **Gemacht für**, für welches Land es gedacht ist. Fehlt die Zeile, passt es überall.
 
 - **Für das eingestellte Land** musst du meist nichts tun. Installierst du „Ämter & Papiere“, kommt der Teil für dein Land von selbst mit.
-- **Hast du das Land erst später gewechselt,** öffne das Paket „Ämter & Papiere“. Wähle unter **Dazu passend** den Teil deines Landes. Den anderen kannst du entfernen, wenn du von dort keine Post bekommst.
+- **Hast du das Land erst später gewechselt,** findest du unter **Sprache und Region**, was noch fehlt und was für ein anderes Land gemacht ist. Das andere kannst du entfernen, wenn du von dort keine Post bekommst.
 - **Für ein zweites Land** öffnest du das Paket „Ämter & Papiere“ und wählst unter **Dazu passend** den Teil dieses Landes dazu. Dein eigenes Land bleibt dabei, wie es ist.
 - **Feiertage** gelten immer nur für das eingestellte Land.
 
