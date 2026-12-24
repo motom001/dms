@@ -249,7 +249,10 @@ export abstract class PaketHochladen extends PaketPlanung {
       e.quelle ? String(e.quelle) : undefined,
       true,
     );
-    const teile = await this.laenderteile(paket.manifest.id, katalog, url, await entferntePakete(this.d.kern.einstellungen));
+    // Beim Update bleibt ein entfernter Teil weg; wer das Paket neu installiert, bekommt ihn wieder – wie beim Installieren selbst.
+    const schonDa = (await this.d.kern.repo.listePakete()).some((x) => x.id === paket.manifest.id);
+    const ohne = schonDa ? await entferntePakete(this.d.kern.einstellungen) : [];
+    const teile = await this.laenderteile(paket.manifest.id, katalog, url, ohne);
     const mit = teile.map((x) => x.paket);
     const plan = await this.plane(paket, v, katalog, {}, {}, { quelle: { herkunft: { art: 'katalog', url }, pruefung }, mit });
     const land = landname(await this.land());

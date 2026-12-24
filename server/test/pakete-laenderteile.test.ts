@@ -219,6 +219,13 @@ describe('Länderteil kommt mit (#2442)', () => {
     await p.installiere({ id: 'aemter.de' }, ICH);
     await p.entferne('aemter', ICH);
     assert.deepEqual(await x.ids(), []);
+    // Neu installiert kommt der Teil wieder mit, auch wenn er zuletzt einzeln entfernt war – und die Vorschau sagt es.
+    await p.installiere({ id: 'aemter' }, ICH);
+    await p.entferne('aemter.de', ICH);
+    await p.entferne('aemter', ICH);
+    assert.ok((await p.vorschau({ id: 'aemter' })).hinweise.some((h) => h.includes('Ämter Deutschland')));
+    await p.installiere({ id: 'aemter' }, ICH);
+    assert.deepEqual(await x.ids(), ['aemter', 'aemter.de']);
   });
 
   it('Lässt sich der Teil nicht anlegen, ist auch das Paket nicht aktualisiert', async () => {

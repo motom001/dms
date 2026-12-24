@@ -11,15 +11,17 @@ Du lebst nicht in Deutschland, oder du bekommst Post aus zwei Ländern? Ablago k
 
 1. Öffne das Menü unter deinem Namen → **Ablago verwalten**.
 2. Gehe in der Werkbank zu **Einstellungen → Sprache und Region**.
-3. Wähle dein **Land** und, wenn es welche gibt, deine **Region**.
+3. Wähle dein **Land** und speichere.
+4. Steht darunter, dass es keine Feiertage gibt, such unter **Pakete** nach „Region“ und dem Namen deines Landes, etwa „Region Österreich“. Installiere das Paket und wähle danach dein Bundesland oder deine Region.
 
-Gibt es für dein Land noch keine Feiertage, steht das gleich darunter. Alles andere funktioniert trotzdem. Mehr dazu steht unter [Sprache und Region](https://help.ablago.app/admin/aktuell/region/).
+Findest du kein Regionspaket, funktioniert alles andere trotzdem, nur ohne Feiertage. Mehr dazu steht unter [Sprache und Region](https://help.ablago.app/admin/aktuell/region/).
 
 ## Passende Pakete finden { #pakete-finden }
 
 Pakete bringen Ablago bei, was es in einem Land gibt: Ämter, übliche Briefe, Feiertage. Auf der Seite eines Pakets steht unter **Gemacht für**, für welches Land es gedacht ist. Fehlt die Zeile, passt es überall.
 
-- **Für das eingestellte Land** musst du meist nichts tun. Bei „Ämter & Papiere“ kommt der Teil für dein Land von selbst mit.
+- **Für das eingestellte Land** musst du meist nichts tun. Installierst du „Ämter & Papiere“, kommt der Teil für dein Land von selbst mit.
+- **Hast du das Land erst später gewechselt,** öffne das Paket „Ämter & Papiere“. Wähle unter **Dazu passend** den Teil deines Landes. Den anderen kannst du entfernen, wenn du von dort keine Post bekommst.
 - **Für ein zweites Land** öffnest du das Paket „Ämter & Papiere“ und wählst unter **Dazu passend** den Teil dieses Landes dazu. Dein eigenes Land bleibt dabei, wie es ist.
 - **Feiertage** gelten immer nur für das eingestellte Land.
 

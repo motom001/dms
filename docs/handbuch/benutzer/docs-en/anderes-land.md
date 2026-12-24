@@ -11,15 +11,17 @@ You don't live in Germany, or you get post from two countries? Ablago copes with
 
 1. Open the menu under your name → **Manage Ablago**.
 2. In the Workbench, go to **Settings → Language and region**.
-3. Choose your **Country** and, if there are any, your **Region**.
+3. Choose your **Country** and save.
+4. If it says below that there are no public holidays, search under **Packages** for "Region" and the name of your country, such as "Region Österreich". Install the package, then choose your federal state or region.
 
-If there are no public holidays for your country yet, it says so right below. Everything else works anyway. Read more under [Language and region](https://help.ablago.app/admin/aktuell/en/region/).
+If you find no region package, everything else works anyway, just without public holidays. Read more under [Language and region](https://help.ablago.app/admin/aktuell/en/region/).
 
 ## Find fitting packages { #pakete-finden }
 
 Packages teach Ablago what exists in a country: authorities, common letters, public holidays. A package's page says under **Made for** which country it is meant for. If the line is missing, it fits everywhere.
 
-- **For the country you have set** there is usually nothing to do. With "Ämter & Papiere" (authorities and papers), the part for your country comes along by itself.
+- **For the country you have set** there is usually nothing to do. When you install "Ämter & Papiere" (authorities and papers), the part for your country comes along by itself.
+- **If you changed the country later,** open the package "Ämter & Papiere". Under **Goes with it**, choose your country's part. You can remove the other one if you get no post from there.
 - **For a second country**, open the package "Ämter & Papiere" and add that country's part under **Goes with it**. Your own country stays as it is.
 - **Public holidays** always apply only to the country you have set.
 
