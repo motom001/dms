@@ -1,5 +1,6 @@
 import {
-  kostenTextIn,
+  dienstTextIn,
+  STANDORT_NICHT_GENANNT,
   kostetEtwas,
   type Kostenart,
   type PaketDienst,
@@ -204,9 +205,25 @@ const KOSTENARTEN_TEXT: Record<Kostenart, () => string> = {
 };
 
 /** Kosten eines Dienstes (#2431): „laufende Kosten (Abo) – 5 € im Monat“. */
-export function kostenSatz(d: PaketDienst): string {
-  const text = kostenTextIn(d, sprache());
+function kostenSatz(d: PaketDienst): string {
+  const text = dienstTextIn(d.kostenText, sprache());
   return d.kosten.map((k) => KOSTENARTEN_TEXT[k]()).join(', ') + (text ? ` – ${text}` : '');
+}
+
+/** Die Angaben zu einem Dienst als Sätze, ohne die Links: Anbieter, Server und Daten (#2449), Kosten. */
+export function dienstSaetze(d: PaketDienst): string[] {
+  const daten = dienstTextIn(d.daten, sprache());
+  const land = d.serverstandort;
+  return [
+    t('werkbank.pakete.dienst.anbieter', { anbieter: d.anbieter, ort: d.ort }),
+    ...(land === STANDORT_NICHT_GENANNT
+      ? [t('werkbank.pakete.dienst.server-unbekannt')]
+      : land
+        ? [t('werkbank.pakete.dienst.server', { land })]
+        : []),
+    ...(daten ? [t('werkbank.pakete.dienst.daten', { daten })] : []),
+    t('werkbank.pakete.dienst.kosten', { kosten: kostenSatz(d) }),
+  ];
 }
 
 /** Heikler Punkt zu Anbieter und Kosten (#2431), wenn der Server dazu (neu) nachfragt; sonst keiner. */

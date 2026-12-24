@@ -1,7 +1,7 @@
 /** Anbieter und Kosten eines Dienstes im Internet (#2431): Manifest und Katalog lesen, Nachfrage beim Update. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { dienstNeu, kostenTextIn, liesDienst, liesKatalog, type PaketDienst } from '../../shared/src/pakete';
+import { dienstNeu, dienstTextIn, liesDienst, liesKatalog, vertragsSeite, type PaketDienst } from '../../shared/src/pakete';
 
 const frei: PaketDienst = {
   anbieter: 'Beispielamt',
@@ -15,12 +15,37 @@ const abo: PaketDienst = {
   kostenText: { de: '5 € im Monat', en: '€5 a month' },
   preise: 'https://example.org/preise',
 };
+const voll: PaketDienst = {
+  ...abo,
+  impressum: 'https://example.org/impressum',
+  serverstandort: 'nicht_genannt',
+  daten: { de: 'Die Kennung.', en: 'The id.' },
+  auftragsverarbeitung: 'https://example.org/avv',
+};
 
 describe('Dienst im Internet (#2431)', () => {
   it('liest gültige Angaben; fehlt das Feld, ist das kein Fehler', () => {
     assert.deepEqual(liesDienst(frei), { dienst: frei, fehler: [] });
     assert.deepEqual(liesDienst(abo), { dienst: abo, fehler: [] });
     assert.deepEqual(liesDienst(undefined), { fehler: [] });
+  });
+
+  it('liest, wohin die Daten gehen (#2449); ältere Pakete nennen es nicht', () => {
+    assert.deepEqual(liesDienst(voll), { dienst: voll, fehler: [] });
+    assert.equal(vertragsSeite(voll), 'https://example.org/avv');
+    assert.equal(vertragsSeite({ ...voll, auftragsverarbeitung: 'nicht_noetig' }), undefined);
+    assert.equal(vertragsSeite(frei), undefined);
+    const falsch: Array<[Record<string, unknown>, string]> = [
+      [{ impressum: 'javascript:alert(1)' }, 'impressum'],
+      [{ serverstandort: '<b>DE</b>' }, 'serverstandort'],
+      [{ daten: { de: 5 } }, 'daten'],
+      [{ auftragsverarbeitung: 'http://example.org/avv' }, 'auftragsverarbeitung'],
+    ];
+    for (const [x, feld] of falsch) {
+      const r = liesDienst({ ...voll, ...x });
+      assert.equal(r.dienst, undefined, feld);
+      assert.ok(r.fehler[0].includes(`dienst.${feld} `), r.fehler.join(' '));
+    }
   });
 
   it('nennt jede ungültige Angabe', () => {
@@ -61,9 +86,9 @@ describe('Dienst im Internet (#2431)', () => {
   });
 
   it('Kosten in der Sprache der Person, sonst Englisch', () => {
-    assert.equal(kostenTextIn(abo, 'de'), '5 € im Monat');
-    assert.equal(kostenTextIn(abo, 'fr'), '€5 a month');
-    assert.equal(kostenTextIn(frei, 'de'), undefined);
+    assert.equal(dienstTextIn(abo.kostenText, 'de'), '5 € im Monat');
+    assert.equal(dienstTextIn(abo.kostenText, 'fr'), '€5 a month');
+    assert.equal(dienstTextIn(frei.kostenText, 'de'), undefined);
   });
 
   it('Katalog: je Version; Ungültiges zählt als fehlend', () => {
