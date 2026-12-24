@@ -1,6 +1,6 @@
 # Konzept: Andere Länder, andere Ordner
 
-**Stand:** Freigegeben am 23. Dezember 2026, alle Fragen wie empfohlen (letzter Abschnitt). Stufe 0 ist fertig: #2435, #2436, #2437, motom001/dms-registry#423, motom001/basis-app#437. Stufe 1 wird gebaut: #2441, #2442, #2443, motom001/dms-registry#425 bis #428, motom001/dms-website#40.
+**Stand:** Freigegeben am 23. Dezember 2026, alle Fragen wie empfohlen (letzter Abschnitt). Stufe 0 ist fertig: #2435, #2436, #2437, motom001/dms-registry#423, motom001/basis-app#437. Stufe 1 wird gebaut: #2441, #2442, #2443, #2446, motom001/dms-registry#425 bis #428, motom001/dms-website#40.
 
 ## Zielbild
 
