@@ -98,7 +98,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     const uploads = Array.isArray(e.uploads) ? [...new Set(e.uploads.map(String))] : [];
     const { teile, herkunft } = uploads.length
       ? await this.teileAusUploads(uploads, installierte, probleme)
-      : await this.teileAusKatalog(e, installierte, dms, probleme, ausgelassen, einrichtung.land);
+      : await this.teileAusKatalog(e, { installierte, dms, land: einrichtung.land }, probleme, ausgelassen);
     const pakete = await this.planeTeile(teile, namen, sichtNamen, einrichtung);
     // Ein Haken für alle Rechte: gilt nur für genau die Rechte, die der Administrator gesehen hat.
     const zuBestaetigen = pakete
@@ -177,11 +177,9 @@ export abstract class PaketAblauf extends PaketInstallieren {
    */
   private async teileAusKatalog(
     e: AblaufEingabe,
-    installierte: Installierte,
-    dms: string,
+    { installierte, dms, land }: { installierte: Installierte; dms: string; land?: string },
     probleme: string[],
     ausgelassen: AblaufAusgelassen[],
-    land?: string,
   ): Promise<AblaufTeile> {
     const { ids, versionen } = idsAusEingabe(e);
     const { katalog, url, pruefung } = await this.aktuellerKatalog(e.quelle ? String(e.quelle) : undefined);

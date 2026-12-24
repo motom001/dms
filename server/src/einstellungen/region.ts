@@ -79,17 +79,14 @@ export class RegionDienst {
       throw new Fachfehler(422, t('meldungen.region.unbekanntes-bundesland'));
     if (x.zeitzone !== undefined && !istZeitzone(x.zeitzone))
       throw new Fachfehler(422, t('meldungen.region.unbekannte-zeitzone-bitte-eine'));
+    // Ein anderes Land hat andere Regionen (#2436): Die alte Wahl gilt dort nicht, auch bei gleicher Kennung.
+    const bleibt = land === alt.land ? alt.bundesland : null;
     const neu: Region = {
       land,
-      // Ein anderes Land hat andere Regionen (#2436): Die alte Wahl gilt dort nicht, auch bei gleicher Kennung.
-      bundesland: x.bundesland === undefined ? (land === alt.land ? alt.bundesland : null) : istRegion(x.bundesland) ? x.bundesland : null,
+      bundesland: x.bundesland === undefined ? bleibt : istRegion(x.bundesland) ? x.bundesland : null,
       zeitzone: x.zeitzone === undefined ? alt.zeitzone : (x.zeitzone as string),
-      formate: x.formate === undefined ? alt.formate : pruefeFormate(x.formate, alt.formate),
+      formate: formateZumLand(x.formate === undefined ? alt.formate : pruefeFormate(x.formate, alt.formate), alt, land),
     };
-    // Mit dem Land wechselt die Vorwahl (#2446), wenn es die des alten Landes war – eine eigene Wahl bleibt.
-    const { vorwahl } = neu.formate;
-    if (land !== alt.land && vorwahl === alt.formate.vorwahl && vorwahl === vorwahlVon(alt.land))
-      neu.formate = { ...neu.formate, vorwahl: vorwahlVon(land) ?? vorwahl };
     await this.einstellungen.schreibe('region', neu);
     setzeZeitzone(neu.zeitzone);
     setzeFormate(neu.formate);
@@ -105,6 +102,13 @@ export class RegionDienst {
   ): Array<{ datum: string; name: string }> {
     return [...quelle.jahr(jahr)].map(([datum, name]) => ({ datum, name })).sort((a, b) => a.datum.localeCompare(b.datum));
   }
+}
+
+/** Mit dem Land wechselt die Vorwahl (#2446), wenn es die des alten Landes war – eine eigene Wahl bleibt. */
+function formateZumLand(formate: Formate, alt: Region, land: string): Formate {
+  const { vorwahl } = formate;
+  if (land === alt.land || vorwahl !== alt.formate.vorwahl || vorwahl !== vorwahlVon(alt.land)) return formate;
+  return { ...formate, vorwahl: vorwahlVon(land) ?? vorwahl };
 }
 
 /** Was die Eingabe an Formaten ändert (#1610); Unbekanntes lehnt der Server ab, statt es still zu übergehen. */

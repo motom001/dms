@@ -12,7 +12,6 @@ import {
   type Einrichtungsplan,
   type PlanDatenbank,
   type Planprobleme,
-  type PlanVerbindung,
   type PlanDarf,
 } from '../../../shared/src/einrichtungsplan';
 import { pruefeAdresse } from '../einstellungen/betrieb';
@@ -95,6 +94,32 @@ function paketeAus(v: unknown): Einrichtungsplan['pakete'] {
   });
 }
 
+/** Passwörter nur als Verweis; alles andere fällt weg. */
+const verweis = (v: unknown) => (istVerweis(v) ? { passwort: v } : {});
+
+/** Port aus der Eingabe, sonst der übliche. */
+function portAus(v: unknown, standard: number): number {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n >= 1 && n <= 65535 ? n : standard;
+}
+
+/** E-Mail-Versand aus der Oberfläche; ohne Angaben null. */
+function mailAus(v: unknown): Einrichtungsplan['optional']['mail'] {
+  if (!v || typeof v !== 'object') return null;
+  const m = v as Record<string, unknown>;
+  const verbindung = PLAN_VERBINDUNGEN.find((x) => x === m.verbindung) ?? 'starttls';
+  return {
+    aktiv: m.aktiv !== false,
+    host: text(m.host, 200),
+    port: portAus(m.port, verbindung === 'ssl' ? 465 : 587),
+    verbindung,
+    benutzer: text(m.benutzer, 200),
+    absender: text(m.absender, 200),
+    selbstsigniert: ja(m.selbstsigniert),
+    ...verweis(m.passwort),
+  };
+}
+
 /** Ein Plan aus der Oberfläche (JSON) in fester Form; Unbekanntes fällt weg, Passwörter nur als Verweis. */
 export function planAusEingabe(x: unknown): Einrichtungsplan {
   const o = (x ?? {}) as Record<string, unknown>;
@@ -102,15 +127,6 @@ export function planAusEingabe(x: unknown): Einrichtungsplan {
   // Bis 0.192 hieß „Dein Konto“ (#821) im Plan „administrator“.
   const ko = (o.konto ?? o.administrator ?? {}) as Record<string, unknown>;
   const op = (o.optional ?? {}) as Record<string, unknown>;
-  const m = op.mail as Record<string, unknown> | null | undefined;
-  const verweis = (v: unknown) => (istVerweis(v) ? { passwort: v } : {});
-  const zahl = (v: unknown, standard: number) => {
-    const n = Math.floor(Number(v));
-    return Number.isFinite(n) && n >= 1 && n <= 65535 ? n : standard;
-  };
-  const verbindung: PlanVerbindung = PLAN_VERBINDUNGEN.includes(m?.verbindung as PlanVerbindung)
-    ? (m!.verbindung as PlanVerbindung)
-    : 'starttls';
   const { nutzung, beruflich } = nutzungAus(o.nutzung, op.beruflich);
   const organisation = liesPlanOrganisation(o.organisation);
   return {
@@ -118,7 +134,7 @@ export function planAusEingabe(x: unknown): Einrichtungsplan {
       db && typeof db === 'object'
         ? {
             host: text(db.host, 255),
-            port: zahl(db.port, 5432),
+            port: portAus(db.port, 5432),
             datenbank: text(db.datenbank, 63),
             benutzer: text(db.benutzer, 63),
             ...verweis(db.passwort),
@@ -134,19 +150,7 @@ export function planAusEingabe(x: unknown): Einrichtungsplan {
       beispiele: ja(op.beispiele),
       ...(beruflich ? { beruflich: true } : {}),
       ...(ja(op.hilfeOnline) ? { hilfeOnline: true } : {}),
-      mail:
-        m && typeof m === 'object'
-          ? {
-              aktiv: m.aktiv !== false,
-              host: text(m.host, 200),
-              port: zahl(m.port, verbindung === 'ssl' ? 465 : 587),
-              verbindung,
-              benutzer: text(m.benutzer, 200),
-              absender: text(m.absender, 200),
-              selbstsigniert: ja(m.selbstsigniert),
-              ...verweis(m.passwort),
-            }
-          : null,
+      mail: mailAus(op.mail),
     },
     ...(nutzung ? { nutzung } : {}),
     ...(organisation ? { organisation } : {}),

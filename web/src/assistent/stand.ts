@@ -299,8 +299,23 @@ function kontoAus(s: Sammlung): Einrichtungsplan['konto'] {
   };
 }
 
-export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Einrichtungsplan {
+/** E-Mail-Versand für den Plan; das Passwort nur als Verweis. */
+function mailAus(s: Sammlung): Einrichtungsplan['optional']['mail'] {
   const m = s.optional.mail;
+  if (!m) return null;
+  return {
+    aktiv: m.aktiv,
+    host: m.host.trim(),
+    port: m.port,
+    verbindung: m.verbindung,
+    benutzer: m.benutzer.trim(),
+    absender: m.absender.trim(),
+    selbstsigniert: m.selbstsigniert,
+    ...(s.verweise.mail ? { passwort: s.verweise.mail } : {}),
+  };
+}
+
+export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Einrichtungsplan {
   return {
     datenbank: db ? { ...db, ...(s.verweise.datenbank ? { passwort: s.verweise.datenbank } : {}) } : null,
     ablage: s.ablage.replace(/\s+/g, ' ').trim(),
@@ -317,18 +332,7 @@ export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Ei
       beispiele: !!s.optional.beispielablage,
       ...(s.optional.beruflich ? { beruflich: true } : {}),
       ...(s.optional.hilfeOnline ? { hilfeOnline: true } : {}),
-      mail: m
-        ? {
-            aktiv: m.aktiv,
-            host: m.host.trim(),
-            port: m.port,
-            verbindung: m.verbindung,
-            benutzer: m.benutzer.trim(),
-            absender: m.absender.trim(),
-            selbstsigniert: m.selbstsigniert,
-            ...(s.verweise.mail ? { passwort: s.verweise.mail } : {}),
-          }
-        : null,
+      mail: mailAus(s),
     },
     ...(s.nutzung ? { nutzung: s.nutzung } : {}),
     ...(s.organisation && s.nutzung && beruflichBei(s.nutzung) ? { organisation: s.organisation } : {}),
