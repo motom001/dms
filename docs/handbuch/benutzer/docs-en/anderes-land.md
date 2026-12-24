@@ -1,0 +1,48 @@
+# Post from another country { #anderes-land }
+
+You don't live in Germany, or you get post from two countries? Ablago copes with both. Three things help: it knows where you live, it has the right packages, and you file everything in the same place.
+
+**Country and language are two different things.** Everyone chooses their own language under **My account**. The country applies to the whole filing system and says which authorities and public holidays are usual where you live.
+
+!!! note "Who sets this up"
+    Country and packages are set by whoever manages Ablago. If you share it with others, ask the person who set it up. After that, everyone can file.
+
+## Set your country { #land-einstellen }
+
+1. Open the menu under your name → **Manage Ablago**.
+2. In the Workbench, go to **Settings → Language and region**.
+3. Choose your **Country** and, if there are any, your **Region**.
+
+If there are no public holidays for your country yet, it says so right below. Everything else works anyway. Read more under [Language and region](https://help.ablago.app/admin/aktuell/en/region/).
+
+## Find fitting packages { #pakete-finden }
+
+Packages teach Ablago what exists in a country: authorities, common letters, public holidays. A package's page says under **Made for** which country it is meant for. If the line is missing, it fits everywhere.
+
+- **For the country you have set** there is usually nothing to do. With "Ämter & Papiere" (authorities and papers), the part for your country comes along by itself.
+- **For a second country**, open the package "Ämter & Papiere" and add that country's part under **Goes with it**. Your own country stays as it is.
+- **Public holidays** always apply only to the country you have set.
+
+Packages for other countries come at the end of the list and carry a label such as "For: Austria". You can always install them.
+
+## File post from two countries { #zwei-laender }
+
+You don't have to switch anything. A notice is a notice, whichever country it comes from.
+
+An example: someone lives in Dresden and lets a flat in Salzburg. Both country parts are installed.
+
+| Letter | Folder type | What Ablago suggests |
+|---|---|---|
+| Property tax notice from the city of Dresden | Notice | Type "Property tax" |
+| Income tax notice from the Austrian tax office | Notice | Type "Tax" |
+
+Both are in the same view, and the search finds them together. If you want to tell them apart, search for the authority.
+
+!!! warning "The deadline in the letter counts"
+    How long you have to object differs from country to country. Enter the deadline given in the letter. Ablago does not give legal advice.
+
+## What is still missing for your country { #stand }
+
+How far Ablago is for each country is shown in the [country passport](https://ablago.app/en/countries) on our website. Every country collects five stamps there, and it says honestly what is missing.
+
+If your country is missing, you can still use Ablago. It then recognises less by itself, and you choose the folder type and details yourself more often. The same page says how to help your country to its next stamp. Please never send a real letter for this.

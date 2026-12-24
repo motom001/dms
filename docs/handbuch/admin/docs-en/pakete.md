@@ -572,7 +572,7 @@ Some packages are made for a particular country because their deadlines, authori
 
 Ablago compares this with the country under [Language and region](region.md): packages for other countries come at the end of the list, carry a label such as "For: Austria" and are not recommended. You can still install them; the preview points it out first.
 
-**Country parts:** some packages, such as "Ämter & Papiere", only hold what is true everywhere. What is special to a country comes with a country part such as "Ämter Österreich": options, search words, help texts and common letters. The part for your country comes along by itself on installation and update. If you also get post from another country, add its part on the package's page under **Goes with it**; both work side by side in the same folder types. If you remove a country part, your folders and all values you use there stay.
+**Country parts:** some packages, such as "Ämter & Papiere", only hold what is true everywhere. What is special to a country comes with a country part such as "Ämter & Papiere Österreich": options, search words, help texts and common letters. The part for your country comes along by itself on installation and update. If you also get post from another country, add its part on the package's page under **Goes with it**; both work side by side in the same folder types. If you remove a country part, your folders and all values you use there stay.
 
 #### Services on the internet: provider and costs { #dienste-im-internet }
 
