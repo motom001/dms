@@ -17,9 +17,13 @@ import { paketeApi, type PaketQuelle, type PaketVorschau, type Sammeldatei } fro
 
 type Abruf = { url: string; offiziell: boolean; katalog: Katalog | null; fehler: string | null; pruefung?: HerkunftPruefung | null };
 export function usePakete(offen: boolean) {
-  const [stand, setStand] = useState<{ installiert: InstalliertesPaket[]; katalogUrl: string; quellen: PaketQuelle[]; dms: string } | null>(
-    null,
-  );
+  const [stand, setStand] = useState<{
+    installiert: InstalliertesPaket[];
+    katalogUrl: string;
+    quellen: PaketQuelle[];
+    dms: string;
+    land: string;
+  } | null>(null);
   const [kataloge, setKataloge] = useState<{ liste: Abruf[]; abgerufen: string; sprachen?: SprachenBeimAbruf } | null>(null);
   const [upload, setUpload] = useState<{ upload: string; vorschau: PaketVorschau; datei: string } | null>(null);
   const [sammel, setSammel] = useState<{ sammeldatei: Sammeldatei; datei: string } | null>(null);

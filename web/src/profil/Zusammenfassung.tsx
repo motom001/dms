@@ -1,6 +1,5 @@
 import { t } from '../sprache';
 import { useEffect, useState } from 'react';
-import { BUNDESLAENDER, type Bundesland } from '../../../shared/src/feiertage';
 import { kontoApi, type Zusammenfassung } from '../api/konto';
 import { Feld, FeldGruppe, HakenFeld, Schalter } from '../bausteine';
 
@@ -33,7 +32,7 @@ export function ZusammenfassungEinstellen() {
     }
   }
   if (!z) return fehler ? <p className="fehlertext">{fehler}</p> : <p className="leise">{t('profil.zusammenfassung.lade')}</p>;
-  const land = z.standard.bundesland ? BUNDESLAENDER[z.standard.bundesland as Bundesland] : null;
+  const land = z.standard.feiertageIn;
   return (
     <>
       <Schalter

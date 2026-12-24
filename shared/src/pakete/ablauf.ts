@@ -1,6 +1,7 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Pakete dazuholen, alle aktualisieren, mehrere Pakete in einem Ablauf. */
 import type { KatalogPaket, Katalog, NeueVersion, Ergaenzung, HerkunftPruefung } from './katalog';
 import { vergleicheVersion, dmsPasst, passt, nachAbhaengigkeiten } from './versionen';
+import { passtZumLand } from './laender';
 import { PAKETE_JE_NUTZUNG } from '../einrichtungsplan';
 
 /* ---------- Pakete dazuholen (#1048) ---------- */
@@ -24,16 +25,20 @@ const EMPFOHLEN_OHNE_KATALOG = ['texterkennung', 'benachrichtigungen'];
 /**
  * „Für dich empfohlen“ (#1048): die Empfehlungsliste des Katalogs (sonst die des Einrichtungsassistenten), passend zum
  * Merkmal „beruflich genutzt“ (#1032) – ohne Pakete, die nur beruflich zählen (z. B. Compliance), solange es nicht
- * gesetzt ist; mit ihnen, wenn es gesetzt ist. Ohne schon Installiertes, ohne Sprachen und Ergänzungen.
+ * gesetzt ist; mit ihnen, wenn es gesetzt ist. Ohne schon Installiertes, ohne Sprachen und Ergänzungen und ohne Pakete
+ * für andere Länder als das der Ablage (`land`, #2435).
  */
-export function empfehlungen(k: Katalog, o: { beruflich: boolean; dms: string; installiert: Array<{ id: string }> }): KatalogPaket[] {
+export function empfehlungen(
+  k: Katalog,
+  o: { beruflich: boolean; dms: string; installiert: Array<{ id: string }>; land?: string },
+): KatalogPaket[] {
   const nurBeruflich = PAKETE_JE_NUTZUNG.beruflich.filter((id) => !PAKETE_JE_NUTZUNG.privat.includes(id));
   const grund = k.empfohlen?.length ? k.empfohlen : [...PAKETE_JE_NUTZUNG.privat, ...EMPFOHLEN_OHNE_KATALOG];
   const ids = o.beruflich ? [...grund, ...nurBeruflich] : grund.filter((id) => !nurBeruflich.includes(id));
   const da = (p: KatalogPaket) => o.installiert.some((x) => x.id === p.id || p.ersetzt?.includes(x.id));
   return [...new Set(ids)]
     .flatMap((id) => k.pakete.filter((p) => p.id === id))
-    .filter((p) => !da(p) && paketArt(p, o.dms) === 'paket')
+    .filter((p) => !da(p) && paketArt(p, o.dms) === 'paket' && passtZumLand(p.laender, o.land))
     .slice(0, EMPFOHLEN_MAX);
 }
 

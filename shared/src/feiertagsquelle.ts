@@ -9,12 +9,13 @@ import { feiertageAusRegeln, regionenAusRegeln, regionspaketFuer } from './regio
  *
  * Das gewählte Bundesland bleibt die Einstellung „region“ des Kerns: Das Paket liefert nur Regeln und die Liste der
  * Regionen. Kennt das Paket die gewählte Region nicht, rechnet der Kern weiter selbst – nichts verschiebt sich still.
- * Ohne gewählte Region gibt es wie bisher keine Feiertage.
+ * Ohne gewählte Region gibt es wie bisher keine Feiertage – außer in Ländern ohne Regionen (#2436): Dort gelten die
+ * Regeln des Pakets im ganzen Land. Der eingebaute Rechner kennt nur Deutschland.
  */
 export interface Feiertagsquelle {
   /** Das Paket, dessen Regeln gelten; null: der eingebaute Rechner. */
   paket: { id: string; name: string } | null;
-  /** Wählbare Regionen (Kennung → Name): aus dem Paket für das Land, sonst die Bundesländer des Kerns. */
+  /** Wählbare Regionen (Kennung → Name): aus dem Paket für das Land, sonst für Deutschland die Bundesländer des Kerns. */
   regionen: Record<string, string>;
   /** Feiertage eines Jahres: Datum (JJJJ-MM-TT) → Name. */
   jahr(jahr: number): Map<string, string>;
@@ -24,19 +25,28 @@ export interface Feiertagsquelle {
   zwischen(von: string, bis: string): Record<string, string>;
 }
 
+/** Land, dessen Regionen und Feiertage Ablago ohne Paket kennt. */
+const EINGEBAUT = 'DE';
+
+/** Wählbare Regionen je Land (#2436): die des Kerns und die aller installierten Regionspakete; andere Länder fehlen. */
+export function regionenJeLand(pakete: readonly InstalliertesPaket[]): Record<string, Record<string, string>> {
+  const laender = [EINGEBAUT, ...pakete.flatMap((p) => (p.region ? [p.region.land] : []))];
+  return Object.fromEntries([...new Set(laender)].map((land) => [land, feiertagsquelle(pakete, { land, bundesland: null }).regionen]));
+}
+
 /** Die Quelle für Land und Region der Ablage. */
 export function feiertagsquelle(pakete: readonly InstalliertesPaket[], r: { land: string; bundesland: string | null }): Feiertagsquelle {
   const rp = regionspaketFuer(pakete, r.land);
   const region = r.bundesland;
   const ausPaket = !!rp && (region === null || rp.region.regionen.some((x) => x.id === region));
   const jahr = (j: number): Map<string, string> => {
-    if (!region) return new Map();
+    if (!region && !(rp && !rp.region.regionen.length)) return new Map();
     if (ausPaket) return feiertageAusRegeln(rp.region, j, region);
-    return istBundesland(region) ? feiertage(j, region) : new Map();
+    return r.land === EINGEBAUT && istBundesland(region) ? feiertage(j, region) : new Map();
   };
   return {
     paket: ausPaket ? { id: rp.id, name: rp.name } : null,
-    regionen: rp ? regionenAusRegeln(rp.region) : { ...BUNDESLAENDER },
+    regionen: rp ? regionenAusRegeln(rp.region) : r.land === EINGEBAUT ? { ...BUNDESLAENDER } : {},
     jahr,
     am: (datum) => jahr(Number(datum.slice(0, 4))).get(datum) ?? null,
     zwischen: (von, bis) => {

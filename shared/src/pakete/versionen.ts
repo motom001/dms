@@ -1,5 +1,6 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Versionen vergleichen, Abhängigkeiten auflösen, Katalog lesen. */
 import { liesDienst } from './dienst';
+import { liesPaketLaender } from './laender';
 import {
   type Katalog,
   type ErgaenzungAngebot,
@@ -344,6 +345,8 @@ export function liesKatalog(j: unknown): Katalog {
     const ersetzt = liesErsetzt(roh.ersetzt, p.id).ersetzt;
     // Plaketten (dms-registry #24): nur gültige Angaben, sonst ohne.
     const plaketten = liesKatalogPlaketten(roh.plaketten);
+    // Länder (#2435): Ungültiges zählt als fehlend – dann passt das Paket überall.
+    const { laender } = liesPaketLaender(roh.laender);
     pakete.push({
       ...(istHerausgeber(roh.herausgeber) ? { herausgeber: roh.herausgeber } : {}),
       ...(ersetzt.length ? { ersetzt } : {}),
@@ -356,6 +359,7 @@ export function liesKatalog(j: unknown): Katalog {
       versionen,
       ...anzeige(p as unknown as Record<string, unknown>),
       ...(plaketten ? { plaketten } : {}),
+      ...(laender ? { laender } : {}),
     });
   }
   // Empfehlungen (#1048): nur gültige Ids, höchstens 20; Ungültiges zählt nicht (wie bei Symbol und Kategorien).

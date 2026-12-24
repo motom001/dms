@@ -174,7 +174,7 @@ function LinkAblauf({ z, id, version, katalog }: { z: PaketeZustand; id: string;
   const stand = z.stand!;
   return (
     <PaketAblauf
-      quelle={{ art: 'katalog', katalog, dms: stand.dms, installiert: stand.installiert }}
+      quelle={{ art: 'katalog', katalog, dms: stand.dms, installiert: stand.installiert, land: stand.land }}
       start={[id]}
       nur={[id]}
       versionen={version ? { [id]: version } : {}}

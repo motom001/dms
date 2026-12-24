@@ -199,6 +199,7 @@
   "pakete.nutzt-mappentypen-aus-ablago": "Nutzt Mappentypen aus Ablago: {map}.",
   "pakete.bringt-gruppen-gleichbedeutender_one": "Bringt eine Gruppe gleichbedeutender Wörter für die Suche mit (Werkbank → Gleichbedeutende Wörter).",
   "pakete.bringt-gruppen-gleichbedeutender_other": "Bringt {anzahl} Gruppen gleichbedeutender Wörter für die Suche mit (Werkbank → Gleichbedeutende Wörter).",
+  "pakete.anderes-land": "Dieses Paket ist für ein anderes Land gemacht ({fuer}); deine Ablage steht auf {land}. Du kannst es trotzdem installieren, aber Fristen, Ämter und Vordrucke passen vielleicht nicht.",
   "pakete.einige-beispiele-zeigen-auf": "Einige Beispiele zeigen auf Beispiele von „{name}“. Die sind hier nicht installiert – diese Verweise bleiben leer.",
   "pakete.entdecken.texte-in-datei": "Die Rundgänge und Tipps dieses Pakets gibt es nur in einer Sprache: Ihre Texte stehen direkt in der Datei statt in texte/<sprache>/entdecken.json.",
   "pakete.entdecken.uebersetzung-fehlt_one": "Rundgänge und Tipps auf {sprache}: Ein Text fehlt, dort erscheint der deutsche.",

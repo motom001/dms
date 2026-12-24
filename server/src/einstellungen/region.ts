@@ -1,7 +1,6 @@
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import {
   DATUMSFORMATE,
-  istLand,
   istVorwahl,
   istWaehrung,
   istZeitzone,
@@ -18,6 +17,7 @@ import {
   type Formate,
   type Region,
 } from '../../../shared/src/region';
+import { istLand } from '../../../shared/src/laender';
 import type { Einstellungen } from './einstellungen';
 import { feiertagsquelle, type Feiertagsquelle } from '../../../shared/src/feiertagsquelle';
 // Telefonnummern (#1609): meldet die Anzeige an (formatiere, tel:-Link) – im Server, nicht im Paket-Läufer.
@@ -72,15 +72,17 @@ export class RegionDienst {
     const x = (e ?? {}) as Record<string, unknown>;
     const alt = await this.lies();
     if (x.land !== undefined && !istLand(x.land)) throw new Fachfehler(422, t('meldungen.region.unbekanntes-land'));
-    const regionen = feiertagsquelle(pakete, { land: (x.land as string | undefined) ?? alt.land, bundesland: null }).regionen;
+    const land = x.land === undefined ? alt.land : (x.land as string);
+    const regionen = feiertagsquelle(pakete, { land, bundesland: null }).regionen;
     const istRegion = (v: unknown): v is string => typeof v === 'string' && Object.hasOwn(regionen, v);
     if (x.bundesland !== undefined && x.bundesland !== null && x.bundesland !== '' && !istRegion(x.bundesland))
       throw new Fachfehler(422, t('meldungen.region.unbekanntes-bundesland'));
     if (x.zeitzone !== undefined && !istZeitzone(x.zeitzone))
       throw new Fachfehler(422, t('meldungen.region.unbekannte-zeitzone-bitte-eine'));
     const neu: Region = {
-      land: x.land === undefined ? alt.land : (x.land as Region['land']),
-      bundesland: x.bundesland === undefined ? alt.bundesland : istRegion(x.bundesland) ? x.bundesland : null,
+      land,
+      // Ein anderes Land hat andere Regionen (#2436): Die alte Wahl gilt dort nicht, auch bei gleicher Kennung.
+      bundesland: x.bundesland === undefined ? (land === alt.land ? alt.bundesland : null) : istRegion(x.bundesland) ? x.bundesland : null,
       zeitzone: x.zeitzone === undefined ? alt.zeitzone : (x.zeitzone as string),
       formate: x.formate === undefined ? alt.formate : pruefeFormate(x.formate, alt.formate),
     };
@@ -97,7 +99,6 @@ export class RegionDienst {
     jahr = Number(tagIn().slice(0, 4)),
     quelle: Feiertagsquelle = feiertagsquelle([], r),
   ): Array<{ datum: string; name: string }> {
-    if (!r.bundesland) return [];
     return [...quelle.jahr(jahr)].map(([datum, name]) => ({ datum, name })).sort((a, b) => a.datum.localeCompare(b.datum));
   }
 }

@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { Etikett, Fundstellen, Hervorgehoben, KeineTreffer, ListenSuche, Umschalter, useListenSuche } from '../bausteine';
-import { empfehlungen, paketArt, type KatalogPaket, type PaketArt } from '../../../shared/src/pakete';
+import { empfehlungen, paketArt, passtZumLand, type KatalogPaket, type PaketArt } from '../../../shared/src/pakete';
 import type { Fundquelle } from '../../../shared/src/listensuche';
 import { useDaten } from '../daten';
 import { Link } from '../ort';
 import { t } from '../sprache';
 import { Herausgeber } from './PaketVorschau';
+import { AnderesLand } from './PaketDienst';
 import { PlakettenWarnungen } from './pakete/plaketten';
 import type { PaketeZustand } from './paketeZustand';
 
@@ -46,6 +47,7 @@ export function PaketeVerfuegbar({ z, offen }: { z: PaketeZustand; offen?: strin
   const [wahl, setWahl] = useState<Wahl>('pakete');
   const installiert = z.stand?.installiert ?? [];
   const dms = z.stand?.dms ?? '';
+  const land = z.stand?.land;
   const quelleOffen = new URLSearchParams(location.search).get('quelle');
   const alle: Verfuegbar[] = (z.kataloge?.liste ?? []).flatMap((k) =>
     (k.katalog?.pakete ?? [])
@@ -69,13 +71,17 @@ export function PaketeVerfuegbar({ z, offen }: { z: PaketeZustand; offen?: strin
   const sprachen = alle.filter((e) => e.art === 'sprache');
   const offiziell = z.kataloge.liste.find((k) => k.offiziell)?.katalog;
   const empfohlen = offiziell
-    ? empfehlungen(offiziell, { beruflich: !!d.zaehler.merkmale?.beruflich, dms, installiert }).flatMap((p) =>
+    ? empfehlungen(offiziell, { beruflich: !!d.zaehler.merkmale?.beruflich, dms, installiert, land }).flatMap((p) =>
         alle.filter((e) => e.offiziell && e.p.id === p.id),
       )
     : [];
-  const weitere = alle.filter((e) => e.art !== 'sprache' && !beimHaupt(e) && !empfohlen.includes(e));
+  // Pakete für andere Länder (#2435) stehen am Ende, sonst bleibt die Reihenfolge.
+  const passt = (e: Verfuegbar) => passtZumLand(e.p.laender, land);
+  const rest = alle.filter((e) => e.art !== 'sprache' && !beimHaupt(e) && !empfohlen.includes(e));
+  const weitere = [...rest.filter(passt), ...rest.filter((e) => !passt(e))];
   const zeile = {
     offen,
+    land,
     quelleOffen,
     hauptName: (id: string) => installiert.find((i) => i.id === id)?.name ?? alle.find((x) => x.p.id === id)?.p.name ?? id,
   };
@@ -140,6 +146,7 @@ function Zeile({
   titel,
   funde,
   offen,
+  land,
   quelleOffen,
   hauptName,
 }: {
@@ -147,6 +154,7 @@ function Zeile({
   titel?: Parameters<typeof Hervorgehoben>[0]['teile'];
   funde?: Parameters<typeof Fundstellen>[0]['funde'];
   offen?: string;
+  land?: string;
   quelleOffen: string | null;
   hauptName(id: string): string;
 }) {
@@ -173,6 +181,7 @@ function Zeile({
               <Etikett>{t('werkbank.pakete.dazu.sprache')}</Etikett>
             </>
           )}
+          <AnderesLand laender={e.p.laender} land={land} />
           {/* Plaketten (dms-registry #24): in der Liste nur Warnungen – verwaist, Tests rot. */}
           <PlakettenWarnungen p={e.p.plaketten} />
           {e.art === 'ergaenzung' && e.haupt && (

@@ -125,6 +125,8 @@ export interface RegionStand {
   region: Region;
   laender: Record<string, string>;
   bundeslaender: Record<string, string>;
+  /** Regionen je Land (#2436); ein Land ohne Regionspaket fehlt. */
+  regionenJeLand: Record<string, Record<string, string>>;
   zeitzonen: string[];
   feiertage: Array<{ datum: string; name: string }>;
   /** Woher die Feiertage kommen (#1696): Regionspaket oder null (Ablago rechnet selbst). */

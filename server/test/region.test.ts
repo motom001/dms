@@ -16,6 +16,8 @@ import {
   zeitText,
   zeitzone,
 } from '../../shared/src/region';
+import { feiertagsquelle, regionenJeLand } from '../../shared/src/feiertagsquelle';
+import type { InstalliertesPaket } from '../../shared/src/pakete';
 import { heuteIn } from '../../shared/src/sichten';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
@@ -50,7 +52,7 @@ describe('Region (#726)', () => {
 
   it('prüft Land, Bundesland und Zeitzone', async () => {
     const r = new RegionDienst(speicherEinstellungen());
-    await assert.rejects(r.speichere({ land: 'AT' }), status(422));
+    await assert.rejects(r.speichere({ land: 'XX' }), status(422));
     await assert.rejects(r.speichere({ bundesland: 'XX' }), status(422));
     await assert.rejects(r.speichere({ zeitzone: 'Europe/Nirgendwo' }), status(422));
     assert.ok(istZeitzone('Europe/Vienna') && !istZeitzone('') && !istZeitzone(7));
@@ -60,6 +62,38 @@ describe('Region (#726)', () => {
       zeitzone: 'Europe/Vienna',
       formate: FORMATE_STANDARD,
     });
+  });
+
+  it('jedes Land ist wählbar; ohne Regionspaket hat es weder Regionen noch Feiertage (#2436)', async () => {
+    const r = new RegionDienst(speicherEinstellungen());
+    await r.speichere({ bundesland: 'BE' });
+    const ch = await r.speichere({ land: 'CH' });
+    assert.deepEqual([ch.land, ch.bundesland], ['CH', null], 'das Bundesland des alten Landes gilt nicht weiter');
+    await assert.rejects(r.speichere({ bundesland: 'BE' }), status(422), 'Berlin ist keine Region der Schweiz');
+    // Auch ein von außen geschriebener Stand rechnet nicht mit deutschen Feiertagen.
+    assert.deepEqual(RegionDienst.feiertageIm({ ...ch, bundesland: 'BE' }, 2026), []);
+  });
+
+  it('Regionen und Feiertage kommen aus dem Paket des Landes, auch ohne Regionen (#2436)', async () => {
+    const paket = (id: string, land: string, regionen: string[]) =>
+      ({
+        id,
+        name: id,
+        region: {
+          land,
+          regionen: regionen.map((x) => ({ id: x, name: { de: `Region ${x}` } })),
+          feiertage: [{ name: { de: 'Landestag' }, datum: '05-15' }],
+        },
+      }) as unknown as InstalliertesPaket;
+    const pakete = [paket('region_at', 'AT', ['9']), paket('region_xy', 'LU', [])];
+    assert.deepEqual(Object.keys(regionenJeLand(pakete)), ['DE', 'AT', 'LU']);
+    assert.equal(Object.keys(regionenJeLand(pakete).DE).length, 16);
+    assert.deepEqual(regionenJeLand(pakete).AT, { 9: 'Region 9' });
+    const tage = (land: string, bundesland: string | null) => [...feiertagsquelle(pakete, { land, bundesland }).jahr(2026).values()];
+    assert.deepEqual(tage('AT', '9'), ['Landestag']);
+    assert.deepEqual(tage('AT', null), [], 'mit Regionen erst nach der Wahl, wie in Deutschland');
+    assert.deepEqual(tage('LU', null), ['Landestag'], 'ohne Regionen im ganzen Land');
+    assert.deepEqual((await new RegionDienst(speicherEinstellungen()).speichere({ land: 'AT', bundesland: '9' }, pakete)).bundesland, '9');
   });
 
   it('Formate (#1610): speichern, gelten im Prozess, Unbekanntes lehnt der Server ab', async () => {

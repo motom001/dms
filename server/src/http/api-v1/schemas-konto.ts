@@ -104,6 +104,7 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
           uhrzeit: { type: 'string' },
           tage: { type: 'array', items: { type: 'integer' } },
           bundesland: { type: 'string', nullable: true },
+          feiertageIn: { type: 'string', nullable: true, description: 'Region bzw. Land der Feiertage in Worten; null = keine' },
         },
       },
       versand: { type: 'boolean' },

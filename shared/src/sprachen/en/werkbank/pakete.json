@@ -248,6 +248,8 @@
   "pakete.herausgeber": "Publisher",
   "pakete.herausgeber-ungeprueft": "Publisher according to the package: {wer} – not verified",
   "pakete.herausgeber-fremd": "This package is not published by the Ablago project but by {wer}.",
+  "pakete.land": "Made for",
+  "pakete.land.fuer": "For: {laender}",
   "pakete.herausgeber.projekt": "the Ablago project",
   "pakete.herausgeber.fremd": "not the Ablago project; checked before it was added to the catalogue",
   "pakete.herausgeber.anbieter": "not the Ablago project; confirmed by the key of its catalogue",

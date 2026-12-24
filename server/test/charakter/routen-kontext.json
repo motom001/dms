@@ -213,7 +213,8 @@
       "standard": {
         "uhrzeit": "07:00",
         "tage": [1, 2, 3, 4, 5],
-        "bundesland": null
+        "bundesland": null,
+        "feiertageIn": null
       },
       "versand": false
     }
@@ -223,7 +224,7 @@
     "ok": false
   },
   "regionStand": {
-    "schluessel": ["region", "laender", "bundeslaender", "zeitzonen", "feiertage", "feiertagsquelle"],
+    "schluessel": ["region", "laender", "bundeslaender", "regionenJeLand", "zeitzonen", "feiertage", "feiertagsquelle"],
     "region": {
       "land": "DE",
       "bundesland": "SN",
@@ -307,7 +308,8 @@
       "standard": {
         "uhrzeit": "07:00",
         "tage": [1, 2, 3, 4, 5],
-        "bundesland": "SN"
+        "bundesland": "SN",
+        "feiertageIn": null
       },
       "versand": false
     }

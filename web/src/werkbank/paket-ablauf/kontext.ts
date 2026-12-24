@@ -9,7 +9,7 @@ import { paketeApi, type PaketVorschau, type Sammeldatei } from '../../api/paket
  * die mit Einrichtungscode – dort gibt es noch keinen Administrator, und es wird nichts installiert.
  */
 export interface PaketApi {
-  stand(): Promise<{ dms: string; installiert: InstalliertesPaket[] }>;
+  stand(): Promise<{ dms: string; installiert: InstalliertesPaket[]; land?: string }>;
   katalog(): Promise<{ kataloge: Array<{ offiziell: boolean; katalog: Katalog | null; fehler: string | null }> }>;
   plan(e: AblaufEingabe): Promise<AblaufPlan<PaketVorschau>>;
 }
@@ -54,5 +54,7 @@ export type AblaufQuelle =
       /** Adresse eines weiteren Katalogs; ohne: der offizielle. */ quelle?: string;
       dms: string;
       installiert: InstalliertesPaket[];
+      /** Land der Ablage (#2435): Pakete für andere Länder stehen am Ende und tragen ihr Land. */
+      land?: string;
     }
   | { art: 'sammel'; sammeldatei: Sammeldatei; dms: string; installiert: InstalliertesPaket[] };

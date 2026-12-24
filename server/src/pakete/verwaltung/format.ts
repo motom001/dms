@@ -37,6 +37,8 @@ export interface Manifest {
   herausgeber?: string;
   /** Anbieter und Kosten des Dienstes hinter `code.netz` (#2431, dms-registry #420). */
   dienst?: PaketDienst;
+  /** Länder, für die das Paket gemacht ist (#2435, dms-registry #423); fehlt: passt überall. */
+  laender?: string[];
   /** Ersetzte Ids (#1084): Ein Update zieht die Installation unter einer davon auf diese Id um (z. B. texterkennung_fra). */
   ersetzt?: string[];
 }

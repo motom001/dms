@@ -20,10 +20,11 @@ import { erreichbar } from '../../../shared/src/notfallkontakte';
 import { eigeneVersion } from '../system/system';
 import { notfallblatt } from '../notfall/notfallblatt';
 import { MAIL_STANDARD, STANDARD_TAGE, wirksameZeit, type MailZeit } from '../aufgaben/aufgabenmail';
-import { LAENDER, tagIn, ZEITZONEN, zeitzone, type Region } from '../../../shared/src/region';
+import { tagIn, ZEITZONEN, zeitzone, type Region } from '../../../shared/src/region';
 import { istMaschinell, liesSpracheinstellung, spracheAusKopf, wirksameSprache } from '../../../shared/src/sprachwahl';
 import { RegionDienst } from '../einstellungen/region';
-import { feiertagsquelle } from '../../../shared/src/feiertagsquelle';
+import { feiertagsquelle, regionenJeLand } from '../../../shared/src/feiertagsquelle';
+import { laenderNamen, landname } from '../../../shared/src/laender';
 import { GB } from '../grundlagen/grenzen';
 import { L } from './routen-hilfen';
 import type { Anfrage, Antwort } from './routen-typen';
@@ -46,25 +47,36 @@ export function einstellungsHilfen(dienst: Dienst, konten: Konten, x: RoutenExtr
   };
   // Regionen und Feiertage aus der Feiertagsquelle (#1696): aus einem Regionspaket, sonst wie bisher aus dem Kern.
   const regionStand = async (r: Region) => {
-    const q = feiertagsquelle(await dienst.kern.repo.listePakete(), r);
+    const pakete = await dienst.kern.repo.listePakete();
+    const q = feiertagsquelle(pakete, r);
     return {
       region: r,
-      laender: LAENDER,
+      laender: laenderNamen(),
       bundeslaender: q.regionen,
+      // Zum Wechseln des Landes vor dem Speichern (#2436): Regionen je Land; ein Land ohne Paket fehlt.
+      regionenJeLand: regionenJeLand(pakete),
       zeitzonen: ZEITZONEN,
       feiertage: RegionDienst.feiertageIm(r, undefined, q),
       // Woher die Feiertage kommen (Werkbank → Sprache und Region): Paketname oder null (Ablago rechnet selbst).
       feiertagsquelle: q.paket,
     };
   };
+  /** Wo die Feiertage gelten, in Worten (#2436): die Region, in Ländern ohne Regionen das Land; null = keine Feiertage. */
+  const ortDerFeiertage = async (r: Region): Promise<string | null> => {
+    const q = feiertagsquelle(await dienst.kern.repo.listePakete(), r);
+    if (r.bundesland) return q.regionen[r.bundesland] ?? null;
+    return q.paket && !Object.keys(q.regionen).length ? landname(r.land) : null;
+  };
   /** Eigene Einstellung der täglichen Zusammenfassung mit den Standards der Werkbank (#92, #94). */
   const zusammenfassung = async (i: Benutzer) => {
     // Standard seit #1001 aus der eingeschalteten Automatisierung (Uhrzeit ihrer Wenn-Karte), Feiertage aus der Region.
     const vorgabe = (await dienst.zusammenfassungVorgabe?.()) ?? null;
+    const region = x.region ? await x.region.lies() : null;
+    const feiertageIn = region ? await ortDerFeiertage(region) : null;
     const std = {
       aktiv: !!vorgabe,
       uhrzeit: vorgabe?.uhrzeit ?? MAIL_STANDARD.uhrzeit,
-      bundesland: x.region ? (await x.region.lies()).bundesland : null,
+      bundesland: region?.bundesland ?? null,
     };
     const e = await konten.einstellungen(i);
     const eigen = e.aufgaben_mail_zeit && typeof e.aufgaben_mail_zeit === 'object' ? (e.aufgaben_mail_zeit as Partial<MailZeit>) : null;
@@ -72,7 +84,7 @@ export function einstellungsHilfen(dienst: Dienst, konten: Konten, x: RoutenExtr
       aktiv: e.aufgaben_mail !== false,
       uhrzeit: typeof eigen?.uhrzeit === 'string' ? eigen.uhrzeit : null,
       ...(({ tage, feiertage }) => ({ tage, feiertage }))(wirksameZeit(eigen, std)),
-      standard: { uhrzeit: std.uhrzeit, tage: STANDARD_TAGE, bundesland: std.bundesland },
+      standard: { uhrzeit: std.uhrzeit, tage: STANDARD_TAGE, bundesland: std.bundesland, feiertageIn },
       versand: !!x.betrieb?.mailer() && std.aktiv,
     };
   };

@@ -20,11 +20,14 @@ import {
   paketStufe,
   type Katalog,
   type KatalogVersion,
+  passtZumLand,
   type PaketDienst,
 } from '../../../../shared/src/pakete';
 import { archivAusPaket } from '../../../../shared/src/archiv';
 import { feldHerkunft } from '../../../../shared/src/feldherkunft';
 import { hauptpaket, istOffiziellerHerausgeber, typKennung } from '../../../../shared/src/kennungen';
+import { landname } from '../../../../shared/src/laender';
+import { liesRegion } from '../../../../shared/src/region';
 import { einstellungsAenderung } from '../../../../shared/src/paketeinstellungen';
 import { t } from '../../sprache/sprache';
 import { DEUTSCH } from '../../../../shared/src/deutsch';
@@ -144,6 +147,20 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
         ? t(`werkbank.darf.grund.update.${stufe}`, { name: l.m.name })
         : t(`werkbank.darf.grund.${stufe}`, { name: l.m.name });
     problem(l, 'darf', `${text} ${t('werkbank.darf.grund.erlauben')}`);
+  }
+
+  /** Land der Ablage (#2435), Einstellung „region“. */
+  async land(): Promise<string> {
+    return liesRegion(await this.d.kern.einstellungen?.lies('region')).land;
+  }
+
+  /** Für ein anderes Land gemacht (#2435): beim ersten Installieren ein Hinweis, nie eine Sperre. */
+  protected async pruefeLand(l: PlanLauf) {
+    if (l.ich || !l.m.laender) return;
+    const land = await this.land();
+    if (passtZumLand(l.m.laender, land)) return;
+    const fuer = l.m.laender.map((x) => landname(x)).join(', ');
+    l.hinweise.push(t('meldungen.pakete.anderes-land', { fuer, land: landname(land) }));
   }
 
   /** Herausgeber: app.ablago nur belegt, kein anderer als der installierte, Schlüssel des signierten Katalogs. */

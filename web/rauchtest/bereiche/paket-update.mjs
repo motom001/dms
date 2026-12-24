@@ -187,8 +187,12 @@ rauchtest(
       assert.equal(await wahl.locator('option').count(), 2, 'keins und die Region aus dem Paket');
       await wahl.selectOption('SN');
       await s.getByRole('button', { name: 'Region speichern' }).click();
-      await s.getByText('Die Feiertage kommen aus dem Paket „Regionsprobe“; das Bundesland wählst du oben.').waitFor();
+      await s.getByText('Die Feiertage kommen aus dem Paket „Regionsprobe“; Bundesland oder Region wählst du oben.').waitFor();
       await s.getByText('Probetag').waitFor();
+      // Ein Land ohne Regionspaket (#2436): Ablago sagt es, die Regionen des alten Landes verschwinden.
+      await s.locator('#region-land').selectOption('AT');
+      await s.getByText('Für dieses Land gibt es noch keine Feiertage und Regionen.').waitFor();
+      assert.equal(await wahl.count(), 0);
     } finally {
       await api('PUT', '/api/werkbank/region', { cookie, body: { bundesland: null } }).catch(() => {});
       await api('DELETE', `/api/werkbank/pakete/${REGION_ID}`, { cookie }).catch(() => {});

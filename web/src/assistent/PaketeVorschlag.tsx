@@ -42,6 +42,7 @@ async function ladeVorschlag(pa: PaketApi, s: Sammlung, darf: PaketeGrenze): Pro
     dms: st.dms,
     installiert: st.installiert,
     sprache: sprache(),
+    land: st.land,
   });
   const lage: Lage = { katalog: k.katalog, stufen: einordnung.pakete, signiert: einordnung.signiert, plan: null, nicht: [...v.nicht] };
   // Nur aus dem offiziellen, signierten Katalog wählt Ablago selbst.

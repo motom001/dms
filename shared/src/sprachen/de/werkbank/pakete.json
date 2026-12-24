@@ -248,6 +248,8 @@
   "pakete.herausgeber": "Herausgeber",
   "pakete.herausgeber-ungeprueft": "Herausgeber laut Paket: {wer} – nicht geprüft",
   "pakete.herausgeber-fremd": "Dieses Paket gibt nicht das Ablago-Projekt heraus, sondern {wer}.",
+  "pakete.land": "Gemacht für",
+  "pakete.land.fuer": "Für: {laender}",
   "pakete.herausgeber.projekt": "das Ablago-Projekt",
   "pakete.herausgeber.fremd": "nicht das Ablago-Projekt; vor der Aufnahme in den Katalog geprüft",
   "pakete.herausgeber.anbieter": "nicht das Ablago-Projekt; belegt durch den Schlüssel seines Katalogs",

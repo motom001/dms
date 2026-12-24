@@ -43,6 +43,7 @@ export abstract class PaketPlanung extends PaketPlanSchritte {
     await this.pruefeDarf(l, herkunft.geprueft);
     pruefeSprachpaket(l);
     const dmsTypen = await this.pruefeDmsVerweise(l);
+    await this.pruefeLand(l);
     inhaltsHinweise(l);
     const abhaengigkeiten = this.planeAbhaengigkeiten(l);
     const { belegt, namensHerkunft } = belegteNamen(l);

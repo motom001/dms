@@ -1,6 +1,8 @@
 import { istOffiziellerHerausgeber } from '../../../shared/src/kennungen';
-import { type PaketDienst } from '../../../shared/src/pakete';
+import { landname } from '../../../shared/src/laender';
+import { passtZumLand, type PaketDienst } from '../../../shared/src/pakete';
 import type { PaketVorschau } from '../api/pakete';
+import { Etikett } from '../bausteine';
 import { Hilfe } from '../Hilfe';
 import { t } from '../sprache';
 import { kostenSatz } from './paket-ablauf/schritte';
@@ -53,6 +55,17 @@ export function DienstHinweis({ p, mitName }: { p: PaketVorschau['paket']; mitNa
         <p>{t('werkbank.pakete.dienst.fehlt')}</p>
       )}
     </div>
+  );
+}
+
+/** Etikett „Für: Österreich“ an Paketen für andere Länder als das der Ablage (#2435); sonst nichts. */
+export function AnderesLand({ laender, land }: { laender?: string[]; land?: string }) {
+  if (passtZumLand(laender, land)) return null;
+  return (
+    <>
+      {' '}
+      <Etikett>{t('werkbank.pakete.land.fuer', { laender: laender!.map((l) => landname(l)).join(', ') })}</Etikett>
+    </>
   );
 }
 

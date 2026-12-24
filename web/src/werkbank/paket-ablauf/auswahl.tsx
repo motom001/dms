@@ -4,6 +4,7 @@ import {
   auswahlMitAbhaengigkeiten,
   dmsPasst,
   passt,
+  passtZumLand,
   vergleicheVersion,
   type Ergaenzung,
   type KatalogPaket,
@@ -13,6 +14,7 @@ import type { SammelPaket } from '../../api/pakete';
 import { t } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { PaketSymbol } from '../PaketSymbol';
+import { AnderesLand } from '../PaketDienst';
 import type { AblaufQuelle } from './kontext';
 
 /**
@@ -42,6 +44,8 @@ export interface Kandidat {
   groesse?: number;
   /** Sprachpaket (#1048): nicht in der ersten Liste, sondern unter „Sprachen“. */
   sprache?: boolean;
+  /** Länder, für die das Paket gemacht ist (#2435). */
+  laender?: string[];
 }
 
 /** Was mit einem Paket der Sammeldatei passiert (#461). */
@@ -71,33 +75,34 @@ const inhaltText = (v: KatalogVersion) =>
 /** `sperren`: je Paket-Id ein Grund, warum es nicht wählbar ist – im Einrichtungsassistenten nach „Was Ablago darf“ (#1566). */
 export function kandidaten(q: AblaufQuelle, versionen: Record<string, string>, sperren: Record<string, string> = {}): Kandidat[] {
   if (q.art === 'katalog') {
-    return q.katalog.pakete
-      .filter((p) => !q.installiert.some((x) => x.id === p.id))
-      .map((p): Kandidat => {
-        const v = (versionen[p.id] ? p.versionen.find((x) => x.version === versionen[p.id]) : undefined) ?? passende(p, q.dms);
-        const z = v ?? p.versionen[0];
-        return {
-          schluessel: p.id,
-          id: p.id,
-          name: p.name,
-          version: z.version,
-          beschreibung: p.beschreibung,
-          code: z.code,
-          ergaenzt: z.ergaenzt ?? null,
-          abhaengigkeiten: z.abhaengigkeiten,
-          ...(v
-            ? p.id in sperren
-              ? { gesperrt: sperren[p.id] }
-              : {}
-            : { gesperrt: t('pakete.ablauf.dms', { dms: z.dms, version: q.dms }) }),
-          inhalt: inhaltText(z),
-          symbol: p.symbol,
-          kuerzel: p.kuerzel,
-          kategorien: p.kategorien,
-          groesse: z.groesse,
-          ...(z.sprache ? { sprache: true } : {}),
-        };
-      });
+    const offen = q.katalog.pakete.filter((p) => !q.installiert.some((x) => x.id === p.id));
+    const hier = (p: KatalogPaket) => passtZumLand(p.laender, q.land);
+    return [...offen.filter(hier), ...offen.filter((p) => !hier(p))].map((p): Kandidat => {
+      const v = (versionen[p.id] ? p.versionen.find((x) => x.version === versionen[p.id]) : undefined) ?? passende(p, q.dms);
+      const z = v ?? p.versionen[0];
+      return {
+        schluessel: p.id,
+        id: p.id,
+        name: p.name,
+        version: z.version,
+        beschreibung: p.beschreibung,
+        code: z.code,
+        ergaenzt: z.ergaenzt ?? null,
+        abhaengigkeiten: z.abhaengigkeiten,
+        ...(v
+          ? p.id in sperren
+            ? { gesperrt: sperren[p.id] }
+            : {}
+          : { gesperrt: t('pakete.ablauf.dms', { dms: z.dms, version: q.dms }) }),
+        inhalt: inhaltText(z),
+        symbol: p.symbol,
+        kuerzel: p.kuerzel,
+        kategorien: p.kategorien,
+        groesse: z.groesse,
+        ...(z.sprache ? { sprache: true } : {}),
+        ...(p.laender ? { laender: p.laender } : {}),
+      };
+    });
   }
   return q.sammeldatei.pakete.map((p): Kandidat => {
     const st = sammelStand(p);
@@ -259,6 +264,7 @@ function Kachel({
             <span>
               <strong>{k.name}</strong> <span className="leise klein">{k.version}</span>
               {empfohlen.includes(k.id) && !k.gesperrt && <Chip art="gut">{t('pakete.ablauf.empfohlen')}</Chip>}
+              <AnderesLand laender={k.laender} land={quelle.art === 'katalog' ? quelle.land : undefined} />
               {k.code && <Chip>{t('pakete.ablauf.code')}</Chip>}
               {k.zusatz && <Chip art="gut">{k.zusatz}</Chip>}
               {mit && <Chip>{t('pakete.ablauf.kommtmit', { namen: p!.fuer.map(name).join(', ') })}</Chip>}
