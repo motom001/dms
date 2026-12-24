@@ -1,6 +1,7 @@
 /**
  * Mehrere Pakete in einem Ablauf (#405): planen, Startwerte, offene Pflichtangaben, Verweisquellen.
  */
+import { regionenAusRegeln } from '../../../../shared/src/regionspaket';
 import { createHash } from 'node:crypto';
 import {
   type HerkunftPruefung,
@@ -109,10 +110,12 @@ export abstract class PaketAblauf extends PaketInstallieren {
         ...(p.vorschau.laeufer!.dienstNeu ? [p.vorschau.paket.dienst] : []),
       ]);
     const q = await this.verweisquelle(null);
+    const region = teile.find((x) => x.paket.region)?.paket.region;
     const plan: AblaufPlan<Vorschau> = {
       pakete,
       probleme,
       ...(ausgelassen.length ? { ausgelassen } : {}),
+      ...(region ? { regionen: regionenAusRegeln(region) } : {}),
       herkunft,
       herkunftBestaetigen: teile.some((x) => x.pruefung.bestaetigen),
       rechte: { bestaetigen: zuBestaetigen.length > 0, stand: createHash('sha256').update(JSON.stringify(zuBestaetigen)).digest('hex') },

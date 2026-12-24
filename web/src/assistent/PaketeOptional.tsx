@@ -3,6 +3,7 @@ import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { laenderNamen, landname } from '../../../shared/src/laender';
 import { REGION_STANDARD } from '../../../shared/src/region';
 import { sprache } from '../../../shared/src/sprache';
+import { regionspaketId } from '../../../shared/src/pakete';
 import { regionenAusRegeln, regionspaketFuer } from '../../../shared/src/regionspaket';
 import { PAKETE_JE_NUTZUNG } from '../../../shared/src/einrichtungsplan';
 import { DARF_VORGABE, type PaketeGrenze } from '../../../shared/src/darf';
@@ -97,7 +98,7 @@ function Landwahl({ land }: { land: string }) {
   const setze = (neu: string) => {
     geheim.paketEinstellungen = undefined;
     setzeSammlung((x) => {
-      const { land: _alt, ...optional } = x.optional;
+      const { land: _land, regionName: _name, ...optional } = x.optional;
       return {
         ...x,
         pakete: null,
@@ -282,27 +283,34 @@ function NotfallSammeln({ liste, setze }: { liste: NotfallkontaktEingabe[]; setz
  * Wählbare Regionen (#1696): aus einem schon installierten Regionspaket für das Land, sonst die Bundesländer des Kerns
  * wie bisher (bei einer frischen Einrichtung ist noch nichts installiert).
  */
-function useRegionen(): Record<string, string> {
-  const [regionen, setRegionen] = useState<Record<string, string>>(BUNDESLAENDER);
+function useRegionen(s: Sammlung): Record<string, string> {
+  const { land } = s.optional;
+  const [regionen, setRegionen] = useState<Record<string, string>>(land ? {} : BUNDESLAENDER);
+  // Ein anderes Land (#2446): nur mit seinem Regionspaket in der Auswahl, sonst ließe sich die Region nicht setzen.
+  const mitPaket = !!land && !!s.pakete?.pakete.some((p) => p.id === regionspaketId(land));
+  const darf = s.darf?.pakete ?? DARF_VORGABE.pakete;
   useEffect(() => {
     let aktiv = true;
-    einrichtungApi
-      .einrichtungPakete()
-      .then(({ installiert }) => {
-        const p = regionspaketFuer(installiert, REGION_STANDARD.land);
-        if (aktiv && p) setRegionen(regionenAusRegeln(p.region));
-      })
+    const lade = async () => {
+      if (land)
+        return mitPaket ? (await einrichtungApi.einrichtungPaketPlan({ pakete: [regionspaketId(land)] }, darf, land)).regionen : undefined;
+      const p = regionspaketFuer((await einrichtungApi.einrichtungPakete()).installiert, REGION_STANDARD.land);
+      return p && regionenAusRegeln(p.region);
+    };
+    lade()
+      .then((r) => aktiv && r && setRegionen(r))
       .catch(() => {});
     return () => {
       aktiv = false;
     };
-  }, []);
+  }, [land, mitPaket, darf]);
   return regionen;
 }
 
 export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
   const [o, setO] = useState(s.optional);
-  const regionen = useRegionen();
+  const regionen = useRegionen(s);
+  const ohneRegionen = !Object.keys(regionen).length;
   const [probleme, setProbleme] = useState<string[] | undefined>(s.probleme.optional);
   const x = useSenden();
   // E-Mail-Versand mit demselben Formular wie in der Werkbank (#813); es sammelt nur, gespeichert wird bei „Jetzt einrichten“.
@@ -346,11 +354,13 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
         <section className="blatt">
           <h2 className="h3">{t('einrichtung.optional.region')}</h2>
           <p className="leise klein">{t('einrichtung.optional.region.text')}</p>
-          {o.land ? (
-            <p>{t('einrichtung.optional.region.spaeter', { land: landname(o.land) })}</p>
+          {o.land && ohneRegionen ? (
+            <p>{t('einrichtung.optional.region.ohne', { land: landname(o.land) })}</p>
           ) : (
-            <Feld beschriftung={t('einrichtung.optional.bundesland')}>
-              <select value={o.bundesland} onChange={(e) => setO({ ...o, bundesland: e.target.value })}>
+            <Feld beschriftung={t(o.land ? 'werkbank.region.region' : 'einrichtung.optional.bundesland')}>
+              <select
+                value={o.bundesland}
+                onChange={(e) => setO({ ...o, bundesland: e.target.value, ...(o.land ? { regionName: regionen[e.target.value] } : {}) })}>
                 <option value="">{t('einrichtung.optional.bundesland.keins')}</option>
                 {Object.entries(regionen).map(([k, v]) => (
                   <option key={k} value={k}>

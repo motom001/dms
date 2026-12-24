@@ -102,7 +102,10 @@ export interface Sammlung {
     adresse: string;
     /** Land (#2446) aus dem Schritt „Pakete“; fehlt = Deutschland. */
     land?: string;
+    /** Bundesland; in einem anderen Land (#2446) die Region aus dessen Regionspaket, gesetzt nach den Paketen. */
     bundesland: string;
+    /** Name der Region in einem anderen Land, für die Zusammenfassung. */
+    regionName?: string;
     beispiele: boolean;
     mail: MailSammlung | null;
     beruflich?: boolean;
@@ -308,7 +311,8 @@ export function planAus(s: Sammlung, db: PlanDatenbank | null = s.datenbank): Ei
     optional: {
       adresse: s.optional.adresse.trim() || null,
       ...(s.optional.land ? { land: s.optional.land } : {}),
-      bundesland: s.optional.bundesland || null,
+      // Die Datei kennt nur die deutschen Bundesländer; in anderen Ländern fragt der Assistent.
+      bundesland: (!s.optional.land && s.optional.bundesland) || null,
       // Eine Frage nach Beispielen (#1592): „Mit einer Beispiel-Ablage starten?“.
       beispiele: !!s.optional.beispielablage,
       ...(s.optional.beruflich ? { beruflich: true } : {}),

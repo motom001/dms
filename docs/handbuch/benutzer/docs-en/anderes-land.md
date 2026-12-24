@@ -9,13 +9,15 @@ You don't live in Germany, or you get post from two countries? Ablago copes with
 
 ## Set your country { #land-einstellen }
 
-When you set up Ablago for the first time, you choose the country with the packages. Everything that fits then comes along by itself. Later, it works like this:
+When you set up Ablago for the first time, you choose the country with the packages. Everything that fits then comes along by itself, and in the step after that you choose your region. Later, it works like this:
 
 1. Open the menu under your name → **Manage Ablago**.
 2. In the Workbench, go to **Settings → Language and region**.
 3. Choose your **Country** and save.
 4. Below, it says which packages are still missing for your country, such as "Region Österreich". Click them and install them.
 5. Then choose your **federal state** or **region**. Only then does Ablago know the public holidays.
+
+If "Language and region" is missing in the Workbench, choose the level "Household" in the overview under **Customise Workbench**.
 
 If there is no package for your country yet, everything else works anyway, just without public holidays. Read more under [Language and region](https://help.ablago.app/admin/aktuell/en/region/).
 

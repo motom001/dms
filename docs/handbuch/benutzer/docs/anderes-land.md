@@ -9,13 +9,15 @@ Du lebst nicht in Deutschland, oder du bekommst Post aus zwei Ländern? Ablago k
 
 ## Dein Land einstellen { #land-einstellen }
 
-Richtest du Ablago neu ein, wählst du das Land bei den Paketen. Alles Passende kommt dann von selbst mit. Später geht es so:
+Richtest du Ablago neu ein, wählst du das Land bei den Paketen. Alles Passende kommt dann von selbst mit, und im Schritt danach wählst du deine Region. Später geht es so:
 
 1. Öffne das Menü unter deinem Namen → **Ablago verwalten**.
 2. Gehe in der Werkbank zu **Einstellungen → Sprache und Region**.
 3. Wähle dein **Land** und speichere.
 4. Darunter steht, welche Pakete für dein Land noch fehlen, etwa „Region Österreich“. Klick darauf und installiere sie.
 5. Wähle danach dein **Bundesland** oder deine **Region**. Erst dann kennt Ablago die Feiertage.
+
+Fehlt „Sprache und Region“ in der Werkbank, wähle in der Übersicht über **Werkbank anpassen** die Stufe „Haushalt“.
 
 Gibt es für dein Land noch kein Paket, funktioniert alles andere trotzdem, nur ohne Feiertage. Mehr dazu steht unter [Sprache und Region](https://help.ablago.app/admin/aktuell/region/).
 

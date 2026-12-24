@@ -6,6 +6,7 @@ import { paketeApi } from '../api/pakete';
 import { werkbankApi } from '../api/werkbank';
 import { t } from '../sprache';
 import { vorlageZurNutzung } from '../../../shared/src/einrichtungsplan';
+import { regionspaketId } from '../../../shared/src/pakete';
 import { sprache } from '../../../shared/src/sprache';
 import { DEMODATEN_START } from '../../../shared/src/demodaten-release';
 import { geheim, holeStand, mitBeispielablage, setzeStand, STUFEN, type Lauf, type Stufe, type StufeStand } from './stand';
@@ -75,7 +76,8 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
     const { bundesland, land } = holeStand().sammlung.optional;
     if (!bundesland && !land) return 'ausgelassen';
     // Vor den Paketen (#2446): Der Server nimmt beim Installieren die Teile für dieses Land mit.
-    await werkbankApi.regionSetzen({ ...(land ? { land } : {}), ...(bundesland ? { bundesland } : {}) });
+    // Die Region eines anderen Landes kennt er erst mit dem Regionspaket, siehe `pakete`.
+    await werkbankApi.regionSetzen(land ? { land } : { bundesland });
   },
   // „Hilfe online öffnen“ (#1783): nur aus der Konfigurationsdatei; aus ist die Vorgabe, dann nichts zu tun.
   async hilfe() {
@@ -146,6 +148,8 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
       return t('einrichtung.lauf.pakete.keins', { grund: meldungEinmal(f) });
     }
     setzeLauf((l) => ({ ...l, pakete: e }));
+    const { land, bundesland } = s.optional;
+    if (land && bundesland && e.installiert.some((p) => p.id === regionspaketId(land))) await werkbankApi.regionSetzen({ bundesland });
     const nicht = [...e.fehlgeschlagen.map((f) => f.name), ...e.nichtInstalliert.map((f) => f.name)];
     if (nicht.length) return t('einrichtung.lauf.pakete.teil', { namen: nicht.join(', ') });
   },

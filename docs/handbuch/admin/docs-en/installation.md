@@ -107,7 +107,7 @@ It is saved with **Set up now**, before the packages. If your provider set maxim
 
 Installation only happens with **Set up now**; here you only see what is coming. Only in this step does Ablago query the [official package catalogue](pakete.md) – before that it opens no connection for it. The request goes to catalog.ablago.app (served by GitHub Pages); only the request itself goes out, no data from your Library.
 
-**Country:** at the very top is the country you live in; Germany is preset. Authorities, templates and public holidays follow from it. If you change it, Ablago chooses the packages again: in Austria, for example, "Region Österreich" and "Ämter & Papiere Österreich" come instead of the German ones. You can change it later under [Language and region](region.md).
+**Country:** at the very top is the country you live in; Germany is preset. Authorities, templates and public holidays follow from it. If you change it, Ablago chooses the packages again: in Austria, for example, "Region Österreich" comes instead of "Region Deutschland", and "Ämter & Papiere" comes with its Austrian part. You can change it later under [Language and region](region.md).
 
 **Ablago sets up these packages for you:** Ablago chooses the packages itself – matching [What may Ablago do?](#was-darf-ablago), your answer in the [Use](#nutzung) step and what the catalogue recommends (including text recognition and notifications). The list shows one sentence per package, without ticks. If a package uses services on the network, the destination is named ("Uses services on the network: …"). What the answer to the first question does not allow is listed below under **Not included**, with one sentence of reason – for example "“WebDAV backup” uses services on the network – you have not allowed that." The rules:
 
@@ -137,7 +137,7 @@ If the catalogue can't be reached (no internet), the step says so clearly: then 
 Five sections of the same structure, without save buttons of their own:
 
 - **Ablago's address**, suggested with the address in the browser. Clear the field if Ablago is not to have a fixed address.
-- **Region:** the state for public holidays, at first *none*. You choose the country in the step [Adding packages](#pakete-dazuholen); in countries other than Germany you set the region after setup. You set the time zone under [Workbench → Settings → Language and region](region.md).
+- **Region:** the state for public holidays, at first *none*. You choose the country in the step [Adding packages](#pakete-dazuholen); for other countries, its regions are listed here if you take its region package along. You set the time zone under [Workbench → Settings → Language and region](region.md).
 - **Email sending:** only after the tick "Set up email sending now". For [email sending](e-mail-versand.md) your address and password are usually enough; the assistant suggests server, user and sender and marks them, **Next** takes them over into the summary. Sending is only set up with **Set up now**. You can test it after setup under **Workbench → Email and address**.
 - **Emergency contacts:** people you trust for an emergency, with name, email and optionally phone and note. They get no access, only a short info email without a link once sending is set up, and appear on the emergency sheet under "Whom to ask?". They are added with **Set up now**; later you manage them under [Workbench → Encryption](verschluesselung.md#notfallkontakte). They are deliberately not in the configuration file – it's third-party data.
 

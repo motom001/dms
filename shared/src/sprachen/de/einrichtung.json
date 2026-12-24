@@ -88,7 +88,7 @@
   "optional.adresse.leer": "Ohne Adresse nehmen die Links die Adresse, unter der Ablago gerade aufgerufen wird.",
   "optional.region": "Region",
   "optional.region.text": "Für die Feiertage: An gesetzlichen Feiertagen kommt keine tägliche Zusammenfassung der Aufgaben. Das Land wählst du bei den Paketen, die Zeitzone stellst du unter Werkbank → Sprache und Region ein.",
-  "optional.region.spaeter": "Bei den Paketen hast du {land} gewählt. Dein Bundesland oder deine Region stellst du nach der Einrichtung unter Werkbank → Sprache und Region ein, dann kennt Ablago auch die Feiertage.",
+  "optional.region.ohne": "Für {land} gibt es hier keine Regionen. Ablago berücksichtigt deshalb vorerst keine Feiertage; alles andere funktioniert.",
   "optional.bundesland": "Bundesland",
   "optional.bundesland.keins": "keins – Feiertage nicht berücksichtigen",
   "optional.mail": "E-Mail-Versand",

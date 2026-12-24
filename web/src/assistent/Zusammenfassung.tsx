@@ -171,7 +171,7 @@ function ZfOptional({ s }: { s: Sammlung }) {
       <dt>{t(s.optional.land ? 'werkbank.region.land' : 'einrichtung.optional.bundesland')}</dt>
       <dd>
         {s.optional.land ? (
-          landname(s.optional.land)
+          [landname(s.optional.land), s.optional.regionName].filter(Boolean).join(' · ')
         ) : s.optional.bundesland ? (
           BUNDESLAENDER[s.optional.bundesland as keyof typeof BUNDESLAENDER]
         ) : (

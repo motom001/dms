@@ -88,7 +88,7 @@
   "optional.adresse.leer": "Without an address, the links use the address Ablago is currently opened with.",
   "optional.region": "Region",
   "optional.region.text": "For public holidays: no daily summary of tasks is sent on public holidays. You choose the country with the packages; you set the time zone under Workbench → Language and region.",
-  "optional.region.spaeter": "You chose {land} with the packages. After setup, set your federal state or region under Workbench → Language and region; then Ablago knows the public holidays too.",
+  "optional.region.ohne": "There are no regions for {land} here. So Ablago doesn’t consider public holidays for now; everything else works.",
   "optional.bundesland": "Federal state",
   "optional.bundesland.keins": "none – don’t consider public holidays",
   "optional.mail": "Email sending",
