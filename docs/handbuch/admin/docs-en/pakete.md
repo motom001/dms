@@ -580,11 +580,13 @@ If a package uses a fixed service on the internet, the preview and the package's
 
 - **Provider** and the country it is based in, e.g. "Kraftfahrt-Bundesamt (Deutschland)"
 - **Costs:** free, free up to a limit, one-off, ongoing (subscription) or per use – with a sentence saying what it costs
-- Links to the provider's **prices** and **privacy policy**
+- **Servers:** the country the servers are in. "Not stated by the provider" means that the provider says nothing about it
+- **What is sent:** the details that go to the service
+- Links to the provider's **prices**, **privacy policy** and **imprint** and, if it processes documents on your behalf, to the **data processing agreement**
 
 The details come from the author of the package; the provider's pages apply. If the service may cost money, this is listed with the sensitive permissions and needs the tick **I allow this.** If an update adds costs or changes the provider, Ablago asks again. Ablago itself signs up for nothing and pays nothing: any contract is only between you and the provider.
 
-If the details are missing, it says "The package uses a service on the internet but states neither the provider nor the costs." In the official catalogue they are mandatory for new versions. If you enter the address of the service yourself ([service address](#dienst-adresse)), the package doesn't know the provider and usually names none.
+If the details are missing, it says "The package uses a service on the internet but states neither the provider nor the costs." Older versions of a package sometimes state only some of them. In the official catalogue all details are mandatory for new versions, for the packages of the Ablago project too. If you enter the address of the service yourself ([service address](#dienst-adresse)), the package doesn't know the provider and usually names none.
 
 - **"… to: the address from the setting "*name*" (you enter and confirm it)"** – the package brings no fixed address but asks for a [service address](#dienst-adresse), for instance that of your service on the network. Only once you enter and confirm it in the settings does the code reach exactly this address.
 
