@@ -36,6 +36,7 @@
   "einrichtungsdatei.beispiel-mappen-des-pakets": "Zählt wie optionales.beispiele: mit einer Beispiel-Ablage starten.",
   "einrichtungsdatei.mitgelieferte-automatisierungen": "Mitgelieferte Automatisierungen: Schlüssel → eingeschaltet (true) oder aus (false).",
   "einrichtungsdatei.adresse-von-ablago-fuer": "Adresse von Ablago für Links in E-Mails.",
+  "einrichtungsdatei.land": "Land mit zwei Buchstaben, z. B. AT (Werkbank → Sprache und Region). Fehlt es, gilt Deutschland; bundesland gibt es nur dort.",
   "einrichtungsdatei.fuer-die-feiertage-werkbank": "Für die Feiertage (Werkbank → Sprache und Region).",
   "einrichtungsdatei.beispiel-mappentypen-laden": "Mit einer Beispiel-Ablage starten: legt nach den Paketen die Beispiel-Mappen der installierten Pakete an.",
   "einrichtungsmodus.interner-fehler-details-stehen": "Interner Fehler. Details stehen im Protokoll des Containers.",

@@ -23,6 +23,7 @@ Welche Mappentypen es gibt und welche Angaben sie haben, richtet ein, wer Ablago
 | eine Mappe anlegen oder ändern willst | [Mappen](mappen.md) |
 | Dateien ablegen oder ansehen willst | [Dokumente](dokumente.md) |
 | einen Brief oder eine Mail ablegen und später zuordnen willst | [Post](post.md) |
+| nicht in Deutschland lebst oder Post aus zwei Ländern bekommst | [Post aus einem anderen Land](anderes-land.md) |
 | wissen willst, was unter „Zu erledigen“ liegt | [Zu erledigen](eingang.md) |
 | jemanden als verantwortlich eintragen willst | [Benutzer und Rollen](benutzer-und-rollen.md) |
 | Passwort, Design oder Schriftgröße ändern willst | [Mein Konto und Einstellungen](profil.md) |

@@ -24,6 +24,7 @@ async function paketeAusVorgabe(vorgabe: PlanPaket[]): Promise<string | null> {
     const plan = await einrichtungApi.einrichtungPaketPlan(
       { pakete: vorgabe.map((v) => v.id) },
       holeStand().sammlung.darf?.pakete ?? DARF_VORGABE.pakete,
+      holeStand().sammlung.optional.land,
     );
     // Rechte, Herkunft, Namen und Pflicht-Einstellungen bestätigt immer ein Mensch – auch mit Datei.
     const fragen =

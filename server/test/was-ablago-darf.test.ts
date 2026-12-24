@@ -471,18 +471,18 @@ describe('Was Ablago darf im Einrichtungsassistenten (#1566, #1591)', () => {
 
   it('Plan mit der Antwort aus dem Assistenten: über der Grenze ein Problem mit Grund – gespeichert wird nichts', async () => {
     const { p, einst } = await aufbau([ARTEN.lokal, ARTEN.netz]);
-    const plan = await p.ablaufPlan({ pakete: ['helfer', 'dienst'] }, 'lokal');
+    const plan = await p.ablaufPlan({ pakete: ['helfer', 'dienst'] }, { grenze: 'lokal' });
     const dienst = plan.pakete.find((x) => x.id === 'dienst')!;
     assert.ok(dienst.vorschau.fehlercodes.includes('darf'));
     assert.ok(dienst.vorschau.probleme.some((x) => /„Dienst“ nutzt Dienste im Netz – das habt ihr nicht erlaubt/.test(x)));
     assert.ok(!plan.pakete.find((x) => x.id === 'helfer')!.vorschau.fehlercodes.includes('darf'));
-    assert.ok(!(await p.ablaufPlan({ pakete: ['dienst'] }, 'netz')).pakete[0].vorschau.fehlercodes.includes('darf'));
+    assert.ok(!(await p.ablaufPlan({ pakete: ['dienst'] }, { grenze: 'netz' })).pakete[0].vorschau.fehlercodes.includes('darf'));
     assert.equal(await einst.lies('darf'), null, 'Planen leitet keine Werte für eine bestehende Installation ab');
   });
 
   it('Installieren richtet sich weiter nach dem Gespeicherten, nicht nach einer Antwort im Plan', async () => {
     const { p, d } = await aufbau([ARTEN.netz], 'lokal');
-    assert.ok((await p.ablaufPlan({ pakete: ['dienst'] }, 'netz')).pakete[0].vorschau.fehlercodes.length === 0);
+    assert.ok((await p.ablaufPlan({ pakete: ['dienst'] }, { grenze: 'netz' })).pakete[0].vorschau.fehlercodes.length === 0);
     await assert.rejects(
       p.ablaufInstallieren({ pakete: ['dienst'], rechteStand: (await p.ablaufPlan({ pakete: ['dienst'] })).rechte.stand }, ICH),
       /nutzt Dienste im Netz/,

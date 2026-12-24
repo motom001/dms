@@ -253,6 +253,8 @@ export interface ErgaenzungAngebot {
   beschreibung: string;
   gruppe: string | null;
   code: boolean;
+  /** Länder, für die das Paket gemacht ist (#2435). */
+  laender?: string[];
 }
 export interface KatalogPaket {
   id: string;
@@ -497,6 +499,12 @@ export interface InstalliertesPaket {
   notfall?: import('../notfalluebersicht').NotfallAngabe[];
   /** Steckbriefe verbreiteter Standardbriefe (#2331, `inhalt.steckbriefe`), geprüft beim Installieren; Typen als Schlüssel dieses Pakets. */
   steckbriefe?: import('../steckbrief').Steckbrief[];
+  /** Ergänztes Paket (#405, Manifest `ergaenzt`); gespeichert seit #2442. */
+  ergaenzt?: Ergaenzung;
+  /** Zusätze an Mappentypen des ergänzten Pakets (#2441, `inhalt.typzusaetze`), geprüft beim Installieren. */
+  typzusaetze?: import('./typzusatz').TypZusatz[];
+  /** Je Mappentyp (Schlüssel) die Teile, die andere Pakete ergänzen, wie dieses Paket selbst sie mitbringt (#2441). */
+  typGrund?: Record<string, import('./typzusatz').TypGrund>;
 }
 
 /**

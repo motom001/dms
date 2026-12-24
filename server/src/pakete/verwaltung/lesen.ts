@@ -18,6 +18,7 @@ import {
   liesNotfall,
   liesRegionsregeln,
   liesSteckbriefe,
+  liesTypzusaetze,
   liesVorgabenUndUmbau,
   liesWortlisten,
   pruefeKennungen,
@@ -47,7 +48,8 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
   const entdecken = liesEntdecken(l, typen);
   const region = liesRegionsregeln(l);
   const notfall = liesNotfall(l, typen);
-  const steckbriefe = liesSteckbriefe(l, typen);
+  const steckbriefe = liesSteckbriefe(l, typen, erg.ergaenzt);
+  const typzusaetze = liesTypzusaetze(l, erg.ergaenzt);
   pruefeKennungen(l, typen, sichten);
   const { einst, ma, code } = liesCodeTeil(l, typen, zeitplanKarten);
   if (fehler.length) throw new Fachfehler(422, t('meldungen.pakete.das-paket-ist-ungueltig'), { gruende: fehler });
@@ -97,5 +99,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
     ...notfall,
     // Steckbriefe (#2331): Kennzeichen verbreiteter Standardbriefe.
     ...steckbriefe,
+    // Zusätze an Mappentypen des ergänzten Pakets (#2441).
+    ...typzusaetze,
   };
 }

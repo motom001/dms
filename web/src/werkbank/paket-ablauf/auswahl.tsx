@@ -3,6 +3,7 @@ import { Etikett, etikettArt, FeldGruppe, Knopf } from '../../bausteine';
 import {
   auswahlMitAbhaengigkeiten,
   dmsPasst,
+  mitLaenderteilen,
   passt,
   passtZumLand,
   vergleicheVersion,
@@ -128,7 +129,7 @@ export function aufloesen(
   versionen: Record<string, string>,
 ): { pakete: Array<{ schluessel: string; id: string; gewaehlt: boolean; fuer: string[] }>; probleme: string[] } {
   if (q.art === 'katalog') {
-    const r = auswahlMitAbhaengigkeiten(q.katalog, wahl, q.dms, q.installiert, versionen);
+    const r = mitLaenderteilen(q.katalog, auswahlMitAbhaengigkeiten(q.katalog, wahl, q.dms, q.installiert, versionen), q);
     return { pakete: r.pakete.map((p) => ({ schluessel: p.id, id: p.id, gewaehlt: p.gewaehlt, fuer: p.fuer })), probleme: r.probleme };
   }
   const plan = new Map<string, { schluessel: string; id: string; gewaehlt: boolean; fuer: string[] }>();
@@ -204,7 +205,7 @@ function ErgaenzungenWahl({
                     <input
                       type="checkbox"
                       checked={an}
-                      disabled={!!k.gesperrt}
+                      disabled={!!k.gesperrt || (!!p && !p.gewaehlt)}
                       onChange={(e) => schalten(k.schluessel, e.target.checked)}
                     />
                     <span>

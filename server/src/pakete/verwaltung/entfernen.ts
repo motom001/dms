@@ -2,7 +2,7 @@
  * Pakete entfernen: Beispiel-Mappen (#878), Vorgaben (#1038), Sprachen und Tabellen.
  */
 import { type Feld, type Mappe, type Mappentyp } from '../../../../shared/src/model';
-import { hatSchnittstelle, type InstalliertesPaket } from '../../../../shared/src/pakete';
+import { hatSchnittstelle, istLaenderteil, type InstalliertesPaket } from '../../../../shared/src/pakete';
 import { type Sicht } from '../../../../shared/src/sichten';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
@@ -193,6 +193,8 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
       .sort((a, b) => tiefe(b) - tiefe(a)))
       await this.d.sichtenVerwaltung.loescheSicht(sid);
     await this.loescheTypen(p, x.typIds);
+    // Zusätze an Mappentypen anderer Pakete (#2441) wieder heraus, solange das Paket noch eingetragen ist.
+    await this.wechsleTypzusaetze(p.id, []);
     // Hinweise (#1034) gehen mit; berechnete Felder in Typen, die bleiben, behalten ihren letzten Wert.
     await this.d.kern.repo.loeschePaket(p.id);
     await this.d.suche.setzePaketSynonyme(p.id, []);
@@ -263,7 +265,7 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
     von: Handelnder,
     behalten: boolean,
     spracheBestaetigt: boolean,
-    wahl: EntfernenWahl,
+    wahl: EntfernenWahl & { mitHaupt?: boolean },
   ): Promise<{
     beispieleBehalten: Array<{ id: string; titel: string; grund: 'geaendert' | 'verwiesen' }>;
     vorgabenBehalten: Array<{ id: string; titel: string }>;
@@ -274,8 +276,10 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
     if (!p) throw new Fachfehler(404, t('meldungen.pakete.ist-nicht-installiert', { id }));
     if (!spracheBestaetigt) await this.spracheInGebrauch(p);
     if (!behalten) await this.jeBenutzerVorDemEntfernen(p, wahl.jeBenutzer);
+    // Länderteile (#2442) kamen mit dem Paket und gehen mit ihm.
+    const teile = alle.filter((x) => x.ergaenzt?.paket === id && istLaenderteil(x));
     const gruende: string[] = alle
-      .filter((x) => x.id !== id && id in x.abhaengigkeiten)
+      .filter((x) => x.id !== id && id in x.abhaengigkeiten && !teile.includes(x))
       .map((x) => t('meldungen.pakete.das-paket-braucht', { name: x.name, name2: p.name }));
     const typIds = Object.values(p.typen);
     // Beispiel-Mappen (#878): unveränderte gehen mit, geänderte in eigenen Mappentypen werden als Grund genannt.
@@ -300,6 +304,7 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
       throw new Fachfehler(409, t('meldungen.pakete.vorgaben.entfernen-frage', { name: p.name, anzahl: vg.frage.length }), {
         vorgaben: vg.frage,
       });
+    for (const x of teile) await this.entferneIntern(x.id, von, behalten, true, { ...wahl, mitHaupt: true });
     // Alles oder nichts (#1521): Was die Datenbank betrifft, in einer Transaktion – bricht etwas ab, bleibt alles wie vorher.
     const vorgabenWeg = await this.inEinerTransaktion(p, () => this.entferneDaten(p, { bsp, vg, vorgabenWahl, typIds }, von));
     // Sprachpaket (#731): Texte weg, Sprache aus der Einstellung, alle Prozesse laden neu. Beschriftungen an Mappentypen
@@ -343,7 +348,7 @@ export abstract class PaketEntfernen extends PaketEinstellungen {
     // #2382: Ebenso eine Zusatzsprache.
     await merkeEntfernteSprache(this.d.kern.einstellungen, id);
     // #2389: Und kein Paket kommt danach von selbst wieder.
-    await merkeEntferntesPaket(this.d.kern.einstellungen, id);
+    if (!wahl.mitHaupt) await merkeEntferntesPaket(this.d.kern.einstellungen, id);
     log.info('Paket entfernt', {
       von: von.email,
       paket: id,

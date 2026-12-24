@@ -4,7 +4,7 @@
  * Alles hier ist ohne Datenbank – die Schritte selbst stehen in `anlegen-schritte.ts` und `anlegen.ts`.
  */
 import { type Feld, type Mappentyp } from '../../../../shared/src/model';
-import { type BeispielStand, DMS_ALIAS, type InstalliertesPaket } from '../../../../shared/src/pakete';
+import { type BeispielStand, DMS_ALIAS, type InstalliertesPaket, type TypGrund } from '../../../../shared/src/pakete';
 import { typKennung } from '../../../../shared/src/kennungen';
 import { type Bedingung, type Sicht } from '../../../../shared/src/sichten';
 import { type TypBild, typBild } from '../../../../shared/src/typvergleich';
@@ -35,6 +35,8 @@ import { type WerteAuftragNeu } from '../index';
 /** Was die Schritte beim Anlegen teilen. */
 export interface AnlegeLauf {
   a: LegeAuftrag;
+  /** Ergänzte Teile der eigenen Mappentypen ohne die Zusätze anderer Pakete (#2441). */
+  typGrund: Record<string, TypGrund>;
   m: Manifest;
   installierte: InstalliertesPaket[];
   /** Mappentypen vor dem Anlegen. */
@@ -400,3 +402,10 @@ export function mitgeliefertAngaben(l: AnlegeLauf) {
     ...(paket.mappenaktionen?.length ? { mappenaktionen: paket.mappenaktionen } : {}),
   };
 }
+
+/** Ergänzung eines anderen Pakets (#2442), Zusätze an dessen Mappentypen und was ohne die Zusätze anderer gilt (#2441). */
+export const ergaenzungAngaben = ({ m, a, typGrund }: AnlegeLauf) => ({
+  ...(m.ergaenzt ? { ergaenzt: m.ergaenzt } : {}),
+  ...(a.paket.typzusaetze ? { typzusaetze: a.paket.typzusaetze } : {}),
+  ...(Object.keys(typGrund).length ? { typGrund } : {}),
+});

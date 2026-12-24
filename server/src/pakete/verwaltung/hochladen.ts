@@ -2,7 +2,16 @@
  * Hochladen (#189): einzelne Pakete und Sammeldateien (#461); Vorschau eines Pakets aus Katalog oder Upload.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { inMB, type HerkunftPruefung, nachAbhaengigkeiten, vergleicheVersion, type Katalog } from '../../../../shared/src/pakete';
+import {
+  inMB,
+  type HerkunftPruefung,
+  laenderteileFuer,
+  nachAbhaengigkeiten,
+  vergleicheVersion,
+  type Katalog,
+} from '../../../../shared/src/pakete';
+import { landname } from '../../../../shared/src/laender';
+import { entferntePakete } from '../index';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { SIGNATUR_DATEI } from '../katalogsignatur';
 import { t } from '../../sprache/sprache';
@@ -24,6 +33,9 @@ import {
 } from './sammeldatei';
 import { liesZip, PAKET_GRENZEN, zipNamen } from './zip-lesen';
 import { PaketPlanung } from './planen';
+
+/** Ein geladener Länderteil (#2442). */
+export type Laenderteil = Awaited<ReturnType<PaketHochladen['lade']>>;
 
 /** Hochladen und Vorschau. */
 export abstract class PaketHochladen extends PaketPlanung {
@@ -204,6 +216,17 @@ export abstract class PaketHochladen extends PaketPlanung {
     };
   }
 
+  /**
+   * Länderteile (#2442) eines Pakets aus demselben Katalog, die zum Land der Ablage gehören und noch fehlen – geladen und
+   * geprüft. `ohne`: was die Verwaltung entfernt hat oder was ohnehin gerade kommt.
+   */
+  protected async laenderteile(id: string, katalog: Katalog, url: string, ohne: readonly string[] = []): Promise<Laenderteil[]> {
+    const teile = laenderteileFuer(katalog, id, this.o.version(), await this.land(), await this.d.kern.repo.listePakete());
+    const erg: Laenderteil[] = [];
+    for (const x of teile) if (!ohne.includes(x.id)) erg.push(await this.lade(x.id, x.version, url));
+    return erg;
+  }
+
   /** Vorschau: was angelegt bzw. ergänzt wird, Namenskonflikte, Version und Abhängigkeiten, Herkunft (#594). */
   async vorschau(e: { id?: string; version?: string; quelle?: string; upload?: string }): Promise<Vorschau> {
     if (e.upload) {
@@ -226,6 +249,14 @@ export abstract class PaketHochladen extends PaketPlanung {
       e.quelle ? String(e.quelle) : undefined,
       true,
     );
-    return mitPruefung(await this.plane(paket, v, katalog, {}, {}, { quelle: { herkunft: { art: 'katalog', url }, pruefung } }), pruefung);
+    // Beim Update bleibt ein entfernter Teil weg; wer das Paket neu installiert, bekommt ihn wieder – wie beim Installieren selbst.
+    const schonDa = (await this.d.kern.repo.listePakete()).some((x) => x.id === paket.manifest.id);
+    const ohne = schonDa ? await entferntePakete(this.d.kern.einstellungen) : [];
+    const teile = await this.laenderteile(paket.manifest.id, katalog, url, ohne);
+    const mit = teile.map((x) => x.paket);
+    const plan = await this.plane(paket, v, katalog, {}, {}, { quelle: { herkunft: { art: 'katalog', url }, pruefung }, mit });
+    const land = landname(await this.land());
+    plan.hinweise.push(...mit.map((p) => t('meldungen.pakete.laenderteil-kommt-mit', { name: p.manifest.name, land })));
+    return mitPruefung(plan, pruefung);
   }
 }

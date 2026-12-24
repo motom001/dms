@@ -234,6 +234,8 @@ export interface Paket {
   notfall?: import('../../../../shared/src/notfalluebersicht').NotfallAngabe[];
   /** Steckbriefe verbreiteter Standardbriefe (#2331, `inhalt.steckbriefe`), geprüft; Typen als Schlüssel dieses Pakets. */
   steckbriefe?: import('../../../../shared/src/steckbrief').Steckbrief[];
+  /** Zusätze an Mappentypen des ergänzten Pakets (#2441, `inhalt.typzusaetze`), geprüft. */
+  typzusaetze?: import('../../../../shared/src/pakete').TypZusatz[];
 }
 
 /** Inhalt eines Sprachpakets (#731), geprüft gegen das Deutsche dieser Version. */

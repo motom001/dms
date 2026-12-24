@@ -12,9 +12,18 @@
  *   kleinen Daten „min“). Später können Regionspakete eigene Daten liefern (dms-registry #244).
  * - Beim Laden meldet sich diese Datei bei `telefon-anzeige.ts` an (Werte formatieren, `tel:`-Link).
  */
-import { parsePhoneNumberFromString, type PhoneNumber } from 'libphonenumber-js/min';
+import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode, type PhoneNumber } from 'libphonenumber-js/min';
 import { formate, type Telefonformat } from './region';
 import { meldeTelefonanzeigeAn } from './telefon-anzeige';
+
+/** Ländervorwahl eines Landes ohne „+“, z. B. „43“ für Österreich (#2446); null, wenn es keine eigene hat. */
+export function vorwahlVon(land: string): string | null {
+  try {
+    return getCountryCallingCode(land as CountryCode);
+  } catch {
+    return null;
+  }
+}
 
 /** Eine erkannte Nummer: E.164 (mit Durchwahl), Ländervorwahl, Ortsvorwahl, Rufnummer und Durchwahl. */
 export interface Telefonnummer {

@@ -1,6 +1,7 @@
 import { Document, isMap, isScalar, isSeq, LineCounter, parseDocument, type Node } from 'yaml';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { HANDBUCH_BASIS } from '../../../shared/src/hilfe';
+import { istLand } from '../../../shared/src/laender';
 import {
   beruflichBei,
   EINRICHTUNG_FORMAT,
@@ -176,6 +177,7 @@ export const SCHEMA: Schema = {
           pattern: '^https?://',
           description: t('meldungen.einrichtungsdatei.adresse-von-ablago-fuer'),
         },
+        land: { type: 'string', pattern: '^[A-Z]{2}$', description: t('meldungen.einrichtungsdatei.land') },
         bundesland: { enum: Object.keys(BUNDESLAENDER), description: t('meldungen.einrichtungsdatei.fuer-die-feiertage-werkbank') },
         beispiele: { type: 'boolean', description: t('meldungen.einrichtungsdatei.beispiel-mappentypen-laden') },
         beruflich: { type: 'boolean', description: t('meldungen.einrichtungsdatei.beruflich') },
@@ -370,6 +372,7 @@ function planAus(o: Roh): Einrichtungsplan {
       : null,
     optional: {
       adresse: typeof opt.adresse === 'string' ? opt.adresse : null,
+      ...(istLand(opt.land) && opt.land !== 'DE' ? { land: opt.land } : {}),
       bundesland: typeof opt.bundesland === 'string' ? opt.bundesland : null,
       beispiele: opt.beispiele === true,
       mail,
@@ -529,6 +532,8 @@ export function schreibeEinrichtungsdatei(plan: Einrichtungsplan): string {
   }
   const opt: Roh = {};
   if (plan.optional.adresse) opt.adresse = plan.optional.adresse;
+  // Land (#2446): nur ein anderes als Deutschland – das ist die Vorgabe.
+  if (plan.optional.land) opt.land = plan.optional.land;
   if (plan.optional.bundesland) opt.bundesland = plan.optional.bundesland;
   opt.beispiele = plan.optional.beispiele;
   // Merkmal der Ablage (#1032): nur, wenn an – Vorgabe ist nein. Mit `nutzung` (#1045) steht es dort.

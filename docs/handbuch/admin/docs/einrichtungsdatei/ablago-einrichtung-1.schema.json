@@ -260,6 +260,11 @@
           "pattern": "^https?://",
           "description": "Adresse von Ablago für Links in E-Mails."
         },
+        "land": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "Land mit zwei Buchstaben, z. B. AT (Werkbank → Sprache und Region). Fehlt es, gilt Deutschland; bundesland gibt es nur dort."
+        },
         "bundesland": {
           "enum": [
             "BW",

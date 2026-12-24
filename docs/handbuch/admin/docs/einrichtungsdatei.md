@@ -86,6 +86,7 @@ optionales:
 - **Ältere Dateien** kennen `nutzung` noch nicht und setzen das Merkmal mit `optionales: beruflich: true`. Ablago liest das weiter; der Assistent schlägt dann im Schritt „Nutzung“ „Beides“ vor. Steht beides in der Datei, muss es zusammenpassen.
 - `werkbank` ist die [Stufe der Werkbank](uebersicht.md#werkbank-anpassen) für die ganze Installation: `einsteiger`, `haushalt`, `selbstaendig`, `organisation` (Betrieb) oder `alles`. Fehlt sie, gilt die Vorgabe zur Nutzung (`beruflich` Betrieb, `beides` Selbständig, sonst Einsteiger).
 - `darf` legt fest, [was Ablago darf](was-ablago-darf.md): `pakete` (`keine`, `vorlagen`, `lokal`, `netz`) und `selbst` (`nichts`, `vorschlag`, `alles`). Fehlt etwas, gilt die Vorgabe `lokal` und `vorschlag`. Mit `hoechstens` legt ein Anbieter Höchstwerte fest: Höhere Antworten lassen sich danach in Ablago nicht wählen, und der Server lehnt sie ab. Höchstwerte gibt es nur aus der Datei, nicht in der Werkbank.
+- `land` unter `optionales` ist das Land mit zwei Buchstaben, z. B. `AT`. Fehlt es, gilt Deutschland. `bundesland` gibt es nur dort.
 - Automatisierungen eines Pakets stehen als Schlüssel mit `true` (eingeschaltet) oder `false` (aus); fehlt eine, ist sie wie im Assistenten eingeschaltet.
 
 ## Anmeldung nur mit Passwort { #schutzart }
