@@ -5,6 +5,7 @@
  * Karten, Geheimnis-Art und heikle Handlungen. Ziele sind ein lokaler HTTP-Server auf 127.0.0.1; Personen erfunden.
  */
 import assert from 'node:assert/strict';
+import { addressAllowed, addressKind } from '@basis-app/packages/addresses';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
@@ -17,7 +18,7 @@ import { NICHTS, type Regelwerk } from '../../shared/src/rechte';
 import { Automatisierungen, speicherAutomatisierungRepo } from '../src/automatisierung';
 import '../src/automatisierung/automatisierung-karten';
 import {
-  adressArt, adresseErlaubt, aussenSignatur, sichererAbruf, signierterInhalt, speicherAusgangRepo, speicherAussenGeheimnisRepo, type AbrufAuftrag, type AbrufErgebnis,
+  aussenSignatur, sichererAbruf, signierterInhalt, speicherAusgangRepo, speicherAussenGeheimnisRepo, type AbrufAuftrag, type AbrufErgebnis,
 } from '../src/automatisierung/index';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
@@ -154,10 +155,10 @@ describe('Nach außen (#671): Ziele und Karten im Modell', () => {
 
 describe('Nach außen (#671): sicherer Abruf (SSRF)', () => {
   it('Adressen: öffentlich ja, Heimnetz nur ausdrücklich, Metadaten und Sonderadressen nie – auch als IPv4 in IPv6', () => {
-    for (const ip of ['93.184.216.34', '2606:4700::1111']) assert.equal(adressArt(ip), 'oeffentlich', ip);
-    for (const ip of ['127.0.0.1', '10.1.2.3', '172.16.0.1', '192.168.178.1', '169.254.10.10', '100.64.0.1', '::1', 'fd12::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1', '64:ff9b::10.0.0.1']) assert.equal(adressArt(ip), 'heimnetz', ip);
-    for (const ip of ['169.254.169.254', '::ffff:169.254.169.254', 'fd00:ec2::254', '0.0.0.0', '224.0.0.1', '255.255.255.255', '::', 'kein-ip']) assert.equal(adressArt(ip), 'nie', ip);
-    assert.ok(!adresseErlaubt('192.168.178.1', false) && adresseErlaubt('192.168.178.1', true) && !adresseErlaubt('169.254.169.254', true));
+    for (const ip of ['93.184.216.34', '2606:4700::1111']) assert.equal(addressKind(ip), 'public', ip);
+    for (const ip of ['127.0.0.1', '10.1.2.3', '172.16.0.1', '192.168.178.1', '169.254.10.10', '100.64.0.1', '::1', 'fd12::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1', '64:ff9b::10.0.0.1']) assert.equal(addressKind(ip), 'home', ip);
+    for (const ip of ['169.254.169.254', '::ffff:169.254.169.254', 'fd00:ec2::254', '0.0.0.0', '224.0.0.1', '255.255.255.255', '::', 'kein-ip']) assert.equal(addressKind(ip), 'never', ip);
+    assert.ok(!addressAllowed('192.168.178.1', false) && addressAllowed('192.168.178.1', true) && !addressAllowed('169.254.169.254', true));
   });
 
   it('Loopback ohne Heimnetz-Ziel gesperrt (dauerhaft), mit Heimnetz-Ziel erreicht', async () => {
@@ -178,7 +179,7 @@ describe('Nach außen (#671): sicherer Abruf (SSRF)', () => {
     const meta = await sichererAbruf({ adresse: `http://ha.home.arpa:${port}/ok`, methode: 'GET', koepfe: {}, heimnetz: true }, { aufloesen: aufloesen(['169.254.169.254']) });
     assert.match(meta.fehler!, /SSRF/); assert.equal(meta.dauerhaft, true);
     const gemischt = await sichererAbruf({ adresse: `https://hooks.example.org:${port}/ok`, methode: 'GET', koepfe: {}, heimnetz: false }, { aufloesen: aufloesen(['93.184.216.34', '127.0.0.1']) });
-    assert.match(gemischt.fehler!, /SSRF/);
+    assert.equal(gemischt.fehler, 'Adresse von hooks.example.org nicht erlaubt (SSRF-Schutz)', 'worded as before (#2444)');
     // Der Name zeigt auf 127.0.0.1 und das Ziel ist ausdrücklich im Heimnetz: Ablago verbindet sich mit genau dieser Adresse.
     const vorher = empfangen.length;
     const heim = await sichererAbruf({ adresse: `http://ha.home.arpa:${port}/ok`, methode: 'GET', koepfe: {}, heimnetz: true }, { aufloesen: aufloesen(['127.0.0.1']) });

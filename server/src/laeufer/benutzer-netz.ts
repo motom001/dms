@@ -1,5 +1,5 @@
 /** Netz in Aufrufen für einen Benutzer (#2164): welche Adressen ein Paket für ihn abrufen darf. */
-import { registrierbareDomain } from '../grundlagen/public-suffix';
+import { registrableDomain } from '@basis-app/packages/public-suffix';
 
 /**
  * Aufruf für einen Benutzer (#2164): Netz zusätzlich zur Adresse, die er selbst eingetragen hat – nur `https://`, nur
@@ -31,7 +31,7 @@ export function benutzerZiel(url: string, adresse: string | null): 'genau' | 'do
   }
   if (u.protocol !== 'https:' || a.protocol !== 'https:' || u.username || u.password || /%2f|%5c/i.test(u.pathname)) return null;
   if (hostPort(u) === hostPort(a)) return 'genau';
-  const d = registrierbareDomain(a.hostname);
+  const d = registrableDomain(a.hostname);
   if (!d || (u.port || '443') !== (a.port || '443')) return null;
-  return registrierbareDomain(u.hostname) === d ? 'domain' : null;
+  return registrableDomain(u.hostname) === d ? 'domain' : null;
 }

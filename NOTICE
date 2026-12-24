@@ -28,6 +28,5 @@ Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-gree
 Die Schrift der Videoseite cdn.ablago.app (docs/handbuch/videos/seite/schriften/: Source Sans 3) steht unter der
 SIL Open Font License, Version 1.1 (OFL-source-sans-3.txt im selben Ordner). Ablago selbst enthält sie nicht.
 
-Die eingebaute Kopie der Public Suffix List (server/src/grundlagen/public-suffix-liste.ts, erzeugt mit
-.github/werkzeuge/public-suffix-holen.mjs) stammt von https://publicsuffix.org und steht unter der
+Die Kopie der Public Suffix List, die mit @basis-app/packages kommt (https://github.com/motom001/basis-app), stammt von https://publicsuffix.org und steht unter der
 Mozilla Public License, Version 2.0 (https://mozilla.org/MPL/2.0/).

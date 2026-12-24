@@ -1,12 +1,13 @@
 /**
  * Profilbild vom Anbieter holen (#431). Die Adresse steht im Token und kommt bei manchen Anbietern von der Person selbst –
- * deshalb nur https, nur öffentliche Adressen (geprüft beim Verbinden, `grundlagen/netzadressen.ts`), auch nach jeder
+ * deshalb nur https, nur öffentliche Adressen (geprüft beim Verbinden, `@basis-app/packages/addresses`), auch nach jeder
  * Weiterleitung. Im eigenen Netz nur der Rechner des Anbieters selbst. Höchstens BILD_MAX Bytes, 10 Sekunden für alles.
  */
 import https from 'node:https';
 import { isIP } from 'node:net';
 import { BILD_MAX } from '../../../shared/src/profilbild';
-import { AdresseGesperrt, adresseErlaubt, dnsAlle, pruefendesLookup, type Aufloesen } from '../grundlagen/netzadressen';
+import { addressAllowed, checkingLookup, dnsAll, type Resolve } from '@basis-app/packages/addresses';
+import { blockedMessage, readableError } from '../grundlagen/address-blocked';
 
 const WEITERLEITUNGEN_MAX = 3;
 const ZEITLIMIT_MS = 10_000;
@@ -24,15 +25,15 @@ interface Antwort {
 }
 
 /** Eine Anfrage ohne Weiterleitung; bricht ab, sobald mehr als BILD_MAX Bytes kommen. */
-function hole(u: URL, a: BildAuftrag, signal: AbortSignal, aufloesen: Aufloesen): Promise<Antwort> {
+function hole(u: URL, a: BildAuftrag, signal: AbortSignal, aufloesen: Resolve): Promise<Antwort> {
   const host = u.hostname.replace(/^\[|\]$/g, '');
   const heimnetz = u.hostname === a.anbieter;
   // IP-Adresse direkt in der Adresse: Node ruft dann kein lookup – also hier prüfen.
-  if (isIP(host) && !adresseErlaubt(host, heimnetz)) return Promise.reject(new AdresseGesperrt(host));
+  if (isIP(host) && !addressAllowed(host, heimnetz)) return Promise.reject(new Error(blockedMessage(host)));
   return new Promise((fertig, fehler) => {
     const req = https.request(
       u,
-      { agent: false, signal, headers: a.koepfe, lookup: pruefendesLookup(heimnetz, aufloesen) as never },
+      { agent: false, signal, headers: a.koepfe, lookup: checkingLookup(heimnetz, aufloesen) as never },
       (res) => {
         const teile: Buffer[] = [];
         let gelesen = 0;
@@ -45,13 +46,13 @@ function hole(u: URL, a: BildAuftrag, signal: AbortSignal, aufloesen: Aufloesen)
         res.on('end', () => fertig({ status: res.statusCode ?? 0, weiter: res.headers.location, inhalt: Buffer.concat(teile) }));
       },
     );
-    req.on('error', fehler);
+    req.on('error', (e) => fehler(readableError(e)));
     req.end();
   });
 }
 
 /** Das Bild; null = der Anbieter hat keines (404). Wirft bei gesperrten Adressen und allen anderen Fehlern. */
-export async function holeBild(a: BildAuftrag, aufloesen: Aufloesen = dnsAlle): Promise<Buffer | null> {
+export async function holeBild(a: BildAuftrag, aufloesen: Resolve = dnsAll): Promise<Buffer | null> {
   const signal = AbortSignal.timeout(ZEITLIMIT_MS);
   let u = new URL(a.url);
   let koepfe = a.koepfe;

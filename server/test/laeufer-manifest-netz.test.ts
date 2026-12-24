@@ -7,7 +7,7 @@ import { createServer, type Server } from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { manifestHostGesperrt, oeffentlichesNetz } from '../src/laeufer/netz-agent';
 import { netzErlaubt, netzZiel } from '../src/laeufer/prozess';
-import { AdresseGesperrt } from '../src/grundlagen/netzadressen';
+import { AddressBlocked } from '@basis-app/packages/addresses';
 
 let server: Server;
 let port = 0;
@@ -60,7 +60,7 @@ describe('Manifest-Adressen nur öffentlich (#1628)', () => {
         (e: unknown) => e as { cause?: unknown },
       );
       assert.ok(fehler, ips.join());
-      assert.ok(fehler.cause instanceof AdresseGesperrt, `${ips.join()}: ${String(fehler.cause)}`);
+      assert.ok(fehler.cause instanceof AddressBlocked, `${ips.join()}: ${String(fehler.cause)}`);
     }
   });
 

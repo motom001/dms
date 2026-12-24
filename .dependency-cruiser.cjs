@@ -159,13 +159,11 @@ const OHNE_TUER = {
     tresor
   `),
   grundlagen: namen(`
+    address-blocked
     code128
     dateisystem
     fehler
     grenzen
-    netzadressen
-    public-suffix
-    public-suffix-liste
     regex-grenze
     uebergaenge
   `),
@@ -315,13 +313,11 @@ const BASIS = namen(`
   datenbank/db
   einstellungen/einstellungen
   geheimnisse/geheimnis-sperre
+  grundlagen/address-blocked
   grundlagen/code128
   grundlagen/dateisystem
   grundlagen/fehler
   grundlagen/grenzen
-  grundlagen/netzadressen
-  grundlagen/public-suffix
-  grundlagen/public-suffix-liste
   protokoll/nachweisjournal
   protokoll/protokoll
   sprache/sprache
