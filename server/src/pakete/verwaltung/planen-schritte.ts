@@ -54,6 +54,7 @@ import { freierName, gleicheQuelle, installierteErsetzt, offiziellBelegt, paketF
 import { log } from './optionen';
 import { type AbhaengigkeitPlan, type SichtPlan, type TypPlan, type Vorschau } from './plan';
 import { genutzteOptionen, ohneFremdeFelder, planeTypUpdate } from './typ-update';
+import { ohneZiel, paketMit, paketTypMit, zusaetzeFuer } from './typ-zusatz';
 import { problem, type PlanLauf, type PlanMehr, type TypIdVon, type Uebernahme } from './planen-lauf';
 import {
   abschnitteNeu,
@@ -87,9 +88,13 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
     const dmsVersion = this.o.version();
     const dmsOk = dmsPasst(dmsVersion, m.dms);
     if (!dmsOk) probleme.push(t('meldungen.pakete.das-paket-braucht-ablago', { dms: m.dms, dmsVersion }));
+    // Zusätze (#2441): Geplant wird der Mappentyp, wie er mit den Länderteilen aussieht – sonst nähme ein Update sie heraus.
+    const mit = (x.mit ?? []).map((p) => ({ id: p.manifest.id, typzusaetze: p.typzusaetze }));
+    const zusatzPakete = [...mit, ...installierte.filter((p) => !mit.some((y) => y.id === p.id))].filter((p) => p.id !== m.id);
     return {
       ...x,
-      paket,
+      paket: paketMit(paket, zusatzPakete),
+      zusatzPakete,
       m,
       installierte,
       ich,
@@ -161,6 +166,30 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
     if (passtZumLand(l.m.laender, land)) return;
     const fuer = l.m.laender.map((x) => landname(x)).join(', ');
     l.hinweise.push(t('meldungen.pakete.anderes-land', { fuer, land: landname(land) }));
+  }
+
+  /**
+   * Zusätze an Mappentypen des ergänzten Pakets (#2441): welche es sind, und was ins Leere geht, weil es Mappentyp, Feld
+   * oder Auswahlwert hier nicht gibt – ein Hinweis, nie eine Sperre.
+   */
+  protected pruefeZusaetze(l: PlanLauf) {
+    const haupt = l.m.ergaenzt?.paket;
+    if (!haupt) return;
+    const neu = l.mit?.find((p) => p.manifest.id === haupt);
+    const da = l.installierte.find((p) => p.id === haupt);
+    if (!neu && !da) return;
+    const typ = (vw: string) => {
+      const s = vw.slice(haupt.length + 1);
+      const zusaetze = zusaetzeFuer([{ id: l.m.id, typzusaetze: l.paket.typzusaetze }], vw);
+      const paketTyp = neu?.typen.find((x) => x.schluessel === s);
+      if (paketTyp) return paketTypMit(paketTyp, zusaetze);
+      const t = l.typen.find((x) => x.id === da?.typen[s]);
+      return t && !neu ? paketTypMit(t as unknown as PaketTyp, zusaetze) : null;
+    };
+    const namen = [...new Set((l.paket.typzusaetze ?? []).flatMap((z) => typ(z.typ)?.name ?? []))];
+    if (namen.length) l.hinweise.push(t('meldungen.pakete.typzusaetze', { namen: namen.join(', ') }));
+    const fehlt = ohneZiel(l.paket, (vw) => typ(vw)?.felder ?? null);
+    if (fehlt.length) l.hinweise.push(t('meldungen.pakete.typzusaetze-ohne-ziel', { liste: fehlt.join(', ') }));
   }
 
   /** Herausgeber: app.ablago nur belegt, kein anderer als der installierte, Schlüssel des signierten Katalogs. */

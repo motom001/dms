@@ -13,7 +13,7 @@ Before you create a package, decide its **kind** – the rules are in [REGELN.en
 - **Foundation package** Basis (organisation, person, storage location) – always installed; every template package depends on it.
 - **Template packages** bring folder types, views and automations for one area (Haushalt, Fahrzeuge, Verträge, Rechnungen). They may bring code that **only maintains their own folder types**, e.g. calculating status and deadlines.
 - **Function packages** bring code for all folders but no folder types (Texterkennung, PDF/A, AI).
-- **Add-ons** extend exactly one other package (`ergaenzt`) and change neither its types nor its permissions.
+- **Add-ons** extend exactly one other package (`ergaenzt`). They don't change its permissions or fields; [additions to its folder types](#typzusaetze) such as further options are allowed.
 - **Languages** and **automation packages** bring only texts or only automations.
 
 Two rules keep packages together:
@@ -50,6 +50,7 @@ Then fill in:
 | `inhalt/tipps.yaml` | optional (dms #832): [tips](entdecken.md#paket-tipps), at most 20, also “new in version …” |
 | `inhalt/region.yaml` | optional (from Ablago 0.333.0, `DMS_REGIONSPAKETE_AB`, dms #1696): [region package](#regionspakete) – public holidays and regions of a country as rules |
 | `inhalt/steckbriefe.yaml` | optional (from Ablago 0.357.0, `DMS_STECKBRIEFE_AB`, dms #2331): [profiles](#steckbriefe) – how Ablago recognises common standard letters with certainty |
+| `inhalt/typzusaetze.yaml` | optional (from Ablago 0.357.0, `DMS_TYPZUSAETZE_AB`, dms #2441): [additions](#typzusaetze) to folder types of the extended package – options, recognition words, help texts |
 | `inhalt/notfall.yaml` | optional (from Ablago 0.355.0, `DMS_NOTFALL_AB`, dms #2279): [emergency overview](#notfall) – what the page “In an emergency” on a person shows from this package |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | description, licence text, changes per version |
 | `tests/erwartung.yaml` | what must be there after installation |
@@ -643,7 +644,7 @@ Common letters such as the German pension notice look the same for everyone. A p
 | Entry | Meaning |
 |---|---|
 | `schluessel`, `name` | key (unique in the package) and name of the letter; the name is shown under "How certain is Ablago?" |
-| `typ` | folder type of **this** package |
+| `typ` | folder type of this package, in an add-on also one of the extended package as `paket:schluessel` (dms #2441) |
 | `titel` | one of them has to be a heading on the first page, not just part of a sentence |
 | `aussteller` | one of them has to be in the text; leave it out if any municipality can send the letter |
 | `merkmale`, `mindestens` | typical phrases and how many of them have to be in the text: at least 2 with `aussteller`, at least 3 without |
@@ -657,6 +658,51 @@ Case, punctuation and hyphenation at line ends don't matter. Each list has 1 to 
 **Not certain when in doubt:** if profiles of different folder types match, none counts. If a mandatory field has no value or the letter looks like advertising, it stays "probable". Choose marks that don't appear in letters **about** the standard letter (objection, query), and never names or numbers of people.
 
 **In the core:** `shared/src/steckbriefe.ts` checks and compares, `daten.steckbriefe` at the installed package stores them; an update without the file removes them. Ablago before 0.357.0 silently ignores the entry.
+
+## Additions and country parts { #typzusaetze }
+
+An official notice is an official notice everywhere; only authorities, terms and deadlines differ by country. A package such as "Ämter & Papiere" therefore holds what is true everywhere, and each country adds a **country part** (dms #2441, #2442, [concept](https://github.com/motom001/dms/blob/main/docs/konzept/andere-laender-andere-ordner.md), in German).
+
+```yaml
+# manifest.yaml
+id: aemter.at
+laender: [AT]
+abhaengigkeiten: { aemter: ">=2.0.0" }
+ergaenzt: { paket: aemter, gruppe: Länder }
+inhalt: { typzusaetze: inhalt/typzusaetze.yaml, steckbriefe: inhalt/steckbriefe.yaml }
+
+# inhalt/typzusaetze.yaml
+- typ: aemter:bescheid
+  erkennbarAn: [Strafverfügung]
+  felder:
+    - key: art
+      optionen: [Pflegegeld]
+      vor: Sonstiges
+      woerter: { jeOption: { Pflegegeld: [Pflegegeldbescheid] } }
+      beschriftungen: { en: { optionen: { Pflegegeld: Care allowance } } }
+    - key: aktenzeichen
+      woerter: { vor: [Geschäftszahl] }
+```
+
+| Entry | Meaning |
+|---|---|
+| `typ` | folder type of the **extended** package, `paket:schluessel` |
+| `erkennbarAn` | further words for "How to recognise it"; they join the list before "mit". What no longer fits into 300 characters is left out |
+| `felder[].key` | field of the folder type; if the type or the field doesn't exist, the preview says so and the rest is installed |
+| `optionen`, `vor` | further options, before the named one, otherwise at the end |
+| `woerter` | recognition words in front of the value (`vor`) and per option (`jeOption`) |
+| `hilfe` | sentence after the field's help text |
+| `beschriftungen` | `hilfe` and `optionen` per language |
+
+**Only add, never remove:** an addition can't remove or rename anything; Ablago rejects unknown entries. Several country parts get along, their additions follow the order of the package ids. What someone changed at the folder type themselves stays.
+
+**A country part** is an add-on with `laender` and without code. For the country under *Language and region* it comes along with its main package, on installation and on its update; for other countries it is offered as a choice. It also leaves with the main package. Removing only the country part removes its additions; options used by a folder stay.
+
+**Moving German content out:** if a package loses options in an update and the country part brings them in the same step, existing installations don't notice.
+
+**Law and deadlines:** each such statement names its official source and the date of the last check in the package (`quellen.yaml`).
+
+**In the core:** `shared/src/pakete/typzusatz.ts` checks the entries, `server/src/pakete/verwaltung/typ-zusatz.ts` works them in, `laenderteileFuer` in `shared/src/pakete/versionen.ts` finds the parts for a country. `daten.typzusaetze` is stored at the country part, `daten.typGrund` at the main package: what applies without additions. Ablago before 0.357.0 silently ignores the entry, so a package with it requires `dms: ">=0.357.0"`.
 
 ## Emergency overview { #notfall }
 

@@ -50,7 +50,7 @@ export function useNeueErgaenzungen(z: PaketeZustand) {
     () =>
       z.kataloge && z.stand
         ? passendeErgaenzungen(
-            ergaenzungenZuInstallierten(z.stand.installiert, z.kataloge.liste, z.stand.dms, aus),
+            ergaenzungenZuInstallierten(z.stand.installiert, z.kataloge.liste, z.stand.dms, aus, z.stand.land),
             z.kataloge.sprachen ?? { erkannt: {}, entfernt: [] },
           )
         : [],

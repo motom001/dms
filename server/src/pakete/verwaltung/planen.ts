@@ -29,7 +29,7 @@ export abstract class PaketPlanung extends PaketPlanSchritte {
    * sie zählen wie vorhandene; die eigenen kommen dazu.
    */
   protected async plane(
-    paket: Paket,
+    roh: Paket,
     v?: KatalogVersion,
     katalog?: Katalog,
     namen: Record<string, string> = {},
@@ -37,13 +37,16 @@ export abstract class PaketPlanung extends PaketPlanSchritte {
     mehr: PlanMehr = {},
   ): Promise<Vorschau> {
     const { geplant, quelle, sammel, mit, ablauf, grenze } = mehr;
-    const l = await this.neuerPlanLauf(paket, { v, katalog, namen, sichtNamen, geplant, quelle, sammel, mit, ablauf, grenze });
+    const l = await this.neuerPlanLauf(roh, { v, katalog, namen, sichtNamen, geplant, quelle, sammel, mit, ablauf, grenze });
+    // Mit den Zusätzen anderer Pakete an den Mappentypen (#2441).
+    const { paket } = l;
     const herkunft = this.pruefeHerkunft(l);
     // Was Ablago darf (#1562): über der Grenze weder installieren noch aktualisieren – mit Grund in Worten.
     await this.pruefeDarf(l, herkunft.geprueft);
     pruefeSprachpaket(l);
     const dmsTypen = await this.pruefeDmsVerweise(l);
     await this.pruefeLand(l);
+    this.pruefeZusaetze(l);
     inhaltsHinweise(l);
     const abhaengigkeiten = this.planeAbhaengigkeiten(l);
     const { belegt, namensHerkunft } = belegteNamen(l);
@@ -74,6 +77,7 @@ export abstract class PaketPlanung extends PaketPlanSchritte {
     for (const k of namenskonflikte) problem(l, 'namenskonflikt', k);
     const vorschau = await this.baueVorschau(l, { herkunft, abhaengigkeiten, typen, sichten, vorgaben, umbau, namenskonflikte });
     if (umbau.schritte.length) this.umbauLagen.set(vorschau, umbau);
+    this.zusatzPakete.set(vorschau, l.zusatzPakete);
     vorschau.mitkommt = mitkommtVon(paket, vorschau, this.mitkommtNamen(paket, l.installierte, l.typen, { mit, katalog }), !!l.ich);
     vorschau.kurzanleitung = paket.kurzanleitung ?? null;
     return vorschau;

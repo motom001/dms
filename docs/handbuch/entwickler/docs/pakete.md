@@ -13,7 +13,7 @@ Bevor du ein Paket anlegst, klär seine **Art** – die Regeln dazu stehen in [R
 - **Grundlagen-Paket** Basis (Organisation, Person, Ablageort) – immer dabei, alle Vorlagen-Pakete hängen davon ab.
 - **Vorlagen-Pakete** bringen Mappentypen, Ansichten und Automatisierungen für einen Bereich (Haushalt, Fahrzeuge, Verträge, Rechnungen). Sie dürfen Code mitbringen, der **nur ihre eigenen Mappentypen** pflegt, z. B. Status und Fristen berechnen.
 - **Funktions-Pakete** bringen Code für alle Mappen, aber keine Mappentypen (Texterkennung, PDF/A, KI).
-- **Ergänzungen** erweitern genau ein anderes Paket (`ergaenzt`) und ändern weder dessen Typen noch Rechte.
+- **Ergänzungen** erweitern genau ein anderes Paket (`ergaenzt`). Dessen Rechte und Felder ändern sie nicht; [Zusätze an seinen Mappentypen](#typzusaetze) wie weitere Auswahlwerte sind erlaubt.
 - **Sprachen** und **Automatisierungs-Pakete** bringen nur Texte bzw. nur Automatisierungen.
 
 Zwei Regeln halten die Pakete zusammen:
@@ -50,6 +50,7 @@ Dann ausfüllen:
 | `inhalt/tipps.yaml` | optional (dms #832): [Tipps](entdecken.md#paket-tipps), höchstens 20, auch „Neu in Version …“ |
 | `inhalt/region.yaml` | optional (ab Ablago 0.333.0, `DMS_REGIONSPAKETE_AB`, dms #1696): [Regionspaket](#regionspakete) – Feiertage und Regionen eines Landes als Regeln |
 | `inhalt/steckbriefe.yaml` | optional (ab Ablago 0.357.0, `DMS_STECKBRIEFE_AB`, dms #2331): [Steckbriefe](#steckbriefe) – woran Ablago verbreitete Standardbriefe sicher erkennt |
+| `inhalt/typzusaetze.yaml` | optional (ab Ablago 0.357.0, `DMS_TYPZUSAETZE_AB`, dms #2441): [Zusätze](#typzusaetze) an Mappentypen des ergänzten Pakets – Auswahlwerte, Erkennungswörter, Hilfetexte |
 | `inhalt/notfall.yaml` | optional (ab Ablago 0.355.0, `DMS_NOTFALL_AB`, dms #2279): [Notfall-Übersicht](#notfall) – was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | Beschreibung, Lizenztext, Änderungen je Version |
 | `tests/erwartung.yaml` | was nach der Installation da sein muss |
@@ -739,7 +740,7 @@ Verbreitete Briefe wie der Rentenbescheid sehen bei allen gleich aus. Ein Paket 
 | Angabe | Bedeutung |
 |---|---|
 | `schluessel`, `name` | Kennung (einmalig im Paket) und Name des Briefs; der Name steht unter „Wie sicher ist Ablago?“ |
-| `typ` | Mappentyp **dieses** Pakets |
+| `typ` | Mappentyp dieses Pakets, in einer Ergänzung auch einer des ergänzten Pakets als `paket:schluessel` (dms #2441) |
 | `titel` | einer davon muss als Überschrift auf der ersten Seite stehen, nicht nur im Satz |
 | `aussteller` | einer davon muss im Text stehen; weglassen, wenn jede Gemeinde den Brief schicken kann |
 | `merkmale`, `mindestens` | typische Formulierungen und wie viele davon im Text stehen müssen: mit `aussteller` mindestens 2, ohne mindestens 3 |
@@ -753,6 +754,51 @@ Groß- und Kleinschreibung, Satzzeichen und Trennungen am Zeilenende sind egal. 
 **Im Zweifel nicht sicher:** Passen Steckbriefe verschiedener Mappentypen, zählt keiner. Fehlt der Wert eines Pflichtfelds oder sieht der Brief nach Werbung aus, bleibt es bei „wahrscheinlich“. Wähle Merkmale, die in Briefen **über** den Standardbrief (Widerspruch, Rückfrage) nicht vorkommen, und nie Namen oder Nummern von Personen.
 
 **Im Kern:** `shared/src/steckbriefe.ts` prüft und vergleicht, `daten.steckbriefe` am installierten Paket speichert; ein Update ohne die Datei nimmt sie weg. Ablago vor 0.357.0 übergeht die Angabe still.
+
+## Zusätze und Länderteile { #typzusaetze }
+
+Ein Bescheid ist überall ein Bescheid, nur Ämter, Begriffe und Fristen sind je Land andere. Ein Paket wie „Ämter & Papiere“ enthält deshalb, was überall gilt; je Land kommt ein **Länderteil** dazu (dms #2441, #2442, [Konzept](https://github.com/motom001/dms/blob/main/docs/konzept/andere-laender-andere-ordner.md)).
+
+```yaml
+# manifest.yaml
+id: aemter.at
+laender: [AT]
+abhaengigkeiten: { aemter: ">=2.0.0" }
+ergaenzt: { paket: aemter, gruppe: Länder }
+inhalt: { typzusaetze: inhalt/typzusaetze.yaml, steckbriefe: inhalt/steckbriefe.yaml }
+
+# inhalt/typzusaetze.yaml
+- typ: aemter:bescheid
+  erkennbarAn: [Strafverfügung]
+  felder:
+    - key: art
+      optionen: [Pflegegeld]
+      vor: Sonstiges
+      woerter: { jeOption: { Pflegegeld: [Pflegegeldbescheid] } }
+      beschriftungen: { en: { optionen: { Pflegegeld: Care allowance } } }
+    - key: aktenzeichen
+      woerter: { vor: [Geschäftszahl] }
+```
+
+| Angabe | Bedeutung |
+|---|---|
+| `typ` | Mappentyp des **ergänzten** Pakets, `paket:schluessel` |
+| `erkennbarAn` | weitere Wörter für „Woran man ihn erkennt“; sie kommen in die Aufzählung vor „mit“. Was nicht mehr in 300 Zeichen passt, entfällt |
+| `felder[].key` | Feld des Mappentyps; gibt es ihn oder das Feld nicht, sagt es die Vorschau, der Rest wird installiert |
+| `optionen`, `vor` | weitere Auswahlwerte, vor dem genannten Wert, sonst am Ende |
+| `woerter` | Erkennungswörter vor dem Wert (`vor`) und je Auswahlwert (`jeOption`) |
+| `hilfe` | Satz hinter dem Hilfetext des Felds |
+| `beschriftungen` | `hilfe` und `optionen` je Sprache |
+
+**Nur dazu, nie weg:** Ein Zusatz kann nichts entfernen und nichts umbenennen; Unbekanntes lehnt Ablago ab. Mehrere Länderteile vertragen sich, ihre Zusätze stehen in der Reihenfolge der Paket-Ids. Was jemand am Mappentyp selbst geändert hat, bleibt.
+
+**Ein Länderteil** ist eine Ergänzung mit `laender` und ohne Code. Für das Land unter *Sprache und Region* kommt er mit seinem Hauptpaket mit, beim Installieren und bei dessen Update; für andere Länder steht er zur Auswahl. Mit dem Hauptpaket geht er auch wieder. Entfernt man nur den Länderteil, gehen seine Zusätze; Auswahlwerte, die eine Mappe benutzt, bleiben.
+
+**Deutsche Angaben auslagern:** Verliert ein Paket beim Update Auswahlwerte, die der Länderteil im selben Schritt mitbringt, merken bestehende Installationen nichts davon.
+
+**Recht und Fristen:** Jede solche Angabe nennt im Paket (`quellen.yaml`) ihre amtliche Quelle und wann sie geprüft wurde.
+
+**Im Kern:** `shared/src/pakete/typzusatz.ts` prüft die Angaben, `server/src/pakete/verwaltung/typ-zusatz.ts` rechnet sie ein, `laenderteileFuer` in `shared/src/pakete/versionen.ts` findet die Teile eines Landes. `daten.typzusaetze` steht am Länderteil, `daten.typGrund` am Hauptpaket: was ohne Zusätze gilt. Ablago vor 0.357.0 übergeht die Angabe still, deshalb verlangt ein Paket damit `dms: ">=0.357.0"`.
 
 ## Notfall-Übersicht { #notfall }
 

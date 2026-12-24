@@ -1,6 +1,6 @@
 /** Paketverwaltung (#1278 aus pakete.ts): Versionen vergleichen, Abhängigkeiten auflösen, Katalog lesen. */
 import { liesDienst } from './dienst';
-import { liesPaketLaender } from './laender';
+import { liesPaketLaender, passtZumLand } from './laender';
 import {
   type Katalog,
   type ErgaenzungAngebot,
@@ -44,10 +44,25 @@ export function ergaenzungenVon(k: Katalog, basis: string, dms: string, installi
         beschreibung: p.beschreibung,
         gruppe: v.ergaenzt.gruppe ?? null,
         code: v.code,
+        ...(p.laender ? { laender: p.laender } : {}),
       });
   }
   return erg.sort((a, b) => (a.gruppe ?? '').localeCompare(b.gruppe ?? '', 'de') || a.name.localeCompare(b.name, 'de'));
 }
+
+/** Länderteil (#2442): Ergänzung ohne Code, die für bestimmte Länder gemacht ist – z. B. „Ämter & Papiere Österreich“. */
+export const istLaenderteil = (p: { laender?: readonly string[]; code?: boolean; ergaenzt?: unknown }): boolean =>
+  !!p.ergaenzt && !!p.laender?.length && !p.code;
+
+/** Länderteile zu einem Paket, die zum Land der Ablage gehören und noch nicht installiert sind; sie kommen von selbst mit. */
+export const laenderteileFuer = (
+  k: Katalog,
+  basis: string,
+  dms: string,
+  land: string,
+  installiert: Array<{ id: string }> = [],
+): ErgaenzungAngebot[] =>
+  ergaenzungenVon(k, basis, dms, installiert).filter((e) => istLaenderteil({ ...e, ergaenzt: basis }) && passtZumLand(e.laender, land));
 
 /**
  * Neuere Versionen der installierten Pakete (#1167, #1168): je Paket aus dem Katalog, aus dem es stammt, die aktuelle
@@ -94,13 +109,15 @@ export interface ErgaenzungenZu {
  * Ergänzungen zu installierten Paketen (#1720), z. B. „Abruf beim KBA“ zum Paket Fahrzeuge: je installiertem Paket aus
  * dem Katalog, aus dem es stammt, die noch nicht installierten Ergänzungen, die zur DMS-Version passen. Ergänzungen mit
  * Netz kommen bewusst nicht mit dem Hauptpaket; so findet man sie nach „Nach neuen Versionen suchen“ trotzdem.
- * `ausser`: Ids, die die Person schon ausgeblendet hat.
+ * `ausser`: Ids, die die Person schon ausgeblendet hat. `land`: Teile für andere Länder (#2442) bietet Ablago hier nicht
+ * an; auf der Seite des Hauptpakets stehen sie.
  */
 export function ergaenzungenZuInstallierten(
   installiert: ReadonlyArray<Pick<InstalliertesPaket, 'id' | 'name' | 'herkunft'> & { version?: string }>,
   kataloge: ReadonlyArray<{ url: string; katalog: Katalog | null }>,
   dms: string,
   ausser: ReadonlySet<string> = new Set(),
+  land?: string,
 ): ErgaenzungenZu[] {
   const erg: ErgaenzungenZu[] = [];
   for (const p of installiert) {
@@ -108,7 +125,7 @@ export function ergaenzungenZuInstallierten(
     const url = p.herkunft.url;
     const k = kataloge.find((x) => x.url === url)?.katalog;
     if (!k) continue;
-    const ergaenzungen = ergaenzungenVon(k, p.id, dms, [...installiert]).filter((x) => !ausser.has(x.id));
+    const ergaenzungen = ergaenzungenVon(k, p.id, dms, [...installiert]).filter((x) => !ausser.has(x.id) && passtZumLand(x.laender, land));
     if (ergaenzungen.length) erg.push({ haupt: { id: p.id, name: p.name }, quelle: url, ergaenzungen });
   }
   return erg.sort((a, b) => a.haupt.name.localeCompare(b.haupt.name, 'de'));
@@ -293,6 +310,32 @@ export function auswahlMitAbhaengigkeiten(
   const geordnet = nachAbhaengigkeiten(liste);
   if (!geordnet) probleme.push(t('gemeinsam.pakete.die-abhaengigkeiten-der-gewaehlten'));
   return { pakete: geordnet ?? liste, probleme };
+}
+
+/**
+ * Eine Auswahl samt Länderteilen (#2442): Zu jedem neuen Paket kommen seine Teile für `land` mit, hinter ihm und mit dem
+ * Paket unter `fuer`.
+ */
+export function mitLaenderteilen(
+  k: Katalog,
+  auswahl: ReturnType<typeof auswahlMitAbhaengigkeiten>,
+  o: { dms: string; installiert: Array<{ id: string; version: string }>; land?: string },
+): ReturnType<typeof auswahlMitAbhaengigkeiten> {
+  const { land } = o;
+  if (!land) return auswahl;
+  const da = [...o.installiert, ...auswahl.pakete];
+  const teile = auswahl.pakete.flatMap((p) => laenderteileFuer(k, p.id, o.dms, land, da).map((e) => ({ id: e.id, haupt: p.id })));
+  const dazu = auswahlMitAbhaengigkeiten(
+    k,
+    teile.map((x) => x.id),
+    o.dms,
+    da,
+  );
+  const fuer = (p: AuswahlPaket) => teile.filter((x) => x.id === p.id).map((x) => x.haupt);
+  return {
+    pakete: [...auswahl.pakete, ...dazu.pakete.map((p) => ({ ...p, gewaehlt: false, fuer: [...fuer(p), ...p.fuer] }))],
+    probleme: [...auswahl.probleme, ...dazu.probleme],
+  };
 }
 
 /* ---------- Katalog lesen ---------- */

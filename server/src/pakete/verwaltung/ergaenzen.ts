@@ -4,7 +4,7 @@
  */
 import { zieleVon, type Mappentyp } from '../../../../shared/src/model';
 import { ergaenzeBeschriftungen } from '../../../../shared/src/beschriftung';
-import { type InstalliertesPaket } from '../../../../shared/src/pakete';
+import { type InstalliertesPaket, type TypZusatz } from '../../../../shared/src/pakete';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
 import { optionaleInTyp, quellenNachtragen, type SollQuelle } from '../index';
@@ -14,6 +14,9 @@ import { log } from './optionen';
 import { type LegeAuftrag } from './plan';
 import { berechnetUebernommen, beschriftungenNeu } from './update-neu';
 import { PaketBeispiele } from './beispiel-mappen';
+import { genutzteOptionen } from './typ-update';
+import { wechsleZusaetze, zusaetzeFuer } from './typ-zusatz';
+import { pruefwert } from '../vorgaben';
 
 /** Ergänzungen beim Anlegen. */
 export abstract class PaketErgaenzen extends PaketBeispiele {
@@ -110,6 +113,49 @@ export abstract class PaketErgaenzen extends PaketBeispiele {
       } catch (f) {
         throw new Fachfehler(422, t('meldungen.pakete.mappentyp', { name: typ.name, meldungen: meldungen(f) }));
       }
+    }
+  }
+
+  /**
+   * Zusätze eines Pakets an den Mappentypen eines anderen (#2441) auf `neu` stellen – beim Installieren, Aktualisieren und
+   * (mit einer leeren Liste) beim Entfernen. Auswahlwerte, die eine Mappe nutzt, bleiben stehen.
+   */
+  protected async wechsleTypzusaetze(paketId: string, neu: TypZusatz[], geaendert: Mappentyp[] = []) {
+    const pakete = await this.d.kern.repo.listePakete();
+    const alt = pakete.find((p) => p.id === paketId)?.typzusaetze ?? [];
+    const andere = pakete.filter((p) => p.id !== paketId);
+    for (const kennung of new Set([...alt, ...neu].map((z) => z.typ))) {
+      const [hauptId, schluessel] = kennung.split(':');
+      // Frisch lesen: Der Mappentyp davor hat den Eintrag des Pakets schon geändert.
+      const haupt = (await this.d.kern.repo.listePakete()).find((p) => p.id === hauptId);
+      const typ = haupt && (await this.d.kern.repo.holeTyp(haupt.typen[schluessel] ?? ''));
+      if (!haupt || !typ) continue;
+      const je = (z: TypZusatz[]) => zusaetzeFuer([...andere, { id: paketId, typzusaetze: z }], kennung);
+      const [vorher, danach] = [je(alt), je(neu)];
+      if (pruefwert(vorher) === pruefwert(danach)) continue;
+      const bleibt = new Set(danach.flatMap((z) => z.felder?.flatMap((f) => f.optionen ?? []) ?? []));
+      const weg = new Set(vorher.flatMap((z) => z.felder?.flatMap((f) => f.optionen ?? []) ?? []).filter((o) => !bleibt.has(o)));
+      const ohne = typ.felder.map((f) => ({ ...f, optionen: f.optionen?.filter((o) => !weg.has(o)) })) as unknown as PaketTyp['felder'];
+      const x = wechsleZusaetze({
+        typ,
+        stand: haupt.typStand?.[typ.id],
+        grund: haupt.typGrund?.[schluessel],
+        alt: vorher,
+        neu: danach,
+        genutzt: await genutzteOptionen({ felder: ohne }, typ, () => this.d.mappen.listeMappen(typ.id)),
+      });
+      if (!geaendert.some((y) => y.id === typ.id)) geaendert.push(typ);
+      try {
+        await this.d.mappentypen.aendereTyp(typ.id, x.typ);
+      } catch (f) {
+        throw new Fachfehler(422, t('meldungen.pakete.mappentyp', { name: typ.name, meldungen: meldungen(f) }));
+      }
+      const { [schluessel]: _weg, ...gruende } = haupt.typGrund ?? {};
+      await this.d.kern.repo.speicherePaket({
+        ...haupt,
+        typStand: { ...haupt.typStand, [typ.id]: x.stand },
+        typGrund: danach.length ? { ...gruende, [schluessel]: x.grund } : gruende,
+      });
     }
   }
 

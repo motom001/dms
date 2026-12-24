@@ -15,6 +15,7 @@ import { vorgabeKennung, vorgabeVerweis } from '../../../../shared/src/vorgaben'
 import { type Paket } from './format';
 import { type Handelnder, type PaketOptionen } from './optionen';
 import { type Vorschau } from './plan';
+import { type Zusatzpaket } from './typ-zusatz';
 import { PaketBenutzer } from './benutzer-einstellungen';
 
 /** Ein hochgeladenes, geprüftes Paket, bis es installiert wird (höchstens 30 Minuten). */
@@ -50,6 +51,9 @@ export abstract class PaketBasis {
   protected sichtenErsetzen = new WeakMap<Vorschau, Set<string>>();
   /** Teile vorhandener Mappentypen, die trotz Änderung ersetzt werden, und Felder, die bleiben (#1658) – je Vorschau. */
   protected typWahl = new WeakMap<Vorschau, { ersetzen: Set<string>; behalten: Set<string> }>();
+
+  /** Pakete, deren Zusätze an Mappentypen (#2441) die Vorschau mitgerechnet hat – je Vorschau. */
+  protected zusatzPakete = new WeakMap<Vorschau, Zusatzpaket[]>();
 
   private jb?: PaketBenutzer;
   /** Einstellungen je Benutzer (#2163): Mein Konto → Schnittstellen, Werkbank „wer darf es nutzen“. */

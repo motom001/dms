@@ -44,10 +44,12 @@ import { type InstallierenEingabe, type UmbauEingabe, type Vorschau } from './pl
 import { Bedarfspakete } from './bedarfspakete';
 import { Paketangebote } from './paketangebote';
 import { PaketEntfernen } from './entfernen';
+import { type Laenderteil } from './hochladen';
 import {
   beigelegtesRegionspaket,
   darfStand,
   dokumenteFuer,
+  entferntePakete,
   entfernteSprachen,
   merkeRegionspaket,
   nurSprachdaten,
@@ -95,7 +97,8 @@ export class Paketverwaltung extends PaketEntfernen {
     // Die Rechte sind mit „Was Ablago darf“ bestätigt: Die Antwort nennt die Folge, bevor man sie wählt.
     installiere: (liste) =>
       this.mitSperre(async () => {
-        for (const x of liste) await this.installiere({ ...x, rechteBestaetigt: true }, { id: null, email: null });
+        const ohneTeile = liste.map((x) => x.id);
+        for (const x of liste) await this.installiere({ ...x, rechteBestaetigt: true, ohneTeile }, { id: null, email: null });
       }),
     notiere: async (post, paket, typ) => {
       const grund = t('meldungen.nachsehen.grund-paket', { paket, typ });
@@ -243,6 +246,37 @@ export class Paketverwaltung extends PaketEntfernen {
   }
 
   /**
+   * Ein Paket und seine Länderteile (#2442) zusammen anlegen: Scheitert ein Teil, ist nichts verändert. Geplant wird ein
+   * Teil erst, wenn sein Hauptpaket steht.
+   */
+  private async mitLaenderteilen(
+    teile: Laenderteil[],
+    herkunft: InstalliertesPaket['herkunft'],
+    von: Handelnder,
+    haupt: () => Promise<InstalliertesPaket>,
+  ): Promise<InstalliertesPaket> {
+    if (!teile.length) return haupt();
+    const neu = await this.d.kern.inTransaktion(async () => {
+      const p = await haupt();
+      for (const { paket, v, katalog, pruefung } of teile) {
+        const plan = await this.plane(paket, v, katalog, {}, {}, { quelle: { herkunft, pruefung } });
+        if (plan.probleme.length)
+          throw new Fachfehler(409, `${paket.manifest.name}: ${plan.probleme[0]}`, {
+            gruende: plan.probleme.map((x) => `${paket.manifest.name}: ${x}`),
+          });
+        await this.lege(paket, herkunft, v, plan, false, von, null);
+      }
+      return p;
+    });
+    for (const { paket } of teile) {
+      const { id, version } = paket.manifest;
+      log.info('Länderteil installiert', { von: von.email, paket: id, version, zu: neu.id });
+      void nachweis('betrieb.paket', { aktion: 'installiert', paket: id, version, vorher: null, von: von.email });
+    }
+    return neu;
+  }
+
+  /**
    * Installieren aus einem Katalog oder hochgeladen; mit `mitAbhaengigkeiten` vorher fehlende Abhängigkeiten.
    * Nicht aus dem offiziellen Katalog nur mit ausdrücklicher Bestätigung (#189).
    */
@@ -316,19 +350,14 @@ export class Paketverwaltung extends PaketEntfernen {
           mitAbhaengigkeiten: true,
           quelle: quelle ?? this.katalogUrl,
           bestaetigt: e.bestaetigt,
+          ohneTeile: [...(e.ohneTeile ?? []), id],
         },
         von,
       );
     }
-    const datensatz = await this.lege(
-      paket,
-      herkunft,
-      v,
-      vorschau,
-      e.beispiele === true && !alt,
-      von,
-      alt,
-      einzuschalten(e.automatisierungen, paket),
+    const teile = !hoch && geladen.katalog ? await this.laenderteile(id, geladen.katalog, quelle!, e.ohneTeile) : [];
+    const datensatz = await this.mitLaenderteilen(teile, herkunft, von, () =>
+      this.lege(paket, herkunft, v, vorschau, e.beispiele === true && !alt, von, alt, einzuschalten(e.automatisierungen, paket)),
     );
     if (hoch) await this.vergissUpload(String(e.upload));
     log.info(alt ? 'Paket aktualisiert (hochgeladen)' : 'Paket installiert', {
@@ -444,7 +473,10 @@ export class Paketverwaltung extends PaketEntfernen {
     const quelle = await this.erlaubt(alt.herkunft.url);
     const { paket, v, katalog, pruefung } = await this.lade(id, e.version ? String(e.version) : undefined, quelle, true);
     if (pruefung.bestaetigen && e.bestaetigt !== true) throw herkunftFehler(pruefung, quelle === this.katalogUrl);
-    const plan = await this.plane(paket, v, katalog, {}, {}, { quelle: { herkunft: alt.herkunft, pruefung } });
+    // Länderteile (#2442), die es seit dieser Version gibt: erst laden – geht das nicht, beginnt das Update nicht.
+    const teile = await this.laenderteile(paket.manifest.id, katalog, quelle, await entferntePakete(this.d.kern.einstellungen));
+    const mit = teile.map((x) => x.paket);
+    const plan = await this.plane(paket, v, katalog, {}, {}, { quelle: { herkunft: alt.herkunft, pruefung }, mit });
     const fehlen = plan.abhaengigkeiten.filter((a) => !a.installiert);
     if (fehlen.length)
       plan.probleme.push(t('meldungen.pakete.es-fehlen-pakete', { map: fehlen.map((a) => `${a.id} ${a.bereich}`).join(', ') }));
@@ -454,7 +486,9 @@ export class Paketverwaltung extends PaketEntfernen {
     this.umbauBestaetigen(plan, e);
     this.sichtenErsetzen.set(plan, ersetzenAus(e));
     this.typWahl.set(plan, typWahlAus(e));
-    const neu = await this.lege(paket, alt.herkunft, v, plan, false, von, alt, einzuschalten(e.automatisierungen, paket));
+    const neu = await this.mitLaenderteilen(teile, alt.herkunft, von, () =>
+      this.lege(paket, alt.herkunft, v, plan, false, von, alt, einzuschalten(e.automatisierungen, paket)),
+    );
     log.info('Paket aktualisiert', {
       von: von.email,
       paket: id,

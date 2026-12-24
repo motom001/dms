@@ -13,6 +13,7 @@ import {
   type Katalog,
   type KatalogVersion,
   auswahlMitAbhaengigkeiten,
+  mitLaenderteilen,
   katalogPaketZu,
   type AblaufPlan,
   type AblaufAusgelassen,
@@ -198,8 +199,9 @@ export abstract class PaketAblauf extends PaketInstallieren {
       installierte,
       versionen,
     );
-    probleme.push(...aus.probleme);
-    const teile = await this.ladeKatalogTeile(aus.pakete, katalog, url, pruefung, ausgelassen);
+    const mit = mitLaenderteilen(katalog, aus, { dms, installiert: installierte, land: await this.land() });
+    probleme.push(...mit.probleme);
+    const teile = await this.ladeKatalogTeile(mit.pakete, katalog, url, pruefung, ausgelassen);
     return { teile, herkunft: pruefung };
   }
 
