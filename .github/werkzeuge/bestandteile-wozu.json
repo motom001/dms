@@ -180,6 +180,12 @@
       "wozu": "QR-Codes, z. B. für die Zwei-Faktor-Anmeldung und das Notfallblatt.",
       "en": "QR codes, e.g. for two-factor sign-in and the emergency sheet."
     },
+    "@basis-app/packages": {
+      "einsatz": "Betrieb",
+      "teil": "Server",
+      "wozu": "Gemeinsame Adressprüfung der App-Familie aus basis-app: welche Netzadressen ein Aufruf erreichen darf, mit der Public Suffix List (#2444).",
+      "en": "Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444)."
+    },
     "@basis-app/rules": {
       "einsatz": "Betrieb",
       "teil": "Oberfläche",

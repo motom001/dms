@@ -16,7 +16,7 @@ import { ladeArgumente, pruefeModul, SEITE, type Modulpruefung } from './modul';
 import { t } from '../sprache/sprache';
 import { MB, NETZ_LANG_AB, NETZ_MAX, NETZ_TOKEN_LESEN } from '../grundlagen/grenzen';
 import { mitNetzUrsache } from '../grundlagen/fehler';
-import { AdresseGesperrt } from '../grundlagen/netzadressen';
+import { AddressBlocked } from '@basis-app/packages/addresses';
 import { liesToken } from '../../../shared/src/extern';
 import { benutzerZiel, type BenutzerNetz } from './benutzer-netz';
 import { PaketDaten, raeumeSpeicher } from './paketdaten';
@@ -457,7 +457,7 @@ async function benutzerWeg(
 
 /** Fehler beim Abruf; gesperrt beim Verbinden (#1628) gilt wie eine abgelehnte Adresse – nichts ist hinausgegangen. */
 function netzFehler(e: unknown, log: NetzLog, methode: string, url: string, hin: number): Hostantwort {
-  if ((e as { cause?: unknown }).cause instanceof AdresseGesperrt) {
+  if ((e as { cause?: unknown }).cause instanceof AddressBlocked) {
     log({ methode, url, status: null, hin: 0, zurueck: 0, abgelehnt: true });
     return fehlerAntwort(-2, t('meldungen.prozess.netz-privat', { url }));
   }

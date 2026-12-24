@@ -176,8 +176,6 @@ export default defineConfig({
     // Erzeugte Daten (#1519): die Formen der 259 Ansichtssymbole aus lucide-static (.github/werkzeuge/ansichtsymbole-formen.mjs)
     // – eine Tabelle ohne Logik, die nie von Hand geändert wird; aufgeteilt wäre sie nur schwerer neu zu erzeugen.
     { files: ['web/src/ansichtsymbol-formen.ts'], rules: { 'max-lines': 'off' } },
-    // Erzeugte Daten (#2164): die Public Suffix List (.github/werkzeuge/public-suffix-holen.mjs) – Regeln ohne Logik.
-    { files: ['server/src/grundlagen/public-suffix-liste.ts'], rules: { 'max-lines': 'off' } },
     // Bausteinregeln (#968, „Neues streng“): rohe Knöpfe und Eingaben nur in den Bausteinen selbst. Der Bestand beim
     // Einführen steht in lint-bestand.json (Regel ablago/bausteine).
     { files: ['web/src/**/*.tsx'], excludeFiles: ['web/src/bausteine/**'], rules: { 'ablago/bausteine': 'error' } },

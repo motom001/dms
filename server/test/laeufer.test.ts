@@ -1439,7 +1439,7 @@ describe('Paket-Läufer (#338): gebaut wie im Betrieb', () => {
       bundle: true,
       platform: 'node',
       format: 'esm',
-      packages: 'external',
+      // Nothing external (#2444): the runner may read only this folder, never node_modules.
       outdir: dir,
       outExtension: { '.js': '.mjs' },
       logLevel: 'silent',

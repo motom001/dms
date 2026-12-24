@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { createServer, type Server } from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { pruefeBenutzerAdresse, siehtNachHeimnetzAus } from '../../shared/src/benutzereinstellungen';
-import { oeffentlicheEndung, registrierbareDomain } from '../src/grundlagen/public-suffix';
-import { AdresseGesperrt } from '../src/grundlagen/netzadressen';
+import { publicSuffix, registrableDomain } from '@basis-app/packages/public-suffix';
+import { AddressBlocked } from '@basis-app/packages/addresses';
 import { benutzerZiel } from '../src/laeufer/benutzer-netz';
 import { heimnetzNetz, oeffentlichesNetz } from '../src/laeufer/netz-agent';
 import { netzWeg } from '../src/laeufer/prozess';
@@ -31,23 +31,23 @@ const aufloesenNach = (ips: string[]) => (_h: string, cb: (e: Error | null, a: A
 
 describe('Public Suffix List (eingebaute Kopie, #2164)', () => {
   it('registrierbare Domain nach den Regeln von publicsuffix.org', () => {
-    assert.equal(registrierbareDomain('p42-caldav.icloud.com'), 'icloud.com');
-    assert.equal(registrierbareDomain('caldav.icloud.com.'), 'icloud.com', 'Punkt am Ende');
-    assert.equal(registrierbareDomain('cloud.example.co.uk'), 'example.co.uk');
-    assert.equal(registrierbareDomain('CLOUD.Example.DE'), 'example.de');
-    assert.equal(registrierbareDomain('a.b.c.example.org'), 'example.org');
-    assert.equal(registrierbareDomain('www.ck'), 'www.ck', 'Ausnahme !www.ck');
-    assert.equal(registrierbareDomain('foo.bar.ck'), 'foo.bar.ck', 'Stern *.ck');
-    assert.equal(registrierbareDomain('city.kawasaki.jp'), 'city.kawasaki.jp', 'Ausnahme unter *.kawasaki.jp');
-    assert.equal(registrierbareDomain('kalender.xn--mgbaam7a8h'), 'kalender.xn--mgbaam7a8h', 'Endung in Punycode');
+    assert.equal(registrableDomain('p42-caldav.icloud.com'), 'icloud.com');
+    assert.equal(registrableDomain('caldav.icloud.com.'), 'icloud.com', 'Punkt am Ende');
+    assert.equal(registrableDomain('cloud.example.co.uk'), 'example.co.uk');
+    assert.equal(registrableDomain('CLOUD.Example.DE'), 'example.de');
+    assert.equal(registrableDomain('a.b.c.example.org'), 'example.org');
+    assert.equal(registrableDomain('www.ck'), 'www.ck', 'Ausnahme !www.ck');
+    assert.equal(registrableDomain('foo.bar.ck'), 'foo.bar.ck', 'Stern *.ck');
+    assert.equal(registrableDomain('city.kawasaki.jp'), 'city.kawasaki.jp', 'Ausnahme unter *.kawasaki.jp');
+    assert.equal(registrableDomain('kalender.xn--mgbaam7a8h'), 'kalender.xn--mgbaam7a8h', 'Endung in Punycode');
   });
 
   it('keine Domain: IP-Adressen, Endungen selbst, private Endungen (github.io, duckdns.org)', () => {
     for (const h of ['co.uk', 'com', '1.2.3.4', '[::1]', '::1', '', 'a..b', 'nutzer.github.io', 'meinhaus.duckdns.org', 'github.io'])
-      assert.equal(registrierbareDomain(h), null, h);
-    assert.equal(oeffentlicheEndung('nutzer.github.io')?.art, 'privat');
-    assert.equal(oeffentlicheEndung('icloud.com')?.art, 'icann');
-    assert.equal(oeffentlicheEndung('etwas.unbekannt')?.endung, 'unbekannt', 'ohne Regel: letzte Stelle');
+      assert.equal(registrableDomain(h), null, h);
+    assert.equal(publicSuffix('nutzer.github.io')?.kind, 'private');
+    assert.equal(publicSuffix('icloud.com')?.kind, 'icann');
+    assert.equal(publicSuffix('etwas.unbekannt')?.suffix, 'unbekannt', 'ohne Regel: letzte Stelle');
   });
 });
 
@@ -115,7 +115,7 @@ describe('Benutzer-Adresse im Läufer (#2164)', () => {
         () => null,
         (x: unknown) => x as { cause?: unknown },
       );
-      assert.ok(e?.cause instanceof AdresseGesperrt, ips.join());
+      assert.ok(e?.cause instanceof AddressBlocked, ips.join());
     }
   });
 
@@ -130,7 +130,7 @@ describe('Benutzer-Adresse im Läufer (#2164)', () => {
       () => null,
       (x: unknown) => x as { cause?: unknown },
     );
-    assert.ok(e?.cause instanceof AdresseGesperrt);
+    assert.ok(e?.cause instanceof AddressBlocked);
   });
 
   it('Protokoll: Benutzer-Id hinter dem Host, nie Pfad', () => {

@@ -4,7 +4,8 @@ import { AUSSEN_GRENZEN } from '../../../shared/src/automatisierung';
 import { AUSSEN_ANTWORT_MAX } from '../grundlagen/grenzen';
 import { mitNetzUrsache } from '../grundlagen/fehler';
 import { isIP } from 'node:net';
-import { AdresseGesperrt, adresseErlaubt, dnsAlle, pruefendesLookup, type Aufloesen } from '../grundlagen/netzadressen';
+import { AddressBlocked, addressAllowed, checkingLookup, type Resolve } from '@basis-app/packages/addresses';
+import { blockedMessage, readableError } from '../grundlagen/address-blocked';
 
 /**
  * Sicherer Abruf für „URL aufrufen“ (#671) – Schutz gegen SSRF. Eigener Baustein, weil der Abruf für Katalog und Pakete
@@ -21,8 +22,6 @@ import { AdresseGesperrt, adresseErlaubt, dnsAlle, pruefendesLookup, type Aufloe
  *   `AUSSEN_ANTWORT_MAX` und verworfen; Ablago wertet die Antwort nicht aus (kein API-Client), nur den Status.
  * - Kein Verbindungs-Pool (jede Zustellung verbindet und prüft neu), TLS immer geprüft, kein Proxy aus der Umgebung.
  */
-
-export { adressArt, adresseErlaubt } from '../grundlagen/netzadressen';
 
 export interface AbrufAuftrag {
   adresse: string;
@@ -46,7 +45,7 @@ export interface AbrufErgebnis {
 export interface AbrufOptionen {
   zeitlimitMs?: number;
   antwortMax?: number;
-  aufloesen?: Aufloesen;
+  aufloesen?: Resolve;
 }
 
 export type SichererAbruf = (a: AbrufAuftrag, o?: AbrufOptionen) => Promise<AbrufErgebnis>;
@@ -68,8 +67,8 @@ export const sichererAbruf: SichererAbruf = (a, o = {}) =>
     }
     const host = u.hostname.replace(/^\[|\]$/g, '');
     // IP-Adresse direkt in der Adresse: Node ruft dann kein lookup – also hier prüfen.
-    if (isIP(host) && !adresseErlaubt(host, a.heimnetz)) {
-      ende({ ok: false, status: null, fehler: new AdresseGesperrt(host).message, dauerhaft: true });
+    if (isIP(host) && !addressAllowed(host, a.heimnetz)) {
+      ende({ ok: false, status: null, fehler: blockedMessage(host), dauerhaft: true });
       return;
     }
     const max = o.antwortMax ?? AUSSEN_ANTWORT_MAX;
@@ -86,7 +85,7 @@ export const sichererAbruf: SichererAbruf = (a, o = {}) =>
           ...a.koepfe,
           ...(a.rumpf ? { 'content-length': String(a.rumpf.length) } : {}),
         },
-        lookup: pruefendesLookup(a.heimnetz, o.aufloesen ?? dnsAlle) as never,
+        lookup: checkingLookup(a.heimnetz, o.aufloesen) as never,
       },
       (res) => {
         const status = res.statusCode ?? 0;
@@ -125,8 +124,8 @@ export const sichererAbruf: SichererAbruf = (a, o = {}) =>
       ende({
         ok: false,
         status: null,
-        fehler: mitNetzUrsache(e).slice(0, 300),
-        dauerhaft: e instanceof AdresseGesperrt || e.message.includes('SSRF-Schutz'),
+        fehler: mitNetzUrsache(readableError(e)).slice(0, 300),
+        dauerhaft: e instanceof AddressBlocked,
       });
     });
     req.end(a.rumpf);
