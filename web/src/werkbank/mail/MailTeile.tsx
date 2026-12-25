@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { ErgebnisBlock, Feld, HakenFeld, Knopf, Schalter, Umschalter } from '../../bausteine';
 import type { MailAnbieter } from '../../../../shared/src/mailanbieter';
-import type { BetriebAnsicht } from '../../api/betrieb';
+import { betriebApi, type BetriebAnsicht, type Probe } from '../../api/betrieb';
+import { OAuthBereich } from '../Postfaecher';
+import type { BetriebZustand } from '../betriebZustand';
 import type { Verbindung } from '../../api/einrichtung';
 import { Link } from '../../ort';
 import { Symbol } from '../../Symbol';
@@ -61,7 +63,7 @@ export function zugang(k: MailKontext) {
           />
         </Feld>
         {/* Mit Hilfe erst nach dem Server: Das Passwort soll wissen, wohin es geht (#2500). */}
-        {!oauth && (k.weg === 'selbst' || m.host) && (
+        {!oauth && (k.weg === 'selbst' || (m.host && !k.suche?.frage && !k.offen)) && (
           <Feld
             beschriftung={t('werkbank.mail.passwort')}
             hinweis={s.mail.passwortGesetzt && !loeschen ? t('werkbank.mail.passwort.gesetzt') : t('werkbank.mail.passwort.app')}>
@@ -104,7 +106,7 @@ export function zugang(k: MailKontext) {
 
 /** „Verbindung prüfen“ (nicht im Assistenten), Suche läuft, Ergebnis direkt darunter (#986). */
 function pruefen(k: MailKontext) {
-  const { assistent, laeuft, m, sucht, probe, ergebnis } = k;
+  const { assistent, laeuft, m, sucht, suche, probe, ergebnis } = k;
   const { teste } = k.a;
   return (
     <>
@@ -119,7 +121,7 @@ function pruefen(k: MailKontext) {
             {t('werkbank.mail.pruefen')}
           </Knopf>
         )}
-        {sucht && (
+        {sucht && !suche?.frage && (
           <span className="leise klein" role="status">
             {t('werkbank.mail.sucht')}
           </span>
@@ -132,7 +134,7 @@ function pruefen(k: MailKontext) {
 }
 
 /** Nicht in der eingebauten Liste: fragen, ob Ablago nachsehen darf (#2500). */
-export function nachfragen(k: MailKontext) {
+function nachfragen(k: MailKontext) {
   const { suche, sucht, darfNetz } = k;
   const { finden, wegWaehlen } = k.a;
   return (
@@ -162,7 +164,7 @@ const gefragtZeile = (suche: MailKontext['suche']) =>
   );
 
 /** Gefunden, aber noch nicht im Formular: Die Person bestätigt den Server, bevor sie ihr Passwort einträgt (#2500). */
-export function bestaetigen(k: MailKontext) {
+function bestaetigen(k: MailKontext) {
   const fund = k.suche!.fund!;
   const { uebernehmen, wegWaehlen } = k.a;
   return (
@@ -197,12 +199,12 @@ export function bestaetigen(k: MailKontext) {
 }
 
 /** Was der Assistent vorschlägt – alles sichtbar, nichts Verstecktes. */
-export function vorschlag(k: MailKontext) {
+function vorschlag(k: MailKontext) {
   const { m, anbieter, s, vor, suche, vorgeschlagen, sucht, domain } = k;
   const { finden } = k.a;
   return (
     <div className="hinweis info mail-vorschlag">
-      {m.host ? (
+      {m.host && (
         <p>
           <strong>{anbieter ? t('werkbank.mail.ueber', { anbieter: anbieter.name }) : t('werkbank.mail.ueber-server')}</strong>{' '}
           <span className="mono">
@@ -216,9 +218,10 @@ export function vorschlag(k: MailKontext) {
             </>
           )}
         </p>
-      ) : (
+      )}
+      {suche && !suche.fund && (
         <p>
-          <strong>{t('werkbank.mail.nicht-gefunden', { domain: suche?.domain ?? '' })}</strong> {t('werkbank.mail.nicht-gefunden.text')}
+          <strong>{t('werkbank.mail.nicht-gefunden', { domain: suche.domain })}</strong> {t('werkbank.mail.nicht-gefunden.text')}
         </p>
       )}
       {gefragtZeile(suche)}
@@ -256,6 +259,57 @@ export function vorschlag(k: MailKontext) {
         </p>
       )}
     </div>
+  );
+}
+
+/** Der Server: erst fragen, dann bestätigen lassen, dann zeigen, was im Formular steht (#2500). */
+export function serverTeil(k: MailKontext) {
+  if (k.suche?.frage) return nachfragen(k);
+  if (k.offen) return bestaetigen(k);
+  return (k.m.host || k.suche) && vorschlag(k);
+}
+
+/** Ergebnis von „Verbindung prüfen“ und Testmail. */
+export function probeErgebnis(probe: Probe & { was: string }) {
+  return (
+    <div className={`hinweis ${probe.ok ? 'gut' : 'schlecht'}`}>
+      <p>{probe.ok && probe.was === 'pruefen' ? `${t('werkbank.mail.geprueft')} ${probe.meldung}` : probe.meldung}</p>
+      {probe.technisch && (
+        <details className="klein">
+          <summary>{t('werkbank.mail.antwort-server')}</summary>
+          <p className="mono">{probe.technisch}</p>
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** Anmeldung bei Google oder Microsoft unter dem Formular; anmelden geht erst mit gespeicherter Einstellung. */
+export function oauthTeil(k: MailKontext, b: BetriebZustand) {
+  const { oauth, m, s, ent, setMeldung } = k;
+  if (!oauth || !m.anbieter) return null;
+  const gespeichert = s.mail.anmeldung === 'oauth';
+  return (
+    <OAuthBereich
+      anbieter={m.anbieter}
+      versand
+      geaendert={ent.geaendert || !gespeichert}
+      setMeldung={setMeldung}
+      ziel={
+        gespeichert
+          ? {
+              oauth: s.oauth,
+              start: betriebApi.mailOAuthStart,
+              geraet: betriebApi.mailOAuthGeraet,
+              geraetPruefen: betriebApi.mailOAuthGeraetPruefen,
+              abmelden: async () => {
+                b.setStand({ ...b.stand!, ...(await betriebApi.mailOAuthAbmelden()) });
+              },
+              neuLaden: b.laden,
+            }
+          : undefined
+      }
+    />
   );
 }
 

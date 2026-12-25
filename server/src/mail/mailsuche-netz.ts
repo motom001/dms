@@ -37,11 +37,7 @@ const adressen = (host: string, aufloesen?: Resolve) =>
     checkingLookup(false, aufloesen)(host, { all: true }, (e, a) => (e ? fehler(e) : ok(a as LookupAddress[]))),
   );
 
-/**
- * Baut eine verschlüsselte SMTP-Verbindung auf und legt gleich wieder auf. `forceAuth` ohne Zugangsdaten: nodemailer
- * meldet ENOAUTH genau dann, wenn der Server nach der Verschlüsselung eine Anmeldung anbietet. Einen reinen
- * Empfangsserver erkennt Ablago so und schlägt ihn nicht vor. Der Name in der Begrüßung verrät das Gerät nicht.
- */
+/** Nimmt der Server Anmeldungen an? Der Name wird geprüft aufgelöst, verbunden wird mit genau dieser Adresse. */
 export async function nimmtAnmeldung(
   host: string,
   port: number,
@@ -51,19 +47,34 @@ export async function nimmtAnmeldung(
 ): Promise<boolean> {
   try {
     const [ziel] = await adressen(host, aufloesen);
-    if (!ziel) return false;
+    return !!ziel && (await bietetAnmeldung(ziel.address, { host, port, verbindung, ms }));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Baut eine verschlüsselte SMTP-Verbindung auf und legt gleich wieder auf. `forceAuth` ohne Zugangsdaten: nodemailer
+ * meldet ENOAUTH genau dann, wenn der Server nach der Verschlüsselung eine Anmeldung anbietet. Einen reinen
+ * Empfangsserver erkennt Ablago so und schlägt ihn nicht vor. Der Name in der Begrüßung verrät das Gerät nicht.
+ */
+export async function bietetAnmeldung(
+  adresse: string,
+  o: { host: string; port: number; verbindung: 'ssl' | 'starttls'; ms: number; ca?: string },
+): Promise<boolean> {
+  try {
     await nodemailer
       .createTransport({
-        host: ziel.address,
-        port,
-        secure: verbindung === 'ssl',
-        requireTLS: verbindung === 'starttls',
-        tls: { servername: host },
+        host: adresse,
+        port: o.port,
+        secure: o.verbindung === 'ssl',
+        requireTLS: o.verbindung === 'starttls',
+        tls: { servername: o.host, ca: o.ca },
         name: '[127.0.0.1]',
         forceAuth: true,
-        connectionTimeout: ms,
-        greetingTimeout: ms,
-        socketTimeout: ms,
+        connectionTimeout: o.ms,
+        greetingTimeout: o.ms,
+        socketTimeout: o.ms,
       } as Parameters<typeof nodemailer.createTransport>[0])
       .verify();
     return false;

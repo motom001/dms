@@ -32,8 +32,8 @@ If your domain isn't in it, Ablago has to look it up online. Whether it may do s
 
 | Answer to “Which packages may Ablago use?” | What Ablago does |
 | --- | --- |
-| The answer that allows services on the network | It searches right away when you leave the address field. |
-| Any other answer | It asks for this one case: “May I ask your provider?” Without your yes it asks nobody. |
+| **Also on the network** | It searches right away when you leave the address field. |
+| **None**, **Templates only** or **Only here** | It asks for this one case: “May I ask your provider?” Without your yes it asks nobody. |
 
 Then Ablago searches in this order and stops at the first find:
 

@@ -36,7 +36,9 @@ How much should Ablago do on its own?
 | **None – only Ablago itself** | You set up folder types and workflows yourselves. What comes with Ablago, such as text recognition, still works. |
 | **Templates only** | Plus ready-made folder types and views such as Household or Contracts – without code of their own. |
 | **Also helpers that only work here** (recommended, default) | Plus packages with code of their own, such as a separator sheet or an AI on this device. Nothing leaves Ablago. |
-| **Also helpers that use services on the network** | Plus packages that use services on the network – on the internet or in your home: backup to a remote target, mail through a sending service, an AI assistant. They get content from all folder types. You decide in the [fine-tuning](#feinabstimmung) which folder types may go out. |
+| **Also helpers that use services on the network** | Plus packages that use services on the network – on the internet or in your home: backup to a remote target, mail through a sending service, an AI assistant. They get content from all folder types. You decide in the [fine-tuning](#feinabstimmung) which folder types may go out. Ablago itself then also looks things up online without asking during setup, such as your [mail server](e-mail-versand.md#server-und-port-finden). |
+
+With any other answer, Ablago asks for each case before it looks something up online during setup, and says what goes out.
 
 Ablago reads from the package itself where it belongs: without code of its own it is a template, with code and without addresses on the network a helper that only works here, with addresses on the network (including a service address from the settings) a helper that uses services on the network – whether the service runs on the internet or in your home, such as an AI on the NAS.
 

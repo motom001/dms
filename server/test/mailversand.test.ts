@@ -3,10 +3,13 @@
  * auf Knopfdruck, Zeitlimit), verständliche Fehlermeldungen und Versand über OAuth mit der Anmeldung der Postfächer.
  */
 import assert from 'node:assert/strict';
-import { mkdtemp } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import { createServer } from 'node:tls';
 import { absenderVorschlag, anbieterFuerAdresse, anbieterFuerMx, MAIL_ANBIETER } from '../../shared/src/mailanbieter';
 import { Betrieb, mailFehler, speicherBetrieb, type transport } from '../src/einstellungen/betrieb';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -18,7 +21,7 @@ import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { ausAutoconfig, sucheMailserver, type SucheDeps } from '../src/mail/mailsuche';
-import { holeOeffentlich, nimmtAnmeldung } from '../src/mail/mailsuche-netz';
+import { bietetAnmeldung, holeOeffentlich, nimmtAnmeldung } from '../src/mail/mailsuche-netz';
 import type { Abruf } from '../src/anmeldung/oidc';
 import { endpunkte, PostfachOAuth, VERSAND_OAUTH_ID } from '../src/post/postfach-oauth';
 import { speicherRepo } from '../src/repo/speicher';
@@ -306,6 +309,49 @@ describe('Server aus der Adresse finden (#813)', () => {
       cb(null, [{ address: '127.0.0.1', family: 4 }]);
     assert.equal(await holeOeffentlich('https://autoconfig.example.net/', AbortSignal.timeout(500), heim), null);
     assert.equal(await nimmtAnmeldung('mx1.example.net', 465, 'ssl', 500, heim), false);
+  });
+
+  it('Probe am Server: nur mit Anmeldung, gültigem Zertifikat und passendem Namen; hinaus geht nur die Begrüßung (#2500)', async (t) => {
+    const ordner = await mkdtemp(join(tmpdir(), 'mailprobe-'));
+    const [key, cert] = [join(ordner, 'key.pem'), join(ordner, 'cert.pem')];
+    const san = ['-subj', '/CN=mx1.example.net', '-addext', 'subjectAltName=DNS:mx1.example.net'];
+    try {
+      execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-keyout', key, '-out', cert, ...san], {
+        stdio: 'ignore',
+      });
+    } catch {
+      return t.skip('openssl fehlt');
+    }
+    const ca = await readFile(cert, 'utf8');
+    const empfangen: string[] = [];
+    let anmeldung = true;
+    const server = createServer({ key: await readFile(key), cert: ca }, (s) => {
+      s.on('error', () => {});
+      s.write('220 mx1.example.net ESMTP\r\n');
+      s.on('data', (b) => {
+        const zeile = b.toString().trim();
+        empfangen.push(zeile);
+        if (zeile.startsWith('EHLO')) s.write(anmeldung ? '250-mx1.example.net\r\n250 AUTH PLAIN LOGIN\r\n' : '250 mx1.example.net\r\n');
+        else s.end('221 Bye\r\n');
+      });
+    });
+    server.on('tlsClientError', () => {});
+    await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
+    try {
+      const o = { host: 'mx1.example.net', port: (server.address() as AddressInfo).port, verbindung: 'ssl' as const, ms: 3000 };
+      assert.equal(await bietetAnmeldung('127.0.0.1', { ...o, ca }), true, 'bietet Anmeldung an');
+      assert.deepEqual(
+        empfangen.filter((z) => z !== 'QUIT'),
+        ['EHLO [127.0.0.1]'],
+        'nichts außer der Begrüßung',
+      );
+      assert.equal(await bietetAnmeldung('127.0.0.1', o), false, 'unbekanntes Zertifikat');
+      assert.equal(await bietetAnmeldung('127.0.0.1', { ...o, ca, host: 'mail.example.org' }), false, 'Zertifikat auf anderen Namen');
+      anmeldung = false;
+      assert.equal(await bietetAnmeldung('127.0.0.1', { ...o, ca }), false, 'reiner Empfangsserver');
+    } finally {
+      server.close();
+    }
   });
 });
 

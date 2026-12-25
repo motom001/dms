@@ -56,6 +56,12 @@ export function useMailZustand(
         setLoeschen(false);
         setMeldung(undefined);
         setVorgeschlagen(new Set());
+        // Auch die Suche beginnt von vorn, sonst stünde ein Fund da, der nicht mehr im Formular steht (#2500).
+        const r = s.mail.host ? null : ohneNetz(adresse);
+        gesucht.current = '';
+        setSuche(r?.frage ? r : null);
+        setOffen(false);
+        setWeg(s.mail.host ? 'selbst' : 'hilfe');
       },
     },
   );
@@ -225,16 +231,17 @@ export function mailAktionen(
       setSucht(false);
     }
   }
-  /** Neue Adresse (beim Verlassen des Felds): eingebaute Liste, sonst fragen oder – wenn erlaubt – gleich suchen. */
-  function adresseFertig(vonHand = true) {
+  /** Neue Adresse (beim Verlassen des Felds) oder „Hilf mir dabei“: eingebaute Liste, sonst fragen oder, wenn erlaubt, gleich suchen. */
+  function adresseFertig(weg: Weg = x.weg) {
     const adr = adresse.trim();
-    if (vonHand && gesucht.current === adr) return;
+    if (gesucht.current === adr) return;
     const r = ohneNetz(adr);
     if (!r) return;
     gesucht.current = adr;
-    if (x.weg === 'selbst' && vonHand) schlageVor(adr, r.fund);
-    else if (r.frage && darfNetz && vonHand) void finden();
-    else zeige(adr, r);
+    if (weg === 'selbst') return schlageVor(adr, r.fund);
+    // Auch vor der Suche: Ein Vorschlag zur alten Adresse verschwindet, bevor jemand sein Passwort dorthin schickt.
+    zeige(adr, r);
+    if (r.frage && darfNetz) void finden();
   }
   /** „Stimmt das?“ – Ja: Der gefundene Server kommt ins Formular. */
   function uebernehmen() {
@@ -245,11 +252,9 @@ export function mailAktionen(
     x.setWeg(weg);
     setOffen(false);
     setErweitert(weg === 'selbst');
-    if (weg === 'hilfe') adresseFertig(false);
-    else {
-      gesucht.current = '';
-      setSuche(null);
-    }
+    gesucht.current = '';
+    if (weg === 'hilfe') adresseFertig(weg);
+    else setSuche(null);
   }
   function anmeldungWaehlen(art: 'passwort' | 'oauth') {
     if (art === 'oauth' && oauthAnbieter) {
