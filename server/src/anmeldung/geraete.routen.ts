@@ -7,7 +7,6 @@
 import type { Benutzer } from '../../../shared/src/model';
 import { geraeteArt, koppelArt, LANGE_NICHT_TAGE, schluesselArt } from '../../../shared/src/geraete';
 import { Fachfehler } from '../grundlagen/fehler';
-import { sicherheitslog } from '../konten/hilfen';
 import { L, ok, leer, b, ich, ohneVertretung, verlangeFrisch } from '../http/routen-hilfen';
 import { ueberlastBereich } from '../http/ueberlast';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -69,7 +68,7 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
           .anfrage(a.body, ueberlastBereich(a.ip))
           .catch((x: unknown) => {
             if (x instanceof Fachfehler && x.status === 409)
-              sicherheitslog.warn('QR-Code zum Verbinden: weiteres Gerät abgewiesen', { ip: a.ip });
+              L.konto.warn('QR-Code zum Verbinden: weiteres Gerät abgewiesen', { ip: a.ip, sicherheit: true });
             throw x;
           });
         L.konto.info('Gerät möchte sich verbinden', { art: (b(a) as { art?: string }).art, ip: a.ip });
