@@ -8,6 +8,7 @@ import type { PaketDienst, RechtePunkt } from '../../shared/src/pakete';
 import {
   ablaufSchritte,
   dienstHeikel,
+  dienstSaetze,
   kurzfassung,
   neueHeikle,
   updateSchritte,
@@ -185,5 +186,12 @@ describe('Anbieter und Kosten eines Dienstes (#2431)', () => {
     assert.match(heikel({ ...dienst, kosten: ['kostenlos'] }, true)[0], /jetzt von Beispiel GmbH/);
     assert.deepEqual(heikel(dienst, false), []);
     assert.deepEqual(heikel(undefined, true), []);
+  });
+
+  it('Server und gesendete Daten (#2449); fehlen sie, steht nichts dazu da', () => {
+    assert.equal(dienstSaetze(dienst).length, 2);
+    const voll = { ...dienst, serverstandort: 'Irland', daten: { de: 'Nur die Kennung.', en: 'Only the id.' } };
+    assert.deepEqual(dienstSaetze(voll).slice(1, 3), ['Server in: Irland', 'Gesendet wird: Nur die Kennung.']);
+    assert.match(dienstSaetze({ ...voll, serverstandort: 'nicht_genannt' })[1], /vom Anbieter nicht genannt/);
   });
 });

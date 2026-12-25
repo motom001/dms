@@ -581,11 +581,13 @@ Nutzt ein Paket einen festen Dienst im Internet, zeigen die Vorschau und die Sei
 
 - **Anbieter** und das Land, in dem er sitzt, z. B. „Kraftfahrt-Bundesamt (Deutschland)“
 - **Kosten:** kostenlos, bis zu einer Grenze kostenlos, einmalig, laufend (Abo) oder je Nutzung – mit einem Satz, was es kostet
-- Links zu den **Preisen** und zur **Datenschutzerklärung** des Anbieters
+- **Server:** das Land, in dem die Server stehen. „Vom Anbieter nicht genannt“ heißt, dass der Anbieter dazu nichts sagt
+- **Gesendet wird:** welche Angaben an den Dienst gehen
+- Links zu den **Preisen**, zur **Datenschutzerklärung** und zum **Impressum** des Anbieters und, wenn er Unterlagen in deinem Auftrag verarbeitet, zum **Vertrag zur Auftragsverarbeitung**
 
 Die Angaben macht der Autor des Pakets; es gelten die Seiten des Anbieters. Kann der Dienst etwas kosten, steht das bei den heiklen Rechten und braucht den Haken **Ich erlaube das.** Kommen mit einem Update Kosten dazu oder wechselt der Anbieter, fragt Ablago erneut. Ablago selbst schließt nichts ab und bezahlt nichts: Einen Vertrag gibt es nur zwischen dir und dem Anbieter.
 
-Fehlen die Angaben, steht dort „Das Paket nutzt einen Dienst im Internet, nennt aber weder Anbieter noch Kosten.“ Im offiziellen Katalog sind sie für neue Versionen Pflicht. Trägst du die Adresse des Dienstes selbst ein ([Dienst-Adresse](#dienst-adresse)), kennt das Paket den Anbieter nicht und nennt meist keinen.
+Fehlen die Angaben, steht dort „Das Paket nutzt einen Dienst im Internet, nennt aber weder Anbieter noch Kosten.“ Ältere Versionen eines Pakets nennen manchmal nur einen Teil. Im offiziellen Katalog sind alle Angaben für neue Versionen Pflicht, auch bei den Paketen des Ablago-Projekts. Trägst du die Adresse des Dienstes selbst ein ([Dienst-Adresse](#dienst-adresse)), kennt das Paket den Anbieter nicht und nennt meist keinen.
 
 - **„… zu: der Adresse aus der Einstellung „*Name*“ (trägst du ein und bestätigst sie)“** – Das Paket bringt keine feste Adresse mit, sondern fragt nach einer [Dienst-Adresse](#dienst-adresse), etwa der deines Dienstes im Netz. Erst wenn du sie in den Einstellungen einträgst und bestätigst, erreicht der Code genau diese Adresse.
 

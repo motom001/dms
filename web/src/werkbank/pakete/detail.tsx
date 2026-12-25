@@ -34,7 +34,7 @@ import type { PaketeZustand } from '../paketeZustand';
 import { DienstLinks } from '../PaketDienst';
 import { landname } from '../../../../shared/src/laender';
 import { Kurzanleitung } from '../PaketMitkommt';
-import { kostenSatz } from '../paket-ablauf/schritte';
+import { dienstSaetze } from '../paket-ablauf/schritte';
 import { PaketUmwandeln } from '../PaketUmwandeln';
 import { LaeuferUebersicht } from '../PaketVerlauf';
 import { Herausgeber, MeldungBox, SprachHerkunft, VorschauBlock } from '../PaketVorschau';
@@ -135,7 +135,7 @@ function HerausgeberZeile({ x }: { x: DetailZustand }) {
   );
 }
 
-/** Dienst im Internet (#2431): Anbieter, Kosten, Preise und Datenschutzerklärung – der installierten bzw. gewählten Version. */
+/** Dienst im Internet (#2431, #2449): Anbieter, Server, Daten, Kosten und Links – der installierten bzw. gewählten Version. */
 function Dienst({ x }: { x: DetailZustand }) {
   const d = x.inst ? x.inst.dienst : x.v?.dienst;
   if (!d) return null;
@@ -143,10 +143,9 @@ function Dienst({ x }: { x: DetailZustand }) {
     <>
       <dt>{t('werkbank.pakete.dienst.titel')}</dt>
       <dd>
-        {t('werkbank.pakete.dienst.anbieter', { anbieter: d.anbieter, ort: d.ort })}
-        <br />
-        {t('werkbank.pakete.dienst.kosten', { kosten: kostenSatz(d) })}
-        <br />
+        {dienstSaetze(d).map((satz) => (
+          <div key={satz}>{satz}</div>
+        ))}
         <DienstLinks d={d} />
       </dd>
     </>

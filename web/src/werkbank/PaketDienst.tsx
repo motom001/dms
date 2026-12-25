@@ -1,34 +1,34 @@
+import { Fragment } from 'react';
 import { istOffiziellerHerausgeber } from '../../../shared/src/kennungen';
 import { landname } from '../../../shared/src/laender';
-import { passtZumLand, type PaketDienst } from '../../../shared/src/pakete';
+import { passtZumLand, vertragsSeite, type PaketDienst } from '../../../shared/src/pakete';
 import type { PaketVorschau } from '../api/pakete';
 import { Etikett } from '../bausteine';
 import { Hilfe } from '../Hilfe';
 import { t } from '../sprache';
-import { kostenSatz } from './paket-ablauf/schritte';
+import { dienstSaetze } from './paket-ablauf/schritte';
 
 /**
  * Anbieter und Kosten eines Dienstes im Internet (#2431, dms-registry #420) und Pakete von anderen als dem
  * Ablago-Projekt (dms-registry #421): in der Vorschau, im Installationsablauf und auf der Paketseite dieselben Sätze.
  */
 
-/** Seiten des Anbieters: Preise und Datenschutzerklärung. */
+/** Seiten des Anbieters: Preise, Datenschutzerklärung, Impressum und Vertrag zur Auftragsverarbeitung. */
 export function DienstLinks({ d }: { d: PaketDienst }) {
-  return (
-    <>
-      {d.preise && (
-        <>
-          <a className="verweis" href={d.preise} target="_blank" rel="noreferrer">
-            {t('werkbank.pakete.dienst.preise')}
-          </a>
-          {' · '}
-        </>
-      )}
-      <a className="verweis" href={d.datenschutz} target="_blank" rel="noreferrer">
-        {t('werkbank.pakete.dienst.datenschutz')}
+  const seiten = [
+    { url: d.preise, name: t('werkbank.pakete.dienst.preise') },
+    { url: d.datenschutz, name: t('werkbank.pakete.dienst.datenschutz') },
+    { url: d.impressum, name: t('werkbank.pakete.dienst.impressum') },
+    { url: vertragsSeite(d), name: t('werkbank.pakete.dienst.vertrag') },
+  ].filter((x) => x.url);
+  return seiten.map(({ url, name }, i) => (
+    <Fragment key={name}>
+      {i > 0 && ' · '}
+      <a className="verweis" href={url} target="_blank" rel="noreferrer">
+        {name}
       </a>
-    </>
-  );
+    </Fragment>
+  ));
 }
 
 /** Kasten in der Vorschau; ohne Angaben bei fester Adresse der Hinweis, dass sie fehlen. */
@@ -43,8 +43,9 @@ export function DienstHinweis({ p, mitName }: { p: PaketVorschau['paket']; mitNa
       {p.dienst ? (
         <>
           <ul>
-            <li>{t('werkbank.pakete.dienst.anbieter', { anbieter: p.dienst.anbieter, ort: p.dienst.ort })}</li>
-            <li>{t('werkbank.pakete.dienst.kosten', { kosten: kostenSatz(p.dienst) })}</li>
+            {dienstSaetze(p.dienst).map((satz) => (
+              <li key={satz}>{satz}</li>
+            ))}
             <li>
               <DienstLinks d={p.dienst} />
             </li>

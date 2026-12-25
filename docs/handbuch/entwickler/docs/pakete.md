@@ -99,9 +99,13 @@ Das Format beschreiben die JSON-Schemas in der Registry: [`schema/manifest.schem
       kostenText: { de: "25 im Monat frei, danach 5 € im Monat.", en: "25 a month free, then €5 a month." }
       preise: https://beispiel.example/preise
       datenschutz: https://beispiel.example/datenschutz
+      impressum: https://beispiel.example/impressum
+      serverstandort: Deutschland       # oder nicht_genannt
+      daten: { de: "Die Rechnung als XML-Datei.", en: "The invoice as an XML file." }
+      auftragsverarbeitung: https://beispiel.example/avv   # oder nicht_noetig
     ```
 
-    `kostenlos` steht allein; sonst ist `preise` Pflicht. Links nur `https://`. Ungültige Angaben lehnt Ablago mit dem Paket ab; fehlen sie, sagt es die Vorschau. Kosten sind ein heikler Punkt mit eigenem Haken. Bei einem Update fragt Ablago erneut, wenn eine Kostenart dazukommt oder der Anbieter wechselt, nicht bei einem neuen `kostenText`. Ältere Ablago ignorieren das Feld.
+    `impressum`, `serverstandort`, `daten` und `auftragsverarbeitung` (dms #2449, dms-registry #432) sagen, wohin die Daten gehen. Ablago verlangt sie nicht, weil ältere Pakete sie nicht kennen; die Registry verlangt sie für neue Versionen. `kostenlos` steht allein; sonst ist `preise` Pflicht. Links nur `https://`. Ungültige Angaben lehnt Ablago mit dem Paket ab; fehlen sie, sagt es die Vorschau. Kosten sind ein heikler Punkt mit eigenem Haken. Bei einem Update fragt Ablago erneut, wenn eine Kostenart dazukommt oder der Anbieter wechselt, nicht bei einem neuen `kostenText`. Ältere Ablago ignorieren das Feld.
 - **Ersetzte Ids** (`ersetzt`, dms #1084): Benennt ein Paket seine Id um, nennt es die alte(n) unter `ersetzt` (Text oder Liste, höchstens 5). Nur ein Update aus derselben, mindestens gleich vertrauenswürdigen Quelle und vom selben, bekannten Herausgeber zieht die Installation dann um – derselbe Eintrag mit Mappentypen, Mappen, Einstellungen, Code, Ereignissen und Automatisierungen, nur unter neuer Id; ein zweites Paket entsteht nicht. Im Katalog steht `ersetzt` am Paket. So ziehen die Zusatzsprachen von `texterkennung_fra` auf `texterkennung.fra` um.
 - **Umbau** (`umbau`, dms #1041): Ein Update kann vorhandene Mappentypen **umbauen** – etwa wenn Haushalt Vertrag und Versicherung an das Paket Verträge abgibt (dms-registry #163). `umbau` im Manifest ist eine Liste von Schritten:
 

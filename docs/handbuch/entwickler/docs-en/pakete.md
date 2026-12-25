@@ -101,9 +101,13 @@ The format is described by the JSON schemas in the registry: [`schema/manifest.s
       kostenText: { de: "25 im Monat frei, danach 5 € im Monat.", en: "25 a month free, then €5 a month." }
       preise: https://beispiel.example/preise
       datenschutz: https://beispiel.example/datenschutz
+      impressum: https://beispiel.example/impressum
+      serverstandort: Deutschland       # or nicht_genannt (not stated)
+      daten: { de: "Die Rechnung als XML-Datei.", en: "The invoice as an XML file." }
+      auftragsverarbeitung: https://beispiel.example/avv   # or nicht_noetig (not needed)
     ```
 
-    `kostenlos` (free) stands alone; otherwise `preise` is mandatory. Links only `https://`. Ablago rejects the package if the details are invalid; if they are missing, the preview says so. Costs are a sensitive point with their own tick. On update Ablago asks again if a kind of cost is added or the provider changes, not for a new `kostenText`. Older Ablago ignore the field.
+    `impressum` (imprint), `serverstandort` (server location), `daten` (data sent) and `auftragsverarbeitung` (data processing agreement) say where the data goes (dms #2449, dms-registry #432). Ablago does not require them because older packages do not know them; the registry requires them for new versions. `kostenlos` (free) stands alone; otherwise `preise` is mandatory. Links only `https://`. Ablago rejects the package if the details are invalid; if they are missing, the preview says so. Costs are a sensitive point with their own tick. On update Ablago asks again if a kind of cost is added or the provider changes, not for a new `kostenText`. Older Ablago ignore the field.
 - **Replaced IDs** (`ersetzt`, dms #1084): if a package renames its ID, it names the old one(s) under `ersetzt` (text or list, at most 5). Only an update from the same, at least equally trustworthy source and the same, known publisher moves the installation – the same entry with folder types, folders, settings, code, events and automations, only under the new ID; no second package is created. In the catalogue, `ersetzt` is on the package. This is how the additional languages move from `texterkennung_fra` to `texterkennung.fra`.
 - **Conversion** (`umbau`, dms #1041): an update can **convert** existing folder types – for instance when Household hands over contract and insurance to the Contracts package (dms-registry #163). `umbau` in the manifest is a list of steps:
 
