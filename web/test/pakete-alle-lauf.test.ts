@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import './dom-ersatz';
 
-const { ladeRunde, zaehler } = await import('../src/werkbank/pakete/alle-lauf');
+const { ladeRunde } = await import('../src/werkbank/pakete/alle-lauf');
+const { zaehler } = await import('../src/paket-runde');
 type Updates = Parameters<typeof ladeRunde>[0];
 type Vorschau = NonNullable<Parameters<typeof ladeRunde>[3]>;
 
@@ -13,9 +14,9 @@ const update = (id: string, quelle = KATALOG) =>
 
 describe('Alle aktualisieren (#2311)', () => {
   it('zählt aus dem Lauf – auch wenn nach dem Neuladen kein Update mehr aussteht', () => {
-    const n = zaehler({ a: { zustand: 'fertig' }, b: { zustand: 'fertig' }, c: { zustand: 'fehler' }, d: { zustand: 'ausgelassen' } });
+    const n = zaehler((['fertig', 'fertig', 'fehler', 'ausgelassen'] as const).map((zustand) => ({ lauf: { zustand } })));
     assert.deepEqual([n('fertig'), n('fehler'), n('ausgelassen'), n('wartet')], [2, 1, 1, 0]);
-    assert.equal(zaehler(null)('fertig'), 0);
+    assert.equal(zaehler([])('fertig'), 0);
   });
 
   it('holt jede Vorschau genau einmal und meldet jede für sich, auch eine gescheiterte', async () => {

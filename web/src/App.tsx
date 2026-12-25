@@ -47,6 +47,8 @@ import { emailAnzeige } from '../../shared/src/schutzart';
 import { Profilbild } from './profil/Profilbild';
 import { AuftragFertigZeilen, useAuftragWache } from './AuftragFertig';
 import { useAuftragFertig } from './auftrag-fertig';
+import { PaketRundeZeile, rundeMeldetSich } from './PaketRundeZeile';
+import { usePaketRunde } from './paket-runde';
 
 export function App() {
   const { pfad, suche } = useOrt();
@@ -103,7 +105,9 @@ export function App() {
       neu,
     );
   }, [marke, bereich, entdeckenSeite, neu]);
-  const punkt = neu > 0 || (tabAn && auftragFertig);
+  const paketRunde = usePaketRunde();
+  const rundeOffen = rundeMeldetSich(paketRunde) && !(paketRunde?.fenster && pfad === paketRunde.pfad);
+  const punkt = neu > 0 || (tabAn && (auftragFertig || rundeOffen));
   useEffect(() => {
     void setzeTabSymbol(symbol, punkt);
   }, [symbol, punkt]);
@@ -221,6 +225,8 @@ export function App() {
       {admin && !vertretung && bereich === 'werkbank' && <GeradeImModus />}
       {/* Fertige Aufträge (#2181): ruhig unter den Balken, nicht über dem Verwaltungsmodus. */}
       {!vertretung && <AuftragFertigZeilen />}
+      {/* Paket-Updates mit geschlossenem Fenster (#2501): Stand und Weg zurück. */}
+      {!vertretung && <PaketRundeZeile />}
       <header className="kopf">
         <Link
           to={startseiteVon(vertretung ? undefined : ich.rolle, d.einstellungen.startseite === false)}

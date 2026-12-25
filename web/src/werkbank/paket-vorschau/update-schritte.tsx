@@ -277,9 +277,12 @@ export function UpdateSchritte({
   los,
   abbrechen,
   abbrechenText,
+  sichertSelbst = false,
 }: {
   v: PaketVorschau;
   z: Z;
+  /** `los` sichert vorher selbst (#2501): „Vorher sichern“ kommt als `sichern` in der Antwort mit. */
+  sichertSelbst?: boolean;
   los(x: VorschauAntwort): Promise<void>;
   abbrechen?(): void;
   abbrechenText: string;
@@ -312,8 +315,8 @@ export function UpdateSchritte({
     z.setLaeuft(true);
     void (async () => {
       const { sichern, ...x } = z.antwort;
-      if (sichern && !(await z.sichereVorher())) return;
-      await los({ ...x, ...rechte });
+      if (sichern && !sichertSelbst && !(await z.sichereVorher())) return;
+      await los({ ...x, ...rechte, ...(sichern && sichertSelbst ? { sichern } : {}) });
     })().finally(() => z.setLaeuft(false));
   };
   return (
