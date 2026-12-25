@@ -473,11 +473,14 @@ for (const pg of [false, true]) {
           (e: Fachfehler) => e.status === 409,
         );
         let los: () => void = () => {};
+        let gefragt: () => void = () => {};
+        const anbieterGefragt = new Promise<void>((ok) => (gefragt = ok));
         x.d.fragen.anbieter = {
           paket: () => ({ id: 'p', name: 'P' }),
           antworte: () =>
             new Promise((ok) => {
               los = () => ok({ text: 'fertig', ms: 1 });
+              gefragt();
             }),
         };
         await assert.rejects(
@@ -485,7 +488,8 @@ for (const pg of [false, true]) {
           (e: Fachfehler) => e.status === 422,
         );
         const erste = x.d.fragen.frage(x.L, { frage: 'Versicherung?' }, () => {});
-        await new Promise((r) => setTimeout(r, 20));
+        // Erst wenn der Anbieter gefragt ist, lässt `los` ihn antworten; eine feste Wartezeit reicht auf langsamen Rechnern nicht.
+        await Promise.race([anbieterGefragt, erste]);
         await assert.rejects(
           x.d.fragen.frage(x.L, { frage: 'Noch eine?' }, () => {}),
           (e: Fachfehler) => e.status === 429,
