@@ -68,7 +68,7 @@ rauchtest(
     const hinweis = s.locator('.hinweiszeile', { hasText: 'Empfohlene Pakete.' });
     // Je Paket eine Zeile mit demselben Knopf, darunter der Hauptknopf zu allen Paketen.
     assert.equal(await hinweis.getByRole('link', { name: /^Installieren: / }).count(), 2);
-    await hinweis.getByRole('link', { name: 'Alle Pakete ansehen' }).waitFor();
+    await hinweis.getByRole('link', { name: 'Alle empfohlenen installieren' }).waitFor();
     // Reiner Hinweis (#1587): „Ausblenden“ statt „Zur Kenntnis nehmen“.
     await hinweis.getByRole('button', { name: 'Ausblenden' }).waitFor();
     // #2194: „Installieren“ steht gleich hinter dem Satz, nicht am rechten Rand.

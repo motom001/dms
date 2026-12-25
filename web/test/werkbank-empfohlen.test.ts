@@ -1,7 +1,7 @@
 /**
  * Werkbank-Übersicht (#1511), gezeichnet mit react-dom/server, ohne Browser: nach einer Neueinrichtung ohne Pakete genau
- * ein Paket-Hinweis „Empfohlene Pakete“ – je Paket eine Zeile mit „Installieren“, darunter der Hauptknopf „Alle Pakete
- * ansehen“ neben „Ausblenden“ (#2194); kein
+ * ein Paket-Hinweis „Empfohlene Pakete“ – je Paket eine Zeile mit „Installieren“, darunter der Hauptknopf „Alle
+ * empfohlenen installieren“ (#2486) neben „Ausblenden“ (#2194); kein
  * Umstiegs-Hinweis („wieder“), kein „Aus der Einrichtung übersprungen: Pakete“, kein Hinweis zu Benachrichtigungen.
  * Installierte verschwinden, sind alle da, verschwindet der Hinweis. Bei einem Update von früher bleibt der
  * Umstiegs-Hinweis zur Texterkennung, und sie steht nicht noch einmal in der Liste. Einheitliche Knöpfe: Handlung,
@@ -92,11 +92,11 @@ describe('Werkbank-Übersicht: Empfohlene Pakete (#1511)', () => {
     assert.ok(t.indexOf('Texterkennung') < t.indexOf('Benachrichtigungen'), 'feste Reihenfolge');
     assert.equal(t.match(/>Installieren</g)?.length, 2, 'derselbe Knopf je Zeile');
     assert.ok(t.includes('href="/werkbank/pakete?installieren=texterkennung"'), 'derselbe Ablauf wie „Installieren per Link“');
-    // „Alle Pakete ansehen“ ist der Hauptknopf unter dem Hinweis, neben „Ausblenden“ (#2194), nicht ein Link im Text.
-    assert.ok(!t.includes('Alle Pakete ansehen'), t);
+    // Der Hauptknopf steht unter dem Hinweis, neben „Ausblenden“ (#2194), nicht als Link im Text.
+    assert.ok(!t.includes('Alle empfohlenen installieren'), t);
     assert.ok(!/wieder/.test(t), 'kein Umstieg nach einer Neueinrichtung');
-    assert.equal(p[0].knopf, 'Alle Pakete ansehen');
-    assert.equal(p[0].ziel, '/werkbank/pakete');
+    assert.equal(p[0].knopf, 'Alle empfohlenen installieren');
+    assert.equal(p[0].ziel, '/werkbank/pakete?auswahl=empfohlen');
     assert.equal(p[0].art, 'info');
   });
 

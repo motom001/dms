@@ -57,6 +57,16 @@ Before creating anything, Ablago checks:
 
 Creation uses the same functions as in the Workbench, with all validation rules. Folder types from packages have the [identifier](mappentypen.md) `package:key`, e.g. `basis:person` – so packages don't get in each other's way, even if the package ID and the key contain an underscore themselves (formerly `basis_person`; during the update Ablago converted all identifiers). Your own folder types have an identifier without a colon. Ablago resolves links to other packages' folder types. **If something fails, Ablago undoes everything** – nothing is left half-created.
 
+### Selecting several packages { #mehrere-pakete-auswaehlen }
+
+In the tab **Available**, every package from the official catalogue has a **tick box**. That way you install many packages at once, for instance if you skipped the setup:
+
+1. Click **Fetch catalogue** (or **Look for new versions**) and open **Available**. Below the search field you see how many packages there are.
+2. Tick what you need. **Select all** takes a whole section or all search results. The selection stays, even if you search on, change the tab or look at a package.
+3. Click **Install … packages …** in the bar at the bottom. In the large window [the same process](#mehrere-pakete-in-einem-schritt-installieren) follows as for one package, only for all of them together. One run takes up to 50 packages.
+
+What did not work stays ticked. If a package does not fit your Ablago version, it can't be ticked; the row says why. Packages from [further sources](#expertenmodus-weitere-kataloge-und-hochladen) are installed one by one.
+
 ### Installing several packages in one step { #mehrere-pakete-in-einem-schritt-installieren }
 
 Whether a package with its dependencies, text recognition with three languages or ten packages in the [setup assistant](installation.md#pakete-dazuholen) or from a [bundle file](#pakete-ohne-internet-installieren): Ablago installs everything in **one process** – without a chain of questions per package.

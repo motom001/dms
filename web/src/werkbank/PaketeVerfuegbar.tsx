@@ -1,28 +1,24 @@
 import { useState, type ReactNode } from 'react';
-import { Etikett, Fundstellen, Hervorgehoben, KeineTreffer, ListenSuche, Umschalter, useListenSuche } from '../bausteine';
-import { empfehlungen, paketArt, passtZumLand, type KatalogPaket, type PaketArt } from '../../../shared/src/pakete';
+import { Etikett, Fundstellen, Hervorgehoben, KeineTreffer, ListenSuche, Umschalter, useListenSuche, Wahlhaken } from '../bausteine';
+import { passtZumLand } from '../../../shared/src/pakete';
 import type { Fundquelle } from '../../../shared/src/listensuche';
 import { useDaten } from '../daten';
 import { Link } from '../ort';
 import { t } from '../sprache';
 import { Herausgeber } from './PaketVorschau';
 import { AnderesLand } from './PaketDienst';
+import { AlleWaehlen } from './pakete/mehrere';
 import { PlakettenWarnungen } from './pakete/plaketten';
+import { empfohlene, passtNicht, verfuegbare, waehlbar, type Verfuegbar } from './pakete/verfuegbar';
 import type { PaketeZustand } from './paketeZustand';
 
 /**
  * Werkbank → Pakete, „Verfügbar“ (#1048) nach den Regeln der Katalog-Übersicht (dms-registry #165): oben „Für dich
  * empfohlen“, darunter „Weitere Pakete“ – ohne Sprachen und ohne Ergänzungen, deren Hauptpaket es gibt. Sprachen stehen
- * unter dem Filter „Sprachen“, Ergänzungen beim Hauptpaket („Dazu passend“); die Suche findet alles.
+ * unter dem Filter „Sprachen“, Ergänzungen beim Hauptpaket („Dazu passend“); die Suche findet alles. Mit den Haken
+ * wählt man mehrere zum gemeinsamen Installieren (#2486, pakete/mehrere.tsx).
  */
 
-interface Verfuegbar {
-  p: KatalogPaket;
-  url: string;
-  offiziell: boolean;
-  art: PaketArt;
-  haupt: string | null;
-}
 type Wahl = 'pakete' | 'sprachen';
 
 const host = (url: string) => {
@@ -32,9 +28,6 @@ const host = (url: string) => {
     return url;
   }
 };
-/** Hauptpaket einer Ergänzung (neueste Version), sonst null. */
-const hauptpaketVon = (p: KatalogPaket) => p.versionen[0]?.ergaenzt?.paket ?? null;
-
 /** Worin die Suche schaut: Name (Titel), Beschreibung, Kennung. */
 const quellen = (e: Verfuegbar): Fundquelle[] => [
   { wo: '', text: e.p.name, titel: true },
@@ -46,14 +39,9 @@ export function PaketeVerfuegbar({ z, offen }: { z: PaketeZustand; offen?: strin
   const d = useDaten();
   const [wahl, setWahl] = useState<Wahl>('pakete');
   const installiert = z.stand?.installiert ?? [];
-  const dms = z.stand?.dms ?? '';
   const land = z.stand?.land;
   const quelleOffen = new URLSearchParams(location.search).get('quelle');
-  const alle: Verfuegbar[] = (z.kataloge?.liste ?? []).flatMap((k) =>
-    (k.katalog?.pakete ?? [])
-      .filter((p) => !installiert.some((i) => i.id === p.id || p.ersetzt?.includes(i.id)))
-      .map((p) => ({ p, url: k.url, offiziell: k.offiziell, art: paketArt(p, dms), haupt: hauptpaketVon(p) })),
-  );
+  const alle = verfuegbare(z);
   const such = useListenSuche(alle, { quellen });
   if (!z.kataloge)
     return (
@@ -69,17 +57,14 @@ export function PaketeVerfuegbar({ z, offen }: { z: PaketeZustand; offen?: strin
   const beimHaupt = (e: Verfuegbar) =>
     e.art === 'ergaenzung' && !!e.haupt && (installiert.some((i) => i.id === e.haupt) || alle.some((x) => x.p.id === e.haupt));
   const sprachen = alle.filter((e) => e.art === 'sprache');
-  const offiziell = z.kataloge.liste.find((k) => k.offiziell)?.katalog;
-  const empfohlen = offiziell
-    ? empfehlungen(offiziell, { beruflich: !!d.zaehler.merkmale?.beruflich, dms, installiert, land }).flatMap((p) =>
-        alle.filter((e) => e.offiziell && e.p.id === p.id),
-      )
-    : [];
+  const ids = new Set(empfohlene(z, !!d.zaehler.merkmale?.beruflich).map((e) => e.p.id));
+  const empfohlen = [...ids].flatMap((id) => alle.filter((e) => e.offiziell && e.p.id === id));
   // Pakete für andere Länder (#2435) stehen am Ende, sonst bleibt die Reihenfolge.
   const passt = (e: Verfuegbar) => passtZumLand(e.p.laender, land);
   const rest = alle.filter((e) => e.art !== 'sprache' && !beimHaupt(e) && !empfohlen.includes(e));
   const weitere = [...rest.filter(passt), ...rest.filter((e) => !passt(e))];
   const zeile = {
+    z,
     offen,
     land,
     quelleOffen,
@@ -125,16 +110,25 @@ export function PaketeVerfuegbar({ z, offen }: { z: PaketeZustand; offen?: strin
         !such.treffer.length ? (
           <KeineTreffer zuruecksetzen={such.zuruecksetzen} />
         ) : (
-          <ul className="mappenliste" aria-label={t('werkbank.pakete.dazu.treffer')}>
-            {such.treffer.map((x) => eintrag(x.eintrag, x.titel, x.funde))}
-          </ul>
+          <>
+            <AlleWaehlen z={z} liste={such.treffer.map((x) => x.eintrag)} />
+            <ul className="mappenliste" aria-label={t('werkbank.pakete.dazu.treffer')}>
+              {such.treffer.map((x) => eintrag(x.eintrag, x.titel, x.funde))}
+            </ul>
+          </>
         )
       ) : wahl === 'sprachen' ? (
         <ul className="mappenliste" aria-label={t('werkbank.pakete.dazu.sprachen-liste')}>
           {sprachen.map((e) => eintrag(e))}
         </ul>
       ) : (
-        <Erste empfohlen={empfohlen.map((e) => eintrag(e))} weitere={weitere.map((e) => eintrag(e))} hinweis={alle.some(beimHaupt)} />
+        <Erste
+          empfohlen={empfohlen.map((e) => eintrag(e))}
+          weitere={weitere.map((e) => eintrag(e))}
+          alleEmpfohlenen={<AlleWaehlen z={z} liste={empfohlen} />}
+          alleWeiteren={<AlleWaehlen z={z} liste={weitere} />}
+          hinweis={alle.some(beimHaupt)}
+        />
       )}
     </>
   );
@@ -142,6 +136,7 @@ export function PaketeVerfuegbar({ z, offen }: { z: PaketeZustand; offen?: strin
 
 /** Ein verfügbares Paket: Name (Suchwort hervorgehoben), Herausgeber, Quelle, Art; darunter Version und Beschreibung. */
 function Zeile({
+  z,
   e,
   titel,
   funde,
@@ -150,6 +145,7 @@ function Zeile({
   quelleOffen,
   hauptName,
 }: {
+  z: PaketeZustand;
   e: Verfuegbar;
   titel?: Parameters<typeof Hervorgehoben>[0]['teile'];
   funde?: Parameters<typeof Fundstellen>[0]['funde'];
@@ -159,8 +155,19 @@ function Zeile({
   hauptName(id: string): string;
 }) {
   const an = offen === e.p.id && (e.offiziell ? !quelleOffen : quelleOffen === e.url);
+  const dms = z.stand?.dms ?? '';
+  const gesperrt = passtNicht(e, dms);
+  const gewaehlt = waehlbar(e, dms) && z.auswahl.includes(e.p.id);
   return (
-    <li>
+    <li className={e.offiziell ? `mit-haken paketreihe${gewaehlt ? ' gewaehlt' : ''}` : undefined}>
+      {e.offiziell && (
+        <Wahlhaken
+          an={gewaehlt}
+          gesperrt={gesperrt}
+          beschriftung={t('werkbank.pakete.mehrere.waehlen', { name: e.p.name })}
+          setze={(ja) => z.setAuswahl((a) => (ja ? [...a, e.p.id] : a.filter((id) => id !== e.p.id)))}
+        />
+      )}
       <Link
         to={`/werkbank/pakete/${e.p.id}${e.offiziell ? '' : `?quelle=${encodeURIComponent(e.url)}`}`}
         className={`eintrag werk ${an ? 'an' : ''}`}>
@@ -194,6 +201,7 @@ function Zeile({
         <span className="unter">
           {e.p.aktuell} · {e.p.beschreibung}
         </span>
+        {gesperrt && <span className="unter">{t('pakete.ablauf.dms', { dms: e.p.versionen[0]?.dms ?? '', version: dms })}</span>}
         {funde && <Fundstellen funde={funde} />}
       </Link>
     </li>
@@ -201,18 +209,33 @@ function Zeile({
 }
 
 /** Ohne Suche (#1048): „Für dich empfohlen“, darunter „Weitere Pakete“ und der Hinweis auf Ergänzungen beim Hauptpaket. */
-function Erste({ empfohlen, weitere, hinweis }: { empfohlen: ReactNode[]; weitere: ReactNode[]; hinweis: boolean }) {
+function Erste({
+  empfohlen,
+  weitere,
+  alleEmpfohlenen,
+  alleWeiteren,
+  hinweis,
+}: {
+  empfohlen: ReactNode[];
+  weitere: ReactNode[];
+  /** „Alle auswählen“ je Abschnitt (#2486). */
+  alleEmpfohlenen: ReactNode;
+  alleWeiteren: ReactNode;
+  hinweis: boolean;
+}) {
   return (
     <>
       {empfohlen.length > 0 && (
         <section aria-label={t('werkbank.pakete.dazu.empfohlen')} data-anker="werkbank.pakete.empfohlen">
-          <h3 className="ueber">{t('werkbank.pakete.dazu.empfohlen')}</h3>
+          <h2 className="ueber">{t('werkbank.pakete.dazu.empfohlen')}</h2>
+          {alleEmpfohlenen}
           <ul className="mappenliste">{empfohlen}</ul>
         </section>
       )}
       {weitere.length > 0 && (
         <section aria-label={t('werkbank.pakete.dazu.weitere')}>
-          {empfohlen.length > 0 && <h3 className="ueber">{t('werkbank.pakete.dazu.weitere')}</h3>}
+          {empfohlen.length > 0 && <h2 className="ueber">{t('werkbank.pakete.dazu.weitere')}</h2>}
+          {alleWeiteren}
           <ul className="mappenliste">{weitere}</ul>
         </section>
       )}
