@@ -5,9 +5,8 @@
 import { readZip, ZipError, zipNames, type ZipPart } from '@basis-app/packages/archive';
 import { CODE_MAX, PAKET_MAX, inMB } from '../../../../shared/src/pakete';
 import { Fachfehler } from '../../grundlagen/fehler';
-import { t } from '../../sprache/sprache';
+import { basisText, t } from '../../sprache/sprache';
 import { ARCHIV_MAX, ENTPACKT_MAX, MB } from '../../grundlagen/grenzen';
-import { basisText } from '../../sprache/basistexte';
 
 export { ARCHIV_MAX };
 

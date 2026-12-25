@@ -66,3 +66,5 @@ export function startseitenSprache(kopf: string | string[] | undefined): 'de' | 
   const erste = (Array.isArray(kopf) ? kopf[0] : (kopf ?? '')).split(',')[0]?.trim().toLowerCase() ?? '';
   return !erste || erste === '*' || erste === 'de' || erste.startsWith('de-') ? 'de' : 'en';
 }
+
+export { basisText } from './basistexte';

@@ -8,7 +8,7 @@ import { TEXTS_DE, TEXTS_EN } from '@basis-app/packages/texts';
 import { inSprache } from '../../shared/src/sprache';
 import { zipPuffer } from '../src/formate/zip';
 import { Fachfehler } from '../src/grundlagen/fehler';
-import { basisText } from '../src/sprache/basistexte';
+import { basisText } from '../src/sprache/sprache';
 import { liesSchluessel, pruefeSignatur } from '../src/pakete/katalogsignatur';
 import { holeDaten, liesZip } from '../src/pakete/verwaltung/index';
 import { oeffentlichPem, signatur, TEST_SEED } from './katalogschluessel';

@@ -5,9 +5,8 @@
 import { fetchBytes, FetchError } from '@basis-app/packages/download';
 import { inMB } from '../../../../shared/src/pakete';
 import { Fachfehler } from '../../grundlagen/fehler';
-import { t } from '../../sprache/sprache';
+import { basisText, t } from '../../sprache/sprache';
 import { ARCHIV_MAX } from '../../grundlagen/grenzen';
-import { basisText } from '../../sprache/basistexte';
 
 function alsFachfehler({ key, values: w, status }: FetchError, url: string): Fachfehler {
   switch (key) {
