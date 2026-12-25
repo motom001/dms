@@ -17,6 +17,7 @@ import { speicherKontoRepo, type KontoRepo } from '../src/konten/konto-repo';
 import type { Repo } from '../src/repo';
 import { liesWeiter, Paketlaeufer, type ApiAufruf } from '../src/laeufer/verwaltung';
 import { laeuferRechte, ladeArgumente, pruefeModul } from '../src/laeufer/modul';
+import { wasiImporte } from '../src/laeufer/wasi';
 import { liesBegrenzt, netzErlaubt } from '../src/laeufer/prozess';
 import { liesPaket, liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { zipPuffer } from '../src/formate/zip';
@@ -62,6 +63,8 @@ function modul(o: {
   aktion?: number[];
   daten?: Array<[number, string]>;
   eigenerSpeicher?: boolean;
+  /** Abschnitt 9 (Funktionslisten für Tabellen). */
+  listen?: number[];
   fremd?: boolean;
   datei?: boolean;
   /** Einträge des Abschnitts „Tabellen“ (Art, Schalter, Grenzen). */
@@ -109,6 +112,7 @@ function modul(o: {
     ...(o.eigenerSpeicher ? sek(5, vec([[0x00, ...u(1)]])) : []),
     ...(o.ausnahmen ? sek(13, vec(o.ausnahmen.map((n) => [0x00, ...u(n)]))) : []),
     ...sek(7, vec(exporte)),
+    ...(o.listen ? sek(9, o.listen) : []),
     ...sek(10, vec(code)),
     ...(daten.length ? sek(11, vec(daten)) : []),
   ]);
@@ -126,6 +130,16 @@ const ECHO = modul({
     [64, anfrage],
     [512, 'Aktion ok'],
   ],
+});
+/** Wie ECHO, die Aktion schreibt aber vorher 1024 Zeilen ins Protokoll (zählt den Zeiger der Eingabe herunter). */
+const VIEL = modul({
+  ereignis: [0x41, 1, 0x20, 0, 0x20, 1, 0x10, LOG, 0x1a, 0x41, 0],
+  aktion: [
+    ...[0x03, 0x40, 0x41, 1, 0x41, ...s(512), 0x41, ...s(9), 0x10, LOG, 0x1a],
+    ...[0x20, 0, 0x41, 1, 0x6b, 0x22, 0, 0x0d, 0, 0x0b],
+    ...[0x41, ...s(512), 0x41, ...s(9), 0x10, ERGEBNIS, 0x1a, 0x41, 0],
+  ],
+  daten: [[512, 'Aktion ok']],
 });
 /** Liest eine Datei aus `code/daten/` und meldet 0, wenn `dms.datei` diese Länge liefert (-1: gibt es nicht). */
 const liest = (name: string, laenge = 3) =>
@@ -203,6 +217,27 @@ describe('Paket-Läufer (#338): Modul und Manifest', () => {
     assert.throws(pruefe([0x70, 0x00, ...u(1)]), /Tabellen mit Obergrenze/);
     assert.throws(pruefe(mit(60_000), mit(60_000)), /Tabellen mit Obergrenze/);
     assert.throws(pruefe(mit(1), mit(1), mit(1), mit(1), mit(1)), /Tabellen mit Obergrenze/);
+  });
+  it('nimmt Funktionslisten bis 1 MB', () => {
+    const pruefe = (n: number) => {
+      const m = modul({ ereignis: [0x41, 0], listen: vec([[0x01, 0x00, ...u(n), ...Array<number>(n).fill(0)]]) });
+      return () => pruefeModul(new WebAssembly.Module(m), m);
+    };
+    assert.doesNotThrow(pruefe(1000));
+    assert.throws(pruefe(1024 * 1024), /Funktionslisten/);
+  });
+  it('gibt Ausgaben über WASI in höchstens 200 Zeilen weiter', () => {
+    const speicher = new WebAssembly.Memory({ initial: 1 });
+    const zeilen: string[] = [];
+    const { fd_write } = wasiImporte(
+      () => speicher,
+      (z) => zeilen.push(z),
+      ['fd_write'],
+    );
+    new Uint32Array(speicher.buffer).set([1024, 5000]);
+    new Uint8Array(speicher.buffer).fill(0x61, 1024, 6024);
+    for (let i = 0; i < 300; i++) assert.equal(fd_write(1, 0, 1, 16), 0);
+    assert.equal(zeilen.length, 200);
   });
   it('kennt C++-Ausnahmen, aber keine anderen Erweiterungen', () => {
     const pruefe = (o: { typen: number[][]; ausnahmen?: number[] }) => {
@@ -1490,7 +1525,7 @@ describe('Paket-Läufer (#338): gebaut wie im Betrieb', () => {
         if (m.art === 'bereit')
           kind.send({
             art: 'pakete',
-            pakete: [{ id: 'echo', version: '1.0.0', modul: new Uint8Array(ECHO), daten: [], netz: [] }],
+            pakete: [{ id: 'echo', version: '1.0.0', modul: new Uint8Array(VIEL), daten: [], netz: [] }],
             grenzen: { speicherMB: 16, sekunden: 5, parallel: 1 },
           });
         else if (m.art === 'geladen' && geladen++ === 0) {
@@ -1509,7 +1544,7 @@ describe('Paket-Läufer (#338): gebaut wie im Betrieb', () => {
           else if (m.nr === 2)
             kind.send({
               art: 'pakete',
-              pakete: [{ id: 'echo', version: '1.0.0', modul: new Uint8Array(ECHO), daten: [], netz: [] }],
+              pakete: [{ id: 'echo', version: '1.0.0', modul: new Uint8Array(VIEL), daten: [], netz: [] }],
               grenzen: { speicherMB: 16, sekunden: 5, parallel: 1 },
               angehalten: ['echo'],
             });
@@ -1532,6 +1567,9 @@ describe('Paket-Läufer (#338): gebaut wie im Betrieb', () => {
     );
     assert.ok(ergebnisse[2].fehler, 'angehalten: kein Lauf');
     assert.equal(ergebnisse[1].text, 'Aktion ok');
-    assert.match(logs.join(), /"art":"x"/);
+    assert.match(logs[0], /"art":"x"/);
+    // Die Aktion schreibt 1024 Zeilen: 1000 kommen an, dazu ein Hinweis.
+    assert.equal(logs.length, 1002);
+    assert.match(logs[1001], /1000 Zeilen/);
   });
 });

@@ -66,9 +66,13 @@ class Leser {
   }
 }
 
+/** Listen von Funktionen für die Tabellen (Bytes, mindestens eins je Eintrag); das größte Paket braucht 2 kB. */
+const LISTEN_MAX = 1024 * 1024;
+
 const TYPEN = 1,
   TABELLEN = 4,
   SPEICHER = 5,
+  LISTEN = 9,
   AUSNAHMEN = 13;
 
 /** Wirft mit einer verständlichen Meldung, wenn das Modul mehr mitbringt. */
@@ -82,6 +86,7 @@ export function pruefeAbschnitte(bytes: Uint8Array) {
       throw new Error('Das Modul bringt eigenen Speicher mit. Bitte mit -Wl,--import-memory bauen (der Läufer setzt die Obergrenze).');
     if (id === TABELLEN && !l.tabellen())
       throw new Error(`Das Modul braucht Tabellen mit Obergrenze, zusammen höchstens ${TABELLEN_EINTRAEGE_MAX} Einträge.`);
+    if (id === LISTEN && groesse > LISTEN_MAX) throw new Error('Das Modul bringt zu lange Funktionslisten mit (höchstens 1 MB).');
     if ((id === TYPEN && !l.typen()) || (id === AUSNAHMEN && !l.ausnahmen()))
       throw new Error('Das Modul nutzt Erweiterungen von WebAssembly, die Ablago nicht unterstützt.');
     l.p = ende;
