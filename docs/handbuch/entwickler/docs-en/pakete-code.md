@@ -660,6 +660,7 @@ $WASI_SDK/bin/clang --target=wasm32-wasip1 -O2 -mexec-model=reactor \
 
 - `-mexec-model=reactor`: no `main`; Ablago calls the exports.
 - `-Wl,--import-memory`: required (see above).
+- Tables need a maximum (wasi-sdk sets it), 100,000 entries together at most. Of the extensions, vectors (SIMD) and C++ exceptions work, GC types do not.
 - For Rust: target `wasm32-wasip1`, `crate-type = ["cdylib"]`, link argument `--import-memory`. Other languages work the same, as long as the result only imports `wasi_snapshot_preview1` and `dms`.
 - A complete example with storage and an API call is the package **Hallo Post** (Hello post) in the registry; a large one is **Text recognition** (Tesseract as WebAssembly).
 

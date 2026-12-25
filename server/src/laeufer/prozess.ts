@@ -622,13 +622,13 @@ function starteWorker(a: Aufrufnachricht, g: Geladen, kanal: MessageChannel, sig
     warten: grenzen.sekunden * 1000,
   };
   const url = new URL(import.meta.url.endsWith('.ts') ? './arbeiter.ts' : './arbeiter.mjs', import.meta.url);
-  // Worker-Heap klein (die Daten liegen im WebAssembly-Speicher), Stapel groß (Tesseract rekursiert tief).
+  // Worker-Heap klein (die Daten liegen im WebAssembly-Speicher), Stapel groß (Tesseract rekursiert tief). Schalter im Betrieb wie der Läufer.
   try {
     return new Worker(url, {
       workerData: daten,
       transferList: [kanal.port2],
       resourceLimits: { maxOldGenerationSizeMb: 64, maxYoungGenerationSizeMb: 16, stackSizeMb: 32 },
-      execArgv: ladeArgumente(process.execArgv),
+      ...(url.pathname.endsWith('.ts') ? { execArgv: ladeArgumente(process.execArgv) } : {}),
     });
   } catch (e) {
     laufend--;
