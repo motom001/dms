@@ -160,6 +160,9 @@ function ausErkennung(erkannt: Erkannt): TypVorschlaege {
     zeichen: v.zeichen ?? 0,
     ...(v.engine ? { engine: v.engine } : {}),
     ...(v.hinweis ? { hinweis: v.hinweis } : {}),
+    // Weg zu den Einstellungen des Pakets (#2471); gekürzt gelesen (#564) auch in Neue Post sagen.
+    ...(v.hinweisPaket ? { hinweisPaket: v.hinweisPaket } : {}),
+    ...(v.gekuerzt ? { gekuerzt: v.gekuerzt } : {}),
     ...(v.ablageort ? { ablageort: v.ablageort } : {}),
     ...(v.positionen ? { positionen: v.positionen } : {}),
     ...(v.dazu ? { dazu: v.dazu } : {}),

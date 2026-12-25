@@ -200,6 +200,8 @@ This is how it works:
 2. The person enters the code in Ablago under **My account → My devices → Connect a new device** and allows it.
 3. Every `intervall` seconds the device calls `POST /api/v1/geraete/koppeln/abholen` with `{"abholen": "…"}`: `202` (waiting), `403` (declined) or `200` with the key – exactly once, then `410`.
 
+**With a QR code** (iPhone app) nobody types a code: the QR code under *My devices* contains `ablago://verbinden?adresse=…&einladung=…`. In step 1 the device also sends `einladung` and its model as `name` (e.g. `iPhone 17 Pro`; Ablago replaces any other text with `iPhone`). The response then contains `vergleich`, a two-digit number to display; in the browser Ablago asks *Is this your iPhone?* with the same number. An invitation is valid for 10 minutes and for exactly one device (`409` for a second one, `410` expired or decided). Here Ablago asks for the fresh sign-in before showing the QR code. If `vergleich` is missing in the response, this Ablago does not know invitations yet: display `code` as above.
+
 The code is valid for 10 minutes and used up by the decision. Each person has 5 wrong codes in 10 minutes, each IP range 10 requests. The person gets an email for every new device.
 
 The key has the level **Deliver post** (`einliefern`): it may only call `POST /api/v1/post/maildatei?name=…` (raw `.eml` or `.msg` as body, like an email dragged into *New post*) and `GET /api/v1/post/maildatei/{id}` (is the own post still in *New post*, path to it). Everything else, the drive included, gets `403`. At most 100 emails in 10 minutes per key (`429`). Such a key cannot be changed; the person disconnects the device under *My devices* and connects it again.

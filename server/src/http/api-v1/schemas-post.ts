@@ -341,6 +341,11 @@ export const SCHEMAS_POST: Record<string, Schema> = {
         description:
           'z. B. wenn das gewählte Paket nicht antwortete oder nichts Brauchbares lieferte und die eingebaute Erkennung übernahm',
       },
+      hinweisPaket: {
+        type: 'object',
+        description: 'Nur vorhanden, wenn das gewählte Paket nicht geantwortet hat (#2471): das Paket, um das es im hinweis geht',
+        properties: { id: { type: 'string' }, name: { type: 'string' } },
+      },
       gekuerzt: {
         type: 'boolean',
         enum: [true],

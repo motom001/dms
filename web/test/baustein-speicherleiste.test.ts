@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import React, { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { registriereEnglisch } from '../../shared/src/englisch';
+import { setzeSprache } from '../../shared/src/sprache';
 
 const g = globalThis as Record<string, unknown>;
 const speicher = () => {
@@ -89,6 +91,32 @@ describe('Baustein Speicherleiste (#1210)', () => {
     assert.match(haupt.attr, /aria-busy="true"/);
     assert.doesNotMatch(haupt.attr, /disabled=""/);
     assert.match(html, /Nummernkreis speichern/);
+  });
+
+  it('Hauptknopf: ungültig blass, `speicherbar` auch ohne Änderung aktiv, beim Senden „Speichere …“; ohne Gegenstand kurz', () => {
+    const haupt = (neu: boolean, geaendert: boolean, mehr = {}) => {
+      const html = renderToStaticMarkup(h(Speicherleiste, { ent: ent(neu, geaendert), ...mehr }));
+      return { ...knoepfe(html).find((x) => art(x) === 'haupt')!, html };
+    };
+    assert.match(haupt(true, true, { ungueltig: true }).attr, /disabled=""/);
+    assert.doesNotMatch(haupt(false, false, { speicherbar: true }).attr, /disabled/);
+    assert.match(haupt(false, true, { sendet: true }).html, /Speichere …/);
+    assert.match(haupt(true, true, { sendet: true }).html, /Lege an …/);
+    assert.equal(haupt(false, true).text, 'Speichern');
+    assert.equal(haupt(true, false).text, 'Anlegen');
+  });
+
+  it('in der Sprache der Oberfläche, auch das Verb (englisch nicht „View anlegen“)', () => {
+    registriereEnglisch();
+    setzeSprache('en');
+    try {
+      const texte = (neu: boolean) =>
+        knoepfe(renderToStaticMarkup(h(Speicherleiste, { ent: ent(neu, true), gegenstand: 'View' }))).map((x) => x.text);
+      assert.deepEqual(texte(true), ['Discard draft', 'Create View']);
+      assert.deepEqual(texte(false), ['Discard changes', 'Save View']);
+    } finally {
+      setzeSprache('de');
+    }
   });
 
   it('„… löschen“ gesperrt aus einem Grund: gestrichelt mit Schloss und ⓘ, keine Rückfrage; neu ohne Löschen', () => {

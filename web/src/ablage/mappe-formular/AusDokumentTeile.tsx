@@ -1,6 +1,7 @@
 import { feldLabel, typName } from '../../../../shared/src/beschriftung';
 import { darfErstellen } from '../../../../shared/src/model';
-import { HakenFeld, Knopf } from '../../bausteine';
+import { darfBereich } from '../../../../shared/src/verwaltungsrecht';
+import { HakenFeld, Knopf, KnopfLink } from '../../bausteine';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
 import { AusDokument, type AusDokumentErgebnis } from '../AusDokument';
@@ -59,6 +60,7 @@ export function AusDokumentErgebnisse({
       <Stammdatenhinweise z={z} />
       <div className="hinweis info ad-ergebnis" role="status">
         {z.adMeldung && <p>{z.adMeldung}</p>}
+        {z.adMeldung && <PaketEinstellungen z={z} />}
         {z.adMeldung && <Pruefliste z={z} />}
         {/* Angebote von Paketen (#1724): ein Knopf im vorhandenen Hinweis, Abruf erst nach Klick. */}
         {z.adAngebote.map((a) => (
@@ -106,6 +108,22 @@ export function AusDokumentErgebnisse({
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * Das gewählte Paket hat nicht geantwortet (#2471): der Weg zu seinen Einstellungen, nur für Personen, die Pakete verwalten.
+ * In neuem Tab, damit die ungespeicherten Eingaben der Mappe stehen bleiben.
+ */
+function PaketEinstellungen({ z }: { z: Kern }) {
+  const p = z.adHinweisPaket;
+  if (!p || !darfBereich(z.ich, 'pakete')) return null;
+  return (
+    <div className="knoepfe">
+      <KnopfLink groesse="klein" href={`/werkbank/pakete/${encodeURIComponent(p.id)}?reiter=einstellungen`} neuesFenster>
+        {t('ablage.mappeformular.paket-einstellungen', { paket: p.name })}
+      </KnopfLink>
+    </div>
   );
 }
 

@@ -92,6 +92,6 @@ Die Mappe hat noch eine eigene Leiste in `MappeFormular.tsx` (grünes „Speiche
 
 ### Dateien und Tests { #dateien }
 
-- Baustein: `web/src/bausteine/speicherleiste/Speicherleiste.tsx`, Aussehen: `Speicherleiste.module.css` (Grundform `.speicherleiste` in `web/src/stile/gemeinsam-grundformen.css`), Logik der Knöpfe: `shared/src/entwurf.ts`
+- Baustein: `web/src/bausteine/speicherleiste/Speicherleiste.tsx`, Aussehen: `Speicherleiste.module.css` (Grundform `.speicherleiste` in `web/src/stile/gemeinsam-grundformen.css`), Vergleich mit dem gespeicherten Stand, Verwerfen, Esc und Zustand der Knöpfe: `useDraft` und `saveBarState` aus `@basis-app/ui` (#2464)
 - Musterseite: `web/src/bausteine/speicherleiste/muster.tsx`
 - Tests: `web/test/baustein-speicherleiste.test.ts`, `web/test/entwurf.test.ts`
