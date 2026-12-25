@@ -5,7 +5,7 @@
  * Trennen gehen nur angemeldet aus der eigenen Oberfläche.
  */
 import type { Benutzer } from '../../../shared/src/model';
-import { geraeteArt, LANGE_NICHT_TAGE, schluesselArt } from '../../../shared/src/geraete';
+import { geraeteArt, koppelArt, LANGE_NICHT_TAGE, schluesselArt } from '../../../shared/src/geraete';
 import { Fachfehler } from '../grundlagen/fehler';
 import { L, ok, leer, b, ich, ohneVertretung, verlangeFrisch } from '../http/routen-hilfen';
 import { ueberlastBereich } from '../http/ueberlast';
@@ -117,6 +117,45 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
         } else L.konto.info('Gerät abgelehnt', { art: r.art.kennung });
         const gemeldet = e.erlauben !== true && e.melden === true && (await meldeFremde(k, ich(a), r.art.name));
         return ok({ erlaubt: e.erlauben === true, gemeldet, art: r.art.kennung, name: r.art.name });
+      },
+    },
+    {
+      // #2467: QR-Code zum Verbinden. Die frische Anmeldung kommt hier, am Anfang; danach reicht ein „Ja“ in den zehn
+      // Minuten, die der QR-Code gilt.
+      methode: 'POST',
+      pfad: '/api/konto/geraete/einladung',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        const art = koppelArt((b(a) as { art?: unknown }).art);
+        if (!art) throw new Fachfehler(422, t('api.geraete.unbekannt'));
+        if (art.recht !== EINLIEFERN) verlangeFrisch(konten, a, 'api-schluessel');
+        return ok(await kop().ladeEin(ich(a), art), 201);
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/konto/geraete/einladung/stand',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await kop().standDerEinladung(ich(a), (b(a) as { einladung?: unknown }).einladung));
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/konto/geraete/einladung/entscheiden',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        const e = b(a) as { einladung?: unknown; erlauben?: unknown; name?: unknown };
+        const r = await kop().entscheideEinladung(ich(a), e.einladung, e.erlauben === true, e.name);
+        if (e.erlauben === true) {
+          L.konto.info('Gerät erlaubt', { art: r.art.kennung, einladung: true });
+          await konten.meldeNeuenZugang(ich(a), 'api-schluessel', { name: r.name, recht: t.frei(`api.stufe.${r.art.recht}`) });
+        } else L.konto.info('Gerät abgelehnt', { art: r.art.kennung, einladung: true });
+        return ok({ erlaubt: e.erlauben === true, name: r.name });
       },
     },
     {

@@ -45,6 +45,8 @@
   "geraete.zu-viele-versuche": "Too many wrong codes. Wait a few minutes and have the device show you a new code.",
   "geraete.code-unbekannt": "Ablago doesn’t know this code, or it has expired. A code is valid for 10 minutes. Have the device show you a new one.",
   "geraete.abholen-fehlt": "“abholen” is missing or invalid.",
+  "geraete.einladung-abgelaufen": "This QR code is no longer valid. Have Ablago show you a new one.",
+  "geraete.einladung-benutzt": "Another device has already used this QR code. If it was not yours, choose “No” in Ablago and have it show you a new one.",
   "geraete.abgelaufen": "This pairing has expired or is already complete. Request a new code.",
   "geraete.nicht-aendern": "This key belongs to a device. Ablago decides what it may do. Disconnect the device under My account → My devices and connect it again.",
   "geraete.einliefern-zu-viele": "This email program has already sent {anzahl} emails in the last 10 minutes. Try again shortly."

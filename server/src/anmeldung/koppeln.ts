@@ -1,5 +1,6 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import {
+  GERAETENAME_MAX,
   koppelArt,
   KOPPEL_LAENGE,
   KOPPEL_ZEICHEN,
@@ -23,6 +24,11 @@ import { hashe, type Kurzzustand } from '../zwischenspeicher/kurzzustand';
  * - Den Schlüssel gibt es erst beim Abholen, genau einmal; bis dahin liegt kein Geheimnis im Kurzzustand.
  * - Versuche begrenzt: falsche Codes je Person, Anfragen je IP-Bereich und offene Kopplungen insgesamt.
  * - Die Stufe kommt aus der Geräte-Tabelle (`shared/src/geraete.ts`), nie aus der Anfrage.
+ *
+ * Mit Einladung (#2467): Die angemeldete Person lässt sich einen QR-Code zeigen; darin steckt ein Geheimnis, das einmal und
+ * {@link GUELTIG_MS} gilt. Das Gerät, das ihn scannt, meldet sich damit, und die Seite fragt „Ist das dein iPhone?“ –
+ * niemand tippt etwas ab. Der Scan allein erlaubt nichts. War ein fremdes Gerät schneller, zeigt es eine andere Zahl als
+ * das eigene, das nur eine Absage bekommt.
  */
 
 const GUELTIG_MS = 10 * 60_000;
@@ -34,25 +40,52 @@ export const FEHLVERSUCHE_MAX = 5;
 const ANFRAGEN_JE_BEREICH = 10;
 /** Offene Kopplungen insgesamt (Schutz gegen Fluten). */
 const OFFEN_MAX = 200;
+/** QR-Codes je Person in {@link GUELTIG_MS}. */
+const EINLADUNGEN_MAX = 30;
 
 const CODE = 'koppeln-code';
 const ABHOLEN = 'koppeln-abholen';
 const BEREICH = 'koppeln-bereich';
 const FEHLER = 'koppeln-fehlversuch';
+const EINLADUNG = 'koppeln-einladung';
+/** Das Gerät, das eine Einladung eingelöst hat: eigener Eintrag, weil nur `belege` genau eines gewinnen lässt. */
+const EINGELADEN = 'koppeln-eingeladen';
+const EINLADUNGEN = 'koppeln-einladungen';
 
 /** Was das Koppeln vom Schlüsseldienst braucht: einen Schlüssel für ein Gerät anlegen. */
 interface GeraeteSchluessel {
-  fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt): Promise<{ schluessel: string; name: string; recht: string }>;
+  fuerGeraet(ich: Pick<Benutzer, 'id'>, art: GeraeteArt, name?: string): Promise<{ schluessel: string; name: string; recht: string }>;
 }
 
 interface CodeWert {
   art: string;
   abholen: string;
 }
-type AbholWert = { stand: 'wartet'; code: string } | { stand: 'erlaubt'; benutzerId: string; art: string } | { stand: 'abgelehnt' };
+type AbholWert =
+  { stand: 'wartet'; code: string } | { stand: 'erlaubt'; benutzerId: string; art: string; name?: string } | { stand: 'abgelehnt' };
+interface EinladungWert {
+  benutzerId: string;
+  art: string;
+}
+interface EingeladenWert {
+  geraet: string;
+  vergleich: string;
+  abholen: string;
+}
+/** Was die Seite mit dem QR-Code erfährt: noch niemand da, ein Gerät ist da, oder der QR-Code gilt nicht mehr. */
+export type EinladungStand = { stand: 'offen' } | { stand: 'da'; geraet: string; vergleich: string } | { stand: 'abgelaufen' };
 
 export type Abholung =
   { stand: 'wartet'; intervall: number } | { stand: 'abgelehnt' } | { stand: 'erlaubt'; schluessel: string; name: string; recht: string };
+
+/** Name eines Geräts, wie es sich nennt oder die Person es nennt: eine Zeile ohne Steuerzeichen; leer = `sonst`. */
+function geraetename(e: unknown, sonst: string): string {
+  if (typeof e !== 'string') return sonst;
+  const n = e.replace(/[\p{C}\p{Z}]+/gu, ' ').trim();
+  return [...n].slice(0, GERAETENAME_MAX).join('').trim() || sonst;
+}
+
+const geheimnis = (e: unknown) => (typeof e === 'string' && e.length >= 20 && e.length <= 100 ? e : null);
 
 function neuerCode(): string {
   let c = '';
@@ -74,14 +107,72 @@ export class Koppeln {
     const n = await this.zustand.zaehle(BEREICH, bereich, GUELTIG_MS);
     if (n.anzahl > ANFRAGEN_JE_BEREICH || (await this.zustand.anzahl(CODE)) >= OFFEN_MAX)
       throw new Fachfehler(429, t('api.geraete.zu-viele'));
-    const bis = this.jetzt() + GUELTIG_MS;
     const abholen = randomBytes(32).toString('base64url');
+    const { einladung, name } = e as { einladung?: unknown; name?: unknown };
+    if (einladung !== undefined) return this.loeseEin(art, einladung, geraetename(name, art.name), abholen);
+    const bis = this.jetzt() + GUELTIG_MS;
     let code = neuerCode();
     for (let i = 0; i < 5 && !(await this.zustand.belege(CODE, code, GUELTIG_MS)); i++) code = neuerCode();
     const wert: CodeWert = { art: art.kennung, abholen: hashe(abholen) };
     await this.zustand.setze(CODE, code, wert, bis);
     await this.zustand.setze(ABHOLEN, hashe(abholen), { stand: 'wartet', code } satisfies AbholWert, bis);
     return { code: zeigeKoppelcode(code), abholen, gueltigBis: new Date(bis).toISOString(), intervall: ABHOLEN_ALLE_S };
+  }
+
+  /** Das Gerät hat den QR-Code gescannt. Genau eines gewinnt; die Zahl steht danach auf beiden Seiten. */
+  private async loeseEin(art: KoppelArt, einladung: unknown, geraet: string, abholen: string) {
+    const h = hashe(geheimnis(einladung) ?? '');
+    const e = await this.zustand.lies(EINLADUNG, h);
+    if (!e?.bis || (e.wert as EinladungWert).art !== art.kennung) throw new Fachfehler(410, t('api.geraete.einladung-abgelaufen'));
+    const vergleich = String(randomInt(10, 100));
+    // Erst der Abholplatz, dann das Belegen: Wer die Einladung bekommt, kann sofort erlaubt werden.
+    await this.zustand.setze(ABHOLEN, hashe(abholen), { stand: 'wartet', code: '' } satisfies AbholWert, e.bis);
+    const wert: EingeladenWert = { geraet, vergleich, abholen: hashe(abholen) };
+    if (!(await this.zustand.belege(EINGELADEN, h, e.bis - this.jetzt(), wert))) {
+      await this.zustand.loesche(ABHOLEN, hashe(abholen));
+      throw new Fachfehler(409, t('api.geraete.einladung-benutzt'));
+    }
+    return { code: vergleich, vergleich, abholen, gueltigBis: new Date(e.bis).toISOString(), intervall: ABHOLEN_ALLE_S };
+  }
+
+  /** Die Person lässt sich einen QR-Code zeigen. Ob ihre Anmeldung frisch genug ist, prüft die Route. */
+  async ladeEin(ich: Pick<Benutzer, 'id'>, art: KoppelArt) {
+    if ((await this.zustand.zaehle(EINLADUNGEN, ich.id, GUELTIG_MS)).anzahl > EINLADUNGEN_MAX)
+      throw new Fachfehler(429, t('api.geraete.zu-viele'));
+    const bis = this.jetzt() + GUELTIG_MS;
+    const einladung = randomBytes(24).toString('base64url');
+    await this.zustand.setze(EINLADUNG, hashe(einladung), { benutzerId: ich.id, art: art.kennung } satisfies EinladungWert, bis);
+    return { einladung, gueltigBis: new Date(bis).toISOString() };
+  }
+
+  /** Eigene Einladung samt Gerät; null, wenn sie abgelaufen, entschieden oder die einer anderen Person ist. */
+  private async eigene(ich: Pick<Benutzer, 'id'>, einladung: unknown) {
+    const h = hashe(geheimnis(einladung) ?? '');
+    const e = await this.zustand.lies(EINLADUNG, h);
+    const w = e?.wert as EinladungWert | undefined;
+    const art = koppelArt(w?.art);
+    if (!w || !art || w.benutzerId !== ich.id) return null;
+    return { h, art, da: (await this.zustand.lies(EINGELADEN, h))?.wert as EingeladenWert | undefined };
+  }
+
+  /** Hat schon ein Gerät den QR-Code gescannt? */
+  async standDerEinladung(ich: Pick<Benutzer, 'id'>, einladung: unknown): Promise<EinladungStand> {
+    const e = await this.eigene(ich, einladung);
+    if (!e) return { stand: 'abgelaufen' };
+    return e.da ? { stand: 'da', geraet: e.da.geraet, vergleich: e.da.vergleich } : { stand: 'offen' };
+  }
+
+  /** „Ist das dein iPhone?“ – ja, mit dem Namen der Person, oder nein. Die Einladung ist danach verbraucht. */
+  async entscheideEinladung(ich: Pick<Benutzer, 'id'>, einladung: unknown, erlauben: boolean, name?: unknown) {
+    const e = await this.eigene(ich, einladung);
+    const offen = e?.da && (await this.zustand.lies(ABHOLEN, e.da.abholen));
+    if (!e?.da || !offen || !(await this.zustand.nimm(EINLADUNG, e.h))) throw new Fachfehler(410, t('api.geraete.einladung-abgelaufen'));
+    const nameDazu = geraetename(name, e.da.geraet);
+    const wert: AbholWert = erlauben
+      ? { stand: 'erlaubt', benutzerId: ich.id, art: e.art.kennung, name: nameDazu }
+      : { stand: 'abgelehnt' };
+    await this.zustand.setze(ABHOLEN, e.da.abholen, wert, offen.bis);
+    return { art: e.art, name: nameDazu };
   }
 
   /** Was hinter einem Code steht – für die Frage „Thunderbird möchte Post einliefern. Erlauben?“. */
@@ -114,8 +205,8 @@ export class Koppeln {
 
   /** Das Gerät holt ab: wartet noch, abgelehnt oder – genau einmal – der Schlüssel. 410, wenn abgelaufen. */
   async abholen(e: unknown): Promise<Abholung> {
-    const geheim = (e as { abholen?: unknown } | null)?.abholen;
-    if (typeof geheim !== 'string' || geheim.length < 20 || geheim.length > 100) throw new Fachfehler(422, t('api.geraete.abholen-fehlt'));
+    const geheim = geheimnis((e as { abholen?: unknown } | null)?.abholen);
+    if (!geheim) throw new Fachfehler(422, t('api.geraete.abholen-fehlt'));
     const h = hashe(geheim);
     const offen = await this.zustand.lies(ABHOLEN, h);
     const w = offen?.wert as AbholWert | undefined;
@@ -127,7 +218,7 @@ export class Koppeln {
     if (genommen.stand === 'abgelehnt') return { stand: 'abgelehnt' };
     const art = koppelArt(genommen.art);
     if (!art) throw new Fachfehler(410, t('api.geraete.abgelaufen'));
-    const s = await this.schluessel().fuerGeraet({ id: genommen.benutzerId }, art);
+    const s = await this.schluessel().fuerGeraet({ id: genommen.benutzerId }, art, genommen.name);
     return { stand: 'erlaubt', schluessel: s.schluessel, name: s.name, recht: s.recht };
   }
 }

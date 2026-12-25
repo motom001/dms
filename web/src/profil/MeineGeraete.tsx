@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
-  appLink,
   CUSTOSHOME,
   HOME_ASSISTANT,
   HOMEY,
@@ -19,6 +18,7 @@ import { Etikett, Feld, Knopf, KnopfLink, Schrittleiste } from '../bausteine';
 import { useKonto } from '../konto';
 import { geheZu, Link, useOrt } from '../ort';
 import { t, tn } from '../sprache';
+import { AppVerbinden } from './AppVerbinden';
 
 /**
  * Meine Geräte (#1922): Programme und Geräte, die die Person mit ihrem Ablago verbunden hat, und der Weg „Neues Gerät
@@ -28,7 +28,8 @@ import { t, tn } from '../sprache';
  *   /profil/meine-geraete                         die Liste
  *   /profil/meine-geraete/verbinden               „Was möchtest du verbinden?“
  *   /profil/meine-geraete/verbinden/thunderbird   Thunderbird in drei Schritten, Koppeln per Code (#1921)
- *   /profil/meine-geraete/verbinden/iphone        die Ablago-App auf iPhone und iPad, ebenso per Code (#2369)
+ *   /profil/meine-geraete/verbinden/iphone        die Ablago-App auf iPhone und iPad, mit QR-Code (AppVerbinden)
+ *   /profil/meine-geraete/verbinden/iphone/code   dasselbe per Code, ohne QR-Code (#2369)
  *   /profil/meine-geraete/verbinden/homey         Homey, Home Assistant, CustosHome: Schlüssel zum Eintragen (#2197)
  *
  * Seit #2197 steht jeder eigene Schlüssel in der Liste, auch einer, den die Person unter Schnittstellen selbst angelegt
@@ -42,6 +43,8 @@ export function MeineGeraeteSeite() {
   const { pfad } = useOrt();
   const teile = pfad.split('/').filter(Boolean);
   const perCode = teile[2] === 'verbinden' ? koppelArt(teile[3]) : undefined;
+  if (perCode?.kennung === IPHONE.kennung && teile[4] !== 'code')
+    return <AppVerbinden zurueck={`${BASIS}/verbinden`} liste={BASIS} perCode={`${BASIS}/verbinden/${IPHONE.kennung}/code`} />;
   if (perCode) return <PerCodeVerbinden key={perCode.kennung} art={perCode} />;
   const art = teile[2] === 'verbinden' ? schluesselArt(teile[3]) : undefined;
   if (art) return <SchluesselVerbinden art={art} />;
@@ -308,7 +311,7 @@ function koppelTexte(art: KoppelArt) {
       code: t('profil.geraete.ip.code'),
       frage: (code: string) => t('profil.geraete.ip.frage', { name: art.name, code }),
       recht: t('profil.geraete.ip.frage.recht'),
-      verbunden: t('profil.geraete.ip.verbunden'),
+      verbunden: t('profil.geraete.ip.verbunden', { name: art.name }),
       verbundenText: t('profil.geraete.ip.verbunden.text'),
       abgelehnt: t('profil.geraete.ip.abgelehnt'),
     };
@@ -327,19 +330,6 @@ function koppelTexte(art: KoppelArt) {
     verbundenText: t('profil.geraete.tb.verbunden.text'),
     abgelehnt: t('profil.geraete.tb.abgelehnt'),
   };
-}
-
-/** QR-Code mit dem Link in die App (#2369). Der Browser zeichnet ihn selbst; `qrcode` lädt erst hier. */
-function AppQrCode({ link }: { link: string }) {
-  const bild = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    void import('qrcode').then((q) => bild.current && q.default.toCanvas(bild.current, link, { margin: 2, width: 200 }));
-  }, [link]);
-  return (
-    <div className="link-qr-bild">
-      <canvas ref={bild} role="img" aria-label={t('profil.geraete.ip.qr')} />
-    </div>
-  );
 }
 
 /** Per Code verbinden (#1921, #2369): Erweiterung oder App holen, Adresse eintragen, Code bestätigen. */
@@ -428,7 +418,6 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
       {schritt === 1 && (
         <>
           <p>{texte.adresse}</p>
-          {art.kennung === IPHONE.kennung && <AppQrCode link={appLink(adresse)} />}
           <Feld beschriftung={t('profil.geraete.tb.adresse')}>
             <input className="mono" readOnly value={adresse} onFocus={(e) => e.target.select()} />
           </Feld>
@@ -442,7 +431,6 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
               }>
               {kopiert ? t('profil.apischluessel.kopiert') : t('profil.apischluessel.kopieren')}
             </Knopf>
-            {art.kennung === IPHONE.kennung && <KnopfLink href={appLink(adresse)}>{t('profil.geraete.ip.oeffnen')}</KnopfLink>}
             <Knopf art="haupt" onClick={() => setSchritt(2)}>
               {t('profil.geraete.weiter')}
             </Knopf>

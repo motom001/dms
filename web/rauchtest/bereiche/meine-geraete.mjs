@@ -21,11 +21,11 @@ const EML = [
 ].join('\r\n');
 
 /** Das Gerät: fragt ohne Anmeldung einen Code an. */
-async function codeAnfragen(art = 'thunderbird') {
+async function codeAnfragen(art = 'thunderbird', dazu = {}) {
   const r = await fetch(`${BASIS}/api/v1/geraete/koppeln`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ art }),
+    body: JSON.stringify({ art, ...dazu }),
   });
   assert.equal(r.status, 201);
   return r.json();
@@ -91,40 +91,71 @@ rauchtest('Meine Geräte: Thunderbird per Code verbinden, Mail einliefern, trenn
   assert.equal(danach.status, 401, 'Trennen wirkt sofort');
 });
 
-rauchtest('Meine Geräte: iPhone mit QR-Code und Code verbinden (#2369)', { als: LENA }, async (s) => {
+const schluesselAbholen = async (abholen) =>
+  (
+    await fetch(`${BASIS}/api/v1/geraete/koppeln/abholen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ abholen }),
+    })
+  ).json();
+
+async function trennen(s, name) {
+  await s.getByRole('button', { name: 'Zu meinen Geräten' }).click();
+  const zeile = s.locator('.sitzungsliste li', { hasText: name });
+  await zeile.getByRole('button', { name: 'Trennen' }).click();
+  await s.getByRole('alertdialog').getByRole('button', { name: 'Trennen' }).click();
+  await s.getByText(`${name} ist getrennt.`).waitFor();
+}
+
+rauchtest('Meine Geräte: iPhone mit QR-Code verbinden, ohne etwas abzutippen (#2467)', { als: LENA }, async (s) => {
   await s.goto(`${BASIS}/profil/meine-geraete/verbinden`);
   await s.getByRole('link', { name: /^iPhone und iPad/ }).click();
   await s.getByRole('heading', { name: 'iPhone oder iPad verbinden' }).waitFor();
   assert.ok(await s.getByRole('link', { name: 'Anleitung zur App' }).isVisible());
-  await s.getByRole('button', { name: 'Weiter' }).click();
-  await s.getByRole('img', { name: 'QR-Code mit der Adresse deines Ablago' }).waitFor();
-  const link = await s.getByRole('link', { name: 'App auf diesem Gerät öffnen' }).getAttribute('href');
-  assert.equal(link, `ablago://verbinden?adresse=${encodeURIComponent(BASIS)}`);
+  if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-iphone-start.png` });
+  await s.getByRole('button', { name: 'QR-Code anzeigen' }).click();
+  await s.getByRole('img', { name: 'QR-Code zum Verbinden der App' }).waitFor();
+  await s.getByText('Warte auf dein iPhone …').waitFor();
+  const link = new URL(await s.getByRole('link', { name: 'App auf diesem Gerät öffnen' }).getAttribute('href'));
+  assert.equal(link.searchParams.get('adresse'), BASIS);
   await s.waitForFunction(() => {
     const c = document.querySelector('.link-qr-bild canvas');
     return c instanceof HTMLCanvasElement && c.width > 190 && c.width === c.height;
   });
   assert.deepEqual(await axePruefen(s, ['.konto-formular']), []);
-  if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-iphone-adresse.png` });
+  if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-iphone-qr.png` });
+
+  // Das iPhone scannt: Die Seite wechselt von selbst.
+  const { vergleich, abholen } = await codeAnfragen('iphone', { einladung: link.searchParams.get('einladung'), name: 'iPhone 17 Pro' });
+  await s.getByText('Ist das dein iPhone?').waitFor();
+  await s.getByText('iPhone 17 Pro möchte sich verbinden.').waitFor();
+  await s.getByText(vergleich, { exact: true }).waitFor();
+  const name = s.getByLabel('Name in Ablago');
+  assert.match(await name.inputValue(), /^iPhone von \S+$/);
+  assert.deepEqual(await axePruefen(s, ['.konto-formular']), []);
+  if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-iphone-erlauben.png` });
+  await name.fill('Lenas iPhone');
+  await s.getByRole('button', { name: 'Ja, verbinden' }).click();
+  await s.getByText('Lenas iPhone ist verbunden.').waitFor();
+  assert.equal((await schluesselAbholen(abholen)).recht, 'schreiben');
+  await trennen(s, 'Lenas iPhone');
+});
+
+rauchtest('Meine Geräte: iPhone per Code verbinden, wenn die App einen zeigt (#2369)', { als: LENA }, async (s) => {
+  await s.goto(`${BASIS}/profil/meine-geraete/verbinden/iphone`);
+  await s.getByRole('button', { name: 'QR-Code anzeigen' }).click();
+  await s.getByRole('link', { name: /Mit Code verbinden/ }).click();
+  await s.getByRole('button', { name: 'Weiter' }).click();
   await s.getByRole('button', { name: 'Weiter' }).click();
   const { code, abholen } = await codeAnfragen('iphone');
   await s.getByLabel('Code aus der App').fill(code);
   await s.getByRole('button', { name: 'Weiter' }).click();
   await s.getByText(`iPhone möchte lesen und ändern, was du in Ablago darfst (Code ${code}). Erlauben?`).waitFor();
-  if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-iphone-erlauben.png` });
   await s.getByRole('button', { name: 'Erlauben' }).click();
-  await s.getByText('Dein iPhone ist verbunden.').waitFor();
-  const abgeholt = await fetch(`${BASIS}/api/v1/geraete/koppeln/abholen`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ abholen }),
-  });
-  assert.equal((await abgeholt.json()).recht, 'schreiben');
-  await s.getByRole('button', { name: 'Zu meinen Geräten' }).click();
-  const zeile = s.locator('.sitzungsliste li', { hasText: 'iPhone' });
-  await zeile.getByRole('button', { name: 'Trennen' }).click();
-  await s.getByRole('alertdialog').getByRole('button', { name: 'Trennen' }).click();
-  await s.getByText('iPhone ist getrennt.').waitFor();
+  await s.getByText('iPhone ist verbunden.').waitFor();
+  assert.equal((await schluesselAbholen(abholen)).recht, 'schreiben');
+  await trennen(s, 'iPhone');
 });
 
 rauchtest('Meine Geräte: eine fremde Anfrage ablehnen und der Verwaltung melden', { als: LENA }, async (s) => {
