@@ -1,8 +1,8 @@
 /**
- * Alle aktualisieren (#1168, #2311): Vorschau laden und Zählen, getrennt vom Fenster (PaketeAlle.tsx).
+ * Alle aktualisieren (#1168, #2311): Vorschau laden, getrennt vom Fenster (PaketeAlle.tsx); die Runde selbst steht in alle-runde.ts.
  *
  * Die Vorschau lädt einmal beim Öffnen. Nach dem Lauf lädt das Fenster den Paketstand neu – die Vorschau darf daran nicht
- * hängen, sonst gälte kein Paket mehr als aktualisierbar. Gezählt wird deshalb aus dem Lauf selbst.
+ * hängen, sonst gälte kein Paket mehr als aktualisierbar.
  */
 import { useEffect, useRef, useState } from 'react';
 import { aktualisierungsRunde, type RundenEintrag } from '../../../../shared/src/pakete';
@@ -10,7 +10,6 @@ import { paketeApi, type PaketVorschau } from '../../api/pakete';
 import type { PaketeZustand } from '../paketeZustand';
 
 export type Eintrag = RundenEintrag<PaketVorschau>;
-export type Lauf = { zustand: 'wartet' | 'laeuft' | 'fertig' | 'fehler' | 'ausgelassen'; text?: string; gruende?: string[] };
 type Update = PaketeZustand['updates'][number];
 
 /** Stand der Vorschau je Paket, solange sie lädt. */
@@ -21,13 +20,6 @@ export interface LadeStand {
   auf: string;
   zustand: 'laedt' | 'geladen' | 'fehler';
 }
-
-export type Zaehler = (x: Lauf['zustand']) => number;
-/** Wie viele Pakete des Laufs in einem Zustand sind – aus dem Lauf, nicht aus der Vorschau. */
-export const zaehler =
-  (lauf: Record<string, Lauf> | null): Zaehler =>
-  (x) =>
-    Object.values(lauf ?? {}).filter((l) => l.zustand === x).length;
 
 type Vorschau = (e: { id: string; version: string; quelle?: string }) => Promise<PaketVorschau>;
 

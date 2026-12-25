@@ -168,8 +168,8 @@ export function NummernkreisEditor({ z, schluessel }: { z: NummernkreisZustand; 
   });
   // Sprungleiste und Bereiche (#1000) wie beim Mappentyp; gemerkt je Nummernkreis.
   const b = useBereiche(nummernkreisBereiche(k), 'nummernkreis', neu ? null : schluessel);
-  // Nach dem Wiederherstellen einer Fassung (#1006): den neuen Stand übernehmen, solange hier nichts geändert ist.
-  useGespeichertNachziehen(gespeichert, e, setE);
+  // Nach dem Wiederherstellen einer Fassung (#1006): den neuen Stand übernehmen, solange hier nichts geändert ist; ebenso nach dem Speichern (#2470).
+  const sichere = useGespeichertNachziehen(gespeichert, e, setE);
   if (!neu && !k)
     return z.liste ? (
       <div className="leer">
@@ -198,11 +198,8 @@ export function NummernkreisEditor({ z, schluessel }: { z: NummernkreisZustand; 
     setSpeicherFehler(false);
     try {
       const daten = { name: e.name, muster: e.muster, start: Number(e.start) };
-      z.setListe(
-        neu
-          ? await werkbankApi.nummernkreisAnlegen({ ...daten, schluessel: e.schluessel })
-          : await werkbankApi.nummernkreisAendern(k!.schluessel, daten),
-      );
+      if (neu) z.setListe(await werkbankApi.nummernkreisAnlegen({ ...daten, schluessel: e.schluessel }));
+      else await sichere(e, async () => z.setListe(await werkbankApi.nummernkreisAendern(k!.schluessel, daten)));
       // Nach dem Anlegen aufgeklappt bleiben wie gerade (wie beim Mappentyp).
       if (neu) {
         b.merke(e.schluessel);

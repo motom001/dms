@@ -218,6 +218,8 @@
   "tipp.teilen-an-ablago.titel": "Vom Handy aus teilen",
   "tipp.meine-geraete": "Verbinde Thunderbird unter Mein Konto → Meine Geräte. Dann schickst du eine Mail mit einem Klick in deine Neue Post.",
   "tipp.meine-geraete.titel": "Thunderbird verbinden",
+  "tipp.mailserver-finden": "Ablago kann E-Mails verschicken. Den Mailserver zu deiner Adresse findet es meist selbst, auch bei eigener Domain.",
+  "tipp.mailserver-finden.titel": "Ablago findet deinen Mailserver",
   "tipp.pakete-mehrere": "Unter Werkbank → Pakete → Verfügbar hakst du mehrere Pakete an und installierst sie in einem Durchgang.",
   "tipp.pakete-mehrere.titel": "Viele Pakete auf einmal",
   "tipp.frag-deine-ablage": "Im Assistenten unten rechts stellst du unter „Fragen“ eine Frage in ganzen Sätzen, zum Beispiel: Wann endet der Handyvertrag?",

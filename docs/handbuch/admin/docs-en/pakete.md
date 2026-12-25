@@ -322,7 +322,18 @@ If there is something new for several packages, the button **Update all (3)** ap
 
 At the bottom of the window the buttons sit side by side, with a sentence above them saying why. If a consent is still missing, you do not have to wait: **Update 13, Divider later** updates all others; the open package stays on its version (and so does whatever depends on it). **Update all 14** works once everything is confirmed. Ablago sets the order: first the packages others depend on, add-ons (e.g. additional languages of text recognition) after their main package; if a package needs a newer version of another one in the same round, that is no obstacle.
 
-Then the window shows the **progress per package** and scrolls along so that the package being updated stays in view (if you scroll yourself, the list stays where you are); while it runs it cannot be closed. If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
+If an update converts folder types, Ablago asks for your password or passkey once **before it starts** and makes a backup first (“Back up first”). Depending on the amount this can take a while; the window shows how much has been backed up, and until then the packages say *waiting for the backup*.
+
+Then the window shows the **progress per package** and scrolls along so that the package being updated stays in view (if you scroll yourself, the list stays where you are).
+
+- **Continue in the background** or ✕ closes the window, the update goes on. A line at the very top shows how far it is; its button leads back to the window. Keep the tab open: if you close or reload it, Ablago only finishes the current package, the others stay on their version.
+- **Cancel** stops after the current package. If the backup is still running, nothing is updated.
+- **Confirm now** appears if your sign-in has expired after a long backup. Everything that does not need it runs first.
+- **Comes afterwards** is shown for a package whose conversion needs the new version of another one first. At the end, **Continue with …** leads to its preview.
+
+Only one round runs at a time; until it is done, the buttons for updating other packages are locked. A single update on the page of a package behaves the same way.
+
+If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
 
 ## Conversion: folder types move to another package { #umbau }
 

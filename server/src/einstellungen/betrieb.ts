@@ -490,10 +490,10 @@ export class Betrieb {
     };
   }
 
-  /** Server zur Adresse finden (#813); `thunderbird` nur auf Knopfdruck. */
+  /** Server zur Adresse finden (#813): im Netz erst mit `nachfragen` (#2500), `thunderbird` nur auf Knopfdruck. */
   async findeServer(e: unknown): Promise<MailSuche> {
     const x = (e ?? {}) as Record<string, unknown>;
-    return sucheMailserver(x.email, { thunderbird: x.thunderbird === true }, this.suche);
+    return sucheMailserver(x.email, { nachfragen: x.nachfragen === true, thunderbird: x.thunderbird === true }, this.suche);
   }
 
   /** Für die Anmeldung beim Anbieter: nur mit gespeicherter Einstellung „OAuth“. */

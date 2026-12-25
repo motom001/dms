@@ -321,7 +321,18 @@ Gibt es für mehrere Pakete Neues, steht im Reiter **Neue Versionen** der Knopf 
 
 Unten im Fenster stehen die Knöpfe nebeneinander, darüber ein Satz, warum. Fehlt noch eine Zustimmung, musst du nicht warten: **13 aktualisieren, Trennblatt später** aktualisiert alle anderen, das offene Paket bleibt auf seiner Version (und mit ihm, was davon abhängt). **Alle 14 aktualisieren** geht, sobald alles bestätigt ist. Die Reihenfolge legt Ablago fest: erst die Pakete, von denen andere abhängen, Ergänzungen (z. B. Zusatzsprachen der Texterkennung) nach ihrem Hauptpaket; braucht ein Paket eine neuere Version eines anderen aus derselben Runde, ist das kein Hindernis.
 
-Danach zeigt das Fenster den **Fortschritt je Paket** und rollt mit, damit das laufende Paket im Blick bleibt (rollst du selbst, bleibt die Liste, wo du bist); solange es läuft, lässt es sich nicht schließen. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
+Baut ein Update Mappentypen um, fragt Ablago **vor dem Start** einmal nach deinem Passwort oder Passkey und sichert zuerst („Vorher sichern“). Das kann je nach Menge dauern; das Fenster zeigt, wie viel schon gesichert ist, und die Pakete stehen solange auf *wartet auf die Sicherung*.
+
+Danach zeigt das Fenster den **Fortschritt je Paket** und rollt mit, damit das laufende Paket im Blick bleibt (rollst du selbst, bleibt die Liste, wo du bist).
+
+- **Im Hintergrund weiter** oder ✕ schließt das Fenster, das Update läuft weiter. Eine Zeile ganz oben zeigt den Stand; **Ansehen** führt zurück. Lass den Tab offen: Schließt oder lädst du ihn neu, macht Ablago nur das laufende Paket fertig, die übrigen bleiben auf ihrer Version.
+- **Abbrechen** hört nach dem laufenden Paket auf. Läuft noch die Sicherung, wird nichts aktualisiert.
+- **Jetzt bestätigen** erscheint, wenn deine Anmeldung nach einer langen Sicherung abgelaufen ist. Alles, was sie nicht braucht, läuft vorher durch.
+- **Kommt danach** steht bei einem Paket, dessen Umbau erst die neue Version eines anderen braucht. Am Ende führt **Weiter mit …** zu seiner Vorschau.
+
+Es läuft immer nur ein Durchgang; solange sind die Knöpfe zum Aktualisieren anderer Pakete gesperrt. Ein einzelnes Update auf der Seite des Pakets verhält sich genauso.
+
+Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
 
 ## Umbau: Mappentypen ziehen in ein anderes Paket { #umbau }
 

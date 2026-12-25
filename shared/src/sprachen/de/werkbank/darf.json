@@ -24,7 +24,7 @@
   "darf.pakete.lokal.satz": "Ablago nutzt auch Helfer mit eigenem Code, die nur hier arbeiten.",
   "darf.pakete.netz": "Auch Helfer, die Dienste im Netz nutzen",
   "darf.pakete.netz.kurz": "Auch im Netz",
-  "darf.pakete.netz.text": "Pakete dürfen Inhalte aus allen Mappentypen an Dienste im Netz schicken, etwa für eine Sicherung an ein entferntes Ziel oder einen KI-Assistenten. Wohin, steht an jedem Paket. Welche Mappentypen hinausdürfen, legt ihr in der Feinabstimmung fest.",
+  "darf.pakete.netz.text": "Pakete dürfen Inhalte aus allen Mappentypen an Dienste im Netz schicken, etwa für eine Sicherung an ein entferntes Ziel oder einen KI-Assistenten. Wohin, steht an jedem Paket. Welche Mappentypen hinausdürfen, legt ihr in der Feinabstimmung fest. Auch Ablago selbst sieht dann ohne Rückfrage im Netz nach, etwa nach deinem Mailserver.",
   "darf.pakete.netz.satz": "Ablago nutzt auch Helfer, die Dienste im Netz nutzen.",
   "darf.selbst.nichts": "Nichts von sich aus",
   "darf.selbst.nichts.kurz": "Nichts",

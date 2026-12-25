@@ -767,16 +767,11 @@ async function einrichtenImBrowser(browser, bild) {
   await nk.getByRole('button', { name: w('Übernehmen') }).click();
   await nk.getByText('markus@example.org').waitFor();
   await bild(s, 'einrichtung-optional', { fullPage: true });
-  // E-Mail-Versand im Assistenten (#813, #804): Häkchen setzen, Adresse ist die des Administrators; beim Verlassen
-  // des Felds sucht Ablago den Server. Fürs Bild nur ausgefüllt, danach wieder abgewählt – gespeichert wird nichts.
+  // E-Mail-Versand im Assistenten (#813, #804): Häkchen setzen, Adresse ist die des Administrators. Ihre Domain steht
+  // nicht in der eingebauten Liste, also fragt Ablago, ob es nachsehen darf (#2500). Fürs Bild bleibt es dabei, danach
+  // wieder abgewählt – gesucht und gespeichert wird nichts.
   await s.getByLabel(w('E-Mail-Versand jetzt einrichten')).check();
-  await s.locator('#mail-adresse').focus();
-  await s.locator('#mail-passwort').focus();
   await s.locator('#mail .mail-vorschlag').waitFor({ timeout: 20_000 });
-  await s
-    .getByText(w('Suche den Server …'))
-    .waitFor({ state: 'detached', timeout: 20_000 })
-    .catch(() => {});
   await s.locator('#mail').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'einrichtung-mail');
   await s.getByLabel(w('E-Mail-Versand jetzt einrichten')).uncheck();

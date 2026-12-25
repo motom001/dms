@@ -383,7 +383,14 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
           </HakenFeld>
           {m && (
             <>
-              <MailSammeln wert={m} passwort={geheim.mail} email={s.konto.email.trim()} ablage={s.ablage} griff={mail} />
+              <MailSammeln
+                wert={m}
+                passwort={geheim.mail}
+                email={s.konto.email.trim()}
+                ablage={s.ablage}
+                griff={mail}
+                darfNetz={(s.darf?.pakete ?? DARF_VORGABE.pakete) === 'netz'}
+              />
               <p className="leise klein">
                 {s.verweise.mail
                   ? t('einrichtung.optional.mail.verweis', { verweis: s.verweise.mail })

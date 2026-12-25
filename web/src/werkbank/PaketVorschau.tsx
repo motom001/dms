@@ -32,7 +32,7 @@ import { useVorschau, type VorschauAntwort } from './paket-vorschau/zustand';
 
 /** Teile der Vorschau stehen seit #1279 unter paket-vorschau/; diese Datei bleibt die Tür. */
 export { Herausgeber, SprachHerkunft } from './paket-vorschau/abschnitte';
-export { sicherungVorher, type VorschauAntwort } from './paket-vorschau/zustand';
+export { brauchtFrisch, sicherungVorher, type VorschauAntwort } from './paket-vorschau/zustand';
 
 /**
  * Vorschau eines Pakets vor dem Installieren bzw. Aktualisieren (aus Pakete.tsx, #1168): mit eigenen Knöpfen oder – für
@@ -78,6 +78,7 @@ function UpdateBlock({
   titel,
   abbrechenText = t('werkbank.pakete.abbrechen'),
   herkunftBestaetigt = false,
+  sichertSelbst,
 }: VorschauEigenschaften & { los: NonNullable<VorschauEigenschaften['los']> }) {
   const z = useVorschau({ v, warnung, herkunftBestaetigt, ohne: [] });
   return (
@@ -86,7 +87,7 @@ function UpdateBlock({
         {titel ?? t('werkbank.pakete.update-auf', { version: v.paket.version })}
         <Herausgeber wer={v.paket.herausgeber} geprueft={v.paket.herausgeberGeprueft} />
       </h2>
-      <UpdateSchritte v={v} z={z} los={los} abbrechen={abbrechen} abbrechenText={abbrechenText} />
+      <UpdateSchritte v={v} z={z} los={los} abbrechen={abbrechen} abbrechenText={abbrechenText} sichertSelbst={sichertSelbst} />
     </section>
   );
 }
@@ -114,6 +115,8 @@ function VorschauListe({
   abbrechenText?: string;
   /** Herkunft schon vorher bestätigt (Sammeldatei): kein zweiter Haken. */
   herkunftBestaetigt?: boolean;
+  /** Nur beim Update in Schritten: `los` sichert vorher selbst (#2501). */
+  sichertSelbst?: boolean;
   /** Mit eigenen Knöpfen: Installieren bzw. Aktualisieren und Abbrechen. */
   los?(x: VorschauAntwort): Promise<void>;
   abbrechen?(): void;

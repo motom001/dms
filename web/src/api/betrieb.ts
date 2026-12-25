@@ -800,7 +800,7 @@ export const betriebApi = {
   testmail: (m: MailEingabe, an: string) => anfrage<Probe>('POST', '/api/werkbank/betrieb/mail/testmail', { mail: m, an }),
   /* E-Mail-Versand leicht einrichten (#813) */
   mailFinden: (email: string, thunderbird = false) =>
-    anfrage<MailSuche>('POST', '/api/werkbank/betrieb/mail/finden', { email, thunderbird }),
+    anfrage<MailSuche>('POST', '/api/werkbank/betrieb/mail/finden', { email, nachfragen: true, thunderbird }),
   mailOAuthStart: () => anfrage<{ url: string }>('POST', '/api/werkbank/betrieb/mail/oauth/start'),
   mailOAuthGeraet: () =>
     anfrage<{ code: string; adresse: string; bis: string; intervall: number }>('POST', '/api/werkbank/betrieb/mail/oauth/geraet'),
