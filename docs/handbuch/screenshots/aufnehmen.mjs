@@ -2103,7 +2103,7 @@ async function main() {
     .getByRole('button', { name: w('Aufkleber drucken'), exact: true })
     .click();
   await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
-  await s.locator('#aufkleber-inhalt form').waitFor();
+  await s.locator('#aufkleber-body form').waitFor();
   await s.locator('#aufkleber').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-aufkleber');
   // Stempel (#394): Vorlage „Kopie für …“ mit Vorschau – seit #990 aus der Liste in der Mitte geöffnet.
