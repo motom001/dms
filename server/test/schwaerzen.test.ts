@@ -50,10 +50,13 @@ async function mitDatei<T>(inhalt: Buffer, f: (pfad: string, dir: string) => Pro
   }
 }
 const pdftext = (pdf: Buffer) => mitDatei(pdf, (p) => lauf('pdftotext', ['-enc', 'UTF-8', p, '-']));
-/** Alle Objekte entpackt und ohne Objektströme (qpdf --qdf) – so steht jeder Text lesbar in der Datei. */
+/**
+ * Alle Objekte entpackt und ohne Objektströme (qpdf --qdf) – so steht jeder Text lesbar in der Datei. Mit fester
+ * Kennung (--static-id): qpdf schreibt sonst 32 zufällige Hex-Zeichen dazu, und darin kann „4711“ vorkommen.
+ */
 const qdf = (pdf: Buffer) =>
   mitDatei(pdf, async (p, dir) => {
-    await lauf('qpdf', ['--qdf', '--object-streams=disable', p, join(dir, 'q.pdf')]);
+    await lauf('qpdf', ['--qdf', '--object-streams=disable', '--static-id', p, join(dir, 'q.pdf')]);
     return readFile(join(dir, 'q.pdf'), 'latin1');
   });
 
