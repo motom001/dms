@@ -145,6 +145,8 @@ function useAusDokument() {
   const [vorschlaege, setVorschlaege] = useState<Record<string, FeldVorschlag>>({});
   const [adNeu, setAdNeu] = useState<TypVorschlaege['neu']>({});
   const [adMeldung, setAdMeldung] = useState<string>();
+  // Das gewählte Paket hat nicht geantwortet (#2471): Knopf zu seinen Einstellungen unter der Meldung.
+  const [adHinweisPaket, setAdHinweisPaket] = useState<TypVorschlaege['hinweisPaket']>();
   // Angebote von Paketen (#1724): Knopf im Hinweis; Abruf erst nach Klick.
   const [adAngebote, setAdAngebote] = useState<NonNullable<TypVorschlaege['angebote']>>([]);
   // Nach dem Speichern (#1043): Positionen der E-Rechnung anlegen, Mappen, die dazugehören, verknüpfen – abwählbar.
@@ -160,6 +162,7 @@ function useAusDokument() {
   const abgelehnt = useRef(new Map<string, Sicherheit>());
   return {
     ...{ adOffen, setAdOffen, vorschlaege, setVorschlaege, adNeu, setAdNeu, adMeldung, setAdMeldung },
+    ...{ adHinweisPaket, setAdHinweisPaket },
     ...{ adPositionen, setAdPositionen, adDazu, setAdDazu, angelegtAus, vomDokument, abgelehnt, adAngebote, setAdAngebote },
     ...{ adStammdaten, setAdStammdaten },
   };

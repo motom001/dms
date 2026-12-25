@@ -50,6 +50,31 @@ rauchtest('Neue Post: „Rechnung R-…“ füllt die Rechnungsnummer, „Wie si
   assert.deepEqual(await axePruefen(s, ['.spalte.mappe']), []);
 });
 
+rauchtest('Neue Post: Die KI hat nicht geantwortet – Knopf zu den Einstellungen des Pakets (#2471)', { als: LENA }, async (s) => {
+  // Die Antwort des Servers mit einem Paket, das nicht geantwortet hat; ein KI-Dienst ist im Rauchtest nicht nötig.
+  await s.route('**/api/typen/*/vorschlaege*', async (r) => {
+    const antwort = await r.fetch();
+    await r.fulfill({
+      response: antwort,
+      json: {
+        ...(await antwort.json()),
+        hinweis: '„KI-Assistent“ hat nicht geantwortet (Der KI-Dienst ist nicht erreichbar.) – die eingebaute Erkennung hat übernommen.',
+        hinweisPaket: { id: 'ki_assistent', name: 'KI-Assistent' },
+        gekuerzt: true,
+      },
+    });
+  });
+  const brief = await eigenePost('Fahrrad Beispiel', ['Rechnung R-2027-1121\nFahrrad Werkstatt Beispiel\nGesamtbetrag 88,20 EUR']);
+  await s.goto(BASIS + `/ablage/eingang/${brief.id}/uebernehmen`);
+  const mappe = s.getByRole('region', { name: 'Mappe' });
+  await mappe.getByText('„KI-Assistent“ hat nicht geantwortet', { exact: false }).waitFor();
+  const knopf = mappe.getByRole('link', { name: 'Einstellungen von „KI-Assistent“ öffnen' });
+  assert.equal(await knopf.getAttribute('href'), '/werkbank/pakete/ki_assistent?reiter=einstellungen');
+  assert.equal(await knopf.getAttribute('target'), '_blank', 'die Eingaben der Mappe bleiben stehen');
+  await mappe.getByText('Dokumenttext gekürzt', { exact: false }).waitFor();
+  assert.deepEqual(await axePruefen(s, ['.spalte.mappe']), []);
+});
+
 rauchtest('Neue Post: Zeitraum an Von und Bis, Steuerjahr aus „Bis“ – sonst „anlegen“ (#1646, #1648)', { als: LENA }, async (s) => {
   const verwaltung = await sitzung(LENA);
   await api('POST', '/api/konto/verwaltung', { cookie: verwaltung, body: { passwort: LENA.passwort } });

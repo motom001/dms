@@ -718,6 +718,7 @@
   "mappeformular.bitte-pruefen": "Bitte prüfen",
   "mappeformular.noch-leer": "Noch leer:",
   "mappeformular.sicher-erkannt": "Sicher erkannt",
+  "mappeformular.paket-einstellungen": "Einstellungen von „{paket}“ öffnen",
   "mappeformular.angebot-nichts": "„{paket}“ hat nichts Neues geliefert – deine Einträge bleiben.",
   "mappeformular.alternativen-zu-ausgefuellten_one": "1 Alternative zu ausgefüllten Feldern",
   "mappeformular.alternativen-zu-ausgefuellten_other": "{anzahl} Alternativen zu ausgefüllten Feldern",

@@ -718,6 +718,7 @@
   "mappeformular.bitte-pruefen": "Please check",
   "mappeformular.noch-leer": "Still empty:",
   "mappeformular.sicher-erkannt": "Recognised with certainty",
+  "mappeformular.paket-einstellungen": "Open settings of “{paket}”",
   "mappeformular.angebot-nichts": "“{paket}” didn't deliver anything new – your entries stay.",
   "mappeformular.alternativen-zu-ausgefuellten_one": "1 alternative to filled-in fields",
   "mappeformular.alternativen-zu-ausgefuellten_other": "{anzahl} alternatives to filled-in fields",

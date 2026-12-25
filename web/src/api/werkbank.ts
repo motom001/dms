@@ -52,6 +52,8 @@ export interface TypVorschlaege {
   /** Womit erkannt wurde (#511). */
   engine?: { art: 'eingebaut' } | { art: 'paket'; id: string; name: string; netz?: true };
   hinweis?: string;
+  /** Das gewählte Paket hat nicht geantwortet (#2471): Weg zu seinen Einstellungen. */
+  hinweisPaket?: { id: string; name: string };
   /** Kein Ablageort vorgeschlagen, weil die Archivnummern an verschiedenen Orten liegen (#2283). */
   ablageort?: string;
   /** Das Paket hat nur einen Teil des Dokumenttexts gelesen (#564). */
