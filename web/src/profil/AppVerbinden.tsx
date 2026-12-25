@@ -36,8 +36,8 @@ type Lage =
   | { stand: 'abgelehnt'; gemeldet?: boolean };
 
 /** Bis zur Antwort der Person alle {@link NACHFRAGE_MS} fragen: Hat ein Gerät den QR-Code gescannt, oder noch eines? */
-function useWarten(lage: Lage, setLage: (l: Lage) => void) {
-  const einladung = lage.stand === 'warten' || lage.stand === 'da' ? lage.einladung : null;
+function useWarten(lage: Lage, ruht: boolean, setLage: (l: Lage) => void) {
+  const einladung = !ruht && (lage.stand === 'warten' || lage.stand === 'da') ? lage.einladung : null;
   useEffect(() => {
     if (!einladung) return;
     let aktiv = true;
@@ -64,7 +64,9 @@ function useWarten(lage: Lage, setLage: (l: Lage) => void) {
 export function AppVerbinden({ zurueck, liste, perCode }: { zurueck: string; liste: string; perCode: string }) {
   const [lage, setLage] = useState<Lage>({ stand: 'start' });
   const [fehler, setFehler] = useState<string>();
-  useWarten(lage, setLage);
+  // Während die Antwort der Person unterwegs ist, wäre die Einladung sonst kurz „abgelaufen“.
+  const [entscheidet, setEntscheidet] = useState(false);
+  useWarten(lage, entscheidet, setLage);
 
   async function anzeigen() {
     setFehler(undefined);
@@ -118,7 +120,7 @@ export function AppVerbinden({ zurueck, liste, perCode }: { zurueck: string; lis
           </p>
         </>
       )}
-      {lage.stand === 'da' && <Bestaetigen lage={lage} fertig={setLage} />}
+      {lage.stand === 'da' && <Bestaetigen lage={lage} fertig={setLage} unterwegs={setEntscheidet} />}
       {lage.stand === 'abgelaufen' && <p role="status">{t('profil.geraete.ip.abgelaufen')}</p>}
       {lage.stand === 'erlaubt' && (
         <div className="hinweis gut stapel" role="status">
@@ -148,19 +150,30 @@ export function AppVerbinden({ zurueck, liste, perCode }: { zurueck: string; lis
 }
 
 /** „Ist das dein iPhone?“ – Modell und Zahl wie auf dem Gerät, dazu ein Name, unter dem es in der Liste steht. */
-function Bestaetigen({ lage, fertig }: { lage: Extract<Lage, { stand: 'da' }>; fertig: (l: Lage) => void }) {
+function Bestaetigen({
+  lage,
+  fertig,
+  unterwegs,
+}: {
+  lage: Extract<Lage, { stand: 'da' }>;
+  fertig: (l: Lage) => void;
+  unterwegs: (ja: boolean) => void;
+}) {
   const { ich } = useKonto();
   const geraet = lage.geraet.startsWith('iPad') ? 'iPad' : 'iPhone';
   const [name, setName] = useState(() => t('profil.geraete.ip.name.vorschlag', { geraet, person: ich.name.split(' ')[0] }));
   const [fehler, setFehler] = useState<string>();
   async function entscheiden(erlauben: boolean, melden = false) {
     setFehler(undefined);
+    unterwegs(true);
     try {
       const r = await kontoApi.einladungEntscheiden(lage.einladung, { erlauben, name, melden });
       if (erlauben) fertig({ stand: 'erlaubt', name: r.name });
       else fertig({ stand: 'abgelehnt', gemeldet: melden ? r.gemeldet : undefined });
     } catch (x) {
       setFehler((x as Error).message);
+    } finally {
+      unterwegs(false);
     }
   }
   return (

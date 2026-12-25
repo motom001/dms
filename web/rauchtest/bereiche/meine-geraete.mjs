@@ -137,8 +137,18 @@ rauchtest('Meine Geräte: iPhone mit QR-Code verbinden, ohne etwas abzutippen (#
   assert.deepEqual(await axePruefen(s, ['.konto-formular']), []);
   if (process.env.ABLAGO_BILDER) await s.screenshot({ path: `${MUSTERORDNER}/meine-geraete-iphone-erlauben.png` });
   await name.fill('Lenas iPhone');
+  // Die Antwort dauert länger als eine Nachfrage der Seite: Sie darf nicht „abgelaufen“ melden.
+  let nachfragen = 0;
+  s.on('request', (r) => r.url().endsWith('/einladung/stand') && nachfragen++);
+  await s.route('**/einladung/entscheiden', async (weg) => {
+    const antwort = await weg.fetch();
+    nachfragen = 0;
+    await new Promise((ok) => setTimeout(ok, 2500));
+    await weg.fulfill({ response: antwort });
+  });
   await s.getByRole('button', { name: 'Ja, verbinden' }).click();
   await s.getByText('Lenas iPhone ist verbunden.').waitFor();
+  assert.equal(nachfragen, 0);
   assert.equal((await schluesselAbholen(abholen)).recht, 'schreiben');
   await trennen(s, 'Lenas iPhone');
 });
