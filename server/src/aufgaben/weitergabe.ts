@@ -19,7 +19,7 @@ interface Person {
   abwesend?: { wirkt: boolean };
 }
 
-export interface Weitergabeziele {
+interface Weitergabeziele {
   personen: Array<{ id: string; name: string; liest: boolean; abwesend?: true }>;
   rollen: Array<{ id: string; name: string; mitglieder: number; liest: boolean }>;
 }
