@@ -282,6 +282,68 @@ rauchtest(
   },
 );
 
+// #2487: Nach dem Lockern steht da, was neu möglich ist und was Ablago gleich erledigen kann; ein Fehler hält nichts auf.
+for (const [name, geraet] of GERAETE)
+  rauchtest(
+    `Werkbank-Übersicht: nach mehr Rechten nachholen – ${name}, hell und dunkel, axe (#2487)`,
+    { als: LENA, ...geraet },
+    async (s) => {
+      const PUNKTE = [
+        { art: 'fortsetzen', anzahl: 1, namen: ['KI-Assistent'] },
+        { art: 'pakete', anzahl: 2, namen: ['Texterkennung', 'Benachrichtigungen'] },
+        { art: 'texterkennung', anzahl: 3 },
+        { art: 'post', anzahl: 12 },
+      ];
+      let darf = null;
+      let punkte = PUNKTE;
+      const gelaufen = [];
+      await s.route(/\/api\/werkbank\/uebersicht$/, async (r) => {
+        const a = await r.fetch();
+        const u = await a.json();
+        await r.fulfill({ response: a, json: darf ? { ...u, darf: { ...u.darf, ...darf } } : u });
+      });
+      await s.route(/\/api\/werkbank\/darf$/, (r) => {
+        const { pakete, selbst } = r.request().postDataJSON();
+        darf = { pakete, selbst };
+        return r.fulfill({ json: { ...darf, hoechstens: {}, herkunft: 'neu' } });
+      });
+      await s.route(/\/api\/werkbank\/darf\/nachholen$/, (r) => r.fulfill({ json: punkte }));
+      await s.route(/\/api\/werkbank\/darf\/nachholen\/\w+$/, (r) => {
+        const art = r.request().url().split('/').at(-1);
+        gelaufen.push(art);
+        const nicht = art === 'pakete' ? [{ name: 'Benachrichtigungen', grund: 'Der Katalog ist nicht erreichbar.' }] : [];
+        return r.fulfill({ json: { anzahl: 1, nicht } });
+      });
+      await zurUebersicht(s);
+      const karte = s.getByRole('region', { name: 'Was Ablago darf' });
+      await karte.getByRole('button', { name: 'Ändern …' }).click();
+      await karte.getByRole('radio', { name: 'Auch im Netz' }).click();
+      await karte.getByRole('radio', { name: 'Alles erledigen' }).click();
+      await karte.getByRole('button', { name: 'Speichern' }).click();
+      await karte.getByRole('heading', { name: 'Ablago darf jetzt mehr' }).waitFor();
+      await karte.getByText('den Prüfbericht beim KBA', { exact: false }).waitFor();
+      assert.equal(await karte.getByText('Vorlagen aus Paketen nutzen', { exact: false }).count(), 0, 'ging vorher schon');
+      assert.equal(await karte.getByRole('checkbox', { checked: true }).count(), 4);
+      if (name === 'Handy') await keineWaagerechteRolle(s);
+      const funde = [];
+      for (const schema of ['light', 'dark']) {
+        await schemaWechseln(s, schema);
+        for (const v of await axePruefen(s, WERKBANK_BEREICHE)) funde.push(`${schema}: ${v}`);
+      }
+      assert.deepEqual(funde, [], `axe an „Nachholen“:\n${funde.join('\n')}`);
+      await karte.getByRole('checkbox', { name: '3 Dokumente mit Fehler noch einmal lesen' }).uncheck();
+      await karte.getByRole('button', { name: 'Ausgewähltes erledigen' }).click();
+      await karte.getByRole('link', { name: '„Zum Nachsehen“ öffnen' }).waitFor();
+      assert.deepEqual(gelaufen, ['fortsetzen', 'pakete', 'post'], 'nacheinander, ohne das Abgewählte');
+      await karte.getByText('1 von 2 erledigt.', { exact: false }).waitFor();
+      await karte.getByText('„Benachrichtigungen“ ging nicht: Der Katalog ist nicht erreichbar.').waitFor();
+      await karte.getByRole('button', { name: 'Schließen' }).click();
+      punkte = [];
+      await karte.getByRole('button', { name: 'Nachsehen, was zu tun ist' }).click();
+      await karte.getByText('Gerade gibt es nichts nachzuholen.').waitFor();
+    },
+  );
+
 // #2389: Wer „Alles erledigen“ schon vorher gewählt hatte, wird einmal gefragt – mit der Folge zur ersten Antwort.
 rauchtest('Werkbank-Übersicht: einmal fragen, ob Ablago fehlende Pakete selbst lädt (#2389)', { als: LENA }, async (s) => {
   let gefragt = true;
