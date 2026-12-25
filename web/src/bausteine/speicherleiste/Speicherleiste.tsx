@@ -1,5 +1,5 @@
+import { saveBarState, useDraft, type SaveBarTexts } from '@basis-app/ui';
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { istGeaendert, leistenknoepfe, verwerfenSchritt } from '../../../../shared/src/entwurf';
 import { geheZu, loeseWache, useUngespeichert } from '../../ort';
 import { rueckfrage } from '../../rueckfrage';
 import { t } from '../../sprache';
@@ -23,9 +23,31 @@ import type { LoeschAnlass } from '../../../../shared/src/loeschprotokoll';
  *
  * Seit #1210 (Leitsätze 1, 3, 4, 6): Hauptknopf blau („<Gegenstand> speichern/anlegen“), „Verwerfen“ als Knopf mit
  * Rand (Art Neben, ohne Symbol, ohne Rückfrage – nur Esc mit Änderungen fragt), beide ohne Änderung blass (nichts zu
- * tun). Links ein fester Platz für „… löschen“ (`loeschen`): ein Gefahr-Knopf in normaler Größe mit Rückfrage, auf
+ * tun). Was geändert ist, was „Verwerfen“ und Esc tun und wann die Knöpfe aktiv sind, entscheidet `@basis-app/ui`
+ * (`useDraft`, `saveBarState`, #2464). Links ein fester Platz für „… löschen“ (`loeschen`): ein Gefahr-Knopf in normaler Größe mit Rückfrage, auf
  * einer Linie mit den anderen; gesperrt aus einem Grund gestrichelt mit Schloss und ⓘ.
  */
+
+const texte = (): SaveBarTexts => ({
+  save: t('oberflaeche.speicherleiste.speichern'),
+  create: t('oberflaeche.speicherleiste.anlegen'),
+  saveItem: t('oberflaeche.speicherleiste.gegenstand-speichern', { gegenstand: '{item}' }),
+  createItem: t('oberflaeche.speicherleiste.gegenstand-anlegen', { gegenstand: '{item}' }),
+  saving: t('oberflaeche.speicherleiste.speichere'),
+  creating: t('oberflaeche.speicherleiste.lege-an'),
+  discardChanges: t('oberflaeche.speicherleiste.knopf-aenderungen-verwerfen'),
+  discardDraft: t('oberflaeche.speicherleiste.knopf-entwurf-verwerfen'),
+  resetHint: t('oberflaeche.speicherleiste.felder-auf-den-gespeicherten'),
+  backHint: t('oberflaeche.speicherleiste.nichts-anlegen-und-zurueck'),
+  nothingChanged: t('oberflaeche.speicherleiste.nichts-geaendert'),
+  unsaved: t('oberflaeche.speicherleiste.ungespeicherte-aenderungen'),
+  askDiscardChanges: t('oberflaeche.speicherleiste.aenderungen-verwerfen'),
+  askDiscardDraft: t('oberflaeche.speicherleiste.entwurf-verwerfen'),
+  askChangesText: t('oberflaeche.speicherleiste.die-felder-gehen-auf'),
+  askDraftText: t('oberflaeche.speicherleiste.was-du-eingegeben-hast'),
+  askYes: t('oberflaeche.speicherleiste.verwerfen'),
+  askNo: t('oberflaeche.speicherleiste.weiter-bearbeiten'),
+});
 
 export interface Entwurf {
   neu: boolean;
@@ -55,39 +77,27 @@ export function useEntwurf<T>(
   aktuell: T,
   o: { neu?: boolean; zuruecksetzen(): void; liste?: string; aus?: boolean },
 ): Entwurf {
-  const neu = !!o.neu;
-  const geaendert = !o.aus && istGeaendert(gespeichert, aktuell);
-  useUngespeichert(geaendert);
-  async function verwerfen(ausloeser: 'knopf' | 'esc' = 'knopf') {
-    const s = verwerfenSchritt({ neu, geaendert }, ausloeser);
-    if (s.aktion === 'nichts') return;
-    if (
-      s.rueckfrage &&
-      !(await rueckfrage({
-        titel: neu ? t('oberflaeche.speicherleiste.entwurf-verwerfen') : t('oberflaeche.speicherleiste.aenderungen-verwerfen'),
-        text: neu ? t('oberflaeche.speicherleiste.was-du-eingegeben-hast') : t('oberflaeche.speicherleiste.die-felder-gehen-auf'),
-        ja: t('oberflaeche.speicherleiste.verwerfen'),
-        nein: t('oberflaeche.speicherleiste.weiter-bearbeiten'),
-        gefahr: true,
-      }))
-    )
-      return;
-    if (s.aktion === 'schliessen') {
-      if (o.liste) {
+  const { liste } = o;
+  const draft = useDraft(gespeichert, aktuell, {
+    isNew: !!o.neu,
+    off: !!o.aus,
+    texts: texte(),
+    reset: o.zuruecksetzen,
+    ...(liste && {
+      close: () => {
         loeseWache();
-        geheZu(o.liste);
-      } else o.zuruecksetzen();
-    } else o.zuruecksetzen();
-  }
-  function tasten(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || e.defaultPrevented || e.nativeEvent.isComposing) return;
-    // Ein Fenster über dem Editor (Katalog, Testen, #2310) schließt sich mit Esc selbst; der Entwurf bleibt.
-    const fenster = e.target instanceof Element ? e.target.closest('dialog') : null;
-    if (fenster && !fenster.contains(e.currentTarget)) return;
-    e.preventDefault();
-    void verwerfen('esc');
-  }
-  return { neu, geaendert, verwerfen, tasten };
+        geheZu(liste);
+      },
+    }),
+    ask: ({ title, text, yes, no }) => rueckfrage({ titel: title, text, ja: yes, nein: no, gefahr: true }),
+  });
+  useUngespeichert(draft.changed);
+  return {
+    neu: draft.isNew,
+    geaendert: draft.changed,
+    verwerfen: (ausloeser = 'knopf') => draft.discard(ausloeser === 'esc' ? 'esc' : 'button'),
+    tasten: draft.onKeyDown,
+  };
 }
 
 /** „… löschen“ in der Speicherleiste (#1210): Gefahr-Knopf mit Rückfrage am festen Platz links. */
@@ -152,9 +162,11 @@ export function Speicherleiste({
   nurLesen,
   anker,
 }: SpeicherleisteProps) {
-  const k = leistenknoepfe({ neu: ent.neu, geaendert: ent.geaendert, sendet, ungueltig, speicherbar }, gegenstand);
-  // Beschriftung ohne „Speichere …“: Während des Sendens zeigt der Knopf „läuft“ mit diesem Text darüber.
-  const ruhig = leistenknoepfe({ neu: ent.neu, geaendert: ent.geaendert, ungueltig, speicherbar }, gegenstand);
+  const k = saveBarState(
+    { isNew: ent.neu, changed: ent.geaendert, busy: sendet, invalid: ungueltig, savable: speicherbar },
+    texte(),
+    gegenstand,
+  );
   return (
     <div className={`speicherleiste ${s.leiste}`} data-anker={anker}>
       {loeschen && (
@@ -176,20 +188,20 @@ export function Speicherleiste({
           {weitere}
           <Knopf
             className={s.verwerfen}
-            gesperrt={!k.verwerfen.aktiv}
-            title={k.verwerfen.aktiv ? k.verwerfen.titel : undefined}
+            gesperrt={!k.discard.active}
+            title={k.discard.active ? k.discard.hint : undefined}
             onClick={() => void ent.verwerfen()}>
-            {k.verwerfen.text}
+            {k.discard.label}
           </Knopf>
           <Knopf
             art="haupt"
             type={speichern ? 'button' : 'submit'}
             form={speichern ? undefined : formular}
-            gesperrt={!k.haupt.aktiv && !sendet}
+            gesperrt={!k.main.active && !sendet}
             laeuft={sendet}
-            laeuftText={k.haupt.text}
+            laeuftText={k.main.busyLabel}
             onClick={speichern}>
-            {haupttext ?? ruhig.haupt.text}
+            {haupttext ?? k.main.label}
           </Knopf>
         </div>
       )}
