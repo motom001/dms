@@ -9,7 +9,7 @@
  */
 import { PaketlaeuferPakete } from './verwaltung-pakete';
 import type { Grenzen } from './prozess';
-import { type LaeuferOptionen, STANDARD_GRENZEN, NACHLAUF_MS, abbruch, log, PRUEF_MS } from './verwaltung-hilfen';
+import { type LaeuferOptionen, STANDARD_GRENZEN, NACHLAUF_MS, log, PRUEF_MS } from './verwaltung-hilfen';
 import { t } from '../sprache/sprache';
 import { hatSchnittstelle, hatNetz } from '../../../shared/src/pakete';
 import { PRUEF_AKTION } from '../../../shared/src/paketreiter';
@@ -103,17 +103,7 @@ export class Paketlaeufer extends PaketlaeuferPakete implements PaketLaeufer {
     this.uhr = null;
     if (this.nachlaufUhr) clearInterval(this.nachlaufUhr);
     this.nachlaufUhr = null;
-    const k = this.kind;
-    this.kind = null;
-    this.bereit = false;
-    this.beendeAufrufe(abbruch(t('meldungen.verwaltung.der-paket-laeufer-wurde'), true));
-    if (k && k.exitCode === null) {
-      k.kill();
-      await new Promise((ok) => {
-        k.once('exit', ok);
-        setTimeout(ok, 2000);
-      });
-    }
+    this.beendeKind(t('meldungen.verwaltung.der-paket-laeufer-wurde'));
   }
 
   /* ---------- PaketLaeufer (für die Paketverwaltung) ---------- */
