@@ -39,7 +39,8 @@ g.document ??= {
 g.React = React;
 
 const WEB = new URL('../../web/src/', import.meta.url).href;
-const { Umschalter, zielDerTaste } = await import(WEB + 'bausteine/index.ts');
+const { Umschalter } = await import(WEB + 'bausteine/index.ts');
+const { tabForKey } = await import('@basis-app/ui');
 const nichts = () => {};
 const WAHLEN = [
   { wert: 'fragen', text: 'Fragen' },
@@ -88,14 +89,14 @@ describe('Baustein Umschalter (#1002)', () => {
   });
 
   it('Pfeiltasten wählen die nächste bzw. vorige Wahl (am Ende wieder vorn), Pos1 und Ende die erste und letzte', () => {
-    assert.equal(zielDerTaste('ArrowRight', 0, 2), 1);
-    assert.equal(zielDerTaste('ArrowDown', 1, 2), 0);
-    assert.equal(zielDerTaste('ArrowLeft', 0, 3), 2);
-    assert.equal(zielDerTaste('ArrowUp', 2, 3), 1);
-    assert.equal(zielDerTaste('Home', 2, 3), 0);
-    assert.equal(zielDerTaste('End', 0, 3), 2);
-    assert.equal(zielDerTaste('Enter', 0, 2), -1);
-    assert.equal(zielDerTaste('a', 0, 2), -1);
-    assert.equal(zielDerTaste('ArrowRight', 0, 0), -1);
+    assert.equal(tabForKey('ArrowRight', 0, 2), 1);
+    assert.equal(tabForKey('ArrowDown', 1, 2), 0);
+    assert.equal(tabForKey('ArrowLeft', 0, 3), 2);
+    assert.equal(tabForKey('ArrowUp', 2, 3), 1);
+    assert.equal(tabForKey('Home', 2, 3), 0);
+    assert.equal(tabForKey('End', 0, 3), 2);
+    assert.equal(tabForKey('Enter', 0, 2), -1);
+    assert.equal(tabForKey('a', 0, 2), -1);
+    assert.equal(tabForKey('ArrowRight', 0, 0), -1);
   });
 });

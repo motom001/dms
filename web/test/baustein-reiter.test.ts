@@ -51,23 +51,29 @@ describe('Baustein Reiter (#1210)', () => {
     const html = renderToStaticMarkup(
       h(Reiter, { id: 'm', wert: 'dokumente', setze: nichts, wahlen: WAHLEN, beschriftung: 'Register der Mappe' }),
     );
-    assert.match(html, /^<div role="tablist" aria-label="Register der Mappe" class="reihe">/);
+    assert.match(html, /^<div role="tablist" aria-label="Register der Mappe" class="ba-tabrow">/);
     const tabs = [...html.matchAll(/<button([^>]*)>/g)].map((m) => m[1]);
     assert.equal(tabs.length, 2);
     assert.match(
       tabs[0],
       new RegExp(`id="${reiterId('m', 'felder')}"[^>]*role="tab" aria-selected="false" aria-controls="${flaecheId('m')}" tabindex="-1"`),
     );
-    assert.match(tabs[1], /aria-selected="true"[^>]*tabindex="0" data-anker="mappe.register:dokumente" class="reiter an"/);
-    assert.match(html, /<span class="fehler" title="2 Fehler"><span aria-hidden="true">2<\/span><span class="sr">2 Fehler<\/span><\/span>/);
-    assert.match(html, /<span class="anzahl">3<\/span>/);
+    assert.match(
+      tabs[1],
+      /^ data-anker="mappe.register:dokumente"[^>]*aria-selected="true"[^>]*tabindex="0" class="ba-tabrow__tab ba-tabrow__tab--open"/,
+    );
+    assert.match(
+      html,
+      /<span class="ba-tabrow__errors" title="2 Fehler"><span aria-hidden="true">2<\/span><span class="ba-sr">2 Fehler<\/span><\/span>/,
+    );
+    assert.match(html, /<span class="ba-tabrow__count">3<\/span>/);
   });
 
   it('Fläche: tabpanel, benannt nach dem aktiven Reiter (ohne eigenes tabindex)', () => {
     const html = renderToStaticMarkup(h(ReiterFlaeche, { id: 'm', wert: 'felder' }, 'Inhalt'));
     assert.equal(
       html,
-      `<div role="tabpanel" id="${flaecheId('m')}" aria-labelledby="${reiterId('m', 'felder')}" class="flaeche">Inhalt</div>`,
+      `<div role="tabpanel" id="${flaecheId('m')}" aria-labelledby="${reiterId('m', 'felder')}" class="ba-tabrow-panel">Inhalt</div>`,
     );
   });
 });

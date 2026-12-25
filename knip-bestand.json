@@ -1924,8 +1924,7 @@
       "SPRUNGLEISTE_AB",
       "flaecheId",
       "istKnopfErgebnis",
-      "sperreAus",
-      "zielDerTaste"
+      "sperreAus"
     ],
     "types": [
       "BereicheOptionen",

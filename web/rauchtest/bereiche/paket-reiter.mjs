@@ -266,7 +266,7 @@ rauchtest(
     const register = (await s.getByRole('tablist', { name: 'Paket', exact: true }).getByRole('tab').allInnerTexts()).map((x) => x.trim());
     assert.deepEqual(register, ['Übersicht', 'Einstellungen', 'Ausprobieren', 'Was mitkommt', 'Verlauf', 'Fassungen']);
     // „Paket verwalten“ steht zuletzt und sagt neben dem Knopf, was Anhalten bewirkt.
-    const karten = await s.locator('#paket-flaeche h2').allInnerTexts();
+    const karten = await s.getByRole('tabpanel', { name: 'Übersicht' }).locator('h2').allInnerTexts();
     assert.equal(karten[0], 'Angaben');
     assert.equal(karten.at(-1), 'Paket verwalten');
     const anhalten = s.getByRole('listitem').filter({ has: s.getByRole('button', { name: 'Anhalten' }) });
@@ -277,7 +277,7 @@ rauchtest(
     await s.reload();
     await s.getByRole('region', { name: 'Was mitkommt' }).waitFor();
     await s.getByRole('tab', { name: 'Fassungen' }).click();
-    await s.locator('#paket-flaeche').getByRole('heading', { name: 'Fassungen' }).waitFor();
+    await s.getByRole('tabpanel', { name: 'Fassungen' }).getByRole('heading', { name: 'Fassungen' }).waitFor();
   },
 );
 
@@ -286,7 +286,7 @@ rauchtest('Paketseite: Verlauf mit Auslastung, Ampel und „Nur Fehler zeigen“
   await zumPaket(s);
   // Übersicht: nur eine Zeile zum Läufer, mit Link in den Verlauf.
   await s.getByText('1 Fehler in 7 Tagen').waitFor();
-  await s.locator('#paket-flaeche').getByRole('link', { name: 'Verlauf', exact: true }).click();
+  await s.getByRole('tabpanel', { name: 'Übersicht' }).getByRole('link', { name: 'Verlauf', exact: true }).click();
   await s.getByRole('tab', { name: 'Verlauf', selected: true }).waitFor();
   await s.getByText('stößt oft an seine Grenzen').waitFor();
   const liste = s.getByRole('list', { name: 'Verlauf' });

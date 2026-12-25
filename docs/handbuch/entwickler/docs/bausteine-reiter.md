@@ -67,6 +67,6 @@ Die Register der Mappe (`.registertab`) und der Texterkennung ziehen in #1211 bz
 
 ### Dateien und Tests { #dateien }
 
-- Baustein: `web/src/bausteine/reiter/Reiter.tsx`, Aussehen: `Reiter.module.css`
+- Baustein: `web/src/bausteine/reiter/Reiter.tsx`, Verhalten und Aussehen: `Tabs` und `TabPanel` aus `@basis-app/ui` (#2454)
 - Musterseite: `web/src/bausteine/reiter/muster.tsx`
 - Test: `web/test/baustein-reiter.test.ts`
