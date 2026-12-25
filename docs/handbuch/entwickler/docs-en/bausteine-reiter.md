@@ -67,6 +67,6 @@ The tabs of a folder (`.registertab`) and of text recognition move to this build
 
 ### Files and tests { #dateien }
 
-- Building block: `web/src/bausteine/reiter/Reiter.tsx`, look: `Reiter.module.css`
+- Building block: `web/src/bausteine/reiter/Reiter.tsx`, behaviour and look: `Tabs` and `TabPanel` from `@basis-app/ui` (#2454)
 - Pattern page: `web/src/bausteine/reiter/muster.tsx`
 - Test: `web/test/baustein-reiter.test.ts`

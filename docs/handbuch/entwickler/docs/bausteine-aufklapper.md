@@ -14,7 +14,7 @@
 | --- | --- |
 | **Maus** | Ein Klick auf Kopf oder Zeile klappt den Inhalt auf oder zu; beim Darüberfahren bekommt er eine zarte Fläche. |
 | **Tastatur** | Tab erreicht den Aufklapper, Enter oder Leertaste klappen. |
-| **Finger** | Der Aufklapper ist ein [Knopf](bausteine-knopf.md) (Sonderform) mit der Tippfläche eines Knopfs (44 px hoch). |
+| **Finger** | Die Tippfläche ist mindestens 44 px hoch, wie beim [Knopf](bausteine-knopf.md). |
 
 ## Was es bedeutet { #bedeutung }
 
@@ -37,7 +37,7 @@
 
 ## Barrierefreiheit { #barrierefreiheit }
 
-Der Aufklapper ist ein `<button>` (`Knopf art="eigen"`) mit `aria-expanded` und `aria-controls` auf die Id des Inhalts (`steuert`) – Screenreader sagen „reduziert“ bzw. „erweitert“. Der Pfeil ist nur Schmuck. Der Inhalt braucht die `id`, die in `steuert` steht.
+Der Aufklapper ist ein `<button>` mit `aria-expanded` und `aria-controls` auf die Id des Inhalts (`steuert`) – Screenreader sagen „reduziert“ bzw. „erweitert“. Der Pfeil ist nur Schmuck. Der Inhalt braucht die `id`, die in `steuert` steht.
 
 ## Code { #code }
 
@@ -65,6 +65,6 @@ import { Aufklapper } from '../bausteine';
 
 ### Dateien und Tests { #dateien }
 
-- Baustein: `web/src/bausteine/aufklapper/Aufklapper.tsx`, Aussehen: `Aufklapper.module.css`
+- Baustein: `web/src/bausteine/aufklapper/Aufklapper.tsx`, Verhalten und Aussehen: `Disclosure` aus `@basis-app/ui` (#2454)
 - Musterseite: `web/src/bausteine/aufklapper/muster.tsx`
 - Test: `web/test/baustein-etikett.test.ts` (mit dem Etikett)

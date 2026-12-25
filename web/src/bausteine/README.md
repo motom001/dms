@@ -43,8 +43,8 @@ Neuer Baustein: Ordner anlegen, in `index.ts` ausgeben, in `BAUSTEINE` in `muste
 | `Zahl` | Zahl hinter einem Eintrag der Navigation (#1287, Leitsatz 9), aus `@basis-app/ui` (`Count`): Arten menge (leise), wartet (fett, mit Text für Screenreader), warnung (gelb); die 0 steht immer da |
 | `Kachel`, `Kacheln` | Ein Weg mit einer Zahl (#1271, #1284): Startseite der Ablage und Übersicht der Werkbank gleich; leer grün nur mit `leerGut`; Raster, schmal als Zeilen |
 | `PaketChip` | Herkunft aus einem Paket (#1192): Symbol und Name, Tooltip mit Version, Link zur Paketseite; sieht aus wie ein Etikett; „Ablago“ für Mitgeliefertes |
-| `Aufklapper` | Kopf eines Abschnitts oder Zeile einer Liste zum Auf- und Zuklappen (#1270): Pfeil, `aria-expanded`, `aria-controls` |
-| `Reiter`, `ReiterFlaeche` | Register über einem Inhalt (#1210): ein aktives Aussehen, Tastatur und `aria` nach WAI-ARIA |
+| `Aufklapper` | Kopf eines Abschnitts oder Zeile einer Liste zum Auf- und Zuklappen (#1270), aus `@basis-app/ui` (`Disclosure`): Pfeil, `aria-expanded`, `aria-controls` |
+| `Reiter`, `ReiterFlaeche` | Register über einem Inhalt (#1210), aus `@basis-app/ui` (`Tabs`, `TabPanel`): ein aktives Aussehen, Tastatur und `aria` nach WAI-ARIA |
 | `Tabelle` | Zeilen mit Spalten, jede führt zu einer Seite (#1030): breit eine Tabelle, schmal eine Liste mit den ersten zwei Spalten; leer ein ruhiger Satz |
 | `ZeitraumEingabe`, `ProzentEingabe` | Eingaben mit Einheit (#1035): Zahl und Einheit („3 Monate“, Einzahl/Mehrzahl), Zahl mit „%“ – im Feldrahmen oder mit eigener Beschriftung |
 | `Suchfeld`, `ListenSuche`, `FilterHaken`, `PaketFilter`, `KeineTreffer`, `Fundstellen`, `useListenSuche`, `KopfSuche` | Suche (#978, #994, #1218): das Suchfeld aller Listen, das Muster „Liste in der Mitte: Suchfeld oben, Filter darunter“ mit Trefferzahl, Fundstellen und Paketfilter, und das Suchfeld der Kopfzeile mit „/“, Bereich als Chip und „Suchen in ▾“ |

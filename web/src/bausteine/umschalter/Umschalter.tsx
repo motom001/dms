@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { tabForKey } from '@basis-app/ui';
 import s from './Umschalter.module.css';
 
 /**
@@ -44,19 +45,6 @@ export interface UmschalterProps<T extends string> {
   gross?: boolean;
 }
 
-/**
- * Welche Wahl eine Taste wählt (Optionsfelder nach WAI-ARIA): rechts/runter die nächste, links/hoch die vorige – am Ende
- * wieder vorn –, Pos1 die erste, Ende die letzte; -1 für jede andere Taste.
- */
-export function zielDerTaste(taste: string, jetzt: number, anzahl: number): number {
-  if (anzahl < 1) return -1;
-  if (taste === 'ArrowRight' || taste === 'ArrowDown') return (jetzt + 1) % anzahl;
-  if (taste === 'ArrowLeft' || taste === 'ArrowUp') return (jetzt - 1 + anzahl) % anzahl;
-  if (taste === 'Home') return 0;
-  if (taste === 'End') return anzahl - 1;
-  return -1;
-}
-
 /** Segmentknopf: eine Reihe gleich breiter Wahlen, die gewählte gefüllt. */
 export function Umschalter<T extends string>({
   wert,
@@ -77,7 +65,8 @@ export function Umschalter<T extends string>({
   const taste = (e: KeyboardEvent<HTMLDivElement>) => {
     // Gesperrte Wahlen überspringen (#2385): nur unter den freien weitergehen.
     const frei = wahlen.flatMap((w, i) => (w.gesperrt && i !== jetzt ? [] : [i]));
-    const ziel = frei[zielDerTaste(e.key, frei.indexOf(jetzt), frei.length)] ?? -1;
+    // Optionsfelder nach WAI-ARIA: Pfeile wählen die nächste oder vorige, am Ende wieder vorn, Pos1 die erste, Ende die letzte.
+    const ziel = frei[tabForKey(e.key, frei.indexOf(jetzt), frei.length)] ?? -1;
     if (ziel < 0) return;
     e.preventDefault();
     setze(wahlen[ziel].wert);

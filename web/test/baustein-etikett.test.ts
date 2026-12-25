@@ -86,15 +86,15 @@ describe('Baustein Etikett (#1289)', () => {
 describe('Baustein Aufklapper (#1270)', () => {
   it('Kopf: Pfeil nach rechts, aria-expanded und aria-controls', () => {
     const html = zeichne(h(Aufklapper, { offen: false, umschalten: nichts, steuert: 'inhalt' }, 'Expertenmodus'));
-    assert.match(html, /^<button[^>]*class="eigen baustein kopf"/);
+    assert.match(html, /^<button[^>]*class="ba-disclosure kopf"/);
     assert.match(html, /aria-expanded="false"/);
     assert.match(html, /aria-controls="inhalt"/);
-    assert.match(html, /data-knopf="eigen"/);
+    assert.match(html, /data-aufklapper="kopf"/);
   });
 
   it('Zeile, aufgeklappt', () => {
     const html = zeichne(h(Aufklapper, { form: 'zeile', offen: true, umschalten: nichts }, 'Zeile'));
-    assert.match(html, /class="eigen baustein zeile"/);
+    assert.match(html, /class="ba-disclosure ba-disclosure--row"/);
     assert.match(html, /aria-expanded="true"/);
   });
 });

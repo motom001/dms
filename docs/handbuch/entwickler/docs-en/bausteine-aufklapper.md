@@ -14,7 +14,7 @@
 | --- | --- |
 | **Mouse** | A click on the heading or row expands or collapses the content; on hover it gets a light background. |
 | **Keyboard** | Tab reaches the expander, Enter or Space expand and collapse. |
-| **Touch** | The expander is a [button](bausteine-knopf.md) (special form) with the touch area of a button (44 px high). |
+| **Touch** | The touch area is at least 44 px high, as for a [button](bausteine-knopf.md). |
 
 ## What it means { #bedeutung }
 
@@ -37,7 +37,7 @@
 
 ## Accessibility { #barrierefreiheit }
 
-The expander is a `<button>` (`Knopf art="eigen"`) with `aria-expanded` and `aria-controls` pointing to the id of the content (`steuert`) – screen readers say “collapsed” or “expanded”. The arrow is decoration only. The content needs the `id` given in `steuert`.
+The expander is a `<button>` with `aria-expanded` and `aria-controls` pointing to the id of the content (`steuert`) – screen readers say “collapsed” or “expanded”. The arrow is decoration only. The content needs the `id` given in `steuert`.
 
 ## Code { #code }
 
@@ -65,6 +65,6 @@ import { Aufklapper } from '../bausteine';
 
 ### Files and tests { #dateien }
 
-- Component: `web/src/bausteine/aufklapper/Aufklapper.tsx`, look: `Aufklapper.module.css`
+- Component: `web/src/bausteine/aufklapper/Aufklapper.tsx`, behaviour and look: `Disclosure` from `@basis-app/ui` (#2454)
 - Pattern page: `web/src/bausteine/aufklapper/muster.tsx`
 - Test: `web/test/baustein-etikett.test.ts` (together with the tag)

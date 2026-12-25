@@ -77,7 +77,7 @@ export {
   type SuchfeldProps,
 } from './suche/Suche';
 export { KopfSuche, type KopfSucheBereich, type KopfSucheProps } from './suche/KopfSuche';
-export { Umschalter, zielDerTaste, type UmschalterProps, type UmschalterWahl } from './umschalter/Umschalter';
+export { Umschalter, type UmschalterProps, type UmschalterWahl } from './umschalter/Umschalter';
 export {
   Bereich,
   fehlerBereiche,

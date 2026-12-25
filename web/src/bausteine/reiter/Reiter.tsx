@@ -1,7 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { TabPanel, Tabs, tabId, tabPanelId } from '@basis-app/ui';
 import { t } from '../../sprache';
-import { zielDerTaste } from '../umschalter/Umschalter';
-import s from './Reiter.module.css';
 
 /**
  * Baustein Reiter (#1210): Register über einem Inhalt – genau ein Reiter ist aktiv, darunter steht sein Inhalt
@@ -15,9 +14,10 @@ import s from './Reiter.module.css';
  *
  * Abgrenzung: Der `Umschalter` ändert, *wie* etwas Gleiches arbeitet (z. B. „Liste · Monat · Jahr“); Reiter zeigen
  * verschiedene Inhalte.
+ *
+ * Kein eigener Code (#2454): Verhalten und Aussehen kommen aus `@basis-app/ui` (`Tabs`, `TabPanel`) mit Ablagos Texten; die
+ * Farben folgen Ablagos Tokens (stile/basis-app.css).
  */
-
-const klassen = (...k: Array<string | false | undefined | null>) => k.filter(Boolean).join(' ');
 
 export interface ReiterWahl<T extends string> {
   wert: T;
@@ -44,68 +44,27 @@ export interface ReiterProps<T extends string> {
 }
 
 /** `id` eines Reiters und der Fläche – für `ReiterFlaeche` und Sprünge. */
-export const reiterId = (id: string, wert: string) => `${id}-reiter-${wert}`;
-export const flaecheId = (id: string) => `${id}-flaeche`;
+export const reiterId = tabId;
+export const flaecheId = tabPanelId;
 
 export function Reiter<T extends string>({ id, wert, setze, wahlen, beschriftung, className, anker }: ReiterProps<T>) {
-  const knoepfe = useRef<Array<HTMLButtonElement | null>>([]);
-  const jetzt = Math.max(
-    0,
-    wahlen.findIndex((w) => w.wert === wert),
-  );
-
-  // Breiter als der Platz (Handy): den aktiven Reiter in der Reihe zeigen – nur waagerecht, die Seite bleibt stehen (#2390).
-  useEffect(() => {
-    const el = knoepfe.current[jetzt];
-    const reihe = el?.parentElement;
-    if (!el || !reihe || reihe.scrollWidth <= reihe.clientWidth) return;
-    const r = reihe.getBoundingClientRect();
-    const e = el.getBoundingClientRect();
-    if (e.left < r.left) reihe.scrollLeft -= r.left - e.left;
-    else if (e.right > r.right) reihe.scrollLeft += e.right - r.right;
-  }, [jetzt, wahlen.length]);
-
-  const taste = (e: KeyboardEvent<HTMLDivElement>) => {
-    const ziel = zielDerTaste(e.key, jetzt, wahlen.length);
-    if (ziel < 0) return;
-    e.preventDefault();
-    setze(wahlen[ziel].wert);
-    knoepfe.current[ziel]?.focus();
-  };
-
   return (
-    <div role="tablist" aria-label={beschriftung} className={klassen(s.reihe, className)} onKeyDown={taste} data-anker={anker}>
-      {wahlen.map((w, i) => {
-        const an = w.wert === wert;
-        return (
-          <button
-            key={w.wert}
-            ref={(el) => {
-              knoepfe.current[i] = el;
-            }}
-            id={reiterId(id, w.wert)}
-            type="button"
-            role="tab"
-            aria-selected={an}
-            aria-controls={flaecheId(id)}
-            tabIndex={an ? 0 : -1}
-            data-anker={w.anker}
-            className={klassen(s.reiter, an && s.an)}
-            onClick={() => {
-              if (!an) setze(w.wert);
-            }}>
-            <span className={s.text}>{w.text}</span>
-            {!!w.fehler && (
-              <span className={s.fehler} title={t('oberflaeche.reiter.fehler', { anzahl: w.fehler })}>
-                <span aria-hidden="true">{w.fehler}</span>
-                <span className={s.sr}>{t('oberflaeche.reiter.fehler', { anzahl: w.fehler })}</span>
-              </span>
-            )}
-            {w.anzahl !== undefined && <span className={s.anzahl}>{w.anzahl}</span>}
-          </button>
-        );
-      })}
-    </div>
+    <Tabs
+      id={id}
+      value={wert}
+      onChange={setze}
+      label={beschriftung}
+      className={className}
+      data-anker={anker}
+      choices={wahlen.map((w) => ({
+        value: w.wert,
+        label: w.text,
+        count: w.anzahl,
+        errors: w.fehler,
+        errorLabel: w.fehler ? t('oberflaeche.reiter.fehler', { anzahl: w.fehler }) : undefined,
+        data: { 'data-anker': w.anker },
+      }))}
+    />
   );
 }
 
@@ -115,8 +74,8 @@ export function Reiter<T extends string>({ id, wert, setze, wahlen, beschriftung
  */
 export function ReiterFlaeche({ id, wert, children, className }: { id: string; wert: string; children: ReactNode; className?: string }) {
   return (
-    <div role="tabpanel" id={flaecheId(id)} aria-labelledby={reiterId(id, wert)} className={klassen(s.flaeche, className)}>
+    <TabPanel id={id} value={wert} className={className}>
       {children}
-    </div>
+    </TabPanel>
   );
 }

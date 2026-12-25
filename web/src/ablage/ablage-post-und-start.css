@@ -137,7 +137,6 @@
 .schwarz-begriffe { display: flex; flex-wrap: wrap; gap: 6px; }
 .schwarz-begriffe [data-etikett] { white-space: normal; max-width: 100%; gap: 4px; }
 .schwarz-begriffe [data-etikett] > span { overflow-wrap: anywhere; min-width: 0; }
-.schwarz-begriffe :is([data-knopf="link"], [data-knopf="eigen"]) { padding: 0 2px; }
 .schwarz-vorschlaege summary { cursor: pointer; }
 .schwarz-art { border: 0; margin: 6px 0 0; padding: 0 0 0 4px; display: flex; flex-direction: column; gap: 2px; }
 .schwarz-art .haken { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
