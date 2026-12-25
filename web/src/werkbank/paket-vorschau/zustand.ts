@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { vorausgewaehlt } from '../../../../shared/src/pakete';
 import type { UmbauEntscheidungen } from '../../../../shared/src/umbau';
 import { hatGesamt } from '../../../../shared/src/verwaltungsrecht';
-import { betriebApi } from '../../api/betrieb';
+import { ApiFehler, stilleAnfrage } from '../../api/anfrage';
+import { betriebApi, type SicherungsLauf } from '../../api/betrieb';
 import type { PaketVorschau } from '../../api/pakete';
 import { useKonto } from '../../konto';
 import { t as tx, t } from '../../sprache';
+import { frischSichern, verwaltungBeginnen } from '../../verwaltungsmodus';
 import { umbauStart, type UmbauStand } from '../PaketUmbau';
 
 /**
@@ -34,17 +36,71 @@ export interface VorschauAntwort {
   archivNeu?: boolean;
 }
 
-/** „Vorher sichern“ (#702): eine Sicherung starten und abwarten. Liefert den Fehler oder null; scheitert sie, kein Umbau. */
-export async function sicherungVorher(): Promise<string | null> {
+/** Braucht dieses Update eine frische Anmeldung (Umbau #1041, Archivfassungen neu #1864)? */
+export const brauchtFrisch = (x: VorschauAntwort | null | undefined): boolean => !!x?.umbauBestaetigt || !!x?.archivNeu;
+
+/** Takt der Nachfrage nach dem Stand der Sicherung, und wie oft sie hintereinander ausfallen darf (etwa eine Minute). */
+const TAKT_MS = 1500;
+const AUSFAELLE = 40;
+
+interface SicherungVorherOptionen {
+  /** Stand bei jeder Nachfrage, für den Fortschritt. */
+  melde?(lauf: SicherungsLauf): void;
+  /** Nicht länger warten (die Sicherung selbst läuft auf dem Server zu Ende). */
+  abgebrochen?(): boolean;
+  /** Der Verwaltungsmodus ist während der Sicherung abgelaufen: wieder aufnehmen. `false` = aufgeben. */
+  modus?(): Promise<boolean>;
+  takt?: number;
+}
+
+/** Stand der Sicherung: still, damit eine abgelaufene Anmeldung das Warten nicht mit einem Dialog unterbricht. */
+async function standDerSicherung(modus: () => Promise<boolean>): Promise<SicherungsLauf | null> {
   try {
-    let lauf: Awaited<ReturnType<typeof betriebApi.sicherungLauf>> = await betriebApi.sicherungJetzt();
-    while (lauf?.status === 'laeuft') {
-      await new Promise((r) => setTimeout(r, 1500));
-      lauf = await betriebApi.sicherungLauf();
-    }
-    return lauf?.status === 'fehler' ? t('pakete.umbau.vorschau.sicherung-fehler', { fehler: lauf.fehler ?? '' }) : null;
+    return await stilleAnfrage<SicherungsLauf | null>('/api/werkbank/sicherung/lauf');
   } catch (e) {
-    return t('pakete.umbau.vorschau.sicherung-fehler', { fehler: (e as Error).message });
+    const abgelaufen = e instanceof ApiFehler && !!(e.details as { verwaltungsmodus?: boolean } | undefined)?.verwaltungsmodus;
+    if (!abgelaufen || !(await modus())) throw e;
+    return stilleAnfrage<SicherungsLauf | null>('/api/werkbank/sicherung/lauf');
+  }
+}
+
+/** Kurz nicht erreichbar: weiter warten. Alles andere (kein Recht, abgemeldet) oder zu viele Ausfälle beenden das Warten. */
+function zaehleAusfall(e: unknown, bisher: number): number {
+  const kurz = e instanceof ApiFehler && (e.status === 0 || e.status >= 500);
+  if (!kurz || bisher >= AUSFAELLE) throw e;
+  return bisher + 1;
+}
+
+/** Wartet, bis diese Sicherung zu Ende ist. `null` = nicht mehr zu sehen (Neustart, ein anderer Lauf) oder abgebrochen. */
+async function warteAufSicherung(erster: SicherungsLauf, o: SicherungVorherOptionen): Promise<SicherungsLauf | null> {
+  const stand = { lauf: erster, ausfaelle: 0 };
+  while (stand.lauf.status === 'laeuft') {
+    o.melde?.(stand.lauf);
+    await new Promise((r) => setTimeout(r, o.takt ?? TAKT_MS));
+    if (o.abgebrochen?.()) return null;
+    try {
+      const neu = await standDerSicherung(o.modus ?? verwaltungBeginnen);
+      if (neu?.gestartet !== erster.gestartet) return null;
+      Object.assign(stand, { lauf: neu, ausfaelle: 0 });
+    } catch (e) {
+      stand.ausfaelle = zaehleAusfall(e, stand.ausfaelle);
+    }
+  }
+  return stand.lauf;
+}
+
+/**
+ * „Vorher sichern“ (#702): eine Sicherung starten und abwarten. Liefert den Fehler oder null. Weiter geht es nur mit einer
+ * fertigen Sicherung (#2501) – ist ihr Stand nach einem Neustart weg, gilt sie als gescheitert.
+ */
+export async function sicherungVorher(o: SicherungVorherOptionen = {}): Promise<string | null> {
+  const fehler = (text: string) => t('pakete.umbau.vorschau.sicherung-fehler', { fehler: text });
+  try {
+    const lauf = await warteAufSicherung(await betriebApi.sicherungJetzt(), o);
+    if (lauf?.status === 'fertig' || o.abgebrochen?.()) return null;
+    return fehler(lauf ? (lauf.fehler ?? '') : t('pakete.umbau.vorschau.sicherung-weg'));
+  } catch (e) {
+    return fehler((e as Error).message);
   }
 }
 
@@ -164,9 +220,10 @@ export function useVorschau({
   const [umbauStand, setUmbauStand] = useState<UmbauStand>(() => umbauStart(umbau));
   const [sicherungFehler, setSicherungFehler] = useState<string | null>(null);
   const umbauFehlt = umbau.length > 0 && (!umbauStand.bestaetigt || !hatGesamt(ich));
-  /** „Vorher sichern“ (#702): eine Sicherung starten und abwarten; scheitert sie, kein Umbau. */
+  /** „Vorher sichern“ (#702): eine Sicherung starten und abwarten; scheitert sie, kein Umbau. Die frische Anmeldung kommt davor (#2501). */
   const sichereVorher = async (): Promise<boolean> => {
     setSicherungFehler(null);
+    if (!(await frischSichern())) return false;
     const f = await sicherungVorher();
     setSicherungFehler(f);
     return !f;

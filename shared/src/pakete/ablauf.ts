@@ -49,6 +49,8 @@ export interface RundenVorschau {
   paket: { id: string; version: string; abhaengigkeiten: Record<string, string> };
   abhaengigkeiten: Array<{ id: string; bereich: string; problem?: string }>;
   probleme: string[];
+  /** Feste Kennungen zu `probleme`, z. B. „umbau-ziel“. */
+  fehlercodes?: string[];
   namenskonflikte?: string[];
   laeufer?: { bestaetigen: boolean } | null;
   umbau?: unknown[];
@@ -67,6 +69,11 @@ export interface RundenEintrag<V extends RundenVorschau> {
   geloest: string[];
   /** Was das Update auch nach der Runde verhindert (Namenskonflikte zählen nicht – die löst das Umbenennen). */
   probleme: string[];
+  /**
+   * Kommt nach der Runde (#2501): Sein Umbau braucht Felder, die erst die neue Version dieses Pakets (Id) aus derselben
+   * Runde mitbringt. Die Vorschau davor meldet das als Problem; danach geht das Update, mit eigener Vorschau.
+   */
+  danach: string | null;
   /** Aus einem Katalog außer dem offiziellen: Herkunft bestätigen wie beim einzelnen Update. */
   fremd: boolean;
   /** Muss aufgeklappt und bestätigt werden: neue Rechte, Umbau, Herausgeber neu, Herkunft, Namenskonflikt. */
@@ -85,11 +92,14 @@ export function aktualisierungsRunde<V extends RundenVorschau>(
 ): RundenEintrag<V>[] {
   const runde = liste.flatMap((x) => (x.v ? [{ id: x.v.paket.id, version: x.v.paket.version }] : []));
   const eintraege = liste.map(({ u, v, fehler }): RundenEintrag<V> => {
-    if (!v) return { u, v, fehler, id: u.id, abhaengigkeiten: {}, geloest: [], probleme: [], fremd: false, entscheiden: false };
-    const geloest = v.abhaengigkeiten
-      .filter((a) => a.problem && runde.some((r) => r.id === a.id && passt(r.version, a.bereich)))
-      .map((a) => a.problem!);
+    if (!v)
+      return { u, v, fehler, id: u.id, abhaengigkeiten: {}, geloest: [], probleme: [], danach: null, fremd: false, entscheiden: false };
+    const kommtVorher = v.abhaengigkeiten.filter((a) => a.problem && runde.some((r) => r.id === a.id && passt(r.version, a.bereich)));
+    const geloest = kommtVorher.map((a) => a.problem!);
     const probleme = v.probleme.filter((p) => !geloest.includes(p) && !v.namenskonflikte?.includes(p));
+    // Nur wenn allein die fehlenden Felder im Weg stehen; jeder andere Grund bliebe auch danach.
+    const wegenZiel = v.fehlercodes?.filter((c) => c === 'umbau-ziel').length ?? 0;
+    const danach = probleme.length > 0 && wegenZiel === probleme.length ? (kommtVorher[0]?.id ?? null) : null;
     const fremd = !offiziell(u.quelle) && v.pruefung?.bestaetigen !== false;
     const entscheiden =
       !!v.laeufer?.bestaetigen ||
@@ -98,7 +108,7 @@ export function aktualisierungsRunde<V extends RundenVorschau>(
       !!v.pruefung?.bestaetigen ||
       fremd ||
       !!v.namenskonflikte?.length;
-    return { u, v, fehler, id: v.paket.id, abhaengigkeiten: v.paket.abhaengigkeiten, geloest, probleme, fremd, entscheiden };
+    return { u, v, fehler, id: v.paket.id, abhaengigkeiten: v.paket.abhaengigkeiten, geloest, probleme, danach, fremd, entscheiden };
   });
   // Ein Kreis darf es nicht geben – dann bleibt die Reihenfolge, wie sie kam.
   return nachAbhaengigkeiten(eintraege) ?? eintraege;

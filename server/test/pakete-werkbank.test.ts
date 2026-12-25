@@ -210,6 +210,28 @@ describe('Alle aktualisieren: Reihenfolge und Entscheidungen (#1168)', () => {
     assert.equal(allein.probleme.length, 2);
   });
 
+  it('ein Umbau, der erst Felder aus der Runde braucht, kommt danach – jeder andere Grund bleibt ein Grund (#2501)', () => {
+    const fehlt = 'haus ist in Version 1.11.2 installiert, gebraucht wird >=1.12.0.';
+    const feld = 'Mietobjekt: Das Feld „besitz“ gibt es in Immobilie nicht.';
+    const pruefe = (probleme: string[], fehlercodes: string[], haus = '1.12.0') => {
+      const x = v('vermietung', '3.0.0', { haus: '>=1.12.0' }, { probleme, fehlercodes });
+      x.abhaengigkeiten[0].problem = fehlt;
+      const r = aktualisierungsRunde(
+        [
+          { u: u('vermietung', '3.0.0'), v: x, fehler: null },
+          { u: u('haus', haus), v: v('haus', haus), fehler: null },
+        ],
+        offiziell,
+      );
+      return r.find((e) => e.id === 'vermietung')!.danach;
+    };
+    assert.equal(pruefe([fehlt, feld, feld], ['umbau-ziel', 'umbau-ziel']), 'haus');
+    assert.equal(pruefe([fehlt], []), null);
+    assert.equal(pruefe([fehlt, feld, 'Das Paket braucht Ablago >=9.0.0.'], ['umbau-ziel']), null);
+    // Bringt die Runde das Paket nicht in der passenden Version mit, ist es kein „danach“.
+    assert.equal(pruefe([fehlt, feld], ['umbau-ziel'], '1.11.3'), null);
+  });
+
   it('aufgeklappt wird nur, was eine Entscheidung braucht', () => {
     const r = aktualisierungsRunde(
       [
