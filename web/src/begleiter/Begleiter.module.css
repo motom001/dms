@@ -89,7 +89,9 @@
   .kopf .zu { min-width: 44px; min-height: 44px; }
   /* Drei Wahlen nebeneinander passen auch auf 360 px, ohne „Handbu…“. */
   .kopf [role="radio"] { padding-inline: 10px; }
-  .kopf [role="radiogroup"]:has(> :nth-child(4)) > [role="radio"] { padding-inline: 5px; }
+  /* Vier schmale Wahlen: flachere Ecken, sonst nähme die Rundung „Tipps“ einen Teil der 44 × 44 px (#2507). */
+  .kopf [role="radiogroup"]:has(> :nth-child(4)) { border-radius: 8px; }
+  .kopf [role="radiogroup"]:has(> :nth-child(4)) > [role="radio"] { padding-inline: 5px; border-radius: 6px; }
   .auftragtitel { min-height: 44px; }
   .treffertitel, .ganz { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; min-width: 44px; }
 }

@@ -265,6 +265,7 @@ rauchtest('Handy: Assistent → Aufträge mit 44-px-Tippflächen (#2507)', { als
     .getByRole('radio')
     .evaluateAll((alle) => alle.filter((el) => [el, ...el.querySelectorAll('*')].some((x) => x.scrollWidth > x.clientWidth + 1)).length);
   assert.equal(gekuerzt, 0);
+  assert.deepEqual(await tippflaechenPruefen(s, ['[data-begleiter]']), []);
   await keineWaagerechteRolle(s);
   // BILD vier-reiter
 });
