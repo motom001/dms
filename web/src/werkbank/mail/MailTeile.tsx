@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ErgebnisBlock, Feld, HakenFeld, Knopf, Schalter } from '../../bausteine';
+import { ErgebnisBlock, Feld, HakenFeld, Knopf, Schalter, Umschalter } from '../../bausteine';
 import type { MailAnbieter } from '../../../../shared/src/mailanbieter';
 import type { BetriebAnsicht } from '../../api/betrieb';
 import type { Verbindung } from '../../api/einrichtung';
@@ -20,12 +20,13 @@ export type MailKontext = MailZustand &
     oauthAnbieter: 'microsoft' | 'google' | undefined;
     oauth: boolean;
     domain: string | null | undefined;
+    darfNetz: boolean;
   };
 
-/** Ein/aus, Adresse, Passwort, Anmeldung und „Verbindung prüfen“ mit Ergebnis. */
+/** Ein/aus, der Weg (selbst eintragen oder Hilfe, #2500), Adresse, Passwort, Anmeldung und „Verbindung prüfen“ mit Ergebnis. */
 export function zugang(k: MailKontext) {
   const { assistent, m, setze, vor, adresse, setAdresse, s, loeschen, setLoeschen, oauth, oauthAnbieter } = k;
-  const { finden, anmeldungWaehlen } = k.a;
+  const { adresseFertig, wegWaehlen, anmeldungWaehlen } = k.a;
   return (
     <>
       {!assistent && (
@@ -36,6 +37,17 @@ export function zugang(k: MailKontext) {
           hinweis={vor('aktiv') || undefined}
         />
       )}
+      <p className="mail-weg-frage">{t('werkbank.mail.weg')}</p>
+      <Umschalter
+        wert={k.weg}
+        setze={wegWaehlen}
+        beschriftung={t('werkbank.mail.weg')}
+        schmalUntereinander
+        wahlen={[
+          { wert: 'selbst', text: t('werkbank.mail.weg.selbst') },
+          { wert: 'hilfe', text: t('werkbank.mail.weg.hilfe') },
+        ]}
+      />
       <div className="raster">
         <Feld beschriftung={t('werkbank.mail.adresse')} hinweis={t('werkbank.mail.adresse.hilfe')}>
           <input
@@ -45,10 +57,11 @@ export function zugang(k: MailKontext) {
             autoComplete="off"
             spellCheck={false}
             onChange={(e) => setAdresse(e.target.value)}
-            onBlur={() => void finden()}
+            onBlur={() => adresseFertig()}
           />
         </Feld>
-        {!oauth && (
+        {/* Mit Hilfe erst nach dem Server: Das Passwort soll wissen, wohin es geht (#2500). */}
+        {!oauth && (k.weg === 'selbst' || m.host) && (
           <Feld
             beschriftung={t('werkbank.mail.passwort')}
             hinweis={s.mail.passwortGesetzt && !loeschen ? t('werkbank.mail.passwort.gesetzt') : t('werkbank.mail.passwort.app')}>
@@ -118,6 +131,71 @@ function pruefen(k: MailKontext) {
   );
 }
 
+/** Nicht in der eingebauten Liste: fragen, ob Ablago nachsehen darf (#2500). */
+export function nachfragen(k: MailKontext) {
+  const { suche, sucht, darfNetz } = k;
+  const { finden, wegWaehlen } = k.a;
+  return (
+    <div className="hinweis info mail-vorschlag" role="status">
+      <p>
+        <strong>{t(darfNetz ? 'werkbank.mail.frage.erlaubt' : 'werkbank.mail.frage')}</strong>
+      </p>
+      <p>{t('werkbank.mail.frage.text', { domain: suche!.domain })}</p>
+      <div className="knoepfe">
+        <Knopf groesse="klein" laeuft={sucht} laeuftText={t('werkbank.mail.sucht')} onClick={() => finden()}>
+          {t(darfNetz ? 'werkbank.mail.frage.suchen' : 'werkbank.mail.frage.ja')}
+        </Knopf>
+        <Knopf groesse="klein" onClick={() => wegWaehlen('selbst')}>
+          {t('werkbank.mail.frage.nein')}
+        </Knopf>
+      </div>
+    </div>
+  );
+}
+
+/** Wen Ablago gefragt hat – oder dass es niemanden gefragt hat. */
+const gefragtZeile = (suche: MailKontext['suche']) =>
+  suche && (
+    <p className="leise klein">
+      {suche.gefragt.length ? t('werkbank.mail.gefragt', { wen: suche.gefragt.join(', ') }) : t('werkbank.mail.ohne-netz')}
+    </p>
+  );
+
+/** Gefunden, aber noch nicht im Formular: Die Person bestätigt den Server, bevor sie ihr Passwort einträgt (#2500). */
+export function bestaetigen(k: MailKontext) {
+  const fund = k.suche!.fund!;
+  const { uebernehmen, wegWaehlen } = k.a;
+  return (
+    <div className="hinweis info mail-vorschlag" role="status">
+      <p>
+        <strong>
+          {fund.bei
+            ? t('werkbank.mail.stimmt.bei', { betreiber: fund.bei })
+            : k.anbieter
+              ? t('werkbank.mail.stimmt.bei', { betreiber: k.anbieter.name })
+              : t('werkbank.mail.stimmt')}
+        </strong>
+      </p>
+      <p>
+        {t('werkbank.mail.server')}:{' '}
+        <span className="mono">
+          {fund.host}:{fund.port}
+        </span>{' '}
+        ({k.s.verbindungen[fund.verbindung]}) <span className="leise klein">– {t.frei(QUELLE[fund.quelle])}</span>
+      </p>
+      {gefragtZeile(k.suche)}
+      <div className="knoepfe">
+        <Knopf groesse="klein" onClick={uebernehmen}>
+          {t('werkbank.mail.stimmt.ja')}
+        </Knopf>
+        <Knopf groesse="klein" onClick={() => wegWaehlen('selbst')}>
+          {t('werkbank.mail.frage.nein')}
+        </Knopf>
+      </div>
+    </div>
+  );
+}
+
 /** Was der Assistent vorschlägt – alles sichtbar, nichts Verstecktes. */
 export function vorschlag(k: MailKontext) {
   const { m, anbieter, s, vor, suche, vorgeschlagen, sucht, domain } = k;
@@ -143,11 +221,7 @@ export function vorschlag(k: MailKontext) {
           <strong>{t('werkbank.mail.nicht-gefunden', { domain: suche?.domain ?? '' })}</strong> {t('werkbank.mail.nicht-gefunden.text')}
         </p>
       )}
-      {suche && (
-        <p className="leise klein">
-          {suche.gefragt.length ? t('werkbank.mail.gefragt', { wen: suche.gefragt.join(', ') }) : t('werkbank.mail.ohne-netz')}
-        </p>
-      )}
+      {gefragtZeile(suche)}
       {suche && !suche.fund && !sucht && domain && (
         <p className="klein">
           <Knopf groesse="klein" onClick={() => finden(true)}>

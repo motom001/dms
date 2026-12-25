@@ -18,6 +18,7 @@ import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { ausAutoconfig, sucheMailserver, type SucheDeps } from '../src/mail/mailsuche';
+import { holeOeffentlich, nimmtAnmeldung } from '../src/mail/mailsuche-netz';
 import type { Abruf } from '../src/anmeldung/oidc';
 import { endpunkte, PostfachOAuth, VERSAND_OAUTH_ID } from '../src/post/postfach-oauth';
 import { speicherRepo } from '../src/repo/speicher';
@@ -33,6 +34,8 @@ function netz(
     srv?: Record<string, Array<{ name: string; port: number }>>;
     mx?: Record<string, string[]>;
     dateien?: Record<string, string>;
+    /** Server, die Anmeldungen annehmen: „host:port“. */
+    annahme?: string[];
     haengt?: boolean;
   } = {},
 ) {
@@ -57,8 +60,16 @@ function netz(
     abruf: async (url, init) => {
       gefragt.push(`https ${url} ${init.redirect}`);
       if (o.haengt) return new Promise((_, nein) => init.signal.addEventListener('abort', () => nein(new Error('abgebrochen'))));
-      const t = o.dateien?.[url];
+      const t = o.dateien?.[url.split('?')[0]];
       return { ok: t !== undefined, status: t !== undefined ? 200 : 404, text: async () => t ?? '' };
+    },
+    abrufHoster: async (url) => {
+      gefragt.push(`hoster ${url}`);
+      return o.haengt ? nie : (o.dateien?.[url.split('?')[0]] ?? null);
+    },
+    nimmtAnmeldung: async (host, port) => {
+      gefragt.push(`smtp ${host}:${port}`);
+      return o.haengt ? nie : !!o.annahme?.includes(`${host}:${port}`);
     },
   };
   return { d, gefragt };
@@ -74,6 +85,9 @@ const XML = (
   <outgoingServer type="smtp"><hostname>${host}</hostname><port>${port}</port><socketType>${art}</socketType><username>${user}</username><authentication>password-cleartext</authentication></outgoingServer>
 </emailProvider></clientConfig>`;
 
+/** Die Person hat zugestimmt (#2500). */
+const JA = { nachfragen: true };
+
 describe('Server aus der Adresse finden (#813)', () => {
   it('eingebaute Liste: GMX, WEB.DE, T-Online, Gmail, Outlook, iCloud, Posteo, mailbox.org – ohne jeden Netzaufruf', async () => {
     const { d, gefragt } = netz();
@@ -88,7 +102,7 @@ describe('Server aus der Adresse finden (#813)', () => {
       ['lena@mailbox.org', 'smtp.mailbox.org', 465, 'ssl'],
       ['Lena@GMX.NET', 'mail.gmx.net', 587, 'starttls'],
     ] as const) {
-      const r = await sucheMailserver(adresse, {}, d);
+      const r = await sucheMailserver(adresse, JA, d);
       assert.deepEqual([r.fund?.host, r.fund?.port, r.fund?.verbindung, r.fund?.quelle], [host, port, verbindung, 'liste'], adresse);
       assert.deepEqual(r.gefragt, []);
     }
@@ -126,7 +140,7 @@ describe('Server aus der Adresse finden (#813)', () => {
         '_submissions._tcp.example.org': [{ name: 'smtps.example.org.', port: 465 }],
       },
     });
-    const r = await sucheMailserver('lena.geheim@example.org', {}, d);
+    const r = await sucheMailserver('lena.geheim@example.org', JA, d);
     assert.deepEqual(r.fund, {
       host: 'smtps.example.org',
       port: 465,
@@ -134,6 +148,7 @@ describe('Server aus der Adresse finden (#813)', () => {
       quelle: 'dns',
       anbieter: null,
       benutzer: 'adresse',
+      bei: null,
     });
     assert.deepEqual(r.gefragt, ['DNS (example.org)']);
     assert.ok(
@@ -142,7 +157,7 @@ describe('Server aus der Adresse finden (#813)', () => {
     );
     // „.“ heißt laut RFC 6186: kein Dienst.
     const n2 = netz({ srv: { '_submission._tcp.example.org': [{ name: '.', port: 0 }] } });
-    assert.equal((await sucheMailserver('lena@example.org', {}, n2.d)).fund?.quelle ?? null, null);
+    assert.equal((await sucheMailserver('lena@example.org', JA, n2.d)).fund?.quelle ?? null, null);
   });
 
   it('eigene Domain bei IONOS, Strato, Microsoft 365: am MX-Eintrag erkannt', async () => {
@@ -153,16 +168,17 @@ describe('Server aus der Adresse finden (#813)', () => {
         'example.net': ['example-net.mail.protection.outlook.com'],
       },
     });
-    assert.deepEqual((await sucheMailserver('lena@example.org', {}, d)).fund, {
+    assert.deepEqual((await sucheMailserver('lena@example.org', JA, d)).fund, {
       host: 'smtp.ionos.de',
       port: 587,
       verbindung: 'starttls',
       quelle: 'mx',
       anbieter: 'ionos',
       benutzer: 'adresse',
+      bei: null,
     });
-    assert.equal((await sucheMailserver('lena@example.com', {}, d)).fund?.host, 'smtp.strato.de');
-    const m365 = (await sucheMailserver('brandt@example.net', {}, d)).fund!;
+    assert.equal((await sucheMailserver('lena@example.com', JA, d)).fund?.host, 'smtp.strato.de');
+    const m365 = (await sucheMailserver('brandt@example.net', JA, d)).fund!;
     assert.deepEqual([m365.host, m365.anbieter], ['smtp.office365.com', 'microsoft365']);
   });
 
@@ -172,7 +188,7 @@ describe('Server aus der Adresse finden (#813)', () => {
         'https://example.org/.well-known/autoconfig/mail/config-v1.1.xml': XML('smtp.example.org', 587, 'STARTTLS', '%EMAILLOCALPART%'),
       },
     });
-    const r = await sucheMailserver('lena@example.org', {}, d);
+    const r = await sucheMailserver('lena@example.org', JA, d);
     assert.deepEqual(r.fund, {
       host: 'smtp.example.org',
       port: 587,
@@ -180,12 +196,13 @@ describe('Server aus der Adresse finden (#813)', () => {
       quelle: 'autoconfig',
       anbieter: null,
       benutzer: 'lokalteil',
+      bei: null,
     });
     assert.deepEqual(r.gefragt, ['DNS (example.org)', 'autoconfig.example.org', 'example.org']);
     const https = gefragt.filter((g) => g.startsWith('https'));
     assert.deepEqual(https, [
-      'https https://autoconfig.example.org/mail/config-v1.1.xml error',
-      'https https://example.org/.well-known/autoconfig/mail/config-v1.1.xml error',
+      'https https://autoconfig.example.org/mail/config-v1.1.xml?emailaddress=mail%40example.org error',
+      'https https://example.org/.well-known/autoconfig/mail/config-v1.1.xml?emailaddress=mail%40example.org error',
     ]);
     assert.ok(!gefragt.some((g) => g.includes('thunderbird')));
   });
@@ -205,7 +222,7 @@ describe('Server aus der Adresse finden (#813)', () => {
     const { d, gefragt } = netz({
       dateien: { 'https://autoconfig.thunderbird.net/v1.1/example.org': XML('mail.example.org', 465, 'SSL') },
     });
-    const ohne = await sucheMailserver('lena@example.org', {}, d);
+    const ohne = await sucheMailserver('lena@example.org', JA, d);
     assert.equal(ohne.fund, null);
     assert.ok(!gefragt.some((g) => g.includes('thunderbird')));
     gefragt.length = 0;
@@ -218,13 +235,77 @@ describe('Server aus der Adresse finden (#813)', () => {
   it('Zeitlimit: hängt DNS oder Server, kommt die Antwort trotzdem', async () => {
     const { d } = netz({ haengt: true });
     const start = Date.now();
-    const r = await sucheMailserver('lena@example.org', {}, d);
+    const r = await sucheMailserver('lena@example.org', JA, d);
     assert.equal(r.fund, null);
     assert.ok(Date.now() - start < 2000, `${Date.now() - start} ms`);
   });
 
   it('ungültige Adresse: 422', async () => {
     await assert.rejects(sucheMailserver('keine-adresse', {}, netz().d), status(422));
+  });
+
+  it('ohne Ja: niemand wird gefragt, auch kein DNS (#2500)', async () => {
+    const { d, gefragt } = netz({ mx: { 'example.org': ['mx00.ionos.de'] } });
+    assert.deepEqual(await sucheMailserver('lena@example.org', {}, d), { fund: null, domain: 'example.org', gefragt: [], frage: true });
+    assert.deepEqual(gefragt, []);
+  });
+
+  it('kleiner Hoster: Autoconfig-Datei unter der Domain des MX, mit festem Namen statt der Adresse (#2500)', async () => {
+    const { d, gefragt } = netz({
+      mx: { 'example.org': ['mx2.hoster.example.net.', 'mx1.hoster.example.net'] },
+      dateien: { 'https://autoconfig.example.net/mail/config-v1.1.xml': XML('mail.example.net', 465, 'SSL', 'mail') },
+    });
+    const r = await sucheMailserver('lena.geheim@example.org', JA, d);
+    assert.deepEqual(r.fund, {
+      host: 'mail.example.net',
+      port: 465,
+      verbindung: 'ssl',
+      quelle: 'hoster',
+      anbieter: null,
+      benutzer: 'lokalteil',
+      bei: 'example.net',
+    });
+    assert.deepEqual(r.gefragt.slice(-2), ['autoconfig.hoster.example.net', 'autoconfig.example.net']);
+    assert.ok(gefragt.includes('hoster https://autoconfig.example.net/mail/config-v1.1.xml?emailaddress=mail%40example.org'));
+    assert.ok(!gefragt.some((g) => g.includes('lena')), gefragt.join());
+  });
+
+  it('kleiner Hoster ohne Datei: der MX-Server selbst, wenn er Anmeldungen annimmt; 465 vor 587 (#2500)', async () => {
+    const mx = { 'example.org': ['mx1.example.net'] };
+    const beide = await sucheMailserver('lena@example.org', JA, netz({ mx, annahme: ['mx1.example.net:465', 'mx1.example.net:587'] }).d);
+    assert.deepEqual(
+      [beide.fund?.host, beide.fund?.port, beide.fund?.verbindung, beide.fund?.quelle, beide.fund?.bei],
+      ['mx1.example.net', 465, 'ssl', 'mxserver', 'example.net'],
+    );
+    const nur587 = await sucheMailserver('lena@example.org', JA, netz({ mx, annahme: ['mx1.example.net:587'] }).d);
+    assert.deepEqual([nur587.fund?.port, nur587.fund?.verbindung], [587, 'starttls']);
+    // Nur Empfang: kein Vorschlag, aber Ablago sagt, wen es gefragt hat.
+    const keiner = await sucheMailserver('lena@example.org', JA, netz({ mx }).d);
+    assert.equal(keiner.fund, null);
+    assert.equal(keiner.gefragt.at(-1), 'mx1.example.net');
+  });
+
+  it('nie eine öffentliche Endung fragen: der MX liegt direkt unter co.uk (#2500)', async () => {
+    const { d, gefragt } = netz({ mx: { 'example.org': ['hoster.co.uk'] } });
+    await sucheMailserver('lena@example.org', JA, d);
+    assert.ok(gefragt.includes('hoster https://autoconfig.hoster.co.uk/mail/config-v1.1.xml?emailaddress=mail%40example.org'));
+    assert.ok(!gefragt.some((g) => g.includes('autoconfig.co.uk')), gefragt.join());
+  });
+
+  it('Thunderbird-Datenbank: sonst zur Domain des Hosters (#2500)', async () => {
+    const { d } = netz({
+      mx: { 'example.org': ['mx1.example.net'] },
+      dateien: { 'https://autoconfig.thunderbird.net/v1.1/example.net': XML('smtp.example.net', 465, 'SSL') },
+    });
+    const r = await sucheMailserver('lena@example.org', { thunderbird: true }, d);
+    assert.deepEqual([r.fund?.host, r.fund?.quelle, r.fund?.bei], ['smtp.example.net', 'thunderbird', 'example.net']);
+  });
+
+  it('fremde Server: Adressen im eigenen Netz sind gesperrt (#2500)', async () => {
+    const heim = (_h: string, cb: (e: Error | null, a: Array<{ address: string; family: number }>) => void) =>
+      cb(null, [{ address: '127.0.0.1', family: 4 }]);
+    assert.equal(await holeOeffentlich('https://autoconfig.example.net/', AbortSignal.timeout(500), heim), null);
+    assert.equal(await nimmtAnmeldung('mx1.example.net', 465, 'ssl', 500, heim), false);
   });
 });
 
@@ -550,7 +631,8 @@ describe('E-Mail-Versand im Einrichtungsassistenten (#813, #804)', () => {
     const route = tabelle.find((r) => r.methode === 'POST' && r.pfad === '/api/einrichtung/mail/finden')!;
     assert.equal(route.zugang, 'offen');
     assert.equal(route.lesend, true);
-    const rufe = (x: Partial<Anfrage>) => route.handler({ body: { email: 'lena@example.org' }, params: {}, query: {}, ip: '1', ...x });
+    const rufe = (x: Partial<Anfrage>) =>
+      route.handler({ body: { email: 'lena@example.org', nachfragen: true }, params: {}, query: {}, ip: '1', ...x });
     await assert.rejects(rufe({}), status(403));
     await assert.rejects(rufe({ einrichtungscode: 'AAAA-AAAA-AAAA' }), status(403));
     assert.deepEqual(gefragt, [], 'ohne Code fragt Ablago niemanden');

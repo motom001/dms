@@ -1,18 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type MutableRefObject } from 'react';
-import {
-  absenderVorschlag,
-  anbieterFuerAdresse,
-  domainVon,
-  OAUTH_VERSAND_SERVER,
-  type MailAnbieter,
-} from '../../../../shared/src/mailanbieter';
+import { absenderVorschlag, anbieterFuerAdresse, domainVon, OAUTH_VERSAND_SERVER } from '../../../../shared/src/mailanbieter';
 import { betriebApi, type BetriebAnsicht, type MailEingabe } from '../../api/betrieb';
 import { einrichtungApi, type MailSuche } from '../../api/einrichtung';
 import { useEntwurf } from '../../Speicherleiste';
 import { t } from '../../sprache';
 import { useRueckkehr, type Meldung } from '../Postfaecher';
 import type { BetriebZustand } from '../betriebZustand';
-import { adresseAus, type Feld, type MailGriff } from './hilfen';
+import { adresseAus, type Feld, type MailGriff, type Weg } from './hilfen';
 import type { Probe } from '../../api/betrieb';
 
 /** Zustand des Formulars: Eingaben, Vorschläge, Suche, Probe, Meldung, Entwurf für die Speicherleiste. */
@@ -47,6 +41,10 @@ export function useMailZustand(
   const rueckkehr = useRueckkehr(t('werkbank.mail.oauth.angemeldet'));
   const [meldung, setMeldung] = useState<Meldung | undefined>(rueckkehr);
   const [erweitert, setErweitert] = useState(!!s.mail.host && !assistent);
+  // Wer schon einen Server eingetragen hat, sieht seine Angaben; sonst hilft Ablago (#2500).
+  const [weg, setWeg] = useState<Weg>(s.mail.host ? 'selbst' : 'hilfe');
+  /** Ein Fund, den die Person noch nicht bestätigt hat: Er steht erst nach dem Ja im Formular. */
+  const [offen, setOffen] = useState(false);
   const gesucht = useRef('');
   const ent = useEntwurf(
     { ...start(), loeschen: false },
@@ -87,6 +85,10 @@ export function useMailZustand(
     setMeldung,
     erweitert,
     setErweitert,
+    weg,
+    setWeg,
+    offen,
+    setOffen,
     rueckkehr,
     gesucht,
     ent,
@@ -110,8 +112,8 @@ export function mailVorschlaege(x: MailZustand, s: BetriebAnsicht, email: string
     });
   };
 
-  /** Vorschläge aus Adresse und Fund – nur in leere oder selbst vorgeschlagene Felder. */
-  function schlageVor(adr: string, fund: MailSuche['fund'] | MailAnbieter | null, lokalteil = false) {
+  /** Vorschläge aus Adresse und Fund – nur in leere oder selbst vorgeschlagene Felder; ein bestätigter Server immer. */
+  function schlageVor(adr: string, fund: MailSuche['fund'], bestaetigt = false) {
     if (!domainVon(adr)) return;
     const n = { ...m };
     const neu = new Set(vorgeschlagen);
@@ -122,13 +124,13 @@ export function mailVorschlaege(x: MailZustand, s: BetriebAnsicht, email: string
       }
     };
     vor('benutzer', m.benutzer, () => {
-      n.benutzer = lokalteil ? adr.split('@')[0] : adr;
+      n.benutzer = fund?.benutzer === 'lokalteil' ? adr.split('@')[0] : adr;
     });
     vor('absender', m.absender, () => {
       n.absender = absenderVorschlag(adr, s.ablage);
     });
     if (fund) {
-      vor('host', m.host, () => {
+      vor('host', bestaetigt ? '' : m.host, () => {
         n.host = fund.host;
       });
       if (neu.has('host')) {
@@ -158,25 +160,26 @@ export function mailVorschlaege(x: MailZustand, s: BetriebAnsicht, email: string
   return { setze, schlageVor };
 }
 
+/** Was Ablago ohne Netzaufruf weiß: der Anbieter aus der eingebauten Liste, sonst die Frage, ob es nachsehen darf. */
+function ohneNetz(adresse: string): MailSuche | null {
+  const domain = domainVon(adresse);
+  if (!domain) return null;
+  const a = anbieterFuerAdresse(adresse);
+  if (!a) return { domain, gefragt: [], fund: null, frage: true };
+  const { host, port, verbindung, id } = a;
+  return { domain, gefragt: [], fund: { host, port, verbindung, quelle: 'liste', anbieter: id, benutzer: 'adresse', bei: null } };
+}
+
 /** Beim Öffnen: Vorschlag aus der eingebauten Liste – ohne Netzaufruf. */
-export function useStartVorschlag(
-  x: MailZustand,
-  s: BetriebAnsicht,
-  schlageVor: (adr: string, fund: MailSuche['fund'] | MailAnbieter | null, lokalteil?: boolean) => void,
-) {
-  const { adresse, setSuche } = x;
-  // Beim Öffnen: nur die eingebaute Liste – ohne Netzaufruf.
+export function useStartVorschlag(x: MailZustand, s: BetriebAnsicht, schlageVor: ReturnType<typeof mailVorschlaege>['schlageVor']) {
+  const { adresse, setSuche, gesucht } = x;
   useEffect(() => {
     if (s.mail.host) return;
-    const a = anbieterFuerAdresse(adresse);
-    if (a) {
-      setSuche({
-        domain: domainVon(adresse)!,
-        gefragt: [],
-        fund: { host: a.host, port: a.port, verbindung: a.verbindung, quelle: 'liste', anbieter: a.id, benutzer: 'adresse' },
-      });
-      schlageVor(adresse, a);
-    } else if (domainVon(adresse)) schlageVor(adresse, null);
+    const r = ohneNetz(adresse);
+    if (!r) return;
+    gesucht.current = adresse.trim();
+    setSuche(r);
+    schlageVor(adresse, r.fund);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Vorschlag nur beim ersten Anzeigen, spätere Eingaben nicht überschreiben
 }
 
@@ -188,28 +191,64 @@ export function mailAktionen(
     aktualisieren?: () => Promise<void>;
     oauthAnbieter: 'microsoft' | 'google' | undefined;
     setze: (p: Partial<MailZustand['m']>) => void;
-    schlageVor: (adr: string, fund: MailSuche['fund'] | MailAnbieter | null, lokalteil?: boolean) => void;
+    schlageVor: ReturnType<typeof mailVorschlaege>['schlageVor'];
+    /** „Was Ablago darf“ steht auf „Auch im Netz“: Ablago darf ohne Rückfrage nachsehen (#2500). */
+    darfNetz: boolean;
   },
 ) {
   const { adresse, gesucht, setSucht, assistent, setSuche, setErweitert, setMeldung, m, setM, setLaeuft, setLoeschen } = x;
-  const { setVorgeschlagen, eingabe, setProbe, an } = x;
-  const { b, aktualisieren, oauthAnbieter, setze, schlageVor } = o;
-  /** Server zur Adresse suchen (beim Verlassen des Felds); Thunderbird nur auf Knopfdruck. */
+  const { vorgeschlagen, setOffen, setVorgeschlagen, eingabe, setProbe, an } = x;
+  const { b, aktualisieren, oauthAnbieter, setze, schlageVor, darfNetz } = o;
+  /** Einen Fund zeigen. Aus dem Netz, oder wenn schon ein anderer Server dasteht, gilt er erst nach dem Ja (#2500). */
+  function zeige(adr: string, r: MailSuche) {
+    const anderer = !!m.host && !vorgeschlagen.has('host') && m.host.toLowerCase() !== r.fund?.host;
+    const fragen = !!r.fund && (r.fund.quelle !== 'liste' || anderer);
+    setSuche(r);
+    setOffen(fragen);
+    schlageVor(adr, fragen ? null : r.fund);
+  }
+  /** Im Netz suchen – nur nach einem Ja (Knopf) oder wenn „Was Ablago darf“ es erlaubt; Thunderbird nur auf Knopfdruck. */
   async function finden(thunderbird = false) {
     const adr = adresse.trim();
-    if (!domainVon(adr) || (!thunderbird && gesucht.current === adr)) return;
+    if (!domainVon(adr)) return;
     gesucht.current = adr;
     setSucht(true);
     try {
       // Vor der Einrichtung mit Einrichtungscode statt Anmeldung (#804).
       const r = await (assistent ? einrichtungApi.einrichtungMailFinden : betriebApi.mailFinden)(adr, thunderbird);
-      setSuche(r);
-      schlageVor(adr, r.fund, r.fund?.benutzer === 'lokalteil');
+      if (gesucht.current !== adr) return; // inzwischen eine andere Adresse oder selbst eingetragen
+      zeige(adr, r);
       if (!r.fund && !thunderbird) setErweitert(true);
     } catch (x) {
       setMeldung({ art: 'schlecht', text: (x as Error).message });
     } finally {
       setSucht(false);
+    }
+  }
+  /** Neue Adresse (beim Verlassen des Felds): eingebaute Liste, sonst fragen oder – wenn erlaubt – gleich suchen. */
+  function adresseFertig(vonHand = true) {
+    const adr = adresse.trim();
+    if (vonHand && gesucht.current === adr) return;
+    const r = ohneNetz(adr);
+    if (!r) return;
+    gesucht.current = adr;
+    if (x.weg === 'selbst' && vonHand) schlageVor(adr, r.fund);
+    else if (r.frage && darfNetz && vonHand) void finden();
+    else zeige(adr, r);
+  }
+  /** „Stimmt das?“ – Ja: Der gefundene Server kommt ins Formular. */
+  function uebernehmen() {
+    setOffen(false);
+    schlageVor(adresse.trim(), x.suche?.fund ?? null, true);
+  }
+  function wegWaehlen(weg: Weg) {
+    x.setWeg(weg);
+    setOffen(false);
+    setErweitert(weg === 'selbst');
+    if (weg === 'hilfe') adresseFertig(false);
+    else {
+      gesucht.current = '';
+      setSuche(null);
     }
   }
   function anmeldungWaehlen(art: 'passwort' | 'oauth') {
@@ -254,5 +293,5 @@ export function mailAktionen(
     }
   }
 
-  return { finden, anmeldungWaehlen, speichern, teste };
+  return { finden, adresseFertig, uebernehmen, wegWaehlen, anmeldungWaehlen, speichern, teste };
 }

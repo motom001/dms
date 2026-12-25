@@ -8,7 +8,7 @@ import { OAuthBereich } from '../Postfaecher';
 import type { BetriebZustand } from '../betriebZustand';
 import type { Feld, MailGriff } from './hilfen';
 import { mailAktionen, mailVorschlaege, useMailZustand, useStartVorschlag } from './mail-zustand';
-import { erweitertFelder, passwortHinweis, testen, vorschlag, zugang, type MailKontext } from './MailTeile';
+import { bestaetigen, erweitertFelder, nachfragen, passwortHinweis, testen, vorschlag, zugang, type MailKontext } from './MailTeile';
 
 export function MailFormular({
   s,
@@ -16,12 +16,15 @@ export function MailFormular({
   b,
   aktualisieren,
   sammeln,
+  darfNetz,
 }: {
   s: BetriebAnsicht;
   email: string;
   b?: BetriebZustand;
   aktualisieren?: () => Promise<void>;
   sammeln?: { griff: MutableRefObject<MailGriff | null>; passwort: string };
+  /** „Was Ablago darf“ steht auf „Auch im Netz“ (#2500). */
+  darfNetz: boolean;
 }) {
   const x = useMailZustand(s, email, sammeln);
   const { assistent, m, ent, vorgeschlagen, adresse, probe, meldung, setMeldung, laeuft, suche } = x;
@@ -34,7 +37,7 @@ export function MailFormular({
   const oauthAnbieter = anbieter?.oauth ?? (m.anmeldung === 'oauth' ? m.anbieter : undefined);
   const oauth = m.anmeldung === 'oauth';
 
-  const a = mailAktionen(x, { b, aktualisieren, oauthAnbieter, setze, schlageVor });
+  const a = mailAktionen(x, { b, aktualisieren, oauthAnbieter, setze, schlageVor, darfNetz });
   // Assistent (#803, #804): „Weiter“ übernimmt, was sichtbar dasteht – in den Sammelstand, gespeichert wird nichts.
   if (sammeln)
     sammeln.griff.current = {
@@ -63,13 +66,13 @@ export function MailFormular({
       )}
     </div>
   );
-  const k: MailKontext = { ...x, setze, schlageVor, s, a, vor, ergebnis, anbieter, oauthAnbieter, oauth, domain };
+  const k: MailKontext = { ...x, setze, schlageVor, s, a, vor, ergebnis, anbieter, oauthAnbieter, oauth, domain, darfNetz };
 
   const inhalt = (
     <>
       {zugang(k)}
 
-      {(m.host || x.suche) && vorschlag(k)}
+      {x.suche?.frage ? nachfragen(k) : x.offen ? bestaetigen(k) : (m.host || x.suche) && vorschlag(k)}
 
       {erweitertFelder(k)}
 

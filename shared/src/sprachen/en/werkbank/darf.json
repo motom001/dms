@@ -24,7 +24,7 @@
   "darf.pakete.lokal.satz": "Ablago also uses helpers with code of their own that only work here.",
   "darf.pakete.netz": "Also helpers that use services on the network",
   "darf.pakete.netz.kurz": "Also on the network",
-  "darf.pakete.netz.text": "Packages may send content from all folder types to services on the network, such as for a backup to a remote target or an AI assistant. Each package says where it goes. You decide in the fine-tuning which folder types may go out.",
+  "darf.pakete.netz.text": "Packages may send content from all folder types to services on the network, such as for a backup to a remote target or an AI assistant. Each package says where it goes. You decide in the fine-tuning which folder types may go out. Ablago itself then also looks things up online without asking, such as your mail server.",
   "darf.pakete.netz.satz": "Ablago also uses helpers that use services on the network.",
   "darf.selbst.nichts": "Nothing on its own",
   "darf.selbst.nichts.kurz": "Nothing",

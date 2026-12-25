@@ -69,7 +69,7 @@ function mailRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await betrieb().speichereMail(b(a), ich(a).email)),
     },
-    // Server zur Adresse finden (#813): eingebaute Liste, sonst DNS und Autoconfig der eigenen Domain; Thunderbird nur auf Knopfdruck.
+    // Server zur Adresse finden (#813): eingebaute Liste; im Netz erst mit `nachfragen` (#2500), Thunderbird nur auf Knopfdruck.
     {
       methode: 'POST',
       pfad: '/api/werkbank/betrieb/mail/finden',

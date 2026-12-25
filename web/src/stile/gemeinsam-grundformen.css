@@ -238,6 +238,7 @@ fieldset.eigenschaft legend { font-size: calc(12.5px * var(--skala, 1)); font-we
 /* E-Mail-Versand einrichten (#813): Vorschläge des Assistenten sichtbar gekennzeichnet, „Erweitert“ eingeklappt. */
 .hinweis.mail-vorschlag { flex-direction: column; align-items: flex-start; gap: 4px; }
 .hinweis.mail-vorschlag p { margin: 0; }
+.mail-weg-frage { margin: 0 0 6px; font-weight: 600; }
 .hinweis > details { flex-basis: 100%; }
 .hinweis > details .mono { overflow-wrap: anywhere; margin: 4px 0 0; }
 
