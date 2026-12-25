@@ -92,6 +92,6 @@ The folder still has its own bar in `MappeFormular.tsx` (green “Save”, “De
 
 ### Files and tests { #dateien }
 
-- Building block: `web/src/bausteine/speicherleiste/Speicherleiste.tsx`, look: `Speicherleiste.module.css` (basic shape `.speicherleiste` in `web/src/stile/gemeinsam-grundformen.css`), logic of the buttons: `shared/src/entwurf.ts`
+- Building block: `web/src/bausteine/speicherleiste/Speicherleiste.tsx`, look: `Speicherleiste.module.css` (basic shape `.speicherleiste` in `web/src/stile/gemeinsam-grundformen.css`), comparison with the saved state, discarding, Esc and state of the buttons: `useDraft` and `saveBarState` from `@basis-app/ui` (#2464)
 - Pattern page: `web/src/bausteine/speicherleiste/muster.tsx`
 - Tests: `web/test/baustein-speicherleiste.test.ts`, `web/test/entwurf.test.ts`
