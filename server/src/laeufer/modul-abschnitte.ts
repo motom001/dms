@@ -3,6 +3,7 @@
  * verrät es nicht. Erlaubt ist, was C, C++ und Rust für `wasm32-wasi` erzeugen: Funktionstypen mit einfachen Werten,
  * Tabellen mit Obergrenze und C++-Ausnahmen; Speicher nur als Import.
  */
+import { MB } from '../grundlagen/grenzen';
 
 /** Höchstens so viele Tabellen, zusammen höchstens so viele Einträge (das größte Paket hat 971). */
 const TABELLEN_MAX = 4;
@@ -67,7 +68,7 @@ class Leser {
 }
 
 /** Listen von Funktionen für die Tabellen (Bytes, mindestens eins je Eintrag); das größte Paket braucht 2 kB. */
-const LISTEN_MAX = 1024 * 1024;
+const LISTEN_MAX = MB;
 
 const TYPEN = 1,
   TABELLEN = 4,
