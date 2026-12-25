@@ -257,6 +257,9 @@ jobs:
             { echo "::error title=Bestandteile::web/bestandteile-buendel.json unvollständig (vite.config.ts, #1470)"; exit 1; }
           mkdir -p "$RUNNER_TEMP/bestandteile-oberflaeche"
           cp web/bestandteile-buendel.json "$RUNNER_TEMP/bestandteile-oberflaeche/"
+          # Pakete, die andere fest eingebaut mitliefern (#2459, etwa mailparser): stehen in keinem Lockfile. Rot, wenn die
+          # Liste im Paket fehlt.
+          node .github/werkzeuge/bestandteile.mjs --eingebaut "$RUNNER_TEMP/bestandteile-oberflaeche/bestandteile-eingebaut.json"
       - name: Bestandteile der Oberfläche ablegen
         if: matrix.gruppe == 'ablauf'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

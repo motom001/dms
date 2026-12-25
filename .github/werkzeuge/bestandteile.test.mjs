@@ -26,6 +26,9 @@ import {
   csv,
   cyclonedx,
   DATEIEN,
+  EINGEBAUT,
+  eingebauteBestandteile,
+  eingebauteLesen,
   einteilen,
   lizenzKennungen,
   lizenzText,
@@ -437,6 +440,10 @@ test('Gesamtlauf: aus dem Ordner der Stücklisten entstehen Text und drei Anhän
       ],
     }),
   );
+  writeFileSync(
+    join(ordner, EINGEBAUT),
+    JSON.stringify({ quelle: 'npm ci', pakete: [{ name: 'domutils', version: '4.1.2', lizenz: 'BSD-2-Clause', traeger: 'mailparser' }] }),
+  );
   main([
     '--stand',
     ordner,
@@ -472,7 +479,52 @@ test('Gesamtlauf: aus dem Ordner der Stücklisten entstehen Text und drei Anhän
   assert.ok(!web.some((b) => b.name === 'yargs'), 'yargs (Kommandozeile von qrcode) steckt nicht im Bündel');
   assert.ok(web.every((b) => b.herkunft === 'im Bündel'));
   assert.equal(JSON.parse(readFileSync(join(aus, DATEIEN.spdx), 'utf8')).spdxVersion, 'SPDX-2.3');
-  assert.equal(JSON.parse(readFileSync(join(aus, DATEIEN.cdx), 'utf8')).specVersion, '1.5');
+  const cdx = JSON.parse(readFileSync(join(aus, DATEIEN.cdx), 'utf8'));
+  assert.equal(cdx.specVersion, '1.5');
+  // Danach sucht der Sicherheitsabgleich (sicherheitsabgleich.yml, #2459): Art und Purl müssen stimmen.
+  const eingebaut = cdx.components.find((c) => c.name === 'domutils');
+  assert.equal(eingebaut.purl, 'pkg:npm/domutils@4.1.2');
+  assert.ok(eingebaut.properties.some((p) => p.name === 'ablago:art' && p.value === 'npm (eingebaut)'));
+  assert.deepEqual(zeilen.find((b) => b.name === 'domutils').durch, ['mailparser']);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fest eingebaute Pakete (#2459)
+
+const TRAEGER_LOCK = { packages: { server: { dependencies: { traeger: '^1' } }, 'node_modules/traeger': { version: '1.0.0' } } };
+const TRAEGER_WOZU = { traeger: { wozu: 'x', eingebaut: 'dist/liste.json' }, anderes: { wozu: 'y' } };
+
+test('eingebaute Pakete: Name, Version, Lizenz und Träger aus der mitgelieferten Liste', () => {
+  const daten = eingebauteLesen(TRAEGER_LOCK, TRAEGER_WOZU, (pfad) => {
+    assert.equal(pfad, 'node_modules/traeger/dist/liste.json');
+    return JSON.stringify([
+      { name: 'entities', version: '4.5.0', license: 'BSD-2-Clause' },
+      { name: 'entities', version: '9.0.0', license: 'BSD-2-Clause' },
+      { name: 'ohne-lizenz', version: '1.0.0' },
+    ]);
+  });
+  const liste = zusammenfuehren([eingebauteBestandteile(daten)]);
+  assert.deepEqual(
+    liste.map((b) => [b.name, b.version, b.lizenz, b.ebene, b.durch, b.herkunft]),
+    [
+      ['entities', '4.5.0', 'BSD-2-Clause', 2, ['traeger'], 'in traeger'],
+      ['entities', '9.0.0', 'BSD-2-Clause', 2, ['traeger'], 'in traeger'],
+      ['ohne-lizenz', '1.0.0', '', 2, ['traeger'], 'in traeger'],
+    ],
+  );
+  assert.ok(liste.every(imBetrieb));
+});
+
+test('eingebaute Pakete: fehlende, leere oder fremde Liste bricht ab statt still zu fehlen', () => {
+  const lies = (text) => () => eingebauteLesen(TRAEGER_LOCK, TRAEGER_WOZU, () => text);
+  const fehlt = () => {
+    throw new Error('ENOENT');
+  };
+  assert.throws(() => eingebauteLesen(TRAEGER_LOCK, TRAEGER_WOZU, fehlt), /baut traeger seine Pakete noch ein/);
+  assert.throws(lies('[]'), /keine Liste/);
+  assert.throws(lies('{"a":1}'), /keine Liste/);
+  assert.throws(lies('[{"name":"a"}]'), /keine Liste/);
+  assert.throws(() => eingebauteLesen({ packages: {} }, TRAEGER_WOZU, fehlt), /nicht im Lockfile/);
 });
 
 // ---------------------------------------------------------------------------------------------------------------
