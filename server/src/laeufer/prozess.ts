@@ -20,6 +20,7 @@ import { AddressBlocked } from '@basis-app/packages/addresses';
 import { liesToken } from '../../../shared/src/extern';
 import { benutzerZiel, type BenutzerNetz } from './benutzer-netz';
 import { PaketDaten, raeumeSpeicher } from './paketdaten';
+import { netzMethode, netzSammler, type NetzEintrag, type NetzLog } from './netz-protokoll';
 import { heimnetzNetz, manifestHostGesperrt, oeffentlichesNetz } from './netz-agent';
 
 export interface Grenzen {
@@ -182,83 +183,6 @@ const istZeit = (e: unknown) =>
   /zeitgrenze|timeout/i.test(
     `${(e as Error)?.name ?? ''} ${(e as Error)?.message ?? ''} ${String((e as Error & { cause?: unknown })?.cause ?? '')}`,
   );
-
-/**
- * Netzaufrufe eines Aufrufs fürs Protokoll (#807): je Methode, Host, Status und ob abgelehnt zusammengefasst – mit
- * Anzahl und Bytes hin und zurück. Nur der Host (mit Port), nie Pfad, Query, Zugangsdaten, Köpfe oder Inhalte.
- * status null: keine Antwort (abgelehnt, Netzfehler, Zeitgrenze).
- */
-export interface NetzEintrag {
-  zeit: string;
-  bis: string;
-  methode: string;
-  host: string;
-  status: number | null;
-  anzahl: number;
-  hin: number;
-  zurueck: number;
-  abgelehnt?: true;
-  /** Aufruf für diesen Benutzer (#2164): seine Id, nie Pfad oder Adresse. */
-  benutzer?: string;
-}
-/** Erfasst einen Netzaufruf; liefert den Eintrag, damit eine Antwort Stück für Stück ihre Bytes nachtragen kann. */
-type NetzLog = (x: {
-  methode: string;
-  url: string;
-  status: number | null;
-  hin: number;
-  zurueck: number;
-  abgelehnt?: boolean;
-}) => NetzEintrag;
-
-/** Host einer Adresse fürs Protokoll – ohne Pfad, Query und Zugangsdaten; bei ungültiger Adresse ein Platzhalter. */
-export function netzHost(url: string): string {
-  try {
-    return new URL(url).host || '?';
-  } catch {
-    return '?';
-  }
-}
-
-/** Methode eines Netzaufrufs (Standard GET): nur `^[A-Z]{1,10}$` nach Großschreibung, sonst null (abgelehnt). */
-export function netzMethode(m: unknown): string | null {
-  const x = m === undefined || m === null ? 'GET' : typeof m === 'string' ? m.toUpperCase() : '';
-  return /^[A-Z]{1,10}$/.test(x) ? x : null;
-}
-
-/** Netzaufrufe eines Aufrufs sammeln (#807): gleiche (Methode, Host, Status, abgelehnt) zählen in einen Eintrag. */
-export function netzSammler(): { log: NetzLog; liste(): NetzEintrag[] } {
-  const m = new Map<string, NetzEintrag>();
-  return {
-    log: (x) => {
-      const host = netzHost(x.url);
-      const methode = /^[A-Z]{1,10}$/.test(x.methode) ? x.methode : '?';
-      const k = `${methode}|${host}|${x.status}|${x.abgelehnt ? 1 : 0}`;
-      const jetzt = new Date().toISOString();
-      let e = m.get(k);
-      if (!e) {
-        e = {
-          zeit: jetzt,
-          bis: jetzt,
-          methode,
-          host,
-          status: x.status,
-          anzahl: 0,
-          hin: 0,
-          zurueck: 0,
-          ...(x.abgelehnt ? { abgelehnt: true as const } : {}),
-        };
-        m.set(k, e);
-      }
-      e.anzahl++;
-      e.hin += x.hin;
-      e.zurueck += x.zurueck;
-      e.bis = jetzt;
-      return e;
-    },
-    liste: () => [...m.values()],
-  };
-}
 
 const NETZ_MS = 30_000;
 

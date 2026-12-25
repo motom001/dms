@@ -13,7 +13,7 @@ import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
-import { netzHost, netzMethode, netzSammler, type NetzEintrag } from '../src/laeufer/prozess';
+import { NETZ_EINTRAEGE_MAX, netzHost, netzMethode, netzSammler, type NetzEintrag } from '../src/laeufer/netz-protokoll';
 import { bytesText, merkeNetz, NETZ_ZUSAMMEN_MS, netzText, Paketlaeufer } from '../src/laeufer/verwaltung';
 import { liesPaket } from '../src/pakete/verwaltung/index';
 import { protokoll } from '../src/protokoll/protokoll';
@@ -45,6 +45,23 @@ describe('Netzaufrufe im Protokoll (#807): Sammeln und Zusammenfassen', () => {
     assert.deepEqual([l[0].methode, l[0].host, l[0].status, l[0].anzahl, l[0].hin], ['PUT', 'cloud.example.org', 201, 12, 3_600_000]);
     assert.equal(l[2].abgelehnt, true);
     assert.ok(!JSON.stringify(l).includes('remote.php') && !JSON.stringify(l).includes('geheim'), 'kein Pfad, keine Query');
+  });
+
+  it('viele verschiedene Hosts: der Rest zählt in einen Eintrag, gelungene und abgelehnte getrennt', () => {
+    const s = netzSammler();
+    for (let i = 0; i < 1000; i++)
+      s.log({ methode: 'GET', url: `https://h${i}.example.net/`, status: null, hin: 0, zurueck: 0, abgelehnt: true });
+    s.log({ methode: 'GET', url: 'https://api.example.org/', status: 200, hin: 5, zurueck: 7 });
+    const l = s.liste();
+    assert.equal(l.length, NETZ_EINTRAEGE_MAX + 2);
+    assert.equal(
+      l.reduce((a, e) => a + e.anzahl, 0),
+      1001,
+    );
+    assert.deepEqual([l.at(-2)!.host, l.at(-2)!.anzahl, l.at(-2)!.abgelehnt], ['…', 1000 - NETZ_EINTRAEGE_MAX, true]);
+    assert.deepEqual([l.at(-1)!.host, l.at(-1)!.zurueck], ['api.example.org', 7]);
+    s.log({ methode: 'GET', url: `https://${'a'.repeat(5000)}.example/`, status: 200, hin: 0, zurueck: 0 });
+    assert.ok(s.liste().at(-1)!.host.length <= 260);
   });
 
   it('über Aufrufe hinweg: innerhalb von NETZ_ZUSAMMEN_MS zusammengefasst, danach neu; abgelehnte als Warnung; Text ohne Inhalt', () => {
