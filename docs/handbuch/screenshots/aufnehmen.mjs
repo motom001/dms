@@ -1885,7 +1885,7 @@ async function main() {
       .locator('[data-sprungleiste]')
       .getByRole('button', { name: w('Testlauf') })
       .click();
-    await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+    await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
     const test = s.locator('#testlauf');
     // Benutzer und Testmappe wie im Verweisfeld (#371); das Ergebnis erscheint ohne „Prüfen“.
     await test.getByRole('combobox', { name: w('Benutzer'), exact: true }).fill(MITGLIED.name);
@@ -2054,7 +2054,7 @@ async function main() {
     .locator('[data-sprungleiste]')
     .getByRole('button', { name: w('Felder') })
     .click();
-  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
   await s.locator('button.feldkopfknopf').filter({ hasText: 'Kündigung bis' }).click();
   await s.locator('.feldzeile.offen').scrollIntoViewIfNeeded();
   await bild(s, 'werkbank-feld');
@@ -2102,7 +2102,7 @@ async function main() {
     .locator('[data-sprungleiste]')
     .getByRole('button', { name: w('Aufkleber drucken'), exact: true })
     .click();
-  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
   await s.locator('#aufkleber-body form').waitFor();
   await s.locator('#aufkleber').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-aufkleber');
@@ -2338,7 +2338,7 @@ async function main() {
       .locator('[data-sprungleiste]')
       .getByRole('button', { name: w('Zustellen'), exact: true })
       .click();
-    await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+    await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
     await s
       .getByRole('button', { name: w('Zustellen …') })
       .first()
@@ -2405,7 +2405,7 @@ async function main() {
     .locator('[data-sprungleiste]')
     .getByRole('button', { name: w('Anmeldung per OAuth 2.0'), exact: true })
     .click();
-  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
   await s.locator('#pf-oauth-client').waitFor();
   await s.locator('#anbieter').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-postfach-oauth');
