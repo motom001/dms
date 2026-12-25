@@ -2,4 +2,4 @@ art: patch
 
 ## Verbessert
 
-- **Schriftgröße gilt auch in Fenstern und Auswahllisten** (#2448): Wer in seinem Profil die Schrift kleiner oder größer stellt, sieht das jetzt auch in den großen Fenstern, den Auswahllisten mit Suche und den Karten der Automatisierungen. Bisher blieb die Schrift dort immer gleich groß.
+- **Schriftgröße gilt jetzt überall in Fenstern, Auswahllisten und Karten** (#2448): Wer die Schrift kleiner oder größer stellt, sieht das nun auch bei Überschriften und Hinweisen in großen Fenstern und Auswahllisten und bei den Sätzen auf den Karten der Automatisierungen. Bisher blieben sie immer gleich groß.
