@@ -154,7 +154,7 @@ describe('Baustein Suche (#978, #994)', () => {
     assert.match(leer, /^<div class="suche [^"]*"/);
     assert.match(
       leer,
-      /<label[^>]*><span class="sr">Mappentypen durchsuchen<\/span><svg[^>]*aria-hidden="true"[^>]*>.*<input type="search" [^>]*placeholder="Suchen in Name …" value=""\/><\/label>/,
+      /<label[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*<\/svg><span class="[^"]*">Mappentypen durchsuchen<\/span><input type="search" [^>]*placeholder="Suchen in Name …" value=""\/><\/label>/,
     );
     // #1002: ohne Vorschläge des Browsers und Rechtschreibprüfung, Bildschirmtastatur mit „Suchen“.
     assert.match(leer, /<input type="search" enterKeyHint="search" autoComplete="off" spellCheck="false"/);
