@@ -36,6 +36,8 @@
   "ablage.name": "Name deiner Ablage",
   "ablage.name.beispiel": "z. B. „Familie Mustermann“ oder „Büro Mustermann“",
   "ablage.hinweis": "Er erscheint als Schriftzug in der Kopfzeile, im Browser-Tab und auf der Anmeldeseite. Ändern lässt er sich jederzeit unter Werkbank → Designs → Logo und Schriftzug.",
+  "ablage.ich": "Dein Name (freiwillig)",
+  "ablage.ich.hinweis": "So steht er bei deinen Aufgaben und Änderungen. Ohne Namen heißt dein Konto „Ich“. Ein Passwort brauchst du nicht: Das Ablago-Symbol meldet dich an.",
   "konto.titel": "Dein Konto",
   "konto.unter": "Mit diesem Konto meldest du dich an. Es bekommt „Gesamte Verwaltung“: Du darfst Ablago einrichten und verwalten und arbeitest damit auch in der Ablage.",
   "konto.verweis": "In der Konfigurationsdatei steht für das Passwort der Verweis {verweis}. Den wertet Ablago erst bei einer Einrichtung ohne Oberfläche aus; im Browser legst du das Passwort hier fest.",

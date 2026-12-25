@@ -193,6 +193,8 @@ export interface EinrichtungStatus {
   code: boolean;
   /** Angemeldeter Administrator: weitere Schritte offen. */
   assistent?: boolean;
+  /** Am PC (#2484): Noch kein Schritt erledigt – der Assistent beginnt vorn, obwohl es Ablage und Konto schon gibt. */
+  sammeln?: boolean;
   anbindung?: AnbindungAnsicht | null;
   quelle?: 'datei' | 'umgebung' | null;
   fehler?: string | null;

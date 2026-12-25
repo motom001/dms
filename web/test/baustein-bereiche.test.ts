@@ -77,15 +77,15 @@ function Editor({
     ),
   );
 }
-const offen = (html: string, k: string) => new RegExp(`id="${k}-inhalt"[^>]*>`).exec(html)?.[0].includes('hidden') === false;
+const offen = (html: string, k: string) => new RegExp(`id="${k}-body"[^>]*>`).exec(html)?.[0].includes('hidden') === false;
 
 describe('Baustein Bereiche (#1000)', () => {
   it('neu: Sprungleiste mit allen Bereichen, alles offen, „Alle zuklappen“', () => {
     const html = zeichne(h(Editor, { liste: VIER, id: null }));
-    assert.match(html, /<nav[^>]*aria-label="Bereiche des Tests"[^>]*data-sprungleiste=""/);
+    assert.match(html, /<nav[^>]*data-sprungleiste=""[^>]*aria-label="Bereiche des Tests"/);
     for (const [k] of VIER) assert.ok(offen(html, k), k);
     assert.ok(html.includes('Alle zuklappen'));
-    assert.match(html, /aria-expanded="true"[^>]*aria-controls="grunddaten-inhalt"/);
+    assert.match(html, /aria-expanded="true"[^>]*aria-controls="grunddaten-body"/);
   });
 
   it('bestehend: ohne Gedächtnis zu (mit Kurzinfo), sonst wie zuletzt; der Anker öffnet seinen Bereich', () => {
@@ -126,10 +126,9 @@ describe('Baustein Bereiche (#1000)', () => {
 
   it('Fehler: Bereich und Sprung markiert, „!“ mit Namen für Screenreader', () => {
     const html = zeichne(h(Editor, { liste: VIER, id: null, fehler: 'verbindung' }));
-    assert.match(html, /title="Verbindung: Fehler"/);
     assert.ok(html.includes('aria-label="mit Fehler"'));
     assert.match(html, /<section[^>]*id="verbindung"/);
-    assert.ok(/data-etikett="schlecht"[^>]*>Fehler</.test(html));
+    assert.ok(/ba-tag--bad[^>]*>Fehler</.test(html));
   });
 
   it('fehlerBereiche: nur bekannte Orte aus details.orte, sonst der Ersatz', () => {

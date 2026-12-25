@@ -376,6 +376,60 @@ rauchtest(
   },
 );
 
+rauchtest('Pakete: mehrere anhaken und in einem Durchgang installieren (#2486)', { als: LENA }, async (s) => {
+  const z = await paketeAttrappe(s, {
+    ...PAKETE_DAZU,
+    scheitert: ['trennblatt'],
+  });
+  const elemente = await zuDenPaketen(s);
+  await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
+  await reiter(elemente, 'Verfügbar');
+  const haken = (name) => elemente.getByRole('checkbox', { name: `${name} auswählen`, exact: true });
+  await elemente.getByText('7 Pakete verfügbar').waitFor();
+  await elemente.getByRole('region', { name: 'Für dich empfohlen' }).getByRole('button', { name: 'Alle auswählen (3)' }).click();
+  await haken('Verträge').click();
+  // Die Auswahl bleibt beim Suchen und beim Wechsel des Reiters.
+  const suche = elemente.getByRole('searchbox', { name: 'Verfügbare Pakete durchsuchen' });
+  await suche.fill('franz');
+  await haken('Texterkennung – Zusatzsprache Französisch').click();
+  await suche.fill('');
+  await reiter(elemente, 'Installiert');
+  await reiter(elemente, 'Verfügbar');
+  assert.ok(await haken('Haushalt').isChecked());
+  assert.ok(!(await haken('Verträge').isChecked()));
+  const leiste = elemente.getByRole('region', { name: 'Ausgewählte Pakete' });
+  await leiste.getByRole('link', { name: '3 Pakete installieren …' }).waitFor();
+  await leiste.getByRole('link', { name: '3 Pakete installieren …' }).click();
+  // Großes Fenster: Die Ergänzung steht unter der installierten Texterkennung; dann ein Knopf für alle.
+  const fenster = s.getByRole('dialog');
+  await fenster.getByRole('heading', { name: /^3 Pakete installieren/ }).waitFor();
+  const weiter = fenster.getByRole('button', { name: /^Weiter mit 3/ });
+  if (await weiter.isVisible()) await weiter.click();
+  await fenster.getByRole('button', { name: /^3 Pakete installieren/ }).click();
+  await fenster.getByText(/Das Archiv lässt sich nicht laden/).waitFor();
+  assert.deepEqual(z.anfragen.at(-1).pakete.toSorted(), ['haushalt', 'texterkennung.fra', 'trennblatt']);
+  await fenster.getByRole('button', { name: 'Weiter', exact: true }).click();
+  // Was nicht geklappt hat, bleibt angehakt.
+  await leiste.getByRole('link', { name: '1 Paket installieren …' }).waitFor();
+  assert.ok(await haken('Trennblatt').isChecked());
+});
+
+rauchtest('Pakete: „Alle empfohlenen installieren“ öffnet die Liste vorangehakt (#2486)', { als: LENA }, async (s) => {
+  await paketeAttrappe(s, { ...PAKETE_DAZU, installiert: [] });
+  await zuDenPaketen(s);
+  await s.goto(BASIS + '/werkbank/pakete?auswahl=empfohlen');
+  const elemente = s.getByRole('region', { name: 'Elemente' });
+  const leiste = elemente.getByRole('region', { name: 'Ausgewählte Pakete' });
+  await leiste.getByRole('link', { name: '5 Pakete installieren …' }).waitFor();
+  assert.equal(new URL(s.url()).search, '', 'danach die gewöhnliche Adresse');
+  for (const schema of ['light', 'dark']) {
+    await schemaWechseln(s, schema);
+    assert.deepEqual(await axePruefen(s, WERKBANK_BEREICHE), [], `axe ${schema}`);
+  }
+  await leiste.getByRole('button', { name: 'Abwählen' }).click();
+  await leiste.waitFor({ state: 'detached' });
+});
+
 /** Seiten der Werkbank → Pakete mit Attrappe für axe und Tippflächen: Liste nach dem Abruf, „Alle aktualisieren“. */
 async function paketSeiten(s, verwaltet = false) {
   if (verwaltet) await s.goto(BASIS + '/werkbank/pakete');

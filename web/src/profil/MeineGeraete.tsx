@@ -18,7 +18,8 @@ import { Etikett, Feld, Knopf, KnopfLink, Schrittleiste } from '../bausteine';
 import { useKonto } from '../konto';
 import { geheZu, Link, useOrt } from '../ort';
 import { t, tn } from '../sprache';
-import { AppVerbinden } from './AppVerbinden';
+import { AppVerbinden, NurAmPc } from './AppVerbinden';
+import { useNetzadresse } from './netzadresse';
 
 /**
  * Meine Geräte (#1922): Programme und Geräte, die die Person mit ihrem Ablago verbunden hat, und der Weg „Neues Gerät
@@ -332,6 +333,38 @@ function koppelTexte(art: KoppelArt) {
   };
 }
 
+/** Schritt „Adresse“: was die Person im Gerät einträgt. */
+function AdressSchritt({ art, text, weiter }: { art: KoppelArt; text: string; weiter: () => void }) {
+  const [kopiert, setKopiert] = useState(false);
+  const netz = useNetzadresse();
+  // Ein Programm auf diesem Rechner (Thunderbird) nimmt die Adresse, wie sie im Browser steht; ein iPhone braucht die im Netz.
+  const fuersIPhone = art.kennung === IPHONE.kennung;
+  const adresse = fuersIPhone && netz ? netz.adresse : location.origin;
+  return (
+    <>
+      {fuersIPhone && netz?.gesperrt && <NurAmPc />}
+      <p>{text}</p>
+      <Feld beschriftung={t('profil.geraete.tb.adresse')}>
+        <input className="mono" readOnly value={adresse} onFocus={(e) => e.target.select()} />
+      </Feld>
+      <div className="knoepfe">
+        <Knopf
+          onClick={() =>
+            navigator.clipboard?.writeText(adresse).then(
+              () => setKopiert(true),
+              () => {},
+            )
+          }>
+          {kopiert ? t('profil.apischluessel.kopiert') : t('profil.apischluessel.kopieren')}
+        </Knopf>
+        <Knopf art="haupt" onClick={weiter}>
+          {t('profil.geraete.weiter')}
+        </Knopf>
+      </div>
+    </>
+  );
+}
+
 /** Per Code verbinden (#1921, #2369): Erweiterung oder App holen, Adresse eintragen, Code bestätigen. */
 function PerCodeVerbinden({ art }: { art: KoppelArt }) {
   const texte = koppelTexte(art);
@@ -340,10 +373,8 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
   const [anfrage, setAnfrage] = useState<(Kopplung & { code: string }) | null>(null);
   const [fehler, setFehler] = useState<string>();
   const [fertig, setFertig] = useState<'erlaubt' | 'abgelehnt' | 'gemeldet' | 'nicht-gemeldet' | null>(null);
-  const [kopiert, setKopiert] = useState(false);
   // Was gefragt wird, richtet sich nach dem Gerät hinter dem Code – auch wenn jemand hier einen Code aus einem anderen eingibt.
   const gefragt = koppelTexte(koppelArt(anfrage?.art) ?? art);
-  const adresse = location.origin;
   const schritte = [texte.schrittHolen, t('profil.geraete.tb.schritt.adresse'), t('profil.geraete.tb.schritt.code')];
 
   async function pruefen(e: FormEvent) {
@@ -415,28 +446,7 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
           </div>
         </>
       )}
-      {schritt === 1 && (
-        <>
-          <p>{texte.adresse}</p>
-          <Feld beschriftung={t('profil.geraete.tb.adresse')}>
-            <input className="mono" readOnly value={adresse} onFocus={(e) => e.target.select()} />
-          </Feld>
-          <div className="knoepfe">
-            <Knopf
-              onClick={() =>
-                navigator.clipboard?.writeText(adresse).then(
-                  () => setKopiert(true),
-                  () => {},
-                )
-              }>
-              {kopiert ? t('profil.apischluessel.kopiert') : t('profil.apischluessel.kopieren')}
-            </Knopf>
-            <Knopf art="haupt" onClick={() => setSchritt(2)}>
-              {t('profil.geraete.weiter')}
-            </Knopf>
-          </div>
-        </>
-      )}
+      {schritt === 1 && <AdressSchritt art={art} text={texte.adresse} weiter={() => setSchritt(2)} />}
       {schritt === 2 && !anfrage && (
         <form onSubmit={(e) => void pruefen(e)}>
           <p>{texte.codeEingeben}</p>

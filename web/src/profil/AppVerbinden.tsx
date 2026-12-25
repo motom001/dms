@@ -5,6 +5,7 @@ import { Feld, Knopf, KnopfLink } from '../bausteine';
 import { useKonto } from '../konto';
 import { geheZu, Link } from '../ort';
 import { t } from '../sprache';
+import { useNetzadresse } from './netzadresse';
 import s from './AppVerbinden.module.css';
 
 /**
@@ -61,8 +62,23 @@ function useWarten(lage: Lage, ruht: boolean, setLage: (l: Lage) => void) {
   }, [einladung, setLage]);
 }
 
+/** Ablago am PC ist nicht im Netzwerk offen (#2488): sagen, warum das iPhone es nicht erreicht, und zur Einstellung führen. */
+export function NurAmPc() {
+  return (
+    <div className="hinweis stapel">
+      <p>{t('profil.geraete.ip.nur-am-pc')}</p>
+      <p>
+        <Link to="/werkbank/betrieb" className="verweis">
+          {t('profil.geraete.ip.nur-am-pc.link')}
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 export function AppVerbinden({ zurueck, liste, perCode }: { zurueck: string; liste: string; perCode: string }) {
   const [lage, setLage] = useState<Lage>({ stand: 'start' });
+  const netz = useNetzadresse();
   const [fehler, setFehler] = useState<string>();
   // Während die Antwort der Person unterwegs ist, wäre die Einladung sonst kurz „abgelaufen“.
   const [entscheidet, setEntscheidet] = useState(false);
@@ -94,24 +110,25 @@ export function AppVerbinden({ zurueck, liste, perCode }: { zurueck: string; lis
         <>
           <p>{t('profil.geraete.ip.app.text')}</p>
           <p className="leise">{t('profil.geraete.ip.darf')}</p>
+          {netz?.gesperrt && <NurAmPc />}
           <div className="knoepfe">
-            {zeigeKnopf}
+            {netz && !netz.gesperrt && zeigeKnopf}
             <KnopfLink href={IPHONE.download} neuesFenster>
               {t('profil.geraete.ip.anleitung')}
             </KnopfLink>
           </div>
         </>
       )}
-      {lage.stand === 'warten' && (
+      {lage.stand === 'warten' && netz && (
         <>
           <p>{t('profil.geraete.ip.scannen')}</p>
-          <AppQrCode link={appLink(location.origin, lage.einladung)} />
+          <AppQrCode link={appLink(netz.adresse, lage.einladung)} />
           <p className={s.warten} role="status">
             <span className={s.kreisel} aria-hidden="true" />
             {t('profil.geraete.ip.warten')}
           </p>
           <div className="knoepfe">
-            <KnopfLink href={appLink(location.origin, lage.einladung)}>{t('profil.geraete.ip.oeffnen')}</KnopfLink>
+            <KnopfLink href={appLink(netz.adresse, lage.einladung)}>{t('profil.geraete.ip.oeffnen')}</KnopfLink>
           </div>
           <p className="leise klein">
             <Link to={perCode} className="verweis">

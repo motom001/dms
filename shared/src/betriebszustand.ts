@@ -91,6 +91,8 @@ export interface UebersichtEingabe {
   neuigkeiten?: unknown;
   regionspaket?: 'anbieten' | 'installieren' | 'installiert' | null;
   mail?: boolean;
+  /** Ablago am PC, Zugriffsstufe 1 (#2484): Nur der eigene Windows-Benutzer kommt hinein. */
+  nurHier?: boolean;
   ohnePasswort?: boolean;
   fehlermeldungen?: unknown;
   texterkennungPaket?: boolean | null;
@@ -258,7 +260,7 @@ function paketeUndEinrichtung(u: UebersichtEingabe, h: Liste) {
 function einrichtung(u: UebersichtEingabe, h: Liste) {
   const nachholen = new Set(u.empfohlenFehlt ? ['optional'] : ['optional', 'pakete']);
   for (const x of u.einrichtung?.uebersprungen ?? [])
-    if (nachholen.has(x) && !(x === 'optional' && u.mail)) m(h, `einrichtung:${x}`, 'info');
+    if (nachholen.has(x) && !(x === 'optional' && (u.mail || u.nurHier))) m(h, `einrichtung:${x}`, 'info');
   if (u.zweitePerson) m(h, 'verwaltung.zweite-person', 'info');
   if (u.neuigkeiten) m(h, 'version.neu', 'info');
   if (variablenHinweis(u.variablen ?? [])) m(h, 'variablen', 'info');
@@ -280,7 +282,7 @@ function darfHinweise(u: UebersichtEingabe, h: Liste) {
 }
 
 function mailUndTexterkennung(u: UebersichtEingabe, h: Liste) {
-  if (!u.mail) m(h, 'mail', 'warn');
+  if (!u.mail && !u.nurHier) m(h, 'mail', 'warn');
   const umstieg = u.texterkennungPaket === false && (u.umstieg ?? !u.empfohlenFehlt);
   const fehlt = u.empfohlenFehlt;
   const liste = fehlt ? (umstieg ? fehlt.filter((id) => id !== 'texterkennung') : fehlt) : [];

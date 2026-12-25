@@ -1,7 +1,6 @@
-import { Etikett } from '../etikett/Etikett';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Section, SectionJumps, sectionsMemory, useSections } from '@basis-app/ui';
+import type { ReactNode } from 'react';
 import { t } from '../../sprache';
-import { Knopf } from '../knopf/Knopf';
 import s from './Bereiche.module.css';
 
 /**
@@ -19,6 +18,9 @@ import s from './Bereiche.module.css';
  *   der Inhalt im Dokument (nur verborgen), damit Eingaben und Ergebnisse nicht verloren gehen.
  * - Fehler: `klappe(k, true)` färbt Bereich und Sprung; `oeffne([k])` klappt auf und springt hin – so öffnet eine
  *   Fehlermeldung beim Speichern den betroffenen Bereich.
+ *
+ * Verhalten und Aufbau kommen aus `@basis-app/ui` (`useSections`, `SectionJumps`, `Section`); hier stehen Ablagos
+ * Speicherorte, Texte und Maße.
  */
 
 /** Auf- und Zuklappen eines Bereichs. `fest`: kleiner Editor ohne Sprungleiste – immer offen, kein Klappen. */
@@ -64,45 +66,20 @@ export function Bereich({
   children: ReactNode;
 }) {
   const { offen, umschalten, fehler, fest } = klappe;
-  const zeichen = fehler && <Etikett art="schlecht">{t('oberflaeche.bereiche.fehler')}</Etikett>;
   return (
-    <section
-      className={klassen('blatt', s.bereich, !offen && s.zu, fehler && s.mitfehler, className)}
+    <Section
       id={id}
-      aria-labelledby={`${id}-kopf`}
-      data-bereich={id}
-      data-anker={anker}>
-      <div className={s.kopf}>
-        <h2 className="h3">
-          {fest ? (
-            <span id={`${id}-kopf`} className={s.titel}>
-              {titel}
-              {zeichen}
-            </span>
-          ) : (
-            <button
-              type="button"
-              id={`${id}-kopf`}
-              className={s.knopf}
-              aria-expanded={offen}
-              aria-controls={`${id}-inhalt`}
-              onClick={umschalten}>
-              <span className={s.pfeil} aria-hidden="true">
-                ▸
-              </span>
-              {titel}
-              {zeichen}
-            </button>
-          )}
-          {hilfe}
-        </h2>
-        {!offen && kurz ? <p className={klassen(s.kurz, 'leise')}>{kurz}</p> : null}
-      </div>
-      <div id={`${id}-inhalt`} className={s.inhalt} hidden={!offen}>
-        {beschreibung && <p className={klassen('leise', s.text)}>{beschreibung}</p>}
-        {children}
-      </div>
-    </section>
+      state={{ isOpen: () => offen, toggle: umschalten, idOf: () => id, fixed: !!fest }}
+      title={titel}
+      help={hilfe}
+      summary={kurz || undefined}
+      description={beschreibung || undefined}
+      marked={fehler}
+      problem={t('oberflaeche.bereiche.fehler')}
+      className={klassen('blatt', s.bereich, className)}
+      attributes={{ 'data-bereich': id, 'data-anker': anker }}>
+      {children}
+    </Section>
   );
 }
 
@@ -110,29 +87,13 @@ export function Bereich({
 const ALT: Record<string, string> = { typ: 'dms.typeditor.offen', sicht: 'dms.sichteditor.offen' };
 const speicherort = (editor: string) => ALT[editor] ?? `dms.${editor}editor.offen`;
 
+const gedaechtnis = (editor: string, id: string) => sectionsMemory(speicherort(editor), id);
+
 /** Welche Bereiche eines Eintrags auf diesem Gerät offen sind; null = noch nichts gemerkt. */
-export function liesOffen<K extends string = string>(editor: string, id: string): K[] | null {
-  try {
-    const x = JSON.parse(localStorage.getItem(speicherort(editor)) ?? '{}') as Record<string, unknown>;
-    return Array.isArray(x[id]) ? (x[id] as K[]) : null;
-  } catch {
-    return null;
-  }
-}
+export const liesOffen = <K extends string = string>(editor: string, id: string) => gedaechtnis(editor, id).read() as K[] | null;
 
 /** Merkt die offenen Bereiche eines Eintrags – je Editor die zuletzt bearbeiteten 200 Einträge. */
-export function merkeOffen(editor: string, id: string, offen: Iterable<string>) {
-  try {
-    const x = JSON.parse(localStorage.getItem(speicherort(editor)) ?? '{}') as Record<string, unknown>;
-    delete x[id];
-    x[id] = [...offen];
-    const keys = Object.keys(x);
-    for (const k of keys.slice(0, Math.max(0, keys.length - 200))) delete x[k];
-    localStorage.setItem(speicherort(editor), JSON.stringify(x));
-  } catch {
-    /* privates Fenster o. Ä. – dann eben nicht merken */
-  }
-}
+export const merkeOffen = (editor: string, id: string, offen: Iterable<string>) => gedaechtnis(editor, id).write([...offen]);
 
 /**
  * Bereiche, die ein Fehler beim Speichern betrifft: `details.orte` der Antwort des Servers (nur Bereiche dieses
@@ -143,22 +104,6 @@ export function fehlerBereiche<K extends string>(x: unknown, liste: BereichListe
   const bekannt = Array.isArray(orte) ? liste.map(([k]) => k).filter((k) => orte.includes(k)) : [];
   return bekannt.length ? bekannt : ersatz;
 }
-
-const anker = () => (typeof location === 'undefined' ? '' : decodeURIComponent(location.hash.slice(1)));
-/**
- * Zum Bereich rollen. `fokus`: danach den Fokus auf seinen Kopf setzen (nach einem Sprung aus der Leiste), damit Tab im
- * Bereich weitergeht und nicht in der Sprungleiste bleibt (#1000, Musterkatalog C15).
- */
-const springe = (k: string, fokus = false) =>
-  setTimeout(() => {
-    const ziel = document.getElementById(k);
-    // Die Überschrift direkt unter die klebende Sprungleiste (#1604): Abstand so groß wie die Leiste gerade ist (eine
-    // oder mehrere Zeilen) und 8 px Luft. Rollt die Leiste mit (Handy), gilt der Wert aus Bereiche.module.css.
-    const leiste = document.querySelector<HTMLElement>('[data-sprungleiste]');
-    if (ziel && leiste && getComputedStyle(leiste).position === 'sticky') ziel.style.scrollMarginTop = `${leiste.offsetHeight + 8}px`;
-    ziel?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    if (fokus) document.getElementById(`${k}-kopf`)?.focus({ preventScroll: true });
-  }, 30);
 
 export interface BereicheZustand<K extends string> {
   /** Offene Bereiche. */
@@ -204,91 +149,35 @@ export function useBereiche<K extends string>(
   id: string | null,
   optionen: BereicheOptionen = {},
 ): BereicheZustand<K> {
-  const bereichZu = (h: string): K | undefined => {
-    const wo = optionen.marken && Object.hasOwn(optionen.marken, h) ? optionen.marken[h] : h;
-    return liste.find(([k]) => k === wo)?.[0];
-  };
-  const [auf, setAuf] = useState<Set<K>>(() => {
-    const alle = liste.map(([k]) => k);
-    const x = new Set<K>(!id ? alle : (liesOffen<K>(editor, id) ?? (optionen.offen ? alle : [])));
-    for (const k of alle) if (optionen.immerOffen?.includes(k)) x.add(k);
-    const ziel = bereichZu(anker());
-    if (ziel) x.add(ziel);
-    return x;
+  const alle = liste.map(([k]) => k);
+  const zustand = useSections<K>(alle, !id || optionen.offen ? alle : [], {
+    memory: id ? gedaechtnis(editor, id) : undefined,
+    alwaysOpen: alle.filter((k) => optionen.immerOffen?.includes(k)),
+    address: (optionen.marken ?? {}) as Readonly<Record<string, K>>,
+    openNew: true, // z. B. „Anmeldung per OAuth“ nach der Wahl
+    foldFrom: SPRUNGLEISTE_AB,
+    idOf: (k) => k,
   });
-  const mitLeiste = liste.length >= SPRUNGLEISTE_AB;
-  // Ein Bereich, der erst beim Bearbeiten dazukommt (z. B. „Anmeldung per OAuth“ nach der Wahl), steht offen da.
-  const gesehen = useRef(new Set<K>(liste.map(([k]) => k)));
-  const neueKeys = liste.map(([k]) => k).filter((k) => !gesehen.current.has(k));
-  useEffect(() => {
-    if (!neueKeys.length) return;
-    for (const k of neueKeys) gesehen.current.add(k);
-    setAuf((x) => new Set([...x, ...neueKeys]));
-  }, [neueKeys.join(' ')]); // eslint-disable-line react-hooks/exhaustive-deps -- nur wenn wirklich neue Bereiche dazukommen
-  const stelle = (n: Set<K>) => {
-    if (id) merkeOffen(editor, id, n);
-    return n;
+  return {
+    auf: new Set(zustand.openKeys),
+    mitLeiste: !zustand.fixed,
+    klappe: (k, fehler) => ({ offen: zustand.isOpen(k), fest: zustand.fixed, fehler, umschalten: () => zustand.toggle(k) }),
+    oeffne: (ks, springen, fokus) => zustand.open(ks, springen, fokus),
+    leiste: (fehler, beschriftung = t('oberflaeche.bereiche.leiste')) => (
+      <SectionJumps
+        state={zustand}
+        names={Object.fromEntries(liste) as Record<K, string>}
+        label={beschriftung}
+        texts={{
+          collapseAll: t('oberflaeche.bereiche.alle-zuklappen'),
+          expandAll: t('oberflaeche.bereiche.alle-aufklappen'),
+          problem: t('oberflaeche.bereiche.mit-fehler'),
+        }}
+        marked={fehler}
+        className={s.leiste}
+        attributes={{ 'data-sprungleiste': '' }}
+      />
+    ),
+    merke: (neueId) => merkeOffen(editor, neueId, zustand.openKeys),
   };
-  useEffect(() => {
-    const h = anker();
-    if (bereichZu(h)) springe(h);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Sprungziel aus der Adresse nur beim ersten Anzeigen
-  const oeffne = (ks: K[], springen = true, fokus = false) => {
-    if (!ks.length) return;
-    setAuf((x) => stelle(new Set([...x, ...ks])));
-    if (springen) springe(ks[0], fokus);
-  };
-  // Werkbank-Suche (#2204): Ein Treffer im gerade offenen Editor ändert nur den Anker der Adresse – auch dann aufklappen
-  // und hinspringen. Die Adresse wechselt in der App mit „popstate“ (ort.tsx).
-  useEffect(() => {
-    const f = () => {
-      const h = anker();
-      const ziel = bereichZu(h);
-      if (!ziel) return;
-      oeffne([ziel], false);
-      springe(h);
-    };
-    addEventListener('popstate', f);
-    return () => removeEventListener('popstate', f);
-  });
-  const klappe = (k: K, fehler?: boolean): Klappe =>
-    mitLeiste
-      ? {
-          offen: auf.has(k),
-          fehler,
-          umschalten: () =>
-            setAuf((x) => {
-              const n = new Set(x);
-              if (n.has(k)) n.delete(k);
-              else n.add(k);
-              return stelle(n);
-            }),
-        }
-      : { offen: true, fest: true, fehler, umschalten: () => undefined };
-  const alle = liste.every(([k]) => auf.has(k));
-  const leiste = (fehler: (k: K) => boolean = () => false, beschriftung = t('oberflaeche.bereiche.leiste')) =>
-    !mitLeiste ? null : (
-      <nav className={s.leiste} aria-label={beschriftung} data-sprungleiste="">
-        {liste.map(([k, name]) => (
-          <button
-            key={k}
-            type="button"
-            className={klassen(s.sprung, auf.has(k) && s.an, fehler(k) && s.fehler)}
-            onClick={() => oeffne([k], true, true)}
-            title={fehler(k) ? t('oberflaeche.bereiche.fehler-name', { name }) : name}>
-            {name}
-            {fehler(k) && (
-              <span className={s.fehlerpunkt} aria-label={t('oberflaeche.bereiche.mit-fehler')}>
-                !
-              </span>
-            )}
-          </button>
-        ))}
-        <span className={s.luecke} aria-hidden="true" />
-        <Knopf groesse="klein" onClick={() => setAuf(stelle(alle ? new Set() : new Set(liste.map(([k]) => k))))}>
-          {alle ? t('oberflaeche.bereiche.alle-zuklappen') : t('oberflaeche.bereiche.alle-aufklappen')}
-        </Knopf>
-      </nav>
-    );
-  return { auf, mitLeiste, klappe, oeffne, leiste, merke: (neueId: string) => merkeOffen(editor, neueId, auf) };
 }

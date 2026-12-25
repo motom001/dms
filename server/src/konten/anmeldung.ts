@@ -70,15 +70,20 @@ export abstract class KontenAnmeldung extends KontenBasis {
     await this.spiegle(benutzer, benutzer.id);
     // Gleich im Verwaltungsmodus (#819): Der Einrichtungsassistent richtet danach weiter ein.
     const schluessel = await this.neueSitzung(benutzer.id, { ...info, voll: true });
+    await this.beginneFuerEinrichtung(schluessel, benutzer.email);
+    sicherheitslog.info('Schutzart der Anmeldung beim Einrichten gewählt', { schutzart });
+    return { benutzer, schluessel };
+  }
+
+  /** Neue Sitzung gleich im Verwaltungsmodus (#819, am PC #2484): für den offenen Einrichtungsassistenten. */
+  private async beginneFuerEinrichtung(schluessel: string, person: string) {
     const jetzt = new Date();
     await this.repo.setzeSitzungsVerwaltung(hasheSchluessel(schluessel), {
       verwaltungSeit: jetzt,
       verwaltungAktiv: jetzt,
       verwaltungBestaetigt: jetzt,
     });
-    sicherheitslog.info('Verwaltungsmodus begonnen', { person: benutzer.email, imVerwaltungsmodus: true, anmeldung: 'Einrichtung' });
-    sicherheitslog.info('Schutzart der Anmeldung beim Einrichten gewählt', { schutzart });
-    return { benutzer, schluessel };
+    sicherheitslog.info('Verwaltungsmodus begonnen', { person, imVerwaltungsmodus: true, anmeldung: 'Einrichtung' });
   }
 
   /**
@@ -101,12 +106,17 @@ export abstract class KontenAnmeldung extends KontenBasis {
     return benutzer;
   }
 
-  /** Anmeldung am PC (#1960) mit dem Einmal-Link des Starters: ohne Passwort, ohne zweiten Schritt, nur aktive Konten. */
-  async anmeldenAmPc(benutzerId: string, info: Geraet = OHNE_GERAET) {
+  /**
+   * Anmeldung am PC (#1960) mit dem Einmal-Link des Starters: ohne Passwort, ohne zweiten Schritt, nur aktive Konten.
+   * `einrichtung`: Der Assistent ist noch offen – dann gleich im Verwaltungsmodus, wie nach „Dein Konto“ (#2484).
+   */
+  async anmeldenAmPc(benutzerId: string, info: Geraet = OHNE_GERAET, einrichtung = false) {
     const benutzer = await this.repo.holeBenutzer(benutzerId);
     if (!benutzer?.aktiv) throw new Fachfehler(409, t('meldungen.pc.kein-konto'));
     await this.repo.notiereAnmeldung(benutzer.id);
-    return { benutzer, schluessel: await this.neueSitzung(benutzer.id, { ...info, voll: true }) };
+    const schluessel = await this.neueSitzung(benutzer.id, { ...info, voll: true });
+    if (einrichtung && hatGesamt(benutzer)) await this.beginneFuerEinrichtung(schluessel, benutzer.email);
+    return { benutzer, schluessel };
   }
 
   /** Konten, die beim Anmelden zählen (#1963, #1964): aktive Personen. */

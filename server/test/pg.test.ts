@@ -1146,7 +1146,12 @@ describe('PostgreSQL und HTTP', { skip: url ? false : 'TEST_DATABASE_URL nicht g
     const u = await anfrage('GET', '/api/werkbank/uebersicht');
     assert.equal(u.status, 200, JSON.stringify(u.body));
     assert.equal(typeof u.body.aufgaben.offen, 'number');
-    assert.ok(u.body.bestand && u.body.bestand.mappen >= 0);
+    // Bestand (#2484): Rollen und Benutzer führt Ablago selbst als Mappen, sie zählen nicht mit.
+    const [{ gezaehlt, alle }] = await sql<Array<{ gezaehlt: number; alle: number }>>`
+      SELECT count(*) FILTER (WHERE y.system IS NULL OR y.system = 'post')::int AS gezaehlt, count(*)::int AS alle
+        FROM mappen m JOIN mappentypen y ON y.id = m.typ_id WHERE m.haushalt_id = ${HAUSHALT}`;
+    assert.equal(u.body.bestand.mappen, gezaehlt);
+    assert.ok(gezaehlt < alle, 'Rollen und Benutzer sind da');
     // Zahlen der Navigation (#375): ohne den Bereich zu öffnen.
     assert.equal(u.body.zahlen.nummernkreise, (await anfrage('GET', '/api/werkbank/nummernkreise')).body.length);
     assert.equal(u.body.zahlen.pakete, (await anfrage('GET', '/api/werkbank/pakete')).body.installiert.length);

@@ -9,8 +9,13 @@ export const UPLOAD = t('werkbank.pakete.hochgeladen');
 export const SAMMEL = t('werkbank.pakete.sammeldatei');
 /** Alle aktualisieren (#1168). */
 export const ALLE = t('werkbank.pakete.alle-pfad');
+/** Mehrere gewählte Pakete installieren (#2486). */
+export const MEHRERE = '~installieren';
 /** Frisch installiert (#1047): Die Paketseite zeigt einmal die Kurzanleitung, bis man sie schließt. */
 export const NEU = 'neu=1';
 
 export const datum = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+
+/** Adresse der Paketliste mit allen empfohlenen Paketen vorgewählt (Hinweis „Empfohlene Pakete“ der Übersicht). */
+export const EMPFOHLENE_WAEHLEN = '/werkbank/pakete?auswahl=empfohlen';

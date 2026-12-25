@@ -212,3 +212,11 @@
   fuer: lesen
   ab_version: 0.355.0
   issue: 1921
+# Mehrere Pakete auf einmal (#2486): Haken in „Verfügbar“, ein Durchgang für alle.
+- schluessel: pakete_mehrere
+  bereich: verwalten
+  handbuch: admin/pakete/#mehrere-pakete-auswaehlen
+  fuer: verwalten
+  recht: pakete
+  ab_version: naechste
+  issue: 2486

@@ -1,6 +1,6 @@
 # Areas
 
-`useBereiche` and `Bereich` (#1000) build the pattern **“editor on the right: jump bar + areas”**: the jump bar with all areas and **Expand all / Collapse all** at the top, the areas to expand and collapse below it. It started with the folder type (#144) and the views (#148); since #1000, number sequences, automations, users, stamps, mailboxes and data protection requests have it too.
+`useBereiche` and `Bereich` (#1000, from `@basis-app/ui`: `useSections`, `SectionJumps`, `Section`) build the pattern **“editor on the right: jump bar + areas”**: the jump bar with all areas and **Expand all / Collapse all** at the top, the areas to expand and collapse below it. It started with the folder type (#144) and the views (#148); since #1000, number sequences, automations, users, stamps, mailboxes and data protection requests have it too.
 
 ## What it is for { #wofuer }
 
@@ -27,7 +27,7 @@ For an editor on the right with three or more areas (Basic details, Connection, 
 
 ### On the phone { #handy }
 
-Jumps and the head of an area are at least 44 px high with `(pointer: coarse)` ([On the phone](bausteine.md#handy)); “Expand all” is a small `Knopf` (secondary). The bar wraps and scrolls along.
+Jumps and the head of an area are at least 44 px high with `(pointer: coarse)` ([On the phone](bausteine.md#handy)); “Expand all” looks like a small `Knopf` (secondary). The bar wraps and scrolls along.
 
 ## What it means { #bedeutung }
 

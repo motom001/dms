@@ -455,14 +455,35 @@ function DatenbankSchritt({ status, weiter }: { status: KontoStatus; weiter: () 
  * Nach dem Anlegen des eigenen Kontos (auch nach Neuladen): Fortschritt, Fehler und Abschluss aus dem gespeicherten
  * Stand. Ohne Stand (anderer Browser oder ein Assistent aus einer älteren Version) bleiben nur Schlüssel und
  * Notfallblatt – den Rest holt man in der Werkbank nach.
+ *
+ * Am PC (#2484) gibt es Ablage und Konto von Anfang an: Ist noch nichts erledigt (`sammeln`), beginnt der Assistent hier
+ * mit der Sprache und sammelt wie sonst.
  */
-export function AssistentAngemeldet() {
+export function AssistentAngemeldet({ pc = false, sammeln = false }: { pc?: boolean; sammeln?: boolean }) {
   const { aktualisieren, version } = useKonto();
   const st = useAssistent();
   useNeuLadenBeiNeuerVersion(!!st.lauf?.laeuft, `${st.lauf?.fertig}-${st.aendern ?? st.sammlung.ansicht}`);
-  useEffect(() => {
-    if (!st.lauf) unterbrochenerLauf();
+  const amPc = !!st.technisch?.pc;
+  useLayoutEffect(() => {
+    // Ohne Vorschlag für die Adresse: 127.0.0.1 gilt nur auf diesem PC.
+    if (pc && !amPc)
+      setzeStand((x) => ({
+        ...x,
+        technisch: { code: false, datenbank: false, pc },
+        sammlung: { ...x.sammlung, optional: { ...x.sammlung.optional, adresse: '' } },
+      }));
+    if (!st.lauf && !sammeln) unterbrochenerLauf();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nur beim ersten Anzeigen prüfen
+  if (sammeln && !st.lauf && amPc) {
+    if (!st.spracheGewaehlt)
+      return (
+        <SprachSchritt
+          leiste={{ erledigt: () => false, gesperrt: (i) => (i > VOR.sprache ? t('einrichtung.gesperrt.sprache') : null) }}
+          uebernehmen={async (sprache) => void (await einrichtungApi.einrichtungAmPc({ sprache }))}
+        />
+      );
+    return <Sammelassistent zurWahl={zurSprache} abschliessen={aktualisieren} version={version} />;
+  }
   if (!st.lauf) return <p className="leise mittig">{t('einrichtung.assistent.lade')}</p>;
-  return <Sammelassistent zurWahl={() => {}} abschliessen={aktualisieren} version={version} />;
+  return <Sammelassistent zurWahl={amPc ? zurSprache : () => {}} abschliessen={aktualisieren} version={version} />;
 }

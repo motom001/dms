@@ -57,6 +57,16 @@ Vor dem Anlegen prüft Ablago:
 
 Angelegt wird über dieselben Funktionen wie in der Werkbank, mit allen Prüfregeln. Mappentypen aus Paketen haben die [Kennung](mappentypen.md) `paket:schluessel`, z. B. `basis:person` – so kommen sich Pakete nicht in die Quere, auch wenn Paket-Id und Kennung selbst einen Unterstrich enthalten (früher `basis_person`; beim Update hat Ablago alle Kennungen umgestellt). Eigene Mappentypen haben eine Kennung ohne Doppelpunkt. Verweise auf Mappentypen anderer Pakete löst Ablago auf. **Scheitert etwas, nimmt Ablago alles zurück** – es bleibt nichts halb angelegt.
 
+### Mehrere Pakete auswählen { #mehrere-pakete-auswaehlen }
+
+Im Reiter **Verfügbar** hat jedes Paket aus dem offiziellen Katalog einen **Haken**. So installierst du viele Pakete auf einmal, etwa wenn du die Einrichtung übersprungen hast:
+
+1. Klicke **Katalog abrufen** (bzw. **Nach neuen Versionen suchen**) und öffne **Verfügbar**. Unter dem Suchfeld steht, wie viele Pakete es gibt.
+2. Hake an, was du brauchst. **Alle auswählen** nimmt einen ganzen Abschnitt oder alle Treffer der Suche. Die Auswahl bleibt, auch wenn du weitersuchst, den Reiter wechselst oder dir ein Paket ansiehst.
+3. Klicke unten in der Leiste **… Pakete installieren …**. Im großen Fenster folgt [derselbe Ablauf](#mehrere-pakete-in-einem-schritt-installieren) wie bei einem Paket, nur für alle zusammen. In einem Durchgang gehen bis zu 50 Pakete.
+
+Was nicht geklappt hat, bleibt angehakt. Passt ein Paket nicht zu deiner Ablago-Version, lässt es sich nicht anhaken; der Grund steht in der Zeile. Pakete aus [weiteren Quellen](#expertenmodus-weitere-kataloge-und-hochladen) installierst du einzeln.
+
 ### Mehrere Pakete in einem Schritt installieren { #mehrere-pakete-in-einem-schritt-installieren }
 
 Ob ein Paket mit seinen Abhängigkeiten, die Texterkennung mit drei Sprachen oder zehn Pakete im [Einrichtungsassistenten](installation.md#pakete-dazuholen) oder aus einer [Sammeldatei](#pakete-ohne-internet-installieren): Ablago installiert alles in **einem Ablauf** – ohne Kette von Rückfragen je Paket.

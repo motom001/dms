@@ -19,9 +19,11 @@ Lade `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/
 
 ## 2. Ablago öffnen
 
-Nach der Installation startet Ablago und öffnet sich im Browser – du bist gleich angemeldet, ein Passwort brauchst du nicht. Später öffnest du es über das **Startmenü** oder mit einem Doppelklick auf das **Symbol in der Taskleiste**. Rechtsklick auf das Symbol zeigt **Ablago öffnen**, **Sicherung jetzt** und **Beenden**.
+Nach der Installation öffnet sich gleich der Browser. Eine Seite zeigt, was Ablago gerade tut; beim ersten Start dauert das einige Minuten. Danach geht es dort von selbst weiter: Du bist angemeldet, ein Passwort brauchst du nicht, und der Einrichtungsassistent führt dich in acht Schritten durch Sprache, Name der Ablage, Nutzung und Pakete.
 
-Wer Ablago von diesem PC aus erreicht, steht unter **Werkbank › Betrieb › Zugriff**: Vorgabe ist *nur mein Windows-Benutzer*. Für andere Benutzer dieses PCs oder für Handy und Tablet im Heimnetz setzt du dort eine andere Stufe; dafür braucht dein Konto ein Passwort.
+Später öffnest du Ablago über das **Startmenü**, das Symbol auf dem Desktop oder mit einem Doppelklick auf das **Symbol in der Taskleiste**. Läuft es noch nicht, siehst du auch dann zuerst, wie weit der Start ist. Startet Ablago bei der Anmeldung an Windows, bleibt der Browser zu, bis du es öffnest. Rechtsklick auf das Symbol zeigt **Ablago öffnen**, **Sicherung jetzt** und **Beenden**.
+
+Wer Ablago von diesem PC aus erreicht, steht unter **Werkbank › Betrieb › Zugriff**: Vorgabe ist *nur mein Windows-Benutzer*. Für andere Benutzer dieses PCs oder für Handy und Tablet im Heimnetz setzt du dort eine andere Stufe; dafür braucht dein Konto ein Passwort. Fragt die Windows-Firewall, erlaube Ablago für *private Netzwerke*. Mit *Offen im Netzwerk* verbindest du auch die [iPhone-App](https://github.com/motom001/dms-clients/blob/main/ios/README.md): Der QR-Code unter **Mein Konto › Meine Geräte** enthält dann die Adresse des PCs im Heimnetz. Der PC muss dafür laufen.
 
 ## Updates
 

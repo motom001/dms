@@ -66,7 +66,7 @@ export function LaufAnsicht() {
         {STUFEN.filter((s) => l.stufen[s].zustand !== 'ausgelassen').map((s) => {
           const x = l.stufen[s];
           const text = t(STUFE_TEXT[s] as 'einrichtung.lauf.ablage', { ablage: st.sammlung.ablage, anzahl });
-          const ziel = SCHRITT_JE_STUFE[s];
+          const ziel = s === 'ablage' && st.technisch?.pc ? 'ablage' : SCHRITT_JE_STUFE[s];
           return (
             <li key={s} className={`lauf-${x.zustand}`} aria-busy={x.zustand === 'laeuft' || undefined}>
               <span className="lauf-zeichen" aria-hidden="true">
@@ -313,9 +313,10 @@ export function Abschluss({ abschliessen, version }: { abschliessen: () => Promi
       <ErsteSicherungZeile />
       {/* #2268: z. B. ein Sicherungsziel gleich prüfen, solange die Seite des Anbieters noch offen ist. */}
       {l.pakete && <GleichPruefen installiert={l.pakete.installiert} aendern={false} />}
-      <ZweifaktorAngebot l={l} aktualisieren={abschliessen} />
+      {/* Am PC (#2484) meldet das Ablago-Symbol an – ohne Passwort gibt es nichts zusätzlich zu schützen. */}
+      {!st.technisch?.pc && <ZweifaktorAngebot l={l} aktualisieren={abschliessen} />}
       {/* Passkey (#811): nur über HTTPS (oder localhost) – sonst bietet der Assistent ihn gar nicht erst an. */}
-      {passkeysImBrowser() && <PasskeyAngebot l={l} aktualisieren={abschliessen} />}
+      {!st.technisch?.pc && passkeysImBrowser() && <PasskeyAngebot l={l} aktualisieren={abschliessen} />}
       <ul className="linkliste">
         <li>
           <a className="verweis" href={handbuchUrl('admin', version, 'fuenf-schritte/')} target="_blank" rel="noreferrer">

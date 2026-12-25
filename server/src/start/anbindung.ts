@@ -8,6 +8,7 @@ import {
   pruefeAnbindung,
   schreibeAnbindung,
   datenbankVomImage,
+  mitPortDesStarters,
   ANBINDUNG_DATEI,
   alsUrl,
 } from '../datenbank/anbindung';
@@ -55,6 +56,12 @@ export async function bindeDatenbankAn(bisher: Bisher) {
   let anbindung: Anbindung | null = null;
   try {
     anbindung = await liesAnbindung(ordner.geheim);
+    const jetzt = anbindung && mitPortDesStarters(anbindung, umgebung, env);
+    if (jetzt && jetzt.port !== anbindung!.port) {
+      await schreibeAnbindung(ordner.geheim, jetzt);
+      log.info('Port der mitgelieferten Datenbank hat gewechselt', { bisher: anbindung!.port, jetzt: jetzt.port });
+      anbindung = jetzt;
+    }
   } catch (e) {
     log.error('Datei der Datenbank-Anbindung nicht lesbar', { fehler: (e as Error).message });
   }
@@ -64,7 +71,7 @@ export async function bindeDatenbankAn(bisher: Bisher) {
   if (verbunden && !anbindung && umgebung) {
     await schreibeAnbindung(ordner.geheim, umgebung);
     anbindung = umgebung;
-    if (datenbankVomImage(env)) log.info(`Datenbank im Container (dms-komplett) in ${ANBINDUNG_DATEI} übernommen`);
+    if (datenbankVomImage(env)) log.info(`Mitgelieferte Datenbank in ${ANBINDUNG_DATEI} übernommen`);
     else if (env.ABLAGO_DATABASE_URL)
       log.info(
         `ABLAGO_DATABASE_URL in ${ANBINDUNG_DATEI} übernommen – die Variable ist nicht mehr nötig und kann aus der Compose-Datei entfernt werden. ${VARIABLEN_GRUND.datenbank}`,

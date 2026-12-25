@@ -36,6 +36,8 @@
   "ablage.name": "Name of your library",
   "ablage.name.beispiel": "e.g. “The Smith family” or “Smith office”",
   "ablage.hinweis": "It appears as the lettering in the header, in the browser tab and on the sign-in page. You can change it at any time under Workbench → Themes → Logo and lettering.",
+  "ablage.ich": "Your name (optional)",
+  "ablage.ich.hinweis": "It appears with your tasks and changes. Without a name, your account is called “Me”. You don’t need a password: the Ablago icon signs you in.",
   "konto.titel": "Your account",
   "konto.unter": "You sign in with this account. It gets “Full administration”: you may set up and administer Ablago and also work in the library with it.",
   "konto.verweis": "In the configuration file, the password is the reference {verweis}. Ablago only evaluates it during a setup without an interface; in the browser you set the password here.",

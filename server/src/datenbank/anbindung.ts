@@ -59,10 +59,22 @@ export function ausUrl(url: string | undefined): Anbindung | null {
  * ABLAGO_DATABASE_URL aus der Compose-Datei (#805): Bei dms-komplett setzt das Start-Skript die Variable selbst und
  * kennzeichnet das mit ABLAGO_DATENBANK_VOM_IMAGE=1. Dann ist sie kein Rest aus der Compose-Datei, und kein
  * Hinweis („nicht mehr nötig“, „weicht ab“) soll dazu raten, sie zu entfernen. Steht sie wirklich in der
- * Compose-Datei, fehlt die Kennzeichnung, und alles bleibt wie bisher.
+ * Compose-Datei, fehlt die Kennzeichnung, und alles bleibt wie bisher. Unter Windows setzt sie der Starter mit der
+ * mitgelieferten Datenbank und kennzeichnet das mit ABLAGO_DATENBANK_VOM_STARTER=1 (#2484).
  */
 export function datenbankVomImage(env: Record<string, string | undefined>): boolean {
-  return env.ABLAGO_VARIANTE === 'komplett' && env.ABLAGO_DATENBANK_VOM_IMAGE === '1';
+  return (env.ABLAGO_VARIANTE === 'komplett' && env.ABLAGO_DATENBANK_VOM_IMAGE === '1') || env.ABLAGO_DATENBANK_VOM_STARTER === '1';
+}
+
+/**
+ * Mitgelieferte Datenbank unter Windows (#2484): Ist ihr Port belegt, weicht der Starter auf einen anderen aus. Die Datei
+ * der Anbindung nennt dann noch den alten, und Ablago fände seine Datenbank nicht. Gemeint ist dieselbe, solange alles
+ * außer dem Port gleich ist (das Passwort ist zufällig); eine von Hand eingetragene andere Datenbank bleibt unberührt.
+ */
+export function mitPortDesStarters(datei: Anbindung, umgebung: Anbindung | null, env: Record<string, string | undefined>): Anbindung {
+  if (env.ABLAGO_DATENBANK_VOM_STARTER !== '1' || !umgebung || !gleicheVerbindung({ ...datei, port: umgebung.port }, umgebung))
+    return datei;
+  return { ...datei, port: umgebung.port };
 }
 
 /** Ordner der Datenbank in dms-komplett (deploy/komplett/start.sh). */

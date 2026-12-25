@@ -12,6 +12,7 @@ import { rechnerNamen, type Stufe } from './zugang';
 
 export { hostErlaubt, hostName, loeseEinmalLinkEin, pcSchranke, pcStufeAus, rechnerNamen, vonDiesemRechner, type Stufe } from './zugang';
 export { EINMAL_DATEI, neuerEinmalLink } from './einmal';
+export { PcStartseite, START_KOPF } from './startseite';
 export {
   adresse as postgresAdresse,
   beende as beendePostgres,
