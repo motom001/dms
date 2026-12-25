@@ -87,8 +87,8 @@ jobs:
               # Eigene Kategorie je Image; sonst ersetzt jeder Upload den vorigen.
               jq --arg id "grype/$ort/" '.runs[].automationDetails = {id: $id}' "$SARIF/grype-$ort.sarif" > "$SARIF/x" && mv "$SARIF/x" "$SARIF/grype-$ort.sarif"
             done
-            # In die Oberfläche gebündelte Bibliotheken: stehen nicht als Paket im Image, nur in der Stückliste des
-            # Releases (seit #1393). Ältere Releases haben keine; dann bleibt es bei der Prüfung beim Bau.
+            # In die Oberfläche gebündelte und in andere Pakete fest eingebaute Bibliotheken (#2459, etwa in mailparser):
+            # stehen nicht als Paket im Image, nur in der Stückliste des Releases (seit #1393). Ältere Releases haben keine; dann bleibt es bei der Prüfung beim Bau.
             version=$(jq -r '.source.metadata.labels["org.opencontainers.image.version"] // empty' "$INVENTAR/$tag-dms.syft.json")
             id=""
             if [[ "$version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -96,7 +96,7 @@ jobs:
             fi
             if [ -n "$id" ]; then
               gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$id" |
-                jq '.components |= map(select(any(.properties[]?; .name == "ablago:art" and .value == "npm (Oberfläche)")))' > "$INVENTAR/$tag-oberflaeche.cdx.json"
+                jq '.components |= map(select(any(.properties[]?; .name == "ablago:art" and (.value == "npm (Oberfläche)" or .value == "npm (eingebaut)"))))' > "$INVENTAR/$tag-oberflaeche.cdx.json"
               grype "sbom:$INVENTAR/$tag-oberflaeche.cdx.json" -q -o "sarif=$SARIF/grype-$tag-oberflaeche.sarif"
               jq --arg id "grype/$tag-oberflaeche/" '.runs[].automationDetails = {id: $id}' "$SARIF/grype-$tag-oberflaeche.sarif" > "$SARIF/x" && mv "$SARIF/x" "$SARIF/grype-$tag-oberflaeche.sarif"
             else

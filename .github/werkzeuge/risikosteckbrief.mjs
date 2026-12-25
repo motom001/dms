@@ -347,7 +347,7 @@ export async function sammeln({ bestandteile, vorher = null, hole, jetzt, seit }
   const neuImBaum = (b) => vorher !== null && !vorherNamen.has(b.name);
 
   // npm: Ebene 1 voll, Ebene 2+ nur Registry (für Auffälliges)
-  const npmZeilen = betrieb.filter((b) => b.art === 'npm (Server)' || b.art === 'npm (Oberfläche)');
+  const npmZeilen = betrieb.filter((b) => ['npm (Server)', 'npm (Oberfläche)', 'npm (eingebaut)'].includes(b.art));
   const eindeutig = [...new Map(npmZeilen.map((b) => [`${b.name}@${b.version}`, b])).values()];
   const npm = await Promise.all(
     eindeutig.map(async (b) => {

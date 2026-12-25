@@ -130,7 +130,8 @@
       "einsatz": "Betrieb",
       "teil": "Server",
       "wozu": "Abgeholte E-Mails in Text und Anhänge zerlegen.",
-      "en": "Splitting fetched e-mails into text and attachments."
+      "en": "Splitting fetched e-mails into text and attachments.",
+      "eingebaut": "dist/vendor/html.packages.json"
     },
     "@kenjiuno/msgreader": {
       "einsatz": "Betrieb",
