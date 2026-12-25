@@ -324,6 +324,26 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
       recht: { type: 'string', description: 'Stufe des Schlüssels, z. B. einliefern' },
     },
   },
+  Profil: {
+    type: 'object',
+    properties: {
+      id: uuid,
+      name: { type: 'string' },
+      email: { type: 'string', format: 'email', nullable: true },
+      ablage: { type: 'string', description: 'Name der Ablage; leer = keiner eingestellt' },
+      profilbild: ref('ProfilbildStand'),
+    },
+  },
+  ProfilEingabe: { type: 'object', required: ['name'], properties: { name: { type: 'string', maxLength: 120 } } },
+  ProfilbildStand: {
+    type: 'object',
+    properties: {
+      an: { type: 'boolean', description: 'false = Ablago zeigt überall nur Initialen' },
+      selbst: { type: 'boolean', description: 'Die Person darf ihr Bild selbst ändern' },
+      bild: { type: 'string', nullable: true, description: 'Stand des Bilds; null = keines' },
+      quelle: { type: 'string', nullable: true, enum: ['eigen', 'verwaltung', 'anbieter'] },
+    },
+  },
   Ich: {
     type: 'object',
     properties: {

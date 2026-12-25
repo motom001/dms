@@ -135,6 +135,8 @@ The API documentation describes all endpoints with their parameters. An overview
 | **Text recognition** | `POST /api/v1/dokumente/{id}/texterkennung` starts it (again) for a document; `GET /api/v1/dokumente/{id}/volltext` returns the text |
 | **Setting full text** | `PUT /api/v1/dokumente/{id}/volltext` with `{ "text": "…" }` (permission U on the folder) replaces the full text, e.g. from your own text recognition; `GET /api/v1/dokumente/{id}/seiten/{nr}/scan?dpi=300` returns a page as a greyscale image (PGM) |
 | **Converted version** | `GET /api/v1/dokumente/{id}/fassung` returns the version (PDF, PNG or JPEG) that a package made from a file Ablago doesn't read itself (e.g. TIFF); only packages with the permission [Convert files](pakete.md#recht-umwandeln) may set it |
+| **Open a protected PDF** | `POST /api/v1/dokumente/{id}/entsperren` with `{ "passwort": "…" }`; afterwards `…/fassung` returns the PDF without a password. Remembering the password (`merken`, `name`) and trying remembered ones (`gemerkte`) only works in your own sign-in in the browser or from the connected iPhone app |
+| **Your own profile** | `GET`/`PUT /api/v1/konto/profil` (name, e-mail address, name of the library), `PUT`/`DELETE /api/v1/konto/profilbild`, `GET /api/v1/profilbild/{id}` |
 
 ### Creating and assigning post {#post-anlegen-und-zuordnen}
 

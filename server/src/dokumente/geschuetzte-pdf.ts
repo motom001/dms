@@ -122,11 +122,17 @@ export class GeschuetztePdfs {
   }
 
   /** Geschütztes PDF mit Passwort entsperren (POST /dokumente/{id}/entsperren); Lesen prüft die Route. */
-  async entsperreDokument(id: string, konto: string, e: { passwort?: unknown; merken?: unknown; name?: unknown }, merkenErlaubt: boolean) {
+  async entsperreDokument(
+    id: string,
+    konto: string,
+    e: { passwort?: unknown; merken?: unknown; name?: unknown; gemerkte?: unknown },
+    merkenErlaubt: boolean,
+  ) {
     if (!this.entsperren) throw new Fachfehler(404, t('mappen.entsperren.aus'));
     const d = await this.repo.holeDokument(id);
     if (!d) throw new Fachfehler(404, t('meldungen.dienst.dieses-dokument-gibt-es'));
-    if (e.merken === true && !merkenErlaubt) throw new Fachfehler(403, t('mappen.entsperren.gemerkt.nur-browser'));
+    if ((e.merken === true || e.gemerkte === true) && !merkenErlaubt) throw new Fachfehler(403, t('mappen.entsperren.gemerkt.nur-browser'));
+    if (e.gemerkte === true) return { dokument: d.id, ...(await this.entsperren.probiereGemerkte(d, konto)) };
     const r = await this.entsperren.mitPasswort(d, konto, e.passwort, e.merken === true ? { name: e.name } : null);
     return { dokument: d.id, ...r };
   }
