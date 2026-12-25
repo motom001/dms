@@ -178,6 +178,7 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
     sicherheit: 'hoch' | 'mittel' | 'niedrig';
     fundstelle: string;
     hinweis?: string;
+    strittig?: true;
     neu?: TypVorschlaege['neu'][string];
   } | null> {
     const ziele: Mappentyp[] = [];
@@ -260,17 +261,18 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
           ? t('meldungen.erkennung.anschrift-niederlassung', { fundstelle: a.briefkopf!.fundstelle, titel: adr.niederlassung.titel ?? '' })
           : t('meldungen.erkennung.anschrift-absender', { fundstelle: a.briefkopf!.fundstelle }),
       };
-    const neuAnlegen = () => this.neuAusBriefkopf({ ziele, markiertIn, von, an }, text, a, z, ctx.eigen);
     if (best)
       return {
         mappe: mappen.find((m) => m.id === best.mappeId),
         sicherheit: strittig ? 'niedrig' : best.stark ? 'hoch' : 'mittel',
         fundstelle: `gefunden: ${best.gruende.join(', ')}`,
         ...(an ? { hinweis: t('meldungen.erkennung.ausgehend-an') } : {}),
-        ...(strittig ? { hinweis: t('meldungen.erkennung.briefkopf-andere-firma', { firma: kopf.firma! }) } : {}),
-        ...(strittig ? { neu: (await neuAnlegen())?.neu } : {}),
+        ...(strittig ? { hinweis: t('meldungen.erkennung.briefkopf-andere-firma', { firma: kopf.firma! }), strittig } : {}),
+        ...(strittig
+          ? { neu: (await this.neuAusBriefkopf({ ziele: firmentypen(ziele), markiertIn, von, an }, text, a, z, ctx.eigen))?.neu }
+          : {}),
       };
-    return neuAnlegen();
+    return this.neuAusBriefkopf({ ziele, markiertIn, von, an }, text, a, z, ctx.eigen);
   }
 
   /** Verweisfeld ohne passende Mappe: „neu anlegen“ mit den Angaben aus dem Briefkopf – nur bei genau einem Zieltyp (#1036). */
@@ -458,6 +460,16 @@ function vorDemBriefkopf(erster: Treffer | null, kopf: Briefkopfurteil, b: Brief
   const g = kopf.gleichnamig;
   if (!g || g.mappeId === erster?.mappeId || (erster?.stark && !erster.nurGeteilt)) return erster;
   return { ...g, gruende: [...g.gruende.filter(Boolean), t('meldungen.erkennung.im-briefkopf', { fundstelle: b?.fundstelle ?? '' })] };
+}
+
+/**
+ * Der Typ für eine Firma (#2472): Nennt der Briefkopf deutlich eine, steht unter mehreren Zieltypen („Organisation oder
+ * Person“) fest, welcher gemeint ist – keiner mit Vor- und Nachname. Bleiben mehrere, alle.
+ */
+function firmentypen(ziele: Mappentyp[]): Mappentyp[] {
+  const firmen = ziele.filter((x) => istAbsenderTyp(x) && !x.felder.some((f) => /vorname|nachname/.test(f.key)));
+  const organisation = firmen.filter((x) => /organisation/.test(x.schluessel ?? ''));
+  return organisation.length === 1 ? organisation : firmen;
 }
 
 /** Wer den Brief schickt: der Briefkopf, sonst die Organisation auf der Visitenkarte. */

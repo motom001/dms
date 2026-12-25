@@ -49,7 +49,7 @@ export function AusDokumentErgebnisse({
 }) {
   const { typ } = z.p;
   const alternativen = Object.entries(z.vorschlaege)
-    .filter(([, v]) => v.art === 'alternative')
+    .filter(([, v]) => v.art === 'alternative' && !v.strittig)
     .map(([k]) => k);
   const sonst = z.adMeldung || Object.keys(z.adNeu).length > 0 || z.adPositionen || z.adDazu.length > 0 || z.adAngebote.length > 0;
   // Stammdatenabgleich (#1555): eigener, deutlicher Hinweis über dem Ergebnis.
@@ -72,7 +72,8 @@ export function AusDokumentErgebnisse({
             <p key={k}>
               {t('ablage.mappeformular.fuer-gibt-es-noch', {
                 label: feldLabel(f),
-                values: Object.values(n.werte).slice(0, 3).join(', '),
+                // In der Reihenfolge der Felder: der Name zuerst, Gleiches nur einmal.
+                values: [...new Set(ziel.felder.map((x) => n.werte[x.key]).filter(Boolean))].slice(0, 3).join(', '),
               })}{' '}
               {darfErstellen(ziel) && (
                 <Knopf groesse="klein" onClick={() => neuAnlegen(k)}>

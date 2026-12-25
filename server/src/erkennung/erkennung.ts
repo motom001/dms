@@ -496,6 +496,7 @@ export class Erkennung extends ErkennungPost {
     }
     const bezuege: Record<string, MappenBezug> = {};
     const neu: TypVorschlaege['neu'] = {};
+    const strittig = new Set<string>();
     // Eigene Organisation und Haushalt (#995, #1043): nie „von“; stehen sie als Aussteller drin, ist der Beleg wohl ausgehend.
     const aussteller = eigenerAussteller(ausstellerAus(angaben, er), eigen.angaben);
     const felder = fuellfelder(typ).map((x) => x.feld);
@@ -509,6 +510,7 @@ export class Erkennung extends ErkennungPost {
         roh[f.key] = { wert: f.mehrfach ? [v.mappe.id] : v.mappe.id, sicherheit: v.sicherheit, fundstelle: v.fundstelle };
         if (v.hinweis) hinweise.set(f.key, v.hinweis);
         else hinweise.delete(f.key);
+        if (v.strittig) strittig.add(f.key);
         bezuege[v.mappe.id] = { titel: v.mappe.titel ?? '', typId: v.mappe.typId };
       }
       // Widerspricht der Briefkopf (#2472), stehen der unsichere Treffer und „neu anlegen“ nebeneinander.
@@ -562,6 +564,7 @@ export class Erkennung extends ErkennungPost {
       const h = hinweise.get(k);
       if (h) v.hinweis = h;
       if (exakt.has(k)) v.exakt = true;
+      else if (strittig.has(k) && v.hinweis && v.sicherheit === 'niedrig') v.strittig = true;
     }
     // Gutschrift (#1043): positive Beträge negativ, wo das Feld es erlaubt – auch bei Antworten aus Paketen.
     wendeGutschriftAn(typ, vorschlaege, angaben.gutschrift, new Set(Object.keys(ausER)));

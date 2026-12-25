@@ -392,6 +392,10 @@ export const SCHEMAS_POST: Record<string, Schema> = {
               description:
                 'Hinweis des Kerns (#1043), z. B. „Gutschrift – als negativer Betrag übernommen“ oder „ausgehend? Bitte prüfen“ – nie aus einem Paket',
             },
+            strittig: {
+              type: 'boolean',
+              description: 'Der Briefkopf nennt eine andere Firma (#2472): nur zur Wahl stellen, nicht eintragen',
+            },
           },
         },
         description: 'Je Feldkennung',

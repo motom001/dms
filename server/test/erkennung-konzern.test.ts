@@ -52,11 +52,17 @@ async function aufbau() {
     ],
     register,
   });
+  const person = await d.mappentypen.legeTypAn({
+    name: 'Person',
+    schluessel: 'person',
+    felder: [text('vorname', 'Vorname'), text('nachname', 'Nachname'), text('email', 'E-Mail')],
+    register,
+  });
   const vertrag = await d.mappentypen.legeTypAn({
     name: 'Vertrag',
     felder: [
       { key: 'titel', label: 'Titel', typ: 'text', pflicht: true },
-      { key: 'anbieter', label: 'Anbieter', typ: 'referenz', zielTyp: org.id, erkennung: {}, wiederfinden: true },
+      { key: 'anbieter', label: 'Anbieter', typ: 'referenz', zielTypen: [org.id, person.id], erkennung: {}, wiederfinden: true },
     ],
     register,
   });
@@ -88,6 +94,7 @@ describe('Gemeinsame IBAN und Umsatzsteuer-Id im Konzern (#2472)', () => {
     const { v, neu } = await x.fuelle(brief());
     assert.equal(v?.wert, schwester.id);
     assert.equal(v?.sicherheit, 'niedrig');
+    assert.equal(v?.strittig, true, 'nur zur Wahl, nie eingetragen');
     assert.match(v?.hinweis ?? '', /Im Briefkopf steht „Beispiel Versicherung AG“/);
     assert.equal(neu?.werte.name, 'Beispiel Versicherung AG');
     assert.equal(neu?.werte.plz, '12345');
