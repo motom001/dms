@@ -10,7 +10,7 @@ import { beendeteRunden, rundeLaeuft, usePaketRunde, zeigeRunde } from '../paket
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
 import { zeit } from '../werkbank/sicherungFormat';
-import { alleAuftraege, type Eintrag, type Quellen } from './auftraege';
+import { alleAuftraege, type Eintrag, type Quellen } from './auftrag-eintraege';
 import s from './Begleiter.module.css';
 
 /** Takt der Nachfrage, solange der Reiter offen ist. */

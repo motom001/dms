@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import './dom-ersatz';
-import type { Quellen } from '../src/begleiter/auftraege';
+import type { Quellen } from '../src/begleiter/auftrag-eintraege';
 import type { PaketRunde } from '../src/paket-runde';
 
-const { alleAuftraege } = await import('../src/begleiter/auftraege');
+const { alleAuftraege } = await import('../src/begleiter/auftrag-eintraege');
 const { beendeteRunden, setzeRunde } = await import('../src/paket-runde');
 const { auftragPfade, beobachte } = await import('../src/auftrag-fertig');
 
