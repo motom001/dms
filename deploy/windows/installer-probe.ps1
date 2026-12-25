@@ -4,11 +4,13 @@
 #
 #   pwsh deploy/windows/installer-probe.ps1 -Ordner <Ausgabe von bauen.ps1> -Vorher 0.354.0-vorher -Neu 0.354.0
 #
-# Erwartet Ablago-Setup-<Vorher>.exe und Ablago-Setup-<Neu>.exe (mit .sha256) im Ordner.
+# Erwartet Ablago-Setup-<Vorher>.exe und Ablago-Setup-<Neu>.exe (mit .sha256) im Ordner. Mit -Getrennt 0.355.1 dazu
+# Ablago-Setup-0.355.1.exe aus dem Release: die Zeit, als es für PC und Server noch zwei Setups gab (#2483).
 param(
   [Parameter(Mandatory)][string]$Ordner,
   [Parameter(Mandatory)][string]$Vorher,
-  [Parameter(Mandatory)][string]$Neu
+  [Parameter(Mandatory)][string]$Neu,
+  [string]$Getrennt
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -153,4 +155,18 @@ Ok 'Neu installiert, behaltene Daten wieder da'
 Deinstalliere @('/DATENLOESCHEN')
 if (Test-Path $daten) { Fehler 'Daten nach /DATENLOESCHEN noch da' }
 Ok 'Deinstalliert mit /DATENLOESCHEN, Daten gelöscht'
+
+# 8. Übergang: Eine Installation aus dem früheren PC-Setup nimmt das gemeinsame Setup still als Update an, wie der
+# eingebaute Updater es startet – dieselbe Installation, kein Server daneben.
+if ($Getrennt) {
+  Installiere $Getrennt
+  Installiere $Neu
+  if ((Ini).naechste -ne $Neu) { Fehler "Übergang: naechste ist $((Ini).naechste) statt $Neu" }
+  $apps = @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Ablago*' })
+  if ($apps.Count -ne 1 -or $apps[0].DisplayName -ne 'Ablago' -or $apps[0].DisplayVersion -ne $Neu) { Fehler "Übergang: unter „Apps“ steht $(($apps | ForEach-Object { "$($_.DisplayName) $($_.DisplayVersion)" }) -join ', ')" }
+  if (Get-Service Ablago -ErrorAction SilentlyContinue) { Fehler 'Übergang: Das stille Setup hat den Server eingerichtet' }
+  Deinstalliere @('/DATENLOESCHEN')
+  if (Test-Path (Join-Path $app 'fassungen')) { Fehler 'Übergang: Programmordner nach der Deinstallation noch da' }
+  Ok "Früheres PC-Setup $Getrennt mit dem gemeinsamen Setup aktualisiert"
+}
 exit 0

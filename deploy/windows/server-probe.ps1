@@ -1,19 +1,21 @@
-# Probe des Windows-Servers (#1962) in der CI, als Administrator: Ablago-Server-Setup still installieren, Dienst unter
+# Probe des Windows-Servers (#1962) in der CI, als Administrator: Ablago-Setup mit /ALLUSERS still installieren, Dienst unter
 # „NT SERVICE\Ablago“, HTTPS mit selbstsigniertem Zertifikat, Firewall-Regel, Rauchtest im Browser über HTTPS, Update
 # auf die neue Version (Dienst schaltet um, pg_upgrade unter dem Dienstkonto), Neustart des Dienstes, Deinstallation;
 # danach dasselbe mit eigener Datenbank (/DATENBANK=…, kein mitgeliefertes PostgreSQL).
 #
-#   pwsh deploy/windows/server-probe.ps1 -Ordner <Ausgabe von bauen.ps1 -Server> -Vorher 0.354.0-vorher -Neu 0.354.0 `
+#   pwsh deploy/windows/server-probe.ps1 -Ordner <Ausgabe von bauen.ps1> -Vorher 0.354.0-vorher -Neu 0.354.0 `
 #     -Datenbank postgres://postgres:root@localhost:5432/ablago_server
 #
-# Erwartet Ablago-Server-Setup-<Vorher>.exe und Ablago-Server-Setup-<Neu>.exe im Ordner; die Rauchtests brauchen
-# Playwright aus web/rauchtest.
+# Erwartet Ablago-Setup-<Vorher>.exe und Ablago-Setup-<Neu>.exe im Ordner; die Rauchtests brauchen Playwright aus
+# web/rauchtest. Mit -Getrennt 0.355.1 dazu Ablago-Server-Setup-0.355.1.exe aus dem Release: die Zeit, als der Server
+# noch ein eigenes Setup hatte (#2483).
 param(
   [Parameter(Mandatory)][string]$Ordner,
   [Parameter(Mandatory)][string]$Vorher,
   [Parameter(Mandatory)][string]$Neu,
   [Parameter(Mandatory)][string]$Datenbank,
-  [int]$Port = 8443
+  [int]$Port = 8443,
+  [string]$Getrennt
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -31,10 +33,10 @@ function Ini {
   if (Test-Path $ini) { foreach ($z in Get-Content $ini) { if ($z -match '^\s*(\w+)\s*=\s*(.*?)\s*$') { $w[$Matches[1].ToLower()] = $Matches[2] } } }
   $w
 }
-function Installiere([string]$Version, [string[]]$Zusatz = @()) {
+function Installiere([string]$Version, [string[]]$Zusatz = @(), [string]$Setup = "Ablago-Setup-$Version.exe") {
   $log = Join-Path $env:RUNNER_TEMP "server-installer-$Version.log"
-  $p = Start-Process -FilePath (Join-Path $Ordner "Ablago-Server-Setup-$Version.exe") -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/LOG=$log") + $Zusatz) -Wait -PassThru
-  if ($p.ExitCode -ne 0) { Get-Content $log -Tail 60 | Out-Host; Fehler "Server-Installer $Version endete mit $($p.ExitCode)" }
+  $p = Start-Process -FilePath (Join-Path $Ordner $Setup) -ArgumentList (@('/ALLUSERS', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/LOG=$log") + $Zusatz) -Wait -PassThru
+  if ($p.ExitCode -ne 0) { Get-Content $log -Tail 60 | Out-Host; Fehler "Installer $Version (Server) endete mit $($p.ExitCode)" }
 }
 function Deinstalliere([string[]]$Zusatz = @()) {
   $p = Start-Process -FilePath (Join-Path $app 'unins000.exe') -ArgumentList (@('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') + $Zusatz) -Wait -PassThru
@@ -166,5 +168,27 @@ Deinstalliere @('/DATENLOESCHEN')
 if (Get-Service Ablago -ErrorAction SilentlyContinue) { Fehler 'Dienst nach der Deinstallation noch da' }
 if (Test-Path $daten) { Fehler 'Daten nach /DATENLOESCHEN noch da' }
 Ok 'Deinstalliert mit /DATENLOESCHEN, Daten gelöscht'
+
+# 7. Übergang: Ein Server aus dem früheren Ablago-Server-Setup wird mit dem gemeinsamen Setup aktualisiert – das Setup
+# schlägt den Server vor, Dienst, Port und Daten bleiben, unter „Apps“ steht ein Eintrag.
+if ($Getrennt) {
+  $Port = 8444
+  $url = "https://localhost:$Port"
+  Installiere $Getrennt @("/PORT=$Port") "Ablago-Server-Setup-$Getrennt.exe"
+  PruefeDienst
+  WarteBereit $Getrennt
+  & (Join-Path $PSScriptRoot 'auswahl-probe.ps1') -Setup (Join-Path $Ordner "Ablago-Setup-$Neu.exe") -Bilder (Join-Path $env:RUNNER_TEMP 'setup-bilder') -ServerDa
+  Installiere $Neu
+  WarteBereit $Neu
+  PruefeDienst
+  if ((Ini).vorige -ne $Getrennt) { Fehler "Übergang: vorige ist $((Ini).vorige) statt $Getrennt" }
+  if (-not (Test-Path (Join-Path $daten "updates\vor-$Getrennt-auf-$Neu.dump"))) { Fehler 'Übergang: Sicherung vor dem Update fehlt' }
+  $apps = @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Ablago*' })
+  if ($apps.Count -ne 1 -or $apps[0].DisplayName -ne 'Ablago Server' -or $apps[0].DisplayVersion -ne $Neu) { Fehler "Übergang: unter „Apps“ steht $(($apps | ForEach-Object { "$($_.DisplayName) $($_.DisplayVersion)" }) -join ', ')" }
+  Deinstalliere @('/DATENLOESCHEN')
+  if (Get-Service Ablago -ErrorAction SilentlyContinue) { Fehler 'Übergang: Dienst nach der Deinstallation noch da' }
+  if (Test-Path $daten) { Fehler 'Übergang: Daten nach /DATENLOESCHEN noch da' }
+  Ok "Früheres Server-Setup $Getrennt mit dem gemeinsamen Setup aktualisiert"
+}
 foreach ($t in $zertifikate) { Remove-Item "Cert:\LocalMachine\Root\$t" -ErrorAction SilentlyContinue }
 exit 0

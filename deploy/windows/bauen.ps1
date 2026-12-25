@@ -1,5 +1,5 @@
 # Windows-Installer von Ablago (#1961): baut aus dem gebauten Repository eine Fassung und daraus mit Inno Setup
-# Ablago-Setup-<Version>.exe samt .sha256.
+# Ablago-Setup-<Version>.exe samt .sha256 – ein Setup für den PC und als Server im Netz (#2483).
 #
 #   npm ci; npm run build                                         vorher, mit Node.js aus package.json (engines)
 #   pwsh deploy/windows/bauen.ps1 -Ausgabe <Ordner> -Werkzeuge C:\ablago-werkzeuge
@@ -9,7 +9,6 @@
 #   -Werkzeuge   Ordner von .github/werkzeuge/windows-werkzeuge.ps1 (pgsql, poppler, qpdf)
 #   -PgOrdner    anderes PostgreSQL (Ordner pgsql mit bin, lib, share) – für die Probe mit älterer Hauptversion
 #   -Stufe       vorhandene Fassung wiederverwenden (nur Version, PostgreSQL und Installer neu)
-#   -Server      zusätzlich Ablago-Server-Setup-<Version>.exe (Windows-Dienst mit HTTPS, #1962) aus derselben Fassung
 #
 # Aufbau einer Fassung (später <Installation>\fassungen\<Version>):
 #   Ablago.exe, ablago.ico      Taskleisten-Programm (deploy/windows/starter/Ablago.cs, Fassungen.cs)
@@ -26,8 +25,7 @@ param(
   [string]$Version,
   [string]$Werkzeuge = 'C:\ablago-werkzeuge',
   [string]$PgOrdner,
-  [string]$Stufe,
-  [switch]$Server
+  [string]$Stufe
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -125,14 +123,11 @@ if (-not $iscc) {
   $iscc = FindeIscc
 }
 if (-not $iscc) { throw 'Inno Setup (ISCC.exe) nicht gefunden' }
-$setups = @(@{ Name = "Ablago-Setup-$Version.exe"; Schalter = @() })
-if ($Server) { $setups += @{ Name = "Ablago-Server-Setup-$Version.exe"; Schalter = @('/DServer') } }
-foreach ($p in $setups) {
-  & $iscc /Q "/DVersion=$Version" "/DNummer=$nummer" "/DStufe=$Stufe" @($p.Schalter) "/O$Ausgabe" (Join-Path $Wurzel 'deploy\windows\installer\ablago.iss')
-  Pruefe "ISCC $($p.Name)"
-  $setup = Join-Path $Ausgabe $p.Name
-  $summe = (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant()
-  Set-Content -Encoding ascii -NoNewline -Path "$setup.sha256" -Value "$summe  $($p.Name)`n"
-  $mb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
-  Write-Host "✔ $setup ($mb MB, sha256 $summe)"
-}
+& $iscc /Q "/DVersion=$Version" "/DNummer=$nummer" "/DStufe=$Stufe" "/O$Ausgabe" (Join-Path $Wurzel 'deploy\windows\installer\ablago.iss')
+Pruefe 'ISCC'
+$name = "Ablago-Setup-$Version.exe"
+$setup = Join-Path $Ausgabe $name
+$summe = (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLowerInvariant()
+Set-Content -Encoding ascii -NoNewline -Path "$setup.sha256" -Value "$summe  $name`n"
+$mb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
+Write-Host "✔ $setup ($mb MB, sha256 $summe)"
