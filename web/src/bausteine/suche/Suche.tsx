@@ -1,4 +1,5 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { SearchField } from '@basis-app/ui';
+import { useState, type ReactNode, type RefObject } from 'react';
 import {
   ALLE_HERKUENFTE,
   durchsuche,
@@ -11,7 +12,6 @@ import {
   type Suchtreffer,
   type Textteil,
 } from '../../../../shared/src/listensuche';
-import { Symbol } from '../../Symbol';
 import { t } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { Knopf } from '../knopf/Knopf';
@@ -53,49 +53,23 @@ export interface SuchfeldProps {
 }
 
 /**
- * Das Suchfeld: Lupe, Eingabe, „×“ zum Leeren (nur mit Inhalt). Esc leert ebenfalls und bleibt im Feld. Ohne
- * Vorschläge des Browsers und ohne Rechtschreibprüfung (Namen und Nummern); die Bildschirmtastatur zeigt „Suchen“.
+ * Das Suchfeld: Lupe, Eingabe, „×“ zum Leeren (nur mit Inhalt). Verhalten und Knopf kommen aus `@basis-app/ui`
+ * (`SearchField`): Esc leert zuerst und bleibt im Feld, ohne Vorschläge des Browsers und ohne Rechtschreibprüfung; die
+ * Bildschirmtastatur zeigt „Suchen“. Hier stehen Ablagos Klasse, Sprungziel, Text und Maße.
  */
-export function Suchfeld({ wert, setze, beschriftung, platzhalter, onEnter, beiTab, className, anker, feldRef }: SuchfeldProps) {
-  const eigen = useRef<HTMLInputElement>(null);
-  const ref = feldRef ?? eigen;
-  const taste = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Escape' && wert) {
-      e.preventDefault();
-      e.stopPropagation();
-      setze('');
-    } else if (e.key === 'Enter' && onEnter) onEnter(wert);
-    else if (e.key === 'Tab' && !e.shiftKey && beiTab?.()) e.preventDefault();
-  };
+export function Suchfeld({ wert, setze, beschriftung, platzhalter = '', onEnter, beiTab, className, anker, feldRef }: SuchfeldProps) {
   return (
     <div className={klassen('suche', s.suchfeld, className)} data-anker={anker}>
-      <label className={s.feld}>
-        <span className="sr">{beschriftung}</span>
-        <Symbol name="suche" className={s.lupe} />
-        <input
-          ref={ref}
-          type="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          spellCheck={false}
-          value={wert}
-          placeholder={platzhalter}
-          onChange={(e) => setze(e.target.value)}
-          onKeyDown={taste}
-        />
-      </label>
-      {wert && (
-        <Knopf
-          art="eigen"
-          nurSymbol={t('oberflaeche.suche.leeren')}
-          className={s.leeren}
-          onClick={() => {
-            setze('');
-            ref.current?.focus();
-          }}>
-          <Symbol name="schliessen" />
-        </Knopf>
-      )}
+      <SearchField
+        label={beschriftung}
+        value={wert}
+        onChange={setze}
+        placeholder={platzhalter}
+        clearText={t('oberflaeche.suche.leeren')}
+        onEnter={onEnter}
+        onTab={beiTab}
+        inputRef={feldRef}
+      />
     </div>
   );
 }
