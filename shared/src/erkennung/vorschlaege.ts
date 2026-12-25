@@ -60,6 +60,8 @@ export interface Vorschlag {
    * solche Werte direkt, wo es von sich aus füllt; gedeutete Werte nur bei „Alles erledigen, ich prüfe danach“.
    */
   exakt?: true;
+  /** Der Briefkopf nennt eine andere Firma (#2472): nur zur Wahl stellen, nie eintragen. */
+  strittig?: true;
 }
 export type Vorschlaege = Record<string, Vorschlag>;
 

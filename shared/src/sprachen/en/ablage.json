@@ -1121,6 +1121,7 @@
   "post.auch-moeglich": "Also possible:",
   "post.neu": "new",
   "post.mappe": "Folder",
+  "post.briefkopf-andere-firma": "The letterhead says “{firma}”. Several companies can share an IBAN and a VAT ID, please check.",
   "post.aus-dem-briefkopf-noch": "– from the letterhead; no matching {wert} yet",
   "post.als-neue-anlegen": "Create as new {name}",
   "post.datum": "Date",

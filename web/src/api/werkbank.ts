@@ -43,7 +43,15 @@ export type AngebotsAntwort =
 export interface TypVorschlaege {
   vorschlaege: Record<
     string,
-    { wert: Wert; sicherheit: Sicherheit; fundstelle: string; stelle?: Vorschlag['stelle']; aus?: Vorschlag['aus']; hinweis?: string }
+    {
+      wert: Wert;
+      sicherheit: Sicherheit;
+      fundstelle: string;
+      stelle?: Vorschlag['stelle'];
+      aus?: Vorschlag['aus'];
+      hinweis?: string;
+      strittig?: true;
+    }
   >;
   bezuege: Bezuege;
   neu: Record<string, { typId: string; werte: Record<string, string | number>; fundstelle: string }>;

@@ -1323,9 +1323,6 @@
   "shared/src/erkennung/abgleich.ts": {
     "exports": [
       "ABGLEICH_JE_FELD"
-    ],
-    "types": [
-      "Beleg"
     ]
   },
   "shared/src/erkennung/angaben.ts": {

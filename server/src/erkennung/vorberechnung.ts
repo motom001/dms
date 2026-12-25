@@ -450,6 +450,11 @@ function mitNeuenMappen(alt: TypVorschlaege, neu: TypVorschlaege): TypVorschlaeg
     ...alt,
     vorschlaege,
     bezuege: { ...alt.bezuege, ...neu.bezuege },
-    neu: Object.fromEntries(Object.entries({ ...alt.neu, ...neu.neu }).filter(([k]) => !(k in vorschlaege))),
+    neu: Object.fromEntries(
+      Object.entries({ ...alt.neu, ...neu.neu }).filter(
+        // Neben einem unsicheren Treffer (#2472) bleibt „neu anlegen“ stehen.
+        ([k]) => !(k in vorschlaege) || (k in neu.neu && vorschlaege[k] === neu.vorschlaege[k]),
+      ),
+    ),
   };
 }

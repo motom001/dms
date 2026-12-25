@@ -1,5 +1,5 @@
 import { feldLabel, typName } from '../../../../shared/src/beschriftung';
-import { darfErstellen } from '../../../../shared/src/model';
+import { darfErstellen, type Mappentyp } from '../../../../shared/src/model';
 import { darfBereich } from '../../../../shared/src/verwaltungsrecht';
 import { HakenFeld, Knopf, KnopfLink } from '../../bausteine';
 import { titelOder } from '../../seiten';
@@ -36,6 +36,10 @@ export function AusDokumentLeiste({ z, titel, fertig }: { z: Kern; titel: string
   );
 }
 
+/** Die ersten Angaben einer neuen Mappe in der Reihenfolge ihrer Felder: der Name zuerst, Gleiches nur einmal. */
+const angabenText = (ziel: Mappentyp, werte: Kern['adNeu'][string]['werte']) =>
+  [...new Set(ziel.felder.map((x) => werte[x.key]).filter(Boolean))].slice(0, 3).join(', ');
+
 /** Ergebnis von „Aus Dokument ausfüllen“: Meldung, E-Rechnung und „gehört dazu“ (#1043), neue Mappen, Alternativen. */
 export function AusDokumentErgebnisse({
   z,
@@ -50,7 +54,7 @@ export function AusDokumentErgebnisse({
 }) {
   const { typ } = z.p;
   const alternativen = Object.entries(z.vorschlaege)
-    .filter(([, v]) => v.art === 'alternative')
+    .filter(([, v]) => v.art === 'alternative' && !v.strittig)
     .map(([k]) => k);
   const sonst = z.adMeldung || Object.keys(z.adNeu).length > 0 || z.adPositionen || z.adDazu.length > 0 || z.adAngebote.length > 0;
   // Stammdatenabgleich (#1555): eigener, deutlicher Hinweis über dem Ergebnis.
@@ -74,7 +78,7 @@ export function AusDokumentErgebnisse({
             <p key={k}>
               {t('ablage.mappeformular.fuer-gibt-es-noch', {
                 label: feldLabel(f),
-                values: Object.values(n.werte).slice(0, 3).join(', '),
+                values: angabenText(ziel, n.werte),
               })}{' '}
               {darfErstellen(ziel) && (
                 <Knopf groesse="klein" onClick={() => neuAnlegen(k)}>

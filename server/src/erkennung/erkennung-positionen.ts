@@ -16,6 +16,9 @@ import {
   gleicheAb,
   gemahnteRechnungen,
   ueberschriftOption,
+  briefkopfAus,
+  eigenerAussteller,
+  wendeBriefkopfAn,
 } from '../../../shared/src/erkennung';
 import { stehtImText } from '../../../shared/src/klassifizierung';
 import { jedeMappe } from '../../../shared/src/verweisziele';
@@ -270,6 +273,10 @@ export abstract class ErkennungPositionen extends ErkennungBasis {
     // Eigene Organisation und Haushalt (#1043): nie als „von“ vorgeschlagen, nie „gehört dazu“; als Beleg für einen
     // Mappentyp zählen sie auch nicht (sie stehen auf fast jedem Dokument) – `eigene` nennt sie für die Klassifizierung.
     const eigen = await this.eigeneLage();
+    // Briefkopf (#2472): Nennt er eine andere Firma, reichen gemeinsame IBAN und USt-Id nicht. Der eigene Briefkopf
+    // (ausgehend) sagt nichts über die Gegenseite.
+    const kopf = briefkopfAus(text);
+    if (!eigenerAussteller(kopf, eigen.angaben)) wendeBriefkopfAn(erg, kopf, sichtbar, mappen);
     nachRichtung(erg, eigen.ids);
     if (ziel) mahnungDazu(erg, text, ziel, mappen);
     const eigene = erg.treffer.filter((x) => eigen.ids.has(x.mappeId)).map((x) => x.mappeId);
