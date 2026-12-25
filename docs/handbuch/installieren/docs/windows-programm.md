@@ -8,11 +8,11 @@ Auf einem PC mit **Windows 10 (ab 1809) oder Windows 11** installierst du Ablago
 **Du brauchst:** einen PC mit Intel/AMD (64 Bit), 4 GB Arbeitsspeicher, etwa 1 GB für Ablago, dazu Platz für deine Dokumente und Sicherungen.
 
 !!! tip "Nur für dich oder für alle?"
-    Das Programm ist für einen PC, an dem du selbst arbeitest. Soll Ablago rund um die Uhr für mehrere Geräte im Heimnetz laufen, ist [Windows-Server ohne Docker](windows-server.md) (Ablago als Dienst mit HTTPS) oder ein [Server mit Docker](windows.md) der bessere Weg.
+    Diese Seite beschreibt Ablago auf einem PC, an dem du selbst arbeitest. Soll Ablago rund um die Uhr für mehrere Geräte im Heimnetz laufen, ist [Windows-Server ohne Docker](windows-server.md) (dasselbe Setup, Ablago läuft als Dienst mit HTTPS) oder ein [Server mit Docker](windows.md) der bessere Weg.
 
 ## 1. Installer laden
 
-Lade `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) und starte ihn. Er fragt nur, ob Ablago bei der Anmeldung starten soll und ob du eine Verknüpfung auf dem Desktop möchtest.
+Lade `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) und starte ihn. Das Setup fragt zuerst, wie du Ablago nutzen möchtest: Wähle **Nur für mich an diesem PC**. Danach geht es nur noch darum, ob Ablago bei der Anmeldung starten soll und ob du eine Verknüpfung auf dem Desktop möchtest.
 
 !!! note "Warnung von Windows (SmartScreen)"
     Solange der Installer noch nicht signiert ist, zeigt Windows „Der Computer wurde durch Windows geschützt“. Unter **Weitere Informationen → Trotzdem ausführen** geht es weiter. Wer sichergehen will, vergleicht vorher die Prüfsumme mit der Datei `Ablago-Setup-<Version>.exe.sha256` aus demselben Release: in PowerShell `Get-FileHash .\Ablago-Setup-<Version>.exe`.
