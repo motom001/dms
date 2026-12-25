@@ -123,6 +123,19 @@ export function pgAufgaben(k: PgKontext) {
 export function pgEmpfaengerwechsel(k: PgKontext) {
   const { sql, haushaltId } = k;
   return {
+    async aufgabenBeiAnderen(benutzerId, erledigtSeit) {
+      if (!istUuid(benutzerId)) return [];
+      return (
+        await sql`
+        SELECT a.*, m.titel AS mappe_titel, m.typ_id FROM aufgaben a JOIN mappen m ON m.id = a.mappe_id
+        WHERE a.haushalt_id = ${haushaltId} AND (a.erledigt IS NULL OR a.erledigt >= ${erledigtSeit})
+          AND (a.empfaenger_rolle_id IS NOT NULL OR a.empfaenger_id <> ${benutzerId})
+          AND ((a.erstellt_von = ${benutzerId} AND a.art IN ('manuell', 'erinnerung'))
+            OR EXISTS (SELECT 1 FROM historie h WHERE h.mappe_id = a.mappe_id AND h.art = 'aufgabe' AND h.benutzer_id = ${benutzerId}
+              AND h.daten->>'aufgabe' = a.id::text AND (h.daten ? 'anId' OR h.daten ? 'anRolle')))
+        ORDER BY a.erledigt IS NOT NULL, a.erstellt, a.id LIMIT 200`
+      ).map(alsAufgabe);
+    },
     async delegiereAufgabe(id, an, o = {}) {
       const z = zielSpalten(an);
       await sql`

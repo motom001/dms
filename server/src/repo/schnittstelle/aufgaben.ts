@@ -43,6 +43,11 @@ export interface RepoAufgaben {
   aufgabenVonMappen(mappeIds: string[]): Promise<Aufgabe[]>;
   /** Auskunft für Benutzer (#471): Aufgaben an diese Person oder von ihr angelegt bzw. erledigt, mit Typ der Mappe; neueste zuerst. */
   aufgabenDurch(benutzerId: string): Promise<Aufgabe[]>;
+  /**
+   * „Bei anderen“ (#2473): Aufgaben, die diese Person vergeben (Aufgabe, Erinnerung) oder weitergegeben hat und die nicht mehr
+   * bei ihr liegen: offene, und seit `erledigtSeit` erledigte. Offene zuerst, darin die ältesten; höchstens 200.
+   */
+  aufgabenBeiAnderen(benutzerId: string, erledigtSeit: string): Promise<Aufgabe[]>;
   /** Offene Aufgaben: alle, oder die eines Benutzers (mit `rollen` auch die für diese Rollen, #2244; mit admin auch die ohne Empfänger). */
   offeneAufgaben(f?: { benutzerId?: string; rollen?: string[]; admin?: boolean; mappeIds?: string[] }): Promise<Aufgabe[]>;
   /** Erledigte Aufgaben (Werkbank), neueste zuerst. */

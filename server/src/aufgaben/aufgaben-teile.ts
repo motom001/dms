@@ -9,6 +9,7 @@ import type { OhneEmpfaenger } from './ohne-empfaenger';
 import type { OhneLeserecht } from './ohne-leserecht';
 import type { AufgabenRollen } from './rollen';
 import type { AufgabenVertretung } from './vertretung';
+import type { AufgabenWeitergabe } from './weitergabe';
 
 /*
  * Alle Teile der Aufgaben, wie der Dienst sie zusammensetzt (#1278, Schritt 5b; vorher in aufgaben.dienst.ts). Ganz
@@ -29,6 +30,8 @@ export interface AufgabenTeile {
   fristen: Fristen;
   /** Aufgaben für eine Rolle (#2244): wer sie sieht. */
   rollen: AufgabenRollen;
+  /** Weitergeben (#2473): mögliche Empfänger, „Bei anderen“. */
+  weitergabe: AufgabenWeitergabe;
   ohneEmpfaenger: OhneEmpfaenger;
   /** Mappen-Abläufe aus Automatisierungsvorlagen (#1044). */
   ablaeufe: MappenAblaeufe;

@@ -9,6 +9,7 @@ import {
   type AblaufPlatzhalter,
   AufgabenDienst,
   AufgabenRollen,
+  AufgabenWeitergabe,
   Fristen,
   OhneEmpfaenger,
   OhneLeserecht,
@@ -424,6 +425,7 @@ export abstract class DienstBauteile {
       fristen: a.fristen,
       ohneEmpfaenger: a.ohneEmpfaenger,
       aufgabenRollen: a.rollen,
+      aufgabenWeitergabe: a.weitergabe,
       ablaeufe: a.ablaeufe,
       loeschen: l.loeschen,
       papierkorb: l.papierkorb,
@@ -478,6 +480,7 @@ export abstract class DienstBauteile {
       favoritenRegeln: () => this.favoritenRegeln?.(),
     };
     teile.rollen = new AufgabenRollen(this.kern, teile);
+    teile.weitergabe = new AufgabenWeitergabe(this.kern, teile);
     teile.aufgaben = new AufgabenDienst(this.kern, teile, anschluss);
     teile.vertretung = new AufgabenVertretung(this.kern, teile, anschluss);
     teile.ohneLeserecht = new OhneLeserecht(this.kern, teile, anschluss);
