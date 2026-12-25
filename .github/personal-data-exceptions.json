@@ -1,0 +1,122 @@
+[
+  {
+    "text": "contact@ablago.app",
+    "kind": "e-mail address",
+    "reason": "Public contact address of the project."
+  },
+  {
+    "text": "kontakt@ablago.app",
+    "kind": "e-mail address",
+    "reason": "Public contact address of the project."
+  },
+  {
+    "text": "security@ablago.app",
+    "kind": "e-mail address",
+    "reason": "Public contact address of the project."
+  },
+  {
+    "text": "videoissues@ablago.app",
+    "kind": "e-mail address",
+    "reason": "Public contact address of the project."
+  },
+  {
+    "file": "CODE_OF_CONDUCT.md",
+    "kind": "e-mail address",
+    "reason": "Public contact address of the maintainer."
+  },
+  {
+    "file": "CONTRIBUTING.en.md",
+    "kind": "e-mail address",
+    "reason": "Public contact address of the maintainer."
+  },
+  {
+    "file": "server/test/mailversand.test.ts",
+    "kind": "e-mail address",
+    "reason": "Made-up names at real mail providers: the test is about recognising the provider."
+  },
+  {
+    "file": "server/test/geheimnisse.test.ts",
+    "kind": "e-mail address",
+    "reason": "Made-up name at a real mail provider."
+  },
+  {
+    "text": "privat@gmx.de",
+    "kind": "e-mail address",
+    "reason": "Made-up address in the examples for suggestions."
+  },
+  {
+    "text": "0123 98765",
+    "kind": "phone number",
+    "reason": "Made-up number."
+  },
+  {
+    "text": "01234 9200-0",
+    "kind": "phone number",
+    "reason": "Made-up number."
+  },
+  {
+    "text": "0221 998877",
+    "kind": "phone number",
+    "reason": "Made-up number."
+  },
+  {
+    "text": "030 12345",
+    "kind": "phone number",
+    "reason": "Made-up number."
+  },
+  {
+    "text": "030 7654321",
+    "kind": "phone number",
+    "reason": "Made-up number."
+  },
+  {
+    "text": "0351 12345",
+    "kind": "phone number",
+    "reason": "Made-up number."
+  },
+  {
+    "text": "0351 123457",
+    "kind": "phone number",
+    "reason": "Made-up number."
+  },
+  {
+    "text": "0351 7654321",
+    "kind": "phone number",
+    "reason": "Made-up number."
+  },
+  {
+    "text": "0351/20284711",
+    "kind": "phone number",
+    "reason": "Made-up number, contains a year on purpose (2028)."
+  },
+  {
+    "file": "server/test/text-ohne-kopf.test.ts",
+    "kind": "IBAN",
+    "reason": "Made-up IBAN with a bank code that counts up."
+  },
+  {
+    "text": "RF18539007547034",
+    "kind": "IBAN",
+    "reason": "Example of a creditor reference from the standard, no IBAN."
+  },
+  {
+    "file": "server/test/text-ohne-kopf.test.ts",
+    "kind": "postal address",
+    "reason": "Made-up letter, places do not exist."
+  },
+  {
+    "file": "shared/src/erkennung/ohne-kopf.ts",
+    "kind": "postal address",
+    "reason": "Made-up address in a comment."
+  },
+  {
+    "file": "shared/src/erkennung/angaben.ts",
+    "kind": "postal address",
+    "reason": "Made-up company in a comment."
+  },
+  {
+    "file": "server/test/textsatz.test.ts",
+    "kind": "postal address",
+    "reason": "Demo person with a made-up address."
+  }
+]
