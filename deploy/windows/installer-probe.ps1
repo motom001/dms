@@ -163,7 +163,7 @@ if ($Getrennt) {
   Installiere $Neu
   if ((Ini).naechste -ne $Neu) { Fehler "Übergang: naechste ist $((Ini).naechste) statt $Neu" }
   $apps = @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Ablago*' })
-  if ($apps.Count -ne 1 -or $apps[0].DisplayName -ne 'Ablago' -or $apps[0].DisplayVersion -ne $Neu) { Fehler "Übergang: unter „Apps“ steht $(($apps | ForEach-Object { "$($_.DisplayName) $($_.DisplayVersion)" }) -join ', ')" }
+  if ($apps.Count -ne 1 -or $apps[0].DisplayName -ne 'Ablago' -or $apps[0].DisplayVersion -ne $Neu) { Fehler "Übergang: unter Apps steht $(($apps | ForEach-Object { "$($_.DisplayName) $($_.DisplayVersion)" }) -join ', ')" }
   if (Get-Service Ablago -ErrorAction SilentlyContinue) { Fehler 'Übergang: Das stille Setup hat den Server eingerichtet' }
   Deinstalliere @('/DATENLOESCHEN')
   if (Test-Path (Join-Path $app 'fassungen')) { Fehler 'Übergang: Programmordner nach der Deinstallation noch da' }

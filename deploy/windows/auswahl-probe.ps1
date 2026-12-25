@@ -56,11 +56,11 @@ function Kind($Fenster, [string]$Text) {
 }
 # Das Fenster des Setups, auf dem dieser Text steht.
 function Seite([string]$Text) {
-  Warte "Die Seite „$Text“" { [AblagoFenster]::Oben() | Where-Object { [AblagoFenster]::Klasse($_) -eq 'TWizardForm' -and (Kind $_ $Text) } | Select-Object -First 1 }
+  Warte "Die Seite mit dem Text $Text" { [AblagoFenster]::Oben() | Where-Object { [AblagoFenster]::Klasse($_) -eq 'TWizardForm' -and (Kind $_ $Text) } | Select-Object -First 1 }
 }
 function Klick($Fenster, [string]$Text) {
   $k = Kind $Fenster $Text
-  if (-not $k) { Fehler "„$Text“ fehlt auf der Seite" }
+  if (-not $k) { Fehler "$Text fehlt auf der Seite" }
   [AblagoFenster]::PostMessage($k, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null # BM_CLICK
   Start-Sleep -Milliseconds 500
 }
