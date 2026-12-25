@@ -9,4 +9,5 @@ export { Fristen, NAECHSTER_TERMIN_ERST_TAGE, type FristenStaende } from './fris
 export { OhneEmpfaenger, taugtAlsAufgabenEmpfaenger } from './ohne-empfaenger';
 export { textFuerRolle } from './rollen-text';
 export { AufgabenRollen } from './rollen';
+export { AufgabenWeitergabe, type Weitergabeziele } from './weitergabe';
 export { MappenAblaeufe, type PaketAblaufvorlage } from './ablaeufe';

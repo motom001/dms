@@ -120,8 +120,25 @@ function aufgabenMappeRouten(k: RoutenKontext): Route[] {
 
 /** Aufgaben weitergeben, delegieren und in der Werkbank (#415, #419, #798). */
 function aufgabenWeitergebenRouten(k: RoutenKontext): Route[] {
-  const { dienst, empfaengerSichtbar, leseHinweis } = k;
+  const { dienst, konten, zg, empfaengerSichtbar, leseHinweis } = k;
   return [
+    // „Bei anderen“ (#2473): was ich vergeben oder weitergegeben habe, mit Stand.
+    {
+      methode: 'GET',
+      pfad: '/api/aufgaben/bei-anderen',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await dienst.aufgabenWeitergabe.beiAnderen(ich(a), await zg(a), await konten.personen())),
+    },
+    // Wer diese Aufgabe bekommen kann (#2473): nur für den, der sie weitergeben darf.
+    {
+      methode: 'GET',
+      pfad: '/api/aufgaben/:id/empfaenger',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        const aufgabe = await dienst.vertretung.eigeneAufgabe(a.params.id, ich(a));
+        return ok(await dienst.aufgabenWeitergabe.ziele(aufgabe, ich(a), await zg(a), await konten.personen()));
+      },
+    },
     // Sammel-Weitergabe und -Erledigen (#415, #419): Werkbank → Benutzer-Aufgaben und Profil → Abwesenheit.
     {
       methode: 'POST',

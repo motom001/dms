@@ -1044,6 +1044,18 @@ describe('PostgreSQL und HTTP', { skip: url ? false : 'TEST_DATABASE_URL nicht g
     assert.equal(await eingang(), false);
     auf = (await anfrage('GET', '/api/werkbank/aufgaben?erledigt')).body.aufgaben;
     assert.equal(auf[0].id, manuell.body.id);
+    // Weitergeben (#2473): mögliche Empfänger, danach steht die Aufgabe unter „Bei anderen“.
+    const eigene = (await anfrage('POST', `/api/mappen/${m.id}/aufgaben`, { empfaengerId: ich.id, text: 'Weitergeben' })).body;
+    const beiAnderen = async () =>
+      (await anfrage('GET', '/api/v1/aufgaben/bei-anderen')).body.filter((x: { id: string }) => x.id === eigene.id);
+    assert.deepEqual(await beiAnderen(), []);
+    const { personen } = (await anfrage('GET', `/api/v1/aufgaben/${eigene.id}/empfaenger`)).body;
+    const kollegin = personen.find((p: { id: string }) => p.id !== ich.id);
+    assert.equal((await anfrage('POST', `/api/v1/aufgaben/${eigene.id}/delegieren`, { empfaengerId: kollegin.id })).status, 200);
+    assert.deepEqual(
+      (await beiAnderen()).map((x: { empfaengerId: string; empfaengerName: string }) => [x.empfaengerId, x.empfaengerName]),
+      [[kollegin.id, kollegin.name]],
+    );
     // Notizen und Suche darin (#55)
     const n = await anfrage('POST', `/api/mappen/${m.id}/notizen`, { text: 'Rückruf bei Firma Zander' });
     assert.equal(n.status, 201);

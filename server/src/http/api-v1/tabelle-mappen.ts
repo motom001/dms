@@ -361,6 +361,27 @@ export const V1_MAPPEN: V1[] = [
     antwort: 'Rueckgaengig',
   },
   {
+    methode: 'GET',
+    pfad: '/aufgaben/bei-anderen',
+    gruppe: 'Ablage',
+    zusammenfassung: 'Meine Aufgaben, die bei anderen liegen',
+    beschreibung:
+      'Aufgaben (#2473), die der Benutzer vergeben oder weitergegeben hat und die jetzt bei einer anderen Person oder einer Rolle liegen: offene, dazu die der letzten 7 Tage erledigten (erledigt, erledigtVon). empfaengerName nennt die Person. Nur aus Mappen, die der Benutzer lesen darf; höchstens 200.',
+    intern: { methode: 'GET', pfad: '/api/aufgaben/bei-anderen' },
+    antwort: 'AufgabenListe',
+  },
+  {
+    methode: 'GET',
+    pfad: '/aufgaben/{id}/empfaenger',
+    gruppe: 'Ablage',
+    zusammenfassung: 'An wen diese Aufgabe gehen kann',
+    beschreibung:
+      'Aktive Personen (ohne den Benutzer selbst) und eigene Rollen, die der Benutzer sehen darf (#2473), für POST /aufgaben/{id}/delegieren. liest = false: darf die Mappe der Aufgabe nicht lesen (bei einer Rolle: kein Mitglied). 403, wenn die Aufgabe jemand anderem gehört, 409, wenn sie schon erledigt ist.',
+    intern: { methode: 'GET', pfad: '/api/aufgaben/:id/empfaenger' },
+    parameter: [id('der Aufgabe')],
+    antwort: 'Weitergabeziele',
+  },
+  {
     methode: 'POST',
     pfad: '/aufgaben/{id}/delegieren',
     gruppe: 'Ablage',

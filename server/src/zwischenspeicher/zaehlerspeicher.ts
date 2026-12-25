@@ -154,6 +154,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'aufgabenVon',
   'aufgabenVonMappen',
   'aufgabenDurch',
+  'aufgabenBeiAnderen',
   'offeneAufgaben',
   'rollenMitOffenenAufgaben',
   'erledigteAufgaben',

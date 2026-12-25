@@ -351,6 +351,7 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
         description: 'Aufgabe für eine Rolle (#2244): Alle Mitglieder sehen sie, einer erledigt sie für alle',
       },
       rolleName: { type: 'string', description: 'Name der Rolle' },
+      empfaengerName: { type: 'string', description: 'Name der Person; nur bei /aufgaben/bei-anderen' },
       vorherRolle: { ...uuid, nullable: true, description: 'Übernommen aus dieser Rolle' },
       vorherRolleName: { type: 'string' },
       vertretungsweise: { type: 'boolean', description: 'Du siehst sie nur in Vertretung: Alle Mitglieder der Rolle sind gerade abwesend' },
@@ -416,6 +417,38 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
       type: 'object',
       required: ['id', 'name', 'mitglieder'],
       properties: { id: uuid, name: { type: 'string' }, mitglieder: { type: 'integer', description: 'Aktive Mitglieder' } },
+    },
+  },
+  Weitergabeziele: {
+    type: 'object',
+    required: ['personen', 'rollen'],
+    properties: {
+      personen: {
+        type: 'array',
+        items: {
+          type: 'object',
+          required: ['id', 'name', 'liest'],
+          properties: {
+            id: uuid,
+            name: { type: 'string' },
+            liest: { type: 'boolean', description: 'Darf die Mappe der Aufgabe lesen' },
+            abwesend: { type: 'boolean', description: 'Gerade abwesend' },
+          },
+        },
+      },
+      rollen: {
+        type: 'array',
+        items: {
+          type: 'object',
+          required: ['id', 'name', 'mitglieder', 'liest'],
+          properties: {
+            id: uuid,
+            name: { type: 'string' },
+            mitglieder: { type: 'integer', description: 'Aktive Mitglieder' },
+            liest: { type: 'boolean', description: 'Mindestens ein Mitglied darf die Mappe lesen' },
+          },
+        },
+      },
     },
   },
   Favorit: { type: 'object', properties: { favorit: { type: 'boolean' } } },
