@@ -255,6 +255,17 @@ describe('Erster Start am PC und Anmelden über HTTP (#1960)', () => {
     assert.equal((await setze(5)).statusCode, 422);
   });
 
+  it('Stufe 3 nennt Angemeldeten den Namen des Rechners im Netz, anderen nicht', async () => {
+    const { app, link } = await aufbau(3);
+    assert.deepEqual((await app.inject({ method: 'GET', url: '/api/pc' })).json(), { stufe: 3 });
+    const r = await app.inject({ method: 'POST', url: '/api/pc/anmelden', payload: { wert: await link() }, headers: { 'x-dms': '1' } });
+    const cookie = ([] as string[]).concat(r.headers['set-cookie'] as string | string[])[0].split(';')[0];
+    const lage = (await app.inject({ method: 'GET', url: '/api/pc', headers: { cookie } })).json();
+    assert.equal(lage.stufe, 3);
+    assert.match(lage.name, /\.local$/);
+    assert.ok(hostErlaubt(`${lage.name}:41230`, 3, [lage.name]));
+  });
+
   it('ohne PC-Betrieb gibt es die Schnittstellen nicht (GET /api/pc: stufe null)', async () => {
     const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
     const konten = new Konten(speicherKontoRepo(), null, 'http://nas', d.systemtypen.benutzerspiegel());

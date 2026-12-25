@@ -601,6 +601,8 @@
   "geraete.ip.neu": "Show a new QR code",
   "geraete.ip.scannen": "Tap “Scan QR code” in the Ablago app and point the iPhone at the screen. The Camera app works too.",
   "geraete.ip.warten": "Waiting for your iPhone …",
+  "geraete.ip.nur-am-pc": "This Ablago can only be reached on this PC, so the iPhone cannot get to it yet. Set the access to “Open on the network”, then show the QR code here.",
+  "geraete.ip.nur-am-pc.link": "Change the access on this PC",
   "geraete.ip.mit-code": "Does the app show a code, or can’t you scan? Connect with a code",
   "geraete.ip.abgelaufen": "The QR code has expired. It is valid for 10 minutes.",
   "geraete.ip.deins": "Is this your {geraet}?",

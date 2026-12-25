@@ -19,7 +19,16 @@ export function pcRouten(k: RoutenKontext): Route[] {
   return [
     // Für die Oberfläche: Läuft Ablago als Programm auf dem PC, mit welcher Stufe? (Anmeldeseite, Einstellungen) Ohne
     // PC-Betrieb `stufe: null` statt 404 – die Seite Betrieb fragt immer und soll keinen Fehler im Browser auslösen.
-    { methode: 'GET', pfad: '/api/pc', zugang: 'offen', handler: async () => ok({ stufe: x.pc?.stufe ?? null }) },
+    // Wer angemeldet ist, erfährt in Stufe 3 auch den Namen des Rechners im Netz: für die Adresse im QR-Code (#2488).
+    {
+      methode: 'GET',
+      pfad: '/api/pc',
+      zugang: 'offen',
+      handler: async (a) => {
+        const name = a.benutzer && x.pc?.stufe === 3 ? x.pc.namen.find((n) => n.endsWith('.local')) : undefined;
+        return ok({ stufe: x.pc?.stufe ?? null, ...(name && { name }) });
+      },
+    },
     {
       methode: 'POST',
       pfad: '/api/pc/anmelden',
