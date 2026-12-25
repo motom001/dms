@@ -1,5 +1,5 @@
 import { feldLabel, typName } from '../../../../shared/src/beschriftung';
-import { darfErstellen } from '../../../../shared/src/model';
+import { darfErstellen, type Mappentyp } from '../../../../shared/src/model';
 import { darfBereich } from '../../../../shared/src/verwaltungsrecht';
 import { HakenFeld, Knopf, KnopfLink } from '../../bausteine';
 import { titelOder } from '../../seiten';
@@ -35,6 +35,10 @@ export function AusDokumentLeiste({ z, titel, fertig }: { z: Kern; titel: string
     </div>
   );
 }
+
+/** Die ersten Angaben einer neuen Mappe in der Reihenfolge ihrer Felder: der Name zuerst, Gleiches nur einmal. */
+const angabenText = (ziel: Mappentyp, werte: Kern['adNeu'][string]['werte']) =>
+  [...new Set(ziel.felder.map((x) => werte[x.key]).filter(Boolean))].slice(0, 3).join(', ');
 
 /** Ergebnis von „Aus Dokument ausfüllen“: Meldung, E-Rechnung und „gehört dazu“ (#1043), neue Mappen, Alternativen. */
 export function AusDokumentErgebnisse({
@@ -74,8 +78,7 @@ export function AusDokumentErgebnisse({
             <p key={k}>
               {t('ablage.mappeformular.fuer-gibt-es-noch', {
                 label: feldLabel(f),
-                // In der Reihenfolge der Felder: der Name zuerst, Gleiches nur einmal.
-                values: [...new Set(ziel.felder.map((x) => n.werte[x.key]).filter(Boolean))].slice(0, 3).join(', '),
+                values: angabenText(ziel, n.werte),
               })}{' '}
               {darfErstellen(ziel) && (
                 <Knopf groesse="klein" onClick={() => neuAnlegen(k)}>
