@@ -201,6 +201,7 @@ export const SCHEMAS_MAPPEN: Record<string, Schema> = {
     properties: {
       passwort: { type: 'string', description: 'Bei art = rechte nicht nötig' },
       merken: { type: 'boolean', description: 'Für weitere Dokumente merken; braucht name' },
+      gemerkte: { type: 'boolean', description: 'Statt passwort: die gemerkten Passwörter der Person probieren' },
       name: { type: 'string', description: 'Wofür das gemerkte Passwort ist, z. B. „Gehaltsabrechnung“' },
     },
   },

@@ -367,6 +367,16 @@ export class PdfEntsperren {
     return n;
   }
 
+  /**
+   * Die gemerkten Passwörter dieser Person jetzt probieren, weil sie das Dokument gerade selbst öffnet oder abgelegt hat
+   * (#2476). Passt keins, bleibt es geschützt; das zählt nicht als falscher Versuch.
+   */
+  async probiereGemerkte(d: Dokument, konto: string): Promise<{ pdfSchutz: PdfSchutz | null; gemerkt: boolean }> {
+    if (d.mime !== PDF) throw new Fachfehler(422, t('mappen.entsperren.kein-pdf'));
+    if (!(await this.fassung(d.sha256)) && (await this.schutz(d)) === 'passwort') await this.mitGemerkten(d, konto);
+    return { pdfSchutz: await this.stand(d), gemerkt: false };
+  }
+
   /** Gemerkte Passwörter einer Person durchprobieren (zuletzt benutzte zuerst). true, wenn eins passte. */
   private async mitGemerkten(d: Dokument, konto: string): Promise<boolean> {
     const a = await this.lies(konto);

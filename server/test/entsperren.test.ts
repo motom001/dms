@@ -333,6 +333,11 @@ describe('Passwörter für Dokumente merken (#827, Variante A)', { skip: ohneQpd
     const b = await x.ablegen(await geschuetzt('aes', 'Brief an alle im Haushalt Beispiel'));
     await new Promise((r) => setTimeout(r, 300));
     assert.equal((await x.inMappe(b.m.id, b.id)).pdfSchutz?.entsperrt, null);
+    // Öffnet er sie selbst mit seinen gemerkten Passwörtern (#2476), geht es – mit einem fremden Schlüssel nicht.
+    const selbst = (konto: string, erlaubt: boolean) => x.d.geschuetztePdfs.entsperreDokument(b.id, konto, { gemerkte: true }, erlaubt);
+    await assert.rejects(selbst(x.jonas.id, false), (e: Error & { status?: number }) => e.status === 403);
+    assert.equal((await selbst(x.lena.id, true)).pdfSchutz?.entsperrt, null, 'Lena hat nichts gemerkt');
+    assert.equal((await selbst(x.jonas.id, true)).pdfSchutz?.entsperrt?.name, 'Arztbrief');
     // Post für Lena: Jonas' Passwörter gelten nicht.
     const c = await x.ablegen(await geschuetzt('aes', 'Brief an Lena Becker vom Amt'), { fuer: x.lena.id });
     await new Promise((r) => setTimeout(r, 300));
