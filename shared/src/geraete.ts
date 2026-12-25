@@ -60,8 +60,15 @@ export const IPHONE: KoppelArt = {
   download: 'https://github.com/motom001/dms-clients/blob/main/ios/README.md',
 };
 
-/** Link im QR-Code der Seite „iPhone verbinden“ (#2369): öffnet die App mit der Adresse. Nur die Adresse, kein Geheimnis. */
-export const appLink = (adresse: string) => `ablago://verbinden?adresse=${encodeURIComponent(adresse)}`;
+/**
+ * Link im QR-Code der Seite „iPhone verbinden“ (#2369): öffnet die App mit der Adresse. Die Einladung (#2467) gilt einmal
+ * und kurz; mit ihr meldet sich das Gerät bei genau der Seite, die den QR-Code zeigt. Erlauben muss die Person dort.
+ */
+export const appLink = (adresse: string, einladung: string) =>
+  `ablago://verbinden?adresse=${encodeURIComponent(adresse)}&einladung=${encodeURIComponent(einladung)}`;
+
+/** Höchstlänge für den Namen, den eine Person ihrem Gerät gibt. */
+export const GERAETENAME_MAX = 60;
 
 /** Homey Pro (motom001/dms-clients, homey): zeigt die Zahlen – Schlüssel „nur Zähler“. */
 export const HOMEY: SchluesselArt = {

@@ -1,0 +1,8 @@
+/* iPhone verbinden: warten unter dem QR-Code und die Zahl zum Vergleichen. */
+.warten { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; }
+.kreisel { flex: none; width: 1.1em; height: 1.1em; border: 2px solid var(--akzent); border-inline-end-color: transparent; border-radius: 50%; animation: kreisel .8s linear infinite; }
+@keyframes kreisel { to { transform: rotate(360deg); } }
+.zahl { margin: 8px 0; font-size: calc(34px * var(--skala, 1)); font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .kreisel { animation: none; border-inline-end-color: var(--akzent); opacity: .6; }
+}
