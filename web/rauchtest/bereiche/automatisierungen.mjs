@@ -116,6 +116,58 @@ rauchtest(
   },
 );
 
+rauchtest('Nach dem Speichern gilt der Stand des Servers, Weitergetipptes bleibt (#2470)', { als: LENA }, async (s) => {
+  const { vorlage } = daten.vorschlag;
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  /** Leerzeichen am Ende speichern: Der Server entfernt es, das Feld zeigt seinen Stand, nichts gilt mehr als geändert. */
+  const gekuerzt = async (feld, knopf, text) => {
+    await feld.fill(`${text} `);
+    await knopf.click();
+    await bearbeitung.getByText('Gespeichert.').waitFor();
+    await bearbeitung.getByRole('button', { name: 'Änderungen verwerfen', disabled: true }).waitFor();
+    assert.equal(await feld.inputValue(), text);
+  };
+  await s.goto(BASIS + '/werkbank/automatisierungen');
+  await s
+    .getByRole('region', { name: 'Elemente' })
+    .getByRole('link', { name: /Rauchtest Auswahl A/ })
+    .click();
+  await s.locator('[data-sprungleiste]').getByRole('button', { name: 'Weitere Angaben' }).click();
+  const beschreibung = bearbeitung.getByRole('textbox', { name: 'Beschreibung (optional)' });
+  const speichern = s.getByRole('button', { name: 'Automatisierung speichern' });
+  await gekuerzt(beschreibung, speichern, 'Rauchtest #2470');
+  // Noch einmal nur das Leerzeichen: Der gespeicherte Text ändert sich nicht, das Feld trotzdem.
+  await gekuerzt(beschreibung, speichern, 'Rauchtest #2470');
+  // Während des Speicherns weitergetippt: Das bleibt stehen und gilt als ungespeichert.
+  let weiter;
+  const gehalten = new Promise((r) => (weiter = r));
+  const adresse = '**/api/werkbank/automatisierungen/*';
+  await s.route(adresse, async (r) => {
+    if (r.request().method() === 'PUT') await gehalten;
+    await r.continue();
+  });
+  await beschreibung.fill('Rauchtest #2470: eins ');
+  const gesendet = s.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/api/werkbank/automatisierungen/'));
+  await speichern.click();
+  await gesendet;
+  await beschreibung.fill('Rauchtest #2470: eins und zwei');
+  weiter();
+  await bearbeitung.getByText('Gespeichert.').waitFor();
+  await s.unroute(adresse);
+  assert.equal(await beschreibung.inputValue(), 'Rauchtest #2470: eins und zwei');
+  await bearbeitung.getByRole('button', { name: 'Änderungen verwerfen', disabled: false }).click();
+  assert.equal(await beschreibung.inputValue(), 'Rauchtest #2470: eins');
+  // Ablaufvorlage.
+  await s.goto(BASIS + `/werkbank/ablaufvorlagen/${encodeURIComponent(vorlage.kennung)}`);
+  await gekuerzt(
+    bearbeitung.getByRole('textbox', { name: 'Name', exact: true }),
+    s.getByRole('button', { name: 'Vorlage speichern' }),
+    vorlage.name,
+  );
+});
+
 rauchtest('Automatisierung: Platzhalter zum Anklicken an der Schreibmarke (#1177)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);

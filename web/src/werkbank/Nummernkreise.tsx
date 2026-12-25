@@ -168,8 +168,8 @@ export function NummernkreisEditor({ z, schluessel }: { z: NummernkreisZustand; 
   });
   // Sprungleiste und Bereiche (#1000) wie beim Mappentyp; gemerkt je Nummernkreis.
   const b = useBereiche(nummernkreisBereiche(k), 'nummernkreis', neu ? null : schluessel);
-  // Nach dem Wiederherstellen einer Fassung (#1006): den neuen Stand übernehmen, solange hier nichts geändert ist.
-  useGespeichertNachziehen(gespeichert, e, setE);
+  // Nach dem Wiederherstellen einer Fassung (#1006): den neuen Stand übernehmen, solange hier nichts geändert ist; ebenso nach dem Speichern (#2470).
+  const gesichert = useGespeichertNachziehen(gespeichert, e, setE);
   if (!neu && !k)
     return z.liste ? (
       <div className="leer">
@@ -208,7 +208,7 @@ export function NummernkreisEditor({ z, schluessel }: { z: NummernkreisZustand; 
         b.merke(e.schluessel);
         loeseWache();
         geheZu(`/werkbank/nummernkreise/${e.schluessel}`, true);
-      }
+      } else gesichert(e);
       setMeldung({
         art: 'gut',
         text: neu ? t('werkbank.nummernkreise.angelegt') : t('werkbank.nummernkreise.gespeichert-das-muster-gilt'),

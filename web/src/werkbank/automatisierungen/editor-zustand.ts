@@ -5,7 +5,7 @@ import { fehlerBereiche, useBereiche, type BereichListe } from '../../bausteine'
 import { useDaten } from '../../daten';
 import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
-import { useEntwurf } from '../../Speicherleiste';
+import { useEntwurf, useGespeichertNachziehen } from '../../Speicherleiste';
 import { automatisierungBereiche, kopie, LEER, type AutoBereich, type Entwurf } from './hilfen';
 import type { AutomatisierungenZustand } from './zustand';
 
@@ -44,6 +44,8 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
     },
     liste: '/werkbank/automatisierungen',
   });
+  // Nach dem Speichern (#2470) und nach dem Wiederherstellen einer Fassung gilt der Stand des Servers.
+  const gesichert = useGespeichertNachziehen(gespeichert, e, (x) => setE(kopie(x)));
   // Sprungleiste und Bereiche (#1000) wie beim Mappentyp; Verlauf und Fassungen erst nach dem Anlegen.
   const liste = automatisierungBereiche(!!a, !!a && aussenKarten(a).length > 0);
   const b = useBereiche(liste, 'automatisierung', a ? id : null);
@@ -53,7 +55,7 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
   const hatFehler = (x: AutoBereich) => fehlerOrte.has(x) || (!neu && probleme.some((p) => p.ort === x));
   const klappe = (x: AutoBereich) => b.klappe(x, hatFehler(x));
 
-  const { speichern, aktion } = aktionen({ z, neu, a, e, b, liste, setSendet, setMeldung, setFehlerOrte });
+  const { speichern, aktion } = aktionen({ z, neu, a, e, gesichert, b, liste, setSendet, setMeldung, setFehlerOrte });
   return {
     d,
     neu,
@@ -91,13 +93,14 @@ function aktionen(c: {
   neu: boolean;
   a: AutomatisierungAnsicht | undefined;
   e: Entwurf;
+  gesichert(gesendet: Entwurf): void;
   b: ReturnType<typeof useBereiche<AutoBereich>>;
   liste: BereichListe<AutoBereich>;
   setSendet(s: boolean): void;
   setMeldung(m?: { art: 'gut' | 'schlecht'; text: string }): void;
   setFehlerOrte(o: Set<AutoBereich>): void;
 }) {
-  const { z, neu, a, e, b, liste, setSendet, setMeldung, setFehlerOrte } = c;
+  const { z, neu, a, e, gesichert, b, liste, setSendet, setMeldung, setFehlerOrte } = c;
   const speichern = async () => {
     setSendet(true);
     setMeldung(undefined);
@@ -106,11 +109,11 @@ function aktionen(c: {
         ? await automatisierungApi.automatisierungAnlegen(e)
         : await automatisierungApi.automatisierungAendern(a!.id, { ...ohneAktiv(e), version: a!.version });
       await z.laden();
-      loeseWache();
       if (neu) {
+        loeseWache();
         b.merke(x.id);
         geheZu(`/werkbank/automatisierungen/${x.id}`, true);
-      }
+      } else gesichert(e);
       setMeldung({ art: 'gut', text: t('automatisierung.ui.gespeichert') });
       setFehlerOrte(new Set());
     } catch (x) {

@@ -3,7 +3,7 @@ import { werkbankApi } from '../api/werkbank';
 import { useDaten } from '../daten';
 import { designCss, GRUNDLAGEN, MARKE, palette, rettungsweg, wendeAn, type Design, type Grundlage } from '../design';
 import { geheZu, Link, loeseWache } from '../ort';
-import { Speicherleiste, useEntwurf } from '../Speicherleiste';
+import { Speicherleiste, useEntwurf, useGespeichertNachziehen } from '../Speicherleiste';
 import { logoUrl, Marke } from '../Marke';
 import { Listenkopf } from '../Listenkopf';
 import { t, tn } from '../sprache';
@@ -74,20 +74,20 @@ const LEER: Omit<Design, 'id' | 'logo'> = {
   schriftzug: null,
 };
 
+const entwurfAus = ({ name, grundlage, primaer, sekundaer, css, schriftzug }: Design) => ({
+  name,
+  grundlage,
+  primaer,
+  sekundaer,
+  css,
+  schriftzug: schriftzug ?? null,
+});
+
 export function DesignEditor({ id }: { id: string }) {
   const d = useDaten();
   const neu = id === 'neu';
   const vorhanden = d.designs.find((x) => x.id === id);
-  const start = vorhanden
-    ? {
-        name: vorhanden.name,
-        grundlage: vorhanden.grundlage,
-        primaer: vorhanden.primaer,
-        sekundaer: vorhanden.sekundaer,
-        css: vorhanden.css,
-        schriftzug: vorhanden.schriftzug ?? null,
-      }
-    : LEER;
+  const start = vorhanden ? entwurfAus(vorhanden) : LEER;
   const [e, setE] = useState(start);
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const logoWahl = useRef<HTMLInputElement>(null);
@@ -100,6 +100,7 @@ export function DesignEditor({ id }: { id: string }) {
     },
   });
   const { geaendert } = ent;
+  const gesichert = useGespeichertNachziehen(start, e, setE); // nach dem Speichern gilt der Stand des Servers (#2470)
   const [sendet, setSendet] = useState(false);
   // Vorschau: das bearbeitete Design gilt sofort für die eigene Ansicht.
   useEffect(() => {
@@ -142,9 +143,11 @@ export function DesignEditor({ id }: { id: string }) {
         setSendet(true);
         void aktion(async () => {
           const r = neu ? await werkbankApi.designAnlegen(e) : await werkbankApi.designAendern(id, e);
-          loeseWache();
           await d.designsLaden();
-          if (neu) geheZu(`/werkbank/designs/${r.id}`);
+          if (neu) {
+            loeseWache();
+            geheZu(`/werkbank/designs/${r.id}`);
+          } else gesichert(e);
         }, t('werkbank.designs.design-gespeichert')).finally(() => setSendet(false));
       }}>
       <div className="mappenkopf">

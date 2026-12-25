@@ -1,5 +1,5 @@
 import { saveBarState, useDraft, type SaveBarTexts } from '@basis-app/ui';
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { geheZu, loeseWache, useUngespeichert } from '../../ort';
 import { rueckfrage } from '../../rueckfrage';
 import { t } from '../../sprache';
@@ -61,8 +61,12 @@ export interface Entwurf {
 /**
  * Neuer gespeicherter Stand von außen (z. B. eine wiederhergestellte Fassung, #1006): Ist im Entwurf nichts geändert,
  * gilt gleich der neue Stand; sonst bleibt der Entwurf, und „Verwerfen“ zeigt den neuen.
+ *
+ * Liefert `gesichert(gesendet)` für das eigene Speichern (#2470): aufrufen, sobald der neue gespeicherte Stand gesetzt
+ * ist. Der Server kann beim Speichern etwas ändern (etwa Leerzeichen am Ende entfernen); der Entwurf übernimmt dann, was
+ * wirklich gespeichert ist – außer es wurde inzwischen weitergetippt.
  */
-export function useGespeichertNachziehen<T>(gespeichert: T, aktuell: T, setze: (x: T) => void) {
+export function useGespeichertNachziehen<T>(gespeichert: T, aktuell: T, setze: (x: T) => void): (gesendet: T) => void {
   const text = JSON.stringify(gespeichert);
   const vorher = useRef(text);
   useEffect(() => {
@@ -70,6 +74,12 @@ export function useGespeichertNachziehen<T>(gespeichert: T, aktuell: T, setze: (
     if (JSON.stringify(aktuell) === vorher.current) setze(gespeichert);
     vorher.current = text;
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps -- nur, wenn sich der gespeicherte Stand ändert
+  // Als Zustand statt sofort: erst der nächste Durchlauf kennt den neuen gespeicherten Stand und den neuesten Entwurf.
+  const [gesendet, setGesendet] = useState<{ text: string }>();
+  useEffect(() => {
+    if (gesendet && JSON.stringify(aktuell) === gesendet.text) setze(gespeichert);
+  }, [gesendet]); // eslint-disable-line react-hooks/exhaustive-deps -- einmal je Speichern
+  return (x) => setGesendet({ text: JSON.stringify(x) });
 }
 
 export function useEntwurf<T>(
