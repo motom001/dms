@@ -100,7 +100,7 @@ export function DesignEditor({ id }: { id: string }) {
     },
   });
   const { geaendert } = ent;
-  const gesichert = useGespeichertNachziehen(start, e, setE); // nach dem Speichern gilt der Stand des Servers (#2470)
+  const sichere = useGespeichertNachziehen(start, e, setE); // nach dem Speichern gilt der Stand des Servers (#2470)
   const [sendet, setSendet] = useState(false);
   // Vorschau: das bearbeitete Design gilt sofort für die eigene Ansicht.
   useEffect(() => {
@@ -142,12 +142,18 @@ export function DesignEditor({ id }: { id: string }) {
         ev.preventDefault();
         setSendet(true);
         void aktion(async () => {
-          const r = neu ? await werkbankApi.designAnlegen(e) : await werkbankApi.designAendern(id, e);
+          const r = neu
+            ? await werkbankApi.designAnlegen(e)
+            : await sichere(e, async () => {
+                const antwort = await werkbankApi.designAendern(id, e);
+                d.designUebernehmen(antwort);
+                return antwort;
+              });
           await d.designsLaden();
           if (neu) {
             loeseWache();
             geheZu(`/werkbank/designs/${r.id}`);
-          } else gesichert(e);
+          }
         }, t('werkbank.designs.design-gespeichert')).finally(() => setSendet(false));
       }}>
       <div className="mappenkopf">

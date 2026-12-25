@@ -58,7 +58,7 @@ export function AblaufvorlageEditor({ z, kennung }: { z: AblaufvorlagenZustand; 
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const ent = useEntwurf(gespeichert, e, { neu, zuruecksetzen: () => setE(kopie(gespeichert)), liste: '/werkbank/ablaufvorlagen' });
   // Nach dem Speichern (#2470) und nach dem Wiederherstellen einer Fassung gilt der Stand des Servers.
-  const gesichert = useGespeichertNachziehen(gespeichert, e, (x) => setE(kopie(x)));
+  const sichere = useGespeichertNachziehen(gespeichert, e, (x) => setE(kopie(x)));
   if (!z.stand) return <p className="leise">{t('automatisierung.ui.lade')}</p>;
   if (!neu && !v)
     return (
@@ -86,13 +86,17 @@ export function AblaufvorlageEditor({ z, kennung }: { z: AblaufvorlagenZustand; 
     try {
       const daten = { ...e, fragen: fragen(e) };
       const x = v
-        ? await automatisierungApi.ablaufvorlageAendern(v.kennung, { ...daten, version: v.version })
+        ? await sichere(e, async () => {
+            const antwort = await automatisierungApi.ablaufvorlageAendern(v.kennung, { ...daten, version: v.version });
+            z.uebernimm(antwort);
+            return antwort;
+          })
         : await automatisierungApi.ablaufvorlageAnlegen(daten);
       await z.laden();
       if (neu) {
         loeseWache();
         geheZu(pfad(x.kennung), true);
-      } else gesichert(e);
+      }
       setMeldung({ art: 'gut', text: t('automatisierung.vorlage.ui.gespeichert') });
     } catch (x) {
       setMeldung({ art: 'schlecht', text: (x as Error).message });

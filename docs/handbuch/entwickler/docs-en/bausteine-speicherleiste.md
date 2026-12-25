@@ -86,7 +86,7 @@ const ent = useEntwurf(gespeichert, e, { neu, zuruecksetzen: () => setE(gespeich
 
 `loeschen.rueckfrage` may carry `mitGrund` (see [Button](bausteine-knopf.md) and [Confirmation](bausteine-rueckfrage.md)); `loeschen.onClick` then receives the chosen reason. After saving successfully and then changing page, call `loeseWache()` first, otherwise the warning on leaving asks.
 
-If the editor stays open after saving, it should show what the server saved – which removes spaces at the end, for example (#2470). `useGespeichertNachziehen(gespeichert, e, setE)` returns `gesichert` for this: call `gesichert(e)` after saving, as soon as the new state is loaded. Whoever has typed on in the meantime keeps their input.
+If the editor stays open after saving, it should show what the server saved – which removes spaces at the end, for example (#2470). `useGespeichertNachziehen(gespeichert, e, setE)` returns `sichere` for this: `await sichere(e, async () => …)` wraps the saving; the function sets the saved state from the server's answer (not from reloading, which can fail). Whoever has typed on in the meantime keeps their input.
 
 ### Existing code { #bestand }
 

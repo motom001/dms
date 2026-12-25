@@ -86,7 +86,7 @@ const ent = useEntwurf(gespeichert, e, { neu, zuruecksetzen: () => setE(gespeich
 
 `loeschen.rueckfrage` darf `mitGrund` tragen (siehe [Knopf](bausteine-knopf.md) und [Rückfrage](bausteine-rueckfrage.md)); `loeschen.onClick` bekommt dann den gewählten Anlass. Nach erfolgreichem Speichern mit anschließendem Seitenwechsel vorher `loeseWache()` aufrufen, sonst fragt die Warnung beim Verlassen nach.
 
-Bleibt der Editor nach dem Speichern offen, soll er zeigen, was der Server gespeichert hat – der entfernt etwa Leerzeichen am Ende (#2470). `useGespeichertNachziehen(gespeichert, e, setE)` liefert dafür `gesichert`: nach dem Speichern, sobald der neue Stand geladen ist, `gesichert(e)` aufrufen. Wer inzwischen weitergetippt hat, behält seine Eingabe.
+Bleibt der Editor nach dem Speichern offen, soll er zeigen, was der Server gespeichert hat – der entfernt etwa Leerzeichen am Ende (#2470). `useGespeichertNachziehen(gespeichert, e, setE)` liefert dafür `sichere`: `await sichere(e, async () => …)` umschließt das Speichern; die Funktion setzt den gespeicherten Stand aus der Antwort des Servers (nicht erst aus einem Nachladen, das scheitern kann). Wer inzwischen weitergetippt hat, behält seine Eingabe.
 
 ### Bestand { #bestand }
 
