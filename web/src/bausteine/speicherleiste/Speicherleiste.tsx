@@ -1,5 +1,5 @@
 import { saveBarState, useDraft, type SaveBarTexts } from '@basis-app/ui';
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { geheZu, loeseWache, useUngespeichert } from '../../ort';
 import { rueckfrage } from '../../rueckfrage';
 import { t } from '../../sprache';
@@ -61,15 +61,42 @@ export interface Entwurf {
 /**
  * Neuer gespeicherter Stand von außen (z. B. eine wiederhergestellte Fassung, #1006): Ist im Entwurf nichts geändert,
  * gilt gleich der neue Stand; sonst bleibt der Entwurf, und „Verwerfen“ zeigt den neuen.
+ *
+ * Liefert `sichere(gesendet, speichern)` für das eigene Speichern (#2470): Der Server kann dabei etwas ändern (etwa
+ * Leerzeichen am Ende entfernen). `speichern` schickt den Entwurf ab und setzt den neuen gespeicherten Stand aus der
+ * Antwort; danach übernimmt der Entwurf, was wirklich gespeichert ist – außer es wurde inzwischen weitergetippt, auch
+ * wenn das wieder der alte Text ist. Scheitert das Speichern, bleibt der Entwurf.
  */
-export function useGespeichertNachziehen<T>(gespeichert: T, aktuell: T, setze: (x: T) => void) {
+export function useGespeichertNachziehen<T>(
+  gespeichert: T,
+  aktuell: T,
+  setze: (x: T) => void,
+): <R>(gesendet: T, speichern: () => Promise<R>) => Promise<R> {
   const text = JSON.stringify(gespeichert);
   const vorher = useRef(text);
+  const speichert = useRef(false);
   useEffect(() => {
     if (vorher.current === text) return;
-    if (JSON.stringify(aktuell) === vorher.current) setze(gespeichert);
+    if (!speichert.current && JSON.stringify(aktuell) === vorher.current) setze(gespeichert);
     vorher.current = text;
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps -- nur, wenn sich der gespeicherte Stand ändert
+  // Als Zustand statt sofort: erst der nächste Durchlauf kennt den neuen gespeicherten Stand und den neuesten Entwurf.
+  const [fertig, setFertig] = useState<{ gesendet?: string }>();
+  useEffect(() => {
+    speichert.current = false;
+    if (fertig?.gesendet !== undefined && JSON.stringify(aktuell) === fertig.gesendet) setze(gespeichert);
+  }, [fertig]); // eslint-disable-line react-hooks/exhaustive-deps -- einmal je Speichern
+  return async (gesendet, speichern) => {
+    speichert.current = true;
+    try {
+      const antwort = await speichern();
+      setFertig({ gesendet: JSON.stringify(gesendet) });
+      return antwort;
+    } catch (x) {
+      setFertig({});
+      throw x;
+    }
+  };
 }
 
 export function useEntwurf<T>(

@@ -86,6 +86,8 @@ const ent = useEntwurf(gespeichert, e, { neu, zuruecksetzen: () => setE(gespeich
 
 `loeschen.rueckfrage` may carry `mitGrund` (see [Button](bausteine-knopf.md) and [Confirmation](bausteine-rueckfrage.md)); `loeschen.onClick` then receives the chosen reason. After saving successfully and then changing page, call `loeseWache()` first, otherwise the warning on leaving asks.
 
+If the editor stays open after saving, it should show what the server saved – which removes spaces at the end, for example (#2470). `useGespeichertNachziehen(gespeichert, e, setE)` returns `sichere` for this: `await sichere(e, async () => …)` wraps the saving; the function sets the saved state from the server's answer (not from reloading, which can fail). Whoever has typed on in the meantime keeps their input.
+
 ### Existing code { #bestand }
 
 The folder still has its own bar in `MappeFormular.tsx` (green “Save”, “Delete folder” as a link); it moves to this building block in #1211. All Workbench forms use `loeschen` (#1210: folder type, view, number sequence, stamp, design, mailbox, automation, workflow template, synonyms, client secret in sign-in protection); the former free place `links` is gone. `web/src/Speicherleiste.tsx` forwards to the building block so the forms keep their import.

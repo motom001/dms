@@ -180,8 +180,8 @@ export function StempelEditor({ z, id }: { z: StempelZustand; id: string }) {
   // Sprungleiste und Bereiche (#1000) wie beim Mappentyp; neu ohne „Verwendet in“.
   // „Aussehen“ mit der Vorschau (#2309) steht bei jedem Öffnen offen (#1185): einstellen und die Wirkung sofort sehen.
   const b = useBereiche(stempelBereiche(neu), 'stempel', neu ? null : id, { immerOffen: ['aussehen'] });
-  // Nach dem Wiederherstellen einer Fassung (#1006).
-  useGespeichertNachziehen(gespeichert, e, setE);
+  // Nach dem Wiederherstellen einer Fassung (#1006) und nach dem Speichern (#2470).
+  const sichere = useGespeichertNachziehen(gespeichert, e, setE);
   if (!neu && !v)
     return z.liste ? (
       <div className="leer">
@@ -200,14 +200,15 @@ export function StempelEditor({ z, id }: { z: StempelZustand; id: string }) {
     setSendet(true);
     setMeldung(undefined);
     try {
-      const l = neu ? await werkbankApi.stempelVorlageAnlegen(werte) : await werkbankApi.stempelVorlageAendern(v!.id, werte);
-      z.setListe(l);
       if (neu) {
+        const l = await werkbankApi.stempelVorlageAnlegen(werte);
+        z.setListe(l);
         b.merke(l[l.length - 1].id);
         loeseWache();
         geheZu(stempelPfad(l[l.length - 1].id), true);
         return;
       }
+      await sichere(werte, async () => z.setListe(await werkbankApi.stempelVorlageAendern(v!.id, werte)));
       setMeldung({ art: 'gut', text: t('werkbank.stempel.gespeichert') });
     } catch (x) {
       setMeldung({ art: 'schlecht', text: (x as Error).message });

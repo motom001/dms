@@ -24,10 +24,15 @@ export function useAblaufvorlagen(offen: boolean) {
       setFehler((e as Error).message);
     }
   }, []);
+  /** Antwort des Servers nach dem Speichern: gilt sofort, auch wenn das Nachladen scheitert (#2470). */
+  const uebernimm = useCallback(
+    (v: AblaufvorlageAnsicht) => setStand((s) => s && { ...s, vorlagen: s.vorlagen.map((x) => (x.kennung === v.kennung ? v : x)) }),
+    [],
+  );
   useEffect(() => {
     if (offen) void laden();
   }, [offen, laden]);
-  return { stand, fehler, laden };
+  return { stand, fehler, laden, uebernimm };
 }
 export type AblaufvorlagenZustand = ReturnType<typeof useAblaufvorlagen>;
 
