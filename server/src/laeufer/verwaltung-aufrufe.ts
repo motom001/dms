@@ -18,7 +18,7 @@ import {
 } from './verwaltung-hilfen';
 import type { BenutzerNetz } from './benutzer-netz';
 import type { BenutzerLauf } from './benutzer-fragen';
-import type { NetzEintrag } from './prozess';
+import type { NetzEintrag } from './netz-protokoll';
 
 /** Was `dms:vektor` rechnet (#1706): einen Suchbegriff bzw. eine Frage oder den Text eines Dokuments. */
 export type VektorArt = 'suche' | 'dokument';
