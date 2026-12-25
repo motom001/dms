@@ -18,7 +18,7 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 | `fastify` | HTTP-Server: Routen, Prüfung der Anfragen, Antworten. | MIT | 46 |
 | `imapflow` | Post aus Postfächern über IMAP abholen. | MIT | 23 |
 | `libphonenumber-js` | Telefonnummern lesen und einheitlich zeigen: Länge der Ortsvorwahlen je Land (nur die kleinen Daten „min“, #1609). | MIT | 0 |
-| `mailparser` | Abgeholte E-Mails in Text und Anhänge zerlegen. | MIT | 25 |
+| `mailparser` | Abgeholte E-Mails in Text und Anhänge zerlegen. | MIT | 13 |
 | `nodemailer` | E-Mails über SMTP senden (Einladungen, Hinweise, Mappen versenden). | MIT-0 | 0 |
 | `pdf-lib` | PDFs zusammenstellen, verkleinern, schwärzen und stempeln (nur über die PDF-Stelle). | MIT | 4 |
 | `postgres` | Zugriff auf PostgreSQL (postgres.js). | Unlicense | 0 |
@@ -41,8 +41,8 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 ??? note "imapflow bringt 23 Pakete mit"
     @pinojs/redact, @zone-eu/mailsplit, atomic-sleep, encoding-japanese, iconv-lite, ip-address, libbase64, libmime, libqp, on-exit-leak-free, pino, pino-abstract-transport, pino-std-serializers, process-warning, quick-format-unescaped, real-require, safe-stable-stringify, safer-buffer, smart-buffer, socks, sonic-boom, split2, thread-stream
 
-??? note "mailparser bringt 25 Pakete mit"
-    @selderee/plugin-htmlparser2, @zone-eu/mailsplit, deepmerge-ts, dom-serializer, domelementtype, domhandler, domutils, encoding-japanese, entities, he, html-to-text, htmlparser2, iconv-lite, leac, libbase64, libmime, libqp, linkify-it, parseley, peberminta, punycode.js, safer-buffer, selderee, tlds, uc.micro
+??? note "mailparser bringt 13 Pakete mit"
+    @zone-eu/mailsplit, encoding-japanese, he, iconv-lite, libbase64, libmime, libqp, linkify-it, nodemailer, punycode.js, safer-buffer, tlds, uc.micro
 
 ??? note "pdf-lib bringt 4 Pakete mit"
     @pdf-lib/standard-fonts, @pdf-lib/upng, pako, tslib
