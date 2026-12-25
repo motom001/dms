@@ -746,7 +746,7 @@ How **long** the network calls take is shown below under **External services** (
 
 **What Ablago does with the answer:** it checks every value against the field kind as with the built-in recognition. Wrong types, unknown fields and values outside a choice it discards and records in the [log](fehlersuche.md#protokoll) (field and reason, without values). The values only appear as a **suggestion**; they are only saved with *Save folder*. Below the result it says "Recognised with "*package*"."
 
-**If the package doesn't answer** (not running, service can't be reached, no answer after 60 seconds, answer unusable), the built-in recognition takes over; the user sees a notice about this. If it answers, but without any value that passes the check, the notice says "*package* returned nothing usable" – then too the built-in recognition takes over.
+**If the package doesn't answer** (not running, service can't be reached, no answer after 60 seconds, answer unusable), the built-in recognition takes over; the user sees a notice about this. Anyone who may manage packages gets straight to the settings of the package with the button below it. If it answers, but without any value that passes the check, the notice says "*package* returned nothing usable" – then too the built-in recognition takes over.
 
 **Shortened text:** if the package only reads part of the text – because Ablago passes at most 50,000 characters or the package shortens for its service on the network (with the AI assistant: setting *Context length*, see [Running AI locally](ki-lokal.md#kontext-speicher)) –, below the result it says "Document text shortened". Details further back in the document may then be missing.
 

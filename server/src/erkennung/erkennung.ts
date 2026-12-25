@@ -432,6 +432,7 @@ export class Erkennung extends ErkennungPost {
     const mitCode = giro ? `${text}\n\n${t('meldungen.erkennung.girocode-empfaenger')}: ${giro.giro.name}, IBAN ${giro.giro.iban}` : text;
     let engine: TypVorschlaege['engine'] = { art: 'eingebaut' };
     let hinweis: string | undefined;
+    let hinweisPaket: TypVorschlaege['hinweisPaket'];
     let ausPaket: Record<string, unknown> | null = null;
     let gekuerzt = false;
     let verworfenPaket: ReturnType<typeof pruefeVorschlaege>['verworfen'] = [];
@@ -471,6 +472,7 @@ export class Erkennung extends ErkennungPost {
           }
         } catch (x) {
           hinweis = t('meldungen.erkennung.hat-nicht-geantwortet-die', { name: p.name, message: (x as Error).message });
+          hinweisPaket = { id: p.id, name: p.name };
           log.warn('Erkennung per Paket fehlgeschlagen', { typ: typ.name, paket: p.id, fehler: (x as Error).message.slice(0, 300) });
         }
       }
@@ -634,6 +636,7 @@ export class Erkennung extends ErkennungPost {
       zeichen: text.length,
       engine,
       ...(hinweis ? { hinweis } : {}),
+      ...(hinweisPaket ? { hinweisPaket } : {}),
       ...(ort.ablageort ? { ablageort: ort.ablageort } : {}),
       ...(gekuerzt ? { gekuerzt: true as const } : {}),
       ...(er
