@@ -4,6 +4,8 @@
  *
  * - Der Starter legt das mitgelieferte PostgreSQL an und startet es (pc/postgres.ts), startet Ablago als Kindprozess
  *   mit allen Ordnern unter dem Datenordner (pc/orte.ts) und meldet „bereit“, sobald Ablago antwortet.
+ * - Von Hand gestartet öffnet er sofort den Browser mit einer Startseite, die den Fortschritt zeigt (pc/startseite.ts, #2484);
+ *   mit „ABLAGO_PC_NICHT_OEFFNEN“ (Autostart) erst auf „Öffnen“.
  * - „Öffnen“ legt einen Einmal-Link an (pc/einmal.ts): Der Browser meldet sich damit ohne Passwort an – das darf nur,
  *   wer den Datenordner lesen kann, also der Windows-Benutzer selbst (Zugriffsstufe 1, Vorgabe).
  * - „Beenden“ beendet Ablago geordnet (IPC statt Signal, prozesse/beenden.ts) und danach PostgreSQL.
@@ -16,7 +18,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { liesServerEinstellungen, liesZertifikat, starteHttps } from './dienst';
 import { neuerEinmalLink } from './einmal';
-import { kanalZu, sende, type Befehl } from './kanal';
+import { kanalZu, sende as sendeAnTaskleiste, type Befehl, type Nachricht } from './kanal';
 import { letzteFassung, liesEinstellungen, merkeFassung, merkePort, orteAus, schuetzeDatenordner, type PcOrte } from './orte';
 import {
   adresse,
@@ -29,6 +31,7 @@ import {
   stelleDatenbankWiederHer,
   type Zugang,
 } from './postgres';
+import { PcStartseite } from './startseite';
 import { eigeneFassung, starteUpdater, vergleiche, type Updater } from './update';
 import { BEENDEN_NACHRICHT } from '../prozesse/beenden';
 
@@ -51,11 +54,29 @@ const SERVER = process.env.ABLAGO_PC_BETRIEB === 'server';
 
 let ablago: ChildProcess | null = null;
 let ablagoPort = 0;
+let bereit = false;
 let https: import('node:https').Server | null = null;
 let updater: Updater | null = null;
 let basis = '';
 let ende = false;
+/** Mitgelieferte Datenbank: Die Anbindung gehört dem Starter (Kennzeichen für Ablago, datenbank/anbindung.ts). */
+let mitgelieferteDatenbank = false;
+/** Letztes Lebenszeichen von Ablago beim Start – solange es vorangeht, wartet der Starter weiter. */
+let letzteRegung = 0;
+/** Soll sich der Browser von selbst öffnen, sobald Ablago bereit ist? Beim Autostart erst nach „Öffnen“. */
+let browserGewuenscht = process.env.ABLAGO_PC_NICHT_OEFFNEN !== '1';
 const neustarts: number[] = [];
+
+// Startseite (#2484): nur am PC; der Dienst hat keinen Browser vor sich.
+const startseite = SERVER ? null : await new PcStartseite(() => neuerEinmalLink(orte, basis)).starte();
+
+/** Nachricht ans Taskleisten-Programm; die Startseite zeigt denselben Stand. */
+function sende(n: Nachricht) {
+  sendeAnTaskleiste(n);
+  if (n.art === 'schritt') startseite?.setze(n.schritt === 'beenden' ? { zustand: 'ende' } : { zustand: 'startet', schritt: n.schritt });
+  else if (n.art === 'bereit') startseite?.setze({ zustand: 'bereit' });
+  else if (n.art === 'fehler') startseite?.setze({ zustand: 'fehler', fehler: n.text });
+}
 
 function umgebung(o: PcOrte, db: string, port: number, stufe: number): NodeJS.ProcessEnv {
   const pc: NodeJS.ProcessEnv = SERVER
@@ -80,6 +101,7 @@ function umgebung(o: PcOrte, db: string, port: number, stufe: number): NodeJS.Pr
     NODE_ENV: 'production',
     ...pc,
     ABLAGO_DATABASE_URL: db,
+    ...(mitgelieferteDatenbank ? { ABLAGO_DATENBANK_VOM_STARTER: '1' } : {}),
     ABLAGO_DATENWURZEL: o.ablago,
     ABLAGO_EINGANG: o.eingang,
     ABLAGO_WERKZEUG_ARBEIT: o.werkzeuge,
@@ -93,7 +115,7 @@ function umgebung(o: PcOrte, db: string, port: number, stufe: number): NodeJS.Pr
 }
 
 async function wartenBisBereit(url: string, k: ChildProcess) {
-  const bis = Date.now() + 120_000;
+  letzteRegung = Date.now();
   for (;;) {
     // Bis Ablago bereit ist, antwortet unter dem Port die Startseite (einrichtung/startmodus.ts) mit 503.
     const ok = await fetch(`${url}/api/gesundheit`).then(
@@ -102,7 +124,8 @@ async function wartenBisBereit(url: string, k: ChildProcess) {
     );
     if (ok) return;
     if (k.exitCode !== null) throw new Error(`Ablago ist beim Start beendet worden (Code ${k.exitCode}).`);
-    if (Date.now() > bis) throw new Error('Ablago antwortet nach zwei Minuten noch nicht.');
+    // Zwei Minuten ohne Fortschritt: Auf einem langsamen PC dauern die Schritte zusammen auch länger.
+    if (Date.now() - letzteRegung > 120_000) throw new Error('Ablago antwortet seit zwei Minuten nicht.');
     await new Promise((ok) => setTimeout(ok, 300));
   }
 }
@@ -110,6 +133,7 @@ async function wartenBisBereit(url: string, k: ChildProcess) {
 async function starteAblago(db: string): Promise<void> {
   const e = await liesEinstellungen(orte);
   const port = e.port && (await portBaldFrei(e.port)) ? e.port : await freierPort(e.port ?? 41_230);
+  bereit = false;
   basis = `http://127.0.0.1:${port}`;
   ablagoPort = port;
   mkdirSync(orte.protokolle, { recursive: true });
@@ -125,9 +149,17 @@ async function starteAblago(db: string): Promise<void> {
   ablago = k;
   k.on('exit', (code) => void abgestuerzt(db, k, code));
   k.on('message', (m: unknown) => {
-    if ((m as { ablago?: unknown } | null)?.ablago === 'neustart') void neustarten(db, k);
+    const n = m as { ablago?: unknown; schritt?: unknown; nr?: unknown; von?: unknown } | null;
+    if (n?.ablago === 'neustart') void neustarten(db, k);
+    // Fortschritt beim Start (start/startseite.ts), nur für die Startseite.
+    if (n?.ablago === 'start' && typeof n.schritt === 'string') {
+      letzteRegung = Date.now();
+      const zahl = (x: unknown) => (typeof x === 'number' ? x : null);
+      startseite?.setze({ zustand: 'startet', schritt: n.schritt, nr: zahl(n.nr), von: zahl(n.von) });
+    }
   });
   await wartenBisBereit(basis, k);
+  bereit = true;
   if (SERVER && !https) await starteServerHttps();
   sende({ art: 'bereit', adresse: basis, stufe: e.stufe, daten: orte.daten, fassung: fassung?.version });
   void raeumeAltDatenAuf(orte.postgres).catch((x: Error) => sende({ art: 'protokoll', text: `Aufräumen: ${x.message}` }));
@@ -195,6 +227,8 @@ async function wechsleFassung(z: Zugang, zurueckgetauscht: boolean) {
 async function neustarten(db: string, k: ChildProcess) {
   if (ende || ablago !== k) return;
   ablago = null;
+  bereit = false;
+  startseite?.setze({ zustand: 'startet', schritt: 'ablago' });
   await beendeKind(k);
   try {
     await starteAblago(db);
@@ -239,6 +273,8 @@ async function abgestuerzt(db: string, k: ChildProcess, code: number | null) {
     return;
   }
   neustarts.push(jetzt);
+  bereit = false;
+  startseite?.setze({ zustand: 'startet', schritt: 'ablago' });
   sende({ art: 'meldung', titel: 'Ablago startet neu', text: `Ablago wurde unerwartet beendet (Code ${code}) und startet neu.` });
   try {
     await starteAblago(db);
@@ -250,7 +286,11 @@ async function abgestuerzt(db: string, k: ChildProcess, code: number | null) {
 async function oeffnen() {
   // Als Dienst gibt es keinen Einmal-Link: Angemeldet wird mit den normalen Konten.
   if (SERVER) return;
-  if (!basis || !ablago) return sende({ art: 'meldung', titel: 'Ablago startet noch', text: 'Einen Moment – Ablago ist gleich bereit.' });
+  // Noch nicht bereit: die Startseite, sie geht danach selbst weiter.
+  if (!bereit) {
+    browserGewuenscht = true;
+    return sende({ art: 'oeffnen', adresse: startseite!.neueAdresse() });
+  }
   sende({ art: 'oeffnen', adresse: await neuerEinmalLink(orte, basis) });
 }
 
@@ -266,6 +306,7 @@ async function beenden(code = 0) {
   } catch (e) {
     sende({ art: 'fehler', text: `PostgreSQL ließ sich nicht sauber beenden: ${(e as Error).message}` });
   }
+  startseite?.schliesse();
   sende({ art: 'beendet' });
   process.exit(code);
 }
@@ -291,6 +332,8 @@ process.on('SIGINT', () => void beenden());
 process.on('SIGBREAK', () => void beenden());
 
 try {
+  // Zuerst der Browser (#2484): Wer auf das Symbol klickt, sieht sofort, dass etwas passiert.
+  if (!SERVER && browserGewuenscht) await oeffnen();
   // Als Dienst setzt der Server-Installer die Rechte des Datenordners (Dienstkonto, SYSTEM, Administratoren).
   if (!SERVER) schuetzeDatenordner(orte);
   // Als Dienst mit eigener Datenbank (#1962): kein mitgeliefertes PostgreSQL, keine Sicherung beim Fassungswechsel
@@ -308,6 +351,7 @@ try {
 }
 
 async function mitgeliefert() {
+  mitgelieferteDatenbank = true;
   let zurueckgetauscht = false;
   const z = await startePostgres(
     orte.postgres,
@@ -320,5 +364,6 @@ async function mitgeliefert() {
   await wechsleFassung(z, zurueckgetauscht);
   sende({ art: 'schritt', schritt: 'ablago' });
   await starteAblago(adresse(z));
-  if (process.env.ABLAGO_PC_NICHT_OEFFNEN !== '1') await oeffnen();
+  // Sieht jemand der Startseite zu, geht sie selbst weiter. Ist das Fenster zu, öffnet sich ein neues.
+  if (startseite && browserGewuenscht && !(await startseite.wirdAngesehen()) && !ende) await oeffnen();
 }

@@ -3,6 +3,7 @@
  * Probe für Ablago als Programm auf dem PC (#1960), in der Windows-CI und lokal: startet den Starter
  * (server/dist/starter.js) wie das Taskleisten-Symbol, wartet auf „bereit“ und prüft über HTTP:
  *
+ *   - „Öffnen“ während des Starts: Startseite im Browser (#2484), Stand und Einmal-Link nur mit dem Wert hinter #
  *   - Einmal-Link meldet das Konto „Ich“ an, ein zweites Mal nicht
  *   - fremder `Host` (DNS-Rebinding) → 421, Anmelden mit Passwort in Stufe 1 → 403
  *   - optional (PC_PROBE_FREMD): ein Skript, das als anderer Windows-Benutzer Einmal-Link und Anmeldung versucht
@@ -83,7 +84,56 @@ function http(url, { method = 'GET', headers = {}, body } = {}) {
   });
 }
 
+/** Startseite (#2484) wie im Browser verfolgen: alle Stände, bis Ablago bereit ist. */
+function verfolge(url, headers) {
+  return new Promise((ok, nein) => {
+    const staende = [];
+    let rest = '';
+    const r = request(url, { headers }, (a) => {
+      a.on('error', nein);
+      a.on('end', () => nein(new Error('Startseite endet vor „bereit“')));
+      a.on('data', (d) => {
+        const zeilen = (rest + d).split('\n');
+        rest = zeilen.pop();
+        staende.push(...zeilen.map((z) => JSON.parse(z)));
+        if (staende.at(-1)?.zustand === 'bereit') {
+          r.destroy();
+          ok(staende);
+        }
+      });
+    });
+    r.on('error', nein);
+    r.end();
+  });
+}
+
+async function pruefeStartseite() {
+  await warte('schritt', 60_000);
+  befehl('oeffnen');
+  const { adresse } = await warte('oeffnen', 10_000);
+  nachrichten.splice(
+    nachrichten.findIndex((n) => n.art === 'oeffnen'),
+    1,
+  );
+  const [seite, wert] = adresse.split('/#');
+  const kopf = { 'x-ablago-start': wert };
+  pruefe(/^http:\/\/127\.0\.0\.1:\d+$/.test(seite) && wert?.length >= 40, 'Startseite schon während des Starts');
+  pruefe((await http(`${seite}/`)).status === 200, 'Startseite antwortet');
+  pruefe((await http(`${seite}/`, { headers: { host: 'ablago.boese.example' } })).status === 421, 'Startseite: fremder Host abgewiesen');
+  pruefe((await http(`${seite}/stand`)).status === 403, 'Startseite: Stand nur mit dem Wert');
+  pruefe((await http(`${seite}/weiter`, { method: 'POST' })).status === 403, 'Startseite: Einmal-Link nur mit dem Wert');
+  const staende = await verfolge(`${seite}/stand`, kopf);
+  pruefe(staende.length > 1, `Startseite zeigt den Fortschritt (${staende.length} Stände)`);
+  const link = JSON.parse((await http(`${seite}/weiter`, { method: 'POST', headers: kopf })).text).adresse;
+  pruefe(link?.includes('/pc/anmelden#'), 'Startseite geht mit dem Einmal-Link weiter');
+  pruefe(
+    (await http(`${seite}/weiter`, { method: 'POST', headers: kopf })).status === 403,
+    'Startseite: derselbe Wert ein zweites Mal abgewiesen',
+  );
+}
+
 try {
+  await pruefeStartseite();
   const bereit = await warte('bereit', 240_000);
   pruefe(bereit.stufe === 1, `bereit unter ${bereit.adresse}, Zugriffsstufe 1`);
   const basis = bereit.adresse;

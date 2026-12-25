@@ -5,16 +5,8 @@ import { einbettenAus, sicherheitsKoepfe, type Einbetten } from '../http/koepfe'
 import { richteOberflaecheEin } from '../oberflaeche/auslieferer';
 import { protokoll } from '../protokoll/protokoll';
 import { ursprungAus, type ProxyVertrauen } from '../http/proxy';
-import { mitSprache, t } from '../sprache/sprache';
-import {
-  startfehlerAus,
-  startseiteHtml,
-  startseitenSprache,
-  type Startfehler,
-  type Startschritt,
-  type Startstand,
-  type VorstartGrund,
-} from './startfehler';
+import { mitSprache, startseitenSprache, t } from '../sprache/sprache';
+import { startfehlerAus, startseiteHtml, type Startfehler, type Startschritt, type Startstand, type VorstartGrund } from './startfehler';
 import { standKennung } from '../system/system';
 import type { StartseitenKennung } from './dienstbenutzer';
 import { MODUS_KOERPER_MAX } from '../grundlagen/grenzen';
@@ -64,6 +56,8 @@ export interface StartmodusOptionen {
   ohneStand?: boolean;
   /** Benutzer von Ablago (#1466): Wahl des Start-Skripts, Änderungen und Schreibfehler – bei jeder Seite neu gelesen. */
   kennung?: () => StartseitenKennung | null;
+  /** Fortschritt nach außen (#2484): am PC an den Starter, der ihn auf seiner Startseite zeigt. */
+  melde?: (s: Pick<Startstand, 'schritt' | 'nr' | 'von'>) => void;
 }
 
 /** So lange wartet der Startmodus höchstens, bis der Vorstart den Port freigibt (#1250). */
@@ -124,6 +118,7 @@ export class Startmodus {
     if (this.stand.zustand === 'fehler') return;
     Object.assign(this.stand, { schritt: s, nr: z?.nr ?? null, von: z?.von ?? null, menge: null });
     this.migration = s === 'migration' ? (z?.datei ?? null) : null;
+    this.o.melde?.({ schritt: s, nr: this.stand.nr, von: this.stand.von });
   }
 
   /** Mengenangabe im aktuellen Schritt, z. B. „120 von 200 Mappentypen“. */

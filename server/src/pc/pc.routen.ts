@@ -41,7 +41,7 @@ export function pcRouten(k: RoutenKontext): Route[] {
         }
         const id = await p.konto();
         if (!id) throw new Fachfehler(409, t('meldungen.pc.kein-konto'));
-        const r = await konten.anmeldenAmPc(id, info(a));
+        const r = await konten.anmeldenAmPc(id, info(a), !!(await x.einrichtung?.stand())?.offen);
         L.konto.info('Angemeldet am PC (Einmal-Link)', { email: r.benutzer.email, ip: a.ip, geraet: a.geraet });
         return { body: { benutzer: r.benutzer }, sitzungSetzen: r.schluessel };
       },

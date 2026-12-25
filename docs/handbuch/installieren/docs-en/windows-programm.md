@@ -19,7 +19,9 @@ Download `Ablago-Setup-<version>.exe` from the [latest release](https://github.c
 
 ## 2. Open Ablago
 
-After the installation Ablago starts and opens in the browser – you are signed in right away, no password needed. Later you open it from the **Start menu** or by double-clicking the **icon in the taskbar**. Right-click the icon to open Ablago, start a backup or quit (the menu is in German for now: **Ablago öffnen**, **Sicherung jetzt**, **Beenden**).
+Right after the installation your browser opens. A page shows what Ablago is doing; the first start takes a few minutes. It then continues by itself: you are signed in, no password needed, and the setup assistant takes you through eight steps such as language, name of your library, usage and packages.
+
+Later you open Ablago from the **Start menu**, the desktop icon or by double-clicking the **icon in the taskbar**. If it is not running yet, you first see how far the start has got. If Ablago starts when you sign in to Windows, the browser stays closed until you open it. Right-click the icon to open Ablago, start a backup or quit (the menu is in German for now: **Ablago öffnen**, **Sicherung jetzt**, **Beenden**).
 
 Who can reach Ablago from this PC is set under **Workbench › Operation › Access on this PC**: the default is *only my Windows user*. For other users of this PC or for phones and tablets on your home network choose another level there; your account needs a password for that. If the Windows firewall asks, allow Ablago for *private networks*. With *Open on the network* you can also connect the [iPhone app](https://github.com/motom001/dms-clients/blob/main/ios/README.en.md): the QR code under **My account › My devices** then holds the address of the PC in your home network. The PC has to be running.
 

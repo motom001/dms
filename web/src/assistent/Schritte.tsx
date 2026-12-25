@@ -4,7 +4,7 @@ import { t, wechsleSprache } from '../sprache';
 import { EINGEBAUTE_SPRACHEN, sprache } from '../../../shared/src/sprache';
 import { sprachname } from '../../../shared/src/beschriftung';
 import { ausfuehren, neuerLauf } from './ausfuehren';
-import { sammelLeiste } from './ablauf';
+import { sammelLeiste, useSenden } from './ablauf';
 import { Abschluss, LaufAnsicht } from './Abschluss';
 import { DarfSchritt } from './DarfSchritt';
 import { PaketeSchritt, OptionalSchritt } from './PaketeOptional';
@@ -27,20 +27,24 @@ export { Rahmen, VOR, zurSprache, type Leiste } from './rahmen';
 /**
  * Erster Schritt (#729): In welcher Sprache richtest du ein? Sie wird die Sprache der Installation und deine eigene;
  * weitere Sprachen erlaubst du danach in der Werkbank. Ein Wechsel lädt die Seite neu – Gesammeltes bleibt erhalten.
+ * `uebernehmen` (am PC, #2484): Angemeldet bestimmt der Server die Sprache; er erfährt sie darum schon hier.
  */
-export function SprachSchritt({ leiste }: { leiste: Leiste }) {
+export function SprachSchritt({ leiste, uebernehmen }: { leiste: Leiste; uebernehmen?: (spr: string) => Promise<void> }) {
   const [wahl, setWahl] = useState(EINGEBAUTE_SPRACHEN.includes(sprache() as never) ? sprache() : 'de');
-  const weiter = () => {
-    setzeStand((x) => ({ ...x, spracheGewaehlt: true }));
-    wechsleSprache(wahl);
-  };
+  const x = useSenden();
+  const weiter = () =>
+    x.los(async () => {
+      await uebernehmen?.(wahl);
+      setzeStand((s) => ({ ...s, spracheGewaehlt: true }));
+      wechsleSprache(wahl);
+    });
   return (
     <Rahmen aktiv={VOR.sprache} titel={t('einrichtung.sprache.titel')} unter={t('einrichtung.sprache.unter')} leiste={leiste}>
       <form
         className="stapel"
         onSubmit={(e) => {
           e.preventDefault();
-          weiter();
+          void weiter();
         }}>
         <FeldGruppe beschriftung={t('einrichtung.sprache.titel')} beschriftungVerbergen hinweis={t('einrichtung.sprache.spaeter')}>
           <div className="wahlkarten">
@@ -52,8 +56,13 @@ export function SprachSchritt({ leiste }: { leiste: Leiste }) {
             ))}
           </div>
         </FeldGruppe>
+        {x.fehler && (
+          <p className="fehlertext" role="alert">
+            {x.fehler}
+          </p>
+        )}
         <div className="knoepfe">
-          <Knopf art="haupt" type="submit">
+          <Knopf art="haupt" type="submit" laeuft={x.sendet}>
             {t('einrichtung.weiter')}
           </Knopf>
         </div>
@@ -88,7 +97,8 @@ export function Sammelassistent({
   const ansicht = st.aendern ?? s.ansicht;
   const p = { s, zurWahl, leiste };
   const k = `${ansicht}-${st.aendern ?? ''}`;
-  if (ansicht === 'ablage') return <AblageSchritt key={k} {...p} datei={st.aendern ? undefined : { imEinrichtungsmodus }} />;
+  if (ansicht === 'ablage')
+    return <AblageSchritt key={k} {...p} datei={st.aendern || st.technisch?.pc ? undefined : { imEinrichtungsmodus }} />;
   if (ansicht === 'konto') return <KontoSchritt key={k} {...p} />;
   if (ansicht === 'nutzung') return <NutzungSchritt key={k} {...p} />;
   if (ansicht === 'darf') return <DarfSchritt key={k} {...p} />;

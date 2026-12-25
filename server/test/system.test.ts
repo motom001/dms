@@ -110,6 +110,25 @@ describe('Mappentyp Benutzer (#26)', () => {
     assert.equal((await dienst.postSystemmappen.listeRollen()).length, 1, 'nur noch Mitglied (#818)');
   });
 
+  it('Konto ohne E-Mail-Adresse (#2484): Feld leer statt „…@konto.invalid“, auch in vorhandenen Installationen', async () => {
+    const repo = speicherRepo();
+    const dienst = new Dienst(repo, speicherDateien());
+    const konten = new Konten(speicherKontoRepo(), null, 'http://127.0.0.1', dienst.systemtypen.benutzerspiegel());
+    const ich = await konten.einrichtenAmPc('Ich');
+    const { benutzer: typ } = await dienst.kern.system();
+    const stand = async () => (await repo.holeMappe(ich.id))!;
+    assert.equal((await stand()).werte.email ?? null, null);
+    // Stand vor dem Update: E-Mail Pflicht, der Platzhalter steht im Feld.
+    await repo.aendereTyp(typ.id, { ...typ, felder: typ.felder.map((f) => (f.key === 'email' ? { ...f, pflicht: true } : f)) });
+    dienst.kern.vergissSystem();
+    await dienst.postSystemmappen.schreibeSystemMappe(typ, ich.id, { ...(await stand()).werte, email: ich.email }, null);
+    assert.equal((await stand()).werte.email, ich.email);
+    await dienst.postSystemmappen.gleicheBenutzerAb(await konten.listeBenutzer());
+    assert.equal((await stand()).werte.email ?? null, null);
+    const danach = (await dienst.mappentypen.listeTypen()).find((x) => x.id === typ.id)!;
+    assert.ok(!danach.felder.find((f) => f.key === 'email')!.pflicht);
+  });
+
   it('lässt sich erweitern, aber nicht löschen; Systemfelder bleiben fest', async () => {
     const { dienst, benutzerTyp, rolleTyp } = await aufbau();
     await wirft(dienst.mappentypen.loescheTyp(benutzerTyp.id), 409, /Systemmappentyp/);

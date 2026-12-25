@@ -204,6 +204,14 @@ function kontoProbleme(konto: Einrichtungsplan['konto'], passwort: unknown): Arr
   ];
 }
 
+/** Name der Ablage: Pflicht, höchstens so lang, wie er in den Kopf passt. */
+function mandantAus(v: unknown): string {
+  const mandant = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+  if (!mandant) throw new Fachfehler(422, t('meldungen.einrichtung.bitte-einen-namen-angeben'));
+  if (mandant.length > MANDANT_MAX) throw new Fachfehler(422, t('meldungen.einrichtung.der-name-darf-hoechstens', { MANDANT_MAX }));
+  return mandant;
+}
+
 export class Einrichtung {
   /**
    * Vor dem Anlegen der Ablage (#2270): Was der Assistent „Aus Sicherung wiederherstellen“ nur vorübergehend installiert
@@ -240,9 +248,7 @@ export class Einrichtung {
   /** Ablage und „Dein Konto“ (bei „Jetzt einrichten“, #804, #821); meldet die Person an. */
   async einrichten(e: Record<string, unknown>, code: unknown, info: { ip: string; geraet: string }) {
     await this.pruefeCode(code);
-    const mandant = typeof e.mandant === 'string' ? e.mandant.replace(/\s+/g, ' ').trim() : '';
-    if (!mandant) throw new Fachfehler(422, t('meldungen.einrichtung.bitte-einen-namen-angeben'));
-    if (mandant.length > MANDANT_MAX) throw new Fachfehler(422, t('meldungen.einrichtung.der-name-darf-hoechstens', { MANDANT_MAX }));
+    const mandant = mandantAus(e.mandant);
     await this.vorEinrichten?.().catch(leise('vorübergehendes Sicherungsziel aufräumen', 'sicherung'));
     const r = await this.d.konten.einrichten(e, info);
     await this.richteAblageEin(mandant);
@@ -262,14 +268,24 @@ export class Einrichtung {
     return benutzer;
   }
 
-  /** Was nach dem ersten Konto zu jeder neuen Ablage gehört: Name, Schriftzug, Stand des Assistenten und Vorgaben. */
-  private async richteAblageEin(mandant: string) {
+  /** Am PC gibt es die Ablage schon: Der Assistent gibt ihr bei „Jetzt einrichten“ den gewählten Namen (#2484). */
+  async benenneAmPc(name: unknown) {
+    if (!(await this.stand()).offen) throw new Fachfehler(409, t('meldungen.einrichtung.die-einrichtung-ist-bereits'));
+    await this.benenne(mandantAus(name));
+  }
+
+  private async benenne(mandant: string) {
     await this.d.mandant.umbenennen(mandant);
     try {
       await this.d.schriftzug?.(mandant);
     } catch (x) {
       log.warn('Schriftzug nicht gesetzt', { fehler: (x as Error).message });
     }
+  }
+
+  /** Was nach dem ersten Konto zu jeder neuen Ablage gehört: Name, Schriftzug, Stand des Assistenten und Vorgaben. */
+  private async richteAblageEin(mandant: string) {
+    await this.benenne(mandant);
     await this.d.einstellungen.schreibe('einrichtung', { offen: true, erledigt: [], uebersprungen: [] });
     // Neue Installationen bekommen die schlanke Werkbank (#281); bestehende behalten alles. Die Vorlage folgt dem
     // Merkmal „beruflich genutzt“ (#1032, #987): beruflich → Selbständig, sonst Einsteiger. „Jetzt einrichten“ setzt
@@ -321,9 +337,10 @@ export class Einrichtung {
 
   /**
    * Prüft einen gesammelten Plan, ohne etwas anzulegen (#804, #806): je Schritt, was nicht passt. Das Passwort für
-   * „Dein Konto“ kommt nur zum Prüfen mit und wird nicht gespeichert; fehlt es, ist das ein Grund im Schritt.
+   * „Dein Konto“ kommt nur zum Prüfen mit und wird nicht gespeichert; fehlt es, ist das ein Grund im Schritt. Gibt es das
+   * Konto schon (am PC, #2484), fällt dieser Schritt weg (`mitKonto: false`).
    */
-  pruefePlan(eingabe: unknown, geheim: { passwort?: unknown } = {}): Planprobleme {
+  pruefePlan(eingabe: unknown, geheim: { passwort?: unknown } = {}, mitKonto = true): Planprobleme {
     const p = planAusEingabe(eingabe);
     const probleme: Planprobleme = {};
     const dazu = (s: keyof Planprobleme, m: string | null) => {
@@ -337,7 +354,7 @@ export class Einrichtung {
           ? t('einrichtung.plan.ablage.lang', { max: MANDANT_MAX })
           : null,
     );
-    for (const m of kontoProbleme(p.konto, geheim.passwort)) dazu('konto', m);
+    if (mitKonto) for (const m of kontoProbleme(p.konto, geheim.passwort)) dazu('konto', m);
     dazu('optional', p.optional.adresse ? meldung(() => pruefeAdresse(p.optional.adresse)) : null);
     if (p.optional.mail?.aktiv && !p.optional.mail.host) dazu('optional', t('einrichtung.plan.mail.server'));
     dazu('darf', darfProblem(p.darf));

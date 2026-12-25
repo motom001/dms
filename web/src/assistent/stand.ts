@@ -151,7 +151,12 @@ export interface Assistentenstand {
    * Kommen „Code“ und „Datenbank“ in dieser Einrichtung vor (#1996)? Aus dem Heimnetz fällt der Code meist weg (#1965), mit
    * schon angebundener Datenbank ihr Schritt. Fehlt die Angabe, zeigt die Schrittleiste beide.
    */
-  technisch?: { code: boolean; datenbank: boolean };
+  technisch?: {
+    code: boolean;
+    datenbank: boolean;
+    /** Ablago am PC (#2484): Ablage und Konto gibt es schon – ohne „Neu oder Sicherung“ und „Dein Konto“. */
+    pc?: boolean;
+  };
 }
 
 /** Nur im Speicher – nie in sessionStorage. */

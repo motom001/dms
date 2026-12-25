@@ -190,6 +190,9 @@ export const einrichtungApi = {
   einrichtungStand: () => anfrage<EinrichtungStand>('GET', '/api/werkbank/einrichtung'),
   einrichtungSchritt: (schritt: EinrichtungSchritt, uebersprungen = false) =>
     anfrage<EinrichtungStand>('POST', '/api/werkbank/einrichtung/schritt', { schritt, uebersprungen }),
+  /** Ablago am PC (#2484): Sprache, Name der Ablage und eigener Name – Ablage und Konto gibt es dort schon. */
+  einrichtungAmPc: (e: { sprache: string; mandant?: string; name?: string }) =>
+    anfrage<{ ok: true }>('POST', '/api/werkbank/einrichtung/pc', e),
   anbindung: () => anfrage<AnbindungStand>('GET', '/api/werkbank/anbindung'),
   anbindungPruefen: (anbindung: AnbindungEingabe) => anfrage<AnbindungPruefung>('POST', '/api/werkbank/anbindung/pruefen', { anbindung }),
   anbindungSpeichern: (anbindung: AnbindungEingabe, leerBestaetigt = false) =>

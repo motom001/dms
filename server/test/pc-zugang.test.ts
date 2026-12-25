@@ -165,7 +165,7 @@ describe('Erster Start am PC und Anmelden über HTTP (#1960)', () => {
     const app = await baueApp(d, konten, { pc, einrichtung });
     offen.push(() => app.close());
     const link = async () => (await neuerEinmalLink({ ablago: join(daten, 'ablago') }, 'http://127.0.0.1:41230')).split('#')[1];
-    return { app, konten, einstellungen, daten, pc, link, neustarts, name: () => name };
+    return { app, konten, einrichtung, einstellungen, daten, pc, link, neustarts, name: () => name };
   }
 
   it('legt Ablage und Konto „Ich“ ohne Passwort an; der Einmal-Link meldet es an, ein zweites Mal nicht', async () => {
@@ -190,6 +190,41 @@ describe('Erster Start am PC und Anmelden über HTTP (#1960)', () => {
     // Ohne x-dms (Formular einer fremden Seite, CSRF): abgelehnt wie überall.
     const csrf = await app.inject({ method: 'POST', url: '/api/pc/anmelden', payload: { wert: await link() } });
     assert.equal(csrf.statusCode, 403);
+  });
+
+  it('offener Assistent (#2484): beginnt vorn, im Verwaltungsmodus, und benennt Ablage und Konto', async () => {
+    const { app, konten, einrichtung, link, name } = await aufbau(1);
+    const r = await app.inject({ method: 'POST', url: '/api/pc/anmelden', payload: { wert: await link() }, headers: { 'x-dms': '1' } });
+    const cookie = ([] as string[]).concat(r.headers['set-cookie'] as string | string[])[0].split(';')[0];
+    const status = async () => (await app.inject({ method: 'GET', url: '/api/konto/status', headers: { cookie } })).json().einrichtung;
+    const benenne = (payload: object) =>
+      app.inject({ method: 'POST', url: '/api/werkbank/einrichtung/pc', payload, headers: { 'x-dms': '1', cookie } });
+    assert.deepEqual([(await status()).assistent, (await status()).sammeln], [true, true]);
+    // Prüfen ohne „Dein Konto“: Das Konto gibt es schon.
+    const plan = { ablage: 'Familie Beispiel', konto: { name: '', email: '' } };
+    const probleme = await app.inject({
+      method: 'POST',
+      url: '/api/einrichtung/pruefen',
+      payload: { plan },
+      headers: { 'x-dms': '1', cookie },
+    });
+    assert.deepEqual(probleme.json().probleme, {});
+    // Ohne erneute Anmeldung: Der Einmal-Link hat den Verwaltungsmodus schon begonnen.
+    const ok = await benenne({ sprache: 'de', mandant: ' Familie  Beispiel ', name: 'Alex Beispiel' });
+    assert.equal(ok.statusCode, 200, ok.body);
+    assert.equal(name(), 'Familie Beispiel');
+    assert.equal((await konten.listeBenutzer())[0].name, 'Alex Beispiel');
+    assert.equal((await benenne({ sprache: 'de', mandant: 'Familie Beispiel', name: '' })).statusCode, 200);
+    assert.equal((await konten.listeBenutzer())[0].name, 'Ich');
+    assert.equal((await benenne({ sprache: 'de', mandant: 'x'.repeat(31) })).statusCode, 422);
+    // Sobald ein Schritt erledigt ist, geht es wie sonst beim Abschluss weiter.
+    await einrichtung.merke('schluessel', false, 'test');
+    assert.equal((await status()).sammeln, undefined);
+    await einrichtung.merke('fertig', false, 'test');
+    assert.equal((await benenne({ sprache: 'de', mandant: 'Anders' })).statusCode, 409);
+    // Danach meldet der Einmal-Link ohne Verwaltungsmodus an.
+    const spaeter = await konten.anmeldenAmPc((await konten.listeBenutzer())[0].id);
+    assert.ok(spaeter.schluessel);
   });
 
   it('Stufe 1: fremder Host, fremde Gegenstelle und Anmelden mit Passwort abgewiesen', async () => {

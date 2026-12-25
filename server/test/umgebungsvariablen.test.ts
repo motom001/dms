@@ -10,6 +10,7 @@ import {
   alsUrl,
   ausUrl,
   datenbankVomImage,
+  mitPortDesStarters,
   passwortZumVerbinden,
   umgebungAusCompose,
 } from '../src/datenbank/anbindung';
@@ -113,6 +114,26 @@ describe('ABLAGO_DATABASE_URL vom Image oder aus der Compose-Datei (#805)', () =
       'ABLAGO_DATABASE_URL',
     ]);
     assert.deepEqual(await hinweis({}, ausUrl(url)!), { umgebung: 'fehlt', variablen: [] });
+  });
+});
+
+describe('Mitgelieferte Datenbank unter Windows (#2484)', () => {
+  const env = { ABLAGO_VARIANTE: 'pc', ABLAGO_DATENBANK_VOM_STARTER: '1' };
+  const datei = { ...ausUrl('postgres://dms:zufall@127.0.0.1:41301/dms')!, mandant: 'm1' };
+
+  it('Variable vom Starter: kein Hinweis „nicht mehr benötigt“', () => {
+    assert.equal(datenbankVomImage(env), true);
+    assert.equal(umgebungAusCompose(env, datei), null);
+    assert.equal(datenbankVomImage({ ABLAGO_VARIANTE: 'pc' }), false);
+  });
+
+  it('Port gewechselt, weil er belegt war: Die Datei folgt; eine andere Datenbank bleibt unberührt', () => {
+    const neu = ausUrl('postgres://dms:zufall@127.0.0.1:41999/dms');
+    assert.deepEqual(mitPortDesStarters(datei, neu, env), { ...datei, port: 41999 });
+    assert.equal(mitPortDesStarters(datei, neu, {}), datei);
+    assert.equal(mitPortDesStarters(datei, null, env), datei);
+    const eigene = { ...datei, host: 'db.example.org' };
+    assert.equal(mitPortDesStarters(eigene, neu, env), eigene);
   });
 });
 
