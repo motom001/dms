@@ -4,9 +4,10 @@ name: Windows-Installer
 # windows-latest prüfen (deploy/windows/installer-probe.ps1): still installieren, Rauchtest der installierten Fassung,
 # Update von der Vorversion über den eingebauten Updater – die Vorversion bringt PostgreSQL 17 mit, so läuft dabei auch
 # pg_upgrade –, Rückfall bei einer Fassung, die nicht startet, Deinstallation mit und ohne Daten.
-# Aus derselben Fassung Ablago-Server-Setup-<Version>.exe (#1962), geprüft auf windows-latest (Windows Server) mit
+# Dasselbe Setup richtet mit /ALLUSERS den Server ein (#1962, #2483), geprüft auf windows-latest (Windows Server) mit
 # deploy/windows/server-probe.ps1: Dienst unter NT SERVICE\Ablago, HTTPS, Firewall, Rauchtest im Browser über HTTPS,
-# Update mit pg_upgrade unter dem Dienstkonto, Neustart des Dienstes, eigene Datenbank, Deinstallation.
+# Update mit pg_upgrade unter dem Dienstkonto, Neustart des Dienstes, eigene Datenbank, Deinstallation. Beide Proben
+# aktualisieren auch eine Installation aus der Zeit mit zwei Setups; die Wahl mit Fenster prüft auswahl-probe.ps1.
 #  - Pull Requests, die Installer, Starter oder Updater berühren, und jeder Push auf main,
 #  - von Hand (Actions → „Windows-Installer“ → Run workflow),
 #  - aus „Prüfen und Image bauen“ bei einem neuen Release (workflow_call mit tag): Dann wird der geprüfte Installer
@@ -41,11 +42,14 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  GETRENNT: 0.355.1
+
 jobs:
   installer:
     name: installer (Windows)
     runs-on: windows-latest
-    # Bau, zwei Installer, Probe mit Update, pg_upgrade und Rückfall: gewöhnlich 25–35 Minuten.
+    # Bau, Installer in zwei Versionen, Probe mit Update, pg_upgrade und Rückfall: gewöhnlich 25–35 Minuten.
     timeout-minutes: 70
     defaults:
       run:
@@ -89,16 +93,37 @@ jobs:
           $v = if ($env:TAG) { $env:TAG.TrimStart('v') } else { (Get-Content package.json -Raw | ConvertFrom-Json).version }
           "version=$v" >> $env:GITHUB_OUTPUT
       # Erst die Vorversion (mit PostgreSQL 17), dann aus derselben Fassung die eigentliche (PostgreSQL 18).
-      - name: Installer bauen (Vorversion und diese Version, je PC und Server)
+      - name: Installer bauen (Vorversion und diese Version)
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          deploy/windows/bauen.ps1 -Ausgabe $env:AUSGABE -Version "$env:VERSION-vorher" -Werkzeuge $env:WERKZEUGE -PgOrdner C:\ablago-werkzeuge-17\pgsql -Server
-          deploy/windows/bauen.ps1 -Ausgabe $env:AUSGABE -Version $env:VERSION -Werkzeuge $env:WERKZEUGE -Stufe "$env:AUSGABE\stufe" -Server
+          deploy/windows/bauen.ps1 -Ausgabe $env:AUSGABE -Version "$env:VERSION-vorher" -Werkzeuge $env:WERKZEUGE -PgOrdner C:\ablago-werkzeuge-17\pgsql
+          deploy/windows/bauen.ps1 -Ausgabe $env:AUSGABE -Version $env:VERSION -Werkzeuge $env:WERKZEUGE -Stufe "$env:AUSGABE\stufe"
+      - name: Wahl zwischen PC und Server
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: deploy/windows/auswahl-probe.ps1 -Setup "$env:AUSGABE\Ablago-Setup-$env:VERSION.exe" -Bilder "$env:RUNNER_TEMP\setup-bilder"
+      - name: Bilder des Setups
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-bilder
+          path: ${{ runner.temp }}\setup-bilder
+          if-no-files-found: ignore
+          retention-days: 7
+      # Übergang (#2483): das letzte Release, an dem PC und Server noch zwei Setups hatten, mit fester Prüfsumme.
+      - name: Früheres PC-Setup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$env:GETRENNT" --repo motom001/dms --pattern "Ablago-Setup-$env:GETRENNT.exe" --dir $env:AUSGABE
+          if ($LASTEXITCODE) { throw 'gh release download' }
+          $ist = (Get-FileHash -Algorithm SHA256 (Join-Path $env:AUSGABE "Ablago-Setup-$env:GETRENNT.exe")).Hash
+          if ($ist -ne 'e05cd2de9a58d4657c42829a44132700ead19992c8e9886a622d4d3d007966fc') { throw "Prüfsumme $ist" }
       - name: Installieren, Update, Rückfall, Deinstallieren
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: deploy/windows/installer-probe.ps1 -Ordner $env:AUSGABE -Vorher "$env:VERSION-vorher" -Neu $env:VERSION
+        run: deploy/windows/installer-probe.ps1 -Ordner $env:AUSGABE -Vorher "$env:VERSION-vorher" -Neu $env:VERSION -Getrennt $env:GETRENNT
       - name: Protokolle
         if: failure()
         run: |
@@ -116,22 +141,22 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ablago-setup-unsigniert
-          path: |
-            installer/Ablago-Setup-${{ steps.version.outputs.version }}.exe
-            installer/Ablago-Server-Setup-${{ steps.version.outputs.version }}.exe
+          path: installer/Ablago-Setup-${{ steps.version.outputs.version }}.exe
           retention-days: 7
-      - name: Server-Installer für die Probe aufheben
+      - name: Installer für die Server-Probe aufheben
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ablago-server-probe
-          path: installer/Ablago-Server-Setup-*.exe
+          path: |
+            installer/Ablago-Setup-${{ steps.version.outputs.version }}-vorher.exe
+            installer/Ablago-Setup-${{ steps.version.outputs.version }}.exe
           retention-days: 3
 
   server:
     name: server (Windows)
     needs: installer
     runs-on: windows-latest
-    # Zwei Installationen mit Einrichtung im Browser, Update mit pg_upgrade: gewöhnlich 15–20 Minuten.
+    # Drei Installationen, zwei davon mit Einrichtung im Browser, Updates mit pg_upgrade: gewöhnlich 20–25 Minuten.
     timeout-minutes: 45
     defaults:
       run:
@@ -171,8 +196,25 @@ jobs:
           $env:PGPASSWORD = 'root'
           & (Join-Path $env:PGBIN 'createdb.exe') -h localhost -U postgres ablago_server
           if ($LASTEXITCODE) { throw 'createdb' }
+      # Übergang (#2483): das letzte Release, an dem PC und Server noch zwei Setups hatten, mit fester Prüfsumme.
+      - name: Früheres Server-Setup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$env:GETRENNT" --repo motom001/dms --pattern "Ablago-Server-Setup-$env:GETRENNT.exe" --dir $env:AUSGABE
+          if ($LASTEXITCODE) { throw 'gh release download' }
+          $ist = (Get-FileHash -Algorithm SHA256 (Join-Path $env:AUSGABE "Ablago-Server-Setup-$env:GETRENNT.exe")).Hash
+          if ($ist -ne 'e7b8ad1e6a177ac32d04e764f858276e6f2a8c293ec194d2a02c212029927c9d') { throw "Prüfsumme $ist" }
       - name: Server installieren, Update, Dienst, eigene Datenbank, Deinstallieren
-        run: deploy/windows/server-probe.ps1 -Ordner $env:AUSGABE -Vorher "$env:VERSION-vorher" -Neu $env:VERSION -Datenbank 'postgres://postgres:root@localhost:5432/ablago_server'
+        run: deploy/windows/server-probe.ps1 -Ordner $env:AUSGABE -Vorher "$env:VERSION-vorher" -Neu $env:VERSION -Datenbank 'postgres://postgres:root@localhost:5432/ablago_server' -Getrennt $env:GETRENNT
+      - name: Bilder des Setups
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-bilder-server
+          path: ${{ runner.temp }}\setup-bilder
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Protokolle
         if: failure()
         run: |
@@ -201,7 +243,6 @@ jobs:
   # Signieren und veröffentlichen nur bei einem Release. Signiert wird über die SignPath Foundation, sobald das Projekt
   # dort aufgenommen ist: Variablen SIGNPATH_ORGANIZATION_ID (und optional SIGNPATH_PROJECT, SIGNPATH_POLICY) und das
   # Geheimnis SIGNPATH_API_TOKEN. Bis dahin hängt der Installer unsigniert am Release (Windows zeigt dann SmartScreen).
-# Das Artefakt enthält beide Setups (PC und Server); die Artefakt-Konfiguration bei SignPath signiert jede .exe darin.
   veroeffentlichen:
     needs: [installer, server]
     if: inputs.tag != ''
@@ -240,9 +281,8 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          for datei in "Ablago-Setup-$VERSION.exe" "Ablago-Server-Setup-$VERSION.exe"; do
-            if [ -f "signiert/$datei" ]; then cp "signiert/$datei" "$datei"; else cp "unsigniert/$datei" "$datei"; fi
-            sha256sum "$datei" > "$datei.sha256"
-            gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY" "$datei" "$datei.sha256"
-            echo "Am Release $TAG: $datei ($( [ -f "signiert/$datei" ] && echo signiert || echo unsigniert ))" >> "$GITHUB_STEP_SUMMARY"
-          done
+          datei="Ablago-Setup-$VERSION.exe"
+          if [ -f "signiert/$datei" ]; then cp "signiert/$datei" "$datei"; else cp "unsigniert/$datei" "$datei"; fi
+          sha256sum "$datei" > "$datei.sha256"
+          gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY" "$datei" "$datei.sha256"
+          echo "Am Release $TAG: $datei ($( [ -f "signiert/$datei" ] && echo signiert || echo unsigniert ))" >> "$GITHUB_STEP_SUMMARY"

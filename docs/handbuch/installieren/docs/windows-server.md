@@ -1,18 +1,18 @@
 # Windows-Server ohne Docker
 
 !!! info "Geprüft: automatisch bei jeder Änderung"
-    Den Server-Installer prüfen die Rechner von GitHub auf **Windows Server** (windows-latest): still installieren, Dienst unter eigenem Konto, HTTPS und Firewall-Regel, Einrichtung und Anmelden im Browser über HTTPS, Update von der Vorversion samt neuer PostgreSQL-Version, Neustart des Dienstes, eigene Datenbank, Deinstallation mit und ohne Daten. Von einem bestimmten Server gibt es noch keine Meldung, siehe [Geprüfte Plattformen](plattformen.md).
+    Den Installer prüfen die Rechner von GitHub auf **Windows Server** (windows-latest): still installieren, Dienst unter eigenem Konto, HTTPS und Firewall-Regel, Einrichtung und Anmelden im Browser über HTTPS, Update von der Vorversion samt neuer PostgreSQL-Version, Neustart des Dienstes, eigene Datenbank, Deinstallation mit und ohne Daten. Von einem bestimmten Server gibt es noch keine Meldung, siehe [Geprüfte Plattformen](plattformen.md).
 
 Auf einem Rechner mit **Windows Server 2019, 2022 oder 2025** (oder Windows 10/11, das rund um die Uhr läuft) installierst du Ablago als **Windows-Dienst**: Es startet mit Windows, auch wenn niemand angemeldet ist, und ist im Netz über **HTTPS** erreichbar. Alle im Haushalt oder Büro melden sich mit ihrem eigenen Konto an. Die Datenbank (PostgreSQL) bringt Ablago mit – oder du nimmst eine eigene.
 
 **Du brauchst:** einen Rechner mit Intel/AMD (64 Bit), 4 GB Arbeitsspeicher, etwa 1 GB für Ablago, Platz für Dokumente und Sicherungen, und Adminrechte für die Installation.
 
 !!! tip "Nur für dich am eigenen PC?"
-    Dafür ist [Windows ohne Docker](windows-programm.md) gedacht: ohne Adminrechte, mit Symbol in der Taskleiste und ohne Passwort.
+    Dafür ist [Windows ohne Docker](windows-programm.md) gedacht, mit demselben Setup: ohne Adminrechte, mit Symbol in der Taskleiste und ohne Passwort.
 
 ## 1. Installer laden und starten
 
-Lade `Ablago-Server-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) und starte ihn als Administrator. Er fragt nach zwei Dingen:
+Lade `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) und starte ihn. Das Setup fragt zuerst, wie du Ablago nutzen möchtest: Wähle **Als Server für mehrere im Netz**; Windows fragt dann nach Adminrechten. Danach geht es um zwei Dinge:
 
 - **HTTPS-Port** – Vorgabe `8443`.
 - **Eigene Datenbank** – leer lassen, dann bringt Ablago sein PostgreSQL mit. Sonst eine Verbindung wie `postgres://benutzer:passwort@rechner:5432/ablago`; die Datenbank muss es schon geben (leer genügt).
@@ -20,9 +20,9 @@ Lade `Ablago-Server-Setup-<Version>.exe` aus dem [neuesten Release](https://gith
 Der Installer legt den Dienst **Ablago** an (Konto `NT SERVICE\Ablago`, ohne Adminrechte, Start automatisch), erzeugt ein Zertifikat für HTTPS und öffnet den Port in der Windows-Firewall für Domänen- und private Netze.
 
 !!! note "Warnung von Windows (SmartScreen)"
-    Solange der Installer noch nicht signiert ist, zeigt Windows „Der Computer wurde durch Windows geschützt“. Unter **Weitere Informationen → Trotzdem ausführen** geht es weiter. Die Prüfsumme steht in `Ablago-Server-Setup-<Version>.exe.sha256` im selben Release (`Get-FileHash`).
+    Solange der Installer noch nicht signiert ist, zeigt Windows „Der Computer wurde durch Windows geschützt“. Unter **Weitere Informationen → Trotzdem ausführen** geht es weiter. Die Prüfsumme steht in `Ablago-Setup-<Version>.exe.sha256` im selben Release (`Get-FileHash`).
 
-Ohne Fenster, etwa für eine Verteilung: `Ablago-Server-Setup-<Version>.exe /VERYSILENT /PORT=8443 /DATENBANK=postgres://…`
+Ohne Fenster, etwa für eine Verteilung: `Ablago-Setup-<Version>.exe /ALLUSERS /VERYSILENT /PORT=8443 /DATENBANK=postgres://…`. `/ALLUSERS` steht für den Server; `/CURRENTUSER` richtet Ablago nur für den angemeldeten Benutzer ein.
 
 ## 2. Einrichten
 
@@ -43,9 +43,12 @@ Ein eigenes Zertifikat (etwa von deiner Firmen-CA) legst du als `ablago.pfx` mit
 
 ## Updates
 
-Ein Update ist der Installer der neuen Version: Er stoppt den Dienst, legt die neue Version neben die alte und startet den Dienst wieder; deine Einstellungen bleiben. Vor dem ersten Start der neuen Version sichert Ablago die mitgelieferte Datenbank (unter `C:\ProgramData\Ablago\updates`) und übernimmt sie bei einer neuen PostgreSQL-Hauptversion selbst (`pg_upgrade`). Startet die neue Version nicht, läuft der Dienst mit der vorigen weiter und meldet das in der Ereignisanzeige.
+Ein Update ist der Installer der neuen Version. Wähle wieder **Als Server für mehrere im Netz** (ohne Fenster: `/ALLUSERS /VERYSILENT`). Er stoppt den Dienst, legt die neue Version neben die alte und startet den Dienst wieder; deine Einstellungen bleiben. Vor dem ersten Start der neuen Version sichert Ablago die mitgelieferte Datenbank (unter `C:\ProgramData\Ablago\updates`) und übernimmt sie bei einer neuen PostgreSQL-Hauptversion selbst (`pg_upgrade`). Startet die neue Version nicht, läuft der Dienst mit der vorigen weiter und meldet das in der Ereignisanzeige.
 
 Eine eigene Datenbank sicherst und aktualisierst du selbst; Ablago legt wie immer seine verschlüsselten Sicherungen nach Zeitplan an.
+
+!!! note "Bisher Ablago-Server-Setup?"
+    Früher gab es für den Server eine eigene Datei. Das gemeinsame Setup aktualisiert diese Installation; Daten und Einstellungen bleiben. Eigene Skripte brauchen den neuen Dateinamen und `/ALLUSERS`.
 
 ## Betrieb
 
