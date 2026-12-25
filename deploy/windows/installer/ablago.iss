@@ -10,10 +10,11 @@
 ; - Die Daten liegen getrennt unter %LOCALAPPDATA%\Ablago. Die Deinstallation fragt, ob sie gelöscht werden sollen
 ;   (Vorgabe: nein); still nur mit /DATENLOESCHEN.
 ;
-; Ein Setup für beide Wege (#2483): Die erste Seite fragt, ob Ablago nur für mich an diesem PC (oben) oder als Server
-; im Netz laufen soll. Der Server ist der Administrator-Modus von Inno Setup (IsAdminInstallMode, siehe IstServer): Das
-; Setup startet sich dafür mit /ALLUSERS neu, erst dabei fragt Windows nach Adminrechten. Ohne Fenster gilt der PC –
-; darauf verlässt sich der Updater jeder bestehenden Installation –, mit /ALLUSERS der Server.
+; Ein Setup für beide Wege (#2483): Als Erstes fragt es, ob Ablago nur für mich an diesem PC (oben) oder als Server im
+; Netz laufen soll. Dahinter steht die Wahl des Installationsmodus von Inno Setup (PrivilegesRequiredOverridesAllowed,
+; eigene Texte unter [Messages]): Der Server ist der Administrator-Modus (IstServer), erst dafür fragt Windows nach
+; Adminrechten. Mit /SUPPRESSMSGBOXES gilt ohne Frage der PC – darauf verlässt sich der Updater jeder bestehenden
+; Installation (server/src/pc/update.ts) –, mit /ALLUSERS der Server, mit /CURRENTUSER der PC.
 ;
 ; Als Server (#1962): nach C:\Program Files\Ablago Server, Windows-Dienst „Ablago“ (AblagoDienst.exe, virtuelles Konto
 ; NT SERVICE\Ablago) statt Taskleiste, normale Konten, HTTPS auf Port 8443 mit selbst signiertem Zertifikat,
@@ -40,9 +41,8 @@
 AppId={code:Kennung}
 AppName=Ablago
 AppVerName=Ablago {#Version}
-; Ohne Adminrechte; /ALLUSERS schaltet auf den Server um (dann fragt Windows nach).
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=commandline
+PrivilegesRequiredOverridesAllowed=dialog
 ; Beides verlangt Inno Setup, sobald AppId erst zur Laufzeit feststeht.
 UsePreviousPrivileges=no
 UsePreviousLanguage=no
@@ -77,6 +77,20 @@ SetupLogging=yes
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+; Die Wahl zwischen PC und Server: die Texte von Inno Setup zum Installationsmodus, auf Ablago zugeschnitten. Nach dem
+; ersten %n steht die Erklärung unter dem Knopf.
+[Messages]
+de.PrivilegesRequiredOverrideTitle=Ablago einrichten
+en.PrivilegesRequiredOverrideTitle=Set up Ablago
+de.PrivilegesRequiredOverrideInstruction=Wie möchtest du Ablago nutzen?
+en.PrivilegesRequiredOverrideInstruction=How do you want to use Ablago?
+de.PrivilegesRequiredOverrideText2=Das Programm ist dasselbe, nur die Einrichtung ist anders. Für ein Update wähle dasselbe wie beim ersten Mal.
+en.PrivilegesRequiredOverrideText2=It is the same program, only the setup differs. For an update choose the same as the first time.
+de.PrivilegesRequiredOverrideCurrentUserRecommended=Nur für &mich an diesem PC%nMit Symbol in der Taskleiste, ohne Passwort, aktualisiert sich selbst. Adminrechte brauchst du nicht.
+en.PrivilegesRequiredOverrideCurrentUserRecommended=Just for &me on this PC%nWith an icon in the taskbar, without a password, updates itself. No admin rights needed.
+de.PrivilegesRequiredOverrideAllUsers=Als &Server für mehrere im Netz%nStartet mit Windows. Andere Geräte erreichen Ablago im Browser, alle melden sich mit eigenem Konto an. Braucht Adminrechte.
+en.PrivilegesRequiredOverrideAllUsers=As a &server for several people on the network%nStarts with Windows. Other devices reach Ablago in the browser, everyone signs in with their own account. Needs admin rights.
+
 [CustomMessages]
 de.Autostart=Ablago bei der Anmeldung starten (im Hintergrund, Symbol in der Taskleiste)
 en.Autostart=Start Ablago when I sign in (in the background, icon in the taskbar)
@@ -88,22 +102,8 @@ de.Oeffnen=Ablago im Browser öffnen
 en.Oeffnen=Open Ablago in the browser
 de.DatenFrage=Sollen auch die Dokumente und alle Daten von Ablago gelöscht werden?%n%n%1%n%nWähle „Nein“, um sie zu behalten – zum Beispiel für eine spätere Neuinstallation.
 en.DatenFrage=Do you also want to delete the documents and all Ablago data?%n%n%1%n%nChoose "No" to keep them, for example to reinstall later.
-de.WahlTitel=Wie möchtest du Ablago nutzen?
-en.WahlTitel=How do you want to use Ablago?
-de.WahlText=Das Programm ist dasselbe, nur die Einrichtung ist anders.
-en.WahlText=It is the same program, only the setup differs.
-de.WahlPc=Nur für mich an diesem PC
-en.WahlPc=Just for me on this PC
-de.WahlPcText=Ablago zeigt ein Symbol in der Taskleiste, öffnet sich ohne Passwort im Browser und aktualisiert sich selbst. Adminrechte brauchst du nicht.
-en.WahlPcText=Ablago shows an icon in the taskbar, opens in the browser without a password and updates itself. No admin rights needed.
-de.WahlServer=Als Server für mehrere im Netz
-en.WahlServer=As a server for several people on the network
-de.WahlServerText=Ablago startet mit Windows, auch wenn niemand angemeldet ist. Andere Geräte im Netz erreichen es im Browser, alle melden sich mit ihrem eigenen Konto an. Windows fragt gleich nach Adminrechten.
-en.WahlServerText=Ablago starts with Windows, even when nobody is signed in. Other devices on the network reach it in the browser, and everyone signs in with their own account. Windows will ask for admin rights next.
-de.WahlPcDa=Auf diesem PC ist Ablago schon für dich eingerichtet. Mit derselben Wahl aktualisierst du es, deine Daten bleiben.
-en.WahlPcDa=Ablago is already set up for you on this PC. Keep this choice to update it, your data stays.
-de.WahlServerDa=Auf diesem Rechner ist Ablago schon als Server eingerichtet. Mit derselben Wahl aktualisierst du ihn, Daten und Einstellungen bleiben.
-en.WahlServerDa=Ablago is already set up as a server on this computer. Keep this choice to update it, data and settings stay.
+de.ServerDa=Auf diesem Rechner ist Ablago schon als Server eingerichtet.%n%nFür ein Update des Servers starte das Setup noch einmal und wähle „Als Server für mehrere im Netz“.%n%nMöchtest du Ablago stattdessen zusätzlich nur für dich einrichten, mit eigenen, leeren Daten?
+en.ServerDa=Ablago is already set up as a server on this computer.%n%nTo update the server, start the setup again and choose "As a server for several people on the network".%n%nDo you want to set up Ablago just for yourself in addition, with its own empty data?
 de.ServerTitel=Ablago als Server
 en.ServerTitel=Ablago as a server
 de.ServerText=Ablago läuft als Windows-Dienst und ist im Netz über HTTPS erreichbar.
@@ -162,10 +162,7 @@ Type: dirifempty; Name: "{app}"
 
 [Code]
 var
-  WahlSeite: TWizardPage;
-  WahlPc, WahlServer: TNewRadioButton;
   ServerSeite: TInputQueryWizardPage;
-  Uebergeben: Boolean;
 
 // Server oder PC? Gilt im Setup wie in der Deinstallation (sie läuft im selben Modus wie die Installation).
 function IstServer: Boolean;
@@ -248,97 +245,21 @@ begin
   end;
 end;
 
-// Schon eingerichtet? Der Server steht unter HKLM, der PC beim Benutzer.
-function Eingerichtet(Wurzel: Integer; AppId: String): Boolean;
-begin
-  Result := RegKeyExists(Wurzel, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' + AppId + '_is1');
-end;
-
-function WahlKnopf(Oben: Integer; Text: String): TNewRadioButton;
-begin
-  Result := TNewRadioButton.Create(WahlSeite);
-  Result.Parent := WahlSeite.Surface;
-  Result.Top := Oben;
-  Result.Width := WahlSeite.SurfaceWidth;
-  Result.Height := ScaleY(20);
-  Result.Anchors := [akLeft, akTop, akRight];
-  Result.Font.Style := [fsBold];
-  Result.Caption := Text;
-end;
-
-// Text unter einem Knopf; Ergebnis ist die Unterkante.
-function WahlErklaerung(Oben, Links: Integer; Text: String): Integer;
+// Wer den Server aktualisieren will und den PC wählt, bekäme ein zweites, leeres Ablago: vorher nachfragen.
+function InitializeSetup: Boolean;
 var
-  T: TNewStaticText;
+  Schluessel: String;
 begin
-  T := TNewStaticText.Create(WahlSeite);
-  T.Parent := WahlSeite.Surface;
-  T.AutoSize := False;
-  T.WordWrap := True;
-  T.Left := Links;
-  T.Top := Oben;
-  T.Width := WahlSeite.SurfaceWidth - Links;
-  T.Anchors := [akLeft, akTop, akRight];
-  T.Caption := Text;
-  T.AdjustHeight;
-  Result := T.Top + T.Height;
-end;
-
-procedure ErstelleWahl;
-var
-  Unten: Integer;
-  PcDa, ServerDa: Boolean;
-begin
-  PcDa := Eingerichtet(HKCU, '{#KennungPc}');
-  ServerDa := Eingerichtet(HKLM64, '{#KennungServer}');
-  WahlSeite := CreateCustomPage(wpWelcome, CustomMessage('WahlTitel'), CustomMessage('WahlText'));
-  WahlPc := WahlKnopf(0, CustomMessage('WahlPc'));
-  Unten := WahlErklaerung(ScaleY(22), ScaleX(18), CustomMessage('WahlPcText'));
-  WahlServer := WahlKnopf(Unten + ScaleY(14), CustomMessage('WahlServer'));
-  Unten := WahlErklaerung(WahlServer.Top + ScaleY(22), ScaleX(18), CustomMessage('WahlServerText'));
-  WahlServer.Checked := ServerDa and not PcDa;
-  WahlPc.Checked := not WahlServer.Checked;
-  if WahlServer.Checked then
-    WahlErklaerung(Unten + ScaleY(18), 0, CustomMessage('WahlServerDa'))
-  else if PcDa then
-    WahlErklaerung(Unten + ScaleY(18), 0, CustomMessage('WahlPcDa'));
+  Schluessel := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\';
+  Result := True;
+  if (not IstServer) and (not WizardSilent) and RegKeyExists(HKLM64, Schluessel + '{#KennungServer}_is1') and
+    (not RegKeyExists(HKCU, Schluessel + '{#KennungPc}_is1')) then
+    Result := MsgBox(CustomMessage('ServerDa'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
-  Result := False;
-  // Gewählt wird nur im PC-Modus mit Fenster: Mit /ALLUSERS steht der Server fest, still bleibt es beim PC.
-  if PageID = WahlSeite.ID then
-    Result := IstServer or WizardSilent
-  else if PageID = ServerSeite.ID then
-    Result := not IstServer;
-end;
-
-// Dasselbe Setup als Server starten; Inno Setup fragt dabei nach Adminrechten. Solange ist dieses Fenster weg. Lehnt
-// jemand ab oder bricht ab, geht es hier auf der Auswahlseite weiter.
-procedure StarteServerSetup;
-var
-  Code: Integer;
-  Gestartet: Boolean;
-begin
-  WizardForm.Hide;
-  Gestartet := Exec(ExpandConstant('{srcexe}'), '/ALLUSERS /SP- /LANG=' + ActiveLanguage, '', SW_SHOWNORMAL, ewWaitUntilTerminated, Code);
-  if Gestartet then
-    Log(Format('Setup als Server endete mit %d', [Code]))
-  else
-    Log('Setup als Server nicht gestartet: ' + SysErrorMessage(Code));
-  Uebergeben := Gestartet and (Code = 0);
-  if Uebergeben then
-    WizardForm.Close
-  else
-    WizardForm.Show;
-end;
-
-procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
-begin
-  // Der Server ist eingerichtet, dieses Fenster hat nichts mehr zu tun: ohne Rückfrage schließen.
-  if Uebergeben then
-    Confirm := False;
+  Result := (PageID = ServerSeite.ID) and not IstServer;
 end;
 
 procedure InitializeWizard;
@@ -346,7 +267,6 @@ var
   Inhalt: AnsiString;
   Port, Datenbank: String;
 begin
-  ErstelleWahl;
   ServerSeite := CreateInputQueryPage(wpWelcome, CustomMessage('ServerTitel'), CustomMessage('ServerText'), CustomMessage('ServerHinweis'));
   ServerSeite.Add(CustomMessage('ServerPort'), False);
   ServerSeite.Add(CustomMessage('ServerDatenbank'), False);
@@ -369,12 +289,7 @@ var
   D: String;
 begin
   Result := True;
-  if (CurPageID = WahlSeite.ID) and WahlServer.Checked then
-  begin
-    StarteServerSetup;
-    Result := False;
-  end
-  else if CurPageID = ServerSeite.ID then
+  if CurPageID = ServerSeite.ID then
   begin
     P := StrToIntDef(Trim(ServerSeite.Values[0]), 0);
     D := Lowercase(Trim(ServerSeite.Values[1]));

@@ -12,7 +12,7 @@ On a PC with **Windows 10 (1809 or later) or Windows 11** you install Ablago lik
 
 ## 1. Download the installer
 
-Download `Ablago-Setup-<version>.exe` from the [latest release](https://github.com/motom001/dms/releases/latest) and run it. On the first page choose **Just for me on this PC**. After that the setup only asks whether Ablago should start when you sign in and whether you want a desktop shortcut.
+Download `Ablago-Setup-<version>.exe` from the [latest release](https://github.com/motom001/dms/releases/latest) and run it. The setup first asks how you want to use Ablago: choose **Just for me on this PC**. After that it only asks whether Ablago should start when you sign in and whether you want a desktop shortcut.
 
 !!! note "Windows warning (SmartScreen)"
     As long as the installer is not signed yet, Windows shows "Windows protected your PC". Click **More info → Run anyway** to continue. To be sure, compare the checksum with the file `Ablago-Setup-<version>.exe.sha256` from the same release first: in PowerShell `Get-FileHash .\Ablago-Setup-<version>.exe`.

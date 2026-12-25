@@ -1,10 +1,9 @@
-# Probe der Auswahlseite im Windows-Setup (#2483) in der CI, mit Fenster: PC und Server stehen zur Wahl, der Server
-# startet das Setup als Administrator neu und fragt nach Port und Datenbank, nach dem Abbrechen geht es auf der
-# Auswahlseite weiter, der PC führt zu Autostart und Verknüpfung. Installiert wird dabei nichts.
+# Probe der Wahl zwischen PC und Server im Windows-Setup (#2483) in der CI, mit Fenster: Der PC führt zu Autostart und
+# Verknüpfung, der Server zu Port und Datenbank. Installiert wird dabei nichts, jedes Setup wird abgebrochen.
 #
 #   pwsh deploy/windows/auswahl-probe.ps1 -Setup <Ordner>\Ablago-Setup-<Version>.exe -Bilder <Ordner für Bilder>
 #
-# Mit -ServerDa (Server schon eingerichtet) nur: Der Server ist vorausgewählt.
+# Mit -ServerDa (Server schon eingerichtet): Wer dann den PC wählt, wird gefragt, und „Nein“ beendet das Setup.
 param(
   [Parameter(Mandatory)][string]$Setup,
   [Parameter(Mandatory)][string]$Bilder,
@@ -48,15 +47,17 @@ function Warte([string]$Was, [scriptblock]$Bis) {
     if ($r) { return $r }
     Start-Sleep -Milliseconds 400
   }
-  $da = [AblagoFenster]::Oben() | ForEach-Object { "$([AblagoFenster]::Klasse($_)): $([AblagoFenster]::Text($_))" }
+  $da = [AblagoFenster]::Oben() | Where-Object { [AblagoFenster]::Klasse($_) -in 'TWizardForm', '#32770' } | ForEach-Object {
+    "$([AblagoFenster]::Klasse($_)): $([AblagoFenster]::Text($_)) [$(([AblagoFenster]::Kinder($_) | ForEach-Object { [AblagoFenster]::Text($_) }) -join '; ')]"
+  }
   Fehler "$Was erscheint nicht. Offene Fenster: $($da -join ' | ')"
 }
 function Kind($Fenster, [string]$Text) {
   [AblagoFenster]::Kinder($Fenster) | Where-Object { ([AblagoFenster]::Text($_)).Replace('&', '') -like $Text } | Select-Object -First 1
 }
-# Das Fenster des Setups, auf dem dieser Text steht.
-function Seite([string]$Text) {
-  Warte "Die Seite mit dem Text $Text" { [AblagoFenster]::Oben() | Where-Object { [AblagoFenster]::Klasse($_) -eq 'TWizardForm' -and (Kind $_ $Text) } | Select-Object -First 1 }
+# Das Fenster mit dieser Klasse, auf dem dieser Text steht: TWizardForm ist das Setup, #32770 ein Dialog von Windows.
+function Fenster([string]$Klasse, [string]$Text) {
+  Warte "Das Fenster mit dem Text $Text" { [AblagoFenster]::Oben() | Where-Object { [AblagoFenster]::Klasse($_) -eq $Klasse -and (Kind $_ $Text) } | Select-Object -First 1 }
 }
 function Klick($Fenster, [string]$Text) {
   $k = Kind $Fenster $Text
@@ -64,7 +65,6 @@ function Klick($Fenster, [string]$Text) {
   [AblagoFenster]::PostMessage($k, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null # BM_CLICK
   Start-Sleep -Milliseconds 500
 }
-function Gewaehlt($Fenster, [string]$Text) { [AblagoFenster]::SendMessage((Kind $Fenster $Text), 0x00F0, [IntPtr]::Zero, [IntPtr]::Zero) -eq [IntPtr]1 } # BM_GETCHECK
 function Bild($Fenster, [string]$Name) {
   Start-Sleep -Milliseconds 700
   $r = New-Object AblagoFenster+Rect
@@ -75,44 +75,41 @@ function Bild($Fenster, [string]$Name) {
   [AblagoFenster]::PrintWindow($Fenster, $dc, 2) | Out-Null
   $g.ReleaseHdc($dc)
   $b.Save((Join-Path $Bilder "$Name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+  $m = New-Object System.IO.MemoryStream; $b.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg); Write-Host "BILD $Name $([Convert]::ToBase64String($m.ToArray()))" # NUR ENTWURF
   $g.Dispose(); $b.Dispose()
 }
-# Abbrechen und die Rückfrage mit „Ja“ beantworten.
-function BrichAb($Fenster) {
-  Klick $Fenster 'Abbrechen'
-  $frage = Warte 'Die Rückfrage beim Abbrechen' { [AblagoFenster]::Oben() | Where-Object { [AblagoFenster]::Klasse($_) -eq '#32770' -and (Kind $_ 'Ja') } | Select-Object -First 1 }
-  Klick $frage 'Ja'
+# Setup starten, eine Wahl treffen, $Dann ausführen und auf das Ende des Setups warten.
+function Waehle([string]$Wahl, [string]$Bild, [scriptblock]$Dann) {
+  $p = Start-Process -FilePath $Setup -ArgumentList '/LANG=de', '/SP-' -PassThru
+  try {
+    $f = Fenster '#32770' "$Wahl*"
+    if ($Bild) { Bild $f $Bild }
+    Klick $f "$Wahl*"
+    & $Dann
+    if (-not $p.WaitForExit(60000)) { Fehler 'Das Setup endet nach dem Abbrechen nicht' }
+  } finally {
+    if (-not $p.HasExited) { $p.Kill($true) }
+  }
+}
+# Die Seite des Setups mit diesem Text abwarten, abbrechen und die Rückfrage mit „Ja“ beantworten.
+function SeiteUndAbbrechen([string]$Text, [string]$Bild) {
+  $f = Fenster 'TWizardForm' $Text
+  Bild $f $Bild
+  Klick $f 'Abbrechen'
+  Klick (Fenster '#32770' 'Ja') 'Ja'
 }
 
-$titel = 'Wie möchtest du Ablago nutzen?'
 $pc = 'Nur für mich an diesem PC'
 $server = 'Als Server für mehrere im Netz'
-$p = Start-Process -FilePath $Setup -ArgumentList '/LANG=de', '/SP-' -PassThru
-try {
-  $f = Seite $titel
-  if ($ServerDa) {
-    Bild $f 'auswahl-server-da'
-    if (-not (Gewaehlt $f $server)) { Fehler 'Der Server ist schon eingerichtet, aber nicht vorausgewählt' }
-    BrichAb $f
-  } else {
-    Bild $f 'auswahl'
-    if (-not (Gewaehlt $f $pc) -or (Gewaehlt $f $server)) { Fehler 'Vorausgewählt ist nicht der PC' }
-    Klick $f $server
-    if ((Gewaehlt $f $pc) -or -not (Gewaehlt $f $server)) { Fehler 'Der Server lässt sich nicht wählen' }
-    Klick $f 'Weiter*'
-    $s = Seite 'HTTPS-Port:'
-    if ([AblagoFenster]::IsWindowVisible($f)) { Fehler 'Beide Fenster des Setups sind offen' }
-    Bild $s 'server'
-    BrichAb $s
-    $f = Seite $titel
-    Klick $f $pc
-    Klick $f 'Weiter*'
-    $f = Seite 'Zusätzliche Aufgaben auswählen'
-    Bild $f 'pc'
-    BrichAb $f
+if ($ServerDa) {
+  Waehle $pc '' {
+    $f = Fenster '#32770' '*schon als Server eingerichtet*'
+    Bild $f 'server-da'
+    Klick $f 'Nein'
   }
-  if (-not $p.WaitForExit(60000)) { Fehler 'Das Setup endet nach dem Abbrechen nicht' }
-} finally {
-  if (-not $p.HasExited) { $p.Kill($true) }
+  Write-Host '✔ Server schon eingerichtet: Vor einem zweiten Ablago für den PC fragt das Setup nach'
+} else {
+  Waehle $server 'wahl' { SeiteUndAbbrechen 'HTTPS-Port:' 'server' }
+  Waehle $pc '' { SeiteUndAbbrechen 'Zusätzliche Aufgaben auswählen' 'pc' }
+  Write-Host '✔ Das Setup lässt zwischen PC und Server wählen'
 }
-Write-Host "✔ Auswahlseite: $(if ($ServerDa) { 'eingerichteter Server ist vorausgewählt' } else { 'PC und Server lassen sich wählen, Abbrechen führt zurück' })"

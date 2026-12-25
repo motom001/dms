@@ -7,7 +7,7 @@ name: Windows-Installer
 # Dasselbe Setup richtet mit /ALLUSERS den Server ein (#1962, #2483), geprüft auf windows-latest (Windows Server) mit
 # deploy/windows/server-probe.ps1: Dienst unter NT SERVICE\Ablago, HTTPS, Firewall, Rauchtest im Browser über HTTPS,
 # Update mit pg_upgrade unter dem Dienstkonto, Neustart des Dienstes, eigene Datenbank, Deinstallation. Beide Proben
-# aktualisieren auch eine Installation aus der Zeit mit zwei Setups; die Auswahlseite prüft auswahl-probe.ps1.
+# aktualisieren auch eine Installation aus der Zeit mit zwei Setups; die Wahl mit Fenster prüft auswahl-probe.ps1.
 #  - Pull Requests, die Installer, Starter oder Updater berühren, und jeder Push auf main,
 #  - von Hand (Actions → „Windows-Installer“ → Run workflow),
 #  - aus „Prüfen und Image bauen“ bei einem neuen Release (workflow_call mit tag): Dann wird der geprüfte Installer
@@ -99,7 +99,7 @@ jobs:
         run: |
           deploy/windows/bauen.ps1 -Ausgabe $env:AUSGABE -Version "$env:VERSION-vorher" -Werkzeuge $env:WERKZEUGE -PgOrdner C:\ablago-werkzeuge-17\pgsql
           deploy/windows/bauen.ps1 -Ausgabe $env:AUSGABE -Version $env:VERSION -Werkzeuge $env:WERKZEUGE -Stufe "$env:AUSGABE\stufe"
-      - name: Auswahlseite (PC oder Server)
+      - name: Wahl zwischen PC und Server
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: deploy/windows/auswahl-probe.ps1 -Setup "$env:AUSGABE\Ablago-Setup-$env:VERSION.exe" -Bilder "$env:RUNNER_TEMP\setup-bilder"

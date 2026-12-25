@@ -170,7 +170,7 @@ if (Test-Path $daten) { Fehler 'Daten nach /DATENLOESCHEN noch da' }
 Ok 'Deinstalliert mit /DATENLOESCHEN, Daten gelöscht'
 
 # 7. Übergang: Ein Server aus dem früheren Ablago-Server-Setup wird mit dem gemeinsamen Setup aktualisiert – das Setup
-# schlägt den Server vor, Dienst, Port und Daten bleiben, unter „Apps“ steht ein Eintrag.
+# warnt vor der Wahl „PC“, Dienst, Port und Daten bleiben, unter „Apps“ steht ein Eintrag.
 if ($Getrennt) {
   $Port = 8444
   $url = "https://localhost:$Port"

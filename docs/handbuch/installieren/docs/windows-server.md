@@ -12,7 +12,7 @@ Auf einem Rechner mit **Windows Server 2019, 2022 oder 2025** (oder Windows 10/1
 
 ## 1. Installer laden und starten
 
-Lade `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) und starte ihn. Auf der ersten Seite wählst du **Als Server für mehrere im Netz**; Windows fragt dann nach Adminrechten. Danach geht es um zwei Dinge:
+Lade `Ablago-Setup-<Version>.exe` aus dem [neuesten Release](https://github.com/motom001/dms/releases/latest) und starte ihn. Das Setup fragt zuerst, wie du Ablago nutzen möchtest: Wähle **Als Server für mehrere im Netz**; Windows fragt dann nach Adminrechten. Danach geht es um zwei Dinge:
 
 - **HTTPS-Port** – Vorgabe `8443`.
 - **Eigene Datenbank** – leer lassen, dann bringt Ablago sein PostgreSQL mit. Sonst eine Verbindung wie `postgres://benutzer:passwort@rechner:5432/ablago`; die Datenbank muss es schon geben (leer genügt).
@@ -22,7 +22,7 @@ Der Installer legt den Dienst **Ablago** an (Konto `NT SERVICE\Ablago`, ohne Adm
 !!! note "Warnung von Windows (SmartScreen)"
     Solange der Installer noch nicht signiert ist, zeigt Windows „Der Computer wurde durch Windows geschützt“. Unter **Weitere Informationen → Trotzdem ausführen** geht es weiter. Die Prüfsumme steht in `Ablago-Setup-<Version>.exe.sha256` im selben Release (`Get-FileHash`).
 
-Ohne Fenster, etwa für eine Verteilung: `Ablago-Setup-<Version>.exe /ALLUSERS /VERYSILENT /PORT=8443 /DATENBANK=postgres://…`. Ohne `/ALLUSERS` richtet das Setup Ablago nur für den angemeldeten Benutzer ein, nicht als Server.
+Ohne Fenster, etwa für eine Verteilung: `Ablago-Setup-<Version>.exe /ALLUSERS /VERYSILENT /PORT=8443 /DATENBANK=postgres://…`. `/ALLUSERS` steht für den Server; `/CURRENTUSER` richtet Ablago nur für den angemeldeten Benutzer ein.
 
 ## 2. Einrichten
 
@@ -43,7 +43,7 @@ Ein eigenes Zertifikat (etwa von deiner Firmen-CA) legst du als `ablago.pfx` mit
 
 ## Updates
 
-Ein Update ist der Installer der neuen Version. **Als Server für mehrere im Netz** ist dann schon ausgewählt (ohne Fenster: `/ALLUSERS /VERYSILENT`). Er stoppt den Dienst, legt die neue Version neben die alte und startet den Dienst wieder; deine Einstellungen bleiben. Vor dem ersten Start der neuen Version sichert Ablago die mitgelieferte Datenbank (unter `C:\ProgramData\Ablago\updates`) und übernimmt sie bei einer neuen PostgreSQL-Hauptversion selbst (`pg_upgrade`). Startet die neue Version nicht, läuft der Dienst mit der vorigen weiter und meldet das in der Ereignisanzeige.
+Ein Update ist der Installer der neuen Version. Wähle wieder **Als Server für mehrere im Netz** (ohne Fenster: `/ALLUSERS /VERYSILENT`). Er stoppt den Dienst, legt die neue Version neben die alte und startet den Dienst wieder; deine Einstellungen bleiben. Vor dem ersten Start der neuen Version sichert Ablago die mitgelieferte Datenbank (unter `C:\ProgramData\Ablago\updates`) und übernimmt sie bei einer neuen PostgreSQL-Hauptversion selbst (`pg_upgrade`). Startet die neue Version nicht, läuft der Dienst mit der vorigen weiter und meldet das in der Ereignisanzeige.
 
 Eine eigene Datenbank sicherst und aktualisierst du selbst; Ablago legt wie immer seine verschlüsselten Sicherungen nach Zeitplan an.
 
