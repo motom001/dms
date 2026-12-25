@@ -760,14 +760,6 @@
       "optionaleInAnzeige"
     ]
   },
-  "server/src/pakete/katalogsignatur.ts": {
-    "exports": [
-      "liesSignatur"
-    ],
-    "types": [
-      "Signatur"
-    ]
-  },
   "server/src/pakete/pakete.einstellungen.ts": {
     "types": [
       "KatalogSchluessel"
