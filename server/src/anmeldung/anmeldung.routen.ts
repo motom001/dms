@@ -7,6 +7,7 @@ import { t } from '../sprache/sprache';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { anmeldefehlerCode, type Anmeldefehler } from '../../../shared/src/anmeldefehler';
 import { eigeneVersion } from '../system/system';
+import type { EinrichtungStand } from '../einrichtung/einrichtung';
 import { formate, tagIn, zeitzone } from '../../../shared/src/region';
 import { istVerfuegbar, SPRACHEN_STANDARD } from '../../../shared/src/sprachwahl';
 import {
@@ -65,6 +66,15 @@ export function anmeldungRouten(k: RoutenKontext): Route[] {
   ];
 }
 
+/**
+ * Assistent offen? `sammeln` (#2484): Am PC gibt es Ablage und Konto schon, bevor jemand etwas gewählt hat – solange kein
+ * Schritt erledigt ist, beginnt der Assistent vorn statt beim Abschluss.
+ */
+const assistentStand = (s: EinrichtungStand | null, pc: boolean) => ({
+  assistent: !!s?.offen,
+  ...(pc && s?.offen && !s.erledigt.length && !s.uebersprungen.length ? { sammeln: true } : {}),
+});
+
 /** Konto-Status für die Oberfläche. */
 function kontoStatusRouten(k: RoutenKontext): Route[] {
   const { dienst, konten, x, spracheFuer, verwaltungHinweis, whStand } = k;
@@ -90,7 +100,7 @@ function kontoStatusRouten(k: RoutenKontext): Route[] {
                 phase: 'konto',
                 // #1965: im Heimnetz meist ohne Code.
                 code: x.einrichtung.codeNoetig(typeof a.einrichtungscode === 'object' && a.einrichtungscode.heimnetz),
-                assistent: hatGesamt(a.benutzer) && !a.sitzungsDaten?.vertretungId ? (await x.einrichtung.stand()).offen : false,
+                ...assistentStand(hatGesamt(a.benutzer) && !a.sitzungsDaten?.vertretungId ? await x.einrichtung.stand() : null, !!x.pc),
               }
             : null,
           mail: konten.mailAktiv,

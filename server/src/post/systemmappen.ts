@@ -23,6 +23,7 @@ import {
 } from '../../../shared/src/model';
 import { heuteIn } from '../../../shared/src/sichten';
 import { istRollenkennung } from '../../../shared/src/rollen';
+import { hatEchteEmail } from '../../../shared/src/schutzart';
 import { systemkontoAuffaellig, type SystemkontoFehler } from '../../../shared/src/systemkonten';
 import { nachweis } from '../protokoll/nachweisjournal';
 
@@ -183,7 +184,8 @@ export class PostSystemmappen {
           ...(alt?.werte ?? {}),
           // Systemrolle ist für jeden Menschen „Mitglied“ (#818: die Systemrolle „Administrator“ ist entfallen).
           name: b.name || b.email,
-          email: b.email,
+          // Ohne E-Mail-Adresse (#1963, #1960) bleibt das Feld leer, statt den internen Platzhalter zu zeigen (#2484).
+          email: hatEchteEmail(b.email) ? b.email : null,
           rollen: [systemrollen.get('mitglied')!, ...weitere],
           aktiv: b.aktiv,
           abwesend: abwesenheitWirkt(ab, heuteIn()),

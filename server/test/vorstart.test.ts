@@ -13,7 +13,8 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { datenbankGrund, startfehlerAus, startseitenSprache } from '../src/einrichtung/startfehler';
+import { datenbankGrund, startfehlerAus } from '../src/einrichtung/startfehler';
+import { startseitenSprache } from '../src/sprache/sprache';
 import { Startmodus } from '../src/einrichtung/startmodus';
 
 const SERVER = fileURLToPath(new URL('..', import.meta.url));

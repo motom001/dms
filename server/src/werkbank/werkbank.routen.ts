@@ -434,6 +434,8 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
   return nurEigeneBereiche(wer, {
     tresor: ts ? { zustand: ts.zustand, eingebunden: ts.eingebunden, betroffen: ts.betroffen.length } : null,
     mail: !!x.betrieb?.mailer(),
+    // Ablago am PC nur für diesen Windows-Benutzer (#2484): Versand, Adresse und zweite Person braucht es hier nicht.
+    nurHier: x.pc?.stufe === 1,
     adresse: x.betrieb ? !!x.betrieb.ansicht().adresse : true,
     texterkennung: x.texterkennung ? await sicher(() => x.texterkennung!.zaehler()) : null,
     // #1550: Abbrüche wegen der Zeitgrenze in den letzten 24 Stunden, sobald sie sich häufen (sonst 0).
@@ -511,6 +513,7 @@ async function uebersichtHinweise(k: RoutenKontext, sicher: Sicher) {
     zweitePerson:
       (await sicher(
         async () =>
+          x.pc?.stufe !== 1 &&
           !(await dienst.kern.einstellungen?.lies(ZWEITE_ABGELEHNT)) &&
           !(x.einrichtung && (await x.einrichtung.stand()).offen) &&
           (await konten.listeBenutzer()).filter((p) => istPerson(p) && p.aktiv && darfVerwalten(p)).length === 1,

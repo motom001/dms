@@ -48,6 +48,9 @@ export const NR: Record<Ansicht | 'fertig', number> = {
   fertig: 11,
 };
 export const REIHE: Ansicht[] = ['ablage', 'konto', 'nutzung', 'darf', 'pakete', 'optional', 'zusammenfassung'];
+/** Die Sammelschritte dieser Einrichtung: am PC (#2484) ohne „Dein Konto“. */
+export const reiheFuer = (st: Pick<Assistentenstand, 'technisch'>): Ansicht[] =>
+  st.technisch?.pc ? REIHE.filter((a) => a !== 'konto') : REIHE;
 export const REPO = 'https://github.com/motom001/dms';
 
 /** Hilfe je Schritt (#278): der passende Abschnitt im Online-Handbuch, mit Bildern. */
@@ -73,9 +76,15 @@ export interface Leiste {
   gesperrt?(i: number): string | null;
 }
 
-/** Ausgelassen (#1996): „Code“ und „Datenbank“, wenn diese Einrichtung sie nicht zeigt – sie fehlen in Leiste und Zählung. */
+/**
+ * Ausgelassen (#1996): „Code“ und „Datenbank“, wenn diese Einrichtung sie nicht zeigt, und am PC (#2484) „Neu oder
+ * Sicherung“ und „Dein Konto“ – sie fehlen in Leiste und Zählung.
+ */
 function ausgelassenFuer(technisch: Assistentenstand['technisch']) {
-  return (i: number) => (i === VOR.code && technisch?.code === false) || (i === VOR.datenbank && technisch?.datenbank === false);
+  return (i: number) =>
+    (i === VOR.code && technisch?.code === false) ||
+    (i === VOR.datenbank && technisch?.datenbank === false) ||
+    (!!technisch?.pc && (i === VOR.wahl || i === NR.konto));
 }
 
 function Fortschritt({ aktiv, leiste, ausgelassen }: { aktiv: number; leiste?: Leiste; ausgelassen: (i: number) => boolean }) {

@@ -3,7 +3,8 @@
 // Startet unsichtbar den Starter (node\node.exe server\dist\starter.js) und spricht mit ihm über Standardein- und -ausgabe
 // (server/src/pc/kanal.ts): JSON je Zeile vom Starter, Befehle als Wörter zurück. Zeigt ein Symbol im Infobereich der
 // Taskleiste mit „Öffnen“, „Sicherung jetzt“ und „Beenden“, öffnet den Browser mit dem Einmal-Link und zeigt Meldungen
-// als Windows-Benachrichtigung.
+// als Windows-Benachrichtigung. Der Browser öffnet sich gleich beim Start mit einer Seite, die den Fortschritt zeigt und
+// danach selbst weitergeht (server/src/pc/startseite.ts, #2484).
 //
 // - Nur einmal je Windows-Benutzer: Ein zweiter Start (Startmenü, Desktop) bittet den laufenden, Ablago zu öffnen.
 // - `--hintergrund` (Autostart bei der Anmeldung): starten, ohne den Browser zu öffnen.
@@ -129,7 +130,7 @@ namespace Ablago
             ui = new WindowsFormsSynchronizationContext();
             SynchronizationContext.SetSynchronizationContext(ui);
 
-            eintragOeffnen = new ToolStripMenuItem("Ablago öffnen", null, (s, e) => Befehl("oeffnen")) { Font = new Font(SystemFonts.MenuFont, FontStyle.Bold), Enabled = false };
+            eintragOeffnen = new ToolStripMenuItem("Ablago öffnen", null, (s, e) => Befehl("oeffnen")) { Font = new Font(SystemFonts.MenuFont, FontStyle.Bold) };
             eintragSichern = new ToolStripMenuItem("Sicherung jetzt", null, (s, e) => Befehl("sichern")) { Enabled = false };
             var menue = new ContextMenuStrip();
             menue.Items.Add(eintragOeffnen);
@@ -177,6 +178,8 @@ namespace Ablago
                 starter.StandardInput.AutoFlush = true;
                 starter.BeginOutputReadLine();
                 starter.BeginErrorReadLine();
+                // Gleich nach dem Klick (#2484): Bis der Browser da ist, vergehen auf einem langsamen PC einige Sekunden.
+                if (!hintergrund) symbol.ShowBalloonTip(5000, "Ablago startet", "Der Browser öffnet sich gleich und zeigt, wie weit Ablago ist.", ToolTipIcon.Info);
             }
             catch (Exception x)
             {
@@ -219,7 +222,6 @@ namespace Ablago
                     break;
                 case "bereit":
                     bereit = true;
-                    eintragOeffnen.Enabled = true;
                     eintragSichern.Enabled = true;
                     symbol.Text = "Ablago";
                     datenOrdner = Wert(n, "daten");
@@ -259,11 +261,6 @@ namespace Ablago
 
         private void Befehl(string b)
         {
-            if (b == "oeffnen" && !bereit)
-            {
-                symbol.ShowBalloonTip(5000, "Ablago startet noch", "Einen Moment – Ablago öffnet sich, sobald es bereit ist.", ToolTipIcon.Info);
-                return;
-            }
             try { if (!starter.HasExited) starter.StandardInput.WriteLine(b); }
             catch (Exception x) { Protokoll("Befehl " + b + ": " + x.Message); }
         }

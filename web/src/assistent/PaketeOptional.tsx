@@ -19,7 +19,7 @@ import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon }
 import { gesperrteAus, regionspakete } from './paketwahl';
 import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
 import { NR, Rahmen, type Leiste } from './rahmen';
-import { ausfuehrlich, geheim, setzeSammlung, type MailSammlung, type Sammlung } from './stand';
+import { ausfuehrlich, geheim, setzeSammlung, useAssistent, type MailSammlung, type Sammlung } from './stand';
 
 /** Schritte „Pakete dazuholen“ und „Optionales“ mit Notfallkontakten (#1279 aus Schritte.tsx gezogen). */
 
@@ -308,6 +308,7 @@ function useRegionen(s: Sammlung): Record<string, string> {
 }
 
 export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
+  const pc = !!useAssistent().technisch?.pc;
   const [o, setO] = useState(s.optional);
   const regionen = useRegionen(s);
   const ohneRegionen = !Object.keys(regionen).length;
@@ -335,22 +336,25 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
     <Rahmen aktiv={NR.optional} titel={t('einrichtung.schritt.optional')} leiste={leiste} unter={t('einrichtung.optional.unter')}>
       <form className="stapel" onSubmit={(e) => e.preventDefault()}>
         <Probleme liste={probleme} />
-        <section className="blatt">
-          <h2 className="h3">{t('einrichtung.optional.adresse.titel')}</h2>
-          <p className="leise klein">{t('einrichtung.optional.adresse.text')}</p>
-          <Feld
-            beschriftung={t('einrichtung.optional.adresse')}
-            kopfZusatz={o.adresse && o.adresse === vorschlag && <Etikett>{t('einrichtung.vorgeschlagen')}</Etikett>}
-            hinweis={o.adresse ? t('einrichtung.optional.adresse.hinweis') : t('einrichtung.optional.adresse.leer')}>
-            <input
-              value={o.adresse}
-              onChange={(e) => setO({ ...o, adresse: e.target.value })}
-              inputMode="url"
-              autoComplete="off"
-              placeholder={t('einrichtung.optional.adresse.beispiel')}
-            />
-          </Feld>
-        </section>
+        {/* Am PC (#2484) öffnet nur dieser Rechner Ablago – eine Adresse für andere gibt es nicht. */}
+        {!pc && (
+          <section className="blatt">
+            <h2 className="h3">{t('einrichtung.optional.adresse.titel')}</h2>
+            <p className="leise klein">{t('einrichtung.optional.adresse.text')}</p>
+            <Feld
+              beschriftung={t('einrichtung.optional.adresse')}
+              kopfZusatz={o.adresse && o.adresse === vorschlag && <Etikett>{t('einrichtung.vorgeschlagen')}</Etikett>}
+              hinweis={o.adresse ? t('einrichtung.optional.adresse.hinweis') : t('einrichtung.optional.adresse.leer')}>
+              <input
+                value={o.adresse}
+                onChange={(e) => setO({ ...o, adresse: e.target.value })}
+                inputMode="url"
+                autoComplete="off"
+                placeholder={t('einrichtung.optional.adresse.beispiel')}
+              />
+            </Feld>
+          </section>
+        )}
         <section className="blatt">
           <h2 className="h3">{t('einrichtung.optional.region')}</h2>
           <p className="leise klein">{t('einrichtung.optional.region.text')}</p>

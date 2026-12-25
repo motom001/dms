@@ -406,6 +406,8 @@ export interface WerkbankUebersicht extends DarfHinweise {
   ohnePasswort?: boolean;
   /** #1449: PUID/PGID fehlen, Datenordner auf einem Bind-Mount gehören jetzt der Vorgabe. */
   kennungHinweis?: { ordner: string[]; benutzer: number; gruppe: number } | null;
+  /** Ablago am PC, Zugriffsstufe 1 (#2484): Hinweise zu Versand, Adresse und weiteren Personen entfallen. */
+  nurHier?: boolean;
   /** Eine zweite Person mit Verwaltungsrecht empfehlen (#821). */
   zweitePerson?: boolean;
   /** Wartungsmodus (#102). */
