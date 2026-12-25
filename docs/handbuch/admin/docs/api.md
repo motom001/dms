@@ -135,6 +135,8 @@ Die API-Dokumentation beschreibt alle Endpunkte mit ihren Parametern. Ein Überb
 | **Texterkennung** | `POST /api/v1/dokumente/{id}/texterkennung` stößt sie für ein Dokument (erneut) an; `GET /api/v1/dokumente/{id}/volltext` liefert den Text |
 | **Volltext setzen** | `PUT /api/v1/dokumente/{id}/volltext` mit `{ "text": "…" }` (Recht U auf die Mappe) ersetzt den Volltext, z. B. aus einer eigenen Texterkennung; `GET /api/v1/dokumente/{id}/seiten/{nr}/scan?dpi=300` liefert eine Seite als Graustufenbild (PGM) |
 | **Umgewandelte Fassung** | `GET /api/v1/dokumente/{id}/fassung` liefert die Fassung (PDF, PNG oder JPEG), die ein Paket aus einer Datei gemacht hat, die Ablago nicht selbst liest (z. B. TIFF); setzen dürfen sie nur Pakete mit dem Recht [Dateien umwandeln](pakete.md#recht-umwandeln) |
+| **Geschütztes PDF öffnen** | `POST /api/v1/dokumente/{id}/entsperren` mit `{ "passwort": "…" }`; danach liefert `…/fassung` das PDF ohne Passwort. Merken (`merken`, `name`) kann sich Ablago das Passwort nur in deiner Anmeldung im Browser oder aus der verbundenen iPhone-App |
+| **Eigenes Profil** | `GET`/`PUT /api/v1/konto/profil` (Name, E-Mail, Name der Ablage), `PUT`/`DELETE /api/v1/konto/profilbild`, `GET /api/v1/profilbild/{id}` |
 
 ### Post anlegen und zuordnen
 

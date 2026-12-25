@@ -112,6 +112,63 @@ export const V1_KONTO: V1[] = [
   },
   {
     methode: 'GET',
+    pfad: '/konto/profil',
+    gruppe: 'Konto',
+    zusammenfassung: 'Eigenes Profil: Name, E-Mail, Profilbild und Name der Ablage',
+    beschreibung:
+      'Für „Mein Konto“ in einer App (#2476). email ist null, wenn das Konto keine Adresse hat; ablage ist der Name der Ablage (leer = keiner eingestellt). profilbild.selbst sagt, ob die Person ihr Bild ändern darf; profilbild.bild ist der Stand für GET /profilbild/{id}?v=….',
+    intern: { methode: 'GET', pfad: '/api/konto/profil' },
+    antwort: 'Profil',
+  },
+  {
+    methode: 'PUT',
+    pfad: '/konto/profil',
+    gruppe: 'Konto',
+    zusammenfassung: 'Eigenen Namen ändern',
+    beschreibung: 'Gilt in ganz Ablago, auch im Browser und für alle, die mit dir arbeiten (höchstens 120 Zeichen).',
+    handler: async (a, intern) => {
+      const e = (a.body ?? {}) as Record<string, unknown>;
+      // Nur der Name: Sprache und Entwicklermodus gehören zur Oberfläche.
+      return intern('PUT', '/api/konto/profil').handler({ ...a, body: { name: e.name ?? '' } });
+    },
+    body: 'ProfilEingabe',
+    antwort: 'Benutzer',
+  },
+  {
+    methode: 'PUT',
+    pfad: '/konto/profilbild',
+    gruppe: 'Konto',
+    zusammenfassung: 'Eigenes Profilbild setzen',
+    beschreibung:
+      'PNG, JPEG oder WebP roh im Körper (application/octet-stream), höchstens 512 KB; Metadaten wie der Aufnahmeort werden entfernt. 403, wenn Profilbilder aus sind oder die Person ihres nicht selbst ändern darf, 413 zu groß, 422 kein lesbares Bild.',
+    intern: { methode: 'PUT', pfad: '/api/konto/profilbild' },
+    body: 'binaer',
+    antwort: 'ProfilbildStand',
+  },
+  {
+    methode: 'DELETE',
+    pfad: '/konto/profilbild',
+    gruppe: 'Konto',
+    zusammenfassung: 'Eigenes Profilbild entfernen',
+    intern: { methode: 'DELETE', pfad: '/api/konto/profilbild' },
+    antwort: 'ProfilbildStand',
+  },
+  {
+    methode: 'GET',
+    pfad: '/profilbild/{id}',
+    gruppe: 'Konto',
+    zusammenfassung: 'Profilbild einer Person',
+    beschreibung:
+      '404, wenn die Person keines hat oder Profilbilder aus sind. Mit dem Stand als v darf die Antwort lange zwischengespeichert werden.',
+    intern: { methode: 'GET', pfad: '/api/profilbild/:id' },
+    parameter: [
+      { name: 'id', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Id der Person' },
+      { name: 'v', wo: 'query', typ: 'string', beschreibung: 'Stand des Bilds, z. B. profilbild.bild aus GET /konto/profil' },
+    ],
+    antwort: 'binaer',
+  },
+  {
+    methode: 'GET',
     pfad: '/konto/abwesenheit',
     gruppe: 'Konto',
     zusammenfassung: 'Eigene Abwesenheit',

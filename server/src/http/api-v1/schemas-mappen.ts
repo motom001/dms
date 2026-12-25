@@ -179,9 +179,39 @@ export const SCHEMAS_MAPPEN: Record<string, Schema> = {
     },
   },
   Geloescht: { type: 'object', properties: { geloescht: { type: 'integer', description: 'Anzahl endgültig gelöschter Mappen' } } },
+  PdfSchutz: {
+    type: 'object',
+    nullable: true,
+    description: 'Nur bei geschützten PDFs (#827); fehlt sonst',
+    properties: {
+      art: {
+        type: 'string',
+        enum: ['passwort', 'rechte'],
+        description: 'passwort = öffnet nur mit Passwort; rechte = Drucken oder Kopieren gesperrt',
+      },
+      entsperrt: {
+        type: 'object',
+        nullable: true,
+        description: 'Gesetzt, wenn es eine Fassung ohne Passwort gibt (GET /dokumente/{id}/fassung)',
+      },
+    },
+  },
+  Entsperren: {
+    type: 'object',
+    properties: {
+      passwort: { type: 'string', description: 'Bei art = rechte nicht nötig' },
+      merken: { type: 'boolean', description: 'Für weitere Dokumente merken; braucht name' },
+      name: { type: 'string', description: 'Wofür das gemerkte Passwort ist, z. B. „Gehaltsabrechnung“' },
+    },
+  },
+  Entsperrt: {
+    type: 'object',
+    properties: { dokument: uuid, pdfSchutz: ref('PdfSchutz'), gemerkt: { type: 'boolean' }, hinweis: { type: 'string' } },
+  },
   Dokument: {
     type: 'object',
     properties: {
+      pdfSchutz: ref('PdfSchutz'),
       id: uuid,
       mappeId: uuid,
       registerKey: { type: 'string' },

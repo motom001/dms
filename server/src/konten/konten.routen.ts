@@ -5,6 +5,7 @@
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { GEMERKT_MAX } from '../../../shared/src/entsperren';
+import { hatEchteEmail } from '../../../shared/src/schutzart';
 import { L, ok, leer, b, info, ich, ohneVertretung, verlangeFrisch } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
@@ -32,6 +33,17 @@ function profilRouten(k: RoutenKontext): Route[] {
   const { konten, log } = k;
   return [
     /* ---------- Eigenes Profil ---------- */
+    // Für Apps (#2476): alles für „Mein Konto“ in einer Antwort. Die Oberfläche hat diese Angaben schon.
+    {
+      methode: 'GET',
+      pfad: '/api/konto/profil',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        const { id, name, email } = ich(a);
+        const ablage = (await k.x.mandantName?.()) ?? '';
+        return ok({ id, name, email: hatEchteEmail(email) ? email : null, ablage, profilbild: await konten.profilbilder.stand(id) });
+      },
+    },
     {
       methode: 'PUT',
       pfad: '/api/konto/profil',

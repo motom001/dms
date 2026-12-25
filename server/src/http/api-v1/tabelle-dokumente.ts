@@ -192,6 +192,18 @@ export const V1_DOKUMENTE: V1[] = [
     antwort: 'Aehnliche',
     status: 200,
   },
+  {
+    methode: 'POST',
+    pfad: '/dokumente/{id}/entsperren',
+    gruppe: 'Dokumente',
+    zusammenfassung: 'Geschütztes PDF mit Passwort öffnen',
+    beschreibung:
+      'Ablago legt eine Fassung ohne Passwort an (GET /dokumente/{id}/fassung) und liest daraus Vorschaubild und Volltext; das Original bleibt unverändert (#827, #2476). Das Passwort steht nie in Datenbank, Protokoll oder Historie. merken: Ablago merkt es sich verschlüsselt im Konto der Person und probiert es bei ihrer neuen Post; das geht nur mit der eigenen Anmeldung oder aus der verbundenen iPhone-App (sonst 403), anzeigen lässt es sich nur im Browser. Wurde merken nicht möglich, ist gemerkt false und hinweis sagt warum. 404, wenn das Öffnen geschützter PDFs auf diesem Server fehlt, 422 falsches Passwort, kein PDF oder nicht geschützt, 429 nach zu vielen falschen Passwörtern.',
+    intern: { methode: 'POST', pfad: '/api/dokumente/:id/entsperren' },
+    parameter: [id('des Dokuments')],
+    body: 'Entsperren',
+    antwort: 'Entsperrt',
+  },
   // Dateien umwandeln (#577): Schnittstelle für Pakete mit dem Recht dms:umwandeln; das Original bleibt unverändert.
   {
     methode: 'PUT',
