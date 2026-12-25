@@ -24,6 +24,7 @@ on:
       - .github/workflows/sicherheitsabgleich.yml
       - .github/werkzeuge/upstream-*
       - .github/werkzeuge/anchore-installieren.sh
+      - .grype.yaml
 
 permissions:
   contents: read
