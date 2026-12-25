@@ -263,7 +263,7 @@ export class Erkennung extends ErkennungPost {
       absender,
       eindeutig: e.eindeutig && lesbar.has(e.eindeutig) ? e.eindeutig : null,
       angaben: e.angaben,
-      neuerAbsender: e.briefkopf && !absender.length ? await this.neuerAbsender(e.briefkopf, z) : null,
+      neuerAbsender: e.briefkopf && (!absender.length || absender[0].widerspruch) ? await this.neuerAbsender(e.briefkopf, z) : null,
       ziele,
       bezuege: Object.fromEntries(bezuege),
       auto:
@@ -510,7 +510,9 @@ export class Erkennung extends ErkennungPost {
         if (v.hinweis) hinweise.set(f.key, v.hinweis);
         else hinweise.delete(f.key);
         bezuege[v.mappe.id] = { titel: v.mappe.titel ?? '', typId: v.mappe.typId };
-      } else if (v?.neu) neu[f.key] = v.neu;
+      }
+      // Widerspricht der Briefkopf (#2472), stehen der unsichere Treffer und „neu anlegen“ nebeneinander.
+      if (v?.neu) neu[f.key] = v.neu;
     }
     // „an“ nie dieselbe Mappe wie „von“ (#1485) – auch nicht aus einem Paket: Der Empfänger ist nie der Aussteller.
     const gleich = (x: unknown) => JSON.stringify([(x as Vorschlag | undefined)?.wert].flat());

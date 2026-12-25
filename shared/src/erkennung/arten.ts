@@ -206,6 +206,8 @@ export const MERKMAL: Partial<Record<Erkennungsart, 'stark' | 'schwach'>> = {
   fax: 'stark',
   name: 'schwach',
 };
+/** Merkmale, die sich mehrere Firmen eines Konzerns teilen können (#2472). */
+export const istGeteiltesMerkmal = (art: Erkennungsart | null | undefined): boolean => art === 'iban' || art === 'ustid';
 /** Arten, die eine Mappe als möglichen Absender ausweisen (Organisation, Niederlassung, Person). */
 const ABSENDER_ARTEN: Erkennungsart[] = ['name', 'iban', 'ustid', 'email', 'internet', 'telefon', 'mobil', 'fax'];
 

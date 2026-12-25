@@ -9,13 +9,14 @@
  */
 import type { Feld, Mappentyp, Werte } from '../model';
 import { t } from '../texte';
-import type { Angaben, Briefkopf } from './angaben';
+import { type Angaben, type Briefkopf, ohneSatzzeichenAmEnde } from './angaben';
 import { artVon, klein } from './arten';
+import { firmaImBriefkopf, nenntAndereFirma, vergleicheFirma } from './briefkopf-abgleich';
 
 /** Worte um eine IBAN, die sie als die des Lesers ausweisen (#1892): „von Ihrem Konto“, „Ihre IBAN“, „Kontoinhaber“. */
 export const EIGENES_KONTO = /(?<![\p{L}])(?:Ihr(?:e|em|er|es)?[ \t]+(?:Konto|IBAN|Bankverbindung)|Kontoinhaber(?:in)?)(?![\p{L}])/iu;
 
-type Abweichungsart = 'iban' | 'ustid' | 'anschrift' | 'nummer';
+type Abweichungsart = 'iban' | 'ustid' | 'anschrift' | 'nummer' | 'name';
 
 /** Eine Angabe, die im Dokument anders steht als in der Mappe. */
 export interface Abweichung {
@@ -88,6 +89,8 @@ const nurZeichen = (s: string) => klein(s).replace(/[^a-z0-9äöüß]/g, '');
 
 /** Gehört der Briefkopf sicher zum Aussteller? Absenderzeile oder sein Name steht dabei. */
 function vomAussteller(b: Briefkopf, name: string): boolean {
+  // Nennt er eine andere Firma (#2472, etwa desselben Konzerns), ist es deren Anschrift.
+  if (name.trim() && nenntAndereFirma(firmaImBriefkopf(b), [name])) return false;
   if (b.zeile) return true;
   const n = nurZeichen(name);
   const k = nurZeichen(b.name ?? '');
@@ -185,6 +188,29 @@ function nummerAbweichungen(typ: Pick<Mappentyp, 'felder'>, werte: Werte, a: Ang
 }
 
 /**
+ * Name mit Satzzeichen am Ende (#2472), „Beispiel Versicherung AG,“: aus einer Absenderzeile angelegt, bevor Ablago es
+ * wegließ (#2186). Steht dieselbe Firma im Briefkopf, bietet Ablago den Namen ohne es an.
+ */
+function nameAbweichung(typ: Pick<Mappentyp, 'felder'>, werte: Werte, a: Angaben): Abweichung | null {
+  const b = a.briefkopf;
+  if (!b?.name) return null;
+  for (const { f, werte: namen } of felderDerArt(typ, werte, 'name')) {
+    if (f.mehrfach || !namen.length) continue;
+    const sauber = ohneSatzzeichenAmEnde(namen[0]);
+    if (!sauber || sauber === namen[0].trimEnd() || vergleicheFirma(sauber, b.name) !== 'gleich') continue;
+    return {
+      art: 'name',
+      label: f.label || f.key,
+      hinterlegt: namen[0],
+      imDokument: sauber,
+      fundstelle: b.fundstelle,
+      werte: { [f.key]: sauber },
+    };
+  }
+  return null;
+}
+
+/**
  * Abweichungen zwischen den Angaben eines Dokuments und einer verknüpften Mappe (#1555), IBAN zuerst. `name`: Titel der
  * Mappe – damit die Anschrift nur zählt, wenn sie zum Aussteller gehört.
  */
@@ -197,6 +223,7 @@ export function stammdatenAbweichungen(
   return [
     kennungAbweichung('iban', typ, werte, a.ibans, o.eigeneIbans ?? new Set()),
     kennungAbweichung('ustid', typ, werte, a.ustids, o.eigeneUstids ?? new Set()),
+    nameAbweichung(typ, werte, a),
     anschriftAbweichung(typ, werte, a, o.name ?? ''),
     ...nummerAbweichungen(typ, werte, a),
   ].filter((x): x is Abweichung => !!x);

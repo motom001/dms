@@ -1,5 +1,5 @@
 /** Erkennung (#1278 aus erkennung.ts): Vorschläge beim Zuordnen von Post (#336) und ihr gespeichertes Ergebnis. */
-import { ErkennungAbgleich } from './erkennung-abgleich';
+import { ErkennungAbgleich, fremderKopf } from './erkennung-abgleich';
 import { type PostErkennung, ausstellerAus, MAX_ABSENDER, type Zielvorschlag, MAX_ZIELE, log } from './erkennung-hilfen';
 import {
   angabenOhneBeiblaetter,
@@ -11,6 +11,8 @@ import {
   type Treffer,
   type Briefabsender,
   gemerkterAbsender,
+  beurteileBriefkopf,
+  nachBriefkopf,
 } from '../../../shared/src/erkennung';
 import { t } from '../sprache/sprache';
 import { DEMODATEN_LOESUNGEN } from '../../../shared/src/demodaten-release';
@@ -25,7 +27,10 @@ const datumWeitZurueck = (datum: string | undefined, ankunft: string) =>
 
 export abstract class ErkennungPost extends ErkennungAbgleich {
   /** Der beste Treffer als Absender für das Gedächtnis (#2013); sicher nur der einzige mit starkem Merkmal. */
-  private briefabsender(treffer: Treffer[]): Briefabsender | null {
+  private briefabsender(alle: Treffer[]): Briefabsender | null {
+    // Widerspricht der Briefkopf dem besten Treffer (#2472), merkt sich Ablago keinen Absender.
+    if (alle[0]?.widerspruch) return null;
+    const treffer = alle.filter((x) => !x.widerspruch);
     const best = eindeutigerTreffer(treffer) ?? treffer[0];
     return best ? { mappeId: best.mappeId, sicher: eindeutigerTreffer(treffer)?.mappeId === best.mappeId } : null;
   }
@@ -57,11 +62,15 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
     const typVon = new Map(typen.map((t) => [t.id, t]));
     const treffer = findeMappen(text, typen, mappen).filter((x) => !eigen.ids.has(x.mappeId));
     const aus = eigenerAussteller(ausstellerAus(angaben), eigen.angaben);
-    const absender = treffer.filter((x) => istAbsenderTyp(typVon.get(x.typId)!)).slice(0, MAX_ABSENDER);
+    // Briefkopf (#2472): Teilen sich Firmen eines Konzerns IBAN und USt-Id, sagt er, von wem der Brief ist.
+    const kopf = beurteileBriefkopf(aus ? null : fremderKopf(angaben.briefkopf, eigen), treffer, typen, mappen);
+    const vonArt = (art: typeof istAbsenderTyp) => treffer.filter((x) => art(typVon.get(x.typId)!));
+    const absender = nachBriefkopf(vonArt(istAbsenderTyp), kopf).slice(0, MAX_ABSENDER);
+    const unstrittig = absender.filter((x) => !x.widerspruch);
     // Von wem der Brief ist (#2013): nie das eigene Konto, dessen IBAN auf der Rechnung mit Lastschrift steht.
-    const briefabsender = this.briefabsender(treffer.filter((x) => istBriefabsenderTyp(typVon.get(x.typId)!)));
-    const eindeutig = eindeutigerTreffer(absender);
-    const haupt = eindeutig ?? (absender[0]?.stark ? absender[0] : null);
+    const briefabsender = this.briefabsender(nachBriefkopf(vonArt(istBriefabsenderTyp), kopf));
+    const eindeutig = eindeutigerTreffer(unstrittig);
+    const haupt = eindeutig ?? (unstrittig[0]?.stark ? unstrittig[0] : null);
 
     // Ziele: direkte Treffer (z. B. Vertrag über die Vertragsnummer), Mappen, die auf den Absender verweisen,
     // frühere Post dieses Absenders und der Absender selbst.
@@ -135,7 +144,8 @@ export abstract class ErkennungPost extends ErkennungAbgleich {
         ...(angaben.gutschrift ? { gutschrift: angaben.gutschrift } : {}),
       },
       // Eigene Post: kein „neuen Absender anlegen“ mit den eigenen Angaben.
-      briefkopf: absender.length || aus ? null : angaben.briefkopf,
+      // Auch, wenn der Briefkopf dem besten Treffer widerspricht (#2472).
+      briefkopf: (absender.length && !absender[0].widerspruch) || aus ? null : angaben.briefkopf,
       ziele: [...ziele.values()].sort((a, b) => b.punkte - a.punkte).slice(0, MAX_ZIELE),
       ...(aus ? { ausgehend: { mappeId: aus.mappeId, fundstelle: angaben.briefkopf?.fundstelle ?? '' } } : {}),
       ...(werbung >= WERBUNG_AB ? { werbung } : {}),

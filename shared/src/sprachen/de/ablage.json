@@ -1120,6 +1120,7 @@
   "post.auch-moeglich": "Auch möglich:",
   "post.neu": "neu",
   "post.mappe": "Mappe",
+  "post.briefkopf-andere-firma": "Im Briefkopf steht „{firma}“. IBAN und Umsatzsteuer-Id können sich mehrere Firmen teilen, bitte prüfen.",
   "post.aus-dem-briefkopf-noch": "– aus dem Briefkopf; noch keine passende {wert}",
   "post.als-neue-anlegen": "Als neue {name} anlegen",
   "post.datum": "Datum",

@@ -19,6 +19,7 @@
 export * from './arten';
 export * from './angaben';
 export * from './abgleich';
+export * from './briefkopf-abgleich';
 export * from './vorschlaege';
 export * from './schema';
 export * from './nummern';

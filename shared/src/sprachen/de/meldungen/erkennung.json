@@ -80,6 +80,8 @@
   "erkennung.gehoert-zu-mehrere": "einer von {anzahl} passenden Fällen bei {titel}, dem Aussteller – bitte prüfen",
   "erkennung.aussteller-eigen": "Aussteller: {titel}",
   "erkennung.ausgehend-hinweis": "Aussteller ist deine eigene Organisation bzw. jemand aus deinem Haushalt – ausgehend? Bitte prüfen.",
+  "erkennung.im-briefkopf": "Briefkopf „{fundstelle}“",
+  "erkennung.briefkopf-andere-firma": "Im Briefkopf steht „{firma}“. IBAN und Umsatzsteuer-Id können sich mehrere Firmen eines Konzerns teilen, bitte prüfen.",
   "erkennung.ausgehend-an": "Gegenseite eines ausgehenden Belegs",
   "erkennung.schwelle-ungueltig": "Die Schwelle muss zwischen {min} und {max} Prozent liegen.",
   "erkennung.gelernt": "gelernt aus einer Korrektur vom {datum}: steht hinter „{kennwort}“",
