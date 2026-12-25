@@ -61,8 +61,13 @@ const nichts = () => {};
 
 describe('Baustein Knopf (#968)', () => {
   it('Arten: feste Klassen und data-knopf; Vorgabe ist „neben“, type="button"', () => {
-    // Klassen aus Knopf.module.css (#1270); im Test ist `s.name` einfach „name“.
-    const erwartet = { anlegen: 'knopf anlegen', haupt: 'knopf haupt', neben: 'knopf', eigen: 'eigen' } as const;
+    // Klassen aus @basis-app/ui (`buttonLook`).
+    const erwartet = {
+      anlegen: 'ba-button ba-button--create',
+      haupt: 'ba-button ba-button--primary',
+      neben: 'ba-button ba-button--secondary',
+      eigen: 'ba-plain ba-plain--own',
+    } as const;
     for (const [art, klasse] of Object.entries(erwartet)) {
       const html = zeichne(h(Knopf, { art }, 'Los'));
       assert.equal(attr(html, KNOPF, 'data-knopf'), art);
@@ -74,20 +79,21 @@ describe('Baustein Knopf (#968)', () => {
     assert.match(attr(html, KNOPF, 'class') ?? '', /\bklein\b/);
   });
 
-  it('Gefahr (#1210, Leitsatz 4 und 5): aussehen wie Neben, mit Symbol, öffnet die Rückfrage (aria-haspopup), nie submit', () => {
+  it('Gefahr (#1210, Leitsatz 4 und 5): aussehen wie Neben, mit Symbol, öffnet die Rückfrage (aria-haspopup)', () => {
     const html = zeichne(h(Knopf, { art: 'gefahr', symbol: 'geloescht', rueckfrage: FRAGE, type: 'submit' }, 'Löschen'));
     assert.equal(attr(html, KNOPF, 'data-knopf'), 'gefahr');
-    assert.equal(attr(html, KNOPF, 'class'), 'knopf baustein', 'auf der Seite nichts Rotes: keine Klasse gefahr');
+    assert.equal(attr(html, KNOPF, 'class'), 'ba-button ba-button--danger ba-action', 'nicht die rot gefüllte Klasse „decision“');
     assert.equal(attr(html, KNOPF, 'aria-haspopup'), 'dialog');
-    assert.equal(attr(html, KNOPF, 'type'), 'button', 'erst die Rückfrage, dann die Handlung');
-    assert.match(html, /<span class="text"><svg class="sym"[^>]*>.*<\/svg>Löschen<\/span>/, 'Symbol vor der Beschriftung');
+    // Ohne Absendeknopf schickte Enter im einzigen Feld das Formular an der Rückfrage vorbei; der Klick hält es auf.
+    assert.equal(attr(html, KNOPF, 'type'), 'submit');
+    assert.match(html, /<span class="ba-action__label"><svg class="sym"[^>]*>.*<\/svg>Löschen<\/span>/, 'Symbol vor der Beschriftung');
   });
 
   it('nichts zu tun (Leitsatz 6): gesperrt=true ist blass (disabled), ohne Erklärung, ohne ⓘ', () => {
     const ohne = zeichne(h(Knopf, { gesperrt: true }, 'Speichern'));
     assert.match(ohne, /<button[^>]*disabled=""/);
     assert.equal(attr(ohne, KNOPF, 'aria-disabled'), undefined);
-    assert.doesNotMatch(ohne, /class="warum"|class="sr"|schloss/);
+    assert.doesNotMatch(ohne, /ba-lock|ba-sr/);
     // false, '' und null heißen: nicht gesperrt.
     for (const gesperrt of [false, '', null]) assert.equal(attr(zeichne(h(Knopf, { gesperrt }, 'Los')), KNOPF, 'aria-disabled'), undefined);
     assert.equal(sperreAus(true), null);
@@ -98,15 +104,15 @@ describe('Baustein Knopf (#968)', () => {
     const mit = zeichne(h(Knopf, { gesperrt: 'Erst speichern, dann abrufen.', onClick: nichts }, 'Jetzt abrufen'));
     assert.doesNotMatch(mit, /<button[^>]*disabled=""/);
     assert.equal(attr(mit, KNOPF, 'aria-disabled'), 'true');
-    assert.match(attr(mit, KNOPF, 'class') ?? '', /\bgesperrt\b/);
+    assert.match(attr(mit, KNOPF, 'class') ?? '', /\bba-action--locked\b/);
     assert.equal(attr(mit, KNOPF, 'aria-expanded'), 'false');
     const knopfId = attr(mit, KNOPF, 'id');
     const grund = attr(mit, KNOPF, 'aria-describedby');
     assert.ok(knopfId && grund);
     // Grund für Screenreader am Knopf, sichtbar erst in der Erklärung (kein langer Satz in der Zeile).
-    assert.match(mit, new RegExp(`<span id="${grund}" class="sr">Erst speichern, dann abrufen\\.</span>`));
+    assert.match(mit, new RegExp(`<span id="${grund}" class="ba-sr">Erst speichern, dann abrufen\\.</span>`));
     assert.match(mit, /<path d="M7 11V7a5 5 0 0 1 10 0v4"><\/path>/, 'Schloss im Knopf');
-    const info = /<button type="button" class="warum"[^>]*>/.exec(mit)?.[0] ?? '';
+    const info = /<button type="button" class="ba-lock__why"[^>]*>/.exec(mit)?.[0] ?? '';
     assert.match(info, new RegExp(`aria-labelledby="[^"]+ ${knopfId}"`), 'ⓘ heißt „Warum gesperrt? <Knopf>“');
     assert.match(mit, /hidden="">Warum gesperrt\?<\/span>/);
     assert.doesNotMatch(mit, /role="region"/, 'Erklärung erst auf Klick');
@@ -129,12 +135,12 @@ describe('Baustein Knopf (#968)', () => {
     assert.match(
       html,
       new RegExp(
-        `<div id="${region}" role="region"[^>]*><p><strong>Löschen geht nicht:</strong> Zwei Verträge verweisen auf diese Mappe\\.</p><ul><li>Stromvertrag</li><li>Wasser</li><li class="leise">und 3 weitere</li></ul>`,
+        `<div id="${region}" role="region"[^>]*><p><strong>Löschen geht nicht:</strong> Zwei Verträge verweisen auf diese Mappe\\.</p><ul><li>Stromvertrag</li><li>Wasser</li><li class="ba-lock__quiet">und 3 weitere</li></ul>`,
       ),
     );
     assert.match(
       html,
-      /<p class="leise">Stattdessen:<\/p><div class="wegknoepfe"><button[^>]*data-knopf="neben"[^>]*>.*Mit verknüpften Mappen löschen …/,
+      /<p class="ba-lock__quiet">Stattdessen:<\/p><div class="ba-button-row"><button[^>]*data-knopf="neben"[^>]*>.*Mit verknüpften Mappen löschen …/,
     );
     assert.doesNotMatch(html, /M3 6h18/, 'Schloss statt Papierkorb');
   });
@@ -142,14 +148,17 @@ describe('Baustein Knopf (#968)', () => {
   it('rot gefüllt nur in der Rückfrage (Leitsatz 5): Bestätigungsknopf „entscheidung“, „Abbrechen“ als Neben', () => {
     assert.match(
       zeichne(h(BestaetigenKnopf, { gefahr: true }, 'Löschen')),
-      /^<button type="submit" class="knopf entscheidung baustein" data-knopf="entscheidung">/,
+      /^<button type="submit" class="ba-button ba-button--decision ba-action" data-knopf="entscheidung">/,
     );
-    assert.match(zeichne(h(BestaetigenKnopf, {}, 'Weiter')), /^<button type="submit" class="knopf haupt baustein" data-knopf="haupt">/);
+    assert.match(
+      zeichne(h(BestaetigenKnopf, {}, 'Weiter')),
+      /^<button type="submit" class="ba-button ba-button--primary ba-action" data-knopf="haupt">/,
+    );
     const vorschau = zeichne(h(RueckfrageVorschau, { r: { ...FRAGE, gefahr: true } }));
     assert.match(vorschau, /class="rueckfrage gefahr vorschau"/);
     assert.match(
       vorschau,
-      /<button[^>]*data-knopf="neben"[^>]*>.*Abbrechen.*<button type="submit" class="knopf entscheidung baustein" data-knopf="entscheidung">/,
+      /<button[^>]*data-knopf="neben"[^>]*>.*Abbrechen.*<button type="submit" class="ba-button ba-button--decision ba-action" data-knopf="entscheidung">/,
     );
   });
 
@@ -158,10 +167,10 @@ describe('Baustein Knopf (#968)', () => {
     assert.equal(attr(html, KNOPF, 'aria-busy'), 'true');
     assert.equal(attr(html, KNOPF, 'aria-disabled'), 'true');
     assert.doesNotMatch(html, /<button[^>]*disabled=""/);
-    assert.match(html, /<span class="text">Jetzt prüfen<\/span>/);
+    assert.match(html, /<span class="ba-action__label">Jetzt prüfen<\/span>/);
     assert.match(
       html,
-      /<span class="laeuft" aria-hidden="true"><span class="kreisel"><\/span><span class="laeufttext">Läuft …<\/span><\/span>/,
+      /<span class="ba-action__busy" aria-hidden="true"><span class="ba-spinner"><\/span><span class="ba-action__busy-text">Läuft …<\/span><\/span>/,
     );
     assert.match(zeichne(h(Knopf, { laeuft: true, laeuftText: 'Prüft …' }, 'Jetzt prüfen')), />Prüft …</);
   });
@@ -179,7 +188,7 @@ describe('Baustein Knopf (#968)', () => {
     assert.match(
       html,
       new RegExp(
-        `<span id="${id}" role="status" aria-live="polite" data-ergebnis="schlecht" class="ergebnis schlecht">.*Der Server antwortet nicht\\.`,
+        `<span id="${id}" role="status" aria-live="polite" data-result="bad" class="ba-result ba-result--bad">.*Der Server antwortet nicht\\.`,
       ),
     );
   });
@@ -188,19 +197,22 @@ describe('Baustein Knopf (#968)', () => {
     const html = zeichne(h(KnopfLink, { to: '/werkbank/benutzer/neu', art: 'anlegen', groesse: 'klein' }, '+ Neu'));
     assert.match(
       html,
-      /^<a href="\/werkbank\/benutzer\/neu"[^>]*class="knopf anlegen klein baustein"[^>]*data-knopf="anlegen"[^>]*>\+ Neu<\/a>$/,
+      /^<a href="\/werkbank\/benutzer\/neu"[^>]*class="ba-button ba-button--create ba-button--small ba-action klein"[^>]*data-knopf="anlegen"[^>]*>\+ Neu<\/a>$/,
     );
-    assert.deepEqual(knopfAussehen({ art: 'anlegen' }), { className: 'knopf anlegen baustein', 'data-knopf': 'anlegen' });
+    assert.deepEqual(knopfAussehen({ art: 'anlegen' }), { className: 'ba-button ba-button--create ba-action', 'data-knopf': 'anlegen' });
     assert.match(html, />\+ /, 'Anlegen beginnt mit „+“ (Leitsatz 2)');
   });
 
   it('KnopfLink mit href (#1269): Datei zum Herunterladen und Adresse außerhalb, auch wie ein Verweis', () => {
     const datei = zeichne(h(KnopfLink, { href: '/api/x?format=pdf', download: true, groesse: 'klein' }, 'Als PDF herunterladen'));
-    assert.match(datei, /^<a href="\/api\/x\?format=pdf" download=""[^>]*class="knopf klein baustein"[^>]*data-knopf="neben"/);
+    assert.match(
+      datei,
+      /^<a href="\/api\/x\?format=pdf" download=""[^>]*class="ba-button ba-button--secondary ba-button--small ba-action klein"[^>]*data-knopf="neben"/,
+    );
     const aussen = zeichne(h(KnopfLink, { href: 'https://example.org', neuesFenster: true, art: 'link' }, 'example.org'));
     assert.match(aussen, /target="_blank"/);
     assert.match(aussen, /rel="noreferrer"/);
-    assert.match(aussen, /class="verweis baustein"[^>]*data-knopf="link"/);
+    assert.match(aussen, /class="ba-plain ba-plain--link ba-action"[^>]*data-knopf="link"/);
     assert.doesNotMatch(aussen, /download/);
   });
 
@@ -219,7 +231,7 @@ describe('Baustein Knopf (#968)', () => {
   });
 
   it('ErgebnisBlock: steht immer im Dokument, mit aria-live', () => {
-    assert.equal(zeichne(h(ErgebnisBlock, { anlass: null })), '<div aria-live="polite" class="block"></div>');
+    assert.equal(zeichne(h(ErgebnisBlock, { anlass: null })), '<div aria-live="polite" class="ba-result-block"></div>');
   });
 });
 

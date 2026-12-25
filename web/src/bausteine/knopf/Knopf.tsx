@@ -1,24 +1,37 @@
+import { useMemo, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react';
 import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ButtonHTMLAttributes,
-  type MouseEvent,
-  type ReactNode,
-  type Ref,
-  type RefObject,
-} from 'react';
+  ActionButton,
+  ResultBlock,
+  buttonLook,
+  type ActionButtonTexts,
+  type ActionKind,
+  type ActionOutcome,
+  type ButtonLock,
+  type LookKind,
+} from '@basis-app/ui';
 import { geheZu } from '../../ort';
 import { Symbol, type SymbolName } from '../../Symbol';
 import { t } from '../../sprache';
-import s from './Knopf.module.css';
 import { hinweis, rueckfrage as stelleRueckfrage, type Rueckfrage } from '../../rueckfrage';
-import { Erklaerung, type KnopfSperre } from './Erklaerung';
 import { mitGrund } from '../rueckfrage/Loeschgrund';
 import type { LoeschAnlass, Loeschgrund } from '../../../../shared/src/loeschprotokoll';
 
-export type { KnopfSperre } from './Erklaerung';
+/**
+ * Gesperrt aus einem Grund (#1210, Leitsatz 6): die Erklärung am Knopf. Vorbild ist die Lösch-Erklärung der Mappe
+ * (#423, #424): Grund, Liste der betroffenen Einträge, „Stattdessen“ mit Knöpfen.
+ */
+export interface KnopfSperre {
+  /** Der Grund in einem Satz: „Drei Verträge verweisen auf diese Mappe.“ */
+  grund: string;
+  /** Fett vor dem Grund; Vorgabe „Geht gerade nicht:“. */
+  titel?: string;
+  /** Betroffene Einträge (z. B. Verweise als Links), als Liste unter dem Grund. */
+  eintraege?: ReactNode[];
+  /** Weitere Einträge, die die Liste nicht zeigt („und 4 weitere“). */
+  weitere?: number;
+  /** Wege, die trotzdem gehen – als Knöpfe (z. B. „Mit verknüpften Mappen löschen …“), nie als Links. */
+  stattdessen?: ReactNode;
+}
 
 /**
  * Baustein Knopf (#968, nachgeschärft #1210): feste Arten, gleiche Zustände, `aria` eingebaut. Anleitung im
@@ -39,8 +52,12 @@ export type { KnopfSperre } from './Erklaerung';
  *
  * Benannte Varianten statt Schalter: `Knopf` (ein `<button>`) und `KnopfLink` (ein Weg, der wie ein Knopf oder ein
  * Verweis aussieht: innerhalb von Ablago `to`, z. B. „+ Neu“ → `/…/neu`; eine Datei zum Herunterladen oder eine Adresse
- * außerhalb `href`, #1269). Für `<summary>` und fremde Elemente gibt `knopfAussehen()` Klassen und Datenattribut. Den rot gefüllten Bestätigungsknopf gibt es nur in der Rückfrage (`BestaetigenKnopf`, nicht in
- * index.ts).
+ * außerhalb `href`, #1269). Für `<summary>` und fremde Elemente gibt `knopfAussehen()` Klassen und Datenattribut. Den rot
+ * gefüllten Bestätigungsknopf gibt es nur in der Rückfrage (`BestaetigenKnopf`, nicht in index.ts).
+ *
+ * Verhalten und Aussehen kommen aus `@basis-app/ui` (`ActionButton`, `buttonLook`); hier stehen Ablagos Arten, Texte, die
+ * Rückfrage samt Löschgrund und die Pflicht dazu. Ein Bereich passt einen Knopf über `[data-knopf="…"]` an, nie über eine
+ * Klasse `ba-…`.
  */
 
 export type KnopfArt = 'anlegen' | 'haupt' | 'neben' | 'gefahr' | 'eigen';
@@ -67,20 +84,20 @@ export type GefahrRueckfrage = Omit<Rueckfrage, 'gefahr'> & { mitGrund?: Loeschg
  * Gesperrt: `true` = nichts zu tun (blass, ohne Erklärung); ein Grund (Text oder `KnopfSperre`) = gesperrt aus einem
  * Grund (gestrichelt, Schloss, ⓘ, Erklärung am Knopf). `false`, `''`, `null` = nicht gesperrt.
  */
-export type KnopfGesperrt = boolean | string | KnopfSperre | null | undefined;
+type KnopfGesperrt = boolean | string | KnopfSperre | null | undefined;
 
 // Gefahr sieht auf der Seite aus wie Neben (Leitsatz 4); rot gefüllt nur die Entscheidung in der Rückfrage.
-// Klassen aus Knopf.module.css (#1270): Es gibt keine globalen Knopf-Klassen mehr.
-const KLASSEN: Record<Aussehen, string> = {
-  anlegen: `${s.knopf} ${s.anlegen}`,
-  haupt: `${s.knopf} ${s.haupt}`,
-  neben: s.knopf,
-  gefahr: s.knopf,
-  entscheidung: `${s.knopf} ${s.entscheidung}`,
-  link: s.verweis,
+const ART: Record<Aussehen, LookKind> = {
+  anlegen: 'create',
+  haupt: 'primary',
+  neben: 'secondary',
+  gefahr: 'danger',
+  entscheidung: 'decision',
+  link: 'link',
   // Sonderform: ohne Fläche und Rand; Form und Farbe legt die Klasse ihres Besitzers fest (`[data-knopf="eigen"].x`).
-  eigen: s.eigen,
+  eigen: 'own',
 };
+const TON = { gut: 'good', info: 'info', warn: 'warn', schlecht: 'bad' } as const;
 
 const klassen = (...k: Array<string | false | undefined | null>) => k.filter(Boolean).join(' ');
 
@@ -98,7 +115,11 @@ export function knopfAussehen({
 
 /** Klassen und `data-knopf` für jedes Aussehen (auch Gefahr und Entscheidung, die nur der Baustein selbst setzt). */
 function aussehen(art: Aussehen, groesse: KnopfGroesse = 'normal', className?: string) {
-  return { className: klassen(KLASSEN[art], groesse === 'klein' && 'klein', s.baustein, className), 'data-knopf': art };
+  const klein = groesse === 'klein';
+  return {
+    className: buttonLook({ kind: ART[art], small: klein, className: klassen(klein && 'klein', className) }).className,
+    'data-knopf': art,
+  };
 }
 
 /** Grund einer Sperre, sonst null (`true` ist „nichts zu tun“ und hat keinen Grund). */
@@ -152,59 +173,22 @@ function alsHinweis(text: string) {
   void hinweis({ titel: t('oberflaeche.knopf.fehler'), text });
 }
 
-const SYMBOL = { gut: 'haken', info: 'info', warn: 'warnung', schlecht: 'warnung' } as const;
+/** Texte des Knopfs in der Sprache der Person. */
+const texte = (): ActionButtonTexts => ({
+  busy: t('oberflaeche.knopf.laeuft'),
+  why: t('oberflaeche.knopf.warum'),
+  notNow: t('oberflaeche.knopf.geht-nicht'),
+  more: t('oberflaeche.knopf.und-weitere', { wert: '{count}' }),
+  instead: t('oberflaeche.knopf.stattdessen'),
+  error: t('oberflaeche.knopf.fehler'),
+});
 
-/** Liegt das Element nicht ganz im sichtbaren Bereich, sanft hinrollen – bei „Bewegung reduzieren“ ohne Animation. */
-function insBild(el: HTMLElement | null) {
-  if (!el || typeof el.getBoundingClientRect !== 'function') return;
-  const r = el.getBoundingClientRect();
-  if (r.top >= 0 && r.bottom <= (window.innerHeight || document.documentElement.clientHeight)) return;
-  const ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ block: 'nearest', behavior: ruhig ? 'auto' : 'smooth' });
-}
+const alsOutcome = (e: KnopfErgebnis): ActionOutcome => ({ tone: TON[e.art], text: e.text });
 
-/**
- * Ein neues Ergebnis ins Bild holen – nur, wenn es sich nach dem ersten Zeichnen ändert. Ein Ergebnis, das beim Öffnen
- * der Seite schon dasteht (von außen, z. B. ein fertiger Auftrag), ist nichts Neues: Sonst rollte die Seite gleich nach
- * dem Laden von selbst dorthin – auf der Musterseite sanft bis zum Bereich „Knopf“, mitten in die Messung der
- * Rauchtests (#1027).
- */
-function useInsBild(ref: { current: HTMLElement | null }, anlass: unknown) {
-  // Der Wert beim ersten Zeichnen (auch beim doppelten Effekt im StrictMode der Entwicklung): kein Anlass zum Rollen.
-  const vorher = useRef(anlass);
-  useEffect(() => {
-    if (anlass && anlass !== vorher.current) insBild(ref.current);
-    vorher.current = anlass;
-  }, [anlass, ref]);
-}
-
-/**
- * Ergebnisbereich am Knopf: steht immer im Dokument (leer, ohne Platz), damit Screenreader ein neues Ergebnis ansagen
- * (`role="status"`, `aria-live="polite"`). In einer Knopfreihe (`.knoepfe`) steht es unter allen Knöpfen der Reihe,
- * sonst direkt unter dem Knopf.
- */
-export function Ergebnis({ wert, id, className }: { wert?: KnopfErgebnis | null; id?: string; className?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  // Neu ist ein anderes Ergebnis, nicht dasselbe als neues Objekt (#1508): Eine Liste, die ihr Ergebnis bei jedem
-  // Zeichnen neu bildet (Werkbank → Pakete, „Abgerufen um …“), rollte sonst bei jedem Klick in der Liste zurück zum Knopf.
-  useInsBild(ref, wert && typeof wert.text === 'string' ? `${wert.art}|${wert.text}` : wert);
-  return (
-    <span
-      ref={ref}
-      id={id}
-      role="status"
-      aria-live="polite"
-      data-ergebnis={wert?.art}
-      className={klassen(s.ergebnis, wert && s[wert.art], className)}>
-      {wert && (
-        <>
-          <Symbol name={SYMBOL[wert.art]} className={s.ergebnissymbol} />
-          <span>{wert.text}</span>
-        </>
-      )}
-    </span>
-  );
-}
+const alsLock = (g: KnopfGesperrt): boolean | ButtonLock => {
+  const x = sperreAus(g);
+  return x ? { reason: x.grund, title: x.titel, entries: x.eintraege, more: x.weitere, instead: x.stattdessen } : g === true;
+};
 
 /**
  * Ausführliches Ergebnis unter einem Knopf, das kein einzelner Satz ist (z. B. eine Prüfliste oder Text mit
@@ -212,12 +196,10 @@ export function Ergebnis({ wert, id, className }: { wert?: KnopfErgebnis | null;
  * ganz zu sehen ist (nicht schon beim ersten Zeichnen). Für einfache Ergebnisse genügt der Knopf selbst (Rückgabe `KnopfErgebnis`).
  */
 export function ErgebnisBlock({ anlass, className, children }: { anlass: unknown; className?: string; children?: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useInsBild(ref, anlass);
   return (
-    <div ref={ref} aria-live="polite" className={klassen(s.block, className)}>
+    <ResultBlock cause={anlass} className={className}>
       {children}
-    </div>
+    </ResultBlock>
   );
 }
 
@@ -256,226 +238,55 @@ interface KnopfBasis extends Grundlage {
 export type KnopfProps = KnopfBasis &
   ({ art?: Exclude<KnopfArt, 'gefahr'>; rueckfrage?: undefined } | { art: 'gefahr'; symbol: SymbolName; rueckfrage: GefahrRueckfrage });
 
-/**
- * Der Klick samt asynchronem Handler: „läuft“ solange das Promise offen ist, kein zweiter Klick, Fehler und Ergebnis
- * gemerkt. Ein Ergebnis von außen (`ergebnis`) zeigt sich, bis der nächste Klick es ausblendet.
- */
-function useHandlung(onClick: KnopfProps['onClick'], zu: boolean, ergebnis: KnopfErgebnis | null | undefined, frage?: GefahrRueckfrage) {
-  const [laeuft, setLaeuft] = useState(false);
-  const [eigen, setEigen] = useState<KnopfErgebnis | null>(null);
-  const [ausgeblendet, setAusgeblendet] = useState(false);
-  const sperre = useRef(false);
-  // Ein neues Ergebnis von außen zeigt sich wieder, auch wenn ein Klick das vorige ausgeblendet hat.
-  useEffect(() => {
-    setAusgeblendet(false);
-  }, [ergebnis]);
-
-  async function klick(e: MouseEvent<HTMLButtonElement>) {
-    // Gesperrt oder läuft: nichts tun – auch kein Absenden eines Formulars (Enter in einem Feld klickt den Knopf).
-    if (zu || sperre.current) {
-      e.preventDefault();
-      return;
-    }
-    let anlass: LoeschAnlass | undefined;
-    if (frage) {
-      // Gefahr (Leitsatz 5): erst die Rückfrage – solange sie offen ist, kein zweiter Klick und kein „läuft“.
-      sperre.current = true;
-      const { mitGrund: grund, ...r } = frage;
-      try {
-        if (grund) {
-          const a = await mitGrund({ ...r, gefahr: true }, grund === true ? undefined : grund);
-          if (!a) return;
-          anlass = a;
-        } else if (!(await stelleRueckfrage({ ...r, gefahr: true }))) return;
-      } finally {
-        sperre.current = false;
-      }
-    }
-    if (!onClick) return;
-    setEigen(null);
-    setAusgeblendet(true);
-    const r = onClick(e, anlass);
-    if (!r || typeof (r as Promise<unknown>).then !== 'function') return;
-    sperre.current = true;
-    setLaeuft(true);
-    try {
-      const wert = await r;
-      if (istKnopfErgebnis(wert)) setEigen(wert);
-    } catch (x) {
-      setEigen({ art: 'schlecht', text: fehlerText(x) });
-    } finally {
-      sperre.current = false;
-      setLaeuft(false);
-    }
-  }
-  const zeigen = eigen ?? (ausgeblendet ? null : (ergebnis ?? null));
-  return { laeuft, zeigen, klick };
+/** Die Rückfrage eines Gefahr-Knopfs: `null` = abgebrochen, sonst der Anlass fürs Löschprotokoll oder `true`. */
+async function frage({ mitGrund: grund, ...r }: GefahrRueckfrage): Promise<LoeschAnlass | true | null> {
+  if (grund) return (await mitGrund({ ...r, gefahr: true }, grund === true ? undefined : grund)) ?? null;
+  return (await stelleRueckfrage({ ...r, gefahr: true })) ? true : null;
 }
 
-/** Über der unsichtbar stehenden Beschriftung: Kreisel und „Läuft …“ (bei nur Symbol nur der Kreisel). */
-function Laeuft({ text, nurSymbol }: { text?: string; nurSymbol: boolean }) {
-  return (
-    <span className={s.laeuft} aria-hidden="true">
-      <span className={s.kreisel} />
-      {!nurSymbol && <span className={s.laeufttext}>{text ?? t('oberflaeche.knopf.laeuft')}</span>}
-    </span>
-  );
-}
-
-/** Beschriftung samt Symbol; während „läuft“ unsichtbar an ihrem Platz, darüber Kreisel und Text. */
-function Beschriftung({
-  zeichen,
-  busy,
-  laeuftText,
-  nurSymbol,
+export function Knopf({
+  art = 'neben',
+  groesse,
   children,
-}: {
-  zeichen?: SymbolName;
-  busy: boolean;
-  laeuftText?: string;
-  nurSymbol: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <span className={s.stapel}>
-      <span className={s.text}>
-        {zeichen && <Symbol name={zeichen} />}
-        {children}
-      </span>
-      {busy && <Laeuft text={laeuftText} nurSymbol={nurSymbol} />}
-    </span>
-  );
-}
-
-/** Zustände und Verknüpfungen am `<button>`: gesperrt, läuft, Name bei nur Symbol, Grund und Ergebnis. */
-function zustandsAttribute({
   gesperrt,
-  busy,
-  grund,
+  laeuft,
+  laeuftText,
+  ergebnis,
   nurSymbol,
-  title,
-  beschrieben,
-}: {
-  gesperrt: KnopfGesperrt;
-  busy: boolean;
-  grund: boolean;
-  nurSymbol?: string;
-  title?: string;
-  beschrieben?: string;
-}) {
-  return {
-    // Nichts zu tun: disabled – außer während der Knopf selbst läuft (sonst verlöre er den Tastaturfokus).
-    disabled: gesperrt === true && !busy,
-    'aria-disabled': busy || grund || undefined,
-    'aria-busy': busy || undefined,
-    'aria-label': nurSymbol,
-    title: title ?? nurSymbol,
-    'aria-describedby': beschrieben || undefined,
-  };
-}
-
-/**
- * Was der Knopf öffnet: Gefahr die Rückfrage (`aria-haspopup="dialog"`), gesperrt aus einem Grund die Erklärung
- * (`aria-expanded`, `aria-controls`; dazu eine feste `id`, auf die das ⓘ verweist). Sonst gilt, was von außen kommt.
- */
-function oeffnet({
+  symbol,
   rueckfrage,
-  sperre,
-  offen,
-  ids,
-  type,
-}: {
-  rueckfrage: boolean;
-  sperre: boolean;
-  offen: boolean;
-  ids: { knopf: string; erklaerung: string };
-  type: KnopfProps['type'];
-}) {
-  // Gefahr und Sperre senden nie ein Formular ab: erst die Rückfrage bzw. die Erklärung.
-  if (sperre)
-    return { type: 'button' as const, id: ids.knopf, 'aria-expanded': offen, 'aria-controls': offen ? ids.erklaerung : undefined };
-  return rueckfrage ? { type: 'button' as const, 'aria-haspopup': 'dialog' as const } : { type };
-}
-
-/** Eigener Verweis auf das `<button>` und der von außen (`ref`) zugleich. */
-function useVerweise(
-  aussen: Ref<HTMLButtonElement> | undefined,
-): [RefObject<HTMLButtonElement | null>, (el: HTMLButtonElement | null) => void] {
-  const eigen = useRef<HTMLButtonElement | null>(null);
-  const setze = (el: HTMLButtonElement | null) => {
-    eigen.current = el;
-    if (typeof aussen === 'function') aussen(el);
-    else if (aussen) aussen.current = el;
-  };
-  return [eigen, setze];
-}
-
-export function Knopf(props: KnopfProps) {
-  const {
-    art = 'neben',
-    groesse,
-    children,
-    gesperrt,
-    laeuft,
-    laeuftText,
-    ergebnis,
-    nurSymbol,
-    symbol,
-    rueckfrage,
-    erklaerungOffen,
-    onClick,
-    type = 'button',
-    className,
-    title,
-    ref,
-    ...rest
-  } = props;
-  const basis = useId();
-  const sperre = sperreAus(gesperrt);
-  const [offen, setOffen] = useState(!!erklaerungOffen);
-  const [eigen, verweis] = useVerweise(ref);
-  const h = useHandlung(onClick, !!laeuft || !!sperre, ergebnis, rueckfrage);
-  const busy = !!laeuft || h.laeuft;
-  const ids = { knopf: rest.id ?? `${basis}k`, grund: `${basis}g`, ergebnis: `${basis}e`, erklaerung: `${basis}x` };
-  const beschrieben = klassen(rest['aria-describedby'], sperre && ids.grund, h.zeigen && ids.ergebnis);
-  // Gesperrt aus einem Grund: Schloss statt des eigenen Symbols; der Klick öffnet die Erklärung.
-  const zeichen = sperre ? 'schloss' : symbol;
-
-  const knopf = (
-    <button
-      {...rest}
-      ref={verweis}
-      {...aussehen(art, groesse, klassen(nurSymbol && s.symbol, sperre && s.gesperrt, className))}
-      {...zustandsAttribute({ gesperrt, busy, grund: !!sperre, nurSymbol, title, beschrieben })}
-      {...oeffnet({ rueckfrage: !!rueckfrage, sperre: !!sperre, offen, ids, type })}
-      onClick={(e) => {
-        if (sperre && !busy) setOffen(!offen);
-        else void h.klick(e);
-      }}>
-      <Beschriftung zeichen={zeichen} busy={busy} laeuftText={laeuftText} nurSymbol={!!nurSymbol}>
-        {children}
-      </Beschriftung>
-    </button>
-  );
-
+  erklaerungOffen,
+  onClick,
+  className,
+  ...rest
+}: KnopfProps) {
+  const klein = groesse === 'klein';
+  const outcome = useMemo(() => ergebnis && alsOutcome(ergebnis), [ergebnis]);
   return (
-    <>
-      {sperre ? (
-        <Erklaerung
-          sperre={sperre}
-          knopf={knopf}
-          knopfRef={eigen}
-          knopfId={ids.knopf}
-          grundId={ids.grund}
-          erklaerungId={ids.erklaerung}
-          offen={offen}
-          setOffen={setOffen}
-        />
-      ) : (
-        knopf
-      )}
-      {(!!onClick || ergebnis !== undefined) && <Ergebnis wert={h.zeigen} id={ids.ergebnis} />}
-    </>
+    <ActionButton<LoeschAnlass | true>
+      {...rest}
+      data-knopf={art}
+      kind={ART[art] as ActionKind}
+      small={klein}
+      className={klassen(klein && 'klein', className)}
+      icon={symbol && <Symbol name={symbol} />}
+      iconOnly={nurSymbol}
+      locked={alsLock(gesperrt)}
+      lockOpen={erklaerungOffen}
+      busy={laeuft}
+      busyText={laeuftText}
+      outcome={outcome}
+      confirm={rueckfrage && (() => frage(rueckfrage))}
+      texts={texte()}
+      onClick={
+        onClick &&
+        ((e, antwort) => {
+          const r = onClick(e, antwort === true ? undefined : antwort);
+          return r instanceof Promise ? r.then((x) => (istKnopfErgebnis(x) ? alsOutcome(x) : undefined)) : undefined;
+        })
+      }>
+      {children}
+    </ActionButton>
   );
 }
 
@@ -496,9 +307,7 @@ export function BestaetigenKnopf({
 }) {
   return (
     <button ref={ref} type="submit" disabled={gesperrt} {...aussehen(gefahr ? 'entscheidung' : 'haupt')}>
-      <span className={s.stapel}>
-        <span className={s.text}>{children}</span>
-      </span>
+      {children}
     </button>
   );
 }

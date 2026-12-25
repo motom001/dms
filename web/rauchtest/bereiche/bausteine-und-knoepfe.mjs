@@ -50,11 +50,11 @@ test('Baustein Knopf: läuft, Ergebnis und Fehler am Knopf (#968)', { timeout: 6
     await karte.locator('button[aria-busy="true"]').waitFor();
     assert.equal(Math.round((await pruefen.boundingBox()).width), Math.round(breite), 'Der Knopf behält beim Laufen seine Breite');
     await pruefen.click({ force: true }); // zweiter Klick während „läuft“: darf nichts auslösen
-    const gut = karte.locator('[role="status"][data-ergebnis="gut"]');
+    const gut = karte.locator('[role="status"][data-result="good"]');
     await gut.waitFor();
-    assert.equal(await karte.locator('[role="status"][data-ergebnis]').count(), 1, 'Ein Klick, ein Ergebnis');
+    assert.equal(await karte.locator('[role="status"][data-result]').count(), 1, 'Ein Klick, ein Ergebnis');
     await karte.getByRole('button', { name: 'Verbindung testen' }).click();
-    await karte.locator('[role="status"][data-ergebnis="schlecht"]').getByText('Der Server antwortet nicht').waitFor();
+    await karte.locator('[role="status"][data-result="bad"]').getByText('Der Server antwortet nicht').waitFor();
   } finally {
     await k.close();
   }
@@ -93,10 +93,10 @@ test('Baustein Knopf: Gefahr mit Rückfrage, gesperrt mit Erklärung (#1210)', {
     assert.equal(await frage.locator('[data-knopf="entscheidung"]').count(), 1, 'Bestätigung rot gefüllt');
     await s.keyboard.press('Escape');
     await frage.waitFor({ state: 'detached' });
-    assert.equal(await karte.locator('[data-ergebnis]').count(), 0, 'Abbrechen handelt nicht');
+    assert.equal(await karte.locator('[data-result]').count(), 0, 'Abbrechen handelt nicht');
     await loeschen.click();
     await frage.getByRole('button', { name: 'Löschen' }).click();
-    await karte.locator('[role="status"][data-ergebnis="gut"]').getByText('Gelöscht').waitFor();
+    await karte.locator('[role="status"][data-result="good"]').getByText('Gelöscht').waitFor();
 
     // Gesperrt aus einem Grund: kein Satz in der Zeile, Erklärung auf Klick.
     const grund = s.locator('[data-zustand="knopf-grund"]');
@@ -313,7 +313,7 @@ rauchtest('Eingangsordner: „Jetzt prüfen“ – Ergebnis unter dem Knopf (#98
   await knopf.scrollIntoViewIfNeeded();
   const vorher = await s.evaluate(() => scrollY);
   await knopf.click();
-  const ergebnis = s.locator('[role="status"][data-ergebnis]').filter({ hasText: /Geprüft|übernommen/ });
+  const ergebnis = s.locator('[role="status"][data-result]').filter({ hasText: /Geprüft|übernommen/ });
   await ergebnis.waitFor();
   const k = await knopf.boundingBox();
   const e = await ergebnis.boundingBox();

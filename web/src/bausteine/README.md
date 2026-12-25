@@ -33,7 +33,7 @@ Neuer Baustein: Ordner anlegen, in `index.ts` ausgeben, in `BAUSTEINE` in `muste
 | Baustein | Wofür |
 | --- | --- |
 | `Feld`, `HakenFeld`, `FeldGruppe` | Rahmen für Eingaben: Beschriftung, Eingabe, Fehler, Hinweis, Hilfesymbol, `aria`; `beschriftungVerbergen`, `kopfZusatz`, `anker`; Kind als Funktion `(v) => …` |
-| `Knopf`, `KnopfLink`, `knopfAussehen` | Knöpfe: Arten Haupt (blau), Anlegen (grün, „+ …“), Neben, Gefahr (mit Symbol und Rückfrage), Sonderform (`eigen`); Wege (`KnopfLink`, auch als Verweis); gesperrt in zwei Formen mit Erklärung am Knopf, „läuft“, Ergebnis am Knopf, Fehler aus asynchronen Handlern |
+| `Knopf`, `KnopfLink`, `knopfAussehen` | Knöpfe, aus `@basis-app/ui` (`ActionButton`, `buttonLook`): Arten Haupt (blau), Anlegen (grün, „+ …“), Neben, Gefahr (mit Symbol und Rückfrage), Sonderform (`eigen`); Wege (`KnopfLink`, auch als Verweis); gesperrt in zwei Formen mit Erklärung am Knopf, „läuft“, Ergebnis am Knopf, Fehler aus asynchronen Handlern |
 | `Rueckfragen` | Das Fenster zu `rueckfrage()`/`hinweis()` (#355, #1210): „Abbrechen“ als Neben, Bestätigung blau – bei Gefahr rot gefüllt, nur hier |
 | `Fenster`, `FensterSchritte`, `FensterSchritt` | Großes Fenster über der Seite für Abläufe mit Schritten (#2213), aus `@basis-app/ui` (`Dialog`): ✕, Esc und Zurück schließen, Fuß mit Hinweis und Knöpfen bleibt unten, Schritte mit Zustand |
 | `Auswahl` | Einen Eintrag aus einer langen Liste wählen (#2192, #2193, #2206), aus `@basis-app/ui` (`Picker`): Suche, Gruppen mit Überschrift, Einrückung und Symbole wie die Navigation, „Vorschläge“ oben, „+ … anlegen“; `inline` oder als Klappliste, Suche auf dem Server mit `filter={false}` |

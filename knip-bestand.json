@@ -1920,7 +1920,6 @@
   },
   "web/src/bausteine/index.ts": {
     "exports": [
-      "Ergebnis",
       "SPRUNGLEISTE_AB",
       "flaecheId",
       "istKnopfErgebnis",
@@ -1935,7 +1934,6 @@
       "FeldVerknuepfung",
       "GewaehlterEintrag",
       "KnopfArt",
-      "KnopfGesperrt",
       "KnopfGroesse",
       "KnopfLinkProps",
       "KnopfProps",
@@ -1970,7 +1968,6 @@
   },
   "web/src/bausteine/knopf/Knopf.tsx": {
     "exports": [
-      "Ergebnis",
       "istKnopfErgebnis",
       "sperreAus"
     ]

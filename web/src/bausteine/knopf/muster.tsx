@@ -3,7 +3,6 @@ import { Symbol } from '../../Symbol';
 import { t } from '../../sprache';
 import { RueckfrageVorschau } from '../rueckfrage/Rueckfrage';
 import { Knopf, KnopfLink, type GefahrRueckfrage, type KnopfArt, type KnopfErgebnis, type KnopfSperre } from './Knopf';
-import k from './Knopf.module.css';
 import s from '../muster.module.css';
 
 /**
@@ -99,8 +98,8 @@ const SPERRE: KnopfSperre = {
 function GefahrZustaende() {
   const zustaende = [
     ['ruhe', undefined],
-    ['hover', k.vorschauhover],
-    ['fokus', k.vorschaufokus],
+    ['hover', s.vorschauhover],
+    ['fokus', s.vorschaufokus],
   ] as const;
   return (
     <div className={s.zustaende}>
@@ -158,10 +157,10 @@ export function KnopfMuster() {
         <Wege />
       </Karte>
       <Karte zustand="hover" titel={t('oberflaeche.muster.zustand.hover')}>
-        <Arten zusatz={k.vorschauhover} />
+        <Arten zusatz={s.vorschauhover} />
       </Karte>
       <Karte zustand="fokus" titel={t('oberflaeche.muster.zustand.fokus')}>
-        <Arten zusatz={k.vorschaufokus} />
+        <Arten zusatz={s.vorschaufokus} />
       </Karte>
       <Karte zustand="gefahr" titel={t('oberflaeche.muster.knopf.zustand.gefahr')}>
         <GefahrZustaende />

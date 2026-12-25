@@ -25,7 +25,11 @@
   --ba-font: var(--schrift);
   --ba-mono: var(--mono);
   --ba-radius: var(--r);
+  --ba-bad-ink: var(--schlecht-tinte);
+  --ba-button-hover: var(--knopf-hover);
+  --ba-button-line: var(--zeile-bedienung);
   --ba-scale: var(--skala, 1);
   --ba-layer-dropdown: var(--ebene-aufklapper);
+  --ba-layer-menu: var(--ebene-menue);
   --ba-layer-sheet: var(--ebene-blatt);
 }
