@@ -7,7 +7,7 @@ import { CODE_MAX, PAKET_MAX, inMB } from '../../../../shared/src/pakete';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
 import { ARCHIV_MAX, ENTPACKT_MAX, MB } from '../../grundlagen/grenzen';
-import { basisText } from '../basistexte';
+import { basisText } from '../../sprache/basistexte';
 
 export { ARCHIV_MAX };
 

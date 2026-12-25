@@ -8,10 +8,9 @@ import { TEXTS_DE, TEXTS_EN } from '@basis-app/packages/texts';
 import { inSprache } from '../../shared/src/sprache';
 import { zipPuffer } from '../src/formate/zip';
 import { Fachfehler } from '../src/grundlagen/fehler';
-import { basisText } from '../src/pakete/basistexte';
+import { basisText } from '../src/sprache/basistexte';
 import { liesSchluessel, pruefeSignatur } from '../src/pakete/katalogsignatur';
-import { holeDaten } from '../src/pakete/verwaltung/abruf';
-import { liesZip, zipNamen } from '../src/pakete/verwaltung/zip-lesen';
+import { holeDaten, liesZip } from '../src/pakete/verwaltung/index';
 import { oeffentlichPem, signatur, TEST_SEED } from './katalogschluessel';
 
 const zip = (...namen: string[]) => zipPuffer(namen.map((name) => ({ name, daten: Buffer.from('x'.repeat(100)) })));
@@ -43,7 +42,7 @@ describe('Bausteine der Paketverwaltung aus basis-app (#2498)', () => {
 
   it('Archiv: Ablagos Meldungen mit Status 422', () => {
     assert.throws(() => liesZip(Buffer.from('kein ZIP')), fehler(422, /^Das Archiv ist kein gültiges ZIP\.$/));
-    assert.throws(() => zipNamen(zip('a', 'b'), 1), fehler(422, /mehr als 1 Dateien/));
+    assert.throws(() => liesZip(zip('a', 'b'), { dateien: 1, entpackt: 1000 }), fehler(422, /mehr als 1 Dateien/));
     assert.throws(() => liesZip(umbenannt(zip('aa/a'), 'aa/a', '../a')), fehler(422, /Ungültiger Dateiname im Archiv: \.\.\/a/));
     assert.throws(() => liesZip(umbenannt(zip('eins', 'zwei'), 'zwei', 'eins')), fehler(422, /Die Datei eins steht zweimal/));
     assert.throws(() => liesZip(zip('a'), { dateien: 5, entpackt: 50 }), fehler(422, /entpackt zu groß/));

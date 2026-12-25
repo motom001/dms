@@ -15,7 +15,7 @@
  */
 import { onlyTestKeys, readPublicKey, SignatureError, timeOf, verifySignature, type PublicKey } from '@basis-app/packages/signature';
 import { PROJEKT_SCHLUESSEL, type Projektschluessel } from './projektschluessel';
-import { basisText } from './basistexte';
+import { basisText } from '../sprache/basistexte';
 import { t } from '../sprache/sprache';
 import { SIGNATUR_MAX } from '../grundlagen/grenzen';
 
