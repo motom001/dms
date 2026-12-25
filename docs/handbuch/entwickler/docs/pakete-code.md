@@ -230,7 +230,7 @@ Alle Funktionen sind synchron; Zeiger und Längen beziehen sich auf den importie
 | `speicher_lesen(schluessel, len)` | Länge oder `-1`: ein Wert aus dem **Speicher des Pakets** (Text je Schlüssel, zusammen höchstens 64 KB; bleibt zwischen Aufrufen und Updates). |
 | `speicher_schreiben(schluessel, len, wert, wlen)` | `0` oder `-1`. |
 | `ergebnis(text, len)` | Kurzer Text für die Übersicht (bei Aktionen: die Antwort, die die Verwaltung sieht). Mit einem Fehlercode ist der Text seit 0.124.0 die Fehlermeldung (sonst „Das Paket meldet Fehler n“). |
-| `log(stufe, text, len)` | Zeile ins Protokoll des Pakets (`0` Debug, `1` Info, `2` Warnung, `3` Fehler), zu sehen im Verlauf des Pakets (höchstens 60 Zeilen je Stunde). `stdout`/`stderr` landen ebenfalls dort. |
+| `log(stufe, text, len)` | Zeile ins Protokoll des Pakets (`0` Debug, `1` Info, `2` Warnung, `3` Fehler), zu sehen im Verlauf des Pakets (höchstens 1000 Zeilen je Aufruf, im Verlauf 60 je Stunde). `stdout`/`stderr` landen ebenfalls dort. |
 
 ### Grenzen
 
@@ -661,6 +661,7 @@ $WASI_SDK/bin/clang --target=wasm32-wasip1 -O2 -mexec-model=reactor \
 
 - `-mexec-model=reactor`: kein `main`, Ablago ruft die Exporte.
 - `-Wl,--import-memory`: Pflicht (siehe oben).
+- Tabellen brauchen eine Obergrenze (setzt wasi-sdk selbst), zusammen höchstens 100.000 Einträge. Von den Erweiterungen gehen Vektoren (SIMD) und C++-Ausnahmen, nicht aber GC-Typen.
 - Für Rust: Ziel `wasm32-wasip1`, `crate-type = ["cdylib"]`, Link-Argument `--import-memory`. Andere Sprachen gehen genauso, solange das Ergebnis nur `wasi_snapshot_preview1` und `dms` importiert.
 - Ein vollständiges Beispiel mit Speicher und API-Aufruf ist das Paket **Hallo Post** in der Registry; ein großes die **Texterkennung** (Tesseract als WebAssembly).
 
