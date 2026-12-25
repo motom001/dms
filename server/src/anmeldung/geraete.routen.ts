@@ -7,6 +7,7 @@
 import type { Benutzer } from '../../../shared/src/model';
 import { geraeteArt, koppelArt, LANGE_NICHT_TAGE, schluesselArt } from '../../../shared/src/geraete';
 import { Fachfehler } from '../grundlagen/fehler';
+import { sicherheitslog } from '../konten/hilfen';
 import { L, ok, leer, b, ich, ohneVertretung, verlangeFrisch } from '../http/routen-hilfen';
 import { ueberlastBereich } from '../http/ueberlast';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -64,7 +65,13 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
       zugang: 'offen',
       ohneSitzung: true,
       handler: async (a) => {
-        const r = await kop().anfrage(a.body, ueberlastBereich(a.ip));
+        const r = await kop()
+          .anfrage(a.body, ueberlastBereich(a.ip))
+          .catch((x: unknown) => {
+            if (x instanceof Fachfehler && x.status === 409)
+              sicherheitslog.warn('QR-Code zum Verbinden: weiteres Gerät abgewiesen', { ip: a.ip });
+            throw x;
+          });
         L.konto.info('Gerät möchte sich verbinden', { art: (b(a) as { art?: string }).art, ip: a.ip });
         return ok(r, 201);
       },
@@ -149,13 +156,14 @@ export function geraeteRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => {
         ohneVertretung(a);
-        const e = b(a) as { einladung?: unknown; erlauben?: unknown; name?: unknown };
+        const e = b(a) as { einladung?: unknown; erlauben?: unknown; name?: unknown; melden?: unknown };
         const r = await kop().entscheideEinladung(ich(a), e.einladung, e.erlauben === true, e.name);
         if (e.erlauben === true) {
           L.konto.info('Gerät erlaubt', { art: r.art.kennung, einladung: true });
           await konten.meldeNeuenZugang(ich(a), 'api-schluessel', { name: r.name, recht: t.frei(`api.stufe.${r.art.recht}`) });
         } else L.konto.info('Gerät abgelehnt', { art: r.art.kennung, einladung: true });
-        return ok({ erlaubt: e.erlauben === true, name: r.name });
+        const gemeldet = e.erlauben !== true && e.melden === true && (await meldeFremde(k, ich(a), r.art.name));
+        return ok({ erlaubt: e.erlauben === true, gemeldet, name: r.name });
       },
     },
     {

@@ -30,14 +30,14 @@ function AppQrCode({ link }: { link: string }) {
 type Lage =
   | { stand: 'start' }
   | { stand: 'warten'; einladung: string }
-  | { stand: 'da'; einladung: string; geraet: string; vergleich: string }
+  | { stand: 'da'; einladung: string; geraet: string; vergleich: string; mehrere: boolean }
   | { stand: 'abgelaufen' }
   | { stand: 'erlaubt'; name: string }
-  | { stand: 'abgelehnt' };
+  | { stand: 'abgelehnt'; gemeldet?: boolean };
 
-/** Solange der QR-Code zu sehen ist: alle {@link NACHFRAGE_MS} fragen, ob ein Gerät ihn gescannt hat. */
+/** Bis zur Antwort der Person alle {@link NACHFRAGE_MS} fragen: Hat ein Gerät den QR-Code gescannt, oder noch eines? */
 function useWarten(lage: Lage, setLage: (l: Lage) => void) {
-  const einladung = lage.stand === 'warten' ? lage.einladung : null;
+  const einladung = lage.stand === 'warten' || lage.stand === 'da' ? lage.einladung : null;
   useEffect(() => {
     if (!einladung) return;
     let aktiv = true;
@@ -46,7 +46,7 @@ function useWarten(lage: Lage, setLage: (l: Lage) => void) {
       try {
         const r = await kontoApi.einladungStand(einladung);
         if (!aktiv) return;
-        if (r.stand === 'da') return setLage({ ...r, einladung });
+        if (r.stand === 'da') setLage({ ...r, einladung });
         if (r.stand === 'abgelaufen') return setLage({ stand: 'abgelaufen' });
       } catch {
         // Kurz nicht erreichbar: im nächsten Takt wieder.
@@ -128,7 +128,12 @@ export function AppVerbinden({ zurueck, liste, perCode }: { zurueck: string; lis
           <p>{t('profil.geraete.ip.verbunden.text')}</p>
         </div>
       )}
-      {lage.stand === 'abgelehnt' && <p role="status">{t('profil.geraete.ip.nein.text')}</p>}
+      {lage.stand === 'abgelehnt' && (
+        <div role="status">
+          <p>{t('profil.geraete.ip.nein.text')}</p>
+          {lage.gemeldet !== undefined && <p>{t(lage.gemeldet ? 'profil.geraete.gemeldet' : 'profil.geraete.nicht-gemeldet')}</p>}
+        </div>
+      )}
       {fehler && <p className="fehlertext">{fehler}</p>}
       {(lage.stand === 'abgelaufen' || lage.stand === 'abgelehnt') && <div className="knoepfe">{zeigeKnopf}</div>}
       {lage.stand === 'erlaubt' && (
@@ -148,11 +153,12 @@ function Bestaetigen({ lage, fertig }: { lage: Extract<Lage, { stand: 'da' }>; f
   const geraet = lage.geraet.startsWith('iPad') ? 'iPad' : 'iPhone';
   const [name, setName] = useState(() => t('profil.geraete.ip.name.vorschlag', { geraet, person: ich.name.split(' ')[0] }));
   const [fehler, setFehler] = useState<string>();
-  async function entscheiden(erlauben: boolean) {
+  async function entscheiden(erlauben: boolean, melden = false) {
     setFehler(undefined);
     try {
-      const r = await kontoApi.einladungEntscheiden(lage.einladung, erlauben, name);
-      fertig(erlauben ? { stand: 'erlaubt', name: r.name } : { stand: 'abgelehnt' });
+      const r = await kontoApi.einladungEntscheiden(lage.einladung, { erlauben, name, melden });
+      if (erlauben) fertig({ stand: 'erlaubt', name: r.name });
+      else fertig({ stand: 'abgelehnt', gemeldet: melden ? r.gemeldet : undefined });
     } catch (x) {
       setFehler((x as Error).message);
     }
@@ -170,6 +176,7 @@ function Bestaetigen({ lage, fertig }: { lage: Extract<Lage, { stand: 'da' }>; f
         </p>
         <p>{t('profil.geraete.ip.vergleich', { name: lage.geraet })}</p>
         <p className={s.zahl}>{lage.vergleich}</p>
+        {lage.mehrere && <p className="fehlertext">{t('profil.geraete.ip.mehrere')}</p>}
       </div>
       <Feld beschriftung={t('profil.geraete.ip.name')}>
         <input value={name} maxLength={GERAETENAME_MAX} onChange={(e) => setName(e.target.value)} />
@@ -180,6 +187,9 @@ function Bestaetigen({ lage, fertig }: { lage: Extract<Lage, { stand: 'da' }>; f
           {t('profil.geraete.ip.ja')}
         </Knopf>
         <Knopf onClick={() => entscheiden(false)}>{t('profil.geraete.ip.nein')}</Knopf>
+        <Knopf symbol="warnung" onClick={() => entscheiden(false, true)}>
+          {t('profil.geraete.melden')}
+        </Knopf>
       </div>
     </form>
   );

@@ -605,6 +605,7 @@
   "geraete.ip.abgelaufen": "The QR code has expired. It is valid for 10 minutes.",
   "geraete.ip.deins": "Is this your {geraet}?",
   "geraete.ip.vergleich": "{name} would like to connect. The device must show this number:",
+  "geraete.ip.mehrere": "Another device has scanned this QR code as well. Compare the number carefully. If in doubt, choose “No”.",
   "geraete.ip.name": "Name in Ablago",
   "geraete.ip.name.vorschlag": "{person}’s {geraet}",
   "geraete.ip.ja": "Yes, connect",

@@ -339,7 +339,8 @@ export interface Kopplung {
   recht: ApiSchluesselRecht;
 }
 /** Hat ein Gerät den QR-Code schon gescannt? */
-export type EinladungStand = { stand: 'offen' } | { stand: 'da'; geraet: string; vergleich: string } | { stand: 'abgelaufen' };
+export type EinladungStand =
+  { stand: 'offen' } | { stand: 'da'; geraet: string; vergleich: string; mehrere: boolean } | { stand: 'abgelaufen' };
 export interface ApiSchluesselEingabe {
   name: string;
   recht: ApiSchluesselRecht;
@@ -544,8 +545,8 @@ export const kontoApi = {
   /** QR-Code zum Verbinden der App: einmal gültig, höchstens zehn Minuten. */
   einladen: (art: string) => anfrage<{ einladung: string; gueltigBis: string }>('POST', '/api/konto/geraete/einladung', { art }),
   einladungStand: (einladung: string) => anfrage<EinladungStand>('POST', '/api/konto/geraete/einladung/stand', { einladung }),
-  einladungEntscheiden: (einladung: string, erlauben: boolean, name: string) =>
-    anfrage<{ erlaubt: boolean; name: string }>('POST', '/api/konto/geraete/einladung/entscheiden', { einladung, erlauben, name }),
+  einladungEntscheiden: (einladung: string, e: { erlauben: boolean; name?: string; melden?: boolean }) =>
+    anfrage<{ erlaubt: boolean; gemeldet: boolean; name: string }>('POST', '/api/konto/geraete/einladung/entscheiden', { einladung, ...e }),
   kopplungPruefen: (code: string) => anfrage<Kopplung>('POST', '/api/konto/geraete/koppeln/pruefen', { code }),
   /** `melden`: ablehnen und der Verwaltung Bescheid geben („Das war ich nicht“). */
   kopplungEntscheiden: (code: string, erlauben: boolean, melden = false) =>

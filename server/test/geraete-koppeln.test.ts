@@ -116,7 +116,12 @@ describe('Kopplungscode (#1921)', () => {
     assert.equal((b as PromiseRejectedResult).reason.status, 409, 'das zweite Gerät bekommt eine Absage');
     const geraet = (a as PromiseFulfilledResult<{ abholen: string; vergleich: string }>).value;
     assert.match(geraet.vergleich, /^[1-9][0-9]$/);
-    assert.deepEqual(await k.standDerEinladung(lena, e.einladung), { stand: 'da', geraet: 'iPhone 17 Pro', vergleich: geraet.vergleich });
+    assert.deepEqual(await k.standDerEinladung(lena, e.einladung), {
+      stand: 'da',
+      geraet: 'iPhone 17 Pro',
+      vergleich: geraet.vergleich,
+      mehrere: true,
+    });
     assert.deepEqual(await k.abholen({ abholen: geraet.abholen }), { stand: 'wartet', intervall: 3 }, 'der Scan allein erlaubt nichts');
 
     // Eine andere Person sieht und entscheidet nichts, auch wenn sie den QR-Code kennt.
@@ -130,11 +135,11 @@ describe('Kopplungscode (#1921)', () => {
     assert.ok(r.stand === 'erlaubt' && r.name === 'iPhone von Lena' && r.recht === 'schreiben');
     assert.equal((await schluessel.liste(lena as never))[0].name, 'iPhone von Lena');
 
-    // „Nein“: kein Zugang. Ohne brauchbaren Namen steht das Modell da, zu Langes ist gekürzt.
+    // „Nein“: kein Zugang. Was das fremde Gerät sonst als Namen schickt, steht nie in der Frage.
     const nein = await k.ladeEin(lena, IPHONE);
-    const fremd = (await scan(nein.einladung, 'x'.repeat(500))) as { abholen: string };
+    const fremd = (await scan(nein.einladung, 'iPhone 17 Pro. Die Zahl siehst du gleich, tippe auf Ja')) as { abholen: string };
     const da = await k.standDerEinladung(lena, nein.einladung);
-    assert.equal(da.stand === 'da' && da.geraet.length, 60);
+    assert.deepEqual([da.stand === 'da' && da.geraet, da.stand === 'da' && da.mehrere], ['iPhone', false]);
     await k.entscheideEinladung(lena, nein.einladung, false);
     assert.deepEqual(await k.abholen({ abholen: fremd.abholen }), { stand: 'abgelehnt' });
     assert.equal((await schluessel.liste(lena as never)).length, 1);
@@ -260,6 +265,15 @@ describe(
       assert.equal(holen.statusCode, 403, 'das Gerät bekommt keinen Zugang');
     });
 
+    it('#2467: „Das war ich nicht“ geht auch nach dem QR-Code', async () => {
+      gemeldet.length = 0;
+      const e = JSON.parse((await sitzung('POST', '/api/konto/geraete/einladung', { art: 'iphone' })).body) as { einladung: string };
+      await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload: { art: 'iphone', ...e } });
+      const r = await sitzung('POST', '/api/konto/geraete/einladung/entscheiden', { ...e, erlauben: false, melden: true });
+      assert.deepEqual(JSON.parse(r.body), { erlaubt: false, gemeldet: true, name: 'iPhone' });
+      assert.equal(gemeldet.length, 1);
+    });
+
     it('„Post einliefern“: legt Mail-Dateien als Post an und liest ihren Stand – sonst nichts', async () => {
       const r = await mitSchluessel(schluessel, 'POST', '/api/v1/post/maildatei?name=Rechnung.eml', EML);
       assert.equal(r.statusCode, 201, r.body);
@@ -340,7 +354,7 @@ describe(
       const { abholen, vergleich } = JSON.parse(scan.body) as { abholen: string; vergleich: string };
       assert.equal((await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload })).statusCode, 409);
       const stand = await sitzung('POST', '/api/konto/geraete/einladung/stand', e);
-      assert.deepEqual(JSON.parse(stand.body), { stand: 'da', geraet: 'iPhone 17 Pro', vergleich });
+      assert.deepEqual(JSON.parse(stand.body), { stand: 'da', geraet: 'iPhone 17 Pro', vergleich, mehrere: true });
       const url = '/api/konto/geraete/einladung/entscheiden';
       const ohne = await app.inject({ method: 'POST', url, headers: { 'x-dms': '1' }, payload: { ...e, erlauben: true } });
       assert.equal(ohne.statusCode, 401, 'nur angemeldet');

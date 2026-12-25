@@ -605,6 +605,7 @@
   "geraete.ip.abgelaufen": "Der QR-Code ist abgelaufen. Er gilt 10 Minuten.",
   "geraete.ip.deins": "Ist das dein {geraet}?",
   "geraete.ip.vergleich": "{name} möchte sich verbinden. Auf dem Gerät muss diese Zahl stehen:",
+  "geraete.ip.mehrere": "Noch ein Gerät hat diesen QR-Code gescannt. Vergleiche die Zahl genau. Im Zweifel tippe auf „Nein“.",
   "geraete.ip.name": "Name in Ablago",
   "geraete.ip.name.vorschlag": "{geraet} von {person}",
   "geraete.ip.ja": "Ja, verbinden",

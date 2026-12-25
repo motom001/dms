@@ -131,6 +131,7 @@ rauchtest('Meine Geräte: iPhone mit QR-Code verbinden, ohne etwas abzutippen (#
   await s.getByText('Ist das dein iPhone?').waitFor();
   await s.getByText('iPhone 17 Pro möchte sich verbinden.').waitFor();
   await s.getByText(vergleich, { exact: true }).waitFor();
+  assert.ok(await s.getByRole('button', { name: 'Das war ich nicht' }).isVisible());
   const name = s.getByLabel('Name in Ablago');
   assert.match(await name.inputValue(), /^iPhone von \S+$/);
   assert.deepEqual(await axePruefen(s, ['.konto-formular']), []);

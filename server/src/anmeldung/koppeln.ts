@@ -51,6 +51,8 @@ const EINLADUNG = 'koppeln-einladung';
 /** Das Gerät, das eine Einladung eingelöst hat: eigener Eintrag, weil nur `belege` genau eines gewinnen lässt. */
 const EINGELADEN = 'koppeln-eingeladen';
 const EINLADUNGEN = 'koppeln-einladungen';
+/** Ein weiteres Gerät wollte dieselbe Einladung einlösen und bekam eine Absage. */
+const MEHRERE = 'koppeln-mehrere';
 
 /** Was das Koppeln vom Schlüsseldienst braucht: einen Schlüssel für ein Gerät anlegen. */
 interface GeraeteSchluessel {
@@ -73,12 +75,19 @@ interface EingeladenWert {
   abholen: string;
 }
 /** Was die Seite mit dem QR-Code erfährt: noch niemand da, ein Gerät ist da, oder der QR-Code gilt nicht mehr. */
-export type EinladungStand = { stand: 'offen' } | { stand: 'da'; geraet: string; vergleich: string } | { stand: 'abgelaufen' };
+export type EinladungStand =
+  { stand: 'offen' } | { stand: 'da'; geraet: string; vergleich: string; mehrere: boolean } | { stand: 'abgelaufen' };
 
 export type Abholung =
   { stand: 'wartet'; intervall: number } | { stand: 'abgelehnt' } | { stand: 'erlaubt'; schluessel: string; name: string; recht: string };
 
-/** Name eines Geräts, wie es sich nennt oder die Person es nennt: eine Zeile ohne Steuerzeichen; leer = `sonst`. */
+/** Modelle, wie Apple sie nennt: „iPhone“, „iPhone 17 Pro“, „iPhone SE“, „iPad“. */
+const MODELL = /^(iPhone|iPad)( (SE|Air|XR|XS|XS Max|\d{1,2}[a-z]?( (Pro|Pro Max|Plus|mini))?))?$/;
+
+/** Das Gerät ist noch fremd, und sein Name steht in der Frage an die Person. Darum nur ein Modell, nie freier Text. */
+const modell = (e: unknown, sonst: string) => (typeof e === 'string' && MODELL.test(e) ? e : sonst);
+
+/** Name, den die Person dem Gerät gibt: eine Zeile ohne Steuerzeichen; leer = `sonst`. */
 function geraetename(e: unknown, sonst: string): string {
   if (typeof e !== 'string') return sonst;
   const n = e.replace(/[\p{C}\p{Z}]+/gu, ' ').trim();
@@ -105,11 +114,11 @@ export class Koppeln {
     const art = koppelArt((e as { art?: unknown } | null)?.art);
     if (!art) throw new Fachfehler(422, t('api.geraete.unbekannt'));
     const n = await this.zustand.zaehle(BEREICH, bereich, GUELTIG_MS);
-    if (n.anzahl > ANFRAGEN_JE_BEREICH || (await this.zustand.anzahl(CODE)) >= OFFEN_MAX)
-      throw new Fachfehler(429, t('api.geraete.zu-viele'));
+    if (n.anzahl > ANFRAGEN_JE_BEREICH) throw new Fachfehler(429, t('api.geraete.zu-viele'));
     const abholen = randomBytes(32).toString('base64url');
     const { einladung, name } = e as { einladung?: unknown; name?: unknown };
-    if (einladung !== undefined) return this.loeseEin(art, einladung, geraetename(name, art.name), abholen);
+    if (einladung !== undefined) return this.loeseEin(art, einladung, modell(name, art.name), abholen);
+    if ((await this.zustand.anzahl(CODE)) >= OFFEN_MAX) throw new Fachfehler(429, t('api.geraete.zu-viele'));
     const bis = this.jetzt() + GUELTIG_MS;
     let code = neuerCode();
     for (let i = 0; i < 5 && !(await this.zustand.belege(CODE, code, GUELTIG_MS)); i++) code = neuerCode();
@@ -130,6 +139,7 @@ export class Koppeln {
     const wert: EingeladenWert = { geraet, vergleich, abholen: hashe(abholen) };
     if (!(await this.zustand.belege(EINGELADEN, h, e.bis - this.jetzt(), wert))) {
       await this.zustand.loesche(ABHOLEN, hashe(abholen));
+      await this.zustand.setze(MEHRERE, h, true, e.bis);
       throw new Fachfehler(409, t('api.geraete.einladung-benutzt'));
     }
     return { code: vergleich, vergleich, abholen, gueltigBis: new Date(e.bis).toISOString(), intervall: ABHOLEN_ALLE_S };
@@ -159,7 +169,8 @@ export class Koppeln {
   async standDerEinladung(ich: Pick<Benutzer, 'id'>, einladung: unknown): Promise<EinladungStand> {
     const e = await this.eigene(ich, einladung);
     if (!e) return { stand: 'abgelaufen' };
-    return e.da ? { stand: 'da', geraet: e.da.geraet, vergleich: e.da.vergleich } : { stand: 'offen' };
+    if (!e.da) return { stand: 'offen' };
+    return { stand: 'da', geraet: e.da.geraet, vergleich: e.da.vergleich, mehrere: !!(await this.zustand.lies(MEHRERE, e.h)) };
   }
 
   /** „Ist das dein iPhone?“ – ja, mit dem Namen der Person, oder nein. Die Einladung ist danach verbraucht. */
