@@ -27,6 +27,8 @@ export function usePakete(offen: boolean) {
   const [kataloge, setKataloge] = useState<{ liste: Abruf[]; abgerufen: string; sprachen?: SprachenBeimAbruf } | null>(null);
   const [upload, setUpload] = useState<{ upload: string; vorschau: PaketVorschau; datei: string } | null>(null);
   const [sammel, setSammel] = useState<{ sammeldatei: Sammeldatei; datei: string } | null>(null);
+  // Zum gemeinsamen Installieren angehakt (#2486): Ids aus dem offiziellen Katalog.
+  const [auswahl, setAuswahl] = useState<string[]>([]);
   const [fehler, setFehler] = useState<string>();
   const [laedt, setLaedt] = useState(false);
   // Selbst erstellte Pakete (#652) stehen unter „Installiert“ mit dem Zeichen „selbst erstellt“.
@@ -85,6 +87,8 @@ export function usePakete(offen: boolean) {
     setUpload,
     sammel,
     setSammel,
+    auswahl,
+    setAuswahl,
     fehler,
     laedt,
     laden,

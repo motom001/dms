@@ -12,8 +12,17 @@
 .unterstuetzen > span:first-child { color: var(--schlecht); }
 .unterstuetzen .klein { flex-basis: 100%; }
 .unterstuetzen:hover { color: var(--akzent); }
+/* Gewählte Pakete (#2486): Die Leiste klebt unten, oben steht schon die Suche – 8 px über dem Rand, also
+   im Innenabstand der Spalte (32 px, breit --platz-begleiter); sonst liefen darunter noch Zeilen durch. */
+.paket-auswahl.paket-auswahl { top: auto; bottom: -24px; }
+@media (min-width: 821px) {
+  .paket-auswahl.paket-auswahl { bottom: calc(8px - var(--platz-begleiter)); }
+}
+.paketreihe { position: relative; }
 @media (pointer: coarse) {
   .verfuegbar-suche { margin-top: 12px; }
+  .paketreihe > .eintrag { margin-inline-start: 44px; }
+  .paketreihe > .wahlhaken-flaeche { inset-inline-start: 0; top: 0; }
 }
 
 .typwahl { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow-y: auto; }

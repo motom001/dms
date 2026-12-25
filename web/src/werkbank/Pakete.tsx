@@ -5,7 +5,8 @@ import { AlleAktualisieren } from './PaketeAlle';
 import type { PaketeZustand } from './paketeZustand';
 import { SelbstErstelltAnsicht } from './SelbstErstellt';
 import { PaketDetail } from './pakete/detail';
-import { ALLE, SAMMEL, UPLOAD } from './pakete/pfade';
+import { MehrereInstallieren } from './pakete/mehrere';
+import { ALLE, MEHRERE, SAMMEL, UPLOAD } from './pakete/pfade';
 import { SammelDetail, UploadDetail } from './pakete/teile';
 import { WerMachtDas } from './mitgeliefert/wer-macht';
 import type { MitgeliefertZustand } from './mitgeliefert/zustand';
@@ -40,6 +41,7 @@ export function PaketePanel({ z, id, mitgeliefert }: { z: PaketeZustand; id?: st
   if (id === UPLOAD) return <UploadDetail z={z} />;
   if (id === SAMMEL) return <SammelDetail z={z} />;
   if (id === ALLE) return <AlleAktualisieren z={z} />;
+  if (id === MEHRERE) return <MehrereInstallieren z={z} />;
   if (id === ERSTELLEN) return <PaketErstellen key={location.search} onErstellt={() => void z.laden()} />;
   if (id.startsWith(SELBST))
     return (
