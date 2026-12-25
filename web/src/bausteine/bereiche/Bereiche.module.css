@@ -1,42 +1,44 @@
-/* Baustein Bereiche (#1000, aus #144/#148): Sprungleiste und aufklappbare Bereiche eines Editors. Nur Werte aus tokens.css. */
+/* Baustein Bereiche (#1000, aus #144/#148): Sprungleiste und aufklappbare Bereiche eines Editors. Aufbau und Aussehen
+   kommen aus @basis-app/ui (.ba-section, .ba-jumps, parts.css); hier nur Ablagos Maße. Nur Werte aus tokens.css. */
 
-/* Ein Bereich ist ein Blatt; zugeklappt nur der Kopf mit Kurzinfo. */
-.bereich { scroll-margin-top: 110px; }
-.bereich.zu { gap: 4px; padding-block: 12px; }
-.bereich.mitfehler { border-color: var(--schlecht); }
-.kopf { display: flex; flex-direction: column; gap: 2px; }
-.kopf h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
-.titel { display: inline-flex; align-items: center; gap: 8px; }
-.knopf { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
-.knopf:hover { color: var(--akzent); }
-.knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; border-radius: 4px; }
-.pfeil { display: inline-block; width: 1em; color: var(--leise); transition: transform .15s; }
-.bereich:not(.zu) .pfeil { transform: rotate(90deg); }
-.kurz { margin: 0 0 0 calc(1em + 8px); font-size: calc(12.5px * var(--skala, 1)); overflow-wrap: anywhere; }
-.inhalt { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.inhalt[hidden] { display: none; }
-.text { font-size: calc(12.5px * var(--skala, 1)); max-width: 75ch; margin: 0; }
+/* Ein Bereich ist ein Blatt (.blatt: Rand, Fläche, Innenabstand); zugeklappt nur der Kopf mit Kurzinfo. */
+.bereich:global(.ba-section) { margin: 0; scroll-margin-top: 110px; }
+.bereich:global(.ba-section--closed) { gap: 2px; padding-block: 12px; }
+.bereich:global(.ba-section--bad) { border-color: var(--schlecht); }
+.bereich > :global(.ba-section__head) { font-size: calc(15px * var(--skala, 1)); }
+.bereich > :global(.ba-section__head) > button { text-align: start; }
+.bereich > :global(.ba-section__head) > button:hover { color: var(--akzent); }
+.bereich > :global(.ba-section__head) > button:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; border-radius: 4px; }
+/* Pfeil wie beim Aufklapper, so breit wie bisher: Titel und Kurzinfo bleiben an ihrem Platz. */
+.bereich > :global(.ba-section__head) > button > svg { flex: none; width: 1em; height: calc(11px * var(--skala, 1)); color: var(--leise); }
+.bereich > :global(.ba-section__summary) { margin: 0; margin-inline-start: calc(1em + 8px); font-size: calc(12.5px * var(--skala, 1)); overflow-wrap: anywhere; }
+.bereich > :global(.ba-section__body) { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; }
+.bereich > :global(.ba-section__body)[hidden] { display: none; }
+.bereich > div > :global(.ba-section__description) { font-size: calc(12.5px * var(--skala, 1)); }
 
 /* Sprungleiste: bleibt am Desktop oben in der rollenden Spalte stehen – bündig mit ihrer Oberkante, darüber rollt nichts
    durch (#1604; die Spalte beginnt unter dem Kopf der Seite, er zählt nicht mit; -18 px gleichen den Innenabstand oben
-   der Spalte aus, wie beim Listenkopf). Am Handy rollt sie mit. Ein Sprung setzt die Überschrift direkt unter die Leiste
-   (scroll-margin-top, Bereiche.tsx: springe). */
-.leiste { position: sticky; top: -18px; z-index: calc(var(--ebene-leiste) + 1); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r); }
-.sprung { background: var(--senke); border: 1px solid var(--linie); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: calc(12.5px * var(--skala, 1)); color: var(--tinte); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-.sprung:hover { border-color: var(--linie-stark); }
-.sprung:focus-visible { outline: 2px solid var(--akzent); outline-offset: 1px; }
-.sprung.an { border-color: var(--linie-stark); font-weight: 600; }
-.sprung.fehler { border-color: var(--schlecht); color: var(--schlecht); background: var(--schlecht-zart); }
-.fehlerpunkt { font-size: calc(11px * var(--skala, 1)); font-weight: 700; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--schlecht); color: var(--flaeche); text-align: center; }
-.luecke { flex: 1; }
+   der Spalte aus, wie beim Listenkopf). Am Handy rollt sie mit. Ein Sprung setzt die Überschrift direkt unter die Leiste. */
+.leiste:global(.ba-jumps) { position: sticky; top: -18px; z-index: calc(var(--ebene-leiste) + 1); margin: 0; padding: 8px 10px; background: var(--flaeche); }
+.leiste > :global(.ba-jumps__chip) { display: inline-flex; align-items: center; min-height: 0; padding: 3px 10px; font-size: calc(12.5px * var(--skala, 1)); font-weight: 400; background: var(--senke); }
+.leiste > :global(.ba-jumps__chip):hover { border-color: var(--linie-stark); }
+.leiste > :global(.ba-jumps__chip--open) { border-color: var(--linie-stark); font-weight: 600; }
+.leiste > :global(.ba-jumps__chip--bad) { border-color: var(--schlecht); background: var(--schlecht-zart); }
+.leiste > button > :global(.ba-jumps__problem) { padding: 0 5px; font-size: calc(11px * var(--skala, 1)); font-weight: 700; }
+/* „Alle aufklappen“ wie ein kleiner Knopf; der Rest der Zeile bleibt davor frei, in einer eigenen Zeile steht er vorn. */
+.leiste::after { content: ''; flex: 1; order: 1; }
+.leiste > :global(.ba-jumps__all) { order: 2; min-height: 0; margin: 0; padding: 4px 10px; font-size: calc(12.5px * var(--skala, 1)); border-color: var(--linie-stark); }
+.leiste > :global(.ba-jumps__all):hover { background: var(--knopf-hover); }
 
-@media (max-width: 700px) { .leiste { position: static; } }
+@media (max-width: 700px) { .leiste:global(.ba-jumps) { position: static; } }
 
 /* Am Handy (#1027, D6): Sprünge und Kopf eines Bereichs mit Tippfläche von mindestens 44 px Höhe (etwas Luft, damit
    die Sprünge zweier Zeilen sich nie berühren). */
 @media (pointer: coarse) {
-  .leiste { gap: 8px; }
+  .leiste:global(.ba-jumps) { gap: 8px; }
   /* Eine Pille von 46 px Höhe hat in den Ecken keine Fläche – darum kleinere Rundung und Mindestbreite. */
-  .sprung { min-height: 46px; min-width: 64px; justify-content: center; padding-inline: 12px; border-radius: 12px; }
-  .knopf { min-height: 46px; }
+  .leiste > :global(.ba-jumps__chip) { min-height: 46px; min-width: 64px; justify-content: center; padding-inline: 12px; border-radius: 12px; }
+  .leiste > :global(.ba-jumps__all) { position: relative; min-height: 28px; margin-block: 8px; }
+  .leiste > :global(.ba-jumps__all)::before { position: absolute; inset: -9px -1px; content: ''; }
+  .bereich > :global(.ba-section__head) > button { min-height: 46px; }
 }

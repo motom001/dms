@@ -714,7 +714,6 @@
   "muster.umschalter.gross": "Large, with an extra label and a locked choice",
   "bereiche.leiste": "Areas",
   "bereiche.fehler": "Error",
-  "bereiche.fehler-name": "{name}: error",
   "bereiche.mit-fehler": "with error",
   "bereiche.alle-aufklappen": "Expand all",
   "bereiche.alle-zuklappen": "Collapse all",

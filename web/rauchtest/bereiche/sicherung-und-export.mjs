@@ -465,7 +465,7 @@ rauchtest(
     assert.equal(await haken.isChecked(), true, 'nach „Abbrechen“ weiter angehakt');
     // Starten: Die Sicherung davor scheitert schon beim Beginn – Fehler und „Trotzdem ohne Sicherung“.
     await s.getByRole('checkbox', { name: /Mir ist klar/ }).check();
-    await s.locator('#wiederherstellen-inhalt').getByRole('button', { name: 'Wiederherstellen', exact: true }).click();
+    await s.locator('#wiederherstellen-body').getByRole('button', { name: 'Wiederherstellen', exact: true }).click();
     frage = s.getByRole('alertdialog');
     await frage.getByRole('textbox').fill('wiederherstellen');
     await frage.getByRole('button', { name: 'Wiederherstellen' }).click();
