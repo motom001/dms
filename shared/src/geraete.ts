@@ -67,6 +67,17 @@ export const IPHONE: KoppelArt = {
 export const appLink = (adresse: string, einladung: string) =>
   `ablago://verbinden?adresse=${encodeURIComponent(adresse)}&einladung=${encodeURIComponent(einladung)}`;
 
+/** Gilt die Adresse nur auf dem Rechner, auf dem der Browser läuft? Ein iPhone erreicht sie dann nicht. */
+export const nurAufDiesemRechner = (adresse: string) =>
+  /^(localhost|.+\.localhost|\[::1\]|127\.\d+\.\d+\.\d+)$/.test(new URL(adresse).hostname);
+
+/** Dieselbe Adresse mit dem Namen, unter dem andere Geräte im Netz den Rechner erreichen (#2488). */
+export function adresseImNetz(adresse: string, name: string): string {
+  const u = new URL(adresse);
+  u.hostname = name;
+  return u.origin;
+}
+
 /** Höchstlänge für den Namen, den eine Person ihrem Gerät gibt. */
 export const GERAETENAME_MAX = 60;
 
