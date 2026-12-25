@@ -18,7 +18,7 @@ import { abschnittsfelder } from '../../../../shared/src/paketeinstellungen';
 import type { Einstellungen } from '../../einstellungen/einstellungen';
 import { bedarfLage, entferntePakete } from '../index';
 import type { Paket } from './format';
-import { log } from './optionen';
+import { type Handelnder, log } from './optionen';
 import type { Vorschau } from './plan';
 
 /** Ein Paket aus dem Katalog mit der Vorschau seiner Installation. */
@@ -41,7 +41,7 @@ export interface BedarfsUmfeld {
   mitCodeFeld(typId: string): Promise<boolean>;
   plane(id: string, version?: string): Promise<BedarfsPlan>;
   /** In dieser Reihenfolge, unter der Sperre der Paketverwaltung. */
-  installiere(liste: Array<{ id: string; version: string }>): Promise<void>;
+  installiere(liste: Array<{ id: string; version: string }>, von?: Handelnder): Promise<void>;
   /** Eintrag unter „Zum Nachsehen“, an der Post. */
   notiere(post: string, paket: string, typ: string): Promise<void>;
 }
@@ -132,6 +132,24 @@ export class Bedarfspakete {
       }
     });
     this.kette = p;
+    return p;
+  }
+
+  /**
+   * Ein empfohlenes Paket, das jemand in der Karte „Was Ablago darf“ angekreuzt hat (#2487): dieselben Grenzen wie bei
+   * einem Brief, aber ohne Pause nach einem Fehlschlag. Wirft, wenn es nicht ohne weitere Entscheidung kommen darf.
+   */
+  gewaehlt(id: string, von: Handelnder): Promise<void> {
+    const p = this.kette.then(async () => {
+      if ((await this.u.installiert()).some((x) => x.id === id)) return;
+      const liste: Auftrag[] = [];
+      await this.sammle(id, undefined, await entferntePakete(this.u.einstellungen()), liste);
+      await this.u.installiere(liste, von);
+      log.info('Empfohlene Pakete installiert', { pakete: liste.map((x) => `${x.id}@${x.version}`).join(', '), von: von.email });
+    });
+    this.kette = p.catch((x: unknown) =>
+      log.info('Empfohlenes Paket nicht installiert', { paket: id, grund: (x as Error).message.slice(0, 300) }),
+    );
     return p;
   }
 

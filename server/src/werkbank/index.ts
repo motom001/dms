@@ -4,3 +4,5 @@ export { WerkbankDienst } from './werkbank.dienst';
 export { paketWert } from './suche';
 // Konfigurationsfehler im Bestand (#2306), für Tests.
 export { konfigurationsbefunde } from './konfiguration';
+// Nachholen nach dem Lockern von „Was Ablago darf“ (#2487), für Tests.
+export { holeNach, nachholbar, type NachholKontext } from './nachholen';

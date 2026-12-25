@@ -78,7 +78,7 @@ Values Ablago is unsure about are never applied on its own. Folder types with **
 
 Before you raise to **Do everything, I check afterwards**, Ablago shows what will then change directly: Ablago itself (with the folder types that are excluded) and the packages that recognise or classify documents. It is saved only with **Understood, save**.
 
-If *New post* still holds post that arrived before the change, the card offers to handle it the same way now – with the number of letters. **Process … letters** runs in the background; what happens is listed under [To review](https://help.ablago.app/benutzer/aktuell/nachsehen/). For a single post, **Recognise again** does the same.
+What Ablago can do right afterwards, such as going through existing post, is offered in the card [as a list to tick](#nachholen). For a single post, **Recognise again** does the same.
 
 ### Region Deutschland { #region-deutschland }
 
@@ -150,6 +150,22 @@ With every answer, Ablago still asks separately about:
 
 - **Raising** needs a fresh sign-in. The change is recorded with the old and new value in the evidence journal (access and permissions), and everyone with administration rights gets an email. Nothing happens on its own: no package is installed, no folder type released.
 - **Lowering** takes effect immediately and is recorded in the journal. If installed packages no longer fit the new answer, Ablago names them beforehand with the reason; **Pause and save** [pauses](pakete.md#anhalten) them – their folder types, folders and settings stay.
+
+### What is possible now { #nachholen }
+
+After raising, the card shows what is **newly possible** and asks: **Should Ablago do this now?** Below, it lists what is due. Everything is ticked; untick what Ablago should leave alone.
+
+| Item | When it is listed |
+| --- | --- |
+| **Resume paused packages** | They were paused because they were not allowed, and now they are. |
+| **Repair damaged packages** | A package from the catalogue is missing folder types or views. |
+| **Install recommended packages** | They are missing, and Ablago may [fetch packages itself](#fehlende-pakete). [Region Germany](#region-deutschland) is also listed with “Recognise and propose”. |
+| **Read documents with an error again** | Text recognition failed on them. |
+| **Go through letters in New post** | They are not assigned yet. Depending on your answer, Ablago assigns them or only proposes. |
+
+**Do the selected items** runs the items one after the other. Each shows whether it is running, done or what did not work. **Not now** closes the list. **Check what needs doing** brings it back at any time.
+
+Packages paused by hand and removed packages stay as they are. Updates are not in the list because they need a preview: [Packages](pakete.md).
 
 ## During setup { #einrichtung }
 
