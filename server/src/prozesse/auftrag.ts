@@ -1,13 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kurzzustand } from '../zwischenspeicher/kurzzustand';
-import { kontext } from '../protokoll/protokoll';
+import { kontext, leise } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import {
   meldeFortschritt,
+  mitBeendetem,
   neuerStand,
   schliessePhasen,
   type Auftrag,
+  type AuftragKurz,
+  type AuftragVerlauf,
   type Fortschritt,
   type PhasenPlan,
 } from '../../../shared/src/auftrag';
@@ -42,6 +45,8 @@ const ART = 'auftrag';
 export class Auftraege {
   private letzter?: Auftrag;
   private abbruch?: AbortController;
+  /** Zuletzt beendete Aufträge (#2507); mit mehreren Prozessen im Kurzzustand. */
+  private beendete: AuftragKurz[] = [];
   private geteilt: Kurzzustand | null = null;
   /** Bis der Stand eines neuen Auftrags im Kurzzustand steht (#745). */
   private anmeldungen = new Map<string, Promise<void>>();
@@ -73,6 +78,28 @@ export class Auftraege {
       return { ...e, status: 'fehler', fehler: t('meldungen.auftrag.unterbrochen'), beendet: e.beendet ?? new Date().toISOString() };
     }
     return e;
+  }
+
+  /** Was läuft und was zuletzt zu Ende ging (#2507) – ohne Ergebnisse, die zeigt die Seite des Auftrags. */
+  async verlauf(): Promise<AuftragVerlauf> {
+    const a = await this.stand();
+    const zuletzt = await this.zuletzt();
+    if (!a) return { laeuft: null, zuletzt };
+    if (a.status !== 'laeuft')
+      return {
+        laeuft: null,
+        zuletzt: mitBeendetem(
+          zuletzt.filter((x) => x.id !== a.id),
+          a,
+        ),
+      };
+    const { ergebnis: _, ...laeuft } = a;
+    return { laeuft, zuletzt };
+  }
+
+  private async zuletzt(): Promise<AuftragKurz[]> {
+    if (!this.geteilt) return this.beendete;
+    return ((await this.geteilt.lies(ART, 'verlauf'))?.wert as AuftragKurz[] | null | undefined) ?? [];
   }
 
   /**
@@ -155,10 +182,15 @@ export class Auftraege {
       } finally {
         angemeldet();
         a.beendet = new Date().toISOString();
+        this.beendete = mitBeendetem(this.beendete, a);
         if (takt) clearInterval(takt);
         const lauf = z ? ((await z.lies(ART, 'lauf').catch(() => null))?.wert as { id?: string } | null | undefined) : null;
         if (z && lauf?.id === a.id) {
           await z.setze(ART, 'stand', a, null).catch(() => {});
+          // Nur wer die Belegung hat, schreibt: Der Verlauf braucht keine eigene Sperre.
+          await this.zuletzt()
+            .then((v) => z.setze(ART, 'verlauf', mitBeendetem(v, a), null))
+            .catch(leise('Verlauf der Aufträge nicht gemerkt'));
           await z.loesche(ART, `abbruch:${a.id}`).catch(() => 0);
           await z.loesche(ART, 'lauf').catch(() => 0);
         }

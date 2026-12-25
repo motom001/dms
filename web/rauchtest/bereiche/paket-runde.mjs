@@ -199,6 +199,76 @@ rauchtest('Update-Runde: ein einzelnes Update bleibt sichtbar, wenn das Fenster 
   assert.equal(await zeile.count(), 0);
 });
 
+rauchtest('Assistent → Aufträge: was läuft und zuletzt fertig wurde, mit dem Weg zurück (#2507)', { als: LENA }, async (s) => {
+  await paketeAttrappe(s, PAKETE);
+  const sicherung = await sicherungAttrappe(s);
+  const zuletzt = [
+    {
+      id: 'v1',
+      art: 'volltext-neu',
+      titel: 'Volltext neu erzeugen',
+      status: 'fehler',
+      fehler: 'Die Texterkennung antwortet nicht.',
+      gestartet: '2026-11-01T08:00:00Z',
+      beendet: '2026-11-01T08:20:00Z',
+    },
+  ];
+  await s.route('**/api/werkbank/auftrag/verlauf', (r) => r.fulfill({ json: { laeuft: null, zuletzt } }));
+  const { fenster } = await vorschauBereit(s);
+  await fenster.getByRole('button', { name: 'Alle 2 aktualisieren', exact: true }).click();
+  const runde = s.getByRole('dialog', { name: '2 Pakete aktualisieren' });
+  await runde.getByRole('button', { name: 'Im Hintergrund weiter' }).click();
+  await s.getByRole('button', { name: /^Assistent öffnen.*gerade läuft ein Auftrag/ }).click();
+  const assistent = s.getByRole('dialog', { name: 'Assistent' });
+  await assistent.getByRole('radio', { name: 'Aufträge' }).click();
+  const laeuft = assistent.getByRole('region', { name: 'Läuft gerade' });
+  await laeuft.getByText('Pakete aktualisieren: erst läuft die Sicherung.').waitFor();
+  await laeuft.getByText(/^1,\d GB von etwa/).waitFor();
+  await assistent
+    .getByRole('region', { name: 'Zuletzt fertig' })
+    .getByText(/nicht gelungen .* Die Texterkennung antwortet nicht/)
+    .waitFor();
+  // BILD auftraege
+  for (const schema of ['light', 'dark']) {
+    await schemaWechseln(s, schema);
+    assert.deepEqual(await axePruefen(s, ['[data-begleiter]']), [], `axe ${schema}`);
+  }
+  // Zurück ins Fenster der Runde; danach steht sie unter „Zuletzt fertig“.
+  await laeuft.getByRole('button', { name: '2 Pakete aktualisieren' }).click();
+  await runde.waitFor();
+  sicherung.fertig();
+  await runde.getByRole('button', { name: 'Fertig' }).click();
+  await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
+  await assistent.getByText('Gerade läuft nichts.').waitFor();
+  await assistent.getByRole('region', { name: 'Zuletzt fertig' }).getByRole('button', { name: '2 Pakete aktualisieren' }).waitFor();
+});
+
+rauchtest('Handy: Assistent → Aufträge mit 44-px-Tippflächen (#2507)', { als: LENA, handy: true }, async (s) => {
+  await sicherungAttrappe(s);
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
+  const assistent = s.getByRole('dialog', { name: 'Assistent' });
+  await assistent.getByRole('radio', { name: 'Aufträge' }).click();
+  await assistent.getByText(/^1,\d GB von etwa/).waitFor();
+  assert.deepEqual(await tippflaechenPruefen(s, ['[data-begleiter]']), []);
+  await keineWaagerechteRolle(s);
+  // BILD auftraege-handy
+  // Mit „Fragen“ sind es vier Reiter: Auch auf 360 px wird kein Wort abgeschnitten.
+  await s.route('**/api/fragen', (r) => r.fulfill({ json: { verfuegbar: true, paket: 'KI-Assistent' } }));
+  await s.setViewportSize({ width: 360, height: 780 });
+  await s.reload();
+  await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
+  await assistent.getByRole('radio', { name: 'Fragen' }).waitFor();
+  await assistent.getByRole('radio', { name: 'Aufträge' }).click();
+  const gekuerzt = await assistent
+    .getByRole('radio')
+    .evaluateAll((alle) => alle.filter((el) => [el, ...el.querySelectorAll('*')].some((x) => x.scrollWidth > x.clientWidth + 1)).length);
+  assert.equal(gekuerzt, 0);
+  await keineWaagerechteRolle(s);
+  // BILD vier-reiter
+});
+
 rauchtest('Handy: Update-Runde mit 44-px-Tippflächen, Fenster und Zeile (#2501)', { als: LENA, handy: true }, async (s) => {
   await paketeAttrappe(s, PAKETE);
   await sicherungAttrappe(s);

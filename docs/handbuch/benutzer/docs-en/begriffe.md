@@ -781,7 +781,7 @@ The level under "Customise the workbench" for a household that sets up more itse
 See also: [Business](#betrieb), [Customise the workbench](#werkbank-anpassen), [Library](#ablage).
 
 <a id="auftrag"></a>**Job** (*Auftrag*) · ✗ technical term · administration  
-Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
+Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. What is running and what finished recently is listed at the assistant under "Jobs". Only one of these runs at a time; backups and package updates run alongside. Work for people is called a task.
 
 <a id="schlussel"></a>**Key** (*Schlüssel*) · ~ with explanation · administration  
 The secret key with which password fields and backups are encrypted. It is never in the database. The fixed name of a field, on the other hand, is called identifier.  

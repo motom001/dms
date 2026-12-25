@@ -44,8 +44,50 @@ const hoerer = new Set<() => void>();
 export const paketRunde = (): PaketRunde | null => runde;
 
 export function setzeRunde(neu: PaketRunde | null) {
+  if (runde && neu && rundeLaeuft(runde) && !rundeLaeuft(neu)) merkeRunde(neu);
   runde = neu;
   for (const h of hoerer) h();
+}
+
+/** Eine beendete Runde für „zuletzt fertig“ beim Assistenten (#2507). */
+export interface BeendeteRunde {
+  pfad: string;
+  beendet: string;
+  /** Name des Pakets, wenn es nur eines war. */
+  name: string | null;
+  anzahl: number;
+  fertig: number;
+  /** Etwas ist gescheitert, auch die Sicherung davor. */
+  fehler: boolean;
+}
+
+const VERLAUF = 'dms:paket-runden';
+
+/** Beendete Runden dieses Tabs, neueste zuerst; übersteht ein Neuladen. */
+export function beendeteRunden(): BeendeteRunde[] {
+  try {
+    const x = JSON.parse(sessionStorage.getItem(VERLAUF) ?? '[]') as unknown;
+    return Array.isArray(x) ? (x as BeendeteRunde[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function merkeRunde(r: PaketRunde) {
+  const n = zaehler(r.pakete);
+  const eintrag: BeendeteRunde = {
+    pfad: r.pfad,
+    beendet: new Date().toISOString(),
+    name: r.pakete.length === 1 ? r.pakete[0]!.name : null,
+    anzahl: r.pakete.length,
+    fertig: n('fertig'),
+    fehler: n('fehler') > 0 || r.sicherung?.zustand === 'fehler',
+  };
+  try {
+    sessionStorage.setItem(VERLAUF, JSON.stringify([eintrag, ...beendeteRunden()].slice(0, 5)));
+  } catch {
+    /* nur für jetzt */
+  }
 }
 
 /** Fenster der Runde auf- oder zugemacht. */

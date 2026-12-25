@@ -356,7 +356,8 @@ describe('Für die Person (#831, #832)', () => {
     const zurWerkbank = (x: Tipp) => x.recht ?? (seite(x)?.startsWith('/werkbank') ? seite(x) : undefined);
     // Jeder Tipp fürs Verwalten nennt seinen Bereich: über das Ziel, den Rundgang oder „recht“.
     const ohne = ablago.tipps.filter((x) => x.fuer === 'verwalten' && !zurWerkbank(x) && !x.rundgang).map((x) => x.schluessel);
-    assert.deepEqual(ohne, ['ablago_system'], 'einen Schlüssel „Betriebszustand“ gibt es für alle, die etwas verwalten');
+    // Einen Schlüssel „Betriebszustand“ und die Aufträge beim Assistenten (#2507) gibt es für alle, die etwas verwalten.
+    assert.deepEqual(ohne, ['ablago_system', 'auftraege_assistent']);
     const kennungen = BEREICHE.map((b) => b.pfad);
     for (const x of ablago.tipps) if (x.recht) assert.ok(kennungen.includes(x.recht), `${x.schluessel}: ${x.recht}`);
     // Umgekehrt führt nichts für alle in die Werkbank.
@@ -478,12 +479,12 @@ describe('Server: Stand je Person und Merker (#831, #832)', () => {
     };
     assert.deepEqual(await zurWerkbank([]), { tipps: [], rundgaenge: [] });
     assert.deepEqual(await zurWerkbank(['sicherung']), {
-      tipps: ['sicherung', 'ablago_system'],
+      tipps: ['sicherung', 'ablago_system', 'auftraege_assistent'],
       rundgaenge: ['werkbank', 'dienste_im_netz'],
     });
     const sichten = await zurWerkbank(['sichten']);
     assert.deepEqual(sichten, {
-      tipps: ['eigene_ansicht', 'ablago_system'],
+      tipps: ['eigene_ansicht', 'ablago_system', 'auftraege_assistent'],
       rundgaenge: ['werkbank', 'dienste_im_netz', 'eigene_ansicht'],
     });
     // „Text aus PDF und Texterkennung“ liegt unter Pakete, öffnen darf es auch, wer die Texterkennung verwaltet (#1570).
