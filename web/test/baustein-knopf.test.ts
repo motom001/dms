@@ -79,12 +79,13 @@ describe('Baustein Knopf (#968)', () => {
     assert.match(attr(html, KNOPF, 'class') ?? '', /\bklein\b/);
   });
 
-  it('Gefahr (#1210, Leitsatz 4 und 5): aussehen wie Neben, mit Symbol, öffnet die Rückfrage (aria-haspopup), nie submit', () => {
+  it('Gefahr (#1210, Leitsatz 4 und 5): aussehen wie Neben, mit Symbol, öffnet die Rückfrage (aria-haspopup)', () => {
     const html = zeichne(h(Knopf, { art: 'gefahr', symbol: 'geloescht', rueckfrage: FRAGE, type: 'submit' }, 'Löschen'));
     assert.equal(attr(html, KNOPF, 'data-knopf'), 'gefahr');
     assert.equal(attr(html, KNOPF, 'class'), 'ba-button ba-button--danger ba-action', 'nicht die rot gefüllte Klasse „decision“');
     assert.equal(attr(html, KNOPF, 'aria-haspopup'), 'dialog');
-    assert.equal(attr(html, KNOPF, 'type'), 'button', 'erst die Rückfrage, dann die Handlung');
+    // Ohne Absendeknopf schickte Enter im einzigen Feld das Formular an der Rückfrage vorbei; der Klick hält es auf.
+    assert.equal(attr(html, KNOPF, 'type'), 'submit');
     assert.match(html, /<span class="ba-action__label"><svg class="sym"[^>]*>.*<\/svg>Löschen<\/span>/, 'Symbol vor der Beschriftung');
   });
 
