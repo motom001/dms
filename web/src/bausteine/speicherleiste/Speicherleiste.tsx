@@ -81,6 +81,7 @@ export function useEntwurf<T>(
   const draft = useDraft(gespeichert, aktuell, {
     isNew: !!o.neu,
     off: !!o.aus,
+    leaveGuard: false, // die Frage des Browsers stellt useUngespeichert, weil loeseWache() sie nach dem Speichern abstellt
     texts: texte(),
     reset: o.zuruecksetzen,
     ...(liste && {
