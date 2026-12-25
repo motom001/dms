@@ -43,6 +43,8 @@ export type ArbeiterMeldung =
 const MAX_ERGEBNIS = 64_000;
 /** Teile einer Antwort (#444, dms.teil): je Teil und zusammen höchstens so viele Zeichen. */
 const MAX_TEIL = 8_000;
+/** Zeilen fürs Protokoll je Aufruf, aus `dms.log` und WASI zusammen. */
+const MAX_ZEILEN = 1000;
 
 function lauf(d: ArbeiterDaten) {
   const sig = new Int32Array(d.signal);
@@ -53,6 +55,12 @@ function lauf(d: ArbeiterDaten) {
   let ergebnis = '';
   let teile = 0;
   const melde = (m: ArbeiterMeldung) => d.port.postMessage(m);
+  let zeilen = 0;
+  const protokoll = (stufe: number, zeile: () => string) => {
+    if (++zeilen <= MAX_ZEILEN) melde({ art: 'log', stufe, text: zeile() });
+    else if (zeilen === MAX_ZEILEN + 1)
+      melde({ art: 'log', stufe: 2, text: `Mehr als ${MAX_ZEILEN} Zeilen: Der Rest fehlt im Protokoll.` });
+  };
   const bytes = (p: number, l: number) => {
     if (!speicher || p < 0 || l < 0 || p + l > speicher.buffer.byteLength) throw new Error('Zeiger außerhalb des Speichers.');
     return new Uint8Array(speicher.buffer, p, l);
@@ -108,7 +116,7 @@ function lauf(d: ArbeiterDaten) {
       return 0;
     },
     log: (stufe, p, l) => {
-      melde({ art: 'log', stufe, text: text(p, Math.min(l, 8000)).slice(0, 2000) });
+      protokoll(stufe, () => text(p, Math.min(l, 8000)).slice(0, 2000));
       return 0;
     },
     speicher_lesen: (p, l) => {
@@ -128,7 +136,7 @@ function lauf(d: ArbeiterDaten) {
     speicher = new WebAssembly.Memory({ initial: d.pruefung.speicherMin, maximum: max });
     const wasi = wasiImporte(
       () => speicher!,
-      (zeile, fd) => melde({ art: 'log', stufe: fd === 2 ? 2 : 1, text: zeile }),
+      (zeile, fd) => protokoll(fd === 2 ? 2 : 1, () => zeile),
       d.pruefung.wasi,
     );
     const inst = new WebAssembly.Instance(d.modul, {
