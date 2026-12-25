@@ -65,6 +65,8 @@ function Klick($Fenster, [string]$Text) {
   [AblagoFenster]::PostMessage($k, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null # BM_CLICK
   Start-Sleep -Milliseconds 500
 }
+# Eine Rückfrage (MsgBox) beantworten: Ihre Knöpfe heißen in der Sprache von Windows, die Nummern bleiben gleich.
+function Antworte($Fenster, [int]$Knopf) { [AblagoFenster]::PostMessage($Fenster, 0x0111, [IntPtr]$Knopf, [IntPtr]::Zero) | Out-Null } # WM_COMMAND
 function Bild($Fenster, [string]$Name) {
   Start-Sleep -Milliseconds 700
   $r = New-Object AblagoFenster+Rect
@@ -75,7 +77,6 @@ function Bild($Fenster, [string]$Name) {
   [AblagoFenster]::PrintWindow($Fenster, $dc, 2) | Out-Null
   $g.ReleaseHdc($dc)
   $b.Save((Join-Path $Bilder "$Name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
-  $m = New-Object System.IO.MemoryStream; $b.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg); Write-Host "BILD $Name $([Convert]::ToBase64String($m.ToArray()))" # NUR ENTWURF
   $g.Dispose(); $b.Dispose()
 }
 # Setup starten, eine Wahl treffen, $Dann ausführen und auf das Ende des Setups warten.
@@ -96,7 +97,7 @@ function SeiteUndAbbrechen([string]$Text, [string]$Bild) {
   $f = Fenster 'TWizardForm' $Text
   Bild $f $Bild
   Klick $f 'Abbrechen'
-  Klick (Fenster '#32770' 'Ja') 'Ja'
+  Antworte (Fenster '#32770' '*Setup verlassen?*') 6 # IDYES
 }
 
 $pc = 'Nur für mich an diesem PC'
@@ -105,7 +106,7 @@ if ($ServerDa) {
   Waehle $pc '' {
     $f = Fenster '#32770' '*schon als Server eingerichtet*'
     Bild $f 'server-da'
-    Klick $f 'Nein'
+    Antworte $f 7 # IDNO
   }
   Write-Host '✔ Server schon eingerichtet: Vor einem zweiten Ablago für den PC fragt das Setup nach'
 } else {
