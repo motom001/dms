@@ -24,7 +24,9 @@
  *   node .github/werkzeuge/bestandteile.mjs --stand <ordner> --tag v1.2.3 --commit <sha> --datum <ISO>
  *        --aus <ordner> [--vorher <csv> --vorher-tag v1.2.2]
  * <ordner> enthält je Variante stand-<variante>.json und <variante>-<arch>.spdx.json (Job image-zusammen), dazu
- * bestandteile-buendel.json aus dem Produktivbau der Oberfläche (Job rauchtests, #1470).
+ * bestandteile-buendel.json aus dem Produktivbau der Oberfläche (Job rauchtests, #1470) und bestandteile-eingebaut.json
+ * mit den Paketen, die andere Pakete fest eingebaut mitliefern (#2459):
+ *   node .github/werkzeuge/bestandteile.mjs --eingebaut <datei>   schreibt sie aus node_modules (nach npm ci)
  *
  * Handbuchseite „Aufbau aus Bestandteilen“ (Entwicklerhandbuch, de und en), aus Lockfiles und bestandteile-wozu.json:
  *   node .github/werkzeuge/bestandteile.mjs --handbuch            schreibt die beiden Seiten
@@ -64,6 +66,10 @@ const RAUCHTEST_LOCK = 'web/rauchtest/package-lock.json';
 export const BUENDEL = 'bestandteile-buendel.json';
 /** Spalte „Herkunftspaket“ bei Bibliotheken der Oberfläche, die aus dem Bündel stammen. */
 export const IM_BUENDEL = 'im Bündel';
+/** Pakete, die ein anderes npm-Paket fest eingebaut mitliefert (#2459), etwa die HTML-Pakete in mailparser: Sie stehen in
+ * keinem Lockfile und in keiner package.json. Datei aus `npm ci`, in der CI neben den Stücklisten. */
+export const EINGEBAUT = 'bestandteile-eingebaut.json';
+export const ART_EINGEBAUT = 'npm (eingebaut)';
 
 /** Lizenzen mit besonderen Pflichten (Copyleft): werden im Text einzeln genannt. */
 const PFLICHTEN = /\b(A?GPL|LGPL|MPL|EPL|EUPL|CDDL|OSL|CPL|CC-BY-SA)-/;
@@ -400,6 +406,49 @@ export function webBibliotheken(lock, webPaket, buendel = null) {
   }));
 }
 
+/**
+ * Fest eingebaute Pakete (#2459) aus den Listen, die ihre Träger mitliefern: `eingebaut` in bestandteile-wozu.json nennt
+ * den Pfad der Liste im Paket (JSON: [{ name, version, license }]). Fehlt eine Liste oder ist sie leer, bricht das ab –
+ * sonst fiele die Prüfung dieser Pakete unbemerkt weg. `lesen` bekommt den Pfad ab dem Wurzelordner.
+ */
+export function eingebauteLesen(lock, npmWozu, lesen) {
+  const pakete = [];
+  for (const [traeger, { eingebaut }] of Object.entries(npmWozu)) {
+    if (!eingebaut) continue;
+    const ort = aufloesen(lock.packages ?? {}, 'server', traeger);
+    if (!ort) throw new Error(`${traeger} steht nicht im Lockfile – „eingebaut“ in bestandteile-wozu.json prüfen`);
+    const pfad = `${ort}/${eingebaut}`;
+    let liste;
+    try {
+      liste = JSON.parse(lesen(pfad));
+    } catch (e) {
+      throw new Error(`${pfad} nicht lesbar – baut ${traeger} seine Pakete noch ein? (${e.message})`, { cause: e });
+    }
+    if (!Array.isArray(liste) || !liste.length || liste.some((p) => !p?.name || !p?.version))
+      throw new Error(`${pfad}: keine Liste von Paketen mit Name und Version`);
+    for (const p of liste) pakete.push({ name: p.name, version: p.version, lizenz: p.license ?? '', traeger });
+  }
+  return { quelle: 'npm ci', pakete };
+}
+
+/** Bestandteile aus der Datei EINGEBAUT: Ebene 2, eingebracht durch das Paket, in dem sie stecken. */
+export function eingebauteBestandteile({ pakete }) {
+  return pakete.map((p) => ({
+    name: p.name,
+    version: p.version,
+    lizenz: lizenzText(p.lizenz),
+    art: ART_EINGEBAUT,
+    herkunft: `in ${p.traeger}`,
+    quelle: npmQuelle(p.name, p.version),
+    varianten: VARIANTEN,
+    architekturen: ARCHITEKTUREN,
+    einsatz: ['Betrieb'],
+    ebene: 2,
+    durch: [p.traeger],
+    braucht: [],
+  }));
+}
+
 /** Version einer TrueType-Schrift aus der Tabelle „head“ (fontRevision, 16.16-Festkomma), z. B. „2.013“. */
 export function schriftVersion(puffer) {
   const tabellen = puffer.readUInt16BE(4);
@@ -662,7 +711,7 @@ const kennung = (b) => createHash('sha256').update(schluessel(b)).digest('hex').
 
 function purlFuer(b) {
   // npm-Namen tragen höchstens vorn ein „@“ (Scope); das wird im Purl zu %40, der Schrägstrich bleibt.
-  if (b.art === 'npm (Server)' || b.art === 'npm (Oberfläche)') {
+  if (['npm (Server)', 'npm (Oberfläche)', ART_EINGEBAUT].includes(b.art)) {
     const name = b.name.startsWith('@') ? `%40${b.name.slice(1)}` : b.name;
     return `pkg:npm/${name}@${b.version}`;
   }
@@ -700,7 +749,7 @@ function kommentar(b) {
   const teile = [`Art: ${b.art}`, `Einsatz: ${(b.einsatz ?? []).join(', ')}`];
   if (imBetrieb(b)) teile.push(`Varianten: ${b.varianten.join(' ')}`, `Architekturen: ${b.architekturen.join(' ')}`);
   else teile.push('nicht im Image');
-  if (b.art === 'npm (Oberfläche)' && b.herkunft) teile.push(b.herkunft);
+  if (['npm (Oberfläche)', ART_EINGEBAUT].includes(b.art) && b.herkunft) teile.push(b.herkunft);
   if (b.ebene != null) teile.push(`Ebene: ${b.ebene}`);
   if (b.durch?.length) teile.push(`Eingebracht durch: ${b.durch.join(', ')}`);
   if (b.zweck) teile.push(`Zweck: ${b.zweck}`);
@@ -1311,6 +1360,12 @@ export function main(argv) {
   if (argv[0] === '--handbuch' || argv[0] === '--handbuch-pruefen') return handbuch(argv);
   const a = argumente(argv);
   const wozu = wozuLesen();
+  if (a.eingebaut) {
+    const daten = eingebauteLesen(jsonLesen('package-lock.json'), wozu.npm, (pfad) => readFileSync(pfad, 'utf8'));
+    writeFileSync(a.eingebaut, `${JSON.stringify(daten, null, 1)}\n`);
+    console.log(`Fest eingebaute Pakete: ${daten.pakete.length} -> ${a.eingebaut}`);
+    return 0;
+  }
   const { stand, listen, trivy } = standLesen(a.stand, wozu.pakete);
   const version = a.tag.replace(/^v/, '');
   const extra = ergaenzungen({
@@ -1328,7 +1383,13 @@ export function main(argv) {
       `::warning title=Bestandteile::${BUENDEL} fehlt – Bibliotheken der Oberfläche aus package-lock.json (etwas mehr als im Bündel).`,
     );
   const web = webBibliotheken(lock, jsonLesen('web/package.json'), buendel);
-  const betrieb = zusammenfuehren([...listen.map((l) => serverBaum(nurInstalliert(l, lock), lock)), extra, web]);
+  const eingebautDatei = join(a.stand, EINGEBAUT);
+  const eingebaut = existsSync(eingebautDatei) ? eingebauteBestandteile(jsonLesen(eingebautDatei)) : [];
+  if (!eingebaut.length)
+    console.log(
+      `::warning title=Bestandteile::${EINGEBAUT} fehlt – fest eingebaute Pakete (etwa in mailparser) stehen nicht in der Liste.`,
+    );
+  const betrieb = zusammenfuehren([...listen.map((l) => serverBaum(nurInstalliert(l, lock), lock)), extra, web, eingebaut]);
   const imImage = new Set(betrieb.filter((b) => b.art.startsWith('npm')).map((b) => `${b.name}@${b.version}`));
   const dazu = werkzeuge({ lock, rauchLock: rauchLockLesen(), npmWozu: wozu.npm ?? {}, betrieb: imImage });
   const bestandteile = zweckEintragen(zusammenfuehren([betrieb, dazu]), wozu);
