@@ -183,7 +183,7 @@ const OHNE_TUER = {
     speicherart
   `),
   loeschen: 'baum',
-  mail: 'mail|mailsuche',
+  mail: 'mail|mailsuche|mailsuche-netz',
   mappen: 'aufkleber|erwaehnungen',
   notfall: namen(`
     notfall

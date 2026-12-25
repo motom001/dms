@@ -36,7 +36,9 @@ Wie viel soll Ablago von sich aus tun?
 | **Keine – nur Ablago selbst** | Ihr richtet Mappentypen und Abläufe selbst ein. Was Ablago mitbringt, etwa die Texterkennung, arbeitet trotzdem. |
 | **Nur Vorlagen** | Dazu fertige Mappentypen und Ansichten wie Haushalt oder Verträge – ohne eigenen Code. |
 | **Auch Helfer, die nur hier arbeiten** (empfohlen, Vorgabe) | Dazu Pakete mit eigenem Code, etwa ein Trennblatt oder eine KI auf diesem Gerät. Nichts verlässt Ablago. |
-| **Auch Helfer, die Dienste im Netz nutzen** | Dazu Pakete, die Dienste im Netz nutzen – im Internet oder bei euch zu Hause: Sicherung an ein entferntes Ziel, Mails über einen Versanddienst, ein KI-Assistent. Sie bekommen Inhalte aus allen Mappentypen. Welche Mappentypen hinausdürfen, legt ihr in der [Feinabstimmung](#feinabstimmung) fest. |
+| **Auch Helfer, die Dienste im Netz nutzen** | Dazu Pakete, die Dienste im Netz nutzen – im Internet oder bei euch zu Hause: Sicherung an ein entferntes Ziel, Mails über einen Versanddienst, ein KI-Assistent. Sie bekommen Inhalte aus allen Mappentypen. Welche Mappentypen hinausdürfen, legt ihr in der [Feinabstimmung](#feinabstimmung) fest. Auch Ablago selbst sieht dann beim Einrichten ohne Rückfrage im Netz nach, etwa nach deinem [Mailserver](e-mail-versand.md#server-und-port-finden). |
+
+Bei allen anderen Antworten fragt Ablago für den einzelnen Fall, bevor es beim Einrichten im Netz nachsieht, und sagt dazu, was hinausgeht.
 
 Woran Ablago erkennt, wozu ein Paket gehört, steht im Paket selbst: ohne eigenen Code ist es eine Vorlage, mit Code und ohne Adressen im Netz ein Helfer, der nur hier arbeitet, mit Adressen im Netz (auch einer Dienst-Adresse aus den Einstellungen) ein Helfer, der Dienste im Netz nutzt – ob der Dienst im Internet oder bei euch zu Hause läuft, etwa eine KI auf dem NAS.
 

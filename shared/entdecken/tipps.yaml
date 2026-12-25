@@ -212,6 +212,14 @@
   fuer: lesen
   ab_version: 0.355.0
   issue: 1921
+# Mailserver finden (#2500): Hilfe beim Einrichten des E-Mail-Versands, auch bei eigener Domain.
+- schluessel: mailserver_finden
+  bereich: verwalten
+  handbuch: admin/e-mail-versand/#server-und-port-finden
+  fuer: verwalten
+  recht: betrieb
+  ab_version: naechste
+  issue: 2500
 # Mehrere Pakete auf einmal (#2486): Haken in „Verfügbar“, ein Durchgang für alle.
 - schluessel: pakete_mehrere
   bereich: verwalten

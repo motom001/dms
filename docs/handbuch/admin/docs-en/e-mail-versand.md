@@ -8,9 +8,10 @@ What goes out in the process is listed under [What leaves your Library](datensch
 
 ![Sending email in the setup wizard](bilder/einrichtung-mail.png)
 
-1. **Which email address should Ablago write with?** Prefilled is your account's address (in the wizard the one from the step "Your account"). It's best to use a separate address for Ablago, such as `ablage@example.org`.
-2. Enter the mailbox's **password** or **app password**.
-3. **Check connection** (in the workbench). Ablago signs in to the server without sending anything.
+1. **Do you know the technical details of your mailbox?** With **Yes, I’ll enter them**, server, port and all other fields are open right away. With **Help me with it** (preselected as long as no server is entered), Ablago looks for them with you. You can switch at any time.
+2. **Which email address should Ablago write with?** Prefilled is your account's address (in the wizard the one from the step "Your account"). It's best to use a separate address for Ablago, such as `ablage@example.org`.
+3. Enter the mailbox's **password** or **app password**. With help, the field appears as soon as the server is settled.
+4. **Check connection** (in the workbench). Ablago signs in to the server without sending anything.
 
 The wizard suggests the rest from the address and marks it with **suggested by the wizard**:
 
@@ -25,14 +26,27 @@ Only what is visibly there is taken over. If you change a field yourself, it is 
 
 ## Finding server and port { #server-und-port-finden }
 
-Ablago looks for the server in this order:
+With **Help me with it**, Ablago first looks in its **built-in list** of common providers: GMX, WEB.DE, T-Online, Gmail, Outlook.com, iCloud, Posteo and mailbox.org. For this, nothing leaves the device.
 
-1. **Built-in list** of common providers: GMX, WEB.DE, T-Online, Gmail, Outlook.com, iCloud, Posteo and mailbox.org. For this, nothing leaves the device.
-2. If the domain isn't in the list, Ablago asks the **DNS of your domain** when leaving the address field: the SRV records `_submissions._tcp` and `_submission._tcp` (RFC 8314, RFC 6186) and the MX record. From the MX record, Ablago recognises own domains at IONOS, Strato, Microsoft 365, Google Workspace and mailbox.org.
-3. Then the **settings file of your own provider**, if there is one: `https://autoconfig.<domain>/mail/config-v1.1.xml` and `https://<domain>/.well-known/autoconfig/mail/config-v1.1.xml`.
-4. If Ablago finds nothing, you can **Look it up in the Thunderbird database**. That only happens at the push of this button.
+If your domain isn't in it, Ablago has to look it up online. Whether it may do so without asking depends on your answer under [What Ablago may do](was-ablago-darf.md#pakete):
 
-**What leaves the device in the process:** in step 2 a DNS query with the domain (e.g. `example.org`) goes to the DNS server your NAS uses anyway. In step 3 two HTTPS requests go to your own provider's domain. They contain no address, and Ablago doesn't follow redirects to other addresses. In step 4 only the domain goes to `autoconfig.thunderbird.net` (Mozilla). Address and password never leave the device during the search. Every request has a time limit of a few seconds. Below the suggestion it says whom Ablago asked.
+| Answer to “Which packages may Ablago use?” | What Ablago does |
+| --- | --- |
+| **Also on the network** | It searches right away when you leave the address field. |
+| **None**, **Templates only** or **Only here** | It asks for this one case: “May I ask your provider?” Without your yes it asks nobody. |
+
+Then Ablago searches in this order and stops at the first find:
+
+1. **DNS of your domain:** the SRV records `_submissions._tcp` and `_submission._tcp` (RFC 8314, RFC 6186) and the MX record. From the MX record, Ablago recognises own domains at IONOS, Strato, Microsoft 365, Google Workspace and mailbox.org.
+2. **Settings file of your domain:** `https://autoconfig.<domain>/mail/config-v1.1.xml` and `https://<domain>/.well-known/autoconfig/mail/config-v1.1.xml`.
+3. **Settings file of your hosting provider:** the MX record names the server that receives your emails. Ablago asks under its domain, `https://autoconfig.<provider's domain>/mail/config-v1.1.xml`. This helps with smaller providers that have no certificate for your own domain.
+4. **The mail server itself:** if this server accepts sign-ins on port 465 or 587, encrypted and with a valid certificate, Ablago suggests it.
+
+If Ablago finds nothing, you can **Look up in the Thunderbird database**. That only ever happens at the push of this button.
+
+**You check before it counts:** Ablago shows you what it found online with the question “Is that right?” and names the operator if the server doesn't belong to your domain. Only with **Yes, use it** does the server go into the form, and only then does Ablago ask for the password.
+
+**What leaves the device in the process:** only the domain, e.g. `example.org`. It goes as a DNS query to the DNS server your device uses anyway, and via HTTPS to your domain and to your hosting provider. Some providers expect an address; Ablago gives them the fixed name `mail@<domain>`, never your real one. When testing the mail server, nothing goes out except the connection itself. Ablago doesn't follow redirects to other addresses, and it only contacts hosting providers at public addresses, never on your home network. The Thunderbird database (`autoconfig.thunderbird.net`, Mozilla) gets your domain and, if it knows nothing about it, your hosting provider's domain. Address and password never leave the device during the search. Every request has a time limit of a few seconds. Below the find it says whom Ablago asked.
 
 If Ablago finds no server, **Advanced** opens. Server and port are then usually in your provider's help.
 
