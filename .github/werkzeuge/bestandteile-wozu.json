@@ -184,8 +184,8 @@
     "@basis-app/packages": {
       "einsatz": "Betrieb",
       "teil": "Server",
-      "wozu": "Gemeinsame Adressprüfung der App-Familie aus basis-app: welche Netzadressen ein Aufruf erreichen darf, mit der Public Suffix List (#2444). Dazu Signaturprüfung, Download und Archiv-Leser der Paketverwaltung (#2498).",
-      "en": "Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). Also signature check, download and archive reader of the package manager (#2498)."
+      "wozu": "Gemeinsame Adressprüfung der App-Familie aus basis-app: welche Netzadressen ein Aufruf erreichen darf, mit der Public Suffix List (#2444). Dazu Signaturprüfung, Download und Archiv-Leser der Paketverwaltung (#2498) und Prüfung und Worker des Paket-Läufers (#2499).",
+      "en": "Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). Also signature check, download and archive reader of the package manager (#2498), module check and worker of the package runner (#2499)."
     },
     "@basis-app/rules": {
       "einsatz": "Betrieb",

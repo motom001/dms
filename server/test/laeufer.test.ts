@@ -16,7 +16,7 @@ import { Konten } from '../src/konten';
 import { speicherKontoRepo, type KontoRepo } from '../src/konten/konto-repo';
 import type { Repo } from '../src/repo';
 import { liesWeiter, Paketlaeufer, type ApiAufruf } from '../src/laeufer/verwaltung';
-import { laeuferRechte, ladeArgumente, pruefeModul } from '../src/laeufer/modul';
+import { laeuferRechte, ladeArgumente, ladeModul } from '../src/laeufer/modul';
 import { liesBegrenzt, netzErlaubt } from '../src/laeufer/prozess';
 import { liesPaket, liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { zipPuffer } from '../src/formate/zip';
@@ -179,12 +179,15 @@ const archiv = (id: string, wasm: Buffer, rechte = '{ lesen: ["*"], dokumente: l
 
 describe('Paket-Läufer (#338): Modul und Manifest', () => {
   it('prüft Module: Speicher importieren, nur erlaubte Importe, Exporte', () => {
-    const p = pruefeModul(new WebAssembly.Module(ECHO), ECHO);
-    assert.deepEqual([p.speicherMin, p.speicherMax, p.dms, p.aktion], [1, null, ['log', 'api', 'ergebnis'], true]);
+    const { pruefung: p } = ladeModul(ECHO);
+    assert.deepEqual(
+      [p.memoryMin, p.memoryMax, p.host.map((h) => h.name), p.exports.action],
+      [1, null, ['log', 'api', 'ergebnis'], 'dms_aktion'],
+    );
     const eigen = modul({ ereignis: [0x41, 0], eigenerSpeicher: true });
-    assert.throws(() => pruefeModul(new WebAssembly.Module(eigen), eigen), /eigenen Speicher/);
+    assert.throws(() => ladeModul(eigen), /eigenen Speicher/);
     const fremd = modul({ ereignis: [0x41, 0], fremd: true });
-    assert.throws(() => pruefeModul(new WebAssembly.Module(fremd), fremd), /env\.system/);
+    assert.throws(() => ladeModul(fremd), /env\.system/);
   });
   it('liest code: im Manifest und verlangt das gebaute Modul', () => {
     assert.deepEqual(
@@ -1134,7 +1137,7 @@ describe('Paket-Läufer (#338): Ablauf', () => {
     }
     for (const { l } of [zeit, speicher]) await warte(async () => (await l.uebersicht()).pakete.every((p) => p.fehlgeschlagen === 1));
     assert.match((await zeit.l.uebersicht()).pakete.find((p) => p.id === 'schleife')!.letzte[0].text, /Zeitgrenze/);
-    assert.match((await speicher.l.uebersicht()).pakete.find((p) => p.id === 'gierig')!.letzte[0].text, /Abbruch im Modul|Speicher/);
+    assert.match((await speicher.l.uebersicht()).pakete.find((p) => p.id === 'gierig')!.letzte[0].text, /Modul ist abgebrochen|Speicher/);
     assert.equal((await zeit.d.kern.repo.ereignisStand()).schleife.offen, 1, 'wird später wiederholt');
   });
 });

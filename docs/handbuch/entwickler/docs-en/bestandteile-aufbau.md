@@ -11,7 +11,7 @@ Ablago includes only a few packages **directly** (**level 1**). What they need c
 
 | Package | Purpose | Licence | Brings along |
 | --- | --- | --- | ---: |
-| `@basis-app/packages` | Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). Also signature check, download and archive reader of the package manager (#2498). | Apache-2.0 | 0 |
+| `@basis-app/packages` | Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). Also signature check, download and archive reader of the package manager (#2498), module check and worker of the package runner (#2499). | Apache-2.0 | 0 |
 | `@kenjiuno/msgreader` | Splitting Outlook messages (.msg) dragged from Outlook into “New post” into text and attachments (#1884); only in the worker thread. | Apache-2.0 | 3 |
 | `@pdf-lib/fontkit` | Embedding own fonts (Noto Sans) as a subset in PDFs. | MIT | 1 |
 | `@simplewebauthn/server` | Verifying passkeys (WebAuthn: CBOR, COSE keys, signatures, counters). | MIT | 23 |

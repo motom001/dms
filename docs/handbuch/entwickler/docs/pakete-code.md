@@ -265,7 +265,7 @@ Ein Paket, das **ins Netz darf** (`code.netz` oder eine Dienst-Adresse) und **In
 
 Das Paket braucht dafür nichts zu tun und erfährt den Grund nicht. Wer ohne Netz im Haus rechnet (`netz: []`, keine Dienst-Adresse), ist davon nicht betroffen. Die Kopie außer Haus (`dms:sicherung-lesen`) zählt nicht als KI-Paket: Sie bekommt nur die verschlüsselte Sicherung.
 
-Ein Modul, das `netz_strom`, `netz_weiter` oder `teil` importiert, lädt erst ab Ablago 0.124.0 – ältere lehnen es ab („Das Modul verlangt Unbekanntes“). Gib dann `dms: ">=0.124.0"` an.
+Ein Modul, das `netz_strom`, `netz_weiter` oder `teil` importiert, lädt erst ab Ablago 0.124.0 – ältere lehnen es ab. Gib dann `dms: ">=0.124.0"` an.
 
 ### Nach Zeitplan rechnen (`zeitplan.ausgefuehrt`) { #nach-zeitplan }
 
