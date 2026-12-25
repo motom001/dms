@@ -291,8 +291,10 @@ describe('Server aus der Adresse finden (#813)', () => {
   it('nie eine öffentliche Endung fragen: der MX liegt direkt unter co.uk (#2500)', async () => {
     const { d, gefragt } = netz({ mx: { 'example.org': ['hoster.co.uk'] } });
     await sucheMailserver('lena@example.org', JA, d);
-    assert.ok(gefragt.includes('hoster https://autoconfig.hoster.co.uk/mail/config-v1.1.xml?emailaddress=mail%40example.org'));
-    assert.ok(!gefragt.some((g) => g.includes('autoconfig.co.uk')), gefragt.join());
+    assert.deepEqual(
+      gefragt.filter((g) => g.startsWith('hoster ')),
+      ['hoster https://autoconfig.hoster.co.uk/mail/config-v1.1.xml?emailaddress=mail%40example.org'],
+    );
   });
 
   it('Thunderbird-Datenbank: sonst zur Domain des Hosters (#2500)', async () => {
