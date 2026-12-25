@@ -78,7 +78,7 @@ Werte, bei denen sich Ablago unsicher ist, übernimmt es nie von selbst. Mappent
 
 Bevor ihr auf **Alles erledigen, ich prüfe danach** erhöht, zeigt Ablago, was dann direkt ändert: Ablago selbst (mit den Mappentypen, die ausgenommen sind) und die Pakete, die Dokumente erkennen oder einordnen. Gespeichert wird erst mit **Verstanden und speichern**.
 
-Liegt danach noch Post in *Neue Post*, die vor dem Wechsel kam, bietet die Karte an, sie jetzt genauso zu bearbeiten – mit der Zahl der Briefe. **… Briefe nachbearbeiten** läuft im Hintergrund; was dabei geschieht, steht unter [Zum Nachsehen](https://help.ablago.app/benutzer/aktuell/nachsehen/). Bei einzelner Post tut **Neu erkennen** dasselbe.
+Was Ablago danach gleich erledigen kann, etwa vorhandene Post durchgehen, bietet die Karte [zum Ankreuzen](#nachholen) an. Bei einzelner Post tut **Neu erkennen** dasselbe.
 
 ### Region Deutschland { #region-deutschland }
 
@@ -150,6 +150,22 @@ Auf jeder Antwort fragt Ablago weiter einzeln nach bei:
 
 - **Erhöhen** braucht eine frische Anmeldung. Die Änderung steht mit altem und neuem Wert im Nachweis-Journal (Zugang und Rechte), und alle mit Verwaltungsrecht bekommen eine Mail. Es passiert nichts von selbst: Kein Paket wird installiert, kein Mappentyp freigegeben.
 - **Senken** wirkt sofort und steht im Journal. Passen installierte Pakete nicht mehr zur neuen Antwort, nennt Ablago sie vorher mit Grund; mit **Anhalten und speichern** werden sie [angehalten](pakete.md#anhalten) – ihre Mappentypen, Mappen und Einstellungen bleiben.
+
+### Was jetzt möglich ist { #nachholen }
+
+Nach dem Erhöhen zeigt die Karte, was **neu möglich** ist, und fragt: **Soll Ablago das gleich erledigen?** Darunter steht, was gerade ansteht. Alles ist angekreuzt; was Ablago lassen soll, wählst du ab.
+
+| Punkt | Wann er dasteht |
+| --- | --- |
+| **Angehaltene Pakete fortsetzen** | Sie waren angehalten, weil sie nicht erlaubt waren, und sind es jetzt. |
+| **Beschädigte Pakete reparieren** | Einem Paket aus dem Katalog fehlen Mappentypen oder Ansichten. |
+| **Empfohlene Pakete installieren** | Sie fehlen, und Ablago darf [Pakete selbst holen](#fehlende-pakete). [Region Deutschland](#region-deutschland) steht auch bei „Erkennen und vorlegen“ da. |
+| **Dokumente mit Fehler noch einmal lesen** | Die Texterkennung ist an ihnen gescheitert. |
+| **Briefe in Neue Post durchgehen** | Sie sind noch nicht zugeordnet. Je nach Antwort ordnet Ablago zu oder legt nur vor. |
+
+**Ausgewähltes erledigen** startet die Punkte nacheinander. An jedem steht, ob er läuft, erledigt ist oder was nicht ging. **Nicht jetzt** schließt die Liste. Mit **Nachsehen, was zu tun ist** holst du sie jederzeit wieder.
+
+Von Hand angehaltene und entfernte Pakete bleiben, wie sie sind. Updates stehen nicht in der Liste, denn sie brauchen eine Vorschau: [Pakete](pakete.md).
 
 ## Bei der Einrichtung { #einrichtung }
 

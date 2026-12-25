@@ -5,6 +5,7 @@ import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariab
 import type { Akzeptiert, Schwere } from '../../../shared/src/meldungen';
 import type { NeuigkeitenHinweis, NeuigkeitenStand } from '../../../shared/src/neuigkeiten';
 import type { Darf, DarfHinweise, DarfStand } from '../../../shared/src/darf';
+import type { NachholArt, NachholErgebnis, NachholPunkt } from '../../../shared/src/nachholen';
 import type { EmpfohlenesPaket } from '../../../shared/src/pakete';
 import type { GehaeufteFehler } from '../../../shared/src/paketreiter';
 import type { Auftrag } from '../../../shared/src/auftrag';
@@ -771,9 +772,9 @@ export const betriebApi = {
     anfrage<DarfStand>('PUT', '/api/werkbank/darf', e),
   /** Was Ablago darf (#1562) lesen – im Mappentyp-Editor für „Wie in ‚Was Ablago darf‘“ (#1639). */
   darf: () => anfrage<DarfStand>('GET', '/api/werkbank/darf'),
-  /** Neue Post nachbearbeiten (#2186): wie viele es gibt, dann im Hintergrund starten. */
-  postNachbearbeitenZahl: () => anfrage<{ anzahl: number }>('GET', '/api/werkbank/post-nachbearbeiten'),
-  postNachbearbeiten: () => anfrage<{ anzahl: number; laeuft: boolean }>('POST', '/api/werkbank/post-nachbearbeiten'),
+  /** Nachholen (#2487): was Ablago gleich erledigen könnte, und je Punkt der Anstoß. */
+  nachholbar: () => anfrage<NachholPunkt[]>('GET', '/api/werkbank/darf/nachholen'),
+  holeNach: (art: NachholArt) => anfrage<NachholErgebnis>('POST', `/api/werkbank/darf/nachholen/${art}`),
   /** Post automatisch zuordnen (#1639): alle Mappentypen wie in „Was Ablago darf“. */
   zuordnenAngleichen: () => anfrage<ZuordnenAusnahmen>('POST', '/api/werkbank/zuordnen-angleichen'),
   regionspaketInstallieren: () => anfrage<unknown>('POST', '/api/werkbank/pakete/regionspaket'),

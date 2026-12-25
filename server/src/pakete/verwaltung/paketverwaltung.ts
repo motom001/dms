@@ -95,10 +95,10 @@ export class Paketverwaltung extends PaketEntfernen {
       return { paket, plan, offiziell: pruefung.offiziell && !pruefung.bestaetigen };
     },
     // Die Rechte sind mit „Was Ablago darf“ bestätigt: Die Antwort nennt die Folge, bevor man sie wählt.
-    installiere: (liste) =>
+    installiere: (liste, von = { id: null, email: null }) =>
       this.mitSperre(async () => {
         const ohneTeile = liste.map((x) => x.id);
-        for (const x of liste) await this.installiere({ ...x, rechteBestaetigt: true, ohneTeile }, { id: null, email: null });
+        for (const x of liste) await this.installiere({ ...x, rechteBestaetigt: true, ohneTeile }, von);
       }),
     notiere: async (post, paket, typ) => {
       const grund = t('meldungen.nachsehen.grund-paket', { paket, typ });
