@@ -21,14 +21,14 @@
    der Spalte aus, wie beim Listenkopf). Am Handy rollt sie mit. Ein Sprung setzt die Überschrift direkt unter die Leiste. */
 .leiste:global(.ba-jumps) { position: sticky; top: -18px; z-index: calc(var(--ebene-leiste) + 1); margin: 0; padding: 8px 10px; background: var(--flaeche); }
 .leiste > :global(.ba-jumps__chip) { display: inline-flex; align-items: center; min-height: 0; padding: 3px 10px; font-size: calc(12.5px * var(--skala, 1)); font-weight: 400; background: var(--senke); }
-.leiste > :global(.ba-jumps__chip):hover { border-color: var(--linie-stark); }
+.leiste > :global(.ba-jumps__chip:not(.ba-jumps__chip--bad)):hover { border-color: var(--linie-stark); }
 .leiste > :global(.ba-jumps__chip--open) { border-color: var(--linie-stark); font-weight: 600; }
 .leiste > :global(.ba-jumps__chip--bad) { border-color: var(--schlecht); background: var(--schlecht-zart); }
 .leiste > button > :global(.ba-jumps__problem) { padding: 0 5px; font-size: calc(11px * var(--skala, 1)); font-weight: 700; }
 /* „Alle aufklappen“ wie ein kleiner Knopf; der Rest der Zeile bleibt davor frei, in einer eigenen Zeile steht er vorn. */
 .leiste::after { content: ''; flex: 1; order: 1; }
 .leiste > :global(.ba-jumps__all) { order: 2; min-height: 0; margin: 0; padding: 4px 10px; font-size: calc(12.5px * var(--skala, 1)); border-color: var(--linie-stark); }
-.leiste > :global(.ba-jumps__all):hover { background: var(--knopf-hover); }
+.leiste > :global(.ba-jumps__all):hover { background: var(--senke); border-color: var(--leise); }
 
 @media (max-width: 700px) { .leiste:global(.ba-jumps) { position: static; } }
 
