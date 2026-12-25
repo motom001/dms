@@ -56,7 +56,7 @@ describe('Baustein Fenster (#2213)', () => {
     const css = await readFile(new URL('basis-app.css', CSS), 'utf8');
     const werte = [...css.matchAll(/--ba-[\w-]+:\s*([^;]+);/g)].map((m) => m[1]);
     assert.ok(werte.length > 10);
-    for (const w of werte) assert.match(w, /^var\(--[\w-]+\)$/);
+    for (const w of werte) assert.match(w, /^var\(--[\w-]+(, 1)?\)$/); // „, 1“: --skala fehlt bei Größe „Normal“
     const index = await readFile(new URL('index.css', CSS), 'utf8');
     assert.ok(index.indexOf("'./basis-app.css'") < index.indexOf("'@basis-app/ui/dialog.css'"));
   });

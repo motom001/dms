@@ -83,6 +83,6 @@ import { Etikett, etikettArt } from '../bausteine';
 
 ### Dateien und Tests { #dateien }
 
-- Baustein: `web/src/bausteine/etikett/Etikett.tsx`, Aussehen: `Etikett.module.css`
+- Baustein: `web/src/bausteine/etikett/Etikett.tsx`, Verhalten und Aussehen: `Tag` aus `@basis-app/ui` (#2448)
 - Musterseite: `web/src/bausteine/etikett/muster.tsx`
 - Test: `web/test/baustein-etikett.test.ts`

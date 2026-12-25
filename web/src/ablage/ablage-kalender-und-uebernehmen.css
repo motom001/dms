@@ -11,7 +11,7 @@
 .ff-link:hover, .ff-link:focus-visible { background: var(--akzent-zart); border-color: var(--akzent); outline: none; }
 .ff-link .sym { width: 18px; height: 18px; }
 /* Ähnlichkeit (#442): Kennzeichen „ähnlich“, ähnliche Dokumente an der Mappe, Fortschritt in der Werkbank. */
-.aehnl-chip { margin-left: 0.35rem; vertical-align: middle; font-weight: normal; }
+.aehnl-chip { margin-left: 0.35rem; vertical-align: middle; }
 .aehnl-dokumente { margin-top: 1.25rem; }
 .aehnl-liste { list-style: none; margin: 0.25rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
 .aehnl-liste li { min-width: 0; overflow-wrap: anywhere; }
