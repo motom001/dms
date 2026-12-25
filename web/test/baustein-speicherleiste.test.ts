@@ -62,9 +62,13 @@ describe('Baustein Speicherleiste (#1210)', () => {
     assert.deepEqual(k.map(art), ['gefahr', 'neben', 'haupt']);
     assert.match(k[0].attr, /aria-haspopup="dialog"/);
     assert.doesNotMatch(k[0].attr, /\bklein\b|disabled/, '„… löschen“ in normaler Größe, aktiv');
-    assert.match(k[1].attr, /class="knopf baustein verwerfen"/, 'Verwerfen ist ein Knopf mit Rand, kein Textlink (#1291: bricht nicht um)');
+    assert.match(
+      k[1].attr,
+      /class="ba-button ba-button--secondary ba-action verwerfen"/,
+      'Verwerfen ist ein Knopf mit Rand, kein Textlink (#1291: bricht nicht um)',
+    );
     assert.match(k[1].attr, /disabled=""/);
-    assert.match(k[2].attr, /class="knopf haupt baustein"/);
+    assert.match(k[2].attr, /class="ba-button ba-button--primary ba-action"/);
     assert.match(k[2].attr, /type="submit"[^>]*disabled=""|disabled=""[^>]*type="submit"/);
     assert.doesNotMatch(html, /verweis|anlegen|gefahr-rand/);
   });
@@ -98,8 +102,8 @@ describe('Baustein Speicherleiste (#1210)', () => {
     const k = knoepfe(html);
     assert.match(k[0].attr, /aria-disabled="true"/);
     assert.doesNotMatch(k[0].attr, /aria-haspopup/);
-    assert.match(k[1].attr, /class="warum"/);
-    assert.match(html, /class="sr">Zwei Mappentypen verwenden ihn\.</);
+    assert.match(k[1].attr, /class="ba-lock__why"/);
+    assert.match(html, /class="ba-sr">Zwei Mappentypen verwenden ihn\.</);
     const neu = knoepfe(
       renderToStaticMarkup(h(Speicherleiste, { ent: ent(true, false), gegenstand: 'Nummernkreis', loeschen: undefined })),
     );

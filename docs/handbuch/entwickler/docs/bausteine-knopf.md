@@ -204,7 +204,7 @@ OXLint prüft das streng (`@typescript-eslint/no-misused-promises`, `no-floating
 
 ### Dateien und Tests { #dateien }
 
-- Baustein: `web/src/bausteine/knopf/Knopf.tsx`, Erklärung bei gesperrt: `Erklaerung.tsx`, Aussehen: `Knopf.module.css` (Grundform, Farben und Zustände je Art; globale Knopf-Klassen wie `.knopf`, `.primaer` oder `.textknopf` gibt es seit #1270 nicht mehr – eine Umgebung passt einen Knopf über `[data-knopf="…"]` an)
+- Baustein: `web/src/bausteine/knopf/Knopf.tsx`, Verhalten, Erklärung bei gesperrt und Aussehen aus `@basis-app/ui` (`ActionButton`, `buttonLook`), die Farben aus Ablagos Tokens über `web/src/stile/basis-app.css` (globale Knopf-Klassen wie `.knopf`, `.primaer` oder `.textknopf` gibt es seit #1270 nicht mehr – eine Umgebung passt einen Knopf über `[data-knopf="…"]` an)
 - Rückfrage: `web/src/bausteine/rueckfrage/Rueckfrage.tsx` (Fenster, Vorschau der Musterseite), Warteschlange `web/src/rueckfrage.tsx` – siehe [Rückfrage](bausteine-rueckfrage.md)
 - Musterseite: `web/src/bausteine/knopf/muster.tsx`; Typprüfung: `web/src/bausteine/knopf/typpruefung.ts`
 - Lint: `ablago/knopf-farben` und `ablago/bausteine` (auch `knopf`/`textknopf` an `<a>`, `<Link>`, `<label>`, `<span>`, #1269) in `.github/werkzeuge/lint-ablago.mjs` (Test `lint-ablago.test.mjs`)

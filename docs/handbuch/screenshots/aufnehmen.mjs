@@ -1761,7 +1761,7 @@ async function main() {
   // Mappe löschen (#423): Auf die Stadtwerke verweisen Verträge – gesperrt aus einem Grund (#1210): Klick auf den
   // gestrichelten Knopf öffnet die Erklärung am Knopf.
   await s.locator('button[aria-disabled="true"][aria-expanded]', { hasText: w('Mappe löschen') }).click({ force: true });
-  await s.locator('[data-erklaerung]').waitFor();
+  await s.locator('.ba-lock__panel').waitFor();
   await bild(s, 'mappe-loeschen-warum');
   await s.keyboard.press('Escape');
 

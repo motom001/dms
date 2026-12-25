@@ -8,7 +8,7 @@
 .startbild-text { margin: 0; max-width: 32em; }
 .startbild-titel { margin: 0; font-weight: 600; font-size: 17px; }
 .startbild-hinweis { margin: 0; max-width: 32em; color: var(--warn); }
-/* „Erneut versuchen“ ohne React (#1198, #1270): sieht aus wie der Hauptknopf (Knopf.module.css), Tippfläche ≥ 44 px (#1199). */
+/* „Erneut versuchen“ ohne React (#1198, #1270): sieht aus wie der Hauptknopf (bausteine/knopf), Tippfläche ≥ 44 px (#1199). */
 .startbild-knopf { display: inline-flex; align-items: center; justify-content: center; margin-top: 8px; min-height: 44px; padding: 7px 13px; border: 1px solid var(--akzent); border-radius: 6px; background: var(--akzent); color: var(--akzent-tinte); font: inherit; font-weight: 600; font-size: calc(13px * var(--skala, 1)); cursor: pointer; white-space: nowrap; }
 .startbild-knopf:hover { filter: var(--knopf-hover); }
 .startbild-knopf:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }

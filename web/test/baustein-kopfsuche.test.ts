@@ -83,7 +83,10 @@ describe('Baustein KopfSuche (#1218)', () => {
     assert.match(html, />in: Verträge<\/span>/);
     assert.match(html, /aria-label="Bereich entfernen, in allem suchen"/);
     assert.match(html, /aria-label="Suche leeren"/);
-    assert.match(html, /<button aria-expanded="false" [^>]*suchenIn[^>]*><span class="stapel"><span class="text">Suchen in /);
+    assert.match(
+      html,
+      /<button aria-expanded="false" [^>]*suchenIn[^>]*><span class="ba-action__stack"><span class="ba-action__label">Suchen in /,
+    );
     assert.doesNotMatch(html, /<kbd/);
     assert.doesNotMatch(html, /aria-keyshortcuts/);
   });
