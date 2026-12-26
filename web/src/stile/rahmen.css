@@ -162,7 +162,8 @@
    three-columns.css). Hier nur, was Ablago anders hat: Die Spalten sind Ablagos eigene (.spalte), die Hüllen von
    basis-app treten zurück; die Lasche ist auch mit dem Finger 32 px breit, so breit wie ihr Platz,
    und ihr Name läuft auf beiden Seiten von oben nach unten. */
-.drei > .ba-col { display: contents; }
+/* Ohne eigene Fläche darf die Hülle auch nicht als Rollbereich gelten: Auswahl und Mehrfachauswahl messen daran ihren Platz. */
+.drei > .ba-col { display: contents; overflow: visible; }
 .ba-three--left-folded .spalte.sichten, .ba-three--right-folded .spalte.mappe { visibility: hidden; overflow: hidden; padding: 0; border: 0; }
 .ba-tab.ba-tab { width: 32px; font-size: calc(12.5px * var(--skala, 1)); font-weight: 600; }
 .ba-tab.ba-tab:hover, .ba-tab.ba-tab:focus-visible { background: var(--akzent-zart); outline: none; }
