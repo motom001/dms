@@ -2022,7 +2022,7 @@ async function main() {
 
   // Werkbank: Übersicht (#68) und Fehlermeldungen (#70)
   await geheZu(s, '/werkbank');
-  await s.locator('.uebersicht .uebersicht-hinweise').waitFor();
+  await s.locator('.uebersicht .ba-wb-notices').waitFor();
   await bild(s, 'werkbank-uebersicht');
   // Werkbank anpassen (#281) mit der Stufe Einsteiger (#987), danach wieder alles.
   await api('PUT', '/api/werkbank/ansicht', { installation: { vorlage: 'einsteiger', ein: [], aus: [] } });

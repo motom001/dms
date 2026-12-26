@@ -6,17 +6,7 @@
  * abgestufte Administratorrechte sein können (#282); ihre Kennung ist der Pfad unter /werkbank.
  */
 
-import {
-  createAreaList,
-  CUSTOMISE,
-  forEveryone,
-  navigationOrder,
-  OVERVIEW,
-  readInstallation,
-  storedOrder,
-  viewFrom,
-  type InstallationView,
-} from '@basis-app/workbench/areas';
+import { createAreaList, CUSTOMISE, forEveryone, OVERVIEW, readInstallation, type InstallationView } from '@basis-app/workbench/areas';
 import type { Hilfeort } from './hilfe';
 import { uebersetzer } from './sprache';
 import { andereSagen, begriffsstamm } from './andere-sagen';
@@ -496,8 +486,14 @@ export const vorlageFuer = (m: { beruflich: boolean }): Vorlage => (m.beruflich 
 export const OHNE_EINSTELLUNG: WerkbankAnsicht = { vorlage: 'alles', ein: [], aus: [] };
 
 /** Ablagos gespeicherte Ansicht in den Namen von basis-app und zurück. */
-const alsSicht = (a: WerkbankAnsicht): InstallationView => ({ level: a.vorlage, on: a.ein, off: a.aus });
-const ausSicht = (v: InstallationView): WerkbankAnsicht => ({
+export const alsSicht = (a: WerkbankAnsicht): InstallationView => ({
+  level: a.vorlage,
+  on: a.ein,
+  off: a.aus,
+  ...(a.gruppen ? { groups: a.gruppen } : {}),
+  ...(a.folge ? { order: a.folge as Record<string, readonly string[]> } : {}),
+});
+export const ausSicht = (v: InstallationView): WerkbankAnsicht => ({
   vorlage: v.level as Vorlage,
   ein: [...v.on],
   aus: [...v.off],
@@ -507,40 +503,6 @@ const ausSicht = (v: InstallationView): WerkbankAnsicht => ({
 
 /** Mitgelieferte Reihenfolge der Gruppen (#68, #1947). */
 export const GRUPPEN_VORGABE: readonly Gruppe[] = GRUPPENFOLGE;
-/** Reihenfolge der Gruppen der Leiste (#1957). */
-export const gruppenFolge = (a: Pick<WerkbankAnsicht, 'gruppen'>): Gruppe[] =>
-  [...navigationOrder(LISTE, { groups: a.gruppen }).groups] as Gruppe[];
-/** Bereiche einer Gruppe in der Reihenfolge der Leiste (#1957), nur die der Leiste (#1570). */
-export const bereicheIn = (a: Pick<WerkbankAnsicht, 'folge'>, g: Gruppe): string[] => [
-  ...navigationOrder(LISTE, { order: a.folge }).areas[g],
-];
-
-/**
- * Rang jedes Bereichs in der Leiste (#1957): Gruppe für Gruppe in der gewählten Reihenfolge. Die Leiste, die Navigation
- * am Handy und „Werkbank anpassen“ sortieren danach; was nicht in der Leiste steht, kommt ans Ende.
- */
-export function leistenRang(a: Pick<WerkbankAnsicht, 'gruppen' | 'folge'>): (pfad: string) => number {
-  const rang = new Map(
-    gruppenFolge(a)
-      .flatMap((g) => bereicheIn(a, g))
-      .map((p, i) => [p, i] as const),
-  );
-  return (pfad) => rang.get(pfad) ?? rang.size;
-}
-
-/** Speichert von der Reihenfolge nur, was von der mitgelieferten abweicht (#1957). */
-export function ordnungAus(
-  gruppen: readonly string[],
-  folge: Partial<Record<Gruppe, readonly string[]>>,
-): Pick<WerkbankAnsicht, 'gruppen' | 'folge'> {
-  const { gruppen: g, folge: f } = ausSicht({
-    level: 'alles',
-    on: [],
-    off: [],
-    ...storedOrder(LISTE, navigationOrder(LISTE, { groups: gruppen, order: folge })),
-  });
-  return { ...(g ? { gruppen: g } : {}), ...(f ? { folge: f } : {}) };
-}
 
 /** Liest einen gespeicherten Wert; Unbekanntes fällt weg. `null` = noch nicht eingestellt. */
 export function liesAnsicht(v: unknown): WerkbankAnsicht | null {
@@ -560,11 +522,6 @@ export const anzahlInVorlage = (vorlage: Vorlage) => 1 + LEISTEN_BEREICHE.filter
 /** Für alle sichtbar (Installation) – seit #1957 die einzige Regel; das Verwaltungsrecht (#818) filtert zusätzlich. */
 export function fuerAlle(a: WerkbankAnsicht, pfad: string): boolean {
   return pfad === 'uebersicht' || forEveryone(LISTE, alsSicht(a), pfad);
-}
-
-/** Speichert nur Abweichungen von der Vorlage. */
-export function ansichtAus(vorlage: Vorlage, sichtbareBereiche: Iterable<string>): WerkbankAnsicht {
-  return ausSicht(viewFrom(LISTE, vorlage, sichtbareBereiche));
 }
 
 /* ---------- Mittlere Spalte (#366) ---------- */

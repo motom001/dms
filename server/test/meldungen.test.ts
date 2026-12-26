@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { KONFIGURATION_ARTEN } from '../../shared/src/betriebszustand';
-import { akzeptierbar, nachSchwere, ordneMeldungen, pruefeAkzeptanz, type Akzeptiert, type Meldung } from '../../shared/src/meldungen';
+import { akzeptierbar, ordneMeldungen, pruefeAkzeptanz, type Akzeptiert, type Meldung } from '../../shared/src/meldungen';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
@@ -32,7 +32,7 @@ describe('Meldungen der Übersicht: Reihenfolge (#816)', () => {
       m('notfallzugang:1', 'schlecht'),
     ];
     assert.deepEqual(
-      nachSchwere(liste).map((x) => x.schluessel),
+      ordneMeldungen(liste, {}).offen.map((x) => x.schluessel),
       ['notfallzugang:1', 'sicherung.volume', 'tresor.volume', 'wartung', 'mail', 'variablen'],
     );
   });
@@ -45,7 +45,7 @@ describe('Meldungen der Übersicht: Reihenfolge (#816)', () => {
       m('d', 'schlecht'),
     ];
     assert.deepEqual(
-      nachSchwere(liste).map((x) => x.schluessel),
+      ordneMeldungen(liste, {}).offen.map((x) => x.schluessel),
       ['c', 'b', 'a', 'd'],
     );
   });

@@ -50,7 +50,7 @@ export function WerkbankNavigation({
   /** Reihenfolge der Gruppen (#1957); die Einträge kommen schon in der Reihenfolge der Leiste. */
   gruppen?: readonly Gruppe[];
   zeigen?: (pfad: string) => boolean;
-  benutzt?: string[];
+  benutzt?: readonly string[];
   laedt?: boolean;
   handy?: { gruppe: string | null } | null;
 }) {

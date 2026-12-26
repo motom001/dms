@@ -106,30 +106,51 @@
 .wbs > p { padding: 2px 10px; margin: 4px 0; }
 .teilkopf { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--linie); }
 .teilkopf h2 { margin: 0 0 6px; }
-.gruppentitel { margin: 4px 10px 2px; font-size: calc(11px * var(--skala, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--leise); }
-/* Werkbank anpassen (#281): oben eine Zeile mit der Stufe (#1957), darunter Gruppen und Bereiche zum Ziehen. */
-.ansichtkopf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 14px; }
-.ansichtstufe { flex: 0 1 360px; margin: 0; }
-.ansichtgruppen { list-style: none; padding: 0; margin: 0; }
-.ansichtgruppe { border-radius: 6px; }
-.ansichtgruppe + .ansichtgruppe { margin-top: 14px; }
-.ansichtgruppe .gruppentitel { margin: 0 0 6px; }
-.ansichtgruppe-kopf { display: flex; align-items: center; gap: 4px; }
-.ansichtgruppe .stapel { gap: 8px; list-style: none; padding: 0; margin: 0; }
-.ansichtzeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
-.ansichtname { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; flex: 1 1 240px; }
-.ansichtwahl { flex: none; }
+/* Werkbank anpassen (#281, #1957): Stufe, Gruppen und Bereiche zum Ziehen aus @basis-app/workbench, in Ablagos Maßen. */
+.ba-wb-fieldset { display: flex; flex-direction: column; gap: 4px; margin: 0 0 14px; padding: 0; border: 0; }
+.ba-wb-fieldset legend { padding: 0 0 4px; font-size: calc(12.5px * var(--skala, 1)); font-weight: 600; }
+.ba-wb-customise__level { max-width: 360px; }
+.ba-wb-customise__switches label { display: flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; }
+@media (pointer: coarse) { .ba-wb-customise__switches label, .ba-wb-customise__level { min-height: 44px; } }
+.ba-wb-customise__order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 6px 0 14px; }
+.ba-wb-customise__order > .ba-wb-quiet { flex: 1 1 240px; margin: 0; }
+.ba-wb-customise__group { margin: 0; border-radius: 6px; }
+.ba-wb-customise__group + .ba-wb-customise__group { margin-top: 14px; }
+.ba-wb-customise__group > .ba-sidenav__title { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; padding: 0; }
+.ba-wb-customise__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ba-wb-customise__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
+.ba-wb-customise__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; flex: 1 1 240px; }
+.ba-wb-customise .speicherleiste { margin: 18px -20px -18px; border-width: 1px 0 0; border-radius: 0 0 var(--r) var(--r); }
+/* Wie der Baustein Schalter (#1188): Grün = an, der Zustand steht zusätzlich im Namen für Screenreader. */
+.ba-wb-customise .ba-wb-switch.ba-wb-switch { appearance: none; position: relative; flex: none; box-sizing: border-box; width: 38px; min-width: 38px; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 11px; background: var(--rand-eingabe); cursor: pointer; transition: background-color .15s; }
+.ba-wb-switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--flaeche); box-shadow: 0 1px 2px var(--schatten); transition: inset-inline-start .15s; }
+.ba-wb-customise .ba-wb-switch.ba-wb-switch:checked { background: var(--gruen); }
+.ba-wb-switch:checked::after { inset-inline-start: 19px; }
+.ba-wb-switch:hover:not(:disabled) { box-shadow: 0 0 0 3px var(--akzent-zart); }
+.ba-wb-switch:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ba-wb-switch, .ba-wb-switch::after { transition: none; } }
 .handbuchlink { margin-top: 0; }
-/* Ein Muster für alle Hinweise (#1511): Text oben, darunter Handlung und „Zur Kenntnis nehmen“ nebeneinander. */
-.uebersicht .hinweiszeile { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
-/* Nur der Meldungstext der Zeile (#882) – seit #1511 steht er über den Knöpfen; ohne Grundgröße, sonst würde sie zur Höhe. */
-.uebersicht .hinweiszeile > p { margin: 0; }
-/* Übersicht (#816, zweigeteilt seit #1284): Kacheln oben, Hinweise nach Schwere – jeder einmal –, „Zur Kenntnis nehmen“ und
-   der Abschnitt „Bewusst akzeptiert“. */
+/* Übersicht (#816, zweigeteilt seit #1284): Kacheln oben, darunter die Hinweise nach Schwere – jeder einmal – und „Bewusst
+   akzeptiert“ aus @basis-app/workbench; hier nur ihr Aussehen in Ablago. Ein Muster für alle Hinweise (#1511): Text oben,
+   darunter Handlung und „Zur Kenntnis nehmen“ nebeneinander. Die Schwere steht in der Farbe und als Wort für Screenreader. */
 .uebersicht { display: flex; flex-direction: column; gap: 20px; padding-top: 4px; }
-.uebersicht-hinweise { display: flex; flex-direction: column; gap: 8px; }
-.uebersicht-hinweise h2 { margin: 0; }
-.uebersicht-hinweisliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ba-wb-notices { display: flex; flex-direction: column; gap: 8px; }
+.ba-wb-notices__title { margin: 0; font-size: calc(15px * var(--skala, 1)); }
+.ba-wb-notices__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ba-wb-notices__list[hidden] { display: none; }
+.ba-wb-notice { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--r); background: var(--senke); font-size: calc(13px * var(--skala, 1)); }
+.ba-wb-notice[data-level="warn"] { background: var(--warn-zart); color: var(--warn); }
+.ba-wb-notice[data-level="bad"] { background: var(--schlecht-zart); color: var(--schlecht); }
+.ba-wb-notice > p, .ba-wb-notices > .ba-notice { margin: 0; }
+.ba-wb-notice .ba-tag { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.ba-wb-notice .ba-button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ba-wb-quiet { color: var(--leise); font-size: calc(12.5px * var(--skala, 1)); }
+.ba-wb-notice__failure { color: var(--schlecht); }
+.ba-wb-notice__ask { display: flex; flex-direction: column; gap: 6px; }
+.ba-wb-notice__ask label { font-weight: 600; }
+.ba-wb-notice__ask input { width: 100%; max-width: 32em; }
+.ba-wb-accepted { margin-top: 16px; border: 1px solid var(--linie); border-radius: 6px; }
+.ba-wb-accepted > ul:not([hidden]) { padding: 4px 10px 10px; }
 /* Empfohlene Pakete (#1511): je Paket eine Zeile, „Installieren“ rechts in gleicher Breite untereinander. */
 .empfohlen { display: flex; flex-direction: column; gap: 8px; }
 .empfohlen-liste { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; gap: 8px 16px; align-items: center; }
@@ -142,17 +163,14 @@
 /* Nachholen (#2487): was neu möglich ist und was Ablago gleich erledigen könnte. */
 .nachholen { display: flex; flex-direction: column; gap: 8px; }
 .nachholen > :is(h3, p, ul) { margin: 0; max-width: 80ch; }
-.akzeptieren input { width: 100%; max-width: 32em; }
-.akzeptieren p { flex: none; margin: 0; }
 .akzeptiertliste { list-style: none; margin: 0; }
-.uebersicht .hinweis:not(.warn):not(.schlecht):not(.gut) { background: var(--senke); }
 /* Werkbank am Handy (#1204): die Bereiche als eigener Schritt – Überschrift, Suche, „Für unterwegs“, darunter „Alle
    Bereiche“ mit den Gruppen als Reiter (#1271, die Reihe der Reiter rollt selbst); über Liste und Seite nur die
    Zeile mit dem Weg zurück (`HandyKopf`). */
 .ba-wb-nav .ba-wb-nav__title { margin: 0 0 22px; font-size: calc(19px * var(--skala, 1)); }
 .ba-wb-nav .ba-sidenav__tabs [role="tablist"] { min-width: 0; max-width: 100%; margin: 2px 0 6px; }
 .wb-handykopf { min-width: 0; margin: -10px 0 4px; }
-.ba-wb-phonehead a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: var(--akzent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.ba-wb-phonehead a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; color: var(--akzent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .ba-wb-phonehead--forward { display: flex; justify-content: flex-end; }
 /* Seiten zum Aufbauen am Handy (#1292): ein ruhiger Hinweis unter dem Weg zurück – kein Sperren, kein Umleiten. */
 .ba-wb-phonehead__hint { margin: 0 0 4px; color: var(--leise); font-size: calc(12.5px * var(--skala, 1)); }

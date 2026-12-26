@@ -74,7 +74,7 @@ const treffer = (s, name) => s.locator(SUCHE).getByRole('option', { name });
 rauchtest('Werkbank-Kopfsuche: Alltagssatz, Vorschau, Hinspringen hebt hervor (#2409)', { als: LENA }, (s) =>
   mitPostfach(async () => {
     await oeffne(s, '/werkbank');
-    await s.locator('.uebersicht-hinweise, .spalte.liste').first().waitFor();
+    await s.locator('.ba-wb-notices, .spalte.liste').first().waitFor();
     await s.keyboard.press('/');
     const feld = s.getByRole('combobox', { name: 'Werkbank ausführlich durchsuchen' });
     await feld.fill('mails kommen nicht an');

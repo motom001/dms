@@ -224,13 +224,13 @@ for (const handy of [false, true])
       await verwalten(s);
       await s.goto(BASIS + '/werkbank');
       const seite = s.locator('.spalte.liste .uebersicht');
-      await seite.locator('.uebersicht-hinweise').waitFor();
+      await seite.locator('.ba-wb-notices').waitFor();
       // Zweigeteilt: keine rechte Spalte, Kacheln und Hinweise in derselben Spalte.
       assert.equal(await s.locator('.spalte.mappe').count(), 0, 'keine dritte Spalte');
       assert.ok((await seite.locator('[data-kachel], a').count()) > 0);
       const texte = await s
         .locator('main')
-        .evaluate((m) => [...m.querySelectorAll('.uebersicht-hinweisliste > li > p')].map((p) => p.textContent.trim()));
+        .evaluate((m) => [...m.querySelectorAll('.ba-wb-notices .ba-wb-notice__text')].map((p) => p.textContent.trim()));
       assert.ok(texte.length > 0, 'die Testinstallation hat Hinweise');
       for (const x of texte) {
         const kern = x.replace(/^[^:]*: /, '').slice(0, 40);

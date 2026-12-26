@@ -184,7 +184,7 @@ rauchtest('Mappe: Betrag mit zwei Nachkommastellen, auch nach dem Verlassen des 
 rauchtest('Werkbank: kein MD5-Hinweis bei Anmeldung mit SCRAM (#1612)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/werkbank');
   await verwalten(s);
-  await s.locator('.uebersicht-hinweise').waitFor();
+  await s.locator('.ba-wb-notices').waitFor();
   assert.equal(await s.getByText('Ablago meldet sich noch mit MD5').count(), 0);
   await s.goto(BASIS + '/werkbank/systemzustand');
   await s.locator('#lange-zugriffe').waitFor({ state: 'attached' }); // Datenbank-Abschnitt geladen; die Speicherleiste steht seit #1603 unter Grenzen

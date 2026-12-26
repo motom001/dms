@@ -1,7 +1,15 @@
 /** Ansicht der Werkbank (#281, #987, #1957): fünf Stufen, Abweichungen, Reihenfolge der Leiste für alle, Speichern. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseLocation, phoneAreasHref, phoneBack, type PhoneStep } from '@basis-app/workbench/areas';
+import {
+  navigationOrder,
+  parseLocation,
+  phoneAreasHref,
+  phoneBack,
+  storedOrder,
+  viewFrom,
+  type PhoneStep,
+} from '@basis-app/workbench/areas';
 import {
   abschnittUmleitung,
   ANBIETER_RECHT,
@@ -12,16 +20,11 @@ import {
   darfSeite,
   LEISTEN_BEREICHE,
   bereichPasst,
-  ansichtAus,
   BEREICHE,
   bereichName,
   fuerAlle,
   GRUPPEN,
   GRUPPEN_VORGABE,
-  bereicheIn,
-  gruppenFolge,
-  leistenRang,
-  ordnungAus,
   hatMitte,
   inVorlage,
   liesAnsicht,
@@ -36,6 +39,10 @@ import {
   einDatentraeger,
   kennung,
   LISTE,
+  alsSicht,
+  ausSicht,
+  type Vorlage,
+  type WerkbankAnsicht,
 } from '../../shared/src/werkbankansicht';
 import { NUTZUNGEN, vorlageZurNutzung } from '../../shared/src/einrichtungsplan';
 import { EINGEBAUTE_ANBIETER } from '../../shared/src/leistungen';
@@ -44,6 +51,14 @@ import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { speicherRepo } from '../src/repo/speicher';
+
+/** What `@basis-app/workbench` answers for Ablago's list and for what Ablago stores (German names). */
+const order = (a: WerkbankAnsicht) => navigationOrder(LISTE, alsSicht(a));
+const gruppenFolge = (a: WerkbankAnsicht) => order(a).groups;
+const bereicheIn = (a: WerkbankAnsicht, g: string) => order(a).areas[g];
+const ansichtAus = (vorlage: Vorlage, an: Iterable<string>) => ausSicht(viewFrom(LISTE, vorlage, an));
+const ordnungAus = (groups: readonly string[], folge: Record<string, readonly string[]>) =>
+  storedOrder(LISTE, navigationOrder(LISTE, { groups, order: folge }));
 
 const ICH = { id: 'admin-1', email: 'admin@example.org' };
 
@@ -151,7 +166,8 @@ describe('Werkbank-Ansicht: Reihenfolge der Leiste für alle (#1957)', () => {
     assert.deepEqual([...ablage].sort(), [...bereicheIn(OHNE_EINSTELLUNG, 'ablage')].sort(), 'Zusammensetzung bleibt');
     assert.deepEqual(bereicheIn(a, 'benutzer'), bereicheIn(OHNE_EINSTELLUNG, 'benutzer'), 'andere Gruppen unverändert');
     // Rang: Gruppe für Gruppe, so sortieren Leiste und Handy.
-    const rang = leistenRang(a);
+    const alle = gruppen.flatMap((g) => bereicheIn(a, g));
+    const rang = (pfad: string) => alle.indexOf(pfad);
     assert.ok(rang('demodaten') < rang('pakete'));
     assert.ok(rang('pakete') < rang('benutzer'));
   });

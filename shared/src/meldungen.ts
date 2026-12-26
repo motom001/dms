@@ -8,16 +8,21 @@
  *   wird (z. B. aus gelb wird rot) oder wenn sie verschwunden war (behoben) und dieselbe Ursache erneut auftritt:
  *   Dann ist die Akzeptanz aufgehoben (`aufheben`), die Übersicht meldet das dem Server.
  */
+import { acceptable, arrange, checkAcceptance, NOTICE_KEY, type Accepted, type Level } from '@basis-app/workbench/areas';
 
+/*
+ * The rules live in `@basis-app/workbench` (which grew out of this file). Here are Ablago's names for them: levels and
+ * acceptances are stored and sent in German, that stays.
+ */
 export type Schwere = 'schlecht' | 'warn' | 'info';
-export const SCHWERE_REIHENFOLGE: readonly Schwere[] = ['schlecht', 'warn', 'info'];
-const rang = (s: Schwere) => SCHWERE_REIHENFOLGE.indexOf(s);
+export const LEVEL: Readonly<Record<Schwere, Level>> = { schlecht: 'bad', warn: 'warn', info: 'info' };
+export const SCHWERE: Readonly<Record<Level, Schwere>> = { bad: 'schlecht', warn: 'warn', info: 'info' };
 
 /** Welche Meldungen sich akzeptieren lassen: gelbe Warnungen und Hinweise, nie rote. */
-export const akzeptierbar = (s: Schwere) => s !== 'schlecht';
+export const akzeptierbar = (s: Schwere) => acceptable(LEVEL[s]);
 
 /** Fester Schlüssel einer Meldungsart, z. B. `mail`, `sicherung.volume` oder `postfach.abgelaufen:<id>`. */
-export const MELDUNG_SCHLUESSEL = /^[a-z0-9][a-z0-9._-]{0,60}(?::[A-Za-z0-9._-]{1,80})?$/;
+export const MELDUNG_SCHLUESSEL = NOTICE_KEY;
 
 /** Gespeichert je akzeptierter Meldung (Einstellung `uebersicht_akzeptiert`). */
 export interface Akzeptanz {
@@ -28,8 +33,10 @@ export interface Akzeptanz {
 }
 export type Akzeptiert = Record<string, Akzeptanz>;
 
-/** Höchstlänge der Begründung. */
-export const GRUND_MAX = 300;
+export const toAccepted = (akzeptiert: Akzeptiert): Accepted =>
+  Object.fromEntries(
+    Object.entries(akzeptiert).map(([k, a]) => [k, { level: LEVEL[a.art], by: a.von, at: a.am, ...(a.grund ? { reason: a.grund } : {}) }]),
+  );
 
 export interface Meldung {
   schluessel: string;
@@ -46,51 +53,22 @@ export interface Geordnet<M extends Meldung> {
   aufheben: Array<{ schluessel: string; anlass: 'erledigt' | 'schwerer' }>;
 }
 
-/** Nach Schwere, innerhalb einer Stufe neuere zuerst; ohne Datum bleibt die Reihenfolge, wie sie kam. */
-export function nachSchwere<M extends Meldung>(liste: M[]): M[] {
-  return liste
-    .map((m, i) => ({ m, i }))
-    .sort((a, b) => {
-      const s = rang(a.m.art) - rang(b.m.art);
-      if (s) return s;
-      const da = a.m.datum ? Date.parse(a.m.datum) : NaN,
-        db = b.m.datum ? Date.parse(b.m.datum) : NaN;
-      if (!Number.isNaN(da) && !Number.isNaN(db) && da !== db) return db - da;
-      if (!Number.isNaN(da) !== !Number.isNaN(db)) return Number.isNaN(da) ? 1 : -1;
-      return a.i - b.i;
-    })
-    .map((x) => x.m);
-}
-
 /** Teilt die aktuellen Meldungen in „offen“ und „bewusst akzeptiert“ und nennt Akzeptanzen, die nicht mehr gelten. */
 export function ordneMeldungen<M extends Meldung>(liste: M[], akzeptiert: Akzeptiert): Geordnet<M> {
-  const offen: M[] = [];
-  const angenommen: Array<M & { akzeptanz: Akzeptanz }> = [];
-  const aufheben: Geordnet<M>['aufheben'] = [];
-  const da = new Set<string>();
-  for (const m of liste) {
-    da.add(m.schluessel);
-    const a = akzeptiert[m.schluessel];
-    if (!a) {
-      offen.push(m);
-      continue;
-    }
-    if (!akzeptierbar(m.art) || rang(m.art) < rang(a.art)) {
-      offen.push(m);
-      aufheben.push({ schluessel: m.schluessel, anlass: 'schwerer' });
-      continue;
-    }
-    angenommen.push({ ...m, akzeptanz: a });
-  }
-  for (const k of Object.keys(akzeptiert)) if (!da.has(k)) aufheben.push({ schluessel: k, anlass: 'erledigt' });
-  return { offen: nachSchwere(offen), akzeptiert: nachSchwere(angenommen), aufheben };
+  const { open, accepted, lift } = arrange(
+    liste.map((m) => ({ key: m.schluessel, level: LEVEL[m.art], ...(m.datum ? { date: m.datum } : {}), m })),
+    toAccepted(akzeptiert),
+  );
+  return {
+    offen: open.map((x) => x.m),
+    akzeptiert: accepted.map(({ m }) => ({ ...m, akzeptanz: akzeptiert[m.schluessel] })),
+    aufheben: lift.map(({ key, cause }) => ({ schluessel: key, anlass: cause === 'fixed' ? 'erledigt' : 'schwerer' })),
+  };
 }
 
 /** Prüft die Eingabe für „Zur Kenntnis genommen“; liefert den Fehlertext oder null. */
 export function pruefeAkzeptanz(e: { schluessel?: unknown; art?: unknown; grund?: unknown }): string | null {
-  if (typeof e.schluessel !== 'string' || !MELDUNG_SCHLUESSEL.test(e.schluessel)) return 'ungueltig';
-  if (e.art !== 'schlecht' && e.art !== 'warn' && e.art !== 'info') return 'ungueltig';
-  if (!akzeptierbar(e.art)) return 'rot';
-  if (e.grund !== undefined && e.grund !== null && (typeof e.grund !== 'string' || e.grund.length > GRUND_MAX)) return 'grund';
-  return null;
+  const level = typeof e.art === 'string' && Object.hasOwn(LEVEL, e.art) ? LEVEL[e.art as Schwere] : undefined;
+  const reason = checkAcceptance({ key: e.schluessel, level, reason: e.grund });
+  return reason && { invalid: 'ungueltig', red: 'rot', reason: 'grund' }[reason];
 }

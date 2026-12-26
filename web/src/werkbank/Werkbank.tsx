@@ -18,7 +18,7 @@ import {
 import { StufenKontext } from './stufe';
 import { t, tn } from '../sprache';
 import { useHandbuch } from '../Hilfe';
-import { AnsichtPanel, type BereichZustand } from './Ansicht';
+import { AnsichtPanel } from './Ansicht';
 import { WerkbankNavigation, type WerkbankEintrag } from './Uebersicht';
 import { useWerkbankSprung, useWerkbankZustaende1, useWerkbankZustaende2, useWerkbankZustaende3, useWiederLaden } from './rahmen/zustaende';
 import type { Kontext } from './rahmen/inhalt';
@@ -135,9 +135,8 @@ export function Werkbank({ teile, suchplatz }: { teile: string[]; suchplatz: HTM
       warn: automatisierungWarnungen(automatisierungen.stand),
     },
   });
-  const zustand: Record<string, BereichZustand> = Object.fromEntries(eintraege.map((e) => [e.pfad, { warn: e.warn }]));
   if (bereich === 'ansicht') {
-    rechts = <AnsichtPanel z={ansicht} zustand={zustand} />;
+    rechts = <AnsichtPanel z={ansicht} hinweise={Object.fromEntries(eintraege.filter((e) => e.warn).map((e) => [e.pfad, { count: 1 }]))} />;
   }
   // Ohne Recht auf den Bereich (#818): weder Liste noch Seite – auch nicht über einen alten Link.
   if (!darfHier && !umleitung) {
@@ -173,7 +172,7 @@ export function Werkbank({ teile, suchplatz }: { teile: string[]; suchplatz: HTM
             eintraege={eigene}
             gruppen={ansicht.gruppen}
             zeigen={ansicht.zeigen}
-            benutzt={ansicht.stand?.benutzt}
+            benutzt={ansicht.benutzt}
             laedt={ansicht.laedt}
             handy={h.handy}
           />
@@ -194,7 +193,7 @@ export function Werkbank({ teile, suchplatz }: { teile: string[]; suchplatz: HTM
         </section>
         <section className="spalte mappe" aria-label={t('werkbank.werkbank.bearbeitung')}>
           <HandyKopf an={h.schmal} bereich={bereich} ebene="mappe" />
-          <StufenKontext.Provider value={ansicht.stand?.installation.vorlage ?? 'einsteiger'}>{rechts}</StufenKontext.Provider>
+          <StufenKontext.Provider value={ansicht.stufe ?? 'einsteiger'}>{rechts}</StufenKontext.Provider>
         </section>
       </Dreiteilung>
     </>
