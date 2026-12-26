@@ -397,7 +397,7 @@ rauchtest('„Paket erstellen“ am Handy: Schritte mit Namen, Tippflächen 44 p
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
   await s.goto(BASIS + '/werkbank/pakete/~erstellen');
-  const schritte = s.locator('.assistent-schritte button');
+  const schritte = s.locator('.ba-steps button');
   await schritte.first().waitFor();
   const namen = await schritte.evaluateAll((l) => l.map((b) => b.textContent.trim()));
   assert.ok(namen.length > 2 && namen.every((n) => n.length > 1), `Schritte ohne Namen: ${namen.join(' | ')}`);

@@ -1,3 +1,4 @@
+import { SetupCodeStep, StartStep } from '@basis-app/ui';
 import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react';
 import { installierenUrl } from '../../shared/src/hilfe';
 import { ApiFehler, hatEinrichtungscode, setzeEinrichtungscode } from './api/anfrage';
@@ -7,8 +8,11 @@ import { WiederherstellungsAssistent } from './wiederherstellen';
 import { useKonto } from './konto-kontext';
 import { t, tn } from './sprache';
 import { nachDemLaden, nimmDatei, ladeDatei } from './assistent/datei';
-import { Rahmen, Sammelassistent, SprachSchritt, unterbrochenerLauf, VOR, zurSprache, type Leiste } from './assistent/Schritte';
-import { setzeStand, useAssistent } from './assistent/stand';
+import { pruefeCode } from './assistent/code';
+import { useSenden } from './assistent/formular';
+import { Rahmen, Sammelassistent, SprachSchritt, unterbrochenerLauf, zurSprache, type Leiste } from './assistent/Schritte';
+import { setzeAntworten, useAssistent } from './assistent/stand';
+import { TEXTE } from './assistent/texte';
 import { erreichbarkeit, useNeuLadenBeiNeuerVersion } from './erreichbar';
 import { Feld, Knopf } from './bausteine';
 
@@ -32,29 +36,11 @@ async function warteBisGestartet(abbrechen: () => boolean = () => false) {
   }
 }
 
-function useSenden() {
-  const [sendet, setSendet] = useState(false);
-  const [fehler, setFehler] = useState<string>();
-  const los = async (f: () => Promise<void>) => {
-    setSendet(true);
-    setFehler(undefined);
-    try {
-      await f();
-    } catch (e) {
-      setFehler((e as Error).message);
-    } finally {
-      setSendet(false);
-    }
-  };
-  return { sendet, fehler, setFehler, los };
-}
-
 /** Vor dem Sammeln: Code und Datenbank sind gesperrt (mit Grund), alles danach noch nicht erreicht. */
-const VORHER: Leiste = {
-  erledigt: (i) => i < VOR.wahl,
-  klick: (i) => (i === VOR.sprache ? zurSprache : null),
-  gesperrt: (i) => (i === VOR.code ? t('einrichtung.gesperrt.code') : i === VOR.datenbank ? t('einrichtung.gesperrt.datenbank') : null),
-};
+const VORHER: Leiste = (id) =>
+  id === 'sprache'
+    ? { onOpen: zurSprache }
+    : { locked: id === 'code' ? t('einrichtung.gesperrt.code') : id === 'datenbank' ? t('einrichtung.gesperrt.datenbank') : undefined };
 
 /* ---------- Ohne Anmeldung: Code, Datenbank, Neu oder Sicherung, dann sammeln ---------- */
 
@@ -64,20 +50,18 @@ export function Einrichtungsassistent({ status, fertig }: { status: KontoStatus;
   const [codeOk, setCodeOk] = useState(!e?.code || false);
   const [sicherung, setSicherung] = useState(false);
   const st = useAssistent();
+  const a = st.answers;
   // Schrittleiste (#1996): „Code“ und „Datenbank“ nur, wenn diese Einrichtung sie zeigt. Einmal gezeigt, bleiben sie –
   // nach „Übernehmen und weiter“ meldet der Server „konto“, der Schritt Datenbank war aber da. Vor dem Zeichnen setzen,
   // damit die Leiste nicht kurz zwölf Schritte zeigt.
-  const technisch = { code: !!e?.code || !!st.technisch?.code, datenbank: phase !== 'konto' || !!st.technisch?.datenbank };
-  const technischNeu = st.technisch?.code !== technisch.code || st.technisch?.datenbank !== technisch.datenbank;
+  const technisch = { code: !!e?.code || !!a.technisch?.code, datenbank: phase !== 'konto' || !!a.technisch?.datenbank };
+  const technischNeu = a.technisch?.code !== technisch.code || a.technisch?.datenbank !== technisch.datenbank;
   useLayoutEffect(() => {
-    if (technischNeu) setzeStand((x) => ({ ...x, technisch }));
+    if (technischNeu) setzeAntworten((x) => ({ ...x, technisch }));
   });
   // Neue Version (#933): ohne Rückfrage neu laden – der Stand liegt im Browser, nur Passwörter gehen verloren. Nicht,
   // solange „Jetzt einrichten“ läuft.
-  useNeuLadenBeiNeuerVersion(
-    !!st.lauf?.laeuft,
-    `${phase}-${codeOk}-${st.spracheGewaehlt}-${st.neu}-${sicherung}-${st.aendern ?? st.sammlung.ansicht}`,
-  );
+  useNeuLadenBeiNeuerVersion(!!st.run?.running, `${phase}-${codeOk}-${a.spracheGewaehlt}-${a.neu}-${sicherung}-${st.changing ?? st.view}`);
 
   // Gespeicherten Code (sessionStorage) beim Laden prüfen.
   useEffect(() => {
@@ -125,20 +109,17 @@ export function Einrichtungsassistent({ status, fertig }: { status: KontoStatus;
       void ladeDatei(wartend, phase === 'datenbank').catch(() => {});
       return;
     }
-    if (phase === 'konto' && st.sammlung.pruefungOffen) void nachDemLaden().catch(() => {});
+    if (phase === 'konto' && a.sammlung.pruefungOffen) void nachDemLaden().catch(() => {});
   }, [codeOk, phase]); // eslint-disable-line react-hooks/exhaustive-deps -- nur bei gültigem Code oder neuer Phase
 
   if (phase === 'startet')
     return (
-      <Rahmen aktiv={VOR.datenbank} titel={t('einrichtung.assistent.ablago-startet')} leiste={VORHER}>
+      <Rahmen aktiv="datenbank" titel={t('einrichtung.assistent.ablago-startet')} leiste={VORHER}>
         <p className="leise">{t('einrichtung.assistent.die-datenbank-ist-verbunden')}</p>
       </Rahmen>
     );
   // Sprache zuerst (#729).
-  if (!st.spracheGewaehlt && !st.lauf)
-    return (
-      <SprachSchritt leiste={{ erledigt: () => false, gesperrt: (i) => (i > VOR.sprache ? t('einrichtung.gesperrt.sprache') : null) }} />
-    );
+  if (!a.spracheGewaehlt && !st.run) return <SprachSchritt />;
   if (e?.code && !codeOk)
     return (
       <CodeSchritt
@@ -151,15 +132,15 @@ export function Einrichtungsassistent({ status, fertig }: { status: KontoStatus;
   // Bisherige Anbindung und Fehler liefert der Server erst mit Code – dann neu vorbelegen.
   if (phase === 'datenbank')
     return (
-      <DatenbankSchritt key={`${e?.anbindung ? 'mit' : 'ohne'}-${st.sammlung.datenbank ? 'datei' : ''}`} status={status} weiter={fertig} />
+      <DatenbankSchritt key={`${e?.anbindung ? 'mit' : 'ohne'}-${a.sammlung.datenbank ? 'datei' : ''}`} status={status} weiter={fertig} />
     );
-  const zurWahl = () => setzeStand((x) => ({ ...x, neu: false }));
+  const zurWahl = () => setzeAntworten((x) => ({ ...x, neu: false }));
   // Läuft „Jetzt einrichten“ schon, bleibt es bei dieser Oberfläche – auch wenn das eigene Konto schon angelegt ist.
-  if (st.neu || st.lauf) return <Sammelassistent zurWahl={zurWahl} abschliessen={fertig} />;
+  if (a.neu || st.run) return <Sammelassistent zurWahl={zurWahl} abschliessen={fertig} />;
   if (sicherung)
     return (
       <Rahmen
-        aktiv={VOR.wahl}
+        aktiv="wahl"
         titel={t('einrichtung.assistent.aus-sicherung-wiederherstellen')}
         leiste={VORHER}
         unter={t('einrichtung.assistent.waehle-eine-sicherung-aus')}>
@@ -168,100 +149,64 @@ export function Einrichtungsassistent({ status, fertig }: { status: KontoStatus;
     );
   return (
     <Rahmen
-      aktiv={VOR.wahl}
+      aktiv="wahl"
       titel={t('einrichtung.assistent.neu-einrichten-oder-wiederherstellen')}
       unter={t('einrichtung.assistent.die-datenbank-ist-verbunden-2')}
       leiste={VORHER}
       datei={{}}>
-      <div className="wahlkarten">
-        {/* Zwei Wege als Karten (#1215: Baustein Knopf, Aussehen der Karte über .textknopf.wahlkarte). */}
-        <Knopf art="eigen" className="wahlkarte" onClick={() => setzeStand((x) => ({ ...x, neu: true }))}>
-          <strong>{t('einrichtung.assistent.neu-einrichten')}</strong>
-          <span className="leise">{t('einrichtung.wahl.neu')}</span>
-        </Knopf>
-        <Knopf art="eigen" className="wahlkarte" onClick={() => setSicherung(true)}>
-          <strong>{t('einrichtung.assistent.aus-einer-sicherung-wiederherstellen')}</strong>
-          <span className="leise">{t('einrichtung.assistent.neues-nas-alte-sicherung')}</span>
-        </Knopf>
-      </div>
+      <StartStep onNew={() => setzeAntworten((x) => ({ ...x, neu: true }))} onBackup={() => setSicherung(true)} texts={TEXTE} />
     </Rahmen>
   );
 }
 
 function CodeSchritt({ ok }: { ok: () => void }) {
-  const [code, setCode] = useState('');
-  const s = useSenden();
   return (
     <Rahmen
-      aktiv={VOR.code}
+      aktiv="code"
       titel={t('einrichtung.assistent.einrichtungscode')}
-      leiste={{ erledigt: (i) => i === VOR.sprache, klick: (i) => (i === VOR.sprache ? zurSprache : null) }}
+      leiste={(id) => (id === 'sprache' ? { onOpen: zurSprache } : {})}
       datei={{ ohneCode: true }}
       unter={t('einrichtung.assistent.damit-niemand-sonst-im')}>
-      <ol className="anleitung">
-        <li>
-          {tn('einrichtung.assistent.in-der-docker-oberflaeche', {
-            b: <strong>{t('einrichtung.assistent.im-protokoll-des-containers')}</strong>,
-            span: <span className="mono">{t('einrichtung.assistent.app')}</span>,
-            i: <em>{t('einrichtung.assistent.docker-container-dms-app')}</em>,
-            i2: <em>{t('einrichtung.assistent.container-manager-container-details')}</em>,
-            span2: <span className="mono">{t('einrichtung.assistent.docker-compose-logs-app')}</span>,
-            span3: <span className="mono">{t('einrichtung.assistent.einrichtungscode-fuer-ablago-xxxx')}</span>,
-          })}
-        </li>
-        <li>
-          {tn('einrichtung.assistent.namens-im-ordner-fuer', {
-            b: <strong>{t('einrichtung.assistent.in-einer-datei')}</strong>,
-            span: <span className="mono">{t('einrichtung.assistent.einrichtungscode-2')}</span>,
-            span2: <span className="mono">{'/data/geheim'}</span>,
-            span3: <span className="mono">{'/volume1/docker/dms/geheim'}</span>,
-          })}
-        </li>
-      </ol>
-      <form
-        className="stapel"
-        onSubmit={(ev) => {
-          ev.preventDefault();
-          void s.los(async () => {
-            setzeEinrichtungscode(code.trim());
-            try {
-              await einrichtungApi.einrichtungCode();
-              ok();
-            } catch (x) {
-              setzeEinrichtungscode(null);
-              throw x;
-            }
-          });
-        }}>
-        <Feld beschriftung={t('einrichtung.assistent.einrichtungscode')} fehler={s.fehler}>
-          <input
-            className="mono"
-            value={code}
-            onChange={(x) => setCode(x.target.value)}
-            placeholder="XXXX-XXXX-XXXX"
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            autoFocus
-            required
-          />
-        </Feld>
-        <div className="knoepfe">
-          <Knopf art="haupt" type="submit" laeuft={s.sendet} laeuftText={t('einrichtung.assistent.pruefe')} gesperrt={!code.trim()}>
-            {t('einrichtung.assistent.weiter')}
-          </Knopf>
-        </div>
-      </form>
-      <p className="klein">
-        {tn('einrichtung.assistent.wo-das-bei-deinem', {
-          link: (
-            <a className="verweis" href={installierenUrl()} target="_blank" rel="noreferrer">
-              {t('einrichtung.assistent.wie-komme-ich-an')}
-            </a>
-          ),
-        })}
-      </p>
-      <p className="leise klein">{t('einrichtung.assistent.nach-der-einrichtung-ist')}</p>
+      <SetupCodeStep
+        check={async (code) => {
+          await pruefeCode(code);
+          ok();
+        }}
+        where={
+          <>
+            <ol className="anleitung">
+              <li>
+                {tn('einrichtung.assistent.in-der-docker-oberflaeche', {
+                  b: <strong>{t('einrichtung.assistent.im-protokoll-des-containers')}</strong>,
+                  span: <span className="mono">{t('einrichtung.assistent.app')}</span>,
+                  i: <em>{t('einrichtung.assistent.docker-container-dms-app')}</em>,
+                  i2: <em>{t('einrichtung.assistent.container-manager-container-details')}</em>,
+                  span2: <span className="mono">{t('einrichtung.assistent.docker-compose-logs-app')}</span>,
+                  span3: <span className="mono">{t('einrichtung.assistent.einrichtungscode-fuer-ablago-xxxx')}</span>,
+                })}
+              </li>
+              <li>
+                {tn('einrichtung.assistent.namens-im-ordner-fuer', {
+                  b: <strong>{t('einrichtung.assistent.in-einer-datei')}</strong>,
+                  span: <span className="mono">{t('einrichtung.assistent.einrichtungscode-2')}</span>,
+                  span2: <span className="mono">{'/data/geheim'}</span>,
+                  span3: <span className="mono">{'/volume1/docker/dms/geheim'}</span>,
+                })}
+              </li>
+            </ol>
+            <p className="klein">
+              {tn('einrichtung.assistent.wo-das-bei-deinem', {
+                link: (
+                  <a className="verweis" href={installierenUrl()} target="_blank" rel="noreferrer">
+                    {t('einrichtung.assistent.wie-komme-ich-an')}
+                  </a>
+                ),
+              })}
+            </p>
+          </>
+        }
+        texts={TEXTE}
+      />
     </Rahmen>
   );
 }
@@ -339,7 +284,7 @@ function DatenbankSchritt({ status, weiter }: { status: KontoStatus; weiter: () 
   const e = status.einrichtung!;
   const v = e.anbindung;
   // Aus einer Konfigurationsdatei (#806) vorbelegt – das Passwort steht nie darin.
-  const datei = useAssistent().sammlung.datenbank;
+  const datei = useAssistent().answers.sammlung.datenbank;
   const [a, setA] = useState<AnbindungEingabe>(
     datei
       ? { host: datei.host, port: datei.port, datenbank: datei.datenbank, benutzer: datei.benutzer, passwort: '' }
@@ -363,19 +308,15 @@ function DatenbankSchritt({ status, weiter }: { status: KontoStatus; weiter: () 
     });
   if (startet)
     return (
-      <Rahmen aktiv={VOR.datenbank} titel={t('einrichtung.assistent.ablago-startet')} leiste={VORHER}>
+      <Rahmen aktiv="datenbank" titel={t('einrichtung.assistent.ablago-startet')} leiste={VORHER}>
         <p className="leise">{t('einrichtung.assistent.die-datenbank-ist-verbunden')}</p>
       </Rahmen>
     );
   return (
     <Rahmen
-      aktiv={VOR.datenbank}
+      aktiv="datenbank"
       titel={t('einrichtung.assistent.datenbank')}
-      leiste={{
-        erledigt: (i) => i < VOR.datenbank,
-        klick: (i) => (i === VOR.sprache ? zurSprache : null),
-        gesperrt: (i) => (i === VOR.code ? t('einrichtung.gesperrt.code') : null),
-      }}
+      leiste={VORHER}
       datei={{ imEinrichtungsmodus: true }}
       unter={t('einrichtung.assistent.ablago-speichert-alles-ausser')}>
       {e.fehler && (
@@ -462,28 +403,23 @@ function DatenbankSchritt({ status, weiter }: { status: KontoStatus; weiter: () 
 export function AssistentAngemeldet({ pc = false, sammeln = false }: { pc?: boolean; sammeln?: boolean }) {
   const { aktualisieren, version } = useKonto();
   const st = useAssistent();
-  useNeuLadenBeiNeuerVersion(!!st.lauf?.laeuft, `${st.lauf?.fertig}-${st.aendern ?? st.sammlung.ansicht}`);
-  const amPc = !!st.technisch?.pc;
+  useNeuLadenBeiNeuerVersion(!!st.run?.running, `${st.run?.finished}-${st.changing ?? st.view}`);
+  const amPc = !!st.answers.technisch?.pc;
   useLayoutEffect(() => {
     // Ohne Vorschlag für die Adresse: 127.0.0.1 gilt nur auf diesem PC.
     if (pc && !amPc)
-      setzeStand((x) => ({
+      setzeAntworten((x) => ({
         ...x,
         technisch: { code: false, datenbank: false, pc },
         sammlung: { ...x.sammlung, optional: { ...x.sammlung.optional, adresse: '' } },
       }));
-    if (!st.lauf && !sammeln) unterbrochenerLauf();
+    if (!st.run && !sammeln) unterbrochenerLauf();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nur beim ersten Anzeigen prüfen
-  if (sammeln && !st.lauf && amPc) {
-    if (!st.spracheGewaehlt)
-      return (
-        <SprachSchritt
-          leiste={{ erledigt: () => false, gesperrt: (i) => (i > VOR.sprache ? t('einrichtung.gesperrt.sprache') : null) }}
-          uebernehmen={async (sprache) => void (await einrichtungApi.einrichtungAmPc({ sprache }))}
-        />
-      );
+  if (sammeln && !st.run && amPc) {
+    if (!st.answers.spracheGewaehlt)
+      return <SprachSchritt uebernehmen={async (sprache) => void (await einrichtungApi.einrichtungAmPc({ sprache }))} />;
     return <Sammelassistent zurWahl={zurSprache} abschliessen={aktualisieren} version={version} />;
   }
-  if (!st.lauf) return <p className="leise mittig">{t('einrichtung.assistent.lade')}</p>;
+  if (!st.run) return <p className="leise mittig">{t('einrichtung.assistent.lade')}</p>;
   return <Sammelassistent zurWahl={amPc ? zurSprache : () => {}} abschliessen={aktualisieren} version={version} />;
 }

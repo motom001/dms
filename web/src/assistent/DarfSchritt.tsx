@@ -3,9 +3,10 @@ import { DARF_VORGABE, PAKETE_GRENZEN, SELBST_STUFEN, ueberHoechstwert, type Dar
 import { t } from '../sprache';
 import { HilfeVerweis } from '../Hilfe';
 import { DarfFrage } from '../werkbank/uebersicht/DarfFrage';
-import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
-import { NR, Rahmen, type Leiste } from './rahmen';
-import { ausfuehrlich, empfohlenesDarf, gedeckelt, setzeSammlung, type Sammlung } from './stand';
+import { Schrittformular } from './formular';
+import { Rahmen, type Leiste } from './rahmen';
+import { ausfuehrlich, empfohlenesDarf, gedeckelt, type Sammlung } from './sammlung';
+import { ablauf, setzeSammlung } from './stand';
 
 /**
  * „Was darf Ablago?“ (#1566) vor den Paketen: die beiden Fragen aus #1562 mit demselben Bedienelement wie die Karte in
@@ -27,22 +28,15 @@ export function DarfSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () =
     };
   });
   const darf = { ...wahl, ...(Object.keys(hoechstens).length ? { hoechstens } : {}) };
-  const [probleme, setProbleme] = useState<string[] | undefined>(s.probleme.darf);
-  const x = useSenden();
-  const merke = () =>
-    setzeSammlung((a) => {
-      const anders = !!a.pakete && (a.darf?.pakete ?? DARF_VORGABE.pakete) !== wahl.pakete;
-      return {
-        ...a,
-        darf,
-        // Andere Grenze: Die bisherige Auswahl passt vielleicht nicht mehr – Ablago wählt im nächsten Schritt neu.
-        ...(anders ? { pakete: null, paketeAuswahl: undefined, besucht: a.besucht.filter((b) => b !== 'pakete') } : {}),
-      };
-    });
+  const merke = () => {
+    // Andere Grenze: Die bisherige Auswahl passt vielleicht nicht mehr – Ablago wählt im nächsten Schritt neu.
+    const anders = !!s.pakete && (s.darf?.pakete ?? DARF_VORGABE.pakete) !== wahl.pakete;
+    setzeSammlung((a) => ({ ...a, darf, ...(anders ? { pakete: null, paketeAuswahl: undefined } : {}) }));
+    if (anders) ablauf.reopen('pakete');
+  };
   return (
-    <Rahmen aktiv={NR.darf} titel={t('einrichtung.darf.titel')} unter={t('einrichtung.darf.unter')} leiste={leiste}>
-      <form className="stapel" onSubmit={(e) => e.preventDefault()}>
-        <Probleme liste={probleme} />
+    <Rahmen aktiv="darf" titel={t('einrichtung.darf.titel')} unter={t('einrichtung.darf.unter')} leiste={leiste}>
+      <Schrittformular schritt="darf" zurWahl={zurWahl} merke={merke}>
         <p className="klein">
           {t('einrichtung.darf.empfohlen')} <HilfeVerweis ort="werkbank.darf.entscheiden">{t('werkbank.darf.entscheiden')}</HilfeVerweis>
         </p>
@@ -70,23 +64,7 @@ export function DarfSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () =
           {t(ausfuehrlich({ ...s, darf }) ? 'einrichtung.darf.rechte.einzeln' : 'einrichtung.darf.rechte.erteilt')}{' '}
           {t('einrichtung.darf.spaeter')}
         </p>
-        <Navigation
-          sendet={x.sendet}
-          fehler={x.fehler}
-          zurueck={() => {
-            merke();
-            zurueckVon('darf', zurWahl);
-          }}
-          weiter={() =>
-            void x.los(async () => {
-              merke();
-              const p = await pruefeSchritt('darf');
-              setProbleme(p);
-              if (!p.length) weiterVon('darf');
-            })
-          }
-        />
-      </form>
+      </Schrittformular>
     </Rahmen>
   );
 }
