@@ -202,8 +202,8 @@
     "@basis-app/workbench": {
       "einsatz": "Betrieb",
       "teil": "Server und Oberfläche",
-      "wozu": "Gemeinsamer Rahmen der Werkbank aus basis-app, zuerst die Liste der Bereiche: Gruppen, Stufen, Rechte zum Öffnen, Wege und Reihenfolge (#2544).",
-      "en": "Shared frame of the Workbench from basis-app, first the list of areas: groups, levels, rights to open, addresses and order (#2544)."
+      "wozu": "Gemeinsamer Rahmen der Werkbank aus basis-app, zuerst die Liste der Bereiche: Gruppen, Stufen, Rechte zum Öffnen, Wege und Reihenfolge (#2544); dazu die Navigation und die Schritte am Handy (#2548).",
+      "en": "Shared frame of the Workbench from basis-app, first the list of areas: groups, levels, rights to open, addresses and order (#2544); also the navigation and the steps on the phone (#2548)."
     },
     "@typescript/native": {
       "einsatz": "Entwicklung",

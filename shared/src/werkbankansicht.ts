@@ -361,14 +361,62 @@ export const UMGEZOGEN_ABSCHNITT: Readonly<Record<string, string>> = {
   daten: 'aufbewahrung',
 };
 
+/* ---------- Werkbank am Handy (#1204) ---------- */
+
+/**
+ * Handy-Schwerpunkt (#1204): was ein Admin unterwegs am Handy wirklich tut – die Handgriffe aus #1291, festgelegt von
+ * Thomas mit Qualität am 15.11.2026: nachsehen (Übersicht, Systemzustand), Sicherung, Postfach abrufen, Wartungsmodus,
+ * Benutzer, Notfall und Pakete installieren. „Notfall“ ist die Verschlüsselung mit Notfallblatt, Notfallcode und
+ * Notfallkontakten; der Notfallzugang meldet sich auf der Übersicht. Auf schmalen Bildschirmen stehen diese Bereiche in
+ * dieser Reihenfolge oben in der Navigation, alle übrigen darunter unter „Alle Bereiche“. Ein Schwerpunkt, keine Sperre:
+ * Jede Seite bleibt am Handy erreichbar, und was die Stufe (#987) ausblendet, bleibt auch hier ausgeblendet.
+ */
+export const HANDY_SCHWERPUNKT = [
+  'uebersicht',
+  'systemzustand',
+  'sicherung',
+  'postfaecher',
+  'wartung',
+  'benutzer',
+  'verschluesselung',
+  'pakete',
+] as const satisfies ReadonlyArray<'uebersicht' | Bereichskennung>;
+
+/**
+ * Am Handy mühsam (#1292, Grundsatz Thomas 15.11.2026): die Bereiche zum Aufbauen – Mappentypen, Ansichten,
+ * Automatisierungen und was darauf aufbaut, Stempel und Designs mit ihrer Vorschau. Sie bleiben am Handy erreichbar und
+ * bedienbar; oben steht nur ein ruhiger Hinweis „Am Rechner oder Tablet bequemer“ – kein Sperren, kein Umleiten. Der
+ * Handy-Schwerpunkt ist nie dabei (Pakete installieren muss am Handy gehen, #1291).
+ */
+export const HANDY_BEQUEMER = [
+  'typen',
+  'sichten',
+  'nummernkreise',
+  'automatisierungen',
+  'ablaufvorlagen',
+  'rundgaenge',
+  'tipps',
+  'stempel',
+  'designs',
+] as const satisfies ReadonlyArray<Bereichskennung>;
+
+/** Platz in einer der beiden Listen fürs Handy; `undefined` = steht nicht darin. */
+function platz(liste: readonly string[], pfad: string): number | undefined {
+  const i = liste.indexOf(pfad);
+  return i < 0 ? undefined : i;
+}
+
 /**
  * Die Liste der Bereiche von basis-app (`createAreaList`, #2544), gefüllt aus `EINTRAEGE`: Gruppen, Stufen, Rechte, Mitte,
- * Wege und Umzüge beantwortet sie; dieses Modul gibt nur Ablagos Namen, Texte und Sonderwege dazu.
+ * Wege und Umzüge beantwortet sie, dazu die Schritte am Handy; dieses Modul gibt nur Ablagos Namen, Texte und Sonderwege
+ * dazu. Die Navigation (`WerkbankNavigation`) liest dieselbe Liste.
  */
-const LISTE = createAreaList({
+export const LISTE = createAreaList({
   base: '/werkbank',
   groups: GRUPPENFOLGE,
   levels: STUFEN,
+  // Am Handy die Bereiche als eigener Schritt (#1204): `/werkbank?bereiche[=<gruppe>]`.
+  areasQuery: 'bereiche',
   moved: Object.fromEntries(
     Object.entries(UMGEZOGEN).map(([alt, neu]) => [alt, UMGEZOGEN_ABSCHNITT[alt] ? `${neu}#${UMGEZOGEN_ABSCHNITT[alt]}` : neu]),
   ),
@@ -382,12 +430,14 @@ const LISTE = createAreaList({
     alsoWith: e.auchMit,
     // Umgezogen: kein Eintrag in der Leiste, die Suche findet ihn weiter.
     searchOnly: !!(e.anbieter || e.teilVon),
+    onTheGo: platz(HANDY_SCHWERPUNKT, e.pfad),
+    easierOnDesk: platz(HANDY_BEQUEMER, e.pfad) !== undefined,
     href: e.anbieter ? anbieterSeite(e.anbieter) : e.teilVon && `/werkbank/${e.teilVon}`,
   })),
 });
 
 /** Übersicht und „Werkbank anpassen“ heißen in basis-app anders; deren Namen sind in Ablago keine Seiten. */
-function kennung(pfad: string): string {
+export function kennung(pfad: string): string {
   if (pfad === 'uebersicht') return OVERVIEW;
   if (pfad === 'ansicht') return CUSTOMISE;
   return pfad === OVERVIEW || pfad === CUSTOMISE ? `?${pfad}` : pfad;
@@ -543,69 +593,6 @@ export function werkbankEbene(bereich: string, id?: string, rechtsOhneAuswahl = 
 
 /** Wo das Notfallblatt in der Werkbank steht (#993): nur unter Verschlüsselung, Abschnitt „Notfallblatt“. */
 export const NOTFALLBLATT_SEITE = '/werkbank/verschluesselung#notfallblatt';
-
-/* ---------- Werkbank am Handy (#1204) ---------- */
-
-/**
- * Handy-Schwerpunkt (#1204): was ein Admin unterwegs am Handy wirklich tut – die Handgriffe aus #1291, festgelegt von
- * Thomas mit Qualität am 15.11.2026: nachsehen (Übersicht, Systemzustand), Sicherung, Postfach abrufen, Wartungsmodus,
- * Benutzer, Notfall und Pakete installieren. „Notfall“ ist die Verschlüsselung mit Notfallblatt, Notfallcode und
- * Notfallkontakten; der Notfallzugang meldet sich auf der Übersicht. Auf schmalen Bildschirmen stehen diese Bereiche in
- * dieser Reihenfolge oben in der Navigation, alle übrigen darunter unter „Alle Bereiche“. Ein Schwerpunkt, keine Sperre:
- * Jede Seite bleibt am Handy erreichbar, und was die Stufe (#987) ausblendet, bleibt auch hier ausgeblendet.
- */
-export const HANDY_SCHWERPUNKT = [
-  'uebersicht',
-  'systemzustand',
-  'sicherung',
-  'postfaecher',
-  'wartung',
-  'benutzer',
-  'verschluesselung',
-  'pakete',
-] as const satisfies ReadonlyArray<'uebersicht' | Bereichskennung>;
-const SCHWERPUNKT: ReadonlySet<string> = new Set(HANDY_SCHWERPUNKT);
-export const imHandySchwerpunkt = (pfad: string) => SCHWERPUNKT.has(pfad);
-
-/**
- * Am Handy mühsam (#1292, Grundsatz Thomas 15.11.2026): die Bereiche zum Aufbauen – Mappentypen, Ansichten,
- * Automatisierungen und was darauf aufbaut, Stempel und Designs mit ihrer Vorschau. Sie bleiben am Handy erreichbar und
- * bedienbar; oben steht nur ein ruhiger Hinweis „Am Rechner oder Tablet bequemer“ – kein Sperren, kein Umleiten. Der
- * Handy-Schwerpunkt ist nie dabei (Pakete installieren muss am Handy gehen, #1291).
- */
-export const HANDY_BEQUEMER = [
-  'typen',
-  'sichten',
-  'nummernkreise',
-  'automatisierungen',
-  'ablaufvorlagen',
-  'rundgaenge',
-  'tipps',
-  'stempel',
-  'designs',
-] as const satisfies ReadonlyArray<Bereichskennung>;
-const BEQUEMER: ReadonlySet<string> = new Set(HANDY_BEQUEMER);
-export const amRechnerBequemer = (pfad: string) => BEQUEMER.has(pfad) && !SCHWERPUNKT.has(pfad);
-
-/**
- * Weg zurück am Handy (#1204), oben über dem Inhalt statt der Liste aller Bereiche: aus einem Eintrag (rechts, mit Mitte)
- * zur Liste des Bereichs, sonst in die Navigation – zur Gruppe des Bereichs („‹ Ablage aufbauen“) oder, für die Bereiche
- * des Handy-Schwerpunkts und Seiten ohne Gruppe (Werkbank anpassen), zu den Bereichen oben. Auf der Übersicht `null`:
- * Dort führt der Weg nach vorn in die Bereiche.
- */
-export function handyZurueck(bereich: string, ebene: 'liste' | 'mappe'): { weg: string; liste?: true; gruppe?: Gruppe } | null {
-  if (ebene === 'mappe' && hatMitte(bereich)) return { weg: `/werkbank/${bereich}`, liste: true };
-  if (bereich === 'uebersicht') return null;
-  const gruppe = imHandySchwerpunkt(bereich) ? undefined : EINTRAEGE.find((e) => e.pfad === bereich)?.gruppe;
-  return gruppe ? { weg: handyBereicheWeg(gruppe), gruppe } : { weg: handyBereicheWeg() };
-}
-
-/** Die Navigation am Handy (#1204) als eigener Schritt: `/werkbank?bereiche`, mit Gruppe `?bereiche=<gruppe>` (Reiter gewählt). */
-export const handyBereicheWeg = (gruppe?: Gruppe) => `/werkbank?bereiche${gruppe ? `=${gruppe}` : ''}`;
-
-/** Gewählte Gruppe aus `?bereiche=<gruppe>`; unbekannt oder leer = keine. */
-export const handyGruppe = (wert: string | null): Gruppe | null =>
-  wert && (GRUPPENFOLGE as readonly string[]).includes(wert) ? (wert as Gruppe) : null;
 
 /** Früher ohne Mitte mit ?offen=<id>, jetzt mit Mitte und /<id> (#990). */
 const OFFEN_ALS_PFAD: ReadonlySet<string> = new Set(['stempel']);

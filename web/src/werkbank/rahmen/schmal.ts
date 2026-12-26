@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { handyGruppe } from '../../../../shared/src/werkbankansicht';
+import { parseLocation, PHONE_UP_TO } from '@basis-app/workbench/areas';
+import { LISTE } from '../../../../shared/src/werkbankansicht';
 
 /**
  * Bis zu welcher Breite die Werkbank den Handy-Aufbau zeigt (#1204): nach Breite, nicht nach Gerät. Das iPad hoch
@@ -7,7 +8,7 @@ import { handyGruppe } from '../../../../shared/src/werkbankansicht';
  * Rechner. Die übrige Oberfläche (Ablage, Kopfzeile) bricht weiter bei 820 px um. Dieselbe Grenze steht in den
  * Stylesheets der Werkbank als `(max-width: 767px)` bzw. `(min-width: 768px)`.
  */
-export const WERKBANK_SCHMAL = 767;
+export const WERKBANK_SCHMAL = PHONE_UP_TO;
 
 /**
  * Schmal wie die Werkbank am Handy (bis 767 px)? Folgt dem Drehen und dem Ändern der Fenstergröße. Auch für Seiten, die
@@ -33,10 +34,10 @@ export function useWerkbankSchmal() {
  */
 export function useWerkbankHandy(bereich: string) {
   const schmal = useWerkbankSchmal();
-  const suche = new URLSearchParams(location.search);
+  const ort = parseLocation(LISTE, location.pathname, location.search);
   return {
     schmal,
-    bereiche: schmal && bereich === 'uebersicht' && suche.has('bereiche'),
-    handy: schmal ? { gruppe: handyGruppe(suche.get('bereiche')) } : null,
+    bereiche: schmal && bereich === 'uebersicht' && ort.areas,
+    handy: schmal ? { gruppe: ort.group } : null,
   };
 }

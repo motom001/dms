@@ -4,6 +4,7 @@ import { handbuchUrl, type Handbuch } from '../../../shared/src/hilfe';
 import { kontoApi } from '../api/konto';
 import { geheZu } from '../ort';
 import { t } from '../sprache';
+import { ankerSelektor } from './ankerziel';
 
 /**
  * Ablago entdecken (#831, #832) in der Oberfläche: ein gemeinsamer Stand für Startseite, Seite „Ablago entdecken“ und
@@ -129,7 +130,7 @@ export const useAktiverRundgang = () =>
 
 /** Sichtbares Element mit diesem Anker (`data-anker`), sonst null. */
 export function findeAnker(anker: string): HTMLElement | null {
-  for (const el of document.querySelectorAll<HTMLElement>(`[data-anker="${CSS.escape(anker)}"]`)) {
+  for (const el of document.querySelectorAll<HTMLElement>(ankerSelektor(anker))) {
     if (el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden') return el;
   }
   return null;

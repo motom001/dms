@@ -79,6 +79,18 @@ export function Link({
   );
 }
 
+/**
+ * For parts from `@basis-app/workbench`, which render plain links: on an element around them it follows a click on such a
+ * link like `Link` does. Links that `Link` renders have already moved on when the click arrives here.
+ */
+export function aufLink(e: MouseEvent<HTMLElement>) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[class^="ba-"], .ba-wb-phonehead a') : null;
+  if (!a) return;
+  e.preventDefault();
+  geheZu(a.getAttribute('href')!);
+}
+
 /** Fragt vor dem Verlassen nach, solange `ungespeichert` wahr ist. */
 export function useUngespeichert(ungespeichert: boolean) {
   useEffect(() => {

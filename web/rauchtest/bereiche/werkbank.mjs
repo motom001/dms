@@ -420,13 +420,13 @@ const ansichtSetzen = (s, data) => s.request.put(BASIS + '/api/werkbank/ansicht'
 async function leisteRegulaer(s) {
   const bereiche = s.getByRole('complementary', { name: 'Bereiche' });
   // Bis die gewählte Stufe geladen ist, zeigt die Leiste alles und ist `aria-busy` (#1409) – erst danach lesen.
-  await bereiche.locator('nav.werkbankleiste:not([aria-busy])').waitFor();
+  await bereiche.locator('.ba-wb-nav:not([aria-busy])').waitFor();
   await bereiche.getByRole('link').first().waitFor();
   // Ohne Doppelte: Die Übersicht steht als eigener Eintrag und als Kopf der Leiste.
   return [
     ...new Set(
       await bereiche.evaluate((b) =>
-        [...b.querySelectorAll('a.sicht[href^="/werkbank"]:not(.ausgeblendet)')].map(
+        [...b.querySelectorAll('.ba-sidenav__item[href^="/werkbank"]:not(.ba-sidenav__item--muted)')].map(
           (a) =>
             a
               .getAttribute('href')

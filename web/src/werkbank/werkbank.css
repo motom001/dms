@@ -74,9 +74,29 @@
 /* Am Handy (#1291) steht „Jetzt sofort sperren“ gleich unter dem Stand, über dem Planen. */
 .wm-sofort.oben { margin: 12px 0 0; padding: 0 0 14px; border-top: 0; border-bottom: 1px solid var(--linie); }
 /* Werkbank: Gruppen in der Leiste und Übersicht (#68) */
-.wbgruppe { display: flex; flex-direction: column; gap: 2px; }
-.wbgruppe + .wbgruppe { margin-top: 10px; }
-.werkbanksuche { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+/* Navigation from @basis-app/workbench on SideNav (#2548): here only Ablago's distances and sizes. */
+.ba-wb-nav .ba-sidenav { gap: 0; }
+.ba-wb-nav .ba-sidenav__head { margin: 0 2px 22px; }
+.ba-wb-nav .ba-sidenav__search { margin-bottom: 10px; }
+.ba-wb-nav .ba-sidenav__search svg { width: 1em; height: 1em; }
+.ba-wb-nav .ba-sidenav__search .ba-search__field svg { inset-inline-start: 10px; }
+.ba-wb-nav .ba-sidenav__search .ba-search__field input { padding-block: 7px; padding-inline-start: 32px; }
+.ba-wb-nav .ba-sidenav__search .ba-search__field input:placeholder-shown { padding-inline-end: 10px; }
+.ba-wb-nav .ba-sidenav__group { gap: 0; }
+.ba-wb-nav .ba-sidenav__group + .ba-sidenav__group { margin-top: 12px; }
+.ba-wb-nav .ba-sidenav__title { gap: 8px; margin: 4px 10px 4px; padding: 0; font-size: calc(11px * var(--skala, 1)); letter-spacing: .06em; }
+.ba-wb-nav .ba-sidenav__icon { font-size: inherit; }
+.ba-wb-nav .ba-sidenav__note { margin: 4px 10px; padding: 0; border: 0; color: var(--leise); font-size: calc(12.5px * var(--skala, 1)); }
+.ba-wb-nav .ba-sidenav__note p { margin: 0; }
+.ba-wb-nav .ba-sidenav__foot { display: block; margin: 14px 10px 0; padding: 0; border: 0; font-size: calc(12.5px * var(--skala, 1)); }
+.ba-wb-nav .ba-sidenav__foot p { margin: 0; }
+.ba-wb-nav .ba-sidenav__foot .verweis { font: inherit; text-decoration: underline; }
+/* „n Bereiche ausgeblendet“ ist seit #1277 ein Knopf: in der schmalen Leiste darf er umbrechen. */
+.ba-wb-nav .ba-sidenav__foot [data-knopf]:not(:where([data-knopf="link"], [data-knopf="eigen"])) { white-space: normal; text-align: left; max-width: 100%; }
+@media not (pointer: coarse) {
+  .ba-wb-nav .ba-sidenav__search .ba-search__field input { min-height: 0; }
+}
+.wbs { display: flex; flex-direction: column; gap: 2px; }
 /* Werkbank-Suche (#2204): Pfad (Name hervorgehoben), darunter Art und Wert; der Pfad bricht um statt abzuschneiden. */
 .wbs-treffer { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1px; font-size: calc(13px * var(--skala, 1)); }
 .wbs-pfad { overflow-wrap: anywhere; line-height: 1.3; }
@@ -87,12 +107,6 @@
 .teilkopf { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--linie); }
 .teilkopf h2 { margin: 0 0 6px; }
 .gruppentitel { margin: 4px 10px 2px; font-size: calc(11px * var(--skala, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--leise); }
-.ausgeblendet-fuss { margin: 12px 10px 0; }
-/* „n Bereiche ausgeblendet“ ist seit #1277 ein Knopf: in der schmalen Leiste darf er umbrechen. */
-.ausgeblendet-fuss [data-knopf]:not(:where([data-knopf="link"], [data-knopf="eigen"])) { white-space: normal; text-align: left; max-width: 100%; }
-.ausgeblendet-fuss .verweis { background: none; border: 0; padding: 0; font: inherit; color: var(--akzent); cursor: pointer; text-decoration: underline; }
-/* Solange die Stufe lädt, steht statt der Bereiche eine leise Zeile (#1418). */
-.werkbankleiste-laedt { margin: 4px 10px; }
 /* Werkbank anpassen (#281): oben eine Zeile mit der Stufe (#1957), darunter Gruppen und Bereiche zum Ziehen. */
 .ansichtkopf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 14px; }
 .ansichtstufe { flex: 0 1 360px; margin: 0; }
@@ -133,18 +147,15 @@
 .akzeptiertliste { list-style: none; margin: 0; }
 .uebersicht .hinweis:not(.warn):not(.schlecht):not(.gut) { background: var(--senke); }
 /* Werkbank am Handy (#1204): die Bereiche als eigener Schritt – Überschrift, Suche, „Für unterwegs“, darunter „Alle
-   Bereiche“ mit den Gruppen als Baustein Reiter (#1271, die Reihe der Reiter rollt selbst); über Liste und Seite nur die
+   Bereiche“ mit den Gruppen als Reiter (#1271, die Reihe der Reiter rollt selbst); über Liste und Seite nur die
    Zeile mit dem Weg zurück (`HandyKopf`). */
-.wb-bereiche-titel { margin: 0 0 10px; font-size: calc(19px * var(--skala, 1)); }
-.wb-alle .gruppentitel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.wb-alle-hinweis { font-weight: 400; letter-spacing: 0; text-transform: none; }
-.gruppenreiter { min-width: 0; max-width: 100%; margin: 2px 0 6px; }
-.wb-alle-flaeche { display: flex; flex-direction: column; gap: 2px; }
-.wb-handykopf { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: -10px 0 4px; }
-.wb-handykopf.vor { justify-content: flex-end; }
-.wb-handykopf .zur-liste { max-width: 100%; overflow-wrap: anywhere; }
+.ba-wb-nav .ba-wb-nav__title { margin: 0 0 22px; font-size: calc(19px * var(--skala, 1)); }
+.ba-wb-nav .ba-sidenav__tabs [role="tablist"] { min-width: 0; max-width: 100%; margin: 2px 0 6px; }
+.wb-handykopf { min-width: 0; margin: -10px 0 4px; }
+.ba-wb-phonehead a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: var(--akzent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.ba-wb-phonehead--forward { display: flex; justify-content: flex-end; }
 /* Seiten zum Aufbauen am Handy (#1292): ein ruhiger Hinweis unter dem Weg zurück – kein Sperren, kein Umleiten. */
-.wb-bequemer { flex: 1 1 100%; margin: 0 0 4px; }
+.ba-wb-phonehead__hint { margin: 0 0 4px; color: var(--leise); font-size: calc(12.5px * var(--skala, 1)); }
 /* Einleitung einer Seite am Handy (#1291): eine Zeile, daneben „Mehr“; aufgeklappt der ganze Text, „Weniger“ darunter. */
 .wb-einleitung { display: flex; align-items: center; gap: 4px 8px; min-width: 0; }
 .wb-einleitung-text { flex: 1 1 auto; min-width: 0; }
@@ -153,8 +164,8 @@
 .wb-einleitung[data-offen] { flex-direction: column; align-items: flex-start; }
 .wb-einleitung-mehr { flex: none; }
 @media (pointer: coarse) {
-  /* Bereiche am Handy und Tablet (#1204): jeder Eintrag der Leiste, „Projekt unterstützen“ und das Handbuch mit 44 px. */
-  .werkbankleiste .sicht { min-height: 44px; }
+  /* Bereiche am Handy und Tablet (#1204): Treffer der Suche, „Projekt unterstützen“ und das Handbuch mit 44 px. */
+  .wbs .sicht { min-height: 44px; }
   .unterstuetzen { min-height: 44px; align-content: center; }
 }
 /* Fehlermeldungen (#70) */
@@ -198,17 +209,22 @@
   /* Namen in der Leiste nicht abschneiden, wenn eine Plakette danebensteht (#366). */
   /* Lange Namen umbrechen, aber nur zwischen Wörtern (#1271: kein „Automatisierungsvorla-gen“); zu lange Namen bekommen
      in der Sprachdatei einen kürzeren Leistennamen (`werkbank.bereich.<pfad>.leiste`). */
-  .werkbankleiste .sicht .nm { white-space: normal; overflow-wrap: break-word; hyphens: manual; }
+  .ba-wb-nav .ba-sidenav__label { overflow: visible; white-space: normal; overflow-wrap: break-word; hyphens: manual; }
   /* Zwischen 768 und 1100 px ist die Leiste 180 px schmal (#1204, iPad hoch): Passt das längste Wort nicht neben Zahl
      oder Plakette, rücken diese in die nächste Zeile – statt „Automatisierun|gen“ (#1271 Punkt 2). Erst ein Wort, das
      allein breiter ist als die ganze Zeile, bricht noch. */
-  .werkbankleiste .sicht { flex-wrap: wrap; row-gap: 2px; }
-  .werkbankleiste .sicht .nm { flex: 1 1 min-content; }
+  .ba-wb-nav .ba-sidenav__item { flex-wrap: wrap; row-gap: 2px; }
+  .ba-wb-nav .ba-sidenav__text { flex: 1 1 min-content; }
+}
+@media (max-width: 767px) {
+  /* Am Handy jeder Bereich als eigene Fläche, wie die Ansichten der Ablage. */
+  .ba-wb-nav .ba-sidenav__item { border: 1px solid var(--linie); }
+  .ba-wb-nav .ba-sidenav__item:not(.ba-sidenav__item--current) { background: var(--flaeche); }
 }
 @media (min-width: 768px) and (max-width: 1100px) {
   /* Dort ist die Leiste 180 px schmal: etwas weniger Rand, damit auch der fett gesetzte gewählte Bereich mit seinem
      längsten Wort („Automatisierungen“) in die Zeile passt. */
-  .werkbankleiste .sicht { padding-left: 7px; padding-right: 7px; }
+  .ba-wb-nav .ba-sidenav__item { padding-left: 7px; padding-right: 7px; }
 }
 @media (pointer: coarse) {
   .typwahl .haken { display: flex; align-items: center; min-height: 48px; }
@@ -218,8 +234,6 @@
 .loesungen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .loesung { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 /* Wo bin ich (#1947): ruhige Ortsangabe oben in der Leiste – „Du bist in der Verwaltung“, darunter der Weg zur Ablage. */
-.wb-hier { margin: 0 2px 10px; }
-.wb-hier p { margin: 0; }
 .wb-hier-titel { font-weight: 700; font-size: calc(15px * var(--skala, 1)); }
 /* Werkbank → Benutzer (#431): Profilbild der Person mit Herkunft und „Profilbild entfernen“ unter dem Kopf. */
 .benutzer-profilbild { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

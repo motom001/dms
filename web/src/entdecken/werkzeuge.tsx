@@ -3,6 +3,7 @@ import type { Rundgang } from '../../../shared/src/entdecken';
 import { Knopf } from '../bausteine';
 import { t } from '../sprache';
 import { ladeEntdecken, probiereRundgang, starteRundgang, zeigeZiel } from './stand';
+import { ankerUm } from './ankerziel';
 
 /**
  * Werkzeuge der Werkbank für Rundgänge (#941) und Tipps (#942), die in einem **eigenen Fenster** laufen – so bleibt
@@ -147,7 +148,7 @@ export function EntdeckenWerkzeuge() {
 }
 
 /** Element mit Anker unter dem Zeiger bzw. Fokus (das innerste). */
-const mitAnker = (x: EventTarget | null) => (x instanceof Element ? x.closest<HTMLElement>('[data-anker]') : null);
+const mitAnker = (x: EventTarget | null) => (x instanceof Element ? ankerUm(x) : null);
 
 function ZielWahl({ ende }: { ende(): void }) {
   const [ziel, setZiel] = useState<{ anker: string; r: DOMRect } | null>(null);
@@ -162,16 +163,16 @@ function ZielWahl({ ende }: { ende(): void }) {
       window.close();
     };
     const zeige = (e: Event) => {
-      const el = mitAnker(e.target);
-      setZiel(el ? { anker: el.dataset.anker!, r: el.getBoundingClientRect() } : null);
+      const z = mitAnker(e.target);
+      setZiel(z ? { anker: z.anker, r: z.el.getBoundingClientRect() } : null);
     };
     const klick = (e: MouseEvent) => {
       if ((e.target as Element | null)?.closest?.('.ziel-wahl-leiste')) return;
-      const el = mitAnker(e.target);
-      if (!el) return;
+      const z = mitAnker(e.target);
+      if (!z) return;
       e.preventDefault();
       e.stopPropagation();
-      melde(el.dataset.anker!);
+      melde(z.anker);
     };
     const taste = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -181,11 +182,11 @@ function ZielWahl({ ende }: { ende(): void }) {
       }
       // Mit der Tastatur: Tab zu einer Stelle, Enter wählt ihren Anker.
       if (e.key === 'Enter') {
-        const el = mitAnker(document.activeElement);
-        if (el && !document.activeElement?.closest('.ziel-wahl-leiste')) {
+        const z = mitAnker(document.activeElement);
+        if (z && !document.activeElement?.closest('.ziel-wahl-leiste')) {
           e.preventDefault();
           e.stopPropagation();
-          melde(el.dataset.anker!);
+          melde(z.anker);
         }
       }
     };
