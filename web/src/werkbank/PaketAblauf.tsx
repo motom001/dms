@@ -96,7 +96,7 @@ export function PaketAblauf({
 
   const nichtsZuWaehlen = !liste.some((k) => k.ergaenzt && wahl.includes(k.ergaenzt.paket));
   useEffect(() => {
-    if (sofort && nichtsZuWaehlen && wahl.length) void pruefen();
+    if (sofort && (nur || nichtsZuWaehlen) && wahl.length) void pruefen();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nur beim Öffnen; „Zurück zur Auswahl“ zeigt danach die Auswahl wie sonst
 
   if (ergebnis) return <AblaufErgebnisAnsicht e={ergebnis} weiter={() => fertig(ergebnis)} />;

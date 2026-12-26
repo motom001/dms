@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { KennenlernenAntwort, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import type { KennenlernenAntwort, KennenlernenEingerichtet, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { kontoApi } from '../api/konto';
 
 /**
@@ -12,13 +12,14 @@ interface Ansicht {
   /** Schon gefragt, ob es ein Gespräch gibt? Bis dahin startet kein Rundgang. */
   geladen: boolean;
   gespraech: Gespraech | null;
+  liste: KennenlernenAntwort['liste'];
   offen: boolean;
   /** Das Fenster ging gerade zu: Jetzt fragt Ablago nach dem Rundgang. */
   danach: boolean;
   fehler: boolean;
 }
 
-let ansicht: Ansicht = { geladen: false, gespraech: null, offen: false, danach: false, fehler: false };
+let ansicht: Ansicht = { geladen: false, gespraech: null, liste: [], offen: false, danach: false, fehler: false };
 let laden: Promise<void> | null = null;
 const hoerer = new Set<() => void>();
 const setze = (x: Partial<Ansicht>) => {
@@ -40,7 +41,7 @@ export function useKennenlernen(aus = false): Ansicht {
   useEffect(() => {
     if (aus || ansicht.geladen) return;
     laden ??= kontoApi.kennenlernen().then(
-      (a) => setze({ geladen: true, gespraech: a.gespraech }),
+      (a) => setze({ geladen: true, gespraech: a.gespraech, liste: a.liste }),
       () => setze({ geladen: true }),
     );
   }, [aus]);
@@ -74,6 +75,22 @@ export function oeffneKennenlernen() {
 export function schliesseKennenlernen(zustand: 'pause' | 'allein' | 'fertig') {
   setze({ offen: false, danach: true });
   merke({ zustand });
+}
+
+/** Richtet ein, was vorgeschlagen und nicht abgewählt ist; vorher muss alles gemerkt sein. */
+export async function richteEin(): Promise<KennenlernenEingerichtet | null> {
+  const g = ansicht.gespraech;
+  if (!g) return null;
+  await schreibt;
+  const x = await kontoApi.kennenlernenEinrichten(g.paket);
+  const liste = [...ansicht.liste.filter((y) => y.paket !== g.paket), ...x.ergebnis.liste.map((y) => ({ ...y, paket: g.paket }))];
+  setze({ liste, gespraech: { ...g, stand: { ...g.stand, zustand: 'fertig', ergebnis: x.ergebnis } } });
+  return x;
+}
+
+export async function entferne(paket: string, schluessel: string) {
+  await kontoApi.kennenlernenEntfernen(paket, schluessel);
+  setze({ liste: ansicht.liste.filter((x) => x.paket !== paket || x.schluessel !== schluessel) });
 }
 
 export const danachVorbei = () => setze({ danach: false });

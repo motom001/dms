@@ -43,6 +43,7 @@
   "entdecken.stand": "A tour is “gesehen” (seen) or “spaeter” (later).",
   "entdecken.rundgang": "This tour does not exist.",
   "entdecken.kennenlernen": "This conversation does not exist.",
+  "entdecken.kennenlernen-paket-fehlt": "The package for it is not installed yet.",
   "berechnet.nur-paket_one": "{felder} is calculated by the package {paket} – only the package changes the value.",
   "berechnet.nur-paket_other": "{felder} are calculated by the package {paket} – only the package changes the values.",
   "berechnet.historie": "Calculated by the package {paket} – all changes of a day in one entry",

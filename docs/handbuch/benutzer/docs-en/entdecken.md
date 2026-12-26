@@ -12,9 +12,17 @@ If a package with questions for the start is installed, Ablago briefly introduce
 - **Continue later** and ++esc++ take a break. The start page then shows **Continue**, and you go on exactly where you stopped, on another device as well.
 - **I’d rather look around on my own** ends the conversation. Ablago does not ask again.
 
+At the end Ablago shows a **proposal**: which folders it would create, which papers are probably still missing and what comes next. Every item has a tick that you can remove. Nothing is created until you choose **Set it up**:
+
+1. If a folder needs a package that is not there yet, Ablago first shows which one it would like to add. You can skip that.
+2. Then Ablago creates the folders. If there is already a folder with the same details, it uses that one.
+3. If something does not work, the reason is shown. The item then goes on your list.
+
+The start page then shows **From our conversation**: what is still missing and what comes next. **Done** or **I don’t have it** removes an item.
+
 Afterwards Ablago asks whether it should show you where everything is. The tour starts only with **Yes, show me**.
 
-Your answers stay in your Ablago and go nowhere else. For now, nothing is created from them.
+Your answers stay in your Ablago and go nowhere else. The setup assistant has a matching package with questions already selected if there is one for your country.
 
 ## The tours { #rundgang }
 

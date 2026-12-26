@@ -222,10 +222,12 @@ class Pruefung {
     return '';
   }
 
-  private mappe(v: unknown, wo: string): { typ: string; werte: Record<string, string | number | boolean> } {
+  private mappe(v: unknown, wo: string): { typ: string; name: string; werte: Record<string, string | number | boolean> } {
     const typ = istObj(v) && typeof v.typ === 'string' ? v.typ : '';
     const roh = istObj(v) && istObj(v.werte) ? v.werte : {};
-    if (istObj(v)) this.nurBekannte(v, ['typ', 'werte'], `${wo}.mappe`);
+    if (istObj(v)) this.nurBekannte(v, ['typ', 'name', 'werte'], `${wo}.mappe`);
+    const name =
+      this.text(istObj(v) ? v.name : undefined, 'mappe.name', wo, { max: TITEL_MAX, pflicht: true, mit: this.platzhalter() }) ?? '';
     if (!typ.includes(':') || !TYPVERWEIS.test(typ)) this.melde(wo, t('gemeinsam.kennenlernen.mappe-typ', { wert: typ }));
     const eintraege = Object.entries(roh);
     if (!eintraege.length || eintraege.length > WERTE_MAX) this.melde(wo, t('gemeinsam.kennenlernen.mappe-werte', { max: WERTE_MAX }));
@@ -235,7 +237,7 @@ class Pruefung {
       else if (typeof w === 'number' || typeof w === 'boolean') werte[feld] = w;
       else werte[feld] = this.text(w, `werte.${feld}`, wo, { max: TEXT_MAX, pflicht: true, mit: this.platzhalter() }) ?? '';
     }
-    return { typ, werte };
+    return { typ, name, werte };
   }
 
   private antwort(a: Roh, wo: string, schon: Set<string>): AntwortAngabe {

@@ -4,7 +4,7 @@ import type { GemerktesPasswort } from '../../../shared/src/entsperren';
 import type { UebersetzenAngebot } from '../../../shared/src/uebersetzung';
 import type { Abwesenheit, Benutzer, Rolle, Sitzung, Vertretung } from '../../../shared/src/model';
 import type { Recht } from '../../../shared/src/rechte';
-import type { KennenlernenAntwort, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import type { KennenlernenAntwort, KennenlernenEingerichtet, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
@@ -528,6 +528,10 @@ export const kontoApi = {
   kennenlernen: () => anfrage<KennenlernenAntwort>('GET', '/api/kennenlernen'),
   kennenlernenMerken: (paket: string, stand: KennenlernenStand) =>
     anfrage<null>('PUT', `/api/kennenlernen/${encodeURIComponent(paket)}`, stand),
+  kennenlernenEinrichten: (paket: string) =>
+    anfrage<KennenlernenEingerichtet>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/einrichten`),
+  kennenlernenEntfernen: (paket: string, schluessel: string) =>
+    anfrage<null>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/entfernen`, { schluessel }),
   tippHandlung: (schluessel: string, aktion: 'gezeigt' | 'erledigt' | 'ausblenden' | 'einblenden') =>
     anfrage<null>('POST', `/api/entdecken/tipps/${encodeURIComponent(schluessel)}`, { aktion }),
   rundgangMerken: (schluessel: string, stand: 'gesehen' | 'spaeter') =>

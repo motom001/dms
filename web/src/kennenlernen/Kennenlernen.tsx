@@ -11,7 +11,8 @@ import {
   type GespraechStand,
   type Kennenlernen as Fragen,
 } from '../../../shared/src/kennenlernen';
-import type { KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import { SEITE_DANK, vorschlaege, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import { Vorschlag } from './Vorschlag';
 import { sprache } from '../../../shared/src/sprache';
 import { HakenFeld, Knopf } from '../bausteine';
 import { useKonto } from '../konto';
@@ -19,6 +20,7 @@ import { t } from '../sprache';
 import { Frage } from './Fragen';
 import { merke, schliesseKennenlernen, useKennenlernen } from './stand';
 import { Szene } from './Szene';
+import { mitNamen } from './texte';
 import s from './Kennenlernen.module.css';
 
 /**
@@ -34,11 +36,8 @@ export function Kennenlernen() {
 
 /** So lange dauert der Auftritt. */
 const AUFTRITT_MS = 5600;
-const DANK = 'dank';
+const DANK = SEITE_DANK;
 const ort = (x: GespraechSeite) => antwortSchluessel(x.seite.schluessel, x.person);
-
-/** Setzt den Vornamen in einen Text des Pakets ein. */
-const mitNamen = (text: string, name: string, person?: string) => text.replaceAll('{name}', name).replaceAll('{person}', person ?? name);
 
 function seitenText({ seite, person }: GespraechSeite, name: string, mehrere: boolean) {
   const spr = sprache();
@@ -79,7 +78,7 @@ function useGespraech(fragen: Fragen, stand: KennenlernenStand, g: GespraechStan
     setWo(k);
     setSagt((x) => ({ ...x, text: '' }));
     setNachfrage('');
-    if (k !== DANK) merke({ seite: k ?? undefined });
+    merke({ seite: k ?? undefined });
   };
   return {
     wo,
@@ -141,19 +140,20 @@ function Gespraech({ fragen, stand, fehler }: { fragen: Fragen; stand: Kennenler
       onClick={() => setSpiel(false)}
       onCancel={(e) => {
         e.preventDefault();
-        schliesseKennenlernen(x.wo === DANK ? 'fertig' : 'pause');
+        // Eingerichtet bleibt eingerichtet; sonst geht es beim nächsten Mal hier weiter.
+        schliesseKennenlernen(stand.zustand === 'fertig' ? 'fertig' : 'pause');
       }}>
-      <Buehne x={x} fragen={fragen} stand={g} />
+      <Buehne x={x} fragen={fragen} stand={{ ...g, ohne: stand.ohne }} />
       <div className={s.tafel}>
         {auftritt && <Auftritt fragen={fragen} titel={titel} beginnen={x.beginnen} />}
         {x.jetzt && <Blatt key={ort(x.jetzt)} x={x} jetzt={x.jetzt} fragen={fragen} name={name} stand={stand} titelRef={titel} />}
-        {x.wo === DANK && <Dank fragen={fragen} stand={g} titel={titel} name={name} />}
+        {x.wo === DANK && <Vorschlag fragen={fragen} stand={stand} ich={name} titelRef={titel} zurueck={x.zurueck} />}
         {!auftritt && fehler && (
           <p role="alert" className={s.fehler}>
             {t('entdecken.kennenlernen.nicht-gemerkt')}
           </p>
         )}
-        {!auftritt && <Fuss x={x} />}
+        {x.jetzt && <Fuss x={x} />}
       </div>
     </dialog>
   );
@@ -161,8 +161,11 @@ function Gespraech({ fragen, stand, fehler }: { fragen: Fragen; stand: Kennenler
 
 type Lauf = ReturnType<typeof useGespraech>;
 
+/** Was der Spickzettel braucht: Abgewähltes steht nicht mehr darauf. */
+type ZettelStand = GespraechStand & Pick<KennenlernenStand, 'ohne'>;
+
 /** Links die Szene, davor der Spickzettel und was die Figur gerade sagt. */
-function Buehne({ x, fragen, stand }: { x: Lauf; fragen: Fragen; stand: GespraechStand }) {
+function Buehne({ x, fragen, stand }: { x: Lauf; fragen: Fragen; stand: ZettelStand }) {
   return (
     <div className={s.buehne}>
       <Szene
@@ -188,19 +191,11 @@ function Fuss({ x }: { x: Lauf }) {
   return (
     <div className={s.fuss}>
       <Knopf onClick={x.zurueck}>{t('entdecken.kennenlernen.zurueck')}</Knopf>
-      {x.jetzt ? (
-        <>
-          <Knopf onClick={() => x.weiter(true)}>{t('entdecken.kennenlernen.ueberspringen')}</Knopf>
-          <Knopf onClick={() => schliesseKennenlernen('pause')}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>
-          <Knopf art="haupt" className={s.vor} onClick={() => x.weiter()}>
-            {t('entdecken.kennenlernen.weiter')}
-          </Knopf>
-        </>
-      ) : (
-        <Knopf art="haupt" className={s.vor} onClick={() => schliesseKennenlernen('fertig')}>
-          {t('entdecken.kennenlernen.fertig')}
-        </Knopf>
-      )}
+      <Knopf onClick={() => x.weiter(true)}>{t('entdecken.kennenlernen.ueberspringen')}</Knopf>
+      <Knopf onClick={() => schliesseKennenlernen('pause')}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>
+      <Knopf art="haupt" className={s.vor} onClick={() => x.weiter()}>
+        {t('entdecken.kennenlernen.weiter')}
+      </Knopf>
     </div>
   );
 }
@@ -328,7 +323,7 @@ function FuerAndere({ seite, leute, stand }: { seite: string; leute: string[]; s
 function kurz(seiten: GespraechSeite[], stand: GespraechStand): string[] {
   const aus: string[] = [];
   for (const { fragen, person } of seiten)
-    for (const f of fragen) {
+    for (const [i, f] of fragen.entries()) {
       if (f.art === 'haushalt') continue;
       const a = stand.antworten[antwortSchluessel(f.schluessel, person)];
       const text = Array.isArray(a)
@@ -336,20 +331,22 @@ function kurz(seiten: GespraechSeite[], stand: GespraechStand): string[] {
             .filter((x) => (a as unknown[]).includes(x.schluessel) && !x.allein)
             .map((x) => kennenlernText(x, 'text', sprache()))
             .join(', ')
-        : [f.art === 'zahl' && a !== undefined ? kennenlernText(f, 'text', sprache()) : '', String(a ?? '').trim()]
-            .filter(Boolean)
-            .join(' ');
-      if (text) aus.push(person ? `${person}: ${text}` : text);
+        : String(a ?? '').trim();
+      // Eine Zwischenfrage steht dabei, sonst sagt ein „Ja“ oder eine Zahl nichts.
+      const davor = text && (i > 0 || f.art === 'zahl') ? kennenlernText(f, 'text', sprache()) : '';
+      if (text) aus.push([person && `${person}:`, davor, text].filter(Boolean).join(' '));
     }
   return aus;
 }
 
 /** Ablagos Spickzettel: was es bisher weiß. Nur zum Mitlesen, deshalb für Vorleseprogramme eine eigene Region. */
-function Zettel({ fragen, stand, seiten }: { fragen: Fragen; stand: GespraechStand; seiten: GespraechSeite[] }) {
+function Zettel({ fragen, stand, seiten }: { fragen: Fragen; stand: ZettelStand; seiten: GespraechSeite[] }) {
+  const aus = vorschlaege(folgenAus(fragen, stand, sprache())).filter((v) => !stand.ohne?.includes(v.schluessel));
   const teile: Array<[string, string[]]> = [
     [t('entdecken.kennenlernen.zettel.leute'), haushalt(fragen, stand).map((m) => m.name)],
+    [t('entdecken.kennenlernen.art.mappe'), aus.filter((v) => v.art === 'mappe').map((v) => v.text)],
     [t('entdecken.kennenlernen.zettel.wissen'), kurz(seiten, stand)],
-    [t('entdecken.kennenlernen.zettel.fehlt'), folgenAus(fragen, stand, sprache()).fehlt],
+    [t('entdecken.kennenlernen.zettel.fehlt'), aus.filter((v) => v.art === 'fehlt').map((v) => v.text)],
   ];
   const da = teile.filter(([, l]) => l.length);
   const beruflich = fragen.fuer === 'beruflich';
@@ -374,29 +371,3 @@ function Zettel({ fragen, stand, seiten }: { fragen: Fragen; stand: GespraechSta
 }
 /** So viele Zeilen je Abschnitt zeigt der Zettel; die neuesten zuletzt. */
 const ZEILEN = 4;
-
-function Dank({ fragen, stand, titel, name }: { fragen: Fragen; stand: GespraechStand; titel: TitelRef; name: string }) {
-  const gemerkt = [...haushalt(fragen, stand).map((m) => m.name), ...kurz(seitenJetzt(fragen, stand), stand)];
-  return (
-    <>
-      <div className={s.ringe} />
-      <div className={s.blatt}>
-        <p className={s.wo}>{t('entdecken.kennenlernen.geschafft')}</p>
-        <h2 ref={titel} tabIndex={-1}>
-          {mitNamen(kennenlernText(fragen.dank, 'titel', sprache()), name)}
-        </h2>
-        <p className={s.wozu}>{mitNamen(kennenlernText(fragen.dank, 'text', sprache()), name)}</p>
-        {gemerkt.length > 0 && (
-          <div className={s.gemerkt}>
-            <h3>{t('entdecken.kennenlernen.dank.gemerkt')}</h3>
-            <ul>
-              {gemerkt.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </>
-  );
-}

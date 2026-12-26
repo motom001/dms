@@ -855,7 +855,7 @@ seiten:
     fragen:
       - schluessel: leute
         art: haushalt
-        folgt: [{ mappe: { typ: "basis:person", werte: { name: "{wert}" } } }]
+        folgt: [{ mappe: { typ: "basis:person", name: "{wert}", werte: { name: "{wert}" } } }]
   - schluessel: wohnen
     titel: Wie wohnst du?
     titel_mehrere: Wie wohnt ihr?
@@ -874,7 +874,7 @@ seiten:
         text: Wer vermietet?
         beispiel: z. B. Genossenschaft Ahornfeld
         wenn: { frage: wohnen, eine_von: [miete] }
-        folgt: [{ mappe: { typ: "basis:organisation", werte: { name: "{wert}" } } }]
+        folgt: [{ mappe: { typ: "basis:organisation", name: "{wert}", werte: { name: "{wert}" } } }]
 ```
 
 | Angabe | Bedeutung |
@@ -900,7 +900,7 @@ seiten:
 | Folge | Bedeutung |
 | --- | --- |
 | `paket: vertraege` | Dieses Paket passt |
-| `mappe: { typ: "haus:immobilie", werte: { … } }` | Mappe mit Werten vorbereiten; das Paket des Mappentyps gilt damit auch als passend |
+| `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | Mappe mit Werten vorbereiten; `name` steht im Vorschlag, die Werte nennen am besten alle Pflichtfelder, sonst landet sie unter „Fehlt noch“; das Paket des Mappentyps gilt damit auch als passend |
 | `fehlt: Mietvertrag` | Papier, das noch fehlt |
 | `naechstes: …` | nächster Schritt |
 | `notiz: …` | Ablago merkt sich den Satz |

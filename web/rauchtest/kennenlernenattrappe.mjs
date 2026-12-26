@@ -187,14 +187,27 @@ export const FRAGEN_BERUFLICH = {
 };
 
 /** Ein Gespräch wie vom Server: `stand` ist, was gemerkt ist; `gemerkt` zählt die Aufrufe zum Merken. */
-export async function kennenlernenAttrappe(s, fragen, stand = {}) {
-  const x = { stand: { zustand: 'neu', antworten: {}, andere: {}, ...stand }, gemerkt: 0, scheitert: false };
-  await s.route('**/api/kennenlernen', (r) => r.fulfill({ json: { gespraech: { paket: 'probe-fragen', fragen, stand: x.stand } } }));
+export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) {
+  const x = { stand: { zustand: 'neu', antworten: {}, andere: {}, ...stand }, gemerkt: 0, scheitert: false, liste: [], ...antwort };
+  await s.route('**/api/kennenlernen', (r) =>
+    r.fulfill({ json: { gespraech: { paket: 'probe-fragen', fragen, stand: x.stand }, liste: x.liste } }),
+  );
   await s.route('**/api/kennenlernen/probe-fragen', (r) => {
     if (x.scheitert) return r.fulfill({ status: 500, json: { fehler: 'Attrappe' } });
     x.gemerkt++;
     x.stand = r.request().postDataJSON();
     return r.fulfill({ json: x.stand });
+  });
+  // Einrichten (#2521): Mappen aus `x.eingerichtet`, die Merkliste aus `x.merkliste`.
+  await s.route('**/api/kennenlernen/probe-fragen/einrichten', (r) => {
+    const ergebnis = { mappen: {}, liste: x.merkliste ?? [] };
+    x.liste = ergebnis.liste.map((v) => ({ ...v, paket: 'probe-fragen' }));
+    x.stand = { ...x.stand, zustand: 'fertig', ergebnis };
+    return r.fulfill({ json: { mappen: x.eingerichtet ?? [], offen: x.offen ?? [], ergebnis } });
+  });
+  await s.route('**/api/kennenlernen/probe-fragen/entfernen', (r) => {
+    x.liste = x.liste.filter((v) => v.schluessel !== r.request().postDataJSON().schluessel);
+    return r.fulfill({ json: null });
   });
   return x;
 }

@@ -16,6 +16,10 @@ import { empfehlungen, paketArt, regionspaketId, type Katalog, type KatalogStufe
 export const regionspakete = (kennung: string, land: string = REGION_STANDARD.land): string[] =>
   land !== REGION_STANDARD.land || kennung.split('-')[0] === 'de' ? [regionspaketId(land)] : [];
 
+/** Fragen zum Kennenlernen (#2521) je Nutzung und Land; ein Land ohne solches Paket fällt still weg. */
+export const kennenlernPakete = (nutzung: Nutzung | null | undefined, land: string = REGION_STANDARD.land): string[] =>
+  (nutzung === 'beides' ? ['privat', 'beruflich'] : nutzung ? [nutzung] : []).map((n) => `kennenlernen_${n}_${land.toLowerCase()}`);
+
 /** Ein Paket, das Ablago nicht vorschlägt, mit dem Grund in einem Satz. */
 export interface NichtDabei {
   id: string;
@@ -33,6 +37,7 @@ export function vorschlag(
     ...(o.nutzung ? PAKETE_JE_NUTZUNG[o.nutzung] : []),
     ...empfehlungen(k, { beruflich, dms: o.dms, installiert: o.installiert, land: o.land }).map((p) => p.id),
     ...regionspakete(o.sprache ?? '', o.land),
+    ...kennenlernPakete(o.nutzung, o.land),
   ];
   const ids: string[] = [];
   const nicht: NichtDabei[] = [];

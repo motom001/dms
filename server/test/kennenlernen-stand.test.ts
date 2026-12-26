@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Kennenlernen } from '../../shared/src/kennenlernen';
 import { bereinigeStand, waehle } from '../../shared/src/kennenlernen-stand';
-import type { Benutzer } from '../../shared/src/model';
+import type { Benutzer, Mappe } from '../../shared/src/model';
 import type { InstalliertesPaket } from '../../shared/src/pakete';
 import { KennenlernenDienst } from '../src/entdecken/kennenlernen';
+import { Fachfehler } from '../src/grundlagen/fehler';
 
 const FRAGEN: Kennenlernen = {
   fuer: 'privat',
@@ -39,7 +40,7 @@ const FRAGEN: Kennenlernen = {
   ],
 };
 const paket = (id: string, kennenlernen?: Kennenlernen, mehr = {}) => ({ id, kennenlernen, ...mehr }) as InstalliertesPaket;
-const LENA = { id: 'lena', rolle: 'admin' } as Benutzer;
+const LENA = { id: 'lena', name: 'Lena Muster', rolle: 'admin' } as Benutzer;
 const TOM = { id: 'tom', rolle: 'mitglied' } as unknown as Benutzer;
 
 function dienst(...pakete: InstalliertesPaket[]) {
@@ -48,9 +49,19 @@ function dienst(...pakete: InstalliertesPaket[]) {
     einstellungen: async (b) => gemerkt[b.id] ?? {},
     setzeEinstellung: async (b, k, w) => void (gemerkt[b.id] = { ...gemerkt[b.id], [k]: w }),
     pakete: async () => pakete,
+    mappen: async (typId) => mappen.filter((m) => m.typId === typId),
+    legeAn: async (_b, typId, werte) => {
+      if (werte.name === 'Kaputt') throw new Fachfehler(422, 'Pflichtfeld fehlt');
+      if (werte.name === 'Absturz' && absturz.an) throw new Error('weg');
+      const m = { id: `m${mappen.length + 1}`, typId, werte } as unknown as Mappe;
+      mappen.push(m);
+      return m;
+    },
     jetzt: () => new Date('2026-12-26T10:00:00Z'),
   });
 }
+const mappen: Mappe[] = [];
+const absturz = { an: false };
 const FERTIG = { zustand: 'fertig', antworten: {}, andere: {} };
 
 describe('Kennenlernen: welches Gespräch dran ist (#2520)', () => {
@@ -112,5 +123,101 @@ describe('Kennenlernen: was gemerkt wird (#2520)', () => {
     assert.deepEqual(waehle(f, ['rente'], 'angestellt'), ['rente', 'angestellt']);
     assert.deepEqual(waehle(f, ['rente'], 'nichts'), ['nichts']);
     assert.deepEqual(waehle(f, ['nichts'], 'rente'), ['rente']);
+  });
+});
+
+describe('Kennenlernen: einrichten (#2521)', () => {
+  const folge = (schluessel: string, name: string, typ = 'haus:ding') => ({
+    schluessel,
+    text: name,
+    folgt: [{ mappe: { typ, name, werte: { name } } }, { fehlt: `Beleg ${name}` }],
+  });
+  const EINRICHTEN = {
+    ...FRAGEN,
+    seiten: [
+      {
+        schluessel: 'dinge',
+        titel: 'Was?',
+        wozu: 'Darum.',
+        teil: 'alle',
+        fragen: [
+          {
+            schluessel: 'dinge',
+            art: 'auswahl',
+            mehrere: true,
+            antworten: [folge('auto', 'Auto'), folge('kaputt', 'Kaputt'), folge('absturz', 'Absturz'), folge('fern', 'Fern', 'fort:ding')],
+          },
+        ],
+      },
+    ],
+  } as unknown as Kennenlernen;
+  const start = async (dinge: string[], mehr = {}) => {
+    mappen.length = 0;
+    absturz.an = false;
+    const d = dienst(paket('zuhause', EINRICHTEN), paket('haus', undefined, { typen: { ding: 'typ-ding' } }));
+    await d.merke(LENA, 'zuhause', { zustand: 'pause', antworten: { dinge }, andere: {}, ...mehr });
+    return d;
+  };
+
+  it('vorher entsteht nichts; zweimal bestätigt, auch gleichzeitig, entsteht nichts doppelt', async () => {
+    const d = await start(['auto']);
+    assert.equal(mappen.length, 0);
+    const [a, b] = await Promise.all([d.einrichten(LENA, 'zuhause'), d.einrichten(LENA, 'zuhause')]);
+    assert.equal(mappen.length, 1);
+    assert.deepEqual(a.mappen, [{ id: 'm1', text: 'Auto' }]);
+    assert.deepEqual(b.mappen, a.mappen);
+    const { liste, gespraech } = await d.stand(LENA);
+    assert.deepEqual(
+      liste.map((x) => x.text),
+      ['Beleg Auto'],
+    );
+    assert.equal(gespraech?.stand.zustand, 'fertig');
+  });
+
+  it('nimmt eine Mappe, die es mit diesen Angaben schon gibt', async () => {
+    const d = await start(['auto']);
+    mappen.push({ id: 'alt', typId: 'typ-ding', werte: { name: ' auto ', farbe: 'rot' } } as unknown as Mappe);
+    assert.equal((await d.einrichten(LENA, 'zuhause')).mappen[0].id, 'alt');
+    assert.equal(mappen.length, 1);
+  });
+
+  it('Abgewähltes entsteht nicht; was nicht geht, steht mit Grund unter „Fehlt noch“', async () => {
+    const auto = 'mappe:haus:ding:{"name":"Auto"}';
+    const d = await start(['auto', 'kaputt', 'fern'], { ohne: [auto, 'fehlt:Beleg Auto'] });
+    const e = await d.einrichten(LENA, 'zuhause');
+    assert.equal(mappen.length, 0);
+    assert.deepEqual(
+      e.offen.map((x) => x.text),
+      ['Kaputt', 'Fern'],
+    );
+    assert.match(e.offen[1].grund, /nicht installiert/);
+    const { liste } = await d.stand(LENA);
+    assert.deepEqual(
+      liste.map((x) => x.text),
+      ['Kaputt', 'Fern', 'Beleg Kaputt', 'Beleg Fern'],
+    );
+    assert.ok(liste.every((x) => x.art === 'fehlt'));
+  });
+
+  it('macht nach einem Abbruch weiter', async () => {
+    const d = await start(['auto', 'absturz']);
+    absturz.an = true;
+    await assert.rejects(d.einrichten(LENA, 'zuhause'), /weg/);
+    absturz.an = false;
+    // Umbenannt: Das schon Angelegte erkennt der Server am Gemerkten, nicht am Namen.
+    mappen[0].werte.name = 'Unser Auto';
+    assert.equal((await d.einrichten(LENA, 'zuhause')).mappen.length, 2);
+    assert.equal(mappen.length, 2);
+  });
+
+  it('das Ergebnis schreibt nur der Server; Entferntes kommt nicht wieder', async () => {
+    const d = await start(['auto'], { ergebnis: { mappen: { x: 'fremd' }, liste: [] } });
+    assert.equal((await d.stand(LENA)).gespraech?.stand.ergebnis, undefined);
+    await d.einrichten(LENA, 'zuhause');
+    await d.entferne(LENA, 'zuhause', 'fehlt:Beleg Auto');
+    assert.deepEqual((await d.stand(LENA)).liste, []);
+    await d.einrichten(LENA, 'zuhause');
+    assert.deepEqual((await d.stand(LENA)).liste, []);
+    await assert.rejects(d.einrichten(TOM, 'zuhause'), /gibt es nicht/);
   });
 });

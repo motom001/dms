@@ -44,7 +44,10 @@ export function PaketeDazuholen({
   empfohlen = VORAUSWAHL,
   sperren,
   ohneBeispielfrage,
+  nur,
 }: {
+  /** Nur diese Pakete zeigen (Kennenlernen, #2521). */
+  nur?: string[];
   /** Nicht wählbar, mit Grund (Einrichtungsassistent nach „Was Ablago darf“, #1566). */
   sperren?: Record<string, string>;
   /** Keine eigene Frage nach Beispielen (#1592). */
@@ -167,6 +170,9 @@ export function PaketeDazuholen({
       {schonDa}
       <PaketAblauf
         quelle={{ art: 'katalog', katalog: sortiert, dms: stand.dms, installiert: stand.installiert, land: stand.land }}
+        nur={nur}
+        sofort={!!nur}
+        direkt={!!nur}
         start={start ?? (erneut ? [] : empfohlen)}
         empfohlen={empfohlen}
         sammeln={sammeln}
