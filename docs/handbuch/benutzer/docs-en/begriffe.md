@@ -509,7 +509,7 @@ Tick on a field – the button "Fill in from document" may fill this field from 
 See also: [Use to find existing folders](#zum-wiederfinden-nutzen).
 
 <a id="kennenlernen"></a>**Getting to know you** (*Kennenlernen*) · ✓ everyday word · administration  
-A short conversation at the start. Ablago asks a few questions and then prepares things to match. A package brings the questions, one per country and kind of use.  
+A short conversation at the start. Ablago asks a few questions and then prepares things to match. A package brings the questions, one per country and kind of use. Single questions can be passed on to someone who knows more.  
 See also: [Package](#paket).
 
 <a id="trefferquote"></a>**Hit rate** (*Trefferquote*) · ~ with explanation · administration  

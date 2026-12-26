@@ -8,11 +8,12 @@ import {
   type MappenAngabe,
   type Stelle,
 } from '../../../shared/src/kennenlernen';
-import { haushalt, istGefuellt, zeilenAus, type Durchgang, type Schritt } from '../../../shared/src/kennenlernen-ablauf';
+import { istGefuellt, zeilenAus, type Durchgang, type Schritt } from '../../../shared/src/kennenlernen-ablauf';
 import { antwortText, einsetzen, folgenAus } from '../../../shared/src/kennenlernen-folgen';
 import { vorschlaege } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { t } from '../sprache';
+import { weiterText } from './texte';
 import s from './Kennenlernen.module.css';
 
 /** Eine beantwortete Frage in Kurzform; die erste einer Seite steht ohne ihren Text. */
@@ -38,8 +39,9 @@ export const mappenname = (d: Durchgang, mappe: MappenAngabe, x: Stelle): string
   einsetzen(mappe.name, (k) => (k === 'person' ? (x.person ?? d.stand.ich) : antwortText(d.frage(k), d.lies(k, x), sprache())));
 
 /** Antworten in Kurzform: je Frage eine Zeile. */
-export function kurz(d: Durchgang, seiten: GespraechSeite[]): string[] {
-  return seiten.flatMap((x) => {
+export function kurz(d: Durchgang, seiten: Schritt[]): string[] {
+  return seiten.flatMap((x: Schritt) => {
+    if (x.an) return [t('entdecken.kennenlernen.weitergeben.zettel', { was: weiterText(x.seite, 'kurz'), name: x.an })];
     // Wo eine Mappe entsteht, genügt ihr Name.
     if (x.seite.mappe) return [mappenname(d, x.seite.mappe, x)].filter((y) => y !== null);
     return x.fragen
@@ -61,9 +63,9 @@ export function Zettel({ fragen, d, ohne = [] }: { fragen: Kennenlernen; d: Durc
   ];
   const wissen = kurz(
     d,
-    d.schritte.filter((x) => !x.thema?.vertraulich && !x.seite.mappe),
+    d.schritte.filter((x) => !x.thema?.vertraulich && (!x.seite.mappe || x.an)),
   );
-  const leute = haushalt(fragen, d.stand).map((m) => m.name);
+  const leute = d.leute.map((m) => m.name);
   const teile: Array<[string, string[]]> = [
     [t('entdecken.kennenlernen.zettel.leute'), leute],
     [t('entdecken.kennenlernen.art.mappe'), mappen.filter((x) => !leute.includes(x))],

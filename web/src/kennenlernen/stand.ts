@@ -1,19 +1,25 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { KennenlernenAntwort, KennenlernenEingerichtet, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import type {
+  Gefragt,
+  GefragtStand,
+  KennenlernenAntwort,
+  KennenlernenEingerichtet,
+  KennenlernenStand,
+} from '../../../shared/src/kennenlernen-stand';
 import { kontoApi } from '../api/konto';
 
 /**
  * Stand des Kennenlernens in der Oberfläche (#2520): ein gemeinsamer Stand für das Fenster, das Angebot auf der
  * Startseite und die Frage nach dem Rundgang. Jede Antwort geht gleich zum Server; geht das einmal schief, nimmt die
- * nächste alles mit.
+ * nächste alles mit. Dasselbe Fenster führt auch durch Fragen, die jemand weitergegeben hat (#2523).
  */
 type Gespraech = NonNullable<KennenlernenAntwort['gespraech']>;
-interface Ansicht {
+interface Ansicht extends KennenlernenAntwort {
   /** Schon gefragt, ob es ein Gespräch gibt? Bis dahin startet kein Rundgang. */
   geladen: boolean;
-  gespraech: Gespraech | null;
-  liste: KennenlernenAntwort['liste'];
   offen: boolean;
+  /** Im Fenster stehen weitergegebene Fragen, nicht das eigene Gespräch. */
+  fremd: boolean;
   /** Seite, mit der es losgeht, statt dort weiterzumachen: „Mehr erzählen“ beginnt bei den Themen. */
   anfang?: string;
   /** Das Fenster ging gerade zu: Jetzt fragt Ablago nach dem Rundgang. */
@@ -21,7 +27,7 @@ interface Ansicht {
   fehler: boolean;
 }
 
-let ansicht: Ansicht = { geladen: false, gespraech: null, liste: [], offen: false, danach: false, fehler: false };
+let ansicht: Ansicht = { geladen: false, gespraech: null, liste: [], offen: false, fremd: false, danach: false, fehler: false };
 let laden: Promise<void> | null = null;
 const hoerer = new Set<() => void>();
 const setze = (x: Partial<Ansicht>) => {
@@ -43,41 +49,54 @@ export function useKennenlernen(aus = false): Ansicht {
   useEffect(() => {
     if (aus || ansicht.geladen) return;
     laden ??= kontoApi.kennenlernen().then(
-      (a) => setze({ geladen: true, gespraech: a.gespraech, liste: a.liste }),
+      (a) => setze({ ...a, geladen: true }),
       () => setze({ geladen: true }),
     );
   }, [aus]);
   return x;
 }
 
+/** Holt alles neu; nur, wenn das Fenster zu ist – sonst wechselte mitten darin das Gespräch. */
+async function neuLaden() {
+  await schreibt;
+  setze(await kontoApi.kennenlernen());
+}
+
+const sende = ({ gespraech, gefragt }: Ansicht, fremd: boolean): Promise<unknown> | undefined => {
+  if (fremd) return gefragt ? kontoApi.gefragtMerken(gefragt.paket, gefragt.von.id, gefragt.stand) : undefined;
+  return gespraech ? kontoApi.kennenlernenMerken(gespraech.paket, gespraech.stand) : undefined;
+};
+
 /** Schreibt nacheinander, damit eine langsame ältere Antwort keine neuere überholt. */
 let schreibt: Promise<void> = Promise.resolve();
-export function merke(x: Partial<KennenlernenStand>) {
-  const g = ansicht.gespraech;
-  if (!g) return;
-  setze({ gespraech: { ...g, stand: { ...g.stand, ...x } } });
+function schreibe(fremd: boolean, x: Partial<GefragtStand>) {
+  const { gespraech, gefragt } = ansicht;
+  if (fremd && gefragt) setze({ gefragt: { ...gefragt, stand: { ...gefragt.stand, ...x } } });
+  else if (!fremd && gespraech) setze({ gespraech: { ...gespraech, stand: { ...gespraech.stand, ...x } } });
+  else return;
   schreibt = schreibt.then(async () => {
-    const jetzt = ansicht.gespraech;
-    if (!jetzt) return;
-    await kontoApi.kennenlernenMerken(jetzt.paket, jetzt.stand).then(
+    await sende(ansicht, fremd)?.then(
       () => ansicht.fehler && setze({ fehler: false }),
       () => setze({ fehler: true }),
     );
   });
 }
 
+export const merke = (x: Partial<KennenlernenStand>) => schreibe(ansicht.offen && ansicht.fremd, x);
+
 /** Öffnet das Gespräch. Gemerkt wird sofort „pause“: Von selbst öffnet es sich nur dieses eine Mal. */
 export function oeffneKennenlernen(anfang?: string) {
   const g = ansicht.gespraech;
   if (!g || ansicht.offen) return;
-  setze({ offen: true, danach: false, anfang });
+  setze({ offen: true, fremd: false, danach: false, anfang });
   // Eingerichtet bleibt eingerichtet, auch wenn jemand noch etwas dazu erzählt.
   if (g.stand.zustand === 'neu' || g.stand.zustand === 'allein') merke({ zustand: 'pause' });
 }
 
 export function schliesseKennenlernen(zustand: 'pause' | 'allein' | 'fertig') {
-  setze({ offen: false, danach: true });
+  if (ansicht.fremd) return schliesseGefragt();
   merke({ zustand });
+  setze({ offen: false, danach: true });
 }
 
 /** „Später weiter“ und Esc: Es geht beim nächsten Mal hier weiter. */
@@ -89,14 +108,52 @@ export async function richteEin(): Promise<KennenlernenEingerichtet | null> {
   if (!g) return null;
   await schreibt;
   const x = await kontoApi.kennenlernenEinrichten(g.paket);
-  const liste = [...ansicht.liste.filter((y) => y.paket !== g.paket), ...x.ergebnis.liste.map((y) => ({ ...y, paket: g.paket }))];
-  setze({ liste, gespraech: { ...g, stand: { ...g.stand, zustand: 'fertig', ergebnis: x.ergebnis } } });
+  const stand: Gespraech['stand'] = { ...g.stand, zustand: 'fertig', ergebnis: x.ergebnis };
+  // Das Gespräch bleibt offen stehen; neu ist, was auf der Startseite steht.
+  setze({ ...(await kontoApi.kennenlernen()), gespraech: { ...g, stand } });
   return x;
 }
 
-export async function entferne(paket: string, schluessel: string) {
-  await kontoApi.kennenlernenEntfernen(paket, schluessel);
-  setze({ liste: ansicht.liste.filter((x) => x.paket !== paket || x.schluessel !== schluessel) });
+export async function entferne(paket: string, schluessel: string, von?: string) {
+  await kontoApi.kennenlernenEntfernen(paket, schluessel, von);
+  setze({ liste: ansicht.liste.filter((x) => x.paket !== paket || x.von !== von || x.schluessel !== schluessel) });
 }
 
 export const danachVorbei = () => setze({ danach: false });
+
+/* ---------- Weitergegebene Fragen (#2523) ---------- */
+
+/** „Klar“ oder „Weitermachen“ am Hinweis. */
+export function oeffneGefragt() {
+  if (!ansicht.gefragt || ansicht.offen) return;
+  setze({ offen: true, fremd: true, danach: false });
+  merke({ zustand: 'pause' });
+}
+
+/** „Später“: Der Hinweis bleibt stehen, nur kürzer. */
+export const gefragtSpaeter = () => schreibe(true, { zustand: 'pause' });
+
+function schliesseGefragt() {
+  setze({ offen: false, fremd: false });
+  // Ohne Verbindung bleibt der bisherige Stand stehen, bis die Seite neu lädt.
+  neuLaden().catch(() => undefined);
+}
+
+/** Legt an oder gibt die Antwort als Vorschlag zurück. Danach bleibt das Fenster mit dem Ergebnis stehen. */
+export async function richteGefragtEin({ paket, von }: Gefragt, abgeben: boolean): Promise<KennenlernenEingerichtet> {
+  await schreibt;
+  return kontoApi.gefragtEinrichten(paket, von.id, abgeben);
+}
+
+const dann =
+  <A extends unknown[], R>(f: (...a: A) => Promise<R>) =>
+  async (...a: A): Promise<R> => {
+    const r = await f(...a);
+    await neuLaden();
+    return r;
+  };
+export const lehneAb = dann(({ paket, von }: Gefragt) => kontoApi.gefragtAblehnen(paket, von.id));
+export const nimmZurueck = dann(kontoApi.kennenlernenZuruecknehmen);
+export const ordneZu = dann(kontoApi.kennenlernenKonto);
+export const blendeAus = dann((paket: string, ort: string) => kontoApi.kennenlernenEntfernen(paket, `weiter:${ort}`));
+export const uebernimm = dann(kontoApi.kennenlernenUebernehmen);

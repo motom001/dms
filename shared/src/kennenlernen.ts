@@ -135,6 +135,13 @@ export interface FrageAngabe {
   beschriftungen?: Uebersetzung;
 }
 
+/** Freigabe zum Weitergeben (#2523): `kurz` für Spickzettel und Listen, `ueber` für „Erzählst du mir etwas über …?“. */
+export interface WeiterAngabe {
+  kurz: string;
+  ueber: string;
+  beschriftungen?: Uebersetzung;
+}
+
 export interface SeiteAngabe {
   schluessel: string;
   titel: string;
@@ -153,6 +160,8 @@ export interface SeiteAngabe {
   mehr?: { text: string; titel: string; beschriftungen?: Uebersetzung };
   /** Auf dieser Seite entsteht eine Mappe: `reiter` nennt den Mappentyp, `leer` steht da, solange der Name fehlt. */
   mappe?: MappenAngabe & { reiter: string; leer: string; beschriftungen?: Uebersetzung };
+  /** „Mehr weiß …“: Diese Seite darf jemand anderes beantworten. Sie kommt dann ohne die anderen Seiten aus. */
+  weiter?: WeiterAngabe;
   wenn?: Bedingung[];
   fragen: FrageAngabe[];
   beschriftungen?: Uebersetzung;
@@ -220,6 +229,10 @@ export interface GespraechStand {
   andere?: Record<string, string[]>;
   /** Je Seite, wie oft es sie noch einmal gibt. */
   mehr?: Record<string, number>;
+  /** Weitergegebene Seiten (#2523): {@link antwortSchluessel} der Seite → wer mehr weiß. Eigene Antworten zählen dort nicht. */
+  weiter?: Record<string, string>;
+  /** Wer zum Haushalt gehört, wenn danach nicht gefragt wird – bei weitergegebenen Fragen. */
+  leute?: Mensch[];
 }
 
 /** Für wen eine Seite gilt (sonst für die Person, die antwortet) und zum wievielten Mal sie dran ist (ab 2). */

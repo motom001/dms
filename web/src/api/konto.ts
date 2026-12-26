@@ -5,7 +5,12 @@ import type { GemerktesPasswort } from '../../../shared/src/entsperren';
 import type { UebersetzenAngebot } from '../../../shared/src/uebersetzung';
 import type { Abwesenheit, Benutzer, Rolle, Sitzung, Vertretung } from '../../../shared/src/model';
 import type { Recht } from '../../../shared/src/rechte';
-import type { KennenlernenAntwort, KennenlernenEingerichtet, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import type {
+  GefragtStand,
+  KennenlernenAntwort,
+  KennenlernenEingerichtet,
+  KennenlernenStand,
+} from '../../../shared/src/kennenlernen-stand';
 import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
@@ -537,8 +542,21 @@ export const kontoApi = {
     anfrage<null>('PUT', `/api/kennenlernen/${encodeURIComponent(paket)}`, stand),
   kennenlernenEinrichten: (paket: string) =>
     anfrage<KennenlernenEingerichtet>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/einrichten`),
-  kennenlernenEntfernen: (paket: string, schluessel: string) =>
-    anfrage<null>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/entfernen`, { schluessel }),
+  kennenlernenEntfernen: (paket: string, schluessel: string, von?: string) =>
+    anfrage<null>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/entfernen`, { schluessel, von }),
+  // Weitergegebene Fragen (#2523): `von` hat gefragt, `an` hat geantwortet.
+  kennenlernenZuruecknehmen: (paket: string, ort: string) =>
+    anfrage<null>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/zuruecknehmen`, { ort }),
+  kennenlernenKonto: (paket: string, name: string, id: string) =>
+    anfrage<null>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/konto`, { name, id }),
+  kennenlernenUebernehmen: (paket: string, an: string, ohne: string[]) =>
+    anfrage<KennenlernenEingerichtet>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/weiter/${an}/uebernehmen`, { ohne }),
+  gefragtMerken: (paket: string, von: string, stand: GefragtStand) =>
+    anfrage<null>('PUT', `/api/kennenlernen/${encodeURIComponent(paket)}/gefragt/${von}`, stand),
+  gefragtEinrichten: (paket: string, von: string, abgeben: boolean) =>
+    anfrage<KennenlernenEingerichtet>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/gefragt/${von}/einrichten`, { abgeben }),
+  gefragtAblehnen: (paket: string, von: string) =>
+    anfrage<null>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/gefragt/${von}/ablehnen`),
   tippHandlung: (schluessel: string, aktion: 'gezeigt' | 'erledigt' | 'ausblenden' | 'einblenden') =>
     anfrage<null>('POST', `/api/entdecken/tipps/${encodeURIComponent(schluessel)}`, { aktion }),
   rundgangMerken: (schluessel: string, stand: 'gesehen' | 'spaeter') =>

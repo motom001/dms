@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { kennenlernText, type GespraechStand, type Kennenlernen as Fragen } from '../../../shared/src/kennenlernen';
+import { Durchgang } from '../../../shared/src/kennenlernen-ablauf';
 import { folgenAus } from '../../../shared/src/kennenlernen-folgen';
 import { vorschlaege, type KennenlernenEingerichtet, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
@@ -14,6 +15,7 @@ import { verwaltungBeginnen } from '../verwaltungsmodus';
 import { PaketeDazuholen } from '../werkbank/PaketeDazuholen';
 import { merke, pausiere, richteEin, schliesseKennenlernen } from './stand';
 import { mitNamen } from './texte';
+import { OhneZugang, weitergegebenes, WeitergegebenListe } from './Weiter';
 import s from './Kennenlernen.module.css';
 
 /**
@@ -22,7 +24,7 @@ import s from './Kennenlernen.module.css';
  */
 type Schritt = { art: 'wahl' } | { art: 'pakete'; fehlen: string[] } | { art: 'laeuft' } | { art: 'fertig'; e: KennenlernenEingerichtet };
 
-const ARTEN = ['mappe', 'fehlt', 'naechstes', 'notiz'] as const;
+export const ARTEN = ['mappe', 'fehlt', 'naechstes', 'notiz'] as const;
 
 interface VorschlagProps {
   fragen: Fragen;
@@ -63,6 +65,8 @@ export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: Vorschl
   if (schritt.art === 'fertig') return <Eingerichtet e={schritt.e} titel={titel} nochmal={x.starte} />;
   const alle = vorschlaege(x.folgen);
   const schonDa = alle.filter((v) => stand.ergebnis?.mappen[v.schluessel]);
+  const gefragt = weitergegebenes(x.d);
+  const etwas = alle.length + gefragt.length > 0;
   const ueber =
     fragen.fuer === 'beruflich' ? t('entdecken.kennenlernen.vorschlag.titel.beruflich') : t('entdecken.kennenlernen.vorschlag.titel');
   return (
@@ -71,7 +75,7 @@ export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: Vorschl
         <p className={s.wo}>{dank ? t('entdecken.kennenlernen.geschafft') : t('entdecken.kennenlernen.zusammenfassung')}</p>
         {titel(dank ? mitNamen(kennenlernText(fragen.dank, 'titel', sprache()), ich) : ueber)}
         {dank && <p className={s.wozu}>{mitNamen(kennenlernText(fragen.dank, 'text', sprache()), ich)}</p>}
-        {alle.length ? (
+        {etwas ? (
           <section className={s.vorschlag}>
             {dank && <h3>{ueber}</h3>}
             <p className="leise">{t('entdecken.kennenlernen.vorschlag.text')}</p>
@@ -81,6 +85,7 @@ export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: Vorschl
             {ARTEN.map((art) => (
               <Gruppe key={art} art={art} liste={alle.filter((v) => v.art === art && !schonDa.includes(v))} ohne={stand.ohne ?? []} />
             ))}
+            <WeitergegebenListe liste={gefragt} />
           </section>
         ) : (
           <p>{t('entdecken.kennenlernen.vorschlag.leer')}</p>
@@ -89,8 +94,8 @@ export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: Vorschl
       </Blatt>
       <div className={s.fuss}>
         <Knopf onClick={zurueck}>{t('entdecken.kennenlernen.zurueck')}</Knopf>
-        {alle.length > 0 && <Knopf onClick={pausiere}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>}
-        {alle.length ? (
+        {etwas && <Knopf onClick={pausiere}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>}
+        {etwas ? (
           <Knopf art="haupt" className={s.vor} onClick={x.starte}>
             {t('entdecken.kennenlernen.einrichten')}
           </Knopf>
@@ -104,14 +109,14 @@ export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: Vorschl
   );
 }
 
-const Blatt = ({ children, buendig }: { children: ReactNode; buendig?: boolean }) => (
+export const Blatt = ({ children, buendig }: { children: ReactNode; buendig?: boolean }) => (
   <>
     <div className={s.ringe} />
     <div className={buendig ? `${s.blatt} ${s.buendig}` : s.blatt}>{children}</div>
   </>
 );
 
-function Gruppe({ art, liste, ohne }: { art: (typeof ARTEN)[number]; liste: ReturnType<typeof vorschlaege>; ohne: string[] }) {
+export function Gruppe({ art, liste, ohne }: { art: (typeof ARTEN)[number]; liste: ReturnType<typeof vorschlaege>; ohne: string[] }) {
   if (!liste.length) return null;
   return (
     <fieldset>
@@ -137,6 +142,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
   const [fehler, setFehler] = useState('');
   const [begonnen, setBegonnen] = useState(false);
   const folgen = folgenAus(fragen, g, sprache());
+  const durchgang = new Durchgang(fragen, g, sprache());
 
   /** Pakete der gewählten Mappen, die es noch nicht gibt. Ohne gewählte Mappe zählen die genannten Pakete trotzdem. */
   async function fehlende(): Promise<string[]> {
@@ -174,7 +180,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
       setFehler(t('entdecken.kennenlernen.fehler', { meldung: (f as Error).message }));
     }
   };
-  return { schritt, fehler, folgen, anlegen: () => void anlegen(), starte: () => void starte() };
+  return { schritt, fehler, folgen, d: durchgang, anlegen: () => void anlegen(), starte: () => void starte() };
 }
 
 function Eingerichtet({ e, titel, nochmal }: { e: KennenlernenEingerichtet; titel(x: string): ReactNode; nochmal(): void }) {
@@ -194,6 +200,7 @@ function Eingerichtet({ e, titel, nochmal }: { e: KennenlernenEingerichtet; tite
             </ul>
           </div>
         )}
+        <OhneZugang />
         {e.offen.length > 0 && (
           <div className={s.gemerkt} role="alert">
             <h3>{t('entdecken.kennenlernen.eingerichtet.offen')}</h3>

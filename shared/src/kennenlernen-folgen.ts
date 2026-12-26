@@ -95,6 +95,8 @@ interface Teil extends Omit<FolgeMappe, 'name'> {
 /** Sammelt Folgen ohne Doppelte. */
 class Sammler {
   private readonly teile = new Map<string, Teil>();
+  /** Mappen, von denen jemand anderes mehr weiß (#2523): Sie entstehen aus dessen Antworten. */
+  private readonly fremd = new Set<string>();
   private readonly texte = { pakete: [] as string[], fehlt: [] as string[], naechstes: [] as string[], notizen: [] as string[] };
 
   constructor(
@@ -103,7 +105,9 @@ class Sammler {
   ) {}
 
   folgen(): Folgen {
-    const mappen = [...this.teile.values()].filter((x): x is FolgeMappe => !!x.name && Object.keys(x.werte).length > 0);
+    const mappen = [...this.teile.values()].filter(
+      (x): x is FolgeMappe => !!x.name && Object.keys(x.werte).length > 0 && !this.fremd.has(x.schluessel),
+    );
     const da = new Set(mappen.map((x) => x.schluessel));
     // Ein Verweis auf eine Mappe, die nicht entsteht, fällt weg.
     for (const m of mappen) m.werte = Object.fromEntries(Object.entries(m.werte).filter(([, w]) => verweise(w).every((x) => da.has(x))));
@@ -112,6 +116,12 @@ class Sammler {
 
   private dazu(liste: string[], text: string | null) {
     if (text && !liste.includes(text)) liste.push(text);
+  }
+
+  /** Seite weitergegeben: Ihre Mappe entsteht hier nicht, ihr Paket wird trotzdem gebraucht. */
+  weitergegeben(m: MappenAngabe, stelle: Stelle) {
+    if (m.kennung) this.fremd.add(mappenSchluessel(m.typ, antwortSchluessel(m.kennung, stelle)));
+    this.dazu(this.texte.pakete, paketVon(m.typ));
   }
 
   alle(folgen: Folge[] | undefined, lage: Lage) {
@@ -169,7 +179,7 @@ class Sammler {
     }
     const name = einsetzen(m.name, wert);
     const kennung = m.kennung && `${antwortSchluessel(m.kennung, lage.stelle)}${zeilenOrt(lage.zeile)}`;
-    const schluessel = `mappe:${m.typ}:${kennung ?? JSON.stringify(werte)}`;
+    const schluessel = mappenSchluessel(m.typ, kennung ?? JSON.stringify(werte));
     const alt = this.teile.get(schluessel);
     this.teile.set(schluessel, {
       schluessel,
@@ -178,7 +188,7 @@ class Sammler {
       werte: { ...alt?.werte, ...werte },
       ...((m.gleich ?? alt?.gleich) ? { gleich: m.gleich ?? alt?.gleich } : {}),
     });
-    if (this.teile.get(schluessel)!.name && Object.keys(werte).length) this.dazu(this.texte.pakete, m.typ.slice(0, m.typ.indexOf(':')));
+    if (this.teile.get(schluessel)!.name && Object.keys(werte).length) this.dazu(this.texte.pakete, paketVon(m.typ));
     return schluessel;
   }
 
@@ -210,6 +220,8 @@ class Sammler {
   }
 }
 
+const mappenSchluessel = (typ: string, kennung: string) => `mappe:${typ}:${kennung}`;
+const paketVon = (typ: string) => typ.slice(0, typ.indexOf(':'));
 const PERSON = { typ: 'basis:person', kennung: 'person', gleich: ['vorname', 'nachname'] };
 const zeilenOrt = (z: Zeile | undefined) => (z ? `/${z.zeile}${z.nr && z.nr > 1 ? `#${z.nr}` : ''}` : '');
 
@@ -225,8 +237,12 @@ function einzeln(d: Durchgang, f: FrageAngabe, stelle: Stelle, sprache: string):
 const gewaehlt = (f: FrageAngabe, a: Antwort | undefined) => (f.antworten ?? []).filter((x) => texteAus(a).includes(x.schluessel));
 
 /** Folgen einer Seite: erst ihre Mappe, dann Frage für Frage. */
-function seite(d: Durchgang, sammler: Sammler, { seite: s, fragen, person, nr }: Schritt, sprache: string) {
+function seite(d: Durchgang, sammler: Sammler, { seite: s, fragen, person, nr, an }: Schritt, sprache: string) {
   const stelle: Stelle = { ...(person ? { person } : {}), ...(nr ? { nr } : {}) };
+  if (an) {
+    if (s.mappe) sammler.weitergegeben(s.mappe, stelle);
+    return;
+  }
   if (s.mappe) sammler.mappe(s.mappe, { stelle, wert: '' });
   for (const f of fragen) {
     const a = d.lies(f.schluessel, stelle);

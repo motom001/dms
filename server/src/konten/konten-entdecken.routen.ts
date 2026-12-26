@@ -98,8 +98,67 @@ export function kennenlernenRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => {
         ohneVertretung(a);
-        await kennenlernen.entferne(ich(a), a.params.paket, b(a).schluessel);
+        await kennenlernen.entferne(ich(a), a.params.paket, b(a).schluessel, b(a).von);
         return leer;
+      },
+    },
+    /* ---------- Weitergegebene Fragen (#2523) – `:von` hat gefragt, `:an` antwortet ---------- */
+    {
+      methode: 'PUT',
+      pfad: '/api/kennenlernen/:paket/gefragt/:von',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        await kennenlernen.weiter.merke(ich(a), a.params.paket, a.params.von, a.body);
+        return leer;
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/gefragt/:von/einrichten',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await kennenlernen.weiter.einrichten(ich(a), a.params.paket, a.params.von, b(a).abgeben === true));
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/gefragt/:von/ablehnen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        await kennenlernen.weiter.lehneAb(ich(a), a.params.paket, a.params.von);
+        return leer;
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/zuruecknehmen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        await kennenlernen.nimmZurueck(ich(a), a.params.paket, b(a).ort);
+        return leer;
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/konto',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        await kennenlernen.ordneZu(ich(a), a.params.paket, b(a).name, b(a).id);
+        return leer;
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/weiter/:an/uebernehmen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await kennenlernen.weiter.uebernehmen(ich(a), a.params.paket, a.params.an, b(a).ohne));
       },
     },
   ];

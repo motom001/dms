@@ -39,6 +39,22 @@ At the end Ablago shows a **proposal**: which folders it would create, which pap
 !!! example "A conversation becomes a Library"
     Lena says that the family rents their home and that she has a bicycle, with its make and frame number. After **Set it up** there is a folder for the home and one for the bicycle. The list says that the rental agreement is still missing. When Lena files the invoice for the bicycle, the folder it belongs to is already waiting.
 
+## Who knows more? { #weitergeben }
+
+Some things someone else knows better, for example when their motorbike is due for inspection. Such questions show **Who knows more?** with the names from your household, or in a business with the users. Tap a name, and Ablago asks that person instead of you.
+
+- Nobody is asked until you choose **Set it up** at the end. Until then, **I’ll answer it myself** takes the question back.
+- Ablago can only ask someone who can sign in. If an account is missing, it shows you at the end where to [invite](https://help.ablago.app/admin/aktuell/en/benutzer/) someone. It never sends anything on its own. Children are asked only once you have given them an account, too.
+- If Ablago is not sure which account belongs to a name, it asks you.
+- Confidential topics such as health cannot be passed on.
+
+**Whoever is asked** sees **A question for you** on their start page, who it comes from and who will be able to see the folder afterwards. **Sure** opens the conversation with just these questions, **Later** keeps the notice, **I’d rather not** removes it. The person does not get to see your own answers.
+
+- If the person may create such folders, Ablago creates them right away. A folder that already exists stays as it is.
+- Otherwise, and always in a business, the answer goes to you as a suggestion. Nothing is created until you choose **Create it like this**.
+
+Your start page lists under **What I ask others** what is still open and what has been told. If someone declined, it also just says **still open**. **Take back** removes the question from the other person’s start page.
+
 ## Afterwards on the start page { #startseite }
 
 The start page shows **From our conversation**: what is still missing and what comes next. **Done** or **I don’t have it** removes an item.

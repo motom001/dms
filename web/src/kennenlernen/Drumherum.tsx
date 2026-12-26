@@ -85,7 +85,7 @@ export function KennenlernenAngebot() {
 
 /** Eingerichtet, aber es gibt noch Themen (#2522): „Magst du noch etwas erzählen?“, mit einem Tipp ausgeblendet. */
 function NochEtwas({ fragen, stand }: { fragen: Kennenlernen; stand: KennenlernenStand }) {
-  const d = new Durchgang(fragen, { ich: '', antworten: stand.antworten, andere: stand.andere, mehr: stand.mehr });
+  const d = new Durchgang(fragen, { ich: '', antworten: stand.antworten, andere: stand.andere, mehr: stand.mehr, weiter: stand.weiter });
   const offen = themenAus(d).filter((x) => !stand.themen?.includes(x.thema.schluessel));
   if (!offen.length) return null;
   const liste = new Intl.ListFormat(sprache()).format(offen.map((x) => kennenlernText(x.thema, 'titel', sprache())));

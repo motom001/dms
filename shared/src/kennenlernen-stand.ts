@@ -10,6 +10,7 @@ import {
   type Kennenlernen,
   type Mensch,
   type SeiteAngabe,
+  type WeiterAngabe,
   type Zeile,
 } from './kennenlernen';
 import { haushalt } from './kennenlernen-ablauf';
@@ -34,16 +35,22 @@ export interface KennenlernenStand {
   am?: string;
   /** Abgewählte Vorschläge ({@link Vorschlag.schluessel}): entstehen nicht und kommen nicht wieder. */
   ohne?: string[];
+  /** Weitergegebene Seiten (#2523): Seite wie in {@link seite} → Name der Person, die mehr weiß. */
+  weiter?: Record<string, string>;
+  /** Name aus dem Gespräch → Id des Benutzers, von der Verwaltung bestätigt; leer: hat keinen Zugang. */
+  konten?: Record<string, string>;
   /** Was eingerichtet ist (#2521); schreibt nur der Server. */
   ergebnis?: KennenlernenErgebnis;
 }
 
 /** Nach dem Einrichten: angelegte Mappen je Vorschlag und die Merkliste für die Startseite. */
-interface KennenlernenErgebnis {
+export interface KennenlernenErgebnis {
   mappen: Record<string, string>;
   /** Was Ablago je Mappe eingetragen hat: Nur das darf eine spätere Antwort ändern, nie eine Änderung von Hand. */
   werte?: Record<string, Record<string, unknown>>;
   liste: Vorschlag[];
+  /** Weitergegebenes, das bestätigt ist: Erst dann wird jemand gefragt (#2523). */
+  weiter?: Record<string, string>;
 }
 
 type VorschlagArt = 'mappe' | 'fehlt' | 'naechstes' | 'notiz';
@@ -72,20 +79,81 @@ const OHNE_FRAGE = [SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG];
 export interface KennenlernenAntwort {
   gespraech: { paket: string; fragen: Kennenlernen; stand: KennenlernenStand } | null;
   /** „Fehlt noch“ und „Als Nächstes“ für die Startseite, über alle Pakete. */
-  liste: Array<Vorschlag & { paket: string }>;
+  liste: Merkpunkt[];
+  /** Benutzer, denen sich etwas weitergeben lässt (#2523); nur für die Verwaltung. */
+  nutzer?: Nutzer[];
+  /** Was andere besser wissen und wie weit es ist. */
+  weiter?: Weitergabe[];
+  /** Antworten, die auf eine Bestätigung warten. */
+  vorschlaege?: FremderVorschlag[];
+  /** Fragen, die jemand an diese Person weitergegeben hat. */
+  gefragt?: Gefragt | null;
+}
+
+/** `von`: Der Punkt stammt aus einer Frage, die diese Person weitergegeben hat. */
+export interface Merkpunkt extends Vorschlag {
+  paket: string;
+  von?: string;
+}
+
+export interface Nutzer {
+  id: string;
+  name: string;
+}
+
+export interface Weitergabe {
+  paket: string;
+  ort: string;
+  angabe: WeiterAngabe;
+  /** Wie die Person im Gespräch heißt. */
+  name: string;
+  /** Eine Ablehnung heißt hier auch „offen“. */
+  zustand: 'zugang' | 'offen' | 'vorschlag' | 'erzaehlt';
+  /** Daraus entstandene Mappen, die der Leser sehen darf. */
+  mappen: Array<{ id: string; text: string }>;
+}
+
+export interface FremderVorschlag {
+  paket: string;
+  wer: Nutzer;
+  angaben: WeiterAngabe[];
+  liste: Vorschlag[];
+}
+
+/** Was sich Ablago von den Antworten auf weitergegebene Fragen merkt; die Listen nennen Seiten. */
+export interface GefragtStand extends KennenlernenStand {
+  erzaehlt: string[];
+  /** Wartet auf die Bestätigung der Person, die gefragt hat. */
+  abgegeben: string[];
+  abgelehnt: string[];
+}
+
+export interface Gefragt {
+  paket: string;
+  von: Nutzer;
+  /** Nur die Seiten, die noch offen sind. */
+  fragen: Kennenlernen;
+  stand: GefragtStand;
+  leute: Mensch[];
+  /** Wer die Mappe außerdem sehen kann; fehlt, solange es den Mappentyp noch nicht gibt. */
+  sehen?: string[];
+  /** Darf sie selbst anlegen? Sonst geht die Antwort als Vorschlag zurück. */
+  selbst: boolean;
 }
 
 /** Antwort von `POST /api/kennenlernen/:paket/einrichten`. */
 export interface KennenlernenEingerichtet {
   mappen: Array<{ id: string; text: string }>;
   /** Mappen, die nicht entstehen konnten, mit Grund (Pflichtfeld offen, Paket fehlt, kein Recht). */
-  offen: Array<{ text: string; grund: string }>;
+  /** `paket`: Es fehlt nur dieses Paket. */
+  offen: Array<{ text: string; grund: string; paket?: string }>;
   ergebnis: KennenlernenErgebnis;
 }
 
 export const NAME_MAX = 60;
 const SCHLUESSEL_MAX = 2000;
 const OHNE_MAX = 200;
+const WEITER_MAX = 50;
 const TEXT_MAX = 300;
 const MENSCHEN_MAX = 20;
 const ZAHL_MAX = 9999;
@@ -157,6 +225,15 @@ function antwort(f: FrageAngabe, v: unknown): Antwort | undefined {
 const texte = (v: unknown, max: number): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length <= max).slice(0, OHNE_MAX) : [];
 
+/** Kurze Texte je Schlüssel; undefined ohne Eintrag. */
+function kurzeTexte(v: unknown, gilt: (schluessel: string, text: string) => boolean = () => true): Record<string, string> | undefined {
+  const da = Object.entries(istObj(v) ? v : {}).filter(
+    (x): x is [string, string] =>
+      typeof x[1] === 'string' && x[1].length <= NAME_MAX && x[0].length <= NAME_MAX * 2 + 4 && gilt(x[0], x[1]),
+  );
+  return da.length ? Object.fromEntries(da.slice(0, WEITER_MAX)) : undefined;
+}
+
 function ergebnis(v: unknown): KennenlernenErgebnis | undefined {
   if (!istObj(v)) return undefined;
   const mappen = Object.entries(istObj(v.mappen) ? v.mappen : {}).filter((x): x is [string, string] => typeof x[1] === 'string');
@@ -165,7 +242,13 @@ function ergebnis(v: unknown): KennenlernenErgebnis | undefined {
       istObj(x) && typeof x.schluessel === 'string' && typeof x.text === 'string' && VORSCHLAG_ARTEN.includes(x.art as VorschlagArt),
   );
   const werte = Object.entries(istObj(v.werte) ? v.werte : {}).filter((x): x is [string, Record<string, unknown>] => istObj(x[1]));
-  return { mappen: Object.fromEntries(mappen), liste, ...(werte.length ? { werte: Object.fromEntries(werte) } : {}) };
+  const weiter = kurzeTexte(v.weiter);
+  return {
+    mappen: Object.fromEntries(mappen),
+    liste,
+    ...(werte.length ? { werte: Object.fromEntries(werte) } : {}),
+    ...(weiter ? { weiter } : {}),
+  };
 }
 
 /** Wie oft es eine Seite noch einmal gibt: nur Seiten, die das vorsehen. */
@@ -175,6 +258,18 @@ function mehrfach(v: unknown, seiten: SeiteAngabe[]): Record<string, number> {
       Number.isInteger(x[1]) && (x[1] as number) > 0 && seiten.some((s) => s.mehr && s.schluessel === grundschluessel(x[0])),
   );
   return Object.fromEntries(da.map(([k, n]) => [k, Math.min(n, MEHR_MAX)]));
+}
+
+/** Weitergeben (#2523) lässt sich nur, was das Paket freigibt – im Haushalt an die Menschen, die dazugehören. */
+function weitergegeben(x: Record<string, unknown>, k: Kennenlernen, leute: Mensch[]): Pick<KennenlernenStand, 'weiter' | 'konten'> {
+  const weiter = kurzeTexte(
+    x.weiter,
+    (ort, name) =>
+      alleSeiten(k).some((s) => s.weiter && s.schluessel === grundschluessel(ort)) &&
+      (k.fuer === 'beruflich' ? !!name.trim() : leute.some((m) => m.name === name)),
+  );
+  const konten = kurzeTexte(x.konten);
+  return { ...(weiter ? { weiter } : {}), ...(konten ? { konten } : {}) };
 }
 
 /** Bringt Gemerktes in Form: Nach einem Update des Pakets fallen Antworten weg, zu denen es die Frage nicht mehr gibt. */
@@ -222,6 +317,7 @@ export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand
     ...(seite ? { seite: seite.slice(0, NAME_MAX * 2 + 4) } : {}),
     ...(Object.keys(mehr).length ? { mehr } : {}),
     ...(themen.length ? { themen } : {}),
+    ...weitergegeben(x, k, leute),
     ...(x.still === true ? { still: true } : {}),
     ...(ohne.length ? { ohne } : {}),
     ...(fertig ? { ergebnis: fertig } : {}),
