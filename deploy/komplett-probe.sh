@@ -89,7 +89,7 @@ curl -fsS -X POST "http://127.0.0.1:$PORT/api/konto/anmelden" -H 'x-dms: 1' -H '
 docker exec "$NAME" pg_isready -q -h 127.0.0.1 -U dms -d dms || fehler "pg_isready im Container"
 # pg_stat_statements (#894): geladen und in der Datenbank von Ablago angelegt – auch nach dem Neustart mit bestehender Datenbank.
 # Über den Socket (#1354: nur postgres und root; über 127.0.0.1 braucht dms das Passwort, das nur Ablago kennt).
-docker exec "$NAME" psql -h /run/postgresql -U dms -d dms -tAc "SHOW shared_preload_libraries" | grep -q pg_stat_statements || fehler "pg_stat_statements nicht geladen"
+[[ "$(docker exec "$NAME" psql -h /run/postgresql -U dms -d dms -tAc "SHOW shared_preload_libraries")" == *pg_stat_statements* ]] || fehler "pg_stat_statements nicht geladen"
 [ "$(docker exec "$NAME" psql -h /run/postgresql -U dms -d dms -tAc "SELECT count(*) FROM pg_extension WHERE extname = 'pg_stat_statements'")" = 1 ] || fehler "Erweiterung pg_stat_statements fehlt"
 docker exec "$NAME" psql -h /run/postgresql -U dms -d dms -tAc "SELECT count(*) FROM erweiterungen_dms.pg_stat_statements" >/dev/null || fehler "pg_stat_statements nicht lesbar"
 # Von außen ist PostgreSQL nicht erreichbar: kein Port 5432 am Container.
@@ -340,7 +340,8 @@ for _ in $(seq 1 450); do
 done
 stand=$(curl -fsS "http://127.0.0.1:$PORT/api/lasttest")
 [ "$zustand" = fertig ] || fehler "Lasttest: $zustand – $(jq -r '.meldung' <<< "$stand")"
-jq -r '.ergebnis.vorlage' <<< "$stand" | grep -q "Image: dms-komplett" || fehler "Lasttest: Ergebnisblock ohne Image"
+# Ohne Pipe zu grep -q (siehe oben): grep endet beim ersten Fund, jq schreibt dann ins Leere und gilt als Fehler.
+[[ "$(jq -r '.ergebnis.vorlage' <<< "$stand")" == *"Image: dms-komplett"* ]] || fehler "Lasttest: Ergebnisblock ohne Image"
 echo "::notice::Lasttest-Modus: $(jq -r '"p95 \(.durchgaenge[0].p95) ms, Speicher \(.speicherErkannt // "nicht erkannt")"' <<< "$stand")"
 curl -fsS -X POST "http://127.0.0.1:$PORT/api/lasttest/beenden" -H 'x-dms: 1' -H 'content-type: application/json' -d '{}' >/dev/null || fehler "Lasttest beenden"
 for _ in $(seq 1 60); do docker inspect "$NAME" >/dev/null 2>&1 || break; sleep 1; done
