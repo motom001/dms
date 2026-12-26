@@ -42,6 +42,7 @@ On a phone (up to 600 px) everything stands on one line; “… delete” then o
 | changed | draft differs | state “Unsaved changes”, both buttons active |
 | new | `useEntwurf(…, { neu: true })` | main button “Create …”, “Discard draft” leads back to the list |
 | saving | `sendet` | main button “working” with “Saving …” |
+| creating | `sendet` and new | main button “working” with “Creating …”; the fields are locked (`inert`) until the new entry is open – otherwise anything typed meanwhile would be lost (#2497) |
 | invalid | `ungueltig` | main button faded |
 | delete locked for a reason | `loeschen.gesperrt` | “… delete” dashed with a padlock and ⓘ, explanation on click |
 | read only | `nurLesen` | only “… delete” and the state |
@@ -87,6 +88,8 @@ const ent = useEntwurf(gespeichert, e, { neu, zuruecksetzen: () => setE(gespeich
 `loeschen.rueckfrage` may carry `mitGrund` (see [Button](bausteine-knopf.md) and [Confirmation](bausteine-rueckfrage.md)); `loeschen.onClick` then receives the chosen reason. After saving successfully and then changing page, call `loeseWache()` first, otherwise the warning on leaving asks.
 
 If the editor stays open after saving, it should show what the server saved – which removes spaces at the end, for example (#2470). `useGespeichertNachziehen(gespeichert, e, setE)` returns `sichere` for this: `await sichere(e, async () => …)` wraps the saving; the function sets the saved state from the server's answer (not from reloading, which can fail). Whoever has typed on in the meantime keeps their input.
+
+If the editor reloads the state regularly and the server checks a version when saving, it sends the version the **draft** is based on, not the one loaded last (#2496). `useEntwurfsVersion(gespeichert, e, version)` remembers it: `gilt()` returns the version to send, `gespeichert(inhalt, version)` sets it after your own saving. If somebody else has saved in the meantime, the server answers with 409 instead of losing their change.
 
 ### Existing code { #bestand }
 

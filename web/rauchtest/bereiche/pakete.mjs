@@ -412,6 +412,33 @@ rauchtest('Pakete: mehrere anhaken und in einem Durchgang installieren (#2486)',
   assert.ok(await haken('Trennblatt').isChecked());
 });
 
+rauchtest('Paketseite: Gibt es Ergänzungen, wählst du sie vor dem Installieren (#1515, #2521)', { als: LENA }, async (s) => {
+  await paketeAttrappe(s, {
+    installiert: [installiertesPaket('vertraege', 'Verträge', '1.0.0')],
+    katalog: [
+      katalogPaket('vertraege', 'Verträge', ['1.0.0']),
+      katalogPaket('fahrzeuge', 'Fahrzeuge', ['1.0.0']),
+      katalogPaket('fahrzeuge_kba', 'Rückrufe', ['1.0.0'], {}, { ergaenzt: { paket: 'fahrzeuge', gruppe: 'Weitere Funktionen' } }),
+      katalogPaket('haushalt', 'Haushalt', ['1.0.0']),
+    ],
+  });
+  const elemente = await zuDenPaketen(s);
+  await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
+  await reiter(elemente, 'Verfügbar');
+  const oeffnen = async (name) => {
+    await elemente.getByRole('link', { name }).first().click();
+    await s.getByRole('region', { name: 'Bearbeitung' }).getByRole('button', { name: 'Installieren …' }).click();
+    return s.getByRole('dialog');
+  };
+  const mitErgaenzung = await oeffnen(/^Fahrzeuge/);
+  await mitErgaenzung.getByText('Weitere Funktionen').first().waitFor();
+  await mitErgaenzung.getByRole('button', { name: 'Weiter mit 1 Paket …' }).waitFor();
+  await mitErgaenzung.getByRole('button', { name: 'Abbrechen' }).click();
+  // Ohne Ergänzung gibt es nichts zu wählen: gleich zu den Schritten.
+  const ohne = await oeffnen(/^Haushalt/);
+  await ohne.getByRole('button', { name: /^1 Paket installieren/ }).waitFor();
+});
+
 rauchtest('Pakete: „Alle empfohlenen installieren“ öffnet die Liste vorangehakt (#2486)', { als: LENA }, async (s) => {
   await paketeAttrappe(s, { ...PAKETE_DAZU, installiert: [] });
   await zuDenPaketen(s);
