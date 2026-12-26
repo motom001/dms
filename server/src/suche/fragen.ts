@@ -349,13 +349,29 @@ export class FragenAnDieAblage {
     if (!paket || !this.anbieter) throw new Fachfehler(409, t('meldungen.fragen.es-ist-kein-paket'));
     if (this.laufend.has(z.ich.id)) throw new Fachfehler(429, t('meldungen.fragen.deine-vorige-frage-laeuft'));
     if (this.laufend.size >= GLEICHZEITIG) throw new Fachfehler(429, t('meldungen.fragen.gerade-werden-schon-mehrere'));
+    // Gleich nach der Prüfung eintragen, ohne dazwischen zu warten: Sonst kämen zwei fast gleichzeitige Fragen durch (#2460).
+    this.laufend.add(z.ich.id);
+    try {
+      await this.beantworte(z, { frage, verlauf: e.verlauf, bereich: e.bereich }, { anbieter: this.anbieter, paket }, schreibe);
+    } finally {
+      this.laufend.delete(z.ich.id);
+    }
+  }
+
+  /** Eine zugelassene Frage: Bereich und Sperren prüfen, Ausschnitte suchen, das Paket fragen. */
+  private async beantworte(
+    z: Zugriff,
+    e: { frage: string; verlauf: unknown; bereich: unknown },
+    { anbieter, paket }: { anbieter: AntwortAnbieter; paket: { id: string; name: string } },
+    schreibe: (z: FrageZeile) => void,
+  ): Promise<void> {
+    const { frage } = e;
     const bereich = await this.bereichAus(z, liesBereich(e.bereich));
     const kiGesperrt = await this.d.ki.kiSperreFuer(paket.id);
     await this.pruefeSperre(bereich, kiGesperrt, paket.name);
     const imBereich = bereichFeld(bereich);
     // Monatsbudget mit harter Grenze (#565): gleich sagen, bis wann die KI-Funktionen pausieren – vor den Ausschnitten.
     await extern.pruefePause(paket.id);
-    this.laufend.add(z.ich.id);
     const start = Date.now();
     let ausschnitte: FrageAusschnitt[] = [];
     let geschrieben = false;
@@ -370,7 +386,7 @@ export class FragenAnDieAblage {
       const mappen = new Set(ausschnitte.map((a) => a.mappe.id)).size;
       schreibe({ art: 'ausschnitte', ausschnitte, mappen, ...imBereich });
       geschrieben = true;
-      const r = await this.anbieter.antworte(
+      const r = await anbieter.antworte(
         paket.id,
         {
           frage,
@@ -445,8 +461,6 @@ export class FragenAnDieAblage {
         text: t('meldungen.fragen.keine-antwort', { message: (x as Error).message }),
         ...(ext ? { extern: ext } : {}),
       });
-    } finally {
-      this.laufend.delete(z.ich.id);
     }
   }
 }
