@@ -1853,16 +1853,6 @@
       "ErkFund"
     ]
   },
-  "web/src/assistent/datei.ts": {
-    "exports": [
-      "ersterProblemschritt"
-    ]
-  },
-  "web/src/assistent/stand.ts": {
-    "exports": [
-      "leereSammlung"
-    ]
-  },
   "web/src/bausteine/bereiche/Bereiche.tsx": {
     "exports": [
       "SPRUNGLEISTE_AB"

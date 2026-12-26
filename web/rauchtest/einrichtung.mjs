@@ -391,7 +391,7 @@ const ASSISTENT_FUNDE = [];
 async function assistentAxe(s, schritt) {
   for (const schema of ['light', 'dark']) {
     await schemaWechseln(s, schema);
-    for (const v of await axePruefen(s, ['.karte.assistent'])) ASSISTENT_FUNDE.push(`${schritt} (${schema}): ${v}`);
+    for (const v of await axePruefen(s, ['.ba-setup__card'])) ASSISTENT_FUNDE.push(`${schritt} (${schema}): ${v}`);
   }
   await schemaWechseln(s, 'light');
 }

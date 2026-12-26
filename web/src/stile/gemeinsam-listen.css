@@ -189,12 +189,6 @@ h2 .hilfesymbol, h3 .hilfesymbol { font-size: .6em; vertical-align: .25em; }
 .az-wert p { margin: 4px 0 0; }
 .az-titel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; margin: 0 0 6px; font-size: calc(14px * var(--skala, 1)); }
 
-/* Einrichtungsassistent (#119) */
-.karte.assistent { max-width: 760px; }
-.karte.assistent .knoepfe [data-knopf="haupt"] { width: auto; }
-.karte.assistent .knoepfe { justify-content: flex-end; }
-.karte.assistent details.blatt > summary { cursor: pointer; }
-.karte.assistent .knoepfe.links { justify-content: flex-start; }
 .mappenliste > li.gewaehlt > .eintrag { background: var(--akzent-zart); }
 .trefferliste th.hakenspalte, .trefferliste td.hakenspalte { width: 1%; padding-right: 0; }
 .trefferliste tr.gewaehlt td { background: var(--akzent-zart); }

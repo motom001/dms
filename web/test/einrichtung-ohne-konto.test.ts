@@ -46,9 +46,10 @@ g.React = React;
 const WEB = new URL('../../web/src/', import.meta.url).href;
 const lade = (pfad: string): Promise<any> => import(WEB + pfad); // eslint-disable-line @typescript-eslint/no-explicit-any -- Module der Oberfläche, je Pfad ein anderes
 const { Hilfe, useHandbuch } = await lade('Hilfe.tsx');
-const { Rahmen, Sammelassistent, VOR } = await lade('assistent/Schritte.tsx');
-const { setzeStand, leereSammlung, inDieAblage } = await lade('assistent/stand.ts');
-const { neuerLauf } = await lade('assistent/ausfuehren.ts');
+const { Rahmen, Sammelassistent } = await lade('assistent/Schritte.tsx');
+const { ablauf, setzeAntworten } = await lade('assistent/stand.ts');
+const { uebernimmFrueherenStand } = await lade('assistent/frueherer-stand.ts');
+const { leereAntworten, leereSammlung, inDieAblage, planAus } = await lade('assistent/sammlung.ts');
 const { Einrichtungsassistent } = await lade('einrichtung.tsx');
 const { Fragen, PaketApiKontext } = await lade('werkbank/PaketAblauf.tsx');
 const { SammeldateiAnsicht } = await lade('werkbank/PaketeDazuholen.tsx');
@@ -63,6 +64,11 @@ type Vorschau = Record<string, unknown>;
 
 const zeichne = (e: ReactElement) => renderToStaticMarkup(e);
 const nichts = () => {};
+/** Der Assistent von vorn, mit diesen Antworten. */
+const beginne = (antworten: Record<string, unknown>, sammlung: Record<string, unknown> = {}) => {
+  ablauf.clear();
+  setzeAntworten(() => ({ ...leereAntworten(), spracheGewaehlt: true, ...antworten, sammlung: { ...leereSammlung(), ...sammlung } }));
+};
 const leerePromise = () => new Promise<never>(() => {});
 const ohneNetz = { stand: leerePromise, katalog: leerePromise, plan: leerePromise };
 
@@ -142,32 +148,20 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     assert.match(zeichne(h(Link)), /href="\/hilfe\/benutzer\//);
   });
 
-  for (const ansicht of ['ablage', 'konto', 'darf', 'pakete', 'optional', 'zusammenfassung'] as const) {
+  for (const ansicht of ['ablage', 'konto', 'darf', 'pakete', 'optional', 'summary'] as const) {
     it(`Schritt „${ansicht}“ zeichnet ohne Konto`, () => {
-      setzeStand((x: Record<string, unknown>) => ({
-        ...x,
-        neu: true,
-        spracheGewaehlt: true,
-        lauf: null,
-        aendern: null,
-        sammlung: {
-          ...leereSammlung(),
-          ansicht,
-          optional: {
-            ...leereSammlung().optional,
-            mail: {
-              aktiv: true,
-              host: 'mail.example.org',
-              port: 587,
-              verbindung: 'starttls',
-              benutzer: 'lena',
-              absender: 'ablago@example.org',
-              selbstsigniert: false,
-              mitPasswort: false,
-            },
-          },
-        },
-      }));
+      const mail = {
+        aktiv: true,
+        host: 'mail.example.org',
+        port: 587,
+        verbindung: 'starttls',
+        benutzer: 'lena',
+        absender: 'ablago@example.org',
+        selbstsigniert: false,
+        mitPasswort: false,
+      };
+      beginne({ neu: true }, { optional: { ...leereSammlung().optional, mail } });
+      ablauf.open(ansicht);
       const html = zeichne(
         h(PaketApiKontext.Provider, { value: ohneNetz }, h(Sammelassistent, { zurWahl: nichts, abschliessen: async () => {} })),
       );
@@ -186,14 +180,8 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
 
   it('„Was darf Ablago?“ mit eigenen Antworten oder Werkbank „Alles“ (#1997): Rechte je Paket einzeln', () => {
     for (const sammlung of [{ darf: { pakete: 'lokal', selbst: 'alles' } }, { werkbank: 'alles' }]) {
-      setzeStand((x: Record<string, unknown>) => ({
-        ...x,
-        neu: true,
-        spracheGewaehlt: true,
-        lauf: null,
-        aendern: null,
-        sammlung: { ...leereSammlung(), ansicht: 'darf', ...sammlung },
-      }));
+      beginne({ neu: true }, sammlung);
+      ablauf.open('darf');
       const html = zeichne(
         h(PaketApiKontext.Provider, { value: ohneNetz }, h(Sammelassistent, { zurWahl: nichts, abschliessen: async () => {} })),
       );
@@ -246,7 +234,7 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
       );
     let html = zeichneFragen(lokal);
     assert.match(html, /Ablagos Auswahl/, 'Auswahl darüber');
-    assert.doesNotMatch(html, /assistent-schritte/, 'keine Schrittleiste – nichts mehr zu fragen');
+    assert.doesNotMatch(html, /ba-steps/, 'keine Schrittleiste – nichts mehr zu fragen');
     assert.match(html, /liegen in der Grenze/);
     assert.match(html, /Rechte ansehen/);
     assert.doesNotMatch(html, /Darf Mappen lesen/, 'Rechte zugeklappt');
@@ -260,8 +248,8 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     assert.doesNotMatch(html, /liegen in der Grenze/);
   });
 
-  it('Einstieg, Fortschritt und Abschluss zeichnen ohne Konto', () => {
-    setzeStand((x: Record<string, unknown>) => ({ ...x, neu: false, spracheGewaehlt: true, lauf: null, aendern: null }));
+  it('Einstieg, Fortschritt und Abschluss zeichnen ohne Konto', async () => {
+    beginne({ neu: false });
     assert.match(
       zeichne(
         h(Einrichtungsassistent, {
@@ -269,28 +257,40 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
           fertig: async () => {},
         }),
       ),
-      /wahlkarte/,
+      /Neu einrichten<\/strong>/,
     );
-    for (const fertig of [false, true]) {
-      setzeStand((x: Record<string, unknown>) => ({ ...x, neu: true, lauf: { ...neuerLauf(), fertig } }));
-      const html = zeichne(h(Sammelassistent, { zurWahl: nichts, abschliessen: async () => {} }));
-      assert.ok(html.length > 200, html);
-    }
-    setzeStand((x: Record<string, unknown>) => ({ ...x, neu: false, lauf: null }));
+    const zeichneAssistent = () => zeichne(h(Sammelassistent, { zurWahl: nichts, abschliessen: async () => {} }));
+    // Ohne Passwort im Speicher (Seite neu geladen) hält schon die erste Stufe an und sagt, was zu tun ist.
+    await ablauf.run();
+    let html = zeichneAssistent();
+    assert.match(html, /Etwas hat nicht geklappt/);
+    assert.match(html, /ist nach dem Neuladen nicht mehr da/);
+    assert.match(html, />Ändern</);
+    assert.match(html, />Erneut versuchen</);
+    // Alles durch (hier ohne Server: jede Stufe ausgelassen): der Abschluss.
+    beginne({ neu: true });
+    const fetch = g.fetch;
+    g.fetch = async () => new Response('{}', { status: 404, headers: { 'content-type': 'application/json' } });
+    await ablauf.resume([]);
+    g.fetch = fetch;
+    html = zeichneAssistent();
+    assert.match(html, /ist eingerichtet/);
+    assert.match(html, /Notfallblatt herunterladen/);
+    ablauf.clear();
   });
 
   it('Schrittleiste (#1996): übersprungene Schritte fehlen in Leiste und Zählung', () => {
     const wahl = (technisch?: { code: boolean; datenbank: boolean }) => {
-      setzeStand((x: Record<string, unknown>) => ({ ...x, neu: false, spracheGewaehlt: true, lauf: null, aendern: null, technisch }));
-      return zeichne(h(Rahmen, { aktiv: VOR.wahl, titel: 'Neu oder Sicherung' }, 'Inhalt'));
+      beginne({ technisch });
+      return zeichne(h(Rahmen, { aktiv: 'wahl', titel: 'Neu oder Sicherung' }, 'Inhalt'));
     };
-    const schritte = (html: string) => [...html.matchAll(/<span class="name">([^<]*)<\/span>/g)].map((m) => m[1]);
+    const schritte = (html: string) => [...html.matchAll(/<span class="ba-steps__name">([^<]*)<\/span>/g)].map((m) => m[1]);
     // Heimnetz und schon angebundene Datenbank: weder Code noch Datenbank.
     let html = wahl({ code: false, datenbank: false });
     assert.match(html, /Einrichtung · Schritt 2 von 10/);
     assert.match(html, /aria-label="Schritt 2 von 10: Neu oder Sicherung"/);
     assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Neu oder Sicherung', 'Ablage']);
-    assert.match(html, /<span class="nr" aria-hidden="true">10<\/span><span class="name">Fertig/, 'Nummern ohne Lücke');
+    assert.match(html, /<span class="ba-steps__nr" aria-hidden="true">10<\/span><span class="ba-steps__name">Fertig/, 'Nummern ohne Lücke');
     // Nur der Code fällt weg (Heimnetz, Datenbank im Assistenten).
     html = wahl({ code: false, datenbank: true });
     assert.match(html, /aria-label="Schritt 3 von 11: Neu oder Sicherung"/);
@@ -298,7 +298,63 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     // Ohne Angabe (Stand aus einer älteren Version): alle zwölf wie bisher.
     html = wahl(undefined);
     assert.match(html, /aria-label="Schritt 4 von 12: Neu oder Sicherung"/);
-    setzeStand((x: Record<string, unknown>) => ({ ...x, technisch: undefined }));
+    // Am PC (#2484): auch ohne „Neu oder Sicherung“ und „Dein Konto“.
+    beginne({ technisch: { code: false, datenbank: false, pc: true } });
+    html = zeichne(h(Rahmen, { aktiv: 'ablage', titel: 'Willkommen' }, 'Inhalt'));
+    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Ablage', 'Nutzung']);
+    assert.deepEqual(ablauf.notVisited(), ['ablage', 'nutzung', 'darf', 'pakete', 'optional']);
+    ablauf.clear();
+  });
+
+  it('Neuladen (#804, #2563): Antworten bleiben im Browser, Passwörter und Einstellungen der Pakete nie', () => {
+    const sitzung = g.sessionStorage as Storage;
+    beginne({ neu: true }, { ablage: 'Familie Becker' });
+    ablauf.setSecrets({ konto: 'geheim-konto', mail: 'geheim-mail' });
+    const wahl = { eingabe: { pakete: ['haushalt'], einstellungen: { haushalt: { schluessel: 'geheim-paket' } } }, pakete: [] };
+    setzeAntworten((x: { sammlung: object }) => ({ ...x, sammlung: { ...x.sammlung, pakete: wahl } }));
+    const text = sitzung.getItem('dms:assistent') ?? '';
+    assert.match(text, /Familie Becker/);
+    assert.doesNotMatch(text, /geheim-/);
+    ablauf.clear();
+    assert.equal(sitzung.getItem('dms:assistent'), null);
+  });
+
+  it('eine Einrichtung, die vor dem Update auf #2563 begann, geht mit ihren Antworten weiter', () => {
+    const sitzung = g.sessionStorage as Storage;
+    const frueher = {
+      spracheGewaehlt: true,
+      neu: true,
+      technisch: { code: false, datenbank: false },
+      sammlung: {
+        ...leereSammlung(),
+        ablage: 'Familie Becker',
+        besucht: ['ablage', 'konto'],
+        ansicht: 'zusammenfassung',
+        zurZusammenfassung: true,
+        probleme: { konto: ['Bitte ein Passwort'] },
+      },
+      lauf: null,
+      aendern: null,
+      dateiFehler: [],
+    };
+    sitzung.setItem('dms:assistent', JSON.stringify(frueher));
+    uebernimmFrueherenStand('dms:assistent', sitzung);
+    const x = JSON.parse(sitzung.getItem('dms:assistent')!);
+    assert.equal(x.answers.sammlung.ablage, 'Familie Becker');
+    assert.equal(x.answers.neu, true);
+    assert.deepEqual(
+      [x.view, x.visited, x.toSummary, x.problems],
+      ['summary', ['ablage', 'konto'], true, { konto: ['Bitte ein Passwort'] }],
+    );
+    // Ein Stand von heute bleibt, wie er ist.
+    uebernimmFrueherenStand('dms:assistent', sitzung);
+    assert.deepEqual(JSON.parse(sitzung.getItem('dms:assistent')!), x);
+    ablauf.clear();
+  });
+
+  it('Konfigurationsdatei: ohne Paketwahl „offen“, nach dem Schritt „keine“', () => {
+    assert.equal(planAus(leereSammlung(), []).pakete, null);
+    assert.deepEqual(planAus(leereSammlung(), ['pakete']).pakete, []);
   });
 
   it('nach dem Abschluss (#1999): zu Hause als Einsteiger in die Ablage, sonst in die Werkbank', () => {
@@ -320,7 +376,7 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     );
     assert.match(html, /class="herkunft klein warn"/, 'Herkunft');
     assert.match(html, /class="hilfesymbol"/, 'Hilfe bei der Herkunft');
-    assert.match(html, /class="assistent-schritte"/, 'Schrittleiste');
+    assert.match(html, /class="ba-steps"/, 'Schrittleiste');
     assert.match(html, /aria-current="step"/);
     assert.match(html, /Rechte/);
     assert.match(html, /Einstellungen/);
