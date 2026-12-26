@@ -2,7 +2,7 @@
  * Paket-Läufer, Seite des DMS (#1278 aus verwaltung.ts): Grundklasse – der Zustand (alle Felder mit ihren Startwerten),
  * Senden an den Läufer-Prozess, Verlauf und Stand je Paket.
  */
-import type { ChildProcess } from 'node:child_process';
+import type { IsolatedProcess } from '@basis-app/packages/isolated';
 import {
   type LaeuferOptionen,
   type PaketStand,
@@ -13,8 +13,9 @@ import {
   VERLAUF_ZEILEN,
   PROTOKOLL_MAX,
   log,
+  abbruch,
 } from './verwaltung-hilfen';
-import type { Grenzen, AnLaeufer } from './prozess';
+import type { Grenzen, AnLaeufer, VomLaeufer } from './prozess';
 import type { BenutzerLauf } from './benutzer-fragen';
 import type { Benutzer } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
@@ -24,7 +25,8 @@ export abstract class PaketlaeuferBasis {
   /** Was die Klasse Paketlaeufer setzt (Konstruktor, verwaltung.ts). */
   protected abstract o: LaeuferOptionen;
   abstract readonly grenzen: Grenzen;
-  protected kind: ChildProcess | null = null;
+  /** Der Läufer-Prozess; zwischen Absturz und Neustart ist er da, aber ohne `pid`. */
+  protected kind: IsolatedProcess<AnLaeufer, VomLaeufer> | null = null;
   protected bereit = false;
   protected schluessel = new Map<string, string>();
   protected konto = new Map<string, Benutzer>();
@@ -40,7 +42,6 @@ export abstract class PaketlaeuferBasis {
   /** Abgleich der Pakete nacheinander (mehrere Installationen kurz hintereinander, #338-Review). */
   protected abgleich: Promise<void> = Promise.resolve();
   protected schluesselRecht = new Map<string, string>();
-  protected neustarts = 0;
   protected aus = false;
   /** Zeitpunkt des letzten Absturzes (für die Werkbank, #403). */
   protected absturz: string | null = null;
@@ -97,6 +98,14 @@ export abstract class PaketlaeuferBasis {
     const offen = [...this.aufrufe.values()];
     this.aufrufe.clear();
     for (const a of offen) a.ok(r);
+  }
+
+  /** Den Prozess für immer beenden (Ablago hört auf, oder es gibt kein Paket mit Code mehr). */
+  protected beendeKind(grund: string) {
+    this.kind?.stop();
+    this.kind = null;
+    this.bereit = false;
+    this.beendeAufrufe(abbruch(grund, true));
   }
 
   protected sende(m: AnLaeufer) {

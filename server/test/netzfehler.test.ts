@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { sichererAbruf } from '../src/automatisierung';
 import { mitNetzUrsache, netzUrsache } from '../src/grundlagen/fehler';
-import { laeuferRechte } from '../src/laeufer/modul';
+import { restrictedArgv } from '@basis-app/packages/isolated';
 
 let server: Server;
 let port = 0;
@@ -68,16 +68,6 @@ describe('Sicherer Abruf: IPv4 zuerst, jede Adresse geprüft (#1588)', () => {
 });
 
 describe('Paket-Läufer: Netz unter dem Berechtigungsmodell (#1588)', () => {
-  it('mit --allow-net, wo Node es kennt; ohne nicht', () => {
-    assert.deepEqual(laeuferRechte('/app/dist', new Set()), [
-      '--permission',
-      '--allow-worker',
-      '--allow-fs-read=/app/dist',
-      '--disable-warning=SecurityWarning',
-    ]);
-    assert.ok(laeuferRechte('/app/dist', new Set(['--allow-net'])).includes('--allow-net'));
-  });
-
   it('ein Abruf gelingt mit den Rechten des Läufers', async (t) => {
     if (!process.allowedNodeEnvironmentFlags.has('--allow-net')) {
       t.skip('Node ohne --allow-net: das Berechtigungsmodell sperrt das Netz hier nicht');
@@ -88,7 +78,7 @@ describe('Paket-Läufer: Netz unter dem Berechtigungsmodell (#1588)', () => {
       execFile(
         process.execPath,
         [
-          ...laeuferRechte(ordner),
+          ...restrictedArgv([ordner], { network: true }),
           '-e',
           `fetch('http://127.0.0.1:${port}/').then((r) => console.log(r.status), (e) => console.log(e.cause?.code ?? e.message))`,
         ],

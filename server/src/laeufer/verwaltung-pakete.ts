@@ -1,13 +1,11 @@
 /** Paket-Läufer, Seite des DMS (#1278 aus verwaltung.ts): Pakete und Dienstkonten abgleichen, Läufer-Prozess starten und seine Meldungen verarbeiten. */
-import { fileURLToPath } from 'node:url';
-import { join, dirname } from 'node:path';
-import { fork } from 'node:child_process';
+import { IsolatedProcess, type ProcessExit } from '@basis-app/packages/isolated';
 import { PaketlaeuferZustellen } from './verwaltung-zustellen';
 import { schluesselRecht, log, abbruch, type AktionsZugang } from './verwaltung-hilfen';
 import type { AnLaeufer, VomLaeufer } from './prozess';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { adressfelder, pruefeAdresse } from '../../../shared/src/paketeinstellungen';
-import { ladeArgumente, laeuferRechte } from './modul';
+import { absoluteLadeArgumente, ladeArgumente } from './modul';
 import { senkePrioritaet, senkeProzess } from '../prozesse/hintergrund';
 import { t, t as tx } from '../sprache/sprache';
 import type { Hostantwort } from './hostanfrage';
@@ -58,10 +56,11 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
       (await this.o.konten.listeDienstkonten()).filter((b) => b.paketId).map((b) => [b.id, b.paketId!]),
     );
     if (!this.pakete.length) {
-      if (this.kind) await this.beendeKind();
+      if (this.kind) this.beendeKind(t('meldungen.verwaltung.der-paket-laeufer-wurde-2'));
       return;
     }
-    if (!this.kind) this.starteKind();
+    // Auch in der Pause nach einem Absturz: gleich starten.
+    if (!this.kind?.pid) this.starteKind();
     else if (this.bereit) await this.sendePakete();
   }
 
@@ -141,73 +140,66 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
     return this.kind?.pid ?? null;
   }
 
-  private starteKind() {
-    if (this.aus) return;
-    const hier = fileURLToPath(import.meta.url);
-    const ts = hier.endsWith('.ts');
+  /**
+   * Der eigene, abgeschottete Prozess (#2513, `IsolatedProcess` der Basis-App): Im Betrieb liest er nur den Programmordner und
+   * startet Worker, sonst nichts – kein Schreiben, keine Kindprozesse, kein Zugriff auf Schlüssel und Daten von Ablago. Nach
+   * einem Absturz startet er neu, mit wachsenden Pausen. Netz (#1588): Seit Node 25 sperrt das Berechtigungsmodell auch das;
+   * welche Adressen ein Paket erreichen darf, prüft der Läufer selbst (Manifest und bestätigte Dienst-Adressen).
+   */
+  private neuesKind(): IsolatedProcess<AnLaeufer, VomLaeufer> {
+    // Gebaut liegen prozess.mjs und arbeiter.mjs neben index.js in dist/ (siehe „build“ in package.json).
     // .mjs: Node liest dann keine package.json außerhalb von dist/ (die das Berechtigungsmodell sperrt).
-    const pfad = join(dirname(hier), ts ? 'prozess.ts' : 'prozess.mjs');
-    // Im Betrieb mit dem Berechtigungsmodell von Node: nur Lesen im Programmordner, Worker erlaubt, sonst nichts
-    // (kein Schreiben, keine Kindprozesse, kein Zugriff auf Schlüssel und Daten des DMS).
-    // Gebaut liegen prozess.mjs und arbeiter.mjs neben index.js in dist/ (siehe „build“ in package.json); nur diesen Ordner lesen.
-    const rechte = ts || process.env.ABLAGO_LAEUFER_OHNE_BERECHTIGUNGEN === '1' ? [] : laeuferRechte(dirname(hier));
-    const kind = fork(pfad, [], {
-      serialization: 'advanced',
-      execArgv: [...ladeArgumente(process.execArgv), ...rechte],
-      stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-      env: { NODE_ENV: process.env.NODE_ENV ?? 'production', PATH: process.env.PATH ?? '' },
-    });
-    this.kind = kind;
-    // Niedrigere Priorität (#893): gleich der Hauptfaden (spätere Fäden erben sie), bei „bereit“ alle Fäden.
-    if (kind.pid) senkePrioritaet(kind.pid);
-    this.bereit = false;
-    this.gesendet = new Map(); // neuer Prozess: alles laden
-    let zuletzt = '';
-    kind.stdout?.on('data', (d: Buffer) => log.info('Paket-Läufer', { ausgabe: d.toString('utf8').slice(0, 500) }));
-    kind.stderr?.on('data', (d: Buffer) => {
-      const t = d.toString('utf8');
-      zuletzt = (zuletzt + t).slice(-600);
-      log.warn('Paket-Läufer', { ausgabe: t.slice(0, 500) });
-    });
-    kind.on('message', (m: VomLaeufer) => void this.verarbeite(m));
-    kind.on('exit', (code, sig) => {
-      if (this.kind !== kind) return;
-      this.kind = null;
-      this.bereit = false;
-      if (!this.aus) this.absturz = new Date().toISOString();
-      this.beendeAufrufe(
-        abbruch(
-          t('meldungen.verwaltung.der-paket-laeufer-ist', {
-            wert: String(sig ?? code),
-            wert2: zuletzt.trim() ? `: ${zuletzt.trim().split('\n').slice(-3).join(' ')}` : '',
-          }),
-        ),
-      );
-      if (this.aus) return;
-      log.error('Paket-Läufer beendet – Neustart', { code, signal: sig, neustarts: this.neustarts, ausgabe: zuletzt.slice(-300) });
-      const warte = Math.min(60_000, 1000 * 2 ** Math.min(this.neustarts++, 6));
-      setTimeout(() => {
-        if (!this.aus && !this.kind && this.pakete.length) this.starteKind();
-      }, warte).unref?.();
+    const ts = import.meta.url.endsWith('.ts');
+    return new IsolatedProcess<AnLaeufer, VomLaeufer>({
+      file: new URL(ts ? './prozess.ts' : './prozess.mjs', import.meta.url),
+      network: true,
+      unrestricted: ts || process.env.ABLAGO_LAEUFER_OHNE_BERECHTIGUNGEN === '1',
+      // Der Prozess startet im Ordner seiner Datei: relative Pfade (Tests: --import ./test/…) gelten von hier.
+      execArgv: absoluteLadeArgumente(ladeArgumente(process.execArgv)),
+      message: (m) => void this.verarbeite(m),
+      started: (pid) => {
+        // Niedrigere Priorität (#893): gleich der Hauptfaden (spätere Fäden erben sie), bei „bereit“ alle Fäden.
+        senkePrioritaet(pid);
+        this.gesendet = new Map(); // neuer Prozess: alles laden
+      },
+      output: (text, strom) => log[strom === 'stderr' ? 'warn' : 'info']('Paket-Läufer', { ausgabe: text.slice(0, 500) }),
+      crashed: (ende) => this.abgestuerzt(ende),
+      restart: () => !this.aus && this.pakete.length > 0,
     });
   }
 
-  private async beendeKind() {
-    const k = this.kind;
-    this.kind = null;
+  private starteKind() {
+    if (this.aus) return;
+    this.kind ??= this.neuesKind();
+    this.kind.start();
+  }
+
+  private abgestuerzt({ code, signal, output, restarts }: ProcessExit) {
     this.bereit = false;
-    this.beendeAufrufe(abbruch(t('meldungen.verwaltung.der-paket-laeufer-wurde-2'), true));
-    if (k) k.kill();
+    this.absturz = new Date().toISOString();
+    this.beendeAufrufe(
+      abbruch(
+        t('meldungen.verwaltung.der-paket-laeufer-ist', {
+          wert: String(signal ?? code),
+          wert2: output ? `: ${output.split('\n').slice(-3).join(' ')}` : '',
+        }),
+      ),
+    );
+    log.error('Paket-Läufer beendet – Neustart', { code, signal, neustarts: restarts, ausgabe: output.slice(-300) });
+  }
+
+  private async istBereit() {
+    if (this.pid) senkeProzess(this.pid);
+    this.kind?.settled();
+    this.bereit = true;
+    await this.sendePakete();
+    void this.stelleZu();
   }
 
   private async verarbeite(m: VomLaeufer) {
     switch (m.art) {
       case 'bereit':
-        if (this.kind?.pid) senkeProzess(this.kind.pid);
-        this.bereit = true;
-        this.neustarts = 0;
-        await this.sendePakete();
-        void this.stelleZu();
+        await this.istBereit();
         return;
       case 'geladen':
         for (const p of m.pakete) {
