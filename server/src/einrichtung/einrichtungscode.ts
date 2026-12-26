@@ -1,15 +1,16 @@
-import { createHash, createHmac, randomInt, timingSafeEqual } from 'node:crypto';
-import { readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import {
+  ownSetupCode,
+  setupCodeWindow,
+  SetupCode,
+  type OwnSetupCodeProblem,
+  type SetupCodeCheck,
+  type SetupCodeMode,
+  type ShortState,
+} from '@basis-app/server/setup';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kurzzustand } from '../zwischenspeicher/kurzzustand';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
-
-const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
-const hash = (s: string) => createHash('sha256').update(norm(s)).digest();
-/** Ein gespeicherter oder eingegebener Code hat die Länge des zufälligen (12) oder eines eigenen (#1593). */
-const gueltigeLaenge = (s: string) => norm(s).length >= 12 && norm(s).length <= 64;
 
 /**
  * Einrichtungscode (#119): schützt den Assistenten, solange das DMS nicht eingerichtet ist –
@@ -32,6 +33,12 @@ const gueltigeLaenge = (s: string) => norm(s).length >= 12 && norm(s).length <= 
  * Ziffern) oder vorab in der Datei EINRICHTUNGSCODE, etwa von einem Hoster. Oder man schickt den Link
  * `<Adresse>/#einrichtungscode=<Code>`: Das Fragment geht nie an Server oder Proxy, die Oberfläche übernimmt den Code
  * und nimmt ihn sofort aus der Adresse.
+ *
+ * Einrichtungs-Sitzung (#2265): Wer im Zeitfenster anfängt, darf zu Ende einrichten. Der Browser bekommt beim ersten
+ * Schritt einen Ausweis, den er statt des Codes mitschickt (Kopf X-Einrichtungscode, nur in sessionStorage).
+ *
+ * Code, Zeitfenster, Ausweis und Fehlversuche kommen aus basis-app (`SetupCode`, #2561). Hier stehen Ablagos Datei,
+ * Einstellungen, Protokollzeilen und Meldungen.
  */
 export const CODE_DATEI = 'EINRICHTUNGSCODE';
 /**
@@ -47,12 +54,8 @@ export const codeArtAus = (wert: string | undefined): CodeArt => {
   const w = wert?.trim().toLowerCase();
   return w === 'aus' || w === 'immer' ? w : 'heimnetz';
 };
-/** Ohne leicht verwechselbare Zeichen (0/O, 1/I/L). */
-const ZEICHEN = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const MAX_FEHLVERSUCHE = 10;
-const SPERRE_MS = 10 * 60_000;
-/** Art im Kurzzustand für die Fehlversuche (#956). */
-const FEHLER = 'einrichtungscode-fehler';
+const MODUS: Record<CodeArt, SetupCodeMode> = { heimnetz: 'outside', immer: 'always', aus: 'never' };
+const GESPERRT_MS = 10 * 60_000;
 const log = protokoll.modul('system');
 
 /**
@@ -69,17 +72,6 @@ const angabe = (e: unknown): { eingabe: unknown; heimnetz: boolean } =>
     : { eingabe: e, heimnetz: false };
 
 /**
- * Einrichtungs-Sitzung (#2265): Wer im Zeitfenster anfängt, darf zu Ende einrichten. Das Fenster gilt für den Beginn,
- * nicht für das Ende – der Browser bekommt beim ersten Schritt einen Ausweis, den er statt des Codes mitschickt (Kopf
- * X-Einrichtungscode, nur in sessionStorage: diese Browser-Sitzung). Er gilt höchstens zwei Stunden und nur, solange es
- * den Code gibt. Signiert mit dem Code selbst (HMAC): Alle Prozesse kennen ihn aus der Datei, nichts muss gespeichert
- * werden, und nach der Einrichtung (Code gelöscht) ist jeder Ausweis wertlos.
- */
-const SITZUNG_MS = 2 * 60 * 60_000;
-const SITZUNG_PRAEFIX = 'sitzung.';
-/** Ein Ausweis statt eines Codes – abgelaufen oder nicht, zählt er nie als Fehlversuch. */
-const istSitzung = (e: unknown) => typeof e === 'string' && e.startsWith(SITZUNG_PRAEFIX);
-/**
  * 403 „Code fehlt oder stimmt nicht“ (#2265): `einrichtungscode: true` in den Details sagt der Oberfläche, dass sie das
  * Feld für den Code im aktuellen Schritt einblenden soll – ohne die Eingaben zu verlieren.
  */
@@ -91,126 +83,96 @@ const codeFehlt = (falsch: boolean) =>
       : t('meldungen.einrichtungscode.bitte-den-einrichtungscode-eingeben'),
     { einrichtungscode: true },
   );
-const sitzungsZeichen = (code: string, bis: number) =>
-  createHmac('sha256', norm(code)).update(`ablago-einrichtung-sitzung:${bis}`).digest();
 
-/** Minuten ohne Code nach dem Start (#1593): Vorgabe, Höchstwert. */
-const FENSTER_VORGABE = 5;
-const FENSTER_MAX = 60;
 /** ABLAGO_EINRICHTUNGSFENSTER lesen (#1593): Minuten 0–60; leer = 5, bei `immer` (geteiltes Netz) = 0. */
-export function fensterAus(wert: string | undefined, art: CodeArt): number {
-  const n = Number.parseInt(wert?.trim() ?? '', 10);
-  if (Number.isFinite(n) && n >= 0) return Math.min(n, FENSTER_MAX);
-  return art === 'immer' ? 0 : FENSTER_VORGABE;
-}
+export const fensterAus = (wert: string | undefined, art: CodeArt): number => setupCodeWindow(wert, MODUS[art]);
 
-/** Ein eigener Code (#1593) braucht so viele Buchstaben und Ziffern – wie der zufällige – und so viele verschiedene. */
-const EIGENER_CODE_MIN = 12;
-const EIGENER_CODE_MAX = 64;
-const EIGENER_CODE_VERSCHIEDEN = 6;
-
+const ZU_SCHWACH: Record<OwnSetupCodeProblem, string> = {
+  'too-short': 'mindestens 12 Buchstaben und Ziffern',
+  'too-long': 'höchstens 64 Buchstaben und Ziffern',
+  'too-simple': 'mindestens 6 verschiedene Zeichen',
+};
 /**
- * Eigener Einrichtungscode aus ABLAGO_EINRICHTUNGSCODE (#1593, jeder Wert außer `aus` und `immer`): für jemanden, der den Container für eine andere
- * Person aufsetzt, die von außen einrichtet. Zählen nur Buchstaben und Ziffern (wie bei der Eingabe); mindestens 12,
- * davon 6 verschiedene, damit „AAAAAAAAAAAA“ oder „123412341234“ nicht durchgehen. Ungültig: `fehler` sagt warum.
+ * Eigener Einrichtungscode aus ABLAGO_EINRICHTUNGSCODE (#1593, jeder Wert außer `aus` und `immer`): für jemanden, der den
+ * Container für eine andere Person aufsetzt, die von außen einrichtet. Ungültig: `fehler` sagt warum.
  */
 export function eigenerCode(wert: string | undefined): { code: string } | { fehler: string } | null {
-  const w = wert?.trim();
-  if (!w || codeArtAus(w) !== 'heimnetz') return null;
-  const n = norm(w);
-  if (n.length < EIGENER_CODE_MIN) return { fehler: `mindestens ${EIGENER_CODE_MIN} Buchstaben und Ziffern` };
-  if (n.length > EIGENER_CODE_MAX) return { fehler: `höchstens ${EIGENER_CODE_MAX} Buchstaben und Ziffern` };
-  if (new Set(n).size < EIGENER_CODE_VERSCHIEDEN) return { fehler: `mindestens ${EIGENER_CODE_VERSCHIEDEN} verschiedene Zeichen` };
-  return { code: w };
+  if (codeArtAus(wert) !== 'heimnetz') return null;
+  const r = ownSetupCode(wert);
+  return r && 'problem' in r ? { fehler: ZU_SCHWACH[r.problem] } : r;
 }
 
-export function neuerCode(): string {
-  const z = () => Array.from({ length: 4 }, () => ZEICHEN[randomInt(ZEICHEN.length)]).join('');
-  return `${z()}-${z()}-${z()}`;
-}
+/** Fehlversuche in Ablagos Kurzzustand (#956); mehr braucht der Code nicht. */
+const zaehler = (z: Kurzzustand): Pick<ShortState, 'count' | 'add' | 'delete'> => ({
+  count: async (art, schluessel, fensterMs) => {
+    const { anzahl, bis } = await z.zaehle(art, schluessel, fensterMs);
+    return { count: anzahl, until: bis };
+  },
+  add: (art, schluessel, um) => z.erhoehe(art, schluessel, um),
+  delete: (art, schluessel) => z.loesche(art, schluessel),
+});
 
 export class Einrichtungscode {
-  private code: string | null = null;
-  private fehlversuche = 0;
-  private gesperrtBis = 0;
-  /** Mehrere Prozesse (#956): Fehlversuche in der Datenbank, für alle zusammen; ohne nur in diesem Prozess. */
-  private zustand: Kurzzustand | null = null;
+  private readonly code: SetupCode;
+  private gemeldetBis = 0;
 
   constructor(
     readonly ordner: string,
-    private jetzt: () => number = Date.now,
+    private readonly jetzt: () => number = Date.now,
     readonly art: CodeArt = 'immer',
     /** Eigener Code (#1593, ABLAGO_EINRICHTUNGSCODE, schon geprüft mit `eigenerCode`); sonst zufällig. */
     private readonly eigener: string | null = null,
-    /** Zeitfenster nach dem Start ohne Code (#1593), in Minuten; 0 = keins. */
+    /**
+     * Zeitfenster nach dem Start ohne Code (#1593), in Minuten; 0 = keins. Abgewogen: Fremde finden eine neue Adresse
+     * zwar oft binnen Minuten, klicken aber keinen Assistenten durch – und käme doch jemand zuvor, sähe man es sofort
+     * und würfe den noch leeren Container weg. Wer später kommt, startet den Container neu.
+     */
     readonly fensterMinuten = 0,
   ) {
-    this.fensterBis = this.jetzt() + fensterMinuten * 60_000;
+    this.code = new SetupCode({
+      folder: ordner,
+      file: CODE_DATEI,
+      mode: MODUS[art],
+      own: eigener,
+      windowMinutes: fensterMinuten,
+      now: jetzt,
+    });
   }
-  private readonly fensterBis: number;
-  /**
-   * Zeitfenster (#1593): In den ersten Minuten nach jedem Start geht die Einrichtung auch von außen ohne Code. Wer
-   * Ablago gerade startet, ruft es meist gleich auf; wer später kommt, startet den Container neu. Abgewogen: Fremde
-   * finden eine neue Adresse zwar oft binnen Minuten, klicken aber keinen Assistenten durch – und käme doch jemand
-   * zuvor, sähe man es sofort und würfe den noch leeren Container weg.
-   */
+
+  /** In den ersten Minuten nach jedem Start geht die Einrichtung auch von außen ohne Code (#1593). */
   imFenster() {
-    return this.jetzt() < this.fensterBis;
+    return this.code.inWindow;
   }
   /**
    * Ausweis für diese Browser-Sitzung (#2265): nur im Zeitfenster und nur, wenn diese Herkunft danach einen Code bräuchte
    * – sonst null (im Heimnetz geht es ohnehin ohne Code).
    */
   sitzungAusstellen(heimnetz: boolean): string | null {
-    if (!this.code || !this.imFenster()) return null;
-    if (!(this.art === 'immer' || (this.art === 'heimnetz' && !heimnetz))) return null;
-    const bis = this.jetzt() + SITZUNG_MS;
-    return `${SITZUNG_PRAEFIX}${bis}.${sitzungsZeichen(this.code, bis).toString('base64url')}`;
-  }
-  /** Gilt der Ausweis (#2265)? Echt (mit dem aktuellen Code signiert), nicht abgelaufen, nicht weiter als die Obergrenze. */
-  private sitzungGilt(eingabe: unknown): boolean {
-    if (!this.code || typeof eingabe !== 'string' || !eingabe.startsWith(SITZUNG_PRAEFIX)) return false;
-    const [roh, zeichen] = eingabe.slice(SITZUNG_PRAEFIX.length).split('.');
-    const bis = Number(roh);
-    const jetzt = this.jetzt();
-    if (!Number.isSafeInteger(bis) || bis <= jetzt || bis > jetzt + SITZUNG_MS || !zeichen) return false;
-    const soll = sitzungsZeichen(this.code, bis);
-    const ist = Buffer.from(zeichen, 'base64url');
-    return ist.length === soll.length && timingSafeEqual(ist, soll);
+    return this.code.issuePass(heimnetz);
   }
   /** Ganz ohne Code (ABLAGO_EINRICHTUNGSCODE=aus): nur aus dem Heimnetz. */
   get abgeschaltet() {
     return this.art === 'aus';
   }
   get datei() {
-    return join(this.ordner, CODE_DATEI);
+    return this.code.file;
   }
   get aktiv() {
-    return this.code !== null;
+    return this.code.active;
   }
   /** Verlangt der Assistent von dieser Herkunft einen Code (#1965)? */
   noetigFuer(heimnetz: boolean) {
-    if (this.imFenster()) return false;
-    return this.art === 'immer' || (this.art === 'heimnetz' && !heimnetz);
+    return this.code.neededFrom(heimnetz);
   }
 
   /** Vorhandenen Code übernehmen (bleibt über Neustarts gleich) oder neu erzeugen; ins Protokoll schreiben. */
   async bereitstellen(): Promise<string> {
+    const code = await this.code.provide();
     if (this.abgeschaltet) {
       log.warn(
         'Ablago ist noch nicht eingerichtet – ohne Einrichtungscode – nur aus dem Heimnetz (ABLAGO_EINRICHTUNGSCODE=aus). Richte es gleich im Browser ein.',
       );
-      return '';
-    }
-    if (!this.code) {
-      let alt: string | null = null;
-      try {
-        alt = (await readFile(this.datei, 'utf8')).trim();
-      } catch {
-        /* neu */
-      }
-      this.code = this.eigener ?? (alt && gueltigeLaenge(alt) ? alt : neuerCode());
-      if (this.code !== alt) await writeFile(this.datei, `${this.code}\n`, { mode: 0o600 });
+      return code;
     }
     const zeile = '='.repeat(64);
     const wann =
@@ -221,105 +183,72 @@ export class Einrichtungscode {
       ? `\n  In den ersten ${this.fensterMinuten} Minuten nach dem Start geht es auch von\n  außerhalb ohne Code – danach Ablago neu starten.`
       : '';
     // Eigener Code (#1593): nicht ins Protokoll – wer ihn gesetzt hat, kennt ihn.
-    const welcher = this.eigener ? 'der eigene Wert aus ABLAGO_EINRICHTUNGSCODE' : this.code;
+    const welcher = this.eigener ? 'der eigene Wert aus ABLAGO_EINRICHTUNGSCODE' : code;
     // Link zum Weitergeben (#1593): der Code im Fragment (#…) – Browser schicken ihn nie an Server oder Proxy.
-    const link = this.eigener ? '' : `\n  Link zum Weitergeben:  <Adresse von Ablago>/#einrichtungscode=${this.code}`;
+    const link = this.eigener ? '' : `\n  Link zum Weitergeben:  <Adresse von Ablago>/#einrichtungscode=${code}`;
     // Bewusst als eigene, auffällige Zeilen: so findet man den Code im Protokoll des Containers.
     console.log(
       `\n${zeile}\n  Einrichtungscode für Ablago:  ${welcher}\n${wann}${fenster}${link}\n  (Steht auch in der Datei ${this.datei})\n${zeile}\n`,
     );
     log.warn('Ablago ist noch nicht eingerichtet – Einrichtungscode siehe oben bzw. in der Datei', { datei: this.datei });
-    return this.code;
+    return code;
   }
 
   /**
    * Weitere Prozesse (#745): den Code, den der Leiter bereitgestellt hat, still aus der Datei übernehmen – ohne ihn neu
-   * zu erzeugen oder ins Protokoll zu schreiben. Die Fehlversuche zählen alle Prozesse zusammen, sobald `teileZaehler` die Datenbank gibt (#956).
+   * zu erzeugen oder ins Protokoll zu schreiben.
    */
-  async uebernimm(): Promise<void> {
-    if (this.abgeschaltet || this.code) return;
-    try {
-      const alt = (await readFile(this.datei, 'utf8')).trim();
-      if (gueltigeLaenge(alt)) this.code = alt;
-    } catch {
-      /* kein Code bereitgestellt */
-    }
+  uebernimm(): Promise<void> {
+    return this.code.adopt();
   }
 
   /** Stimmt der Code? Ohne Zählen der Fehlversuche – nur, um Angaben im Status mitzuliefern. */
   stimmt(roh: unknown): boolean {
     const { eingabe, heimnetz } = angabe(roh);
-    if (this.abgeschaltet) return heimnetz;
-    if (!!this.code && (this.imFenster() || (this.art === 'heimnetz' && heimnetz))) return true;
-    if (this.sitzungGilt(eingabe)) return true;
-    return (
-      !!this.code &&
-      typeof eingabe === 'string' &&
-      gueltigeLaenge(eingabe) &&
-      this.gesperrtBis <= this.jetzt() &&
-      timingSafeEqual(hash(eingabe), hash(this.code))
-    );
+    return this.code.matches(eingabe, heimnetz);
   }
 
   /** Wirft 403, wenn der Code fehlt oder falsch ist; nach 10 Fehlversuchen 10 Minuten Sperre. */
   pruefe(roh: unknown) {
     const { eingabe, heimnetz } = angabe(roh);
-    if (this.abgeschaltet) return this.nurHeimnetz(heimnetz);
-    if (!this.code) throw new Fachfehler(409, t('meldungen.einrichtungscode.die-einrichtung-ist-bereits'));
-    if (!this.noetigFuer(heimnetz) || this.sitzungGilt(eingabe)) return;
-    if (istSitzung(eingabe)) throw codeFehlt(false);
-    if (this.gesperrtBis > this.jetzt()) throw new Fachfehler(429, t('meldungen.einrichtungscode.zu-viele-falsche-einrichtungscodes'));
-    const ok = typeof eingabe === 'string' && gueltigeLaenge(eingabe) && timingSafeEqual(hash(eingabe), hash(this.code));
-    if (!ok) {
-      if (++this.fehlversuche >= MAX_FEHLVERSUCHE) {
-        this.gesperrtBis = this.jetzt() + SPERRE_MS;
-        this.fehlversuche = 0;
-        log.warn('Einrichtungscode: zu viele Fehlversuche, 10 Minuten gesperrt');
-      }
-      throw codeFehlt(typeof eingabe === 'string' && !!eingabe);
-    }
-    this.fehlversuche = 0;
-  }
-
-  /** Ohne Code (#1359): nur aus dem Heimnetz – sonst 403 mit Hinweis. */
-  private nurHeimnetz(heimnetz: boolean) {
-    if (!heimnetz) throw new Fachfehler(403, t('meldungen.einrichtungscode.nur-heimnetz'), { heimnetz: false });
+    this.melde(this.code.check(eingabe, heimnetz));
   }
 
   /** Fehlversuche ab jetzt über alle Prozesse zählen (#956) – sobald die Datenbank da ist. */
   teileZaehler(z: Kurzzustand) {
-    this.zustand = z;
+    this.code.shareCounter(zaehler(z) as ShortState);
   }
 
-  /**
-   * Wie `pruefe`, aber mit Zählern für alle Prozesse (#956), wenn `teileZaehler` aufgerufen wurde: Der Versuch wird
-   * vorab gezählt, ein richtiger Code nimmt die Zähler zurück. 10 Fehlversuche in 10 Minuten sperren bis zum Ende
-   * dieses Fensters. Ohne Datenbank (Einrichtungsmodus) wie `pruefe`.
-   */
+  /** Wie `pruefe`, aber mit Zählern für alle Prozesse (#956), wenn `teileZaehler` aufgerufen wurde. */
   async pruefeGeteilt(roh: unknown) {
-    if (!this.zustand) return this.pruefe(roh);
     const { eingabe, heimnetz } = angabe(roh);
-    if (this.abgeschaltet) return this.nurHeimnetz(heimnetz);
-    if (!this.code) throw new Fachfehler(409, t('meldungen.einrichtungscode.die-einrichtung-ist-bereits'));
-    if (!this.noetigFuer(heimnetz) || this.sitzungGilt(eingabe)) return;
-    if (istSitzung(eingabe)) throw codeFehlt(false);
-    const { anzahl } = await this.zustand.zaehle(FEHLER, 'code', SPERRE_MS);
-    if (anzahl > MAX_FEHLVERSUCHE) {
-      await this.zustand.erhoehe(FEHLER, 'code', -1);
-      throw new Fachfehler(429, t('meldungen.einrichtungscode.zu-viele-falsche-einrichtungscodes'));
+    this.melde(await this.code.checkShared(eingabe, heimnetz));
+  }
+
+  /** Was die Prüfung ergab, als Meldung für die Oberfläche. */
+  private melde(ergebnis: SetupCodeCheck) {
+    switch (ergebnis) {
+      case 'ok':
+        return;
+      case 'not-local':
+        throw new Fachfehler(403, t('meldungen.einrichtungscode.nur-heimnetz'), { heimnetz: false });
+      case 'done':
+        throw new Fachfehler(409, t('meldungen.einrichtungscode.die-einrichtung-ist-bereits'));
+      case 'locked':
+        // Einmal je Sperre, nicht bei jeder weiteren Anfrage.
+        if (this.gemeldetBis <= this.jetzt()) {
+          this.gemeldetBis = this.jetzt() + GESPERRT_MS;
+          log.warn('Einrichtungscode: zu viele Fehlversuche, 10 Minuten gesperrt');
+        }
+        throw new Fachfehler(429, t('meldungen.einrichtungscode.zu-viele-falsche-einrichtungscodes'));
+      default:
+        throw codeFehlt(ergebnis === 'wrong');
     }
-    const ok = typeof eingabe === 'string' && gueltigeLaenge(eingabe) && timingSafeEqual(hash(eingabe), hash(this.code));
-    if (!ok) {
-      if (anzahl === MAX_FEHLVERSUCHE) log.warn('Einrichtungscode: zu viele Fehlversuche, gesperrt bis 10 Minuten nach dem ersten');
-      throw codeFehlt(typeof eingabe === 'string' && !!eingabe);
-    }
-    await this.zustand.loesche(FEHLER, 'code');
   }
 
   /** Nach dem Anlegen des Administrators: Code ist wertlos, Datei weg. */
   async entfernen() {
-    this.code = null;
-    await rm(this.datei, { force: true });
+    await this.code.remove();
     log.info('Einrichtungscode gelöscht – die Einrichtung ist abgeschlossen');
   }
 }

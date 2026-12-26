@@ -63,7 +63,7 @@ export const UEBERGAENGE: Uebergang[] = [
     was: 'Einrichtungsdatei der Versionen 0.191 und 0.192 (administrator statt konto, erster-benutzer)',
     seit: '#821 (Abschnitt konto)',
     entfaelltMit: '1.0.0',
-    fundstellen: [{ datei: 'server/src/einrichtung/einrichtungsdatei.ts', text: 'function aelter(wert: unknown)' }],
+    fundstellen: [{ datei: 'server/src/einrichtung/einrichtungsdatei.ts', text: 'function aelter(o: Roh)' }],
   },
   {
     was:

@@ -113,7 +113,7 @@ describe('Fehlversuche über Prozesse und gleichzeitige Anfragen (#956)', () => 
       c.teileZaehler(zustand);
       for (let i = 0; i < 9; i++) assert.equal(await status(c.pruefeGeteilt('falsch')), 403);
       await c.pruefeGeteilt(code);
-      assert.equal(await zustand.lies('einrichtungscode-fehler', 'code'), null);
+      assert.equal(await zustand.lies('setup-code-wrong', 'code'), null);
       const ohne = new Einrichtungscode(ordner);
       await ohne.uebernimm();
       for (let i = 0; i < 10; i++) assert.equal(await status(ohne.pruefeGeteilt('falsch')), 403);

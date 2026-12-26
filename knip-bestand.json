@@ -310,8 +310,7 @@
   },
   "server/src/einrichtung/einrichtungsdatei.ts": {
     "exports": [
-      "DATEI_MAX",
-      "SCHEMA"
+      "DATEI_MAX"
     ]
   },
   "server/src/einstellungen/betrieb.ts": {

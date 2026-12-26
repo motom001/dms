@@ -20,7 +20,8 @@ import {
   type Pruefung,
 } from '../src/datenbank/anbindung';
 import { Einrichtung } from '../src/einrichtung/einrichtung';
-import { codeArtAus, eigenerCode, Einrichtungscode, fensterAus, neuerCode } from '../src/einrichtung/einrichtungscode';
+import { codeArtAus, eigenerCode, Einrichtungscode, fensterAus } from '../src/einrichtung/einrichtungscode';
+import { newSetupCode } from '@basis-app/server/setup';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
@@ -107,7 +108,7 @@ describe('Datenbank-Anbindung (#119)', () => {
 
 describe('Einrichtungscode (#119)', () => {
   it('Format ohne verwechselbare Zeichen', () => {
-    for (let i = 0; i < 50; i++) assert.match(neuerCode(), /^[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/);
+    for (let i = 0; i < 50; i++) assert.match(newSetupCode(), /^[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/);
   });
 
   it('Datei, Prüfung ohne Groß-/Kleinschreibung und Bindestriche, Sperre, Entfernen', async () => {
@@ -119,7 +120,8 @@ describe('Einrichtungscode (#119)', () => {
     assert.equal(await new Einrichtungscode(o).bereitstellen(), code, 'bleibt über Neustarts gleich');
     c.pruefe(code.toLowerCase().replace(/-/g, ' '));
     assert.throws(() => c.pruefe(undefined), /Bitte den Einrichtungscode eingeben/);
-    for (let i = 0; i < 9; i++) assert.throws(() => c.pruefe('AAAA-AAAA-AAAA'), /stimmt nicht/);
+    // Zehn falsche Codes sperren; ein leeres Feld ist kein Versuch (#2561).
+    for (let i = 0; i < 10; i++) assert.throws(() => c.pruefe('AAAA-AAAA-AAAA'), /stimmt nicht/);
     assert.throws(() => c.pruefe(code), /Zu viele/);
     jetzt += 11 * 60_000;
     c.pruefe(code);
@@ -268,7 +270,7 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
     await c.bereitstellen();
     assert.equal(c.sitzungAusstellen(true), null, 'im Heimnetz geht es ohnehin ohne Code');
     const ausweis = c.sitzungAusstellen(false);
-    assert.ok(ausweis?.startsWith('sitzung.'));
+    assert.ok(ausweis?.startsWith('pass.'));
     jetzt += 30 * 60_000;
     assert.equal(c.sitzungAusstellen(false), null, 'nach dem Fenster gibt es keinen neuen Ausweis');
     const mit = { code: ausweis!, heimnetz: false };
@@ -288,7 +290,7 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
     // Gefälscht oder verändert: zählt nicht, aber auch nicht als Fehlversuch.
     const [, bis, zeichen] = ausweis!.split('.');
     for (let i = 0; i < 12; i++)
-      assert.throws(() => c.pruefe({ code: `sitzung.${Number(bis) + 1000}.${zeichen}`, heimnetz: false }), /eingeben/);
+      assert.throws(() => c.pruefe({ code: `pass.${Number(bis) + 1000}.${zeichen}`, heimnetz: false }), /eingeben/);
     c.pruefe(mit);
     // Nach zwei Stunden ist er abgelaufen.
     jetzt += 91 * 60_000;
