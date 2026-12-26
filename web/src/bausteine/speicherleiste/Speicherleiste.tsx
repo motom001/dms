@@ -1,5 +1,5 @@
 import { saveBarState, useDraft, type SaveBarTexts } from '@basis-app/ui';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { geheZu, loeseWache, useUngespeichert } from '../../ort';
 import { rueckfrage } from '../../rueckfrage';
 import { t } from '../../sprache';
@@ -99,6 +99,28 @@ export function useGespeichertNachziehen<T>(
   };
 }
 
+/**
+ * Version, auf der der Entwurf beruht (#2496): Speichert inzwischen jemand anderes, kommt mit dem Nachladen eine neue
+ * Version, der Entwurf beruht aber noch auf der alten. `gilt()` liefert die Version zum Mitschicken – mit der alten
+ * antwortet der Server mit 409, statt dass die Änderung der anderen Person verloren geht. Die neue Version gilt, sobald
+ * im Entwurf nichts (mehr) geändert ist oder sich am gespeicherten Inhalt nichts geändert hat. Nach dem eigenen Speichern
+ * `gespeichert(inhalt, version)` aufrufen: Was inzwischen weitergetippt wurde, beruht auf diesem Stand.
+ */
+export function useEntwurfsVersion<T>(gespeichert: T, aktuell: T, version: number | undefined) {
+  const text = JSON.stringify(gespeichert);
+  const entwurf = JSON.stringify(aktuell);
+  const basis = useRef({ text, version });
+  useEffect(() => {
+    if (text === basis.current.text || text === entwurf) basis.current = { text, version };
+  }, [text, entwurf, version]);
+  return {
+    gilt: () => basis.current.version,
+    gespeichert: (inhalt: T, neueVersion: number) => {
+      basis.current = { text: JSON.stringify(inhalt), version: neueVersion };
+    },
+  };
+}
+
 export function useEntwurf<T>(
   gespeichert: T,
   aktuell: T,
@@ -171,6 +193,30 @@ export interface SpeicherleisteProps {
 }
 
 /**
+ * Solange ein neuer Eintrag angelegt wird, ist alles um die Leiste herum gesperrt (`inert`, #2497): Danach wechselt die
+ * Seite zum neuen Eintrag, und was inzwischen getippt wurde, wäre weg. Gesperrt wird bis hinauf zum Formular bzw. bis zu
+ * dem Bereich, in dem Formular und Leiste stehen; die Leiste selbst bleibt lesbar („Lege an …“). Scheitert das Anlegen,
+ * geht der Fokus zurück ins Feld.
+ */
+function useSperreBeimAnlegen(leiste: RefObject<HTMLElement | null>, an: boolean, formular?: string) {
+  useLayoutEffect(() => {
+    const form = formular ? document.getElementById(formular) : leiste.current?.closest('form');
+    if (!an || !leiste.current || !form) return;
+    const fokus = document.activeElement;
+    const gesperrt: Element[] = [];
+    for (let el: Element = leiste.current; el.parentElement; el = el.parentElement) {
+      for (const x of el.parentElement.children) if (x !== el && !x.hasAttribute('inert')) gesperrt.push(x);
+      if (el.parentElement.contains(form)) break;
+    }
+    for (const x of gesperrt) x.setAttribute('inert', '');
+    return () => {
+      for (const x of gesperrt) x.removeAttribute('inert');
+      if (fokus instanceof HTMLElement && fokus.isConnected && document.activeElement === document.body) fokus.focus();
+    };
+  }, [an, formular, leiste]);
+}
+
+/**
  * Aktionsleiste am unteren Rand des Formulars, bleibt beim Scrollen sichtbar (Vorbild: Ansichten- und
  * Mappentyp-Editor). Links „… löschen“, in der Mitte der Status, rechts „Verwerfen“ und der Hauptknopf mit dem
  * Gegenstand im Namen. Ohne `speichern` ist der Hauptknopf ein Submit-Knopf des umgebenden Formulars.
@@ -195,8 +241,10 @@ export function Speicherleiste({
     texte(),
     gegenstand,
   );
+  const leiste = useRef<HTMLDivElement>(null);
+  useSperreBeimAnlegen(leiste, ent.neu && !!sendet, formular);
   return (
-    <div className={`speicherleiste ${s.leiste}`} data-anker={anker}>
+    <div ref={leiste} className={`speicherleiste ${s.leiste}`} data-anker={anker}>
       {loeschen && (
         <Knopf
           art="gefahr"
