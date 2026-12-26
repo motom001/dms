@@ -1,12 +1,12 @@
 // Reihenfolge im Gesamtlauf (#1775): 190
 /**
  * Rauchtests: Formularfelder (KW47) – Anlegen ohne verborgene Werte (#1492), leeres Betragsfeld ohne Minus (#1493),
- * Datumsfeld mit Kalender und Kalenderwochen (#1496).
+ * Datumsfeld mit Kalender und Kalenderwochen (#1496), Felder beim Anlegen gesperrt (#2497).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/formularfelder.mjs [fehlerordner]
  */
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
-import { api, BASIS, keineWaagerechteRolle, LENA, rauchtest, schemaWechseln, sitzung } from '../hilfen.mjs';
+import { api, BASIS, keineWaagerechteRolle, LENA, rauchtest, schemaWechseln, sitzung, verwalten } from '../hilfen.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
 
 /** Rechnung mit Abschnitt „Vermietung“, der nur bei Art „Miete“ zu sehen ist; Netto mit „nur negativ“. */
@@ -244,5 +244,48 @@ rauchtest(
     }, auto.id);
     const nachher = (await api('GET', `/api/mappen/${auto.id}`, { cookie })).daten.mappe.werte;
     assert.equal(nachher.hu_faellig, '2025-06-30');
+  },
+);
+
+rauchtest(
+  'Beim Anlegen sind die Felder gesperrt, bis der neue Eintrag offen ist; scheitert es, geht es im Feld weiter (#2497)',
+  { als: LENA, erwartet: [{ status: 503, pfad: /^\/api\/designs$/ }] },
+  async (s) => {
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+    /** Schickt das Formular mit Enter ab und tippt weiter, während die Antwort noch aussteht. */
+    const anlegenUndTippen = async (feld, adresse, antwort) => {
+      let weiter;
+      const gehalten = new Promise((r) => (weiter = r));
+      await s.route(adresse, async (r) => {
+        if (r.request().method() !== 'POST') return r.continue();
+        await gehalten;
+        return antwort(r);
+      });
+      const vorher = await feld.inputValue();
+      const gesendet = s.waitForRequest((r) => r.method() === 'POST');
+      await feld.press('Enter');
+      await gesendet;
+      await s.locator('.speicherleiste').getByText('Lege an …').first().waitFor();
+      await s.keyboard.type(' verloren');
+      assert.equal(await feld.inputValue(), vorher, 'gesperrt: nichts kommt an, nichts geht verloren');
+      weiter();
+      await s.waitForFunction(() => !document.querySelector('[inert]'));
+      await s.unroute(adresse);
+    };
+    // Nummernkreis: die Leiste steht außerhalb des Formulars.
+    await s.goto(BASIS + '/werkbank/nummernkreise/neu');
+    await bearbeitung.locator('#nk-name').fill('Rauchtest Sperre');
+    await anlegenUndTippen(bearbeitung.locator('#nk-name'), '**/api/werkbank/nummernkreise', (r) => r.continue());
+    await s.waitForURL('**/werkbank/nummernkreise/rauchtest_sperre');
+    await bearbeitung.locator('#nk-name').fill('Rauchtest Sperre zwei');
+    // Design: die Leiste steht im Formular. Scheitert das Anlegen, ist das Feld wieder da, mit Fokus.
+    await s.goto(BASIS + '/werkbank/designs/neu');
+    const name = bearbeitung.getByRole('textbox', { name: 'Name', exact: true });
+    await name.fill('Rauchtest Sperre');
+    await anlegenUndTippen(name, '**/api/designs', (r) => r.fulfill({ status: 503, json: {} }));
+    await s.keyboard.type('!');
+    assert.equal(await name.inputValue(), 'Rauchtest Sperre!');
   },
 );

@@ -5,6 +5,7 @@
 export {
   Speicherleiste,
   useEntwurf,
+  useEntwurfsVersion,
   useGespeichertNachziehen,
   type Entwurf,
   type SpeicherleisteLoeschen,
