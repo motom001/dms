@@ -205,6 +205,7 @@ export const FRAGEN_THEMEN = {
           titel: 'Euer Auto',
           wozu: 'Dann denke ich an die HU.',
           mehr: { text: 'Es gibt noch ein weiteres Auto', titel: 'Euer {nr}. Auto' },
+          weiter: { kurz: 'Auto', ueber: 'euer Auto' },
           mappe: { typ: 'haushalt:fahrzeug', name: '{auto_name}', reiter: 'Fahrzeug', leer: 'Euer Auto', werte: { name: '{auto_name}' } },
           fragen: [
             { schluessel: 'auto_name', art: 'eingabe', text: 'Wie heißt es bei euch?', beispiel: 'z. B. Roter Kombi' },
@@ -275,11 +276,22 @@ export const FRAGEN_THEMEN = {
   ],
 };
 
-/** Ein Gespräch wie vom Server: `stand` ist, was gemerkt ist; `gemerkt` zählt die Aufrufe zum Merken. */
+/** Was jemand anderes gefragt wird (#2523): nur die Seite zum Auto. */
+export const GEFRAGT = {
+  paket: 'probe-fragen',
+  von: { id: 'lena', name: 'Lena Becker' },
+  fragen: { ...FRAGEN_PRIVAT, seiten: FRAGEN_THEMEN.themen[0].seiten },
+  stand: { zustand: 'neu', antworten: {}, andere: {}, erzaehlt: [], abgegeben: [], abgelehnt: [] },
+  leute: [{ name: 'Lena', art: 'erwachsen' }],
+  sehen: ['Lena', 'Tom'],
+  selbst: true,
+};
+
+/** Ein Gespräch wie vom Server: `stand` ist, was gemerkt ist; `gemerkt` zählt die Aufrufe zum Merken. `mehr`: weitere Angaben der Antwort. */
 export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) {
   const x = { stand: { zustand: 'neu', antworten: {}, andere: {}, ...stand }, gemerkt: 0, scheitert: false, liste: [], ...antwort };
   await s.route('**/api/kennenlernen', (r) =>
-    r.fulfill({ json: { gespraech: { paket: 'probe-fragen', fragen, stand: x.stand }, liste: x.liste } }),
+    r.fulfill({ json: { gespraech: fragen && { paket: 'probe-fragen', fragen, stand: x.stand }, liste: x.liste, ...x.mehr } }),
   );
   await s.route('**/api/kennenlernen/probe-fragen', (r) => {
     if (x.scheitert) return r.fulfill({ status: 500, json: { fehler: 'Attrappe' } });
@@ -297,6 +309,14 @@ export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) 
   await s.route('**/api/kennenlernen/probe-fragen/entfernen', (r) => {
     x.liste = x.liste.filter((v) => v.schluessel !== r.request().postDataJSON().schluessel);
     return r.fulfill({ json: null });
+  });
+  // Weitergegebene Fragen (#2523): `x.aufrufe` hält fest, was angekommen ist.
+  x.aufrufe = [];
+  await s.route(/\/api\/kennenlernen\/probe-fragen\/(gefragt|weiter|zuruecknehmen|konto)/, (r) => {
+    const pfad = new URL(r.request().url()).pathname.replace('/api/kennenlernen/probe-fragen/', '');
+    x.aufrufe.push([pfad, r.request().postDataJSON()]);
+    x.dann?.(pfad);
+    return r.fulfill({ json: { mappen: x.eingerichtet ?? [], offen: x.offen ?? [], ergebnis: { mappen: {}, liste: [] } } });
   });
   return x;
 }

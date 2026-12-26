@@ -260,6 +260,18 @@ function mehrfach(v: unknown, seiten: SeiteAngabe[]): Record<string, number> {
   return Object.fromEntries(da.map(([k, n]) => [k, Math.min(n, MEHR_MAX)]));
 }
 
+/** Weitergeben (#2523) lässt sich nur, was das Paket freigibt – im Haushalt an die Menschen, die dazugehören. */
+function weitergegeben(x: Record<string, unknown>, k: Kennenlernen, leute: Mensch[]): Pick<KennenlernenStand, 'weiter' | 'konten'> {
+  const weiter = kurzeTexte(
+    x.weiter,
+    (ort, name) =>
+      alleSeiten(k).some((s) => s.weiter && s.schluessel === grundschluessel(ort)) &&
+      (k.fuer === 'beruflich' ? !!name.trim() : leute.some((m) => m.name === name)),
+  );
+  const konten = kurzeTexte(x.konten);
+  return { ...(weiter ? { weiter } : {}), ...(konten ? { konten } : {}) };
+}
+
 /** Bringt Gemerktes in Form: Nach einem Update des Pakets fallen Antworten weg, zu denen es die Frage nicht mehr gibt. */
 export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand {
   const x = istObj(roh) ? roh : {};
@@ -297,14 +309,6 @@ export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand
   const ohne = texte(x.ohne, SCHLUESSEL_MAX);
   const fertig = ergebnis(x.ergebnis);
   const mehr = mehrfach(x.mehr, seiten);
-  // Weitergeben lässt sich nur, was das Paket freigibt – im Haushalt an die Menschen, die dazugehören.
-  const weiter = kurzeTexte(
-    x.weiter,
-    (ort, name) =>
-      seiten.some((s) => s.weiter && s.schluessel === grundschluessel(ort)) &&
-      (k.fuer === 'beruflich' ? !!name.trim() : leute.some((m) => m.name === name)),
-  );
-  const konten = kurzeTexte(x.konten);
   const themen = texte(x.themen, NAME_MAX).filter((y) => k.themen?.some((z) => z.schluessel === y));
   return {
     zustand: ZUSTAENDE.find((z) => z === x.zustand) ?? 'neu',
@@ -313,8 +317,7 @@ export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand
     ...(seite ? { seite: seite.slice(0, NAME_MAX * 2 + 4) } : {}),
     ...(Object.keys(mehr).length ? { mehr } : {}),
     ...(themen.length ? { themen } : {}),
-    ...(weiter ? { weiter } : {}),
-    ...(konten ? { konten } : {}),
+    ...weitergegeben(x, k, leute),
     ...(x.still === true ? { still: true } : {}),
     ...(ohne.length ? { ohne } : {}),
     ...(fertig ? { ergebnis: fertig } : {}),

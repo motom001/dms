@@ -100,10 +100,32 @@ export class KennenlernenDienst {
   /** „Habe ich nicht“ oder erledigt: Der Punkt verschwindet und kommt nicht wieder. */
   async entferne(b: Benutzer, paket: string, schluessel: unknown, von?: unknown): Promise<void> {
     if (typeof von === 'string' && typeof schluessel === 'string') return this.weiter.entferne(b, paket, von, schluessel);
-    const k = (await this.paket(b, paket)).kennenlernen;
-    const stand = bereinigeStand((await this.gemerktes.lies(b, EINSTELLUNG))[paket], k);
+    const stand = await this.eigener(b, paket);
+    // Weitergegebenes, das erzählt ist, verschwindet nur aus der Liste.
+    if (typeof schluessel === 'string' && stand.weiter?.[schluessel.replace(/^weiter:/, '')]) {
+      await this.speichere(b, paket, { ...stand, ohne: [...(stand.ohne ?? []), schluessel] });
+      return;
+    }
     if (typeof schluessel !== 'string' || !stand.ergebnis?.liste.some((x) => x.schluessel === schluessel)) return;
     const ergebnis = { ...stand.ergebnis, liste: stand.ergebnis.liste.filter((x) => x.schluessel !== schluessel) };
     await this.speichere(b, paket, { ...stand, ergebnis, ohne: [...(stand.ohne ?? []), schluessel] });
+  }
+
+  /** Eine weitergegebene Frage zurücknehmen (#2523): Der Hinweis bei der anderen Person ist damit weg. */
+  async nimmZurueck(b: Benutzer, paket: string, ort: unknown): Promise<void> {
+    const stand = await this.eigener(b, paket);
+    const weiter = Object.fromEntries(Object.entries(stand.weiter ?? {}).filter(([k]) => k !== ort));
+    await this.speichere(b, paket, { ...stand, weiter });
+  }
+
+  /** „Ist das Jonas?“: verbindet einen Namen aus dem Gespräch mit einem Benutzer. */
+  async ordneZu(b: Benutzer, paket: string, name: unknown, id: unknown): Promise<void> {
+    if (typeof name !== 'string' || typeof id !== 'string') return;
+    const stand = await this.eigener(b, paket);
+    await this.speichere(b, paket, { ...stand, konten: { ...stand.konten, [name]: id } });
+  }
+
+  private async eigener(b: Benutzer, paket: string): Promise<KennenlernenStand> {
+    return bereinigeStand((await this.gemerktes.lies(b, EINSTELLUNG))[paket], (await this.paket(b, paket)).kennenlernen);
   }
 }

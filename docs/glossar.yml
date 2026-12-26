@@ -1380,7 +1380,7 @@ begriffe:
     verwandt: [Notfallblatt]
   - begriff: Kennenlernen
     bereich: werkbank
-    beschreibung: Ein kurzes Gespräch beim Einstieg. Ablago stellt ein paar Fragen und bereitet danach passend vor. Die Fragen dazu bringt ein Paket mit, je Land und Nutzung.
+    beschreibung: Ein kurzes Gespräch beim Einstieg. Ablago stellt ein paar Fragen und bereitet danach passend vor. Die Fragen dazu bringt ein Paket mit, je Land und Nutzung. Einzelne Fragen lassen sich an jemanden weitergeben, der mehr weiß.
     einsteiger: alltag
     begegnet: admin
     nicht_verwenden: [Einstiegswizard, Onboarding]

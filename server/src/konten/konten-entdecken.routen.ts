@@ -134,6 +134,26 @@ export function kennenlernenRouten(k: RoutenKontext): Route[] {
     },
     {
       methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/zuruecknehmen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        await kennenlernen.nimmZurueck(ich(a), a.params.paket, b(a).ort);
+        return leer;
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/konto',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        await kennenlernen.ordneZu(ich(a), a.params.paket, b(a).name, b(a).id);
+        return leer;
+      },
+    },
+    {
+      methode: 'POST',
       pfad: '/api/kennenlernen/:paket/weiter/:an/uebernehmen',
       zugang: 'angemeldet',
       handler: async (a) => {

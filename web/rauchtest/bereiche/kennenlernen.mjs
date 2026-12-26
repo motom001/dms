@@ -6,8 +6,8 @@
  */
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
-import { BASIS, keineWaagerechteRolle, LENA, rauchtest, rundgaengeGesehen, schemaWechseln, sitzung } from '../hilfen.mjs';
-import { FRAGEN_BERUFLICH, FRAGEN_PRIVAT, FRAGEN_THEMEN, kennenlernenAttrappe } from '../kennenlernenattrappe.mjs';
+import { BASIS, JONAS, keineWaagerechteRolle, LENA, rauchtest, rundgaengeGesehen, schemaWechseln, sitzung } from '../hilfen.mjs';
+import { FRAGEN_BERUFLICH, FRAGEN_PRIVAT, FRAGEN_THEMEN, GEFRAGT, kennenlernenAttrappe } from '../kennenlernenattrappe.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
 
 const fenster = (s) => s.getByRole('dialog', { name: 'Kennenlernen' });
@@ -212,6 +212,130 @@ rauchtest('Kennenlernen: nach dem Einrichten geht es mit den Themen weiter (#252
   assert.equal(x.stand.still, true);
 });
 
+rauchtest('Kennenlernen: eine Frage weitergeben und zurücknehmen (#2523)', { als: LENA }, async (s) => {
+  await gesehen();
+  const nutzer = [
+    { id: 'u-eva', name: 'Eva Becker' },
+    { id: 'u-tom', name: 'Tom Becker' },
+  ];
+  // Ohne Mappe auf der Seite: Sonst holte „So einrichten“ zuerst ihr Paket dazu.
+  const [autos, ...andere] = FRAGEN_THEMEN.themen;
+  const themen = [{ ...autos, seiten: autos.seiten.map(({ mappe: _mappe, ...seite }) => seite) }, ...andere];
+  const x = await kennenlernenAttrappe(s, { ...FRAGEN_THEMEN, themen }, {}, { mehr: { nutzer } });
+  await bisZumDank(s);
+  await knopf(s, 'Ja, gern').click();
+  await thema(s, 'Autos und Räder').click();
+  const mehrWeiss = fenster(s).getByRole('group', { name: 'Mehr weiß …' });
+  await mehrWeiss.getByRole('button', { name: 'Tom' }).click();
+  await fenster(s).getByText('Das frage ich Tom.').waitFor();
+  assert.equal(await fenster(s).getByRole('textbox').count(), 0, 'Die Fragen beantwortet jetzt Tom');
+  // Der passende Zugang steht vorn, bestätigt wird er trotzdem.
+  const zugang = fenster(s).getByRole('group', { name: 'Welcher Zugang gehört Tom?' });
+  assert.equal(await zugang.getByRole('button').first().textContent(), 'Tom Becker');
+  await zugang.getByRole('button', { name: 'Tom Becker' }).click();
+  await zugang.waitFor({ state: 'detached' });
+  const zettel = fenster(s).getByRole('region', { name: 'Mein Spickzettel' });
+  await zettel.getByText('Auto: frage ich Tom').waitFor();
+  await knopf(s, 'Doch selbst beantworten').click();
+  await zettel.getByText('Auto: frage ich Tom').waitFor({ state: 'detached' });
+  await mehrWeiss.getByRole('button', { name: 'Tom' }).click();
+  await knopf(s, 'Weiter').click();
+  await knopf(s, 'Fertig für heute').click();
+  await fenster(s).getByRole('group', { name: 'Das frage ich andere' }).getByText('Tom: Auto').waitFor();
+  assert.deepEqual([x.stand.weiter, x.stand.konten], [{ auto: 'Tom' }, { Tom: 'u-tom' }]);
+  const angabe = FRAGEN_THEMEN.themen[0].seiten[0].weiter;
+  x.mehr.weiter = [
+    { paket: 'probe-fragen', ort: 'auto', angabe, name: 'Tom', zustand: 'offen', mappen: [] },
+    { paket: 'probe-fragen', ort: 'auto#2', angabe, name: 'Ida', zustand: 'zugang', mappen: [] },
+    { paket: 'probe-fragen', ort: 'auto#3', angabe, name: 'Eva', zustand: 'erzaehlt', mappen: [{ id: 'm1', text: 'Bus' }] },
+  ];
+  x.mehr.vorschlaege = [
+    { paket: 'probe-fragen', wer: nutzer[0], angaben: [angabe], liste: [{ schluessel: 'mappe:x', art: 'mappe', text: 'Lieferwagen' }] },
+  ];
+  await knopf(s, 'So einrichten').click();
+  await fenster(s).getByText('Noch ohne Zugang: Ida').waitFor();
+  await knopf(s, 'Zu meiner Ablage').click();
+  const liste = s.getByRole('region', { name: 'Das frage ich andere' });
+  await liste.getByText('Auto: Tom, noch offen.').waitFor();
+  await liste.getByText('Auto: hat Eva erzählt.').waitFor();
+  assert.match(await liste.getByRole('link', { name: 'Bus' }).getAttribute('href'), /mappe\/m1$/);
+  await liste.getByRole('group', { name: 'Welcher Zugang gehört Ida?' }).waitFor();
+  // Den Vorschlag einer anderen Person bestätigt Lena, abgewählt wird wie im Gespräch.
+  x.dann = (pfad) => {
+    if (pfad.endsWith('uebernehmen')) x.mehr.vorschlaege = [];
+    if (pfad === 'zuruecknehmen') x.mehr.weiter = x.mehr.weiter.slice(1);
+  };
+  await liste.getByRole('checkbox', { name: 'Lieferwagen' }).uncheck();
+  await liste.getByRole('button', { name: 'So anlegen' }).click();
+  await liste.getByRole('checkbox').waitFor({ state: 'detached' });
+  await liste.getByRole('listitem').filter({ hasText: 'noch offen' }).getByRole('button', { name: 'Zurücknehmen' }).click();
+  await liste.getByText('Auto: Tom, noch offen.').waitFor({ state: 'detached' });
+  assert.deepEqual(x.aufrufe, [
+    ['weiter/u-eva/uebernehmen', { ohne: ['mappe:x'] }],
+    ['zuruecknehmen', { ort: 'auto' }],
+  ]);
+});
+
+rauchtest('Kennenlernen: im Betrieb Benutzer oder ein freier Name (#2523)', { als: LENA }, async (s) => {
+  await gesehen();
+  const seiten = [{ ...FRAGEN_BERUFLICH.seiten[2], weiter: { kurz: 'Lieferant', ueber: 'eure Lieferanten' } }];
+  const x = await kennenlernenAttrappe(s, { ...FRAGEN_BERUFLICH, seiten }, {}, { mehr: { nutzer: [{ id: 'u-ali', name: 'Ali Demir' }] } });
+  await s.goto(BASIS + '/ablage/start');
+  await knopf(s, 'Ja, bitte').click();
+  await knopf(s, 'Ali Demir').click();
+  await fenster(s).getByText('Das frage ich Ali Demir.').waitFor();
+  assert.deepEqual(x.stand.konten, { 'Ali Demir': 'u-ali' });
+  await knopf(s, 'Doch selbst beantworten').click();
+  await fenster(s).getByRole('textbox', { name: 'Jemand anders' }).fill('Frau Ott');
+  await knopf(s, 'Übernehmen').click();
+  await fenster(s).getByText('Das frage ich Frau Ott.').waitFor();
+  assert.deepEqual(x.stand.weiter, { einkauf: 'Frau Ott' });
+});
+
+rauchtest('Kennenlernen: gefragt werden – Hinweis, Antworten, Ablehnen (#2523)', { als: JONAS }, async (s) => {
+  await rundgaengeGesehen(await sitzung(JONAS));
+  const x = await kennenlernenAttrappe(s, null, {}, { mehr: { gefragt: GEFRAGT } });
+  await s.goto(BASIS + '/ablage/start');
+  const hinweis = s.getByRole('region', { name: 'Frage an dich' });
+  await hinweis.getByText('Hallo Jonas, Lena meint, du weißt das besser: Erzählst du mir etwas über euer Auto?').waitFor();
+  await hinweis.getByText('Die Mappe können dann auch Lena und Tom sehen.').waitFor();
+  assert.equal(await fenster(s).count(), 0, 'Von selbst öffnet sich nichts');
+  await hinweis.getByRole('button', { name: 'Klar' }).click();
+  await frage(s, 'Euer Auto');
+  assert.equal(await knopf(s, 'Zurück').count(), 0, 'Davor gibt es nichts');
+  assert.equal(await fenster(s).getByRole('group', { name: 'Mehr weiß …' }).count(), 0);
+  await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Roter Kombi');
+  await knopf(s, 'Weiter').click();
+  await frage(s, 'Danke, Jonas!');
+  await fenster(s).getByRole('checkbox', { name: 'Roter Kombi' }).waitFor();
+  x.offen = [{ text: 'Roter Kombi', grund: 'Das Paket dafür ist noch nicht installiert.', paket: 'haushalt' }];
+  await knopf(s, 'So einrichten').click();
+  await frage(s, 'Fast fertig. Etwas ging noch nicht.');
+  await fenster(s).getByText('Deine Antworten bleiben gemerkt.').waitFor();
+  await fenster(s)
+    .getByRole('button', { name: /bitten/ })
+    .waitFor();
+  await knopf(s, 'Zu meiner Ablage').click();
+  assert.deepEqual(x.aufrufe.at(-1), ['gefragt/lena/einrichten', { abgeben: false }]);
+  assert.equal(x.aufrufe.at(-2)[1].antworten.auto_name, 'Roter Kombi');
+
+  // Ohne Recht zum Anlegen, und im Betrieb immer: Die Antwort geht als Vorschlag zurück.
+  x.offen = [];
+  x.mehr.gefragt = { ...GEFRAGT, selbst: false, stand: { ...GEFRAGT.stand, zustand: 'pause', antworten: { auto_name: 'Bus' } } };
+  await s.reload();
+  await hinweis.getByText('Deine Antwort geht als Vorschlag an Lena.').waitFor();
+  await hinweis.getByRole('button', { name: 'Weitermachen' }).click();
+  await knopf(s, 'Weiter').click();
+  await knopf(s, 'An Lena geben').click();
+  await frage(s, 'Danke! Lena sieht jetzt deinen Vorschlag.');
+  assert.deepEqual(x.aufrufe.at(-1), ['gefragt/lena/einrichten', { abgeben: true }]);
+  await knopf(s, 'Zu meiner Ablage').click();
+  x.dann = () => (x.mehr.gefragt = null);
+  await hinweis.getByRole('button', { name: 'Möchte ich nicht' }).click();
+  await hinweis.waitFor({ state: 'detached' });
+  assert.equal(x.aufrufe.at(-1)[0], 'gefragt/lena/ablehnen');
+});
+
 rauchtest('Kennenlernen: hält den Rundgang an und fragt danach (#2520)', { als: LENA }, async (s) => {
   await gesehen();
   let starten = 'ablago';
@@ -313,6 +437,8 @@ for (const handy of [false, true])
       await thema(s, 'Autos und Räder').click();
       await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Roter Kombi');
       await pruefe('Seite mit Mappe');
+      await fenster(s).getByRole('group', { name: 'Mehr weiß …' }).getByRole('button', { name: 'Tom' }).click();
+      await pruefe('Weitergegeben');
       await knopf(s, 'Weiter').click();
       await thema(s, 'Verträge').click();
       await knopf(s, 'Strom').click();
@@ -320,6 +446,49 @@ for (const handy of [false, true])
       await knopf(s, 'Weiter').click();
       await knopf(s, 'Ich').click();
       await pruefe('Zeilen');
+      assert.deepEqual(funde, [], funde.join('\n'));
+    },
+  );
+
+for (const handy of [false, true])
+  rauchtest(
+    `${handy ? 'Handy' : 'Rechner'}: gefragt werden – axe hell und dunkel, nichts läuft hinaus (#2523)`,
+    { als: JONAS, handy },
+    async (s) => {
+      await rundgaengeGesehen(await sitzung(JONAS));
+      await s.emulateMedia({ reducedMotion: 'reduce' });
+      const angabe = GEFRAGT.fragen.seiten[0].weiter;
+      const weiter = ['offen', 'zugang', 'vorschlag'].map((zustand, i) => ({
+        paket: 'p',
+        ort: `a${i}`,
+        angabe,
+        name: 'Tom',
+        zustand,
+        mappen: [],
+      }));
+      const liste = [{ schluessel: 'x', art: 'mappe', text: 'Lieferwagen' }];
+      const vorschlaege = [{ paket: 'p', wer: { id: 'u', name: 'Tom Becker' }, angaben: [angabe], liste }];
+      await kennenlernenAttrappe(
+        s,
+        null,
+        {},
+        { mehr: { gefragt: GEFRAGT, weiter, vorschlaege, nutzer: [{ id: 'u', name: 'Tom Becker' }] } },
+      );
+      await s.goto(BASIS + '/ablage/start');
+      const hinweis = s.getByRole('region', { name: 'Frage an dich' });
+      await hinweis.waitFor();
+      const funde = [];
+      for (const schema of ['light', 'dark']) {
+        await schemaWechseln(s, schema);
+        await keineWaagerechteRolle(s);
+        for (const v of await axePruefen(s, ['main'])) funde.push(`Startseite (${schema}): ${v}`);
+      }
+      await hinweis.getByRole('button', { name: 'Klar' }).click();
+      const pruefe = pruefer(s, handy, funde);
+      await pruefe('Frage');
+      await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Roter Kombi');
+      await knopf(s, 'Weiter').click();
+      await pruefe('Schluss');
       assert.deepEqual(funde, [], funde.join('\n'));
     },
   );

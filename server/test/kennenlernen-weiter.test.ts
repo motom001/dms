@@ -348,6 +348,37 @@ describe('Weitergeben: fragen, antworten, bestätigen (#2523)', () => {
     assert.deepEqual(await zustaende(), ['vorschlag']);
   });
 
+  it('Lena nimmt eine Frage auf der Startseite zurück: Der Hinweis bei Jonas ist weg', async () => {
+    await gibWeiter();
+    await d.nimmZurueck(LENA, 'zuhause', 'gibtsnicht');
+    assert.deepEqual(await zustaende(), ['offen']);
+    await d.nimmZurueck(LENA, 'zuhause', 'rad');
+    assert.equal(await gefragt(), null);
+    assert.deepEqual(await zustaende(), []);
+  });
+
+  it('der Zugang lässt sich nachtragen, danach wird gefragt', async () => {
+    lage.nutzer = [LENA, TOM];
+    await gibWeiter({ ...WEITER, konten: {} });
+    assert.deepEqual(await zustaende(), ['zugang']);
+    lage.nutzer = [LENA, TOM, { ...JONAS, name: 'J. Muster' }];
+    assert.deepEqual(await zustaende(), ['zugang'], 'Zugeordnet wird nie von selbst');
+    await d.ordneZu(LENA, 'zuhause', 'Jonas', 7);
+    await d.ordneZu(LENA, 'zuhause', 'Jonas', 'jonas');
+    assert.deepEqual(await zustaende(), ['offen']);
+    assert.equal((await gefragt())?.von.name, 'Lena Muster');
+  });
+
+  it('Erzähltes blendet Lena aus, ohne dass Jonas noch einmal gefragt wird', async () => {
+    await gibWeiter();
+    await erzaehle();
+    await d.weiter.einrichten(JONAS, 'zuhause', 'lena', false);
+    await d.entferne(LENA, 'zuhause', 'weiter:rad');
+    assert.deepEqual(await zustaende(), []);
+    assert.equal(await gefragt(), null);
+    assert.equal(mappen.length, 1);
+  });
+
   it('das Ergebnis und was erledigt ist, schreibt nur der Server', async () => {
     await gibWeiter({ ...WEITER, ergebnis: { mappen: {}, liste: [], weiter: { rad: 'Jonas' } } });
     await erzaehle({}, { erzaehlt: ['rad'], ergebnis: { mappen: { x: 'fremd' }, liste: [] } });
