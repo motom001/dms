@@ -1,6 +1,6 @@
 /**
  * Paket-Läufer (#338): Prüft ein WebAssembly-Modul, bevor es läuft. Die Prüfung macht `@basis-app/packages` (#2499); hier
- * steht, was Ablago davon zulässt, mit welchen Meldungen, und mit welchen Rechten der Läufer-Prozess startet.
+ * steht, was Ablago davon zulässt und mit welchen Meldungen.
  *
  * Schnittstelle eines Pakets („DMS-Paket-ABI 1“):
  * - Speicher wird importiert (`env.memory`, mit wasi-sdk: `-Wl,--import-memory`). So setzt der Läufer die
@@ -9,6 +9,8 @@
  * - Exporte: `dms_puffer(laenge) → zeiger` (Platz für die Eingabe), `dms_ereignis(zeiger, laenge) → 0|Fehler`,
  *   optional `dms_aktion(zeiger, laenge) → 0|Fehler`, optional `_initialize` (Reaktor-Modell von wasi-sdk).
  */
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { loadModule, ModuleError, type ModuleCheck } from '@basis-app/packages/module';
 import { basisText } from '../sprache/sprache';
 
@@ -42,18 +44,6 @@ export function ladeModul(bytes: Uint8Array): { modul: WebAssembly.Module; pruef
   }
 }
 
-/**
- * Rechte des Läufers im Betrieb (Berechtigungsmodell von Node): nur Lesen im Programmordner, Worker erlaubt, sonst nichts
- * (kein Schreiben, keine Kindprozesse, kein Zugriff auf Schlüssel und Daten des DMS). Netz (#1588): Seit Node 25 sperrt
- * das Modell auch das Netz – jeder Abruf eines Pakets scheiterte dann mit „fetch failed“. Welche Adressen ein Paket
- * erreichen darf, prüft der Läufer selbst (Manifest und bestätigte Dienst-Adressen); `--allow-net` gibt nur zurück, was
- * vor Node 25 galt.
- */
-export function laeuferRechte(ordner: string, flags: ReadonlySet<string> = process.allowedNodeEnvironmentFlags): string[] {
-  const netz = flags.has('--allow-net') ? ['--allow-net', '--disable-warning=ExperimentalWarning'] : [];
-  return ['--permission', '--allow-worker', `--allow-fs-read=${ordner}`, ...netz, '--disable-warning=SecurityWarning'];
-}
-
 /** Nur Lade-Argumente an den Läufer weitergeben (z. B. --import tsx in Tests, Source Maps) – keine Test-, Debug- oder Berechtigungsschalter. */
 export function ladeArgumente(argv: string[]): string[] {
   const out: string[] = [];
@@ -69,4 +59,19 @@ export function ladeArgumente(argv: string[]): string[] {
     }
   }
   return out;
+}
+
+/**
+ * Dieselben Schalter für einen Prozess, der in einem anderen Ordner startet: `./…` wird absolut, in beiden Schreibweisen.
+ * `--require` braucht einen Pfad, die übrigen eine Adresse (`file://`): Unter Windows gälte `D:` sonst als Protokoll.
+ */
+export function absoluteLadeArgumente(argumente: string[]): string[] {
+  let vorher = '';
+  return argumente.map((a) => {
+    const [, vor = '', pfad = ''] = /^(?:(--[a-z-]+=))?(\.\/.*)$/.exec(a) ?? [];
+    const schalter = vor || vorher;
+    vorher = a;
+    if (!pfad) return a;
+    return vor + (/^(--require=?|-r)$/.test(schalter) ? resolve(pfad) : pathToFileURL(resolve(pfad)).href);
+  });
 }

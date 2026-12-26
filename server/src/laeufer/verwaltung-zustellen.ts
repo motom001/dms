@@ -204,7 +204,7 @@ export abstract class PaketlaeuferZustellen extends PaketlaeuferAufrufe {
         ? 'bereit'
         : !this.pakete.length
           ? 'aus'
-          : !this.kind && this.absturz
+          : !this.kind?.pid && this.absturz
             ? 'neustart'
             : 'startet';
     return {
