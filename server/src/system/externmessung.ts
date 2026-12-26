@@ -22,7 +22,7 @@ import {
   type KostenEinstellung,
 } from '../../../shared/src/extern';
 import type { Einstellungen } from '../einstellungen/einstellungen';
-import type { ImapSitzung, ImapVerbinder } from '../post/postfach-typen';
+import type { ImapSitzung, ImapVerbinder, KopfAuswahl } from '../post/postfach-typen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
@@ -499,12 +499,13 @@ export function imapGemessen(verbinde: ImapVerbinder): ImapVerbinder {
       ...s,
       uidValidity: s.uidValidity,
       anzahl: s.anzahl,
-      neue: merke((ab: number) => s.neue(ab)),
+      neue: merke((ab: number, o?: KopfAuswahl) => s.neue(ab, o)),
       quelle: merke((uid: number) => s.quelle(uid)),
       verschiebe: merke((uid: number, ziel: string) => s.verschiebe(uid, ziel)),
       gelesen: merke((uid: number) => s.gelesen(uid)),
       loesche: merke((uid: number) => s.loesche(uid)),
       ordnerListe: merke(() => s.ordnerListe()),
+      legeOrdnerAn: merke((name: string) => s.legeOrdnerAn(name)),
       async schliessen() {
         try {
           await s.schliessen();

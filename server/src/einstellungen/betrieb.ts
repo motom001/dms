@@ -3,7 +3,7 @@ import nodemailer from 'nodemailer';
 import { istEmail } from '../../../shared/src/model';
 import { OAUTH_VERSAND_SERVER, type OAuthVersandAnbieter } from '../../../shared/src/mailanbieter';
 import { Fachfehler } from '../grundlagen/fehler';
-import { sucheMailserver, standardSuche, type MailSuche, type SucheDeps } from '../mail/mailsuche';
+import { sucheMailserver, standardSuche, type MailDienst, type MailSuche, type SucheDeps } from '../mail/mailsuche';
 import { VERSAND_OAUTH_ID, type OAuthStatus, type PostfachOAuth } from '../post/postfach-oauth';
 import { t } from '../sprache/sprache';
 import { pgEinstellungen } from './einstellungen';
@@ -491,9 +491,9 @@ export class Betrieb {
   }
 
   /** Server zur Adresse finden (#813): im Netz erst mit `nachfragen` (#2500), `thunderbird` nur auf Knopfdruck. */
-  async findeServer(e: unknown): Promise<MailSuche> {
+  async findeServer(e: unknown, dienst: MailDienst = 'smtp'): Promise<MailSuche> {
     const x = (e ?? {}) as Record<string, unknown>;
-    return sucheMailserver(x.email, { nachfragen: x.nachfragen === true, thunderbird: x.thunderbird === true }, this.suche);
+    return sucheMailserver(x.email, { nachfragen: x.nachfragen === true, thunderbird: x.thunderbird === true }, this.suche, dienst);
   }
 
   /** Für die Anmeldung beim Anbieter: nur mit gespeicherter Einstellung „OAuth“. */

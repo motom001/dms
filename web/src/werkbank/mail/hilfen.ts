@@ -1,3 +1,4 @@
+import { anbieterFuerAdresse, domainVon, IMAP_PORT } from '../../../../shared/src/mailanbieter';
 import type { MailEingabe } from '../../api/betrieb';
 import type { MailSuche, Verbindung } from '../../api/einrichtung';
 
@@ -26,3 +27,19 @@ export const QUELLE: Record<NonNullable<MailSuche['fund']>['quelle'], string> = 
   mxserver: 'werkbank.mail.quelle.mxserver',
   thunderbird: 'werkbank.mail.quelle.thunderbird',
 };
+
+/**
+ * Was Ablago ohne Netzaufruf weiß: der Server zum Versenden oder Abholen aus der eingebauten Liste, sonst die Frage, ob
+ * es nachsehen darf.
+ */
+export function ohneNetz(adresse: string, dienst: 'smtp' | 'imap' = 'smtp'): MailSuche | null {
+  const domain = domainVon(adresse);
+  if (!domain) return null;
+  const a = anbieterFuerAdresse(adresse);
+  if (!a) return { domain, gefragt: [], fund: null, frage: true };
+  const server =
+    dienst === 'imap'
+      ? { host: a.imap, port: IMAP_PORT, verbindung: 'ssl' as const }
+      : { host: a.host, port: a.port, verbindung: a.verbindung };
+  return { domain, gefragt: [], fund: { ...server, quelle: 'liste', anbieter: a.id, benutzer: 'adresse', bei: null } };
+}

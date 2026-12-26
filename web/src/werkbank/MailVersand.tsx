@@ -1,10 +1,11 @@
-import { useEffect, useState, type MutableRefObject } from 'react';
+import { useState, type MutableRefObject } from 'react';
 import { PLAN_VERBINDUNGEN } from '../../../shared/src/einrichtungsplan';
-import { betriebApi, type BetriebAnsicht } from '../api/betrieb';
+import type { BetriebAnsicht } from '../api/betrieb';
 import type { Verbindung } from '../api/einrichtung';
 import { useKonto } from '../konto-kontext';
 import { t } from '../sprache';
 import type { BetriebZustand } from './betriebZustand';
+import { useDarfNetz } from './mail/darf-netz';
 import { MailFormular } from './mail/MailFormular';
 import type { MailAngaben, MailGriff } from './mail/hilfen';
 
@@ -33,14 +34,7 @@ export type { MailAngaben, MailGriff } from './mail/hilfen';
 /** Werkbank → E-Mail und Adresse: speichert über die Leiste unten. */
 export function MailVersand({ b }: { b: BetriebZustand }) {
   const { ich, aktualisieren } = useKonto();
-  // „Auch im Netz“ (#1562) gilt auch für Ablago selbst; bis die Antwort da ist, fragt Ablago lieber.
-  const [darfNetz, setDarfNetz] = useState(false);
-  useEffect(() => {
-    betriebApi.darf().then(
-      (d) => setDarfNetz(d.pakete === 'netz'),
-      () => {},
-    );
-  }, []);
+  const darfNetz = useDarfNetz();
   return <MailFormular s={b.stand!} email={ich.email} b={b} aktualisieren={aktualisieren} darfNetz={darfNetz} />;
 }
 

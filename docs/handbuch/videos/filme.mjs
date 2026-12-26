@@ -167,6 +167,21 @@ export const nachher = {
   },
 };
 
+/** Nachgestellte Antworten für „Postfach verbinden“: eine eigene Domain bei einem Hoster und zwei passende E-Mails. */
+const MAILSERVER = {
+  domain: 'example.org',
+  gefragt: ['DNS (example.org)'],
+  fund: { host: 'imap.ionos.de', port: 993, verbindung: 'ssl', quelle: 'mx', anbieter: 'ionos', benutzer: 'adresse', bei: null },
+};
+const MAILPROBE = {
+  ok: true,
+  anzahl: 2,
+  mails: [
+    { betreff: 'Ihre Rechnung für November', absender: 'Stadtwerke Musterstadt', datum: '2026-11-20T08:15:00.000Z' },
+    { betreff: 'Kontoauszug 11/2026', absender: 'Musterbank', datum: '2026-11-18T06:00:00.000Z' },
+  ],
+};
+
 export const filme = {
   async einrichten(h) {
     const { s, t, pause, schritt, hin, sanft, klick, tippe } = h;
@@ -1007,6 +1022,59 @@ export const filme = {
     await schritt(6);
     await klick(s.getByRole('button', { name: 'Verwaltung beenden' }).first());
     await pause(2500);
+  },
+
+  async 'postfach-verbinden'(h) {
+    const { s, pause, schritt, klick, tippe } = h;
+    // Kein echtes Postfach in der Aufnahme: Server-Suche, Probe und Speichern sind nachgestellt, es geht nichts ins Netz.
+    let angelegt = [];
+    await s.route('**/api/werkbank/postfaecher/finden', (r) => r.fulfill({ json: MAILSERVER }));
+    await s.route('**/api/werkbank/postfaecher/probe', (r) => r.fulfill({ json: MAILPROBE }));
+    await s.route('**/api/werkbank/postfaecher', (r) => {
+      if (r.request().method() === 'POST') {
+        const stand = { letzterAbruf: null, naechsterAbruf: null, fehlerFolge: 0, uebernommen: [], fehler: [] };
+        const { passwort: _, absender, ...rest } = r.request().postDataJSON();
+        angelegt = [{ ...rest, id: 'video-postfach', absender: [absender], passwortGesetzt: true, oauth: null, stand }];
+      }
+      return r.fulfill({ json: angelegt });
+    });
+    await s.goto(`${h.basis}/werkbank/postfaecher`);
+    // Ist die Verwaltung noch an, steht die Liste schon da.
+    const verwalten = s.getByRole('button', { name: 'Ablago verwalten' }).first();
+    const neu = s.getByRole('link', { name: '+ Postfach', exact: true });
+    await verwalten.or(neu).first().waitFor();
+    if (!(await neu.isVisible())) await klick(verwalten);
+    await neu.waitFor();
+    await pause(1200);
+    await schritt(1);
+    await klick(neu);
+    await pause(1500);
+    await schritt(2);
+    await tippe(s.locator('#pf-adresse'), 'lena@example.org');
+    await s.keyboard.press('Tab');
+    await pause(1200);
+    await schritt(3);
+    await pause(1500);
+    await klick(s.getByRole('button', { name: /^(Ja, frag nach|Server suchen)$/ }));
+    await schritt(4);
+    await pause(2000);
+    await klick(s.getByRole('button', { name: 'Ja, übernehmen' }));
+    await schritt(5);
+    await pause(2500);
+    await tippe(s.locator('#pf-passwort'), 'nur-fuer-das-video');
+    await schritt(6);
+    await klick(s.getByRole('radio', { name: /Nur von bestimmten Absendern/ }));
+    await tippe(s.locator('#pf-absender'), 'stadtwerke.example, musterbank.example');
+    await pause(1000);
+    await schritt(7);
+    await klick(s.getByRole('button', { name: 'Zeigen, was ich holen würde' }));
+    await s.getByText('Kontoauszug').first().waitFor();
+    await pause(3500);
+    await schritt(8);
+    await klick(s.getByRole('button', { name: 'Postfach anlegen' }));
+    await s.getByRole('heading', { name: 'lena@example.org' }).waitFor();
+    await pause(3000);
+    await s.unrouteAll({ behavior: 'wait' });
   },
 
   async 'paket-wuenschen'(h) {

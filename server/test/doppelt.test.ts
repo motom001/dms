@@ -173,6 +173,7 @@ describe('Doppelte Dateien (#333)', () => {
       async ordnerListe() {
         return ['INBOX', 'Ablago'];
       },
+      async legeOrdnerAn() {},
       async schliessen() {},
     };
     const pf = new Postfaecher({

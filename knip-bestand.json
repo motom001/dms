@@ -1471,11 +1471,6 @@
       "Loeschschritt"
     ]
   },
-  "shared/src/mailanbieter.ts": {
-    "types": [
-      "MailHinweis"
-    ]
-  },
   "shared/src/mappenansicht.ts": {
     "types": [
       "NotizenRegister"
