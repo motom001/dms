@@ -213,6 +213,7 @@ rauchtest(
     );
     // Neues Postfach: alles offen, ohne „Stand“; ohne Namen und Benutzer meldet der Server Grunddaten und Verbindung.
     await s.goto(BASIS + '/werkbank/postfaecher/neu');
+    await bearbeitung.getByRole('radio', { name: 'Ja, ich trage sie ein' }).click(); // sonst hilft Ablago (#2495)
     const pf = bearbeitung.getByRole('navigation', { name: 'Bereiche des Postfachs' });
     await pf.getByRole('button', { name: 'Abholen', exact: true }).waitFor();
     // An/aus als Schalter (#1188), nicht als Haken.

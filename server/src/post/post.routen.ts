@@ -11,10 +11,11 @@ import { postAusMaildatei } from './maildatei';
 import { RueckrufFehler, VERSAND_OAUTH_ID } from './postfach-oauth';
 import { L, ok, leer, b, ich, leseCookie, POSTFACH_BINDUNG_COOKIE, kurzCookie } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
-import type { Route } from '../http/routen-typen';
+import type { Anfrage, Route } from '../http/routen-typen';
 
 export function postfaecherRouten(k: RoutenKontext): Route[] {
-  const { x, postfaecher, pfOAuth, pfRueckruf, oauthPostfach } = k;
+  const { x, betrieb, postfaecher, pfOAuth, pfRueckruf, oauthPostfach } = k;
+  const idAus = (a: Anfrage) => (typeof (b(a) as { id?: unknown }).id === 'string' ? (b(a) as { id: string }).id : null);
   return [
     // Postfächer (#196): nur Administratoren; Passwörter verlassen den Server nie.
     { methode: 'GET', pfad: '/api/werkbank/postfaecher', zugang: 'admin', handler: async () => ok(await postfaecher().ansicht()) },
@@ -28,8 +29,23 @@ export function postfaecherRouten(k: RoutenKontext): Route[] {
       methode: 'POST',
       pfad: '/api/werkbank/postfaecher/testen',
       zugang: 'admin',
-      handler: async (a) =>
-        ok(await postfaecher().teste(a.body, typeof (b(a) as { id?: unknown }).id === 'string' ? (b(a) as { id: string }).id : null)),
+      handler: async (a) => ok(await postfaecher().teste(a.body, idAus(a))),
+    },
+    // Probe (#2495): was Ablago holen würde; liest nur Kopfdaten und ändert nichts.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/postfaecher/probe',
+      zugang: 'admin',
+      lesend: true,
+      handler: async (a) => ok(await postfaecher().probe(a.body, idAus(a))),
+    },
+    // Server zum Abholen aus der Adresse finden (#2495): Regeln wie beim Versand (#2500), im Netz erst mit `nachfragen`.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/postfaecher/finden',
+      zugang: 'admin',
+      lesend: true,
+      handler: async (a) => ok(await betrieb().findeServer(b(a), 'imap')),
     },
     {
       methode: 'PUT',

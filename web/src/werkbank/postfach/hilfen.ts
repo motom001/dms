@@ -25,6 +25,7 @@ export const NEU: PostfachEingabe = {
   zielordner: 'Ablago',
   nurMitAnhang: false,
   original: true,
+  seit: null,
   anmeldung: 'passwort',
   anbieter: 'microsoft',
 };
@@ -55,6 +56,7 @@ export const gleicherServer = (
 export const alsEingabe = (v: PostfachAnsicht): PostfachEingabe => ({
   ...(Object.fromEntries(Object.keys(NEU).map((k) => [k, (v as unknown as Record<string, unknown>)[k]])) as unknown as PostfachEingabe),
   absender: v.absender.join(', '),
+  seit: v.seit ?? null,
   passwort: '',
   anmeldung: v.anmeldung ?? 'passwort',
   anbieter: v.anbieter ?? 'microsoft',
