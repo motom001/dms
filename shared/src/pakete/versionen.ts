@@ -1,6 +1,5 @@
-/** Paketverwaltung (#1278 aus pakete.ts): Versionen vergleichen, Abhängigkeiten auflösen, Katalog lesen. */
-import { liesDienst } from './dienst';
-import { liesPaketLaender, passtZumLand } from './laender';
+/** Paketverwaltung (#1278 aus pakete.ts): Versionen vergleichen, Abhängigkeiten auflösen. */
+import { passtZumLand } from './laender';
 import {
   type Katalog,
   type ErgaenzungAngebot,
@@ -11,19 +10,11 @@ import {
   type KatalogPaket,
   type KatalogVersion,
   type Ergaenzung,
-  VERSION,
-  liesErgaenzt,
-  liesKatalogDarf,
-  liesKatalogSprache,
   type KatalogPlaketten,
-  liesKatalogPlaketten,
-  liesErsetzt,
   type Herkunft,
   OFFIZIELLER_KATALOG,
 } from './katalog';
-import { liesKatalogBedarf } from './bedarf';
 import { t } from '../texte';
-import { PAKET_ID, istHerausgeber } from '../kennungen';
 import { gebietsschema } from '../sprache';
 
 /**
@@ -360,86 +351,6 @@ export function mitLaenderteilen(
   return {
     pakete: [...auswahl.pakete, ...dazu.pakete.map((p) => ({ ...p, gewaehlt: false, fuer: [...fuer(p), ...p.fuer] }))],
     probleme: [...auswahl.probleme, ...dazu.probleme],
-  };
-}
-
-/* ---------- Katalog lesen ---------- */
-
-const text = (v: unknown) => (typeof v === 'string' ? v : '');
-
-/** Prüft und vereinheitlicht einen geladenen Katalog; wirft mit verständlicher Meldung. */
-/** Symbol, Kürzel und Kategorien eines Katalogeintrags (#645) – nur gültige Werte, sonst weggelassen. */
-function anzeige(p: Record<string, unknown>): Pick<KatalogPaket, 'symbol' | 'kuerzel' | 'kategorien'> {
-  const r: Pick<KatalogPaket, 'symbol' | 'kuerzel' | 'kategorien'> = {};
-  if (typeof p.symbol === 'string' && /^[a-z0-9-]{1,60}$/.test(p.symbol)) r.symbol = p.symbol;
-  if (typeof p.kuerzel === 'string' && /^[A-Za-z]{1,3}$/.test(p.kuerzel)) r.kuerzel = p.kuerzel.toUpperCase();
-  const k = Array.isArray(p.kategorien)
-    ? p.kategorien.filter((x): x is string => typeof x === 'string' && /^[a-z0-9_-]{1,40}$/.test(x)).slice(0, 5)
-    : [];
-  if (k.length) r.kategorien = k;
-  return r;
-}
-
-export function liesKatalog(j: unknown): Katalog {
-  const k = j as Partial<Katalog> | null;
-  if (!k || typeof k !== 'object' || !Array.isArray(k.pakete)) throw new Error('Das ist kein Paketkatalog (katalog.json).');
-  if (k.format !== 1) throw new Error(`Katalogformat ${String(k.format)} kennt diese Ablago-Version nicht – bitte Ablago aktualisieren.`);
-  const pakete: KatalogPaket[] = [];
-  for (const p of k.pakete) {
-    if (!p || !PAKET_ID.test(text(p.id)) || !Array.isArray(p.versionen)) continue;
-    const versionen = p.versionen
-      .filter((v) => v && VERSION.test(text(v.version)) && /^[0-9a-f]{64}$/.test(text(v.sha256)) && text(v.archiv))
-      .map((v) => ({
-        ...v,
-        dms: text(v.dms) || '>=0.0.0',
-        abhaengigkeiten: v.abhaengigkeiten && typeof v.abhaengigkeiten === 'object' ? v.abhaengigkeiten : {},
-        inhalt: { mappentypen: v.inhalt?.mappentypen ?? [], sichten: v.inhalt?.sichten ?? [], beispiele: Number(v.inhalt?.beispiele) || 0 },
-        code: !!v.code,
-        // Ergänzung (#405): ungültige Angaben zählen nicht (das Paket bleibt installierbar, nur ohne Häkchen).
-        ergaenzt:
-          liesErgaenzt(v.ergaenzt, v.abhaengigkeiten && typeof v.abhaengigkeiten === 'object' ? v.abhaengigkeiten : {}).ergaenzt ??
-          undefined,
-        sprache: liesKatalogSprache(v.sprache),
-        // Was Ablago darf (#2022): nur bei Paketen mit Code; Ungültiges zählt als fehlend.
-        darf: v.code ? liesKatalogDarf(v.darf) : undefined,
-        // Wo das Paket hilft (#2403): für das Angebot an der passenden Stelle.
-        bedarf: liesKatalogBedarf(v.bedarf),
-        // Anbieter und Kosten (#2431): Ungültiges zählt als fehlend.
-        dienst: liesDienst(v.dienst).dienst,
-      }))
-      .sort((a, b) => vergleicheVersion(b.version, a.version));
-    if (!versionen.length) continue;
-    const roh = p as unknown as Record<string, unknown>;
-    const ersetzt = liesErsetzt(roh.ersetzt, p.id).ersetzt;
-    // Plaketten (dms-registry #24): nur gültige Angaben, sonst ohne.
-    const plaketten = liesKatalogPlaketten(roh.plaketten);
-    // Länder (#2435): Ungültiges zählt als fehlend – dann passt das Paket überall.
-    const { laender } = liesPaketLaender(roh.laender);
-    pakete.push({
-      ...(istHerausgeber(roh.herausgeber) ? { herausgeber: roh.herausgeber } : {}),
-      ...(ersetzt.length ? { ersetzt } : {}),
-      id: p.id,
-      name: text(p.name) || p.id,
-      beschreibung: text(p.beschreibung),
-      autor: { name: text(p.autor?.name), github: text(p.autor?.github) },
-      lizenz: text(p.lizenz),
-      aktuell: VERSION.test(text(p.aktuell)) ? p.aktuell : versionen[0].version,
-      versionen,
-      ...anzeige(p as unknown as Record<string, unknown>),
-      ...(plaketten ? { plaketten } : {}),
-      ...(laender ? { laender } : {}),
-    });
-  }
-  // Empfehlungen (#1048): nur gültige Ids, höchstens 20; Ungültiges zählt nicht (wie bei Symbol und Kategorien).
-  const empfohlen = Array.isArray(k.empfohlen)
-    ? [...new Set(k.empfohlen.filter((x): x is string => typeof x === 'string' && PAKET_ID.test(x)))].slice(0, 20)
-    : [];
-  return {
-    format: 1,
-    erstellt: text(k.erstellt),
-    quelle: text(k.quelle),
-    pakete: pakete.sort((a, b) => a.name.localeCompare(b.name, 'de')),
-    ...(empfohlen.length ? { empfohlen } : {}),
   };
 }
 

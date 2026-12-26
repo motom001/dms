@@ -119,6 +119,7 @@ class TestServer {
       async ordnerListe() {
         return ['INBOX', 'Ablago'];
       },
+      async legeOrdnerAn() {},
       async schliessen() {},
     };
   };

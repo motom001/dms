@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DARF_EINSTELLUNG, type Darf } from '../../shared/src/darf';
-import { liesKatalog, type InstalliertesPaket, type PaketCode } from '../../shared/src/pakete';
+import { type InstalliertesPaket, type PaketCode } from '../../shared/src/pakete';
+import { liesKatalog } from '../src/pakete/verwaltung/index';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { FehlendePakete } from '../src/erkennung/fehlendes-paket';
 import { merkeEntferntesPaket } from '../src/pakete/index';

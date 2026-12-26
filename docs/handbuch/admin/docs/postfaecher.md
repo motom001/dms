@@ -5,11 +5,36 @@ Ablago kann ein oder mehrere **E-Mail-Postfächer per IMAP abholen** und **jede 
 --8<-- "ausgeblendet-organisation.md"
 
 !!! tip "Ein eigenes Postfach"
-    Nimm ein **eigenes Postfach** (z. B. `dms@…`) oder eine Weiterleitung – nicht dein privates Hauptpostfach. Ablago verschiebt oder löscht übernommene Mails.
+    Nimm ein **eigenes Postfach** (z. B. `dms@…`) oder eine Weiterleitung. Geht das nicht, lass Ablago im Hauptpostfach nur aus einem Ordner oder nur von bestimmten Absendern holen, siehe [Mit Hilfe](#mit-hilfe).
 
-## Postfach einrichten
+## Postfach einrichten { #postfach-einrichten }
 
-**Werkbank → Postfächer → + Postfach**. Rechts ist das Postfach wie ein [Mappentyp](mappentypen.md#aufbau-des-editors) gegliedert: oben die **Sprungleiste** mit **Alle aufklappen / Alle zuklappen**, darunter die Bereiche **Grunddaten** (Automatisch abrufen, Name, Für) **→ Verbindung** (Server bis Passwort, mit **Verbindung testen**) **→ Anmeldung per OAuth 2.0** (nur mit OAuth, gleich nach der Wahl in *Verbindung*) **→ Abholen** (Ordner bis Original-Mail) **→ Stand → Fassungen** (beide nach dem Anlegen; [Fassungen](fassungen.md) ohne Passwort). Eingeklappt zeigt jeder Bereich eine Kurzinfo, etwa „Ordner INBOX · alle 5 Minuten“; was du aufklappst, merkt sich dein Gerät je Postfach. **Postfach speichern** unten speichert Grunddaten, Verbindung und Abholen auf einmal; lehnt Ablago eine Angabe ab, ist ihr Bereich rot markiert und aufgeklappt.
+Wähle **Werkbank → Postfächer → + Postfach**. Ablago fragt zuerst, ob du die technischen Daten kennst. **Hilf mir dabei** ist vorausgewählt, **Ja, ich trage sie ein** zeigt [alle Felder](#alle-felder).
+
+### Mit Hilfe { #mit-hilfe }
+
+1. **E-Mail-Adresse eintragen.** Für GMX, WEB.DE, T-Online, Gmail, iCloud, Posteo und mailbox.org kennt Ablago den Server. Bei anderen Adressen fragt es, ob es nachsehen darf, und legt dir den gefundenen Server zum Prüfen vor. Es gelten dieselben Regeln wie [beim Versand](e-mail-versand.md#server-und-port-finden): Hinaus geht nur deine Domain, nie Adresse oder Passwort.
+2. **Passwort eintragen.** Ablago nennt die Schritte deines Anbieters zum richtigen Passwort, mit Link zu dessen Hilfe. Die Übersicht steht unter [App-Passwörter](#app-passworter).
+3. **Welche E-Mails darf ich holen?**
+
+    | Auswahl | Was Ablago holt | Was danach geschieht |
+    | --- | --- | --- |
+    | **Nur aus dem Ordner „Ablago“** (vorausgewählt) | was du im Postfach in diesen Ordner legst; fehlt der Ordner, legt Ablago ihn beim Speichern an | nur als gelesen markiert |
+    | **Nur von bestimmten Absendern** | E-Mails dieser Adressen oder Domains aus dem Posteingang, ab heute; auf Wunsch auch ältere | nur als gelesen markiert |
+    | **Alles, das Postfach ist nur für Ablago da** | jede E-Mail im Posteingang | in den Ordner „Ablago“ verschoben |
+
+4. **Zeigen, was ich holen würde** meldet sich an und nennt Anzahl und die neuesten E-Mails. In deinem Postfach ändert sich dabei nichts.
+5. **Postfach anlegen** speichert. Danach siehst du alle Felder und kannst jedes ändern.
+
+![Neues Postfach mit Hilfe: Passwort und Auswahl der E-Mails](bilder/werkbank-postfach-hilfe.png)
+
+Bei **Outlook.com und Microsoft 365** reicht ein Passwort nicht, dort braucht Ablago eine [eigene App-Registrierung](#anmeldung-mit-oauth). Einfacher ist eine Weiterleitung an ein Postfach bei einem anderen Anbieter.
+
+▶ Video: [Postfach verbinden](https://cdn.ablago.app/#postfach-verbinden)
+
+### Alle Felder { #alle-felder }
+
+Rechts ist das Postfach wie ein [Mappentyp](mappentypen.md#aufbau-des-editors) gegliedert: oben die **Sprungleiste** mit **Alle aufklappen / Alle zuklappen**, darunter die Bereiche **Grunddaten** (Automatisch abrufen, Name, Für) **→ Verbindung** (Server bis Passwort, mit **Verbindung testen**) **→ Anmeldung per OAuth 2.0** (nur mit OAuth, gleich nach der Wahl in *Verbindung*) **→ Abholen** (Ordner bis Original-Mail) **→ Stand → Fassungen** (beide nach dem Anlegen; [Fassungen](fassungen.md) ohne Passwort). Eingeklappt zeigt jeder Bereich eine Kurzinfo, etwa „Ordner INBOX · alle 5 Minuten“; was du aufklappst, merkt sich dein Gerät je Postfach. **Postfach speichern** unten speichert Grunddaten, Verbindung und Abholen auf einmal; lehnt Ablago eine Angabe ab, ist ihr Bereich rot markiert und aufgeklappt.
 
 ![Ein Postfach am Handy: Sprungleiste und Bereiche](bilder/werkbank-postfach-handy.png){ width="320" }
 
@@ -24,11 +49,12 @@ Ablago kann ein oder mehrere **E-Mail-Postfächer per IMAP abholen** und **jede 
 | Abrufabstand | in Minuten, 1 bis 1440 (ein Tag), Standard 5 |
 | Für | optional: diese Person oder [Rolle](aufgaben.md#aufgabe-fuer-eine-rolle) steht an jeder Post und hat sie unter „Zu erledigen“, z. B. das Postfach für Rechnungen an *Buchhaltung* |
 | Nur von diesen Absendern | optional: Adressen (`rechnung@stadtwerke.example`) oder Domains (`bank.example`, auch Unterdomains) |
-| Nach dem Übernehmen | **in einen Ordner verschieben** (Standard `DMS`, wird angelegt), **nur als gelesen markieren** oder **löschen** |
+| Erst ab diesem Tag | optional: Ältere Mails bleiben unverändert im Postfach; leer = alle |
+| Nach dem Übernehmen | **in einen Ordner verschieben** (Standard `Ablago`, wird angelegt), **nur als gelesen markieren** oder **löschen** |
 | Nur Mails mit Anhang | andere bleiben unverändert im Postfach |
 | Original-Mail als .eml | Standard ein: die ganze Mail liegt ganz hinten als Dokument mit dem Kennzeichen „Original-E-Mail“ an der Post |
 
-**Verbindung testen** meldet sich an, nennt die Zahl der Mails im Ordner und sagt bei Fehlern, woran es liegt: Anmeldung abgelehnt, Server nicht erreichbar, Zertifikat ungültig. Ein gespeichertes Passwort (oder die OAuth-Anmeldung) geht dabei nur an den gespeicherten Server, Port und die gespeicherte Verschlüsselung: Änderst du eins davon, gib das Passwort neu ein (bzw. speichere und melde dich neu an). **Jetzt abrufen** (Bereich *Stand*) holt sofort ab. **Postfach entfernen** (links unten) löscht das Postfach aus Ablago, nach einer Rückfrage; die Mails im Postfach bleiben, wie sie sind.
+**Verbindung testen** meldet sich an, nennt die Zahl der Mails im Ordner und sagt bei Fehlern, woran es liegt: Anmeldung abgelehnt, Server nicht erreichbar, Zertifikat ungültig. Ein gespeichertes Passwort (oder die OAuth-Anmeldung) geht dabei nur an den gespeicherten Server, Port und die gespeicherte Verschlüsselung: Änderst du eins davon, gib das Passwort neu ein (bzw. speichere und melde dich neu an). **Zeigen, was ich holen würde** (Bereich *Abholen*) nennt Anzahl und die neuesten Mails, die Ablago jetzt holen würde, ohne etwas zu verändern. **Jetzt abrufen** (Bereich *Stand*) holt sofort ab. **Postfach entfernen** (links unten) löscht das Postfach aus Ablago, nach einer Rückfrage; die Mails im Postfach bleiben, wie sie sind.
 
 ### Stand { #stand }
 
@@ -51,6 +77,10 @@ Viele Anbieter lassen Programme wie Ablago nicht mit dem normalen Passwort an da
 | WEB.DE | `imap.web.de`, 993 | in den Einstellungen *POP3/IMAP Abruf* erlauben; mit Zwei-Faktor ein App-Passwort |
 | T-Online | `secureimap.t-online.de`, 993 | im Kundencenter ein eigenes **E-Mail-Passwort** anlegen (nicht das Login-Passwort) |
 | iCloud | `imap.mail.me.com`, 993 | unter account.apple.com ein **app-spezifisches Passwort** erzeugen; Benutzername ist die iCloud-Mail-Adresse |
+| Posteo | `posteo.de`, 993 | Passwort des Postfachs; den *zusätzlichen Postfachschutz* ausschalten, er sperrt E-Mail-Programme aus |
+| mailbox.org | `imap.mailbox.org`, 993 | Passwort des Postfachs; mit Zwei-Faktor ein App-Passwort |
+| IONOS | `imap.ionos.de`, 993 | Passwort der E-Mail-Adresse, nicht das des Kundenkontos |
+| Strato | `imap.strato.de`, 993 | Passwort der E-Mail-Adresse, nicht das des Kundenkontos |
 | Outlook.com / Hotmail, Microsoft 365 | `outlook.office365.com`, 993 | Microsoft nimmt Benutzername und Passwort für IMAP nicht mehr an – nimm die [Anmeldung mit OAuth](#anmeldung-mit-oauth) |
 
 ## Anmeldung mit OAuth

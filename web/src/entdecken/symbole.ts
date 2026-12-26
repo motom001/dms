@@ -37,6 +37,7 @@ export const TIPP_SYMBOLE: Readonly<Record<string, string>> = {
   teilen_an_ablago: 'smartphone',
   meine_geraete: 'tablet-smartphone',
   mailserver_finden: 'mail',
+  postfach_hilfe: 'mail',
   pakete_mehrere: 'boxes',
   auftraege_assistent: 'list-checks',
   schriftgroesse: 'glasses',
