@@ -276,6 +276,8 @@ function demoRouten(k: RoutenKontext): Route[] {
         ),
     },
     { methode: 'GET', pfad: '/api/werkbank/auftrag', zugang: 'admin', handler: async () => ok(await dienst.auftraege.stand()) },
+    // Assistent → Aufträge (#2507): der laufende und die zuletzt beendeten.
+    { methode: 'GET', pfad: '/api/werkbank/auftrag/verlauf', zugang: 'admin', handler: async () => ok(await dienst.auftraege.verlauf()) },
     // Abbrechen (#458) – nur Aufträge, die das erlauben (z. B. „Volltext neu erzeugen“).
     {
       methode: 'POST',

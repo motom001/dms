@@ -1,0 +1,11 @@
+# Grype liest diese Datei im Sicherheitsabgleich (.github/workflows/sicherheitsabgleich.yml) aus dem Arbeitsordner.
+# Nur geprüfte Fehlalarme, jeder mit Begründung. Eine Lücke, die Ablago nur nicht erreicht, gehört nicht hierher:
+# Sie bleibt sichtbar, bis Alpine oder npm eine behobene Version liefert.
+ignore:
+  # pixman: Der Fehler steckt im Testprogramm stress-test der Quellen (test/stress-test.c), das Alpine nicht
+  # ausliefert; die Bibliothek libpixman ist nicht betroffen.
+  - vulnerability: CVE-2023-37769
+    package:
+      name: pixman
+      type: apk
+    reason: Only the stress-test program in pixman's sources is affected; Alpine ships the library only.

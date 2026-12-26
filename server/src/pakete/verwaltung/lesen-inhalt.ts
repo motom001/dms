@@ -51,6 +51,8 @@ import { verknuepftFehler } from './automatisierungen';
 import { liste, objekt, type LeseLauf } from './lesen-lauf';
 import { pruefeRegionsregeln, REGION_DATEI_MAX, type Regionsregeln } from '../../../../shared/src/regionspaket';
 import { pruefeNotfall, type NotfallAngabe } from '../../../../shared/src/notfalluebersicht';
+import type { Kennenlernen } from '../../../../shared/src/kennenlernen';
+import { KENNENLERNEN_DATEI_MAX, pruefeKennenlernen } from '../../../../shared/src/kennenlernen-pruefen';
 import type { Steckbrief } from '../../../../shared/src/steckbrief';
 import { pruefeSteckbriefe } from '../../../../shared/src/steckbriefe';
 
@@ -401,6 +403,15 @@ export function liesNotfall(l: LeseLauf, typen: PaketTyp[]): { notfall?: Notfall
   const { angaben, fehler } = pruefeNotfall(roh, felderJeTyp(typen));
   l.fehler.push(...fehler.map((f) => `${str(l.inhalt.notfall)}: ${f}`));
   return angaben.length ? { notfall: angaben.map((a) => ({ ...a, typ: `${l.id}:${a.typ}` })) } : {};
+}
+
+/** Kennenlernen (#2519, `inhalt.kennenlernen`): Fragen beim Einstieg, streng geprüft; Fehler mit dem Dateinamen davor. */
+export function liesKennenlernen(l: LeseLauf): { kennenlernen?: Kennenlernen } {
+  const roh = objekt(l, 'kennenlernen', KENNENLERNEN_DATEI_MAX);
+  if (roh === undefined) return {};
+  const { gespraech, fehler } = pruefeKennenlernen(roh);
+  l.fehler.push(...fehler.map((f) => `${str(l.inhalt.kennenlernen)}: ${f}`));
+  return gespraech ? { kennenlernen: gespraech } : {};
 }
 
 /** Felder je eigenem Mappentyp, wie die Prüfungen in shared/ sie brauchen. */

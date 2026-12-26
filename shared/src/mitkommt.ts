@@ -71,6 +71,8 @@ export interface Mitkommt {
   rundgaenge?: MitkommtEintrag[];
   /** Anzahl der Tipps (#832); fehlt bei älteren Installationen. */
   tipps?: number;
+  /** Kennenlernen (#2519): für wen und wie viele Seiten mit Fragen; fehlt, wenn das Paket keins mitbringt. */
+  kennenlernen?: { fuer: 'privat' | 'beruflich'; seiten: number };
   /** Einstellungen (#197): Abschnitte und Listen mit ihren Feldern. */
   einstellungen: Array<{ titel: string; felder: Array<{ name: string; typ: string }>; liste: boolean; neu?: boolean }>;
   /** Rechte und Netz: Code (läuft im Paket-Läufer), Zugriff auf Netzwerk/Internet, nur Texte (Sprachpaket). */
@@ -183,6 +185,7 @@ export function mitkommtKurz(m: Mitkommt): string {
     [m.aktionen.length, 'aktionen'],
     [m.rundgaenge?.length ?? 0, 'rundgaenge'],
     [m.tipps ?? 0, 'tipps'],
+    [m.kennenlernen ? 1 : 0, 'kennenlernen'],
     [m.einstellungen.reduce((n, e) => n + e.felder.length, 0), 'einstellungen'],
   ];
   const text = teile.filter(([n]) => n > 0).map(([n, k]) => t.frei(`gemeinsam.mitkommt.kurz.${k}`, { anzahl: n }));
