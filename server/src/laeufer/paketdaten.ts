@@ -5,7 +5,7 @@
  */
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
-import type { Hostantwort } from './arbeiter';
+import type { Hostantwort } from './hostanfrage';
 
 let sammler: (() => void) | undefined;
 

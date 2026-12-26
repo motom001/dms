@@ -2,18 +2,19 @@
  * Paket-Läufer (#338): eigener Prozess, vom DMS gestartet und überwacht.
  *
  * - Hält die geprüften Module der installierten Pakete mit Code, ihre Daten nur, solange sie gebraucht werden (#2332).
- * - Führt Aufrufe (Ereignisse, Aktionen) je in einem frischen Worker-Thread aus – mit Grenzen für Speicher,
- *   Zeit und gleichzeitige Aufrufe.
+ * - Führt Aufrufe (Ereignisse, Aktionen) je in einem frischen Worker-Thread aus (`runInWorker` aus
+ *   `@basis-app/packages`, #2499) – mit Grenzen für Speicher, Zeit und gleichzeitige Aufrufe.
  * - Anfragen der Module an die API gehen an das DMS (das sie mit dem Schlüssel des Dienstkontos ausführt);
  *   Netzanfragen führt der Läufer selbst aus, aber nur zu den Adressen aus dem Manifest und zur bestätigten
  *   Dienst-Adresse aus den Einstellungen (#444).
  *
  * Kommunikation mit dem DMS über IPC (process.send mit serialization „advanced“).
  */
-import { MessageChannel, Worker } from 'node:worker_threads';
-import type { ArbeiterDaten, ArbeiterMeldung, Hostanfrage, Hostantwort } from './arbeiter';
-import { ladeArgumente, pruefeModul, SEITE, type Modulpruefung } from './modul';
-import { t } from '../sprache/sprache';
+import { CallStopped, runInWorker, type CallResult } from '@basis-app/packages/call';
+import type { ModuleCheck } from '@basis-app/packages/module';
+import { alsHostanfrage, type Hostanfrage, type Hostantwort } from './hostanfrage';
+import { ladeModul } from './modul';
+import { basisText, t } from '../sprache/sprache';
 import { MB, NETZ_LANG_AB, NETZ_MAX, NETZ_TOKEN_LESEN } from '../grundlagen/grenzen';
 import { mitNetzUrsache } from '../grundlagen/fehler';
 import { AddressBlocked } from '@basis-app/packages/addresses';
@@ -185,12 +186,14 @@ const istZeit = (e: unknown) =>
   );
 
 const NETZ_MS = 30_000;
+/** Eine Seite WebAssembly-Speicher. */
+const SEITE = 65_536;
 
 interface Geladen {
   /** Ohne `modul`: Die Bytes stecken im übersetzten Modul und lägen sonst doppelt im Speicher. */
   info: Omit<PaketImLaeufer, 'modul'>;
   modul: WebAssembly.Module | null;
-  pruefung: Modulpruefung | null;
+  pruefung: ModuleCheck | null;
   fehler: string | null;
   /** Dateien aus `code/daten/`, nur solange das Paket arbeitet (#2332). */
   daten: PaketDaten;
@@ -218,11 +221,10 @@ function lade(liste: PaketImLaeufer[], behalten: string[] = []) {
   }
   for (const p of liste) {
     let modul: WebAssembly.Module | null = null,
-      pruefung: Modulpruefung | null = null,
+      pruefung: ModuleCheck | null = null,
       fehler: string | null = null;
     try {
-      modul = new WebAssembly.Module(p.modul);
-      pruefung = pruefeModul(modul, p.modul);
+      ({ modul, pruefung } = ladeModul(p.modul));
     } catch (e) {
       fehler = (e as Error).message;
     }
@@ -241,7 +243,7 @@ function lade(liste: PaketImLaeufer[], behalten: string[] = []) {
     pakete: [...neu.values()].map((g) => ({
       id: g.info.id,
       fehler: g.fehler,
-      speicherMinMB: g.pruefung ? Math.ceil((g.pruefung.speicherMin * SEITE) / MB) : null,
+      speicherMinMB: g.pruefung ? Math.ceil((g.pruefung.memoryMin * SEITE) / MB) : null,
     })),
   });
   // Die Bytes der Module sind übersetzt und nicht mehr nötig.
@@ -532,161 +534,96 @@ function weiter() {
 type Aufrufnachricht = Extract<AnLaeufer, { art: 'aufruf' }>;
 /** Ergebnis eines Aufrufs ohne Kopf (art, nr, paket, ms). */
 type Ergebnis = Omit<Extract<VomLaeufer, { art: 'ergebnis' }>, 'art' | 'nr' | 'paket' | 'ms'>;
-const fehlschlag = (fehler: string): Ergebnis => ({ ok: false, rc: null, text: '', speicherMB: 0, fehler });
 
-/** Worker für einen Aufruf starten; null, wenn das nicht geht (dann ist das Ergebnis schon gemeldet). */
-function starteWorker(a: Aufrufnachricht, g: Geladen, kanal: MessageChannel, signal: SharedArrayBuffer, ende: (x: Ergebnis) => void) {
-  const daten: ArbeiterDaten = {
-    modul: g.modul!,
-    pruefung: g.pruefung!,
-    speicherSeiten: Math.floor((grenzen.speicherMB * MB) / SEITE),
-    eingang: a.eingang,
-    signal,
-    port: kanal.port2,
-    warten: grenzen.sekunden * 1000,
-  };
-  const url = new URL(import.meta.url.endsWith('.ts') ? './arbeiter.ts' : './arbeiter.mjs', import.meta.url);
-  // Worker-Heap klein (die Daten liegen im WebAssembly-Speicher), Stapel groß (Tesseract rekursiert tief). Schalter im Betrieb wie der Läufer.
-  try {
-    return new Worker(url, {
-      workerData: daten,
-      transferList: [kanal.port2],
-      resourceLimits: { maxOldGenerationSizeMb: 64, maxYoungGenerationSizeMb: 16, stackSizeMb: 32 },
-      ...(url.pathname.endsWith('.ts') ? { execArgv: ladeArgumente(process.execArgv) } : {}),
-    });
-  } catch (e) {
-    laufend--;
-    kanal.port1.close();
-    ende(fehlschlag(t('meldungen.prozess.der-aufruf-liess-sich', { message: (e as Error).message })));
-    weiter();
-    return null;
+/** Gebaut liegt arbeiter.mjs neben prozess.mjs in dist/; aus dem Quelltext gestartet nimmt `runInWorker` die Datei des Pakets. */
+const ARBEITER = import.meta.url.endsWith('.ts') ? undefined : new URL('./arbeiter.mjs', import.meta.url);
+
+/** Grund eines gescheiterten Aufrufs in Ablagos Worten; null, wenn der Aufruf bis zu seinem Rückgabewert lief. */
+function fehlergrund({ error, reason }: CallResult): string | null {
+  const w = reason?.values ?? {};
+  switch (reason?.key) {
+    case undefined:
+      return error;
+    case 'call.timeLimit':
+      return t('meldungen.prozess.zeitgrenze-erreicht-s-abgebrochen', { sekunden: w.seconds });
+    case 'call.memoryLimit':
+      return t('meldungen.prozess.speichergrenze-erreicht', { message: w.reason });
+    case 'call.noResult':
+      return t('meldungen.prozess.der-aufruf-endete-unerwartet', { c: w.code });
+    case 'call.notStarted':
+      return t('meldungen.prozess.der-aufruf-liess-sich', { message: w.reason });
+    case 'call.failed':
+      return w.reason;
+    default:
+      return basisText(reason!.key, w);
   }
 }
 
-/** Ein laufender Aufruf (#1278, Schritt 6b-2; vorher Teil von `fuehreAus`): Meldungen und Fragen des Workers, Ende. */
+/** Fehlercode mit Text in ergebnis (#444): Der Text ist die Meldung (z. B. „KI-Dienst nicht erreichbar“). */
+function alsErgebnis(r: CallResult): Ergebnis {
+  const text = r.result.trim().slice(0, 500);
+  const gemeldet = r.rc === 0 ? null : text || t('meldungen.prozess.das-paket-meldet-fehler', { rc: String(r.rc) });
+  return { ok: r.ok, rc: r.rc, text: r.result, speicherMB: Math.round(r.memoryMB), fehler: fehlergrund(r) ?? gemeldet };
+}
+
+/** Fragen eines laufenden Aufrufs: Netz, nächstes Stück, Datei des Pakets oder an das DMS. */
 class Aufruf {
   private fertig = false;
   private strom: Strom | null = null;
   private readonly netzLog = netzSammler();
   private readonly messer = netzMesser();
-  private readonly sig: Int32Array;
-  private readonly uhr: ReturnType<typeof setTimeout>;
-
-  private readonly a: Aufrufnachricht;
-  private readonly g: Geladen;
-  private readonly kanal: MessageChannel;
-  private readonly w: Worker;
 
   constructor(
-    x: { a: Aufrufnachricht; g: Geladen; kanal: MessageChannel; signal: SharedArrayBuffer; w: Worker },
-    private readonly ende: (x: Ergebnis) => void,
-  ) {
-    ({ a: this.a, g: this.g, kanal: this.kanal, w: this.w } = x);
-    this.sig = new Int32Array(x.signal);
-    this.uhr = setTimeout(
-      () => this.schluss(fehlschlag(t('meldungen.prozess.zeitgrenze-erreicht-s-abgebrochen', { sekunden: grenzen.sekunden }))),
-      grenzen.sekunden * 1000,
-    );
-  }
+    private readonly a: Aufrufnachricht,
+    private readonly g: Geladen,
+  ) {}
 
-  /** Genau einmal: Worker und offene Antwort beenden, Netz und Messung ans Ergebnis, den Nächsten starten. */
-  schluss(x: Ergebnis) {
-    if (this.fertig) return;
+  /** Am Ende des Aufrufs: offene Antwort schließen; was im Netz war, gehört ans Ergebnis. */
+  schluss(): Pick<Ergebnis, 'netz' | 'messung'> {
     this.fertig = true;
-    clearTimeout(this.uhr);
-    this.kanal.port1.close();
     this.strom?.ende.abort();
     this.strom = null;
-    void this.w.terminate();
     const b = this.a.benutzer?.id;
     const n = this.netzLog.liste().map((e) => (b ? { ...e, benutzer: b } : e));
     const m = this.messer.ergebnis();
-    laufend--;
-    this.g.daten.aufrufVorbei();
-    this.ende({ ...x, ...(n.length ? { netz: n } : {}), ...(m ? { messung: m } : {}) });
-    weiter();
+    return { ...(n.length ? { netz: n } : {}), ...(m ? { messung: m } : {}) };
   }
 
-  private antworte(r: Hostantwort) {
-    if (this.fertig) return;
-    this.kanal.port1.postMessage(r);
-    Atomics.store(this.sig, 0, 1);
-    Atomics.notify(this.sig, 0);
-  }
-
-  /** Meldung des Workers: Protokoll, Teil einer Antwort, Ende oder eine Frage. */
-  meldung(m: ArbeiterMeldung | { art: 'frage'; anfrage: Hostanfrage }) {
-    const { a } = this;
-    if (m.art === 'log') {
-      sende({ art: 'log', paket: a.paket, stufe: m.stufe, text: m.text });
-      return;
-    }
-    if (m.art === 'teil') {
-      if (!this.fertig) sende({ art: 'teil', nr: a.nr, paket: a.paket, text: m.text });
-      return;
-    }
-    // Fehlercode mit Text in ergebnis (#444): Der Text ist die Meldung (z. B. „KI-Dienst nicht erreichbar“).
-    if (m.art === 'ende') {
-      this.schluss({
-        ok: !m.fehler && m.rc === 0,
-        rc: m.rc,
-        text: m.ergebnis,
-        speicherMB: Math.round(m.speicher / MB),
-        fehler:
-          m.fehler ??
-          (m.rc === 0
-            ? null
-            : m.ergebnis.trim()
-              ? m.ergebnis.trim().slice(0, 500)
-              : t('meldungen.prozess.das-paket-meldet-fehler', { rc: String(m.rc) })),
-      });
-      return;
-    }
-    this.frage(m.anfrage);
-  }
-
-  /** Frage des Workers: Netz, nächstes Stück, Datei des Pakets oder an das DMS. */
-  private frage(q: Hostanfrage) {
+  async antwort(q: Hostanfrage): Promise<Hostantwort> {
     const { a, g } = this;
-    if (q.art === 'netz') {
-      // Eine neue Anfrage schließt eine noch offene Antwort.
-      if (q.strom) {
-        this.strom?.ende.abort();
-        this.strom = null;
-      }
-      void netz(
-        g,
-        q.json,
-        q.body,
-        q.strom
-          ? {
-              setze: (x) => {
-                if (this.fertig) x?.ende.abort();
-                else this.strom = x;
-              },
-              ms: grenzen.sekunden * 1000,
-            }
-          : null,
-        { log: this.netzLog.log, messer: this.messer, benutzer: a.benutzer },
-      ).then((r) => this.antworte(r));
-      return;
-    }
+    if (q.art === 'netz') return this.netz(q);
     if (q.art === 'netz_weiter') {
-      void netzWeiter(this.strom).then((r) => {
-        if (r.status !== 200) this.strom = null;
-        this.antworte(r);
-      });
-      return;
+      const r = await netzWeiter(this.strom);
+      if (r.status !== 200) this.strom = null;
+      return r;
     }
     if (q.art === 'datei') {
-      void g.daten.lies(q.name).then((r) => {
-        if (r.status === 200 || r.status === 404) this.antworte(r);
-        // Nicht gelesen ist nicht „gibt es nicht“: Sonst liefe etwa die Texterkennung ohne eine Sprache weiter.
-        else this.schluss(fehlschlag(new TextDecoder().decode(r.body)));
-      });
-      return;
+      const r = await g.daten.lies(q.name);
+      // Nicht gelesen ist nicht „gibt es nicht“: Sonst liefe etwa die Texterkennung ohne eine Sprache weiter.
+      if (r.status !== 200 && r.status !== 404) throw new CallStopped(new TextDecoder().decode(r.body));
+      return r;
     }
-    void frageDms((nr) => ({ art: 'frage', nr, paket: a.paket, aufruf: a.nr, anfrage: q })).then((r) => this.antworte(r));
+    return frageDms((nr) => ({ art: 'frage', nr, paket: a.paket, aufruf: a.nr, anfrage: q }));
+  }
+
+  private netz(q: Extract<Hostanfrage, { art: 'netz' }>): Promise<Hostantwort> {
+    // Eine neue Anfrage schließt eine noch offene Antwort.
+    if (q.strom) {
+      this.strom?.ende.abort();
+      this.strom = null;
+    }
+    const strom = {
+      setze: (x: Strom | null) => {
+        if (this.fertig) x?.ende.abort();
+        else this.strom = x;
+      },
+      ms: grenzen.sekunden * 1000,
+    };
+    return netz(this.g, q.json, q.body, q.strom ? strom : null, {
+      log: this.netzLog.log,
+      messer: this.messer,
+      benutzer: this.a.benutzer,
+    });
   }
 }
 
@@ -699,24 +636,30 @@ async function fuehreAus(a: Aufrufnachricht) {
     return;
   }
   laufend++;
-  const kanal = new MessageChannel();
-  const signal = new SharedArrayBuffer(4);
-  const w = starteWorker(a, g, kanal, signal, ende);
-  if (!w) return;
   g.daten.aufrufBeginnt();
-  const x = new Aufruf({ a, g, kanal, signal, w }, ende);
-  kanal.port1.on('message', (m: ArbeiterMeldung | { art: 'frage'; anfrage: Hostanfrage }) => x.meldung(m));
-  w.on('error', (e: Error) =>
-    x.schluss(
-      fehlschlag(
-        /ERR_WORKER_OUT_OF_MEMORY|heap/i.test(`${(e as NodeJS.ErrnoException).code} ${e.message}`)
-          ? t('meldungen.prozess.speichergrenze-erreicht', { message: e.message })
-          : e.message,
-      ),
-    ),
-  );
-  // Die Meldung „ende“ kommt über einen eigenen Kanal und kann nach dem Ende des Workers eintreffen: kurz warten.
-  w.on('exit', (c) => setTimeout(() => x.schluss(fehlschlag(t('meldungen.prozess.der-aufruf-endete-unerwartet', { c }))), 250));
+  const x = new Aufruf(a, g);
+  const { speicherMB, sekunden } = grenzen;
+  const r = await runInWorker({
+    module: g.modul,
+    check: g.pruefung,
+    input: { kind: a.eingang.art === 'aktion' ? 'action' : 'event', json: a.eingang.json },
+    // Großer Stapel: Tesseract rekursiert tief.
+    limits: { memoryMB: speicherMB, seconds: sekunden, stackMB: 32 },
+    waitMs: sekunden * 1000,
+    workerUrl: ARBEITER,
+    // Im Betrieb wie der Läufer; aus dem Quelltext ohne dessen Lader.
+    ...(ARBEITER ? {} : { execArgv: [] }),
+    host: async (frage) => {
+      const q = alsHostanfrage(frage);
+      return q ? x.antwort(q) : fehlerAntwort(501, '');
+    },
+    log: (stufe, text, grund) => sende({ art: 'log', paket: a.paket, stufe, text: grund ? basisText(grund.key, grund.values) : text }),
+    part: (text) => sende({ art: 'teil', nr: a.nr, paket: a.paket, text }),
+  });
+  laufend--;
+  g.daten.aufrufVorbei();
+  ende({ ...alsErgebnis(r), ...x.schluss() });
+  weiter();
 }
 
 process.on('message', (m: AnLaeufer) => {

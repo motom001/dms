@@ -10,7 +10,7 @@ import { adressfelder, pruefeAdresse } from '../../../shared/src/paketeinstellun
 import { ladeArgumente, laeuferRechte } from './modul';
 import { senkePrioritaet, senkeProzess } from '../prozesse/hintergrund';
 import { t, t as tx } from '../sprache/sprache';
-import type { Hostantwort } from './arbeiter';
+import type { Hostantwort } from './hostanfrage';
 import { PAKET_SPEICHER_MAX as SPEICHER_MAX, PAKETDATEN_LEERLAUF_MS, KB } from '../grundlagen/grenzen';
 import { beantworteZugang, type DokumentLeser } from '../paketaktionen';
 import { benutzerFrage } from './benutzer-fragen';
