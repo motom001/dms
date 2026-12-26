@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { antwortSchluessel, kennenlernText, type FrageAngabe, type SeiteAngabe } from '../../../shared/src/kennenlernen';
 import { istGefuellt, type Durchgang, type Schritt } from '../../../shared/src/kennenlernen-ablauf';
-import { antwortText, einsetzen } from '../../../shared/src/kennenlernen-folgen';
+import { antwortText } from '../../../shared/src/kennenlernen-folgen';
 import { MEHR_MAX, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { HakenFeld } from '../bausteine';
@@ -9,6 +9,7 @@ import { t } from '../sprache';
 import { Haken } from './Haken';
 import { merke } from './stand';
 import { mitNamen } from './texte';
+import { mappenname } from './Zettel';
 import s from './Themen.module.css';
 
 interface SeitenmappeProps {
@@ -22,7 +23,7 @@ interface SeitenmappeProps {
 /** Seite, auf der eine Mappe entsteht (#2522): links die Fragen, rechts die Mappe, die sich füllt. */
 export function Seitenmappe({ mappe, jetzt, d, name, children }: SeitenmappeProps) {
   const text = (k: string) => antwortText(d.frage(k), d.lies(k, jetzt), sprache());
-  const titel = einsetzen(mappe.name, (k) => (k === 'person' ? (jetzt.person ?? name) : text(k)));
+  const titel = mappenname(d, mappe, jetzt);
   const zeile = (f: FrageAngabe): { text: string; da: boolean } => {
     const da = istGefuellt(d.lies(f.schluessel, jetzt));
     const vorlage = kennenlernText(f, da ? 'voll' : 'leer', sprache());

@@ -6,7 +6,7 @@
  *
  * Gefragt wird, wer die Ablage verwaltet: Aus den Antworten entstehen Pakete und Mappen für alle.
  */
-import { folgenAus, type Folgen, type FolgeMappe, type FolgeWert } from '../../../shared/src/kennenlernen-folgen';
+import { folgenAus, verweise, type Folgen, type FolgeMappe, type FolgeWert } from '../../../shared/src/kennenlernen-folgen';
 import {
   bereinigeStand,
   vorschlaege,
@@ -29,6 +29,8 @@ export interface KennenlernenOptionen {
   pakete(): Promise<InstalliertesPaket[]>;
   /** Mappen eines Mappentyps ohne die Beispiele aus Paketen. */
   mappen(typId: string): Promise<Mappe[]>;
+  /** Felder eines Mappentyps, die mehrere Werte aufnehmen. */
+  mehrfach(typId: string): Promise<string[]>;
   /** Legt eine Mappe mit den Rechten der Person an, wie die Oberfläche. */
   legeAn(b: Benutzer, typId: string, werte: Record<string, unknown>): Promise<Mappe>;
   /** Ändert einzelne Felder einer Mappe mit den Rechten der Person. */
@@ -39,9 +41,11 @@ export interface KennenlernenOptionen {
 /** Wie die Oberfläche die Person nennt. */
 const vorname = (b: Benutzer) => b.name?.split(/\s+/)[0] || b.email;
 const nachname = (b: Benutzer) => b.name?.trim().split(/\s+/).slice(1).join(' ') || undefined;
-const leer = (x: unknown) => x === undefined || x === null || x === '';
+const leer = (x: unknown) => x === undefined || x === null || x === '' || (Array.isArray(x) && !x.length);
 const gleich = (a: unknown, b: unknown) =>
-  typeof a === 'string' && typeof b === 'string' ? a.trim().toLowerCase() === b.trim().toLowerCase() : a === b;
+  typeof a === 'string' && typeof b === 'string'
+    ? a.trim().toLowerCase() === b.trim().toLowerCase()
+    : JSON.stringify(a) === JSON.stringify(b);
 
 type Gesetzt = Record<string, Record<string, unknown>>;
 
@@ -50,7 +54,7 @@ function verweiseZuerst({ mappen }: Folgen, gewaehlt: Set<string>): FolgeMappe[]
   const aus = new Set<FolgeMappe>();
   const nimm = (m: FolgeMappe | undefined) => {
     if (!m || aus.has(m) || !gewaehlt.has(m.schluessel)) return;
-    for (const w of Object.values(m.werte)) if (typeof w === 'object' && 'auf' in w) nimm(mappen.find((x) => x.schluessel === w.auf));
+    for (const w of Object.values(m.werte)) for (const k of verweise(w)) nimm(mappen.find((x) => x.schluessel === k));
     aus.add(m);
   };
   mappen.forEach(nimm);
@@ -159,7 +163,7 @@ export class KennenlernenDienst {
   private aufgeloest(werte: FolgeMappe['werte'], mappen: Record<string, string>, pakete: InstalliertesPaket[]): Record<string, unknown> {
     const wert = (w: FolgeWert): unknown => {
       if (typeof w !== 'object') return w;
-      if ('auf' in w) return mappen[w.auf];
+      if ('auf' in w) return Array.isArray(w.auf) ? w.auf.map((x) => mappen[x]).filter(Boolean) : mappen[w.auf];
       const [paket, schluessel] = w.vorgabe.split(':');
       return pakete.find((p) => p.id === paket)?.vorgaben?.[schluessel]?.mappe;
     };
@@ -177,13 +181,15 @@ export class KennenlernenDienst {
   private async mappe(
     b: Benutzer,
     m: FolgeMappe,
-    werte: Record<string, unknown>,
+    angaben: Record<string, unknown>,
     id: string | undefined,
     gesetzt: Record<string, unknown> = {},
   ): Promise<string> {
     const [paket, typ] = m.typ.split(':');
     const typId = (await this.o.pakete()).find((p) => p.id === paket)?.typen[typ];
     if (!typId) throw new Fachfehler(422, t('meldungen.entdecken.kennenlernen-paket-fehlt'));
+    const mehrfach = await this.o.mehrfach(typId);
+    const werte = Object.fromEntries(Object.entries(angaben).map(([k, w]) => [k, mehrfach.includes(k) ? [w].flat() : w]));
     const alle = await this.o.mappen(typId);
     const woran = (m.gleich ?? Object.keys(werte)).filter((feld) => feld in werte);
     const da =
@@ -192,7 +198,9 @@ export class KennenlernenDienst {
     // Gelöscht bleibt gelöscht.
     if (!da) return id ?? (await this.o.legeAn(b, typId, werte)).id;
     const neu = Object.entries(werte).filter(
-      ([feld, w]) => !gleich(da.werte[feld], w) && (leer(da.werte[feld]) || (feld in gesetzt && gleich(da.werte[feld], gesetzt[feld]))),
+      ([feld, w]) =>
+        !gleich(da.werte[feld], w) &&
+        (leer(da.werte[feld]) || (feld in gesetzt && gleich([da.werte[feld]].flat(), [gesetzt[feld]].flat()))),
     );
     if (neu.length) await this.o.aendere(b, da.id, Object.fromEntries(neu));
     return da.id;

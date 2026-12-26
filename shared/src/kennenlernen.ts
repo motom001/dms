@@ -28,9 +28,11 @@ export type Bedingung = { frage: string } & (
 
 /**
  * Wert eines Felds: fest oder mit Platzhaltern – oder ein Verweis: auf eine weitere Mappe, die dabei entsteht, auf einen
- * Menschen (`person`: wen die Seite betrifft, sonst der Schlüssel einer Frage) oder auf eine Vorgabe (`paket:schluessel`).
+ * Menschen (`person`: wen die Seite betrifft, sonst der Schlüssel einer Frage), auf alle Gewählten einer Frage
+ * (`personen`, für Felder mit mehreren Verweisen) oder auf eine Vorgabe (`paket:schluessel`).
  */
-export type WertAngabe = string | number | boolean | { mappe: MappenAngabe } | { person: string } | { vorgabe: string };
+export type WertAngabe =
+  string | number | boolean | { mappe: MappenAngabe } | { person: string } | { personen: string } | { vorgabe: string };
 
 /** Eine Mappe, die Ablago anlegen kann. */
 export interface MappenAngabe {
@@ -104,6 +106,10 @@ export interface FrageAngabe {
   text?: string;
   beispiel?: string;
   hinweis?: string;
+  /** Wort vor der Antwort auf dem Spickzettel („Kindergeld: Ja“). */
+  kurz?: string;
+  /** Steht nicht auf dem Spickzettel, weil es ohne die anderen Antworten nichts sagt (Ort, Telefon). */
+  still?: boolean;
   /** Auswahl, Personen: mehrere Antworten möglich. */
   mehrere?: boolean;
   /** Auswahl: Antworten eng nebeneinander, für lange Listen. */
@@ -111,8 +117,8 @@ export interface FrageAngabe {
   antworten?: AntwortAngabe[];
   /** Auswahl: Antworten sind die Zeilen dieser Listen. Zeilen: je gewählter Antwort oder Listenzeile eine. */
   aus?: string[];
-  /** Datum: nur Monat und Jahr. */
-  genau?: 'monat';
+  /** Datum: nur Monat und Jahr; gespeichert wird der letzte bzw. mit `monatsanfang` der erste Tag. */
+  genau?: 'monat' | 'monatsanfang';
   /** Liste: Beschriftung von „Noch eine Zeile“. */
   plus?: string;
   /** Personen, Zeilen: auch Kinder oder nur Erwachsene (Vorgabe). */
@@ -244,5 +250,5 @@ export function kennenlernText<T extends { beschriftungen?: Uebersetzung }>(x: T
 /** Alle Seiten, erst die kurzen Fragen, dann die Themen. */
 export const alleSeiten = (k: Kennenlernen): SeiteAngabe[] => [...k.seiten, ...(k.themen ?? []).flatMap((x) => x.seiten)];
 
-/** Platzhalter in Texten: `{wert}`, `{person}`, `{name}` oder der Schlüssel einer Frage. */
+/** Platzhalter in Texten: `{wert}`, `{person}`, `{name}`, `{jahr}` (das laufende) oder der Schlüssel einer Frage. */
 export const KENNENLERN_PLATZHALTER = /\{([a-z][a-z0-9_]*)\}/g;

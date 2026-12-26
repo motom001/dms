@@ -5,9 +5,11 @@ import {
   type FrageAngabe,
   type GespraechSeite,
   type Kennenlernen,
+  type MappenAngabe,
+  type Stelle,
 } from '../../../shared/src/kennenlernen';
 import { haushalt, istGefuellt, zeilenAus, type Durchgang, type Schritt } from '../../../shared/src/kennenlernen-ablauf';
-import { antwortText, folgenAus } from '../../../shared/src/kennenlernen-folgen';
+import { antwortText, einsetzen, folgenAus } from '../../../shared/src/kennenlernen-folgen';
 import { vorschlaege } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { t } from '../sprache';
@@ -15,7 +17,7 @@ import s from './Kennenlernen.module.css';
 
 /** Eine beantwortete Frage in Kurzform; die erste einer Seite steht ohne ihren Text. */
 function kurzeAntwort(d: Durchgang, f: FrageAngabe, x: GespraechSeite, erste: boolean): string {
-  if (f.art === 'haushalt') return '';
+  if (f.art === 'haushalt' || f.still) return '';
   const a = d.lies(f.schluessel, x);
   if (f.art === 'zeilen')
     return zeilenAus(a)
@@ -24,19 +26,27 @@ function kurzeAntwort(d: Durchgang, f: FrageAngabe, x: GespraechSeite, erste: bo
       .join(', ');
   const ohneAllein = f.art === 'auswahl' ? { ...f, antworten: f.antworten?.filter((y) => !y.allein) } : f;
   const text = antwortText(ohneAllein, a, sprache());
+  if (!text) return '';
   // Bei einem „Ja“, einer Zahl oder einem Datum steht die Frage dabei, sonst sagt die Zeile nichts.
-  const davor = text && (f.art === 'zahl' || f.art === 'datum' || (!erste && text.length <= 4)) ? kennenlernText(f, 'text', sprache()) : '';
+  const mitFrage = f.art === 'zahl' || f.art === 'datum' || (!erste && text.length <= 4);
+  const davor = kennenlernText(f, 'kurz', sprache()) || (mitFrage ? kennenlernText(f, 'text', sprache()) : '');
   return [davor, text].filter(Boolean).join(': ');
 }
 
+/** Name der Mappe, die auf einer Seite entsteht; null, solange er fehlt. */
+export const mappenname = (d: Durchgang, mappe: MappenAngabe, x: Stelle): string | null =>
+  einsetzen(mappe.name, (k) => (k === 'person' ? (x.person ?? d.stand.ich) : antwortText(d.frage(k), d.lies(k, x), sprache())));
+
 /** Antworten in Kurzform: je Frage eine Zeile. */
 export function kurz(d: Durchgang, seiten: GespraechSeite[]): string[] {
-  return seiten.flatMap((x) =>
-    x.fragen
+  return seiten.flatMap((x) => {
+    // Wo eine Mappe entsteht, genügt ihr Name.
+    if (x.seite.mappe) return [mappenname(d, x.seite.mappe, x)].filter((y) => y !== null);
+    return x.fragen
       .map((f, i) => kurzeAntwort(d, f, x, i === 0))
       .filter(Boolean)
-      .map((text) => (x.person ? `${x.person}: ${text}` : text)),
-  );
+      .map((text) => (x.person ? `${x.person}: ${text}` : text));
+  });
 }
 
 const beantwortet = (d: Durchgang, x: Schritt) => x.fragen.some((f) => istGefuellt(d.stand.antworten[antwortSchluessel(f.schluessel, x)]));
@@ -51,7 +61,7 @@ export function Zettel({ fragen, d, ohne = [] }: { fragen: Kennenlernen; d: Durc
   ];
   const wissen = kurz(
     d,
-    d.schritte.filter((x) => !x.thema?.vertraulich),
+    d.schritte.filter((x) => !x.thema?.vertraulich && !x.seite.mappe),
   );
   const leute = haushalt(fragen, d.stand).map((m) => m.name);
   const teile: Array<[string, string[]]> = [

@@ -12,10 +12,21 @@ Ist ein Paket mit Fragen für den Einstieg installiert, stellt Ablago sich beim 
 - **Später weiter** und ++esc++ machen eine Pause. Auf der Startseite steht dann **Weitermachen**, und es geht genau dort weiter, auch an einem anderen Gerät.
 - **Lieber allein umsehen** beendet das Gespräch. Ablago fragt dann nicht wieder.
 
+### In Ruhe mehr erzählen { #kennenlernen-themen }
+
+Nach den kurzen Fragen bietet Ablago an, in Ruhe weiterzureden, wenn das Paket Themen dafür hat, zum Beispiel Wohnen, Fahrzeuge oder Verträge. Du suchst dir aus, worüber du reden magst. Eins genügt, und **Fertig für heute** geht jederzeit.
+
+- Entsteht auf einer Seite eine Mappe, siehst du daneben, wie sie sich füllt.
+- Bei Verträgen und Ähnlichem fragt Ablago erst, wer sich darum kümmert. Nach Anbieter und Nummer fragt es nur bei deinen eigenen.
+- Bei vertraulichen Themen wie Gesundheit steht auf dem Spickzettel nur, dass etwas notiert ist.
+- Was du auslässt, läuft nicht weg: Die Startseite fragt **Magst du noch etwas erzählen?**. Blendest du das aus, findest du **Mehr erzählen** weiter unter deinem Namen → **Ablago entdecken**.
+
+### Der Vorschlag { #kennenlernen-vorschlag }
+
 Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welche Papiere vermutlich noch fehlen und was als Nächstes dran ist. Jeder Punkt hat einen Haken, den du herausnehmen kannst. Erst mit **So einrichten** entsteht etwas:
 
 1. Fehlt für eine Mappe noch ein Paket, zeigt Ablago vorher, welches es dazuholen möchte. Du kannst das auch überspringen.
-2. Danach legt Ablago die Mappen an. Gibt es eine Mappe mit denselben Angaben schon, nimmt es diese.
+2. Danach legt Ablago die Mappen an. Gibt es eine Mappe schon, nimmt es diese und ergänzt nur, was dort noch leer ist.
 3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste.
 
 Auf der Startseite steht danach **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.

@@ -236,6 +236,12 @@ describe('Kennenlernen: Themen (#2522)', () => {
     assert.deepEqual([f.fehlt, f.notizen], [['Vertrag Handy', 'Vertrag Garten'], ['Strom läuft über die Miete']]);
   });
 
+  it('Felder mit mehreren Verweisen: alle Gewählten', () => {
+    const k = lies(FRAGEN.replace('halter: { person: auto_wer }', 'halter: { personen: auto_wer }')).gespraech!;
+    const f = folgenAus(k, stand({ ...AUTO, auto_name: 'Rotes Auto', auto_wer: ['Lena', 'Tom'] }));
+    assert.deepEqual(f.mappen[0].werte.halter, { auf: ['mappe:basis:person:person@Lena', 'mappe:basis:person:person@Tom'] });
+  });
+
   it('Vertrauliches lässt sich weglassen', () => {
     const s = stand({ praxis: 'Praxis Ahorn' });
     assert.deepEqual(folgenAus(K, s).notizen, ['Praxis Ahorn']);
@@ -310,6 +316,7 @@ describe('Kennenlernen: aus Themen einrichten (#2522)', () => {
         paket('fahrzeuge', { fahrzeug: 't-fahrzeug' }),
         paket('vertraege', { vertrag: 't-vertrag' }, { vorgaben: { versicherung: { mappe: 'v-vers' } } }),
       ],
+      mehrfach: async (typId) => (typId === 't-person' ? ['beziehung'] : []),
       mappen: async (typId) => mappen.filter((m) => m.typId === typId),
       legeAn: async (_b, typId, werte) => {
         const m = { id: `m${mappen.length}`, typId, werte: { ...werte } } as unknown as Mappe;
@@ -332,6 +339,7 @@ describe('Kennenlernen: aus Themen einrichten (#2522)', () => {
       e.mappen.map((m) => m.text),
       ['Tom Muster', 'Rotes Auto', 'Ahorn', 'Kfz-Versicherung Rotes Auto'],
     );
+    assert.deepEqual(werte('t-person'), [{ vorname: 'Tom', nachname: 'Muster', beziehung: ['Familie'] }]);
     const [auto] = werte('t-fahrzeug');
     assert.deepEqual(auto, { bezeichnung: 'Rotes Auto', art: 'Pkw', halter: 'm2' });
     assert.deepEqual(werte('t-org'), [{ name: 'ahorn', art: 'Lieferant' }], 'die vorhandene Organisation genügt');

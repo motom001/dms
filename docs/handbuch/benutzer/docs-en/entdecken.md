@@ -12,10 +12,21 @@ If a package with questions for the start is installed, Ablago briefly introduce
 - **Continue later** and ++esc++ take a break. The start page then shows **Continue**, and you go on exactly where you stopped, on another device as well.
 - **I’d rather look around on my own** ends the conversation. Ablago does not ask again.
 
+### Telling more in peace { #kennenlernen-themen }
+
+After the short questions Ablago offers to keep talking in peace if the package has topics for it, such as housing, vehicles or contracts. You pick what you would like to talk about. One is enough, and **Done for today** works at any time.
+
+- If a page creates a folder, you see it filling up next to the questions.
+- For contracts and the like, Ablago first asks who looks after them. It asks for provider and number only for your own.
+- For confidential topics such as health, the notes only say that something has been noted.
+- What you leave out won’t run away: the start page asks **Would you like to tell me more?**. If you hide that, you still find **Tell me more** under your name → **Discover Ablago**.
+
+### The proposal { #kennenlernen-vorschlag }
+
 At the end Ablago shows a **proposal**: which folders it would create, which papers are probably still missing and what comes next. Every item has a tick that you can remove. Nothing is created until you choose **Set it up**:
 
 1. If a folder needs a package that is not there yet, Ablago first shows which one it would like to add. You can skip that.
-2. Then Ablago creates the folders. If there is already a folder with the same details, it uses that one.
+2. Then Ablago creates the folders. If a folder is already there, it uses that one and only fills in what is still empty.
 3. If something does not work, the reason is shown. The item then goes on your list.
 
 The start page then shows **From our conversation**: what is still missing and what comes next. **Done** or **I don’t have it** removes an item.

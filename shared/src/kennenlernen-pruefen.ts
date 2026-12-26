@@ -32,7 +32,7 @@ const ANTWORTEN_MAX = 40;
 const AUS_MAX = 5;
 /** Eine Mappe in einer Mappe, mehr nicht. */
 const TIEFE_MAX = 2;
-const FOLGEN_MAX = 12;
+const FOLGEN_MAX = 20;
 const BEDINGUNGEN_MAX = 5;
 const WERTE_MAX = 20;
 
@@ -43,7 +43,7 @@ const KURZ_MAX = 80;
 const SPRACHE = /^[a-z]{2}(-[A-Za-z]{2,4})?$/;
 const ARTEN: readonly FrageArt[] = ['auswahl', 'eingabe', 'zahl', 'haushalt', 'datum', 'liste', 'personen', 'zeilen'];
 /** Haben in Texten eine eigene Bedeutung und sind deshalb keine Schlüssel einer Frage. */
-const VERGEBEN = ['wert', 'person', 'name', 'vorname', 'nachname', 'nr', 'zeile', 'wer', 'anbieter', 'nummer'];
+const VERGEBEN = ['wert', 'person', 'name', 'vorname', 'nachname', 'nr', 'jahr', 'zeile', 'wer', 'anbieter', 'nummer'];
 /** In den Folgen von „zeilen“ dazu: was in der Zeile steht. */
 const IN_ZEILEN: ReadonlyArray<[string, string]> = [
   ['zeile', 'auswahl'],
@@ -99,7 +99,7 @@ type Eigenes = Record<string, 'text' | 'schalter' | 'eigen' | string[]>;
 const WEN = ['alle', 'erwachsene'];
 const EIGENE: Partial<Record<FrageArt, Eigenes>> = {
   auswahl: { antworten: 'eigen', aus: 'eigen', mehrere: 'schalter', dicht: 'schalter' },
-  datum: { genau: ['monat'] },
+  datum: { genau: ['monat', 'monatsanfang'] },
   liste: { plus: 'text' },
   personen: { mehrere: 'schalter', wen: WEN },
   zeilen: { aus: 'eigen', wen: WEN, nummer: 'text', extra: 'text' },
@@ -256,7 +256,7 @@ class Pruefung {
   }
 
   private platzhalter(): string[] {
-    return ['wert', 'person', 'vorname', 'nachname', ...this.inZeile.keys(), ...this.fragen.keys()];
+    return ['wert', 'person', 'vorname', 'nachname', 'jahr', ...this.inZeile.keys(), ...this.fragen.keys()];
   }
 
   private paket(v: unknown, wo: string): string {
@@ -278,17 +278,18 @@ class Pruefung {
       if (!SCHLUESSEL.test(feld)) this.melde(wo, t('gemeinsam.kennenlernen.mappe-feld', { wert: feld }));
       else werte[feld] = this.wert(w, feld, wo, tiefe);
     }
-    const { kennung, gleich } = roh;
+    return { typ, name, ...this.wiederfinden(roh, werte, wo), werte };
+  }
+
+  /** Woran Ablago eine Mappe wiedererkennt: `kennung` im Gespräch, `gleich` unter den vorhandenen Mappen. */
+  private wiederfinden({ kennung, gleich }: Roh, werte: MappenAngabe['werte'], wo: string): Pick<MappenAngabe, 'kennung' | 'gleich'> {
     if (kennung !== undefined && !(typeof kennung === 'string' && SCHLUESSEL.test(kennung)))
       this.melde(wo, t('gemeinsam.kennenlernen.mappe-feld', { wert: String(kennung) }));
     if (gleich !== undefined && !(Array.isArray(gleich) && gleich.length && gleich.every((x) => String(x) in werte)))
       this.melde(wo, t('gemeinsam.kennenlernen.mappe-gleich'));
     return {
-      typ,
-      name,
       ...(typeof kennung === 'string' ? { kennung } : {}),
       ...(Array.isArray(gleich) ? { gleich: gleich as string[] } : {}),
-      werte,
     };
   }
 
@@ -301,6 +302,7 @@ class Pruefung {
       if (art === 'mappe' && tiefe < TIEFE_MAX) return { mappe: this.mappe(w.mappe, `${wo}.${feld}`, tiefe + 1) };
       if (art === 'vorgabe' && typeof w.vorgabe === 'string' && TYPVERWEIS.test(w.vorgabe)) return { vorgabe: w.vorgabe };
       if (art === 'person' && this.zeigtAufMensch(w.person)) return { person: w.person as string };
+      if (art === 'personen' && this.zeigtAufMensch(w.personen)) return { personen: w.personen as string };
     }
     this.melde(wo, t('gemeinsam.kennenlernen.mappe-verweis', { wert: feld }));
     return '';
@@ -335,17 +337,33 @@ class Pruefung {
     const eigen = art ? EIGENE[art] : {};
     this.nurBekannte(
       f,
-      ['schluessel', 'art', 'text', 'beispiel', 'hinweis', 'leer', 'voll', 'wenn', 'folgt', 'beschriftungen', ...Object.keys(eigen ?? {})],
+      [
+        'schluessel',
+        'art',
+        'text',
+        'beispiel',
+        'hinweis',
+        'kurz',
+        'still',
+        'leer',
+        'voll',
+        'wenn',
+        'folgt',
+        'beschriftungen',
+        ...Object.keys(eigen ?? {}),
+      ],
       wo,
     );
     const wenn = this.wenn(f.wenn, wo);
     if (art === 'zeilen') this.inZeile = new Map(IN_ZEILEN.map(([k, a]) => [k, { art: a, antworten: [], platz: 0 }]));
     const folgt = this.folgt(f.folgt, wo);
     this.inZeile = new Map();
+    if (f.still !== undefined && typeof f.still !== 'boolean') this.melde(wo, t('gemeinsam.kennenlernen.ja-nein', { name: 'still' }));
     const regeln: Record<string, TextRegel> = {
       text: { max: TITEL_MAX, pflicht: !erste, mit: ['name', 'person'] },
       beispiel: { max: KURZ_MAX },
       hinweis: { max: TEXT_MAX },
+      kurz: { max: KURZ_MAX },
       leer: { max: TITEL_MAX },
       voll: { max: TITEL_MAX, mit: ['wert'] },
       ...Object.fromEntries(Object.keys(eigen ?? {}).flatMap((k) => (eigen![k] === 'text' ? [[k, { max: KURZ_MAX }]] : []))),
@@ -355,6 +373,7 @@ class Pruefung {
       art: art ?? 'eingabe',
       ...this.texte(f, regeln, wo),
       ...this.eigenes(f, eigen ?? {}, wo),
+      ...(f.still === true ? { still: true } : {}),
       ...(wenn ? { wenn } : {}),
       ...(folgt ? { folgt } : {}),
     };

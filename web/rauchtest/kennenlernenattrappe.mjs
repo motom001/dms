@@ -186,6 +186,95 @@ export const FRAGEN_BERUFLICH = {
   ],
 };
 
+/** Zwei kurze Fragen und Themen zum Vertiefen (#2522) mit allen Arten von Fragen, die es nur dort gibt. */
+const verweis = (f) => ({ person: f });
+export const FRAGEN_THEMEN = {
+  ...FRAGEN_PRIVAT,
+  seiten: FRAGEN_PRIVAT.seiten.slice(0, 2),
+  themen: [
+    {
+      schluessel: 't_autos',
+      titel: 'Autos und Räder',
+      kurz: 'Kennzeichen, HU und wer fährt',
+      teil: 'alle',
+      minuten: 2,
+      seiten: [
+        {
+          schluessel: 'auto',
+          teil: 'alle',
+          titel: 'Euer Auto',
+          wozu: 'Dann denke ich an die HU.',
+          mehr: { text: 'Es gibt noch ein weiteres Auto', titel: 'Euer {nr}. Auto' },
+          mappe: { typ: 'haushalt:fahrzeug', name: '{auto_name}', reiter: 'Fahrzeug', leer: 'Euer Auto', werte: { name: '{auto_name}' } },
+          fragen: [
+            { schluessel: 'auto_name', art: 'eingabe', text: 'Wie heißt es bei euch?', beispiel: 'z. B. Roter Kombi' },
+            { schluessel: 'auto_hu', art: 'datum', text: 'Nächste HU', genau: 'monat', leer: 'HU: noch offen', voll: 'HU: {wert}' },
+            { schluessel: 'auto_wer', art: 'personen', text: 'Wer fährt damit?', wen: 'erwachsene', mehrere: true },
+          ],
+        },
+      ],
+    },
+    {
+      schluessel: 't_vertraege',
+      titel: 'Verträge',
+      kurz: 'Strom, Internet und wer sich kümmert',
+      teil: 'alle',
+      seiten: [
+        {
+          schluessel: 'vertraege',
+          teil: 'alle',
+          titel: 'Welche Verträge gibt es?',
+          wozu: 'Dann finde ich die Rechnungen dazu.',
+          fragen: [
+            wahl('vertrag', [a('Strom'), a('Internet')], { mehrere: true, dicht: true }),
+            { schluessel: 'vertrag_mehr', art: 'liste', text: 'Noch andere?', beispiel: 'z. B. Zeitung', plus: 'Noch einer' },
+          ],
+        },
+        {
+          schluessel: 'kuemmert',
+          teil: 'alle',
+          titel: 'Wer kümmert sich darum?',
+          wozu: 'Dann frage ich dich nur nach deinen.',
+          wenn: [{ frage: 'vertrag', gefuellt: true }],
+          fragen: [
+            {
+              schluessel: 'wer_vertrag',
+              art: 'zeilen',
+              aus: ['vertrag', 'vertrag_mehr'],
+              extra: 'Läuft über die Miete',
+              folgt: [
+                {
+                  mappe: {
+                    typ: 'vertraege:vertrag',
+                    name: '{zeile}',
+                    werte: { bezeichnung: '{zeile}', anbieter: '{anbieter}', inhaber: verweis('wer') },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      schluessel: 't_gesundheit',
+      titel: 'Gesundheit',
+      kurz: 'nur, was du magst',
+      teil: 'ich',
+      vertraulich: true,
+      seiten: [
+        {
+          schluessel: 'gesundheit',
+          teil: 'ich',
+          titel: 'Bei wem bist du in Behandlung, {name}?',
+          wozu: 'Das bleibt unter uns.',
+          fragen: [{ schluessel: 'praxen', art: 'liste', text: 'Praxen', plus: 'Noch eine' }],
+        },
+      ],
+    },
+  ],
+};
+
 /** Ein Gespräch wie vom Server: `stand` ist, was gemerkt ist; `gemerkt` zählt die Aufrufe zum Merken. */
 export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) {
   const x = { stand: { zustand: 'neu', antworten: {}, andere: {}, ...stand }, gemerkt: 0, scheitert: false, liste: [], ...antwort };

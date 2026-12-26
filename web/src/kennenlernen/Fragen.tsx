@@ -1,26 +1,12 @@
 import { useId, useState } from 'react';
-import { kennenlernText, type Antwort, type FrageAngabe, type Mensch, type MenschArt, type Stelle } from '../../../shared/src/kennenlernen';
-import type { Durchgang } from '../../../shared/src/kennenlernen-ablauf';
+import { kennenlernText, type Mensch, type MenschArt } from '../../../shared/src/kennenlernen';
 import { NAME_MAX, waehle } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { Feld, Knopf } from '../bausteine';
 import { t } from '../sprache';
 import { DatumFrage, ListeFrage, PersonenFrage, ZeilenFrage } from './FragenListen';
 import s from './Kennenlernen.module.css';
-import { mitNamen } from './texte';
-
-/** Was eine Frage braucht: die bisherige Antwort und wohin die neue geht; `sagt`: Erwiderung der Figur. */
-export interface FrageProps {
-  f: FrageAngabe;
-  d: Durchgang;
-  /** Für wen und zum wievielten Mal gefragt wird. */
-  stelle: Stelle;
-  ich: string;
-  wert: Antwort | undefined;
-  setze(a: Antwort | undefined, sagt?: string): void;
-  /** Name der Gruppe, wenn die Frage keinen eigenen Text hat: der Titel der Seite. */
-  titel: string;
-}
+import { mitNamen, type FrageProps } from './texte';
 
 function AuswahlFrage({ f, wert, setze, titel, ich, stelle }: FrageProps) {
   const gewaehlt = Array.isArray(wert) ? (wert as unknown[]) : [];

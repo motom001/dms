@@ -5,7 +5,8 @@ import { LISTE_MAX, MEHR_MAX } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { DatumEingabe, Feld, Knopf } from '../bausteine';
 import { t } from '../sprache';
-import type { FrageProps } from './Fragen';
+import type { FrageProps } from './texte';
+import g from './Kennenlernen.module.css';
 import s from './Themen.module.css';
 
 /** Fragen, die es nur in den Themen gibt (#2522): Datum, freie Liste, Menschen und „Wer kümmert sich darum?“. */
@@ -13,8 +14,13 @@ import s from './Themen.module.css';
 const frageText = ({ f, titel }: FrageProps) => kennenlernText(f, 'text', sprache()) || titel;
 
 export const DatumFrage = (p: FrageProps) => (
-  <Feld beschriftung={frageText(p)}>
-    <DatumEingabe wert={typeof p.wert === 'string' ? p.wert : ''} setze={(w) => p.setze(w || undefined)} nurMonat={p.f.genau === 'monat'} />
+  <Feld beschriftung={frageText(p)} className={g.eingabe}>
+    <DatumEingabe
+      wert={typeof p.wert === 'string' ? p.wert : ''}
+      setze={(w) => p.setze(w || undefined)}
+      nurMonat={!!p.f.genau}
+      monatstag={p.f.genau === 'monatsanfang' ? 'erster' : undefined}
+    />
   </Feld>
 );
 
@@ -38,19 +44,20 @@ export function ListeFrage(p: FrageProps) {
       {kennenlernText(f, 'text', sprache()) && <h3>{name}</h3>}
       {zeilen.map((z, i) => (
         <div key={i} className={s.reihe}>
-          <input
-            aria-label={t('entdecken.kennenlernen.liste.zeile', { name, nr: i + 1 })}
-            value={z}
-            placeholder={i === 0 ? beispiel : ''}
-            autoComplete="off"
-            maxLength={120}
-            onChange={(e) => setze(zeilen.map((x, k) => (k === i ? e.target.value : x)))}
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter') return;
-              e.preventDefault();
-              dazu(e.currentTarget);
-            }}
-          />
+          <Feld beschriftung={t('entdecken.kennenlernen.liste.zeile', { name, nr: i + 1 })} beschriftungVerbergen className={s.breit}>
+            <input
+              value={z}
+              placeholder={i === 0 ? beispiel : ''}
+              autoComplete="off"
+              maxLength={120}
+              onChange={(e) => setze(zeilen.map((x, k) => (k === i ? e.target.value : x)))}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                dazu(e.currentTarget);
+              }}
+            />
+          </Feld>
           {zeilen.length > 1 && (
             <Knopf groesse="klein" onClick={() => setze(zeilen.filter((_, k) => k !== i))}>
               <span className="sr">{z || i + 1}: </span>
@@ -145,17 +152,19 @@ export function ZeilenFrage(p: FrageProps) {
             </Feld>
           </div>
         )}
-        {z.wer && z.wer !== JEMAND && nr === letzte && nr < MEHR_MAX && (
-          <Knopf groesse="klein" onClick={() => setze([...alle, { zeile: z.zeile, nr: nr + 1 }])}>
-            {t('entdecken.kennenlernen.zeile.nochmal', { name: text })}
-          </Knopf>
-        )}
-        {nr > 1 && nr === letzte && (
-          <Knopf groesse="klein" onClick={() => setze(alle.filter((y) => !gleich(y, z)))}>
-            <span className="sr">{name}: </span>
-            {t('entdecken.kennenlernen.leute.entfernen')}
-          </Knopf>
-        )}
+        <div className={s.dazu}>
+          {z.wer && z.wer !== JEMAND && z.wer !== EXTRA && nr === letzte && nr < MEHR_MAX && (
+            <Knopf groesse="klein" onClick={() => setze([...alle, { zeile: z.zeile, nr: nr + 1 }])}>
+              {t('entdecken.kennenlernen.zeile.nochmal', { name: text })}
+            </Knopf>
+          )}
+          {nr > 1 && nr === letzte && (
+            <Knopf groesse="klein" onClick={() => setze(alle.filter((y) => !gleich(y, z)))}>
+              <span className="sr">{name}: </span>
+              {t('entdecken.kennenlernen.leute.entfernen')}
+            </Knopf>
+          )}
+        </div>
       </fieldset>
     );
   });
