@@ -791,6 +791,7 @@ seiten:
 | `andere` | optional, only with `teil: ich`: the page can also be answered for other adults in the household; `titel` and `wozu` with `{person}` |
 | `art` of a question | `auswahl` (choice with 1–24 `antworten`; `mehrere: true` for several), `eingabe` (text), `zahl` (number) or `haushalt` (people with first name, adult or child) |
 | `text`, `beispiel`, `hinweis` of a question | sub-question or field name, example in the empty field, help below it; the first question of a page may leave out `text` |
+| `bild` of an answer | object the figure puts on the table: `auto`, `becher`, `blume`, `hammer`, `haus`, `helme`, `karten`, `karton`, `koffer`, `lupe`, `rad`, `rechner`, `schild`, `schluessel`, `stapel`, `tasse`, `uhr` |
 | `sagt`, `allein` of an answer | short reply of the figure; `allein: true` excludes all other answers (“None of these”) |
 | `wenn` | on a page, question or consequence: one condition or up to 5 that apply together – see below |
 | `folgt` | on an answer or question: 1–12 consequences – see below |

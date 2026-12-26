@@ -44,6 +44,7 @@ seiten:
           - schluessel: miete
             text: Zur Miete
             sagt: Zur Miete, gemerkt.
+            bild: schluessel
             folgt:
               - paket: vertraege
               - fehlt: Mietvertrag
@@ -163,6 +164,7 @@ describe('Kennenlernen im Paket: inhalt.kennenlernen (#2519)', () => {
     ['unbekannter Platzhalter', '{wert} in {vermieterort}', '{wert} in {stadt}', /Platzhalter „stadt“ gibt es hier nicht/],
     ['Mappe ohne Paket', 'basis:organisation', 'organisation', /typ „organisation“ muss paket:mappentyp heißen/],
     ['falsche Paket-Id', 'paket: vertraege', 'paket: Verträge!', /keine gültige Paket-Id/],
+    ['unbekanntes Bild', 'bild: schluessel', 'bild: rakete', /Das bild „rakete“ gibt es nicht/],
     ['unbekannte Art', 'art: haushalt', 'art: familie', /Die Art „familie“ gibt es nicht/],
     ['zwei Folgen in einem Eintrag', '- paket: vertraege', '- { paket: vertraege, notiz: x }', /genau eines von/],
     ['für wen fehlt', 'fuer: privat', 'fuer: alle', /fuer erwartet privat oder beruflich/],

@@ -6,6 +6,7 @@
  */
 import { PAKET_ID, SCHLUESSEL, TYPVERWEIS } from './kennungen';
 import {
+  BILDER,
   KENNENLERN_PLATZHALTER,
   type AntwortAngabe,
   type Bedingung,
@@ -238,12 +239,15 @@ class Pruefung {
   }
 
   private antwort(a: Roh, wo: string, schon: Set<string>): AntwortAngabe {
-    this.nurBekannte(a, ['schluessel', 'text', 'sagt', 'allein', 'folgt', 'beschriftungen'], wo);
+    this.nurBekannte(a, ['schluessel', 'text', 'sagt', 'bild', 'allein', 'folgt', 'beschriftungen'], wo);
     if (a.allein !== undefined && typeof a.allein !== 'boolean') this.melde(wo, t('gemeinsam.kennenlernen.ja-nein', { name: 'allein' }));
+    const bild = BILDER.find((x) => x === a.bild);
+    if (a.bild !== undefined && !bild) this.melde(wo, t('gemeinsam.kennenlernen.bild', { wert: String(a.bild), liste: BILDER.join(', ') }));
     const folgt = this.folgt(a.folgt, wo);
     return {
       schluessel: this.schluessel(a.schluessel, wo, schon),
       ...(this.texte(a, { text: { max: KURZ_MAX, pflicht: true }, sagt: { max: KURZ_MAX } }, wo) as { text: string }),
+      ...(bild ? { bild } : {}),
       ...(a.allein === true ? { allein: true } : {}),
       ...(folgt ? { folgt } : {}),
     };
