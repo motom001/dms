@@ -200,14 +200,14 @@ rauchtest(
     for (const b of BEREICHE.filter((x) => x !== 'uebersicht')) {
       await s.goto(BASIS + weg(b));
       await s.locator('.rumpf h1:visible').first().waitFor();
-      const hinweis = s.locator('.wb-handykopf:visible').getByText('Am Rechner oder Tablet bequemer.');
+      const hinweis = s.locator('.ba-wb-phonehead:visible').getByText('Am Rechner oder Tablet bequemer.');
       const da = (await hinweis.count()) > 0;
       if (da !== BEQUEMER.includes(b)) funde.push(`${b}: Hinweis ${da ? 'da' : 'fehlt'}`);
     }
     // Der Hinweis sperrt nichts: Anlegen geht auch am Handy (der Editor öffnet sich).
     await s.goto(BASIS + '/werkbank/typen/neu');
     await s.locator('.spalte.mappe h1:visible').first().waitFor();
-    await s.locator('.wb-handykopf:visible').getByText('Am Rechner oder Tablet bequemer.').waitFor();
+    await s.locator('.ba-wb-phonehead:visible').getByText('Am Rechner oder Tablet bequemer.').waitFor();
     assert.ok((await s.locator('.spalte.mappe input:visible').count()) > 0, 'Editor am Handy bedienbar');
     // Am Rechner kein Hinweis.
     await s.setViewportSize({ width: 1180, height: 900 });
@@ -224,11 +224,15 @@ rauchtest('Handy: die Prüfung kennt jeden Bereich, den die Navigation anbietet 
   await s.goto(BASIS + '/werkbank?bereiche');
   await s.getByRole('heading', { name: 'Bereiche der Werkbank', level: 1 }).waitFor();
   const angeboten = async () =>
-    s.evaluate(() => [...document.querySelectorAll('a[data-anker^="werkbank.bereich:"]')].map((a) => a.dataset.anker.split(':')[1]));
+    s.evaluate(() =>
+      [...document.querySelectorAll('a[data-anchor^="workbench.area:"]')].map((a) =>
+        a.dataset.anchor.split(':')[1].replace('overview', 'uebersicht'),
+      ),
+    );
   const alle = new Set(await angeboten());
   const aufklappen = s.getByRole('button', { name: /ausgeblendet/ });
   if (await aufklappen.count()) await aufklappen.click();
-  const reiter = s.getByRole('tablist', { name: 'Bereiche der Werkbank' }).getByRole('tab');
+  const reiter = s.getByRole('tablist', { name: /^Alle Bereiche/ }).getByRole('tab');
   for (let i = 0; i < (await reiter.count()); i++) {
     await reiter.nth(i).click();
     for (const b of await angeboten()) alle.add(b);
@@ -252,9 +256,9 @@ rauchtest(
         // Am iPad hoch beginnt die Leiste eingeklappt (Entscheidung Thomas 18.11.): einmal aufklappen, das bleibt gemerkt.
         await s.locator('.drei').waitFor();
         if (await s.locator('.ba-three--left-folded').count()) await s.locator('.ba-tab--left').click();
-        await s.locator('nav.werkbankleiste a.sicht').nth(3).waitFor();
+        await s.locator('.ba-wb-nav .ba-sidenav__item').nth(3).waitFor();
         const gebrochen = await s.evaluate(() =>
-          [...document.querySelectorAll('nav.werkbankleiste a.sicht .nm')].flatMap((n) => {
+          [...document.querySelectorAll('.ba-wb-nav .ba-sidenav__label')].flatMap((n) => {
             const t = n.firstChild;
             if (!t || t.nodeType !== 3) return [];
             let i = 0;
@@ -270,7 +274,7 @@ rauchtest(
                 const a = n.closest('a');
                 const st = getComputedStyle(a);
                 // Das Symbol vorn (#2198) steht fest daneben; die Zeile für den Namen ist um Symbol und Abstand kürzer.
-                const symbol = a.querySelector('.leistensymbol');
+                const symbol = a.querySelector('.ba-sidenav__icon');
                 const vorn = symbol ? symbol.getBoundingClientRect().width + (parseFloat(st.columnGap) || 0) : 0;
                 const zeile = a.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - vorn;
                 const probe = Object.assign(document.createElement('span'), { textContent: wort });
@@ -302,7 +306,7 @@ rauchtest(
   async (s) => {
     await s.goto(BASIS + '/ablage/start');
     await verwalten(s);
-    const leiste = s.locator('nav.werkbankleiste');
+    const leiste = s.locator('.ba-wb-nav');
     const zu = async () => (await s.locator('.ba-three--left-folded').count()) > 0;
     // Breiter als 820 px (iPad Pro hoch, quer, Rechner): offen wie bisher.
     for (const breite of [834, 1180]) {
@@ -320,11 +324,11 @@ rauchtest(
       assert.equal(await leiste.isVisible(), false);
     }
     await s.locator('.ba-tab--left').click();
-    await leiste.locator('a.sicht').first().waitFor();
+    await leiste.locator('.ba-sidenav__item').first().waitFor();
     // Die eigene Wahl bleibt: neu geladen weiter offen.
     await s.reload();
     await s.locator('.rumpf h1:visible').first().waitFor();
     assert.equal(await zu(), false, 'aufgeklappt bleibt die Leiste offen');
-    await leiste.locator('a.sicht').first().waitFor();
+    await leiste.locator('.ba-sidenav__item').first().waitFor();
   },
 );

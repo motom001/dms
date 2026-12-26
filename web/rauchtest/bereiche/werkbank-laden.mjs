@@ -64,13 +64,13 @@ rauchtest('Werkbank-Leiste: beim Laden der Stufe keine Bereiche, die danach vers
   await s.goto(BASIS + '/werkbank/nummernkreise');
   await halt.angefragt;
   const bereiche = s.getByRole('complementary', { name: 'Bereiche' });
-  const leiste = bereiche.locator('nav.werkbankleiste');
+  const leiste = bereiche.locator('.ba-wb-nav');
   await leiste.waitFor();
-  const namen = () => leiste.locator('a.sicht').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+  const namen = () => leiste.locator('.ba-sidenav__item').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
   assert.equal(await leiste.getAttribute('aria-busy'), 'true', 'Leiste meldet das Laden');
   const beimLaden = await namen();
   halt.freigeben();
-  await bereiche.locator('nav.werkbankleiste:not([aria-busy])').waitFor();
+  await bereiche.locator('.ba-wb-nav:not([aria-busy])').waitFor();
   const danach = await namen();
   assert.ok(danach.length > 0, 'Leiste zeigt nach dem Laden Bereiche');
   const weg = beimLaden.filter((h) => !danach.includes(h));

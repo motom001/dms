@@ -143,7 +143,7 @@ rauchtest('Werkbank-Übersicht: Hinweis erledigt, zurück – weg ohne „Neu la
   await s.waitForURL(/\/werkbank\/systemzustand#werkzeuge$/);
   fehlt = false;
   // Zurück über die Navigation der Werkbank – nicht über „Neu laden“.
-  await s.locator('a[data-anker="werkbank.bereich:uebersicht"]').first().click();
+  await s.locator('a[data-anchor="workbench.area:overview"]').first().click();
   await s.waitForURL(/\/werkbank$/);
   await hinweis.waitFor({ state: 'detached' });
   // Dasselbe beim Zurückholen des Tabs: wieder da, Tab vorn, wieder weg.
@@ -412,7 +412,7 @@ rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Be
 
 rauchtest('Werkbank-Suche: Einstellungen mit Pfad und Wert, Glossar, „Meintest du“, Tab, Sprung (#2204)', { als: LENA }, async (s) => {
   await zurUebersicht(s);
-  const leiste = s.locator('.werkbankleiste');
+  const leiste = s.locator('.ba-wb-nav');
   const feld = leiste.getByRole('searchbox', { name: 'Schnellsuche: Bereiche und Einstellungen' });
   // „Urlaub“ steht im Glossar bei der Abwesenheit; der Treffer nennt Pfad, Art und Wert.
   await feld.fill('urlaub lena');

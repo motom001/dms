@@ -12,7 +12,7 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 | Paket | Wozu | Lizenz | Bringt mit |
 | --- | --- | --- | ---: |
 | `@basis-app/packages` | Gemeinsame Adressprüfung der App-Familie aus basis-app: welche Netzadressen ein Aufruf erreichen darf, mit der Public Suffix List (#2444). Dazu Signaturprüfung, Download und Archiv-Leser der Paketverwaltung (#2498) und Prüfung, Worker und eigener Prozess des Paket-Läufers (#2499, #2513). | Apache-2.0 | 0 |
-| `@basis-app/workbench` | Gemeinsamer Rahmen der Werkbank aus basis-app, zuerst die Liste der Bereiche: Gruppen, Stufen, Rechte zum Öffnen, Wege und Reihenfolge (#2544). | Apache-2.0 | 2 |
+| `@basis-app/workbench` | Gemeinsamer Rahmen der Werkbank aus basis-app, zuerst die Liste der Bereiche: Gruppen, Stufen, Rechte zum Öffnen, Wege und Reihenfolge (#2544); dazu die Navigation und die Schritte am Handy (#2548). | Apache-2.0 | 2 |
 | `@kenjiuno/msgreader` | Outlook-Nachrichten (.msg) in Text und Anhänge zerlegen, die man aus Outlook in „Neue Post“ zieht (#1884); nur im Arbeiter-Faden. | Apache-2.0 | 3 |
 | `@pdf-lib/fontkit` | Eigene Schriften (Noto Sans) als Teilmenge in PDFs einbetten. | MIT | 1 |
 | `@simplewebauthn/server` | Passkeys prüfen (WebAuthn: CBOR, COSE-Schlüssel, Signaturen, Zähler). | MIT | 23 |
@@ -61,7 +61,7 @@ Die Bibliotheken der Oberfläche bündelt Vite beim Bauen in eine Datei; im Imag
 | --- | --- | --- | ---: |
 | `@basis-app/rules` | Gemeinsame Regeln der App-Familie aus basis-app: Karten eines Ablaufs einfügen, verschieben und duplizieren, Sätze in Text und Werte zerlegen (#2310). | Apache-2.0 | 0 |
 | `@basis-app/ui` | Gemeinsame Bausteine der App-Familie aus basis-app, zuerst das große Fenster für Abläufe mit Schritten. | Apache-2.0 | 0 |
-| `@basis-app/workbench` | Gemeinsamer Rahmen der Werkbank aus basis-app, zuerst die Liste der Bereiche: Gruppen, Stufen, Rechte zum Öffnen, Wege und Reihenfolge (#2544). | Apache-2.0 | 2 |
+| `@basis-app/workbench` | Gemeinsamer Rahmen der Werkbank aus basis-app, zuerst die Liste der Bereiche: Gruppen, Stufen, Rechte zum Öffnen, Wege und Reihenfolge (#2544); dazu die Navigation und die Schritte am Handy (#2548). | Apache-2.0 | 2 |
 | `libphonenumber-js` | Telefonnummern lesen und einheitlich zeigen: Länge der Ortsvorwahlen je Land (nur die kleinen Daten „min“, #1609). | MIT | 0 |
 | `qrcode` | QR-Codes, z. B. für die Zwei-Faktor-Anmeldung und das Notfallblatt. | MIT | 28 |
 | `react` | Grundlage der Weboberfläche. | MIT | 0 |

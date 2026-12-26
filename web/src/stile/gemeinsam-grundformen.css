@@ -172,10 +172,6 @@ a.marke:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
 .festwert .mehrzeilig { white-space: pre-wrap; }
 .refbox .wahl input[type="search"] { width: 100%; }
 .aufklappbereich.akzeptiert { margin-top: 16px; }
-@media (max-width: 820px) {
-  /* #354: Die Reiterleiste der Ablage ist am Handy ausgeblendet (#498, `.spalte.sichten .sichtliste`) – die Werkbank braucht ihre Leiste. */
-  .spalte.sichten .sichtliste.werkbankleiste { display: flex; flex-direction: column; overflow-x: visible; }
-}
 .knoepfe.links { justify-content: flex-start; align-items: center; flex-wrap: wrap; }
 
 .haken.aus { opacity: .6; }

@@ -54,16 +54,16 @@ rauchtest('Navigation: Zahlen ruhig, Gelb nur für Warnungen, die 0 steht da (#1
   await schemaWechseln(s, 'light');
   await verwalten(s);
   await s.goto(BASIS + '/werkbank');
-  const wb = s.locator('nav.werkbankleiste');
-  await wb.locator('a.sicht').nth(3).waitFor();
+  const wb = s.locator('.ba-wb-nav');
+  await wb.locator('.ba-sidenav__item').nth(3).waitFor();
   assert.equal(
     await wb
       .getByRole('link', { name: /^Übersicht/ })
-      .locator('[data-zahl]')
-      .getAttribute('data-zahl'),
-    'warnung',
+      .locator('[data-count]')
+      .getAttribute('data-count'),
+    'warning',
   );
-  assert.ok((await wb.locator('[data-zahl="menge"]').count()) > 0, 'Mengen in der Werkbank-Leiste');
+  assert.ok((await wb.locator('[data-count="amount"]').count()) > 0, 'Mengen in der Werkbank-Leiste');
   for (const schema of ['light', 'dark']) {
     await schemaWechseln(s, schema);
     for (const v of await axePruefen(s, ['.spalte.sichten'])) funde.push(`Werkbank ${schema}: ${v}`);
@@ -184,7 +184,7 @@ rauchtest(
     const wb = s.locator('.spalte.mappe .platzhalter');
     await wb.waitFor();
     assert.equal(await wb.evaluate((el) => getComputedStyle(el).borderTopStyle), 'none', 'Leerfläche der Werkbank gestrichelt');
-    const vorlagen = s.locator('nav.werkbankleiste a[href="/werkbank/ablaufvorlagen"] .nm');
+    const vorlagen = s.locator('.ba-wb-nav a[href="/werkbank/ablaufvorlagen"] .ba-sidenav__label');
     assert.equal((await vorlagen.textContent())?.trim(), 'Vorlagen für Automatisierungen');
     assert.equal(await vorlagen.evaluate((el) => getComputedStyle(el).hyphens), 'manual');
   },
@@ -195,7 +195,7 @@ rauchtest('Werkbank am Handy: Gruppen als Reiter, axe hell/dunkel (#1271)', { al
   await verwalten(s);
   // Seit #1204 stehen die Bereiche am Handy als eigener Schritt (/werkbank?bereiche), die Gruppen unter „Alle Bereiche“.
   await s.goto(BASIS + '/werkbank?bereiche');
-  const reihe = s.getByRole('tablist', { name: 'Bereiche der Werkbank' });
+  const reihe = s.getByRole('tablist', { name: /^Alle Bereiche/ });
   await reihe.waitFor();
   // Nur Reiter in der Registerliste – die Übersicht steht oben im Handy-Schwerpunkt.
   assert.equal(await reihe.getByRole('link').count(), 0, 'Links in der Registerliste');
@@ -204,7 +204,7 @@ rauchtest('Werkbank am Handy: Gruppen als Reiter, axe hell/dunkel (#1271)', { al
   await reiter.nth(1).click();
   assert.equal(await reiter.nth(1).getAttribute('aria-selected'), 'true');
   const flaeche = s.getByRole('tabpanel');
-  await flaeche.locator('a.sicht').first().waitFor();
+  await flaeche.locator('.ba-sidenav__item').first().waitFor();
   const funde = [];
   for (const schema of ['light', 'dark']) {
     await schemaWechseln(s, schema);
@@ -237,7 +237,7 @@ for (const handy of [false, true])
         assert.equal(await s.locator('main').getByText(kern, { exact: false }).count(), 1, `„${kern}“ steht mehr als einmal`);
       }
       // Die Zahl an „Übersicht“ in der Navigation bleibt.
-      assert.equal(await s.locator('a[data-anker="werkbank.bereich:uebersicht"] [data-zahl]').first().getAttribute('data-zahl'), 'warnung');
+      assert.equal(await s.locator('a[data-anchor="workbench.area:overview"] [data-count]').first().getAttribute('data-count'), 'warning');
       const funde = [];
       for (const schema of ['light', 'dark']) {
         await schemaWechseln(s, schema);

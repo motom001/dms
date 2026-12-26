@@ -21,7 +21,11 @@ const sichtbareSpalten = (s) =>
 /** Alle Bereiche, die die Navigation gerade anbietet (Pfade aus `data-anker`), ohne Doppelte. */
 const angebotene = (s) =>
   s.evaluate(() => [
-    ...new Set([...document.querySelectorAll('a[data-anker^="werkbank.bereich:"]')].map((a) => a.dataset.anker.split(':')[1])),
+    ...new Set(
+      [...document.querySelectorAll('a[data-anchor^="workbench.area:"]')].map((a) =>
+        a.dataset.anchor.split(':')[1].replace('overview', 'uebersicht'),
+      ),
+    ),
   ]);
 
 rauchtest('Werkbank am Handy: Kopf eine Zeile, der Inhalt beginnt oben, Weg zurück (#1204)', { als: LENA, handy: true }, async (s) => {
@@ -42,11 +46,11 @@ rauchtest('Werkbank am Handy: Kopf eine Zeile, der Inhalt beginnt oben, Weg zur�
     await s.locator('.rumpf h1:visible').first().waitFor();
     const spalten = await sichtbareSpalten(s);
     if (spalten.join() !== f.spalte) funde.push(`${f.weg}: Spalten ${spalten.join(', ')} statt nur ${f.spalte}`);
-    const kopf = s.locator('.wb-handykopf:visible');
+    const kopf = s.locator('.ba-wb-phonehead:visible');
     const links = kopf.getByRole('link');
     if ((await links.count()) !== 1) funde.push(`${f.weg}: ${await links.count()} Wege in der Kopfzeile statt einem`);
     else {
-      const name = ((await links.textContent()) ?? '').trim();
+      const name = ((await links.textContent()) ?? '').replace(/[‹›]/g, '').trim();
       if (name !== f.link) funde.push(`${f.weg}: Weg „${name}“ statt „${f.link}“`);
       if ((await links.getAttribute('href')) !== f.ziel) funde.push(`${f.weg}: Weg führt nach ${await links.getAttribute('href')}`);
     }
@@ -59,7 +63,7 @@ rauchtest('Werkbank am Handy: Kopf eine Zeile, der Inhalt beginnt oben, Weg zur�
     if (lage.spalte > lage.hoehe * 0.2) funde.push(`${f.weg}: Inhalt beginnt erst bei ${Math.round(lage.spalte)} px`);
     if (lage.h1 - lage.spalte > 140) funde.push(`${f.weg}: Überschrift ${Math.round(lage.h1 - lage.spalte)} px unter dem Spaltenanfang`);
     await keineWaagerechteRolle(s);
-    for (const v of await tippflaechenPruefen(s, ['.wb-handykopf'])) funde.push(`${f.weg}: ${v}`);
+    for (const v of await tippflaechenPruefen(s, ['.ba-wb-phonehead'])) funde.push(`${f.weg}: ${v}`);
   }
   assert.deepEqual(funde, [], funde.join('\n'));
 });
@@ -73,20 +77,20 @@ rauchtest(
     // Was die Leiste am Rechner anbietet (mit aufgeklappten ausgeblendeten Bereichen) – das muss am Handy alles da sein.
     await s.setViewportSize({ width: 1366, height: 900 });
     await s.goto(BASIS + '/werkbank');
-    const leiste = s.locator('nav.werkbankleiste');
-    await leiste.locator('a.sicht').nth(3).waitFor();
+    const leiste = s.locator('.ba-wb-nav');
+    await leiste.locator('.ba-sidenav__item').nth(3).waitFor();
     const aufklappen = leiste.getByRole('button', { name: /ausgeblendet/ });
     if (await aufklappen.count()) await aufklappen.click();
     const amRechner = (await angebotene(s)).sort();
     await s.setViewportSize({ width: 390, height: 844 });
     await s.goto(BASIS + '/werkbank');
-    await s.locator('.wb-handykopf').getByRole('link', { name: 'Bereiche' }).click();
+    await s.locator('.ba-wb-phonehead').getByRole('link', { name: 'Bereiche' }).click();
     await s.waitForURL(/\/werkbank\?bereiche$/);
     await s.getByRole('heading', { name: 'Bereiche der Werkbank', level: 1 }).waitFor();
     assert.deepEqual(await sichtbareSpalten(s), ['Bereiche'], 'Am Handy stehen die Bereiche allein');
     // Oben der Schwerpunkt in fester Reihenfolge (was die Stufe ausblendet, fehlt auch hier).
-    const vorn = s.locator('.wbgruppe').filter({ has: s.getByRole('heading', { name: 'Für unterwegs' }) });
-    const namen = await vorn.locator('a.sicht .nm').allTextContents();
+    const vorn = s.locator('.ba-sidenav__group').filter({ has: s.getByRole('heading', { name: 'Für unterwegs' }) });
+    const namen = await vorn.locator('.ba-sidenav__label').allTextContents();
     assert.deepEqual(
       namen,
       SCHWERPUNKT.filter((n) => namen.includes(n)),
@@ -95,10 +99,10 @@ rauchtest(
     assert.ok(namen.length >= 5, `Zu wenig im Schwerpunkt: ${namen.join(', ')}`);
     // Darunter „Alle Bereiche“: die übrigen nach Gruppen als Reiter, jeder Bereich nur einmal.
     await s.getByRole('heading', { name: /^Alle Bereiche/ }).waitFor();
-    const reihe = s.getByRole('tablist', { name: 'Bereiche der Werkbank' });
+    const reihe = s.getByRole('tablist', { name: /^Alle Bereiche/ });
     const reiter = reihe.getByRole('tab');
     // Nach Adresse statt nach Name: „Benutzer“ gibt es unter „Benutzer und Sicherheit“ und unter „Einstellungen“ (#2305).
-    const adressen = (ort) => ort.locator('a.sicht').evaluateAll((links) => links.map((a) => a.dataset.anker));
+    const adressen = (ort) => ort.locator('.ba-sidenav__item').evaluateAll((links) => links.map((a) => a.dataset.anchor));
     const imSchwerpunkt = await adressen(vorn);
     const gesehen = [...(await angebotene(s))];
     for (let i = 0; i < (await reiter.count()); i++) {
@@ -138,7 +142,7 @@ rauchtest(
       .click();
     await s.waitForURL(/\/werkbank\/typen$/);
     assert.deepEqual(await sichtbareSpalten(s), ['Elemente']);
-    await s.locator('.wb-handykopf').getByRole('link', { name: 'Ablage aufbauen' }).click();
+    await s.locator('.ba-wb-phonehead').getByRole('link', { name: 'Ablage aufbauen' }).click();
     await s.waitForURL(/\/werkbank\?bereiche=ablage$/);
     assert.equal(await reiter.filter({ hasText: 'Ablage aufbauen' }).getAttribute('aria-selected'), 'true');
   },
@@ -162,7 +166,7 @@ rauchtest('Werkbank nach Breite: iPad hoch und quer wie der Rechner, Handy bis 7
     const spalten = await sichtbareSpalten(s);
     const erwartet = voll ? ['Bereiche', 'Elemente', 'Bearbeitung'] : ['Elemente'];
     if (spalten.join() !== erwartet.join()) funde.push(`${breite} px: ${spalten.join(', ')} statt ${erwartet.join(', ')}`);
-    const kopf = await s.locator('.wb-handykopf').count();
+    const kopf = await s.locator('.ba-wb-phonehead').count();
     if (voll === kopf > 0) funde.push(`${breite} px: Zeile mit dem Weg zurück ${kopf ? 'da' : 'fehlt'}`);
     // Voll: die Leiste ist zu sehen und hat ihre Griffe; die Bereiche als eigener Schritt gibt es dort nicht.
     if (voll && !(await s.locator('.ba-grip').count())) funde.push(`${breite} px: keine Griffe zum Einklappen`);

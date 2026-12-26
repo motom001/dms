@@ -127,7 +127,7 @@ Jede Klasse der Gestaltung steht **auf oberster Ebene in genau einer Datei**, de
 
 `z-index` hat **Stufen** in `tokens.css` (`--ebene-innen`, `--ebene-leiste`, `--ebene-kopf`, `--ebene-menue`, `--ebene-blatt`, `--ebene-panel` …); ein Teil, das über seiner eigenen Stufe liegen muss, schreibt `calc(var(--ebene-blatt) + 1)`.
 
-**Prüfung:** `npm run lint:klassen` (`.github/werkzeuge/klassen-pruefen.mjs`) meldet eine Klasse in mehr als einer Datei, eine Klasse, die die Oberfläche nirgends setzt (kein Wort in einer Zeichenkette unter `web/src`, bei Modulen kein `s.name`), und jeden `z-index` außer einer Stufe, `0`, `-1` und `auto`. Die CI führt sie im Job **stil** aus.
+**Prüfung:** `npm run lint:klassen` (`.github/werkzeuge/klassen-pruefen.mjs`) meldet eine Klasse in mehr als einer Datei, eine Klasse, die die Oberfläche nirgends setzt (kein Wort in einer Zeichenkette unter `web/src` oder im Code von `@basis-app/*`, bei Modulen kein `s.name`), und jeden `z-index` außer einer Stufe, `0`, `-1` und `auto`. Die CI führt sie im Job **stil** aus.
 
 ## Anfang und Ende statt links und rechts { #anfang-ende }
 
