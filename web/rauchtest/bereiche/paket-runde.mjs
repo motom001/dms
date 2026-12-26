@@ -261,12 +261,16 @@ rauchtest('Handy: Assistent → Aufträge mit 44-px-Tippflächen (#2507)', { als
   await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
   await assistent.getByRole('radio', { name: 'Fragen' }).waitFor();
   await assistent.getByRole('radio', { name: 'Aufträge' }).click();
-  const gekuerzt = await assistent
-    .getByRole('radio')
-    .evaluateAll((alle) => alle.filter((el) => [el, ...el.querySelectorAll('*')].some((x) => x.scrollWidth > x.clientWidth + 1)).length);
-  assert.equal(gekuerzt, 0);
-  assert.deepEqual(await tippflaechenPruefen(s, ['[data-begleiter]']), []);
-  await keineWaagerechteRolle(s);
+  // Ebenso mit kleiner und großer Schrift (Profil → Darstellung): Wird es eng, stehen die Reiter in zwei Zeilen.
+  for (const skala of ['0.9', '1', '1.15']) {
+    await s.evaluate((x) => document.documentElement.style.setProperty('--skala', x), skala);
+    const gekuerzt = await assistent
+      .getByRole('radio')
+      .evaluateAll((alle) => alle.filter((el) => [el, ...el.querySelectorAll('*')].some((x) => x.scrollWidth > x.clientWidth + 1)).length);
+    assert.equal(gekuerzt, 0, `Schrift ${skala}: abgeschnittene Reiter`);
+    assert.deepEqual(await tippflaechenPruefen(s, ['[data-begleiter]']), [], `Schrift ${skala}`);
+    await keineWaagerechteRolle(s);
+  }
   // BILD vier-reiter
 });
 
