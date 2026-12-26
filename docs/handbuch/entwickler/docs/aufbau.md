@@ -78,7 +78,7 @@ Die Oberfläche hat keinen fremden Router: `ort.tsx` hält den Pfad als Zustand,
 | `profil/` | Mein Konto |
 | `einrichtung/` | der Mappentyp-Editor (Werkbank → Mappentypen) |
 | `einrichtung.tsx`, `assistent/` | Einrichtungsassistent beim ersten Start |
-| `begleiter/` | der Assistent am Rand: Fragen, Tipps, Handbuch |
+| `begleiter/` | der Assistent am Rand: Fragen, Tipps, Handbuch, Aufträge |
 | `entdecken/` | Rundgänge und „Ablago entdecken“ ([Rundgänge und Tipps](entdecken.md)) |
 | `bausteine/` | Bausteine wie `Knopf`, `Feld`, `Etikett`, `Reiter`, `Aufklapper`, `Zahl`, `Kachel` – Import nur über `bausteine/index.ts` ([Gestaltung und Bausteine](bausteine.md)) |
 | `api/` | Anfragen an den Server, je Fachbereich ein Modul |

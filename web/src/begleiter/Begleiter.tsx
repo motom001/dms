@@ -1,11 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { sucheApi } from '../api/suche';
 import { FragAblage } from '../ablage/FragAblage';
 import { Knopf, Umschalter } from '../bausteine';
 import { beiAnkerGesucht } from '../entdecken/stand';
+import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
 import { Figur } from './Figur';
+import { AuftraegeListe, useAuftragLaeuft } from './Auftraege';
 import { HandbuchSuche } from './Handbuch';
 import { TippKarte } from './Tipps';
 import { useVorstellung } from './vorstellung';
@@ -13,7 +15,7 @@ import s from './Begleiter.module.css';
 
 /**
  * Assistent unten rechts (#1219), auf jeder Seite: ein runder Knopf mit der Mappe als Figur, der ein kleines Fenster
- * öffnet – **Fragen · Tipps · Handbuch** (Baustein `Umschalter`).
+ * öffnet – **Fragen · Tipps · Handbuch · Aufträge** (Baustein `Umschalter`).
  *
  * - Springt nicht, winkt nicht. Von selbst öffnet er sich nur, wenn der Tipp des Tages etwas vorstellt (#2398): klein, beim
  *   Tipp, ohne den Fokus zu nehmen – höchstens einmal am Tag und jeden Tipp nur einmal („gezeigt“).
@@ -21,6 +23,8 @@ import s from './Begleiter.module.css';
  *   erhalten, bis zum Neuladen.
  * - **Handbuch**: in der Ablage das Benutzerhandbuch, in der Werkbank das Admin-Handbuch – aus dem Suchverzeichnis des
  *   mitgelieferten Handbuchs, ohne Netz nach draußen.
+ * - **Aufträge** (#2507): was Ablago im Hintergrund erledigt und zuletzt erledigt hat – nur für Menschen, die verwalten
+ *   dürfen. Läuft etwas aus diesem Tab, trägt der Knopf einen Punkt.
  * - Tastatur: Der Knopf ist erreichbar; beim Öffnen geht der Fokus ins Fenster, mit „×“ oder Esc zurück zum Knopf.
  * - Sucht ein Tipp oder Rundgang eine Stelle im Fenster (`startseite.fragen`, `startseite.tipp`,
  *   `startseite.feld-art`), öffnet es sich dafür – nur, weil die Person den Tipp angeklickt hat.
@@ -29,7 +33,7 @@ import s from './Begleiter.module.css';
  *   noch die Speicherleiste), breit ebenso, sobald eine Speicherleiste da ist. Ohne Speicherleiste lässt sich breit in
  *   jeder rollbaren Fläche über ihn hinaus rollen (Platz `--platz-begleiter`).
  */
-type Reiter = 'fragen' | 'tipps' | 'handbuch';
+type Reiter = 'fragen' | 'tipps' | 'handbuch' | 'auftraege';
 
 /** Gibt es „Frag deine Ablage“? Einmal je Laden der Seite gefragt. */
 let fragenStand: Promise<{ verfuegbar: boolean; paket: string | null }> | null = null;
@@ -54,16 +58,53 @@ const reiterVon = (gewaehlt: Reiter | null, fragenDa: boolean): Reiter =>
 
 /** Tipp oder Rundgang sucht eine Stelle im Fenster (#1002-Muster): welcher Reiter – null = irgendeiner. */
 const reiterFuerAnker = (anker: readonly string[]): Reiter | null | undefined =>
-  anker.includes('startseite.fragen')
-    ? 'fragen'
-    : anker.includes('startseite.tipp')
-      ? 'tipps'
-      : anker.includes('startseite.feld-art')
-        ? null
-        : undefined;
+  anker.includes('assistent.auftraege')
+    ? 'auftraege'
+    : anker.includes('startseite.fragen')
+      ? 'fragen'
+      : anker.includes('startseite.tipp')
+        ? 'tipps'
+        : anker.includes('startseite.feld-art')
+          ? null
+          : undefined;
+
+/** Der runde Knopf; läuft etwas aus diesem Tab oder wartet es auf die Person (#2507), trägt er einen Punkt und sagt es. */
+function AssistentKnopf({ ref, sichtbar, onClick }: { ref: Ref<HTMLButtonElement>; sichtbar: boolean; onClick(): void }) {
+  const laeuft = useAuftragLaeuft();
+  const punkt = sichtbar ? null : laeuft;
+  const text = sichtbar ? t('oberflaeche.begleiter.schliessen') : t('oberflaeche.begleiter.oeffnen');
+  return (
+    <Knopf
+      ref={ref}
+      art="eigen"
+      className={s.knopf}
+      aria-expanded={sichtbar}
+      aria-haspopup="dialog"
+      nurSymbol={punkt ? `${text} – ${t(`oberflaeche.begleiter.punkt.${punkt}`)}` : text}
+      onClick={onClick}>
+      <Figur />
+      {punkt && <span className={[s.punkt, punkt === 'wartet' && s.wartet].filter(Boolean).join(' ')} />}
+    </Knopf>
+  );
+}
+
+/** Die Wahlen im Kopf: „Fragen“ nur mit passendem Paket, „Aufträge“ nur für Menschen, die verwalten dürfen. */
+const wahlenFuer = (fragenDa: boolean, darf: boolean): Array<{ wert: Reiter; text: string }> => [
+  ...(fragenDa ? [{ wert: 'fragen' as const, text: t('oberflaeche.begleiter.fragen') }] : []),
+  { wert: 'tipps', text: t('oberflaeche.begleiter.tipps') },
+  { wert: 'handbuch', text: t('oberflaeche.begleiter.handbuch') },
+  ...(darf ? [{ wert: 'auftraege' as const, text: t('oberflaeche.begleiter.auftraege') }] : []),
+];
+
+/** Darf die Person hier verwalten? In der Vertretung nicht. */
+function useDarfVerwalten(): boolean {
+  const { verwaltungsmodus, vertretung } = useKonto();
+  return verwaltungsmodus.darf && !vertretung;
+}
 
 export function Begleiter({ werkbank }: { werkbank: boolean }) {
   const fragen = useFragen();
+  const darf = useDarfVerwalten();
   // `offen`: von der Person geöffnet. Stellt der Assistent etwas vor (#2398), steht das Fenster klein beim Tipp.
   const [offen, setOffen] = useState(false);
   const vorstellung = useVorstellung(offen);
@@ -119,12 +160,7 @@ export function Begleiter({ werkbank }: { werkbank: boolean }) {
     [],
   );
 
-  const wahlen = [
-    ...(fragenDa ? [{ wert: 'fragen' as const, text: t('oberflaeche.begleiter.fragen') }] : []),
-    { wert: 'tipps' as const, text: t('oberflaeche.begleiter.tipps') },
-    { wert: 'handbuch' as const, text: t('oberflaeche.begleiter.handbuch') },
-  ];
-  const knopfText = sichtbar ? t('oberflaeche.begleiter.schliessen') : t('oberflaeche.begleiter.oeffnen');
+  const wahlen = wahlenFuer(fragenDa, darf);
 
   return (
     <div className={[s.begleiter, sichtbar && s.offen].filter(Boolean).join(' ')} data-begleiter="">
@@ -164,20 +200,12 @@ export function Begleiter({ werkbank }: { werkbank: boolean }) {
             {reiter === 'fragen' && <FragAblage eingabe={eingabe} setEingabe={setEingabe} paket={fragen?.paket ?? null} />}
             {reiter === 'tipps' && <TippKarte vonSelbst={klein} schliessen={zu} fertig={schliesse} />}
             {reiter === 'handbuch' && <HandbuchSuche handbuch={werkbank ? 'admin' : 'benutzer'} />}
+            {reiter === 'auftraege' && darf && <AuftraegeListe schliessen={zu} />}
           </div>
         </div>
       )}
       <div className={s.ort} data-anker="assistent">
-        <Knopf
-          ref={knopf}
-          art="eigen"
-          className={s.knopf}
-          aria-expanded={sichtbar}
-          aria-haspopup="dialog"
-          nurSymbol={knopfText}
-          onClick={() => (sichtbar ? schliesse() : setOffen(true))}>
-          <Figur />
-        </Knopf>
+        <AssistentKnopf ref={knopf} sichtbar={sichtbar} onClick={() => (sichtbar ? schliesse() : setOffen(true))} />
       </div>
     </div>
   );
