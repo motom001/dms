@@ -68,10 +68,10 @@ function ZahlFrage({ f, wert, setze, titel }: FrageProps) {
           }}
         />
       </Feld>
-      <Knopf aria-label={t('entdecken.kennenlernen.zahl.weniger')} gesperrt={!n} onClick={() => setze(Math.max(0, (n ?? 0) - 1))}>
+      <Knopf nurSymbol={t('entdecken.kennenlernen.zahl.weniger')} gesperrt={!n} onClick={() => setze(Math.max(0, (n ?? 0) - 1))}>
         −
       </Knopf>
-      <Knopf aria-label={t('entdecken.kennenlernen.zahl.mehr')} onClick={() => setze(Math.min(9999, (n ?? 0) + 1))}>
+      <Knopf nurSymbol={t('entdecken.kennenlernen.zahl.mehr')} onClick={() => setze(Math.min(9999, (n ?? 0) + 1))}>
         +
       </Knopf>
     </div>
@@ -104,10 +104,8 @@ function HaushaltFrage({ wert, setze, ich, offen, setzeOffen }: FrageProps & Hau
           <li key={m.name}>
             <strong>{m.name}</strong>
             <span className="leise">{t.frei(`entdecken.kennenlernen.leute.${m.art}`)}</span>
-            <Knopf
-              groesse="klein"
-              aria-label={t('entdecken.kennenlernen.leute.entfernen-name', { name: m.name })}
-              onClick={() => setze(leute.filter((x) => x !== m))}>
+            <Knopf groesse="klein" onClick={() => setze(leute.filter((x) => x !== m))}>
+              <span className="sr">{m.name}: </span>
               {t('entdecken.kennenlernen.leute.entfernen')}
             </Knopf>
           </li>
