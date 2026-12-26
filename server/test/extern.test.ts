@@ -315,7 +315,7 @@ describe('Externe Dienste (#565): Messpunkt, Budget, Aufbewahrung', () => {
       await extern.frisch();
       extern.erfasse(aufruf({ tokenEin: 10_000 }));
       // Der Läufer läuft hier nicht – die Pause greift vorher mit eigener Meldung.
-      (l as unknown as { kind: object; bereit: boolean }).kind = {};
+      (l as unknown as { kind: object; bereit: boolean }).kind = { stop() {} };
       (l as unknown as { bereit: boolean }).bereit = true;
       await assert.rejects(
         l.schnittstelle('ki_cloud', 'dms:antworten', { frage: 'x' }, { bezeichnung: 'Test' }),

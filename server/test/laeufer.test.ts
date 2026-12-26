@@ -1,7 +1,8 @@
 // Paket-Läufer (#338): Dienstkonten, Rechte aus dem Manifest, Ereignisse, Grenzen – mit kleinen,
 // hier von Hand gebauten WebAssembly-Modulen (kein Compiler in der CI nötig).
 import { NUR_LINUX } from './plattform';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { imModus } from './hilfen';
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
@@ -16,8 +17,9 @@ import { Konten } from '../src/konten';
 import { speicherKontoRepo, type KontoRepo } from '../src/konten/konto-repo';
 import type { Repo } from '../src/repo';
 import { liesWeiter, Paketlaeufer, type ApiAufruf } from '../src/laeufer/verwaltung';
-import { laeuferRechte, ladeArgumente, ladeModul } from '../src/laeufer/modul';
-import { liesBegrenzt, netzErlaubt } from '../src/laeufer/prozess';
+import { IsolatedProcess } from '@basis-app/packages/isolated';
+import { absoluteLadeArgumente, ladeArgumente, ladeModul } from '../src/laeufer/modul';
+import { liesBegrenzt, netzErlaubt, type VomLaeufer } from '../src/laeufer/prozess';
 import { liesPaket, liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { zipPuffer } from '../src/formate/zip';
 import { speicherRepo } from '../src/repo/speicher';
@@ -275,6 +277,24 @@ describe('Paket-Läufer (#338): Modul und Manifest', () => {
         '--max-old-space-size=99',
       ]),
       ['--import', 'tsx', '--enable-source-maps', '--import=x'],
+    );
+  });
+
+  it('macht relative Lade-Argumente absolut: Adresse für --import (Windows!), Pfad für --require', () => {
+    const datei = resolve('./test/x.ts');
+    const adresse = pathToFileURL(datei).href;
+    assert.deepEqual(
+      absoluteLadeArgumente([
+        '--import',
+        'tsx',
+        '--import',
+        './test/x.ts',
+        '--import=./test/x.ts',
+        '-r',
+        './test/x.ts',
+        '--require=./test/x.ts',
+      ]),
+      ['--import', 'tsx', '--import', adresse, `--import=${adresse}`, '-r', datei, `--require=${datei}`],
     );
   });
 
@@ -1479,7 +1499,6 @@ describe('Paket-Läufer (#338): gebaut wie im Betrieb', () => {
     const { mkdtemp } = await import('node:fs/promises');
     const { tmpdir } = await import('node:os');
     const { join } = await import('node:path');
-    const { fork } = await import('node:child_process');
     const { mkdir, writeFile } = await import('node:fs/promises');
     const app = await mkdtemp(join(tmpdir(), 'dms-laeufer-'));
     await writeFile(join(app, 'package.json'), '{ "type": "module" }');
@@ -1496,21 +1515,23 @@ describe('Paket-Läufer (#338): gebaut wie im Betrieb', () => {
       outExtension: { '.js': '.mjs' },
       logLevel: 'silent',
     });
-    const kind = fork(join(dir, 'prozess.mjs'), [], {
-      serialization: 'advanced',
-      execArgv: laeuferRechte(dir),
-      stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
-    });
     const ergebnisse: Array<{ ok: boolean; text: string; fehler: string | null }> = [];
     const logs: string[] = [];
     let geladen = 0;
+    // Gestartet wie im Betrieb (#2513).
     await new Promise<void>((fertig, fehler) => {
       const uhr = setTimeout(() => {
-        kind.kill();
+        kind.stop();
         fehler(new Error('Zeit abgelaufen'));
       }, 20_000);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Nachrichten des Kindprozesses unterschiedlicher Art
-      kind.on('message', (m: any) => {
+      const kind = new IsolatedProcess<object, VomLaeufer>({
+        file: pathToFileURL(join(dir, 'prozess.mjs')),
+        network: true,
+        crashed: (e) => fehler(new Error(e.output)),
+        restart: () => false,
+        message: (m) => empfange(m),
+      });
+      const empfange = (m: VomLaeufer) => {
         if (m.art === 'bereit')
           kind.send({
             art: 'pakete',
@@ -1539,12 +1560,12 @@ describe('Paket-Läufer (#338): gebaut wie im Betrieb', () => {
             });
           else {
             clearTimeout(uhr);
-            kind.disconnect();
+            kind.stop();
             fertig();
           }
         }
-      });
-      kind.on('error', fehler);
+      };
+      kind.start();
     });
     assert.deepEqual(
       ergebnisse.map((e) => [e.ok, e.fehler]),
