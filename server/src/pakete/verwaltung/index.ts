@@ -8,6 +8,8 @@ export { beispielDateiart, beispielName, beispielWerte, istBeispielVerweis } fro
 export { berechnetAenderung, beschriftungenNeu, formatNeu } from './update-neu';
 export { holeDaten } from './abruf';
 export { KLEIN_MAX, liesSammelVerzeichnis, SAMMEL_MAX, type Sammeldatei } from './sammeldatei';
+// Der Test prüft den Katalogleser von außen (#2514).
+export { liesKatalog } from './katalog-lesen';
 export { liesPaket } from './lesen';
 export { neueKennung, type Manifest, type PaketAutomatisierung } from './format';
 export { Paketverwaltung } from './paketverwaltung';

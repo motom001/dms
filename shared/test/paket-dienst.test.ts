@@ -1,7 +1,7 @@
 /** Anbieter und Kosten eines Dienstes im Internet (#2431): Manifest und Katalog lesen, Nachfrage beim Update. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { dienstNeu, dienstTextIn, liesDienst, liesKatalog, vertragsSeite, type PaketDienst } from '../../shared/src/pakete';
+import { dienstNeu, dienstTextIn, liesDienst, vertragsSeite, type PaketDienst } from '../../shared/src/pakete';
 
 const frei: PaketDienst = {
   anbieter: 'Beispielamt',
@@ -89,17 +89,5 @@ describe('Dienst im Internet (#2431)', () => {
     assert.equal(dienstTextIn(abo.kostenText, 'de'), '5 € im Monat');
     assert.equal(dienstTextIn(abo.kostenText, 'fr'), '€5 a month');
     assert.equal(dienstTextIn(frei.kostenText, 'de'), undefined);
-  });
-
-  it('Katalog: je Version; Ungültiges zählt als fehlend', () => {
-    const version = (v: string, dienst: unknown) => ({ version: v, sha256: 'a'.repeat(64), archiv: 'x.zip', code: true, dienst });
-    const k = liesKatalog({
-      format: 1,
-      pakete: [{ id: 'probe', versionen: [version('1.1.0', abo), version('1.0.0', { anbieter: 'x' })] }],
-    });
-    assert.deepEqual(
-      k.pakete[0].versionen.map((v) => v.dienst),
-      [abo, undefined],
-    );
   });
 });
