@@ -1,98 +1,83 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useOverview, type NoticeView, type OverviewAnswer, type OverviewApi, type OverviewNotice } from '@basis-app/workbench';
 import { betriebApi, type WerkbankUebersicht } from '../../api/betrieb';
 import { useVerwaltetVerschluesselung } from '../Sicherung';
-import { ordneMeldungen, type Akzeptiert } from '../../../../shared/src/meldungen';
+import { LEVEL, SCHWERE, toAccepted } from '../../../../shared/src/meldungen';
 import { hinweiseAus, type Hinweis } from './hinweise';
 
-/**
- * Werkbank → Übersicht (#68): was zu tun ist, auf einen Blick; Gruppen der Leiste.
- * Seit #816: oben die Kacheln, darunter die Meldungen nach Schwere (rot → gelb → Hinweis); gelbe Warnungen und
- * Hinweise lassen sich bewusst akzeptieren und stehen dann eingeklappt ganz unten.
- * Seit #1513 lädt die Übersicht ihre Hinweise selbst neu, sobald man zu ihr zurückkommt (`offen` wird wahr, z. B. nach
- * „E-Mail einrichten“) oder den Tab bzw. das Fenster wieder nach vorn holt – erledigte Hinweise verschwinden ohne „Neu laden“.
- */
-export function useUebersicht(offen = true) {
-  const [stand, setStand] = useState<WerkbankUebersicht | null>(null);
-  const [fehler, setFehler] = useState<string>();
-  const [akzeptiert, setAkzeptiert] = useState<Akzeptiert>({});
-  // Eben zur Kenntnis genommen (#1587): einige Sekunden „Rückgängig“.
-  const [zuletzt, setZuletzt] = useState<Pick<Hinweis, 'schluessel' | 'art'> | null>(null);
-  const laden = useCallback(async () => {
-    try {
-      const s = await betriebApi.uebersicht();
-      setStand(s);
-      setAkzeptiert(s.akzeptiert ?? {});
-      setFehler(undefined);
-    } catch (e) {
-      setFehler((e as Error).message);
-    }
-  }, []);
-  useEffect(() => {
-    void laden();
-  }, [laden]);
-  useNeuBeiRueckkehr(offen, laden);
-  const mitNotfallblatt = useVerwaltetVerschluesselung();
-  const geordnet = useMemo(
-    () => (stand ? ordneMeldungen(hinweiseAus(stand, mitNotfallblatt), akzeptiert) : null),
-    [stand, akzeptiert, mitNotfallblatt],
-  );
-  // Behoben oder schwerer geworden (#816): Die Akzeptanz gilt nicht mehr – einmal je Stand an den Server melden.
-  const gemeldet = useRef<WerkbankUebersicht | null>(null);
-  useEffect(() => {
-    if (!stand || !geordnet?.aufheben.length || gemeldet.current === stand) return;
-    gemeldet.current = stand;
-    for (const anlass of ['erledigt', 'schwerer'] as const) {
-      const liste = geordnet.aufheben.filter((x) => x.anlass === anlass).map((x) => x.schluessel);
-      if (liste.length)
-        betriebApi
-          .akzeptanzAufheben(liste, anlass)
-          .then(setAkzeptiert)
-          .catch(() => {});
-    }
-  }, [stand, geordnet]);
-  const akzeptieren = useCallback(
-    async (h: Hinweis, grund: string) => setAkzeptiert(await betriebApi.meldungAkzeptieren(h.schluessel, h.art, grund.trim() || undefined)),
-    [],
-  );
-  const einblenden = useCallback(
-    async (schluessel: string) => setAkzeptiert(await betriebApi.akzeptanzAufheben([schluessel], 'eingeblendet')),
-    [],
-  );
-  // „Nein, danke“ bzw. „Gelesen“ (#821, #815): Der Hinweis kommt danach nicht wieder.
-  const erledigen = useCallback(
-    async (schluessel: string) => {
-      await betriebApi.meldungErledigt(schluessel);
-      await laden();
-    },
-    [laden],
-  );
-  // Zahl in der Leiste: offene Warnungen und rote Meldungen, ohne Hinweise und ohne bewusst akzeptierte.
-  const hinweise = geordnet ? geordnet.offen.filter((h) => h.art !== 'info').length : 0;
-  return { stand, fehler, laden, hinweise, geordnet, akzeptieren, einblenden, erledigen, zuletzt, setZuletzt };
+/** A notice as `@basis-app/workbench` reads it, with Ablago's own one beside it. */
+interface Notice extends OverviewNotice {
+  readonly hinweis: Hinweis;
 }
-export type UebersichtZustand = ReturnType<typeof useUebersicht>;
+
+/** Words are translated already: a key without a text shows as itself (`rahmen/texte.ts`). */
+export const toNotice = (h: Hinweis): Notice => ({
+  key: h.schluessel,
+  level: LEVEL[h.art],
+  area: 'overview',
+  text: { key: h.schluessel },
+  action: { label: { key: h.knopf }, href: h.ziel },
+  ...(h.datum ? { date: h.datum } : {}),
+  ...(h.erledigen ? { done: { key: h.erledigen } } : {}),
+  hinweis: h,
+});
+
+/** How Ablago's notices look: their text with words in bold or lists, and actions that run right there (#2333). */
+export function showNotice(notice: OverviewNotice): NoticeView {
+  const { hinweis: h } = notice as Notice;
+  return { text: h.text, ...(h.handlung ? { act: { label: h.knopf, run: h.handlung } } : {}) };
+}
+
+interface Answer extends OverviewAnswer {
+  readonly stand: WerkbankUebersicht;
+}
+
+const ANLASS = { shown: 'eingeblendet', fixed: 'erledigt', worse: 'schwerer' } as const;
+
+const overviewApi = (mitNotfallblatt: () => boolean): OverviewApi<Answer> => ({
+  load: async () => {
+    const stand = await betriebApi.uebersicht();
+    return {
+      stand,
+      checkedAt: new Date().toISOString(),
+      cards: [],
+      notices: hinweiseAus(stand, mitNotfallblatt()).map(toNotice),
+      accepted: toAccepted(stand.akzeptiert ?? {}),
+    };
+  },
+  accept: async (key, level, reason) =>
+    toAccepted(await betriebApi.meldungAkzeptieren(key, SCHWERE[level as keyof typeof SCHWERE], reason)),
+  lift: async (keys, cause) => toAccepted(await betriebApi.akzeptanzAufheben([...keys], ANLASS[cause])),
+  // „Nein, danke“ bzw. „Gelesen“ (#821, #815): Der Hinweis kommt danach nicht wieder.
+  done: async (key) => void (await betriebApi.meldungErledigt(key)),
+});
 
 /**
- * #1513: neu laden, wenn die Übersicht wieder offen ist oder Tab bzw. Fenster wieder vorn sind. Fokus und Sichtbarkeit
- * kommen beim Wechsel des Tabs oft zusammen – dafür höchstens einmal je Sekunde.
+ * Werkbank → Übersicht (#68): was zu tun ist, auf einen Blick. Laden, neu laden beim Zurückkommen (#1513), ordnen nach
+ * Schwere und bewusst akzeptieren (#816, #1587) macht `useOverview` aus `@basis-app/workbench`; welche Hinweise es gibt,
+ * steht in hinweise.tsx.
  */
-function useNeuBeiRueckkehr(offen: boolean, laden: () => Promise<void>) {
-  const vorher = useRef(offen);
-  const zuletzt = useRef(0);
+export function useUebersicht(offen = true) {
+  const mitNotfallblatt = useVerwaltetVerschluesselung();
+  const recht = useRef(mitNotfallblatt);
+  recht.current = mitNotfallblatt;
+  const api = useMemo(() => overviewApi(() => recht.current), []);
+  const overview = useOverview(api, offen);
+  const { answer, error, notices, reload } = overview;
+  // Das Recht kommt oder geht (Verwaltung für 15 Minuten): Die Hinweise dazu ebenso.
+  const vorher = useRef(mitNotfallblatt);
   useEffect(() => {
-    if (offen && !vorher.current) void laden();
-    vorher.current = offen;
-    if (!offen) return;
-    const sichtbar = () => {
-      if (document.visibilityState !== 'visible' || Date.now() - zuletzt.current < 1000) return;
-      zuletzt.current = Date.now();
-      void laden();
-    };
-    addEventListener('focus', sichtbar);
-    document.addEventListener('visibilitychange', sichtbar);
-    return () => {
-      removeEventListener('focus', sichtbar);
-      document.removeEventListener('visibilitychange', sichtbar);
-    };
-  }, [offen, laden]);
+    if (vorher.current === mitNotfallblatt) return;
+    vorher.current = mitNotfallblatt;
+    void reload();
+  }, [mitNotfallblatt, reload]);
+  return {
+    stand: answer?.stand ?? null,
+    fehler: error ? (error as Error).message : undefined,
+    laden: reload,
+    /** Zahl in der Leiste: offene Warnungen und rote Meldungen, ohne Hinweise und ohne bewusst akzeptierte. */
+    hinweise: notices.overview?.count ?? 0,
+    overview,
+  };
 }
+export type UebersichtZustand = ReturnType<typeof useUebersicht>;

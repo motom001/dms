@@ -22,17 +22,17 @@ import { axePruefen } from '../muster.mjs';
 
 /** Texte der offenen Hinweise in der Übersicht. */
 const hinweisTexte = (s) =>
-  s.locator('main').evaluate((m) => [...m.querySelectorAll('.uebersicht-hinweisliste > li > p')].map((p) => p.textContent.trim()));
+  s.locator('main').evaluate((m) => [...m.querySelectorAll('.ba-wb-notices .ba-wb-notice__text')].map((p) => p.textContent.trim()));
 
 /**
  * #2194: In jedem offenen Hinweis stehen Hauptknopf und Neben-Knopf in einer Reihe nebeneinander (Muster „Hinweis in der
  * Übersicht“), nicht untereinander oder an entgegengesetzten Rändern.
  */
 async function knoepfeNebeneinander(s) {
-  const reihen = await s.locator('.uebersicht-hinweisliste > li').evaluateAll((l) =>
+  const reihen = await s.locator('.ba-wb-notices .ba-wb-notices__list > li').evaluateAll((l) =>
     l.map((li) => ({
       text: li.querySelector('p')?.textContent?.slice(0, 40),
-      knoepfe: [...li.querySelectorAll(':scope > .knoepfe > a, :scope > .knoepfe > button')].map((k) => {
+      knoepfe: [...li.querySelectorAll(':scope > .ba-button-row > a, :scope > .ba-button-row > button')].map((k) => {
         const r = k.getBoundingClientRect();
         return { links: r.left, rechts: r.right, oben: r.top };
       }),
@@ -52,7 +52,7 @@ async function zurUebersicht(s) {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
   await s.goto(BASIS + '/werkbank');
-  await s.locator('.uebersicht-hinweise').waitFor();
+  await s.locator('.ba-wb-notices').waitFor();
 }
 
 rauchtest(
@@ -65,7 +65,7 @@ rauchtest(
     assert.equal(paket.length, 1, `genau ein Paket-Hinweis, nicht:\n${paket.join('\n')}`);
     assert.match(paket[0], /Empfohlene Pakete\./);
     assert.ok(!texte.some((x) => /jetzt ein Paket|wieder Text/.test(x)), 'kein Umstiegs-Hinweis nach einer Neueinrichtung');
-    const hinweis = s.locator('.hinweiszeile', { hasText: 'Empfohlene Pakete.' });
+    const hinweis = s.locator('.ba-wb-notice', { hasText: 'Empfohlene Pakete.' });
     // Je Paket eine Zeile mit demselben Knopf, darunter der Hauptknopf zu allen Paketen.
     assert.equal(await hinweis.getByRole('link', { name: /^Installieren: / }).count(), 2);
     await hinweis.getByRole('link', { name: 'Alle empfohlenen installieren' }).waitFor();
@@ -106,7 +106,7 @@ rauchtest(
     await zurUebersicht(s);
     const kachel = s.locator('[data-kachel="zu-tun"]');
     await kachel.getByText('Zu tun für dich').waitFor();
-    const offen = await s.locator('.uebersicht-hinweisliste > li').count();
+    const offen = await s.locator('.ba-wb-notices .ba-wb-notices__list > li').count();
     assert.ok(offen > 0, 'nach der Einrichtung gibt es offene Hinweise');
     assert.equal(Number(await kachel.locator('a > span').nth(1).textContent()), offen, 'Zahl = offene Hinweise');
     await kachel.getByText(offen === 1 ? 'offener Hinweis' : 'offene Hinweise', { exact: true }).waitFor();
@@ -120,7 +120,7 @@ rauchtest(
     await s.setViewportSize({ width: 1366, height: 500 });
     await kachel.click();
     await s.waitForFunction(() => {
-      const r = document.getElementById('uebersicht-hinweise-titel').getBoundingClientRect();
+      const r = document.getElementById('ba-wb-notices-title').getBoundingClientRect();
       return r.top >= 0 && r.top < innerHeight / 2;
     });
     assert.equal(new URL(s.url()).pathname, '/werkbank');
@@ -137,7 +137,7 @@ rauchtest('Werkbank-Übersicht: Hinweis erledigt, zurück – weg ohne „Neu la
     await r.fulfill({ json: fehlt ? { ...echt, werkzeugeFehlen: ['qpdf'] } : echt });
   });
   await zurUebersicht(s);
-  const hinweis = s.locator('.hinweiszeile', { hasText: satz });
+  const hinweis = s.locator('.ba-wb-notice', { hasText: satz });
   await hinweis.waitFor();
   await hinweis.getByRole('link', { name: 'Ansehen und erneut prüfen' }).click();
   await s.waitForURL(/\/werkbank\/systemzustand#werkzeuge$/);
@@ -158,8 +158,8 @@ rauchtest('Werkbank-Übersicht: Hinweis erledigt, zurück – weg ohne „Neu la
 
 rauchtest('Werkbank-Übersicht: Ausblenden wirkt sofort, „Rückgängig“ und Begründung danach (#1587)', { als: LENA }, async (s) => {
   await zurUebersicht(s);
-  const liste = s.locator('.uebersicht-hinweise');
-  const hinweis = s.locator('.hinweiszeile', { hasText: 'Empfohlene Pakete.' });
+  const liste = s.locator('.ba-wb-notices');
+  const hinweis = s.locator('.ba-wb-notice', { hasText: 'Empfohlene Pakete.' });
   await hinweis.getByRole('button', { name: 'Ausblenden' }).click();
   // Sofort weg, ohne Formular; oben steht „Rückgängig“.
   await hinweis.waitFor({ state: 'detached' });
@@ -183,7 +183,7 @@ rauchtest('Werkbank-Übersicht: Ausblenden wirkt sofort, „Rückgängig“ und 
   assert.deepEqual(funde, [], `axe an „Ausgeblendet“ mit Begründung:\n${funde.join('\n')}`);
   await eben.getByRole('button', { name: 'Begründung speichern' }).click();
   await eben.waitFor({ state: 'detached' });
-  const akzeptiert = s.locator('.aufklappbereich.akzeptiert');
+  const akzeptiert = s.locator('.ba-wb-accepted');
   await akzeptiert.getByRole('button', { name: /Bewusst akzeptiert \(1\)/ }).click();
   const zeile = akzeptiert.locator('li', { hasText: 'Empfohlene Pakete.' });
   await zeile.getByText('Begründung: Testinstallation', { exact: false }).waitFor();
@@ -379,7 +379,7 @@ rauchtest('Werkbank-Übersicht: Feinabstimmung „Dienste im Netz“ – alle Be
     assert.equal(await aufklapper.count(), 0, 'nur bei „Auch Helfer, die Dienste im Netz nutzen“');
     await api('PUT', '/api/werkbank/darf', { cookie, body: { pakete: 'netz' } });
     await s.reload();
-    await s.locator('.uebersicht-hinweise').waitFor();
+    await s.locator('.ba-wb-notices').waitFor();
     // Neue Installation: alle Mappentypen dürfen hinaus – auch Post.
     await aufklapper.getByText('Alle', { exact: true }).waitFor();
     await aufklapper.click();
@@ -479,7 +479,7 @@ rauchtest(
       }),
     );
     await zurUebersicht(s);
-    const hinweis = s.locator('.uebersicht-hinweisliste > li', { hasText: 'Neu seit Version 0.340.0' });
+    const hinweis = s.locator('.ba-wb-notices .ba-wb-notices__list > li', { hasText: 'Neu seit Version 0.340.0' });
     await hinweis.getByRole('link', { name: 'Ansehen' }).click();
     const neu = s.getByRole('region', { name: 'Was ist neu' });
     await neu.getByText('Mappen zusammenführen').waitFor();

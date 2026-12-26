@@ -159,7 +159,7 @@ export function useZiehen(o: Optionen) {
     griff: (id: string, name: string) => ({
       type: 'button' as const,
       className: 'ziehgriff',
-      'aria-label': `${name} verschieben`,
+      'aria-label': t('oberflaeche.ziehen.verschieben', { name }),
       title: t('oberflaeche.ziehen.ziehen-zum-verschieben-touch'),
       onPointerDown: (e: ReactPointerEvent<HTMLElement>) => onPointerDown(id, e),
       onClick: (e: React.MouseEvent) => e.preventDefault(),

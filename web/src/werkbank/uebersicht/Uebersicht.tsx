@@ -1,14 +1,15 @@
 import type { MouseEvent } from 'react';
+import { AcceptedNotices, OverviewNotices } from '@basis-app/workbench';
 import type { WerkbankUebersicht } from '../../api/betrieb';
-import { Link } from '../../ort';
+import { aufLink, Link } from '../../ort';
 import { t, tn } from '../../sprache';
 import { useHandbuch } from '../../Hilfe';
 import { Listenkopf } from '../../Listenkopf';
-import { Kachel, Kacheln, Knopf, KnopfLink } from '../../bausteine';
-import { Akzeptieren, BewusstAkzeptiert, Handlung, ZuletztAkzeptiert } from './Akzeptieren';
+import { Kachel, Kacheln, Knopf } from '../../bausteine';
+import { WORKBENCH_TEXTS } from '../rahmen/texte';
 import { WasAblagoDarf } from './WasAblagoDarf';
 import { bytes, datum, zahl } from './hilfen';
-import type { UebersichtZustand } from './zustand';
+import { showNotice, type UebersichtZustand } from './zustand';
 
 /**
  * Übersicht der Werkbank (#68, #816), zweigeteilt wie die Startseite der Ablage (#1284): links die Navigation, rechts
@@ -18,6 +19,13 @@ import type { UebersichtZustand } from './zustand';
  */
 export function UebersichtSeite({ u }: { u: UebersichtZustand }) {
   const s = u.stand;
+  const teile = {
+    state: u.overview,
+    texts: WORKBENCH_TEXTS,
+    show: showNotice,
+    acknowledge: 'direct',
+    errorText: (error: unknown) => (error as Error).message,
+  } as const;
   return (
     <>
       <Listenkopf
@@ -29,7 +37,7 @@ export function UebersichtSeite({ u }: { u: UebersichtZustand }) {
           {t('werkbank.uebersicht.neu-laden')}
         </Knopf>
       </Listenkopf>
-      <div className="listenrumpf uebersicht">
+      <div className="listenrumpf uebersicht" onClick={aufLink}>
         {u.fehler && (
           <div className="hinweis schlecht">
             <p>{u.fehler}</p>
@@ -40,56 +48,15 @@ export function UebersichtSeite({ u }: { u: UebersichtZustand }) {
         ) : (
           <>
             <WasAblagoDarf u={u} />
-            <UebersichtKacheln s={s} offen={u.geordnet?.offen.length ?? null} warnungen={u.hinweise} />
-            <Hinweise u={u} />
-            <BewusstAkzeptiert u={u} />
+            <UebersichtKacheln s={s} offen={u.overview.arranged?.open.length ?? null} warnungen={u.hinweise} />
+            {/* Jeder Hinweis nach einem Muster (#1511): Text, darunter die Handlung und „Zur Kenntnis nehmen“. */}
+            <OverviewNotices {...teile} />
+            <AcceptedNotices {...teile} />
           </>
         )}
         <Wege />
       </div>
     </>
-  );
-}
-
-/**
- * Die Hinweise nach Schwere, jeder genau einmal – ein Muster für alle (#1511): Titel und ein bis zwei Sätze, darunter
- * der Hauptknopf mit der Handlung und daneben „Zur Kenntnis nehmen“ (bzw. „Nein, danke“ bei einer echten Frage).
- */
-function Hinweise({ u }: { u: UebersichtZustand }) {
-  const h = u.geordnet?.offen ?? [];
-  return (
-    <section className="uebersicht-hinweise" aria-labelledby="uebersicht-hinweise-titel">
-      <h2 id="uebersicht-hinweise-titel" className="h3">
-        {t('werkbank.uebersicht.hinweise-titel')}
-      </h2>
-      <ZuletztAkzeptiert u={u} />
-      {h.length ? (
-        <ul className="uebersicht-hinweisliste">
-          {h.map((x) => (
-            <li key={x.schluessel} className={`hinweis ${x.art === 'info' ? '' : x.art} hinweiszeile`} data-schwere={x.art}>
-              <p>
-                <span className="sr">{t.frei(`werkbank.uebersicht.schwere.${x.art}`)}: </span>
-                {x.text}
-              </p>
-              <div className="knoepfe">
-                {x.handlung ? (
-                  <Handlung h={x} u={u} />
-                ) : (
-                  <KnopfLink to={x.ziel} groesse="klein" art="haupt">
-                    {x.knopf}
-                  </KnopfLink>
-                )}
-                <Akzeptieren h={x} u={u} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="hinweis gut">
-          <p>{tn('werkbank.uebersicht.es-gibt-gerade-nichts', { b: <strong>{t('werkbank.uebersicht.alles-eingerichtet')}</strong> })}</p>
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -125,7 +92,7 @@ function UebersichtKacheln({ s, offen, warnungen }: { s: WerkbankUebersicht; off
       <Kachel
         name="zu-tun"
         titel={t('werkbank.uebersicht.zu-tun')}
-        to="/werkbank#uebersicht-hinweise-titel"
+        to="/werkbank#ba-wb-notices-title"
         vorher={zuDenHinweisen}
         wert={offen}
         leer={t('werkbank.uebersicht.zu-tun.leer')}
@@ -190,7 +157,7 @@ function UebersichtKacheln({ s, offen, warnungen }: { s: WerkbankUebersicht; off
 
 /** „Zu tun für dich“ (#2202): auf derselben Seite zu den Hinweisen springen, statt neu zu laden. */
 function zuDenHinweisen(e: MouseEvent) {
-  const ziel = document.getElementById('uebersicht-hinweise-titel');
+  const ziel = document.getElementById('ba-wb-notices-title');
   if (!ziel) return;
   e.preventDefault();
   e.stopPropagation();

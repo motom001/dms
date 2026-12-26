@@ -1474,9 +1474,6 @@
     ]
   },
   "shared/src/meldungen.ts": {
-    "exports": [
-      "SCHWERE_REIHENFOLGE"
-    ],
     "types": [
       "Akzeptanz"
     ]
@@ -2154,6 +2151,11 @@
   "web/src/werkbank/listensuche.ts": {
     "exports": [
       "paketName"
+    ]
+  },
+  "web/src/werkbank/uebersicht/zustand.ts": {
+    "exports": [
+      "toNotice"
     ]
   }
 }

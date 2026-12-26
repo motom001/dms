@@ -5,15 +5,22 @@ import { LISTE, LEISTEN_BEREICHE } from '../../shared/src/werkbankansicht';
 import { WORKBENCH_TEXTS } from '../src/werkbank/rahmen/texte';
 
 /** Parts of `@basis-app/workbench` that Ablago shows; their keys must all have words of Ablago. */
-const PARTS = ['web/Navigation.js', 'web/PageHead.js'];
-/** Keys of parts in these files that Ablago does not show: `PageHead` has its own (`Kopf.tsx`), counts are only numbers. */
-const UNUSED = ['workbench.name', 'workbench.head.', 'workbench.count.todo', 'workbench.count.hint', 'workbench.count.notice'];
+const PARTS = ['web/Navigation.js', 'web/PageHead.js', 'web/Overview.js', 'web/Customise.js'];
+/**
+ * Keys in these files that Ablago does not show: it has page heads of its own (`Kopf.tsx`, `Listenkopf`), counts are only
+ * numbers, and there is one navigation for everyone, changed by everyone who manages.
+ */
+const UNUSED = [
+  /^workbench\.(name|customise|head\..*|count\.(todo|hint|notice)|area\..*)$/,
+  /^workbench\.overview\.(lead|reload.*|checking|checked-at|problem.*|stale|suggestion.*|action-failed)$/,
+  /^workbench\.customise\.(hidden.*|hide-hidden|nothing-off|lead|not-set|full-admin-only|mine.*|like-everyone|everyone|me|show-for-me|item|save-failed)$/,
+];
 
 describe('words for the parts from @basis-app/workbench', () => {
   it('has a word for every key these parts use', () => {
     for (const part of PARTS) {
       const code = readFileSync(new URL(`./${part}`, import.meta.resolve('@basis-app/workbench')), 'utf8');
-      const keys = [...code.matchAll(/"(workbench\.[a-z.-]+[a-z])"/g)].map((m) => m[1]).filter((k) => !UNUSED.some((u) => k.startsWith(u)));
+      const keys = [...code.matchAll(/"(workbench\.[a-z.-]+[a-z])"/g)].map((m) => m[1]).filter((k) => !UNUSED.some((u) => u.test(k)));
       assert.ok(keys.length > 2, part);
       for (const k of keys) assert.ok(WORKBENCH_TEXTS.has(k), k);
     }

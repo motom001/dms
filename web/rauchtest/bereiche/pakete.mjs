@@ -682,7 +682,7 @@ for (const handy of [false, true])
       await verwalten(s);
       // Übersicht: ein Hinweis unter „Hinweise“, der Grund in Worten, der Weg zum Paket.
       await s.goto(BASIS + '/werkbank');
-      const hinweis = s.locator('.hinweiszeile', { hasText: '1 Paket ist angehalten.' });
+      const hinweis = s.locator('.ba-wb-notice', { hasText: '1 Paket ist angehalten.' });
       await hinweis.getByText(/„Dienst“ nutzt Dienste im Netz – das habt ihr nicht erlaubt\./).waitFor();
       await hinweis.getByRole('link', { name: 'Zu den Paketen' }).click();
       await s.waitForURL(/\/werkbank\/pakete\/dienst$/);
@@ -711,7 +711,7 @@ rauchtest('Pakete: beschädigtes Paket – Hinweis, Reparieren, vollständig (#1
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
   await s.goto(BASIS + '/werkbank');
-  const hinweis = s.locator('.hinweiszeile', { hasText: '1 Paket ist nicht vollständig.' });
+  const hinweis = s.locator('.ba-wb-notice', { hasText: '1 Paket ist nicht vollständig.' });
   await hinweis.getByRole('link', { name: 'Paket reparieren' }).click();
   await s.waitForURL(/\/werkbank\/pakete\/kontakte$/);
   const loesungen = s.getByRole('region', { name: 'Beschädigt' });
@@ -724,6 +724,6 @@ rauchtest('Pakete: beschädigtes Paket – Hinweis, Reparieren, vollständig (#1
   await s.getByText('„Kontakte“ ist repariert.').waitFor();
   await loesungen.waitFor({ state: 'detached' });
   await s.goto(BASIS + '/werkbank');
-  await s.locator('.uebersicht-hinweise').waitFor();
-  assert.equal(await s.locator('.hinweiszeile', { hasText: 'nicht vollständig' }).count(), 0, 'Hinweis weg');
+  await s.locator('.ba-wb-notices').waitFor();
+  assert.equal(await s.locator('.ba-wb-notice', { hasText: 'nicht vollständig' }).count(), 0, 'Hinweis weg');
 });

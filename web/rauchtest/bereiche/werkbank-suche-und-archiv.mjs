@@ -314,11 +314,11 @@ rauchtest(
       await r.fulfill({ json: { ...echt, werkzeugeFehlen: ['poppler'] } });
     });
     await s.goto(BASIS + '/werkbank');
-    const hinweis = s.locator('.hinweiszeile', { hasText: satz });
+    const hinweis = s.locator('.ba-wb-notice', { hasText: satz });
     await hinweis.waitFor();
     // Zweigeteilt (#1284): auf der ganzen Seite genau einmal.
     assert.equal(await s.locator('main').getByText(satz).count(), 1, 'genau einmal');
-    assert.match(await hinweis.getAttribute('class'), /\bschlecht\b/, 'nach Schwere: rot');
+    assert.match(await hinweis.getAttribute('class'), /\bba-wb-notice--bad\b/, 'nach Schwere: rot');
     await hinweis.getByText(/keinen Text aus PDFs lesen/).waitFor();
     await hinweis.getByText(/offizielle Ablago-Image bringt es mit/).waitFor();
     await hinweis.getByRole('link', { name: 'Ansehen und erneut prüfen' }).click();

@@ -83,7 +83,7 @@ rauchtest(
     await s.setViewportSize({ width: 1366, height: 640 });
     await s.goto(BASIS + '/werkbank');
     await verwalten(s);
-    await s.locator('.uebersicht-hinweise').waitFor();
+    await s.locator('.ba-wb-notices').waitFor();
     await ansEnde(s);
     let a = await assistent(s);
     const uebersicht = await s.evaluate(() => {
@@ -222,7 +222,7 @@ rauchtest(
   async (s) => {
     await s.goto(BASIS + '/werkbank');
     await verwalten(s);
-    await s.locator('.uebersicht-hinweise').waitFor();
+    await s.locator('.ba-wb-notices').waitFor();
     const leiste = s.locator('.spalte.sichten');
     for (const name of ['Tipps', 'Automatisierungen', 'Stempel']) {
       const eintrag = leiste.getByRole('link', { name: new RegExp(`^${name}`) });

@@ -273,6 +273,7 @@
   "design.normal": "Normal",
   "design.gross": "Large",
   "diagnose.nicht-erreichbar": "not reachable",
+  "ziehen.verschieben": "Move {name}",
   "ziehen.ziehen-zum-verschieben-touch": "Drag to move (touch: long press) – by keyboard with Alt+arrow keys",
   "diagnose.browser": "Browser",
   "diagnose.marken": "Brands",

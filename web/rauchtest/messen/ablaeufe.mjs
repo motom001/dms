@@ -197,7 +197,7 @@ export const ABLAEUFE = [
     verwaltung: true,
     schritt: async (s, d) => {
       await s.goto(d.basis + '/werkbank');
-      await s.locator('.uebersicht .uebersicht-hinweise').waitFor();
+      await s.locator('.uebersicht .ba-wb-notices').waitFor();
     },
   },
   {

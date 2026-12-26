@@ -43,6 +43,8 @@ const lade = (pfad: string): Promise<any> => import(WEB + pfad); // eslint-disab
 const { DatenProvider } = await lade('daten.tsx');
 const { hinweiseAus } = await lade('werkbank/Uebersicht.tsx');
 const { UebersichtSeite } = await lade('werkbank/uebersicht/Uebersicht.tsx');
+const { toNotice } = await lade('werkbank/uebersicht/zustand.ts');
+const { arrange } = await import('@basis-app/workbench/areas');
 const { ordneMeldungen } = await import('../../shared/src/meldungen');
 
 interface H {
@@ -102,22 +104,18 @@ describe('Werkbank-Übersicht: fehlende eingebaute Werkzeuge (#1312)', () => {
 
   it('auf der Übersicht steht der Hinweis genau einmal, mit Knopf zum Systemzustand', () => {
     const s = stand({ werkzeugeFehlen: ['poppler'], akzeptiert: {} });
-    const geordnet = ordneMeldungen(hinweiseAus(s) as never, {});
-    const u = {
-      stand: s,
-      geordnet,
-      fehler: undefined,
-      laden: async () => {},
-      akzeptieren: async () => {},
-      einblenden: async () => {},
-      erledigen: async () => {},
-    };
+    const geordnet = arrange(hinweiseAus(s).map(toNotice), {});
+    const u = { stand: s, fehler: undefined, laden: async () => {}, hinweise: 1, overview: { arranged: geordnet } };
     const html = renderToStaticMarkup(h(DatenProvider, null, h(UebersichtSeite, { u })));
     assert.equal(html.split('Ein Werkzeug zum Lesen von PDFs fehlt.').length - 1, 1, html);
-    assert.match(html, /href="\/werkbank\/systemzustand#werkzeuge"[^>]*>Ansehen und erneut prüfen</);
+    assert.match(html, /href="\/werkbank\/systemzustand#werkzeuge"[^>]*>(<span[^>]*>)?Ansehen und erneut prüfen</);
     const leer = stand({ werkzeugeFehlen: [] });
     const ohne = renderToStaticMarkup(
-      h(DatenProvider, null, h(UebersichtSeite, { u: { ...u, stand: leer, geordnet: ordneMeldungen(hinweiseAus(leer) as never, {}) } })),
+      h(
+        DatenProvider,
+        null,
+        h(UebersichtSeite, { u: { ...u, stand: leer, overview: { arranged: arrange(hinweiseAus(leer).map(toNotice), {}) } } }),
+      ),
     );
     assert.ok(!ohne.includes('Werkzeug'), 'ohne fehlendes Werkzeug kein Hinweis');
   });

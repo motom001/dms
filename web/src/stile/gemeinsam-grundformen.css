@@ -171,7 +171,6 @@ a.marke:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
 .raster > .wm-oben > span:first-child { align-self: start; }
 .festwert .mehrzeilig { white-space: pre-wrap; }
 .refbox .wahl input[type="search"] { width: 100%; }
-.aufklappbereich.akzeptiert { margin-top: 16px; }
 .knoepfe.links { justify-content: flex-start; align-items: center; flex-wrap: wrap; }
 
 .haken.aus { opacity: .6; }

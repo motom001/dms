@@ -269,12 +269,12 @@ rauchtest(
     // Übersicht: genau ein Hinweis zur Sicherung – der nächste Schritt, mit Handlung und „Zur Kenntnis nehmen“ (gelb) bzw.
     // „Ausblenden“ (reiner Hinweis, #1587).
     await s.goto(BASIS + '/werkbank');
-    const hinweis = s.locator('.hinweis', { hasText: 'Nächster Schritt: Kopie außer Haus einrichten.' });
+    const hinweis = s.locator('.ba-wb-notice', { hasText: 'Nächster Schritt: Kopie außer Haus einrichten.' });
     await hinweis.waitFor();
     await hinweis.getByRole('link', { name: 'Kopie außer Haus einrichten' }).waitFor();
     await hinweis.getByRole('button', { name: /^(Zur Kenntnis nehmen|Ausblenden)$/ }).waitFor();
     for (const text of [/Es gibt noch keine Sicherung/, /Erst eine Probe/, /Erste Sicherung und Probe erfolgreich/])
-      assert.equal(await s.locator('.hinweis').getByText(text).count(), 0, String(text));
+      assert.equal(await s.locator('.ba-wb-notice').getByText(text).count(), 0, String(text));
   },
 );
 
@@ -621,7 +621,7 @@ rauchtest('Werkbank: Heimnetz nicht bestimmbar – Hinweis auf Übersicht und be
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);
   await s.goto(BASIS + '/werkbank');
-  const meldung = s.locator('li, .hinweis').filter({ hasText: 'Ablago kann Heimnetz und Internet nicht unterscheiden.' }).last();
+  const meldung = s.locator('li').filter({ hasText: 'Ablago kann Heimnetz und Internet nicht unterscheiden.' }).last();
   await meldung.waitFor();
   assert.match(await meldung.innerText(), /172\.17\.0\.1/);
   await meldung.getByRole('link', { name: 'Zum Notfallzugang' }).click();

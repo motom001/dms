@@ -273,6 +273,7 @@
   "design.normal": "Normal",
   "design.gross": "Groß",
   "diagnose.nicht-erreichbar": "nicht erreichbar",
+  "ziehen.verschieben": "{name} verschieben",
   "ziehen.ziehen-zum-verschieben-touch": "Ziehen zum Verschieben (Touch: lange drücken) – per Tastatur mit Alt+Pfeiltasten",
   "diagnose.browser": "Browser",
   "diagnose.marken": "Marken",
