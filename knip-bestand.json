@@ -1044,10 +1044,6 @@
       "FEHLER_BILDER_MAX",
       "FEHLER_BILD_BYTES",
       "FEHLER_TEXT_MAX"
-    ],
-    "types": [
-      "FehlerBild",
-      "Fehlermeldung"
     ]
   },
   "server/src/systemausstattung/index.ts": {
@@ -1473,11 +1469,6 @@
   "shared/src/loeschprotokoll.ts": {
     "types": [
       "Loeschschritt"
-    ]
-  },
-  "shared/src/mailanbieter.ts": {
-    "types": [
-      "MailHinweis"
     ]
   },
   "shared/src/mappenansicht.ts": {

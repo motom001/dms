@@ -110,7 +110,7 @@
   "ui.karte.dann.aufgabe.faellig": "Fällig in Tagen (leer = ohne Datum)",
   "ui.karte.dann.aufgabe.frist": "Mit „Datum erreicht“ wird die Aufgabe eine Frist zum Datum der Mappe: Sie erledigt sich selbst, wenn das Datum geändert oder geleert wird.",
   "ui.karte.dann.aufgabe.rechte": "Wer die Mappe nicht sehen darf, bekommt die Aufgabe ohne Link an seiner eigenen Benutzer-Mappe.",
-  "ui.karte.dann.aufgabe.ohne-mappe": "Diese Wenn-Karte hat keine Mappe: Die Aufgabe kommt an die Benutzer-Mappe des Empfängers. Text und Absender einer Meldung sieht nur, wer „Gemeldete Fehler“ bzw. „Protokoll“ verwalten darf.",
+  "ui.karte.dann.aufgabe.ohne-mappe": "Diese Wenn-Karte hat keine Mappe: Die Aufgabe kommt an die Benutzer-Mappe des Empfängers. Text und Absender einer Meldung sieht nur, wer „Meldungen“ bzw. „Protokoll“ verwalten darf.",
   "ui.karte.dann.aufgabe.text": "Text",
   "ui.karte.dann.feld": "Feld ändern",
   "ui.karte.dann.feld.datum": "Datum, „heute“ oder „heute+7“",

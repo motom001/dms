@@ -40,7 +40,7 @@ import type { BenutzerPaket } from '../../../shared/src/benutzereinstellungen';
  *   /profil/<gruppe>                am Handy die Unterpunkte, am Rechner rechts der erste Unterpunkt
  *   /profil/<gruppe>/<punkt>        rechts das Formular des Unterpunkts
  *
- * Gruppen mit nur einer Seite (Abwesenheit, Meine Daten, Fehler melden) haben keine Mitte – wie die zweiteiligen
+ * Gruppen mit nur einer Seite (Abwesenheit, Meine Daten, Melden) haben keine Mitte – wie die zweiteiligen
  * Bereiche der Werkbank. Frühere Adressen gelten weiter: /profil/<gruppe> wie bisher, /profil/laufwerk führt zu
  * Schnittstellen → Laufwerk (`FRUEHER`).
  */

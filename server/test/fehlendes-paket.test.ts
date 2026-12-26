@@ -3,12 +3,13 @@
  * „Wohin gehört das?“ es; Familienmitglieder bitten die Verwaltenden darum. Texte und Firmen sind erfunden
  * (Persona Lena Muster, example.org).
  */
+import { speicherDateien } from '../src/dateien/dateispeicher';
+import { Fehlermeldungen, speicherFehlerRepo } from '../src/system/fehlermeldungen';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DARF_EINSTELLUNG } from '../../shared/src/darf';
 import type { Register } from '../../shared/src/model';
 import type { Katalog } from '../../shared/src/pakete';
-import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { katalogSicher } from '../src/erkennung/fehlendes-paket';
@@ -118,13 +119,28 @@ describe('Fehlendes Paket anbieten (#1920)', () => {
   it('Bitte um das Paket: nur bekannte, nicht installierte Pakete; Namen aus dem Katalog; je Person einmal', async () => {
     const x = await aufbau();
     const f = x.d.erkennung.fehlendePakete;
-    await assert.rejects(f.bitteUm('fahrzeuge', 'hu_bericht', x.post.id, { id: x.lena.id, name: 'Lena Muster' }), /kennt Ablago nicht/);
+    const m = new Fehlermeldungen(speicherFehlerRepo(), speicherDateien());
+    m.pakete = f;
+    await assert.rejects(f.verweisZumBrief('fahrzeuge', 'hu_bericht'), /kennt Ablago nicht/);
     await f.merkeKatalog(KATALOG);
-    await assert.rejects(f.bitteUm('fremd', 'hu_bericht', x.post.id, { id: x.lena.id, name: 'Lena Muster' }), /kennt Ablago nicht/);
-    const b = await f.bitteUm('fahrzeuge', 'hu_bericht', x.post.id, { id: x.lena.id, name: 'Lena Muster' });
-    assert.equal(b.paketName, 'Fahrzeuge');
-    assert.equal(b.typName, 'Hauptuntersuchung');
-    await f.bitteUm('fahrzeuge', 'hu_bericht', x.post.id, { id: x.lena.id, name: 'Lena Muster' });
-    assert.equal((await f.bitten()).length, 1);
+    await assert.rejects(f.verweisZumBrief('fremd', 'hu_bericht'), /kennt Ablago nicht/);
+    const v = await f.verweisZumBrief('fahrzeuge', 'hu_bericht');
+    assert.deepEqual(v, { id: 'fahrzeuge', name: 'Fahrzeuge', typName: 'Hauptuntersuchung' });
+    const { id } = await m.bitte(x.lena.id, v);
+    assert.equal((await m.bitte(x.lena.id, v)).id, id);
+    assert.deepEqual(
+      (await m.paketBitten()).map((b) => [b.paket, b.typName, b.von]),
+      [['fahrzeuge', 'Hauptuntersuchung', x.lena.id]],
+    );
+  });
+
+  it('Melden (#2494): Pakete zum Auswählen und Vorschlag aus eigenen Worten, ohne Abruf', async () => {
+    const x = await aufbau();
+    const f = x.d.erkennung.fehlendePakete;
+    assert.deepEqual(await f.meldePakete(), []);
+    await f.merkeKatalog(KATALOG);
+    assert.ok((await f.meldePakete()).some((p) => p.id === 'fahrzeuge' && p.name === 'Fahrzeuge' && !p.da));
+    assert.equal((await f.ausWorten('Ich möchte den Bericht der Hauptuntersuchung ablegen'))?.id, 'fahrzeuge');
+    assert.equal(await f.ausWorten('Es wäre schön, wenn alles größer wäre'), null);
   });
 });

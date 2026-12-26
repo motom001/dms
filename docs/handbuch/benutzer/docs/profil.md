@@ -10,7 +10,7 @@ Ein Klick auf deinen Namen oben rechts öffnet ein Menü:
 - **Mein Konto** – dein [Profil](#profil) mit allen Bereichen: Konto, Sicherheit, Darstellung (Design, Schriftgröße, Startseite, geänderte Mappen hervorheben, Neues im Tab, Spaltenbreiten), Benachrichtigungen (auch im Browser), [Abwesenheit](#abwesenheit).
 - **Ablago verwalten** – nur, wenn du verwalten darfst: wechselt in den [Verwaltungsmodus](#ablago-verwalten). Im Modus steht hier **Verwaltung beenden**.
 - Solange eine Abwesenheit wirkt, steht oben im Menü „Du bist abwesend“ – ein Klick darauf führt direkt dorthin –, und neben deinem Namen ist ein Punkt.
-- **Fehler melden** – siehe [Fehler melden](#fehler-melden).
+- **Melden** – Fehler, fehlendes Paket oder Wunsch, siehe [Melden](#fehler-melden).
 - **Über Ablago** – siehe [Über Ablago](#uber-das-dms).
 - **Abmelden**.
 
@@ -29,7 +29,7 @@ Das Fenster **Über Ablago** zeigt, was Ablago ist, welche **Version** gerade l�
 
 ## Mein Konto { #profil }
 
-Mein Konto ist aufgebaut wie die Ablage und die Werkbank: Du arbeitest von links nach rechts. Links wählst du einen Bereich – Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Meine Geräte, Schnittstellen, Meine Daten und Fehler melden. In der Mitte stehen seine Punkte, zum Beispiel unter *Sicherheit* Passwort, Passkeys und Zwei-Faktor-Anmeldung. Rechts stellst du ein. Abwesenheit, Meine Geräte, Meine Daten und Fehler melden haben nur eine Seite, sie steht gleich rechts. Am Smartphone kommt das nacheinander: erst der Bereich, dann der Punkt. Oben geht es jeweils einen Schritt zurück.
+Mein Konto ist aufgebaut wie die Ablage und die Werkbank: Du arbeitest von links nach rechts. Links wählst du einen Bereich – Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Meine Geräte, Schnittstellen, Meine Daten und Melden. In der Mitte stehen seine Punkte, zum Beispiel unter *Sicherheit* Passwort, Passkeys und Zwei-Faktor-Anmeldung. Rechts stellst du ein. Abwesenheit, Meine Geräte, Meine Daten und Melden haben nur eine Seite, sie steht gleich rechts. Am Smartphone kommt das nacheinander: erst der Bereich, dann der Punkt. Oben geht es jeweils einen Schritt zurück.
 
 ![Mein Konto](bilder/profil.png){ loading=lazy }
 
@@ -253,13 +253,21 @@ Unter **Meine Daten** bekommst du eine Kopie von allem, was du sehen darfst – 
 
     **Der Export ist unverschlüsselt** – bewahre die Datei sicher auf. Passwortfelder stehen nur dabei, wenn du sie sehen darfst und das ausdrücklich bestätigst; sie liegen dann im Klartext in der Datei `passwoerter.csv`. Mit Passwörtern fragt Ablago vor dem Start und vor dem Herunterladen noch einmal nach deinem Passwort (und Code) oder einem [Passkey](#passkeys), wenn deine Anmeldung länger als zehn Minuten zurückliegt. Der Export läuft im Hintergrund; ist er fertig, lädst du ihn als ZIP herunter. Es gibt immer nur deinen letzten Export – ein neuer ersetzt den alten. **Nach dem Herunterladen wird er gelöscht**, spätestens nach 7 Tagen; bis wann er bereitliegt, steht neben dem Knopf. Brauchst du ihn länger, bewahre die ZIP-Datei auf. Solange jemand [in deinem Namen arbeitet](#in-deinem-namen), lässt sich kein Export starten und keiner mit Passwörtern herunterladen. **Ab Werk ist der eigene Export aus**; eingeschaltet wird er in der Werkbank. Solange er aus ist, sagt die Seite das, und statt des Knopfs steht **Auskunft anfragen**: Damit bittest du um eine Auskunft über deine Daten (Art. 15 DSGVO). Die Verwaltung bekommt eine Aufgabe mit der Antwortfrist von einem Monat, und hier steht, wann du gefragt hast und bis wann sie antwortet. Darfst du selbst Benutzer verwalten, steht stattdessen der Weg zum Einschalten da: *Werkbank › Benutzer › Was Benutzer selbst dürfen*.
 
-## Fehler melden
+## Melden { #fehler-melden }
 
-Funktioniert etwas nicht, wähle im Menü **Fehler melden** – es ist auch ein Bereich in der Leiste von *Mein Konto*:
+Klappt etwas nicht, brauchst du ein Paket oder wünschst du dir etwas? Wähle im Menü **Melden** – es ist auch ein Bereich in der Leiste von *Mein Konto*. Sag zuerst, worum es geht:
 
-![Fehler melden](bilder/fehler-melden.png)
+- **Etwas klappt nicht:** Beschreibe, was passiert ist. Bilder und technische Angaben helfen beim Nachstellen.
+- **Ich brauche ein Paket:** Schreib in deinen Worten, wofür, zum Beispiel „Ich möchte die Papiere vom Auto ablegen“. Kennt Ablago ein passendes Paket, fragt es: „Meinst du das Paket Fahrzeuge?“ Kennst du es schon, tippe **@** und wähle es aus. Ist es schon da, steht das gleich dabei.
+- **Ich wünsche mir etwas:** Schreib, was dir fehlt.
+
+Deine Meldung geht an alle, die Ablago verwalten. Bei Paketen und Wünschen gehen keine technischen Angaben mit.
+
+![Melden](bilder/fehler-melden.png)
 
 ??? info "Mehr dazu"
+    So meldest du einen Fehler:
+
     1. Beschreibe kurz, was passiert ist und was du erwartet hättest.
     2. Füge bei Bedarf bis zu zwei **Screenshots** hinzu (PNG, JPEG oder WebP, je höchstens 10 MB) – auch direkt mit Strg+V ins Textfeld.
     3. Unter **Technische Angaben ansehen** steht, was mitgeschickt wird: Version von Ablago, Browser und Gerät, Bildschirm- und Fenstergröße, Sprache und Zeitzone, die zuletzt besuchten Seiten (bis zu 25) und die letzten Fehler im Browser (bis zu 10). Passwörter, Inhalte von Mappen und Dokumente gehen nicht mit.
@@ -267,7 +275,7 @@ Funktioniert etwas nicht, wähle im Menü **Fehler melden** – es ist auch ein 
 
     Wer Ablago verwaltet, sieht deine Meldung in der Werkbank und meldet sich, falls es Fragen gibt.
 
-    Unter dem Formular stehen **Meine Meldungen** – nur deine eigenen, neueste zuerst: Datum, Anfang des Textes und **offen** oder **erledigt am …**. *Erledigt* heißt, die Verwaltung hat sich darum gekümmert. Löscht sie eine Meldung, siehst du sie weiter als *erledigt*, aber nur mit Datum – Text, Bilder und technische Angaben sind dann wirklich gelöscht. Mehr gibt es bewusst nicht: keine Antworten, kein „gelesen“, keine Benachrichtigung.
+    Unter dem Formular stehen **Meine Meldungen** – nur deine eigenen, neueste zuerst: Datum, Anfang des Textes und **offen** oder **erledigt am …**. *Erledigt* heißt, die Verwaltung hat sich darum gekümmert. Bei einer Bitte um ein Paket steht **Paket ist da, seit …** oder **jetzt nicht**, manchmal mit einem Satz dazu. Löscht sie eine Meldung, siehst du sie weiter als *erledigt*, aber nur mit Datum – Text, Bilder und technische Angaben sind dann wirklich gelöscht. Mehr gibt es bewusst nicht: kein Hin und Her, kein „gelesen“, keine Benachrichtigung.
 
 ## Ablago verwalten { #ablago-verwalten }
 

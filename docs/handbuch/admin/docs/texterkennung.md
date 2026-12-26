@@ -145,7 +145,7 @@ Passt ein Brief in *Neue Post* sicher zu einem Mappentyp aus einem Paket, das ni
 
 Habt ihr **Alles erledigen, ich prüfe danach** gewählt, [holt Ablago das Paket selbst](was-ablago-darf.md#fehlende-pakete), soweit eure Antwort auf Frage 1 es erlaubt, und erkennt den Brief gleich neu.
 
-Installieren dürfen nur, wer die Pakete verwaltet; **Gleich installieren und verarbeiten** führt durch denselben Ablauf wie in der Werkbank und erkennt den Brief danach neu. Familienmitglieder **bitten** darum: Die Bitte steht auf der [Übersicht](uebersicht.md) mit dem Weg zum Paket, bis es installiert ist. Abschalten: **Ablago schlägt fehlende Pakete vor** auf dieser Seite. Bei *Was Ablago darf: nichts von sich aus* ist der Vorschlag ganz aus.
+Installieren dürfen nur, wer die Pakete verwaltet; **Gleich installieren und verarbeiten** führt durch denselben Ablauf wie in der Werkbank und erkennt den Brief danach neu. Familienmitglieder **bitten** darum: Die Bitte steht unter [Meldungen](fehlersuche.md#meldungen) und auf der [Übersicht](uebersicht.md) mit dem Weg zum Paket, bis es installiert ist oder du *Jetzt nicht* sagst. Abschalten: **Ablago schlägt fehlende Pakete vor** auf dieser Seite. Bei *Was Ablago darf: nichts von sich aus* ist der Vorschlag ganz aus.
 
 ### Ergänzungen dort, wo sie fehlen { #ergaenzungen }
 

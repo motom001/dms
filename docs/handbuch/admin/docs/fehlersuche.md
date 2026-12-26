@@ -1,22 +1,44 @@
 # Fehlersuche und Support
 
-Alles dazu steht in der Werkbank unter **Wartung und Fehlersuche**. Die Gruppe enthält Systemzustand, Protokoll, Gemeldete Fehler, Wartungsmodus und Wartungsoperationen. Diese Seite beschreibt die Werkzeuge zur Fehlersuche und die *Technik* (Version und Updates), die unter **Einstellungen** steht; [Systemzustand](speicherplatz.md), [Wartungsmodus](wartungsmodus.md) und [Wartungsoperationen](texterkennung.md#wartungsoperationen) haben eigene Seiten. Sicherung, Wiederherstellen und Vollexport stehen unter **Daten sichern**.
+Alles dazu steht in der Werkbank unter **Wartung und Fehlersuche**. Die Gruppe enthält Systemzustand, Protokoll, Meldungen, Wartungsmodus und Wartungsoperationen. Diese Seite beschreibt die Werkzeuge zur Fehlersuche und die *Technik* (Version und Updates), die unter **Einstellungen** steht; [Systemzustand](speicherplatz.md), [Wartungsmodus](wartungsmodus.md) und [Wartungsoperationen](texterkennung.md#wartungsoperationen) haben eigene Seiten. Sicherung, Wiederherstellen und Vollexport stehen unter **Daten sichern**.
 
-*Protokoll* und *Gemeldete Fehler* stehen ab der Stufe **Haushalt** in der Leiste. *Technik* steht in jeder Stufe.
+*Protokoll* und *Meldungen* stehen ab der Stufe **Haushalt** in der Leiste. *Technik* steht in jeder Stufe.
 
 --8<-- "ausgeblendet-schritt.md"
 
-## Gemeldete Fehler
+<a id="gemeldete-fehler"></a>
 
-Benutzer melden Fehler über **Fehler melden** in ihrem Menü bzw. unter *Mein Konto* – mit eigener Beschreibung, bis zu zwei Screenshots und technischen Angaben (Version, Browser, Bildschirmgröße, Sprache, Zeitzone, die letzten 25 besuchten Seiten, die letzten 10 Fehler im Browser und fehlgeschlagenen Anfragen). Passwörter, Inhalte von Mappen und Cookies gehen nicht mit. Die Meldung bleibt in deinem Ablago – sie geht nie an das Projekt. Wer daraus ein GitHub-Issue machen will, tut das selbst.
+## Meldungen
+
+Benutzer melden sich über **Melden** in ihrem Menü bzw. unter *Mein Konto*. Sie wählen zuerst, worum es geht:
+
+| Anlass | Was bei dir ankommt | Wie es endet |
+| --- | --- | --- |
+| **Fehler** („Etwas klappt nicht“) | Beschreibung, Screenshots, technische Angaben | **Als erledigt markieren** |
+| **Bitte um ein Paket** („Ich brauche ein Paket“) | wofür, und das Paket, wenn eines gewählt ist | von selbst, sobald das Paket installiert ist, oder mit **Jetzt nicht** |
+| **Wunsch** („Ich wünsche mir etwas“) | nur der Text | **Als erledigt markieren** |
+
+Ein Fehler kommt mit eigener Beschreibung, bis zu zwei Screenshots und technischen Angaben (Version, Browser, Bildschirmgröße, Sprache, Zeitzone, die letzten 25 besuchten Seiten, die letzten 10 Fehler im Browser und fehlgeschlagenen Anfragen). Passwörter, Inhalte von Mappen und Cookies gehen nicht mit. Die Meldung bleibt in deinem Ablago – sie geht nie an das Projekt. Wer daraus ein GitHub-Issue machen will, tut das selbst.
 
 Hier steht auch, wenn jemand unter *Mein Konto → Meine Geräte* mit **Das war ich nicht – melden** einen fremden Verbindungsversuch gemeldet hat. Abgelehnt ist er dann schon; mit eingerichtetem E-Mail-Versand bekommen alle, die verwalten dürfen, zusätzlich eine Mail.
 
-Lässt sich eine Seite nicht anzeigen, weil die Oberfläche beim Zeichnen auf einen Fehler stößt, erscheint statt einer leeren Seite „Hier ist etwas schiefgegangen“ mit **Neu laden** und **Fehler melden**. Wer angemeldet ist, kommt damit zu **Fehler melden**; ohne Anmeldung (etwa im Einrichtungsassistenten) kopiert der Knopf die technischen Angaben in die Zwischenablage, die Meldung selbst steht unter „Technische Angaben“.
+Lässt sich eine Seite nicht anzeigen, weil die Oberfläche beim Zeichnen auf einen Fehler stößt, erscheint statt einer leeren Seite „Hier ist etwas schiefgegangen“ mit **Neu laden** und **Fehler melden**. Wer angemeldet ist, kommt damit zu **Melden**; ohne Anmeldung (etwa im Einrichtungsassistenten) kopiert der Knopf die technischen Angaben in die Zwischenablage, die Meldung selbst steht unter „Technische Angaben“.
 
-![Werkbank → Gemeldete Fehler](bilder/werkbank-fehlermeldung.png)
+![Werkbank → Meldungen](bilder/werkbank-fehlermeldung.png)
 
-Unter **Werkbank → Gemeldete Fehler** stehen die Meldungen, neueste zuerst; der Zähler in der Leiste und in der Übersicht nennt die offenen. Das Suchfeld über der Liste sucht im Text der Meldungen und nach der Person, die gemeldet hat; der Haken **Erledigte zeigen** darunter nimmt die erledigten dazu (sie tragen das Zeichen *erledigt*). In der Meldung siehst du Beschreibung, Screenshots und Angaben und kannst sie **als erledigt markieren** (und wieder öffnen) oder **löschen** – endgültig, samt Text, Bildern und Angaben. Wer gemeldet hat, sieht unter *Mein Konto → Fehler melden → Meine Meldungen* nur den Stand: **offen** oder **erledigt am …**; eine gelöschte Meldung erscheint dort als *erledigt*, nur mit Datum. Löschst du die Person (nur bei Einladungen, die nie angenommen wurden), sind auch diese Reste weg; Meldungen, die du noch nicht gelöscht hast, bleiben ohne Melder stehen. Mehr Rückmeldung gibt es in Ablago bewusst nicht – keine Antworten, kein „gelesen“; Fragen klärst du auf deinem Weg.
+Unter **Werkbank → Meldungen** stehen die Meldungen, neueste zuerst; der Zähler in der Leiste und in der Übersicht nennt die offenen. Das Suchfeld über der Liste sucht im Text der Meldungen und nach der Person, die gemeldet hat; darunter wählst du **Alle**, **Fehler**, **Pakete** oder **Wünsche**, und der Haken **Erledigte zeigen** nimmt die erledigten dazu (sie tragen das Zeichen *erledigt*). In der Meldung siehst du Beschreibung, Screenshots und Angaben und kannst sie **als erledigt markieren** (und wieder öffnen) oder **löschen** – endgültig, samt Text, Bildern und Angaben. Wer gemeldet hat, sieht unter *Mein Konto → Melden → Meine Meldungen* nur den Stand: **offen** oder **erledigt am …**; eine gelöschte Meldung erscheint dort als *erledigt*, nur mit Datum. Löschst du die Person (nur bei Einladungen, die nie angenommen wurden), sind auch diese Reste weg; Meldungen, die du noch nicht gelöscht hast, bleiben ohne Melder stehen. Mehr Rückmeldung gibt es bei Fehlern und Wünschen bewusst nicht – keine Antworten, kein „gelesen“; Fragen klärst du auf deinem Weg.
+
+### Bitten um ein Paket { #paket-bitten }
+
+Bitten mehrere um dasselbe Paket, ist das **ein** Eintrag; darin steht, wer es möchte und wofür. Auch die Bitten aus *Neue Post* und von anderen Stellen, an denen Ablago ein Paket anbietet, stehen hier.
+
+- **Paket ansehen** führt zur [Vorschau](pakete.md). Installierst du es, sind alle Bitten darum erledigt; bei allen, die gefragt haben, steht *Paket ist da*. Von selbst installiert Ablago auf eine Bitte hin nichts.
+- **Jetzt nicht** schließt die Bitten, ohne zu installieren. Wenn du magst, schreibst du einen Satz dazu, etwa „Erst nach dem Umzug“. Er steht bei allen, die gefragt haben, unter *Meine Meldungen*. Eine Benachrichtigung bekommen sie nicht.
+
+Wer nur die Pakete verwalten darf, sieht hier nur diese Bitten, keine Fehler und Wünsche.
+
+??? info "Woher die Vorschläge kommen"
+    Schreibt jemand in eigenen Worten, wofür das Paket sein soll, schlägt Ablago ein passendes vor. Dafür vergleicht dein Ablago den Text mit dem Paketkatalog, den es ohnehin geladen hat; der Text geht nicht nach draußen. Mit **Ablago schlägt fehlende Pakete vor** ([Texterkennung](texterkennung.md)) oder *Was Ablago darf: nichts von sich aus* schaltest du die Vorschläge ab. Bitten lässt sich dann trotzdem.
 
 ## Protokoll
 

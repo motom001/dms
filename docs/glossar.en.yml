@@ -592,9 +592,9 @@ begriffe:
   Debug-Modus:
     begriff: Debug mode
     beschreibung: A more detailed technical log for troubleshooting.
-  Gemeldete Fehler:
-    begriff: Reported problems
-    beschreibung: Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
+  Meldungen:
+    begriff: Reports
+    beschreibung: What users send via "Report" – errors, package requests and wishes (Workbench → Reports).
   Gerät, auf dem Ablago läuft:
     begriff: device Ablago runs on
     beschreibung: The computer Ablago is installed on – a NAS, a mini PC or Raspberry Pi, a rented server or a container at a cloud provider. Texts that hold for every setup call it this; "NAS" is only written where only a NAS is meant (such as its Docker interface), and then next to the way at a cloud provider (its log, its volume).

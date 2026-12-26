@@ -341,6 +341,7 @@ const UEBERSICHT_BEREICHE: Record<string, { bereich: Bereichskennung | Bereichsk
   unpassend: { bereich: 'typen', leer: 0 },
   papierkorb: { bereich: 'papierkorb', leer: { anzahl: 0, aeltester: null, tage: 0 } },
   fehlermeldungen: { bereich: 'fehlermeldungen', leer: null },
+  paketBitten: { bereich: ['fehlermeldungen', 'pakete'], leer: [] },
   notfallzugaenge: { bereich: NUR_GESAMT, leer: [] },
   notfallcodeBenutzt: { bereich: NUR_GESAMT, leer: [] },
   zweitePerson: { bereich: NUR_GESAMT, leer: false },

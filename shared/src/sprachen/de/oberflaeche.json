@@ -31,7 +31,7 @@
   "app.bis-2": " (bis {reverse})",
   "app.du-bist-abwesend-2": "Du bist abwesend{wert}",
   "app.konto-von": "Konto von {wert}",
-  "app.fehler-melden": "Fehler melden",
+  "app.fehler-melden": "Melden",
   "app.ueber-ablago": "Über Ablago",
   "app.abmelden": "Abmelden",
   "hilfe.hilfe-zu-im": "Hilfe zu {titel} im {HANDBUCH_NAME}",

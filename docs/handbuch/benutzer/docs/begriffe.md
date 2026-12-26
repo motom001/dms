@@ -755,9 +755,6 @@ Der Code aus dem Protokoll des Containers, der die Einrichtung freischaltet.
 <a id="fingerabdruck"></a>**Fingerabdruck** · ~ mit Erklärung · Verwaltung  
 Eine kurze Prüfkennung, an der man einen Schlüssel wiedererkennt.
 
-<a id="gemeldete-fehler"></a>**Gemeldete Fehler** · ✓ Alltagswort · Verwaltung  
-Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
-
 <a id="gerat-auf-dem-ablago-lauft"></a>**Gerät, auf dem Ablago läuft** · ✓ Alltagswort · Verwaltung  
 Der Rechner, auf dem Ablago installiert ist – ein NAS, ein Mini-PC oder Raspberry Pi, ein gemieteter Server oder ein Container bei einem Cloud-Anbieter. So heißt er in Texten, die für jeden Betrieb gelten; „NAS“ steht nur, wo wirklich nur ein NAS gemeint ist (etwa dessen Docker-Oberfläche), und dann neben dem Weg beim Cloud-Anbieter (dessen Protokoll, dessen Volume). Andere sagen dazu: NAS, Server, Heimserver, Host, Cloud-Container.  
 Siehe auch: [Notfallblatt](#notfallblatt), [Sicherung](#sicherung), [Protokoll](#protokoll).
@@ -786,6 +783,9 @@ Siehe auch: [Sicherung](#sicherung), [Fingerabdruck](#fingerabdruck), [Notfallbl
 
 <a id="meine-daten-exportieren"></a>**Meine Daten exportieren** · ✓ Alltagswort · alle  
 Ein Benutzer lädt unter Mein Konto seine eigenen Daten herunter.
+
+<a id="meldungen"></a>**Meldungen** · ✓ Alltagswort · Verwaltung  
+Was Benutzer über „Melden“ schicken – Fehler, Bitten um ein Paket und Wünsche (Werkbank → Meldungen).
 
 <a id="notfallblatt"></a>**Notfallblatt** · ✓ Alltagswort · Verwaltung  
 Ein PDF mit dem Schlüssel und einer Anleitung zur Wiederherstellung.
@@ -879,7 +879,7 @@ Feld, Register, Mappentyp und Nummernkreis → „Kennung“; Verschlüsselung u
 „Zurück zum eigenen Konto“.
 
 <a id="offen-7"></a>**7. „Fehlermeldungen“ meint gemeldete Fehler** (31.10.2026)  
-„Gemeldete Fehler“.
+„Gemeldete Fehler“; seit
 
 <a id="offen-8"></a>**8. Verweis, Referenz, Verknüpfung, Link, Direktlink** (31.10.2026)  
 Feldart „Verweis“, Register „Verknüpfungen“; Adressen heißen nur „Link“.
@@ -991,7 +991,6 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Feld | – | `Feld` |
 | Feldart | Feldtyp, Datentyp, Art (allein) | `Feldtyp, FELDTYPEN, Feld.typ` |
 | Format | Validierung, Datentyp | `Feld.format, Feld.landFeld, FELDFORMATE, shared/src/feldformate.ts` |
-| Gemeldete Fehler | Fehlermeldungen | – |
 | Geplant | Ausstehend, Warteschlange | `mappen_ablaeufe, MappenAblauf` |
 | Gerät, auf dem Ablago läuft | „das NAS“ für jeden Betrieb, Host | – |
 | Gleich eingeschaltet | – | `eingeschaltet (Paket)` |
@@ -1018,6 +1017,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Mein Konto | Profil | – |
 | Meine Daten exportieren | Persönlicher Export | – |
 | Meine Geräte | Clients, Integrationen (in der Oberfläche) | `geraete` |
+| Meldungen | Fehlermeldungen, Gemeldete Fehler | – |
 | Namensregel | – | `namensregel, dokumentnameAus` |
 | Niederlassung | Standort (verwechselbar mit Ablageort), Filiale (als Mappentyp – ist eine der Arten) | `basis:niederlassung` |
 | Notiz | – | `Notiz` |

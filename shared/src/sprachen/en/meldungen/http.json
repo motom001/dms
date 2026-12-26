@@ -19,7 +19,7 @@
   "routen.betriebseinstellungen-sind-nicht": "Operating settings are not set up.",
   "routen.die-region-ist-nicht": "The region is not set up.",
   "routen.die-texterkennung-ist-nicht": "Text recognition is not set up.",
-  "routen.gemeldete-fehler-sind-nicht": "Reported errors are not set up.",
+  "routen.gemeldete-fehler-sind-nicht": "Reports are not set up.",
   "routen.die-verschluesselung-ist-nicht": "Encryption is not set up.",
   "routen.api-schluessel-sind-nicht": "API keys are not set up.",
   "routen.automatisierungen-sind-nicht": "Automations are not set up.",

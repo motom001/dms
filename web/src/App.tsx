@@ -366,7 +366,7 @@ function Hinweise() {
 }
 
 /**
- * Menü unter dem eigenen Namen (#69, #1331): Mein Konto, Verwalten, Fehler melden, Über Ablago (#430), Abmelden.
+ * Menü unter dem eigenen Namen (#69, #1331): Mein Konto, Verwalten, Melden, Über Ablago (#430), Abmelden.
  * Leitsatz: Alles zur Hilfe steckt im Assistenten (Handbuch, Tipps, „Ablago entdecken“), das Menü ist für dein Konto.
  */
 function Benutzermenue({ an, abmelden }: { an: boolean; abmelden: () => Promise<void> }) {

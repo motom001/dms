@@ -32,7 +32,7 @@ Besuchst du eine Seite zum ersten Mal, zeigt dir ein kurzer Rundgang direkt an d
 |---|---|---|
 | **Deine Ablage im Überblick** | beim ersten Besuch der Ablage | Logo, Suche, **+ Neu**, dein Menü oben rechts, links die Ansichten mit *Zu erledigen*, in der Mitte die Liste, der [Assistent](assistent.md) unten rechts |
 | **So arbeitest du in einer Mappe** | beim ersten Öffnen einer Mappe | was die Mappe ist, der Stern, das Menü **Mappe**, die Register, unten **Mappe speichern** |
-| **Mein Konto** | nie – auf der Seite steht nur ein Satz | das ✕ zum Schließen, dann die Bereiche Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Fehler melden |
+| **Mein Konto** | nie – auf der Seite steht nur ein Satz | das ✕ zum Schließen, dann die Bereiche Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Melden |
 | **Die Werkbank im Überblick** | beim ersten Besuch der Werkbank (nur, wer Ablago verwalten darf) | Logo, Ablage und Werkbank, dein Menü, links die Bereiche, Benutzer, die Übersicht, **Werkbank anpassen**, der Assistent |
 
 ![Erster Schritt des Rundgangs durch die Ablage](bilder/rundgang.png)
