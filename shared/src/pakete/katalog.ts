@@ -497,6 +497,8 @@ export interface InstalliertesPaket {
    * geprüft beim Installieren; Mappentypen als Kennung `paket:schluessel`.
    */
   notfall?: import('../notfalluebersicht').NotfallAngabe[];
+  /** Kennenlernen (#2519, `inhalt.kennenlernen`): Fragen beim Einstieg und ihre Folgen, geprüft beim Installieren. */
+  kennenlernen?: import('../kennenlernen').Kennenlernen;
   /** Steckbriefe verbreiteter Standardbriefe (#2331, `inhalt.steckbriefe`), geprüft beim Installieren; Typen als Schlüssel dieses Pakets. */
   steckbriefe?: import('../steckbrief').Steckbrief[];
   /** Ergänztes Paket (#405, Manifest `ergaenzt`); gespeichert seit #2442. */

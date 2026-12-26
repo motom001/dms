@@ -46,6 +46,16 @@ function EntdeckenTeile({ m }: { m: Mitkommt }) {
       {!!m.tipps && (
         <Teil titel={t('werkbank.pakete.mitkommt.tipps')} text={t('werkbank.pakete.mitkommt.tipps.text', { anzahl: m.tipps })} />
       )}
+      {m.kennenlernen && (
+        <Teil
+          titel={t('werkbank.pakete.mitkommt.kennenlernen')}
+          text={
+            m.kennenlernen.fuer === 'privat'
+              ? t('werkbank.pakete.mitkommt.kennenlernen.privat', { anzahl: m.kennenlernen.seiten })
+              : t('werkbank.pakete.mitkommt.kennenlernen.beruflich', { anzahl: m.kennenlernen.seiten })
+          }
+        />
+      )}
     </>
   );
 }

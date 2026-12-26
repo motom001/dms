@@ -1378,6 +1378,14 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     verwandt: [Notfallblatt]
+  - begriff: Kennenlernen
+    bereich: werkbank
+    beschreibung: Ein kurzes Gespräch beim Einstieg. Ablago stellt ein paar Fragen und bereitet danach passend vor. Die Fragen dazu bringt ein Paket mit, je Land und Nutzung.
+    einsteiger: alltag
+    begegnet: admin
+    nicht_verwenden: [Einstiegswizard, Onboarding]
+    verwandt: [Paket]
+    code: "Kennenlernen, inhalt.kennenlernen"
   - begriff: Im Notfall
     bereich: ablage
     beschreibung: Seite an der Mappe einer Person (Menü „Mappe“), die zusammenstellt, was Angehörige im Ernstfall brauchen – Verfügungen, Vollmachten und Ausweise aus Paketen, die auf die Person zeigen und noch gelten, mit Ort des Originals, wer den Ort kennt und wer bevollmächtigt ist, darunter wen man anruft. Druckbar auf eine Seite. Nicht das Notfallblatt der Werkbank, das Schlüssel und Sicherung betrifft.

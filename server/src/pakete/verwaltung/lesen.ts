@@ -15,6 +15,7 @@ import {
   liesAutomatisierungen,
   liesBeispiele,
   liesEntdecken,
+  liesKennenlernen,
   liesNotfall,
   liesRegionsregeln,
   liesSteckbriefe,
@@ -48,6 +49,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
   const entdecken = liesEntdecken(l, typen);
   const region = liesRegionsregeln(l);
   const notfall = liesNotfall(l, typen);
+  const kennenlernen = liesKennenlernen(l);
   const steckbriefe = liesSteckbriefe(l, typen, erg.ergaenzt);
   const typzusaetze = liesTypzusaetze(l, erg.ergaenzt);
   pruefeKennungen(l, typen, sichten);
@@ -97,6 +99,8 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
     ...region,
     // Notfall-Übersicht (#2279): was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt.
     ...notfall,
+    // Kennenlernen (#2519): Fragen beim Einstieg und was aus den Antworten folgt.
+    ...kennenlernen,
     // Steckbriefe (#2331): Kennzeichen verbreiteter Standardbriefe.
     ...steckbriefe,
     // Zusätze an Mappentypen des ergänzten Pakets (#2441).

@@ -540,6 +540,10 @@ Siehe auch: [Teil](#teil), [Übergeordnete Mappe](#ubergeordnete-mappe), [Tabell
 Haken in den Grunddaten eines Mappentyps. Nur Mappentypen damit stehen beim Übernehmen eines Dokuments aus der Post unter „Wohin gehört das?“ zur Wahl – für alle, die dort Mappen anlegen dürfen. Vorgabe an bei Mappentypen mit Dokumentenregister; Systemmappentypen nie.  
 Siehe auch: [Mappentyp](#mappentyp), [Post](#post), [Woran man ihn erkennt](#woran-man-ihn-erkennt).
 
+<a id="kennenlernen"></a>**Kennenlernen** · ✓ Alltagswort · Verwaltung  
+Ein kurzes Gespräch beim Einstieg. Ablago stellt ein paar Fragen und bereitet danach passend vor. Die Fragen dazu bringt ein Paket mit, je Land und Nutzung.  
+Siehe auch: [Paket](#paket).
+
 <a id="kennworthinweis"></a>**Kennworthinweis** · ✓ Alltagswort · alle  
 Eine freiwillige Gedächtnisstütze zum eigenen Passwort. Erscheint erst nach einem falschen Passwort bei der Anmeldung, höchstens 120 Zeichen, und darf das Passwort nicht enthalten.  
 Siehe auch: [Schutzart](#schutzart).
@@ -1003,6 +1007,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Kachel | Widget, Karte (für die Kachel) | `Kachel` |
 | Kalender verbinden | Kalender abonnieren, iCal-Link, Kalender-Feed | `kalender_caldav` |
 | Kann aus Post angelegt werden | – | `Mappentyp.ausPost` |
+| Kennenlernen | Einstiegswizard, Onboarding | `Kennenlernen, inhalt.kennenlernen` |
 | Kennung | Schlüssel (für Felder), Key | `key, schluessel` |
 | Kennworthinweis | Passworthinweis, Merkhilfe | – |
 | Lasttest-Daten | Demo-Daten, Testdaten | – |
