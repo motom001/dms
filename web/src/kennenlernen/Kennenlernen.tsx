@@ -242,7 +242,7 @@ function Blatt({ x, jetzt, name, stand, titelRef, gefragt }: BlattProps) {
     <>
       <div className={s.ringe} />
       <div className={s.blatt}>
-        {!thema && <Kopf x={x} jetzt={jetzt} name={name} />}
+        {!thema && !gefragt && <Kopf x={x} jetzt={jetzt} name={name} />}
         <p className={s.wo}>{woran(x, jetzt)}</p>
         <h2 ref={titelRef} tabIndex={-1}>
           {titel}

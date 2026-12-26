@@ -298,11 +298,12 @@ rauchtest('Kennenlernen: gefragt werden – Hinweis, Antworten, Ablehnen (#2523)
   await s.goto(BASIS + '/ablage/start');
   const hinweis = s.getByRole('region', { name: 'Frage an dich' });
   await hinweis.getByText('Hallo Jonas, Lena meint, du weißt das besser: Erzählst du mir etwas über euer Auto?').waitFor();
-  await hinweis.getByText('Die Mappe können dann auch Lena und Tom sehen.').waitFor();
+  await hinweis.getByText('Mappen daraus können auch Lena und Tom sehen.').waitFor();
   assert.equal(await fenster(s).count(), 0, 'Von selbst öffnet sich nichts');
   await hinweis.getByRole('button', { name: 'Klar' }).click();
   await frage(s, 'Euer Auto');
   assert.equal(await knopf(s, 'Zurück').count(), 0, 'Davor gibt es nichts');
+  assert.equal(await fenster(s).getByText('Nur du, Jonas').count(), 0, 'Die zwei Teile gibt es nur im eigenen Gespräch');
   assert.equal(await fenster(s).getByRole('group', { name: 'Mehr weiß …' }).count(), 0);
   await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Roter Kombi');
   await knopf(s, 'Weiter').click();

@@ -25,7 +25,7 @@ const vorname = (name: string) => name.split(/\s+/)[0];
 export function Wohin({ gefragt: { sehen, selbst, von } }: { gefragt: Gefragt }) {
   const teile = [
     selbst ? '' : t('entdecken.kennenlernen.gefragt.als-vorschlag', { name: vorname(von.name) }),
-    sehen?.length ? t('entdecken.kennenlernen.gefragt.sehen', { liste: aufzaehlung(sehen) }) : '',
+    sehen?.length ? t('entdecken.kennenlernen.gefragt.sehen', { liste: aufzaehlung(sehen), anzahl: sehen.length }) : '',
     sehen && !sehen.length ? t('entdecken.kennenlernen.gefragt.sehen.niemand') : '',
   ].filter(Boolean);
   return teile.length ? <p className={w.wohin}>{teile.join(' ')}</p> : null;
