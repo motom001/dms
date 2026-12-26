@@ -3,7 +3,8 @@ import nodemailer from 'nodemailer';
 import { istEmail } from '../../../shared/src/model';
 import { OAUTH_VERSAND_SERVER, type OAuthVersandAnbieter } from '../../../shared/src/mailanbieter';
 import { Fachfehler } from '../grundlagen/fehler';
-import { sucheMailserver, standardSuche, type MailSuche, type SucheDeps } from '../mail/mailsuche';
+import { AddressBlocked } from '@basis-app/packages/addresses';
+import { sucheMailserver, standardSuche, SUCHE_ZEIT_MS, type MailSuche, type SucheDeps } from '../mail/mailsuche';
 import { VERSAND_OAUTH_ID, type OAuthStatus, type PostfachOAuth } from '../post/postfach-oauth';
 import { t } from '../sprache/sprache';
 import { pgEinstellungen } from './einstellungen';
@@ -491,9 +492,37 @@ export class Betrieb {
   }
 
   /** Server zur Adresse finden (#813): im Netz erst mit `nachfragen` (#2500), `thunderbird` nur auf Knopfdruck. */
-  async findeServer(e: unknown): Promise<MailSuche> {
+  async findeServer(e: unknown): Promise<MailSuche & { probe?: MailProbe }> {
     const x = (e ?? {}) as Record<string, unknown>;
-    return sucheMailserver(x.email, { nachfragen: x.nachfragen === true, thunderbird: x.thunderbird === true }, this.suche);
+    const r = await sucheMailserver(x.email, { nachfragen: x.nachfragen === true, thunderbird: x.thunderbird === true }, this.suche);
+    const probe = await this.pruefeFund(r.fund);
+    return probe ? { ...r, probe } : r;
+  }
+
+  /**
+   * Antwortet der gefundene Server auf seinem Port, verschlüsselt und mit Anmeldung (#2532)? Ohne Adresse und Passwort.
+   * Nur für Funde aus dem Netz: Die eingebaute Liste kommt ohne Netzaufruf aus, Adressen im eigenen Netz bleiben ungeprüft.
+   */
+  private async pruefeFund(f: MailSuche['fund']): Promise<MailProbe | undefined> {
+    if (!f || f.quelle === 'liste' || f.verbindung === 'keine') return undefined;
+    try {
+      const anmeldung =
+        f.quelle === 'mxserver' || (await this.suche.probeServer(f.host, f.port, f.verbindung, this.suche.zeitMs ?? SUCHE_ZEIT_MS));
+      return {
+        ok: anmeldung,
+        meldung: t(anmeldung ? 'werkbank.mail.fund.antwortet' : 'werkbank.mail.fund.ohne-anmeldung', { port: f.port }),
+      };
+    } catch (e) {
+      if (e instanceof AddressBlocked) return undefined;
+      const m = mailFehler(e);
+      return { ok: false, meldung: m.text, technisch: m.technisch };
+    }
+  }
+
+  /** „Verbindung prüfen“ im Einrichtungsassistenten (#2532): nur mit dem eingegebenen Passwort, nie mit dem gespeicherten. */
+  async pruefeImAssistenten(e: unknown): Promise<MailProbe> {
+    const x = (e ?? {}) as Record<string, unknown>;
+    return this.pruefeVerbindung({ ...x, anmeldung: 'passwort', passwortLoeschen: !x.passwort });
   }
 
   /** Für die Anmeldung beim Anbieter: nur mit gespeicherter Einstellung „OAuth“. */

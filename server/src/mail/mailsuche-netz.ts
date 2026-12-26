@@ -45,12 +45,19 @@ export async function nimmtAnmeldung(
   ms: number,
   aufloesen?: Resolve,
 ): Promise<boolean> {
-  try {
-    const [ziel] = await adressen(host, aufloesen);
-    return !!ziel && (await bietetAnmeldung(ziel.address, { host, port, verbindung, ms }));
-  } catch {
-    return false;
-  }
+  return probeServer(host, port, verbindung, ms, aufloesen).catch(() => false);
+}
+
+/** Wie `nimmtAnmeldung`, aber eine gescheiterte Verbindung wirft ihre Ursache, eine Adresse im eigenen Netz `AddressBlocked`. */
+export async function probeServer(
+  host: string,
+  port: number,
+  verbindung: 'ssl' | 'starttls',
+  ms: number,
+  aufloesen?: Resolve,
+): Promise<boolean> {
+  const [ziel] = await adressen(host, aufloesen);
+  return !!ziel && (await bietetAnmeldung(ziel.address, { host, port, verbindung, ms }));
 }
 
 /**
@@ -79,6 +86,7 @@ export async function bietetAnmeldung(
       .verify();
     return false;
   } catch (e) {
-    return (e as { code?: string }).code === 'ENOAUTH';
+    if ((e as { code?: string }).code === 'ENOAUTH') return true;
+    throw e;
   }
 }

@@ -796,7 +796,9 @@ export const betriebApi = {
   mailSpeichern: (m: MailEingabe) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/mail', m),
   adresseSpeichern: (adresse: string) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/adresse', { adresse }),
   hilfeOnlineSpeichern: (online: boolean) => anfrage<BetriebAnsicht>('PUT', '/api/werkbank/betrieb/hilfe', { online }),
-  mailPruefen: (m: MailEingabe) => anfrage<Probe>('POST', '/api/werkbank/betrieb/mail/pruefen', m),
+  /** Am Mailserver anmelden, ohne zu senden; im Einrichtungsassistenten ohne Konto (#2532). */
+  mailPruefen: (m: MailEingabe, assistent = false) =>
+    anfrage<Probe>('POST', assistent ? '/api/einrichtung/mail/pruefen' : '/api/werkbank/betrieb/mail/pruefen', m),
   testmail: (m: MailEingabe, an: string) => anfrage<Probe>('POST', '/api/werkbank/betrieb/mail/testmail', { mail: m, an }),
   /* E-Mail-Versand leicht einrichten (#813) */
   mailFinden: (email: string, thunderbird = false) =>

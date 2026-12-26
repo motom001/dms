@@ -36,6 +36,8 @@
   "mail.stimmt": "I found your mail server. Is it right?",
   "mail.stimmt.bei": "Your mailbox seems to be with {betreiber}. Is that right?",
   "mail.stimmt.ja": "Yes, use it",
+  "mail.fund.antwortet": "The server answers on port {port}, encrypted and with sign-in.",
+  "mail.fund.ohne-anmeldung": "The server answers on port {port} but does not accept sign-ins there.",
   "mail.adresse": "Which email address should Ablago write from?",
   "mail.adresse.hilfe": "Ideally an address of its own for Ablago. From it the assistant suggests server, user and sender.",
   "mail.passwort": "Password",

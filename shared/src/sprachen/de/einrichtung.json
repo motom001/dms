@@ -98,7 +98,7 @@
   "optional.mail.an": "E-Mail-Versand jetzt einrichten",
   "optional.mail.passwort": "Das Passwort kommt nie in die Konfigurationsdatei.",
   "optional.mail.verweis": "In der Konfigurationsdatei steht für das Passwort der Verweis {verweis}. Im Browser gibst du es hier ein.",
-  "optional.mail.testen": "Testen kannst du den Versand nach der Einrichtung unter Werkbank → E-Mail und Adresse.",
+  "optional.mail.testen": "Eine Testmail kannst du nach der Einrichtung unter Werkbank → E-Mail und Adresse senden.",
   "optional.notfall.titel": "Notfallkontakte",
   "optional.notfall.text": "Wer soll im Ernstfall gefragt werden? Diese Personen bekommen keinen Zugang – nur eine kurze Info-Mail ohne Link, sobald E-Mail eingerichtet ist. Auf dem Notfallblatt stehen sie unter „Wen fragen?“.",
   "optional.notfall.uebernehmen": "Übernehmen",

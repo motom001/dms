@@ -13,7 +13,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { MAILSUCHE_ANTWORT_MAX as MAX_ANTWORT } from '../grundlagen/grenzen';
-import { holeOeffentlich, nimmtAnmeldung } from './mailsuche-netz';
+import { holeOeffentlich, nimmtAnmeldung, probeServer } from './mailsuche-netz';
 
 /**
  * Server und Port für den E-Mail-Versand aus der eigenen Adresse finden (#813, #2500) – in dieser Reihenfolge:
@@ -80,6 +80,8 @@ export interface SucheDeps {
   abrufHoster(url: string, signal: AbortSignal): Promise<string | null>;
   /** Nimmt der Server verschlüsselt, mit gültigem Zertifikat und öffentlicher Adresse Anmeldungen an? */
   nimmtAnmeldung(host: string, port: number, verbindung: 'ssl' | 'starttls', ms: number): Promise<boolean>;
+  /** Dieselbe Probe an einem gefundenen Server; scheitert sie, wirft sie die Ursache. */
+  probeServer(host: string, port: number, verbindung: 'ssl' | 'starttls', ms: number): Promise<boolean>;
   /** Zeitlimit je Abfrage in Millisekunden. */
   zeitMs?: number;
 }
@@ -95,6 +97,7 @@ export function standardSuche(): SucheDeps {
     abruf: (url, init) => fetch(url, init),
     abrufHoster: holeOeffentlich,
     nimmtAnmeldung,
+    probeServer,
   };
 }
 

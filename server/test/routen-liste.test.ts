@@ -48,6 +48,7 @@ const OFFEN: Record<string, string> = {
   'POST /api/einrichtung/pakete/katalog': 'Einrichtungsassistent, mit Code; nur der offizielle Katalog',
   'POST /api/einrichtung/pakete/plan': 'Einrichtungsassistent, mit Code',
   'POST /api/einrichtung/pakete/stufen': 'Einrichtungsassistent, mit Code; nur der offizielle Katalog',
+  'POST /api/einrichtung/mail/pruefen': 'Einrichtungsassistent, mit Code; nur Anmeldung am Mailserver, nichts gespeichert',
   'POST /api/einrichtung/mail/finden': 'Einrichtungsassistent, mit Code; nur Suche, nichts gespeichert',
   'POST /api/konto/einrichten': 'Erstes Konto anlegen, nur solange nicht eingerichtet',
   'POST /api/konto/anmelden': 'Anmeldung mit Passwort',

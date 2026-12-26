@@ -36,6 +36,8 @@
   "mail.stimmt": "Ich habe deinen Mailserver gefunden. Stimmt er?",
   "mail.stimmt.bei": "Dein Postfach liegt anscheinend bei {betreiber}. Stimmt das?",
   "mail.stimmt.ja": "Ja, übernehmen",
+  "mail.fund.antwortet": "Der Server antwortet auf Port {port}, verschlüsselt und mit Anmeldung.",
+  "mail.fund.ohne-anmeldung": "Der Server antwortet auf Port {port}, nimmt dort aber keine Anmeldung an.",
   "mail.adresse": "Mit welcher E-Mail-Adresse soll Ablago schreiben?",
   "mail.adresse.hilfe": "Am besten eine eigene Adresse für Ablago. Daraus schlägt der Assistent Server, Benutzer und Absender vor.",
   "mail.passwort": "Passwort",
