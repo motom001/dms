@@ -32,7 +32,7 @@ seiten:
     fragen:
       - schluessel: leute
         art: haushalt
-        folgt: [{ mappe: { typ: "basis:person", werte: { name: "{wert}" } } }]
+        folgt: [{ mappe: { typ: "basis:person", name: "{wert}", werte: { name: "{wert}" } } }]
   - schluessel: wohnen
     titel: Wie wohnst du?
     titel_mehrere: Wie wohnt ihr?
@@ -52,9 +52,9 @@ seiten:
           - schluessel: haus
             text: Im eigenen Haus
             folgt:
-              - mappe: { typ: "haus:immobilie", werte: { bezeichnung: Unser Haus, selbst_genutzt: true } }
+              - mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { bezeichnung: Unser Haus, selbst_genutzt: true } }
                 wenn: { frage: leute, ab: 1 }
-              - mappe: { typ: "haus:immobilie", werte: { bezeichnung: Mein Haus } }
+              - mappe: { typ: "haus:immobilie", name: Mein Haus, werte: { bezeichnung: Mein Haus } }
                 wenn: { frage: vermieter, keine_von: [ja] }
               - naechstes: Grundsteuerbescheid ablegen
       - schluessel: vermieter
@@ -68,7 +68,7 @@ seiten:
         beispiel: z. B. Genossenschaft Ahornfeld
         wenn: [{ frage: vermieter, eine_von: [ja] }]
         folgt:
-          - mappe: { typ: "basis:organisation", werte: { name: "{wert}", ort: "{vermieterort}" } }
+          - mappe: { typ: "basis:organisation", name: "{wert}", werte: { name: "{wert}", ort: "{vermieterort}" } }
           - notiz: "{wert} in {vermieterort}"
       - schluessel: vermieterort
         art: eingabe
@@ -163,6 +163,7 @@ describe('Kennenlernen im Paket: inhalt.kennenlernen (#2519)', () => {
     ['zu langer Text', 'Wie wohnst du?', 'W'.repeat(121), /titel erwartet einen Text mit höchstens 120 Zeichen/],
     ['unbekannter Platzhalter', '{wert} in {vermieterort}', '{wert} in {stadt}', /Platzhalter „stadt“ gibt es hier nicht/],
     ['Mappe ohne Paket', 'basis:organisation', 'organisation', /typ „organisation“ muss paket:mappentyp heißen/],
+    ['Mappe ohne Namen', 'name: Unser Haus, ', '', /mappe.name/],
     ['falsche Paket-Id', 'paket: vertraege', 'paket: Verträge!', /keine gültige Paket-Id/],
     ['unbekanntes Bild', 'bild: schluessel', 'bild: rakete', /Das bild „rakete“ gibt es nicht/],
     ['unbekannte Art', 'art: haushalt', 'art: familie', /Die Art „familie“ gibt es nicht/],
@@ -202,7 +203,7 @@ describe('Kennenlernen: welche Seiten dran sind (#2519)', () => {
     // Erst Miete mit Vermieter, dann doch das eigene Haus: die alte Antwort „vermieter: ja“ bleibt gespeichert.
     const s = stand({ wohnen: ['haus'], vermieter: ['ja'], vermietername: 'Ahorn' });
     assert.deepEqual(dran(s)[1], ['wohnen', undefined, 1]);
-    assert.deepEqual(folgenAus(gespraech(), s).mappen, [{ typ: 'haus:immobilie', werte: { bezeichnung: 'Mein Haus' } }]);
+    assert.deepEqual(folgenAus(gespraech(), s).mappen, [{ typ: 'haus:immobilie', name: 'Mein Haus', werte: { bezeichnung: 'Mein Haus' } }]);
   });
 
   it('stellt eine Seite auch für andere Erwachsene, nicht für Kinder oder Fremde', () => {
@@ -219,8 +220,12 @@ describe('Kennenlernen: was aus den Antworten folgt (#2519)', () => {
     const s = stand({ leute: [TOM], wohnen: ['haus'], beruf: ['angestellt', 'rente'], 'beruf@Tom': ['angestellt'] }, { arbeit: ['Tom'] });
     const f = folgenAus(gespraech(), s);
     assert.deepEqual(f.pakete, ['basis', 'haus', 'finanzen']);
-    assert.deepEqual(f.mappen[0], { typ: 'basis:person', werte: { name: 'Tom' } });
-    assert.deepEqual(f.mappen[1], { typ: 'haus:immobilie', werte: { bezeichnung: 'Unser Haus', selbst_genutzt: true } });
+    assert.deepEqual(f.mappen[0], { typ: 'basis:person', name: 'Tom', werte: { name: 'Tom' } });
+    assert.deepEqual(f.mappen[1], {
+      typ: 'haus:immobilie',
+      name: 'Unser Haus',
+      werte: { bezeichnung: 'Unser Haus', selbst_genutzt: true },
+    });
     assert.deepEqual(f.fehlt, ['Arbeitsvertrag von Lena', 'Arbeitsvertrag von Tom']);
     assert.deepEqual(f.naechstes, ['Grundsteuerbescheid ablegen']);
   });
@@ -228,7 +233,9 @@ describe('Kennenlernen: was aus den Antworten folgt (#2519)', () => {
   it('lässt Werte und Sätze weg, zu denen eine Angabe fehlt', () => {
     const s = { wohnen: ['miete'], vermieter: ['ja'], vermietername: ' Genossenschaft Ahornfeld ' };
     const ohne = folgenAus(gespraech(), stand(s));
-    assert.deepEqual(ohne.mappen, [{ typ: 'basis:organisation', werte: { name: 'Genossenschaft Ahornfeld' } }]);
+    assert.deepEqual(ohne.mappen, [
+      { typ: 'basis:organisation', name: 'Genossenschaft Ahornfeld', werte: { name: 'Genossenschaft Ahornfeld' } },
+    ]);
     assert.deepEqual(ohne.notizen, []);
     const mit = folgenAus(gespraech(), stand({ ...s, vermieterort: 'Ahornfeld' }));
     assert.deepEqual(mit.notizen, ['Genossenschaft Ahornfeld in Ahornfeld']);

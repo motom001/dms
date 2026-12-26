@@ -16,7 +16,7 @@ import { PaketeDazuholen, VORAUSWAHL } from '../werkbank/PaketeDazuholen';
 import { MailSammeln, type MailGriff } from '../werkbank/MailVersand';
 import { eingabeFehler, KontaktFormular, leererKontakt } from '../werkbank/NotfallkontaktFormular';
 import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
-import { gesperrteAus, regionspakete } from './paketwahl';
+import { gesperrteAus, kennenlernPakete, regionspakete } from './paketwahl';
 import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
 import { NR, Rahmen, type Leiste } from './rahmen';
 import { ausfuehrlich, geheim, setzeSammlung, useAssistent, type MailSammlung, type Sammlung } from './stand';
@@ -169,7 +169,12 @@ function PaketeSelbst({
   // Vorschlag nach der Antwort auf „Wofür nutzt du Ablago?“ (#1045), dazu die bisherige Empfehlung; nur was es im Katalog gibt.
   // Regionspaket des Landes (#2333, #2446).
   const empfohlen = [
-    ...new Set([...(s.nutzung ? PAKETE_JE_NUTZUNG[s.nutzung] : []), ...VORAUSWAHL, ...regionspakete(sprache(), s.optional.land)]),
+    ...new Set([
+      ...(s.nutzung ? PAKETE_JE_NUTZUNG[s.nutzung] : []),
+      ...VORAUSWAHL,
+      ...regionspakete(sprache(), s.optional.land),
+      ...kennenlernPakete(s.nutzung, s.optional.land),
+    ]),
   ];
   if (!sperren) return <Laedt />;
   return (

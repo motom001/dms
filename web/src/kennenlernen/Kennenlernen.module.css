@@ -44,6 +44,8 @@
 /* Das Blatt mit der Frage; oben die Ringe eines Blocks. */
 .ringe { flex: none; height: 16px; background: radial-gradient(circle at 12px 8px, var(--linie) 4px, transparent 4.6px) 6px 0 / 24px 16px repeat-x; }
 .blatt { flex: 1; min-height: 0; overflow: auto; padding: 14px 32px 20px; animation: blattrein .42s cubic-bezier(.2, .7, .3, 1) backwards; }
+/* Die Knopfleiste der Paketinstallation klebt unten am Rand. */
+.blatt.buendig { padding-bottom: 0; }
 .blatt h2 { margin: 0; font-size: calc(25px * var(--skala, 1)); line-height: 1.2; }
 .fenster h2:focus { outline: none; }
 .wo { margin: 0; font-size: calc(14px * var(--skala, 1)); color: var(--leise); }
@@ -86,6 +88,20 @@
 .gemerkt { max-width: 520px; padding: 16px 18px; border: 1px solid var(--linie); border-radius: 12px; }
 .gemerkt h3 { margin: 0 0 6px; font-size: calc(16px * var(--skala, 1)); }
 .gemerkt ul { margin: 0; padding-inline-start: 20px; }
+
+.gemerkt + .gemerkt { margin-top: 12px; }
+.vorschlag h3 { margin: 0 0 4px; font-size: calc(18px * var(--skala, 1)); }
+.vorschlag fieldset { margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--linie); border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 20px; }
+.vorschlag legend { padding: 0 6px; font-weight: 600; }
+
+/* Startseite: was aus dem Gespräch noch offen ist. */
+.merkliste { margin-bottom: 18px; padding: 16px 18px; border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); }
+.merkliste h2 { margin: 0; font-size: calc(18px * var(--skala, 1)); }
+.merkliste h3 { margin: 12px 0 2px; font-size: calc(14px * var(--skala, 1)); color: var(--leise); }
+.merkliste ul { margin: 0; padding: 0; list-style: none; }
+.merkliste .aktionen { display: flex; flex-wrap: wrap; gap: 6px; }
+.merkliste .mehr { margin-top: 12px; }
+.merkliste li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--linie); }
 
 /* Spickzettel an der Wand und was die Figur gerade sagt. */
 .zettel { position: absolute; inset-inline: 24px; top: 22px; max-height: calc(100% - 290px); overflow: hidden; padding: 20px 18px 14px; border-radius: 3px; background: var(--zettel); color: var(--zettel-tinte); box-shadow: 0 8px 20px var(--schatten); font-size: calc(14px * var(--skala, 1)); line-height: 1.35; transform: rotate(-1.2deg); animation: zettel .6s .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }

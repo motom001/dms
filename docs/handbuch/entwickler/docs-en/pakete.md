@@ -759,7 +759,7 @@ seiten:
     fragen:
       - schluessel: leute
         art: haushalt
-        folgt: [{ mappe: { typ: "basis:person", werte: { name: "{wert}" } } }]
+        folgt: [{ mappe: { typ: "basis:person", name: "{wert}", werte: { name: "{wert}" } } }]
   - schluessel: wohnen
     titel: Wie wohnst du?
     titel_mehrere: Wie wohnt ihr?
@@ -778,14 +778,14 @@ seiten:
         text: Wer vermietet?
         beispiel: z. B. Genossenschaft Ahornfeld
         wenn: { frage: wohnen, eine_von: [miete] }
-        folgt: [{ mappe: { typ: "basis:organisation", werte: { name: "{wert}" } } }]
+        folgt: [{ mappe: { typ: "basis:organisation", name: "{wert}", werte: { name: "{wert}" } } }]
 ```
 
 | Entry | Meaning |
 | --- | --- |
 | `fuer` | `privat` (at home) or `beruflich` (businesses) |
 | `vorstellung`, `dank` | greeting (`titel`, `text`, `bitte`) and closing (`titel`, `text`) |
-| `seiten` | 1–12 pages in this order, each with `schluessel`, `titel`, `wozu` (why Ablago asks) and 1–6 `fragen` |
+| `seiten` | 1–12 pages in this order, each with `schluessel`, `titel`, `wozu` (why Ablago asks) and 1–12 `fragen` (variants per answer with `wenn` count one by one) |
 | `titel_mehrere`, `wozu_mehrere` | optional: used as soon as someone else in the household is named |
 | `teil` | `alle` (default) concerns the whole household or business, `ich` only the person who answers |
 | `andere` | optional, only with `teil: ich`: the page can also be answered for other adults in the household; `titel` and `wozu` with `{person}` |
@@ -804,7 +804,7 @@ seiten:
 | Consequence | Meaning |
 | --- | --- |
 | `paket: vertraege` | this package fits |
-| `mappe: { typ: "haus:immobilie", werte: { … } }` | prepare a folder with values; the package of the folder type then counts as fitting, too |
+| `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | prepare a folder with values; `name` is shown in the proposal, the values should cover all required fields, otherwise it ends up under “Still missing”; the package of the folder type then counts as fitting, too |
 | `fehlt: Mietvertrag` | a paper that is still missing |
 | `naechstes: …` | next step |
 | `notiz: …` | Ablago remembers the sentence |

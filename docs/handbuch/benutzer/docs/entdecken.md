@@ -12,9 +12,17 @@ Ist ein Paket mit Fragen für den Einstieg installiert, stellt Ablago sich beim 
 - **Später weiter** und ++esc++ machen eine Pause. Auf der Startseite steht dann **Weitermachen**, und es geht genau dort weiter, auch an einem anderen Gerät.
 - **Lieber allein umsehen** beendet das Gespräch. Ablago fragt dann nicht wieder.
 
+Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welche Papiere vermutlich noch fehlen und was als Nächstes dran ist. Jeder Punkt hat einen Haken, den du herausnehmen kannst. Erst mit **So einrichten** entsteht etwas:
+
+1. Fehlt für eine Mappe noch ein Paket, zeigt Ablago vorher, welches es dazuholen möchte. Du kannst das auch überspringen.
+2. Danach legt Ablago die Mappen an. Gibt es eine Mappe mit denselben Angaben schon, nimmt es diese.
+3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste.
+
+Auf der Startseite steht danach **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
+
 Danach fragt Ablago, ob es dir zeigen soll, wo alles ist. Erst mit **Ja, zeig mal** startet der Rundgang.
 
-Deine Antworten bleiben in deinem Ablago und gehen nirgendwohin. Angelegt wird aus ihnen im Moment noch nichts.
+Deine Antworten bleiben in deinem Ablago und gehen nirgendwohin. Im Einrichtungsassistenten ist ein passendes Paket mit Fragen schon ausgewählt, wenn es für dein Land eines gibt.
 
 ## Die Rundgänge { #rundgang }
 

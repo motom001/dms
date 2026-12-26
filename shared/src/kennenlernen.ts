@@ -27,7 +27,8 @@ export type Bedingung = { frage: string } & (
 /** Was aus einer Antwort folgt. In Texten und Werten stehen `{wert}`, `{person}` und `{schluessel}` einer Frage. */
 export type Folge = { wenn?: Bedingung[]; beschriftungen?: Uebersetzung } & (
   | { paket: string }
-  | { mappe: { typ: string; werte: Record<string, string | number | boolean> } }
+  /** `name`: wie die Mappe im Vorschlag heißt (die Reihenfolge der Werte geht beim Speichern verloren). */
+  | { mappe: { typ: string; name: string; werte: Record<string, string | number | boolean> } }
   /** Papier, das noch fehlt („Fehlt noch“). */
   | { fehlt: string }
   /** Nächster Schritt („Als Nächstes“). */
@@ -201,7 +202,7 @@ export const seitenJetzt = (k: Kennenlernen, stand: GespraechStand): GespraechSe
 /** Was aus den Antworten folgt, ohne Doppelte und in der Reihenfolge des Gesprächs. */
 export interface Folgen {
   pakete: string[];
-  mappen: Array<{ typ: string; werte: Record<string, string | number | boolean> }>;
+  mappen: Array<{ typ: string; name: string; werte: Record<string, string | number | boolean> }>;
   fehlt: string[];
   naechstes: string[];
   notizen: string[];
@@ -260,17 +261,18 @@ class Sammler {
     else this.dazu(x.notizen, einsetzen(kennenlernText(f, 'notiz', sprache), wert));
   }
 
-  /** Eine Mappe braucht das Paket ihres Mappentyps. Werte mit leerem Platzhalter fehlen; ohne Werte keine Mappe. */
-  private mappe(m: { typ: string; werte: Record<string, string | number | boolean> }, wert: (name: string) => string) {
+  /** Eine Mappe braucht das Paket ihres Mappentyps. Werte mit leerem Platzhalter fehlen; ohne Werte oder Namen keine Mappe. */
+  private mappe(m: { typ: string; name: string; werte: Record<string, string | number | boolean> }, wert: (name: string) => string) {
     const werte: typeof m.werte = {};
     for (const [feld, w] of Object.entries(m.werte)) {
       const v = typeof w === 'string' ? einsetzen(w, wert) : w;
       if (v !== null) werte[feld] = v;
     }
-    if (!Object.keys(werte).length) return;
+    const name = einsetzen(m.name, wert);
+    if (!name || !Object.keys(werte).length) return;
     this.dazu(this.folgen.pakete, m.typ.slice(0, m.typ.indexOf(':')));
     const gleich = JSON.stringify([m.typ, werte]);
-    if (!this.folgen.mappen.some((y) => JSON.stringify([y.typ, y.werte]) === gleich)) this.folgen.mappen.push({ typ: m.typ, werte });
+    if (!this.folgen.mappen.some((y) => JSON.stringify([y.typ, y.werte]) === gleich)) this.folgen.mappen.push({ typ: m.typ, name, werte });
   }
 }
 

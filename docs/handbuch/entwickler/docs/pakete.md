@@ -855,7 +855,7 @@ seiten:
     fragen:
       - schluessel: leute
         art: haushalt
-        folgt: [{ mappe: { typ: "basis:person", werte: { name: "{wert}" } } }]
+        folgt: [{ mappe: { typ: "basis:person", name: "{wert}", werte: { name: "{wert}" } } }]
   - schluessel: wohnen
     titel: Wie wohnst du?
     titel_mehrere: Wie wohnt ihr?
@@ -874,14 +874,14 @@ seiten:
         text: Wer vermietet?
         beispiel: z. B. Genossenschaft Ahornfeld
         wenn: { frage: wohnen, eine_von: [miete] }
-        folgt: [{ mappe: { typ: "basis:organisation", werte: { name: "{wert}" } } }]
+        folgt: [{ mappe: { typ: "basis:organisation", name: "{wert}", werte: { name: "{wert}" } } }]
 ```
 
 | Angabe | Bedeutung |
 | --- | --- |
 | `fuer` | `privat` (zu Hause) oder `beruflich` (Betriebe) |
 | `vorstellung`, `dank` | Begrüßung (`titel`, `text`, `bitte`) und Abschluss (`titel`, `text`) |
-| `seiten` | 1–12 Seiten in dieser Reihenfolge, jede mit `schluessel`, `titel`, `wozu` (warum Ablago fragt) und 1–6 `fragen` |
+| `seiten` | 1–12 Seiten in dieser Reihenfolge, jede mit `schluessel`, `titel`, `wozu` (warum Ablago fragt) und 1–12 `fragen` (Varianten je Antwort über `wenn` zählen einzeln) |
 | `titel_mehrere`, `wozu_mehrere` | optional: gelten, sobald noch jemand im Haushalt genannt ist |
 | `teil` | `alle` (Vorgabe) betrifft den ganzen Haushalt oder Betrieb, `ich` nur die Person, die antwortet |
 | `andere` | optional, nur mit `teil: ich`: Die Seite lässt sich auch für andere Erwachsene im Haushalt beantworten; `titel` und `wozu` mit `{person}` |
@@ -900,7 +900,7 @@ seiten:
 | Folge | Bedeutung |
 | --- | --- |
 | `paket: vertraege` | Dieses Paket passt |
-| `mappe: { typ: "haus:immobilie", werte: { … } }` | Mappe mit Werten vorbereiten; das Paket des Mappentyps gilt damit auch als passend |
+| `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | Mappe mit Werten vorbereiten; `name` steht im Vorschlag, die Werte nennen am besten alle Pflichtfelder, sonst landet sie unter „Fehlt noch“; das Paket des Mappentyps gilt damit auch als passend |
 | `fehlt: Mietvertrag` | Papier, das noch fehlt |
 | `naechstes: …` | nächster Schritt |
 | `notiz: …` | Ablago merkt sich den Satz |

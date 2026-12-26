@@ -64,8 +64,34 @@ rauchtest('Kennenlernen: Begrüßung, Fragen für alle und für jemand anderen, 
   await knopf(s, 'Weiter').click();
   await frage(s, 'Danke, Lena! Jetzt habe ich einen ersten Eindruck.');
   await fenster(s).getByRole('listitem').filter({ hasText: 'Tom: In Rente' }).last().waitFor();
-  await knopf(s, 'Fertig').click();
+  // Der Vorschlag (#2521): alles abwählbar, „Später“ merkt ihn, erst „So einrichten“ legt an.
+  await fenster(s).getByRole('group', { name: 'Fehlt noch' }).getByRole('checkbox', { name: 'Mietvertrag' }).uncheck();
+  await knopf(s, 'Später weiter').click();
+  await s.reload();
+  await s.getByRole('button', { name: 'Weitermachen' }).click();
+  await frage(s, 'Danke, Lena! Jetzt habe ich einen ersten Eindruck.');
+  assert.equal(await fenster(s).getByRole('checkbox', { name: 'Mietvertrag' }).isChecked(), false);
+  assert.deepEqual(x.stand.ohne, ['fehlt:Mietvertrag']);
+  x.eingerichtet = [{ id: 'm1', text: 'Rotes Auto' }];
+  x.offen = [{ text: 'Rad', grund: 'Rahmennummer fehlt.' }];
+  x.merkliste = [
+    { schluessel: 'fehlt:Arbeitsvertrag', art: 'fehlt', text: 'Arbeitsvertrag' },
+    { schluessel: 'naechstes:Postfach verbinden', art: 'naechstes', text: 'Postfach verbinden' },
+  ];
+  await knopf(s, 'So einrichten').click();
+  await frage(s, 'Fast fertig. Etwas ging noch nicht.');
+  await fenster(s).getByText('Rotes Auto', { exact: true }).waitFor();
+  await fenster(s).getByRole('alert').getByText('Rahmennummer fehlt.').waitFor();
+  x.offen = [];
+  await knopf(s, 'Noch einmal versuchen').click();
+  await frage(s, 'Fertig, alles steht bereit.');
+  await knopf(s, 'Zu meiner Ablage').click();
   await fenster(s).waitFor({ state: 'detached' });
+  const liste = s.getByRole('region', { name: 'Aus unserem Gespräch' });
+  await liste.getByRole('button', { name: 'Arbeitsvertrag: Habe ich nicht' }).click();
+  await liste.getByText('Arbeitsvertrag', { exact: true }).waitFor({ state: 'detached' });
+  await liste.getByRole('button', { name: 'Postfach verbinden: Erledigt' }).click();
+  await liste.waitFor({ state: 'detached' });
   await s.waitForTimeout(300);
   assert.equal(x.stand.zustand, 'fertig');
   assert.deepEqual(x.stand.antworten['beruf@Tom'], ['in_rente']);
@@ -179,7 +205,7 @@ for (const [welche, fragen, los] of [
           await knopf(s, 'Erwachsen').click();
         }
         await pruefe('Frage');
-        for (let i = 0; i < 9 && !(await knopf(s, 'Fertig').isVisible()); i++) await knopf(s, 'Weiter').click();
+        for (let i = 0; i < 9 && !(await fenster(s).getByText('Geschafft').isVisible()); i++) await knopf(s, 'Weiter').click();
         await pruefe('Dank');
         assert.deepEqual(funde, [], funde.join('\n'));
       },

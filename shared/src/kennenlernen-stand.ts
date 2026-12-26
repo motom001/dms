@@ -2,7 +2,7 @@
  * Was Ablago sich vom Kennenlernen einer Person merkt (#2520): Antworten, für wen sie noch gelten, die Stelle im
  * Gespräch und ob es erst beginnt, ruht oder fertig ist. Server und Oberfläche teilen diese Form.
  */
-import { grundschluessel, haushalt, type Antwort, type FrageAngabe, type Kennenlernen, type Mensch } from './kennenlernen';
+import { grundschluessel, haushalt, type Antwort, type Folgen, type FrageAngabe, type Kennenlernen, type Mensch } from './kennenlernen';
 
 /** neu: noch nie gezeigt. pause: „Später“ oder geschlossen. allein: möchte sich selbst umsehen. fertig: bis zum Dank gekommen. */
 type KennenlernenZustand = 'neu' | 'pause' | 'allein' | 'fertig';
@@ -15,14 +15,62 @@ export interface KennenlernenStand {
   /** Seite, an der es weitergeht: Schlüssel, bei einer Seite für jemand anderen mit `@Name`. */
   seite?: string;
   am?: string;
+  /** Abgewählte Vorschläge ({@link Vorschlag.schluessel}): entstehen nicht und kommen nicht wieder. */
+  ohne?: string[];
+  /** Was eingerichtet ist (#2521); schreibt nur der Server. */
+  ergebnis?: KennenlernenErgebnis;
 }
+
+/** Nach dem Einrichten: angelegte Mappen je Vorschlag und die Merkliste für die Startseite. */
+interface KennenlernenErgebnis {
+  mappen: Record<string, string>;
+  liste: Vorschlag[];
+}
+
+type VorschlagArt = 'mappe' | 'fehlt' | 'naechstes' | 'notiz';
+const VORSCHLAG_ARTEN: readonly VorschlagArt[] = ['mappe', 'fehlt', 'naechstes', 'notiz'];
+/** Ein Punkt, den Ablago vorbereiten kann. Bei einer Mappe ist der Text ihr Name. */
+export interface Vorschlag {
+  schluessel: string;
+  art: VorschlagArt;
+  text: string;
+}
+
+/** Schlüssel einer Mappe: Mappentyp und Werte – dieselben Antworten ergeben denselben. */
+export const mappenSchluessel = (m: Folgen['mappen'][number]) => `mappe:${m.typ}:${JSON.stringify(m.werte)}`;
+
+/** Was aus den Antworten folgt als Liste zum Abwählen, in der Reihenfolge des Gesprächs. */
+export function vorschlaege(f: Folgen): Vorschlag[] {
+  const texte = (art: VorschlagArt, l: string[]) => l.map((text) => ({ schluessel: `${art}:${text}`, art, text }));
+  const mappen = f.mappen.map((m) => ({
+    schluessel: mappenSchluessel(m),
+    art: 'mappe' as const,
+    text: m.name,
+  }));
+  return [...mappen, ...texte('fehlt', f.fehlt), ...texte('naechstes', f.naechstes), ...texte('notiz', f.notizen)];
+}
+
+/** Seite nach der letzten Frage: Dank und Vorschlag. */
+export const SEITE_DANK = 'dank';
 
 /** Antwort von `GET /api/kennenlernen`. */
 export interface KennenlernenAntwort {
   gespraech: { paket: string; fragen: Kennenlernen; stand: KennenlernenStand } | null;
+  /** „Fehlt noch“ und „Als Nächstes“ für die Startseite, über alle Pakete. */
+  liste: Array<Vorschlag & { paket: string }>;
+}
+
+/** Antwort von `POST /api/kennenlernen/:paket/einrichten`. */
+export interface KennenlernenEingerichtet {
+  mappen: Array<{ id: string; text: string }>;
+  /** Mappen, die nicht entstehen konnten, mit Grund (Pflichtfeld offen, Paket fehlt, kein Recht). */
+  offen: Array<{ text: string; grund: string }>;
+  ergebnis: KennenlernenErgebnis;
 }
 
 export const NAME_MAX = 60;
+const SCHLUESSEL_MAX = 2000;
+const OHNE_MAX = 200;
 const TEXT_MAX = 300;
 const MENSCHEN_MAX = 20;
 const ZAHL_MAX = 9999;
@@ -53,6 +101,19 @@ function antwort(f: FrageAngabe, v: unknown): Antwort | undefined {
   return l.length ? l : undefined;
 }
 
+const texte = (v: unknown, max: number): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length <= max).slice(0, OHNE_MAX) : [];
+
+function ergebnis(v: unknown): KennenlernenErgebnis | undefined {
+  if (!istObj(v)) return undefined;
+  const mappen = Object.entries(istObj(v.mappen) ? v.mappen : {}).filter((x): x is [string, string] => typeof x[1] === 'string');
+  const liste = (Array.isArray(v.liste) ? v.liste : []).filter(
+    (x): x is Vorschlag =>
+      istObj(x) && typeof x.schluessel === 'string' && typeof x.text === 'string' && VORSCHLAG_ARTEN.includes(x.art as VorschlagArt),
+  );
+  return { mappen: Object.fromEntries(mappen), liste };
+}
+
 /** Bringt Gemerktes in Form: Nach einem Update des Pakets fallen Antworten weg, zu denen es die Frage nicht mehr gibt. */
 export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand {
   const x = istObj(roh) ? roh : {};
@@ -79,12 +140,18 @@ export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand
     if (da.length) andere[s.schluessel] = da;
   }
   const seite =
-    typeof x.seite === 'string' && k.seiten.some((s) => s.schluessel === grundschluessel(x.seite as string)) ? x.seite : undefined;
+    typeof x.seite === 'string' && (x.seite === SEITE_DANK || k.seiten.some((s) => s.schluessel === grundschluessel(x.seite as string)))
+      ? x.seite
+      : undefined;
+  const ohne = texte(x.ohne, SCHLUESSEL_MAX);
+  const fertig = ergebnis(x.ergebnis);
   return {
     zustand: ZUSTAENDE.find((z) => z === x.zustand) ?? 'neu',
     antworten,
     andere,
     ...(seite ? { seite: seite.slice(0, NAME_MAX * 2 + 1) } : {}),
+    ...(ohne.length ? { ohne } : {}),
+    ...(fertig ? { ergebnis: fertig } : {}),
     ...(typeof x.am === 'string' ? { am: x.am.slice(0, 30) } : {}),
   };
 }

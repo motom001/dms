@@ -112,6 +112,17 @@ describe('Ablago wählt die Pakete (#1566)', () => {
     assert.ok(!vorschlag(k, st, { ...o, sprache: 'de', land: 'CH' }).ids.some((id) => id.startsWith('region_')), 'gibt es noch nicht');
   });
 
+  it('Kennenlernen je Nutzung und Land (#2521)', () => {
+    const namen = ['kennenlernen_privat_de', 'kennenlernen_beruflich_de', 'kennenlernen_privat_at'];
+    const k = { ...katalog, pakete: [...katalog.pakete, ...namen.map((id) => paket(id, false))] } as Katalog;
+    const st = namen.map((id) => ({ id, stufe: 'vorlagen' as const, erlaubt: true, netz: [], adressen: [] }));
+    const fragen = (mehr: object) => vorschlag(k, st, { ...o, sprache: 'de', ...mehr }).ids.filter((id) => id.startsWith('kennenlernen_'));
+    assert.deepEqual(fragen({ nutzung: 'privat' }), ['kennenlernen_privat_de']);
+    assert.deepEqual(fragen({ nutzung: 'beides' }), ['kennenlernen_privat_de', 'kennenlernen_beruflich_de']);
+    assert.deepEqual(fragen({ nutzung: 'privat', land: 'AT' }), ['kennenlernen_privat_at']);
+    assert.deepEqual(fragen({ nutzung: 'beruflich', land: 'AT' }), []);
+  });
+
   it('ohne Einordnung schlägt Ablago nichts vor – lieber zu wenig als zu viel', () => {
     assert.deepEqual(vorschlag(katalog, [], o), { ids: [], nicht: [] });
   });

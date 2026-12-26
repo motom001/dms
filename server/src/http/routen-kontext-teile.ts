@@ -38,6 +38,8 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
     einstellungen: (b) => konten.einstellungen(b),
     setzeEinstellung: (b, k, w) => konten.setzeEinstellung(b, k, w),
     pakete: () => dienst.kern.repo.listePakete(),
+    mappen: async (typId) => (await dienst.kern.repo.listeMappen(typId)).filter((m) => !m.demo),
+    legeAn: async (b, typId, werte) => dienst.mappen.legeMappeAn({ typId, werte }, b.id, false, await dienst.rechtepruefung.zugriff(b)),
   });
   const umwandlung = new Umwandlung(dienst);
   return { fotostapel, pakete, paketerstellung, entdecken, kennenlernen, rundgaengeWerkbank, umwandlung };
