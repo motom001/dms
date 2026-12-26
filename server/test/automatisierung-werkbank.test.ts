@@ -468,7 +468,7 @@ describe('Werkbank-Rechte des Systemkontos (#677): genau die Tabelle', () => {
     );
     await assert.rejects(
       motor.lege({ ...neu, wenn: { art: 'fehler.gemeldet' }, dann: [{ id: 's', art: 'stopp' }] }, markus.id, 'eigen', nurAutos),
-      (e: Fachfehler) => /„Gemeldete Fehler“/.test(e.message),
+      (e: Fachfehler) => /„Meldungen“/.test(e.message),
     );
     await assert.rejects(
       motor.lege(
@@ -528,7 +528,7 @@ describe('Werkbank-Rechte des Systemkontos (#677): genau die Tabelle', () => {
     ]) {
       await assert.rejects(
         motor.aendere(a.id, { wenn: w, version: b.version }, markus.id, nurAutos),
-        (e: Fachfehler) => e.status === 403 && /„Protokoll“|„Gemeldete Fehler“/.test(e.message),
+        (e: Fachfehler) => e.status === 403 && /„Protokoll“|„Meldungen“/.test(e.message),
         JSON.stringify(w),
       );
     }
@@ -637,7 +637,7 @@ describe('Werkbank-Rechte des Systemkontos (#677): genau die Tabelle', () => {
 });
 
 describe('Wenn-Karte „Fehler gemeldet“ (#677)', () => {
-  it('Aufgabe an der Benutzer-Mappe des Empfängers; Text der Meldung nur für wer „Gemeldete Fehler“ verwaltet', async () => {
+  it('Aufgabe an der Benutzer-Mappe des Empfängers; Text der Meldung nur für wer „Meldungen“ verwaltet', async () => {
     const { markus, jonas, motor, fehlermeldungen, verteile, aufgabenVon } = await aufbau({ verteiler: true });
     const a = await motor.lege(
       {

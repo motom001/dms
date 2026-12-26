@@ -117,15 +117,9 @@ describe('Ergänzungen anbieten, wo sie fehlen (#2403)', () => {
 
   it('bitten geht nur um etwas, das gerade angeboten wird', async () => {
     const x = await aufbau();
-    const lena = { id: 'u1', name: 'Lena Muster' };
-    const b = await x.fehlende.bitteUmErgaenzung('codes', await x.angebote.liste(), lena);
-    assert.equal(b.paketName, 'Codes');
-    assert.equal(b.typName, undefined);
-    assert.deepEqual(
-      (await x.fehlende.bitten()).map((y) => y.paket),
-      ['codes'],
-    );
-    await assert.rejects(x.fehlende.bitteUmErgaenzung('still', await x.angebote.liste(), lena), { status: 422 });
+    const angebote = await x.angebote.liste();
+    assert.deepEqual(x.fehlende.verweisZumAngebot('codes', angebote), { id: 'codes', name: 'Codes' });
+    assert.throws(() => x.fehlende.verweisZumAngebot('still', angebote), { status: 422 });
   });
 
   for (const [selbst, erwartet] of [

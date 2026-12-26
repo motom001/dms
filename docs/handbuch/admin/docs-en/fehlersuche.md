@@ -1,22 +1,44 @@
 # Troubleshooting and support {#fehlersuche-und-support}
 
-Everything about this is in the workbench under **Maintenance and troubleshooting**. The group contains system health, Log, Reported problems, Maintenance mode and Maintenance operations. This page describes the troubleshooting tools and *Technology* (version and updates), which is under **Settings**; [System health](speicherplatz.md), [Maintenance mode](wartungsmodus.md) and [Maintenance operations](texterkennung.md#wartungsoperationen) have their own pages. Backup, Restore and Full export are under **Protecting your data**.
+Everything about this is in the workbench under **Maintenance and troubleshooting**. The group contains system health, Log, Reports, Maintenance mode and Maintenance operations. This page describes the troubleshooting tools and *Technology* (version and updates), which is under **Settings**; [System health](speicherplatz.md), [Maintenance mode](wartungsmodus.md) and [Maintenance operations](texterkennung.md#wartungsoperationen) have their own pages. Backup, Restore and Full export are under **Protecting your data**.
 
-*Log* and *Reported problems* are in the bar from the level **Household**. *Technology* is in every level.
+*Log* and *Reports* are in the bar from the level **Household**. *Technology* is in every level.
 
 --8<-- "ausgeblendet-schritt.md"
 
-## Reported problems { #gemeldete-fehler }
+<a id="gemeldete-fehler"></a>
 
-Users report problems via **Report a problem** in their menu or under *My account* – with their own description, up to two screenshots and technical details (version, browser, screen size, language, time zone, the last 25 pages visited, the last 10 errors in the browser and failed requests). Passwords, contents of folders and cookies are not sent along. The report stays in your Ablago – it never goes to the project. Whoever wants to make a GitHub issue out of it does so themselves.
+## Reports { #meldungen }
+
+Users get in touch via **Report** in their menu or under *My account*. First they choose what it is about:
+
+| Reason | What reaches you | How it ends |
+| --- | --- | --- |
+| **Error** (“Something doesn’t work”) | description, screenshots, technical details | **Mark as done** |
+| **Package request** (“I need a package”) | what for, and the package if one was chosen | on its own as soon as the package is installed, or with **Not now** |
+| **Wish** (“I have a wish”) | only the text | **Mark as done** |
+
+An error comes with the person's own description, up to two screenshots and technical details (version, browser, screen size, language, time zone, the last 25 pages visited, the last 10 errors in the browser and failed requests). Passwords, contents of folders and cookies are not sent along. The report stays in your Ablago – it never goes to the project. Whoever wants to make a GitHub issue out of it does so themselves.
 
 This is also where it shows up when someone reported an unknown connection attempt under *My account → My devices* with **That wasn't me – report**. It has already been declined by then; if sending email is set up, everyone who may manage Ablago gets an email as well.
 
-If a page cannot be displayed because the interface runs into an error while drawing it, you see “Something went wrong here” with **Reload** and **Report an error** instead of a blank page. When signed in, the button leads to **Report an error**; without signing in (for example in the setup assistant) it copies the technical details to the clipboard, and the message itself is under “Technical details”.
+If a page cannot be displayed because the interface runs into an error while drawing it, you see “Something went wrong here” with **Reload** and **Report an error** instead of a blank page. When signed in, the button leads to **Report**; without signing in (for example in the setup assistant) it copies the technical details to the clipboard, and the message itself is under “Technical details”.
 
-![Workbench → Reported problems](bilder/werkbank-fehlermeldung.png)
+![Workbench → Reports](bilder/werkbank-fehlermeldung.png)
 
-Under **Workbench → Reported problems** are the reports, newest first; the counter in the sidebar and in the overview names the open ones. The search field above the list searches the text of the reports and the person who reported; the tick box **Show completed** below it adds the completed ones (they carry the mark *done*). In the report you see description, screenshots and details and can **mark it as done** (and reopen it) or **delete** it – permanently, including text, images and details. Whoever reported sees only the status under *My account → Report a problem → My reports*: **open** or **done on …**; a deleted report appears there as *done*, with its date only. If you delete the person (only possible for invitations that were never accepted), these remnants go too; reports you have not deleted stay, without a reporter. Deliberately, there is no further reply in Ablago – no answers, no “read”; you clarify questions your own way.
+Under **Workbench → Reports** are the reports, newest first; the counter in the sidebar and in the overview names the open ones. The search field above the list searches the text of the reports and the person who reported; below it you choose **All**, **Errors**, **Packages** or **Wishes**, and the tick box **Show completed** adds the completed ones (they carry the mark *done*). In the report you see description, screenshots and details and can **mark it as done** (and reopen it) or **delete** it – permanently, including text, images and details. Whoever reported sees only the status under *My account → Report → My reports*: **open** or **done on …**; a deleted report appears there as *done*, with its date only. If you delete the person (only possible for invitations that were never accepted), these remnants go too; reports you have not deleted stay, without a reporter. For errors and wishes there is deliberately no further reply in Ablago – no answers, no “read”; you clarify questions your own way.
+
+### Package requests { #paket-bitten }
+
+If several people ask for the same package, that is **one** entry; it says who would like it and what for. Requests from *New post* and from other places where Ablago offers a package are here too.
+
+- **View package** leads to the [preview](pakete.md). If you install it, all requests for it are done; everyone who asked sees *Package is there*. Ablago never installs anything on its own because of a request.
+- **Not now** closes the requests without installing. If you like, add a sentence, such as “Only after the move”. Everyone who asked sees it under *My reports*. They do not get a notification.
+
+Someone who may only manage packages sees only these requests here, no errors and wishes.
+
+??? info "Where the suggestions come from"
+    When someone writes in their own words what the package is for, Ablago suggests a matching one. To do so, your Ablago compares the text with the package catalogue it has loaded anyway; the text does not leave your Ablago. With **Ablago suggests missing packages** ([text recognition](texterkennung.md)) or *What Ablago may do: nothing on its own* you switch the suggestions off. Asking still works then.
 
 ## Log { #protokoll }
 

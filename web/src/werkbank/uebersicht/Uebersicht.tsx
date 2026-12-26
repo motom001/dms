@@ -158,7 +158,7 @@ function UebersichtKacheln({ s, offen, warnungen }: { s: WerkbankUebersicht; off
       <Kachel
         titel={t('werkbank.uebersicht.gemeldete-fehler-2')}
         to="/werkbank/fehlermeldungen"
-        wert={s.fehlermeldungen === null ? '–' : s.fehlermeldungen}
+        wert={s.fehlermeldungen === null ? '–' : s.fehlermeldungen + (s.paketBitten?.length ?? 0)}
         unter={t('werkbank.uebersicht.offen')}
       />
       {s.bestand && (

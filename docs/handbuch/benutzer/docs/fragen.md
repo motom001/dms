@@ -77,4 +77,4 @@
     **Passwort vergessen?** unter der Anmeldung. Verschickt Ablago keine E-Mails, erzeugt dir einen Link, wer Ablago verwaltet.
 
 ??? question "Ich habe einen Fehler gefunden oder einen Wunsch."
-    Im Menü unter deinem Namen → **Fehler melden** (siehe [Mein Konto und Einstellungen](profil.md#fehler-melden)); dort siehst du unter *Meine Meldungen* auch, was daraus geworden ist. Wünsche gern auch direkt als [Issue auf GitHub](https://github.com/motom001/dms/issues/new?template=wunsch.md).
+    Im Menü unter deinem Namen → **Melden** (siehe [Mein Konto und Einstellungen](profil.md#fehler-melden)); dort siehst du unter *Meine Meldungen* auch, was daraus geworden ist. Dort bittest du auch um ein Paket oder schreibst einen Wunsch. Wünsche an Ablago selbst gern auch direkt als [Issue auf GitHub](https://github.com/motom001/dms/issues/new?template=wunsch.md).

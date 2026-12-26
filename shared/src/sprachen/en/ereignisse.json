@@ -60,7 +60,7 @@
   "name.sicherung.fertig": "Backup finished",
   "text.sicherung.fertig": "A backup is finished (encrypted) and can be copied off-site – for packages with a backup destination.",
   "name.fehler.gemeldet": "Error reported",
-  "text.fehler.gemeldet": "Someone has reported an error via “Report an error” (Workbench → Reported errors). Placeholders: time, text of the report, who reported it.",
+  "text.fehler.gemeldet": "Someone has reported an error under “Report” (Workbench → Reports); package requests and wishes don’t count. Placeholders: time, text of the report, who reported it.",
   "name.protokoll.meldung": "Log message",
   "text.protokoll.meldung": "The log has written a warning or an error – optionally only from one module or containing a text. Messages caused by an automation itself do not count; at most one run per automation in 15 minutes.",
   "name.version.neu": "New version available",

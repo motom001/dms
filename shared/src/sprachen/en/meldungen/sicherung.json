@@ -102,7 +102,7 @@
   "vollexport.daten-papierkorb-dokumente-jsonl": "daten/papierkorb-dokumente.jsonl (without file)",
   "vollexport.daten-loeschprotokoll-csv-470": "daten/loeschprotokoll.csv (#470, evidence of deleted folders and documents without contents)",
   "vollexport.nicht-enthalten-aufgaben-bei": "not included: tasks with people without read access (#798, overview for the admin; granting and withdrawing temporary read access is in daten/historie.jsonl)",
-  "vollexport.nicht-enthalten-gemeldete-fehler": "not included: errors reported to the administrators (technical)",
+  "vollexport.nicht-enthalten-gemeldete-fehler": "not included: reports to the administrators (errors, requests, wishes)",
   "vollexport.nicht-enthalten-messwerte-langsamer": "not included: measurements of slow database accesses (technical)",
   "vollexport.nicht-enthalten": "not included: operating settings with credentials (mail, mailboxes, key, sign-in); the region (#726) is in struktur/region.json",
   "vollexport.nicht-enthalten-geheimnisse": "not included: secrets",

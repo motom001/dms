@@ -206,7 +206,7 @@ export const HILFE = {
   'werkbank.wartung.absender': admin('texterkennung/', '„Von“ bereinigen', 'absender-bereinigen'),
   'werkbank.wartung.formate': admin('texterkennung/', 'Angaben, die nicht zum Format passen', 'angaben-die-nicht-zum-format-passen'),
   'werkbank.protokoll': admin('fehlersuche/', 'Protokoll', 'protokoll'),
-  'werkbank.fehlermeldungen': admin('fehlersuche/', 'Gemeldete Fehler', 'gemeldete-fehler'),
+  'werkbank.fehlermeldungen': admin('fehlersuche/', 'Meldungen', 'meldungen'),
   'werkbank.datenbank': admin('installation/', 'Lange Datenbankzugriffe', 'lange-datenbankzugriffe'),
   'werkbank.technik': admin('fehlersuche/', 'Technik', 'technik'),
   'werkbank.werkzeuge': admin('fehlersuche/', 'Eingebaute Werkzeuge', 'werkzeuge'),

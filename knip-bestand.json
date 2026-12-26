@@ -1044,10 +1044,6 @@
       "FEHLER_BILDER_MAX",
       "FEHLER_BILD_BYTES",
       "FEHLER_TEXT_MAX"
-    ],
-    "types": [
-      "FehlerBild",
-      "Fehlermeldung"
     ]
   },
   "server/src/systemausstattung/index.ts": {

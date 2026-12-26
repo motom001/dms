@@ -11,7 +11,7 @@ Die **Werkbank** gibt es nur im [Verwaltungsmodus](verwalten.md#der-verwaltungsm
 | **Post und Eingänge** | [Postfächer](postfaecher.md), [Eingangsordner](eingangsordner.md) (nur wenn der Ordner eingebunden ist), [WebDAV-Laufwerk](webdav.md), [Gleichbedeutende Wörter](suche.md#gleichbedeutende-worter) |
 | **Daten sichern** | [Sicherung](sicherung.md), [Vollexport](export.md), [Papierkorb](papierkorb.md) |
 | **Einstellungen** | [E-Mail und Adresse](installation.md#e-mail-und-adresse), [Grenzen und Warnungen](technik.md#last), [Sprache und Region](region.md), [Eigene Organisation](organisation.md), [Einstellungen → Benutzer](benutzerprofile.md), [Anmeldeschutz](anmeldeschutz.md), [Designs](designs.md), [Datenbank-Anbindung](installation.md#datenbank-anbindung) |
-| **Wartung und Fehlersuche** | [Systemzustand](speicherplatz.md), [Protokoll](fehlersuche.md#protokoll), [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler), [Wartung](wartungsmodus.md), [Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben) |
+| **Wartung und Fehlersuche** | [Systemzustand](speicherplatz.md), [Protokoll](fehlersuche.md#protokoll), [Meldungen](fehlersuche.md#meldungen), [Wartung](wartungsmodus.md), [Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben) |
 <!-- /bereiche:gruppen -->
 
 Jede Einstellung hat genau einen Ort. Die Adressen der Bereiche (`/werkbank/sicherung` …) sind beim Umsortieren in Version 0.116 gleich geblieben; Lesezeichen und eine gespeicherte Auswahl unter *Werkbank anpassen* gelten weiter.
@@ -59,11 +59,11 @@ Geheimnisse wie Passwörter findet und zeigt keine der beiden Suchen, nur ob ein
 
 ## So arbeitest du in der Werkbank
 
-Bereiche, in denen du etwas anlegst und bearbeitest – egal ob viele oder wenige Einträge: Mappentypen, Ansichten, Nummernkreise, Automatisierungen, Pakete, Benutzer, Datenschutz-Auskünfte, Stempel, Aufgaben, Designs, Postfächer –, und Listen, die du durchsiehst – Papierkorb, Protokoll und Gemeldete Fehler –, sind **dreiteilig**: Wählst du links einen Bereich, steht in der Mitte seine Liste und rechts das Formular des gewählten Eintrags; mit dem grünen Knopf oben in der Liste legst du einen an – er nennt, was entsteht (**+ Mappentyp**, **+ Ansicht**, **+ Benutzer** …).
+Bereiche, in denen du etwas anlegst und bearbeitest – egal ob viele oder wenige Einträge: Mappentypen, Ansichten, Nummernkreise, Automatisierungen, Pakete, Benutzer, Datenschutz-Auskünfte, Stempel, Aufgaben, Designs, Postfächer –, und Listen, die du durchsiehst – Papierkorb, Protokoll und Meldungen –, sind **dreiteilig**: Wählst du links einen Bereich, steht in der Mitte seine Liste und rechts das Formular des gewählten Eintrags; mit dem grünen Knopf oben in der Liste legst du einen an – er nennt, was entsteht (**+ Mappentyp**, **+ Ansicht**, **+ Benutzer** …).
 
 ### Suchen und filtern in der Mitte { #suchen-und-filtern }
 
-Über den Listen in der Mitte steht dasselbe **Suchfeld wie in der Ablage**, darunter die Filter der Liste und die Zahl der Treffer – bei Mappentypen, Ansichten, Nummernkreisen, Datenschutz-Auskünften und gemeldeten Fehlern; Aufgaben und Protokoll nutzen das Suchfeld bei ihren Filtern. Gesucht wird beim Tippen, ohne Groß- und Kleinschreibung und mit Umlaut-Varianten: „kuendigen“ und „kundigen“ finden „kündigen“. Mehrere Wörter müssen alle vorkommen. Das **×** im Feld oder **Esc** leert es.
+Über den Listen in der Mitte steht dasselbe **Suchfeld wie in der Ablage**, darunter die Filter der Liste und die Zahl der Treffer – bei Mappentypen, Ansichten, Nummernkreisen, Datenschutz-Auskünften und Meldungen; Aufgaben und Protokoll nutzen das Suchfeld bei ihren Filtern. Gesucht wird beim Tippen, ohne Groß- und Kleinschreibung und mit Umlaut-Varianten: „kuendigen“ und „kundigen“ finden „kündigen“. Mehrere Wörter müssen alle vorkommen. Das **×** im Feld oder **Esc** leert es.
 
 Unter jedem Treffer steht, **wo** Ablago das Wort gefunden hat – fett der Bereich, dahinter die Stelle mit dem hervorgehobenen Wort, z. B. „Feld „Kündigen bis“ · Hilfetext: … bis wann du **kündigen** musst …“. Mehr als zwei Fundstellen fasst „+ 3 weitere“ zusammen. Ein Treffer im Namen ist im Namen selbst hervorgehoben. Findet die Suche nichts, setzt **Suche und Filter zurücksetzen** alles zurück.
 
@@ -128,7 +128,7 @@ Seiten zum Aufbauen – Mappentypen, Ansichten, Nummernkreise, Automatisierungen
 
 ## Übersicht
 
-Die Werkbank beginnt mit der **Übersicht**. Sie ist zweigeteilt wie die Startseite der Ablage: links die Bereiche, rechts breit die Übersicht selbst – am Handy die Übersicht allein, die Bereiche erreichst du dort über **Bereiche ›** oben. Ganz oben steht die Karte **[Was Ablago darf](was-ablago-darf.md)** mit deinen beiden Antworten und **Ändern …**. Darunter stehen die **Kacheln**: vorne **Zu tun für dich** mit der Zahl der offenen Hinweise darunter (und wie viele davon Warnungen sind, dieselbe Zahl wie an *Übersicht* in der Leiste) – ein Klick springt zu ihnen. Dann Warteschlange der Texterkennung, Papierkorb, Gemeldete Fehler, Bestand (Mappen, Dokumente, Speicher, Benutzer und die **Aufgaben in der Ablage**, also die offenen Aufgaben der Benutzer) und Version. So siehst du zuerst, was du selbst tun sollst.
+Die Werkbank beginnt mit der **Übersicht**. Sie ist zweigeteilt wie die Startseite der Ablage: links die Bereiche, rechts breit die Übersicht selbst – am Handy die Übersicht allein, die Bereiche erreichst du dort über **Bereiche ›** oben. Ganz oben steht die Karte **[Was Ablago darf](was-ablago-darf.md)** mit deinen beiden Antworten und **Ändern …**. Darunter stehen die **Kacheln**: vorne **Zu tun für dich** mit der Zahl der offenen Hinweise darunter (und wie viele davon Warnungen sind, dieselbe Zahl wie an *Übersicht* in der Leiste) – ein Klick springt zu ihnen. Dann Warteschlange der Texterkennung, Papierkorb, Meldungen, Bestand (Mappen, Dokumente, Speicher, Benutzer und die **Aufgaben in der Ablage**, also die offenen Aufgaben der Benutzer) und Version. So siehst du zuerst, was du selbst tun sollst.
 
 Darunter stehen unter **Hinweise** die **Meldungen**, jede genau einmal: ein, zwei Sätze, darunter ein Knopf mit der Handlung (etwa **E-Mail einrichten**) und daneben **Zur Kenntnis nehmen** (bei reinen Hinweisen **Ausblenden**) – **Nein, danke** nur, wo der Hinweis wirklich eine Frage stellt. **Das gilt auch für Bereiche, die in deiner Vorlage ausgeblendet sind.** Sie sind nach Schwere sortiert:
 
@@ -217,7 +217,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | ABLAGO_LASTTEST in einer echten Installation | gelb | `lasttest` |
 | [Demo-Daten](demodaten.md) sind geladen (bis du sie entfernst) | Hinweis | `demodaten` |
 | Paket braucht noch Einstellungen | gelb | `paket-einstellungen` |
-| Bitte um ein Paket – ein Familienmitglied hat in „Neue Post“ darum gebeten; **Paket ansehen** führt zum Installieren | Hinweis | `paket.bitte` |
+| Bitte um ein Paket – ein Familienmitglied hat unter [Melden](fehlersuche.md#meldungen) oder in „Neue Post“ darum gebeten; **Paket ansehen** führt zum Installieren | Hinweis | `paket.bitte` |
 | Pakete angehalten – je mit Grund in Worten ([Anhalten](pakete.md#anhalten)) | gelb | `pakete.angehalten` |
 | Bei einem Paket häufen sich Fehler – je Paket, mit Art der Fehler in Worten ([Verlauf](pakete.md#fehler-gehaeuft)) | gelb | `paket-fehler` |
 | Pakete nicht vollständig – Lösungen am Paket ([Beschädigtes Paket](pakete.md#beschaedigt)) | gelb | `pakete.beschaedigt` |
@@ -233,7 +233,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Umgebungsvariablen, die nicht mehr nötig sind (je mit Grund) | Hinweis | `variablen` |
 | Der E-Mail-Versand ist nicht eingerichtet | gelb | `mail` |
 | Empfohlene Pakete: Texterkennung, Benachrichtigungen – je Zeile **Installieren** | Hinweis (gelb, sobald Scans auf die Texterkennung warten) | `pakete.empfohlen` |
-| Offene gemeldete Fehler | gelb | `fehlermeldungen` |
+| Offene Meldungen: Fehler und Wünsche | gelb | `fehlermeldungen` |
 | Eingangsordner: Dateien älter als die Grenze (Vorgabe 180 Tage) | gelb | `eingangsordner.alt` |
 | Eingangsordner: alle Dateien zusammen über der Grenze (Vorgabe 2 GB) | gelb | `eingangsordner.groesse` |
 | Eingangsordner: Dateien in `fehler/` | gelb | `eingangsordner.fehler` |
@@ -315,7 +315,7 @@ Die Stufe wählst du im Einrichtungsassistenten im Schritt „Nutzung“ und sp�
 | [Datenbank-Anbindung](installation.md#datenbank-anbindung) |   |   |   |   | ● |
 | [Systemzustand](speicherplatz.md) |   | ● | ● | ● | ● |
 | [Protokoll](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
-| [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
+| [Meldungen](fehlersuche.md#meldungen) |   | ● | ● | ● | ● |
 | [Wartung](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
 | **Anzahl** | **6** | **29** | **34** | **36** | **37** |
@@ -371,7 +371,7 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Datenbank-Anbindung](installation.md#datenbank-anbindung) | Die Verbindung zur Datenbank | nur Alles |
 | [Systemzustand](speicherplatz.md) | Sehen, wie es dem Server geht: Speicherplatz, PDFs verkleinern, Auslastung von CPU, Arbeitsspeicher, Netzwerk und Datenbank, Version und Updates | ab Haushalt |
 | [Protokoll](fehlersuche.md#protokoll) | Das technische Protokoll lesen | ab Haushalt |
-| [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) | Fehler, die Benutzer gemeldet haben | ab Haushalt |
+| [Meldungen](fehlersuche.md#meldungen) | Was Benutzer melden: Fehler, Bitten um ein Paket, Wünsche | ab Haushalt |
 | [Wartung](wartungsmodus.md) | Benutzer vorübergehend aussperren (Wartungsmodus) und einmalige Pflegearbeiten | ab Haushalt |
 | [Benutzer-Aufgaben](aufgaben.md#werkbank-aufgaben) | Die Aufgaben aller Benutzer im Blick behalten und weitergeben, wenn etwas liegen bleibt | ab Haushalt |
 <!-- /bereiche:wofuer -->

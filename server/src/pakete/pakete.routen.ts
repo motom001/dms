@@ -59,7 +59,7 @@ export function paketeRouten(k: RoutenKontext): Route[] {
 }
 
 /** Ergänzungen an ihrer Stelle anbieten (#2403): sehen und darum bitten dürfen alle, „Nicht mehr anbieten“ die Verwaltenden. */
-function angebotsRouten({ pakete, dienst }: RoutenKontext): Route[] {
+function angebotsRouten({ pakete, dienst, meldungen }: RoutenKontext): Route[] {
   return [
     {
       methode: 'GET',
@@ -73,9 +73,8 @@ function angebotsRouten({ pakete, dienst }: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => {
         const { paket } = (a.body ?? {}) as { paket?: unknown };
-        const i = ich(a);
-        const von = { id: i.id, name: i.name || i.email };
-        return ok(await dienst.erkennung.fehlendePakete.bitteUmErgaenzung(paket, await pakete.angebote.liste(), von));
+        const verweis = dienst.erkennung.fehlendePakete.verweisZumAngebot(paket, await pakete.angebote.liste());
+        return ok(await meldungen().bitte(ich(a).id, verweis));
       },
     },
     {
