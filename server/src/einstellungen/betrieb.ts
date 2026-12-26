@@ -4,7 +4,9 @@ import { istEmail } from '../../../shared/src/model';
 import { OAUTH_VERSAND_SERVER, type OAuthVersandAnbieter } from '../../../shared/src/mailanbieter';
 import { Fachfehler } from '../grundlagen/fehler';
 import { AddressBlocked } from '@basis-app/packages/addresses';
-import { sucheMailserver, standardSuche, SUCHE_ZEIT_MS, type MailSuche, type SucheDeps } from '../mail/mailsuche';
+import { sucheMailserver, standardSuche, SUCHE_ZEIT_MS, type MailDienst, type MailSuche, type SucheDeps } from '../mail/mailsuche';
+import { versandPasswortPasst, type AbrufZiel } from '../mail/versandpasswort';
+import { verstaendlich as imapFehler } from '../post/postfach-fehler';
 import { VERSAND_OAUTH_ID, type OAuthStatus, type PostfachOAuth } from '../post/postfach-oauth';
 import { t } from '../sprache/sprache';
 import { pgEinstellungen } from './einstellungen';
@@ -492,10 +494,11 @@ export class Betrieb {
   }
 
   /** Server zur Adresse finden (#813): im Netz erst mit `nachfragen` (#2500), `thunderbird` nur auf Knopfdruck. */
-  async findeServer(e: unknown): Promise<MailSuche & { probe?: MailProbe }> {
+  async findeServer(e: unknown, dienst: MailDienst = 'smtp'): Promise<MailSuche & { probe?: MailProbe }> {
     const x = (e ?? {}) as Record<string, unknown>;
-    const r = await sucheMailserver(x.email, { nachfragen: x.nachfragen === true, thunderbird: x.thunderbird === true }, this.suche);
-    const probe = await this.pruefeFund(r.fund);
+    const o = { nachfragen: x.nachfragen === true, thunderbird: x.thunderbird === true };
+    const r = await sucheMailserver(x.email, o, this.suche, dienst);
+    const probe = await this.pruefeFund(r.fund, dienst);
     return probe ? { ...r, probe } : r;
   }
 
@@ -503,20 +506,29 @@ export class Betrieb {
    * Antwortet der gefundene Server auf seinem Port, verschlüsselt und mit Anmeldung (#2532)? Ohne Adresse und Passwort.
    * Nur für Funde aus dem Netz: Die eingebaute Liste kommt ohne Netzaufruf aus, Adressen im eigenen Netz bleiben ungeprüft.
    */
-  private async pruefeFund(f: MailSuche['fund']): Promise<MailProbe | undefined> {
+  private async pruefeFund(f: MailSuche['fund'], dienst: MailDienst): Promise<MailProbe | undefined> {
     if (!f || f.quelle === 'liste' || f.verbindung === 'keine') return undefined;
     try {
-      const anmeldung =
-        f.quelle === 'mxserver' || (await this.suche.probeServer(f.host, f.port, f.verbindung, this.suche.zeitMs ?? SUCHE_ZEIT_MS));
-      return {
-        ok: anmeldung,
-        meldung: t(anmeldung ? 'werkbank.mail.fund.antwortet' : 'werkbank.mail.fund.ohne-anmeldung', { port: f.port }),
-      };
+      const probe = dienst === 'imap' ? this.suche.probeAbruf : this.suche.probeServer;
+      const ok = f.quelle === 'mxserver' || (await probe(f.host, f.port, f.verbindung, this.suche.zeitMs ?? SUCHE_ZEIT_MS));
+      const texte =
+        dienst === 'imap'
+          ? (['werkbank.mail.fund.abholen', 'werkbank.mail.fund.kein-imap'] as const)
+          : (['werkbank.mail.fund.antwortet', 'werkbank.mail.fund.ohne-anmeldung'] as const);
+      return { ok, meldung: t(texte[ok ? 0 : 1], { port: f.port }) };
     } catch (e) {
       if (e instanceof AddressBlocked) return undefined;
       const m = mailFehler(e);
-      return { ok: false, meldung: m.text, technisch: m.technisch };
+      return { ok: false, meldung: dienst === 'imap' ? imapFehler(e) : m.text, technisch: m.technisch };
     }
+  }
+
+  /**
+   * Passwort des Versands für ein neues Postfach derselben Adresse (#2535); null, wenn es nicht passt oder nicht lesbar
+   * ist. Nur für die Verbindung im Server, nie für die Oberfläche.
+   */
+  versandPasswort(ziel: AbrufZiel): string | null {
+    return versandPasswortPasst(this.mail, ziel) ? this.klartext(this.mail.passwort) || null : null;
   }
 
   /** „Verbindung prüfen“ im Einrichtungsassistenten (#2532): nur mit dem eingegebenen Passwort, nie mit dem gespeicherten. */

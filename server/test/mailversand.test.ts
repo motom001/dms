@@ -9,7 +9,8 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { createServer } from 'node:tls';
+import { createServer, TLSSocket } from 'node:tls';
+import net from 'node:net';
 import { absenderVorschlag, anbieterFuerAdresse, anbieterFuerMx, MAIL_ANBIETER } from '../../shared/src/mailanbieter';
 import { Betrieb, mailFehler, speicherBetrieb, type transport } from '../src/einstellungen/betrieb';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -22,7 +23,7 @@ import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { ausAutoconfig, sucheMailserver, type SucheDeps } from '../src/mail/mailsuche';
-import { bietetAnmeldung, holeOeffentlich, nimmtAnmeldung } from '../src/mail/mailsuche-netz';
+import { begruesstImap, bietetAbruf, bietetAnmeldung, holeOeffentlich, nimmtAnmeldung } from '../src/mail/mailsuche-netz';
 import type { Abruf } from '../src/anmeldung/oidc';
 import { endpunkte, PostfachOAuth, VERSAND_OAUTH_ID } from '../src/post/postfach-oauth';
 import { speicherRepo } from '../src/repo/speicher';
@@ -79,6 +80,14 @@ function netz(
     },
     probeServer: async (host, port, verbindung) => {
       gefragt.push(`probe ${host}:${port} ${verbindung}`);
+      return o.probe ? o.probe() : true;
+    },
+    bietetAbruf: async (host) => {
+      gefragt.push(`imap ${host}`);
+      return o.haengt ? nie : !!o.annahme?.includes(`${host}:993`);
+    },
+    probeAbruf: async (host, port, verbindung) => {
+      gefragt.push(`imap-probe ${host}:${port} ${verbindung}`);
       return o.probe ? o.probe() : true;
     },
   };
@@ -318,6 +327,7 @@ describe('Server aus der Adresse finden (#813)', () => {
       cb(null, [{ address: '127.0.0.1', family: 4 }]);
     assert.equal(await holeOeffentlich('https://autoconfig.example.net/', AbortSignal.timeout(500), heim), null);
     assert.equal(await nimmtAnmeldung('mx1.example.net', 465, 'ssl', 500, heim), false);
+    assert.equal(await bietetAbruf('mx1.example.net', 500, heim), false);
   });
 
   it('Probe am Server: nur mit Anmeldung, gültigem Zertifikat und passendem Namen; hinaus geht nur die Begrüßung (#2500)', async (t) => {
@@ -334,9 +344,10 @@ describe('Server aus der Adresse finden (#813)', () => {
     const ca = await readFile(cert, 'utf8');
     const empfangen: string[] = [];
     let anmeldung = true;
+    let begruessung = '220 mx1.example.net ESMTP';
     const server = createServer({ key: await readFile(key), cert: ca }, (s) => {
       s.on('error', () => {});
-      s.write('220 mx1.example.net ESMTP\r\n');
+      s.write(`${begruessung}\r\n`);
       s.on('data', (b) => {
         const zeile = b.toString().trim();
         empfangen.push(zeile);
@@ -358,9 +369,78 @@ describe('Server aus der Adresse finden (#813)', () => {
       await assert.rejects(bietetAnmeldung('127.0.0.1', { ...o, ca, host: 'mail.example.org' }), 'Zertifikat auf anderen Namen');
       anmeldung = false;
       assert.equal(await bietetAnmeldung('127.0.0.1', { ...o, ca }), false, 'reiner Empfangsserver');
+      // Zum Abholen zählt die Begrüßung eines IMAP-Servers (#2495), nicht die eines Mailservers („220 …“).
+      assert.equal(await begruesstImap('127.0.0.1', { ...o, ca }), false, 'kein IMAP-Server');
+      begruessung = '* OK IMAP4rev1 bereit';
+      assert.equal(await begruesstImap('127.0.0.1', { ...o, ca }), true, 'IMAP-Server');
+      await assert.rejects(begruesstImap('127.0.0.1', o), /certificate|self-signed/i, 'IMAP-Server mit unbekanntem Zertifikat');
+      await starttlsPruefen({ key: await readFile(key), cert: ca });
     } finally {
       server.close();
     }
+  });
+});
+
+/** IMAP mit STARTTLS (#2535): erst die Begrüßung, dann der Wechsel; gesendet wird sonst nichts. */
+async function starttlsPruefen(z: { key: Buffer; cert: string }) {
+  const empfangen: string[] = [];
+  let kann = true;
+  const server = net.createServer((s) => {
+    s.on('error', () => {});
+    s.write('* OK IMAP4rev1 bereit\r\n');
+    s.once('data', (b) => {
+      empfangen.push(b.toString());
+      if (!kann) return s.write('a1 BAD unbekannt\r\n');
+      s.write('a1 OK los\r\n');
+      new TLSSocket(s, { isServer: true, ...z }).on('error', () => {});
+    });
+  });
+  await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
+  try {
+    const o = { host: 'mx1.example.net', port: (server.address() as AddressInfo).port, verbindung: 'starttls' as const, ms: 3000 };
+    assert.equal(await begruesstImap('127.0.0.1', { ...o, ca: z.cert }), true, 'STARTTLS');
+    assert.deepEqual(empfangen, ['a1 STARTTLS\r\n']);
+    await assert.rejects(begruesstImap('127.0.0.1', o), /certificate|self-signed/i, 'STARTTLS mit unbekanntem Zertifikat');
+    kann = false;
+    assert.equal(await begruesstImap('127.0.0.1', { ...o, ca: z.cert }), false, 'ohne STARTTLS');
+  } finally {
+    server.close();
+  }
+  await assert.rejects(
+    begruesstImap('127.0.0.1', { host: 'mx1.example.net', port: 1, verbindung: 'starttls', ms: 3000 }),
+    /ECONNREFUSED/,
+    'Port zu',
+  );
+}
+
+describe('Passwort vom Versand für ein Postfach (#2535)', () => {
+  const m = { host: 'smtp.example.org', port: 465, verbindung: 'ssl', benutzer: 'lena@example.org', absender: 'Ablago <lena@example.org>' };
+  const ziel = { server: 'imap.example.org', verschluesselung: 'ssl', benutzer: 'lena@example.org' };
+  const betrieb = async (x: object = {}) => {
+    const speicher = speicherBetrieb();
+    await speicher.schreibe('mail', { ...m, aktiv: true, selbstsigniert: false, passwort: 'gespeichert', ...x });
+    const b = new Betrieb(speicher, 'http://nas');
+    await b.laden();
+    return b;
+  };
+
+  it('nur dieselbe Adresse, derselbe Betreiber und verschlüsselt', async () => {
+    const b = await betrieb();
+    assert.equal(b.versandPasswort(ziel), 'gespeichert');
+    assert.equal(b.versandPasswort({ ...ziel, benutzer: 'Lena@Example.org', verschluesselung: 'starttls' }), 'gespeichert');
+    assert.equal(b.versandPasswort({ ...ziel, benutzer: 'lena' }), 'gespeichert', 'nur der Teil vor dem @');
+    assert.equal(b.versandPasswort({ ...ziel, benutzer: 'ben@example.org' }), null, 'andere Adresse');
+    assert.equal(b.versandPasswort({ ...ziel, benutzer: '' }), null);
+    assert.equal(b.versandPasswort({ ...ziel, verschluesselung: 'keine' }), null, 'unverschlüsselt');
+    for (const server of ['imap.example.net', 'example.org.example.net', '192.0.2.1', ''])
+      assert.equal(b.versandPasswort({ ...ziel, server }), null, server);
+  });
+
+  it('bekannter Anbieter auch mit verschiedenen Servern; nie bei OAuth oder ohne Passwort', async () => {
+    const icloud = await betrieb({ host: 'smtp.mail.me.com', benutzer: 'lena@icloud.com', absender: '' });
+    assert.equal(icloud.versandPasswort({ ...ziel, server: 'imap.mail.me.com', benutzer: 'lena@icloud.com' }), 'gespeichert');
+    assert.equal((await betrieb({ anmeldung: 'oauth', anbieter: 'google' })).versandPasswort(ziel), null);
+    assert.equal((await betrieb({ passwort: '' })).versandPasswort(ziel), null);
   });
 });
 
@@ -393,6 +473,21 @@ describe('Gefundenen Server gleich prüfen (#2532)', () => {
     assert.equal(zu.r.fund?.host, 'smtp.example.org', 'der Fund bleibt');
     assert.equal(zu.r.probe?.ok, false);
     assert.match(zu.r.probe!.meldung, /antwortet nicht/);
+  });
+
+  it('beim Abholen fragt die Probe den IMAP-Server (#2535)', async () => {
+    const { d, gefragt } = netz({ srv: { '_imaps._tcp.example.org': [{ name: 'imap.example.org', port: 993 }] } });
+    const b = new Betrieb(speicherBetrieb(), 'http://nas', undefined, { suche: d });
+    const e = { email: 'lena@example.org', nachfragen: true };
+    assert.match((await b.findeServer(e, 'imap')).probe!.meldung, /Port 993.*Abholen/);
+    assert.equal(gefragt.at(-1), 'imap-probe imap.example.org:993 ssl');
+    assert.ok(!gefragt.join().includes('lena'));
+    d.probeAbruf = async () => {
+      throw Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' });
+    };
+    const { probe } = await b.findeServer(e, 'imap');
+    assert.equal(probe?.ok, false);
+    assert.match(probe!.meldung, /nicht erreichbar/);
   });
 
   it('keine Probe: eingebaute Liste, nichts gefunden, ohne Ja und bei Adressen im eigenen Netz', async () => {
@@ -431,6 +526,54 @@ describe('Gefundenen Server gleich prüfen (#2532)', () => {
     await b.pruefeImAssistenten({ ...m, host: 'mail.example.net' });
     assert.equal((await b.pruefeImAssistenten({ ...m, passwort: 'eingegeben' })).ok, true);
     assert.deepEqual(benutzt, ['', 'eingegeben']);
+  });
+});
+
+describe('Server zum Abholen aus der Adresse finden (#2495)', () => {
+  const suche = (adresse: string, d: SucheDeps, o = JA) => sucheMailserver(adresse, o, d, 'imap');
+
+  it('eingebaute Liste ohne Netzaufruf; eigene Domains am MX-Eintrag', async () => {
+    const { d, gefragt } = netz();
+    for (const [adresse, host] of [
+      ['lena@gmx.de', 'imap.gmx.net'],
+      ['lena@web.de', 'imap.web.de'],
+      ['lena@t-online.de', 'secureimap.t-online.de'],
+      ['lena@gmail.com', 'imap.gmail.com'],
+      ['lena@icloud.com', 'imap.mail.me.com'],
+      ['lena@posteo.de', 'posteo.de'],
+      ['lena@mailbox.org', 'imap.mailbox.org'],
+      ['lena@outlook.de', 'outlook.office365.com'],
+    ]) {
+      const { fund } = await suche(adresse, d, { nachfragen: false });
+      assert.deepEqual([fund?.host, fund?.port, fund?.verbindung, fund?.quelle], [host, 993, 'ssl', 'liste'], adresse);
+    }
+    assert.deepEqual(gefragt, []);
+    const eigene = netz({ mx: { 'example.org': ['mx00.ionos.de'], 'example.com': ['smtpin.rzone.de'] } }).d;
+    assert.equal((await suche('lena@example.org', eigene)).fund?.host, 'imap.ionos.de');
+    assert.equal((await suche('lena@example.com', eigene)).fund?.host, 'imap.strato.de');
+  });
+
+  it('jeder Anbieter mit Passwort nennt die Schritte dorthin; Microsoft kennt keines', () => {
+    const ohne = MAIL_ANBIETER.filter((a) => !a.abholen).map((a) => a.id);
+    assert.deepEqual(ohne, ['outlook', 'microsoft365']);
+    for (const h of MAIL_ANBIETER.flatMap((a) => a.abholen ?? [])) if (h.link) assert.match(h.link, /^https:\/\//);
+  });
+
+  it('ohne Ja fragt Ablago niemanden; danach SRV, Autoconfig und zuletzt der MX-Server auf 993', async () => {
+    const srv = netz({ srv: { '_imaps._tcp.example.org': [{ name: 'imap.example.org', port: 993 }] } });
+    assert.equal((await suche('lena@example.org', srv.d, { nachfragen: false })).frage, true);
+    assert.equal(srv.gefragt.length, 0);
+    assert.equal((await suche('lena.geheim@example.org', srv.d)).fund?.host, 'imap.example.org');
+    assert.ok(srv.gefragt.every((g) => !g.includes('lena') && !g.includes('submission')));
+
+    const datei = netz({ dateien: { 'https://autoconfig.example.org/mail/config-v1.1.xml': XML('smtp.example.org', 465, 'SSL') } });
+    const a = (await suche('lena@example.org', datei.d)).fund;
+    assert.deepEqual([a?.host, a?.port, a?.quelle], ['imap.example.org', 993, 'autoconfig']);
+
+    const mx = netz({ mx: { 'example.org': ['mx1.example.net'] }, annahme: ['mx1.example.net:993'] });
+    const m = (await suche('lena@example.org', mx.d)).fund;
+    assert.deepEqual([m?.host, m?.port, m?.quelle, m?.bei], ['mx1.example.net', 993, 'mxserver', 'example.net']);
+    assert.ok(!mx.gefragt.some((g) => g.startsWith('smtp')));
   });
 });
 

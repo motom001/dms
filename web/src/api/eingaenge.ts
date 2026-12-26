@@ -1,6 +1,7 @@
 /** Schnittstelle (#1234): Eingänge: Postfächer (auch OAuth), Eingangsordner, WebDAV-Laufwerk, E-Mail-Versand. */
 import { anfrage } from './anfrage';
 import type { EingangWarnung, OAuthStatus } from './betrieb';
+import type { MailSuche } from './einrichtung';
 
 /** Eingangsordner (#195). */
 export interface EingangEinstellung {
@@ -99,11 +100,21 @@ export interface PostfachEingabe {
   zielordner: string;
   nurMitAnhang: boolean;
   original: boolean;
+  /** Erst ab diesem Tag (JJJJ-MM-TT, #2495); null = alle. */
+  seit?: string | null;
   unverschluesseltBestaetigt?: boolean;
+  /** Den Ordner beim Speichern anlegen, wenn es ihn im Postfach nicht gibt (#2495). */
+  ordnerAnlegen?: boolean;
+  /** Das gespeicherte Passwort des Versands nehmen (#2535); der Server setzt es ein. */
+  passwortVomVersand?: boolean;
   /** #358 */
   anmeldung?: 'passwort' | 'oauth';
   anbieter?: OAuthAnbieter;
 }
+/** Probe (#2495): was Ablago jetzt holen würde – die neuesten Mails zuerst. */
+export type PostfachProbe =
+  | { ok: false; text: string }
+  | { ok: true; ordnerFehlt?: true; anzahl: number; mails: Array<{ betreff: string; absender: string; datum: string | null }> };
 /** Postfächer: OAuth 2.0 (#358). */
 export type OAuthAnbieter = 'microsoft' | 'google' | 'andere';
 export interface OAuthAppAnsicht {
@@ -164,6 +175,13 @@ export const eingaengeApi = {
   postfachLoeschen: (id: string) => anfrage<void>('DELETE', `/api/werkbank/postfaecher/${id}`),
   postfachTesten: (p: PostfachEingabe & { id?: string }) =>
     anfrage<{ ok: boolean; text: string; ordner?: string[]; anzahl?: number }>('POST', '/api/werkbank/postfaecher/testen', p),
+  postfachProbe: (p: PostfachEingabe & { id?: string }) => anfrage<PostfachProbe>('POST', '/api/werkbank/postfaecher/probe', p),
+  /** Server zum Abholen finden (#2495); im Netz, darum nur nach einem Ja. */
+  postfachFinden: (email: string, thunderbird = false) =>
+    anfrage<MailSuche>('POST', '/api/werkbank/postfaecher/finden', { email, nachfragen: true, thunderbird }),
+  /** Hat der Versand für diese Adresse schon ein Passwort (#2535)? */
+  postfachVersandpasswort: (p: Pick<PostfachEingabe, 'server' | 'verschluesselung' | 'benutzer'>) =>
+    anfrage<{ passt: boolean }>('POST', '/api/werkbank/postfaecher/versandpasswort', p),
   postfachAbrufen: (id: string) => anfrage<{ uebernommen: number }>('POST', `/api/werkbank/postfaecher/${id}/abrufen`),
   /* Postfächer: OAuth 2.0 (#358) */
   postfachOAuthApps: () => anfrage<OAuthAppsStand>('GET', '/api/werkbank/postfaecher-oauth'),

@@ -35,11 +35,15 @@ class TestServer {
   uidValidity = '1';
   naechste = 1;
   fehler: Error | null = null;
+  /** Ordner des Postfachs; ein anderer lässt sich nicht öffnen (#2495). */
+  ordner = ['INBOX', 'Ablago'];
+  geladen: number[] = [];
   lege(m: TestMail) {
     this.mails.set(this.naechste++, quelleVon(m));
   }
-  verbinde = async (): Promise<ImapSitzung> => {
+  verbinde = async (_z: unknown, ordner: string): Promise<ImapSitzung> => {
     if (this.fehler) throw this.fehler;
+    if (!this.ordner.includes(ordner)) throw Object.assign(new Error('Command failed'), { mailboxMissing: true });
     const s = this;
     return {
       uidValidity: s.uidValidity,
@@ -47,9 +51,21 @@ class TestServer {
       async neue(ab) {
         return [...s.mails.entries()]
           .filter(([u]) => u >= ab)
-          .map(([uid, q]) => ({ uid, messageId: (JSON.parse(q.toString()) as TestMail).messageId }));
+          .map(([uid, q]) => {
+            const m = JSON.parse(q.toString()) as TestMail;
+            return {
+              uid,
+              messageId: m.messageId,
+              betreff: m.betreff,
+              absenderName: m.absenderName,
+              absenderAdresse: m.absenderAdresse,
+              ...(m.datum ? { datum: new Date(m.datum) } : {}),
+              anhang: !!m.anhaenge?.some((a) => !a.eingebettet),
+            };
+          });
       },
       async quelle(uid) {
+        s.geladen.push(uid);
         const q = s.mails.get(uid);
         if (!q) throw new Error('weg');
         return q;
@@ -66,7 +82,10 @@ class TestServer {
         s.mails.delete(uid);
       },
       async ordnerListe() {
-        return ['INBOX', 'Ablago'];
+        return s.ordner;
+      },
+      async legeOrdnerAn(name) {
+        s.ordner.push(name);
       },
       async schliessen() {},
     };
@@ -117,6 +136,112 @@ const RECHNUNG: TestMail = {
     { name: 'logo.png', mime: 'image/png', text: 'png', eingebettet: true },
   ],
 };
+
+describe('Postfach mit Hilfe einrichten (#2495)', () => {
+  const NEUES = { name: 'Neu', server: 'imap.example.org', benutzer: 'lena@example.org', passwort: 'p' };
+  const mail = (nr: number, x: Partial<TestMail> = {}): TestMail => ({
+    ...RECHNUNG,
+    messageId: `<m${nr}@example.org>`,
+    betreff: `Mail ${nr}`,
+    ...x,
+  });
+
+  it('Passwort vom Versand (#2535): Probe und Speichern ohne Eingabe, nie in der Antwort; passt es nicht, 422', async () => {
+    const zugaenge: string[] = [];
+    const { pf, server, einstellungen } = await aufbau();
+    const verbinde = server.verbinde;
+    const mit = new Postfaecher({
+      ...(pf as unknown as { d: ConstructorParameters<typeof Postfaecher>[0] }).d,
+      einstellungen,
+      verbinde: (z, o) => {
+        zugaenge.push(z.passwort);
+        return verbinde(z, o);
+      },
+      versandPasswort: (z) => (z.benutzer === 'lena@example.org' && z.server === 'imap.example.org' ? 'vom-versand' : null),
+    });
+    const x = { ...NEUES, passwort: '', passwortVomVersand: true };
+    assert.equal(mit.versandPasswortPasst(x), true);
+    assert.equal(mit.versandPasswortPasst({ ...x, benutzer: 'ben@example.org' }), false);
+    const probe = await mit.probe(x, null);
+    assert.equal(probe.ok, true);
+    const l = await mit.speichere(x, null, 'test');
+    assert.ok(!JSON.stringify([probe, l]).includes('vom-versand'));
+    assert.equal((await mit.teste({ ...x, passwortVomVersand: undefined }, l.at(-1)!.id)).ok, true);
+    assert.deepEqual([...new Set(zugaenge)], ['vom-versand']);
+    for (const falsch of [{ benutzer: 'ben@example.org' }, { server: 'imap.example.net' }]) {
+      await assert.rejects(mit.speichere({ ...x, ...falsch }, null, 'test'), { status: 422 });
+      await assert.rejects(mit.probe({ ...x, ...falsch }, null), { status: 422 });
+    }
+  });
+
+  it('Probe: Anzahl und die neuesten zehn, ohne etwas herunterzuladen oder zu ändern', async () => {
+    const { pf, server, posten } = await aufbau();
+    for (let i = 1; i <= 12; i++) server.lege(mail(i));
+    server.lege(mail(13, { absenderAdresse: 'werbung@andere.example' }));
+    const r = await pf.probe({ ...NEUES, absender: 'stadtwerke.example' }, null);
+    assert.ok(r.ok);
+    assert.equal(r.anzahl, 12);
+    assert.deepEqual([r.mails.length, r.mails[0].betreff, r.mails[0].absender], [10, 'Mail 12', 'Stadtwerke']);
+    assert.deepEqual([server.geladen, server.verschoben, server.gelesenMarkiert, server.geloescht], [[], [], [], []]);
+    assert.equal((await posten()).length, 0);
+  });
+
+  it('Probe: nur mit Anhang, nur ab einem Tag; beim gespeicherten Postfach nur, was noch nicht geholt ist', async () => {
+    const { pf, p, server } = await aufbau({ nachher: 'gelesen' });
+    server.lege(mail(1, { datum: '2020-01-05T10:00:00Z' }));
+    server.lege(mail(2, { anhaenge: [] }));
+    server.lege(mail(3));
+    const zahl = async (x: Record<string, unknown>, id: string | null = null) => {
+      const r = await pf.probe(x, id);
+      return r.ok ? r.anzahl : r.text;
+    };
+    assert.equal(await zahl(NEUES), 3);
+    assert.equal(await zahl({ ...NEUES, nurMitAnhang: true }), 2);
+    assert.equal(await zahl({ ...NEUES, seit: '2026-10-30' }), 2);
+    assert.equal(await pf.abrufen(p.id), 3);
+    server.lege(mail(4));
+    assert.equal(await zahl({}, p.id), 1);
+  });
+
+  it('Probe: fehlender Ordner und Fehler der Verbindung in Worten', async () => {
+    const { pf, server } = await aufbau();
+    server.ordner = ['INBOX'];
+    assert.deepEqual(await pf.probe({ ...NEUES, ordner: 'Ablago' }, null), { ok: true, ordnerFehlt: true, anzahl: 0, mails: [] });
+    assert.deepEqual(server.ordner, ['INBOX'], 'die Probe legt nichts an');
+    server.fehler = Object.assign(new Error('x'), { authenticationFailed: true });
+    const r = await pf.probe(NEUES, null);
+    assert.ok(!r.ok && /Anmeldung abgelehnt/.test(r.text));
+  });
+
+  it('legt den Ordner beim Speichern an, nur auf Wunsch; scheitert es, ist nichts gespeichert', async () => {
+    const { pf, server } = await aufbau();
+    server.ordner = ['INBOX'];
+    await pf.speichere({ ...NEUES, ordner: 'Ablago' }, null, 'test');
+    assert.deepEqual(server.ordner, ['INBOX']);
+    await pf.speichere({ ...NEUES, ordner: 'Ablago', ordnerAnlegen: true }, null, 'test');
+    await pf.speichere({ ...NEUES, ordner: 'Ablago', ordnerAnlegen: true }, null, 'test');
+    assert.deepEqual(server.ordner, ['INBOX', 'Ablago'], 'nur einmal');
+    server.fehler = Object.assign(new Error('x'), { authenticationFailed: true });
+    const vorher = (await pf.ansicht()).length;
+    await assert.rejects(pf.speichere({ ...NEUES, ordnerAnlegen: true }, null, 'test'), /Anmeldung abgelehnt/);
+    assert.equal((await pf.ansicht()).length, vorher);
+  });
+
+  it('Abruf: „Erst ab diesem Tag“ und Absender entscheiden vor dem Herunterladen', async () => {
+    const { pf, p, server, posten } = await aufbau({ absender: 'stadtwerke.example', seit: '2026-10-30', nachher: 'gelesen' });
+    server.lege(mail(1, { datum: '2020-01-05T10:00:00Z' }));
+    server.lege(mail(2, { absenderAdresse: 'privat@andere.example' }));
+    server.lege(mail(3));
+    assert.equal(await pf.abrufen(p.id), 1);
+    assert.deepEqual(server.geladen, [3]);
+    assert.equal((await posten()).length, 1);
+    // Tag entfernt: die alte Mail kommt nach, die schon geholte nicht noch einmal.
+    await pf.speichere({ seit: null }, p.id, 'test');
+    assert.equal(await pf.abrufen(p.id), 1);
+    assert.equal((await posten()).length, 2);
+    await assert.rejects(pf.speichere({ seit: 'gestern' }, p.id, 'test'), /JJJJ|Tag/);
+  });
+});
 
 describe('Postfächer (#196)', () => {
   it('nennt zu jedem Prüffehler den Bereich des Editors (#1000)', () => {

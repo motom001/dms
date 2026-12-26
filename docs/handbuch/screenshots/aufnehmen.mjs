@@ -2378,6 +2378,25 @@ async function main() {
   await s.getByRole('button', { name: w(/Expertenmodus/) }).click();
   await paketBilder(s, bild, geheZu);
   await paketReiterBilder(s, bild, geheZu);
+  // Neues Postfach mit Hilfe (#2495): eigene Domain bei einem Hoster. Die Suche ist nachgestellt, es geht nichts ins Netz.
+  await s.route('**/api/werkbank/postfaecher/finden', (r) =>
+    r.fulfill({
+      json: {
+        domain: 'example.org',
+        gefragt: ['DNS (example.org)'],
+        fund: { host: 'imap.ionos.de', port: 993, verbindung: 'ssl', quelle: 'mx', anbieter: 'ionos', benutzer: 'adresse', bei: null },
+      },
+    }),
+  );
+  await geheZu(s, '/werkbank/postfaecher/neu');
+  await s.locator('#pf-adresse').fill('lena@example.org');
+  await s.keyboard.press('Tab');
+  await s.locator('.mail-vorschlag .knoepfe button').first().click();
+  await s.getByRole('button', { name: w('Ja, übernehmen') }).click();
+  await s.locator('#pf-passwort').waitFor();
+  await bild(s, 'werkbank-postfach-hilfe');
+  await s.unroute('**/api/werkbank/postfaecher/finden');
+  await s.getByRole('button', { name: w('Entwurf verwerfen'), exact: true }).click();
   // Postfächer (#358): Anmeldung mit OAuth 2.0 – App eingetragen, noch nicht angemeldet (kein echter Anbieter).
   await api('PUT', '/api/werkbank/postfaecher-oauth/microsoft', {
     clientId: '0b5c6a1e-1234-4c8d-9e0f-5a6b7c8d9e0f',
