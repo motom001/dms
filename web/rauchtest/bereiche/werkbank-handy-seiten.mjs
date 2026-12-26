@@ -165,7 +165,7 @@ function pruefen({ name, handy, geraet, teile }) {
         if (new URL(s.url()).pathname !== w.split('?')[0]) funde.push(`${w}: umgeleitet nach ${new URL(s.url()).pathname}`);
         if (geraet) {
           const spalten = await s.evaluate(
-            () => [...document.querySelectorAll('.drei > .spalte')].filter((e) => e.getClientRects().length).length,
+            () => [...document.querySelectorAll('.drei .spalte')].filter((e) => e.getClientRects().length).length,
           );
           if (spalten < 2) funde.push(`${w}: nicht die volle Werkbank (${spalten} Spalte)`);
         }
@@ -251,7 +251,7 @@ rauchtest(
         await s.goto(BASIS + w);
         // Am iPad hoch beginnt die Leiste eingeklappt (Entscheidung Thomas 18.11.): einmal aufklappen, das bleibt gemerkt.
         await s.locator('.drei').waitFor();
-        if (await s.locator('.drei.links-zu').count()) await s.locator('.spl-lasche-links').click();
+        if (await s.locator('.ba-three--left-folded').count()) await s.locator('.ba-tab--left').click();
         await s.locator('nav.werkbankleiste a.sicht').nth(3).waitFor();
         const gebrochen = await s.evaluate(() =>
           [...document.querySelectorAll('nav.werkbankleiste a.sicht .nm')].flatMap((n) => {
@@ -303,7 +303,7 @@ rauchtest(
     await s.goto(BASIS + '/ablage/start');
     await verwalten(s);
     const leiste = s.locator('nav.werkbankleiste');
-    const zu = async () => (await s.locator('.drei.links-zu').count()) > 0;
+    const zu = async () => (await s.locator('.ba-three--left-folded').count()) > 0;
     // Breiter als 820 px (iPad Pro hoch, quer, Rechner): offen wie bisher.
     for (const breite of [834, 1180]) {
       await s.setViewportSize({ width: breite, height: 1024 });
@@ -319,7 +319,7 @@ rauchtest(
       assert.equal(await zu(), true, `${breite} px: Leiste eingeklappt`);
       assert.equal(await leiste.isVisible(), false);
     }
-    await s.locator('.spl-lasche-links').click();
+    await s.locator('.ba-tab--left').click();
     await leiste.locator('a.sicht').first().waitFor();
     // Die eigene Wahl bleibt: neu geladen weiter offen.
     await s.reload();
