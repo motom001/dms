@@ -400,11 +400,9 @@ rauchtest('Pakete: mehrere anhaken und in einem Durchgang installieren (#2486)',
   const leiste = elemente.getByRole('region', { name: 'Ausgewählte Pakete' });
   await leiste.getByRole('link', { name: '3 Pakete installieren …' }).waitFor();
   await leiste.getByRole('link', { name: '3 Pakete installieren …' }).click();
-  // Großes Fenster: Die Ergänzung steht unter der installierten Texterkennung; dann ein Knopf für alle.
+  // Großes Fenster: Es gibt nichts mehr zu wählen, also geht es ohne „Weiter mit 3 …“ gleich zu einem Knopf für alle.
   const fenster = s.getByRole('dialog');
   await fenster.getByRole('heading', { name: /^3 Pakete installieren/ }).waitFor();
-  const weiter = fenster.getByRole('button', { name: /^Weiter mit 3/ });
-  if (await weiter.isVisible()) await weiter.click();
   await fenster.getByRole('button', { name: /^3 Pakete installieren/ }).click();
   await fenster.getByText(/Das Archiv lässt sich nicht laden/).waitFor();
   assert.deepEqual(z.anfragen.at(-1).pakete.toSorted(), ['haushalt', 'texterkennung.fra', 'trennblatt']);
