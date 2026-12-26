@@ -10,18 +10,17 @@
  * Beim Einspielen nimmt Ablago die ZIP genauso wie die nackte Datei: `huellenImOrdner` findet sie im Sicherungsordner,
  * gelesen wird die Sicherung an ihrer Stelle in der ZIP (unkomprimiert, am Stück) – nichts wird entpackt.
  */
-import { createHash } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import type { BackupEnvelopeOptions } from '@basis-app/server/backup';
 import { oeffneStrom } from '../dateien/dateispeicher';
-import { zipHuelle, liesZipVerzeichnis, ZipFehler, type ZipVerzeichnisEintrag } from '../formate/zip-huelle';
+import { liesZipVerzeichnis, ZipFehler, type ZipVerzeichnisEintrag } from '../formate/zip-huelle';
 import { GB, MB, PLATZ_RESERVE } from '../grundlagen/grenzen';
-import type { Abrufbar } from '../http/teilabruf';
 import { t } from '../sprache/sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { datumsformat, zahlformat } from '../../../shared/src/region';
 import { handbuchOnlineUrl, installierenUrl } from '../../../shared/src/hilfe';
-import { huellenDateiname } from '../../../shared/src/sicherungshuelle';
+import { alsMetadaten } from './sicherung-dateiformat';
 import { ENDUNG, type Metadaten } from './sicherung-hilfen';
 import type { Ort } from './sicherungsformat';
 
@@ -112,40 +111,13 @@ function liesmich(m: Metadaten): string {
   return `﻿${zeilen.join('\r\n')}`;
 }
 
-/** Name der Textdatei in der ZIP, in der Sprache der Installation (LIESMICH.txt, README.txt). */
-const liesmichName = () => t('meldungen.sicherung.huelle.datei');
-
-/**
- * Die ZIP zum Herunterladen (#1721) als `Abrufbar`: Bei gleichen Angaben byte-gleich, darum mit Weiterlesen nach Abbruch
- * (Range). Der ETag fasst die Prüfsumme der Sicherung und die beiden Texte zusammen – ändert sich „Wozu?“ oder die
- * Sprache, ist es eine andere ZIP, und `If-Range` liefert sie ganz.
- */
-export function huelle(pfad: string, m: Metadaten, groesse: number): Abrufbar & { zip64: boolean } {
-  const angaben = Buffer.from(`${JSON.stringify(angabenAus(m), null, 2)}\n`, 'utf8');
-  const text = Buffer.from(liesmich(m), 'utf8');
-  const z = zipHuelle(
-    [
-      { name: liesmichName(), daten: text },
-      { name: ANGABEN, daten: angaben },
-    ],
-    {
-      name: m.datei,
-      groesse,
-      crc32: typeof m.crc32 === 'number' ? m.crc32 : null,
-      lies: ({ start, ende }) => oeffneStrom(pfad, { start, end: ende }),
-    },
-    new Date(m.beginn),
-  );
-  const etag = createHash('sha256').update(`${m.sha256}\n${z.groesse}\n${liesmichName()}\n`).update(text).update(angaben).digest('hex');
-  return {
-    dateiname: huellenDateiname(m.datei.slice(0, -ENDUNG.length), m),
-    groesse: z.groesse,
-    etag,
-    mime: 'application/zip',
-    zip64: z.zip64,
-    oeffne: async (b) => z.oeffne(b),
-  };
-}
+/** Was in der ZIP zum Herunterladen (#1721) neben der Sicherung liegt; gepackt wird sie vom Baustein aus basis-app. */
+export const huellenAngaben = (): BackupEnvelopeOptions => ({
+  app: 'Ablago',
+  factsName: ANGABEN,
+  readme: (m) => ({ name: t('meldungen.sicherung.huelle.datei'), text: liesmich(alsMetadaten(m)) }),
+  facts: (m) => ({ ...angabenAus(alsMetadaten(m)) }),
+});
 
 /* ---------- Einspielen: ZIPs im Sicherungsordner ---------- */
 

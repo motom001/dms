@@ -22,7 +22,15 @@ import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { sha256Von } from './sicherungsformat';
 import { STUECK_MAX } from '../grundlagen/grenzen';
-import type { ExternAnbindung, ExternStand, Lauf, SchlankeMetadaten } from './sicherung-hilfen';
+import {
+  istSchlank,
+  schlankeMetadaten,
+  type ExternAnbindung,
+  type ExternStand,
+  type Lauf,
+  type Metadaten,
+  type SchlankeMetadaten,
+} from './sicherung-hilfen';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 
 const log = protokoll.modul('sicherung');
@@ -232,34 +240,18 @@ export class EntfernteSicherungen {
   }
 
   /**
-   * Vor dem lokalen Löschen (Aufbewahrung oder von Hand): Sicherungen, deren Kopie außer Haus angekommen ist, mit Ziel und
+   * Beim lokalen Löschen (Aufbewahrung oder von Hand): Sicherungen, deren Kopie außer Haus angekommen ist, mit Ziel und
    * schlanken Metadaten merken – höchstens ENTFERNT_MAX, die neuesten.
    */
-  async merke(namen: string[], extern: Record<string, Record<string, ExternStand>>): Promise<void> {
+  async merke(
+    sicherungen: Array<{ name: string; meta?: Metadaten | SchlankeMetadaten | null }>,
+    extern: Record<string, Record<string, ExternStand>>,
+  ): Promise<void> {
     const neu: Merkliste = {};
-    for (const name of namen) {
+    for (const { name, meta: j } of sicherungen) {
       const ok = Object.entries(extern[name] ?? {}).filter(([, st]) => st.status === 'hochgeladen' || st.status === 'geprueft');
       if (!ok.length) continue;
-      const j = JSON.parse(await readFile(join(this.s.ordner, `${name}.json`), 'utf8').catch(() => 'null')) as Record<
-        string,
-        unknown
-      > | null;
-      if (!j) continue;
-      const meta =
-        j.schlank === true
-          ? schlankGueltig(j, name)
-          : schlankGueltig(
-              {
-                format: j.format,
-                schlank: true,
-                datei: j.datei,
-                groesse: (j.groessen as { sicherungBytes?: unknown } | undefined)?.sicherungBytes,
-                sha256: j.sha256,
-                beginn: j.beginn,
-                verschluesselung: j.verschluesselung,
-              },
-              name,
-            );
+      const meta = j && schlankGueltig({ ...(istSchlank(j) ? j : schlankeMetadaten(j)) }, name);
       if (!meta) continue;
       neu[name] = Object.fromEntries(
         ok.map(([paket, st]) => [

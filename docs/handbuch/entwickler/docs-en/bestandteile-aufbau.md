@@ -12,6 +12,7 @@ Ablago includes only a few packages **directly** (**level 1**). What they need c
 | Package | Purpose | Licence | Brings along |
 | --- | --- | --- | ---: |
 | `@basis-app/packages` | Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). Also signature check, download and archive reader of the package manager (#2498), module check, worker and separate process of the package runner (#2499, #2513). | Apache-2.0 | 0 |
+| `@basis-app/server` | Shared backup part of the app family from basis-app: writes and checks the backups, applies the retention and packs the ZIP for downloads (#2556). | Apache-2.0 | 43 |
 | `@basis-app/workbench` | Shared frame of the Workbench from basis-app, first the list of areas: groups, levels, rights to open, addresses and order (#2544); also the navigation and the steps on the phone (#2548), the notices of the overview and “Customise Workbench” (#2550). | Apache-2.0 | 2 |
 | `@kenjiuno/msgreader` | Splitting Outlook messages (.msg) dragged from Outlook into “New post” into text and attachments (#1884); only in the worker thread. | Apache-2.0 | 3 |
 | `@pdf-lib/fontkit` | Embedding own fonts (Noto Sans) as a subset in PDFs. | MIT | 1 |
@@ -26,6 +27,9 @@ Ablago includes only a few packages **directly** (**level 1**). What they need c
 | `yaml` | Reading and writing packages, tours and setup files in YAML. | ISC | 0 |
 
 <!-- mitgebracht:anfang -->
+
+??? note "@basis-app/server brings along 43 packages"
+    @basis-app/rules, @hexagon/base64, @levischuck/tiny-cbor, @modelcontextprotocol/core, @modelcontextprotocol/server, @node-rs/argon2, @node-rs/argon2-android-arm-eabi, @node-rs/argon2-android-arm64, @node-rs/argon2-darwin-arm64, @node-rs/argon2-darwin-x64, @node-rs/argon2-freebsd-x64, @node-rs/argon2-linux-arm-gnueabihf, @node-rs/argon2-linux-arm64-gnu, @node-rs/argon2-linux-arm64-musl, @node-rs/argon2-linux-x64-gnu, @node-rs/argon2-linux-x64-musl, @node-rs/argon2-win32-arm64-msvc, @node-rs/argon2-win32-ia32-msvc, @node-rs/argon2-win32-x64-msvc, @opentelemetry/api, @peculiar/asn1-android, @peculiar/asn1-asym-key, @peculiar/asn1-cms, @peculiar/asn1-csr, @peculiar/asn1-ecc, @peculiar/asn1-pfx, @peculiar/asn1-pkcs8, @peculiar/asn1-pkcs9, @peculiar/asn1-rsa, @peculiar/asn1-schema, @peculiar/asn1-x509, @peculiar/asn1-x509-attr, @peculiar/asn1-x509-post-quantum, @peculiar/utils, @peculiar/x509, asn1js, pvtsutils, pvutils, reflect-metadata, tslib, tsyringe, uqr, zod
 
 ??? note "@basis-app/workbench brings along 2 packages"
     @basis-app/ui, react
@@ -136,7 +140,7 @@ These packages are only needed by whoever builds or checks Ablago (`devDependenc
 
 <!-- mitgebracht:anfang -->
 
-Together 232 packages that are installed only for development and test.
+Together 231 packages that are installed only for development and test.
 
 <!-- mitgebracht:ende -->
 

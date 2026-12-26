@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { backupsToKeep } from '@basis-app/server/backup';
 import { after, before, describe, it } from 'node:test';
 import type { Datenquelle } from '../src/sicherung/datenbankabzug';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { protokoll } from '../src/protokoll/protokoll';
-import { behalten, bereinigePlan, isoWoche, ortszeit, PLAN_STANDARD, Sicherung, type Lauf, type Metadaten } from '../src/sicherung/sicherung';
+import { bereinigePlan, ortszeit, PLAN_STANDARD, Sicherung, type Metadaten } from '../src/sicherung/sicherung';
 import { liesSicherung, sammle, ZWECK } from '../src/sicherung/sicherungsformat';
+import type { Sicherungsbaustein } from '../src/sicherung/sicherung-baustein';
 import { leiteAb, Tresor } from '../src/geheimnisse/tresor';
 import { mailText } from '../src/mail/mail';
 import { Nachweisjournal, setzeNachweisjournal, speicherJournal } from '../src/protokoll/nachweisjournal';
@@ -127,13 +129,11 @@ describe('Sicherung (#103–#105)', () => {
   });
 
   it('behält je Tag, Woche und Monat die neueste Sicherung (7/4/12)', () => {
-    const liste = Array.from({ length: 120 }, (_, i) => ({ name: `s${i}`, beginn: new Date(Date.UTC(2026, 9, 29, 1) - i * 24 * 3600 * 1000).toISOString() }));
-    const bleibt = behalten(liste, { taeglich: 7, woechentlich: 4, monatlich: 12 });
+    const liste = Array.from({ length: 120 }, (_, i) => ({ name: `s${i}`, start: new Date(Date.UTC(2026, 9, 29, 1) - i * 24 * 3600 * 1000).toISOString() }));
+    const bleibt = backupsToKeep(liste, { daily: 7, weekly: 4, monthly: 12 }, 'Europe/Berlin');
     for (let i = 0; i < 7; i++) assert.ok(bleibt.has(`s${i}`), `Tag ${i}`);
     assert.ok(bleibt.size <= 7 + 4 + 12 && bleibt.size >= 10, String(bleibt.size));
     assert.ok(bleibt.has('s59') && bleibt.has('s90'), 'je Monat die neueste: 31.08. und 31.07.');
-    assert.equal(isoWoche('2026-01-01'), '2026-W01');
-    assert.equal(isoWoche('2027-01-01'), '2026-W53');
     assert.deepEqual(ortszeit(new Date('2026-10-29T01:30:00Z')), { datum: '2026-10-29', uhr: '02:30', wochentag: 4 });
   });
 
@@ -235,15 +235,16 @@ describe('Sicherung (#103–#105)', () => {
    */
   function schneideMit(s: Sicherung, schritte: string[]) {
     const gesehen: Array<{ status: string; schritte: string[]; beendet: boolean }> = [];
-    const belege = s.belege.bind(s);
-    s.belege = (art, titel) => {
-      const lauf = belege(art, titel);
+    const b = baustein(s);
+    const occupy = b.occupy.bind(b);
+    b.occupy = (...a) => {
+      const lauf = occupy(...a);
       let status = lauf.status;
       Object.defineProperty(lauf, 'status', {
         enumerable: true,
         get: () => status,
-        set: (w: Lauf['status']) => {
-          gesehen.push({ status: w, schritte: [...schritte], beendet: !!lauf.beendet });
+        set: (w: typeof status) => {
+          gesehen.push({ status: w, schritte: [...schritte], beendet: !!lauf.ended });
           status = w;
         },
       });
@@ -251,21 +252,24 @@ describe('Sicherung (#103–#105)', () => {
     };
     return gesehen;
   }
-  type Nacharbeiten = { kuendigeAn: () => Promise<void>; raeumeAuf: () => Promise<string[]>; freierName: () => Promise<string> };
+  /** Der Baustein aus basis-app hinter der Sicherung, samt seiner inneren Schritte. */
+  type Baustein = Omit<Sicherungsbaustein, 'freeName'> & { freeName: () => Promise<string> };
+  const baustein = (s: Sicherung) => (s as unknown as { baustein: Baustein }).baustein;
 
   it('meldet „fertig“ erst nach Ankündigen und Aufräumen, nie „fertig“ und danach „fehler“ (#1378)', async () => {
     for (const scheitert of [null, 'kuendigeAn', 'raeumeAuf'] as const) {
       const { s, einstellungen } = await aufbau();
       const schritte: string[] = [];
-      const n = s as unknown as Nacharbeiten;
+      const n = s as unknown as { kuendigeAn: () => Promise<void> };
       const kuendigeAn = n.kuendigeAn.bind(s);
-      const raeumeAuf = n.raeumeAuf.bind(s);
+      const b = baustein(s);
+      const raeumeAuf = b.cleanUp.bind(b);
       n.kuendigeAn = async (...a: unknown[]) => {
         await (kuendigeAn as (...x: unknown[]) => Promise<void>)(...a);
         schritte.push('angekuendigt');
         if (scheitert === 'kuendigeAn') throw new Error('Ankündigen gescheitert');
       };
-      n.raeumeAuf = async () => {
+      b.cleanUp = async () => {
         const weg = await raeumeAuf();
         schritte.push('aufgeraeumt');
         if (scheitert === 'raeumeAuf') throw new Error('Aufräumen gescheitert');
@@ -274,17 +278,18 @@ describe('Sicherung (#103–#105)', () => {
       const gesehen = schneideMit(s, schritte);
       const meta = await (await s.starte('automatisch', 'zeitplan')).fertig;
       const lauf = s.aktuellerLauf()!;
-      const erwartet = scheitert === 'kuendigeAn' ? ['angekuendigt'] : ['angekuendigt', 'aufgeraeumt'];
-      // Bisheriges Endergebnis bleibt: Scheitert eine Nacharbeit, endet der Lauf mit „fehler“ und gemerktem Fehlerstand.
-      assert.deepEqual(gesehen, [{ status: scheitert ? 'fehler' : 'fertig', schritte: erwartet, beendet: true }], String(scheitert));
-      assert.equal(meta === null, scheitert !== null, String(scheitert));
-      assert.equal(lauf.schritt, scheitert ? 'Abgebrochen' : 'Fertig');
-      if (scheitert) {
-        assert.equal(lauf.fehler, scheitert === 'kuendigeAn' ? 'Ankündigen gescheitert' : 'Aufräumen gescheitert');
+      const erwartet = ['angekuendigt', 'aufgeraeumt'];
+      // Die lokale Sicherung ist fertig, egal was außer Haus geschieht; scheitert das Aufräumen, endet der Lauf mit „fehler“.
+      const gescheitert = scheitert === 'raeumeAuf';
+      assert.deepEqual(gesehen, [{ status: gescheitert ? 'failed' : 'done', schritte: erwartet, beendet: true }], String(scheitert));
+      assert.equal(meta === null, gescheitert, String(scheitert));
+      assert.equal(lauf.schritt, gescheitert ? 'Abgebrochen' : 'Fertig');
+      if (gescheitert) {
+        assert.equal(lauf.fehler, 'Aufräumen gescheitert');
         assert.equal(lauf.ergebnis, undefined, 'ein gescheiterter Lauf trägt kein Ergebnis');
         assert.equal(((await einstellungen.lies('sicherung_fehler')) as { grund?: string } | null)?.grund, lauf.fehler);
       } else {
-        assert.equal(lauf.ergebnis, meta);
+        assert.deepEqual(lauf.ergebnis, meta);
         assert.equal(await einstellungen.lies('sicherung_fehler'), null);
       }
       // Die neue Sicherung selbst ist vollständig und bleibt liegen.
@@ -294,12 +299,12 @@ describe('Sicherung (#103–#105)', () => {
 
   it('beendet den Lauf auch, wenn schon die Suche nach einem freien Namen scheitert (#1378)', async () => {
     const { s } = await aufbau();
-    (s as unknown as Nacharbeiten).freierName = async () => {
+    baustein(s).freeName = async () => {
       throw new Error('Ordner nicht lesbar');
     };
     const gesehen = schneideMit(s, []);
     assert.equal(await (await s.starte('manuell', 'admin')).fertig, null);
-    assert.deepEqual(gesehen, [{ status: 'fehler', schritte: [], beendet: true }]);
+    assert.deepEqual(gesehen, [{ status: 'failed', schritte: [], beendet: true }]);
     assert.equal(s.laeuft(), false, 'der Lauf blockiert keine weitere Sicherung');
     assert.equal(s.aktuellerLauf()?.fehler, 'Ordner nicht lesbar');
     assert.equal((await s.zustand()).fehler?.grund, 'Ordner nicht lesbar');
@@ -372,7 +377,7 @@ describe('Fehlgeschlagene Sicherungen im Nachweis-Journal (#1308)', () => {
   it('scheitert nur die Nacharbeit, fehlt keine Sicherung: kein Eintrag', async () => {
     await mitJournal(async (j) => {
       const { s } = await aufbau();
-      (s as unknown as { raeumeAuf: () => Promise<string[]> }).raeumeAuf = async () => { throw new Error('Aufräumen gestört'); };
+      (s as unknown as { baustein: Sicherungsbaustein }).baustein.cleanUp = async () => { throw new Error('Aufräumen gestört'); };
       assert.equal(await (await s.starte('automatisch', 'Zeitplan')).fertig, null);
       assert.equal((await s.liste()).length, 1, 'die Sicherung selbst liegt vor');
       assert.deepEqual(await daten(j), []);

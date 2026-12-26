@@ -303,7 +303,8 @@ export interface SicherungsQuellen {
   tresor: {
     bereit: boolean;
     fingerabdruck: string | null;
-    abgeleitet(zweck: string): Buffer | null;
+    /** Der Schlüssel in Textform; null, solange es keinen gibt. */
+    alsText(): string | null;
     /** Mehrere Prozesse (#745): Schlüssel neu lesen, den ein anderer Prozess eben erzeugt hat (#1419). */
     nachladen?(): Promise<boolean>;
   };
@@ -343,40 +344,6 @@ export function ortszeit(d: Date) {
     wochentag: WOCHENTAGE[t.weekday.replace('.', '')] ?? 0,
   };
 }
-/** ISO-Woche (JJJJ-Www) eines Datums JJJJ-MM-TT. */
-export function isoWoche(datum: string): string {
-  const d = new Date(`${datum}T12:00:00Z`);
-  const tag = (d.getUTCDay() + 6) % 7;
-  d.setUTCDate(d.getUTCDate() - tag + 3);
-  const jahr = d.getUTCFullYear();
-  const erste = new Date(Date.UTC(jahr, 0, 4));
-  const woche = 1 + Math.round(((d.getTime() - erste.getTime()) / TAG_MS - 3 + ((erste.getUTCDay() + 6) % 7)) / 7);
-  return `${jahr}-W${String(woche).padStart(2, '0')}`;
-}
-
-/**
- * Welche automatischen Sicherungen die Aufbewahrung behält (Großvater-Vater-Sohn): je Tag, je
- * ISO-Woche und je Monat die neueste, von den neuesten Tagen/Wochen/Monaten so viele wie eingestellt.
- */
-export function behalten(liste: Array<{ name: string; beginn: string }>, a: Plan['aufbewahrung']): Set<string> {
-  const neu = [...liste].sort((x, y) => y.beginn.localeCompare(x.beginn));
-  const bleibt = new Set<string>();
-  const stufe = (schluessel: (datum: string) => string, anzahl: number) => {
-    const gesehen = new Set<string>();
-    for (const s of neu) {
-      const k = schluessel(ortszeit(new Date(s.beginn)).datum);
-      if (gesehen.has(k)) continue;
-      if (gesehen.size >= anzahl) break;
-      gesehen.add(k);
-      bleibt.add(s.name);
-    }
-  };
-  stufe((d) => d, a.taeglich);
-  stufe(isoWoche, a.woechentlich);
-  stufe((d) => d.slice(0, 7), a.monatlich);
-  return bleibt;
-}
-
 export function bereinigePlan(e: unknown, alt: Plan = PLAN_STANDARD): Plan {
   const x = (e ?? {}) as Record<string, unknown>;
   const zahl = (v: unknown, std: number, min: number, max: number) => {

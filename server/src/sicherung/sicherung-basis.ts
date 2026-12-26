@@ -27,8 +27,9 @@ import { t } from '../sprache/sprache';
 import { GB } from '../grundlagen/grenzen';
 import type { Abrufbar } from '../http/teilabruf';
 import { oeffneStrom } from '../dateien/dateispeicher';
-import { sha256Von, type Ort } from './sicherungsformat';
-import { huelle, huellenImOrdner } from './sicherung-huelle';
+import type { Ort } from './sicherungsformat';
+import { alsFachfehler, type Sicherungsbaustein } from './sicherung-baustein';
+import { huellenImOrdner } from './sicherung-huelle';
 import { aufVolume, geraetVon } from '../geheimnisse/tresor';
 import { hochrechnung } from '../../../shared/src/sicherungsplan';
 
@@ -40,6 +41,9 @@ export abstract class SicherungBasis {
   protected abstract q: SicherungsQuellen;
   protected abstract lauf: Lauf | null;
   protected abstract jetzt: () => Date;
+  /** Der Baustein aus basis-app (sicherung-anlegen.ts) und sein Lauf. */
+  protected abstract get baustein(): Sicherungsbaustein;
+  protected abstract bausteinLauf(): Lauf | null;
   abstract sperre: () => boolean;
   abstract readonly entfernt: EntfernteSicherungen;
   protected abstract externStaende(): Promise<Record<string, Record<string, ExternStand>>>;
@@ -53,7 +57,7 @@ export abstract class SicherungBasis {
     return this.q.einstellungen;
   }
   aktuellerLauf(): Lauf | null {
-    return this.lauf ? { ...this.lauf } : null;
+    return this.lauf ? { ...this.lauf } : this.bausteinLauf();
   }
   /**
    * Stand für die Routen (#1341): hier der eigene Lauf; in weiteren Prozessen fragt `teileArbeit` den Leiter, der den Lauf
@@ -61,14 +65,19 @@ export abstract class SicherungBasis {
    */
   laufStand: () => Promise<Lauf | null> = async () => this.aktuellerLauf();
   laeuft() {
-    return this.lauf?.status === 'laeuft';
+    return this.aktuellerLauf()?.status === 'laeuft';
   }
 
-  /** Ein einziger Lauf zur Zeit (Sicherung, Prüfung, später Wiederherstellung). */
+  /** Ein einziger Lauf zur Zeit; während einer Wiederherstellung nur die Sicherung davor. */
+  protected pruefeFrei(vorWiederherstellung = false) {
+    const lauf = this.aktuellerLauf();
+    if (lauf?.status === 'laeuft') throw new Fachfehler(409, t('meldungen.sicherung.es-laeuft-bereits-bitte', { titel: lauf.titel }));
+    if (!vorWiederherstellung && this.sperre()) throw new Fachfehler(409, t('meldungen.sicherung.gerade-laeuft-eine-wiederherstellung'));
+  }
+
+  /** Ein Lauf außerhalb des Bausteins: Zurückholen vom Ziel (sicherung-entfernt.ts). */
   belege(art: Lauf['art'], titel: string): Lauf {
-    if (this.laeuft()) throw new Fachfehler(409, t('meldungen.sicherung.es-laeuft-bereits-bitte', { titel: this.lauf!.titel }));
-    if (titel !== t('meldungen.sicherung.sicherung-vor-der-wiederherstellung') && this.sperre())
-      throw new Fachfehler(409, t('meldungen.sicherung.gerade-laeuft-eine-wiederherstellung'));
+    this.pruefeFrei();
     this.lauf = { art, titel, status: 'laeuft', schritt: 'Vorbereiten', bytes: 0, gesamt: 0, gestartet: this.jetzt().toISOString() };
     return this.lauf;
   }
@@ -120,13 +129,8 @@ export abstract class SicherungBasis {
   }
 
   /** Ist mindestens der eingestellte Mindest-Speicherplatz frei? */
-  async genugPlatz(): Promise<boolean> {
-    try {
-      const f = await statfs(this.ordner);
-      return f.bavail * f.bsize >= (await this.plan()).mindestFreiGB * GB;
-    } catch {
-      return true;
-    }
+  genugPlatz(): Promise<boolean> {
+    return this.baustein.enoughSpace();
   }
 
   /**
@@ -134,27 +138,9 @@ export abstract class SicherungBasis {
    * Sicherung (sonst Dateien und Datenbank heute); danach muss noch der Mindest-Speicherplatz frei bleiben – Ablago und
    * Datenbank liegen meist auf demselben Speicher, eine volle Platte legte auch die Datenbank lahm.
    */
-  async platzFuerNaechste(liste?: Eintragsliste[]): Promise<{ reicht: boolean; frei: number | null; geschaetzt: number; mindest: number }> {
-    const mindest = (await this.plan()).mindestFreiGB * GB;
-    const geschaetzt = await this.geschaetzteGroesse(liste);
-    let frei: number | null = null;
-    try {
-      await mkdir(this.ordner, { recursive: true });
-      const f = await statfs(this.ordner);
-      frei = f.bavail * f.bsize;
-    } catch {
-      /* nicht feststellbar: dann nicht verhindern */
-    }
-    return { reicht: frei === null || frei - geschaetzt >= mindest, frei, geschaetzt, mindest };
-  }
-
-  /** Geschätzte Größe der nächsten Sicherung: die letzte vollständige, sonst Dateien und Datenbank heute. */
-  async geschaetzteGroesse(liste?: Eintragsliste[]): Promise<number> {
-    const letzte = (liste ?? (await this.liste())).find((x) => x.meta)?.bytes;
-    if (letzte !== undefined) return letzte;
-    let bytes = 0;
-    for await (const f of dateienUnter(this.dateiOrdner)) bytes += f.groesse;
-    return bytes + (await this.q.daten.groesse().catch(() => 0));
+  async platzFuerNaechste(): Promise<{ reicht: boolean; frei: number | null; geschaetzt: number; mindest: number }> {
+    const { enough, free, estimated, minimum } = await this.baustein.spaceForNext();
+    return { reicht: enough, frei: free, geschaetzt: estimated, mindest: minimum };
   }
 
   /**
@@ -288,7 +274,8 @@ export abstract class SicherungBasis {
     const p = this.pfad(name);
     if (!(await stat(p).catch(() => null))) throw new Fachfehler(404, t('meldungen.sicherung.diese-sicherung-gibt-es'));
     // Liegt eine Kopie außer Haus, bleibt die Sicherung als entfernte in der Liste (#976).
-    await this.entfernt.merke([name], await this.externStaende());
+    const meta = JSON.parse(await readFile(join(this.ordner, `${name}.json`), 'utf8').catch(() => 'null')) as Metadaten | null;
+    await this.entfernt.merke([{ name, meta }], await this.externStaende());
     await rm(p, { force: true });
     await rm(join(this.ordner, `${name}.json`), { force: true });
     await this.vergissExtern([name]);
@@ -309,8 +296,17 @@ export abstract class SicherungBasis {
     const sha256 = typeof j?.sha256 === 'string' && /^[0-9a-f]{64}$/.test(j.sha256) ? j.sha256 : null;
     // #1721: Mit vollständigen Metadaten als selbsterklärende ZIP. Ohne sie (oder nur schlank) fehlt, was in LIESMICH
     // und angaben.json gehört – dann die Datei allein wie bisher; einspielen lässt sie sich auch so (#1611).
-    if (sha256 && j && !istSchlank(j) && (j as Metadaten).datei === `${name}${ENDUNG}`)
-      return { name, sha256, ...huelle(p, j as Metadaten, s.size) };
+    const zip = sha256 ? await this.baustein.zip(name).catch(() => null) : null;
+    if (zip)
+      return {
+        name,
+        sha256,
+        dateiname: zip.filename,
+        groesse: zip.size,
+        etag: zip.etag,
+        mime: zip.type,
+        oeffne: async ({ start, ende }) => zip.open({ start, end: ende }),
+      };
     return {
       name,
       dateiname: `${name}${ENDUNG}`,
@@ -361,35 +357,15 @@ export abstract class SicherungBasis {
     await this.q.einstellungen.schreibe('sicherung_pruefungen', { ...alle, [name]: { am: this.jetzt().toISOString(), ok } });
   }
 
-  /** Prüfsummen-Check: Ist die Datei unverändert seit dem Anlegen? */
+  /** Prüfen: Ist die Datei unverändert seit dem Anlegen, und lässt sie sich mit dem Schlüssel ganz lesen? */
   pruefe(name: string, von: string): Lauf {
-    const p = this.pfad(name);
-    const lauf = this.belege('pruefsumme', t('meldungen.sicherung.pruefsumme-von', { name }));
-    void (async () => {
-      try {
-        const metaText = await readFile(join(this.ordner, `${name}.json`), 'utf8').catch(() => null);
-        if (!metaText) throw new Error('Die Metadaten-Datei (.json) fehlt – ohne sie lässt sich die Prüfsumme nicht vergleichen.');
-        const meta = JSON.parse(metaText) as { sha256: string };
-        lauf.schritt = t('meldungen.sicherung.pruefsumme-berechnen');
-        lauf.gesamt = (await stat(p)).size;
-        const sha = await sha256Von(p, (n) => {
-          lauf.bytes = n;
-        });
-        const ok = sha === meta.sha256;
-        await this.merkePruefung(name, ok);
-        lauf.ergebnis = { ok };
-        if (ok) log.info('Prüfsumme in Ordnung', { name, von });
-        else log.error('Prüfsumme weicht ab – die Sicherungsdatei wurde verändert oder ist beschädigt', { name, von });
-        lauf.status = 'fertig';
-      } catch (e) {
-        lauf.status = 'fehler';
-        lauf.fehler = (e as Error).message;
-      } finally {
-        lauf.beendet = this.jetzt().toISOString();
-        lauf.schritt = 'Fertig';
-      }
-    })();
-    return lauf;
+    try {
+      this.pruefeFrei();
+      this.baustein.check(name, { id: von, email: von, role: 'admin' });
+    } catch (e) {
+      throw alsFachfehler(e);
+    }
+    return this.bausteinLauf()!;
   }
 
   /* ---------- Speicherplatz (#104) und Speicherort (#105) ---------- */

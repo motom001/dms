@@ -15,7 +15,7 @@ What lives where in the server and which patterns apply everywhere. The [map](au
 | `pakete/` | packages, catalogue, package settings |
 | `suche/` | search, Ask your archive |
 | `wartung/` | maintenance mode |
-| `sicherung/` | backup, restore, emergency sheet, keys; since #1278 `Sicherung` and `Wiederherstellung` each as a chain of sub-classes (`sicherung-*.ts`, `wiederherstellung-*.ts`), the door stays `sicherung.ts` and `wiederherstellung.ts` |
+| `sicherung/` | backup, restore, emergency sheet, keys; since #1278 `Sicherung` and `Wiederherstellung` each as a chain of sub-classes (`sicherung-*.ts`, `wiederherstellung-*.ts`), the door stays `sicherung.ts` and `wiederherstellung.ts`. Since #2556 writing, checking and retention use `@basis-app/server/backup`: `sicherung-baustein.ts` connects sources, settings and messages, `sicherung-dateiformat.ts` translates the names in the file |
 | `system/` | operation, system status, connection, sign-in protection, inbox folder, WebDAV, error reports |
 | `post/` | mailboxes and other inbound channels; since #1077 [post](fachbereiche.md#post) |
 | `automatisierung/` | automations; the engine in `motor/` (#1278, chain of partial classes, its own door `motor/index.ts` because it receives the whole service – `automatisierung/index.ts` passes its names on) |
