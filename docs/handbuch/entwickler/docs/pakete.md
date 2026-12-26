@@ -881,7 +881,7 @@ seiten:
 | --- | --- |
 | `fuer` | `privat` (zu Hause) oder `beruflich` (Betriebe) |
 | `vorstellung`, `dank` | Begrüßung (`titel`, `text`, `bitte`) und Abschluss (`titel`, `text`) |
-| `seiten` | 1–12 Seiten in dieser Reihenfolge, jede mit `schluessel`, `titel`, `wozu` (warum Ablago fragt) und 1–6 `fragen` |
+| `seiten` | 1–12 Seiten in dieser Reihenfolge, jede mit `schluessel`, `titel`, `wozu` (warum Ablago fragt) und 1–12 `fragen` (Varianten je Antwort über `wenn` zählen einzeln) |
 | `titel_mehrere`, `wozu_mehrere` | optional: gelten, sobald noch jemand im Haushalt genannt ist |
 | `teil` | `alle` (Vorgabe) betrifft den ganzen Haushalt oder Betrieb, `ich` nur die Person, die antwortet |
 | `andere` | optional, nur mit `teil: ich`: Die Seite lässt sich auch für andere Erwachsene im Haushalt beantworten; `titel` und `wozu` mit `{person}` |

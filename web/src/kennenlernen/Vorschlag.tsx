@@ -174,6 +174,7 @@ function Eingerichtet({ e, titel, nochmal }: { e: KennenlernenEingerichtet; tite
       <Blatt>
         {titel(e.offen.length ? t('entdecken.kennenlernen.eingerichtet.teils') : t('entdecken.kennenlernen.eingerichtet'))}
         <p className={s.wozu}>{t('entdecken.kennenlernen.eingerichtet.text')}</p>
+        {e.mappen.length + e.offen.length === 0 && <p>{t('entdecken.kennenlernen.vorschlag.leer')}</p>}
         {e.mappen.length > 0 && (
           <div className={s.gemerkt}>
             <h3>{t('entdecken.kennenlernen.eingerichtet.mappen')}</h3>

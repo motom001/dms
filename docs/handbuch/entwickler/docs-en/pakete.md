@@ -785,7 +785,7 @@ seiten:
 | --- | --- |
 | `fuer` | `privat` (at home) or `beruflich` (businesses) |
 | `vorstellung`, `dank` | greeting (`titel`, `text`, `bitte`) and closing (`titel`, `text`) |
-| `seiten` | 1–12 pages in this order, each with `schluessel`, `titel`, `wozu` (why Ablago asks) and 1–6 `fragen` |
+| `seiten` | 1–12 pages in this order, each with `schluessel`, `titel`, `wozu` (why Ablago asks) and 1–12 `fragen` (variants per answer with `wenn` count one by one) |
 | `titel_mehrere`, `wozu_mehrere` | optional: used as soon as someone else in the household is named |
 | `teil` | `alle` (default) concerns the whole household or business, `ich` only the person who answers |
 | `andere` | optional, only with `teil: ich`: the page can also be answered for other adults in the household; `titel` and `wozu` with `{person}` |

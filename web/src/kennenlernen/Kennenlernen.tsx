@@ -332,8 +332,8 @@ function kurz(seiten: GespraechSeite[], stand: GespraechStand): string[] {
             .map((x) => kennenlernText(x, 'text', sprache()))
             .join(', ')
         : String(a ?? '').trim();
-      // Eine Zwischenfrage steht dabei, sonst sagt ein „Ja“ oder eine Zahl nichts.
-      const davor = text && (i > 0 || f.art === 'zahl') ? kennenlernText(f, 'text', sprache()) : '';
+      // Bei einem „Ja“ oder einer Zahl steht die Frage dabei, sonst sagt die Zeile nichts.
+      const davor = text && (f.art === 'zahl' || (i > 0 && text.length <= 4)) ? kennenlernText(f, 'text', sprache()) : '';
       if (text) aus.push([person && `${person}:`, davor, text].filter(Boolean).join(' '));
     }
   return aus;

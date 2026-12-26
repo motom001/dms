@@ -22,7 +22,7 @@ import { t } from './texte';
 /** Größte Datei mit den Fragen. */
 export const KENNENLERNEN_DATEI_MAX = 256 * 1024;
 const SEITEN_MAX = 12;
-const FRAGEN_MAX = 6;
+const FRAGEN_MAX = 12;
 const ANTWORTEN_MAX = 24;
 const FOLGEN_MAX = 12;
 const BEDINGUNGEN_MAX = 5;
