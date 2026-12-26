@@ -887,6 +887,7 @@ seiten:
 | `andere` | optional, nur mit `teil: ich`: Die Seite lässt sich auch für andere Erwachsene im Haushalt beantworten; `titel` und `wozu` mit `{person}` |
 | `art` einer Frage | `auswahl` (mit 1–24 `antworten`; `mehrere: true` für mehrere), `eingabe` (Text), `zahl` oder `haushalt` (Menschen mit Vorname, Erwachsener oder Kind) |
 | `text`, `beispiel`, `hinweis` einer Frage | Zwischenfrage bzw. Name des Felds, Beispiel im leeren Feld, Hilfe darunter; bei der ersten Frage einer Seite darf `text` fehlen |
+| `bild` einer Antwort | Gegenstand, den die Figur auf den Tisch legt: `auto`, `becher`, `blume`, `hammer`, `haus`, `helme`, `karten`, `karton`, `koffer`, `lupe`, `rad`, `rechner`, `schild`, `schluessel`, `stapel`, `tasse`, `uhr` |
 | `sagt`, `allein` einer Antwort | kurze Erwiderung der Figur; `allein: true` schließt alle anderen Antworten aus („Nichts davon“) |
 | `wenn` | an Seite, Frage oder Folge: eine Bedingung oder bis zu 5, die zusammen gelten – siehe unten |
 | `folgt` | an Antwort oder Frage: 1–12 Folgen – siehe unten |

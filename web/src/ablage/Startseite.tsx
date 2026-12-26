@@ -19,6 +19,7 @@ import { gebietsschema } from '../../../shared/src/sprache';
 import { sichtName } from '../../../shared/src/beschriftung';
 import { Kachel, Knopf } from '../bausteine';
 import { useNachsehenAnzahl } from './Nachsehen';
+import { KennenlernenAngebot } from '../kennenlernen/Drumherum';
 import { MappeKachel, SichtListeKachel, SichtZahlKachel } from './StartKacheln';
 import { StartRaster, type KachelZusatz } from './StartRaster';
 
@@ -306,6 +307,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
             {tn('ablage.startseite.post-fotografieren', { symbol: <Symbol name="kamera" /> })}
           </Knopf>
         )}
+        <KennenlernenAngebot />
         {nachsehen > 0 && (
           <div className="hinweis nachsehen-hinweis" role="status">
             <p>

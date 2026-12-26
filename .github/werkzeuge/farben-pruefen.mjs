@@ -21,6 +21,8 @@ import { join, relative, sep } from 'node:path';
 export const AUSNAHMEN = {
   'web/src/tokens.css': 'Hier stehen die Tokens selbst.',
   'web/src/design.ts': 'Designs (#21): Grundpaletten und Mischrechnung für eigene Primär-/Sekundärfarben; Werte gleich tokens.css.',
+  'web/src/kennenlernen/Szene.tsx':
+    'Zeichnung des Kennenlernens (#2520): eigene Farben der Gegenstände; Wände und Holz wechseln in Szene.module.css mit hell und dunkel.',
   'web/src/ablage/StempelVorschau.tsx':
     'Beispielbelege der Stempel-Vorschau zeigen Papier, nicht Oberfläche – bleiben hell wie ein echter Beleg.',
 };

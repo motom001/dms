@@ -2,6 +2,20 @@
 
 Ablago kann mehr, als man auf den ersten Blick sieht. Damit du nichts suchen musst, gibt es drei ruhige Hilfen: kurze **Rundgänge**, wenn du eine Seite zum ersten Mal besuchst, ab und zu einen **Tipp** im Assistenten unten rechts und die Seite **Ablago entdecken**, auf der du alles in Ruhe nachlesen kannst.
 
+## Das Kennenlernen { #kennenlernen }
+
+Ist ein Paket mit Fragen für den Einstieg installiert, stellt Ablago sich beim ersten Besuch der Ablage kurz vor und fragt, ob du ein paar Minuten hast. Gefragt wird, wer Ablago verwalten darf. Ohne ein solches Paket bleibt alles wie bisher.
+
+- **Ja, gern** beginnt das Gespräch: je Seite eine Frage, meist mit Antworten zum Antippen. Jede Frage lässt sich **überspringen**, **Zurück** geht immer.
+- Gehören mehrere zum Haushalt, geht es erst um alle und dann nur um dich. Was andere Erwachsene betrifft, kannst du mit einem Haken gleich mit ausfüllen.
+- Auf dem **Spickzettel** links steht, was Ablago bisher weiß und welche Papiere vermutlich noch fehlen (nur auf breiten Bildschirmen).
+- **Später weiter** und ++esc++ machen eine Pause. Auf der Startseite steht dann **Weitermachen**, und es geht genau dort weiter, auch an einem anderen Gerät.
+- **Lieber allein umsehen** beendet das Gespräch. Ablago fragt dann nicht wieder.
+
+Danach fragt Ablago, ob es dir zeigen soll, wo alles ist. Erst mit **Ja, zeig mal** startet der Rundgang.
+
+Deine Antworten bleiben in deinem Ablago und gehen nirgendwohin. Angelegt wird aus ihnen im Moment noch nichts.
+
 ## Die Rundgänge { #rundgang }
 
 Besuchst du eine Seite zum ersten Mal, zeigt dir ein kurzer Rundgang direkt an der echten Oberfläche, was es dort gibt. Jeder Rundgang geht so vor, wie du liest: **von links oben nach rechts oben, dann weiter nach unten** – zuletzt der Assistent unten rechts. Was im Ablauf zusammengehört, kommt nacheinander.

@@ -4,6 +4,7 @@ import type { GemerktesPasswort } from '../../../shared/src/entsperren';
 import type { UebersetzenAngebot } from '../../../shared/src/uebersetzung';
 import type { Abwesenheit, Benutzer, Rolle, Sitzung, Vertretung } from '../../../shared/src/model';
 import type { Recht } from '../../../shared/src/rechte';
+import type { KennenlernenAntwort, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
@@ -523,6 +524,10 @@ export const kontoApi = {
   einstellungen: () => anfrage<Record<string, unknown>>('GET', '/api/konto/einstellungen'),
   // Ablago entdecken (#831, #832): Rundgänge, Tipps, Tipp des Tages; gesehen/ausgeblendet je Person.
   entdecken: () => anfrage<EntdeckenStand>('GET', '/api/entdecken'),
+  // Kennenlernen (#2520): Fragen aus einem Paket und was die Person bisher geantwortet hat.
+  kennenlernen: () => anfrage<KennenlernenAntwort>('GET', '/api/kennenlernen'),
+  kennenlernenMerken: (paket: string, stand: KennenlernenStand) =>
+    anfrage<null>('PUT', `/api/kennenlernen/${encodeURIComponent(paket)}`, stand),
   tippHandlung: (schluessel: string, aktion: 'gezeigt' | 'erledigt' | 'ausblenden' | 'einblenden') =>
     anfrage<null>('POST', `/api/entdecken/tipps/${encodeURIComponent(schluessel)}`, { aktion }),
   rundgangMerken: (schluessel: string, stand: 'gesehen' | 'spaeter') =>

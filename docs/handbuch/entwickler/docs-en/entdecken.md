@@ -39,6 +39,14 @@ Texts: title, description and closing sentence under `rundgang.<tour>.titel | .b
 
 At runtime a step is dropped silently if none of its anchors is visible (for example on a phone) – with a note in the console (`console.debug`), without a message for the person.
 
+#### Getting to know each other { #kennenlernen }
+
+The conversation at the start (#2518, #2520) runs before the tour of the Library. The questions come from a package ([format](pakete.md#kennenlernen)); without a package with questions nothing changes.
+
+- **Server:** `KennenlernenDienst` (`server/src/entdecken/kennenlernen.ts`) picks the conversation whose turn it is (private first, then business, the first one not finished) and keeps the state per person and package in the setting `kennenlernen`. `GET /api/kennenlernen` returns questions and state, `PUT /api/kennenlernen/:paket` stores it; `bereinigeStand` (`shared/src/kennenlernen-stand.ts`) drops whatever does not match the questions. There is none without administration rights or while acting as a deputy.
+- **Interface:** `web/src/kennenlernen/`. `useKennenlernenBeimBesuch` opens the window once by itself on `/ablage…` and holds back `useRundgangBeimBesuch` until the window is closed and the question about the tour is answered (`RundgangFrage`). On opening, the state is set to `pause` at once; after that there is only the offer on the start page.
+- **Scene:** `Szene.tsx` is a drawing without meaning for screen readers (`aria-hidden`). The entrance takes about five seconds and a click skips it; with “reduce motion” everything stands still.
+
 #### Tours from packages { #paket-rundgaenge }
 
 A package names `inhalt.rundgaenge: inhalt/rundgaenge.yaml` in its manifest. The texts are in the [package's language files](#paket-rundgaenge-sprachen) or (German only) directly in the file; in Ablago the tours are called `<package>:<key>`. Tours should lead through a task and carry a task-based title (“Record an incoming invoice”) – it is listed under “What comes with it”.

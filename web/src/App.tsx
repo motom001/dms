@@ -32,6 +32,8 @@ import { gebietsschema } from '../../shared/src/sprache';
 import { EntdeckenFenster } from './entdecken/EntdeckenFenster';
 import { RundgangAnzeige } from './entdecken/Rundgang';
 import { EntdeckenWerkzeuge } from './entdecken/werkzeuge';
+import { Kennenlernen } from './kennenlernen/Kennenlernen';
+import { RundgangFrage, useKennenlernenBeimBesuch } from './kennenlernen/Drumherum';
 import { useRundgangBeimBesuch } from './entdecken/besuch';
 import {
   browserMeldungAn,
@@ -113,7 +115,10 @@ export function App() {
   }, [symbol, punkt]);
   // Rundgänge von selbst (#831, #1512, #1522, #1523): bei der ersten Anmeldung bzw. beim ersten Besuch von Ablage,
   // Mappe und Werkbank – der Server entscheidet, was aussteht; nie in Vertretung (Regeln in entdecken/besuch.tsx).
-  useRundgangBeimBesuch({ pfad, aus: !!vertretung || !d.geladen || entdeckenSeite });
+  // Davor das Kennenlernen (#2520): Solange es offen ist, startet kein Rundgang.
+  const ohneBesuch = !!vertretung || !d.geladen || entdeckenSeite;
+  const kennenlernen = useKennenlernenBeimBesuch({ pfad, aus: ohneBesuch });
+  useRundgangBeimBesuch({ pfad, aus: ohneBesuch || kennenlernen.haeltAn });
   // Rückweg aus „Mein Konto“ (#1302): die zuletzt besuchte Seite der Ablage.
   useEffect(() => {
     if (teile[0] === 'ablage') merkeAblage(pfad + location.search);
@@ -274,6 +279,8 @@ export function App() {
       {d.geladen && entdeckenSeite && <EntdeckenFenster teile={teile} />}
       <PostAblage werkbank={bereich === 'werkbank'} />
       <PostKamera />
+      <Kennenlernen />
+      <RundgangFrage pfad={pfad} />
       <RundgangAnzeige />
       <EntdeckenWerkzeuge />
       {/* #1219, #1283: Assistent unten rechts auf jeder Seite – in Ablage, Werkbank und Konto an derselben Stelle, am Handy
