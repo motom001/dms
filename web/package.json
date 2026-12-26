@@ -14,7 +14,7 @@
   "dependencies": {
     "@basis-app/rules": "1.0.1-next.202612220323",
     "@basis-app/ui": "0.9.1-next.202612260940",
-    "@basis-app/workbench": "0.10.1-next.202612261016",
+    "@basis-app/workbench": "0.10.1-next.202612261022",
     "libphonenumber-js": "^1.13.19",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
