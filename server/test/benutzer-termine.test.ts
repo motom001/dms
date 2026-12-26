@@ -16,7 +16,7 @@ import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
 import { speicherRepo } from '../src/repo/speicher';
 import { benutzerFrage, terminFuerPaket, type BenutzerLauf } from '../src/laeufer/benutzer-fragen';
-import type { Hostantwort } from '../src/laeufer/arbeiter';
+import type { Hostantwort } from '../src/laeufer/hostanfrage';
 import { Paketlaeufer } from '../src/laeufer/verwaltung';
 import { ApiSchluesselDienst, speicherApiSchluesselRepo } from '../src/anmeldung/apischluessel';
 

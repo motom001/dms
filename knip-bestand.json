@@ -486,9 +486,6 @@
   "server/src/laeufer/modul.ts": {
     "exports": [
       "DMS_FUNKTIONEN"
-    ],
-    "types": [
-      "DmsFunktion"
     ]
   },
   "server/src/laeufer/verwaltung.ts": {

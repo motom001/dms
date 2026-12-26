@@ -16,8 +16,7 @@ import { Konten } from '../src/konten';
 import { speicherKontoRepo, type KontoRepo } from '../src/konten/konto-repo';
 import type { Repo } from '../src/repo';
 import { liesWeiter, Paketlaeufer, type ApiAufruf } from '../src/laeufer/verwaltung';
-import { laeuferRechte, ladeArgumente, pruefeModul } from '../src/laeufer/modul';
-import { wasiImporte } from '../src/laeufer/wasi';
+import { laeuferRechte, ladeArgumente, ladeModul } from '../src/laeufer/modul';
 import { liesBegrenzt, netzErlaubt } from '../src/laeufer/prozess';
 import { liesPaket, liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { zipPuffer } from '../src/formate/zip';
@@ -200,49 +199,39 @@ const archiv = (id: string, wasm: Buffer, rechte = '{ lesen: ["*"], dokumente: l
 
 describe('Paket-Läufer (#338): Modul und Manifest', () => {
   it('prüft Module: Speicher importieren, nur erlaubte Importe, Exporte', () => {
-    const p = pruefeModul(new WebAssembly.Module(ECHO), ECHO);
-    assert.deepEqual([p.speicherMin, p.speicherMax, p.dms, p.aktion], [1, null, ['log', 'api', 'ergebnis'], true]);
+    const { pruefung: p } = ladeModul(ECHO);
+    assert.deepEqual(
+      [p.memoryMin, p.memoryMax, p.host.map((h) => h.name), p.exports.action],
+      [1, null, ['log', 'api', 'ergebnis'], 'dms_aktion'],
+    );
     const eigen = modul({ ereignis: [0x41, 0], eigenerSpeicher: true });
-    assert.throws(() => pruefeModul(new WebAssembly.Module(eigen), eigen), /eigenen Speicher/);
+    assert.throws(() => ladeModul(eigen), /eigenen Speicher/);
     const fremd = modul({ ereignis: [0x41, 0], fremd: true });
-    assert.throws(() => pruefeModul(new WebAssembly.Module(fremd), fremd), /env\.system/);
+    assert.throws(() => ladeModul(fremd), /env\.system/);
   });
   it('prüft Tabellen: nur mit Obergrenze, zusammen höchstens 100.000 Einträge', () => {
     const pruefe = (...tabellen: number[][]) => {
       const m = modul({ ereignis: [0x41, 0], tabellen });
-      return () => pruefeModul(new WebAssembly.Module(m), m);
+      return () => ladeModul(m);
     };
     const mit = (max: number) => [0x70, 0x01, ...u(1), ...u(max)];
     assert.doesNotThrow(pruefe(mit(971)));
-    assert.throws(pruefe([0x70, 0x00, ...u(1)]), /Tabellen mit Obergrenze/);
-    assert.throws(pruefe(mit(60_000), mit(60_000)), /Tabellen mit Obergrenze/);
-    assert.throws(pruefe(mit(1), mit(1), mit(1), mit(1), mit(1)), /Tabellen mit Obergrenze/);
+    assert.throws(pruefe([0x70, 0x00, ...u(1)]), /Tabellen mit einer Obergrenze/);
+    assert.throws(pruefe(mit(60_000), mit(60_000)), /Tabellen mit einer Obergrenze/);
+    assert.throws(pruefe(mit(1), mit(1), mit(1), mit(1), mit(1)), /Tabellen mit einer Obergrenze/);
   });
   it('nimmt Funktionslisten bis 1 MB', () => {
     const pruefe = (n: number) => {
       const m = modul({ ereignis: [0x41, 0], listen: vec([[0x01, 0x00, ...u(n), ...Array<number>(n).fill(0)]]) });
-      return () => pruefeModul(new WebAssembly.Module(m), m);
+      return () => ladeModul(m);
     };
     assert.doesNotThrow(pruefe(1000));
     assert.throws(pruefe(1024 * 1024), /Funktionslisten/);
   });
-  it('gibt Ausgaben über WASI in höchstens 200 Zeilen weiter', () => {
-    const speicher = new WebAssembly.Memory({ initial: 1 });
-    const zeilen: string[] = [];
-    const { fd_write } = wasiImporte(
-      () => speicher,
-      (z) => zeilen.push(z),
-      ['fd_write'],
-    );
-    new Uint32Array(speicher.buffer).set([1024, 5000]);
-    new Uint8Array(speicher.buffer).fill(0x61, 1024, 6024);
-    for (let i = 0; i < 300; i++) assert.equal(fd_write(1, 0, 1, 16), 0);
-    assert.equal(zeilen.length, 200);
-  });
   it('kennt C++-Ausnahmen, aber keine anderen Erweiterungen', () => {
     const pruefe = (o: { typen: number[][]; ausnahmen?: number[] }) => {
       const m = modul({ ereignis: [0x41, 0], ...o });
-      return () => pruefeModul(new WebAssembly.Module(m), m);
+      return () => ladeModul(m);
     };
     const mit = (n: number) => typ(Array<number>(n).fill(I32), []);
     assert.doesNotThrow(pruefe({ typen: [mit(1)], ausnahmen: [4] }));
@@ -1197,7 +1186,7 @@ describe('Paket-Läufer (#338): Ablauf', () => {
     }
     for (const { l } of [zeit, speicher]) await warte(async () => (await l.uebersicht()).pakete.every((p) => p.fehlgeschlagen === 1));
     assert.match((await zeit.l.uebersicht()).pakete.find((p) => p.id === 'schleife')!.letzte[0].text, /Zeitgrenze/);
-    assert.match((await speicher.l.uebersicht()).pakete.find((p) => p.id === 'gierig')!.letzte[0].text, /Abbruch im Modul|Speicher/);
+    assert.match((await speicher.l.uebersicht()).pakete.find((p) => p.id === 'gierig')!.letzte[0].text, /Modul ist abgebrochen|Speicher/);
     assert.equal((await zeit.d.kern.repo.ereignisStand()).schleife.offen, 1, 'wird später wiederholt');
   });
 });

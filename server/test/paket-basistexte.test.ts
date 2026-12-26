@@ -19,9 +19,9 @@ const umbenannt = (z: Buffer, alt: string, neu: string) => Buffer.from(z.toStrin
 const fehler = (status: number, text: RegExp) => (e: unknown) => e instanceof Fachfehler && e.status === status && text.test(e.message);
 
 describe('Bausteine der Paketverwaltung aus basis-app (#2498)', () => {
-  it('jeder Grund für Signatur, Download und Archiv steht auf Deutsch und Englisch bereit', () => {
-    const gruende = Object.keys(TEXTS_EN).filter((k) => /^(signature|fetch|zip)\./.test(k));
-    assert.ok(gruende.length > 20);
+  it('jeder Grund für Signatur, Download, Archiv und Paket-Code steht auf Deutsch und Englisch bereit', () => {
+    const gruende = Object.keys(TEXTS_EN).filter((k) => /^(signature|fetch|zip|module|call)\./.test(k));
+    assert.ok(gruende.length > 35);
     const luecken = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
     for (const k of gruende) {
       assert.ok(TEXTS_DE[k], `${k} fehlt auf Deutsch`);

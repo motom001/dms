@@ -263,7 +263,7 @@ A package that **may use the network** (`code.netz` or a service address) and **
 
 The package doesn't need to do anything and isn't told the reason. Whoever computes in the house without network (`netz: []`, no service address) isn't affected. The off-site copy (`dms:sicherung-lesen`) doesn't count as an AI package: it only gets the encrypted backup.
 
-A module that imports `netz_strom`, `netz_weiter` or `teil` only loads from Ablago 0.124.0 – older ones reject it ("The module requires something unknown"). Then state `dms: ">=0.124.0"`.
+A module that imports `netz_strom`, `netz_weiter` or `teil` only loads from Ablago 0.124.0 – older ones reject it. Then state `dms: ">=0.124.0"`.
 
 ### Calculating on schedule (`zeitplan.ausgefuehrt`) { #nach-zeitplan }
 
