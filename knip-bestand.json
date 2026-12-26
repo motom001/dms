@@ -955,16 +955,6 @@
       "ProzessInfo"
     ]
   },
-  "server/src/sicherung/sicherung-entfernt.ts": {
-    "exports": [
-      "ENTFERNT_MAX",
-      "ZIEL_LISTE_MAX"
-    ],
-    "types": [
-      "EntferntGrund",
-      "EntfernteSicherung"
-    ]
-  },
   "server/src/sicherung/sicherung-hilfen.ts": {
     "types": [
       "Umgebung"
