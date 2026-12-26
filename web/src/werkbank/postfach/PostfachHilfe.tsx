@@ -133,7 +133,7 @@ function Passwort({ h, e, setze }: { h: PostfachHilfeZustand; e: PostfachEingabe
   const { anbieter } = h;
   return (
     <>
-      {anbieter?.abholen ? (
+      {h.vomVersand ? null : anbieter?.abholen ? (
         <div className="hinweis info mail-vorschlag">
           <p>
             <strong>{t('werkbank.postfaecher.hilfe.passwort-weg', { anbieter: anbieter.name })}</strong>
@@ -155,15 +155,24 @@ function Passwort({ h, e, setze }: { h: PostfachHilfeZustand; e: PostfachEingabe
       ) : (
         <p className="leise">{t('werkbank.postfaecher.hilfe.passwort-allgemein')}</p>
       )}
-      <Feld beschriftung={t('werkbank.postfaecher.passwort')} hinweis={t('werkbank.postfaecher.wird-verschluesselt-gespeichert')}>
-        <input
-          id="pf-passwort"
-          type="password"
-          autoComplete="new-password"
-          value={e.passwort ?? ''}
-          onChange={(x) => setze({ passwort: x.target.value })}
-        />
-      </Feld>
+      {h.versandPasst && (
+        <HakenFeld
+          beschriftung={t('werkbank.postfaecher.hilfe.versandpasswort')}
+          hinweis={t('werkbank.postfaecher.hilfe.versandpasswort-hinweis')}>
+          <input id="pf-versandpasswort" type="checkbox" checked={h.vomVersand} onChange={(x) => h.setVomVersand(x.target.checked)} />
+        </HakenFeld>
+      )}
+      {!h.vomVersand && (
+        <Feld beschriftung={t('werkbank.postfaecher.passwort')} hinweis={t('werkbank.postfaecher.wird-verschluesselt-gespeichert')}>
+          <input
+            id="pf-passwort"
+            type="password"
+            autoComplete="new-password"
+            value={e.passwort ?? ''}
+            onChange={(x) => setze({ passwort: x.target.value })}
+          />
+        </Feld>
+      )}
     </>
   );
 }

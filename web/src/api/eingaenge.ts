@@ -105,6 +105,8 @@ export interface PostfachEingabe {
   unverschluesseltBestaetigt?: boolean;
   /** Den Ordner beim Speichern anlegen, wenn es ihn im Postfach nicht gibt (#2495). */
   ordnerAnlegen?: boolean;
+  /** Das gespeicherte Passwort des Versands nehmen (#2535); der Server setzt es ein. */
+  passwortVomVersand?: boolean;
   /** #358 */
   anmeldung?: 'passwort' | 'oauth';
   anbieter?: OAuthAnbieter;
@@ -177,6 +179,9 @@ export const eingaengeApi = {
   /** Server zum Abholen finden (#2495); im Netz, darum nur nach einem Ja. */
   postfachFinden: (email: string, thunderbird = false) =>
     anfrage<MailSuche>('POST', '/api/werkbank/postfaecher/finden', { email, nachfragen: true, thunderbird }),
+  /** Hat der Versand für diese Adresse schon ein Passwort (#2535)? */
+  postfachVersandpasswort: (p: Pick<PostfachEingabe, 'server' | 'verschluesselung' | 'benutzer'>) =>
+    anfrage<{ passt: boolean }>('POST', '/api/werkbank/postfaecher/versandpasswort', p),
   postfachAbrufen: (id: string) => anfrage<{ uebernommen: number }>('POST', `/api/werkbank/postfaecher/${id}/abrufen`),
   /* Postfächer: OAuth 2.0 (#358) */
   postfachOAuthApps: () => anfrage<OAuthAppsStand>('GET', '/api/werkbank/postfaecher-oauth'),

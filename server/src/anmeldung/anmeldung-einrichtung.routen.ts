@@ -138,7 +138,7 @@ export function einrichtungPaketeRouten(k: RoutenKontext): Route[] {
         return ok(await pakete.katalogStufen(istPaketeGrenze(darf) ? darf : DARF_VORGABE.pakete));
       },
     },
-    // E-Mail-Versand im Assistenten (#813, #804): nur die Server-Suche, nur lesend; gespeichert wird erst mit „Jetzt einrichten“.
+    // E-Mail-Versand im Assistenten (#813, #804): Server-Suche und Prüfung, nur lesend; gespeichert wird erst mit „Jetzt einrichten“.
     {
       methode: 'POST',
       pfad: '/api/einrichtung/mail/finden',
@@ -147,6 +147,17 @@ export function einrichtungPaketeRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await einrichtungZugang(a);
         return ok(await betrieb().findeServer(b(a)));
+      },
+    },
+    // Anmeldung am Mailserver prüfen (#2532): mit den Werten aus dem Formular, ohne zu senden oder zu speichern.
+    {
+      methode: 'POST',
+      pfad: '/api/einrichtung/mail/pruefen',
+      zugang: 'offen',
+      lesend: true,
+      handler: async (a) => {
+        await einrichtungZugang(a);
+        return ok(await betrieb().pruefeImAssistenten(b(a)));
       },
     },
   ];

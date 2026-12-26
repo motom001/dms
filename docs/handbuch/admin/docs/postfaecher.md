@@ -13,8 +13,8 @@ Wähle **Werkbank → Postfächer → + Postfach**. Ablago fragt zuerst, ob du d
 
 ### Mit Hilfe { #mit-hilfe }
 
-1. **E-Mail-Adresse eintragen.** Für GMX, WEB.DE, T-Online, Gmail, iCloud, Posteo und mailbox.org kennt Ablago den Server. Bei anderen Adressen fragt es, ob es nachsehen darf, und legt dir den gefundenen Server zum Prüfen vor. Es gelten dieselben Regeln wie [beim Versand](e-mail-versand.md#server-und-port-finden): Hinaus geht nur deine Domain, nie Adresse oder Passwort.
-2. **Passwort eintragen.** Ablago nennt die Schritte deines Anbieters zum richtigen Passwort, mit Link zu dessen Hilfe. Die Übersicht steht unter [App-Passwörter](#app-passworter).
+1. **E-Mail-Adresse eintragen.** Für GMX, WEB.DE, T-Online, Gmail, iCloud, Posteo und mailbox.org kennt Ablago den Server. Bei anderen Adressen fragt es, ob es nachsehen darf, und legt dir den gefundenen Server zum Prüfen vor. Es gelten dieselben Regeln wie [beim Versand](e-mail-versand.md#server-und-port-finden): Hinaus geht nur deine Domain, nie Adresse oder Passwort. Neben dem Fund steht, ob der Server antwortet und E-Mails abholen lässt.
+2. **Passwort eintragen.** Versendet Ablago schon mit derselben E-Mail-Adresse, entfällt das: **Passwort vom Versand nehmen** ist dann angehakt, und Ablago speichert das Passwort auch beim Postfach. Das geht nur verschlüsselt und nur beim selben Anbieter; änderst du das Passwort später, trag es an beiden Stellen neu ein. Sonst nennt Ablago die Schritte deines Anbieters zum richtigen Passwort, mit Link zu dessen Hilfe. Die Übersicht steht unter [App-Passwörter](#app-passworter).
 3. **Welche E-Mails darf ich holen?**
 
     | Auswahl | Was Ablago holt | Was danach geschieht |

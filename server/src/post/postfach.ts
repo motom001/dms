@@ -14,7 +14,9 @@ import { AnmeldungAbgelaufen, OAUTH_ANBIETER, type OAuthAnbieter, type OAuthStat
 import { t } from '../sprache/sprache';
 import { tagIn, zeitText } from '../../../shared/src/region';
 import { absenderPasst } from './postfach-absender';
+import { verstaendlich } from './postfach-fehler';
 import { kopfPasst, probeAus, type PostfachProbe } from './postfach-probe';
+import type { AbrufZiel } from '../mail/versandpasswort';
 import type { Verschluesselung, Zugang, ImapSitzung, ImapVerbinder, GeleseneMail, MailLeser } from './postfach-typen';
 
 /**
@@ -37,6 +39,7 @@ import type { Verschluesselung, Zugang, ImapSitzung, ImapVerbinder, GeleseneMail
 /** Form der Verbindung und der gelesenen Mail (#1278, Schritt 5b: nach postfach-typen.ts verschoben), weiter auch von hier. */
 export type { Zugang, ImapSitzung, GeleseneMail } from './postfach-typen';
 export { absenderPasst } from './postfach-absender';
+export { verstaendlich } from './postfach-fehler';
 export type Nachher = 'verschieben' | 'gelesen' | 'loeschen';
 /** #358: Anmeldung mit Passwort (Standard, auch für alle älteren Postfächer) oder OAuth 2.0. */
 export type Anmeldeart = 'passwort' | 'oauth';
@@ -117,6 +120,8 @@ export interface PostfachDeps {
   anAdmins?: (betreff: import('../mail/mail').MailText, text: import('../mail/mail').MailText) => Promise<void>;
   /** Anmeldung per OAuth 2.0 (#358). */
   oauth?: PostfachOAuth;
+  /** Passwort des Versands für dieselbe Adresse beim selben Betreiber (#2535), sonst null. */
+  versandPasswort?: (ziel: AbrufZiel) => string | null;
   jetzt?: () => number;
 }
 
@@ -145,6 +150,12 @@ const NEU: Omit<Postfach, 'id'> = {
 };
 
 const text = (v: unknown, max = 250) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+const abrufZiel = (o: Record<string, unknown>): AbrufZiel => ({
+  server: text(o.server, 200),
+  verschluesselung: text(o.verschluesselung) || NEU.verschluesselung,
+  benutzer: text(o.benutzer, 200),
+});
 
 /** Bereich des Postfach-Editors, zu dem ein Prüffehler gehört (#1000) – steht als `details.orte` in der Antwort. */
 export type PostfachOrt = 'grunddaten' | 'verbindung' | 'abholen';
@@ -243,26 +254,6 @@ export function gleicherServer(
   b: Pick<Postfach, 'server' | 'port' | 'verschluesselung'>,
 ): boolean {
   return a.server.toLowerCase() === b.server.toLowerCase() && a.port === b.port && a.verschluesselung === b.verschluesselung;
-}
-
-/** Fehler der Verbindung in verständlichen Worten. */
-export function verstaendlich(e: unknown, oauth = false): string {
-  const x = e as { authenticationFailed?: boolean; mailboxMissing?: boolean; code?: string; message?: string; responseText?: string };
-  const m = `${x.message ?? ''} ${x.responseText ?? ''}`;
-  if (oauth && (x.authenticationFailed || /AUTHENTICATIONFAILED|authentication failed|invalid credentials|AUTHENTICATE failed/i.test(m)))
-    return t('meldungen.postfach.anmeldung-per-oauth-abgelehnt');
-  if (x.authenticationFailed || /AUTHENTICATIONFAILED|authentication failed|invalid credentials|LOGIN failed/i.test(m))
-    return t('meldungen.postfach.anmeldung-abgelehnt-benutzername');
-  if (
-    ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH', 'ECONNRESET'].includes(x.code ?? '') ||
-    /timeout|getaddrinfo|connect/i.test(m)
-  )
-    return t('meldungen.postfach.server-nicht-erreichbar-adresse', { wert: x.code ?? t('meldungen.postfach.keine-antwort') });
-  if (/CERT|certificate|self[- ]signed|SSL|TLS/i.test(`${x.code ?? ''} ${m}`))
-    return t('meldungen.postfach.zertifikat-ungueltig-oder', { wert: String(x.code ?? x.message) });
-  if (x.mailboxMissing || /mailbox|NONEXISTENT|doesn.t exist/i.test(m))
-    return t('meldungen.postfach.ordner-nicht-gefunden', { message: String(x.responseText || x.message) });
-  return x.message || t('meldungen.postfach.unbekannter-fehler-beim-abruf');
 }
 
 interface Merker {
@@ -373,7 +364,23 @@ export class Postfaecher {
     return p;
   }
 
-  async speichere(x: unknown, id: string | null, von: string): Promise<PostfachAnsicht[]> {
+  /** Passt das Passwort des Versands zu diesem Zugang (#2535)? Verrät nur ja oder nein. */
+  versandPasswortPasst(x: unknown): boolean {
+    const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    return !!this.d.versandPasswort?.(abrufZiel(o));
+  }
+
+  /** „Passwort vom Versand nehmen“ (#2535): setzt es hier ein, als wäre es eingetragen – oder lehnt ab. */
+  private mitVersandPasswort(x: unknown): unknown {
+    const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    if (o.passwortVomVersand !== true) return x;
+    const passwort = this.d.versandPasswort?.(abrufZiel(o));
+    if (!passwort) throw new Fachfehler(422, t('meldungen.postfach.versandpasswort-passt-nicht'), { orte: ['verbindung'] });
+    return { ...o, anmeldung: 'passwort', passwort };
+  }
+
+  async speichere(eingabe: unknown, id: string | null, von: string): Promise<PostfachAnsicht[]> {
+    const x = this.mitVersandPasswort(eingabe);
     const l = await this.liste();
     const alt = id ? (l.find((p) => p.id === id) ?? null) : null;
     if (id && !alt) throw new Fachfehler(404, t('meldungen.postfach.dieses-postfach-gibt-es'));
@@ -439,10 +446,11 @@ export class Postfaecher {
    * gespeicherten Server, Port und die gespeicherte Verschlüsselung (#358, Sicherheits-Review) – sonst 400.
    */
   private async zugangAus(
-    x: unknown,
+    eingabe: unknown,
     id: string | null,
   ): Promise<{ alt: Postfach | null; p: Postfach; zugang: Zugang } | { fehler: string }> {
     const alt = id ? ((await this.liste()).find((p) => p.id === id) ?? null) : null;
+    const x = this.mitVersandPasswort(eingabe);
     const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
     let p: Postfach;
     // Ein geändertes gespeichertes Passwort meldet pruefePostfach schon (422) – beim Testen als 400 mit Hinweis.

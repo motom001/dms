@@ -1,6 +1,6 @@
 # Sending email {#e-mail-versand}
 
-Ablago sends invitations, password links, the [Daily summary](aufgaben.md#tagliche-zusammenfassung) and folders that someone [sends by email](https://help.ablago.app/benutzer/aktuell/en/versenden/). For this it needs a mailbox through whose mail server (SMTP) Ablago writes. You set up sending in the [setup wizard](installation.md#optionales) or later under **Workbench → email and address**. Both places are built the same way; only **Check connection** and the test email exist only in the workbench, because they need a sign-in.
+Ablago sends invitations, password links, the [Daily summary](aufgaben.md#tagliche-zusammenfassung) and folders that someone [sends by email](https://help.ablago.app/benutzer/aktuell/en/versenden/). For this it needs a mailbox through whose mail server (SMTP) Ablago writes. You set up sending in the [setup wizard](installation.md#optionales) or later under **Workbench → email and address**. Both places are built the same way; only the test email exists only in the workbench.
 
 What goes out in the process is listed under [What leaves your Library](datenschutz.md#was-deine-ablage-verlasst): only emails that someone triggers or switches on, via your mail server.
 
@@ -11,7 +11,7 @@ What goes out in the process is listed under [What leaves your Library](datensch
 1. **Do you know the technical details of your mailbox?** With **Yes, I’ll enter them**, server, port and all other fields are open right away. With **Help me with it** (preselected as long as no server is entered), Ablago looks for them with you. You can switch at any time.
 2. **Which email address should Ablago write with?** Prefilled is your account's address (in the wizard the one from the step "Your account"). It's best to use a separate address for Ablago, such as `ablage@example.org`.
 3. Enter the mailbox's **password** or **app password**. With help, the field appears as soon as the server is settled.
-4. **Check connection** (in the workbench). Ablago signs in to the server without sending anything.
+4. **Check connection**. Ablago signs in to the server without sending anything.
 
 The wizard suggests the rest from the address and marks it with **suggested by the wizard**:
 
@@ -44,9 +44,9 @@ Then Ablago searches in this order and stops at the first find:
 
 If Ablago finds nothing, you can **Look up in the Thunderbird database**. That only ever happens at the push of this button.
 
-**You check before it counts:** Ablago shows you what it found online with the question “Is that right?” and names the operator if the server doesn't belong to your domain. Only with **Yes, use it** does the server go into the form, and only then does Ablago ask for the password.
+**You check before it counts:** Ablago shows you what it found online with the question “Is that right?” and names the operator if the server doesn't belong to your domain. Before that, it opens an encrypted connection and says whether the server answers on its port and accepts sign-ins. If that fails, it names the cause. It doesn't check servers at addresses on your home network here. Only with **Yes, use it** does the server go into the form, and only then does Ablago ask for the password.
 
-**What leaves the device in the process:** only the domain, e.g. `example.org`. It goes as a DNS query to the DNS server your device uses anyway, and via HTTPS to your domain and to your hosting provider. Some providers expect an address; Ablago gives them the fixed name `mail@<domain>`, never your real one. When testing the mail server, nothing goes out except the connection itself. Ablago doesn't follow redirects to other addresses, and it only contacts hosting providers at public addresses, never on your home network. The Thunderbird database (`autoconfig.thunderbird.net`, Mozilla) gets your domain and, if it knows nothing about it, your hosting provider's domain. Address and password never leave the device during the search. Every request has a time limit of a few seconds. Below the find it says whom Ablago asked.
+**What leaves the device in the process:** only the domain, e.g. `example.org`. It goes as a DNS query to the DNS server your device uses anyway, and via HTTPS to your domain and to your hosting provider. Some providers expect an address; Ablago gives them the fixed name `mail@<domain>`, never your real one. When testing the mail server it found, nothing goes out except the connection itself. Ablago doesn't follow redirects to other addresses, and it only contacts hosting providers at public addresses, never on your home network. The Thunderbird database (`autoconfig.thunderbird.net`, Mozilla) gets your domain and, if it knows nothing about it, your hosting provider's domain. Address and password never leave the device during the search. Every request has a time limit of a few seconds. Below the find it says whom Ablago asked.
 
 If Ablago finds no server, **Advanced** opens. Server and port are then usually in your provider's help.
 
@@ -72,7 +72,7 @@ Ablago shows the same notes below the suggestion, with a link to the provider's 
 
 ![Workbench → email and address: sending email](bilder/werkbank-mail.png)
 
-**Check connection** is right below the password. **Send test email** sends an email to the address under *Test email to*. Both work with the values in the form, even before you save.
+**Check connection** is right below the password, in the wizard too. Ablago signs in with user and password. It can't check the user alone: mail servers only answer after the password, and when they refuse they don't say which of the two was wrong. **Send test email** sends an email to the address under *Test email to*. Both work with the values in the form, even before you save.
 
 If something doesn't work, Ablago names the cause in one sentence. The server's exact answer is below it under *Server's answer*.
 

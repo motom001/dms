@@ -13,8 +13,8 @@ Choose **Workbench → Mailboxes → + Mailbox**. Ablago first asks whether you 
 
 ### With help { #mit-hilfe }
 
-1. **Enter your email address.** Ablago knows the server for GMX, WEB.DE, T-Online, Gmail, iCloud, Posteo and mailbox.org. For other addresses it asks whether it may look it up and shows you the server it found to check. The same rules apply as [for sending](e-mail-versand.md#server-und-port-finden): only your domain goes out, never the address or the password.
-2. **Enter the password.** Ablago lists your provider’s steps to the right password, with a link to its help. The overview is under [App passwords](#app-passworter).
+1. **Enter your email address.** Ablago knows the server for GMX, WEB.DE, T-Online, Gmail, iCloud, Posteo and mailbox.org. For other addresses it asks whether it may look it up and shows you the server it found to check. The same rules apply as [for sending](e-mail-versand.md#server-und-port-finden): only your domain goes out, never the address or the password. Next to the server it found, you see whether it answers and lets emails be fetched.
+2. **Enter the password.** If Ablago already sends with the same email address, you can skip this: **Use the password for sending** is then ticked, and Ablago stores the password with the mailbox too. This works only encrypted and only at the same provider; if you change the password later, enter it again in both places. Otherwise, Ablago lists your provider’s steps to the right password, with a link to its help. The overview is under [App passwords](#app-passworter).
 3. **Which emails may I fetch?**
 
     | Choice | What Ablago fetches | What happens afterwards |

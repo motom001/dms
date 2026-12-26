@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { anbieterFuerServer, domainVon, type MailAnbieter } from '../../../../shared/src/mailanbieter';
 import { tagIn } from '../../../../shared/src/region';
 import { eingaengeApi, type PostfachEingabe } from '../../api/eingaenge';
@@ -19,6 +19,35 @@ function auswahlFelder(auswahl: Auswahl, aeltere: boolean): Partial<PostfachEing
   return { ordner: 'INBOX', absender: '', nachher: 'verschieben', zielordner: ORDNER, seit: null };
 }
 
+/** Passt das Passwort vom Versand zu Adresse und Server (#2535), nimmt die Hilfe es, bis die Person den Haken entfernt. */
+function useVersandpasswort({ server, verschluesselung, benutzer }: PostfachEingabe, fragen: boolean) {
+  const [versandPasst, setPasst] = useState(false);
+  const [gewuenscht, setVomVersand] = useState(true);
+  useEffect(() => {
+    setPasst(false);
+    setVomVersand(true);
+    if (!fragen || !server) return;
+    let gilt = true;
+    eingaengeApi.postfachVersandpasswort({ server, verschluesselung, benutzer }).then(
+      (r) => gilt && setPasst(r.passt),
+      () => {}, // Ohne Antwort trägt die Person das Passwort selbst ein.
+    );
+    return () => {
+      gilt = false;
+    };
+  }, [fragen, server, verschluesselung, benutzer]);
+  return { versandPasst, vomVersand: versandPasst && gewuenscht, setVomVersand };
+}
+
+/** Was noch fehlt, bevor sich speichern oder proben lässt. */
+function wasFehlt(x: { e: PostfachEingabe; nurOAuth: boolean; vomVersand: boolean; auswahl: Auswahl }): string | undefined {
+  if (!x.e.server) return t('werkbank.postfaecher.hilfe.fehlt-server');
+  if (x.nurOAuth) return t('werkbank.postfaecher.hilfe.fehlt-microsoft');
+  if (!x.e.passwort && !x.vomVersand) return t('werkbank.postfaecher.hilfe.fehlt-passwort');
+  if (x.auswahl === 'absender' && !String(x.e.absender).trim()) return t('werkbank.postfaecher.hilfe.fehlt-absender');
+  return undefined;
+}
+
 /** Zustand der Hilfe: Adresse, Suche nach dem Server und die Auswahl. Server, Benutzer und Passwort stehen im Postfach `e`. */
 export function usePostfachHilfe(e: PostfachEingabe, setE: (e: PostfachEingabe) => void, darfNetz: boolean) {
   const [aktiv, setAktiv] = useState(true);
@@ -33,6 +62,8 @@ export function usePostfachHilfe(e: PostfachEingabe, setE: (e: PostfachEingabe) 
   const anbieter: MailAnbieter | null = e.server ? anbieterFuerServer(e.server) : null;
   /** Outlook.com und Microsoft 365: Abholen geht dort nur mit einer eigenen App-Registrierung. */
   const nurOAuth = !!anbieter && !anbieter.abholen;
+
+  const { versandPasst, vomVersand, setVomVersand } = useVersandpasswort(e, aktiv && !nurOAuth);
 
   /** Server ins Postfach übernehmen; ohne Fund ist auch das Passwort weg, denn es galt dem alten Server. */
   const uebernimm = (adr: string, fund: MailSuche['fund']) =>
@@ -87,17 +118,13 @@ export function usePostfachHilfe(e: PostfachEingabe, setE: (e: PostfachEingabe) 
     setAktiv(false);
   }
   /** Was gespeichert und geprobt wird. Den Namen kann man später ändern. */
-  const eingabe: PostfachEingabe = { ...e, name: e.name || adresse.trim(), ...auswahlFelder(auswahl, aeltere) };
-  /** Was noch fehlt, bevor sich speichern oder proben lässt. */
-  const fehlt = !e.server
-    ? t('werkbank.postfaecher.hilfe.fehlt-server')
-    : nurOAuth
-      ? t('werkbank.postfaecher.hilfe.fehlt-microsoft')
-      : !e.passwort
-        ? t('werkbank.postfaecher.hilfe.fehlt-passwort')
-        : auswahl === 'absender' && !String(e.absender).trim()
-          ? t('werkbank.postfaecher.hilfe.fehlt-absender')
-          : undefined;
+  const eingabe: PostfachEingabe = {
+    ...e,
+    name: e.name || adresse.trim(),
+    ...auswahlFelder(auswahl, aeltere),
+    ...(vomVersand ? { passwort: '', passwortVomVersand: true } : {}),
+  };
+  const fehlt = wasFehlt({ e, nurOAuth, vomVersand, auswahl });
   function zuruecksetzen() {
     setAktiv(true);
     setAdresse('');
@@ -123,6 +150,9 @@ export function usePostfachHilfe(e: PostfachEingabe, setE: (e: PostfachEingabe) 
     selbst,
     anbieter,
     nurOAuth,
+    versandPasst,
+    vomVersand,
+    setVomVersand,
     auswahl,
     setAuswahl,
     aeltere,

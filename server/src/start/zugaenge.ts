@@ -79,6 +79,7 @@ export function richteZugaengeEin(bisher: Bisher) {
     verbinde: verbindeImap,
     lies: liesMail,
     oauth: postfachOAuth,
+    versandPasswort: (ziel) => betrieb.versandPasswort(ziel),
     verschluessele: (k) => tresor.verschluessele(k),
     entschluessele: (w) => tresor.entschluessele(w),
     pause: () => (wartung.aktiv ? 'Wartungsmodus' : wiederherstellung.laeuft() ? t('meldungen.index.wiederherstellung-laeuft') : null),

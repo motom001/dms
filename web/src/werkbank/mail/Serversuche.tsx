@@ -80,6 +80,7 @@ export function FundBestaetigen({
         </span>{' '}
         ({verbindung}) <span className="leise klein">– {t.frei(QUELLE[fund.quelle])}</span>
       </p>
+      {suche.probe && <p className={suche.probe.ok ? 'gutertext' : 'fehlertext'}>{suche.probe.meldung}</p>}
       <GefragtZeile suche={suche} />
       <div className="knoepfe">
         <Knopf groesse="klein" onClick={ja}>

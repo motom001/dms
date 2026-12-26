@@ -11,6 +11,7 @@ import { BASIS, LENA, rauchtest, schemaWechseln, verwalten, WERKBANK_BEREICHE } 
 import { axePruefen } from '../muster.mjs';
 
 const FUND = {
+  probe: { ok: true, meldung: 'Der Server antwortet auf Port 465, verschlüsselt und mit Anmeldung.' },
   domain: 'example.org',
   gefragt: ['DNS von example.org', 'autoconfig.example.org', 'example.org', 'autoconfig.example.net'],
   fund: {
@@ -58,6 +59,7 @@ rauchtest(
 
     await mail.getByRole('button', { name: 'Ja, frag nach' }).click();
     await mail.getByText('Dein Postfach liegt anscheinend bei example.net. Stimmt das?').waitFor();
+    await mail.getByText('Der Server antwortet auf Port 465').waitFor();
     assert.deepEqual(anfragen, [{ email: LENA.email, nachfragen: true, thunderbird: false }]);
     assert.equal(await passwort(mail).count(), 0, 'Passwort erst nach der Bestätigung');
     const funde = [];
