@@ -39,7 +39,10 @@ export async function vorabEinrichten(h, ablage) {
   await s.getByRole('button', { name: t('Selbst auswählen', 'Choose yourself') }).waitFor({ timeout: 120000 });
   const optional = s.getByRole('heading', { name: t('Optionales', 'Optional') });
   const uebernehmen = s.getByRole('button', { name: t(/weiter/i, /continue|next/i) }).last();
+  // Ein Paket mit weitergehenden Rechten fragt eigens; ohne den Haken bleibt „Weiter“ gesperrt.
+  const erlauben = s.getByRole('checkbox', { name: t(/Ich erlaube das/, /I allow this/) });
   for (let i = 0; i < 10 && !(await optional.isVisible()); i++) {
+    for (const haken of await erlauben.all()) await haken.check();
     if (await uebernehmen.isEnabled().catch(() => false)) await uebernehmen.click();
     await h.pause(1500);
   }
