@@ -54,6 +54,100 @@
     "seit": "0.24.0"
   },
   {
+    "id": "kennenlernen-zuhause",
+    "ablage": "zuhause",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/kennenlernen/",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/kennenlernen/"
+    },
+    "de": {
+      "titel": "Kennenlernen zu Hause",
+      "bereich": "Erste Schritte",
+      "kurz": "Ablago stellt sich vor und fragt Lena ein paar Dinge. Danach stehen ihre Mappen bereit, und die Rechnung fürs Fahrrad findet von selbst dorthin.",
+      "text": "Beim ersten Besuch stellt Ablago sich vor und fragt, ob du drei Minuten hast. Lena erzählt, wer zum Haushalt gehört, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat. Wer mag, vertieft ein Thema: Lena nennt Marke und Rahmennummer. Am Ende schlägt Ablago vor, was es anlegen würde, und richtet es erst nach ihrem Ja ein. Auf der Startseite steht, welche Papiere noch fehlen. Als die Rechnung für das Rad kommt, erkennt Ablago sie an der Rahmennummer.",
+      "stichwoerter": ["Kennenlernen", "Einstieg", "Haushalt", "Fahrrad", "Rechnung", "Mappen"],
+      "schritte": [
+        "Der erste Besuch: Ablago stellt sich vor",
+        "Wer gehört zum Haushalt? Tom und Jonas",
+        "Wohnen, unterwegs sein, Papier: antippen genügt",
+        "Jetzt nur Lena: Beruf und was am meisten nervt",
+        "Nach drei Minuten: Ablago hat einen ersten Eindruck",
+        "In Ruhe mehr erzählen: das Fahrrad mit Rahmennummer",
+        "Der Vorschlag: Angelegt wird erst mit „So einrichten“",
+        "Auf der Startseite steht, was noch fehlt",
+        "Die Rechnung kommt: erkannt an der Rahmennummer",
+        "Der Kreis schließt sich: Die Rechnung liegt beim Fahrrad"
+      ]
+    },
+    "en": {
+      "titel": "Getting to know each other at home",
+      "bereich": "First steps",
+      "kurz": "Ablago introduces itself and asks Lena a few things. Then her folders are ready, and the invoice for the bicycle finds its way there by itself.",
+      "text": "On the first visit Ablago introduces itself and asks whether you have three minutes. Lena says who belongs to the household, that the family rents its home and that she has a bicycle. If you like, you go deeper into a topic: Lena gives the make and the frame number. At the end Ablago proposes what it would create and sets it up only after her yes. The start page shows which papers are still missing. When the invoice for the bicycle arrives, Ablago recognises it by the frame number.",
+      "stichwoerter": ["getting to know each other", "first steps", "household", "bicycle", "invoice", "folders"],
+      "schritte": [
+        "The first visit: Ablago introduces itself",
+        "Who belongs to the household? Tom and Jonas",
+        "Home, getting around, paper: a tap is enough",
+        "Now just Lena: her job and what annoys her most",
+        "After three minutes: Ablago has a first impression",
+        "Telling more in peace: the bicycle and its frame number",
+        "The proposal: nothing is created before “Set it up”",
+        "The start page shows what is still missing",
+        "The invoice arrives: recognised by the frame number",
+        "Full circle: the invoice is with the bicycle"
+      ]
+    },
+    "seit": "0.357.0"
+  },
+  {
+    "id": "kennenlernen-betrieb",
+    "ablage": "betrieb",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/kennenlernen/#fragen",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/kennenlernen/#fragen"
+    },
+    "de": {
+      "titel": "Kennenlernen im Betrieb",
+      "bereich": "Erste Schritte",
+      "kurz": "Ablago bewirbt sich bei der Tischlerei Brandt: ein paar Fragen, ein Vorschlag, und die Rechnung vom Maschinenhändler wird gleich erkannt.",
+      "text": "Im Betrieb stellt Ablago sich vor wie in einem Bewerbungsgespräch und sagt auch, was es nicht kann. Sabine Brandt erzählt von der Tischlerei: Handwerk, GmbH, zwölf Leute in Büro, Werkstatt und Montage. Danach vertieft sie Einkauf und Prüfungen. Ablago schlägt Mappen für den Lieferanten, die Säge und ihre Prüfung vor und sagt, welche Unterlagen vermutlich noch fehlen, etwa Handwerkskarte und Gesellschaftsvertrag. Kommt eine Rechnung vom Maschinenhändler, kennt Ablago ihn schon.",
+      "stichwoerter": ["Kennenlernen", "Betrieb", "Handwerk", "Lieferant", "Prüfung", "Rechnung"],
+      "schritte": [
+        "Der erste Besuch: Ablago stellt sich dem Betrieb vor",
+        "Was macht ihr? Handwerk, als GmbH",
+        "Zwölf Leute in Büro, Werkstatt und Montage",
+        "Lieferscheine, Steuerbüro, verpasste Prüfungen",
+        "Einkauf vertiefen: der Maschinenhändler",
+        "Was muss geprüft werden? Die Formatkreissäge",
+        "Der Vorschlag: Angelegt wird erst mit „So einrichten“",
+        "Auf der Startseite steht, was noch fehlt",
+        "Eine Rechnung kommt: Ablago kennt den Lieferanten",
+        "Der Kreis schließt sich: Die Rechnung gehört zu ihm"
+      ]
+    },
+    "en": {
+      "titel": "Getting to know each other in a business",
+      "bereich": "First steps",
+      "kurz": "Ablago applies for a job at a joinery: a few questions, a proposal, and the invoice from the machine dealer is recognised right away.",
+      "text": "In a business Ablago introduces itself as if in a job interview and also says what it cannot do. Sabine Brandt tells it about the joinery: a trade, a limited company, twelve people in the office, the workshop and installation. Then she goes deeper into purchasing and inspections. Ablago proposes folders for the supplier, the saw and its inspection and says which papers are probably still missing. When an invoice from the machine dealer arrives, Ablago already knows them.",
+      "stichwoerter": ["getting to know each other", "business", "trades", "supplier", "inspection", "invoice"],
+      "schritte": [
+        "The first visit: Ablago introduces itself to the business",
+        "What do you do? A trade, as a limited company",
+        "Twelve people in office, workshop and installation",
+        "Delivery notes, tax adviser, missed inspections",
+        "Going deeper into purchasing: the machine dealer",
+        "What has to be inspected? The panel saw",
+        "The proposal: nothing is created before “Set it up”",
+        "The start page shows what is still missing",
+        "An invoice arrives: Ablago knows the supplier",
+        "Full circle: the invoice belongs to them"
+      ]
+    },
+    "seit": "0.357.0"
+  },
+  {
     "id": "paket-installieren",
     "handbuch": {
       "de": "https://help.ablago.app/admin/aktuell/pakete/",

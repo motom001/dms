@@ -4,6 +4,8 @@ On your first visit to the Library, Ablago introduces itself and asks whether yo
 
 The questions come from a package. There are two for Germany: **Kennenlernen zu Hause** for households and **Kennenlernen im Betrieb** for businesses, the self-employed and clubs. The setup assistant has the matching one already selected if there is one for your country. Ablago asks people who may administer it. Without such a package everything stays as it was.
 
+Two short videos show what it looks like: [at home](https://cdn.ablago.app/en/#kennenlernen-zuhause) with Lena and [in a business](https://cdn.ablago.app/en/#kennenlernen-betrieb), a joinery.
+
 ## The short questions { #fragen }
 
 **Yes, please** starts the conversation. There is one question per page, mostly with answers to tap; it takes about three minutes.

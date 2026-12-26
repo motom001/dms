@@ -4,6 +4,8 @@ Beim ersten Besuch deiner Ablage stellt Ablago sich vor und fragt, ob du ein paa
 
 Die Fragen kommen aus einem Paket. Für Deutschland gibt es zwei: **Kennenlernen zu Hause** für Haushalte und **Kennenlernen im Betrieb** für Betriebe, Selbständige und Vereine. Im Einrichtungsassistenten ist das passende schon ausgewählt, wenn es für dein Land eines gibt. Gefragt wird, wer Ablago verwalten darf. Ohne ein solches Paket bleibt alles wie bisher.
 
+Zwei kurze Videos zeigen, wie das aussieht: [Kennenlernen zu Hause](https://cdn.ablago.app/#kennenlernen-zuhause) mit Lena und [Kennenlernen im Betrieb](https://cdn.ablago.app/#kennenlernen-betrieb) in einer Tischlerei.
+
 ## Die kurzen Fragen { #fragen }
 
 **Ja, gern** beginnt das Gespräch. Je Seite kommt eine Frage, meist mit Antworten zum Antippen; das dauert etwa drei Minuten.
