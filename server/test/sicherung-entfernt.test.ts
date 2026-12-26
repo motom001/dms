@@ -228,13 +228,23 @@ describe('Entfernte Sicherungen (#976)', () => {
     const { s, name } = await aufbau(ziel);
     await assert.rejects(s.entfernt.nimmStueck('webdav', name, '0', Buffer.from('x')), /nicht angefordert/);
     await s.loesche(name, 'markus@example.org');
-    // Holen anstoßen, aber das Paket liefert nichts: Ablago wartet auf Stücke.
-    s.extern!.holen = async (p, e) => (e.auftrag === 'auflisten' ? JSON.stringify({ sicherungen: [{ name, groesse: ziel.dateien.get(name)!.length, meta: ziel.meta.get(name) }] }) : new Promise<string>((r) => setTimeout(() => r('{}'), 200)));
+    // Holen anstoßen, aber das Paket liefert nichts: Ablago wartet auf Stücke – erst ab dem Auftrag ans Paket (langsame
+    // Rechner brauchen bis dahin länger), und bis die Prüfungen unten durch sind.
+    let gefragt!: () => void, genug!: () => void;
+    const angefordert = new Promise<void>((r) => (gefragt = r)), geprueft = new Promise<void>((r) => (genug = r));
+    s.extern!.holen = async (p, e) => {
+      if (e.auftrag === 'auflisten') return JSON.stringify({ sicherungen: [{ name, groesse: ziel.dateien.get(name)!.length, meta: ziel.meta.get(name) }] });
+      gefragt();
+      await geprueft;
+      return '{}';
+    };
     const l = await s.entfernt.hole(name, 'webdav', 'markus@example.org');
+    await angefordert;
     await assert.rejects(s.entfernt.nimmStueck('anderes', name, '0', Buffer.from('x')), /nicht angefordert/);
     await assert.rejects(s.entfernt.nimmStueck('webdav', '../geheim', '0', Buffer.from('x')), /Name/);
     await assert.rejects(s.entfernt.nimmStueck('webdav', name, '5', Buffer.from('x')), (e: Error & { status?: number }) => /ab Byte 0/.test(e.message));
     await assert.rejects(s.entfernt.nimmStueck('webdav', name, '0', Buffer.alloc(ziel.dateien.get(name)!.length + 1)), /über die Größe/);
+    genug();
     await warte(l, s);
   });
 

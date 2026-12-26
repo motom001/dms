@@ -6,7 +6,11 @@
 .wer.an { background: var(--akzent-zart); color: var(--akzent); }
 .klein { font-size: calc(12.5px * var(--skala, 1)); }
 .stapel { display: flex; flex-direction: column; gap: 12px; }
-.einspaltig { display: flex; flex-direction: column; gap: 14px; }
+.einspaltig, .einspaltig > .ba-backup { display: flex; flex-direction: column; gap: 14px; }
+/* Die Seite „Sicherung“ aus @basis-app/workbench: Abstände der Bereiche wie auf jeder Seite, nicht die eigenen. */
+.einspaltig > .ba-backup { padding-bottom: 0; }
+.einspaltig > .ba-backup .ba-section { margin-top: 0; }
+.einspaltig > .ba-backup .ba-section__body > * { margin-block: 0; }
 .zeilenaktionen { display: flex; gap: 12px; flex-wrap: wrap; white-space: nowrap; }
 .linkzeile { display: flex; gap: 8px; }
 .linkzeile input { flex: 1; }
@@ -189,12 +193,6 @@ h2 .hilfesymbol, h3 .hilfesymbol { font-size: .6em; vertical-align: .25em; }
 .az-wert p { margin: 4px 0 0; }
 .az-titel { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; margin: 0 0 6px; font-size: calc(14px * var(--skala, 1)); }
 
-/* Einrichtungsassistent (#119) */
-.karte.assistent { max-width: 760px; }
-.karte.assistent .knoepfe [data-knopf="haupt"] { width: auto; }
-.karte.assistent .knoepfe { justify-content: flex-end; }
-.karte.assistent details.blatt > summary { cursor: pointer; }
-.karte.assistent .knoepfe.links { justify-content: flex-start; }
 .mappenliste > li.gewaehlt > .eintrag { background: var(--akzent-zart); }
 .trefferliste th.hakenspalte, .trefferliste td.hakenspalte { width: 1%; padding-right: 0; }
 .trefferliste tr.gewaehlt td { background: var(--akzent-zart); }

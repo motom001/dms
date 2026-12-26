@@ -1853,16 +1853,6 @@
       "ErkFund"
     ]
   },
-  "web/src/assistent/datei.ts": {
-    "exports": [
-      "ersterProblemschritt"
-    ]
-  },
-  "web/src/assistent/stand.ts": {
-    "exports": [
-      "leereSammlung"
-    ]
-  },
   "web/src/bausteine/bereiche/Bereiche.tsx": {
     "exports": [
       "SPRUNGLEISTE_AB"
@@ -2089,11 +2079,6 @@
   "web/src/werkbank/Rundgaenge.tsx": {
     "exports": [
       "RUNDGAENGE_PFAD"
-    ]
-  },
-  "web/src/werkbank/SicherungEntfernt.tsx": {
-    "exports": [
-      "EntferntOrt"
     ]
   },
   "web/src/werkbank/SichtRechte.tsx": {

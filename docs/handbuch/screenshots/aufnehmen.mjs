@@ -2587,7 +2587,7 @@ async function main() {
   await geheZu(s, '/werkbank/sicherung');
   await s.getByRole('button', { name: w('Jetzt sichern') }).click();
   // „{titel} fertig ({wert}).“ – der Titel ist ein eigener Text, darum die Meldung selbst (#730).
-  await s.locator('p.gutertext[role="status"]').waitFor({ timeout: 120_000 });
+  await s.locator('#jetzt .ba-notice--good[role="status"]').waitFor({ timeout: 120_000 });
   await geheZu(s, '/werkbank/verschluesselung#notfallblatt');
   await s.locator('#notfallblatt').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-notfallblatt');
@@ -2617,7 +2617,7 @@ async function main() {
   await bild(s, 'werkbank-sicherung-zeitplan');
   // Probe-Wiederherstellung (#109)
   await s.getByRole('button', { name: w('Jetzt probeweise wiederherstellen') }).click();
-  await s.locator('#probe [data-etikett="gut"]').first().waitFor({ timeout: 120_000 });
+  await s.locator('#probe .ba-tag--good').first().waitFor({ timeout: 120_000 });
   await s.locator('#probe').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-sicherung-probe');
 

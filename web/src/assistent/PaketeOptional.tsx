@@ -1,3 +1,4 @@
+import { SetupProblems } from '@basis-app/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { laenderNamen, landname } from '../../../shared/src/laender';
@@ -15,11 +16,13 @@ import { PaketApiKontext, type PaketApi, type PaketWahl } from '../werkbank/Pake
 import { PaketeDazuholen, VORAUSWAHL } from '../werkbank/PaketeDazuholen';
 import { MailSammeln, type MailGriff } from '../werkbank/MailVersand';
 import { eingabeFehler, KontaktFormular, leererKontakt } from '../werkbank/NotfallkontaktFormular';
-import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
+import { Schrittformular } from './formular';
 import { gesperrteAus, kennenlernPakete, regionspakete } from './paketwahl';
 import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
-import { NR, Rahmen, type Leiste } from './rahmen';
-import { ausfuehrlich, geheim, setzeSammlung, useAssistent, type MailSammlung, type Sammlung } from './stand';
+import { Rahmen, type Leiste } from './rahmen';
+import { ausfuehrlich, type MailSammlung, type Sammlung } from './sammlung';
+import { ablauf, setzeSammlung, useAssistent, zurueckVon } from './stand';
+import { TEXTE } from './texte';
 
 /** Schritte „Pakete dazuholen“ und „Optionales“ mit Notfallkontakten (#1279 aus Schritte.tsx gezogen). */
 
@@ -38,23 +41,24 @@ const einrichtungPakete = (darf: PaketeGrenze, land: string): PaketApi => ({
  * eigener Wahl und mit einer Konfigurationsdatei (#806) öffnet der Schritt gleich die eigene Auswahl.
  */
 export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
+  const probleme = useAssistent().problems.pakete;
   const darf = s.darf?.pakete ?? DARF_VORGABE.pakete;
   const [selbst, setSelbst] = useState(s.paketeAuswahl === 'selbst' || !!s.paketeVorgabe);
   const land = s.optional.land ?? REGION_STANDARD.land;
   const api = useMemo(() => einrichtungPakete(darf, land), [darf, land]);
   const gesammelt = (w: PaketWahl | null, auswahl?: Sammlung['paketeAuswahl']) => {
-    geheim.paketEinstellungen = w?.eingabe.einstellungen;
+    ablauf.setSecrets({ paketEinstellungen: w?.eingabe.einstellungen });
     setzeSammlung((x) => ({ ...x, pakete: w, paketeVorgabe: null, paketeAuswahl: w ? auswahl : undefined }));
-    weiterVon('pakete');
+    ablauf.next('pakete');
   };
   const zurueck = () => zurueckVon('pakete', zurWahl);
   return (
     <Rahmen
-      aktiv={NR.pakete}
+      aktiv="pakete"
       titel={selbst ? t('einrichtung.pakete.titel') : t('einrichtung.pakete.vorschlag.titel')}
       leiste={leiste}
       unter={selbst ? t('einrichtung.pakete.unter') : t('einrichtung.pakete.vorschlag.unter')}>
-      <Probleme liste={s.probleme.pakete} />
+      <SetupProblems list={probleme} texts={TEXTE} />
       <Landwahl land={land} />
       {selbst && <p className="leise klein">{t('einrichtung.pakete.erst')}</p>}
       {s.organisation && (
@@ -96,7 +100,7 @@ export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: ()
  */
 function Landwahl({ land }: { land: string }) {
   const setze = (neu: string) => {
-    geheim.paketEinstellungen = undefined;
+    ablauf.setSecrets({ paketEinstellungen: undefined });
     setzeSammlung((x) => {
       const { land: _land, regionName: _name, ...optional } = x.optional;
       return {
@@ -313,21 +317,19 @@ function useRegionen(s: Sammlung): Record<string, string> {
 }
 
 export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
-  const pc = !!useAssistent().technisch?.pc;
+  const pc = !!useAssistent().answers.technisch?.pc;
   const [o, setO] = useState(s.optional);
   const regionen = useRegionen(s);
   const ohneRegionen = !Object.keys(regionen).length;
-  const [probleme, setProbleme] = useState<string[] | undefined>(s.probleme.optional);
-  const x = useSenden();
   // E-Mail-Versand mit demselben Formular wie in der Werkbank (#813); es sammelt nur, gespeichert wird bei „Jetzt einrichten“.
   const mail = useRef<MailGriff | null>(null);
   const vorschlag = typeof location !== 'undefined' ? location.origin : '';
   const m = o.mail;
   const merke = () => {
-    // Passwort nur im Speicher (geheim), im Sammelstand (sessionStorage) steht nur, ob eines eingegeben ist.
+    // Passwort nur im Speicher (`ablauf.secrets`), im Sammelstand (sessionStorage) steht nur, ob eines eingegeben ist.
     const g = m ? mail.current?.sammle() : undefined;
-    const { passwort, ...angaben } = g ?? { passwort: geheim.mail };
-    geheim.mail = m ? passwort : '';
+    const { passwort, ...angaben } = g ?? { passwort: ablauf.secrets.mail };
+    ablauf.setSecrets({ mail: m ? passwort : '' });
     setzeSammlung((a) => ({
       ...a,
       optional: {
@@ -338,9 +340,8 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
     }));
   };
   return (
-    <Rahmen aktiv={NR.optional} titel={t('einrichtung.schritt.optional')} leiste={leiste} unter={t('einrichtung.optional.unter')}>
-      <form className="stapel" onSubmit={(e) => e.preventDefault()}>
-        <Probleme liste={probleme} />
+    <Rahmen aktiv="optional" titel={t('einrichtung.schritt.optional')} leiste={leiste} unter={t('einrichtung.optional.unter')}>
+      <Schrittformular schritt="optional" zurWahl={zurWahl} merke={merke}>
         {/* Am PC (#2484) öffnet nur dieser Rechner Ablago – eine Adresse für andere gibt es nicht. */}
         {!pc && (
           <section className="blatt">
@@ -390,7 +391,7 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
             <>
               <MailSammeln
                 wert={m}
-                passwort={geheim.mail}
+                passwort={ablauf.secrets.mail}
                 email={s.konto.email.trim()}
                 ablage={s.ablage}
                 griff={mail}
@@ -406,23 +407,7 @@ export function OptionalSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
           )}
         </section>
         <NotfallSammeln liste={o.notfallkontakte ?? []} setze={(l) => setO({ ...o, notfallkontakte: l })} />
-        <Navigation
-          sendet={x.sendet}
-          fehler={x.fehler}
-          zurueck={() => {
-            merke();
-            zurueckVon('optional', zurWahl);
-          }}
-          weiter={() =>
-            void x.los(async () => {
-              merke();
-              const p = await pruefeSchritt('optional');
-              setProbleme(p);
-              if (!p.length) weiterVon('optional');
-            })
-          }
-        />
-      </form>
+      </Schrittformular>
     </Rahmen>
   );
 }

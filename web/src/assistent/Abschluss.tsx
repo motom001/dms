@@ -1,3 +1,4 @@
+import { SETUP_SUMMARY, SetupRun, type SetupRunStatus } from '@basis-app/ui';
 import { useEffect, useState } from 'react';
 import { handbuchUrl } from '../../../shared/src/hilfe';
 import { Knopf } from '../bausteine';
@@ -12,10 +13,12 @@ import { ZweifaktorEinrichten } from '../profil/Zweifaktor';
 import { GleichPruefen } from '../werkbank/paket-ablauf/gleich-pruefen';
 import { PasskeyHinzufuegen } from '../profil/Passkeys';
 import { passkeysImBrowser } from '../passkey';
-import { ausfuehren } from './ausfuehren';
-import { useSenden } from './ablauf';
-import { NR, Rahmen, REPO, type Leiste } from './rahmen';
-import { holeStand, inDieAblage, setzeStand, STUFEN, useAssistent, vergiss, type Ansicht, type Lauf, type Stufe } from './stand';
+import type { Stufe } from './ausfuehren';
+import { gesperrteLeiste, useSenden } from './formular';
+import { Rahmen, REPO } from './rahmen';
+import { inDieAblage, type Abschlussstand } from './sammlung';
+import { ablauf, setzeAbschluss, useAssistent } from './stand';
+import { TEXTE } from './texte';
 
 /** „Jetzt einrichten“ mit Fortschritt und der Abschluss mit Notfallblatt, Zwei-Faktor und Passkey (#1279 aus Schritte.tsx gezogen). */
 
@@ -35,84 +38,24 @@ const STUFE_TEXT: Record<Stufe, string> = {
   organisation: 'einrichtung.lauf.organisation',
   beispielablage: 'einrichtung.lauf.beispielablage',
 };
-/** Welcher Schritt eine Stufe ändert (nach einem Fehler). */
-const SCHRITT_JE_STUFE: Partial<Record<Stufe, Ansicht>> = {
-  ablage: 'konto',
-  adresse: 'optional',
-  region: 'optional',
-  nutzung: 'nutzung',
-  darf: 'darf',
-  mail: 'optional',
-  notfallkontakte: 'optional',
-  pakete: 'pakete',
-  organisation: 'nutzung',
-  beispielablage: 'nutzung',
-};
 
 export function LaufAnsicht() {
-  const st = useAssistent();
-  const l = st.lauf!;
-  const fehler = STUFEN.find((s) => l.stufen[s].zustand === 'fehler');
-  const anzahl = st.sammlung.pakete?.eingabe.pakete?.length ?? 0;
-  const ablageFertig = l.stufen.ablage.zustand === 'fertig';
-  const leiste: Leiste = { erledigt: (i) => i < NR.zusammenfassung, gesperrt: () => t('einrichtung.gesperrt.lauf') };
+  const { run, answers } = useAssistent();
+  const fehler = Object.values(run!.stages).some((s) => s.state === 'failed');
+  const anzahl = answers.sammlung.pakete?.eingabe.pakete?.length ?? 0;
   return (
     <Rahmen
-      aktiv={NR.zusammenfassung}
+      aktiv={SETUP_SUMMARY}
       titel={fehler ? t('einrichtung.lauf.titel.fehler') : t('einrichtung.lauf.titel')}
       unter={fehler ? t('einrichtung.lauf.unter.fehler') : t('einrichtung.lauf.unter')}
-      leiste={leiste}>
-      <ol className="lauf-liste" aria-live="polite">
-        {STUFEN.filter((s) => l.stufen[s].zustand !== 'ausgelassen').map((s) => {
-          const x = l.stufen[s];
-          const text = t(STUFE_TEXT[s] as 'einrichtung.lauf.ablage', { ablage: st.sammlung.ablage, anzahl });
-          const ziel = s === 'ablage' && st.technisch?.pc ? 'ablage' : SCHRITT_JE_STUFE[s];
-          return (
-            <li key={s} className={`lauf-${x.zustand}`} aria-busy={x.zustand === 'laeuft' || undefined}>
-              <span className="lauf-zeichen" aria-hidden="true">
-                {x.zustand === 'fertig' ? (
-                  <Symbol name="haken" />
-                ) : x.zustand === 'fehler' ? (
-                  <Symbol name="warnung" />
-                ) : x.zustand === 'laeuft' ? (
-                  '…'
-                ) : (
-                  '·'
-                )}
-              </span>
-              <span className="lauf-text">
-                <span>
-                  {text}
-                  {x.zustand === 'laeuft' ? ' …' : ''}
-                  <span className="sr"> – {t(`einrichtung.lauf.zustand.${x.zustand}`)}</span>
-                </span>
-                {x.meldung && <span className={x.zustand === 'fehler' ? 'fehlertext klein' : 'leise klein'}>{x.meldung}</span>}
-                {x.zustand === 'fehler' && (
-                  <span className="knoepfe">
-                    {ziel && (
-                      <Knopf
-                        onClick={() =>
-                          setzeStand((a) =>
-                            // Vor dem Anlegen der Ablage ist noch nichts passiert: zurück zum Sammeln.
-                            ablageFertig
-                              ? { ...a, aendern: ziel, sammlung: { ...a.sammlung, ansicht: ziel } }
-                              : { ...a, lauf: null, sammlung: { ...a.sammlung, ansicht: ziel, zurZusammenfassung: true } },
-                          )
-                        }>
-                        {t('einrichtung.zf.aendern')}
-                      </Knopf>
-                    )}
-                    <Knopf art="haupt" laeuft={l.laeuft} onClick={() => void ausfuehren()}>
-                      {t('einrichtung.lauf.nochmal')}
-                    </Knopf>
-                  </span>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      {fehler && <p className="leise klein">{t('einrichtung.lauf.rest')}</p>}
+      leiste={gesperrteLeiste(t('einrichtung.gesperrt.lauf'))}>
+      <SetupRun
+        run={run!}
+        label={(s) => t(STUFE_TEXT[s] as 'einrichtung.lauf.ablage', { ablage: answers.sammlung.ablage, anzahl })}
+        onRetry={() => void ablauf.run()}
+        onChange={(s) => (ablauf.stepOf(s) ? () => ablauf.changeStage(s) : null)}
+        texts={TEXTE}
+      />
     </Rahmen>
   );
 }
@@ -121,11 +64,11 @@ export function LaufAnsicht() {
 
 /**
  * Zwei-Faktor-Anmeldung anbieten (#821, #810 Frage 10): „Jetzt einrichten“ oder „Später“, keine Pflicht. Den Passkey
- * bietet `PasskeyAngebot` an (#811). Die Wahl steht im Lauf (sessionStorage), damit sie ein Neuladen übersteht.
+ * bietet `PasskeyAngebot` an (#811). Die Wahl steht im Stand (sessionStorage), damit sie ein Neuladen übersteht.
  */
-function ZweifaktorAngebot({ l, aktualisieren }: { l: Lauf; aktualisieren: () => Promise<void> }) {
+function ZweifaktorAngebot({ l, aktualisieren }: { l: Abschlussstand; aktualisieren: () => Promise<void> }) {
   const [einrichten, setEinrichten] = useState(false);
-  const setze = (zweifaktor: Lauf['zweifaktor']) => setzeStand((a) => (a.lauf ? { ...a, lauf: { ...a.lauf, zweifaktor } } : a));
+  const setze = (zweifaktor: Abschlussstand['zweifaktor']) => setzeAbschluss({ zweifaktor });
   return (
     <section className="blatt stapel" aria-label={t('einrichtung.abschluss.zweifaktor')}>
       <h2 className="h3">{t('einrichtung.abschluss.zweifaktor')}</h2>
@@ -158,9 +101,9 @@ function ZweifaktorAngebot({ l, aktualisieren }: { l: Lauf; aktualisieren: () =>
 }
 
 /** Passkey anbieten (#811): wie die Zwei-Faktor-Anmeldung – „Jetzt hinzufügen“ oder „Später“, keine Pflicht. */
-function PasskeyAngebot({ l, aktualisieren }: { l: Lauf; aktualisieren: () => Promise<void> }) {
+function PasskeyAngebot({ l, aktualisieren }: { l: Abschlussstand; aktualisieren: () => Promise<void> }) {
   const [neu, setNeu] = useState(false);
-  const setze = (passkey: Lauf['passkey']) => setzeStand((a) => (a.lauf ? { ...a, lauf: { ...a.lauf, passkey } } : a));
+  const setze = (passkey: Abschlussstand['passkey']) => setzeAbschluss({ passkey });
   return (
     <section className="blatt stapel" aria-label={t('einrichtung.abschluss.passkey')}>
       <h2 className="h3">{t('einrichtung.abschluss.passkey')}</h2>
@@ -198,32 +141,22 @@ function PasskeyAngebot({ l, aktualisieren }: { l: Lauf; aktualisieren: () => Pr
  * schon (z. B. nach Neuladen), zeigt die Zeile „läuft“ bzw. den Haken.
  */
 function ErsteSicherungZeile() {
-  const [zustand, setZustand] = useState<'offen' | 'laeuft' | 'fertig'>('offen');
+  const [state, setState] = useState<'waiting' | 'running' | 'done'>('waiting');
   useEffect(() => {
     void betriebApi.sicherung().then(
       (s) => {
         const e = s.zustand.erste?.status;
-        setZustand(e === 'ok' ? 'fertig' : e === 'offen' || e === 'laeuft' ? 'laeuft' : 'offen');
+        setState(e === 'ok' ? 'done' : e === 'offen' || e === 'laeuft' ? 'running' : 'waiting');
       },
       () => {},
     );
   }, []);
-  return (
-    <ol className="lauf-liste">
-      <li className={`lauf-${zustand}`} aria-busy={zustand === 'laeuft' || undefined}>
-        <span className="lauf-zeichen" aria-hidden="true">
-          {zustand === 'fertig' ? <Symbol name="haken" /> : zustand === 'laeuft' ? '…' : '·'}
-        </span>
-        <span className="lauf-text">
-          <span>
-            {t('einrichtung.abschluss.sicherung')}
-            {zustand === 'laeuft' ? ' …' : ''}
-          </span>
-          <span className="leise klein">{t('einrichtung.abschluss.sicherung.notfallblatt')}</span>
-        </span>
-      </li>
-    </ol>
-  );
+  const run: SetupRunStatus<'sicherung'> = {
+    running: state === 'running',
+    finished: false,
+    stages: { sicherung: { state, message: t('einrichtung.abschluss.sicherung.notfallblatt') } },
+  };
+  return <SetupRun run={run} label={() => t('einrichtung.abschluss.sicherung')} onRetry={() => {}} onChange={() => null} texts={TEXTE} />;
 }
 
 /**
@@ -238,7 +171,8 @@ function ErsteSicherungZeile() {
  */
 export function Abschluss({ abschliessen, version }: { abschliessen: () => Promise<void>; version: string | null }) {
   const st = useAssistent();
-  const l = st.lauf!;
+  const l = st.answers.abschluss;
+  const { sammlung, technisch } = st.answers;
   const [fingerabdruck, setFingerabdruck] = useState<string | null>(null);
   const [geladen, setGeladen] = useState(false);
   const x = useSenden();
@@ -263,14 +197,13 @@ export function Abschluss({ abschliessen, version }: { abschliessen: () => Promi
     browser: navigator.userAgent,
   });
   const issue = `${REPO}/issues/new?${new URLSearchParams({ title: t('einrichtung.abschluss.problem.titel'), body: `${t('einrichtung.abschluss.problem.vorlage')}\n\n---\n${umgebung}` })}`;
-  const nicht = STUFEN.filter((s) => l.stufen[s].meldung && l.stufen[s].zustand === 'fertig');
-  const leiste: Leiste = { erledigt: (i) => i < NR.fertig, gesperrt: () => t('einrichtung.gesperrt.abschluss') };
+  const nicht = Object.values(st.run!.stages).flatMap((s) => (s.state === 'done' && s.message ? [s.message] : []));
   return (
     <Rahmen
-      aktiv={NR.fertig}
-      titel={t('einrichtung.abschluss.titel', { ablage: st.sammlung.ablage || t('einrichtung.abschluss.titel.ohne') })}
-      unter={inDieAblage(st.sammlung) ? t('einrichtung.abschluss.unter.ablage') : t('einrichtung.abschluss.unter')}
-      leiste={leiste}>
+      aktiv="fertig"
+      titel={t('einrichtung.abschluss.titel', { ablage: sammlung.ablage || t('einrichtung.abschluss.titel.ohne') })}
+      unter={inDieAblage(sammlung) ? t('einrichtung.abschluss.unter.ablage') : t('einrichtung.abschluss.unter')}
+      leiste={() => ({ locked: t('einrichtung.gesperrt.abschluss') })}>
       {l.unterbrochen && (
         <div className="hinweis info">
           <p>{t('einrichtung.abschluss.unterbrochen')}</p>
@@ -280,7 +213,7 @@ export function Abschluss({ abschliessen, version }: { abschliessen: () => Promi
         <div className="hinweis warn">
           <ul>
             {nicht.map((s) => (
-              <li key={s}>{l.stufen[s].meldung}</li>
+              <li key={s}>{s}</li>
             ))}
           </ul>
         </div>
@@ -314,9 +247,9 @@ export function Abschluss({ abschliessen, version }: { abschliessen: () => Promi
       {/* #2268: z. B. ein Sicherungsziel gleich prüfen, solange die Seite des Anbieters noch offen ist. */}
       {l.pakete && <GleichPruefen installiert={l.pakete.installiert} aendern={false} />}
       {/* Am PC (#2484) meldet das Ablago-Symbol an – ohne Passwort gibt es nichts zusätzlich zu schützen. */}
-      {!st.technisch?.pc && <ZweifaktorAngebot l={l} aktualisieren={abschliessen} />}
+      {!technisch?.pc && <ZweifaktorAngebot l={l} aktualisieren={abschliessen} />}
       {/* Passkey (#811): nur über HTTPS (oder localhost) – sonst bietet der Assistent ihn gar nicht erst an. */}
-      {!st.technisch?.pc && passkeysImBrowser() && <PasskeyAngebot l={l} aktualisieren={abschliessen} />}
+      {!technisch?.pc && passkeysImBrowser() && <PasskeyAngebot l={l} aktualisieren={abschliessen} />}
       <ul className="linkliste">
         <li>
           <a className="verweis" href={handbuchUrl('admin', version, 'fuenf-schritte/')} target="_blank" rel="noreferrer">
@@ -363,9 +296,9 @@ export function Abschluss({ abschliessen, version }: { abschliessen: () => Promi
             void x.los(async () => {
               await einrichtungApi.einrichtungSchritt('fertig');
               // Zu Hause als Einsteiger (#1999): Verwaltung beenden und in der Ablage beim ersten Brief ankommen.
-              const ablage = inDieAblage(holeStand().sammlung);
+              const ablage = inDieAblage(sammlung);
               if (ablage) await kontoApi.verwaltungBeenden().catch(() => undefined);
-              vergiss();
+              ablauf.clear();
               geheZu(ablage ? '/ablage/start' : '/werkbank', true);
               await abschliessen();
             })

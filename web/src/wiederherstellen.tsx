@@ -35,7 +35,7 @@ const ZEICHEN: Record<WhSchritt['status'], SymbolName | string> = {
 };
 const SYMBOLE = new Set<string>(['stoppuhr', 'haken', 'warnung', 'info']);
 
-export function Schritte({ schritte }: { schritte: WhSchritt[] }) {
+function Schritte({ schritte }: { schritte: WhSchritt[] }) {
   return (
     <ol className="schrittliste">
       {schritte.map((s) => (
