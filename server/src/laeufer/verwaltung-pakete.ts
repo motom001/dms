@@ -1,12 +1,11 @@
 /** Paket-Läufer, Seite des DMS (#1278 aus verwaltung.ts): Pakete und Dienstkonten abgleichen, Läufer-Prozess starten und seine Meldungen verarbeiten. */
-import { resolve } from 'node:path';
 import { IsolatedProcess, type ProcessExit } from '@basis-app/packages/isolated';
 import { PaketlaeuferZustellen } from './verwaltung-zustellen';
 import { schluesselRecht, log, abbruch, type AktionsZugang } from './verwaltung-hilfen';
 import type { AnLaeufer, VomLaeufer } from './prozess';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { adressfelder, pruefeAdresse } from '../../../shared/src/paketeinstellungen';
-import { ladeArgumente } from './modul';
+import { absoluteLadeArgumente, ladeArgumente } from './modul';
 import { senkePrioritaet, senkeProzess } from '../prozesse/hintergrund';
 import { t, t as tx } from '../sprache/sprache';
 import type { Hostantwort } from './hostanfrage';
@@ -156,9 +155,7 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
       network: true,
       unrestricted: ts || process.env.ABLAGO_LAEUFER_OHNE_BERECHTIGUNGEN === '1',
       // Der Prozess startet im Ordner seiner Datei: relative Pfade (Tests: --import ./test/…) gelten von hier.
-      execArgv: ladeArgumente(process.execArgv).map((a) =>
-        a.replace(/^(--[a-z-]+=)?(\.\/.*)$/, (_x, vor: string | undefined, pfad: string) => `${vor ?? ''}${resolve(pfad)}`),
-      ),
+      execArgv: absoluteLadeArgumente(ladeArgumente(process.execArgv)),
       message: (m) => void this.verarbeite(m),
       started: (pid) => {
         // Niedrigere Priorität (#893): gleich der Hauptfaden (spätere Fäden erben sie), bei „bereit“ alle Fäden.

@@ -1,6 +1,7 @@
 // Paket-Läufer (#338): Dienstkonten, Rechte aus dem Manifest, Ereignisse, Grenzen – mit kleinen,
 // hier von Hand gebauten WebAssembly-Modulen (kein Compiler in der CI nötig).
 import { NUR_LINUX } from './plattform';
+import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { imModus } from './hilfen';
 import assert from 'node:assert/strict';
@@ -17,7 +18,7 @@ import { speicherKontoRepo, type KontoRepo } from '../src/konten/konto-repo';
 import type { Repo } from '../src/repo';
 import { liesWeiter, Paketlaeufer, type ApiAufruf } from '../src/laeufer/verwaltung';
 import { IsolatedProcess } from '@basis-app/packages/isolated';
-import { ladeArgumente, ladeModul } from '../src/laeufer/modul';
+import { absoluteLadeArgumente, ladeArgumente, ladeModul } from '../src/laeufer/modul';
 import { liesBegrenzt, netzErlaubt, type VomLaeufer } from '../src/laeufer/prozess';
 import { liesPaket, liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { zipPuffer } from '../src/formate/zip';
@@ -276,6 +277,24 @@ describe('Paket-Läufer (#338): Modul und Manifest', () => {
         '--max-old-space-size=99',
       ]),
       ['--import', 'tsx', '--enable-source-maps', '--import=x'],
+    );
+  });
+
+  it('macht relative Lade-Argumente absolut: Adresse für --import (Windows!), Pfad für --require', () => {
+    const datei = resolve('./test/x.ts');
+    const adresse = pathToFileURL(datei).href;
+    assert.deepEqual(
+      absoluteLadeArgumente([
+        '--import',
+        'tsx',
+        '--import',
+        './test/x.ts',
+        '--import=./test/x.ts',
+        '-r',
+        './test/x.ts',
+        '--require=./test/x.ts',
+      ]),
+      ['--import', 'tsx', '--import', adresse, `--import=${adresse}`, '-r', datei, `--require=${datei}`],
     );
   });
 

@@ -9,6 +9,8 @@
  * - Exporte: `dms_puffer(laenge) → zeiger` (Platz für die Eingabe), `dms_ereignis(zeiger, laenge) → 0|Fehler`,
  *   optional `dms_aktion(zeiger, laenge) → 0|Fehler`, optional `_initialize` (Reaktor-Modell von wasi-sdk).
  */
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { loadModule, ModuleError, type ModuleCheck } from '@basis-app/packages/module';
 import { basisText } from '../sprache/sprache';
 
@@ -57,4 +59,19 @@ export function ladeArgumente(argv: string[]): string[] {
     }
   }
   return out;
+}
+
+/**
+ * Dieselben Schalter für einen Prozess, der in einem anderen Ordner startet: `./…` wird absolut, in beiden Schreibweisen.
+ * `--require` braucht einen Pfad, die übrigen eine Adresse (`file://`): Unter Windows gälte `D:` sonst als Protokoll.
+ */
+export function absoluteLadeArgumente(argumente: string[]): string[] {
+  let vorher = '';
+  return argumente.map((a) => {
+    const [, vor = '', pfad = ''] = /^(?:(--[a-z-]+=))?(\.\/.*)$/.exec(a) ?? [];
+    const schalter = vor || vorher;
+    vorher = a;
+    if (!pfad) return a;
+    return vor + (/^(--require=?|-r)$/.test(schalter) ? resolve(pfad) : pathToFileURL(resolve(pfad)).href);
+  });
 }
