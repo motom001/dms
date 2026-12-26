@@ -5,11 +5,36 @@ Ablago can **fetch one or more email mailboxes via IMAP** and take over **every 
 --8<-- "ausgeblendet-organisation.md"
 
 !!! tip "A separate mailbox"
-    Use a **separate mailbox** (e.g. `dms@…`) or a forwarding – not your private main mailbox. Ablago moves or deletes emails it has taken over.
+    Use a **separate mailbox** (e.g. `dms@…`) or a forwarding. If that isn’t possible, let Ablago fetch only from one folder or only from certain senders in your main mailbox, see [With help](#mit-hilfe).
 
 ## Setting up a mailbox { #postfach-einrichten }
 
-**Workbench → Mailboxes → + Mailbox**. On the right, the mailbox is organised like a [folder type](mappentypen.md#aufbau-des-editors): the **jump bar** with **Expand all / Collapse all** at the top, below it the areas **Basic details** (fetch automatically, name, for) **→ Connection** (server to password, with **Test connection**) **→ Sign-in via OAuth 2.0** (only with OAuth, right after the choice in *Connection*) **→ Fetching** (folder to original email) **→ Status → Versions** (both after creating; [versions](fassungen.md) without the password). Collapsed, each area shows a summary, such as "Folder INBOX · every 5 minutes"; your device remembers what you expand per mailbox. **Save mailbox** at the bottom saves basic details, connection and fetching at once; if Ablago rejects a detail, its area is marked red and expanded.
+Choose **Workbench → Mailboxes → + Mailbox**. Ablago first asks whether you know the technical details. **Help me with it** is preselected, **Yes, I’ll enter them** shows [all fields](#alle-felder).
+
+### With help { #mit-hilfe }
+
+1. **Enter your email address.** Ablago knows the server for GMX, WEB.DE, T-Online, Gmail, iCloud, Posteo and mailbox.org. For other addresses it asks whether it may look it up and shows you the server it found to check. The same rules apply as [for sending](e-mail-versand.md#server-und-port-finden): only your domain goes out, never the address or the password. Next to the server it found, you see whether it answers and lets emails be fetched.
+2. **Enter the password.** If Ablago already sends with the same email address, you can skip this: **Use the password for sending** is then ticked, and Ablago stores the password with the mailbox too. This works only encrypted and only at the same provider; if you change the password later, enter it again in both places. Otherwise, Ablago lists your provider’s steps to the right password, with a link to its help. The overview is under [App passwords](#app-passworter).
+3. **Which emails may I fetch?**
+
+    | Choice | What Ablago fetches | What happens afterwards |
+    | --- | --- | --- |
+    | **Only from the folder “Ablago”** (preselected) | whatever you put into this folder in your mailbox; if the folder is missing, Ablago creates it when you save | only marked as read |
+    | **Only from certain senders** | emails from these addresses or domains in the inbox, from today on; older ones too if you wish | only marked as read |
+    | **Everything, the mailbox is only for Ablago** | every email in the inbox | moved to the folder “Ablago” |
+
+4. **Show what I would fetch** signs in and names the number and the latest emails. Nothing changes in your mailbox.
+5. **Create mailbox** saves. After that you see all fields and can change each of them.
+
+![New mailbox with help: password and choice of emails](bilder/werkbank-postfach-hilfe.png)
+
+With **Outlook.com and Microsoft 365**, a password is not enough; Ablago needs [your own app registration](#anmeldung-mit-oauth) there. A forwarding to a mailbox at another provider is easier.
+
+▶ Video: [Connect a mailbox](https://cdn.ablago.app/en/#postfach-verbinden)
+
+### All fields { #alle-felder }
+
+On the right, the mailbox is organised like a [folder type](mappentypen.md#aufbau-des-editors): the **jump bar** with **Expand all / Collapse all** at the top, below it the areas **Basic details** (fetch automatically, name, for) **→ Connection** (server to password, with **Test connection**) **→ Sign-in via OAuth 2.0** (only with OAuth, right after the choice in *Connection*) **→ Fetching** (folder to original email) **→ Status → Versions** (both after creating; [versions](fassungen.md) without the password). Collapsed, each area shows a summary, such as "Folder INBOX · every 5 minutes"; your device remembers what you expand per mailbox. **Save mailbox** at the bottom saves basic details, connection and fetching at once; if Ablago rejects a detail, its area is marked red and expanded.
 
 ![A mailbox on the phone: jump bar and areas](bilder/werkbank-postfach-handy.png){ width="320" }
 
@@ -24,11 +49,12 @@ Ablago can **fetch one or more email mailboxes via IMAP** and take over **every 
 | Fetch interval | in minutes, 1 to 1440 (one day), default 5 |
 | For | optional: this person or [role](aufgaben.md#aufgabe-fuer-eine-rolle) appears on every post and has it under "To do", e.g. the mailbox for invoices to *Accounting* |
 | Only from these senders | optional: addresses (`rechnung@stadtwerke.example`) or domains (`bank.example`, including subdomains) |
-| After taking over | **move to a folder** (default `DMS`, created), **only mark as read** or **delete** |
+| Only from this day on | optional: older emails stay in the mailbox unchanged; empty = all |
+| After taking over | **move to a folder** (default `Ablago`, created), **only mark as read** or **delete** |
 | Only emails with attachments | others stay unchanged in the mailbox |
 | Original email as .eml | default on: the whole email is added at the very end of the post as a document marked “Original email” |
 
-**Test connection** signs in, names the number of emails in the folder and says in case of errors what the cause is: sign-in refused, server unreachable, certificate invalid. A stored password (or the OAuth sign-in) only goes to the stored server, port and encryption: if you change one of them, enter the password anew (or save and sign in anew). **Fetch now** (area *Status*) fetches immediately. **Remove mailbox** (bottom left) deletes the mailbox from Ablago after a confirmation; the emails in the mailbox stay as they are.
+**Test connection** signs in, names the number of emails in the folder and says in case of errors what the cause is: sign-in refused, server unreachable, certificate invalid. A stored password (or the OAuth sign-in) only goes to the stored server, port and encryption: if you change one of them, enter the password anew (or save and sign in anew). **Show what I would fetch** (area *Fetching*) names the number and the latest emails Ablago would fetch now, without changing anything. **Fetch now** (area *Status*) fetches immediately. **Remove mailbox** (bottom left) deletes the mailbox from Ablago after a confirmation; the emails in the mailbox stay as they are.
 
 ### Status { #stand }
 
@@ -51,6 +77,10 @@ Many providers don't let programs like Ablago into the mailbox with the normal p
 | WEB.DE | `imap.web.de`, 993 | allow *POP3/IMAP retrieval* in the settings; with two-factor an app password |
 | T-Online | `secureimap.t-online.de`, 993 | create a separate **Email password** in the customer centre (not the login password) |
 | iCloud | `imap.mail.me.com`, 993 | create an **app-specific password** at account.apple.com; the username is the iCloud email address |
+| Posteo | `posteo.de`, 993 | the mailbox password; turn off the *additional account protection*, it locks out email programs |
+| mailbox.org | `imap.mailbox.org`, 993 | the mailbox password; with two-factor an app password |
+| IONOS | `imap.ionos.de`, 993 | the password of the email address, not of the customer account |
+| Strato | `imap.strato.de`, 993 | the password of the email address, not of the customer account |
 | Outlook.com / Hotmail, Microsoft 365 | `outlook.office365.com`, 993 | Microsoft no longer accepts username and password for IMAP – use [sign-in with OAuth](#anmeldung-mit-oauth) |
 
 ## Sign-in with OAuth { #anmeldung-mit-oauth }

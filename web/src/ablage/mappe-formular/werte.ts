@@ -87,6 +87,8 @@ export interface FeldVorschlag {
   art: 'eingetragen' | 'alternative';
   vorher?: Roh;
   hinweis?: string;
+  /** Der Briefkopf nennt eine andere Firma (#2472): einzeln zu entscheiden, nicht mit „alle übernehmen“. */
+  strittig?: true;
 }
 
 /** Startwerte einer neuen Mappe aus „+ Neu“ unter einer Tabelle (#1030): Vorgaben des Typs, das Verweisfeld zeigt hierher. */

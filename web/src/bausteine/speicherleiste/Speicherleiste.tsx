@@ -1,5 +1,5 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { istGeaendert, leistenknoepfe, verwerfenSchritt } from '../../../../shared/src/entwurf';
+import { saveBarState, useDraft, type SaveBarTexts } from '@basis-app/ui';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { geheZu, loeseWache, useUngespeichert } from '../../ort';
 import { rueckfrage } from '../../rueckfrage';
 import { t } from '../../sprache';
@@ -23,9 +23,31 @@ import type { LoeschAnlass } from '../../../../shared/src/loeschprotokoll';
  *
  * Seit #1210 (Leitsätze 1, 3, 4, 6): Hauptknopf blau („<Gegenstand> speichern/anlegen“), „Verwerfen“ als Knopf mit
  * Rand (Art Neben, ohne Symbol, ohne Rückfrage – nur Esc mit Änderungen fragt), beide ohne Änderung blass (nichts zu
- * tun). Links ein fester Platz für „… löschen“ (`loeschen`): ein Gefahr-Knopf in normaler Größe mit Rückfrage, auf
+ * tun). Was geändert ist, was „Verwerfen“ und Esc tun und wann die Knöpfe aktiv sind, entscheidet `@basis-app/ui`
+ * (`useDraft`, `saveBarState`, #2464). Links ein fester Platz für „… löschen“ (`loeschen`): ein Gefahr-Knopf in normaler Größe mit Rückfrage, auf
  * einer Linie mit den anderen; gesperrt aus einem Grund gestrichelt mit Schloss und ⓘ.
  */
+
+const texte = (): SaveBarTexts => ({
+  save: t('oberflaeche.speicherleiste.speichern'),
+  create: t('oberflaeche.speicherleiste.anlegen'),
+  saveItem: t('oberflaeche.speicherleiste.gegenstand-speichern', { gegenstand: '{item}' }),
+  createItem: t('oberflaeche.speicherleiste.gegenstand-anlegen', { gegenstand: '{item}' }),
+  saving: t('oberflaeche.speicherleiste.speichere'),
+  creating: t('oberflaeche.speicherleiste.lege-an'),
+  discardChanges: t('oberflaeche.speicherleiste.knopf-aenderungen-verwerfen'),
+  discardDraft: t('oberflaeche.speicherleiste.knopf-entwurf-verwerfen'),
+  resetHint: t('oberflaeche.speicherleiste.felder-auf-den-gespeicherten'),
+  backHint: t('oberflaeche.speicherleiste.nichts-anlegen-und-zurueck'),
+  nothingChanged: t('oberflaeche.speicherleiste.nichts-geaendert'),
+  unsaved: t('oberflaeche.speicherleiste.ungespeicherte-aenderungen'),
+  askDiscardChanges: t('oberflaeche.speicherleiste.aenderungen-verwerfen'),
+  askDiscardDraft: t('oberflaeche.speicherleiste.entwurf-verwerfen'),
+  askChangesText: t('oberflaeche.speicherleiste.die-felder-gehen-auf'),
+  askDraftText: t('oberflaeche.speicherleiste.was-du-eingegeben-hast'),
+  askYes: t('oberflaeche.speicherleiste.verwerfen'),
+  askNo: t('oberflaeche.speicherleiste.weiter-bearbeiten'),
+});
 
 export interface Entwurf {
   neu: boolean;
@@ -39,15 +61,64 @@ export interface Entwurf {
 /**
  * Neuer gespeicherter Stand von außen (z. B. eine wiederhergestellte Fassung, #1006): Ist im Entwurf nichts geändert,
  * gilt gleich der neue Stand; sonst bleibt der Entwurf, und „Verwerfen“ zeigt den neuen.
+ *
+ * Liefert `sichere(gesendet, speichern)` für das eigene Speichern (#2470): Der Server kann dabei etwas ändern (etwa
+ * Leerzeichen am Ende entfernen). `speichern` schickt den Entwurf ab und setzt den neuen gespeicherten Stand aus der
+ * Antwort; danach übernimmt der Entwurf, was wirklich gespeichert ist – außer es wurde inzwischen weitergetippt, auch
+ * wenn das wieder der alte Text ist. Scheitert das Speichern, bleibt der Entwurf.
  */
-export function useGespeichertNachziehen<T>(gespeichert: T, aktuell: T, setze: (x: T) => void) {
+export function useGespeichertNachziehen<T>(
+  gespeichert: T,
+  aktuell: T,
+  setze: (x: T) => void,
+): <R>(gesendet: T, speichern: () => Promise<R>) => Promise<R> {
   const text = JSON.stringify(gespeichert);
   const vorher = useRef(text);
+  const speichert = useRef(false);
   useEffect(() => {
     if (vorher.current === text) return;
-    if (JSON.stringify(aktuell) === vorher.current) setze(gespeichert);
+    if (!speichert.current && JSON.stringify(aktuell) === vorher.current) setze(gespeichert);
     vorher.current = text;
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps -- nur, wenn sich der gespeicherte Stand ändert
+  // Als Zustand statt sofort: erst der nächste Durchlauf kennt den neuen gespeicherten Stand und den neuesten Entwurf.
+  const [fertig, setFertig] = useState<{ gesendet?: string }>();
+  useEffect(() => {
+    speichert.current = false;
+    if (fertig?.gesendet !== undefined && JSON.stringify(aktuell) === fertig.gesendet) setze(gespeichert);
+  }, [fertig]); // eslint-disable-line react-hooks/exhaustive-deps -- einmal je Speichern
+  return async (gesendet, speichern) => {
+    speichert.current = true;
+    try {
+      const antwort = await speichern();
+      setFertig({ gesendet: JSON.stringify(gesendet) });
+      return antwort;
+    } catch (x) {
+      setFertig({});
+      throw x;
+    }
+  };
+}
+
+/**
+ * Version, auf der der Entwurf beruht (#2496): Speichert inzwischen jemand anderes, kommt mit dem Nachladen eine neue
+ * Version, der Entwurf beruht aber noch auf der alten. `gilt()` liefert die Version zum Mitschicken – mit der alten
+ * antwortet der Server mit 409, statt dass die Änderung der anderen Person verloren geht. Die neue Version gilt, sobald
+ * im Entwurf nichts (mehr) geändert ist oder sich am gespeicherten Inhalt nichts geändert hat. Nach dem eigenen Speichern
+ * `gespeichert(inhalt, version)` aufrufen: Was inzwischen weitergetippt wurde, beruht auf diesem Stand.
+ */
+export function useEntwurfsVersion<T>(gespeichert: T, aktuell: T, version: number | undefined) {
+  const text = JSON.stringify(gespeichert);
+  const entwurf = JSON.stringify(aktuell);
+  const basis = useRef({ text, version });
+  useEffect(() => {
+    if (text === basis.current.text || text === entwurf) basis.current = { text, version };
+  }, [text, entwurf, version]);
+  return {
+    gilt: () => basis.current.version,
+    gespeichert: (inhalt: T, neueVersion: number) => {
+      basis.current = { text: JSON.stringify(inhalt), version: neueVersion };
+    },
+  };
 }
 
 export function useEntwurf<T>(
@@ -55,39 +126,28 @@ export function useEntwurf<T>(
   aktuell: T,
   o: { neu?: boolean; zuruecksetzen(): void; liste?: string; aus?: boolean },
 ): Entwurf {
-  const neu = !!o.neu;
-  const geaendert = !o.aus && istGeaendert(gespeichert, aktuell);
-  useUngespeichert(geaendert);
-  async function verwerfen(ausloeser: 'knopf' | 'esc' = 'knopf') {
-    const s = verwerfenSchritt({ neu, geaendert }, ausloeser);
-    if (s.aktion === 'nichts') return;
-    if (
-      s.rueckfrage &&
-      !(await rueckfrage({
-        titel: neu ? t('oberflaeche.speicherleiste.entwurf-verwerfen') : t('oberflaeche.speicherleiste.aenderungen-verwerfen'),
-        text: neu ? t('oberflaeche.speicherleiste.was-du-eingegeben-hast') : t('oberflaeche.speicherleiste.die-felder-gehen-auf'),
-        ja: t('oberflaeche.speicherleiste.verwerfen'),
-        nein: t('oberflaeche.speicherleiste.weiter-bearbeiten'),
-        gefahr: true,
-      }))
-    )
-      return;
-    if (s.aktion === 'schliessen') {
-      if (o.liste) {
+  const { liste } = o;
+  const draft = useDraft(gespeichert, aktuell, {
+    isNew: !!o.neu,
+    off: !!o.aus,
+    leaveGuard: false, // die Frage des Browsers stellt useUngespeichert, weil loeseWache() sie nach dem Speichern abstellt
+    texts: texte(),
+    reset: o.zuruecksetzen,
+    ...(liste && {
+      close: () => {
         loeseWache();
-        geheZu(o.liste);
-      } else o.zuruecksetzen();
-    } else o.zuruecksetzen();
-  }
-  function tasten(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || e.defaultPrevented || e.nativeEvent.isComposing) return;
-    // Ein Fenster über dem Editor (Katalog, Testen, #2310) schließt sich mit Esc selbst; der Entwurf bleibt.
-    const fenster = e.target instanceof Element ? e.target.closest('dialog') : null;
-    if (fenster && !fenster.contains(e.currentTarget)) return;
-    e.preventDefault();
-    void verwerfen('esc');
-  }
-  return { neu, geaendert, verwerfen, tasten };
+        geheZu(liste);
+      },
+    }),
+    ask: ({ title, text, yes, no }) => rueckfrage({ titel: title, text, ja: yes, nein: no, gefahr: true }),
+  });
+  useUngespeichert(draft.changed);
+  return {
+    neu: draft.isNew,
+    geaendert: draft.changed,
+    verwerfen: (ausloeser = 'knopf') => draft.discard(ausloeser === 'esc' ? 'esc' : 'button'),
+    tasten: draft.onKeyDown,
+  };
 }
 
 /** „… löschen“ in der Speicherleiste (#1210): Gefahr-Knopf mit Rückfrage am festen Platz links. */
@@ -133,6 +193,30 @@ export interface SpeicherleisteProps {
 }
 
 /**
+ * Solange ein neuer Eintrag angelegt wird, ist alles um die Leiste herum gesperrt (`inert`, #2497): Danach wechselt die
+ * Seite zum neuen Eintrag, und was inzwischen getippt wurde, wäre weg. Gesperrt wird bis hinauf zum Formular bzw. bis zu
+ * dem Bereich, in dem Formular und Leiste stehen; die Leiste selbst bleibt lesbar („Lege an …“). Scheitert das Anlegen,
+ * geht der Fokus zurück ins Feld.
+ */
+function useSperreBeimAnlegen(leiste: RefObject<HTMLElement | null>, an: boolean, formular?: string) {
+  useLayoutEffect(() => {
+    const form = formular ? document.getElementById(formular) : leiste.current?.closest('form');
+    if (!an || !leiste.current || !form) return;
+    const fokus = document.activeElement;
+    const gesperrt: Element[] = [];
+    for (let el: Element = leiste.current; el.parentElement; el = el.parentElement) {
+      for (const x of el.parentElement.children) if (x !== el && !x.hasAttribute('inert')) gesperrt.push(x);
+      if (el.parentElement.contains(form)) break;
+    }
+    for (const x of gesperrt) x.setAttribute('inert', '');
+    return () => {
+      for (const x of gesperrt) x.removeAttribute('inert');
+      if (fokus instanceof HTMLElement && fokus.isConnected && document.activeElement === document.body) fokus.focus();
+    };
+  }, [an, formular, leiste]);
+}
+
+/**
  * Aktionsleiste am unteren Rand des Formulars, bleibt beim Scrollen sichtbar (Vorbild: Ansichten- und
  * Mappentyp-Editor). Links „… löschen“, in der Mitte der Status, rechts „Verwerfen“ und der Hauptknopf mit dem
  * Gegenstand im Namen. Ohne `speichern` ist der Hauptknopf ein Submit-Knopf des umgebenden Formulars.
@@ -152,11 +236,15 @@ export function Speicherleiste({
   nurLesen,
   anker,
 }: SpeicherleisteProps) {
-  const k = leistenknoepfe({ neu: ent.neu, geaendert: ent.geaendert, sendet, ungueltig, speicherbar }, gegenstand);
-  // Beschriftung ohne „Speichere …“: Während des Sendens zeigt der Knopf „läuft“ mit diesem Text darüber.
-  const ruhig = leistenknoepfe({ neu: ent.neu, geaendert: ent.geaendert, ungueltig, speicherbar }, gegenstand);
+  const k = saveBarState(
+    { isNew: ent.neu, changed: ent.geaendert, busy: sendet, invalid: ungueltig, savable: speicherbar },
+    texte(),
+    gegenstand,
+  );
+  const leiste = useRef<HTMLDivElement>(null);
+  useSperreBeimAnlegen(leiste, ent.neu && !!sendet, formular);
   return (
-    <div className={`speicherleiste ${s.leiste}`} data-anker={anker}>
+    <div ref={leiste} className={`speicherleiste ${s.leiste}`} data-anker={anker}>
       {loeschen && (
         <Knopf
           art="gefahr"
@@ -176,20 +264,20 @@ export function Speicherleiste({
           {weitere}
           <Knopf
             className={s.verwerfen}
-            gesperrt={!k.verwerfen.aktiv}
-            title={k.verwerfen.aktiv ? k.verwerfen.titel : undefined}
+            gesperrt={!k.discard.active}
+            title={k.discard.active ? k.discard.hint : undefined}
             onClick={() => void ent.verwerfen()}>
-            {k.verwerfen.text}
+            {k.discard.label}
           </Knopf>
           <Knopf
             art="haupt"
             type={speichern ? 'button' : 'submit'}
             form={speichern ? undefined : formular}
-            gesperrt={!k.haupt.aktiv && !sendet}
+            gesperrt={!k.main.active && !sendet}
             laeuft={sendet}
-            laeuftText={k.haupt.text}
+            laeuftText={k.main.busyLabel}
             onClick={speichern}>
-            {haupttext ?? ruhig.haupt.text}
+            {haupttext ?? k.main.label}
           </Knopf>
         </div>
       )}

@@ -126,7 +126,7 @@ Die API-Dokumentation beschreibt alle Endpunkte mit ihren Parametern. Ein Überb
 | Wofür | Endpunkte |
 | --- | --- |
 | **Erweiterte Suche** | `GET /api/v1/mappen?sicht=suche&link=…` mit den Parametern der erweiterten Suche als ein kodierter Wert, z. B. `typ%3Drechnung%26volltext%3DBackofen` |
-| **Aufgaben** | `GET /api/v1/aufgaben` (eigene offene), `POST /api/v1/mappen/{id}/aufgaben` (vergeben), `POST /api/v1/aufgaben/{id}/erledigt`, `…/delegieren` und `…/uebernehmen`, mehrere auf einmal mit `POST /api/v1/aufgaben/weitergeben` bzw. `…/aufgaben/erledigt`; Erinnerungen über `…/erinnerungen`. Statt `empfaengerId` geht beim Vergeben und Weitergeben auch `rolle` (Id einer Rolle, zur Wahl stehen die aus `GET /api/v1/aufgaben/rollen`); Aufgaben für eine Rolle tragen in der Antwort `rolle` |
+| **Aufgaben** | `GET /api/v1/aufgaben` (eigene offene), `POST /api/v1/mappen/{id}/aufgaben` (vergeben), `POST /api/v1/aufgaben/{id}/erledigt`, `…/delegieren` und `…/uebernehmen`, mehrere auf einmal mit `POST /api/v1/aufgaben/weitergeben` bzw. `…/aufgaben/erledigt`; Erinnerungen über `…/erinnerungen`. Statt `empfaengerId` geht beim Vergeben und Weitergeben auch `rolle` (Id einer Rolle, zur Wahl stehen die aus `GET /api/v1/aufgaben/rollen`); wer eine bestimmte Aufgabe bekommen kann, sagt `GET /api/v1/aufgaben/{id}/empfaenger`, was von dir bei anderen liegt, `GET /api/v1/aufgaben/bei-anderen`; Aufgaben für eine Rolle tragen in der Antwort `rolle` |
 | **Notizen** | `GET`/`POST /api/v1/mappen/{id}/notizen`, `PUT`/`DELETE /api/v1/notizen/{id}` |
 | **Hinweise von Paketen** | `PUT`/`DELETE /api/v1/mappen/{id}/hinweise/{schluessel}` mit `{ "text": "…" }` – nur für Pakete mit dem Recht [Hinweise an Mappen setzen](pakete.md#recht-hinweise); gelesen werden sie mit der Mappe (`hinweise` in `GET /api/v1/mappen/{id}`, mit `paketName`) |
 | **Historie** einer Mappe | `GET /api/v1/mappen/{id}/historie` |
@@ -135,6 +135,8 @@ Die API-Dokumentation beschreibt alle Endpunkte mit ihren Parametern. Ein Überb
 | **Texterkennung** | `POST /api/v1/dokumente/{id}/texterkennung` stößt sie für ein Dokument (erneut) an; `GET /api/v1/dokumente/{id}/volltext` liefert den Text |
 | **Volltext setzen** | `PUT /api/v1/dokumente/{id}/volltext` mit `{ "text": "…" }` (Recht U auf die Mappe) ersetzt den Volltext, z. B. aus einer eigenen Texterkennung; `GET /api/v1/dokumente/{id}/seiten/{nr}/scan?dpi=300` liefert eine Seite als Graustufenbild (PGM) |
 | **Umgewandelte Fassung** | `GET /api/v1/dokumente/{id}/fassung` liefert die Fassung (PDF, PNG oder JPEG), die ein Paket aus einer Datei gemacht hat, die Ablago nicht selbst liest (z. B. TIFF); setzen dürfen sie nur Pakete mit dem Recht [Dateien umwandeln](pakete.md#recht-umwandeln) |
+| **Geschütztes PDF öffnen** | `POST /api/v1/dokumente/{id}/entsperren` mit `{ "passwort": "…" }`; danach liefert `…/fassung` das PDF ohne Passwort. Merken (`merken`, `name`) und gemerkte probieren (`gemerkte`) geht nur in deiner Anmeldung im Browser oder aus der verbundenen iPhone-App |
+| **Eigenes Profil** | `GET`/`PUT /api/v1/konto/profil` (Name, E-Mail, Name der Ablage), `PUT`/`DELETE /api/v1/konto/profilbild`, `GET /api/v1/profilbild/{id}` |
 
 ### Post anlegen und zuordnen
 
@@ -199,6 +201,8 @@ So läuft es ab:
 1. Das Gerät fragt ohne Anmeldung einen Code an: `POST /api/v1/geraete/koppeln` mit `{"art": "thunderbird"}`. Antwort `201` mit `code` (zum Anzeigen, z. B. `K7PX-3MNA`), `abholen` (geheim, bleibt im Gerät), `gueltigBis` und `intervall`.
 2. Die Person gibt den Code in Ablago unter **Mein Konto → Meine Geräte → Neues Gerät verbinden** ein und erlaubt.
 3. Das Gerät fragt alle `intervall` Sekunden `POST /api/v1/geraete/koppeln/abholen` mit `{"abholen": "…"}`: `202` (wartet), `403` (abgelehnt) oder `200` mit dem Schlüssel – genau einmal, danach `410`.
+
+**Mit QR-Code** (iPhone-App) tippt niemand einen Code ab: Der QR-Code unter *Meine Geräte* enthält `ablago://verbinden?adresse=…&einladung=…`. Das Gerät schickt bei Schritt 1 zusätzlich `einladung` und sein Modell als `name` (z. B. `iPhone 17 Pro`; anderen Text ersetzt Ablago durch `iPhone`). Die Antwort enthält dann `vergleich`, eine zweistellige Zahl zum Anzeigen; im Browser fragt Ablago mit derselben Zahl *Ist das dein iPhone?* Eine Einladung gilt 10 Minuten für genau ein Gerät (`409` für ein zweites, `410` abgelaufen oder entschieden). Die frische Anmeldung verlangt Ablago hier schon vor dem QR-Code. Fehlt `vergleich` in der Antwort, kennt dieses Ablago Einladungen noch nicht: `code` anzeigen wie oben.
 
 Der Code gilt 10 Minuten und wird mit der Entscheidung verbraucht. Je Person sind 5 falsche Codes in 10 Minuten möglich, je IP-Bereich 10 Anfragen. Für jedes neue Gerät bekommt die Person eine Mail.
 

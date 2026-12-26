@@ -52,6 +52,7 @@ Dann ausfüllen:
 | `inhalt/steckbriefe.yaml` | optional (ab Ablago 0.357.0, `DMS_STECKBRIEFE_AB`, dms #2331): [Steckbriefe](#steckbriefe) – woran Ablago verbreitete Standardbriefe sicher erkennt |
 | `inhalt/typzusaetze.yaml` | optional (ab Ablago 0.357.0, `DMS_TYPZUSAETZE_AB`, dms #2441): [Zusätze](#typzusaetze) an Mappentypen des ergänzten Pakets – Auswahlwerte, Erkennungswörter, Hilfetexte |
 | `inhalt/notfall.yaml` | optional (ab Ablago 0.355.0, `DMS_NOTFALL_AB`, dms #2279): [Notfall-Übersicht](#notfall) – was die Seite „Im Notfall“ an einer Person von diesem Paket zeigt |
+| `inhalt/kennenlernen.yaml` | optional (ab Ablago 0.357.0, `DMS_KENNENLERNEN_AB`, dms #2519): [Kennenlernen](#kennenlernen) – Fragen beim Einstieg und was aus den Antworten folgt |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | Beschreibung, Lizenztext, Änderungen je Version |
 | `tests/erwartung.yaml` | was nach der Installation da sein muss |
 
@@ -833,6 +834,129 @@ An der Mappe einer Person steht im Menü **Mappe** die Seite **Im Notfall** (dms
 Ablago prüft die Datei beim Installieren und Aktualisieren gegen die eigenen Mappentypen und lehnt Fehler mit Stelle und Grund ab (de/en), z. B. `inhalt/notfall.yaml: [0]: person: „art“ ist kein Verweisfeld.` Dieselbe Prüfung macht [`pakete-pruefen`](#pakete-mit-ablago-pruefen).
 
 **Im Kern:** `liesPaket()` liest die Datei (`pruefeNotfall`), die Paketverwaltung speichert die Angaben am installierten Paket (`daten.notfall`, Typen als `paket:schluessel`); ein Update ohne die Datei nimmt sie weg. `GET /api/mappen/:id/notfall` sammelt über alle Pakete die Mappen, die über ein Personenfeld auf die Mappe zeigen und noch gelten – nur lesbare, von den anderen nur die Anzahl –, mit den Titeln der Verweise (nicht lesbare ohne Titel) und den Kontakten (`server/src/mappen/notfall.ts`). Drucken darf, wer die Person als PDF exportieren darf.
+
+## Kennenlernen { #kennenlernen }
+
+Beim Einstieg stellt Ablago ein paar Fragen und bereitet danach passend vor (dms #2518). Die Fragen bringt ein Paket als reine Daten mit, je Land und Nutzung eines: `inhalt/kennenlernen.yaml` – ab **Ablago 0.357.0** (`DMS_KENNENLERNEN_AB` in `shared/src/kennenlernen.ts`, dms #2519), ohne Code. Das Gespräch selbst führt Ablago. Ältere Ablago übergehen `inhalt.kennenlernen`; Pakete damit verlangen `dms: ">=0.357.0"`.
+
+```yaml
+# inhalt/kennenlernen.yaml
+fuer: privat                      # privat | beruflich
+vorstellung:
+  titel: Hallo, ich bin Ablago!
+  text: Ich passe ab jetzt auf deine Papiere auf. Dafür würde ich dich gern ein bisschen kennenlernen.
+  bitte: Hast du drei Minuten?
+  beschriftungen: { en: { titel: "Hello, I am Ablago!" } }
+dank: { titel: "Danke, {name}!", text: Jetzt habe ich einen ersten Eindruck. }
+seiten:
+  - schluessel: haushalt
+    titel: Wer gehört zu deinem Haushalt?
+    wozu: Dann weiß ich, wem ein Brief gehört.
+    fragen:
+      - schluessel: leute
+        art: haushalt
+        folgt: [{ mappe: { typ: "basis:person", name: "{wert}", werte: { name: "{wert}" } } }]
+  - schluessel: wohnen
+    titel: Wie wohnst du?
+    titel_mehrere: Wie wohnt ihr?
+    wozu: Davon hängt ab, welche Papiere ankommen.
+    fragen:
+      - schluessel: wohnen
+        art: auswahl
+        antworten:
+          - schluessel: miete
+            text: Zur Miete
+            sagt: Zur Miete, gemerkt.
+            folgt: [{ paket: vertraege }, { fehlt: Mietvertrag }]
+          - { schluessel: anders, text: Etwas anderes }
+      - schluessel: vermieter
+        art: eingabe
+        text: Wer vermietet?
+        beispiel: z. B. Genossenschaft Ahornfeld
+        wenn: { frage: wohnen, eine_von: [miete] }
+        folgt: [{ mappe: { typ: "basis:organisation", name: "{wert}", werte: { name: "{wert}" } } }]
+```
+
+| Angabe | Bedeutung |
+| --- | --- |
+| `fuer` | `privat` (zu Hause) oder `beruflich` (Betriebe) |
+| `vorstellung`, `dank` | Begrüßung (`titel`, `text`, `bitte`) und Abschluss (`titel`, `text`) |
+| `seiten` | 1–12 Seiten in dieser Reihenfolge, jede mit `schluessel`, `titel`, `wozu` (warum Ablago fragt) und 1–12 `fragen` (Varianten je Antwort über `wenn` zählen einzeln) |
+| `titel_mehrere`, `wozu_mehrere` | optional: gelten, sobald noch jemand im Haushalt genannt ist |
+| `teil` | `alle` (Vorgabe) betrifft den ganzen Haushalt oder Betrieb, `ich` nur die Person, die antwortet |
+| `je` | optional: `kind` oder `erwachsen` – eine Seite je Kind bzw. je weiterem Erwachsenen, Texte mit `{person}` |
+| `mehr` | optional: „Es gibt noch ein weiteres …“ (`text`) wiederholt die Seite; ihr `titel` dann mit `{nr}` |
+| `mappe` einer Seite | optional: Auf der Seite entsteht diese Mappe (wie bei `folgt`, dazu `reiter` = Name des Mappentyps und `leer` = Name, solange keiner dasteht); rechts neben den Fragen füllt sie sich |
+| `themen` | optional: bis zu 20 [Themen zum Vertiefen](#kennenlernen-themen) |
+| `andere` | optional, nur mit `teil: ich`: Die Seite lässt sich auch für andere Erwachsene im Haushalt beantworten; `titel` und `wozu` mit `{person}` |
+| `art` einer Frage | `auswahl` (mit 1–40 `antworten`; `mehrere: true` für mehrere, `dicht: true` für lange Listen, `aus` statt `antworten` nimmt die Zeilen früherer Listen), `eingabe` (Text), `zahl`, `haushalt` (Menschen mit Vorname, Erwachsener oder Kind), `datum` (`genau: monat` oder `monatsanfang`: nur Monat und Jahr, gespeichert wird der letzte bzw. erste Tag), `liste` (freie Zeilen; `plus` = Name des Knopfs), `personen` (Menschen aus dem Haushalt; `mehrere`, `wen: alle` auch mit Kindern) oder `zeilen` (je Antwort der Fragen in `aus`, wer sich kümmert, dazu Anbieter und Nummer; `nummer` = Name dieses Felds, `extra` = weitere Wahl wie „Läuft über die Miete“) |
+| `kurz`, `still` einer Frage | Wort vor der Antwort auf dem Spickzettel; `still: true` lässt sie dort weg |
+| `leer`, `voll` einer Frage | Zeile in der Mappe auf der Seite, solange nichts dasteht und danach mit `{wert}` |
+| `text`, `beispiel`, `hinweis` einer Frage | Zwischenfrage bzw. Name des Felds, Beispiel im leeren Feld, Hilfe darunter; bei der ersten Frage einer Seite darf `text` fehlen |
+| `bild` einer Antwort | Gegenstand, den die Figur auf den Tisch legt: `auto`, `becher`, `blume`, `hammer`, `haus`, `helme`, `karten`, `karton`, `koffer`, `lupe`, `rad`, `rechner`, `schild`, `schluessel`, `stapel`, `tasse`, `uhr` |
+| `sagt`, `allein` einer Antwort | kurze Erwiderung der Figur; `allein: true` schließt alle anderen Antworten aus („Nichts davon“) |
+| `wenn` | an Thema, Seite, Frage, Antwort oder Folge: eine Bedingung oder bis zu 5, die zusammen gelten – siehe unten |
+| `folgt` | an Antwort oder Frage: 1–20 Folgen – siehe unten |
+| `beschriftungen` | überall, wo Texte stehen: dieselben Texte je weiterer Sprache (`en: { titel: … }`) |
+
+**Bedingungen** nennen eine **frühere** Frage und genau eine Prüfung: `eine_von` oder `keine_von` (Antworten einer Auswahl), `ab` (Zahl mindestens so groß; bei `haushalt` die Anzahl der Menschen, mit `art: kind` oder `art: erwachsen` nur diese; bei `liste` und `personen` die Einträge), `gefuellt: true` oder bei `personen` `andere: true` bzw. `false` (kümmert sich jemand anderes als die Person, für die die Seite gilt?). An einer Folge darf es auch eine spätere Frage sein, denn Folgen rechnet Ablago am Schluss. Ist eine Frage nicht mehr dran, weil jemand eine frühere Antwort ändert, zählt ihre alte Antwort nicht.
+
+**Folgen** sind je Eintrag genau eines davon:
+
+| Folge | Bedeutung |
+| --- | --- |
+| `paket: vertraege` | Dieses Paket passt |
+| `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | Mappe mit Werten vorbereiten; `name` steht im Vorschlag, die Werte nennen am besten alle Pflichtfelder, sonst landet sie unter „Fehlt noch“; das Paket des Mappentyps gilt damit auch als passend |
+| `fehlt: Mietvertrag` | Papier, das noch fehlt |
+| `naechstes: …` | nächster Schritt |
+| `notiz: …` | Ablago merkt sich den Satz |
+
+Pakete und Mappentypen dürfen noch nicht installiert sein, denn gefragt wird vorher. In den Texten und Werten einer Folge stehen `{wert}` (die Antwort selbst, bei `haushalt` der Vorname), `{person}` (für wen die Seite gilt) und der Schlüssel jeder Frage, z. B. `{vermieter}`. Ist ein Platzhalter leer, lässt Ablago den Satz bzw. den Wert weg. In Titeln und Texten der Seiten geht `{name}`, der Vorname der Person. Dazu kommen `{vorname}`, `{nachname}` und `{jahr}` (das laufende), in den Folgen von `zeilen` außerdem `{zeile}`, `{wer}`, `{anbieter}` und `{nummer}`. Diese Namen sind keine Schlüssel für Fragen.
+
+**Werte einer Mappe** sind Text, Zahl, Ja/Nein oder ein Verweis:
+
+| Wert | Bedeutung |
+| --- | --- |
+| `{ person: person }` | der Mensch, für den die Seite gilt; statt `person` auch der Schlüssel einer Frage `personen` oder in `zeilen` `wer` |
+| `{ personen: auto_wer }` | alle Gewählten, für Felder mit mehreren Verweisen |
+| `{ mappe: { … } }` | eine weitere Mappe, die dabei entsteht, z. B. der Anbieter (nur eine Ebene tief) |
+| `{ vorgabe: "paket:schluessel" }` | eine Vorgabe |
+
+`kennung` an einer Mappe verbindet Angaben aus mehreren Folgen: erst „Auto“, im Thema dann Name und Kennzeichen. `gleich` nennt die Felder, an denen Ablago erkennt, ob es die Mappe schon gibt; sonst zählen alle Werte. Gibt es sie, ergänzt Ablago nur leere Felder.
+
+### Themen zum Vertiefen { #kennenlernen-themen }
+
+Nach den kurzen Fragen kann die Person Themen in beliebiger Reihenfolge wählen (dms #2522), auch Tage später. Die Seiten eines Themas haben dieselbe Form wie oben.
+
+```yaml
+themen:
+  - schluessel: t_fahrzeuge
+    titel: Fahrzeuge
+    kurz: Kennzeichen, HU und wer fährt      # Stichworte, solange nichts notiert ist
+    minuten: 2                               # ungefähre Dauer, sonst geschätzt
+    wenn: { frage: fahrt, eine_von: [auto] }
+    seiten:
+      - schluessel: auto
+        titel: Dein Auto
+        wozu: Dann denke ich an die HU.
+        mehr: { text: Es gibt noch ein weiteres Auto, titel: "Dein {nr}. Auto" }
+        mappe:
+          typ: haushalt:fahrzeug
+          name: "{auto_name}"
+          reiter: Fahrzeug
+          leer: Dein Auto
+          werte: { name: "{auto_name}", hu: "{auto_hu}", halter: { person: auto_wer } }
+        fragen:
+          - { schluessel: auto_name, art: eingabe, text: Wie nennst du es? }
+          - { schluessel: auto_hu, art: datum, genau: monat, text: Nächste HU, leer: "HU: offen", voll: "HU: {wert}" }
+          - { schluessel: auto_wer, art: personen, text: Wem gehört es? }
+```
+
+Dazu gibt es `teil` (`alle` oder `ich`), `kennt` (Schlüssel einer kurzen Frage, deren Antwort hier schon als notiert steht) und `vertraulich: true`: Dann steht auf Spickzettel und Übersicht nur, dass etwas notiert ist.
+
+Ablago prüft die Datei beim Installieren und Aktualisieren und lehnt Fehler mit Stelle und Grund ab (de/en), z. B. `inhalt/kennenlernen.yaml: seiten[1].fragen[1]: wenn: „wohnort“ ist keine frühere Frage.` Dieselbe Prüfung macht [`pakete-pruefen`](#pakete-mit-ablago-pruefen).
+
+**Im Kern:** `pruefeKennenlernen` (`shared/src/kennenlernen-pruefen.ts`) prüft, die Paketverwaltung speichert die Fragen am installierten Paket (`daten.kennenlernen`); ein Update ohne die Datei nimmt sie weg. `Durchgang` (`kennenlernen-ablauf.ts`) rechnet, welche Seiten dran sind, `folgenAus` (`kennenlernen-folgen.ts`), was aus den Antworten folgt – ohne etwas anzulegen, für Server und Oberfläche gleich.
 
 ## Prüfen
 

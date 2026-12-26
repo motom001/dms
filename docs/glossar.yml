@@ -1378,6 +1378,14 @@ begriffe:
     einsteiger: alltag
     begegnet: admin
     verwandt: [Notfallblatt]
+  - begriff: Kennenlernen
+    bereich: werkbank
+    beschreibung: Ein kurzes Gespräch beim Einstieg. Ablago stellt ein paar Fragen und bereitet danach passend vor. Die Fragen dazu bringt ein Paket mit, je Land und Nutzung.
+    einsteiger: alltag
+    begegnet: admin
+    nicht_verwenden: [Einstiegswizard, Onboarding]
+    verwandt: [Paket]
+    code: "Kennenlernen, inhalt.kennenlernen"
   - begriff: Im Notfall
     bereich: ablage
     beschreibung: Seite an der Mappe einer Person (Menü „Mappe“), die zusammenstellt, was Angehörige im Ernstfall brauchen – Verfügungen, Vollmachten und Ausweise aus Paketen, die auf die Person zeigen und noch gelten, mit Ort des Originals, wer den Ort kennt und wer bevollmächtigt ist, darunter wen man anruft. Druckbar auf eine Seite. Nicht das Notfallblatt der Werkbank, das Schlüssel und Sicherung betrifft.
@@ -1456,12 +1464,12 @@ begriffe:
     beschreibung: Ein ausführlicheres technisches Protokoll für die Fehlersuche.
     einsteiger: fachwort
     begegnet: fortgeschritten
-  - begriff: Gemeldete Fehler
+  - begriff: Meldungen
     bereich: betrieb
-    beschreibung: Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
+    beschreibung: Was Benutzer über „Melden“ schicken – Fehler, Bitten um ein Paket und Wünsche (Werkbank → Meldungen).
     einsteiger: alltag
     begegnet: admin
-    nicht_verwenden: [Fehlermeldungen]
+    nicht_verwenden: [Fehlermeldungen, Gemeldete Fehler]
   - begriff: Gerät, auf dem Ablago läuft
     bereich: betrieb
     beschreibung: Der Rechner, auf dem Ablago installiert ist – ein NAS, ein Mini-PC oder Raspberry Pi, ein gemieteter Server oder ein Container bei einem Cloud-Anbieter. So heißt er in Texten, die für jeden Betrieb gelten; „NAS“ steht nur, wo wirklich nur ein NAS gemeint ist (etwa dessen Docker-Oberfläche), und dann neben dem Weg beim Cloud-Anbieter (dessen Protokoll, dessen Volume).
@@ -1578,7 +1586,7 @@ begriffe:
     begegnet: fortgeschritten
   - begriff: Auftrag
     bereich: betrieb
-    beschreibung: Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Vollexport, Nummern nachträglich vergeben. Es läuft immer nur ein Auftrag. Arbeit für Menschen heißt Aufgabe.
+    beschreibung: Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Vollexport, Nummern nachträglich vergeben. Was läuft und was zuletzt fertig wurde, steht beim Assistenten unter „Aufträge“. Von diesen läuft immer nur einer; Sicherung und Paket-Updates laufen daneben. Arbeit für Menschen heißt Aufgabe.
     einsteiger: fachwort
     begegnet: admin
     nicht_verwenden: [Job]
@@ -1621,7 +1629,7 @@ konflikte:
     titel: „Fehlermeldungen“ meint gemeldete Fehler
     vorschlag: „Gemeldete Fehler“.
     entschieden: '2026-10-31'
-    entscheidung: „Gemeldete Fehler“.
+    entscheidung: „Gemeldete Fehler“; seit #2494 „Meldungen“, weil dort auch Bitten um ein Paket und Wünsche stehen.
   - nr: 8
     titel: Verweis, Referenz, Verknüpfung, Link, Direktlink
     vorschlag: Feldart „Verweis“, Gegenrichtung „Verknüpfungen“, „Link“ nur für Adressen; eines von „Direktlink“ und „sprechender Link“.

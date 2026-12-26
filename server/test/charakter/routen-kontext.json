@@ -27,6 +27,7 @@
     "fotostapel",
     "fuerAnzeige",
     "herausgeben",
+    "kennenlernen",
     "konten",
     "leseHinweis",
     "loeschkonzeptQuelle",
@@ -99,7 +100,7 @@
     "status": 404
   },
   "fehlt meldungen": {
-    "fehler": "Gemeldete Fehler sind nicht eingerichtet.",
+    "fehler": "Meldungen sind nicht eingerichtet.",
     "status": 404
   },
   "fehlt tresor": {

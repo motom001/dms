@@ -8,20 +8,22 @@ On a PC with **Windows 10 (1809 or later) or Windows 11** you install Ablago lik
 **You need:** a PC with Intel/AMD (64-bit), 4 GB of memory, about 1 GB for Ablago, plus space for your documents and backups.
 
 !!! tip "Just for you or for everyone?"
-    The program is for a PC you work at yourself. If Ablago should run around the clock for several devices on your home network, [Windows server without Docker](windows-server.md) (Ablago as a service with HTTPS) or a [server with Docker](windows.md) is the better way.
+    This page describes Ablago on a PC you work at yourself. If Ablago should run around the clock for several devices on your home network, [Windows server without Docker](windows-server.md) (the same setup, Ablago runs as a service with HTTPS) or a [server with Docker](windows.md) is the better way.
 
 ## 1. Download the installer
 
-Download `Ablago-Setup-<version>.exe` from the [latest release](https://github.com/motom001/dms/releases/latest) and run it. It only asks whether Ablago should start when you sign in and whether you want a desktop shortcut.
+Download `Ablago-Setup-<version>.exe` from the [latest release](https://github.com/motom001/dms/releases/latest) and run it. The setup first asks how you want to use Ablago: choose **Just for me on this PC**. After that it only asks whether Ablago should start when you sign in and whether you want a desktop shortcut.
 
 !!! note "Windows warning (SmartScreen)"
     As long as the installer is not signed yet, Windows shows "Windows protected your PC". Click **More info → Run anyway** to continue. To be sure, compare the checksum with the file `Ablago-Setup-<version>.exe.sha256` from the same release first: in PowerShell `Get-FileHash .\Ablago-Setup-<version>.exe`.
 
 ## 2. Open Ablago
 
-After the installation Ablago starts and opens in the browser – you are signed in right away, no password needed. Later you open it from the **Start menu** or by double-clicking the **icon in the taskbar**. Right-click the icon to open Ablago, start a backup or quit (the menu is in German for now: **Ablago öffnen**, **Sicherung jetzt**, **Beenden**).
+Right after the installation your browser opens. A page shows what Ablago is doing; the first start takes a few minutes. It then continues by itself: you are signed in, no password needed, and the setup assistant takes you through eight steps such as language, name of your library, usage and packages.
 
-Who can reach Ablago from this PC is set under **Workbench › Operation › Access on this PC**: the default is *only my Windows user*. For other users of this PC or for phones and tablets on your home network choose another level there; your account needs a password for that.
+Later you open Ablago from the **Start menu**, the desktop icon or by double-clicking the **icon in the taskbar**. If it is not running yet, you first see how far the start has got. If Ablago starts when you sign in to Windows, the browser stays closed until you open it. Right-click the icon to open Ablago, start a backup or quit (the menu is in German for now: **Ablago öffnen**, **Sicherung jetzt**, **Beenden**).
+
+Who can reach Ablago from this PC is set under **Workbench › Operation › Access on this PC**: the default is *only my Windows user*. For other users of this PC or for phones and tablets on your home network choose another level there; your account needs a password for that. If the Windows firewall asks, allow Ablago for *private networks*. With *Open on the network* you can also connect the [iPhone app](https://github.com/motom001/dms-clients/blob/main/ios/README.en.md): the QR code under **My account › My devices** then holds the address of the PC in your home network. The PC has to be running.
 
 ## Updates
 

@@ -13,6 +13,7 @@ import {
   type SprachenBeimAbruf,
 } from '../../../shared/src/pakete';
 import type { SelbstErstellt } from '../../../shared/src/paketerstellung';
+import { usePaketRunde } from '../paket-runde';
 import { paketeApi, type PaketQuelle, type PaketVorschau, type Sammeldatei } from '../api/pakete';
 
 type Abruf = { url: string; offiziell: boolean; katalog: Katalog | null; fehler: string | null; pruefung?: HerkunftPruefung | null };
@@ -27,6 +28,8 @@ export function usePakete(offen: boolean) {
   const [kataloge, setKataloge] = useState<{ liste: Abruf[]; abgerufen: string; sprachen?: SprachenBeimAbruf } | null>(null);
   const [upload, setUpload] = useState<{ upload: string; vorschau: PaketVorschau; datei: string } | null>(null);
   const [sammel, setSammel] = useState<{ sammeldatei: Sammeldatei; datei: string } | null>(null);
+  // Zum gemeinsamen Installieren angehakt (#2486): Ids aus dem offiziellen Katalog.
+  const [auswahl, setAuswahl] = useState<string[]>([]);
   const [fehler, setFehler] = useState<string>();
   const [laedt, setLaedt] = useState(false);
   // Selbst erstellte Pakete (#652) stehen unter „Installiert“ mit dem Zeichen „selbst erstellt“.
@@ -44,6 +47,11 @@ export function usePakete(offen: boolean) {
   useEffect(() => {
     if (offen) void laden();
   }, [offen, laden]);
+  // Nach einer Update-Runde (#2501) stimmt der Stand auch, wenn sie mit geschlossenem Fenster zu Ende ging.
+  const rundeFertig = usePaketRunde()?.phase === 'fertig';
+  useEffect(() => {
+    if (offen && rundeFertig) void laden();
+  }, [offen, rundeFertig, laden]);
   // Abgefragt werden der offizielle Katalog und die eingeschalteten weiteren Quellen (#369);
   // der Link aus der Katalog-Webseite (#191) fragt nur den offiziellen ab (alle = false).
   const abrufen = useCallback(
@@ -85,6 +93,8 @@ export function usePakete(offen: boolean) {
     setUpload,
     sammel,
     setSammel,
+    auswahl,
+    setAuswahl,
     fehler,
     laedt,
     laden,

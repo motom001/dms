@@ -82,6 +82,8 @@ const TECHNIK = new Set([
   'style',
   'd',
   'viewBox',
+  'transform',
+  'preserveAspectRatio',
   'fill',
   'stroke',
   'symbol',

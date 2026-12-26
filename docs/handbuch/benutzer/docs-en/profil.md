@@ -10,7 +10,7 @@ A click on your name at the top right opens a menu:
 - **My account** – your [profile](#profil) with all areas: account, security, appearance (design, font size, home page, highlighting changed folders, new items in the tab, column widths), notifications, [absence](#abwesenheit).
 - **Administer Ablago** – only if you may administer: switches into [administration mode](#ablago-verwalten). In the mode, it says **End administration** here.
 - While an absence is in effect, "You are absent" appears at the top of the menu – a click on it leads straight there –, and there is a dot next to your name.
-- **Report a problem** – see [Report a problem](#fehler-melden).
+- **Report** – error, missing package or wish, see [Report](#fehler-melden).
 - **About Ablago** – see [About Ablago](#uber-das-dms).
 - **Sign out**.
 
@@ -29,7 +29,7 @@ The window **About Ablago** shows what Ablago is, which **version** is currently
 
 ## My account { #profil }
 
-My account is laid out like the library and the workbench: you work from left to right. On the left you choose a section – Account, Security, Appearance, Notifications, Absence, My devices, Connections, My data and Report a problem. In the middle you see its items, for example under *Security* password, passkeys and two-factor sign-in. On the right you make your settings. Absence, My devices, My data and Report a problem have just one page, shown straight away on the right. On a smartphone this comes one step at a time: first the section, then the item. At the top you can always go back one step.
+My account is laid out like the library and the workbench: you work from left to right. On the left you choose a section – Account, Security, Appearance, Notifications, Absence, My devices, Connections, My data and Report. In the middle you see its items, for example under *Security* password, passkeys and two-factor sign-in. On the right you make your settings. Absence, My devices, My data and Report have just one page, shown straight away on the right. On a smartphone this comes one step at a time: first the section, then the item. At the top you can always go back one step.
 
 ![My account](bilder/profil.png){ loading=lazy }
 
@@ -175,7 +175,7 @@ This lists all programs and devices connected to your Ablago – including those
 
 **Connect a new device** asks: *What would you like to connect?*
 
-- **iPhone and iPad** – the Ablago app for scanning, searching, showing and ticking off. It is new and still a trial version; the [instructions for the app](https://github.com/motom001/dms-clients/blob/main/ios/README.en.md) say where to get it. Scan the QR code Ablago shows with the camera of the iPhone: it opens the app and fills in the address. The app then shows a code, which you enter in Ablago. After that the app may read and change what you may yourself; only password fields stay closed. Because that is a lot, Ablago first asks for your password (or a passkey) again if you signed in more than ten minutes ago, and you get an email. Only allow a code that your own iPhone shows right now ([more on this](#fremder-code)). If the iPhone is gone, **Disconnect** takes effect at once.
+- **iPhone and iPad** – the Ablago app for scanning, searching, showing and ticking off. It is new and still a trial version; the [instructions for the app](https://github.com/motom001/dms-clients/blob/main/ios/README.en.md) say where to get it. The app may read and change what you may yourself; only password fields stay closed. Because that is a lot, **Show QR code** first asks for your password (or a passkey) if you signed in more than ten minutes ago. Then tap **Scan QR code** in the app. Ablago asks: *Is this your iPhone?* If the iPhone shows the same number, give it a name and choose **Yes, connect**; otherwise **No**. You get an email. If the app shows a code instead, choose **Connect with a code** and only allow one that your own iPhone shows right now ([more on this](#fremder-code)). If the iPhone is gone, **Disconnect** takes effect at once.
 - **Email program** – Thunderbird for now. You install the extension “To Ablago”, enter the address of your Ablago in Thunderbird, and Thunderbird shows you a code like `K7PX-3MNA`. You enter it in Ablago. Ablago then asks **“Thunderbird would like to deliver post. Allow?”** After **Allow**, Thunderbird shows the button **To Ablago**: the email arrives with its attachments in *New post*, like an [email you drag in](post.md#neue-post-anlegen-von-uberall). A code is valid for 10 minutes.
 - **Home: Homey** and **Home: Home Assistant** – show the numbers on post and tasks, say for a lamp in the hallway ([home automation](hausautomatisierung.md)). Ablago says what the key may do (**numbers only**, no titles or documents) and creates it with **Create key**. Then address and key are shown, each with **Copy**; enter both in Homey or Home Assistant. You see the whole key only this once. A link leads to the app's instructions.
 - **Assistant: CustosHome** – CustosHome answers questions about your post, tasks and folders. It gets a key **read only**: reading as you see it, but changing nothing, and no password fields. Because that is a lot, Ablago first asks for your password (or a passkey) again if you signed in more than ten minutes ago, and you get an email.
@@ -253,13 +253,21 @@ Under **My data** you get a copy of everything you may see – in open formats (
 
     **The export is unencrypted** – keep the file safe. Password fields are only included if you may see them and explicitly confirm it; they are then in plain text in the file `passwoerter.csv`. With passwords, Ablago asks once more for your password (and code) or a [passkey](#passkeys) before starting and before downloading if you signed in more than ten minutes ago. The export runs in the background; when it's ready, you download it as a ZIP. There is only ever your latest export – a new one replaces the old one. **After downloading it is deleted**, at the latest after 7 days; until when it is available is shown next to the button. If you need it longer, keep the ZIP file. While someone is [working in your name](#in-deinem-namen), no export can be started and none with passwords downloaded. **The personal export is off by default**; whoever administers Ablago switches it on in the Workbench. While it is off, the page says so, and instead of the button there is **Request information**: with it you ask for information about your data (Art. 15 GDPR). The administrator gets a task with the one-month deadline, and here you see when you asked and by when they answer. If you may manage users yourself, the page shows the way to switch it on instead: *Workbench › Users › What users may do themselves*.
 
-## Report a problem { #fehler-melden }
+## Report { #fehler-melden }
 
-If something doesn't work, choose **Report a problem** in the menu – it is also an area in the sidebar of *My account*:
+Something doesn't work, you need a package, or you have a wish? Choose **Report** in the menu – it is also an area in the sidebar of *My account*. First say what it is about:
 
-![Report a problem](bilder/fehler-melden.png)
+- **Something doesn’t work:** Describe what happened. Images and technical details help to reproduce it.
+- **I need a package:** Write in your own words what for, such as “I'd like to file the papers for the car”. If Ablago knows a matching package, it asks: “Do you mean the package Vehicles?” If you already know it, type **@** and choose it. If it is already there, it says so right away.
+- **I have a wish:** Write what you are missing.
+
+Your report goes to everyone who administers Ablago. For packages and wishes, no technical details are sent.
+
+![Report](bilder/fehler-melden.png)
 
 ??? info "More"
+    This is how you report an error:
+
     1. Briefly describe what happened and what you would have expected.
     2. If needed, add up to two **screenshots** (PNG, JPEG or WebP, each at most 10 MB) – also directly with Ctrl+V into the text field.
     3. Under **View technical details** it says what is sent along: Ablago's version, browser and device, screen and window size, language and time zone, the pages visited last (up to 25) and the last errors in the browser (up to 10). Passwords, contents of folders and documents are not sent.
@@ -267,7 +275,7 @@ If something doesn't work, choose **Report a problem** in the menu – it is als
 
     Whoever administers Ablago sees your report in the workbench and gets in touch if there are questions.
 
-    Below the form are **My reports** – only your own, newest first: date, the beginning of the text and **open** or **done on …**. *Done* means the administration has taken care of it. If they delete a report, you still see it as *done*, but only with its date – text, images and technical details are then really deleted. There is deliberately nothing more: no replies, no “read”, no notifications.
+    Below the form are **My reports** – only your own, newest first: date, the beginning of the text and **open** or **done on …**. *Done* means the administration has taken care of it. For a package request it says **Package is there since …** or **not now**, sometimes with a sentence. If they delete a report, you still see it as *done*, but only with its date – text, images and technical details are then really deleted. There is deliberately nothing more: no back and forth, no “read”, no notifications.
 
 ## Administering Ablago { #ablago-verwalten }
 

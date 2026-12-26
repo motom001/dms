@@ -579,5 +579,85 @@
       ]
     },
     "seit": "0.21.0"
+  },
+  {
+    "id": "postfach-verbinden",
+    "handbuch": {
+      "de": "https://help.ablago.app/admin/aktuell/postfaecher/#mit-hilfe",
+      "en": "https://help.ablago.app/admin/aktuell/en/postfaecher/#mit-hilfe"
+    },
+    "de": {
+      "titel": "Postfach verbinden",
+      "bereich": "Werkbank",
+      "kurz": "Rechnungen aus E-Mails landen von selbst in Ablago. Deine E-Mail-Adresse und ein Passwort genügen, Server und Ports musst du nicht kennen.",
+      "text": "Unter Werkbank → Postfächer genügt deine E-Mail-Adresse. Steht dein Anbieter nicht in der eingebauten Liste, fragt Ablago, ob es nachsehen darf, und legt dir den Server zum Prüfen vor. Danach zeigt es, wie du beim Anbieter zum richtigen Passwort kommst. Du bestimmst, welche E-Mails Ablago holen darf: nur aus einem Ordner, nur von bestimmten Absendern oder alles. Vor dem Speichern siehst du, was es holen würde.",
+      "stichwoerter": ["Postfach", "E-Mail", "IMAP", "App-Passwort", "Rechnungen"],
+      "schritte": [
+        "Werkbank → Postfächer → + Postfach",
+        "Deine E-Mail-Adresse genügt",
+        "Ablago fragt, bevor es nachsieht",
+        "Server prüfen und übernehmen",
+        "Der Weg zum richtigen Passwort",
+        "Nur von bestimmten Absendern holen",
+        "Vorher zeigen lassen, was Ablago holen würde",
+        "Postfach anlegen – fertig"
+      ]
+    },
+    "en": {
+      "titel": "Connect a mailbox",
+      "bereich": "Workbench",
+      "kurz": "Invoices from emails arrive in Ablago by themselves. Your email address and a password are enough, no need to know servers and ports.",
+      "text": "Under Workbench → Mailboxes, your email address is enough. If your provider is not on the built-in list, Ablago asks whether it may look it up and shows you the server to check. Then it shows how to get the right password from your provider. You decide which emails Ablago may fetch: only from one folder, only from certain senders, or everything. Before saving you see what it would fetch.",
+      "stichwoerter": ["mailbox", "email", "IMAP", "app password", "invoices"],
+      "schritte": [
+        "Workbench → Mailboxes → + Mailbox",
+        "Your email address is enough",
+        "Ablago asks before looking it up",
+        "Check the server and use it",
+        "How to get the right password",
+        "Fetch only from certain senders",
+        "See beforehand what Ablago would fetch",
+        "Create the mailbox – done"
+      ]
+    },
+    "seit": "0.357.0"
+  },
+  {
+    "id": "paket-wuenschen",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/profil/#fehler-melden",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/profil/#fehler-melden"
+    },
+    "de": {
+      "titel": "Um ein Paket bitten",
+      "bereich": "Mein Konto",
+      "kurz": "Dir fehlt etwas in Ablago? Sag es in eigenen Worten, Ablago sucht das passende Paket.",
+      "text": "Unter Melden sagst du, was nicht klappt, welches Paket du brauchst oder was du dir wünschst. Für ein Paket genügen eigene Worte: Ablago vergleicht sie mit dem Katalog und fragt, ob es das richtige meint. Wer Ablago verwaltet, sieht die Bitte in der Werkbank und kann das Paket gleich ansehen.",
+      "stichwoerter": ["Melden", "Paket", "Wunsch", "Bitte"],
+      "schritte": [
+        "Menü unter deinem Namen → Melden",
+        "Sag, worum es geht",
+        "In eigenen Worten schreiben",
+        "Ablago fragt, ob es das richtige Paket ist",
+        "Meldung senden",
+        "Die Verwaltung sieht die Bitte in der Werkbank"
+      ]
+    },
+    "en": {
+      "titel": "Ask for a package",
+      "bereich": "My account",
+      "kurz": "Something missing in Ablago? Say it in your own words and Ablago finds the matching package.",
+      "text": "Under Report you say what doesn’t work, which package you need or what you would like. For a package your own words are enough: Ablago compares them with the catalogue and asks whether it got the right one. Whoever administers Ablago sees the request in the Workbench and can view the package right away.",
+      "stichwoerter": ["report", "package", "wish", "request"],
+      "schritte": [
+        "Menu under your name → Report",
+        "Say what it is about",
+        "Write in your own words",
+        "Ablago asks whether it is the right package",
+        "Send the report",
+        "The administrators see the request in the Workbench"
+      ]
+    },
+    "seit": "0.357.0"
   }
 ]

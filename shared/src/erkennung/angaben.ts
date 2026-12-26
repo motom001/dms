@@ -414,10 +414,7 @@ export function findeAngaben(roh: string, opt: { keineDaten?: ReadonlySet<string
   const lage = seitenlage(text);
   a.datum = findeDatum(text, opt.keineDaten, lage);
   a.betrag = findeBetrag(text, lage);
-  const zeilen = text
-    .split('\n')
-    .map((z) => z.replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
+  const zeilen = textzeilen(text);
   a.briefkopf = findeBriefkopf(zeilen);
   a.person = findePerson(zeilen, a);
   a.gutschrift = findeGutschrift(text, a.betrag);
@@ -689,50 +686,117 @@ const EMPFAENGER_ZEILE =
 /** Satzzeichen und Trenner am Ende eines Namens weg (#2186); ein Punkt einer Abkürzung („e.V.“, „Co.“) bleibt. */
 export const ohneSatzzeichenAmEnde = (s: string) => s.replace(/[\s,;:·•|–-]+$/u, '');
 
+const textzeilen = (text: string) =>
+  text
+    .split('\n')
+    .map((z) => z.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+/** Nur der Briefkopf (#2472), ohne die übrigen Angaben zu suchen. */
+export const briefkopfAus = (roh: string): Briefkopf | null =>
+  findeBriefkopf(
+    textzeilen(
+      (roh ?? '')
+        .slice(0, KOPF_ZEICHEN)
+        .replace(/\r/g, '')
+        .replace(/\u00a0/g, ' '),
+    ),
+  );
+/** So weit reichen die ersten 40 Zeilen höchstens – auch mit den Leerraum-Strecken zweispaltiger Köpfe. */
+const KOPF_ZEICHEN = 50_000;
+
+/** „Postanschrift: 12345 Musterstadt“: das Wort vor der Anschrift in der Absenderzeile. */
+const ANSCHRIFT_WORT = /^(?:Postanschrift|Hausanschrift|Anschrift|Absender|Postfach(?=:))\s*:\s*/i;
+
+/**
+ * Absenderzeile mit Komma (#2472): „Beispiel Versicherung AG, Postanschrift: 12345 Musterstadt“, „Muster GmbH, Hauptstraße 1,
+ * 12345 Musterstadt“. Kommas stehen auch in Sätzen und in der Anschrift der Empfängerin – darum zählt nur eine Zeile, die
+ * mit einer Firma beginnt und genau mit PLZ und Ort endet. Die Straße darf fehlen (Großempfänger haben eine eigene PLZ).
+ */
+function kommazeile(z: string): Briefkopf | null {
+  const teile = z.split(/\s*,\s*/).filter(Boolean);
+  if (teile.length < 2 || z.length > 160) return null;
+  const p = PLZ_ORT.exec(teile.at(-1)!.replace(ANSCHRIFT_WORT, ''));
+  if (!p) return null;
+  const vorPlz = teile.length > 2 ? teile.at(-2)!.replace(ANSCHRIFT_WORT, '') : '';
+  const postfach = /^postfach\b/i.test(vorPlz);
+  const s = postfach ? null : STRASSE_LOCKER.exec(vorPlz);
+  const name = ohneSatzzeichenAmEnde(
+    teile
+      .slice(0, s || postfach ? -2 : -1)
+      .join(', ')
+      .replace(ANSCHRIFT_WORT, ''),
+  );
+  if (!FIRMA.test(name) || !/^[\p{Lu}\d]/u.test(name) || name.length > 80 || /\d{5}/.test(name)) return null;
+  return {
+    name,
+    ...(s ? { strasse: s[1].trim(), hausnummer: s[2].replace(/\s/g, '') } : postfach ? { strasse: vorPlz } : {}),
+    plz: p[1],
+    ort: p[2],
+    fundstelle: z,
+    zeile: true,
+  };
+}
+
+/** Absenderzeile mit „·“, „|“ oder „–“: „Stadtwerke Muster GmbH · Hauptstraße 1 · 01067 Dresden“. */
+function absenderzeile(z: string): Briefkopf | null {
+  const teile = z
+    .split(/\s+[·•|–]\s+|\s+-\s+|\s*·\s*|\s*\|\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (teile.length < 3) return null;
+  const plz = teile.findIndex((s) => PLZ_ORT.test(s));
+  // In der Absenderzeile ist der Teil vor PLZ/Ort mit Hausnummer die Straße – auch ohne typische Endung („Am Wasserturm 3“).
+  const str = plz > 1 && (STRASSE_LOCKER.test(teile[plz - 1]) || /postfach/i.test(teile[plz - 1])) ? plz - 1 : -1;
+  if (plz < 1 || str < 1) return null;
+  // Satzzeichen am Ende (#2186): „Versicherung Muster AG,“ ist „Versicherung Muster AG“.
+  const name = ohneSatzzeichenAmEnde(teile.slice(0, str).join(' '));
+  if (!/[A-Za-zÄÖÜäöü]{3}/.test(name) || /\d{5}/.test(name)) return null;
+  const s = /postfach/i.test(teile[str]) ? null : STRASSE_LOCKER.exec(teile[str]);
+  const p = PLZ_ORT.exec(teile[plz])!;
+  return {
+    name,
+    ...(s ? { strasse: s[1].trim(), hausnummer: s[2].replace(/\s/g, '') } : { strasse: teile[str] }),
+    plz: p[1],
+    ort: p[2],
+    fundstelle: z,
+    zeile: true,
+  };
+}
+
+/** Firmenzeile mit Straße und PLZ/Ort darunter (höchstens zwei Zeilen dazwischen). */
+function firmenblock(zeilen: string[], i: number): Briefkopf | null {
+  if (!FIRMA.test(zeilen[i]) || zeilen[i].length > 70 || /\d{5}/.test(zeilen[i])) return null;
+  for (let j = i + 1; j <= i + 3 && j + 1 < zeilen.length; j++) {
+    const s = STRASSE.exec(zeilen[j]);
+    const p = PLZ_ORT.exec(zeilen[j + 1]);
+    if (s && p)
+      return {
+        name: ohneSatzzeichenAmEnde(zeilen[i]),
+        strasse: s[1].trim(),
+        hausnummer: s[2].replace(/\s/g, ''),
+        plz: p[1],
+        ort: p[2],
+        fundstelle: [zeilen[i], zeilen[j], zeilen[j + 1]].join(' · '),
+      };
+  }
+  return null;
+}
+
 function findeBriefkopf(zeilen: string[]): Briefkopf | null {
   // Anschrift der Empfängerin in einer Zeile (#1485), z. B. „Lieferadresse: Lena Muster · Lindenweg 4 · …“ auf der
   // Rechnung eines Shops: Das ist nicht die Absenderzeile – sonst gälte der Beleg als ausgehend.
-  for (const z of zeilen.slice(0, 40).filter((x) => !EMPFAENGER_ZEILE.test(x))) {
-    const teile = z
-      .split(/\s+[·•|–]\s+|\s+-\s+|\s*·\s*|\s*\|\s*/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (teile.length < 3) continue;
-    const plz = teile.findIndex((s) => PLZ_ORT.test(s));
-    // In der Absenderzeile ist der Teil vor PLZ/Ort mit Hausnummer die Straße – auch ohne typische Endung („Am Wasserturm 3“).
-    const str = plz > 1 && (STRASSE_LOCKER.test(teile[plz - 1]) || /postfach/i.test(teile[plz - 1])) ? plz - 1 : -1;
-    if (plz < 1 || str < 1) continue;
-    // Satzzeichen am Ende (#2186): „Versicherung Muster AG,“ ist „Versicherung Muster AG“.
-    const name = ohneSatzzeichenAmEnde(teile.slice(0, str).join(' '));
-    if (!/[A-Za-zÄÖÜäöü]{3}/.test(name) || /\d{5}/.test(name)) continue;
-    const s = /postfach/i.test(teile[str]) ? null : STRASSE_LOCKER.exec(teile[str]);
-    const p = PLZ_ORT.exec(teile[plz])!;
-    return {
-      name,
-      ...(s ? { strasse: s[1].trim(), hausnummer: s[2].replace(/\s/g, '') } : { strasse: teile[str] }),
-      plz: p[1],
-      ort: p[2],
-      fundstelle: z,
-      zeile: true,
-    };
-  }
-  for (let i = 0; i < Math.min(zeilen.length, 25); i++) {
-    if (!FIRMA.test(zeilen[i]) || zeilen[i].length > 70 || /\d{5}/.test(zeilen[i])) continue;
-    for (let j = i + 1; j <= i + 3 && j + 1 < zeilen.length; j++) {
-      const s = STRASSE.exec(zeilen[j]);
-      const p = PLZ_ORT.exec(zeilen[j + 1]);
-      if (s && p)
-        return {
-          name: ohneSatzzeichenAmEnde(zeilen[i]),
-          strasse: s[1].trim(),
-          hausnummer: s[2].replace(/\s/g, ''),
-          plz: p[1],
-          ort: p[2],
-          fundstelle: [zeilen[i], zeilen[j], zeilen[j + 1]].join(' · '),
-        };
+  const moeglich = (n: number) => zeilen.slice(0, n).filter((x) => !EMPFAENGER_ZEILE.test(x));
+  const erster = <T>(liste: T[], suche: (x: T, i: number) => Briefkopf | null): Briefkopf | null => {
+    for (const [i, x] of liste.entries()) {
+      const b = suche(x, i);
+      if (b) return b;
     }
-  }
-  return null;
+    return null;
+  };
+  return (
+    erster(moeglich(40), absenderzeile) ?? erster(moeglich(25), kommazeile) ?? erster(zeilen.slice(0, 25), (_, i) => firmenblock(zeilen, i))
+  );
 }
 
 /** Person auf einer Visitenkarte oder in einer Signatur: Name (2–3 Wörter), darunter oft die Funktion. */

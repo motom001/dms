@@ -16,17 +16,21 @@
 @import '../tokens.css';
 @import '../basis.css';
 
+/* Bausteine aus @basis-app/ui (#2213): Ablagos Farben für --ba-*, dann ihr Aussehen. Vor allen Klassen von Ablago, damit
+   ein Bereich einen Knopf mit einer einzigen Klasse anpassen kann. */
+@import './basis-app.css';
+@import '@basis-app/ui/parts.css';
+
 /* Gemeinsame Klassen mehrerer Bereiche, Bausteine mit globalen Klassen, Rahmen. */
 @import './gemeinsam-grundformen.css';
 @import './gemeinsam-listen.css';
 @import './gemeinsam-seiten.css';
 @import './bausteine.css';
-/* Bausteine aus @basis-app/ui (#2213): Ablagos Farben für --ba-*, dann ihr Aussehen. */
-@import './basis-app.css';
-@import '@basis-app/ui/parts.css';
+/* Größere Bausteine aus @basis-app/ui (#2213) mit eigener Stildatei. */
 @import '@basis-app/ui/dialog.css';
 @import '@basis-app/ui/picker.css';
 @import '@basis-app/ui/cards.css';
+@import '@basis-app/ui/three-columns.css';
 @import './rahmen.css';
 
 /* Bereiche. */

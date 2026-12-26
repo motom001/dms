@@ -434,6 +434,8 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
   return nurEigeneBereiche(wer, {
     tresor: ts ? { zustand: ts.zustand, eingebunden: ts.eingebunden, betroffen: ts.betroffen.length } : null,
     mail: !!x.betrieb?.mailer(),
+    // Ablago am PC nur für diesen Windows-Benutzer (#2484): Versand, Adresse und zweite Person braucht es hier nicht.
+    nurHier: x.pc?.stufe === 1,
     adresse: x.betrieb ? !!x.betrieb.ansicht().adresse : true,
     texterkennung: x.texterkennung ? await sicher(() => x.texterkennung!.zaehler()) : null,
     // #1550: Abbrüche wegen der Zeitgrenze in den letzten 24 Stunden, sobald sie sich häufen (sonst 0).
@@ -445,8 +447,6 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
     // #1312: welche eingebauten Werkzeuge fehlen (poppler, qpdf, schriften) – auch auf der Startseite der Werkbank.
     werkzeugeFehlen: fehlendeWerkzeuge(werkzeuge),
     aufgaben: { offen: aufgaben.length, ohneEmpfaenger: aufgaben.filter(ohneZiel).length },
-    // #1920: Bitten von Familienmitgliedern um ein Paket, das zu einem Brief in „Neue Post“ passt.
-    paketBitten: (await sicher(() => dienst.erkennung.fehlendePakete.bitten())) ?? [],
     // #798: Aufgaben bei Personen ohne Leserecht (offene Fälle, abgeglichen alle fünf Minuten und beim Öffnen).
     ohneLeserecht: (await sicher(async () => (await dienst.ohneLeserecht.offeneFaelle()).length)) ?? 0,
     // Eingangsordner (#915): Warnungen (zu alt, zu groß, fehler/, zu viele), Ordner ohne Person, nicht umbenannte Ordner.
@@ -469,7 +469,7 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
     },
     version: sys.dms,
     bestand: 'fehler' in sys.datenbank ? null : sys.datenbank,
-    fehlermeldungen: x.fehlermeldungen ? await sicher(() => x.fehlermeldungen!.offen()) : null,
+    ...(await uebersichtMeldungen(k, sicher)),
     ...(await uebersichtHinweise(k, sicher)),
     ...(await uebersichtBetrieb(k, sicher, anb)),
   });
@@ -478,6 +478,14 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
 /** Lesen, bei dem ein Fehler `null` ergibt (Übersicht der Werkbank). */
 type Sicher = <T>(f: () => Promise<T>) => Promise<T | null>;
 type Anbindungsstand = Awaited<ReturnType<NonNullable<RoutenKontext['x']['anbindung']>['stand']>>;
+
+/** Meldungen der Benutzer: Zahl der offenen Fehler und Wünsche (#70), dazu die offenen Bitten um ein Paket (#1920, #2494). */
+async function uebersichtMeldungen({ x: { fehlermeldungen: m } }: RoutenKontext, sicher: Sicher) {
+  return {
+    fehlermeldungen: m ? await sicher(() => m.offen()) : null,
+    paketBitten: m ? ((await sicher(() => m.paketBitten())) ?? []) : [],
+  };
+}
 
 /**
  * Hinweise der Übersicht der Werkbank (#68; #1278 aus dem Handler gelöst): Notfallzugänge und Notfallcode, zweite Person
@@ -511,6 +519,7 @@ async function uebersichtHinweise(k: RoutenKontext, sicher: Sicher) {
     zweitePerson:
       (await sicher(
         async () =>
+          x.pc?.stufe !== 1 &&
           !(await dienst.kern.einstellungen?.lies(ZWEITE_ABGELEHNT)) &&
           !(x.einrichtung && (await x.einrichtung.stand()).offen) &&
           (await konten.listeBenutzer()).filter((p) => istPerson(p) && p.aktiv && darfVerwalten(p)).length === 1,

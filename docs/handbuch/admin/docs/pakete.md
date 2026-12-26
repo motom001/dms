@@ -57,6 +57,16 @@ Vor dem Anlegen prüft Ablago:
 
 Angelegt wird über dieselben Funktionen wie in der Werkbank, mit allen Prüfregeln. Mappentypen aus Paketen haben die [Kennung](mappentypen.md) `paket:schluessel`, z. B. `basis:person` – so kommen sich Pakete nicht in die Quere, auch wenn Paket-Id und Kennung selbst einen Unterstrich enthalten (früher `basis_person`; beim Update hat Ablago alle Kennungen umgestellt). Eigene Mappentypen haben eine Kennung ohne Doppelpunkt. Verweise auf Mappentypen anderer Pakete löst Ablago auf. **Scheitert etwas, nimmt Ablago alles zurück** – es bleibt nichts halb angelegt.
 
+### Mehrere Pakete auswählen { #mehrere-pakete-auswaehlen }
+
+Im Reiter **Verfügbar** hat jedes Paket aus dem offiziellen Katalog einen **Haken**. So installierst du viele Pakete auf einmal, etwa wenn du die Einrichtung übersprungen hast:
+
+1. Klicke **Katalog abrufen** (bzw. **Nach neuen Versionen suchen**) und öffne **Verfügbar**. Unter dem Suchfeld steht, wie viele Pakete es gibt.
+2. Hake an, was du brauchst. **Alle auswählen** nimmt einen ganzen Abschnitt oder alle Treffer der Suche. Die Auswahl bleibt, auch wenn du weitersuchst, den Reiter wechselst oder dir ein Paket ansiehst.
+3. Klicke unten in der Leiste **… Pakete installieren …**. Im großen Fenster folgt [derselbe Ablauf](#mehrere-pakete-in-einem-schritt-installieren) wie bei einem Paket, nur für alle zusammen. In einem Durchgang gehen bis zu 50 Pakete.
+
+Was nicht geklappt hat, bleibt angehakt. Passt ein Paket nicht zu deiner Ablago-Version, lässt es sich nicht anhaken; der Grund steht in der Zeile. Pakete aus [weiteren Quellen](#expertenmodus-weitere-kataloge-und-hochladen) installierst du einzeln.
+
 ### Mehrere Pakete in einem Schritt installieren { #mehrere-pakete-in-einem-schritt-installieren }
 
 Ob ein Paket mit seinen Abhängigkeiten, die Texterkennung mit drei Sprachen oder zehn Pakete im [Einrichtungsassistenten](installation.md#pakete-dazuholen) oder aus einer [Sammeldatei](#pakete-ohne-internet-installieren): Ablago installiert alles in **einem Ablauf** – ohne Kette von Rückfragen je Paket.
@@ -311,7 +321,18 @@ Gibt es für mehrere Pakete Neues, steht im Reiter **Neue Versionen** der Knopf 
 
 Unten im Fenster stehen die Knöpfe nebeneinander, darüber ein Satz, warum. Fehlt noch eine Zustimmung, musst du nicht warten: **13 aktualisieren, Trennblatt später** aktualisiert alle anderen, das offene Paket bleibt auf seiner Version (und mit ihm, was davon abhängt). **Alle 14 aktualisieren** geht, sobald alles bestätigt ist. Die Reihenfolge legt Ablago fest: erst die Pakete, von denen andere abhängen, Ergänzungen (z. B. Zusatzsprachen der Texterkennung) nach ihrem Hauptpaket; braucht ein Paket eine neuere Version eines anderen aus derselben Runde, ist das kein Hindernis.
 
-Danach zeigt das Fenster den **Fortschritt je Paket** und rollt mit, damit das laufende Paket im Blick bleibt (rollst du selbst, bleibt die Liste, wo du bist); solange es läuft, lässt es sich nicht schließen. Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
+Baut ein Update Mappentypen um, fragt Ablago **vor dem Start** einmal nach deinem Passwort oder Passkey und sichert zuerst („Vorher sichern“). Das kann je nach Menge dauern; das Fenster zeigt, wie viel schon gesichert ist, und die Pakete stehen solange auf *wartet auf die Sicherung*.
+
+Danach zeigt das Fenster den **Fortschritt je Paket** und rollt mit, damit das laufende Paket im Blick bleibt (rollst du selbst, bleibt die Liste, wo du bist).
+
+- **Im Hintergrund weiter** oder ✕ schließt das Fenster, das Update läuft weiter. Eine Zeile ganz oben zeigt den Stand; **Ansehen** führt zurück. Lass den Tab offen: Schließt oder lädst du ihn neu, macht Ablago nur das laufende Paket fertig, die übrigen bleiben auf ihrer Version.
+- **Abbrechen** hört nach dem laufenden Paket auf. Läuft noch die Sicherung, wird nichts aktualisiert.
+- **Jetzt bestätigen** erscheint, wenn deine Anmeldung nach einer langen Sicherung abgelaufen ist. Alles, was sie nicht braucht, läuft vorher durch.
+- **Kommt danach** steht bei einem Paket, dessen Umbau erst die neue Version eines anderen braucht. Am Ende führt **Weiter mit …** zu seiner Vorschau.
+
+Es läuft immer nur ein Durchgang; solange sind die Knöpfe zum Aktualisieren anderer Pakete gesperrt. Ein einzelnes Update auf der Seite des Pakets verhält sich genauso.
+
+Scheitert eines, laufen die übrigen weiter; nur Pakete, die davon abhängen, werden ausgelassen. Am Ende steht oben die Zusammenfassung: wie viele aktualisiert, gescheitert oder ausgelassen sind, jeweils mit Grund. Einzelne Pakete aktualisierst du weiterhin auf ihrer Seite.
 
 ## Umbau: Mappentypen ziehen in ein anderes Paket { #umbau }
 
@@ -746,7 +767,7 @@ Wie **lange** die Netzaufrufe dauern, steht darunter unter **Externe Dienste** (
 
 **Was Ablago mit der Antwort macht:** Es prüft jeden Wert gegen die Feldart wie bei der eingebauten Erkennung. Falsche Typen, unbekannte Felder und Werte außerhalb einer Auswahl verwirft es und vermerkt das im [Protokoll](fehlersuche.md#protokoll) (Feld und Grund, ohne Werte). Die Werte erscheinen nur als **Vorschlag**; gespeichert wird erst mit *Mappe speichern*. Unter dem Ergebnis steht „Erkannt mit „*Paket*“.“
 
-**Wenn das Paket nicht antwortet** (läuft nicht, Dienst nicht erreichbar, keine Antwort nach 60 Sekunden, Antwort unbrauchbar), übernimmt die eingebaute Erkennung; der Benutzer sieht einen Hinweis darauf. Antwortet es, aber ohne einen Wert, der die Prüfung besteht, heißt der Hinweis „*Paket* hat nichts Brauchbares geliefert“ – auch dann übernimmt die eingebaute Erkennung.
+**Wenn das Paket nicht antwortet** (läuft nicht, Dienst nicht erreichbar, keine Antwort nach 60 Sekunden, Antwort unbrauchbar), übernimmt die eingebaute Erkennung; der Benutzer sieht einen Hinweis darauf. Wer Pakete verwalten darf, kommt über den Knopf darunter direkt zu den Einstellungen des Pakets. Antwortet es, aber ohne einen Wert, der die Prüfung besteht, heißt der Hinweis „*Paket* hat nichts Brauchbares geliefert“ – auch dann übernimmt die eingebaute Erkennung.
 
 **Gekürzter Text:** Liest das Paket nur einen Teil des Texts – weil Ablago höchstens 50 000 Zeichen mitgibt oder das Paket für seinen Dienst im Netz kürzt (beim KI-Assistenten: Einstellung *Kontextlänge*, siehe [KI lokal betreiben](ki-lokal.md#kontext-speicher)) –, steht unter dem Ergebnis „Dokumenttext gekürzt“. Angaben weiter hinten im Dokument fehlen dann vielleicht.
 

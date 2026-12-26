@@ -228,7 +228,7 @@ All functions are synchronous; pointers and lengths refer to the imported memory
 | `speicher_lesen(schluessel, len)` | length or `-1`: a value from the **package's storage** (text per key, together at most 64 KB; stays between calls and updates). |
 | `speicher_schreiben(schluessel, len, wert, wlen)` | `0` or `-1`. |
 | `ergebnis(text, len)` | short text for the overview (for actions: the answer the administration sees). With an error code, since 0.124.0 the text is the error message (otherwise "The package reports error n"). |
-| `log(stufe, text, len)` | line in the package's log (`0` debug, `1` info, `2` warning, `3` error), shown in the package's activity (at most 60 lines per hour). `stdout`/`stderr` land there too. |
+| `log(stufe, text, len)` | line in the package's log (`0` debug, `1` info, `2` warning, `3` error), shown in the package's activity (at most 1000 lines per call, 60 per hour in the activity). `stdout`/`stderr` land there too. |
 
 ### Limits { #grenzen }
 
@@ -263,7 +263,7 @@ A package that **may use the network** (`code.netz` or a service address) and **
 
 The package doesn't need to do anything and isn't told the reason. Whoever computes in the house without network (`netz: []`, no service address) isn't affected. The off-site copy (`dms:sicherung-lesen`) doesn't count as an AI package: it only gets the encrypted backup.
 
-A module that imports `netz_strom`, `netz_weiter` or `teil` only loads from Ablago 0.124.0 – older ones reject it ("The module requires something unknown"). Then state `dms: ">=0.124.0"`.
+A module that imports `netz_strom`, `netz_weiter` or `teil` only loads from Ablago 0.124.0 – older ones reject it. Then state `dms: ">=0.124.0"`.
 
 ### Calculating on schedule (`zeitplan.ausgefuehrt`) { #nach-zeitplan }
 
@@ -660,6 +660,7 @@ $WASI_SDK/bin/clang --target=wasm32-wasip1 -O2 -mexec-model=reactor \
 
 - `-mexec-model=reactor`: no `main`; Ablago calls the exports.
 - `-Wl,--import-memory`: required (see above).
+- Tables need a maximum (wasi-sdk sets it), 100,000 entries together at most. Of the extensions, vectors (SIMD) and C++ exceptions work, GC types do not.
 - For Rust: target `wasm32-wasip1`, `crate-type = ["cdylib"]`, link argument `--import-memory`. Other languages work the same, as long as the result only imports `wasi_snapshot_preview1` and `dms`.
 - A complete example with storage and an API call is the package **Hallo Post** (Hello post) in the registry; a large one is **Text recognition** (Tesseract as WebAssembly).
 

@@ -3,6 +3,7 @@ import { TIPP_BEREICHE, type EntdeckenStand, type Rundgang, type TippAnzeige } f
 import { Knopf, Suchfeld } from '../bausteine';
 import { Dreiteilung } from '../bereiche';
 import { useDaten } from '../daten';
+import { KennenlernenImEntdecken } from '../kennenlernen/ImEntdecken';
 import { Listenkopf } from '../Listenkopf';
 import { geheZu, Link } from '../ort';
 import { t } from '../sprache';
@@ -109,6 +110,7 @@ function Faecher({ stand, ort, setSuch, setWort }: KastenProps) {
           );
         })}
       </nav>
+      <KennenlernenImEntdecken />
     </>
   );
 }

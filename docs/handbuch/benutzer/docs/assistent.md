@@ -1,6 +1,6 @@
 # Assistent
 
-Unten rechts steht auf jeder Seite ein runder Knopf mit einer kleinen **Mappe mit Gesicht**: der **Assistent**. Er öffnet ein kleines Fenster mit drei Reitern – **Fragen · Tipps · Handbuch**. So ist Hilfe dort, wo du gerade arbeitest, und die Startseite bleibt ruhig.
+Unten rechts steht auf jeder Seite ein runder Knopf mit einer kleinen **Mappe mit Gesicht**: der **Assistent**. Er öffnet ein kleines Fenster mit den Reitern **Fragen · Tipps · Handbuch**; wer Ablago verwalten darf, hat dazu [Aufträge](#auftraege). So ist Hilfe dort, wo du gerade arbeitest, und die Startseite bleibt ruhig.
 
 ![Assistent mit dem Reiter „Tipps“](bilder/assistent.png)
 
@@ -47,3 +47,13 @@ Unter **Handbuch** suchst du im Handbuch, ohne Ablago zu verlassen: Tippe ein Wo
 - **In der Ablage** sucht der Assistent im **Benutzerhandbuch**, **in der Werkbank** im **Admin-Handbuch**. Die Zeile über den Treffern sagt, welches es gerade ist.
 - Gesucht wird im Handbuch, das deine Ablago-Installation mitbringt – **ohne Internet**, in der Fassung, die zu deiner Version passt.
 - Du darfst die Wörter nehmen, die du aus Beruf oder Alltag kennst: **Wiedervorlage** findet „Erinnern“, **Akte** die Mappen. Welche Wörter Ablago so versteht, steht auf der Seite [Begriffe](begriffe.md) unter „Andere sagen dazu“.
+
+## Aufträge { #auftraege }
+
+Manches dauert länger: eine Sicherung, ein Paket-Update, der Text aller Dokumente neu. Ablago erledigt es im Hintergrund, und du kannst weiterarbeiten. Wer Ablago verwalten darf, sieht im Reiter **Aufträge**, wie es steht:
+
+- **Läuft gerade:** jeder Auftrag mit seinem Fortschritt, auch einer, der in einem anderen Tab oder nach Zeitplan begonnen hat. Wartet einer auf deine Bestätigung, steht das dabei.
+- **Zuletzt fertig:** was zu Ende ging, wann und mit welchem Ergebnis. Ist etwas nicht gelungen, steht der Grund daneben.
+- **Ein Klick auf den Namen** führt dorthin, wo du weitermachst, zum Beispiel auf die Seite des Pakets, von der aus du ihn gestartet hast.
+
+Läuft etwas, das du in diesem Tab begonnen hast, trägt der runde Knopf einen **Punkt**. Sicherung und andere Aufträge zeigt Ablago nur, solange du es verwaltest; sonst steht dort der Weg dahin. Paket-Updates laufen in dem Tab, in dem du sie gestartet hast, und stehen nur dort.

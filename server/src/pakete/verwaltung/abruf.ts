@@ -1,67 +1,43 @@
 /**
- * Daten über HTTP holen (Kataloge, Pakete) mit Grenzen für Größe und Weiterleitungen.
+ * Daten über HTTP holen (Kataloge, Pakete) mit Grenzen für Größe und Weiterleitungen. Den Abruf macht
+ * `@basis-app/packages` (#2498); hier stehen Ablagos Grenze und Meldungen.
  */
+import { fetchBytes, FetchError } from '@basis-app/packages/download';
 import { inMB } from '../../../../shared/src/pakete';
 import { Fachfehler } from '../../grundlagen/fehler';
-import { t } from '../../sprache/sprache';
+import { basisText, t } from '../../sprache/sprache';
 import { ARCHIV_MAX } from '../../grundlagen/grenzen';
 
-/** Höchstens so viele Weiterleitungen folgt holeDaten. */
-const WEITERLEITUNGEN_MAX = 5;
+function alsFachfehler({ key, values: w, status }: FetchError, url: string): Fachfehler {
+  switch (key) {
+    case 'fetch.httpsOnly':
+      return new Fachfehler(422, t('meldungen.pakete.pakete-gibt-es-nur'));
+    case 'fetch.tooManyRedirects':
+      return new Fachfehler(502, t('pakete.herkunft.fehler.weiterleitungen', { url }));
+    case 'fetch.redirectNotHttps':
+      return new Fachfehler(502, t('pakete.herkunft.fehler.weiterleitung', { url, ziel: w.target }));
+    case 'fetch.status':
+      return new Fachfehler(502, `${url}: ${w.status} ${w.reason ?? ''}`.trim(), { status });
+    case 'fetch.tooLarge':
+      return new Fachfehler(422, t('pakete.groesse.zuGross', { groesse: inMB(Number(w.size)), max: inMB(Number(w.max)) }));
+    default:
+      return new Fachfehler(502, basisText(key, w));
+  }
+}
 
 /**
- * Holt eine Adresse mit Zeitlimit und Größengrenze; nur HTTPS (bzw. HTTP für localhost).
- * Weiterleitungen folgt es selbst und nur auf `https://`-Adressen (#594) – auch von localhost aus.
+ * Holt eine Adresse mit Zeitlimit (20 s bis zur Antwort, 5 Minuten insgesamt, #644) und Größengrenze; nur HTTPS (bzw.
+ * HTTP für localhost). Weiterleitungen folgt es höchstens fünf und nur auf `https://`-Adressen (#594) – auch von
+ * localhost aus.
  */
 export async function holeDaten(url: string, max = ARCHIV_MAX): Promise<Buffer> {
-  let u = new URL(url);
-  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname)))
-    throw new Fachfehler(422, t('meldungen.pakete.pakete-gibt-es-nur'));
-  // 20 s bis zur Antwort; große Archive (#644) dürfen danach bis zu 5 Minuten laden. Die 20 s gelten nur bis zu
-  // den Köpfen (eigene Uhr, nach der Antwort gelöscht) – AbortSignal.timeout bräche sonst auch das Lesen ab.
-  const gesamt = new AbortController();
-  const uhr = setTimeout(() => gesamt.abort(new Error('Zeitgrenze beim Laden erreicht.')), 300_000);
   try {
-    for (let n = 0; ; n++) {
-      const kopf = new AbortController();
-      const kopfUhr = setTimeout(() => kopf.abort(new Error('Keine Antwort in 20 Sekunden.')), 20_000);
-      const r = await fetch(u, {
-        signal: AbortSignal.any([kopf.signal, gesamt.signal]),
-        redirect: 'manual',
-        headers: { 'user-agent': 'dms-paketverwaltung (https://github.com/motom001/dms)' },
-      }).finally(() => clearTimeout(kopfUhr));
-      if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
-        await r.body?.cancel().catch(() => {});
-        if (n >= WEITERLEITUNGEN_MAX) throw new Fachfehler(502, t('pakete.herkunft.fehler.weiterleitungen', { url }));
-        const ziel = new URL(r.headers.get('location')!, u);
-        if (ziel.protocol !== 'https:') throw new Fachfehler(502, t('pakete.herkunft.fehler.weiterleitung', { url, ziel: ziel.href }));
-        u = ziel;
-        continue;
-      }
-      // Status in den Details: Eine fehlende Datei (404/410) ist etwas anderes als ein gescheiterter Abruf (#1351).
-      if (!r.ok) throw new Fachfehler(502, `${url}: ${r.status} ${r.statusText}`.trim(), { status: r.status });
-      const laenge = Number(r.headers.get('content-length') ?? NaN);
-      const zuGross = (bytes: number) => new Fachfehler(422, t('pakete.groesse.zuGross', { groesse: inMB(bytes), max: inMB(max) }));
-      if (laenge > max) {
-        await r.body?.cancel().catch(() => {});
-        throw zuGross(laenge);
-      }
-      // Stückweise lesen und früh abbrechen, statt erst alles in den Speicher zu holen.
-      const teile: Buffer[] = [];
-      let zusammen = 0;
-      if (r.body)
-        for await (const s of r.body as unknown as AsyncIterable<Uint8Array>) {
-          zusammen += s.length;
-          if (zusammen > max) {
-            gesamt.abort();
-            throw zuGross(zusammen);
-          }
-          teile.push(Buffer.from(s));
-        }
-      return Buffer.concat(teile, zusammen);
-    }
-  } finally {
-    clearTimeout(uhr);
+    const d = await fetchBytes(url, { max, userAgent: 'dms-paketverwaltung (https://github.com/motom001/dms)' });
+    return Buffer.from(d.buffer, d.byteOffset, d.byteLength);
+  } catch (e) {
+    // Netzfehler (DNS, Verbindung, TLS) bleiben, wie Node sie wirft
+    if (e instanceof FetchError) throw e.key === 'fetch.failed' ? e.cause : alsFachfehler(e, url);
+    throw e;
   }
 }
 

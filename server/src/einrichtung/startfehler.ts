@@ -136,12 +136,6 @@ export function startfehlerAus(e: unknown, stand: Pick<Startstand, 'schritt' | '
 
 const html = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** Sprache der Seite aus Accept-Language (#1250: de/en wie das Startbild der Oberfläche). */
-export function startseitenSprache(kopf: string | string[] | undefined): 'de' | 'en' {
-  const erste = (Array.isArray(kopf) ? kopf[0] : (kopf ?? '')).split(',')[0]?.trim().toLowerCase() ?? '';
-  return !erste || erste === '*' || erste === 'de' || erste.startsWith('de-') ? 'de' : 'en';
-}
-
 const schrittText = (s: Pick<Startstand, 'schritt' | 'nr' | 'von'>) =>
   t.frei(`start.schritt.${s.schritt}`, { nr: s.nr ?? '', von: s.von ?? '' });
 

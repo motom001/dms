@@ -18,15 +18,8 @@ import {
   type PaketeGrenze,
   type PaketStufe,
 } from '../../shared/src/darf';
-import {
-  darfAusCode,
-  eingebauterHelfer,
-  liesKatalog,
-  paketStufe,
-  type Katalog,
-  type KatalogDarf,
-  type PaketCode,
-} from '../../shared/src/pakete';
+import { darfAusCode, eingebauterHelfer, paketStufe, type Katalog, type KatalogDarf, type PaketCode } from '../../shared/src/pakete';
+import { liesKatalog } from '../src/pakete/verwaltung/index';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';

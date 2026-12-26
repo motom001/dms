@@ -9,8 +9,8 @@ import { t } from '../sprache';
 import { ausfuehren, neuerLauf } from './ausfuehren';
 import { pruefeAlles, speichereDatei } from './datei';
 import { Navigation, useSenden, zurueckVon } from './ablauf';
-import { NR, Rahmen, REIHE, SCHRITTE, type Leiste } from './rahmen';
-import { geheim, mitBeispielablage, setzeSammlung, setzeStand, type Ansicht, type Sammlung } from './stand';
+import { NR, Rahmen, reiheFuer, SCHRITTE, type Leiste } from './rahmen';
+import { geheim, mitBeispielablage, setzeSammlung, setzeStand, useAssistent, type Ansicht, type Sammlung } from './stand';
 
 /** Zusammenfassung vor „Jetzt einrichten“ (#1279 aus Schritte.tsx gezogen). */
 
@@ -40,7 +40,10 @@ export function Zusammenfassung({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
   const x = useSenden();
   const [gespeichert, setGespeichert] = useState(false);
   const p = s.probleme;
-  const offen = REIHE.filter((a) => a !== 'zusammenfassung' && !s.besucht.includes(a));
+  const st = useAssistent();
+  // Am PC (#2484): kein Konto anzulegen, und die Konfigurationsdatei ist für Server gedacht.
+  const pc = !!st.technisch?.pc;
+  const offen = reiheFuer(st).filter((a) => a !== 'zusammenfassung' && !s.besucht.includes(a));
   const keineProbleme = !Object.values(p).some((l) => l?.length) && !offen.length;
   return (
     <Rahmen aktiv={NR.zusammenfassung} titel={t('einrichtung.zf.titel')} unter={t('einrichtung.zf.unter')} leiste={leiste}>
@@ -52,14 +55,9 @@ export function Zusammenfassung({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
       <div className="stapel">
         <Abschnitt titel={t('einrichtung.zf.ablage')} ziel="ablage" probleme={p.ablage}>
           <p>{s.ablage || <span className="leise">{t('einrichtung.zf.fehlt')}</span>}</p>
+          {pc && s.konto.name.trim() && <p className="leise klein">{s.konto.name}</p>}
         </Abschnitt>
-        <Abschnitt titel={t('einrichtung.zf.konto')} ziel="konto" probleme={p.konto}>
-          <p>{[s.konto.name, s.konto.email].filter(Boolean).join(' · ') || <span className="leise">{t('einrichtung.zf.fehlt')}</span>}</p>
-          <p className="leise klein">
-            {t(s.konto.schutzart === 'passwort' ? 'einrichtung.konto.schutzart.passwort' : 'einrichtung.konto.schutzart.voll')} ·{' '}
-            {geheim.konto ? t('einrichtung.zf.passwort.gesetzt') : t('einrichtung.zf.passwort.fehlt')} · {t('einrichtung.zf.konto.recht')}
-          </p>
-        </Abschnitt>
+        {!pc && <ZfKonto s={s} probleme={p.konto} />}
         <Abschnitt titel={t('einrichtung.zf.nutzung')} ziel="nutzung" probleme={p.nutzung}>
           <ZfNutzung s={s} />
         </Abschnitt>
@@ -70,13 +68,13 @@ export function Zusammenfassung({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
           <ZfPakete s={s} />
         </Abschnitt>
         <Abschnitt titel={t('einrichtung.zf.optional')} ziel="optional" probleme={p.optional}>
-          <ZfOptional s={s} />
+          <ZfOptional s={s} pc={pc} />
         </Abschnitt>
         <div className="hinweis info">
           <p>{t('einrichtung.zf.schluessel')}</p>
         </div>
       </div>
-      <ZfDatei x={x} gespeichert={gespeichert} setGespeichert={setGespeichert} />
+      {!pc && <ZfDatei x={x} gespeichert={gespeichert} setGespeichert={setGespeichert} />}
       <Navigation
         sendet={x.sendet}
         fehler={x.fehler}
@@ -94,6 +92,18 @@ export function Zusammenfassung({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: 
       />
       {!keineProbleme && !offen.length && <p className="leise klein">{t('einrichtung.zf.erst')}</p>}
     </Rahmen>
+  );
+}
+
+function ZfKonto({ s, probleme }: { s: Sammlung; probleme?: string[] }) {
+  return (
+    <Abschnitt titel={t('einrichtung.zf.konto')} ziel="konto" probleme={probleme}>
+      <p>{[s.konto.name, s.konto.email].filter(Boolean).join(' · ') || <span className="leise">{t('einrichtung.zf.fehlt')}</span>}</p>
+      <p className="leise klein">
+        {t(s.konto.schutzart === 'passwort' ? 'einrichtung.konto.schutzart.passwort' : 'einrichtung.konto.schutzart.voll')} ·{' '}
+        {geheim.konto ? t('einrichtung.zf.passwort.gesetzt') : t('einrichtung.zf.passwort.fehlt')} · {t('einrichtung.zf.konto.recht')}
+      </p>
+    </Abschnitt>
   );
 }
 
@@ -162,12 +172,16 @@ function ZfPakete({ s }: { s: Sammlung }) {
   );
 }
 
-function ZfOptional({ s }: { s: Sammlung }) {
+function ZfOptional({ s, pc }: { s: Sammlung; pc: boolean }) {
   const m = s.optional.mail;
   return (
     <dl className="eigenschaften klein">
-      <dt>{t('einrichtung.optional.adresse')}</dt>
-      <dd>{s.optional.adresse.trim() || <span className="leise">{t('einrichtung.zf.adresse.keine')}</span>}</dd>
+      {!pc && (
+        <>
+          <dt>{t('einrichtung.optional.adresse')}</dt>
+          <dd>{s.optional.adresse.trim() || <span className="leise">{t('einrichtung.zf.adresse.keine')}</span>}</dd>
+        </>
+      )}
       <dt>{t(s.optional.land ? 'werkbank.region.land' : 'einrichtung.optional.bundesland')}</dt>
       <dd>
         {s.optional.land ? (

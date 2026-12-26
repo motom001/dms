@@ -14,6 +14,9 @@ import {
   type TypFund,
   typAusText,
   type Briefkopf,
+  type Briefkopfurteil,
+  type Treffer,
+  beurteileBriefkopf,
   AUSWAHL_EINTRAEGE_MAX,
   findeWort,
   istAuswahlliste,
@@ -175,6 +178,7 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
     sicherheit: 'hoch' | 'mittel' | 'niedrig';
     fundstelle: string;
     hinweis?: string;
+    strittig?: true;
     neu?: TypVorschlaege['neu'][string];
   } | null> {
     const ziele: Mappentyp[] = [];
@@ -241,10 +245,15 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
       mappen.map((m) => ({ id: m.id, typId: m.typId, werte: markiertIn.has(m.typId) ? m.werte : { _titel: m.titel ?? '' } })),
       { teilweise: true },
     );
-    const best = eindeutigerTreffer(treffer) ?? (treffer.length === 1 ? treffer[0] : null);
+    const erster = eindeutigerTreffer(treffer) ?? (treffer.length === 1 ? treffer[0] : null);
+    // Briefkopf (#2472): Eine IBAN und eine USt-Id teilen sich Firmen eines Konzerns. Nennt er eine andere Firma, geht die
+    // Mappe mit ihrem Namen vor; gibt es keine, bleibt der Treffer unsicher und „neu anlegen“ steht daneben.
+    const kopf = beurteileBriefkopf(an ? null : fremderKopf(a.briefkopf, ctx.eigen), treffer, ziele, mappen);
+    const best = vorDemBriefkopf(erster, kopf, a.briefkopf);
+    const strittig = !!best && kopf.widerspricht.has(best.mappeId);
     // Absender über die Anschrift (#1897): entscheidet, wenn sonst nichts sicher ist – auch über eine Niederlassung.
-    const adr = von && a.briefkopf && !best?.stark ? await this.anschriftFuer(ziele, mappen, a.briefkopf, z) : null;
-    if (adr)
+    const adr = von && a.briefkopf && (!best?.stark || strittig) ? await this.anschriftFuer(ziele, mappen, a.briefkopf, z) : null;
+    if (adr && !kopf.widerspricht.has(adr.mappe.id) && (!kopf.gleichnamig || kopf.gleichnamig.mappeId === adr.mappe.id))
       return {
         mappe: adr.mappe,
         sicherheit: a.briefkopf?.zeile || best?.mappeId === adr.mappe.id ? 'hoch' : 'mittel',
@@ -255,55 +264,46 @@ export abstract class ErkennungAbgleich extends ErkennungPositionen {
     if (best)
       return {
         mappe: mappen.find((m) => m.id === best.mappeId),
-        sicherheit: best.stark ? 'hoch' : 'mittel',
+        sicherheit: strittig ? 'niedrig' : best.stark ? 'hoch' : 'mittel',
         fundstelle: `gefunden: ${best.gruende.join(', ')}`,
         ...(an ? { hinweis: t('meldungen.erkennung.ausgehend-an') } : {}),
+        ...(strittig ? { hinweis: t('meldungen.erkennung.briefkopf-andere-firma', { firma: kopf.firma! }), strittig } : {}),
+        ...(strittig
+          ? { neu: (await this.neuAusBriefkopf({ ziele: firmentypen(ziele), markiertIn, von, an }, text, a, z, ctx.eigen))?.neu }
+          : {}),
       };
+    return this.neuAusBriefkopf({ ziele, markiertIn, von, an }, text, a, z, ctx.eigen);
+  }
+
+  /** Verweisfeld ohne passende Mappe: „neu anlegen“ mit den Angaben aus dem Briefkopf – nur bei genau einem Zieltyp (#1036). */
+  private async neuAusBriefkopf(
+    { ziele, markiertIn, von, an }: { ziele: Mappentyp[]; markiertIn: ReadonlySet<string>; von: boolean; an: boolean },
+    text: string,
+    a: Angaben,
+    z: Zugriff | undefined,
+    eigen: EigeneLage,
+  ): Promise<{ sicherheit: 'mittel'; fundstelle: string; neu: TypVorschlaege['neu'][string] } | null> {
     if (ziele.length !== 1 || an) return null;
     const [ziel] = ziele;
-    const markiert = markiertIn.has(ziel.id);
-    if (!istAbsenderTyp(ziel) && markiert) return null;
-    const firma = a.briefkopf?.name ?? a.person?.organisation;
-    if (!firma) return null;
+    if (!istAbsenderTyp(ziel) && markiertIn.has(ziel.id)) return null;
+    const kopf = kopfOderKarte(a);
     // Der Briefkopf ist der eigene (ausgehend): nicht als neue Organisation vorschlagen.
-    if (von && eigenerAussteller({ name: firma, fundstelle: '' }, ctx.eigen.angaben)) return null;
-    if (
-      z &&
-      !(
-        await this.d.rechtepruefung.rechteAn(
-          z,
-          { id: '', typId: ziel.id, werte: {}, titel: '', erstellt: '', geaendert: '' } as Mappe,
-          true,
-        )
-      ).C
-    )
-      return null;
-    const werte = Object.fromEntries(
-      Object.entries(
-        vorschlaegeAus(
-          ziel,
-          text,
-          {
-            ...a,
-            person: null,
-            briefkopf: { ...(a.briefkopf ?? { fundstelle: a.person?.fundstelle ?? '' }), name: firma },
-          },
-          { kennungen: false },
-        ),
-      )
-        .filter(([k, v]) => typeof v.wert === 'string' && ziel.felder.some((x) => x.key === k && x.typ !== 'referenz'))
-        .map(([k, v]) => [k, v.wert as string]),
-    );
-    if (!(await this.ibanUndKonto(ziel, werte, a, ctx.eigen))) return null;
+    if (!kopf || (von && eigenerAussteller({ name: kopf.name, fundstelle: '' }, eigen.angaben))) return null;
+    if (!(await this.darfAnlegen(ziel.id, z))) return null;
+    const werte = werteAusBriefkopf(ziel, text, { ...a, person: null, briefkopf: kopf });
+    if (!(await this.ibanUndKonto(ziel, werte, a, eigen))) return null;
     if (!Object.keys(werte).length) {
       const n = ziel.felder.find((x) => x.typ === 'text');
-      if (n) werte[n.key] = firma;
+      if (n) werte[n.key] = kopf.name;
     }
-    return {
-      sicherheit: 'mittel',
-      fundstelle: a.briefkopf?.fundstelle ?? a.person?.fundstelle ?? '',
-      neu: { typId: ziel.id, werte, fundstelle: a.briefkopf?.fundstelle ?? a.person?.fundstelle ?? firma },
-    };
+    return { sicherheit: 'mittel', fundstelle: kopf.fundstelle, neu: { typId: ziel.id, werte, fundstelle: kopf.fundstelle || kopf.name } };
+  }
+
+  /** Darf die Person Mappen dieses Typs anlegen? Ohne Zugriff (im Hintergrund) ja. */
+  private async darfAnlegen(typId: string, z: Zugriff | undefined): Promise<boolean> {
+    if (!z) return true;
+    const leere = { id: '', typId, werte: {}, titel: '', erstellt: '', geaendert: '' } as Mappe;
+    return (await this.d.rechtepruefung.rechteAn(z, leere, true)).C;
   }
 
   /**
@@ -450,3 +450,38 @@ function standardOffen(f: Feld, v: StandardZiel, ctx: StandardLage): boolean {
   if (ctx.abgleich?.verweise[f.key]?.length || !ctx.erlaubt(f)) return false;
   return !st.wenn || (v.vorschlaege[st.wenn.feld]?.wert ?? ctx.mappe?.werte[st.wenn.feld]) === st.wenn.wert;
 }
+
+/** Der Briefkopf, wenn er nicht der eigene ist (#2472): Der eigene sagt nichts über die Gegenseite. */
+export const fremderKopf = (b: Briefkopf | null, eigen: Pick<EigeneLage, 'angaben'>): Briefkopf | null =>
+  b?.name && eigenerAussteller({ name: b.name, fundstelle: '' }, eigen.angaben) ? null : b;
+
+/** Bester Treffer, außer die Mappe mit dem Namen aus dem Briefkopf geht vor (#2472): Nummer und E-Mail zählen mehr als er. */
+function vorDemBriefkopf(erster: Treffer | null, kopf: Briefkopfurteil, b: Briefkopf | null): Treffer | null {
+  const g = kopf.gleichnamig;
+  if (!g || g.mappeId === erster?.mappeId || (erster?.stark && !erster.nurGeteilt)) return erster;
+  return { ...g, gruende: [...g.gruende.filter(Boolean), t('meldungen.erkennung.im-briefkopf', { fundstelle: b?.fundstelle ?? '' })] };
+}
+
+/**
+ * Der Typ für eine Firma (#2472): Nennt der Briefkopf deutlich eine, steht unter mehreren Zieltypen („Organisation oder
+ * Person“) fest, welcher gemeint ist – keiner mit Vor- und Nachname. Bleiben mehrere, alle.
+ */
+function firmentypen(ziele: Mappentyp[]): Mappentyp[] {
+  const firmen = ziele.filter((x) => istAbsenderTyp(x) && !x.felder.some((f) => /vorname|nachname/.test(f.key)));
+  const organisation = firmen.filter((x) => /organisation/.test(x.schluessel ?? ''));
+  return organisation.length === 1 ? organisation : firmen;
+}
+
+/** Wer den Brief schickt: der Briefkopf, sonst die Organisation auf der Visitenkarte. */
+function kopfOderKarte(a: Angaben): (Briefkopf & { name: string }) | null {
+  const name = a.briefkopf?.name ?? a.person?.organisation;
+  return name ? { ...(a.briefkopf ?? { fundstelle: a.person?.fundstelle ?? '' }), name } : null;
+}
+
+/** Texte für eine neue Organisation aus dem Briefkopf – ohne Verweise. */
+const werteAusBriefkopf = (ziel: Mappentyp, text: string, a: Angaben): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(vorschlaegeAus(ziel, text, a, { kennungen: false }))
+      .filter(([k, v]) => typeof v.wert === 'string' && ziel.felder.some((x) => x.key === k && x.typ !== 'referenz'))
+      .map(([k, v]) => [k, v.wert as string]),
+  );

@@ -4,7 +4,7 @@ import { Knopf } from '../bausteine';
 import { einrichtungApi } from '../api/einrichtung';
 import { t } from '../sprache';
 import { ausfuehren, STUFEN_JE_SCHRITT, stufenZuruecksetzen } from './ausfuehren';
-import { NR, REIHE, VOR, zurSprache, type Leiste } from './rahmen';
+import { NR, REIHE, reiheFuer, VOR, zurSprache, type Leiste } from './rahmen';
 import { holeStand, planAus, setzeSammlung, setzeStand, type Ansicht, type Sammlung } from './stand';
 
 /** Ablauf beim Sammeln (#1279 aus Schritte.tsx gezogen): Schrittleiste, Weiter und Zurück, Navigation, Prüfen. */
@@ -50,13 +50,14 @@ export function weiterVon(von: Ansicht) {
     void ausfuehren();
     return;
   }
+  const reihe = reiheFuer(st);
   setzeSammlung((s) => {
     const probleme = { ...s.probleme, [von]: undefined };
     const besucht = [...new Set([...s.besucht, von])];
     const naechster = s.zurZusammenfassung
-      ? (REIHE.find((a) => a !== von && a !== 'zusammenfassung' && (probleme[a as Sammelschritt]?.length || !besucht.includes(a))) ??
+      ? (reihe.find((a) => a !== von && a !== 'zusammenfassung' && (probleme[a as Sammelschritt]?.length || !besucht.includes(a))) ??
         'zusammenfassung')
-      : (REIHE[REIHE.indexOf(von) + 1] ?? 'zusammenfassung');
+      : (reihe[reihe.indexOf(von) + 1] ?? 'zusammenfassung');
     return { ...s, probleme, besucht, ansicht: naechster };
   });
 }
@@ -66,9 +67,10 @@ export function zurueckVon(von: Ansicht, zurWahl: () => void) {
     setzeStand((x) => ({ ...x, aendern: null }));
     return;
   }
-  const i = REIHE.indexOf(von);
+  const reihe = reiheFuer(holeStand());
+  const i = reihe.indexOf(von);
   if (i <= 0) zurWahl();
-  else setzeSammlung((s) => ({ ...s, ansicht: REIHE[i - 1] }));
+  else setzeSammlung((s) => ({ ...s, ansicht: reihe[i - 1] }));
 }
 
 /** Navigation am Ende jedes Schritts – überall gleich: links „Zurück“, rechts „Weiter“. */

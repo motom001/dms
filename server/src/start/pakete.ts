@@ -101,6 +101,8 @@ export function verbindePakete(bisher: Bisher) {
     pgFehlerRepo(sql, cfg.haushalt),
     ordnerSpeicher(ordner.dateien, `${cfg.haushalt}/fehlermeldungen`),
   );
+  // Bitten um ein Paket (#2494): Namen aus dem gemerkten Katalog; installiert = erledigt.
+  fehlermeldungen.pakete = dienst.erkennung.fehlendePakete;
   fehlermeldungen.beimMelden = (m) =>
     dienst.kern.ereignis('fehler.gemeldet', { fehlermeldung: m.id, benutzer: m.benutzerId, zeitpunkt: m.erstellt }, m.benutzerId);
   // Werkbank-Rechte des Systemkontos „Automatisierung“ (#677): genau Sicherung anstoßen, neue Version, gemeldete Fehler, Protokoll.

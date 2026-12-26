@@ -35,6 +35,11 @@ const ohneVersion = (id: string) => id.split('@')[0];
 const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = {
   async ablage() {
     const s = holeStand().sammlung;
+    // Am PC (#2484) gibt es Ablage und Konto schon, ohne Passwort: nur die Namen.
+    if (holeStand().technisch?.pc) {
+      await einrichtungApi.einrichtungAmPc({ mandant: s.ablage.trim(), name: s.konto.name.trim(), sprache: sprache() });
+      return;
+    }
     if (!geheim.konto) throw new Error(t('einrichtung.lauf.passwort.neu'));
     try {
       await kontoApi.einrichten({

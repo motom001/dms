@@ -2,7 +2,7 @@
  * Hochgeladene Pakete (#189, #901): merken, wiederfinden, nach 30 Minuten aufräumen; Katalog in einer Sammeldatei.
  */
 import { createHash } from 'node:crypto';
-import { KATALOG_ALT_TAGE, type HerkunftPruefung, liesKatalog, type Katalog } from '../../../../shared/src/pakete';
+import { KATALOG_ALT_TAGE, type HerkunftPruefung, type Katalog } from '../../../../shared/src/pakete';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { nurTestschluessel, projektSchluessel, pruefeSignatur, SIGNATUR_DATEI, zeitVon } from '../katalogsignatur';
 import { t } from '../../sprache/sprache';
@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { UPLOADS_SPEICHER_MAX } from '../../grundlagen/grenzen';
 import { TAG_MS } from './abruf';
 import { type Hochgeladen, UPLOAD_GUELTIG, type UploadArt } from './basis';
+import { liesKatalog } from './katalog-lesen';
 import { liesPaket } from './lesen';
 import { type Handelnder, log } from './optionen';
 import { SAMMEL_KATALOG } from './sammeldatei';

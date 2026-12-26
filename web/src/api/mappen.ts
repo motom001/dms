@@ -40,7 +40,16 @@ export interface ErkFund<T = string> {
 export interface PostErkennung {
   zeit: string;
   dokumente: number;
-  absender: Array<{ mappeId: string; typId: string; titel: string; stark: boolean; punkte: number; gruende: string[] }>;
+  absender: Array<{
+    mappeId: string;
+    typId: string;
+    titel: string;
+    stark: boolean;
+    punkte: number;
+    gruende: string[];
+    /** Im Briefkopf steht diese andere Firma (#2472): nicht sicher. */
+    widerspruch?: string;
+  }>;
   eindeutig: string | null;
   /** gutschrift (#1043): „Gutschrift“, „Erstattung“ … auf dem Beleg. */
   angaben: {

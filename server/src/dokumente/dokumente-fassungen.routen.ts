@@ -7,7 +7,14 @@ import { KOERPER_SPIELRAUM } from '../grundlagen/grenzen';
 import { ok, ich, b, privatZwischenspeichern } from '../http/routen-hilfen';
 import { ARCHIVFASSUNG_MAX_BYTES, archivfassungName, pdfaName } from '../../../shared/src/archivfassung';
 import type { RoutenKontext } from '../http/routen-kontext';
-import type { Route } from '../http/routen-typen';
+import type { Anfrage, Route } from '../http/routen-typen';
+import { IPHONE } from '../../../shared/src/geraete';
+
+/**
+ * Passwort für weitere Dokumente merken: die Person selbst im Browser oder in der verbundenen App (#2476) – nicht in
+ * einer Vertretung, nicht mit einem selbst angelegten API-Schlüssel. Anzeigen lässt es sich weiter nur im Browser.
+ */
+const darfMerken = (a: Anfrage) => (a.apiSchluessel ? a.apiSchluessel.geraet === IPHONE.kennung : !a.sitzungsDaten?.vertretungId);
 
 export function dokumenteFassungenRouten(k: RoutenKontext): Route[] {
   const { dienst, mitnehmen, abgerufen, herausgeben, zumAbspeichern, fuerAnzeige, ausgabeDatei, zg, darf } = k;
@@ -42,9 +49,7 @@ export function dokumenteFassungenRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => {
         await darf(a, await dienst.rechtepruefung.mappeVon('dokument', a.params.id), 'R');
-        return ok(
-          await dienst.geschuetztePdfs.entsperreDokument(a.params.id, ich(a).id, b(a), !a.apiSchluessel && !a.sitzungsDaten?.vertretungId),
-        );
+        return ok(await dienst.geschuetztePdfs.entsperreDokument(a.params.id, ich(a).id, b(a), darfMerken(a)));
       },
     },
     {

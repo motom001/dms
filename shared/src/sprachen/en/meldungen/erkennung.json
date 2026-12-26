@@ -80,6 +80,8 @@
   "erkennung.gehoert-zu-mehrere": "one of {anzahl} matching cases with {titel}, the sender – please check",
   "erkennung.aussteller-eigen": "Issuer: {titel}",
   "erkennung.ausgehend-hinweis": "The issuer is your own organisation or someone in your household – outgoing? Please check.",
+  "erkennung.im-briefkopf": "letterhead “{fundstelle}”",
+  "erkennung.briefkopf-andere-firma": "The letterhead says “{firma}”. Several companies of a group can share an IBAN and a VAT ID, please check.",
   "erkennung.ausgehend-an": "Other party of an outgoing document",
   "erkennung.schwelle-ungueltig": "The threshold must be between {min} and {max} per cent.",
   "erkennung.gelernt": "learned from a correction on {datum}: follows “{kennwort}”",

@@ -185,10 +185,11 @@ const WARTUNG: Zusaetze = {
     warn: protokoll.debug?.an ? t('werkbank.leiste.debug') : undefined,
     warnTitel: t('werkbank.leiste.debug.titel'),
   }),
-  fehlermeldungen: ({ z: { uebersicht } }) => ({
-    warn: uebersicht.stand?.fehlermeldungen ? String(uebersicht.stand.fehlermeldungen) : undefined,
-    warnTitel: t('werkbank.leiste.fehlermeldungen'),
-  }),
+  // Offene Fehler und Wünsche und dazu die Bitten um ein Paket (#2494).
+  fehlermeldungen: ({ z: { uebersicht } }) => {
+    const offen = (uebersicht.stand?.fehlermeldungen ?? 0) + (uebersicht.stand?.paketBitten?.length ?? 0);
+    return { warn: offen ? String(offen) : undefined, warnTitel: t('werkbank.leiste.fehlermeldungen') };
+  },
   wartung: ({ z: { wartungsmodus }, wartungAn }) => ({
     warn: wartungsPlakette(wartungsmodus.stand?.stufe ?? 'aus', wartungsmodus.stand?.aktivAb ?? null),
     warnTitel: wartungAn ? t('werkbank.leiste.wartung.an') : t('werkbank.leiste.wartung.angekuendigt'),

@@ -17,7 +17,7 @@ import { VERSAND_OAUTH_ID } from '../post/postfach-oauth';
 import { heimnetzStand } from '../notfall/notfallcode';
 import { gegenstellenBeobachtung } from '../http/gateway';
 import { proxyNetzHinweis } from '../http/proxy';
-import { FEHLERMELDUNG_KOERPER_MAX, HILFE_BILDER_ARCHIV_MAX, MB } from '../grundlagen/grenzen';
+import { HILFE_BILDER_ARCHIV_MAX, MB } from '../grundlagen/grenzen';
 import { Hochgeladen } from '../dateien/hochladen';
 import {
   L,
@@ -36,6 +36,7 @@ import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { extern } from './externmessung';
 import { mitZielen } from './extern-ziele';
+import { fehlermeldungRouten } from './fehlermeldungen.routen';
 import { monatAus } from '../../../shared/src/extern';
 import { istKiPaket } from '../../../shared/src/pakete';
 
@@ -69,7 +70,7 @@ function mailRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await betrieb().speichereMail(b(a), ich(a).email)),
     },
-    // Server zur Adresse finden (#813): eingebaute Liste, sonst DNS und Autoconfig der eigenen Domain; Thunderbird nur auf Knopfdruck.
+    // Server zur Adresse finden (#813): eingebaute Liste; im Netz erst mit `nachfragen` (#2500), Thunderbird nur auf Knopfdruck.
     {
       methode: 'POST',
       pfad: '/api/werkbank/betrieb/mail/finden',
@@ -173,96 +174,6 @@ function mailOauthRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/betrieb/mail/testmail',
       zugang: 'admin',
       handler: async (a) => ok(await betrieb().sendeTestmail(b(a).mail, b(a).an)),
-    },
-  ];
-}
-
-/** Fehler melden (#70): Diagnose für jeden angemeldeten Benutzer, gemeldete Fehler in der Werkbank. */
-function fehlermeldungRouten(k: RoutenKontext): Route[] {
-  const { x, system, meldungen } = k;
-  return [
-    // Fehler melden (#70): technische Angaben des Servers für jeden angemeldeten Benutzer – ohne Betriebsgeheimnisse.
-    {
-      methode: 'GET',
-      pfad: '/api/konto/diagnose',
-      zugang: 'angemeldet',
-      handler: async (a) => {
-        const i = ich(a);
-        let postgresVersion: string | null = null;
-        try {
-          postgresVersion = system ? (await system.datenbank()).version : null;
-        } catch {
-          /* ohne */
-        }
-        let ocr: boolean | null = null;
-        try {
-          ocr = x.texterkennung ? (await x.texterkennung.status()).einstellungen.aktiv !== false : null;
-        } catch {
-          /* ohne */
-        }
-        return ok({
-          dms: { version: eigeneVersion(), commit: process.env.ABLAGO_COMMIT || null, gebaut: process.env.ABLAGO_GEBAUT || null },
-          serverzeit: new Date().toISOString(),
-          zeitzone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          node: process.versions.node,
-          postgres: postgresVersion,
-          texterkennung: ocr,
-          mail: !!x.betrieb?.mailer(),
-          benutzer: { name: i.name, rolle: i.rolle },
-          sitzung: a.sitzungsDaten?.id ? String(a.sitzungsDaten.id).slice(0, 8) : null,
-          vertretung: !!a.sitzungsDaten?.vertretungId,
-        });
-      },
-    },
-    {
-      methode: 'POST',
-      pfad: '/api/konto/fehlermeldung',
-      zugang: 'angemeldet',
-      roh: FEHLERMELDUNG_KOERPER_MAX,
-      handler: async (a) => ok(await meldungen().melde(ich(a).id, b(a)), 201),
-    },
-    // „Meine Meldungen“ (#1331): nur die eigenen – Datum, Anfang des Textes, offen oder erledigt; gelöschte als erledigt.
-    {
-      methode: 'GET',
-      pfad: '/api/konto/fehlermeldungen',
-      zugang: 'angemeldet',
-      handler: async (a) => ok(await meldungen().meine(ich(a).id)),
-    },
-    {
-      methode: 'GET',
-      pfad: '/api/werkbank/fehlermeldungen',
-      zugang: 'admin',
-      handler: async (a) => ok(await meldungen().liste(a.query.erledigt !== undefined)),
-    },
-    {
-      methode: 'GET',
-      pfad: '/api/werkbank/fehlermeldungen/:id',
-      zugang: 'admin',
-      handler: async (a) => ok(await meldungen().hole(a.params.id)),
-    },
-    {
-      methode: 'GET',
-      pfad: '/api/werkbank/fehlermeldungen/:id/bilder/:nr',
-      zugang: 'admin',
-      handler: async (a) => {
-        const { bild, inhalt } = await meldungen().bild(a.params.id, Number(a.params.nr));
-        return { datei: { inhalt, name: bild.name, mime: bild.mime, anzeigen: true, groesse: bild.groesse } };
-      },
-    },
-    {
-      methode: 'POST',
-      pfad: '/api/werkbank/fehlermeldungen/:id/erledigt',
-      zugang: 'admin',
-      handler: async (a) => ok(await meldungen().erledigt(a.params.id, b(a).erledigt !== false, ich(a).id)),
-    },
-    {
-      methode: 'DELETE',
-      pfad: '/api/werkbank/fehlermeldungen/:id',
-      zugang: 'admin',
-      handler: async (a) => {
-        await meldungen().loesche(a.params.id);
-        return leer;
-      },
     },
   ];
 }

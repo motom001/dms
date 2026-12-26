@@ -23,7 +23,9 @@ import { ERSTELLEN, SELBST } from '../PaketErstellen';
 import { PaketeVerfuegbar } from '../PaketeVerfuegbar';
 import type { PaketeZustand } from '../paketeZustand';
 import { Herausgeber } from '../PaketVorschau';
+import { PaketAuswahlleiste, useEmpfohleneWaehlen } from './mehrere';
 import { ALLE, datum, SAMMEL, UPLOAD } from './pfade';
+import { verfuegbare } from './verfuegbar';
 import { MitgeliefertListe } from '../mitgeliefert/liste';
 import { NeueErgaenzungen, useNeueErgaenzungen, VonSelbstInstalliert } from './neue-ergaenzungen';
 import type { MitgeliefertZustand } from '../mitgeliefert/zustand';
@@ -189,15 +191,7 @@ function Installiert({ z, offen, nurNeue }: { z: PaketeZustand; offen?: string; 
 }
 
 /** Wie viele Pakete die Kataloge anbieten, die noch nicht installiert sind (wie in PaketeVerfuegbar). */
-function verfuegbarZahl(z: PaketeZustand): number {
-  const installiert = z.stand?.installiert ?? [];
-  const ids = new Set(
-    (z.kataloge?.liste ?? []).flatMap((k) =>
-      (k.katalog?.pakete ?? []).filter((p) => !installiert.some((i) => i.id === p.id || p.ersetzt?.includes(i.id))).map((p) => p.id),
-    ),
-  );
-  return ids.size;
-}
+const verfuegbarZahl = (z: PaketeZustand): number => new Set(verfuegbare(z).map((e) => e.p.id)).size;
 
 type ListenReiter = 'installiert' | 'neu' | 'verfuegbar';
 
@@ -258,6 +252,7 @@ function Verfuegbar({ z, offen }: { z: PaketeZustand; offen?: string }) {
       <PaketeVerfuegbar z={z} offen={offen} />
       {/* Herkunft des offiziellen Katalogs (#594): signiert, nicht signiert (Stufe 1: nur Warnung) oder ungültig. */}
       <HerkunftZeile p={z.kataloge?.liste.find((k) => k.offiziell)?.pruefung} />
+      <PaketAuswahlleiste z={z} />
     </>
   );
 }
@@ -267,6 +262,7 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
   // Neue Ergänzungen zu installierten Paketen (#1720): Hinweis oben und Zahl am Knopf.
   const ergaenzungen = useNeueErgaenzungen(z);
   const [reiter, setReiter] = useListenReiter(z);
+  useEmpfohleneWaehlen(z, () => setReiter('verfuegbar'));
   const abrufErgebnis = useMemo(
     () => ergebnisDesAbrufs(z.kataloge, z.updates, installiert.length > 0, ergaenzungen.anzahl),
     [z.kataloge, z.updates, installiert.length, ergaenzungen.anzahl],

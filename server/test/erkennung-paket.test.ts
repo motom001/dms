@@ -300,6 +300,7 @@ describe('Aus Dokument ausfüllen per Paket (#511)', () => {
     let r = await x.d.erkennung.fuerTyp(x.person.id, { text: KARTE }, x.A);
     assert.deepEqual(r.engine, { art: 'eingebaut' });
     assert.match(r.hinweis!, /„Erkennung ki“ hat nicht geantwortet \(Keine Antwort.*eingebaute Erkennung hat übernommen/);
+    assert.deepEqual(r.hinweisPaket, { id: 'ki', name: 'Erkennung ki' }, 'für den Weg zu den Einstellungen (#2471)');
     assert.equal(r.vorschlaege.email.wert, 'jonas.beispiel@musterbau.example');
     x.setzeAntwort(async () => 'Hier sind die Felder: keine Ahnung');
     r = await x.d.erkennung.fuerTyp(x.person.id, { text: KARTE }, x.A);
@@ -310,6 +311,7 @@ describe('Aus Dokument ausfüllen per Paket (#511)', () => {
     );
     r = await x.d.erkennung.fuerTyp(x.person.id, { text: KARTE }, x.A);
     assert.deepEqual([r.engine.art, Object.keys(r.vorschlaege)], ['paket', ['email']]);
+    assert.equal(r.hinweisPaket, undefined, 'hat geantwortet');
     // Geantwortet, aber nichts Brauchbares (#564): eingebaut mit eigenem Hinweis – nicht „hat nicht geantwortet“.
     for (const leer of ['{"vorschlaege":{}}', '{"geburtstag":{"wert":"31.02.2026"}}']) {
       x.setzeAntwort(async () => leer);

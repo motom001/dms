@@ -5,6 +5,8 @@
 import { t } from '../sprache/sprache';
 import { darfStand, setzeDarf } from '../pakete/index';
 import { gehaeufteFehler } from '../pakete';
+import { Fachfehler } from '../grundlagen/fehler';
+import { istNachholArt } from '../../../shared/src/nachholen';
 import type { Darf, PaketStufe } from '../../../shared/src/darf';
 import {
   EMPFOHLENE_PAKETE,
@@ -17,12 +19,14 @@ import type { Dienst } from '../dienst/dienst';
 import { ich, ok, verlangeFrisch } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
+import { holeNach, nachholbar } from './nachholen';
 
 const antwort = (d: Darf) => `${t(`werkbank.darf.pakete.${d.pakete}`)} · ${t(`werkbank.darf.selbst.${d.selbst}`)}`;
 
 export function darfRouten(k: RoutenKontext): Route[] {
-  const { dienst, konten, x } = k;
+  const { dienst, konten, wer, x } = k;
   const pakete = () => dienst.kern.repo.listePakete();
+  const nachholen = { dienst, pakete: k.pakete, texterkennung: x.texterkennung };
   return [
     {
       methode: 'GET',
@@ -65,18 +69,16 @@ export function darfRouten(k: RoutenKontext): Route[] {
           }),
         ),
     },
-    // Neue Post nachbearbeiten (#2186): nach dem Wechsel auf „Alles erledigen“ – Zahl lesen, dann im Hintergrund starten.
-    {
-      methode: 'GET',
-      pfad: '/api/werkbank/post-nachbearbeiten',
-      zugang: 'admin',
-      handler: async () => ok({ anzahl: (await dienst.erkennung.nachzubearbeiten()).length }),
-    },
+    // Nachholen (#2487): was Ablago mit der geltenden Antwort gleich erledigen könnte; je Punkt ein Aufruf nach dem Klick.
+    { methode: 'GET', pfad: '/api/werkbank/darf/nachholen', zugang: 'admin', handler: async () => ok(await nachholbar(nachholen)) },
     {
       methode: 'POST',
-      pfad: '/api/werkbank/post-nachbearbeiten',
+      pfad: '/api/werkbank/darf/nachholen/:art',
       zugang: 'admin',
-      handler: async () => ok(await dienst.erkennung.alleNachbearbeiten()),
+      handler: async (a) => {
+        if (!istNachholArt(a.params.art)) throw new Fachfehler(404, t('werkbank.darf.fehler.wert'));
+        return ok(await holeNach(nachholen, a.params.art, wer(a)));
+      },
     },
   ];
 }

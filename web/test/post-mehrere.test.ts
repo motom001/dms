@@ -183,17 +183,22 @@ describe('Mehrere Post auf einmal zuordnen (#1650)', () => {
       gemeinsameFelder(KONTOAUSZUG).map((f) => f.key),
       ['konto'],
     );
-    const mitKonto = (fest: Record<string, null | string>) => {
+    const mitKonto = (fest: Record<string, null | string>, mehr = {}) => {
       const n = nachbau(
         { p1: { betreff: 'A', doks: [dok('d1')] } },
         {
           vorschlaege: async () =>
-            ({ vorschlaege: { konto: { wert: 'anderes-konto', sicherheit: 'hoch', fundstelle: '' } }, bezuege: {}, neu: {} }) as never,
+            ({
+              vorschlaege: { konto: { wert: 'anderes-konto', sicherheit: 'hoch', fundstelle: '', ...mehr } },
+              bezuege: {},
+              neu: {},
+            }) as never,
         },
       );
       return ordneMehrereZu(['p1'], { ...wohin, fest }, n.api).then(() => n.angelegt[0].werte.konto);
     };
     assert.equal(await mitKonto({ konto: 'girokonto' }), 'girokonto');
     assert.equal(await mitKonto({ konto: null }), 'anderes-konto');
+    assert.equal(await mitKonto({ konto: null }, { strittig: true }), undefined, 'der Briefkopf widerspricht (#2472)');
   });
 });

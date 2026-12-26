@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { fortschrittText, meldeFortschritt, neuerStand } from '../../shared/src/auftrag';
 import { Auftraege } from '../src/prozesse/auftrag';
 import { kontext } from '../src/protokoll/protokoll';
+import { speicherKurzzustand } from '../src/zwischenspeicher/kurzzustand';
 import { Haushaltsstand } from '../src/zwischenspeicher/zaehlerspeicher';
 import { ladeBeispiele } from '../src/beispiele/beispiele';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -32,6 +33,49 @@ describe('Auftrag im Hintergrund (#1878)', () => {
     assert.equal(stand.stand, 2);
     assert.equal(stand.eigeneAenderung('lena'), 1, 'nur die Änderung der Anfrage selbst zählt als eigene');
   });
+});
+
+describe('Verlauf der Aufträge (#2507)', () => {
+  for (const geteilt of [false, true])
+    it(`zeigt, was läuft und was zuletzt zu Ende ging, ohne Ergebnis${geteilt ? ' – auch in einem anderen Prozess' : ''}`, async () => {
+      const auftraege = new Auftraege();
+      const anderer = geteilt ? new Auftraege() : auftraege;
+      if (geteilt) {
+        const z = speicherKurzzustand();
+        auftraege.teile(z);
+        anderer.teile(z);
+      }
+      const laufe = async (art: string, arbeit: () => Promise<unknown>) => {
+        await auftraege.angemeldet(auftraege.starte(art, art, arbeit));
+        await auftraege.warte();
+        await new Promise((r) => setTimeout(r, 20));
+      };
+      await laufe('eins', async () => ({ geheim: 1 }));
+      await laufe('zwei', async () => {
+        throw new Error('Platte voll');
+      });
+      let weiter!: () => void;
+      const a = auftraege.starte('drei', 'drei', () => new Promise<void>((r) => (weiter = r)));
+      await auftraege.angemeldet(a);
+      const v = await anderer.verlauf();
+      assert.equal(v.laeuft?.art, 'drei');
+      assert.deepEqual(
+        v.zuletzt.map((x) => [x.art, x.status, x.fehler]),
+        [
+          ['zwei', 'fehler', 'Platte voll'],
+          ['eins', 'fertig', undefined],
+        ],
+      );
+      assert.ok(!JSON.stringify(v).includes('geheim'));
+      weiter();
+      await auftraege.warte();
+      const danach = await auftraege.verlauf();
+      assert.equal(danach.laeuft, null);
+      assert.deepEqual(
+        danach.zuletzt.map((x) => x.art),
+        ['drei', 'zwei', 'eins'],
+      );
+    });
 });
 
 describe('Auftragsstatus mit Phasen (#364)', () => {

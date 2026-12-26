@@ -1,18 +1,15 @@
 /* Baustein Suche (#978, #994): Suchfeld, Muster „Suchfeld oben, Filter darunter“, Fundstellen. Nur Werte aus tokens.css. */
 
-/* Suchfeld: Lupe links im Feld, „×“ rechts; das eingebaute Leeren des Browsers weicht dem eigenen Knopf. */
+/* Suchfeld aus @basis-app/ui (.ba-search, parts.css): hier nur Ablagos Maße, wie bei jedem anderen Eingabefeld. */
 .suchfeld { position: relative; display: flex; align-items: center; min-width: 0; }
-.feld { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
-.lupe { position: absolute; left: 10px; color: var(--leise); pointer-events: none; }
-.feld input { padding-left: 32px; padding-right: 34px; }
-/* Leer steht kein „×“ da: Platz für den ganzen Platzhalter – sonst schnitt die schmale Leiste „…“ zu „..“ ab (#1271). Ist die
-   Schrift breiter als der Platz, kürzt der Browser mit einem echten „…“ statt mitten im Zeichen. */
-.feld input { text-overflow: ellipsis; }
-.feld input:placeholder-shown { padding-right: 10px; }
-.feld input::-webkit-search-cancel-button { appearance: none; }
-.feld input:focus-visible { outline: 2px solid var(--akzent); outline-offset: 1px; }
-.suchfeld .leeren { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; padding: 0; color: var(--leise); text-decoration: none; }
-.suchfeld .leeren:hover { color: var(--tinte); }
+.suchfeld > :global(.ba-search) { flex: 1; min-width: 0; }
+.suchfeld svg { width: 1em; height: 1em; }
+.suchfeld :global(.ba-search__field) svg { inset-inline-start: 10px; }
+.suchfeld :global(.ba-search__field) input { padding-block: 7px; padding-inline-start: 32px; }
+.suchfeld :global(.ba-search__field) input:placeholder-shown { padding-inline-end: 10px; }
+@media not (pointer: coarse) {
+  .suchfeld :global(.ba-search__field) input { min-height: 0; }
+}
 
 /* Suchfeld oben, Filter darunter, darunter die Trefferzahl. */
 .listensuche { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
@@ -40,8 +37,6 @@
   .listensuche { position: sticky; top: -18px; z-index: var(--ebene-klebend); padding: 6px 0; background: var(--flaeche); }
 }
 @media (pointer: coarse) {
-  .feld input { min-height: 44px; padding-right: 48px; }
-  .suchfeld .leeren { right: 0; min-width: 44px; min-height: 44px; }
   .wahl select { min-height: 44px; }
   .filter :global(.haken.klein) { min-height: 44px; align-items: center; }
 }

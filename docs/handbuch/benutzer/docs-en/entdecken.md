@@ -2,6 +2,10 @@
 
 Ablago can do more than you see at first glance. So that you don't have to search, there are three quiet helpers: short **tours** when you visit a page for the first time, a **tip** in the assistant at the bottom right now and then, and the page **Discover Ablago**, where you can read everything at your own pace.
 
+## Getting to know each other { #kennenlernen }
+
+On your first visit, Ablago introduces itself, asks a few short questions and proposes what it can already prepare for you. See [Getting to know each other](kennenlernen.md). If you would like to tell it more later, you find **Tell me more** in this window.
+
 ## The tours { #rundgang }
 
 When you visit a page for the first time, a short tour shows you what is there – right on the real interface. Every tour goes the way you read: **from the top left to the top right, then on downwards** – the assistant at the bottom right comes last. Things that belong together in a workflow come one after the other.
@@ -10,7 +14,7 @@ When you visit a page for the first time, a short tour shows you what is there �
 |---|---|---|
 | **Your library at a glance** | on your first visit to the Library | logo, search, **+ New**, your menu at the top right, the views with *To do* on the left, the list in the middle, the [assistant](assistent.md) at the bottom right |
 | **Working in a folder** | the first time you open a folder | what the folder is, the star, the **Folder** menu, the tabs, **Save folder** at the bottom |
-| **My account** | never – the page only shows a sentence | the ✕ that closes it, then the sections Account, Security, Appearance, Notifications, Absence, Report an error |
+| **My account** | never – the page only shows a sentence | the ✕ that closes it, then the sections Account, Security, Appearance, Notifications, Absence, Report |
 | **The Workbench at a glance** | on your first visit to the Workbench (only if you may administer Ablago) | logo, Library and Workbench, your menu, the areas on the left, users, the overview, **Customise Workbench**, the assistant |
 
 ![First step of the tour through the Library](bilder/rundgang.png)

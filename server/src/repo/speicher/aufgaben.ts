@@ -210,8 +210,26 @@ export function speicherFaelle(sp: SpeicherKontext) {
 
 /** Auskunft für Benutzer (#471): Aufgaben an eine Person oder von ihr. */
 export function speicherAufgabenDurch(sp: SpeicherKontext) {
-  const { mappen, aufgaben, mitMappe } = sp;
+  const { mappen, aufgaben, mitMappe, historie } = sp;
   return {
+    async aufgabenBeiAnderen(benutzerId, erledigtSeit) {
+      const weitergegeben = new Set(
+        historie
+          .filter((h) => h.art === 'aufgabe' && h.benutzerId === benutzerId && ('anId' in h.daten || 'anRolle' in h.daten))
+          .map((h) => h.daten.aufgabe),
+      );
+      return [...aufgaben.values()]
+        .filter(
+          (a) =>
+            mappen.has(a.mappeId) &&
+            (!a.erledigt || a.erledigt >= erledigtSeit) &&
+            (a.rolle || (a.empfaengerId && a.empfaengerId !== benutzerId)) &&
+            ((a.erstelltVon === benutzerId && ['manuell', 'erinnerung'].includes(a.art)) || weitergegeben.has(a.id)),
+        )
+        .sort((a, b) => Number(!!a.erledigt) - Number(!!b.erledigt) || a.erstellt.localeCompare(b.erstellt))
+        .slice(0, 200)
+        .map(mitMappe);
+    },
     async aufgabenDurch(benutzerId) {
       return [...aufgaben.values()]
         .filter((a) => mappen.has(a.mappeId) && [a.empfaengerId, a.erstelltVon, a.erledigtVon].includes(benutzerId))

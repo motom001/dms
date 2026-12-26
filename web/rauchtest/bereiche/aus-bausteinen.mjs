@@ -133,7 +133,7 @@ async function kopfUndAssistent(s, pruefe) {
   await s.keyboard.press('Escape');
   await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
   const fenster = s.getByRole('dialog', { name: 'Assistent' });
-  for (const r of ['Fragen', 'Tipps', 'Handbuch']) {
+  for (const r of ['Fragen', 'Tipps', 'Handbuch', 'Aufträge']) {
     await fenster.getByRole('radio', { name: new RegExp(`^${r}`) }).click();
     if (r === 'Handbuch') await fenster.getByRole('searchbox', { name: 'Im Handbuch suchen' }).fill('Post');
     await s.waitForTimeout(300);
@@ -220,7 +220,11 @@ async function werkbankSeiten(s) {
     seite('Auskünfte', '/werkbank/auskuenfte'),
     seite('Löschkonzept', '/werkbank/loeschkonzept'),
     seite('Löschprotokoll', '/werkbank/loeschprotokoll', (s) => s.locator('#loeschprotokoll').waitFor()),
-    seite('Postfach neu', '/werkbank/postfaecher/neu', (s) => s.locator('[data-sprungleiste]').waitFor()),
+    seite('Postfach neu', '/werkbank/postfaecher/neu', async (s) => {
+      await s.locator('#pf-adresse').waitFor();
+      await s.getByRole('radio', { name: 'Ja, ich trage sie ein' }).click(); // die Felder für Fachleute (#2495)
+      await s.locator('[data-sprungleiste]').waitFor();
+    }),
     seite('Eingangsordner', '/werkbank/eingangsordner'),
     seite('WebDAV', '/werkbank/webdav'),
     seite('Texterkennung', '/werkbank/pakete/ablago.text?reiter=einstellungen', (s) => s.getByRole('tablist').first().waitFor()),

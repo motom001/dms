@@ -39,6 +39,17 @@ Texte: Titel, Beschreibung und Schlusssatz unter `rundgang.<rundgang>.titel | .b
 
 Zur Laufzeit fällt ein Schritt still weg, wenn keiner seiner Anker sichtbar ist (z. B. am Handy) – mit einem Vermerk in der Konsole (`console.debug`), ohne Meldung für die Person.
 
+#### Kennenlernen { #kennenlernen }
+
+Das Gespräch beim Einstieg (#2518, #2520) läuft vor dem Rundgang der Ablage. Die Fragen kommen aus einem Paket ([Format](pakete.md#kennenlernen)); ohne Paket mit Fragen ändert sich nichts.
+
+- **Server:** `KennenlernenDienst` (`server/src/entdecken/kennenlernen.ts`) wählt das Gespräch, das dran ist (erst privat, dann beruflich, das erste noch nicht fertige), und merkt den Stand je Person und Paket in der Einstellung `kennenlernen`. `GET /api/kennenlernen` liefert Fragen und Stand, `PUT /api/kennenlernen/:paket` merkt ihn; `bereinigeStand` (`shared/src/kennenlernen-stand.ts`) wirft weg, was nicht zu den Fragen passt. Ohne Verwaltungsrecht und in Vertretung gibt es keins.
+- **Oberfläche:** `web/src/kennenlernen/`. `useKennenlernenBeimBesuch` öffnet das Fenster einmal von selbst auf `/ablage…` und hält `useRundgangBeimBesuch` an, bis das Fenster zu und die Frage nach dem Rundgang beantwortet ist (`RundgangFrage`). Beim Öffnen steht der Zustand sofort auf `pause`, danach gibt es nur noch das Angebot auf der Startseite.
+- **Vorschlag und Einrichten (#2521):** `vorschlaege` (`shared/src/kennenlernen-stand.ts`) macht aus den Folgen der Antworten Punkte (Mappe, fehlt, als Nächstes, Notiz) mit festem Schlüssel; Abgewähltes steht in `ohne`. `POST /api/kennenlernen/:paket/einrichten` legt die Mappen an, je Person nacheinander und mit gemerktem Zwischenstand; wer es noch einmal aufruft, bekommt keine Mappe doppelt. Was nicht geht, kommt mit Grund in `offen` und auf die Merkliste. `POST /api/kennenlernen/:paket/entfernen` nimmt einen Punkt von der Merkliste (`Merkliste.tsx` auf der Startseite). Fehlende Pakete holt vorher `PaketeDazuholen` mit `nur`, mit derselben Rückfrage wie sonst.
+- **Themen zum Vertiefen (#2522):** `themenAus` (`shared/src/kennenlernen-ablauf.ts`) nennt die Themen, die nach den kurzen Antworten passen; `Themen.tsx` zeigt sie als Karten, `FragenListen.tsx` die Fragen, die es nur dort gibt, `Mappenseite.tsx` die Mappe, die sich neben den Fragen füllt. Der Stand merkt besuchte Themen in `themen`, weitere Seiten („noch ein Auto“) in `mehr` und das ausgeblendete Angebot in `still`. Beim Einrichten ergänzt der Server vorhandene Mappen nur in leeren Feldern. Der bleibende Weg zurück ist `ImEntdecken.tsx` im Fenster „Ablago entdecken“.
+- **Einrichtungsassistent:** `kennenlernPakete` (`web/src/assistent/paketwahl.ts`) wählt `kennenlernen_<privat|beruflich>_<land>` vor, wenn der Katalog es hat.
+- **Szene:** `Szene.tsx` ist eine Zeichnung ohne Bedeutung für Screenreader (`aria-hidden`). Der Auftritt dauert rund fünf Sekunden, ein Klick überspringt ihn; bei „Bewegung reduzieren“ steht alles still.
+
 #### Rundgänge aus Paketen { #paket-rundgaenge }
 
 Ein Paket nennt im Manifest `inhalt.rundgaenge: inhalt/rundgaenge.yaml`. Die Texte stehen in den [Sprachdateien des Pakets](#paket-rundgaenge-sprachen) oder (nur Deutsch) direkt in der Datei; Rundgänge heißen in Ablago `<paket>:<schluessel>`. Rundgänge sollen durch eine Aufgabe führen und tragen einen aufgabenbezogenen Titel („Eingangsrechnung anlegen“) – er steht in „Was mitkommt“.

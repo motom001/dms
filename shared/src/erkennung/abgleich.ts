@@ -1,7 +1,7 @@
 /** Erkennung (#1278 aus erkennung.ts): Abgleich mit vorhandenen Mappen und einfacher Typ-Vorschlag. */
-import { artVon, type Erkennungsart, merkmalsfelder, MERKMAL, wiederfindenArt } from './arten';
+import { artVon, type Erkennungsart, merkmalsfelder, MERKMAL, wiederfindenArt, istGeteiltesMerkmal } from './arten';
 
-import { FREIE_MAILDIENSTE, type Sicherheit, ausschnitt, alleBetraege } from './angaben';
+import { FREIE_MAILDIENSTE, type Sicherheit, ausschnitt, alleBetraege, ohneSatzzeichenAmEnde } from './angaben';
 import type { Mappentyp, Feld } from '../model';
 import { zieleVon, zielErlaubt } from '../verweisziele';
 import { teileVon } from '../zusammengesetzt';
@@ -11,7 +11,7 @@ import { maskiertGefunden } from './maskiert';
 
 /** Regulärer Ausdruck für einen Wert im Text: Leerzeichen, Punkte, Bindestriche und / dazwischen dürfen fehlen oder anders sein. */
 export function wertMuster(wert: string, art: Erkennungsart): RegExp | null {
-  const w = wert.trim();
+  const w = art === 'name' ? ohneSatzzeichenAmEnde(wert.trim()) : wert.trim();
   if (!w) return null;
   if (art === 'email') return new RegExp(`(?<![\\w.+-])${esc(w)}(?![\\w-])`, 'i');
   if (art === 'internet') {
@@ -50,7 +50,7 @@ export const kompakt = (s: string) => s.replace(/[\s().\-/]+/g, '').toUpperCase(
  * ein Ausdruck je Wert hielt den Server sekundenlang an.
  */
 export function kannStehen(k: string, wert: string, art: Erkennungsart): boolean {
-  const w = wert.trim();
+  const w = art === 'name' ? ohneSatzzeichenAmEnde(wert.trim()) : wert.trim();
   const kern = art === 'internet' ? domainVon(w) : art === 'telefon' || art === 'mobil' || art === 'fax' ? telefonKern(w) : w;
   return !!kern && k.includes(kompakt(kern));
 }
@@ -81,6 +81,10 @@ export interface Treffer {
   punkte: number;
   /** Begründung je Merkmal, z. B. „Kundennummer 100-4711“. */
   gruende: string[];
+  /** Nur an IBAN oder Umsatzsteuer-Id erkannt (#2472) – die können sich Firmen eines Konzerns teilen. */
+  nurGeteilt?: true;
+  /** Im Briefkopf steht diese andere Firma (#2472): der Treffer ist nicht sicher. */
+  widerspruch?: string;
 }
 
 /**
@@ -106,14 +110,18 @@ export function findeMappen(
     const gruende: string[] = [];
     let punkte = 0;
     let stark = false;
+    let nurGeteilt = true;
     for (const { feld, art } of felder) {
       const f = feldTreffer({ t, k }, m, feld, art, { gekuerzt: gekuerzt.get(m.id), orte: orteJe.get(m.typId) ?? [] });
       if (!f) continue;
       punkte += f.gewicht;
-      if (f.gewicht === 3) stark = true;
+      if (f.gewicht === 3) {
+        stark = true;
+        if (!istGeteiltesMerkmal(art)) nurGeteilt = false;
+      }
       gruende.push(f.grund);
     }
-    if (punkte) erg.push({ mappeId: m.id, typId: m.typId, stark, punkte, gruende });
+    if (punkte) erg.push({ mappeId: m.id, typId: m.typId, stark, punkte, gruende, ...(stark && nurGeteilt ? { nurGeteilt } : {}) });
   }
   return erg.sort((a, b) => b.punkte - a.punkte || Number(b.stark) - Number(a.stark));
 }
@@ -195,6 +203,8 @@ export interface Abgleichtreffer {
   /** Nur schwache Belege (z. B. nur der Name) – so zeigen, nicht vorauswählen. */
   unsicher: boolean;
   punkte: number;
+  /** Im Briefkopf steht diese andere Firma (#2472), und nur IBAN oder Umsatzsteuer-Id sprechen für die Mappe. */
+  widerspruch?: string;
 }
 export interface Abgleich {
   /** Alle wiedergefundenen Mappen, beste zuerst. */

@@ -80,31 +80,35 @@ function png(breite, hoehe, dpi) {
   ]);
 }
 
-rauchtest('Dokument umbenennen: Endung bleibt, ursprünglicher Name unter „Über dieses Dokument“ (#1594)', { als: LENA }, async (s) => {
-  const c = await sitzung(LENA);
-  const { m } = await mappeMit(c, 'scan_0042.pdf', beispielPdf('Stromrechnung März 2027'), 'application/pdf');
-  await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
-  const mappe = s.getByRole('region', { name: 'Mappe' });
-  await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
-  await mappe.getByRole('button', { name: 'Weitere Handlungen für scan_0042.pdf' }).click();
-  await s.getByRole('menu', { name: 'Weitere Handlungen für scan_0042.pdf' }).getByRole('menuitem', { name: 'Umbenennen …' }).click();
-  const feld = mappe.getByRole('textbox', { name: 'Neuer Name' });
-  assert.equal(await feld.inputValue(), 'scan_0042', 'die Endung steht nicht im Feld');
-  await mappe.getByText('Die Endung .pdf bleibt.').waitFor();
-  await feld.fill('Stromrechnung März');
-  await mappe.getByRole('button', { name: 'Umbenennen', exact: true }).click();
-  await mappe.getByText('„scan_0042.pdf“ heißt jetzt „Stromrechnung März.pdf“.').waitFor();
-  await mappe.getByRole('button', { name: 'Weitere Handlungen für Stromrechnung März.pdf' }).click();
-  await s.getByRole('menuitem', { name: 'Über dieses Dokument' }).click();
-  const ueber = mappe.getByRole('definition').filter({ hasText: 'scan_0042.pdf' });
-  await ueber.waitFor();
-  await mappe.getByRole('term').filter({ hasText: 'Ursprünglicher Name' }).waitFor();
-  const funde = await axePruefen(s, ['.spalte.mappe']);
-  assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
-});
-
 // Kleine Vorschaubilder entstehen nach dem Hochladen im Hintergrund; bis dahin antwortet Ablago mit 404.
 const VORSCHAU_FOLGT = [{ status: 404, pfad: /^\/api\/dokumente\/[^/]+\/vorschau$/ }];
+
+rauchtest(
+  'Dokument umbenennen: Endung bleibt, ursprünglicher Name unter „Über dieses Dokument“ (#1594)',
+  { als: LENA, erwartet: VORSCHAU_FOLGT },
+  async (s) => {
+    const c = await sitzung(LENA);
+    const { m } = await mappeMit(c, 'scan_0042.pdf', beispielPdf('Stromrechnung März 2027'), 'application/pdf');
+    await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
+    const mappe = s.getByRole('region', { name: 'Mappe' });
+    await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
+    await mappe.getByRole('button', { name: 'Weitere Handlungen für scan_0042.pdf' }).click();
+    await s.getByRole('menu', { name: 'Weitere Handlungen für scan_0042.pdf' }).getByRole('menuitem', { name: 'Umbenennen …' }).click();
+    const feld = mappe.getByRole('textbox', { name: 'Neuer Name' });
+    assert.equal(await feld.inputValue(), 'scan_0042', 'die Endung steht nicht im Feld');
+    await mappe.getByText('Die Endung .pdf bleibt.').waitFor();
+    await feld.fill('Stromrechnung März');
+    await mappe.getByRole('button', { name: 'Umbenennen', exact: true }).click();
+    await mappe.getByText('„scan_0042.pdf“ heißt jetzt „Stromrechnung März.pdf“.').waitFor();
+    await mappe.getByRole('button', { name: 'Weitere Handlungen für Stromrechnung März.pdf' }).click();
+    await s.getByRole('menuitem', { name: 'Über dieses Dokument' }).click();
+    const ueber = mappe.getByRole('definition').filter({ hasText: 'scan_0042.pdf' });
+    await ueber.waitFor();
+    await mappe.getByRole('term').filter({ hasText: 'Ursprünglicher Name' }).waitFor();
+    const funde = await axePruefen(s, ['.spalte.mappe']);
+    assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
+  },
+);
 
 rauchtest(
   'Dokumentzeile: Rechtsklick öffnet „⋯“, Vorschau beim Darüberfahren, Name ohne Rahmen (#2207)',
@@ -168,25 +172,29 @@ rauchtest(
   },
 );
 
-rauchtest('Scan mit 600 dpi: Hinweis „von 600 auf 300 dpi verkleinert“ am Dokument (#1600)', { als: LENA }, async (s) => {
-  const c = await sitzung(LENA);
-  const { m, d } = await mappeMit(c, 'scan-600.png', png(1200, 800, 600), 'image/png');
-  // So holt ein Paket (Texterkennung) die Seite: mit 300 dpi, halb so viele Bildpunkte wie das Original.
-  const r = await fetch(`${BASIS}/api/dokumente/${d.id}/seiten/1/scan`, { headers: { cookie: c } });
-  assert.equal(r.status, 200);
-  assert.match(
-    Buffer.from(await r.arrayBuffer())
-      .subarray(0, 12)
-      .toString('latin1'),
-    /^P5\s+600\s+400\s/,
-  );
-  await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
-  const mappe = s.getByRole('region', { name: 'Mappe' });
-  await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
-  await mappe.getByRole('button', { name: 'Weitere Handlungen für scan-600.png' }).click();
-  await s.getByRole('menuitem', { name: 'Über dieses Dokument' }).click();
-  await mappe.getByText('für die Texterkennung von 600 auf 300 dpi verkleinert, das Original bleibt', { exact: false }).waitFor();
-});
+rauchtest(
+  'Scan mit 600 dpi: Hinweis „von 600 auf 300 dpi verkleinert“ am Dokument (#1600)',
+  { als: LENA, erwartet: VORSCHAU_FOLGT },
+  async (s) => {
+    const c = await sitzung(LENA);
+    const { m, d } = await mappeMit(c, 'scan-600.png', png(1200, 800, 600), 'image/png');
+    // So holt ein Paket (Texterkennung) die Seite: mit 300 dpi, halb so viele Bildpunkte wie das Original.
+    const r = await fetch(`${BASIS}/api/dokumente/${d.id}/seiten/1/scan`, { headers: { cookie: c } });
+    assert.equal(r.status, 200);
+    assert.match(
+      Buffer.from(await r.arrayBuffer())
+        .subarray(0, 12)
+        .toString('latin1'),
+      /^P5\s+600\s+400\s/,
+    );
+    await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
+    const mappe = s.getByRole('region', { name: 'Mappe' });
+    await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
+    await mappe.getByRole('button', { name: 'Weitere Handlungen für scan-600.png' }).click();
+    await s.getByRole('menuitem', { name: 'Über dieses Dokument' }).click();
+    await mappe.getByText('für die Texterkennung von 600 auf 300 dpi verkleinert, das Original bleibt', { exact: false }).waitFor();
+  },
+);
 
 rauchtest(
   'Mein Konto → Darstellung: Zahl im Tab abschalten – kein Titel mit Zahl, keine Nachfrage im Hintergrund (#1625)',

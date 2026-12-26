@@ -275,7 +275,8 @@ export class Systemtypen {
     const soll = systemfelder(system, rolleId, benutzerId);
     const felder = typ.felder.map((f) => {
       const x = f.system ? soll.find((y) => y.key === f.key) : undefined;
-      return x ? { ...f, ...mitSystemBeschriftung(f, x) } : f;
+      // Pflicht bestimmt das Systemfeld: „E-Mail“ am Benutzer ist seit #2484 freiwillig (Konten ohne Adresse).
+      return x ? { ...f, ...(f.pflicht && !x.pflicht ? { pflicht: undefined } : {}), ...mitSystemBeschriftung(f, x) } : f;
     });
     const BESCHREIBUNG: Record<string, string> = {
       rolle: 'meldungen.dienst.rollen-die-benutzer-haben',

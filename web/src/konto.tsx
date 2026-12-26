@@ -295,7 +295,7 @@ export function KontoProvider({ children }: { children: ReactNode }) {
         profilbild: status.profilbild ?? null,
       }}>
       {/* … danach mit „Gesamte Verwaltung“ (#818) im Verwaltungsmodus: „Jetzt einrichten“ läuft weiter, dann Notfallblatt und Abschluss (#804). */}
-      {status.einrichtung?.assistent ? seite(<AssistentAngemeldet />) : children}
+      {status.einrichtung?.assistent ? seite(<AssistentAngemeldet pc={!!status.pc} sammeln={!!status.einrichtung.sammeln} />) : children}
       <Verwaltungsanmeldung stand={modus} nachher={() => void laden()} />
     </Ctx.Provider>
   );

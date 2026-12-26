@@ -43,8 +43,8 @@ const REGELN: Regel[] = [
   // Was Ablago darf (#1562): lesen alle, die verwalten (Karte der Übersicht); ändern nur „Gesamte Verwaltung“.
   R('GET', '/api/werkbank/darf', JEDER),
   R('PUT', '/api/werkbank/darf', NUR_GESAMT),
-  // Neue Post nachbearbeiten (#2186): wer „Was Ablago darf“ ändern darf.
-  R('*', '/api/werkbank/post-nachbearbeiten', NUR_GESAMT),
+  // Nachholen (#2487): wer „Was Ablago darf“ ändern darf.
+  R('*', '/api/werkbank/darf/nachholen*', NUR_GESAMT),
   R('*', '/api/werkbank/auftrag*', JEDER),
   R('GET', '/api/rollen', JEDER),
   // Wer gerade auch im Verwaltungsmodus ist (#921): Hinweis oben in der Werkbank für alle im Modus.
@@ -182,7 +182,8 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/last*', 'systemzustand'),
   R('*', '/api/werkbank/protokoll', 'protokoll'),
   R('*', '/api/werkbank/debug', 'protokoll'),
-  R('*', '/api/werkbank/fehlermeldungen*', 'fehlermeldungen'),
+  // Meldungen (#2494): Wer die Pakete verwaltet, kommt auch hinein, sieht aber nur die Bitten um Pakete (prüft die Route).
+  S('*', '/api/werkbank/fehlermeldungen*', 'fehlermeldungen'),
   R('*', '/api/werkbank/wartung*', 'wartung'),
   // Demo-Daten (#1918) vor „demo*“; dazu die Beispiel-Mappen aus Paketen der früheren Beispiel-Ablage (#988).
   R('*', '/api/werkbank/demodaten*', 'demodaten'),

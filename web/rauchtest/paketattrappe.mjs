@@ -152,5 +152,44 @@ export async function paketeAttrappe(s, { installiert = [], katalog = [], vorsch
     Object.assign(p, { version, aktualisiert: new Date().toISOString() });
     return r.fulfill({ json: p });
   });
+  // Mehrere auf einmal (#2486): Plan ohne Fragen; Installieren legt an, was nicht in scheitert steht.
+  const teile = (ids) => ids.map((id) => katalog.find((p) => p.id === id));
+  await s.route('**/api/werkbank/pakete/ablauf/plan', (r) =>
+    r.fulfill({
+      json: {
+        pakete: teile(r.request().postDataJSON().pakete).map((p) => ({
+          schluessel: p.id,
+          id: p.id,
+          name: p.name,
+          version: p.aktuell,
+          gewaehlt: true,
+          fuer: [],
+          ergaenzt: null,
+          einstellungen: [],
+          vorschau: updateVorschau({ ...p, version: null, herkunft: null }, p.aktuell, { update: false }),
+        })),
+        probleme: [],
+        herkunft: null,
+        herkunftBestaetigen: false,
+        rechte: { bestaetigen: false, stand: 'leer' },
+        auswahl: { typen: [], benutzer: [], rollen: [], sichten: [] },
+      },
+    }),
+  );
+  await s.route('**/api/werkbank/pakete/ablauf/installieren', (r) => {
+    const e = r.request().postDataJSON();
+    z.anfragen.push(e);
+    const [gut, schlecht] = [false, true].map((x) => teile(e.pakete).filter((p) => scheitert.includes(p.id) === x));
+    z.installiert.push(...gut.map((p) => installiertesPaket(p.id, p.name, p.aktuell)));
+    const fehlgeschlagen = schlecht.map((p) => ({ id: p.id, name: p.name, meldung: 'Das Archiv lässt sich nicht laden.', gruende: [] }));
+    return r.fulfill({
+      json: {
+        installiert: gut.map((p) => ({ id: p.id, name: p.name, version: p.aktuell, einstellungen: 'keine' })),
+        nichtInstalliert: [],
+        fehlgeschlagen,
+        fehler: fehlgeschlagen[0] ?? null,
+      },
+    });
+  });
   return z;
 }

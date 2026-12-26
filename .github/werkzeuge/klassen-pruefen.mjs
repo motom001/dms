@@ -26,6 +26,11 @@ export const AUSNAHMEN = {
   'ba-dialog__body': 'Inhalt des Fensters aus @basis-app/ui (Dialog); Mein Konto setzt dort Abstand und Rollen zurück (#2198).',
   'ba-picker__icon': 'Auswahl aus @basis-app/ui (Picker); das Protokoll blendet dort das Merkmal der Gruppe „Ohne Einträge“ aus (#2318).',
   'ba-picker__option': 'Eintrag der Auswahl aus @basis-app/ui (Picker); im Protokoll kursiv ohne Einträge (#2318).',
+  'ba-col': 'Hülle einer Spalte aus @basis-app/ui (ThreeColumns); Ablagos eigene Spalten stehen direkt im Raster (#2542).',
+  'ba-three--left-folded': 'Linke Spalte eingeklappt, aus @basis-app/ui (ThreeColumns); blendet Ablagos Spalte aus (#2542).',
+  'ba-three--right-folded': 'Rechte Spalte eingeklappt, aus @basis-app/ui (ThreeColumns); blendet Ablagos Spalte aus (#2542).',
+  'ba-tab': 'Lasche einer eingeklappten Spalte aus @basis-app/ui (ThreeColumns); Breite und Farbe wie bisher (#2542).',
+  'ba-tab__text': 'Name auf der Lasche aus @basis-app/ui (ThreeColumns); läuft wie bisher von oben nach unten (#2542).',
 };
 
 /** Erlaubte z-index-Werte außer den Stufen aus tokens.css (`var(--ebene-…)`). */

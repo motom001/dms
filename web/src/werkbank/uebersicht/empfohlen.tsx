@@ -2,12 +2,13 @@ import { t } from '../../sprache';
 import { KnopfLink } from '../../bausteine';
 import type { WerkbankUebersicht } from '../../api/betrieb';
 import type { EmpfohlenesPaket } from '../../../../shared/src/pakete';
+import { EMPFOHLENE_WAEHLEN } from '../pakete/pfade';
 import type { Hinweis } from './hilfen';
 
 /**
  * Empfohlene Pakete (#1511): ein Hinweis statt drei. Je fehlendem Paket eine Zeile mit Name, einem Satz und „Installieren“
  * gleich dahinter (derselbe Ablauf wie „Installieren per Link“, #191/#405); darunter wie bei jedem Hinweis der Hauptknopf
- * „Alle Pakete ansehen“ und daneben „Ausblenden“ (#2194). Installierte verschwinden,
+ * „Alle empfohlenen installieren“ (#2486: Paketliste, alles Empfohlene schon angehakt) und daneben „Ausblenden“ (#2194). Installierte verschwinden,
  * sind alle da, verschwindet der Hinweis ganz. Warten schon Scans auf die Texterkennung, wird er zur Warnung.
  *
  * Kommt die Installation von einer älteren Version (`umstieg`) und fehlt die Texterkennung, sagt das der eigene
@@ -23,7 +24,7 @@ export function empfohlenePakete(u: WerkbankUebersicht, h: Hinweis[]) {
     schluessel: 'pakete.empfohlen',
     art: warten ? 'warn' : 'info',
     text: <EmpfohleneListe liste={liste} warten={warten} />,
-    ziel: '/werkbank/pakete',
+    ziel: EMPFOHLENE_WAEHLEN,
     knopf: t('werkbank.uebersicht.empfohlen.alle'),
   });
 }

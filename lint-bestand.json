@@ -315,9 +315,6 @@
   "server/src/erkennung/erkennung-abgleich.ts": {
     "complexity": {
       "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "server/src/erkennung/erkennung-positionen.ts": {
@@ -463,19 +460,9 @@
       "count": 1
     }
   },
-  "server/src/laeufer/arbeiter.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "server/src/laeufer/fern.ts": {
     "ablago/fehler-nicht-verschlucken": {
       "count": 1
-    }
-  },
-  "server/src/laeufer/modul.ts": {
-    "max-depth": {
-      "count": 2
     }
   },
   "server/src/laeufer/prozess.ts": {
@@ -605,14 +592,6 @@
       "count": 2
     }
   },
-  "server/src/pakete/verwaltung/abruf.ts": {
-    "ablago/fehler-nicht-verschlucken": {
-      "count": 2
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
   "server/src/pakete/verwaltung/anlegen.ts": {
     "ablago/fehler-nicht-verschlucken": {
       "count": 13
@@ -699,11 +678,6 @@
   "server/src/pakete/verwaltung/uploads.ts": {
     "ablago/fehler-nicht-verschlucken": {
       "count": 3
-    }
-  },
-  "server/src/pakete/verwaltung/zip-lesen.ts": {
-    "complexity": {
-      "count": 1
     }
   },
   "server/src/pdf-bearbeiten/pdf-bearbeiten.dienst.ts": {
@@ -1460,14 +1434,6 @@
   },
   "web/src/ablage/mappe-formular/PasswortEingabe.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "web/src/bereiche.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },

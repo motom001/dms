@@ -5,7 +5,7 @@ import { fehlerBereiche, useBereiche, type BereichListe } from '../../bausteine'
 import { useDaten } from '../../daten';
 import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
-import { useEntwurf } from '../../Speicherleiste';
+import { useEntwurf, useEntwurfsVersion, useGespeichertNachziehen } from '../../Speicherleiste';
 import { automatisierungBereiche, kopie, LEER, type AutoBereich, type Entwurf } from './hilfen';
 import type { AutomatisierungenZustand } from './zustand';
 
@@ -19,18 +19,7 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
   const neu = id === 'neu';
   const a = neu ? undefined : z.stand?.automatisierungen.find((x) => x.id === id);
   const k = z.stand?.kontext;
-  const gespeichert: Entwurf = a
-    ? {
-        name: a.name,
-        beschreibung: a.beschreibung,
-        reihenfolge: a.reihenfolge,
-        wenn: a.wenn,
-        und: a.und,
-        dann: a.dann,
-        sonst: a.sonst,
-        aktiv: a.aktiv,
-      }
-    : LEER;
+  const gespeichert: Entwurf = a ? entwurfAus(a) : LEER;
   const [e, setE] = useState<Entwurf>(() => kopie(gespeichert));
   const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
   const [sendet, setSendet] = useState(false);
@@ -44,6 +33,10 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
     },
     liste: '/werkbank/automatisierungen',
   });
+  // Nach dem Speichern (#2470) und nach dem Wiederherstellen einer Fassung gilt der Stand des Servers.
+  const sichere = useGespeichertNachziehen(gespeichert, e, (x) => setE(kopie(x)));
+  // Gleichzeitig bearbeiten (#2496): Der Entwurf beruht auf dieser Version, auch wenn das Nachfragen schon eine neuere brachte.
+  const version = useEntwurfsVersion(ohneAktiv(gespeichert), ohneAktiv(e), a?.version);
   // Sprungleiste und Bereiche (#1000) wie beim Mappentyp; Verlauf und Fassungen erst nach dem Anlegen.
   const liste = automatisierungBereiche(!!a, !!a && aussenKarten(a).length > 0);
   const b = useBereiche(liste, 'automatisierung', a ? id : null);
@@ -53,7 +46,7 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
   const hatFehler = (x: AutoBereich) => fehlerOrte.has(x) || (!neu && probleme.some((p) => p.ort === x));
   const klappe = (x: AutoBereich) => b.klappe(x, hatFehler(x));
 
-  const { speichern, aktion } = aktionen({ z, neu, a, e, b, liste, setSendet, setMeldung, setFehlerOrte });
+  const { speichern, aktion } = aktionen({ z, neu, a, e, sichere, version, b, liste, setSendet, setMeldung, setFehlerOrte });
   return {
     d,
     neu,
@@ -76,6 +69,17 @@ export function useEditor(z: AutomatisierungenZustand, id: string) {
 }
 export type EditorZustand = ReturnType<typeof useEditor>;
 
+const entwurfAus = (a: AutomatisierungAnsicht): Entwurf => ({
+  name: a.name,
+  beschreibung: a.beschreibung,
+  reihenfolge: a.reihenfolge,
+  wenn: a.wenn,
+  und: a.und,
+  dann: a.dann,
+  sonst: a.sonst,
+  aktiv: a.aktiv,
+});
+
 /**
  * Entwurf ohne an/aus (#1601): Der Schalter einer gespeicherten Automatisierung wirkt sofort; schickte das Speichern den
  * Stand von beim Öffnen mit, schaltete es eine im Editor ausgeschaltete Automatisierung wieder ein.
@@ -91,23 +95,30 @@ function aktionen(c: {
   neu: boolean;
   a: AutomatisierungAnsicht | undefined;
   e: Entwurf;
+  sichere: ReturnType<typeof useGespeichertNachziehen<Entwurf>>;
+  version: ReturnType<typeof useEntwurfsVersion<Omit<Entwurf, 'aktiv'>>>;
   b: ReturnType<typeof useBereiche<AutoBereich>>;
   liste: BereichListe<AutoBereich>;
   setSendet(s: boolean): void;
   setMeldung(m?: { art: 'gut' | 'schlecht'; text: string }): void;
   setFehlerOrte(o: Set<AutoBereich>): void;
 }) {
-  const { z, neu, a, e, b, liste, setSendet, setMeldung, setFehlerOrte } = c;
+  const { z, neu, a, e, sichere, version, b, liste, setSendet, setMeldung, setFehlerOrte } = c;
   const speichern = async () => {
     setSendet(true);
     setMeldung(undefined);
     try {
       const x = neu
         ? await automatisierungApi.automatisierungAnlegen(e)
-        : await automatisierungApi.automatisierungAendern(a!.id, { ...ohneAktiv(e), version: a!.version });
+        : await sichere(e, async () => {
+            const antwort = await automatisierungApi.automatisierungAendern(a!.id, { ...ohneAktiv(e), version: version.gilt()! });
+            version.gespeichert(ohneAktiv(entwurfAus(antwort)), antwort.version);
+            z.uebernimm(antwort);
+            return antwort;
+          });
       await z.laden();
-      loeseWache();
       if (neu) {
+        loeseWache();
         b.merke(x.id);
         geheZu(`/werkbank/automatisierungen/${x.id}`, true);
       }
@@ -115,6 +126,8 @@ function aktionen(c: {
       setFehlerOrte(new Set());
     } catch (x) {
       setMeldung({ art: 'schlecht', text: (x as Error).message });
+      // Inzwischen von jemand anderem gespeichert (#2496): nichts überschrieben; den neuen Stand holen – „Verwerfen“ zeigt ihn.
+      if ((x as { status?: number }).status === 409) await z.laden();
       const orte = fehlerBereiche(x, liste, []);
       setFehlerOrte(new Set(orte));
       b.oeffne(orte);

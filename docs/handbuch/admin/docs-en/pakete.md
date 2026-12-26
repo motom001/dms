@@ -57,6 +57,16 @@ Before creating anything, Ablago checks:
 
 Creation uses the same functions as in the Workbench, with all validation rules. Folder types from packages have the [identifier](mappentypen.md) `package:key`, e.g. `basis:person` – so packages don't get in each other's way, even if the package ID and the key contain an underscore themselves (formerly `basis_person`; during the update Ablago converted all identifiers). Your own folder types have an identifier without a colon. Ablago resolves links to other packages' folder types. **If something fails, Ablago undoes everything** – nothing is left half-created.
 
+### Selecting several packages { #mehrere-pakete-auswaehlen }
+
+In the tab **Available**, every package from the official catalogue has a **tick box**. That way you install many packages at once, for instance if you skipped the setup:
+
+1. Click **Fetch catalogue** (or **Look for new versions**) and open **Available**. Below the search field you see how many packages there are.
+2. Tick what you need. **Select all** takes a whole section or all search results. The selection stays, even if you search on, change the tab or look at a package.
+3. Click **Install … packages …** in the bar at the bottom. In the large window [the same process](#mehrere-pakete-in-einem-schritt-installieren) follows as for one package, only for all of them together. One run takes up to 50 packages.
+
+What did not work stays ticked. If a package does not fit your Ablago version, it can't be ticked; the row says why. Packages from [further sources](#expertenmodus-weitere-kataloge-und-hochladen) are installed one by one.
+
 ### Installing several packages in one step { #mehrere-pakete-in-einem-schritt-installieren }
 
 Whether a package with its dependencies, text recognition with three languages or ten packages in the [setup assistant](installation.md#pakete-dazuholen) or from a [bundle file](#pakete-ohne-internet-installieren): Ablago installs everything in **one process** – without a chain of questions per package.
@@ -312,7 +322,18 @@ If there is something new for several packages, the button **Update all (3)** ap
 
 At the bottom of the window the buttons sit side by side, with a sentence above them saying why. If a consent is still missing, you do not have to wait: **Update 13, Divider later** updates all others; the open package stays on its version (and so does whatever depends on it). **Update all 14** works once everything is confirmed. Ablago sets the order: first the packages others depend on, add-ons (e.g. additional languages of text recognition) after their main package; if a package needs a newer version of another one in the same round, that is no obstacle.
 
-Then the window shows the **progress per package** and scrolls along so that the package being updated stays in view (if you scroll yourself, the list stays where you are); while it runs it cannot be closed. If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
+If an update converts folder types, Ablago asks for your password or passkey once **before it starts** and makes a backup first (“Back up first”). Depending on the amount this can take a while; the window shows how much has been backed up, and until then the packages say *waiting for the backup*.
+
+Then the window shows the **progress per package** and scrolls along so that the package being updated stays in view (if you scroll yourself, the list stays where you are).
+
+- **Continue in the background** or ✕ closes the window, the update goes on. A line at the very top shows how far it is; its button leads back to the window. Keep the tab open: if you close or reload it, Ablago only finishes the current package, the others stay on their version.
+- **Cancel** stops after the current package. If the backup is still running, nothing is updated.
+- **Confirm now** appears if your sign-in has expired after a long backup. Everything that does not need it runs first.
+- **Comes afterwards** is shown for a package whose conversion needs the new version of another one first. At the end, **Continue with …** leads to its preview.
+
+Only one round runs at a time; until it is done, the buttons for updating other packages are locked. A single update on the page of a package behaves the same way.
+
+If one fails, the others continue; only packages that depend on it are skipped. At the end the summary stands at the top: how many were updated, failed or skipped, each with the reason. You can still update a single package on its own page.
 
 ## Conversion: folder types move to another package { #umbau }
 
@@ -746,7 +767,7 @@ How **long** the network calls take is shown below under **External services** (
 
 **What Ablago does with the answer:** it checks every value against the field kind as with the built-in recognition. Wrong types, unknown fields and values outside a choice it discards and records in the [log](fehlersuche.md#protokoll) (field and reason, without values). The values only appear as a **suggestion**; they are only saved with *Save folder*. Below the result it says "Recognised with "*package*"."
 
-**If the package doesn't answer** (not running, service can't be reached, no answer after 60 seconds, answer unusable), the built-in recognition takes over; the user sees a notice about this. If it answers, but without any value that passes the check, the notice says "*package* returned nothing usable" – then too the built-in recognition takes over.
+**If the package doesn't answer** (not running, service can't be reached, no answer after 60 seconds, answer unusable), the built-in recognition takes over; the user sees a notice about this. Anyone who may manage packages gets straight to the settings of the package with the button below it. If it answers, but without any value that passes the check, the notice says "*package* returned nothing usable" – then too the built-in recognition takes over.
 
 **Shortened text:** if the package only reads part of the text – because Ablago passes at most 50,000 characters or the package shortens for its service on the network (with the AI assistant: setting *Context length*, see [Running AI locally](ki-lokal.md#kontext-speicher)) –, below the result it says "Document text shortened". Details further back in the document may then be missing.
 

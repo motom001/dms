@@ -6,6 +6,17 @@
  * abgestufte Administratorrechte sein können (#282); ihre Kennung ist der Pfad unter /werkbank.
  */
 
+import {
+  createAreaList,
+  CUSTOMISE,
+  forEveryone,
+  navigationOrder,
+  OVERVIEW,
+  readInstallation,
+  storedOrder,
+  viewFrom,
+  type InstallationView,
+} from '@basis-app/workbench/areas';
 import type { Hilfeort } from './hilfe';
 import { uebersetzer } from './sprache';
 import { andereSagen, begriffsstamm } from './andere-sagen';
@@ -192,7 +203,8 @@ const EINTRAEGE = [
   // Systemzustand nimmt „Technik“ (Version und Updates) und die Auslastung der Datenbank auf (#725).
   { pfad: 'systemzustand', gruppe: 'wartung', ab: H, hilfe: 'werkbank.speicherplatz' },
   { pfad: 'protokoll', gruppe: 'wartung', ab: H, hilfe: 'werkbank.protokoll', mitte: true },
-  { pfad: 'fehlermeldungen', gruppe: 'wartung', ab: H, hilfe: 'werkbank.fehlermeldungen', mitte: true },
+  // Meldungen (#2494): Fehler, Bitten um ein Paket und Wünsche; wer nur die Pakete verwaltet, sieht nur die Bitten.
+  { pfad: 'fehlermeldungen', gruppe: 'wartung', ab: H, hilfe: 'werkbank.fehlermeldungen', mitte: true, auchMit: ['pakete'] },
   // Wartung (#725): Wartungsmodus und Wartungsoperationen auf einer Seite.
   { pfad: 'wartung', gruppe: 'wartung', ab: H, hilfe: 'werkbank.wartungsmodus' },
   // Benutzer-Aufgaben (#2305, vorher unter Einstellungen): die Aufgaben aller zum Nachsehen und Weitergeben.
@@ -209,23 +221,19 @@ export const ZAEHLER_BEREICH = Object.fromEntries(
   EINTRAEGE.flatMap((e) => ('zaehler' in e ? [[e.zaehler, e.pfad] as const] : [])),
 ) as Readonly<Record<Zaehler, Bereichskennung>>;
 /** Hilfeseite je Bereich (#110). */
-export const bereichHilfe = (pfad: Bereichskennung): Hilfeort => EINTRAEGE.find((e) => e.pfad === pfad)!.hilfe;
+export const bereichHilfe = (pfad: Bereichskennung): Hilfeort => LISTE.get(pfad)!.help as Hilfeort;
 
 /**
  * Verwaltungsbereiche, deren Recht eine Seite öffnet (#818, #1184): die Seite selbst und `auchMit` aus der Liste, diese
  * zuerst. Eine unbekannte Seite nur mit ihrem eigenen Namen.
  */
-export function seitenRecht(pfad: string): string[] {
-  const e = EINTRAEGE.find((x) => x.pfad === pfad);
-  return [...(e && 'auchMit' in e ? e.auchMit : []), pfad];
-}
+export const seitenRecht = (pfad: string): string[] => [...LISTE.rightsFor(pfad)];
 
 /**
  * Darf eine Person mit diesen Verwaltungsbereichen die Seite in der Oberfläche öffnen (#818)? `null` = Gesamte Verwaltung;
  * die Übersicht und „Werkbank anpassen“ darf jeder, der verwalten darf. Der Server prüft dasselbe je Schnittstelle.
  */
-export const darfSeite = (bereiche: readonly string[] | null, pfad: string): boolean =>
-  bereiche === null || pfad === 'uebersicht' || pfad === 'ansicht' || seitenRecht(pfad).some((b) => bereiche.includes(b));
+export const darfSeite = (bereiche: readonly string[] | null, pfad: string): boolean => LISTE.mayOpen(bereiche, kennung(pfad));
 
 /**
  * Genau dieses Verwaltungsrecht, ohne die weiteren aus `auchMit`: für Abschnitte einer Seite, die an verschiedenen Rechten
@@ -264,11 +272,7 @@ export const ANBIETER_RECHT: Readonly<Partial<Record<MitgelieferteKennung, Berei
 /** Adresse der Seite eines mitgelieferten Anbieters (#1570). */
 export const anbieterSeite = (id: string) => `/werkbank/pakete/${id}`;
 /** Wohin der Eintrag eines Bereichs führt: seine Seite, die eines mitgelieferten Anbieters (#1570) oder sein Abschnitt (#2305). */
-export function bereichWeg(pfad: string): string {
-  const e = EINTRAEGE.find((x) => x.pfad === pfad);
-  if (e && 'teilVon' in e) return `/werkbank/${e.teilVon}`;
-  return e && 'anbieter' in e ? anbieterSeite(e.anbieter) : pfad === 'uebersicht' ? '/werkbank' : `/werkbank/${pfad}`;
-}
+export const bereichWeg = (pfad: string): string => LISTE.href(pfad === 'uebersicht' ? OVERVIEW : pfad);
 /** Darf eine Person die Seite eines Pakets bzw. mitgelieferten Anbieters öffnen (#818, #1570)? */
 export const darfPaketseite = (bereiche: readonly string[] | null, id: string | undefined): boolean => {
   const recht = id ? ANBIETER_RECHT[id as MitgelieferteKennung] : undefined;
@@ -324,8 +328,6 @@ export function bereichPasst(pfad: string, suche: string): boolean {
   return texte.some((x) => gesucht.some((g) => x.includes(g)));
 }
 
-const BEKANNT = new Set(BEREICHE.map((b) => b.pfad));
-
 /**
  * Umgezogene Bereiche: alte Kennung → neue. Alte Links und Lesezeichen leiten weiter, gespeicherte
  * Ansichten übernehmen die neue Kennung (#407: Datenbank → Datenbank-Anbindung; #408: Speicherplatz
@@ -358,6 +360,38 @@ export const UMGEZOGEN_ABSCHNITT: Readonly<Record<string, string>> = {
   nutzung: 'nutzung',
   daten: 'aufbewahrung',
 };
+
+/**
+ * Die Liste der Bereiche von basis-app (`createAreaList`, #2544), gefüllt aus `EINTRAEGE`: Gruppen, Stufen, Rechte, Mitte,
+ * Wege und Umzüge beantwortet sie; dieses Modul gibt nur Ablagos Namen, Texte und Sonderwege dazu.
+ */
+const LISTE = createAreaList({
+  base: '/werkbank',
+  groups: GRUPPENFOLGE,
+  levels: STUFEN,
+  moved: Object.fromEntries(
+    Object.entries(UMGEZOGEN).map(([alt, neu]) => [alt, UMGEZOGEN_ABSCHNITT[alt] ? `${neu}#${UMGEZOGEN_ABSCHNITT[alt]}` : neu]),
+  ),
+  areas: (EINTRAEGE as readonly Eintrag[]).map((e) => ({
+    path: e.pfad,
+    group: e.gruppe,
+    from: e.ab,
+    help: e.hilfe,
+    middle: e.mitte,
+    counter: e.zaehler,
+    alsoWith: e.auchMit,
+    // Umgezogen: kein Eintrag in der Leiste, die Suche findet ihn weiter.
+    searchOnly: !!(e.anbieter || e.teilVon),
+    href: e.anbieter ? anbieterSeite(e.anbieter) : e.teilVon && `/werkbank/${e.teilVon}`,
+  })),
+});
+
+/** Übersicht und „Werkbank anpassen“ heißen in basis-app anders; deren Namen sind in Ablago keine Seiten. */
+function kennung(pfad: string): string {
+  if (pfad === 'uebersicht') return OVERVIEW;
+  if (pfad === 'ansicht') return CUSTOMISE;
+  return pfad === OVERVIEW || pfad === CUSTOMISE ? `?${pfad}` : pfad;
+}
 
 /**
  * Umgezogene Abschnitte (#1184): alte Adresse samt Sprungmarke → neue Seite. Das Löschprotokoll war ein Abschnitt des
@@ -411,40 +445,25 @@ export const vorlageFuer = (m: { beruflich: boolean }): Vorlage => (m.beruflich 
 /** Ohne Einstellung bleibt alles sichtbar – so ändert sich für bestehende Installationen nichts. */
 export const OHNE_EINSTELLUNG: WerkbankAnsicht = { vorlage: 'alles', ein: [], aus: [] };
 
-const liste = (v: unknown) =>
-  Array.isArray(v)
-    ? [
-        ...new Set(
-          v
-            .filter((x): x is string => typeof x === 'string')
-            .map((x) => UMGEZOGEN[x] ?? x)
-            .filter((x) => BEKANNT.has(x)),
-        ),
-      ]
-    : [];
+/** Ablagos gespeicherte Ansicht in den Namen von basis-app und zurück. */
+const alsSicht = (a: WerkbankAnsicht): InstallationView => ({ level: a.vorlage, on: a.ein, off: a.aus });
+const ausSicht = (v: InstallationView): WerkbankAnsicht => ({
+  vorlage: v.level as Vorlage,
+  ein: [...v.on],
+  aus: [...v.off],
+  ...(v.groups ? { gruppen: [...v.groups] as Gruppe[] } : {}),
+  ...(v.order ? { folge: v.order as Partial<Record<Gruppe, string[]>> } : {}),
+});
 
 /** Mitgelieferte Reihenfolge der Gruppen (#68, #1947). */
 export const GRUPPEN_VORGABE: readonly Gruppe[] = GRUPPENFOLGE;
-/** Mitgelieferte Reihenfolge der Bereiche einer Gruppe in der Leiste. */
-const vorgabeIn = (g: Gruppe) => LEISTEN_BEREICHE.filter((b) => b.gruppe === g).map((b) => b.pfad);
-/** Umgezogene Bereiche (`UMGEZOGEN`) unter ihrer neuen Kennung – nur für Bereiche, Gruppen haben eigene Namen. */
-const umgezogen = (x: string) => UMGEZOGEN[x] ?? x;
-
-/**
- * Ordnet `bekannt` nach `gewuenscht`: erst die gewünschten in ihrer Reihenfolge (Unbekanntes und Doppeltes fällt weg),
- * dann die übrigen, wie mitgeliefert – so erscheint ein neuer Bereich nach einem Update am Ende seiner Gruppe.
- */
-function nachFolge<T extends string>(bekannt: readonly T[], gewuenscht: unknown, umziehen = (x: string) => x): T[] {
-  const roh = Array.isArray(gewuenscht) ? gewuenscht.map((x) => (typeof x === 'string' ? umziehen(x) : x)) : [];
-  const vorn = [...new Set(roh.filter((x): x is T => bekannt.includes(x as T)))];
-  return [...vorn, ...bekannt.filter((x) => !vorn.includes(x))];
-}
-const gleicheFolge = (x: readonly string[], y: readonly string[]) => x.length === y.length && x.every((v, i) => v === y[i]);
-
 /** Reihenfolge der Gruppen der Leiste (#1957). */
-export const gruppenFolge = (a: Pick<WerkbankAnsicht, 'gruppen'>): Gruppe[] => nachFolge(GRUPPEN_VORGABE, a.gruppen);
+export const gruppenFolge = (a: Pick<WerkbankAnsicht, 'gruppen'>): Gruppe[] =>
+  [...navigationOrder(LISTE, { groups: a.gruppen }).groups] as Gruppe[];
 /** Bereiche einer Gruppe in der Reihenfolge der Leiste (#1957), nur die der Leiste (#1570). */
-export const bereicheIn = (a: Pick<WerkbankAnsicht, 'folge'>, g: Gruppe): string[] => nachFolge(vorgabeIn(g), a.folge?.[g], umgezogen);
+export const bereicheIn = (a: Pick<WerkbankAnsicht, 'folge'>, g: Gruppe): string[] => [
+  ...navigationOrder(LISTE, { order: a.folge }).areas[g],
+];
 
 /**
  * Rang jedes Bereichs in der Leiste (#1957): Gruppe für Gruppe in der gewählten Reihenfolge. Die Leiste, die Navigation
@@ -464,51 +483,38 @@ export function ordnungAus(
   gruppen: readonly string[],
   folge: Partial<Record<Gruppe, readonly string[]>>,
 ): Pick<WerkbankAnsicht, 'gruppen' | 'folge'> {
-  const g = nachFolge(GRUPPEN_VORGABE, gruppen);
-  const f = Object.fromEntries(
-    GRUPPEN_VORGABE.flatMap((x) => {
-      const neu = nachFolge(vorgabeIn(x), folge[x], umgezogen);
-      return gleicheFolge(neu, vorgabeIn(x)) ? [] : [[x, neu] as const];
-    }),
-  ) as Partial<Record<Gruppe, string[]>>;
-  return { ...(gleicheFolge(g, GRUPPEN_VORGABE) ? {} : { gruppen: g }), ...(Object.keys(f).length ? { folge: f } : {}) };
+  const { gruppen: g, folge: f } = ausSicht({
+    level: 'alles',
+    on: [],
+    off: [],
+    ...storedOrder(LISTE, navigationOrder(LISTE, { groups: gruppen, order: folge })),
+  });
+  return { ...(g ? { gruppen: g } : {}), ...(f ? { folge: f } : {}) };
 }
 
 /** Liest einen gespeicherten Wert; Unbekanntes fällt weg. `null` = noch nicht eingestellt. */
 export function liesAnsicht(v: unknown): WerkbankAnsicht | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
-  const vorlage = istVorlage(o.vorlage) ? o.vorlage : 'alles';
-  const folge = o.folge && typeof o.folge === 'object' ? (o.folge as Record<string, unknown>) : {};
-  const ordnung = ordnungAus(Array.isArray(o.gruppen) ? o.gruppen.filter((x): x is string => typeof x === 'string') : [], {
-    ...Object.fromEntries(GRUPPEN_VORGABE.map((g) => [g, Array.isArray(folge[g]) ? (folge[g] as string[]) : []])),
-  });
-  return { vorlage, ein: liste(o.ein), aus: liste(o.aus), ...ordnung };
+  // Eine unbekannte Vorlage zeigt alles, statt die Einstellung zu verwerfen.
+  const gespeichert = { level: istVorlage(o.vorlage) ? o.vorlage : 'alles', on: o.ein, off: o.aus, groups: o.gruppen, order: o.folge };
+  const sicht = readInstallation(LISTE, gespeichert);
+  return sicht && ausSicht(sicht);
 }
 
-export const inVorlage = (vorlage: Vorlage, pfad: string) => {
-  const b = BEREICHE.find((x) => x.pfad === pfad);
-  return vorlage === 'alles' || (!!b && stufeNr(vorlage) >= stufeNr(b.ab));
-};
+export const inVorlage = (vorlage: Vorlage, pfad: string) => LISTE.inLevel(vorlage, pfad);
 
 /** Anzahl der Einträge in der Leiste einer Vorlage, die Übersicht mitgezählt (#987, Handbuch und Rauchtest). */
 export const anzahlInVorlage = (vorlage: Vorlage) => 1 + LEISTEN_BEREICHE.filter((b) => inVorlage(vorlage, b.pfad)).length;
 
 /** Für alle sichtbar (Installation) – seit #1957 die einzige Regel; das Verwaltungsrecht (#818) filtert zusätzlich. */
 export function fuerAlle(a: WerkbankAnsicht, pfad: string): boolean {
-  if (pfad === 'uebersicht') return true;
-  if (a.aus.includes(pfad)) return false;
-  return a.ein.includes(pfad) || inVorlage(a.vorlage, pfad);
+  return pfad === 'uebersicht' || forEveryone(LISTE, alsSicht(a), pfad);
 }
 
 /** Speichert nur Abweichungen von der Vorlage. */
 export function ansichtAus(vorlage: Vorlage, sichtbareBereiche: Iterable<string>): WerkbankAnsicht {
-  const an = new Set(sichtbareBereiche);
-  return {
-    vorlage,
-    ein: LEISTEN_BEREICHE.filter((b) => an.has(b.pfad) && !inVorlage(vorlage, b.pfad)).map((b) => b.pfad),
-    aus: LEISTEN_BEREICHE.filter((b) => !an.has(b.pfad) && inVorlage(vorlage, b.pfad)).map((b) => b.pfad),
-  };
+  return ausSicht(viewFrom(LISTE, vorlage, sichtbareBereiche));
 }
 
 /* ---------- Mittlere Spalte (#366) ---------- */
@@ -522,9 +528,9 @@ export function ansichtAus(vorlage: Vorlage, sichtbareBereiche: Iterable<string>
  * passenden Abschnitt. Welche Bereiche eine Mitte haben, sagt `mitte: true` in der Liste (#1281); die Übersicht hat
  * immer eine. Alle anderen Bereiche – auch künftige – sind zweiteilig.
  */
-export const MIT_MITTE: ReadonlySet<string> = new Set(['uebersicht', ...EINTRAEGE.filter((e) => 'mitte' in e).map((e) => e.pfad)]);
+export const MIT_MITTE: ReadonlySet<string> = new Set(['uebersicht', ...LISTE.all().flatMap((a) => (a.middle ? [a.path] : []))]);
 
-export const hatMitte = (bereich: string) => MIT_MITTE.has(bereich);
+export const hatMitte = (bereich: string) => LISTE.hasMiddle(kennung(bereich));
 
 /**
  * Welche Spalte am Handy zu sehen ist: Liste (Mitte) oder die Seite rechts. `rechtsOhneAuswahl`:

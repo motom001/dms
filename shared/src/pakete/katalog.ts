@@ -40,6 +40,8 @@ export const BEREICH = /^(>=|>|=|\^|~)?(\d+\.\d+\.\d+)( <(\d+\.\d+\.\d+))?$/;
 export interface Benannt {
   schluessel: string;
   name: string;
+  /** Mappentyp: „Woran man ihn erkennt“ (#1920); fehlt in älteren Katalogen. */
+  erkennbarAn?: string;
 }
 export interface KatalogVersion {
   version: string;
@@ -91,39 +93,6 @@ export interface KatalogDarf {
   herausgeber?: string;
 }
 
-const texte = (v: unknown): string[] | null =>
-  Array.isArray(v) && v.length <= 200 && v.every((x) => typeof x === 'string' && x.length <= 300) ? (v as string[]) : null;
-
-/** Liest `darf` einer Katalogversion (#2022); Ungültiges zählt als fehlend – dann lädt Ablago das Archiv wie bisher. */
-export function liesKatalogDarf(v: unknown): KatalogDarf | undefined {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
-  const o = v as Record<string, unknown>;
-  const netz = texte(o.netz);
-  const schnittstellen = texte(o.schnittstellen);
-  const a = liesAdressen(o.adressen);
-  // Adresse je Benutzer (#2164): fehlt sie, hat das Paket keine; ungültig zählt wie ungültiges `darf`.
-  const jb = o.adressenJeBenutzer === undefined ? [] : liesAdressen(o.adressenJeBenutzer);
-  if (!netz || !schnittstellen || !a || !jb) return undefined;
-  return {
-    netz,
-    adressen: a,
-    ...(jb.length ? { adressenJeBenutzer: jb } : {}),
-    schnittstellen,
-    ...(typeof o.herausgeber === 'string' && o.herausgeber ? { herausgeber: o.herausgeber } : {}),
-  };
-}
-
-function liesAdressen(v: unknown): KatalogDarf['adressen'] | null {
-  if (!Array.isArray(v) || v.length > 50) return null;
-  const a: KatalogDarf['adressen'] = [];
-  for (const x of v) {
-    const e = x as Record<string, unknown> | null;
-    if (!e || typeof e.schluessel !== 'string' || typeof e.name !== 'string') return null;
-    a.push({ schluessel: e.schluessel, name: e.name || e.schluessel });
-  }
-  return a;
-}
-
 /** Dieselben Angaben aus dem Code eines geladenen Pakets (#2022) – zum Vergleich beim Installieren. */
 export function darfAusCode(code: PaketCode | null | undefined, herausgeber: string | null | undefined): KatalogDarf {
   return {
@@ -168,25 +137,11 @@ export function codeAusDarf(d: KatalogDarf): PaketCode {
   };
 }
 /** Angaben eines Sprachpakets im Katalog (#731, dms-registry #116). */
-export interface KatalogSprache {
+interface KatalogSprache {
   kennung: string;
   maschinell: boolean;
   geprueftVon?: string;
   ablago?: string;
-}
-
-/** Liest `sprache` einer Katalogversion; Ungültiges zählt nicht (das Paket bleibt sichtbar, nur ohne Hinweis). */
-export function liesKatalogSprache(v: unknown): KatalogSprache | undefined {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
-  const o = v as Record<string, unknown>;
-  if (typeof o.kennung !== 'string' || !/^[a-z]{2,3}(-[A-Z]{2})?$/.test(o.kennung)) return undefined;
-  const gv = typeof o.geprueft_von === 'string' ? o.geprueft_von : typeof o.geprueftVon === 'string' ? o.geprueftVon : '';
-  return {
-    kennung: o.kennung,
-    maschinell: o.maschinell === true,
-    ...(gv.trim() && gv.length <= 200 && !/[<>]/.test(gv) ? { geprueftVon: gv.trim() } : {}),
-    ...(typeof o.ablago === 'string' && VERSION.test(o.ablago) ? { ablago: o.ablago } : {}),
-  };
 }
 
 /**
@@ -295,24 +250,6 @@ export interface KatalogPlaketten {
   geprueft?: string;
 }
 
-/** Liest `plaketten` eines Katalogpakets; Ungültiges zählt nicht (das Paket bleibt sichtbar, nur ohne diese Plakette). */
-export function liesKatalogPlaketten(v: unknown): KatalogPlaketten | undefined {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
-  const o = v as Record<string, unknown>;
-  const r: KatalogPlaketten = {};
-  if (o.pflege === 'offiziell' || o.pflege === 'community' || o.pflege === 'verwaist') r.pflege = o.pflege;
-  if (r.pflege === 'verwaist' && typeof o.verwaistSeit === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.verwaistSeit))
-    r.verwaistSeit = o.verwaistSeit;
-  if (typeof o.ablago === 'string' && VERSION.test(o.ablago)) {
-    r.ablago = o.ablago;
-    if (typeof o.passt === 'boolean') r.passt = o.passt;
-    if (o.tests === 'gruen' || o.tests === 'rot') {
-      r.tests = o.tests;
-      if (typeof o.geprueft === 'string' && !Number.isNaN(Date.parse(o.geprueft))) r.geprueft = o.geprueft;
-    }
-  }
-  return Object.keys(r).length ? r : undefined;
-}
 /**
  * empfohlen (#1048): „Für den Anfang“ – Paket-Ids in dieser Reihenfolge (Liste im Katalog, dms-registry
  * `werkzeuge/empfohlen.yaml`); fehlt in älteren Katalogen, dann nimmt Ablago seine eigene Liste.
@@ -497,6 +434,8 @@ export interface InstalliertesPaket {
    * geprüft beim Installieren; Mappentypen als Kennung `paket:schluessel`.
    */
   notfall?: import('../notfalluebersicht').NotfallAngabe[];
+  /** Kennenlernen (#2519, `inhalt.kennenlernen`): Fragen beim Einstieg und ihre Folgen, geprüft beim Installieren. */
+  kennenlernen?: import('../kennenlernen').Kennenlernen;
   /** Steckbriefe verbreiteter Standardbriefe (#2331, `inhalt.steckbriefe`), geprüft beim Installieren; Typen als Schlüssel dieses Pakets. */
   steckbriefe?: import('../steckbrief').Steckbrief[];
   /** Ergänztes Paket (#405, Manifest `ergaenzt`); gespeichert seit #2442. */

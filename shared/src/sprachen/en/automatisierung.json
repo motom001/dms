@@ -110,7 +110,7 @@
   "ui.karte.dann.aufgabe.faellig": "Due in days (empty = without date)",
   "ui.karte.dann.aufgabe.frist": "With “Date reached” the task becomes a deadline for the folder’s date: it completes itself when the date is changed or cleared.",
   "ui.karte.dann.aufgabe.rechte": "Whoever may not see the folder gets the task without a link, on their own user folder.",
-  "ui.karte.dann.aufgabe.ohne-mappe": "This When card has no folder: the task goes to the recipient’s user folder. Only people who may manage “Reported errors” or “Log” see the text and sender of a message.",
+  "ui.karte.dann.aufgabe.ohne-mappe": "This When card has no folder: the task goes to the recipient’s user folder. Only people who may manage “Reports” or “Log” see the text and sender of a message.",
   "ui.karte.dann.aufgabe.text": "Text",
   "ui.karte.dann.feld": "Change field",
   "ui.karte.dann.feld.datum": "Date, “today” or “today+7”",

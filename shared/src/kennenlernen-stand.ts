@@ -1,0 +1,239 @@
+/**
+ * Was Ablago sich vom Kennenlernen einer Person merkt (#2520): Antworten, für wen sie noch gelten, die Stelle im
+ * Gespräch und ob es erst beginnt, ruht oder fertig ist. Server und Oberfläche teilen diese Form.
+ */
+import {
+  alleSeiten,
+  grundschluessel,
+  type Antwort,
+  type FrageAngabe,
+  type Kennenlernen,
+  type Mensch,
+  type SeiteAngabe,
+  type Zeile,
+} from './kennenlernen';
+import { haushalt } from './kennenlernen-ablauf';
+import type { Folgen } from './kennenlernen-folgen';
+
+/** neu: noch nie gezeigt. pause: „Später“ oder geschlossen. allein: möchte sich selbst umsehen. fertig: bis zum Dank gekommen. */
+type KennenlernenZustand = 'neu' | 'pause' | 'allein' | 'fertig';
+const ZUSTAENDE: readonly KennenlernenZustand[] = ['neu', 'pause', 'allein', 'fertig'];
+
+export interface KennenlernenStand {
+  zustand: KennenlernenZustand;
+  antworten: Record<string, Antwort>;
+  andere: Record<string, string[]>;
+  /** Je Seite, wie oft es sie noch einmal gibt („Es gibt noch ein weiteres …“). */
+  mehr?: Record<string, number>;
+  /** Themen, die schon einmal offen waren (#2522). */
+  themen?: string[];
+  /** Das Angebot, noch etwas zu erzählen, ist ausgeblendet. */
+  still?: boolean;
+  /** Seite, an der es weitergeht: Schlüssel, dahinter `#2` beim zweiten Mal und `@Name` für jemand anderen. */
+  seite?: string;
+  am?: string;
+  /** Abgewählte Vorschläge ({@link Vorschlag.schluessel}): entstehen nicht und kommen nicht wieder. */
+  ohne?: string[];
+  /** Was eingerichtet ist (#2521); schreibt nur der Server. */
+  ergebnis?: KennenlernenErgebnis;
+}
+
+/** Nach dem Einrichten: angelegte Mappen je Vorschlag und die Merkliste für die Startseite. */
+interface KennenlernenErgebnis {
+  mappen: Record<string, string>;
+  /** Was Ablago je Mappe eingetragen hat: Nur das darf eine spätere Antwort ändern, nie eine Änderung von Hand. */
+  werte?: Record<string, Record<string, unknown>>;
+  liste: Vorschlag[];
+}
+
+type VorschlagArt = 'mappe' | 'fehlt' | 'naechstes' | 'notiz';
+const VORSCHLAG_ARTEN: readonly VorschlagArt[] = ['mappe', 'fehlt', 'naechstes', 'notiz'];
+/** Ein Punkt, den Ablago vorbereiten kann. Bei einer Mappe ist der Text ihr Name. */
+export interface Vorschlag {
+  schluessel: string;
+  art: VorschlagArt;
+  text: string;
+}
+
+/** Was aus den Antworten folgt als Liste zum Abwählen, in der Reihenfolge des Gesprächs. */
+export function vorschlaege(f: Folgen): Vorschlag[] {
+  const texte = (art: VorschlagArt, l: string[]) => l.map((text) => ({ schluessel: `${art}:${text}`, art, text }));
+  const mappen = f.mappen.map((m) => ({ schluessel: m.schluessel, art: 'mappe' as const, text: m.name }));
+  return [...mappen, ...texte('fehlt', f.fehlt), ...texte('naechstes', f.naechstes), ...texte('notiz', f.notizen)];
+}
+
+/** Seiten ohne Frage: der Dank nach der letzten kurzen Frage, die Wahl der Themen und der Vorschlag. */
+export const SEITE_DANK = 'dank';
+export const SEITE_THEMEN = 'themen';
+export const SEITE_VORSCHLAG = 'vorschlag';
+const OHNE_FRAGE = [SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG];
+
+/** Antwort von `GET /api/kennenlernen`. */
+export interface KennenlernenAntwort {
+  gespraech: { paket: string; fragen: Kennenlernen; stand: KennenlernenStand } | null;
+  /** „Fehlt noch“ und „Als Nächstes“ für die Startseite, über alle Pakete. */
+  liste: Array<Vorschlag & { paket: string }>;
+}
+
+/** Antwort von `POST /api/kennenlernen/:paket/einrichten`. */
+export interface KennenlernenEingerichtet {
+  mappen: Array<{ id: string; text: string }>;
+  /** Mappen, die nicht entstehen konnten, mit Grund (Pflichtfeld offen, Paket fehlt, kein Recht). */
+  offen: Array<{ text: string; grund: string }>;
+  ergebnis: KennenlernenErgebnis;
+}
+
+export const NAME_MAX = 60;
+const SCHLUESSEL_MAX = 2000;
+const OHNE_MAX = 200;
+const TEXT_MAX = 300;
+const MENSCHEN_MAX = 20;
+const ZAHL_MAX = 9999;
+/** So viele Zeilen hat eine Liste, so oft gibt es eine Seite oder Zeile noch einmal. */
+export const LISTE_MAX = 30;
+export const MEHR_MAX = 20;
+
+const istObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+function menschen(v: unknown): Mensch[] {
+  const aus: Mensch[] = [];
+  for (const m of Array.isArray(v) ? v.slice(0, MENSCHEN_MAX) : []) {
+    const name = istObj(m) && typeof m.name === 'string' ? m.name.trim().slice(0, NAME_MAX) : '';
+    if (name && !aus.some((x) => x.name.toLowerCase() === name.toLowerCase()))
+      aus.push({ name, art: (m as Mensch).art === 'kind' ? 'kind' : 'erwachsen' });
+  }
+  return aus;
+}
+
+const kurzerText = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.slice(0, TEXT_MAX) : undefined);
+
+function zeilen(v: unknown): Zeile[] {
+  const aus: Zeile[] = [];
+  for (const z of Array.isArray(v) ? v.slice(0, LISTE_MAX * 2) : []) {
+    const zeile = istObj(z) ? kurzerText(z.zeile) : undefined;
+    if (!istObj(z) || !zeile) continue;
+    const nr = Number.isInteger(z.nr) && (z.nr as number) > 1 && (z.nr as number) <= MEHR_MAX ? (z.nr as number) : undefined;
+    const x: Zeile = { zeile, ...(nr ? { nr } : {}) };
+    for (const feld of ['wer', 'anbieter', 'nummer'] as const) {
+      const text = kurzerText(z[feld]);
+      if (text) x[feld] = text;
+    }
+    aus.push(x);
+  }
+  return aus;
+}
+
+/** Freie Texte: Zeilen einer Liste, Namen, Antworten aus einer Liste. Leere Zeilen bleiben, damit das Tippen nicht springt. */
+const freieTexte = (v: unknown): string[] =>
+  (Array.isArray(v) ? v : [])
+    .filter((x): x is string => typeof x === 'string')
+    .slice(0, LISTE_MAX)
+    .map((x) => x.slice(0, TEXT_MAX));
+
+const belegt = <T extends Antwort>(l: T & unknown[]): T | undefined => (l.length ? l : undefined);
+
+const FORMEN: Partial<Record<FrageAngabe['art'], (v: unknown) => Antwort | undefined>> = {
+  eingabe: kurzerText,
+  datum: (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined),
+  zahl: (v) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= ZAHL_MAX ? v : undefined),
+  haushalt: (v) => belegt(menschen(v)),
+  liste: (v) => (freieTexte(v).some((x) => x.trim()) ? freieTexte(v) : undefined),
+  personen: (v) => belegt(freieTexte(v)),
+  zeilen: (v) => belegt(zeilen(v)),
+};
+
+/** Eine Antwort in der Form ihrer Frage; undefined, wenn nichts davon übrig bleibt. */
+function antwort(f: FrageAngabe, v: unknown): Antwort | undefined {
+  const form = FORMEN[f.art];
+  if (form) return form(v);
+  // Antworten aus einer Liste ändern sich mit ihr; was nicht mehr dasteht, zählt beim Rechnen nicht.
+  if (f.aus) return belegt(freieTexte(v));
+  const da = (f.antworten ?? []).filter((x) => Array.isArray(v) && v.includes(x.schluessel));
+  const allein = da.find((x) => x.allein);
+  const l = (allein ? [allein] : f.mehrere ? da : da.slice(0, 1)).map((x) => x.schluessel);
+  return l.length ? l : undefined;
+}
+
+const texte = (v: unknown, max: number): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length <= max).slice(0, OHNE_MAX) : [];
+
+function ergebnis(v: unknown): KennenlernenErgebnis | undefined {
+  if (!istObj(v)) return undefined;
+  const mappen = Object.entries(istObj(v.mappen) ? v.mappen : {}).filter((x): x is [string, string] => typeof x[1] === 'string');
+  const liste = (Array.isArray(v.liste) ? v.liste : []).filter(
+    (x): x is Vorschlag =>
+      istObj(x) && typeof x.schluessel === 'string' && typeof x.text === 'string' && VORSCHLAG_ARTEN.includes(x.art as VorschlagArt),
+  );
+  const werte = Object.entries(istObj(v.werte) ? v.werte : {}).filter((x): x is [string, Record<string, unknown>] => istObj(x[1]));
+  return { mappen: Object.fromEntries(mappen), liste, ...(werte.length ? { werte: Object.fromEntries(werte) } : {}) };
+}
+
+/** Wie oft es eine Seite noch einmal gibt: nur Seiten, die das vorsehen. */
+function mehrfach(v: unknown, seiten: SeiteAngabe[]): Record<string, number> {
+  const da = Object.entries(istObj(v) ? v : {}).filter(
+    (x): x is [string, number] =>
+      Number.isInteger(x[1]) && (x[1] as number) > 0 && seiten.some((s) => s.mehr && s.schluessel === grundschluessel(x[0])),
+  );
+  return Object.fromEntries(da.map(([k, n]) => [k, Math.min(n, MEHR_MAX)]));
+}
+
+/** Bringt Gemerktes in Form: Nach einem Update des Pakets fallen Antworten weg, zu denen es die Frage nicht mehr gibt. */
+export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand {
+  const x = istObj(roh) ? roh : {};
+  const seiten = alleSeiten(k);
+  const fragen = new Map(seiten.flatMap((s) => s.fragen.map((f) => [f.schluessel, f] as const)));
+  const roheAntworten = istObj(x.antworten) ? x.antworten : {};
+  const antworten: Record<string, Antwort> = {};
+  const lies = (nur: (schluessel: string) => boolean) => {
+    for (const [schluessel, v] of Object.entries(roheAntworten)) {
+      const f = fragen.get(grundschluessel(schluessel));
+      const a = f && nur(schluessel) ? antwort(f, v) : undefined;
+      if (a !== undefined) antworten[schluessel] = a;
+    }
+  };
+  // Erst die eigenen Antworten: Aus ihnen folgt, für wen es sonst noch welche geben kann.
+  lies((s) => !s.includes('@'));
+  const leute = haushalt(k, { antworten });
+  const namen = leute.filter((m) => m.art === 'erwachsen').map((m) => m.name);
+  const seiteVon = new Map(seiten.flatMap((s) => s.fragen.map((f) => [f.schluessel, s] as const)));
+  lies((s) => {
+    const art = s.includes('@') && leute.find((m) => m.name === s.slice(s.indexOf('@') + 1))?.art;
+    const seite = seiteVon.get(grundschluessel(s));
+    return !!art && (seite?.je === art || (!!seite?.andere && art === 'erwachsen'));
+  });
+  const andere: Record<string, string[]> = {};
+  for (const s of seiten) {
+    const l = istObj(x.andere) ? x.andere[s.schluessel] : undefined;
+    const da = s.andere && Array.isArray(l) ? namen.filter((n) => l.includes(n)) : [];
+    if (da.length) andere[s.schluessel] = da;
+  }
+  const seite =
+    typeof x.seite === 'string' && (OHNE_FRAGE.includes(x.seite) || seiten.some((s) => s.schluessel === grundschluessel(x.seite as string)))
+      ? x.seite
+      : undefined;
+  const ohne = texte(x.ohne, SCHLUESSEL_MAX);
+  const fertig = ergebnis(x.ergebnis);
+  const mehr = mehrfach(x.mehr, seiten);
+  const themen = texte(x.themen, NAME_MAX).filter((y) => k.themen?.some((z) => z.schluessel === y));
+  return {
+    zustand: ZUSTAENDE.find((z) => z === x.zustand) ?? 'neu',
+    antworten,
+    andere,
+    ...(seite ? { seite: seite.slice(0, NAME_MAX * 2 + 4) } : {}),
+    ...(Object.keys(mehr).length ? { mehr } : {}),
+    ...(themen.length ? { themen } : {}),
+    ...(x.still === true ? { still: true } : {}),
+    ...(ohne.length ? { ohne } : {}),
+    ...(fertig ? { ergebnis: fertig } : {}),
+    ...(typeof x.am === 'string' ? { am: x.am.slice(0, 30) } : {}),
+  };
+}
+
+/** Auswahl nach einem Tipp auf eine Antwort: „Nichts davon“ schließt die anderen aus, ein zweiter Tipp nimmt sie zurück. */
+export function waehle(f: FrageAngabe, bisher: Antwort | undefined, schluessel: string): string[] {
+  const alt = (Array.isArray(bisher) ? bisher : []).filter((x): x is string => typeof x === 'string');
+  if (alt.includes(schluessel)) return alt.filter((x) => x !== schluessel);
+  const allein = (k: string) => !!f.antworten?.find((a) => a.schluessel === k)?.allein;
+  if (!f.mehrere || allein(schluessel)) return [schluessel];
+  return [...alt.filter((x) => !allein(x)), schluessel];
+}

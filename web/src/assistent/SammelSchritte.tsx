@@ -9,7 +9,7 @@ import { t } from '../sprache';
 import { Navigation, Probleme, pruefeSchritt, useSenden, weiterVon, zurueckVon } from './ablauf';
 import { OrganisationFelder } from './Organisation';
 import { NR, Rahmen, type Leiste } from './rahmen';
-import { geheim, setzeSammlung, type Sammlung } from './stand';
+import { geheim, setzeSammlung, useAssistent, type Sammlung } from './stand';
 
 /** Schritte „Ablage“, „Dein Konto“ und „Wofür nutzt du Ablago?“ (#1279 aus Schritte.tsx gezogen). */
 
@@ -24,6 +24,8 @@ export function AblageSchritt({
   leiste: Leiste;
   datei?: { imEinrichtungsmodus?: boolean };
 }) {
+  // Am PC (#2484) gibt es das Konto schon; der eigene Name steht darum hier statt in einem Schritt „Dein Konto“.
+  const pc = !!useAssistent().technisch?.pc;
   const [name, setName] = useState(s.ablage);
   // #2265: Eingaben gleich in den Stand – sie überstehen Neuladen und das Einblenden des Codes.
   useEffect(() => setzeSammlung((x) => (x.ablage === name ? x : { ...x, ablage: name })), [name]);
@@ -45,6 +47,16 @@ export function AblageSchritt({
           hinweis={[t('einrichtung.ablage.name.beispiel'), t('einrichtung.ablage.hinweis')]}>
           <input value={name} onChange={(x) => setName(x.target.value)} maxLength={30} autoFocus required />
         </Feld>
+        {pc && (
+          <Feld beschriftung={t('einrichtung.ablage.ich')} hinweis={t('einrichtung.ablage.ich.hinweis')}>
+            <input
+              value={s.konto.name}
+              onChange={(e) => setzeSammlung((x) => ({ ...x, konto: { ...x.konto, name: e.target.value } }))}
+              maxLength={100}
+              autoComplete="name"
+            />
+          </Feld>
+        )}
         <Navigation
           zurueck={() => {
             setzeSammlung((x) => ({ ...x, ablage: name }));

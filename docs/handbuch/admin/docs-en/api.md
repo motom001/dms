@@ -126,7 +126,7 @@ The API documentation describes all endpoints with their parameters. An overview
 | What for | Endpoints |
 | --- | --- |
 | **Advanced search** | `GET /api/v1/mappen?sicht=suche&link=…` with the parameters of the advanced search as one encoded value, e.g. `typ%3Drechnung%26volltext%3DBackofen` |
-| **Tasks** | `GET /api/v1/aufgaben` (own open ones), `POST /api/v1/mappen/{id}/aufgaben` (assign), `POST /api/v1/aufgaben/{id}/erledigt`, `…/delegieren` and `…/uebernehmen`, several at once with `POST /api/v1/aufgaben/weitergeben` or `…/aufgaben/erledigt`; reminders via `…/erinnerungen`. Instead of `empfaengerId`, assigning and passing on also take `rolle` (id of a role; the ones to choose from come from `GET /api/v1/aufgaben/rollen`); tasks for a role carry `rolle` in the response |
+| **Tasks** | `GET /api/v1/aufgaben` (own open ones), `POST /api/v1/mappen/{id}/aufgaben` (assign), `POST /api/v1/aufgaben/{id}/erledigt`, `…/delegieren` and `…/uebernehmen`, several at once with `POST /api/v1/aufgaben/weitergeben` or `…/aufgaben/erledigt`; reminders via `…/erinnerungen`. Instead of `empfaengerId`, assigning and passing on also take `rolle` (id of a role; the ones to choose from come from `GET /api/v1/aufgaben/rollen`); `GET /api/v1/aufgaben/{id}/empfaenger` says who can get a given task, `GET /api/v1/aufgaben/bei-anderen` which of yours lie with others; tasks for a role carry `rolle` in the response |
 | **Notes** | `GET`/`POST /api/v1/mappen/{id}/notizen`, `PUT`/`DELETE /api/v1/notizen/{id}` |
 | **Notes from packages** | `PUT`/`DELETE /api/v1/mappen/{id}/hinweise/{schluessel}` with `{ "text": "…" }` – only for packages with the right [Set notes on folders](pakete.md#recht-hinweise); they are read with the folder (`hinweise` in `GET /api/v1/mappen/{id}`, with `paketName`) |
 | **History** of a folder | `GET /api/v1/mappen/{id}/historie` |
@@ -135,6 +135,8 @@ The API documentation describes all endpoints with their parameters. An overview
 | **Text recognition** | `POST /api/v1/dokumente/{id}/texterkennung` starts it (again) for a document; `GET /api/v1/dokumente/{id}/volltext` returns the text |
 | **Setting full text** | `PUT /api/v1/dokumente/{id}/volltext` with `{ "text": "…" }` (permission U on the folder) replaces the full text, e.g. from your own text recognition; `GET /api/v1/dokumente/{id}/seiten/{nr}/scan?dpi=300` returns a page as a greyscale image (PGM) |
 | **Converted version** | `GET /api/v1/dokumente/{id}/fassung` returns the version (PDF, PNG or JPEG) that a package made from a file Ablago doesn't read itself (e.g. TIFF); only packages with the permission [Convert files](pakete.md#recht-umwandeln) may set it |
+| **Open a protected PDF** | `POST /api/v1/dokumente/{id}/entsperren` with `{ "passwort": "…" }`; afterwards `…/fassung` returns the PDF without a password. Remembering the password (`merken`, `name`) and trying remembered ones (`gemerkte`) only works in your own sign-in in the browser or from the connected iPhone app |
+| **Your own profile** | `GET`/`PUT /api/v1/konto/profil` (name, e-mail address, name of the library), `PUT`/`DELETE /api/v1/konto/profilbild`, `GET /api/v1/profilbild/{id}` |
 
 ### Creating and assigning post {#post-anlegen-und-zuordnen}
 
@@ -199,6 +201,8 @@ This is how it works:
 1. The device requests a code without signing in: `POST /api/v1/geraete/koppeln` with `{"art": "thunderbird"}`. Response `201` with `code` (to display, e.g. `K7PX-3MNA`), `abholen` (secret, stays on the device), `gueltigBis` and `intervall`.
 2. The person enters the code in Ablago under **My account → My devices → Connect a new device** and allows it.
 3. Every `intervall` seconds the device calls `POST /api/v1/geraete/koppeln/abholen` with `{"abholen": "…"}`: `202` (waiting), `403` (declined) or `200` with the key – exactly once, then `410`.
+
+**With a QR code** (iPhone app) nobody types a code: the QR code under *My devices* contains `ablago://verbinden?adresse=…&einladung=…`. In step 1 the device also sends `einladung` and its model as `name` (e.g. `iPhone 17 Pro`; Ablago replaces any other text with `iPhone`). The response then contains `vergleich`, a two-digit number to display; in the browser Ablago asks *Is this your iPhone?* with the same number. An invitation is valid for 10 minutes and for exactly one device (`409` for a second one, `410` expired or decided). Here Ablago asks for the fresh sign-in before showing the QR code. If `vergleich` is missing in the response, this Ablago does not know invitations yet: display `code` as above.
 
 The code is valid for 10 minutes and used up by the decision. Each person has 5 wrong codes in 10 minutes, each IP range 10 requests. The person gets an email for every new device.
 

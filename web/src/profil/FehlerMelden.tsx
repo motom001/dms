@@ -5,13 +5,15 @@ import { useDaten } from '../daten';
 import { geraeteAngaben } from '../diagnose';
 import { leseSchrift, SCHRIFTEN } from '../design';
 import { useKonto } from '../konto';
-import { Feld, FeldGruppe, Knopf } from '../bausteine';
+import { FeldGruppe, Knopf, Umschalter } from '../bausteine';
+import type { Anlass, MeldePaket } from '../../../shared/src/anliegen';
+import { MeldeText, PaketVerweisZeile } from './melden/PaketWahl';
 import { MeineMeldungen } from './MeineMeldungen';
 
 /**
- * Fehler melden (#70): eigene Beschreibung, bis zu zwei Screenshots und technische Angaben
- * von Server und Gerät – vor dem Absenden sichtbar; senden an die Administratoren oder kopieren.
- * Ein Bereich von „Mein Konto“ (#1331); darunter „Meine Meldungen“ mit offen/erledigt.
+ * Melden (#70, #2494): etwas klappt nicht, ein Paket fehlt oder ein Wunsch – ein Weg zu den Verwaltenden.
+ * Bei einem Fehler gehen bis zu zwei Screenshots und technische Angaben von Server und Gerät mit, vor dem Absenden
+ * sichtbar; nur er lässt sich auch kopieren. Ein Bereich von „Mein Konto“ (#1331), darunter „Meine Meldungen“.
  */
 const MAX_BILDER = 2;
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -49,6 +51,8 @@ function alsText(text: string, angaben: Record<string, unknown>): string {
 export function FehlerMelden() {
   const { ich } = useKonto();
   const d = useDaten();
+  const [anlass, setAnlass] = useState<Anlass>('fehler');
+  const [paket, setPaket] = useState<MeldePaket | null>(null);
   const [text, setText] = useState('');
   const [bilder, setBilder] = useState<Bild[]>([]);
   const [server, setServer] = useState<Diagnose | { fehler: string } | null>(null);
@@ -61,6 +65,9 @@ export function FehlerMelden() {
     kontoApi.diagnose().then(setServer, (e: Error) => setServer({ fehler: e.message }));
   }, []);
 
+  const istFehler = anlass === 'fehler';
+  // Bei einer Bitte genügt das Paket, sonst braucht es Worte.
+  const leer = !text.trim() && !(anlass === 'paket' && paket);
   const design = d.designs.find((x) => x.id === (d.einstellungen.design ?? d.standardDesign))?.name ?? null;
   const angaben = {
     Server: server ?? t('profil.fehlermelden.wird-geladen'),
@@ -102,7 +109,13 @@ export function FehlerMelden() {
     setSendet(true);
     setMeldung(undefined);
     try {
-      await kontoApi.fehlerMelden({ text, angaben, bilder: bilder.map((b) => ({ name: b.name, daten: b.daten })) });
+      await kontoApi.melde({
+        anlass,
+        text,
+        ...(paket ? { paket: paket.id } : {}),
+        // Technische Angaben und Bilder nur bei einem Fehler (#2494).
+        ...(istFehler ? { angaben, bilder: bilder.map((b) => ({ name: b.name, daten: b.daten })) } : {}),
+      });
       setGesendet(true);
       setStand((n) => n + 1);
     } catch (e) {
@@ -124,8 +137,8 @@ export function FehlerMelden() {
     return (
       <div className="einspaltig schmal">
         <div className="mappenkopf">
-          <p className="ueber">{t('profil.profil.mein-konto', { BEREICHE: t('profil.fehlermelden.fehler-melden') })}</p>
-          <h1>{t('profil.fehlermelden.fehler-melden')}</h1>
+          <p className="ueber">{t('profil.profil.mein-konto', { BEREICHE: t('oberflaeche.app.fehler-melden') })}</p>
+          <h1>{t('oberflaeche.app.fehler-melden')}</h1>
         </div>
         <div className="hinweis gut">
           <p>
@@ -137,6 +150,7 @@ export function FehlerMelden() {
             onClick={() => {
               setGesendet(false);
               setText('');
+              setPaket(null);
               setBilder([]);
             }}>
             {t('profil.fehlermelden.noch-eine-meldung')}
@@ -149,78 +163,96 @@ export function FehlerMelden() {
   return (
     <div className="einspaltig schmal">
       <div className="mappenkopf">
-        <p className="ueber">{t('profil.profil.mein-konto', { BEREICHE: t('profil.fehlermelden.fehler-melden') })}</p>
-        <h1>{t('profil.fehlermelden.fehler-melden')}</h1>
-        <p className="leise">{t('profil.fehlermelden.beschreibe-kurz-was-passiert')}</p>
+        <p className="ueber">{t('profil.profil.mein-konto', { BEREICHE: t('oberflaeche.app.fehler-melden') })}</p>
+        <h1>{t('oberflaeche.app.fehler-melden')}</h1>
+        <p className="leise">{t(`profil.melden.${anlass}.einleitung`)}</p>
       </div>
+      <Umschalter<Anlass>
+        gross
+        schmalUntereinander
+        beschriftung={t('profil.melden.worum')}
+        wert={anlass}
+        setze={setAnlass}
+        wahlen={[
+          { wert: 'fehler', text: t('profil.melden.fehler') },
+          { wert: 'paket', text: t('profil.melden.paket.wahl') },
+          { wert: 'wunsch', text: t('profil.melden.wunsch') },
+        ]}
+      />
       <section className="blatt">
-        <Feld beschriftung={t('profil.fehlermelden.was-ist-passiert')}>
-          <textarea
-            rows={6}
-            value={text}
-            maxLength={5000}
-            onChange={(e) => setText(e.target.value)}
-            onPaste={einfuegen}
-            placeholder={t('profil.fehlermelden.z-b-beim-speichern')}
-          />
-        </Feld>
-        <FeldGruppe
-          className="bildgruppe"
-          beschriftung={t('profil.fehlermelden.screenshots')}
-          optional
-          hinweis={t('profil.fehlermelden.bis-zu-zwei-png')}>
-          {bilder.length > 0 && (
-            <ul className="bildliste">
-              {bilder.map((b, i) => (
-                <li key={i}>
-                  <img src={b.daten} alt={b.name} />
-                  <span className="leise klein">{b.name}</span>
-                  <Knopf
-                    art="gefahr"
-                    symbol="geloescht"
-                    onClick={() => setBilder(bilder.filter((_, j) => j !== i))}
-                    rueckfrage={{
-                      titel: t('profil.fehlermelden.entfernen.frage', { name: b.name }),
-                      ja: t('profil.fehlermelden.entfernen'),
-                    }}>
-                    {t('profil.fehlermelden.entfernen')}
-                  </Knopf>
-                </li>
-              ))}
-            </ul>
-          )}
-          {bilder.length < MAX_BILDER && (
-            <input
-              type="file"
-              aria-label={t('profil.fehlermelden.screenshots')}
-              accept="image/png,image/jpeg,image/webp"
-              multiple
-              onChange={(e) => {
-                void nimm([...(e.target.files ?? [])]);
-                e.target.value = '';
-              }}
-            />
-          )}
-        </FeldGruppe>
+        <MeldeText
+          text={text}
+          setze={setText}
+          waehle={setPaket}
+          beschriftung={t(`profil.melden.${anlass}.frage`)}
+          platzhalter={t(`profil.melden.${anlass}.beispiel`)}
+          optional={anlass === 'paket' && !!paket}
+          onPaste={istFehler ? einfuegen : undefined}
+        />
+        <PaketVerweisZeile text={text} anlass={anlass} paket={paket} setze={setPaket} />
+        {istFehler && (
+          <FeldGruppe
+            className="bildgruppe"
+            beschriftung={t('profil.fehlermelden.screenshots')}
+            optional
+            hinweis={t('profil.fehlermelden.bis-zu-zwei-png')}>
+            {bilder.length > 0 && (
+              <ul className="bildliste">
+                {bilder.map((b, i) => (
+                  <li key={i}>
+                    <img src={b.daten} alt={b.name} />
+                    <span className="leise klein">{b.name}</span>
+                    <Knopf
+                      art="gefahr"
+                      symbol="geloescht"
+                      onClick={() => setBilder(bilder.filter((_, j) => j !== i))}
+                      rueckfrage={{
+                        titel: t('profil.fehlermelden.entfernen.frage', { name: b.name }),
+                        ja: t('profil.fehlermelden.entfernen'),
+                      }}>
+                      {t('profil.fehlermelden.entfernen')}
+                    </Knopf>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {bilder.length < MAX_BILDER && (
+              <input
+                type="file"
+                aria-label={t('profil.fehlermelden.screenshots')}
+                accept="image/png,image/jpeg,image/webp"
+                multiple
+                onChange={(e) => {
+                  void nimm([...(e.target.files ?? [])]);
+                  e.target.value = '';
+                }}
+              />
+            )}
+          </FeldGruppe>
+        )}
       </section>
-      <section className="blatt">
-        <details>
-          <summary>{t('profil.fehlermelden.technische-angaben-ansehen')}</summary>
-          <pre className="angabentext">{alsText('', angaben).split('--- Technische Angaben ---\n')[1]}</pre>
-        </details>
-      </section>
+      {istFehler && (
+        <section className="blatt">
+          <details>
+            <summary>{t('profil.fehlermelden.technische-angaben-ansehen')}</summary>
+            <pre className="angabentext">{alsText('', angaben).split('--- Technische Angaben ---\n')[1]}</pre>
+          </details>
+        </section>
+      )}
       {meldung && (
         <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'} role="status">
           {meldung.text}
         </p>
       )}
       <div className="knoepfe">
-        <Knopf gesperrt={!text.trim()} onClick={kopieren}>
-          {t('profil.fehlermelden.in-die-zwischenablage-kopieren')}
-        </Knopf>
+        {istFehler && (
+          <Knopf gesperrt={leer} onClick={kopieren}>
+            {t('profil.fehlermelden.in-die-zwischenablage-kopieren')}
+          </Knopf>
+        )}
         <Knopf
           art="haupt"
-          gesperrt={!text.trim() || server === null}
+          gesperrt={leer || (istFehler && server === null)}
           laeuft={sendet}
           laeuftText={t('profil.fehlermelden.wird-gesendet')}
           onClick={senden}>

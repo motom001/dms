@@ -31,7 +31,7 @@ Oben siehst du die Bereiche:
 - **Ablage** – hier arbeitest du mit Mappen. Das ist für die meisten Benutzer der einzige Bereich.
 - **Werkbank** – nur für Personen, die Ablago verwalten dürfen, und erst nach **Ablago verwalten** im Menü unter deinem Namen; hier wird Ablago eingerichtet.
 - **+ Neu** – legt von überall neue [Post](post.md) an (Dateien wählen oder am Handy fotografieren) oder eine neue Mappe eines Mappentyps, den du anlegen darfst. Welcher Weg für Briefe auf Papier am einfachsten ist, steht unter [So kommt Papier in Ablago](papier.md).
-- **Dein Name** – öffnet ein Menü mit *Mein Konto* (dort auch Darstellung und Abwesenheit), *Fehler melden*, *Über Ablago* und Abmelden.
+- **Dein Name** – öffnet ein Menü mit *Mein Konto* (dort auch Darstellung und Abwesenheit), *Melden* (Fehler, fehlendes Paket, Wunsch), *Über Ablago* und Abmelden.
 - **Der Assistent unten rechts** – auf jeder Seite an derselben Stelle: Tipps, Fragen und das Handbuch, siehe [Assistent](assistent.md).
 
 Beim ersten Besuch der Ablage zeigt dir ein kurzer [Rundgang](entdecken.md#rundgang) diese Stellen. Vorher fragt Ablago einmal je Gerät, wie gut du die Schrift lesen kannst, und stellt sie gleich größer, wenn du willst; eigene kurze Rundgänge gibt es für die erste Mappe und für Mein Konto. Du findest sie später jederzeit im Assistenten unter **Tipps** → *Alle Tipps und Rundgänge*.
@@ -79,6 +79,10 @@ Steht neben einer Überschrift ein kleines **?**, öffnet es in einem neuen Tab 
     - ++esc++ oder **Abbrechen** schließt die Frage, ohne etwas zu tun.
     - Bei sehr Folgenreichem (Wiederherstellen einer Sicherung, Schlüssel wechseln) tippst du zur Bestätigung ein Wort ein.
     - Auf dem Smartphone erscheint die Frage unten am Bildschirm, mit großen Knöpfen.
+
+## Wenn Ablago dich kennenlernen möchte { #kennenlernen }
+
+Vielleicht stellt Ablago sich beim ersten Besuch vor und fragt, ob du ein paar Minuten hast. Aus deinen Antworten schlägt es vor, was es schon vorbereiten kann. Du kannst jederzeit aufhören oder dich lieber allein umsehen: [Kennenlernen](kennenlernen.md).
 
 ## Dein erster Brief { #erster-brief }
 

@@ -145,7 +145,7 @@ If a letter in *New post* clearly fits a folder type from a package that isn't i
 
 If you chose **Do everything, I check afterwards**, [Ablago fetches the package by itself](was-ablago-darf.md#fehlende-pakete), as far as your answer to question 1 allows, and recognises the letter again right away.
 
-Only those who manage the packages may install; **Install now and process** leads through the same flow as in the Workbench and recognises the letter again afterwards. Family members **ask** for it: the request is shown on the [overview](uebersicht.md) with the way to the package until it is installed. To switch it off: **Ablago suggests missing packages** on this page. With *What Ablago may do: nothing on its own* the suggestion is off entirely.
+Only those who manage the packages may install; **Install now and process** leads through the same flow as in the Workbench and recognises the letter again afterwards. Family members **ask** for it: the request is shown under [Reports](fehlersuche.md#meldungen) and on the [overview](uebersicht.md) with the way to the package until it is installed or you say *Not now*. To switch it off: **Ablago suggests missing packages** on this page. With *What Ablago may do: nothing on its own* the suggestion is off entirely.
 
 ### Add-ons where they are missing { #ergaenzungen }
 

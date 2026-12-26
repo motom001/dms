@@ -52,6 +52,7 @@ Then fill in:
 | `inhalt/steckbriefe.yaml` | optional (from Ablago 0.357.0, `DMS_STECKBRIEFE_AB`, dms #2331): [profiles](#steckbriefe) – how Ablago recognises common standard letters with certainty |
 | `inhalt/typzusaetze.yaml` | optional (from Ablago 0.357.0, `DMS_TYPZUSAETZE_AB`, dms #2441): [additions](#typzusaetze) to folder types of the extended package – options, recognition words, help texts |
 | `inhalt/notfall.yaml` | optional (from Ablago 0.355.0, `DMS_NOTFALL_AB`, dms #2279): [emergency overview](#notfall) – what the page “In an emergency” on a person shows from this package |
+| `inhalt/kennenlernen.yaml` | optional (from Ablago 0.357.0, `DMS_KENNENLERNEN_AB`, dms #2519): [getting to know you](#kennenlernen) – questions at the start and what follows from the answers |
 | `README.md`, `LICENSE`, `CHANGELOG.md` | description, licence text, changes per version |
 | `tests/erwartung.yaml` | what must be there after installation |
 
@@ -737,6 +738,129 @@ On a person’s folder the menu **Folder** has the page **In an emergency** (dms
 Ablago checks the file when installing and updating against the package’s own folder types and rejects errors with position and reason (de/en), e.g. `inhalt/notfall.yaml: [0]: person: “art” is not a link field.` The same check runs in [`pakete-pruefen`](#pakete-mit-ablago-pruefen).
 
 **In the core:** `liesPaket()` reads the file (`pruefeNotfall`), package management stores the entries with the installed package (`daten.notfall`, types as `package:key`); an update without the file removes them. `GET /api/mappen/:id/notfall` gathers across all packages the folders that point to the folder through a person field and still apply – only readable ones, of the others only the number –, with the titles of links (unreadable ones without title) and the contacts (`server/src/mappen/notfall.ts`). Printing is allowed for whoever may export the person as PDF.
+
+## Getting to know you { #kennenlernen }
+
+When someone starts, Ablago asks a few questions and then prepares things to match (dms #2518). A package brings the questions as plain data, one per country and kind of use: `inhalt/kennenlernen.yaml` – from **Ablago 0.357.0** (`DMS_KENNENLERNEN_AB` in `shared/src/kennenlernen.ts`, dms #2519), without code. Ablago itself leads the conversation. Older versions of Ablago skip `inhalt.kennenlernen`; packages with it require `dms: ">=0.357.0"`.
+
+```yaml
+# inhalt/kennenlernen.yaml
+fuer: privat                      # privat | beruflich
+vorstellung:
+  titel: Hallo, ich bin Ablago!
+  text: Ich passe ab jetzt auf deine Papiere auf. Dafür würde ich dich gern ein bisschen kennenlernen.
+  bitte: Hast du drei Minuten?
+  beschriftungen: { en: { titel: "Hello, I am Ablago!" } }
+dank: { titel: "Danke, {name}!", text: Jetzt habe ich einen ersten Eindruck. }
+seiten:
+  - schluessel: haushalt
+    titel: Wer gehört zu deinem Haushalt?
+    wozu: Dann weiß ich, wem ein Brief gehört.
+    fragen:
+      - schluessel: leute
+        art: haushalt
+        folgt: [{ mappe: { typ: "basis:person", name: "{wert}", werte: { name: "{wert}" } } }]
+  - schluessel: wohnen
+    titel: Wie wohnst du?
+    titel_mehrere: Wie wohnt ihr?
+    wozu: Davon hängt ab, welche Papiere ankommen.
+    fragen:
+      - schluessel: wohnen
+        art: auswahl
+        antworten:
+          - schluessel: miete
+            text: Zur Miete
+            sagt: Zur Miete, gemerkt.
+            folgt: [{ paket: vertraege }, { fehlt: Mietvertrag }]
+          - { schluessel: anders, text: Etwas anderes }
+      - schluessel: vermieter
+        art: eingabe
+        text: Wer vermietet?
+        beispiel: z. B. Genossenschaft Ahornfeld
+        wenn: { frage: wohnen, eine_von: [miete] }
+        folgt: [{ mappe: { typ: "basis:organisation", name: "{wert}", werte: { name: "{wert}" } } }]
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `fuer` | `privat` (at home) or `beruflich` (businesses) |
+| `vorstellung`, `dank` | greeting (`titel`, `text`, `bitte`) and closing (`titel`, `text`) |
+| `seiten` | 1–12 pages in this order, each with `schluessel`, `titel`, `wozu` (why Ablago asks) and 1–12 `fragen` (variants per answer with `wenn` count one by one) |
+| `titel_mehrere`, `wozu_mehrere` | optional: used as soon as someone else in the household is named |
+| `teil` | `alle` (default) concerns the whole household or business, `ich` only the person who answers |
+| `je` | optional: `kind` or `erwachsen` – one page per child or per other adult, texts with `{person}` |
+| `mehr` | optional: “There is another …” (`text`) repeats the page; its `titel` then with `{nr}` |
+| `mappe` of a page | optional: the page creates this folder (as in `folgt`, plus `reiter` = name of the folder type and `leer` = name while there is none); it fills up next to the questions |
+| `themen` | optional: up to 20 [topics in depth](#kennenlernen-themen) |
+| `andere` | optional, only with `teil: ich`: the page can also be answered for other adults in the household; `titel` and `wozu` with `{person}` |
+| `art` of a question | `auswahl` (choice with 1–40 `antworten`; `mehrere: true` for several, `dicht: true` for long lists, `aus` instead of `antworten` takes the lines of earlier lists), `eingabe` (text), `zahl` (number), `haushalt` (people with first name, adult or child), `datum` (date; `genau: monat` or `monatsanfang`: month and year only, stored as the last or first day), `liste` (free lines; `plus` = name of the button), `personen` (people from the household; `mehrere`, `wen: alle` includes children) or `zeilen` (for each answer of the questions in `aus`: who looks after it, plus provider and number; `nummer` = name of that field, `extra` = another choice such as “Included in the rent”) |
+| `kurz`, `still` of a question | word before the answer on the notes; `still: true` leaves it out there |
+| `leer`, `voll` of a question | line in the folder on the page while nothing is there, and afterwards with `{wert}` |
+| `text`, `beispiel`, `hinweis` of a question | sub-question or field name, example in the empty field, help below it; the first question of a page may leave out `text` |
+| `bild` of an answer | object the figure puts on the table: `auto`, `becher`, `blume`, `hammer`, `haus`, `helme`, `karten`, `karton`, `koffer`, `lupe`, `rad`, `rechner`, `schild`, `schluessel`, `stapel`, `tasse`, `uhr` |
+| `sagt`, `allein` of an answer | short reply of the figure; `allein: true` excludes all other answers (“None of these”) |
+| `wenn` | on a topic, page, question, answer or consequence: one condition or up to 5 that apply together – see below |
+| `folgt` | on an answer or question: 1–20 consequences – see below |
+| `beschriftungen` | wherever there are texts: the same texts for each further language (`en: { titel: … }`) |
+
+**Conditions** name an **earlier** question and exactly one check: `eine_von` or `keine_von` (answers of a choice), `ab` (number at least this large; for `haushalt` the number of people, with `art: kind` or `art: erwachsen` only children or adults; for `liste` and `personen` the entries), `gefuellt: true` or, for `personen`, `andere: true` or `false` (does someone other than the person the page is about look after it?). On a consequence it may also be a later question, because Ablago works out consequences at the end. If a question no longer applies because someone changes an earlier answer, its old answer does not count.
+
+**Consequences** are exactly one of these per entry:
+
+| Consequence | Meaning |
+| --- | --- |
+| `paket: vertraege` | this package fits |
+| `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | prepare a folder with values; `name` is shown in the proposal, the values should cover all required fields, otherwise it ends up under “Still missing”; the package of the folder type then counts as fitting, too |
+| `fehlt: Mietvertrag` | a paper that is still missing |
+| `naechstes: …` | next step |
+| `notiz: …` | Ablago remembers the sentence |
+
+Packages and folder types need not be installed yet, because the questions come first. The texts and values of a consequence may contain `{wert}` (the answer itself, for `haushalt` the first name), `{person}` (whom the page is about) and the key of any question, e.g. `{vermieter}`. If a placeholder is empty, Ablago leaves out the sentence or value. Titles and texts of pages may contain `{name}`, the person’s first name. There are also `{vorname}`, `{nachname}` and `{jahr}` (the current year), and in the consequences of `zeilen` `{zeile}`, `{wer}`, `{anbieter}` and `{nummer}`. These names cannot be keys of questions.
+
+**Values of a folder** are text, number, yes/no or a reference:
+
+| Value | Meaning |
+| --- | --- |
+| `{ person: person }` | the person the page is about; instead of `person` also the key of a `personen` question or, in `zeilen`, `wer` |
+| `{ personen: auto_wer }` | everyone chosen, for fields with several links |
+| `{ mappe: { … } }` | another folder created along with it, e.g. the provider (one level deep only) |
+| `{ vorgabe: "paket:schluessel" }` | a preset |
+
+`kennung` on a folder joins details from several consequences: first “Car”, then name and number plate in the topic. `gleich` names the fields by which Ablago recognises that the folder already exists; otherwise all values count. If it exists, Ablago only fills in empty fields.
+
+### Topics in depth { #kennenlernen-themen }
+
+After the short questions the person can pick topics in any order (dms #2522), even days later. The pages of a topic have the same form as above.
+
+```yaml
+themen:
+  - schluessel: t_fahrzeuge
+    titel: Fahrzeuge
+    kurz: Kennzeichen, HU und wer fährt      # keywords while nothing is noted
+    minuten: 2                               # rough duration, otherwise estimated
+    wenn: { frage: fahrt, eine_von: [auto] }
+    seiten:
+      - schluessel: auto
+        titel: Dein Auto
+        wozu: Dann denke ich an die HU.
+        mehr: { text: Es gibt noch ein weiteres Auto, titel: "Dein {nr}. Auto" }
+        mappe:
+          typ: haushalt:fahrzeug
+          name: "{auto_name}"
+          reiter: Fahrzeug
+          leer: Dein Auto
+          werte: { name: "{auto_name}", hu: "{auto_hu}", halter: { person: auto_wer } }
+        fragen:
+          - { schluessel: auto_name, art: eingabe, text: Wie nennst du es? }
+          - { schluessel: auto_hu, art: datum, genau: monat, text: Nächste HU, leer: "HU: offen", voll: "HU: {wert}" }
+          - { schluessel: auto_wer, art: personen, text: Wem gehört es? }
+```
+
+There are also `teil` (`alle` or `ich`), `kennt` (key of a short question whose answer already counts as noted here) and `vertraulich: true`: the notes and the overview then only say that something has been noted.
+
+Ablago checks the file when installing and updating and rejects errors with position and reason (de/en), e.g. `inhalt/kennenlernen.yaml: seiten[1].fragen[1]: wenn: “wohnort” is not an earlier question.` The same check runs in [`pakete-pruefen`](#pakete-mit-ablago-pruefen).
+
+**In the core:** `pruefeKennenlernen` (`shared/src/kennenlernen-pruefen.ts`) checks, package management stores the questions with the installed package (`daten.kennenlernen`); an update without the file removes them. `Durchgang` (`kennenlernen-ablauf.ts`) works out which pages apply, `folgenAus` (`kennenlernen-folgen.ts`) what follows from the answers – without creating anything, the same for server and interface.
 
 ## Checking { #prufen }
 

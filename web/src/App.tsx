@@ -32,6 +32,8 @@ import { gebietsschema } from '../../shared/src/sprache';
 import { EntdeckenFenster } from './entdecken/EntdeckenFenster';
 import { RundgangAnzeige } from './entdecken/Rundgang';
 import { EntdeckenWerkzeuge } from './entdecken/werkzeuge';
+import { Kennenlernen } from './kennenlernen/Kennenlernen';
+import { RundgangFrage, useKennenlernenBeimBesuch } from './kennenlernen/Drumherum';
 import { useRundgangBeimBesuch } from './entdecken/besuch';
 import {
   browserMeldungAn,
@@ -47,6 +49,8 @@ import { emailAnzeige } from '../../shared/src/schutzart';
 import { Profilbild } from './profil/Profilbild';
 import { AuftragFertigZeilen, useAuftragWache } from './AuftragFertig';
 import { useAuftragFertig } from './auftrag-fertig';
+import { PaketRundeZeile, rundeMeldetSich } from './PaketRundeZeile';
+import { usePaketRunde } from './paket-runde';
 
 export function App() {
   const { pfad, suche } = useOrt();
@@ -103,13 +107,18 @@ export function App() {
       neu,
     );
   }, [marke, bereich, entdeckenSeite, neu]);
-  const punkt = neu > 0 || (tabAn && auftragFertig);
+  const paketRunde = usePaketRunde();
+  const rundeOffen = rundeMeldetSich(paketRunde) && !(paketRunde?.fenster && pfad === paketRunde.pfad);
+  const punkt = neu > 0 || (tabAn && (auftragFertig || rundeOffen));
   useEffect(() => {
     void setzeTabSymbol(symbol, punkt);
   }, [symbol, punkt]);
   // Rundgänge von selbst (#831, #1512, #1522, #1523): bei der ersten Anmeldung bzw. beim ersten Besuch von Ablage,
   // Mappe und Werkbank – der Server entscheidet, was aussteht; nie in Vertretung (Regeln in entdecken/besuch.tsx).
-  useRundgangBeimBesuch({ pfad, aus: !!vertretung || !d.geladen || entdeckenSeite });
+  // Davor das Kennenlernen (#2520): Solange es offen ist, startet kein Rundgang.
+  const ohneBesuch = !!vertretung || !d.geladen || entdeckenSeite;
+  const kennenlernen = useKennenlernenBeimBesuch({ pfad, aus: ohneBesuch });
+  useRundgangBeimBesuch({ pfad, aus: ohneBesuch || kennenlernen.haeltAn });
   // Rückweg aus „Mein Konto“ (#1302): die zuletzt besuchte Seite der Ablage.
   useEffect(() => {
     if (teile[0] === 'ablage') merkeAblage(pfad + location.search);
@@ -221,6 +230,8 @@ export function App() {
       {admin && !vertretung && bereich === 'werkbank' && <GeradeImModus />}
       {/* Fertige Aufträge (#2181): ruhig unter den Balken, nicht über dem Verwaltungsmodus. */}
       {!vertretung && <AuftragFertigZeilen />}
+      {/* Paket-Updates mit geschlossenem Fenster (#2501): Stand und Weg zurück. */}
+      {!vertretung && <PaketRundeZeile />}
       <header className="kopf">
         <Link
           to={startseiteVon(vertretung ? undefined : ich.rolle, d.einstellungen.startseite === false)}
@@ -268,6 +279,8 @@ export function App() {
       {d.geladen && entdeckenSeite && <EntdeckenFenster teile={teile} />}
       <PostAblage werkbank={bereich === 'werkbank'} />
       <PostKamera />
+      <Kennenlernen />
+      <RundgangFrage pfad={pfad} />
       <RundgangAnzeige />
       <EntdeckenWerkzeuge />
       {/* #1219, #1283: Assistent unten rechts auf jeder Seite – in Ablage, Werkbank und Konto an derselben Stelle, am Handy
@@ -353,7 +366,7 @@ function Hinweise() {
 }
 
 /**
- * Menü unter dem eigenen Namen (#69, #1331): Mein Konto, Verwalten, Fehler melden, Über Ablago (#430), Abmelden.
+ * Menü unter dem eigenen Namen (#69, #1331): Mein Konto, Verwalten, Melden, Über Ablago (#430), Abmelden.
  * Leitsatz: Alles zur Hilfe steckt im Assistenten (Handbuch, Tipps, „Ablago entdecken“), das Menü ist für dein Konto.
  */
 function Benutzermenue({ an, abmelden }: { an: boolean; abmelden: () => Promise<void> }) {

@@ -49,7 +49,7 @@ export function gemeinsameFelder(typ: Mappentyp) {
 /** Werte der neuen Mappe: was die Erkennung findet, dazu Betreff und Datum der Post – die gewählten Werte gehen vor. */
 function werteFuer(typ: Mappentyp, post: Werte, vorschlaege: TypVorschlaege | null, fest: Werte): Werte {
   const werte: Werte = {};
-  for (const [k, v] of Object.entries(vorschlaege?.vorschlaege ?? {})) werte[k] = v.wert;
+  for (const [k, v] of Object.entries(vorschlaege?.vorschlaege ?? {})) if (!v.strittig) werte[k] = v.wert;
   for (const [k, v] of Object.entries(vorschlagFuer(typ, post, null))) if (werte[k] === undefined) werte[k] = v;
   for (const [k, v] of Object.entries(fest)) if (!leer(v)) werte[k] = v;
   return werte;

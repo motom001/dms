@@ -46,6 +46,7 @@ export function ausDokumentWege(z: Kern, setze: (k: string, v: Roh) => void) {
     if (ablegen && dateien.length)
       z.setNeueDateien((x) => [...x, ...dateien.map((datei) => ({ uid: neueUid(), datei, register: ablegen }))]);
     z.setAdMeldung(meldungZu(r, neu, Object.keys(marken).length));
+    z.setAdHinweisPaket(r.hinweisPaket);
     z.setAdAngebote(r.angebote ?? []);
     z.setAdOffen(false);
     // Zum ersten Feldregister mit einem Vorschlag.
@@ -71,7 +72,8 @@ export function ausDokumentWege(z: Kern, setze: (k: string, v: Roh) => void) {
       )
         continue;
       const vorschlag = zuRoh(f, v.wert);
-      if (istLeer(ausRoh(f, z.roh[k]))) {
+      // Widerspricht der Briefkopf (#2472): nichts eintragen, nur zur Wahl stellen – neben „neu anlegen“.
+      if (!v.strittig && istLeer(ausRoh(f, z.roh[k]))) {
         werte[k] = vorschlag;
         neu[k] = { ...v, art: 'eingetragen', vorher: z.roh[k] };
       } else if (JSON.stringify(z.roh[k]) !== JSON.stringify(vorschlag)) neu[k] = { ...v, art: 'alternative' };
@@ -115,7 +117,7 @@ export function ausDokumentWege(z: Kern, setze: (k: string, v: Roh) => void) {
 /** „Verstanden – …“ mit der Zahl der Vorschläge, dazu womit erkannt wurde. */
 function meldungZu(r: TypVorschlaege, neu: Record<string, FeldVorschlag>, vorbelegt: number) {
   const n = Object.values(neu).filter((v) => v.art === 'eingetragen').length + vorbelegt;
-  const alt = Object.values(neu).filter((v) => v.art === 'alternative').length;
+  const alt = Object.values(neu).filter((v) => v.art === 'alternative' && !v.strittig).length;
   const teile = [
     n ? t('ablage.mappeformular.felder-als-vorschlag-eingetragen', { anzahl: n }) : '',
     alt ? t('ablage.mappeformular.alternativen-zu-ausgefuellten', { anzahl: alt }) : '',

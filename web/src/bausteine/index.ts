@@ -20,7 +20,6 @@ export { DatumEingabe } from './datum/Datum';
 export { ProzentEingabe, ZeitraumEingabe, type ProzentEingabeProps, type ZeitraumEingabeProps, type ZeitraumRoh } from './einheit/Einheit';
 export {
   abfangen,
-  Ergebnis,
   ErgebnisBlock,
   Knopf,
   KnopfLink,
@@ -31,7 +30,6 @@ export {
   type GefahrRueckfrage,
   type KnopfArt,
   type KnopfErgebnis,
-  type KnopfGesperrt,
   type KnopfGroesse,
   type KnopfLinkProps,
   type KnopfProps,
@@ -44,6 +42,7 @@ export { Kartenfluss, Kartenkatalog } from './kartenfluss/Kartenfluss';
 export {
   Speicherleiste,
   useEntwurf,
+  useEntwurfsVersion,
   useGespeichertNachziehen,
   type Entwurf,
   type SpeicherleisteLoeschen,

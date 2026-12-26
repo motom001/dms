@@ -291,7 +291,11 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
   KoppelnAnfrage: {
     type: 'object',
     required: ['art'],
-    properties: { art: { type: 'string', enum: ['thunderbird', 'iphone'], description: 'Welches Gerät sich verbinden möchte' } },
+    properties: {
+      art: { type: 'string', enum: ['thunderbird', 'iphone'], description: 'Welches Gerät sich verbinden möchte' },
+      einladung: { type: 'string', description: 'Aus dem QR-Code unter Meine Geräte (#2467); dann gibt niemand einen Code ein' },
+      name: { type: 'string', description: 'Mit einladung: wie das Gerät heißt, z. B. iPhone 17 Pro' },
+    },
   },
   Koppelcode: {
     type: 'object',
@@ -299,6 +303,10 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
     properties: {
       code: { type: 'string', description: 'Zum Anzeigen, z. B. K7PX-3MNA; die Person gibt ihn in Ablago ein' },
       abholen: { type: 'string', description: 'Geheim: nur das Gerät kennt es; damit holt es den Schlüssel ab' },
+      vergleich: {
+        type: 'string',
+        description: 'Nur mit einladung (#2467): Zahl zum Vergleichen, z. B. 47. Ablago zeigt dieselbe im Browser; code ist dann ebenso',
+      },
       gueltigBis: zeit,
       intervall: { type: 'integer', description: 'Sekunden zwischen zwei Abholversuchen' },
     },
@@ -314,6 +322,26 @@ export const SCHEMAS_KONTO: Record<string, Schema> = {
       schluessel: { type: 'string', description: 'Bei „erlaubt“: der Schlüssel (Authorization: Bearer …), nur dieses eine Mal' },
       name: { type: 'string' },
       recht: { type: 'string', description: 'Stufe des Schlüssels, z. B. einliefern' },
+    },
+  },
+  Profil: {
+    type: 'object',
+    properties: {
+      id: uuid,
+      name: { type: 'string' },
+      email: { type: 'string', format: 'email', nullable: true },
+      ablage: { type: 'string', description: 'Name der Ablage; leer = keiner eingestellt' },
+      profilbild: ref('ProfilbildStand'),
+    },
+  },
+  ProfilEingabe: { type: 'object', required: ['name'], properties: { name: { type: 'string', maxLength: 120 } } },
+  ProfilbildStand: {
+    type: 'object',
+    properties: {
+      an: { type: 'boolean', description: 'false = Ablago zeigt überall nur Initialen' },
+      selbst: { type: 'boolean', description: 'Die Person darf ihr Bild selbst ändern' },
+      bild: { type: 'string', nullable: true, description: 'Stand des Bilds; null = keines' },
+      quelle: { type: 'string', nullable: true, enum: ['eigen', 'verwaltung', 'anbieter'] },
     },
   },
   Ich: {

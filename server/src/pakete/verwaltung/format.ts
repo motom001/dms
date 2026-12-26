@@ -232,6 +232,8 @@ export interface Paket {
   region?: import('../../../../shared/src/regionspaket').Regionsregeln;
   /** Notfall-Übersicht (#2279, `inhalt.notfall`), geprüft; Typen als Kennung `paket:schluessel`. */
   notfall?: import('../../../../shared/src/notfalluebersicht').NotfallAngabe[];
+  /** Kennenlernen (#2519, `inhalt.kennenlernen`): Fragen beim Einstieg, geprüft. */
+  kennenlernen?: import('../../../../shared/src/kennenlernen').Kennenlernen;
   /** Steckbriefe verbreiteter Standardbriefe (#2331, `inhalt.steckbriefe`), geprüft; Typen als Schlüssel dieses Pakets. */
   steckbriefe?: import('../../../../shared/src/steckbrief').Steckbrief[];
   /** Zusätze an Mappentypen des ergänzten Pakets (#2441, `inhalt.typzusaetze`), geprüft. */

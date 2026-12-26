@@ -1,4 +1,6 @@
+import { Fragment } from 'react';
 import { t, tn } from '../../sprache';
+import { Person } from '../../Person';
 import { betriebApi, type WerkbankUebersicht } from '../../api/betrieb';
 import { variablenHinweis } from '../../../../shared/src/umgebungsvariablen';
 import { NEUIGKEITEN_HINWEIS } from '../../../../shared/src/neuigkeiten';
@@ -147,6 +149,42 @@ export function sicherungUndAnbindung(u: WerkbankUebersicht, h: Hinweis[], mitNo
     });
 }
 
+/** Im Einrichtungsassistenten übersprungen (#119): hier nachholen. */
+function uebersprungenes(u: WerkbankUebersicht, h: Hinweis[]) {
+  const nachholen: Record<string, { text: string; ziel: string; knopf: string }> = {
+    optional: {
+      text: t('werkbank.uebersicht.adresse-e-mail-versand'),
+      ziel: '/werkbank/betrieb',
+      knopf: t('werkbank.uebersicht.zu-e-mail-und'),
+    },
+    // Pakete übersprungen: seit #1511 im Hinweis „Empfohlene Pakete“ (ältere Server ohne `empfohlenFehlt`: wie bisher).
+    ...(u.empfohlenFehlt
+      ? {}
+      : {
+          pakete: {
+            text: t('werkbank.uebersicht.pakete-dazuholen-z-b'),
+            ziel: '/werkbank/pakete',
+            knopf: t('werkbank.uebersicht.zu-den-paketen'),
+          },
+        }),
+  };
+  // Am PC nur für einen selbst (#2484) braucht es Adresse und Versand nicht.
+  const ohneOptional = u.mail || u.nurHier;
+  for (const x of u.einrichtung?.uebersprungen ?? [])
+    if (nachholen[x] && !(x === 'optional' && ohneOptional))
+      h.push({
+        schluessel: `einrichtung:${x}`,
+        art: 'info',
+        text: (
+          <>
+            <strong>{t('werkbank.uebersicht.aus-der-einrichtung-uebersprungen')}</strong> {nachholen[x].text}.
+          </>
+        ),
+        ziel: nachholen[x].ziel,
+        knopf: nachholen[x].knopf,
+      });
+}
+
 /** Pakete (#405), KI-Dienste (#796), Einrichtung nachholen (#119), zweite Person (#821), Umgebungsvariablen (#115). */
 export function paketeUndEinrichtung(u: WerkbankUebersicht, h: Hinweis[]) {
   // Pflicht-Einstellungen eines Pakets fehlen (#405, z. B. im Ablauf „später ausfüllen“): bis sie da sind, läuft das Paket nicht.
@@ -181,37 +219,7 @@ export function paketeUndEinrichtung(u: WerkbankUebersicht, h: Hinweis[]) {
       erledigen: t('werkbank.uebersicht.ausblenden'),
     });
   zuordnenHinweis(u, h);
-  // Im Einrichtungsassistenten übersprungen (#119): hier nachholen.
-  const nachholen: Record<string, { text: string; ziel: string; knopf: string }> = {
-    optional: {
-      text: t('werkbank.uebersicht.adresse-e-mail-versand'),
-      ziel: '/werkbank/betrieb',
-      knopf: t('werkbank.uebersicht.zu-e-mail-und'),
-    },
-    // Pakete übersprungen: seit #1511 im Hinweis „Empfohlene Pakete“ (ältere Server ohne `empfohlenFehlt`: wie bisher).
-    ...(u.empfohlenFehlt
-      ? {}
-      : {
-          pakete: {
-            text: t('werkbank.uebersicht.pakete-dazuholen-z-b'),
-            ziel: '/werkbank/pakete',
-            knopf: t('werkbank.uebersicht.zu-den-paketen'),
-          },
-        }),
-  };
-  for (const x of u.einrichtung?.uebersprungen ?? [])
-    if (nachholen[x] && !(x === 'optional' && u.mail))
-      h.push({
-        schluessel: `einrichtung:${x}`,
-        art: 'info',
-        text: (
-          <>
-            <strong>{t('werkbank.uebersicht.aus-der-einrichtung-uebersprungen')}</strong> {nachholen[x].text}.
-          </>
-        ),
-        ziel: nachholen[x].ziel,
-        knopf: nachholen[x].knopf,
-      });
+  uebersprungenes(u, h);
   // Konzept Verwaltungsmodus, Punkt 7 (#821): Nach der Einrichtung eine zweite Person mit Verwaltungsrecht empfehlen –
   // ein Hinweis, kein Balken; „Nein, danke“ gilt dauerhaft.
   if (u.zweitePerson)
@@ -277,7 +285,13 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
   for (const x of u.paketBitten ?? []) jePaket.set(x.paket, [...(jePaket.get(x.paket) ?? []), x]);
   for (const [paket, bitten] of jePaket) {
     const b = bitten[0];
-    const von = [...new Set(bitten.map((x) => x.von.name))].join(', ');
+    const personen = [...new Set(bitten.map((x) => x.von))];
+    const von = personen.map((id, i) => (
+      <Fragment key={id ?? ''}>
+        {i > 0 && ', '}
+        <Person id={id} />
+      </Fragment>
+    ));
     h.push({
       schluessel: `paket.bitte:${paket}`,
       datum: b.am,
@@ -286,8 +300,8 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
         <>
           <strong>{t('werkbank.uebersicht.paket-bitte', { paket: b.paketName })}</strong>{' '}
           {b.typName
-            ? t('werkbank.uebersicht.paket-bitte.text', { von, typ: b.typName })
-            : t('werkbank.uebersicht.paket-bitte.ergaenzung', { von })}
+            ? tn('werkbank.uebersicht.paket-bitte.text', { von, typ: b.typName })
+            : tn('werkbank.uebersicht.paket-bitte.ergaenzung', { von })}
         </>
       ),
       ziel: `/werkbank/pakete?installieren=${encodeURIComponent(paket)}`,
@@ -392,7 +406,8 @@ function regionspaketHinweis(u: WerkbankUebersicht, h: Hinweis[]) {
 
 /** E-Mail-Versand, Fehlermeldungen, Texterkennung (#459), Ersatzschriften (#1329). */
 export function mailUndTexterkennung(u: WerkbankUebersicht, h: Hinweis[]) {
-  if (!u.mail)
+  // Am PC nur für einen selbst (#2484) gibt es niemanden, dem Ablago schreiben müsste.
+  if (!u.mail && !u.nurHier)
     h.push({
       schluessel: 'mail',
       art: 'warn',

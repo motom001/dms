@@ -71,6 +71,8 @@ interface Daten {
   /** Das Design, das gerade gilt (eigene Wahl, sonst Standard). */
   meinDesign: Design | null;
   designsLaden(): Promise<void>;
+  /** Gespeichertes Design aus der Antwort des Servers: gilt sofort, auch wenn das Nachladen scheitert (#2470). */
+  designUebernehmen(d: Design): void;
 }
 
 const Ctx = createContext<Daten | null>(null);
@@ -123,6 +125,10 @@ export function DatenProvider({ children }: { children: ReactNode }) {
       /* altes bleibt */
     }
   }, []);
+  const designUebernehmen = useCallback(
+    (x: Design) => setDesigns((s) => ({ ...s, designs: s.designs.map((y) => (y.id === x.id ? x : y)) })),
+    [],
+  );
   useEffect(() => {
     void designsLaden();
   }, [designsLaden]);
@@ -269,6 +275,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
       standardDesign: designs.standard,
       meinDesign,
       designsLaden,
+      designUebernehmen,
       typ: (id) => (id ? typNachId.get(id) : undefined),
       anzahl: (typId) => zaehler.typen[typId]?.anzahl ?? 0,
       personen,
@@ -301,6 +308,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
     designs,
     meinDesign,
     designsLaden,
+    designUebernehmen,
   ]);
 
   return <Ctx.Provider value={wert}>{children}</Ctx.Provider>;

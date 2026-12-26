@@ -31,7 +31,7 @@ export const V1_KONTO: V1[] = [
     gruppe: 'Konto',
     zusammenfassung: 'Gerät koppeln: Code anfragen (ohne Anmeldung)',
     beschreibung:
-      'Koppeln per Code (#1921). Ein Gerät, das nur die Adresse von Ablago kennt, fragt einen Code an und zeigt ihn (z. B. K7PX-3MNA). Die Person gibt ihn in Ablago unter Mein Konto → Meine Geräte ein und erlaubt. Danach holt das Gerät mit abholen seinen Schlüssel ab (POST /geraete/koppeln/abholen). Ohne Anmeldung und ohne Schlüssel. art nennt das Gerät (heute: thunderbird, iphone); welche Stufe der Schlüssel bekommt, legt Ablago fest (thunderbird: „Post einliefern“). Der Code gilt 10 Minuten; je IP-Bereich höchstens 10 Anfragen in 10 Minuten (429).',
+      'Koppeln per Code (#1921). Ein Gerät, das nur die Adresse von Ablago kennt, fragt einen Code an und zeigt ihn (z. B. K7PX-3MNA). Die Person gibt ihn in Ablago unter Mein Konto → Meine Geräte ein und erlaubt. Danach holt das Gerät mit abholen seinen Schlüssel ab (POST /geraete/koppeln/abholen). Ohne Anmeldung und ohne Schlüssel. art nennt das Gerät (heute: thunderbird, iphone); welche Stufe der Schlüssel bekommt, legt Ablago fest (thunderbird: „Post einliefern“). Mit einladung aus dem QR-Code unter Meine Geräte (#2467) gibt niemand einen Code ein: Die Person bestätigt im Browser, die Antwort nennt dazu vergleich; 409, wenn schon ein anderes Gerät den QR-Code benutzt hat, 410, wenn er nicht mehr gilt. Der Code gilt 10 Minuten; je IP-Bereich höchstens 10 Anfragen in 10 Minuten (429).',
     intern: { methode: 'POST', pfad: '/api/geraete/koppeln' },
     body: 'KoppelnAnfrage',
     antwort: 'Koppelcode',
@@ -109,6 +109,63 @@ export const V1_KONTO: V1[] = [
     body: 'RundgangMerker',
     antwort: null,
     status: 204,
+  },
+  {
+    methode: 'GET',
+    pfad: '/konto/profil',
+    gruppe: 'Konto',
+    zusammenfassung: 'Eigenes Profil: Name, E-Mail, Profilbild und Name der Ablage',
+    beschreibung:
+      'Für „Mein Konto“ in einer App (#2476). email ist null, wenn das Konto keine Adresse hat; ablage ist der Name der Ablage (leer = keiner eingestellt). profilbild.selbst sagt, ob die Person ihr Bild ändern darf; profilbild.bild ist der Stand für GET /profilbild/{id}?v=….',
+    intern: { methode: 'GET', pfad: '/api/konto/profil' },
+    antwort: 'Profil',
+  },
+  {
+    methode: 'PUT',
+    pfad: '/konto/profil',
+    gruppe: 'Konto',
+    zusammenfassung: 'Eigenen Namen ändern',
+    beschreibung: 'Gilt in ganz Ablago, auch im Browser und für alle, die mit dir arbeiten (höchstens 120 Zeichen).',
+    handler: async (a, intern) => {
+      const e = (a.body ?? {}) as Record<string, unknown>;
+      // Nur der Name: Sprache und Entwicklermodus gehören zur Oberfläche.
+      return intern('PUT', '/api/konto/profil').handler({ ...a, body: { name: e.name ?? '' } });
+    },
+    body: 'ProfilEingabe',
+    antwort: 'Benutzer',
+  },
+  {
+    methode: 'PUT',
+    pfad: '/konto/profilbild',
+    gruppe: 'Konto',
+    zusammenfassung: 'Eigenes Profilbild setzen',
+    beschreibung:
+      'PNG, JPEG oder WebP roh im Körper (application/octet-stream), höchstens 512 KB; Metadaten wie der Aufnahmeort werden entfernt. 403, wenn Profilbilder aus sind oder die Person ihres nicht selbst ändern darf, 413 zu groß, 422 kein lesbares Bild.',
+    intern: { methode: 'PUT', pfad: '/api/konto/profilbild' },
+    body: 'binaer',
+    antwort: 'ProfilbildStand',
+  },
+  {
+    methode: 'DELETE',
+    pfad: '/konto/profilbild',
+    gruppe: 'Konto',
+    zusammenfassung: 'Eigenes Profilbild entfernen',
+    intern: { methode: 'DELETE', pfad: '/api/konto/profilbild' },
+    antwort: 'ProfilbildStand',
+  },
+  {
+    methode: 'GET',
+    pfad: '/profilbild/{id}',
+    gruppe: 'Konto',
+    zusammenfassung: 'Profilbild einer Person',
+    beschreibung:
+      '404, wenn die Person keines hat oder Profilbilder aus sind. Mit dem Stand als v darf die Antwort lange zwischengespeichert werden.',
+    intern: { methode: 'GET', pfad: '/api/profilbild/:id' },
+    parameter: [
+      { name: 'id', wo: 'path', typ: 'string', pflicht: true, beschreibung: 'Id der Person' },
+      { name: 'v', wo: 'query', typ: 'string', beschreibung: 'Stand des Bilds, z. B. profilbild.bild aus GET /konto/profil' },
+    ],
+    antwort: 'binaer',
   },
   {
     methode: 'GET',

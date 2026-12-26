@@ -207,7 +207,7 @@ export abstract class AutomatisierungFuellen extends AutomatisierungUebernehmen 
 
   /**
    * Platzhalter der Werkbank-Karten (#677). Text und Absender einer Fehlermeldung bzw. der Text einer Protokollmeldung
-   * sieht ein Empfänger nur, wenn er „Gemeldete Fehler“ bzw. „Protokoll“ verwalten darf – sonst „(nicht sichtbar)“.
+   * sieht ein Empfänger nur, wenn er „Meldungen“ bzw. „Protokoll“ verwalten darf – sonst „(nicht sichtbar)“.
    */
   private async betriebWerte(
     art: string,

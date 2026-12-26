@@ -10,8 +10,8 @@ import type { RoutenKontext } from '../http/routen-kontext';
 import { AUFRUF_SIGNATUR_KOPF, AUFRUF_ZEIT_KOPF, laufFuer } from '../../../shared/src/automatisierung';
 import type { Anfrage, Route } from '../http/routen-typen';
 
-// Werkbank-Karten (#677): nur mit dem Recht am jeweiligen Bereich einrichten (Sicherung, Gemeldete Fehler, Protokoll, Systemzustand);
-// im Verlauf ohne Text bzw. Konto aus „Protokoll“ und „Gemeldete Fehler“, solange man den Bereich nicht verwaltet (laufFuer).
+// Werkbank-Karten (#677): nur mit dem Recht am jeweiligen Bereich einrichten (Sicherung, Meldungen, Protokoll, Systemzustand);
+// im Verlauf ohne Text bzw. Konto aus „Protokoll“ und „Meldungen“, solange man den Bereich nicht verwaltet (laufFuer).
 const darf = (a: Anfrage) => (bereich: string) => darfBereich(ich(a), bereich);
 
 export function automatisierungRouten(k: RoutenKontext): Route[] {

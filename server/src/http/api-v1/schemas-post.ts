@@ -121,7 +121,11 @@ export const SCHEMAS_POST: Record<string, Schema> = {
       mappeId: uuid,
       typId: uuid,
       sicherheit: { type: 'string', enum: ['hoch', 'mittel', 'niedrig'] },
-      unsicher: { type: 'boolean', description: 'Nur schwache Belege (z. B. nur der Name)' },
+      unsicher: { type: 'boolean', description: 'Nur schwache Belege (z. B. nur der Name) oder widerspruch' },
+      widerspruch: {
+        type: 'string',
+        description: 'Diese andere Firma steht im Briefkopf; für die Mappe sprechen nur IBAN oder Umsatzsteuer-Id (#2472)',
+      },
       punkte: { type: 'number' },
       belege: {
         type: 'array',
@@ -337,6 +341,11 @@ export const SCHEMAS_POST: Record<string, Schema> = {
         description:
           'z. B. wenn das gewählte Paket nicht antwortete oder nichts Brauchbares lieferte und die eingebaute Erkennung übernahm',
       },
+      hinweisPaket: {
+        type: 'object',
+        description: 'Nur vorhanden, wenn das gewählte Paket nicht geantwortet hat (#2471): das Paket, um das es im hinweis geht',
+        properties: { id: { type: 'string' }, name: { type: 'string' } },
+      },
       gekuerzt: {
         type: 'boolean',
         enum: [true],
@@ -387,6 +396,10 @@ export const SCHEMAS_POST: Record<string, Schema> = {
               type: 'string',
               description:
                 'Hinweis des Kerns (#1043), z. B. „Gutschrift – als negativer Betrag übernommen“ oder „ausgehend? Bitte prüfen“ – nie aus einem Paket',
+            },
+            strittig: {
+              type: 'boolean',
+              description: 'Der Briefkopf nennt eine andere Firma (#2472): nur zur Wahl stellen, nicht eintragen',
             },
           },
         },
@@ -468,7 +481,7 @@ export const SCHEMAS_POST: Record<string, Schema> = {
               items: {
                 type: 'object',
                 properties: {
-                  art: { type: 'string', enum: ['iban', 'ustid', 'anschrift', 'nummer'] },
+                  art: { type: 'string', enum: ['iban', 'ustid', 'anschrift', 'nummer', 'name'] },
                   label: { type: 'string' },
                   hinterlegt: { type: 'string' },
                   imDokument: { type: 'string' },
@@ -561,6 +574,11 @@ export const SCHEMAS_POST: Record<string, Schema> = {
             stark: { type: 'boolean', description: 'an einem eindeutigen Merkmal erkannt (Kundennummer, IBAN, E-Mail …)' },
             punkte: { type: 'number' },
             gruende: { type: 'array', items: { type: 'string' }, description: 'z. B. „Kundennummer 100-4711“' },
+            nurGeteilt: {
+              type: 'boolean',
+              description: 'Nur an IBAN oder Umsatzsteuer-Id erkannt – Firmen eines Konzerns teilen sie sich',
+            },
+            widerspruch: { type: 'string', description: 'Diese andere Firma steht im Briefkopf (#2472): nicht sicher' },
           },
         },
       },

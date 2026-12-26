@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import React, { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { registriereEnglisch } from '../../shared/src/englisch';
+import { setzeSprache } from '../../shared/src/sprache';
 
 const g = globalThis as Record<string, unknown>;
 const speicher = () => {
@@ -62,9 +64,13 @@ describe('Baustein Speicherleiste (#1210)', () => {
     assert.deepEqual(k.map(art), ['gefahr', 'neben', 'haupt']);
     assert.match(k[0].attr, /aria-haspopup="dialog"/);
     assert.doesNotMatch(k[0].attr, /\bklein\b|disabled/, '„… löschen“ in normaler Größe, aktiv');
-    assert.match(k[1].attr, /class="knopf baustein verwerfen"/, 'Verwerfen ist ein Knopf mit Rand, kein Textlink (#1291: bricht nicht um)');
+    assert.match(
+      k[1].attr,
+      /class="ba-button ba-button--secondary ba-action verwerfen"/,
+      'Verwerfen ist ein Knopf mit Rand, kein Textlink (#1291: bricht nicht um)',
+    );
     assert.match(k[1].attr, /disabled=""/);
-    assert.match(k[2].attr, /class="knopf haupt baustein"/);
+    assert.match(k[2].attr, /class="ba-button ba-button--primary ba-action"/);
     assert.match(k[2].attr, /type="submit"[^>]*disabled=""|disabled=""[^>]*type="submit"/);
     assert.doesNotMatch(html, /verweis|anlegen|gefahr-rand/);
   });
@@ -87,6 +93,32 @@ describe('Baustein Speicherleiste (#1210)', () => {
     assert.match(html, /Nummernkreis speichern/);
   });
 
+  it('Hauptknopf: ungültig blass, `speicherbar` auch ohne Änderung aktiv, beim Senden „Speichere …“; ohne Gegenstand kurz', () => {
+    const haupt = (neu: boolean, geaendert: boolean, mehr = {}) => {
+      const html = renderToStaticMarkup(h(Speicherleiste, { ent: ent(neu, geaendert), ...mehr }));
+      return { ...knoepfe(html).find((x) => art(x) === 'haupt')!, html };
+    };
+    assert.match(haupt(true, true, { ungueltig: true }).attr, /disabled=""/);
+    assert.doesNotMatch(haupt(false, false, { speicherbar: true }).attr, /disabled/);
+    assert.match(haupt(false, true, { sendet: true }).html, /Speichere …/);
+    assert.match(haupt(true, true, { sendet: true }).html, /Lege an …/);
+    assert.equal(haupt(false, true).text, 'Speichern');
+    assert.equal(haupt(true, false).text, 'Anlegen');
+  });
+
+  it('in der Sprache der Oberfläche, auch das Verb (englisch nicht „View anlegen“)', () => {
+    registriereEnglisch();
+    setzeSprache('en');
+    try {
+      const texte = (neu: boolean) =>
+        knoepfe(renderToStaticMarkup(h(Speicherleiste, { ent: ent(neu, true), gegenstand: 'View' }))).map((x) => x.text);
+      assert.deepEqual(texte(true), ['Discard draft', 'Create View']);
+      assert.deepEqual(texte(false), ['Discard changes', 'Save View']);
+    } finally {
+      setzeSprache('de');
+    }
+  });
+
   it('„… löschen“ gesperrt aus einem Grund: gestrichelt mit Schloss und ⓘ, keine Rückfrage; neu ohne Löschen', () => {
     const html = renderToStaticMarkup(
       h(Speicherleiste, {
@@ -98,8 +130,8 @@ describe('Baustein Speicherleiste (#1210)', () => {
     const k = knoepfe(html);
     assert.match(k[0].attr, /aria-disabled="true"/);
     assert.doesNotMatch(k[0].attr, /aria-haspopup/);
-    assert.match(k[1].attr, /class="warum"/);
-    assert.match(html, /class="sr">Zwei Mappentypen verwenden ihn\.</);
+    assert.match(k[1].attr, /class="ba-lock__why"/);
+    assert.match(html, /class="ba-sr">Zwei Mappentypen verwenden ihn\.</);
     const neu = knoepfe(
       renderToStaticMarkup(h(Speicherleiste, { ent: ent(true, false), gegenstand: 'Nummernkreis', loeschen: undefined })),
     );

@@ -349,7 +349,7 @@ export function vorschlagFuer(ziel: Mappentyp, post: Werte, e?: PostErkennung | 
       .replace(/ü/g, 'ue')
       .replace(/[^a-z]/g, '')
       .replace(/(nummer|nr)$/, '');
-  const absender = e.absender.find((x) => x.mappeId === e.eindeutig) ?? e.absender.find((x) => x.stark);
+  const absender = e.absender.find((x) => x.mappeId === e.eindeutig) ?? e.absender.find((x) => x.stark && !x.widerspruch);
   for (const f of ziel.felder) {
     if (v[f.key] !== undefined || f.typ === 'passwort') continue;
     const art = artVon(f);
@@ -478,7 +478,11 @@ function Erkannt({
                     wert: !absender.stark || !e.eindeutig ? t('ablage.post.unsicher') : '',
                   })}
                 </span>
-                {darf && auswahlText(post.werte.von) !== absender.titel && (
+                {/* Andere Firma im Briefkopf (#2472), etwa desselben Konzerns: nicht als Absender anbieten. */}
+                {absender.widerspruch && (
+                  <span className="er-weitere">{t('ablage.post.briefkopf-andere-firma', { firma: absender.widerspruch })}</span>
+                )}
+                {darf && !absender.widerspruch && auswahlText(post.werte.von) !== absender.titel && (
                   <>
                     {' '}
                     <Knopf groesse="klein" gesperrt={laeuft} onClick={() => eintragen({ von: absender.titel })}>
@@ -505,7 +509,7 @@ function Erkannt({
               </dd>
             </div>
           )}
-          {!absender && e.neuerAbsender && (
+          {(!absender || absender.widerspruch) && e.neuerAbsender && (
             <div className="er-paar">
               <dt>{t('ablage.post.absender')}</dt>
               <dd>

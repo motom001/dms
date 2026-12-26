@@ -11,7 +11,8 @@ Ablago includes only a few packages **directly** (**level 1**). What they need c
 
 | Package | Purpose | Licence | Brings along |
 | --- | --- | --- | ---: |
-| `@basis-app/packages` | Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). | Apache-2.0 | 0 |
+| `@basis-app/packages` | Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). Also signature check, download and archive reader of the package manager (#2498), module check, worker and separate process of the package runner (#2499, #2513). | Apache-2.0 | 0 |
+| `@basis-app/workbench` | Shared frame of the Workbench from basis-app, first the list of areas: groups, levels, rights to open, addresses and order (#2544). | Apache-2.0 | 2 |
 | `@kenjiuno/msgreader` | Splitting Outlook messages (.msg) dragged from Outlook into “New post” into text and attachments (#1884); only in the worker thread. | Apache-2.0 | 3 |
 | `@pdf-lib/fontkit` | Embedding own fonts (Noto Sans) as a subset in PDFs. | MIT | 1 |
 | `@simplewebauthn/server` | Verifying passkeys (WebAuthn: CBOR, COSE keys, signatures, counters). | MIT | 23 |
@@ -25,6 +26,9 @@ Ablago includes only a few packages **directly** (**level 1**). What they need c
 | `yaml` | Reading and writing packages, tours and setup files in YAML. | ISC | 0 |
 
 <!-- mitgebracht:anfang -->
+
+??? note "@basis-app/workbench brings along 2 packages"
+    @basis-app/ui, react
 
 ??? note "@kenjiuno/msgreader brings along 3 packages"
     @kenjiuno/decompressrtf, iconv-lite, safer-buffer
@@ -57,12 +61,16 @@ Vite bundles the web interface libraries into one file at build time; they are n
 | --- | --- | --- | ---: |
 | `@basis-app/rules` | Shared rules of the app family from basis-app: add, move and duplicate the cards of a flow, split sentences into text and values (#2310). | Apache-2.0 | 0 |
 | `@basis-app/ui` | Shared building blocks of the app family from basis-app, first the large window for flows with steps. | Apache-2.0 | 0 |
+| `@basis-app/workbench` | Shared frame of the Workbench from basis-app, first the list of areas: groups, levels, rights to open, addresses and order (#2544). | Apache-2.0 | 2 |
 | `libphonenumber-js` | Reading phone numbers and showing them uniformly: length of area codes per country (only the small “min” data, #1609). | MIT | 0 |
 | `qrcode` | QR codes, e.g. for two-factor sign-in and the emergency sheet. | MIT | 28 |
 | `react` | Foundation of the web interface. | MIT | 0 |
 | `react-dom` | Renders the React interface in the browser. | MIT | 1 |
 
 <!-- mitgebracht:anfang -->
+
+??? note "@basis-app/workbench brings along 2 packages"
+    @basis-app/packages, yaml
 
 ??? note "qrcode brings along 28 packages"
     ansi-regex, ansi-styles, camelcase, cliui, color-convert, color-name, decamelize, dijkstrajs, emoji-regex, find-up, get-caller-file, is-fullwidth-code-point, locate-path, p-limit, p-locate, p-try, path-exists, pngjs, require-directory, require-main-filename, set-blocking, string-width, strip-ansi, which-module, wrap-ansi, y18n, yargs, yargs-parser

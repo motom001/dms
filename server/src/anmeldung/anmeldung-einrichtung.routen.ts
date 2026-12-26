@@ -4,15 +4,16 @@
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { eigeneVersion } from '../system/system';
-import { ok, b } from '../http/routen-hilfen';
+import { ok, b, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 import { DARF_VORGABE, istPaketeGrenze } from '../../../shared/src/darf';
 import { istLand } from '../../../shared/src/laender';
+import { istVerfuegbar, SPRACHEN_STANDARD } from '../../../shared/src/sprachwahl';
 
 /** Einrichtungsassistent (#119): Code, Sammeln (#804) und Konfigurationsdatei (#806). */
 export function einrichtungRouten(k: RoutenKontext): Route[] {
-  const { x, einrichtungZugang } = k;
+  const { x, konten, einrichtungZugang } = k;
   return [
     {
       methode: 'POST',
@@ -34,7 +35,7 @@ export function einrichtungRouten(k: RoutenKontext): Route[] {
       lesend: true,
       handler: async (a) => {
         await einrichtungZugang(a);
-        return ok({ probleme: x.einrichtung!.pruefePlan(b(a).plan, { passwort: b(a).passwort }) });
+        return ok({ probleme: x.einrichtung!.pruefePlan(b(a).plan, { passwort: b(a).passwort }, await konten.einrichtungNoetig()) });
       },
     },
     {
@@ -55,6 +56,30 @@ export function einrichtungRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await einrichtungZugang(a);
         return ok(x.einrichtung!.dateiSchreiben(b(a).plan));
+      },
+    },
+    // Ablago am PC (#2484): Ablage und Konto gibt es schon – der Assistent setzt Sprache, Name der Ablage und eigenen Namen.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/einrichtung/pc',
+      zugang: 'admin',
+      handler: async (a) => {
+        const e = b(a);
+        const einrichtung = x.einrichtung;
+        if (!x.pc || !einrichtung) throw new Fachfehler(404, t('meldungen.http.diese-schnittstelle-gibt-es'));
+        if (!(await einrichtung.stand()).offen) throw new Fachfehler(409, t('meldungen.einrichtung.die-einrichtung-ist-bereits'));
+        const profil: { name?: string; sprache?: string } = {};
+        if (x.sprachen && istVerfuegbar(e.sprache)) {
+          await x.sprachen.speichere({ standard: e.sprache, erlaubt: [...new Set([...SPRACHEN_STANDARD.erlaubt, e.sprache])] });
+          profil.sprache = e.sprache;
+        }
+        if (e.mandant !== undefined) {
+          await einrichtung.benenneAmPc(e.mandant);
+          // Ohne eigenen Namen bleibt es bei „Ich“, in der gewählten Sprache.
+          profil.name = (typeof e.name === 'string' && e.name.trim()) || t('meldungen.pc.konto-name');
+        }
+        await konten.aendereProfil(ich(a), profil);
+        return ok({ ok: true });
       },
     },
   ];
@@ -113,7 +138,7 @@ export function einrichtungPaketeRouten(k: RoutenKontext): Route[] {
         return ok(await pakete.katalogStufen(istPaketeGrenze(darf) ? darf : DARF_VORGABE.pakete));
       },
     },
-    // E-Mail-Versand im Assistenten (#813, #804): nur die Server-Suche, nur lesend; gespeichert wird erst mit „Jetzt einrichten“.
+    // E-Mail-Versand im Assistenten (#813, #804): Server-Suche und Prüfung, nur lesend; gespeichert wird erst mit „Jetzt einrichten“.
     {
       methode: 'POST',
       pfad: '/api/einrichtung/mail/finden',
@@ -122,6 +147,17 @@ export function einrichtungPaketeRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await einrichtungZugang(a);
         return ok(await betrieb().findeServer(b(a)));
+      },
+    },
+    // Anmeldung am Mailserver prüfen (#2532): mit den Werten aus dem Formular, ohne zu senden oder zu speichern.
+    {
+      methode: 'POST',
+      pfad: '/api/einrichtung/mail/pruefen',
+      zugang: 'offen',
+      lesend: true,
+      handler: async (a) => {
+        await einrichtungZugang(a);
+        return ok(await betrieb().pruefeImAssistenten(b(a)));
       },
     },
   ];

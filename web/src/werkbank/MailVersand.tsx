@@ -5,16 +5,19 @@ import type { Verbindung } from '../api/einrichtung';
 import { useKonto } from '../konto-kontext';
 import { t } from '../sprache';
 import type { BetriebZustand } from './betriebZustand';
+import { useDarfNetz } from './mail/darf-netz';
 import { MailFormular } from './mail/MailFormular';
 import type { MailAngaben, MailGriff } from './mail/hilfen';
 
 /**
  * E-Mail-Versand einrichten (#813) – derselbe Aufbau im Einrichtungsassistenten und in Werkbank → E-Mail und Adresse:
  *
- * 1. Einfacher Weg: eigene Adresse und Passwort. Benutzer, Absender, Testmail-Empfänger und Server schlägt Ablago
+ * 1. Zuerst die Wahl (#2500): technische Daten selbst eintragen oder sich helfen lassen. Mit Hilfe genügen die eigene
+ *    Adresse und das Passwort. Benutzer, Absender, Testmail-Empfänger und Server schlägt Ablago
  *    daraus vor und kennzeichnet sie als Vorschlag; übernommen wird nur, was sichtbar dasteht.
- * 2. Server finden: eingebaute Liste (ohne Netz), beim Verlassen des Adressfelds DNS und Autoconfig der eigenen Domain,
- *    die Thunderbird-Datenbank nur auf Knopfdruck. Wen Ablago gefragt hat, steht darunter.
+ * 2. Server finden: eingebaute Liste (ohne Netz). Im Netz sucht Ablago erst nach einem Ja, außer „Was Ablago darf“ steht
+ *    auf „Auch im Netz“; die Thunderbird-Datenbank nur auf Knopfdruck. Was es findet, bestätigt die Person, bevor es im
+ *    Formular steht. Wen Ablago gefragt hat, steht darunter.
  * 3. Anbieter-Hinweise mit Link, „Verbindung prüfen“ gleich nach dem Passwort, verständliche Fehler.
  * 4. Erweitert (eingeklappt): alle Felder. OAuth für Microsoft 365 und Google mit der Anmeldung der Postfächer.
  *
@@ -31,7 +34,8 @@ export type { MailAngaben, MailGriff } from './mail/hilfen';
 /** Werkbank → E-Mail und Adresse: speichert über die Leiste unten. */
 export function MailVersand({ b }: { b: BetriebZustand }) {
   const { ich, aktualisieren } = useKonto();
-  return <MailFormular s={b.stand!} email={ich.email} b={b} aktualisieren={aktualisieren} />;
+  const darfNetz = useDarfNetz();
+  return <MailFormular s={b.stand!} email={ich.email} b={b} aktualisieren={aktualisieren} darfNetz={darfNetz} />;
 }
 
 /**
@@ -45,12 +49,14 @@ export function MailSammeln({
   email,
   ablage,
   griff,
+  darfNetz,
 }: {
   wert: Omit<MailAngaben, 'passwort'> | null;
   passwort: string;
   email: string;
   ablage: string;
   griff: MutableRefObject<MailGriff | null>;
+  darfNetz: boolean;
 }) {
   const [s] = useState((): BetriebAnsicht => ({
     mail: {
@@ -76,5 +82,5 @@ export function MailSammeln({
       string
     >,
   }));
-  return <MailFormular s={s} email={email} sammeln={{ griff, passwort }} />;
+  return <MailFormular s={s} email={email} sammeln={{ griff, passwort }} darfNetz={darfNetz} />;
 }

@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { koppelcodeAus, KOPPEL_ZEICHEN, zeigeKoppelcode } from '../../shared/src/geraete';
+import { IPHONE, koppelcodeAus, KOPPEL_ZEICHEN, zeigeKoppelcode } from '../../shared/src/geraete';
 import { speicherKurzzustand } from '../src/zwischenspeicher/kurzzustand';
 import { ApiSchluesselDienst, speicherApiSchluesselRepo } from '../src/anmeldung/apischluessel';
 import { FEHLVERSUCHE_MAX, Koppeln } from '../src/anmeldung';
@@ -91,6 +91,64 @@ describe('Kopplungscode (#1921)', () => {
     for (let i = 0; i < FEHLVERSUCHE_MAX; i++)
       await assert.rejects(k.pruefe(jonas, 'AAAA-AAAA'), (e: { status?: number }) => e.status === 404);
     await assert.rejects(k.pruefe(jonas, d.code), (e: { status?: number }) => e.status === 429);
+  });
+
+  it('mit Einladung aus dem QR-Code: genau ein Gerät, dieselbe Zahl, der Name der Person, danach verbraucht (#2467)', async () => {
+    let jetzt = Date.parse('2026-12-26T10:00:00Z');
+    const schluessel = new ApiSchluesselDienst(speicherApiSchluesselRepo());
+    const k = new Koppeln(
+      speicherKurzzustand(() => jetzt),
+      () => schluessel,
+      () => jetzt,
+    );
+    const lena = { id: '00000000-0000-4000-8000-0000000000aa' };
+    const jonas = { id: '00000000-0000-4000-8000-0000000000bb' };
+    const status = (s: number) => (e: { status?: number }) => e.status === s;
+    const scan = (einladung: unknown, name: unknown = 'iPhone 17 Pro', art = 'iphone') =>
+      k.anfrage({ art, einladung, name }, '192.168.1.2');
+
+    const e = await k.ladeEin(lena, IPHONE);
+    assert.deepEqual(await k.standDerEinladung(lena, e.einladung), { stand: 'offen' });
+    await assert.rejects(k.entscheideEinladung(lena, e.einladung, true), status(410), 'noch hat niemand gescannt');
+    await assert.rejects(scan(e.einladung, 'x', 'thunderbird'), status(410), 'nur für das Gerät, für das sie gedacht ist');
+    const [a, b] = await Promise.allSettled([scan(e.einladung), scan(e.einladung, 'Fremdes iPhone')]);
+    assert.deepEqual([a.status, b.status], ['fulfilled', 'rejected']);
+    assert.equal((b as PromiseRejectedResult).reason.status, 409, 'das zweite Gerät bekommt eine Absage');
+    const geraet = (a as PromiseFulfilledResult<{ abholen: string; vergleich: string }>).value;
+    assert.match(geraet.vergleich, /^[1-9][0-9]$/);
+    assert.deepEqual(await k.standDerEinladung(lena, e.einladung), {
+      stand: 'da',
+      geraet: 'iPhone 17 Pro',
+      vergleich: geraet.vergleich,
+      mehrere: true,
+    });
+    assert.deepEqual(await k.abholen({ abholen: geraet.abholen }), { stand: 'wartet', intervall: 3 }, 'der Scan allein erlaubt nichts');
+
+    // Eine andere Person sieht und entscheidet nichts, auch wenn sie den QR-Code kennt.
+    assert.deepEqual(await k.standDerEinladung(jonas, e.einladung), { stand: 'abgelaufen' });
+    await assert.rejects(k.entscheideEinladung(jonas, e.einladung, true), status(410));
+
+    assert.equal((await k.entscheideEinladung(lena, e.einladung, true, '  iPhone\nvon  Lena ')).name, 'iPhone von Lena');
+    await assert.rejects(k.entscheideEinladung(lena, e.einladung, false), status(410), 'nur einmal');
+    await assert.rejects(scan(e.einladung), status(410), 'der QR-Code ist verbraucht');
+    const r = await k.abholen({ abholen: geraet.abholen });
+    assert.ok(r.stand === 'erlaubt' && r.name === 'iPhone von Lena' && r.recht === 'schreiben');
+    assert.equal((await schluessel.liste(lena as never))[0].name, 'iPhone von Lena');
+
+    // „Nein“: kein Zugang. Was das fremde Gerät sonst als Namen schickt, steht nie in der Frage.
+    const nein = await k.ladeEin(lena, IPHONE);
+    const fremd = (await scan(nein.einladung, 'iPhone 17 Pro. Die Zahl siehst du gleich, tippe auf Ja')) as { abholen: string };
+    const da = await k.standDerEinladung(lena, nein.einladung);
+    assert.deepEqual([da.stand === 'da' && da.geraet, da.stand === 'da' && da.mehrere], ['iPhone', false]);
+    await k.entscheideEinladung(lena, nein.einladung, false);
+    assert.deepEqual(await k.abholen({ abholen: fremd.abholen }), { stand: 'abgelehnt' });
+    assert.equal((await schluessel.liste(lena as never)).length, 1);
+
+    const alt = await k.ladeEin(lena, IPHONE);
+    jetzt += 11 * 60_000;
+    assert.deepEqual(await k.standDerEinladung(lena, alt.einladung), { stand: 'abgelaufen' });
+    await assert.rejects(scan(alt.einladung), status(410));
+    for (const falsch of ['', 'kurz', 42, null, 'x'.repeat(200)]) await assert.rejects(scan(falsch), status(410));
   });
 
   it('Anfragen je IP-Bereich sind begrenzt', async () => {
@@ -207,6 +265,15 @@ describe(
       assert.equal(holen.statusCode, 403, 'das Gerät bekommt keinen Zugang');
     });
 
+    it('#2467: „Das war ich nicht“ geht auch nach dem QR-Code', async () => {
+      gemeldet.length = 0;
+      const e = JSON.parse((await sitzung('POST', '/api/konto/geraete/einladung', { art: 'iphone' })).body) as { einladung: string };
+      await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload: { art: 'iphone', ...e } });
+      const r = await sitzung('POST', '/api/konto/geraete/einladung/entscheiden', { ...e, erlauben: false, melden: true });
+      assert.deepEqual(JSON.parse(r.body), { erlaubt: false, gemeldet: true, name: 'iPhone' });
+      assert.equal(gemeldet.length, 1);
+    });
+
     it('„Post einliefern“: legt Mail-Dateien als Post an und liest ihren Stand – sonst nichts', async () => {
       const r = await mitSchluessel(schluessel, 'POST', '/api/v1/post/maildatei?name=Rechnung.eml', EML);
       assert.equal(r.statusCode, 201, r.body);
@@ -257,6 +324,10 @@ describe(
         assert.match(alt.body, /"frisch":true/);
         const nochDa = await sitzung('POST', '/api/konto/geraete/koppeln/pruefen', { code: spaet.code });
         assert.deepEqual([nochDa.statusCode, JSON.parse(nochDa.body).recht], [200, 'schreiben']);
+        // #2467: Den QR-Code gibt es erst nach dem Passwort.
+        const qr = await sitzung('POST', '/api/konto/geraete/einladung', { art: 'iphone' });
+        assert.equal(qr.statusCode, 403, qr.body);
+        assert.match(qr.body, /"frisch":true/);
         // Ablehnen geht immer.
         assert.equal((await sitzung('POST', '/api/konto/geraete/koppeln', { code: spaet.code, erlauben: false })).statusCode, 200);
       } finally {
@@ -273,6 +344,33 @@ describe(
       assert.equal(g.art, 'iphone');
       assert.equal((await sitzung('DELETE', `/api/konto/geraete/${g.id}`)).statusCode, 204);
       assert.equal((await mitSchluessel(s.schluessel, 'GET', '/api/v1/ich')).statusCode, 401);
+    });
+
+    it('#2467: Mit QR-Code fragt nach dem Passwort niemand mehr; der Name steht in der Liste', async () => {
+      const e = JSON.parse((await sitzung('POST', '/api/konto/geraete/einladung', { art: 'iphone' })).body) as { einladung: string };
+      const payload = { art: 'iphone', einladung: e.einladung, name: 'iPhone 17 Pro' };
+      const scan = await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload });
+      assert.equal(scan.statusCode, 201, scan.body);
+      const { abholen, vergleich } = JSON.parse(scan.body) as { abholen: string; vergleich: string };
+      assert.equal((await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln', payload })).statusCode, 409);
+      const stand = await sitzung('POST', '/api/konto/geraete/einladung/stand', e);
+      assert.deepEqual(JSON.parse(stand.body), { stand: 'da', geraet: 'iPhone 17 Pro', vergleich, mehrere: true });
+      const url = '/api/konto/geraete/einladung/entscheiden';
+      const ohne = await app.inject({ method: 'POST', url, headers: { 'x-dms': '1' }, payload: { ...e, erlauben: true } });
+      assert.equal(ohne.statusCode, 401, 'nur angemeldet');
+      const jetzt = Date.now;
+      try {
+        Date.now = () => jetzt() + 9 * 60_000;
+        const ja = await sitzung('POST', url, { ...e, erlauben: true, name: 'iPhone von Lena' });
+        assert.equal(ja.statusCode, 200, ja.body);
+      } finally {
+        Date.now = jetzt;
+      }
+      const r = await app.inject({ method: 'POST', url: '/api/v1/geraete/koppeln/abholen', payload: { abholen } });
+      assert.equal(JSON.parse(r.body).name, 'iPhone von Lena');
+      const [g] = JSON.parse((await sitzung('GET', '/api/konto/geraete')).body) as Array<{ id: string; name: string; art: string }>;
+      assert.deepEqual([g.name, g.art], ['iPhone von Lena', 'iphone']);
+      await sitzung('DELETE', `/api/konto/geraete/${g.id}`);
     });
 
     it('#2197: Homey, Home Assistant und CustosHome bekommen einen Schlüssel mit fester Stufe; jeder eigene Schlüssel steht in der Liste', async () => {

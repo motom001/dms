@@ -198,6 +198,14 @@ describe('Betriebszustand: Warnungen wie in der Werkbank-Übersicht (#1822)', ()
     gleich(voll({ aufgabenEmpfaenger: { benutzerId: null, moeglich: 2, ungueltig: true } }));
   });
 
+  it('Ablago am PC nur für einen selbst (#2484): kein Hinweis auf Versand und Adresse', () => {
+    const u = { mail: false, empfohlenFehlt: [], einrichtung: { uebersprungen: ['optional'] } };
+    const keys = (x: Record<string, unknown>) => hinweiseAus(leer({ ...u, ...x }), true).map((h) => h.schluessel);
+    assert.deepEqual(keys({ nurHier: true }), []);
+    assert.deepEqual(keys({ nurHier: false }).sort(), ['einrichtung:optional', 'mail']);
+    gleich(voll({ nurHier: true }));
+  });
+
   it('Konfigurationsfehler (#2306): je Art eine Meldung, Knopf zur Stelle oder zur Liste', () => {
     const wege = Object.fromEntries(
       hinweiseAus(voll(), true)

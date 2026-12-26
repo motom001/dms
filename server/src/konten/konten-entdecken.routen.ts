@@ -11,7 +11,7 @@ import {
   type WerkbankTippsStand,
 } from '../../../shared/src/entdecken-werkbank';
 import { BEREICHE } from '../../../shared/src/werkbankansicht';
-import { ok, leer, b, ich } from '../http/routen-hilfen';
+import { ok, leer, b, ich, ohneVertretung } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
 
@@ -59,6 +59,48 @@ export function entdeckenRouten(k: RoutenKontext): Route[] {
       pfad: '/api/entdecken/tipps/:schluessel/oeffnen',
       zugang: 'angemeldet',
       handler: async (a) => ok(await entdecken.oeffnen(ich(a), a.params.schluessel, 'tipp')),
+    },
+  ];
+}
+
+/** Kennenlernen (#2520): Fragen aus einem Paket und was die Person geantwortet hat. In Vertretung keins von beidem. */
+export function kennenlernenRouten(k: RoutenKontext): Route[] {
+  const { kennenlernen } = k;
+  return [
+    {
+      methode: 'GET',
+      pfad: '/api/kennenlernen',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await kennenlernen.stand(ich(a), { vertretung: !!a.sitzungsDaten?.vertretungId })),
+    },
+    {
+      methode: 'PUT',
+      pfad: '/api/kennenlernen/:paket',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        if (!a.sitzungsDaten?.vertretungId) await kennenlernen.merke(ich(a), a.params.paket, a.body);
+        return leer;
+      },
+    },
+    {
+      // Einrichten (#2521): Mappen anlegen, den Rest für die Startseite merken – aus den gemerkten Antworten.
+      methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/einrichten',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await kennenlernen.einrichten(ich(a), a.params.paket));
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/kennenlernen/:paket/entfernen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        await kennenlernen.entferne(ich(a), a.params.paket, b(a).schluessel);
+        return leer;
+      },
     },
   ];
 }

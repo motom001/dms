@@ -205,7 +205,7 @@ rauchtest(
     // Tastatur: Enter auf einem Sprung setzt den Fokus auf den Kopf des Bereichs, Tab geht im Bereich weiter.
     await leiste.getByRole('button', { name: 'Stand', exact: true }).focus();
     await s.keyboard.press('Enter');
-    await s.waitForFunction(() => document.activeElement?.id === 'stand-kopf', null, { timeout: 5000 });
+    await s.waitForFunction(() => document.activeElement?.id === 'stand-head', null, { timeout: 5000 });
     assert.equal(
       await s.evaluate(() => document.activeElement?.closest('[data-sprungleiste]') === null),
       true,
@@ -213,6 +213,7 @@ rauchtest(
     );
     // Neues Postfach: alles offen, ohne „Stand“; ohne Namen und Benutzer meldet der Server Grunddaten und Verbindung.
     await s.goto(BASIS + '/werkbank/postfaecher/neu');
+    await bearbeitung.getByRole('radio', { name: 'Ja, ich trage sie ein' }).click(); // sonst hilft Ablago (#2495)
     const pf = bearbeitung.getByRole('navigation', { name: 'Bereiche des Postfachs' });
     await pf.getByRole('button', { name: 'Abholen', exact: true }).waitFor();
     // An/aus als Schalter (#1188), nicht als Haken.
@@ -220,15 +221,9 @@ rauchtest(
     assert.equal(await pf.getByRole('button', { name: 'Stand', exact: true }).count(), 0, 'Ein neues Postfach hat noch keinen Stand');
     await bearbeitung.getByRole('textbox', { name: 'Server' }).fill('imap.example.org');
     await s.getByRole('button', { name: 'Postfach anlegen' }).click();
-    await pf
-      .getByRole('button', { name: /^Grunddaten/ })
-      .and(s.locator('[title="Grunddaten: Fehler"]'))
-      .waitFor();
-    await pf
-      .getByRole('button', { name: /^Verbindung/ })
-      .and(s.locator('[title="Verbindung: Fehler"]'))
-      .waitFor();
-    assert.equal(await pf.locator('[title="Abholen: Fehler"]').count(), 0, 'Abholen hat keinen Fehler');
+    await pf.getByRole('button', { name: /^Grunddaten.*mit Fehler/ }).waitFor();
+    await pf.getByRole('button', { name: /^Verbindung.*mit Fehler/ }).waitFor();
+    assert.equal(await pf.getByRole('button', { name: /^Abholen.*mit Fehler/ }).count(), 0, 'Abholen hat keinen Fehler');
     // Benutzer: die Bereiche aus dem Vorschlag in #1000.
     await s.goto(BASIS + '/werkbank/benutzer');
     await s.getByRole('region', { name: 'Elemente' }).getByRole('link', { name: /^Lena/ }).first().click();

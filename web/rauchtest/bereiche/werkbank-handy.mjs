@@ -15,7 +15,7 @@ const SCHWERPUNKT = ['Übersicht', 'Systemzustand', 'Sicherung', 'Postfächer', 
 /** Sichtbare Spalten der Dreiteilung (Name der Region bzw. Leiste). */
 const sichtbareSpalten = (s) =>
   s.evaluate(() =>
-    [...document.querySelectorAll('.drei > .spalte')].filter((e) => e.getClientRects().length > 0).map((e) => e.getAttribute('aria-label')),
+    [...document.querySelectorAll('.drei .spalte')].filter((e) => e.getClientRects().length > 0).map((e) => e.getAttribute('aria-label')),
   );
 
 /** Alle Bereiche, die die Navigation gerade anbietet (Pfade aus `data-anker`), ohne Doppelte. */
@@ -52,7 +52,7 @@ rauchtest('Werkbank am Handy: Kopf eine Zeile, der Inhalt beginnt oben, Weg zur�
     }
     // Kopf höchstens etwa eine Zeile: Die Spalte beginnt im obersten Fünftel, die Überschrift des Inhalts gleich darunter.
     const lage = await s.evaluate(() => {
-      const spalte = [...document.querySelectorAll('.drei > .spalte')].find((e) => e.getClientRects().length > 0);
+      const spalte = [...document.querySelectorAll('.drei .spalte')].find((e) => e.getClientRects().length > 0);
       const h1 = spalte.querySelector('h1');
       return { spalte: spalte.getBoundingClientRect().top, h1: h1.getBoundingClientRect().top, hoehe: innerHeight };
     });
@@ -165,7 +165,7 @@ rauchtest('Werkbank nach Breite: iPad hoch und quer wie der Rechner, Handy bis 7
     const kopf = await s.locator('.wb-handykopf').count();
     if (voll === kopf > 0) funde.push(`${breite} px: Zeile mit dem Weg zurück ${kopf ? 'da' : 'fehlt'}`);
     // Voll: die Leiste ist zu sehen und hat ihre Griffe; die Bereiche als eigener Schritt gibt es dort nicht.
-    if (voll && !(await s.locator('.griff').count())) funde.push(`${breite} px: keine Griffe zum Einklappen`);
+    if (voll && !(await s.locator('.ba-grip').count())) funde.push(`${breite} px: keine Griffe zum Einklappen`);
     const { breit, sicht } = await s.evaluate(() => ({ breit: document.documentElement.scrollWidth, sicht: innerWidth }));
     if (breit > sicht) funde.push(`${breite} px: Seite breiter als der Bildschirm (${breit} px)`);
   }

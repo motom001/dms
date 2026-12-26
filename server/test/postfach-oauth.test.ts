@@ -134,6 +134,7 @@ async function aufbau() {
       gelesen: async () => {},
       loesche: async () => {},
       ordnerListe: async () => ['INBOX'],
+      legeOrdnerAn: async () => {},
       schliessen: async () => {},
     };
   };

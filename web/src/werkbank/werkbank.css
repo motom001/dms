@@ -12,8 +12,17 @@
 .unterstuetzen > span:first-child { color: var(--schlecht); }
 .unterstuetzen .klein { flex-basis: 100%; }
 .unterstuetzen:hover { color: var(--akzent); }
+/* Gewählte Pakete (#2486): Die Leiste klebt unten, oben steht schon die Suche – 8 px über dem Rand, also
+   im Innenabstand der Spalte (32 px, breit --platz-begleiter); sonst liefen darunter noch Zeilen durch. */
+.paket-auswahl.paket-auswahl { top: auto; bottom: -24px; }
+@media (min-width: 821px) {
+  .paket-auswahl.paket-auswahl { bottom: calc(8px - var(--platz-begleiter)); }
+}
+.paketreihe { position: relative; }
 @media (pointer: coarse) {
   .verfuegbar-suche { margin-top: 12px; }
+  .paketreihe > .eintrag { margin-inline-start: 44px; }
+  .paketreihe > .wahlhaken-flaeche { inset-inline-start: 0; top: 0; }
 }
 
 .typwahl { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow-y: auto; }
@@ -116,6 +125,9 @@
 .darf-karte > h2 { margin: 0; }
 .darf-karte > p { margin: 0; }
 .darf-erklaerung { margin: 6px 0 0; max-width: 80ch; }
+/* Nachholen (#2487): was neu möglich ist und was Ablago gleich erledigen könnte. */
+.nachholen { display: flex; flex-direction: column; gap: 8px; }
+.nachholen > :is(h3, p, ul) { margin: 0; max-width: 80ch; }
 .akzeptieren input { width: 100%; max-width: 32em; }
 .akzeptieren p { flex: none; margin: 0; }
 .akzeptiertliste { list-style: none; margin: 0; }
@@ -227,3 +239,10 @@
 .extern-fehlerliste li { display: flex; flex-direction: column; gap: 2px; }
 .extern-meldung { overflow-wrap: anywhere; }
 .extern-wege { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+/* Meldungen (#2494): vier Anlässe passen auch in die schmale Mitte – mit der Maus jede Wahl so breit wie ihr Text, mit dem
+   Finger gleich breit und knapper gepolstert; darunter, wer um ein Paket bittet. */
+@media (pointer: fine) { .meldungen-filter.meldungen-filter { grid-auto-columns: auto; } }
+@media (pointer: coarse) { .meldungen-filter.meldungen-filter > button { padding-inline: 8px; } }
+.bitten { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.bitten p { margin: 2px 0 0; }

@@ -64,6 +64,7 @@ export async function oeffneStartseite(bisher: Bisher) {
     seit: Number(env.ABLAGO_VORSTART_SEIT) * 1000 || undefined,
     // Benutzer von Ablago und was das Start-Skript dafür geändert hat (#1466).
     kennung: () => startseitenKennung(env),
+    melde: env.ABLAGO_VARIANTE === 'pc' ? (s) => void process.send?.({ ablago: 'start', ...s }) : undefined,
   });
   if (verbund.erster) await start.oeffne();
   let fehlerNeustart: NodeJS.Timeout | null = null;

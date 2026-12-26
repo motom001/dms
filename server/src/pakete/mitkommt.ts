@@ -12,6 +12,7 @@ import type { VorgabePlan } from '../../../shared/src/vorgaben';
 import { textSchluesselRundgang } from '../../../shared/src/entdecken';
 import { paketGrundtexte, paketUebersetzung, type PaketTexte } from '../../../shared/src/entdecken-paket';
 import { sprache } from '../../../shared/src/sprache';
+import type { Kennenlernen } from '../../../shared/src/kennenlernen';
 
 /** Was aus dem gelesenen Paket gebraucht wird (Paket in verwaltung/format.ts). */
 interface PaketAutomatisierung {
@@ -35,6 +36,7 @@ interface PaketTeile {
   code: { info: PaketCode } | null;
   sprache?: unknown;
   entdecken?: { rundgaenge?: unknown[]; tipps?: unknown[]; texte?: PaketTexte };
+  kennenlernen?: Pick<Kennenlernen, 'fuer' | 'seiten'>;
 }
 /** Was aus der Vorschau gebraucht wird (Vorschau in verwaltung/plan.ts). */
 interface PlanTeile {
@@ -207,6 +209,7 @@ export function mitkommtVon(paket: PaketTeile, plan: PlanTeile, n: MitkommtNamen
       };
     }),
     tipps: paket.entdecken?.tipps?.length ?? 0,
+    ...(paket.kennenlernen ? { kennenlernen: { fuer: paket.kennenlernen.fuer, seiten: paket.kennenlernen.seiten.length } } : {}),
     einstellungen: (paket.einstellungen?.bloecke ?? []).map((b) => {
       const titel = b.art === 'abschnitt' ? b.titel : b.name;
       const felder = b.felder.map((f) => ({ name: f.name, typ: f.typ }));

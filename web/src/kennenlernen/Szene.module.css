@@ -1,0 +1,91 @@
+/* Szene des Kennenlernens (#2520): Bewegung der Figur und der Dinge auf dem Tisch. Der Auftritt dauert rund fünf Sekunden
+   und läuft nur unter [data-spiel]; ein Klick nimmt das Attribut weg. Bei „Bewegung reduzieren“ steht alles still. */
+.zeichnung {
+  --fig: light-dark(#2F70A8, #3F82BC); /* farbe-erlaubt: Zeichnung */
+  --fig2: light-dark(#1F4E79, #2A5F8F); /* farbe-erlaubt: Zeichnung */
+  --glied: light-dark(#1F4E79, #7FAED6); /* farbe-erlaubt: Zeichnung */
+  --hand: #FFFFFF; /* farbe-erlaubt: Zeichnung */
+  --schuh: #E8A33D; /* farbe-erlaubt: Zeichnung */
+  overflow: visible;
+}
+.szene { position: absolute; inset-inline-start: 0; bottom: 0; width: 100%; height: 400px; max-height: 100%; }
+
+.mi { transform-box: fill-box; transform-origin: 50% 100%; }
+.li { transform-box: fill-box; transform-origin: 0 100%; }
+.ze { transform-box: fill-box; transform-origin: 50% 50%; }
+.lasche, .geher, .tisch, .bild { transform-box: fill-box; }
+.lasche { transform-origin: 0 100%; }
+.arml { transform-box: view-box; transform-origin: 23px 76px; }
+.armr { transform-box: view-box; transform-origin: 97px 76px; }
+.beinl { transform-box: view-box; transform-origin: 47px 106px; }
+.beinr { transform-box: view-box; transform-origin: 73px 106px; }
+.pupille { transition: transform .4s; }
+[data-gespraech] .pupille { transform: translateX(2.6px); }
+.lid { transform-box: fill-box; transform-origin: 50% 60%; animation: blinz 5.2s 7s infinite; }
+.papier { transform-box: fill-box; transform-origin: 50% 100%; animation: atmen 3.6s 7s ease-in-out infinite; }
+.flamme { animation: flamme 1.7s ease-in-out infinite; }
+.faellt { transform-box: fill-box; transform-origin: 50% 100%; animation: faellt .6s cubic-bezier(.3, .9, .4, 1) backwards; }
+.klopf, .lichtstrahl { opacity: 0; }
+.decke, .schein, .tuerblatt, .huepf, .d1, .d2, .sache { opacity: 1; }
+/* Das Bild an der Wand hängt neben dem Zettel nur beim Auftritt. */
+.bild { transition: opacity .3s; }
+[data-gespraech] .bild { opacity: 0; }
+
+/* Eine Antwort: Die Figur nickt und hebt den Arm. Zwei gleiche Fassungen, damit es jedes Mal neu beginnt. */
+.nicka { animation: nicka .5s ease; }
+.nickb { animation: nickb .5s ease; }
+.nicka .armr { animation: hopp .7s ease; }
+.nickb .armr { animation: hopp2 .7s ease; }
+.winkt .armr { animation: winken 1.5s .2s ease-in-out; }
+
+[data-spiel] .szene { transform-origin: 50% 100%; animation: nah 1s 2.5s cubic-bezier(.5, 0, .2, 1) backwards; }
+[data-spiel] .klopf { animation: klopf .9s .15s ease both; }
+[data-spiel] .tuerblatt { animation: tuerauf 3.4s .1s cubic-bezier(.5, 0, .3, 1) both; }
+[data-spiel] .lichtstrahl { animation: strahl 3.4s .1s ease both; }
+[data-spiel] .geher { animation: geher 1.9s 1.45s linear backwards, draussen 1.05s step-end; }
+[data-spiel] .huepf { animation: huepf .475s 1.45s 4 cubic-bezier(.4, 0, .6, 1) backwards; }
+[data-spiel] .beinl { animation: lauf .475s 1.45s 4 linear; }
+[data-spiel] .beinr { animation: lauf .475s 1.45s 4 linear reverse; }
+[data-spiel] .arml { animation: schlenk .475s 1.45s 4 linear; }
+[data-spiel] .armr { animation: schlenk .475s 1.45s 4 linear reverse, winken 1.5s 4.2s ease-in-out; }
+[data-spiel] .lasche { animation: klapp .9s 4.3s ease; }
+[data-spiel] .tisch { animation: tisch .75s 2.75s cubic-bezier(.25, 1.25, .45, 1) backwards; }
+[data-spiel] .decke { animation: decke .55s 3.2s cubic-bezier(.3, 1.2, .5, 1) backwards; }
+[data-spiel] .d1 { animation-delay: 3.6s; }
+[data-spiel] .d2 { animation-delay: 3.8s; }
+[data-spiel] .sache { animation-delay: 4s; }
+[data-spiel] .schein { animation: ein .9s 4.1s ease backwards; }
+
+@keyframes ein { from { opacity: 0; } }
+@keyframes blinz { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.08); } }
+@keyframes atmen { 50% { transform: translateY(-1.6px) rotate(1.2deg); } }
+@keyframes flamme { 50% { transform: scale(.86, 1.1) skewX(4deg); } }
+@keyframes faellt { 0% { opacity: 0; transform: translateY(-70px); } 55% { opacity: 1; transform: translateY(0) scale(1.12, .84); } 78% { transform: translateY(-6px) scale(.97, 1.04); } }
+@keyframes nicka { 40% { transform: translateY(5px) rotate(4deg); } }
+@keyframes nickb { 40% { transform: translateY(5px) rotate(4.1deg); } }
+@keyframes hopp { 35%, 60% { transform: rotate(-112deg); } }
+@keyframes hopp2 { 35%, 60% { transform: rotate(-113deg); } }
+@keyframes winken { 0%, 100% { transform: none; } 18% { transform: rotate(-128deg); } 34% { transform: rotate(-100deg); } 50% { transform: rotate(-134deg); } 66% { transform: rotate(-102deg); } 82% { transform: rotate(-128deg); } }
+@keyframes klopf { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: 1; transform: scale(1.1); } 35% { opacity: .35; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tuerauf { 0%, 4% { transform: none; } 6% { transform: translateX(1.5px); } 8% { transform: none; } 14% { transform: translateX(1.5px); } 16%, 26% { transform: none; } 40%, 78% { transform: scaleX(.18) skewY(-7deg); } 100% { transform: none; } }
+@keyframes strahl { 0%, 26% { opacity: 0; } 40%, 78% { opacity: .75; } 100% { opacity: 0; } }
+@keyframes geher { from { transform: translateX(-381px); } }
+@keyframes draussen { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes huepf { 0%, 100% { transform: translateY(56px) scale(1.05, .94); } 50% { transform: translateY(34px) scale(.96, 1.05) rotate(3deg); } }
+@keyframes lauf { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(30deg); } 75% { transform: rotate(-30deg); } }
+@keyframes schlenk { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-24deg); } 75% { transform: rotate(24deg); } }
+@keyframes klapp { 35%, 65% { transform: rotate(-30deg); } }
+@keyframes tisch { from { transform: translateX(620px); } }
+@keyframes decke { from { transform: scaleX(0); } }
+@keyframes nah { from { transform: scale(1.22); } }
+@keyframes mitgehen { from { transform: translateX(330px); } }
+
+@media (max-width: 760px) {
+  .szene { height: 290px; bottom: -24px; max-height: none; }
+  [data-gross] .szene { height: 360px; bottom: 0; max-height: 100%; }
+  [data-spiel] .szene { animation: mitgehen 2s 1.4s cubic-bezier(.3, 0, .5, 1) backwards; }
+  .bild { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zeichnung, .zeichnung * { animation: none !important; transition: none !important; }
+}

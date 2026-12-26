@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { TIPP_BEREICHE, type Rundgang, type TippAnzeige } from '../../../shared/src/entdecken';
 import { Etikett, Knopf, Suchfeld } from '../bausteine';
 import { useDaten } from '../daten';
+import { KennenlernenImEntdecken } from '../kennenlernen/ImEntdecken';
 import { Link } from '../ort';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
@@ -56,6 +57,7 @@ export function HandyStart({ stand, such, setSuch }: KastenProps) {
         </>
       )}
       {such.trim() ? <Treffer tipps={sucheTipps(stand.tipps, such)} such={such} /> : <Kacheln stand={stand} />}
+      <KennenlernenImEntdecken />
     </>
   );
 }

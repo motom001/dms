@@ -153,7 +153,8 @@ function systemfelderRoh(s: Systemtyp, rolleTypId: string, benutzerTypId = ''): 
     ];
   return [
     { key: 'name', label: l('name'), typ: 'text', pflicht: true, system: true },
-    { key: 'email', label: l('email'), typ: 'text', pflicht: true, eindeutig: true, system: true },
+    // Kein Pflichtfeld: Ein Konto ohne E-Mail-Adresse (#1963, Ablago am PC #1960) lässt es leer (#2484).
+    { key: 'email', label: l('email'), typ: 'text', eindeutig: true, system: true },
     {
       key: 'rollen',
       label: l('rollen'),

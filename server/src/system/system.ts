@@ -264,7 +264,9 @@ export function pgSystemQuelle(sql: postgres.Sql, haushaltId: string): SystemQue
       const [r] = await sql`
         SELECT current_setting('server_version') AS version,
           pg_database_size(current_database())::bigint AS groesse,
-          (SELECT count(*) FROM mappen WHERE haushalt_id = ${haushaltId})::int AS mappen,
+          -- Rollen und Benutzer führt Ablago selbst als Mappen (#26); im Bestand zählen nur eigene Unterlagen (#2484).
+          (SELECT count(*) FROM mappen m JOIN mappentypen y ON y.id = m.typ_id
+            WHERE m.haushalt_id = ${haushaltId} AND coalesce(y.system, '') NOT IN ('rolle', 'benutzer'))::int AS mappen,
           (SELECT count(*) FROM mappentypen WHERE haushalt_id = ${haushaltId})::int AS typen,
           (SELECT count(*) FROM benutzer WHERE haushalt_id = ${haushaltId} AND art = 'person')::int AS benutzer,
           (SELECT count(*) FROM dokumente WHERE haushalt_id = ${haushaltId})::int AS dokumente,

@@ -2,6 +2,10 @@
 
 Ablago kann mehr, als man auf den ersten Blick sieht. Damit du nichts suchen musst, gibt es drei ruhige Hilfen: kurze **Rundgänge**, wenn du eine Seite zum ersten Mal besuchst, ab und zu einen **Tipp** im Assistenten unten rechts und die Seite **Ablago entdecken**, auf der du alles in Ruhe nachlesen kannst.
 
+## Das Kennenlernen { #kennenlernen }
+
+Beim ersten Besuch stellt Ablago sich vor, stellt wenige kurze Fragen und schlägt vor, was es schon für dich vorbereiten kann. Wie das geht, steht unter [Kennenlernen](kennenlernen.md). Magst du später noch etwas erzählen, findest du hier im Fenster **Mehr erzählen**.
+
 ## Die Rundgänge { #rundgang }
 
 Besuchst du eine Seite zum ersten Mal, zeigt dir ein kurzer Rundgang direkt an der echten Oberfläche, was es dort gibt. Jeder Rundgang geht so vor, wie du liest: **von links oben nach rechts oben, dann weiter nach unten** – zuletzt der Assistent unten rechts. Was im Ablauf zusammengehört, kommt nacheinander.
@@ -10,7 +14,7 @@ Besuchst du eine Seite zum ersten Mal, zeigt dir ein kurzer Rundgang direkt an d
 |---|---|---|
 | **Deine Ablage im Überblick** | beim ersten Besuch der Ablage | Logo, Suche, **+ Neu**, dein Menü oben rechts, links die Ansichten mit *Zu erledigen*, in der Mitte die Liste, der [Assistent](assistent.md) unten rechts |
 | **So arbeitest du in einer Mappe** | beim ersten Öffnen einer Mappe | was die Mappe ist, der Stern, das Menü **Mappe**, die Register, unten **Mappe speichern** |
-| **Mein Konto** | nie – auf der Seite steht nur ein Satz | das ✕ zum Schließen, dann die Bereiche Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Fehler melden |
+| **Mein Konto** | nie – auf der Seite steht nur ein Satz | das ✕ zum Schließen, dann die Bereiche Konto, Sicherheit, Darstellung, Benachrichtigungen, Abwesenheit, Melden |
 | **Die Werkbank im Überblick** | beim ersten Besuch der Werkbank (nur, wer Ablago verwalten darf) | Logo, Ablage und Werkbank, dein Menü, links die Bereiche, Benutzer, die Übersicht, **Werkbank anpassen**, der Assistent |
 
 ![Erster Schritt des Rundgangs durch die Ablage](bilder/rundgang.png)

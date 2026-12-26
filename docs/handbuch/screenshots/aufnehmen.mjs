@@ -767,16 +767,11 @@ async function einrichtenImBrowser(browser, bild) {
   await nk.getByRole('button', { name: w('Übernehmen') }).click();
   await nk.getByText('markus@example.org').waitFor();
   await bild(s, 'einrichtung-optional', { fullPage: true });
-  // E-Mail-Versand im Assistenten (#813, #804): Häkchen setzen, Adresse ist die des Administrators; beim Verlassen
-  // des Felds sucht Ablago den Server. Fürs Bild nur ausgefüllt, danach wieder abgewählt – gespeichert wird nichts.
+  // E-Mail-Versand im Assistenten (#813, #804): Häkchen setzen, Adresse ist die des Administrators. Ihre Domain steht
+  // nicht in der eingebauten Liste, also fragt Ablago, ob es nachsehen darf (#2500). Fürs Bild bleibt es dabei, danach
+  // wieder abgewählt – gesucht und gespeichert wird nichts.
   await s.getByLabel(w('E-Mail-Versand jetzt einrichten')).check();
-  await s.locator('#mail-adresse').focus();
-  await s.locator('#mail-passwort').focus();
   await s.locator('#mail .mail-vorschlag').waitFor({ timeout: 20_000 });
-  await s
-    .getByText(w('Suche den Server …'))
-    .waitFor({ state: 'detached', timeout: 20_000 })
-    .catch(() => {});
   await s.locator('#mail').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'einrichtung-mail');
   await s.getByLabel(w('E-Mail-Versand jetzt einrichten')).uncheck();
@@ -1628,18 +1623,18 @@ async function main() {
   await bild(s, 'direktlink-fehler');
 
   // Breite Liste als Tabelle: Liste breit ziehen (gemerkt je Gerät), danach zurücksetzen
-  const breitSchluessel = `dms:bereiche:ablage:${d.admin.id}`;
-  await s.evaluate(([key]) => localStorage.setItem(key, JSON.stringify({ l: 220, m: 900, rechtsZu: true })), [breitSchluessel]);
+  const breitSchluessel = `ablago:columns:ablage:${d.admin.id}`;
+  await s.evaluate(([key]) => localStorage.setItem(key, JSON.stringify({ left: 220, middle: 900, rightFolded: true })), [breitSchluessel]);
   await geheZu(s, `/ablage/${rechnung.id}`);
   await s.locator('.trefferliste table').waitFor();
   await bild(s, 'tabelle');
   // Eingeklappte Spalten (#536): links die Leiste „Ansichten“, rechts der Titel der geöffneten Mappe.
   await s.evaluate(
-    ([key]) => localStorage.setItem(key, JSON.stringify({ l: 220, m: 340, linksZu: true, rechtsZu: true })),
+    ([key]) => localStorage.setItem(key, JSON.stringify({ left: 220, middle: 340, leftFolded: true, rightFolded: true })),
     [breitSchluessel],
   );
   await geheZu(s, `/ablage/${vertrag.id}/${d.strom.id}`);
-  await s.locator('.spl-lasche-rechts').getByText('Stromvertrag Wohnung').waitFor();
+  await s.locator('.ba-tab--right').getByText('Stromvertrag Wohnung').waitFor();
   await bild(s, 'spalten-eingeklappt');
   await s.evaluate(([key]) => localStorage.removeItem(key), [breitSchluessel]);
 
@@ -1761,7 +1756,7 @@ async function main() {
   // Mappe löschen (#423): Auf die Stadtwerke verweisen Verträge – gesperrt aus einem Grund (#1210): Klick auf den
   // gestrichelten Knopf öffnet die Erklärung am Knopf.
   await s.locator('button[aria-disabled="true"][aria-expanded]', { hasText: w('Mappe löschen') }).click({ force: true });
-  await s.locator('[data-erklaerung]').waitFor();
+  await s.locator('.ba-lock__panel').waitFor();
   await bild(s, 'mappe-loeschen-warum');
   await s.keyboard.press('Escape');
 
@@ -1885,7 +1880,7 @@ async function main() {
       .locator('[data-sprungleiste]')
       .getByRole('button', { name: w('Testlauf') })
       .click();
-    await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+    await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
     const test = s.locator('#testlauf');
     // Benutzer und Testmappe wie im Verweisfeld (#371); das Ergebnis erscheint ohne „Prüfen“.
     await test.getByRole('combobox', { name: w('Benutzer'), exact: true }).fill(MITGLIED.name);
@@ -1997,7 +1992,7 @@ async function main() {
     await kv.close();
   }
 
-  // Profil (#69) und Fehler melden (#70); seit #1826 dreigeteilt: links die Bereiche, Mitte die Punkte, rechts das Formular.
+  // Profil (#69) und Melden (#70, #2494); seit #1826 dreigeteilt: links die Bereiche, Mitte die Punkte, rechts das Formular.
   await geheZu(s, '/profil/sicherheit/geraete');
   await s.getByRole('heading', { name: w('Wo du angemeldet bist') }).waitFor();
   await bild(s, 'profil', { fullPage: true });
@@ -2054,7 +2049,7 @@ async function main() {
     .locator('[data-sprungleiste]')
     .getByRole('button', { name: w('Felder') })
     .click();
-  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
   await s.locator('button.feldkopfknopf').filter({ hasText: 'Kündigung bis' }).click();
   await s.locator('.feldzeile.offen').scrollIntoViewIfNeeded();
   await bild(s, 'werkbank-feld');
@@ -2102,8 +2097,8 @@ async function main() {
     .locator('[data-sprungleiste]')
     .getByRole('button', { name: w('Aufkleber drucken'), exact: true })
     .click();
-  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
-  await s.locator('#aufkleber-inhalt form').waitFor();
+  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+  await s.locator('#aufkleber-body form').waitFor();
   await s.locator('#aufkleber').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-aufkleber');
   // Stempel (#394): Vorlage „Kopie für …“ mit Vorschau – seit #990 aus der Liste in der Mitte geöffnet.
@@ -2338,7 +2333,7 @@ async function main() {
       .locator('[data-sprungleiste]')
       .getByRole('button', { name: w('Zustellen'), exact: true })
       .click();
-    await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+    await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
     await s
       .getByRole('button', { name: w('Zustellen …') })
       .first()
@@ -2383,6 +2378,25 @@ async function main() {
   await s.getByRole('button', { name: w(/Expertenmodus/) }).click();
   await paketBilder(s, bild, geheZu);
   await paketReiterBilder(s, bild, geheZu);
+  // Neues Postfach mit Hilfe (#2495): eigene Domain bei einem Hoster. Die Suche ist nachgestellt, es geht nichts ins Netz.
+  await s.route('**/api/werkbank/postfaecher/finden', (r) =>
+    r.fulfill({
+      json: {
+        domain: 'example.org',
+        gefragt: ['DNS (example.org)'],
+        fund: { host: 'imap.ionos.de', port: 993, verbindung: 'ssl', quelle: 'mx', anbieter: 'ionos', benutzer: 'adresse', bei: null },
+      },
+    }),
+  );
+  await geheZu(s, '/werkbank/postfaecher/neu');
+  await s.locator('#pf-adresse').fill('lena@example.org');
+  await s.keyboard.press('Tab');
+  await s.locator('.mail-vorschlag .knoepfe button').first().click();
+  await s.getByRole('button', { name: w('Ja, übernehmen') }).click();
+  await s.locator('#pf-passwort').waitFor();
+  await bild(s, 'werkbank-postfach-hilfe');
+  await s.unroute('**/api/werkbank/postfaecher/finden');
+  await s.getByRole('button', { name: w('Entwurf verwerfen'), exact: true }).click();
   // Postfächer (#358): Anmeldung mit OAuth 2.0 – App eingetragen, noch nicht angemeldet (kein echter Anbieter).
   await api('PUT', '/api/werkbank/postfaecher-oauth/microsoft', {
     clientId: '0b5c6a1e-1234-4c8d-9e0f-5a6b7c8d9e0f',
@@ -2405,7 +2419,7 @@ async function main() {
     .locator('[data-sprungleiste]')
     .getByRole('button', { name: w('Anmeldung per OAuth 2.0'), exact: true })
     .click();
-  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-kopf'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
+  await s.waitForFunction(() => document.activeElement?.id?.endsWith('-head'), null, { timeout: 2000 }).catch(() => {}); // Sprung setzt den Fokus auf den Kopf (#1000)
   await s.locator('#pf-oauth-client').waitFor();
   await s.locator('#anbieter').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-postfach-oauth');

@@ -60,3 +60,11 @@ export function setzeAnfrageSprache(spr: string | null | undefined) {
 export const tDe: typeof t = Object.assign((k: Parameters<typeof t>[0], w?: Werte) => inSprache('de', () => t(k, w)), t);
 /** Texte der Automatisierungen (#678: Ergebnis der Dann-Karten, die der Server bereitstellt). */
 export const tAuto = uebersetzer({ automatisierung });
+
+/** Sprache der Startseite aus Accept-Language (#1250: de/en wie das Startbild der Oberfläche). */
+export function startseitenSprache(kopf: string | string[] | undefined): 'de' | 'en' {
+  const erste = (Array.isArray(kopf) ? kopf[0] : (kopf ?? '')).split(',')[0]?.trim().toLowerCase() ?? '';
+  return !erste || erste === '*' || erste === 'de' || erste.startsWith('de-') ? 'de' : 'en';
+}
+
+export { basisText } from './basistexte';

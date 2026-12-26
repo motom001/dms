@@ -486,9 +486,6 @@
   "server/src/laeufer/modul.ts": {
     "exports": [
       "DMS_FUNKTIONEN"
-    ],
-    "types": [
-      "DmsFunktion"
     ]
   },
   "server/src/laeufer/verwaltung.ts": {
@@ -546,9 +543,6 @@
     ]
   },
   "server/src/mail/mailsuche.ts": {
-    "exports": [
-      "SUCHE_ZEIT_MS"
-    ],
     "types": [
       "Fundquelle"
     ]
@@ -758,14 +752,6 @@
   "server/src/pakete/installation.ts": {
     "exports": [
       "optionaleInAnzeige"
-    ]
-  },
-  "server/src/pakete/katalogsignatur.ts": {
-    "exports": [
-      "liesSignatur"
-    ],
-    "types": [
-      "Signatur"
     ]
   },
   "server/src/pakete/pakete.einstellungen.ts": {
@@ -1055,10 +1041,6 @@
       "FEHLER_BILDER_MAX",
       "FEHLER_BILD_BYTES",
       "FEHLER_TEXT_MAX"
-    ],
-    "types": [
-      "FehlerBild",
-      "Fehlermeldung"
     ]
   },
   "server/src/systemausstattung/index.ts": {
@@ -1323,9 +1305,6 @@
   "shared/src/erkennung/abgleich.ts": {
     "exports": [
       "ABGLEICH_JE_FELD"
-    ],
-    "types": [
-      "Beleg"
     ]
   },
   "shared/src/erkennung/angaben.ts": {
@@ -1487,11 +1466,6 @@
   "shared/src/loeschprotokoll.ts": {
     "types": [
       "Loeschschritt"
-    ]
-  },
-  "shared/src/mailanbieter.ts": {
-    "types": [
-      "MailHinweis"
     ]
   },
   "shared/src/mappenansicht.ts": {
@@ -1920,7 +1894,6 @@
   },
   "web/src/bausteine/index.ts": {
     "exports": [
-      "Ergebnis",
       "SPRUNGLEISTE_AB",
       "flaecheId",
       "istKnopfErgebnis",
@@ -1935,7 +1908,6 @@
       "FeldVerknuepfung",
       "GewaehlterEintrag",
       "KnopfArt",
-      "KnopfGesperrt",
       "KnopfGroesse",
       "KnopfLinkProps",
       "KnopfProps",
@@ -1970,7 +1942,6 @@
   },
   "web/src/bausteine/knopf/Knopf.tsx": {
     "exports": [
-      "Ergebnis",
       "istKnopfErgebnis",
       "sperreAus"
     ]

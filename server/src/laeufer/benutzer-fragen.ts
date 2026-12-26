@@ -13,7 +13,7 @@
 import type { Termin } from '../../../shared/src/fristen';
 import type { Dienst } from '../dienst/dienst';
 import { t as tx } from '../sprache/sprache';
-import type { Hostantwort } from './arbeiter';
+import type { Hostantwort } from './hostanfrage';
 import type { VomLaeufer } from './prozess';
 
 /** Wer im Lauf gemeint ist und ob Titel mitgehen dürfen. */

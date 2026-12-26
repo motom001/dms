@@ -50,6 +50,7 @@ import { EreignisseDienst, Automatisierungshilfen } from '../ereignisse/index';
 import {
   AufgabenDienst,
   AufgabenRollen,
+  AufgabenWeitergabe,
   AufgabenVertretung,
   OhneLeserecht,
   Fristen,
@@ -250,6 +251,8 @@ export class Dienst extends DienstBauteile {
   readonly ohneEmpfaenger: OhneEmpfaenger;
   /** Aufgaben für eine Rolle (#2244): wer sie gerade sieht. */
   readonly aufgabenRollen: AufgabenRollen;
+  /** Aufgaben weitergeben (#2473): mögliche Empfänger, „Bei anderen“. */
+  readonly aufgabenWeitergabe: AufgabenWeitergabe;
   /** Automatisierungsvorlagen und Mappen-Abläufe: Aufgabe vergeben, Erinnern, Wiedervorlage (#1044). */
   readonly ablaeufe: MappenAblaeufe;
   /** Mappen löschen (#79, #150, #1078). */
@@ -495,6 +498,7 @@ export class Dienst extends DienstBauteile {
       fristen: this.fristen,
       ohneEmpfaenger: this.ohneEmpfaenger,
       aufgabenRollen: this.aufgabenRollen,
+      aufgabenWeitergabe: this.aufgabenWeitergabe,
       ablaeufe: this.ablaeufe,
       loeschen: this.loeschen,
       papierkorb: this.papierkorbVerwaltung,

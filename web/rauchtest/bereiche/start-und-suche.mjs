@@ -223,7 +223,7 @@ rauchtest('Suchfeld oben in einer Ansicht: Chip, Filtern, „Suchen in“ (#1218
 // eine Frage stellt der Test nicht); Handbuch aus dem Suchverzeichnis des mitgelieferten Handbuchs (hier vorgegeben, weil
 // der Rauchtest ohne gebaute Handbücher läuft); Fokus ins Fenster und zurück zum Knopf.
 
-rauchtest('Assistent: Fragen · Tipps · Handbuch, Tastatur (#1219)', { als: LENA }, async (s) => {
+rauchtest('Assistent: Fragen · Tipps · Handbuch · Aufträge, Tastatur (#1219)', { als: LENA }, async (s) => {
   await mitFragen(s);
   await mitHandbuch(s);
   await s.goto(BASIS + '/ablage/start');
@@ -238,7 +238,7 @@ rauchtest('Assistent: Fragen · Tipps · Handbuch, Tastatur (#1219)', { als: LEN
   const reiter = fenster.getByRole('radiogroup', { name: 'Assistent' });
   assert.deepEqual(
     (await reiter.getByRole('radio').allTextContents()).map((x) => x.replace(/\s*\(neu\)$/, '')),
-    ['Fragen', 'Tipps', 'Handbuch'],
+    ['Fragen', 'Tipps', 'Handbuch', 'Aufträge'],
   );
   await fenster.getByRole('textbox', { name: 'Frag deine Ablage' }).waitFor();
   await fenster.getByText(/Paket „KI-Assistent“ mit seinem Dienst im Netz/).waitFor();
@@ -269,7 +269,7 @@ rauchtest('Assistent: Fragen · Tipps · Handbuch, Tastatur (#1219)', { als: LEN
   await fenster.getByRole('button', { name: 'Assistent schließen' }).click();
 });
 
-rauchtest('Assistent ohne Antwort-Paket: nur Tipps · Handbuch (#1219)', { als: LENA }, async (s) => {
+rauchtest('Assistent ohne Antwort-Paket: nur Tipps · Handbuch · Aufträge (#1219)', { als: LENA }, async (s) => {
   await mitHandbuch(s);
   await s.goto(BASIS + '/ablage/start');
   await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
@@ -277,7 +277,7 @@ rauchtest('Assistent ohne Antwort-Paket: nur Tipps · Handbuch (#1219)', { als: 
   await reiter.waitFor();
   assert.deepEqual(
     (await reiter.getByRole('radio').allTextContents()).map((x) => x.replace(/\s*\(neu\)$/, '')),
-    ['Tipps', 'Handbuch'],
+    ['Tipps', 'Handbuch', 'Aufträge'],
   );
   assert.equal(await s.getByRole('textbox', { name: 'Frag deine Ablage' }).count(), 0);
 });

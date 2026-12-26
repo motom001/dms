@@ -204,7 +204,7 @@ OXLint checks this strictly (`@typescript-eslint/no-misused-promises`, `no-float
 
 ### Files and tests { #dateien }
 
-- Building block: `web/src/bausteine/knopf/Knopf.tsx`, explanation when locked: `Erklaerung.tsx`, look: `Knopf.module.css` (basic shape, colours and states per kind; global button classes such as `.knopf`, `.primaer` or `.textknopf` no longer exist since #1270 – surroundings adjust a button via `[data-knopf="…"]`)
+- Building block: `web/src/bausteine/knopf/Knopf.tsx`, behaviour, explanation when locked and look from `@basis-app/ui` (`ActionButton`, `buttonLook`), the colours from Ablago's tokens through `web/src/stile/basis-app.css` (global button classes such as `.knopf`, `.primaer` or `.textknopf` no longer exist since #1270 – surroundings adjust a button via `[data-knopf="…"]`)
 - Confirmation: `web/src/bausteine/rueckfrage/Rueckfrage.tsx` (window, preview for the pattern page), queue `web/src/rueckfrage.tsx` – see [Confirmation](bausteine-rueckfrage.md)
 - Pattern page: `web/src/bausteine/knopf/muster.tsx`; type check: `web/src/bausteine/knopf/typpruefung.ts`
 - Lint: `ablago/knopf-farben` and `ablago/bausteine` (also `knopf`/`textknopf` on `<a>`, `<Link>`, `<label>`, `<span>`, #1269) in `.github/werkzeuge/lint-ablago.mjs` (test `lint-ablago.test.mjs`)

@@ -154,11 +154,11 @@ Unter **Dann** steht, was passiert, wenn die Und-Bedingungen zutreffen. Unter **
 
 Manches betrifft nicht eine Mappe, sondern den **Betrieb** von Ablago. Dafür gibt es drei Wenn-Karten (im Katalog unter *Betrieb*) und eine Dann-Karte. Diese Karten haben **keine Mappe**: Als Bedingung geht nur ein Merkmal der Ablage, und eine **Aufgabe** oder **Benachrichtigung** geht an Personen oder Rollen – sie hängt an der Benutzer-Mappe des Empfängers.
 
-Einrichten darf eine Werkbank-Karte nur, wer den passenden Bereich selbst verwalten darf: *Fehler gemeldet* den Bereich *Gemeldete Fehler*, *Protokollmeldung* das *Protokoll*, *Neue Version verfügbar* den *Systemzustand* und *Sicherung anstoßen* die *Sicherung*. Das gilt auch beim Bearbeiten: Wer den Bereich nicht verwaltet, kann bei einer bestehenden Automatisierung mit Werkbank-Karte Name, an/aus und die Dann- und Sonst-Karten ändern, aber nicht die Wenn-Karte (weder die Art noch Stufe, Modul oder Text) – und auch keine [Fassung](fassungen.md) wiederherstellen, die sie ändert. Pakete bringen diese Karten nicht mit.
+Einrichten darf eine Werkbank-Karte nur, wer den passenden Bereich selbst verwalten darf: *Fehler gemeldet* den Bereich *Meldungen*, *Protokollmeldung* das *Protokoll*, *Neue Version verfügbar* den *Systemzustand* und *Sicherung anstoßen* die *Sicherung*. Das gilt auch beim Bearbeiten: Wer den Bereich nicht verwaltet, kann bei einer bestehenden Automatisierung mit Werkbank-Karte Name, an/aus und die Dann- und Sonst-Karten ändern, aber nicht die Wenn-Karte (weder die Art noch Stufe, Modul oder Text) – und auch keine [Fassung](fassungen.md) wiederherstellen, die sie ändert. Pakete bringen diese Karten nicht mit.
 
 ### Fehler gemeldet { #fehler-gemeldet }
 
-Läuft, sobald jemand über **Fehler melden** einen Fehler meldet. Platzhalter: `{zeitpunkt}`, `{meldung}` (Text der Meldung) und `{gemeldet_von}`. Text und Absender sieht ein Empfänger nur, wenn er [Gemeldete Fehler](fehlersuche.md#gemeldete-fehler) verwalten darf – allen anderen zeigt Ablago „(nicht sichtbar)“. Bilder und technische Angaben der Meldung kommen nie in eine Aufgabe. Auch im **Verlauf** fehlen Text und Konto der meldenden Person, solange du Gemeldete Fehler nicht verwaltest.
+Läuft, sobald jemand unter **Melden** einen Fehler meldet („Etwas klappt nicht“); Bitten um ein Paket und Wünsche lösen sie nicht aus. Platzhalter: `{zeitpunkt}`, `{meldung}` (Text der Meldung) und `{gemeldet_von}`. Text und Absender sieht ein Empfänger nur, wenn er [Meldungen](fehlersuche.md#meldungen) verwalten darf – allen anderen zeigt Ablago „(nicht sichtbar)“. Bilder und technische Angaben der Meldung kommen nie in eine Aufgabe. Auch im **Verlauf** fehlen Text und Konto der meldenden Person, solange du Meldungen nicht verwaltest.
 
 *Beispiel:* Wenn **Fehler gemeldet** → Dann Aufgabe an Markus, fällig in 1 Tag: `Neue Fehlermeldung von {gemeldet_von}: {meldung}`.
 
@@ -189,7 +189,7 @@ Automatisierungen laufen unter dem Systemkonto **„Automatisierung“**. Es dar
 | Volltext | – | neu erzeugen u. Ä. |
 | Papierkorb | – | leeren, endgültig löschen |
 | Technik und Versionen | prüfen, ob eine neue Version da ist | – |
-| Gemeldete Fehler | sehen | – |
+| Meldungen | sehen | – |
 | Protokoll | Meldungen ab einer Stufe finden | – |
 | Benutzer | nichts in der Werkbank (Benutzer sind Mappen, Rechte daran über die Rolle *Systemkonto*) | Benutzer und Rechte verwalten |
 

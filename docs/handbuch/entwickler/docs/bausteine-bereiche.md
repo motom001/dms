@@ -1,6 +1,6 @@
 # Bereiche
 
-`useBereiche` und `Bereich` (#1000) bauen das Muster **„Editor rechts: Sprungleiste + Bereiche“**: oben die Sprungleiste mit allen Bereichen und **Alle aufklappen / Alle zuklappen**, darunter die Bereiche zum Auf- und Zuklappen. Es begann beim Mappentyp (#144) und bei den Ansichten (#148); seit #1000 haben es auch Nummernkreise, Automatisierungen, Benutzer, Stempel, Postfächer und die Datenschutz-Auskünfte.
+`useBereiche` und `Bereich` (#1000, aus `@basis-app/ui`: `useSections`, `SectionJumps`, `Section`) bauen das Muster **„Editor rechts: Sprungleiste + Bereiche“**: oben die Sprungleiste mit allen Bereichen und **Alle aufklappen / Alle zuklappen**, darunter die Bereiche zum Auf- und Zuklappen. Es begann beim Mappentyp (#144) und bei den Ansichten (#148); seit #1000 haben es auch Nummernkreise, Automatisierungen, Benutzer, Stempel, Postfächer und die Datenschutz-Auskünfte.
 
 ## Wofür { #wofuer }
 
@@ -27,7 +27,7 @@ Für einen Editor rechts mit drei oder mehr Bereichen (Grunddaten, Verbindung, S
 
 ### Am Handy { #handy }
 
-Sprünge und der Kopf eines Bereichs sind bei `(pointer: coarse)` mindestens 44 px hoch ([Am Handy](bausteine.md#handy)); „Alle aufklappen“ ist ein kleiner `Knopf` (Neben). Die Leiste bricht um und rollt mit.
+Sprünge und der Kopf eines Bereichs sind bei `(pointer: coarse)` mindestens 44 px hoch ([Am Handy](bausteine.md#handy)); „Alle aufklappen“ sieht aus wie ein kleiner `Knopf` (Neben). Die Leiste bricht um und rollt mit.
 
 ## Was es bedeutet { #bedeutung }
 

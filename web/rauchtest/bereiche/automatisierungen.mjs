@@ -116,6 +116,145 @@ rauchtest(
   },
 );
 
+rauchtest(
+  'Nach dem Speichern gilt der Stand des Servers, Weitergetipptes bleibt (#2470)',
+  { als: LENA, erwartet: [{ status: 503, pfad: /^\/api\/werkbank\/automatisierungen$/ }] },
+  async (s) => {
+    const { vorlage } = daten.vorschlag;
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+    /** Leerzeichen am Ende speichern: Der Server entfernt es, das Feld zeigt seinen Stand, nichts gilt mehr als geändert. */
+    const gekuerzt = async (feld, knopf, text) => {
+      await feld.fill(`${text} `);
+      await knopf.click();
+      await bearbeitung.getByText('Gespeichert.').waitFor();
+      await bearbeitung.getByRole('button', { name: 'Änderungen verwerfen', disabled: true }).waitFor();
+      assert.equal(await feld.inputValue(), text);
+    };
+    await s.goto(BASIS + '/werkbank/automatisierungen');
+    await s
+      .getByRole('region', { name: 'Elemente' })
+      .getByRole('link', { name: /Rauchtest Auswahl A/ })
+      .click();
+    await s.locator('[data-sprungleiste]').getByRole('button', { name: 'Weitere Angaben' }).click();
+    const beschreibung = bearbeitung.getByRole('textbox', { name: 'Beschreibung (optional)' });
+    const speichern = s.getByRole('button', { name: 'Automatisierung speichern' });
+    await gekuerzt(beschreibung, speichern, 'Rauchtest #2470');
+    // Noch einmal nur das Leerzeichen: Der gespeicherte Text ändert sich nicht, das Feld trotzdem.
+    await gekuerzt(beschreibung, speichern, 'Rauchtest #2470');
+    // Während des Speicherns weitergetippt: Das bleibt stehen und gilt als ungespeichert.
+    let weiter;
+    const gehalten = new Promise((r) => (weiter = r));
+    const adresse = '**/api/werkbank/automatisierungen/*';
+    await s.route(adresse, async (r) => {
+      if (r.request().method() === 'PUT') await gehalten;
+      await r.continue();
+    });
+    await beschreibung.fill('Rauchtest #2470: eins ');
+    const gesendet = s.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/api/werkbank/automatisierungen/'));
+    await speichern.click();
+    await gesendet;
+    await beschreibung.fill('Rauchtest #2470: eins und zwei');
+    weiter();
+    await bearbeitung.getByText('Gespeichert.').waitFor();
+    await s.unroute(adresse);
+    assert.equal(await beschreibung.inputValue(), 'Rauchtest #2470: eins und zwei');
+    await bearbeitung.getByRole('button', { name: 'Änderungen verwerfen', disabled: false }).click();
+    assert.equal(await beschreibung.inputValue(), 'Rauchtest #2470: eins');
+    // Während des Speicherns wieder der alte Text: Auch das ist eine Eingabe und bleibt.
+    let zurueck;
+    const nochmal = new Promise((r) => (zurueck = r));
+    await s.route(adresse, async (r) => {
+      if (r.request().method() === 'PUT') await nochmal;
+      await r.continue();
+    });
+    await beschreibung.fill('Rauchtest #2470: zwei');
+    const wieder = s.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/api/werkbank/automatisierungen/'));
+    await speichern.click();
+    await wieder;
+    await beschreibung.fill('Rauchtest #2470: eins');
+    zurueck();
+    await bearbeitung.getByText('Gespeichert.').waitFor();
+    await s.unroute(adresse);
+    await bearbeitung.getByRole('button', { name: 'Änderungen verwerfen', disabled: false }).waitFor();
+    assert.equal(await beschreibung.inputValue(), 'Rauchtest #2470: eins');
+    // Gespeichert, aber das Nachladen der Liste scheitert: Es gilt die Antwort des Speicherns.
+    const listenadresse = '**/api/werkbank/automatisierungen';
+    await s.route(listenadresse, (r) => r.fulfill({ status: 503, json: {} }));
+    await gekuerzt(beschreibung, speichern, 'Rauchtest #2470: drei');
+    await s.unroute(listenadresse);
+    // Ablaufvorlage.
+    await s.goto(BASIS + `/werkbank/ablaufvorlagen/${encodeURIComponent(vorlage.kennung)}`);
+    await gekuerzt(
+      bearbeitung.getByRole('textbox', { name: 'Name', exact: true }),
+      s.getByRole('button', { name: 'Vorlage speichern' }),
+      vorlage.name,
+    );
+  },
+);
+
+rauchtest(
+  'Automatisierung: Die Änderung einer anderen Person wird nicht überschrieben; der eigene Schalter stört nicht (#2496)',
+  { als: LENA, erwartet: [{ status: 409, pfad: /^\/api\/werkbank\/automatisierungen\/[^/]+$/ }] },
+  async (s) => {
+    const cookie = await sitzung(LENA);
+    await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+    const pfad = '/api/werkbank/automatisierungen';
+    const { id } = (
+      await api('POST', pfad, {
+        cookie,
+        body: {
+          name: 'Rauchtest Gleichzeitig',
+          aktiv: false,
+          wenn: { art: 'mappe.angelegt', typ: daten.tabelle.position.id },
+          dann: [{ id: 'v', art: 'feld_verknuepft', ueber: 'auftrag', werte: { nr: 'x {beschreibung}' }, nurWenn: 'leer' }],
+        },
+      })
+    ).daten;
+    const stand = async () => (await api('GET', pfad, { cookie })).daten.automatisierungen.find((x) => x.id === id);
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    await s.goto(BASIS + `/werkbank/automatisierungen/${id}`);
+    const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+    const name = bearbeitung.locator('#auto-name');
+    const speichern = s.getByRole('button', { name: 'Automatisierung speichern' });
+    const verwerfen = bearbeitung.getByRole('button', { name: 'Änderungen verwerfen' });
+    /** Umschalten lädt den Stand neu – wie das Nachfragen alle 15 Sekunden, nur ohne Warten. */
+    const schalten = async (an) => {
+      await bearbeitung.getByRole('switch', { name: 'Automatisierung an oder aus' }).click();
+      await bearbeitung.locator(`[role="switch"][aria-checked="${an}"]`).waitFor();
+    };
+    // Nur selbst umgeschaltet: neue Version, gleicher Inhalt – Speichern geht.
+    await name.fill('Rauchtest Gleichzeitig eins');
+    await schalten(true);
+    await speichern.click();
+    await bearbeitung.getByText('Gespeichert.').waitFor();
+    // Jemand anderes ändert die Beschreibung, während hier ein Entwurf offen ist.
+    await name.fill('Rauchtest Gleichzeitig zwei');
+    const { version } = await stand();
+    await api('PUT', `${pfad}/${id}`, { cookie, body: { beschreibung: 'von Jonas', version } });
+    await schalten(false);
+    await speichern.click();
+    await bearbeitung
+      .getByText(/Jemand hat diese Automatisierung inzwischen geändert/)
+      .first()
+      .waitFor();
+    assert.equal(await name.inputValue(), 'Rauchtest Gleichzeitig zwei', 'der Entwurf bleibt');
+    let da = await stand();
+    assert.deepEqual([da.name, da.beschreibung], ['Rauchtest Gleichzeitig eins', 'von Jonas'], 'nichts überschrieben');
+    // Verwerfen zeigt den neuen Stand; darauf geht das Speichern wieder.
+    await verwerfen.click();
+    assert.equal(await name.inputValue(), 'Rauchtest Gleichzeitig eins');
+    await name.fill('Rauchtest Gleichzeitig drei');
+    await speichern.click();
+    await bearbeitung.getByText('Gespeichert.').waitFor();
+    da = await stand();
+    assert.deepEqual([da.name, da.beschreibung], ['Rauchtest Gleichzeitig drei', 'von Jonas']);
+    await api('DELETE', `${pfad}/${id}`, { cookie });
+  },
+);
+
 rauchtest('Automatisierung: Platzhalter zum Anklicken an der Schreibmarke (#1177)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
   await verwalten(s);

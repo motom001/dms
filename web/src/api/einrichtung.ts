@@ -138,10 +138,16 @@ export interface MailSuche {
     host: string;
     port: number;
     verbindung: Verbindung;
-    quelle: 'liste' | 'dns' | 'mx' | 'autoconfig' | 'thunderbird';
+    quelle: 'liste' | 'dns' | 'mx' | 'autoconfig' | 'hoster' | 'mxserver' | 'thunderbird';
     anbieter: string | null;
     benutzer: 'adresse' | 'lokalteil';
+    /** Domain eines fremden Betreibers (#2500); null = eigene Domain oder bekannter Anbieter. */
+    bei: string | null;
   } | null;
+  /** Antwortet der gefundene Server auf seinem Port (#2532)? Fehlt ohne Netzaufruf und bei Adressen im eigenen Netz. */
+  probe?: { ok: boolean; meldung: string; technisch?: string };
+  /** Nicht in der eingebauten Liste, im Netz noch nicht gesucht (#2500). */
+  frage?: true;
 }
 
 export const einrichtungApi = {
@@ -184,12 +190,15 @@ export const einrichtungApi = {
     }),
   /** Pakete des offiziellen Katalogs nach „Was Ablago darf“ eingeordnet (#1566). */
   einrichtungPaketStufen: (darf: PaketeGrenze) => anfrage<KatalogStufen>('POST', '/api/einrichtung/pakete/stufen', { darf }),
-  /** Server zur Adresse finden (#813) im Assistenten, bevor es einen Administrator gibt. */
+  /** Server zur Adresse im Netz finden (#813) im Assistenten, bevor es einen Administrator gibt; erst nach einem Ja (#2500). */
   einrichtungMailFinden: (email: string, thunderbird = false) =>
-    anfrage<MailSuche>('POST', '/api/einrichtung/mail/finden', { email, thunderbird }),
+    anfrage<MailSuche>('POST', '/api/einrichtung/mail/finden', { email, nachfragen: true, thunderbird }),
   einrichtungStand: () => anfrage<EinrichtungStand>('GET', '/api/werkbank/einrichtung'),
   einrichtungSchritt: (schritt: EinrichtungSchritt, uebersprungen = false) =>
     anfrage<EinrichtungStand>('POST', '/api/werkbank/einrichtung/schritt', { schritt, uebersprungen }),
+  /** Ablago am PC (#2484): Sprache, Name der Ablage und eigener Name – Ablage und Konto gibt es dort schon. */
+  einrichtungAmPc: (e: { sprache: string; mandant?: string; name?: string }) =>
+    anfrage<{ ok: true }>('POST', '/api/werkbank/einrichtung/pc', e),
   anbindung: () => anfrage<AnbindungStand>('GET', '/api/werkbank/anbindung'),
   anbindungPruefen: (anbindung: AnbindungEingabe) => anfrage<AnbindungPruefung>('POST', '/api/werkbank/anbindung/pruefen', { anbindung }),
   anbindungSpeichern: (anbindung: AnbindungEingabe, leerBestaetigt = false) =>

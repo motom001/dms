@@ -28,7 +28,7 @@
 /* ---------- Ablage: drei Spalten ---------- */
 .rahmen.ablage, .rahmen.werkbank { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
 .rahmen.ablage .rumpf, .rahmen.werkbank .rumpf { flex: 1; min-height: 0; max-width: none; width: 100%; padding-top: 0; padding-bottom: 0; }
-.drei { flex: 1; min-height: 0; min-width: 0; display: grid; grid-template-columns: 220px minmax(260px, 360px) minmax(0, 1fr); gap: 0; margin: 0 calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left))); }
+.drei { flex: 1; height: auto; min-height: 0; min-width: 0; display: grid; grid-template-columns: 220px minmax(260px, 360px) minmax(0, 1fr); gap: 0; margin: 0 calc(-1 * max(16px, env(safe-area-inset-right))) 0 calc(-1 * max(16px, env(safe-area-inset-left))); }
 /* Assistent unten rechts (#1219, #1283): am Handy überall – auch in der Werkbank – ein eigener Streifen unten, am Rechner
    mit Speicherleiste ebenso; sonst Platz unter dem letzten Inhalt (Konto, Ablago entdecken; Spalten: .spalte).
    In Ablage und Werkbank (#1488, #1590) reichen alle Spalten bis unten: Der Assistent schwebt, die freie Zeile liegt
@@ -60,9 +60,9 @@
 /* Am Handy steht in Mein Konto immer genau eine Spalte da, Schritt für Schritt wie in der Werkbank (#1204, #1826): die
    Gruppen (/profil), die Unterpunkte (/profil/<gruppe>) oder das Formular. */
 @media (max-width: 820px) {
-  .kontofenster .drei[data-ebene="bereiche"] > .spalte:not(.sichten),
-  .kontofenster .drei[data-ebene="liste"] > .spalte:not(.liste),
-  .kontofenster .drei[data-ebene="mappe"] > .spalte:not(.mappe) { display: none; }
+  .kontofenster .drei[data-ebene="bereiche"] .spalte:not(.sichten),
+  .kontofenster .drei[data-ebene="liste"] .spalte:not(.liste),
+  .kontofenster .drei[data-ebene="mappe"] .spalte:not(.mappe) { display: none; }
   .kontofenster .spalte.sichten { border-bottom: 0; overflow-y: auto; }
   /* Die eine Spalte füllt das Fenster und rollt selbst (#2405) – sonst liefe eine lange Liste unten hinaus. */
   .kontofenster .drei.drei[data-ebene] { grid-template-rows: minmax(0, 1fr); }
@@ -91,9 +91,9 @@
    Schritt für Schritt: die Bereiche (`?bereiche`), die Liste oder die Seite – nie die Bereiche über dem Inhalt. */
 @media (max-width: 767px) {
   .rahmen.werkbank .drei { grid-template-rows: minmax(0, 1fr); }
-  .rahmen.werkbank .drei[data-ebene="bereiche"] > .spalte:not(.sichten),
-  .rahmen.werkbank .drei[data-ebene="liste"] > .spalte:not(.liste),
-  .rahmen.werkbank .drei[data-ebene="mappe"] > .spalte:not(.mappe) { display: none; }
+  .rahmen.werkbank .drei[data-ebene="bereiche"] .spalte:not(.sichten),
+  .rahmen.werkbank .drei[data-ebene="liste"] .spalte:not(.liste),
+  .rahmen.werkbank .drei[data-ebene="mappe"] .spalte:not(.mappe) { display: none; }
   .rahmen.werkbank .spalte.sichten { border-right: 0; }
   :where(.rahmen.werkbank) .spalte.mappe { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   /* Wie die Bereiche der Ablage am Handy: jeder Eintrag als eigene Fläche (Spezifität wie dort, die Auswahl bleibt farbig). */
@@ -158,41 +158,18 @@
 .messextern p { margin: 0; }
 .messextern ul { list-style: none; margin: 2px 0 0; padding: 0; display: block; }
 .messextern li::before { content: none; }
-/* Verschiebbare Bereiche (#23) */
-.drei { position: relative; }
-.drei.links-zu .spalte.sichten, .drei.rechts-zu .spalte.mappe { visibility: hidden; overflow: hidden; padding: 0; border: 0; }
-/* Griff und Lasche der Dreiteilung als Knopf: Größe und Aussehen wie bisher (#536), auch am Handy. */
-[data-knopf="eigen"].griff.griff.griff { display: grid; place-items: center; width: 16px; min-width: 0; height: 48px; padding: 0; border: 1px solid var(--linie-stark); border-left: 0; border-radius: 0 999px 999px 0; color: var(--leise); position: absolute; margin: 0; }
-[data-knopf="eigen"].griff.griff.griff:is(:hover, :focus-visible) { color: var(--akzent); border-color: var(--akzent); text-decoration: none; }
-/* Der Griff beginnt an der Trennlinie und ragt nur nach rechts (#2393): Links davon liegt die Bildlaufleiste der linken
-   Spalte, rechts der freie Rand der nächsten (mindestens 16 px) – so verdeckt er weder die Leiste noch Inhalt. */
-.griff { position: absolute; top: 50%; z-index: var(--ebene-griff); transform: translateY(-50%); width: 16px; height: 48px; padding: 0; display: grid; place-items: center;
-  border: 1px solid var(--linie-stark); border-left: 0; border-radius: 0 999px 999px 0; background: var(--flaeche); color: var(--leise); cursor: col-resize; touch-action: none; }
-/* Zielfläche größer als der sichtbare Griff: mit der Maus 24 px breit und nur nach rechts, damit die Bildlaufleiste
-   greifbar bleibt (#2393); mit dem Finger 44 px (#536) – dort wird gewischt, nicht an der Leiste gezogen. */
-.griff::before { content: ''; position: absolute; inset: -4px -8px -4px 0; }
-@media (pointer: coarse) { .griff::before { inset: -4px -14px; } }
-.griff:hover, .griff:focus-visible { color: var(--akzent); border-color: var(--akzent); outline: none; box-shadow: 2px 0 0 2px var(--akzent-zart); }
-.griff .sym { width: 14px; height: 14px; }
-[data-knopf="eigen"].spl-lasche.spl-lasche.spl-lasche { display: flex; width: 32px; min-width: 0; padding: 10px 0; color: var(--leise); font-size: calc(12.5px * var(--skala, 1)); position: absolute; margin: 0; }
-[data-knopf="eigen"].spl-lasche.spl-lasche.spl-lasche:is(:hover, :focus-visible) { color: var(--akzent); text-decoration: none; }
-[data-knopf="eigen"].spl-lasche > span, [data-knopf="eigen"].spl-lasche > span > span:first-child { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; max-height: 100%; overflow: hidden; }
-/* Eingeklappte Spalte (#536): beschriftete Lasche am Rand über die ganze Höhe. */
-.spl-lasche { position: absolute; top: 0; bottom: 0; z-index: var(--ebene-griff); width: 32px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
-  border: 0; background: var(--senke); color: var(--leise); font: inherit; font-size: calc(12.5px * var(--skala, 1)); font-weight: 600; cursor: pointer; }
-.spl-lasche-links { left: 0; border-right: 1px solid var(--linie); }
-.spl-lasche-rechts { right: 0; border-left: 1px solid var(--linie); }
-.spl-lasche:hover, .spl-lasche:focus-visible { color: var(--akzent); background: var(--akzent-zart); outline: none; }
-.spl-lasche:focus-visible { box-shadow: inset 0 0 0 2px var(--akzent); }
-.spl-lasche .sym { width: 18px; height: 18px; flex: none; }
-.spl-lasche-text { writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; max-height: 100%; }
-/* Trennlinie über die ganze Höhe (#1949): ziehbar wie der Griff; 7 px Zielfläche, davon 1 px über der Linie und 6 px
-   rechts davon, damit die Bildlaufleiste der linken Spalte frei bleibt. Beim Überfahren und Ziehen färbt sich die Linie. */
-.spl-linie { position: absolute; top: 0; bottom: 0; width: 7px; margin-left: -1px; z-index: var(--ebene-griff); cursor: col-resize; touch-action: none; }
-.spl-linie::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: transparent; transition: background-color .12s; }
-.spl-linie:is(:hover, .zieht, :has(+ .griff:is(:hover, :focus-visible, .zieht)))::after { background: var(--akzent); }
-body.zieht-bereich { cursor: col-resize; user-select: none; }
-body.zieht-bereich iframe { pointer-events: none; }
+/* Verschiebbare Bereiche (#23): Griffe, Trennlinien und Laschen kommen aus @basis-app/ui (.ba-grip, .ba-divider, .ba-tab,
+   three-columns.css). Hier nur, was Ablago anders hat: Die Spalten sind Ablagos eigene (.spalte), die Hüllen von
+   basis-app treten zurück; die Lasche ist auch mit dem Finger 32 px breit, so breit wie ihr Platz,
+   und ihr Name läuft auf beiden Seiten von oben nach unten. */
+/* Ohne eigene Fläche darf die Hülle auch nicht als Rollbereich gelten: Auswahl und Mehrfachauswahl messen daran ihren Platz. */
+.drei > .ba-col { display: contents; overflow: visible; }
+.ba-three--left-folded .spalte.sichten, .ba-three--right-folded .spalte.mappe { visibility: hidden; overflow: hidden; padding: 0; border: 0; }
+.ba-tab.ba-tab { width: 32px; font-size: calc(12.5px * var(--skala, 1)); font-weight: 600; }
+.ba-tab.ba-tab:hover, .ba-tab.ba-tab:focus-visible { background: var(--akzent-zart); outline: none; }
+.ba-tab.ba-tab:focus-visible { box-shadow: inset 0 0 0 2px var(--akzent); }
+.ba-tab > svg { width: 18px; height: 18px; flex: none; }
+.ba-tab .ba-tab__text { max-height: 100%; transform: none; }
 /* Einheitliche Symbole (#425): einfarbig in Textfarbe, so groß wie die Schrift. */
 .sym { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; flex: none; }
 .sym.sym-warn { color: var(--warn); }

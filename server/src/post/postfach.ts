@@ -13,6 +13,10 @@ import { extern, imapGemessen } from '../system/externmessung';
 import { AnmeldungAbgelaufen, OAUTH_ANBIETER, type OAuthAnbieter, type OAuthStatus, type PostfachOAuth } from './postfach-oauth';
 import { t } from '../sprache/sprache';
 import { tagIn, zeitText } from '../../../shared/src/region';
+import { absenderPasst } from './postfach-absender';
+import { verstaendlich } from './postfach-fehler';
+import { kopfPasst, probeAus, type PostfachProbe } from './postfach-probe';
+import type { AbrufZiel } from '../mail/versandpasswort';
 import type { Verschluesselung, Zugang, ImapSitzung, ImapVerbinder, GeleseneMail, MailLeser } from './postfach-typen';
 
 /**
@@ -34,6 +38,8 @@ import type { Verschluesselung, Zugang, ImapSitzung, ImapVerbinder, GeleseneMail
 
 /** Form der Verbindung und der gelesenen Mail (#1278, Schritt 5b: nach postfach-typen.ts verschoben), weiter auch von hier. */
 export type { Zugang, ImapSitzung, GeleseneMail } from './postfach-typen';
+export { absenderPasst } from './postfach-absender';
+export { verstaendlich } from './postfach-fehler';
 export type Nachher = 'verschieben' | 'gelesen' | 'loeschen';
 /** #358: Anmeldung mit Passwort (Standard, auch für alle älteren Postfächer) oder OAuth 2.0. */
 export type Anmeldeart = 'passwort' | 'oauth';
@@ -62,6 +68,8 @@ export interface Postfach {
   zielordner: string;
   nurMitAnhang: boolean;
   original: boolean;
+  /** Erst ab diesem Kalendertag (JJJJ-MM-TT, #2495); fehlt oder null = alle, auch ältere. */
+  seit?: string | null;
 }
 export type PostfachAnsicht = Omit<Postfach, 'passwort'> & {
   passwortGesetzt: boolean;
@@ -112,6 +120,8 @@ export interface PostfachDeps {
   anAdmins?: (betreff: import('../mail/mail').MailText, text: import('../mail/mail').MailText) => Promise<void>;
   /** Anmeldung per OAuth 2.0 (#358). */
   oauth?: PostfachOAuth;
+  /** Passwort des Versands für dieselbe Adresse beim selben Betreiber (#2535), sonst null. */
+  versandPasswort?: (ziel: AbrufZiel) => string | null;
   jetzt?: () => number;
 }
 
@@ -140,6 +150,12 @@ const NEU: Omit<Postfach, 'id'> = {
 };
 
 const text = (v: unknown, max = 250) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+const abrufZiel = (o: Record<string, unknown>): AbrufZiel => ({
+  server: text(o.server, 200),
+  verschluesselung: text(o.verschluesselung) || NEU.verschluesselung,
+  benutzer: text(o.benutzer, 200),
+});
 
 /** Bereich des Postfach-Editors, zu dem ein Prüffehler gehört (#1000) – steht als `details.orte` in der Antwort. */
 export type PostfachOrt = 'grunddaten' | 'verbindung' | 'abholen';
@@ -178,6 +194,9 @@ export function pruefePostfach(x: unknown, alt: Postfach | null, verschluessele:
           .slice(0, 100);
   if (absender.some((a) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$|^[^\s@]+\.[^\s@]+$/.test(a)))
     melde('abholen', t('meldungen.postfach.absender-adressen-name-example'));
+  const seit = o.seit === undefined ? (basis.seit ?? null) : text(o.seit, 10) || null;
+  if (seit && (!/^\d{4}-\d{2}-\d{2}$/.test(seit) || Number.isNaN(Date.parse(seit))))
+    melde('abholen', t('meldungen.postfach.seit-kein-tag'));
   const benutzer = o.benutzer === undefined ? basis.benutzer : text(o.benutzer, 200);
   if (!benutzer) melde('verbindung', t('meldungen.postfach.bitte-den-benutzernamen-des'));
   // Steuerzeichen (#358): Der Benutzername steht bei OAuth im XOAUTH2-Feld „user=…“.
@@ -220,6 +239,7 @@ export function pruefePostfach(x: unknown, alt: Postfach | null, verschluessele:
     fuer: o.fuer === undefined ? basis.fuer : typeof o.fuer === 'string' && o.fuer ? o.fuer : null,
     nurMitAnhang: o.nurMitAnhang === undefined ? basis.nurMitAnhang : o.nurMitAnhang === true,
     original: o.original === undefined ? basis.original : o.original === true,
+    seit,
   };
 }
 
@@ -234,33 +254,6 @@ export function gleicherServer(
   b: Pick<Postfach, 'server' | 'port' | 'verschluesselung'>,
 ): boolean {
   return a.server.toLowerCase() === b.server.toLowerCase() && a.port === b.port && a.verschluesselung === b.verschluesselung;
-}
-
-/** Passt der Absender zum Filter (Adresse genau oder Domain samt Subdomains)? */
-export function absenderPasst(adresse: string, filter: string[]): boolean {
-  if (!filter.length) return true;
-  const a = adresse.toLowerCase();
-  const domain = a.split('@')[1] ?? '';
-  return filter.some((f) => (f.includes('@') ? a === f : domain === f || domain.endsWith(`.${f}`)));
-}
-
-/** Fehler der Verbindung in verständlichen Worten. */
-export function verstaendlich(e: unknown, oauth = false): string {
-  const x = e as { authenticationFailed?: boolean; code?: string; message?: string; responseText?: string };
-  const m = `${x.message ?? ''} ${x.responseText ?? ''}`;
-  if (oauth && (x.authenticationFailed || /AUTHENTICATIONFAILED|authentication failed|invalid credentials|AUTHENTICATE failed/i.test(m)))
-    return t('meldungen.postfach.anmeldung-per-oauth-abgelehnt');
-  if (x.authenticationFailed || /AUTHENTICATIONFAILED|authentication failed|invalid credentials|LOGIN failed/i.test(m))
-    return t('meldungen.postfach.anmeldung-abgelehnt-benutzername');
-  if (
-    ['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH', 'ECONNRESET'].includes(x.code ?? '') ||
-    /timeout|getaddrinfo|connect/i.test(m)
-  )
-    return t('meldungen.postfach.server-nicht-erreichbar-adresse', { wert: x.code ?? t('meldungen.postfach.keine-antwort') });
-  if (/CERT|certificate|self[- ]signed|SSL|TLS/i.test(`${x.code ?? ''} ${m}`))
-    return t('meldungen.postfach.zertifikat-ungueltig-oder', { wert: String(x.code ?? x.message) });
-  if (/mailbox|NONEXISTENT|doesn.t exist/i.test(m)) return t('meldungen.postfach.ordner-nicht-gefunden', { message: String(x.message) });
-  return x.message || t('meldungen.postfach.unbekannter-fehler-beim-abruf');
 }
 
 interface Merker {
@@ -371,7 +364,23 @@ export class Postfaecher {
     return p;
   }
 
-  async speichere(x: unknown, id: string | null, von: string): Promise<PostfachAnsicht[]> {
+  /** Passt das Passwort des Versands zu diesem Zugang (#2535)? Verrät nur ja oder nein. */
+  versandPasswortPasst(x: unknown): boolean {
+    const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    return !!this.d.versandPasswort?.(abrufZiel(o));
+  }
+
+  /** „Passwort vom Versand nehmen“ (#2535): setzt es hier ein, als wäre es eingetragen – oder lehnt ab. */
+  private mitVersandPasswort(x: unknown): unknown {
+    const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    if (o.passwortVomVersand !== true) return x;
+    const passwort = this.d.versandPasswort?.(abrufZiel(o));
+    if (!passwort) throw new Fachfehler(422, t('meldungen.postfach.versandpasswort-passt-nicht'), { orte: ['verbindung'] });
+    return { ...o, anmeldung: 'passwort', passwort };
+  }
+
+  async speichere(eingabe: unknown, id: string | null, von: string): Promise<PostfachAnsicht[]> {
+    const x = this.mitVersandPasswort(eingabe);
     const l = await this.liste();
     const alt = id ? (l.find((p) => p.id === id) ?? null) : null;
     if (id && !alt) throw new Fachfehler(404, t('meldungen.postfach.dieses-postfach-gibt-es'));
@@ -384,10 +393,15 @@ export class Postfaecher {
     )
       throw new Fachfehler(422, t('meldungen.postfach.diesen-benutzer-gibt-es'), { orte: ['grunddaten'] });
     const neu = pruefePostfach(x, alt, this.d.verschluessele);
+    // Mit Hilfe eingerichtet (#2495): Den Ordner, aus dem Ablago holt, legt es selbst an – erst das, dann speichern.
+    if ((x as { ordnerAnlegen?: unknown }).ordnerAnlegen === true) await this.legeOrdnerAn(neu);
     await this.speichereListe(alt ? l.map((p) => (p.id === alt.id ? neu : p)) : [...l, neu]);
     await this.d.dienst.kern.fassungen.halte('postfach', neu.id);
-    // Verbindung oder Ordner geändert: wieder von vorn zählen (Message-IDs schützen vor Doppelten).
-    if (alt && (alt.server !== neu.server || alt.benutzer !== neu.benutzer || alt.ordner !== neu.ordner)) {
+    // Verbindung, Ordner oder „Erst ab diesem Tag“ geändert: wieder von vorn zählen (Message-IDs schützen vor Doppelten).
+    if (
+      alt &&
+      (alt.server !== neu.server || alt.benutzer !== neu.benutzer || alt.ordner !== neu.ordner || (alt.seit ?? null) !== neu.seit)
+    ) {
       const m = await this.merker(neu.id);
       await this.d.einstellungen.schreibe(`postfach_merker_${neu.id}`, { ...m, uidValidity: '', maxUid: 0 });
     }
@@ -427,12 +441,16 @@ export class Postfaecher {
   }
 
   /**
-   * Verbindung testen – mit gespeicherten oder eben eingegebenen Angaben. Ein eben eingegebenes Passwort darf an
-   * jeden Server; ein gespeichertes Geheimnis (Passwort oder OAuth-Token) nur an den gespeicherten Server, Port und
-   * die gespeicherte Verschlüsselung (#358, Sicherheits-Review) – sonst 400.
+   * Zugang aus gespeicherten oder eben eingegebenen Angaben, für „Verbindung testen“ und die Probe. Ein eben
+   * eingegebenes Passwort darf an jeden Server; ein gespeichertes Geheimnis (Passwort oder OAuth-Token) nur an den
+   * gespeicherten Server, Port und die gespeicherte Verschlüsselung (#358, Sicherheits-Review) – sonst 400.
    */
-  async teste(x: unknown, id: string | null): Promise<{ ok: boolean; text: string; ordner?: string[]; anzahl?: number }> {
+  private async zugangAus(
+    eingabe: unknown,
+    id: string | null,
+  ): Promise<{ alt: Postfach | null; p: Postfach; zugang: Zugang } | { fehler: string }> {
     const alt = id ? ((await this.liste()).find((p) => p.id === id) ?? null) : null;
+    const x = this.mitVersandPasswort(eingabe);
     const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
     let p: Postfach;
     // Ein geändertes gespeichertes Passwort meldet pruefePostfach schon (422) – beim Testen als 400 mit Hinweis.
@@ -441,22 +459,27 @@ export class Postfaecher {
     } catch (e) {
       if (/Passwort neu eingeben/.test((e as Error).message))
         throw new Fachfehler(400, t('meldungen.postfach.server-port-oder-verschluesselung-2'));
-      return { ok: false, text: (e as Error).message };
+      return { fehler: (e as Error).message };
     }
     if (p.anmeldung === 'oauth') {
       if (!alt || alt.anmeldung !== 'oauth' || alt.anbieter !== p.anbieter || alt.benutzer !== p.benutzer)
-        return { ok: false, text: t('meldungen.postfach.bitte-zuerst-speichern-und') };
+        return { fehler: t('meldungen.postfach.bitte-zuerst-speichern-und') };
       if (!gleicherServer(alt, p)) throw new Fachfehler(400, t('meldungen.postfach.server-port-oder-verschluesselung-3'));
     }
     const frisch = p.anmeldung === 'passwort' && typeof o.passwort === 'string' && o.passwort !== '';
     if (p.anmeldung === 'passwort' && !frisch && (!alt || !gleicherServer(alt, p)))
       throw new Fachfehler(400, t('meldungen.postfach.server-port-oder-verschluesselung-2'));
-    let zugang: Zugang;
     try {
-      zugang = frisch ? { ...p, passwort: p.passwort.slice(5) } : await this.zugang(p);
+      return { alt, p, zugang: frisch ? { ...p, passwort: p.passwort.slice(5) } : await this.zugang(p) };
     } catch (e) {
-      return { ok: false, text: (e as Error).message };
+      return { fehler: (e as Error).message };
     }
+  }
+
+  async teste(x: unknown, id: string | null): Promise<{ ok: boolean; text: string; ordner?: string[]; anzahl?: number }> {
+    const z = await this.zugangAus(x, id);
+    if ('fehler' in z) return { ok: false, text: z.fehler };
+    const { alt, p, zugang } = z;
     try {
       const s = await this.d.verbinde(zugang, p.ordner, alt ? `postfach:${alt.id}` : undefined);
       try {
@@ -472,6 +495,53 @@ export class Postfaecher {
       }
     } catch (e) {
       return { ok: false, text: verstaendlich(e, p.anmeldung === 'oauth') };
+    }
+  }
+
+  /** Probe (#2495): Was würde Ablago jetzt holen? Liest nur Kopfdaten und ändert im Postfach nichts. */
+  async probe(x: unknown, id: string | null): Promise<PostfachProbe> {
+    const z = await this.zugangAus(x, id);
+    if ('fehler' in z) return { ok: false, text: z.fehler };
+    const { alt, p, zugang } = z;
+    try {
+      const s = await this.d.verbinde(zugang, p.ordner, alt ? `postfach:${alt.id}` : undefined);
+      try {
+        // Beim gespeicherten Postfach zählt, was es schon geholt hat – außer es holt künftig woanders.
+        const gleich = alt && alt.server === p.server && alt.benutzer === p.benutzer && alt.ordner === p.ordner;
+        const m = gleich ? await this.merker(alt.id) : null;
+        const ab = m && m.uidValidity === s.uidValidity && (alt!.seit ?? null) === p.seit ? m.maxUid + 1 : 1;
+        return { ok: true, ...probeAus(p, await s.neue(ab, { seit: p.seit, aufbau: p.nurMitAnhang }), new Set(m?.gesehen)) };
+      } finally {
+        await s.schliessen().catch(leise('Postfach schließen', 'mail'));
+      }
+    } catch (e) {
+      if ((e as { mailboxMissing?: boolean }).mailboxMissing) return { ok: true, ordnerFehlt: true, anzahl: 0, mails: [] };
+      return { ok: false, text: verstaendlich(e, p.anmeldung === 'oauth') };
+    }
+  }
+
+  /** Legt den Ordner an, aus dem Ablago holt, wenn es ihn im Postfach nicht gibt (#2495). */
+  private async legeOrdnerAn(p: Postfach) {
+    const zugang = await this.zugang(p);
+    try {
+      const s = await this.d.verbinde(zugang, p.ordner);
+      await s.schliessen().catch(leise('Postfach schließen', 'mail'));
+      return;
+    } catch (e) {
+      if (!(e as { mailboxMissing?: boolean }).mailboxMissing) throw new Fachfehler(502, verstaendlich(e), { orte: ['verbindung'] });
+    }
+    try {
+      const s = await this.d.verbinde(zugang, 'INBOX');
+      try {
+        await s.legeOrdnerAn(p.ordner);
+      } finally {
+        await s.schliessen().catch(leise('Postfach schließen', 'mail'));
+      }
+      log.info('Postfach: Ordner angelegt', { postfach: p.name, ordner: p.ordner });
+    } catch (e) {
+      throw new Fachfehler(502, t('meldungen.postfach.ordner-nicht-angelegt', { ordner: p.ordner, fehler: verstaendlich(e) }), {
+        orte: ['abholen'],
+      });
     }
   }
 
@@ -570,9 +640,14 @@ export class Postfaecher {
     await this.raeumeJournalAuf(p, s, m);
     const gesehen = new Set(m.gesehen);
     let n = 0;
-    for (const k of await s.neue(m.maxUid + 1)) {
+    for (const k of await s.neue(m.maxUid + 1, { seit: p.seit })) {
       if (k.uid <= m.maxUid) continue;
       if (this.d.pause?.()) break;
+      // Passt schon laut Kopfdaten nicht (#2495): nicht herunterladen. Den Stand schreibt die nächste passende Mail oder das Ende.
+      if (!kopfPasst(p, k)) {
+        m = { ...m, maxUid: k.uid };
+        continue;
+      }
       const quelle = await s.quelle(k.uid);
       const schluessel = (k.messageId?.trim() || `sha256:${createHash('sha256').update(quelle).digest('hex')}`).toLowerCase();
       if (gesehen.has(schluessel)) {

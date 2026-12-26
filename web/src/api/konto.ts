@@ -1,9 +1,11 @@
 /** Schnittstelle (#1234): Konto, Anmeldung und Verwaltungsmodus: Status, Benutzer und Rollen, Passkeys, Zwei-Faktor, Anbieter, Anmeldeschutz, Sprache, Entdecken. */
+import type { Anlass, Ausgang, MeldePaket } from '../../../shared/src/anliegen';
 import type { SystemkontoFehler } from '../../../shared/src/systemkonten';
 import type { GemerktesPasswort } from '../../../shared/src/entsperren';
 import type { UebersetzenAngebot } from '../../../shared/src/uebersetzung';
 import type { Abwesenheit, Benutzer, Rolle, Sitzung, Vertretung } from '../../../shared/src/model';
 import type { Recht } from '../../../shared/src/rechte';
+import type { KennenlernenAntwort, KennenlernenEingerichtet, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
@@ -193,6 +195,8 @@ export interface EinrichtungStatus {
   code: boolean;
   /** Angemeldeter Administrator: weitere Schritte offen. */
   assistent?: boolean;
+  /** Am PC (#2484): Noch kein Schritt erledigt – der Assistent beginnt vorn, obwohl es Ablage und Konto schon gibt. */
+  sammeln?: boolean;
   anbindung?: AnbindungAnsicht | null;
   quelle?: 'datei' | 'umgebung' | null;
   fehler?: string | null;
@@ -291,8 +295,14 @@ export interface VollexportStand {
 export interface MeineFehlermeldung {
   id: string;
   erstellt: string;
+  anlass: Anlass;
   anfang: string | null;
+  /** Name des Pakets, um das es geht (#2494). */
+  paket: string | null;
   erledigt: string | null;
+  /** Bei einer Bitte um ein Paket: installiert oder „Jetzt nicht“, dazu der Satz der Verwaltenden. */
+  ausgang: Ausgang | null;
+  antwort: string | null;
 }
 
 export interface Diagnose {
@@ -338,6 +348,9 @@ export interface Kopplung {
   name: string;
   recht: ApiSchluesselRecht;
 }
+/** Hat ein Gerät den QR-Code schon gescannt? */
+export type EinladungStand =
+  { stand: 'offen' } | { stand: 'da'; geraet: string; vergleich: string; mehrere: boolean } | { stand: 'abgelaufen' };
 export interface ApiSchluesselEingabe {
   name: string;
   recht: ApiSchluesselRecht;
@@ -518,6 +531,14 @@ export const kontoApi = {
   einstellungen: () => anfrage<Record<string, unknown>>('GET', '/api/konto/einstellungen'),
   // Ablago entdecken (#831, #832): Rundgänge, Tipps, Tipp des Tages; gesehen/ausgeblendet je Person.
   entdecken: () => anfrage<EntdeckenStand>('GET', '/api/entdecken'),
+  // Kennenlernen (#2520): Fragen aus einem Paket und was die Person bisher geantwortet hat.
+  kennenlernen: () => anfrage<KennenlernenAntwort>('GET', '/api/kennenlernen'),
+  kennenlernenMerken: (paket: string, stand: KennenlernenStand) =>
+    anfrage<null>('PUT', `/api/kennenlernen/${encodeURIComponent(paket)}`, stand),
+  kennenlernenEinrichten: (paket: string) =>
+    anfrage<KennenlernenEingerichtet>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/einrichten`),
+  kennenlernenEntfernen: (paket: string, schluessel: string) =>
+    anfrage<null>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/entfernen`, { schluessel }),
   tippHandlung: (schluessel: string, aktion: 'gezeigt' | 'erledigt' | 'ausblenden' | 'einblenden') =>
     anfrage<null>('POST', `/api/entdecken/tipps/${encodeURIComponent(schluessel)}`, { aktion }),
   rundgangMerken: (schluessel: string, stand: 'gesehen' | 'spaeter') =>
@@ -539,6 +560,11 @@ export const kontoApi = {
   geraetSchluessel: (art: string) =>
     anfrage<{ id: string; name: string; recht: ApiSchluesselRecht; schluessel: string }>('POST', '/api/konto/geraete/schluessel', { art }),
   geraetTrennen: (id: string) => anfrage<null>('DELETE', `/api/konto/geraete/${id}`),
+  /** QR-Code zum Verbinden der App: einmal gültig, höchstens zehn Minuten. */
+  einladen: (art: string) => anfrage<{ einladung: string; gueltigBis: string }>('POST', '/api/konto/geraete/einladung', { art }),
+  einladungStand: (einladung: string) => anfrage<EinladungStand>('POST', '/api/konto/geraete/einladung/stand', { einladung }),
+  einladungEntscheiden: (einladung: string, e: { erlauben: boolean; name?: string; melden?: boolean }) =>
+    anfrage<{ erlaubt: boolean; gemeldet: boolean; name: string }>('POST', '/api/konto/geraete/einladung/entscheiden', { einladung, ...e }),
   kopplungPruefen: (code: string) => anfrage<Kopplung>('POST', '/api/konto/geraete/koppeln/pruefen', { code }),
   /** `melden`: ablehnen und der Verwaltung Bescheid geben („Das war ich nicht“). */
   kopplungEntscheiden: (code: string, erlauben: boolean, melden = false) =>
@@ -570,10 +596,18 @@ export const kontoApi = {
   /** Aktive Sperren eines Kontos (#1481), für Werkbank → Benutzer → Person. */
   sperrenVon: (email: string) =>
     anfrage<{ sperren: AktiveSperre[] }>('GET', `/api/werkbank/anmeldeschutz/sperren?email=${encodeURIComponent(email)}`),
-  // Fehler melden (#70)
+  // Melden (#70, #2494)
   diagnose: () => anfrage<Diagnose>('GET', '/api/konto/diagnose'),
-  fehlerMelden: (e: { text: string; angaben: Record<string, unknown>; bilder: Array<{ name: string; daten: string }> }) =>
-    anfrage<{ id: string }>('POST', '/api/konto/fehlermeldung', e),
+  /** Fehler, Bitte um ein Paket oder Wunsch (#2494); Angaben und Bilder nur bei einem Fehler. */
+  melde: (e: {
+    anlass: Anlass;
+    text: string;
+    paket?: string;
+    angaben?: Record<string, unknown>;
+    bilder?: Array<{ name: string; daten: string }>;
+  }) => anfrage<{ id: string }>('POST', '/api/konto/fehlermeldung', e),
+  meldePakete: () => anfrage<MeldePaket[]>('GET', '/api/konto/melden/pakete'),
+  meldeVorschlag: (text: string) => anfrage<{ paket: MeldePaket | null }>('POST', '/api/konto/melden/vorschlag', { text }),
   /** „Meine Meldungen“ (#1331): nur die eigenen, neueste zuerst. */
   meineFehlermeldungen: () => anfrage<MeineFehlermeldung[]>('GET', '/api/konto/fehlermeldungen'),
   profil: (name: string) => anfrage<Benutzer>('PUT', '/api/konto/profil', { name }),
