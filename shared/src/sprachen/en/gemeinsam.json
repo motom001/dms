@@ -1819,7 +1819,7 @@
   "kennenlernen.teil": "teil expects alle or ich.",
   "kennenlernen.andere": "andere expects a title and only works with teil: ich.",
   "kennenlernen.weiter-nicht": "weiter does not work with je, on confidential topics, on the question about the household, and with teil: ich only together with andere.",
-  "kennenlernen.weiter-fremd": "weiter: the questions on this page must not refer to another page ({liste}).",
+  "kennenlernen.weiter-fremd": "the questions on this page must not refer to another page ({liste}).",
   "kennenlernen.kopf": "expects {liste}.",
   "kennenlernen.fuer": "fuer expects privat or beruflich.",
   "kennenlernen.bild": "there is no bild “{wert}” – possible are {liste}."
