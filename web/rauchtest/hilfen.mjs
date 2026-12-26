@@ -261,6 +261,10 @@ export async function archivfassungAblegen(sha, pdf) {
  *   - net::ERR_ABORTED: abgebrochene Anfragen (Seitenwechsel, Download abgebrochen) und Antworten ohne gelesenen
  *     Inhalt (z. B. 204 auf einen Merker) meldet Chromium so, obwohl Ablago geantwortet hat.
  */
+
+/** Kleine Vorschaubilder entstehen nach dem Hochladen im Hintergrund; bis dahin antwortet Ablago mit 404 (Option `erwartet`). */
+export const VORSCHAU_FOLGT = [{ status: 404, pfad: /^\/api\/dokumente\/[^/]+\/vorschau$/ }];
+
 /** Im Browser (#1737): `dms:schrift-gefragt:<benutzer>` liest sich als gesetzt – die Frage erscheint nicht. */
 function schriftFrageBeantwortet() {
   const lies = Storage.prototype.getItem;
