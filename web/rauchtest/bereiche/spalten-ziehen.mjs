@@ -116,7 +116,10 @@ rauchtest('Früher gemerkte Breiten gelten weiter (#2542)', { als: LENA }, async
   await s.evaluate(() => {
     const neu = Object.keys(localStorage).find((k) => k.startsWith('ablago:columns:ablage:'));
     localStorage.removeItem(neu);
-    localStorage.setItem(neu.replace('ablago:columns:', 'dms:bereiche:'), JSON.stringify({ l: 301, m: 340, linksZu: false, rechtsZu: false }));
+    localStorage.setItem(
+      neu.replace('ablago:columns:', 'dms:bereiche:'),
+      JSON.stringify({ l: 301, m: 340, linksZu: false, rechtsZu: false }),
+    );
   });
   await s.reload();
   await s.locator(GRIFF.links).waitFor();
