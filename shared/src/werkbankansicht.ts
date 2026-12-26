@@ -192,7 +192,8 @@ const EINTRAEGE = [
   // Systemzustand nimmt „Technik“ (Version und Updates) und die Auslastung der Datenbank auf (#725).
   { pfad: 'systemzustand', gruppe: 'wartung', ab: H, hilfe: 'werkbank.speicherplatz' },
   { pfad: 'protokoll', gruppe: 'wartung', ab: H, hilfe: 'werkbank.protokoll', mitte: true },
-  { pfad: 'fehlermeldungen', gruppe: 'wartung', ab: H, hilfe: 'werkbank.fehlermeldungen', mitte: true },
+  // Meldungen (#2494): Fehler, Bitten um ein Paket und Wünsche; wer nur die Pakete verwaltet, sieht nur die Bitten.
+  { pfad: 'fehlermeldungen', gruppe: 'wartung', ab: H, hilfe: 'werkbank.fehlermeldungen', mitte: true, auchMit: ['pakete'] },
   // Wartung (#725): Wartungsmodus und Wartungsoperationen auf einer Seite.
   { pfad: 'wartung', gruppe: 'wartung', ab: H, hilfe: 'werkbank.wartungsmodus' },
   // Benutzer-Aufgaben (#2305, vorher unter Einstellungen): die Aufgaben aller zum Nachsehen und Weitergeben.

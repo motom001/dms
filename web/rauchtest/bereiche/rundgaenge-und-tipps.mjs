@@ -413,10 +413,12 @@ rauchtest(
     }
     await schemaWechseln(s, 'light');
     assert.deepEqual(funde, [], `axe meldet Verstöße:\n${funde.join('\n')}`);
+    // Erst speichern lassen, dann neu laden: „networkidle“ gilt nach dem ersten Laden sofort und wartet darauf nicht.
+    const gemerkt = s.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/api/entdecken/rundgaenge/'));
     await hinweis.getByRole('button', { name: 'Hinweis ausblenden' }).click();
     await hinweis.waitFor({ state: 'detached' });
-    // Erst speichern lassen, dann neu laden; das Fenster „Mein Konto“ (#2198) steht vor dem Stand der Rundgänge da.
-    await s.waitForLoadState('networkidle');
+    assert.ok((await gemerkt).ok(), 'Ausblenden gemerkt');
+    // Das Fenster „Mein Konto“ (#2198) steht vor dem Stand der Rundgänge da.
     await s.reload();
     await s.getByRole('dialog', { name: 'Mein Konto' }).locator('.kontoleiste').waitFor();
     await s.waitForLoadState('networkidle');

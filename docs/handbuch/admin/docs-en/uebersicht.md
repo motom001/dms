@@ -11,7 +11,7 @@ The **workbench** only exists in [Administration mode](verwalten.md#der-verwaltu
 | **Post and intake** | [Mailboxes](postfaecher.md), [Intake folder](eingangsordner.md) (only if the folder is mounted), [WebDAV drive](webdav.md), [Synonyms](suche.md#gleichbedeutende-worter) |
 | **Back up data** | [Backup](sicherung.md), [Full export](export.md), [Bin](papierkorb.md) |
 | **Settings** | [Email and address](installation.md#e-mail-und-adresse), [Limits and warnings](technik.md#last), [Language and region](region.md), [Own organisation](organisation.md), [Settings → Users](benutzerprofile.md), [Sign-in protection](anmeldeschutz.md), [Themes](designs.md), [Database connection](installation.md#datenbank-anbindung) |
-| **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reported errors](fehlersuche.md#gemeldete-fehler), [Maintenance](wartungsmodus.md), [User tasks](aufgaben.md#werkbank-aufgaben) |
+| **Maintenance and troubleshooting** | [System health](speicherplatz.md), [Log](fehlersuche.md#protokoll), [Reports](fehlersuche.md#meldungen), [Maintenance](wartungsmodus.md), [User tasks](aufgaben.md#werkbank-aufgaben) |
 <!-- /bereiche:gruppen -->
 
 Every setting has exactly one place. The areas' addresses (`/werkbank/sicherung` …) stayed the same when they were re-sorted in version 0.116; bookmarks and a saved selection under *Customise workbench* still apply.
@@ -59,11 +59,11 @@ Neither search finds or shows secrets such as passwords, only whether one is **s
 
 ## How you work in the workbench {#so-arbeitest-du-in-der-werkbank}
 
-Areas in which you create and edit something – whether there are many entries or few: folder types, views, number sequences, automations, packages, users, data protection requests, stamps, tasks, designs, mailboxes – and lists you look through – bin, log and reported errors – have **three parts**: if you choose an area on the left, its list is in the middle and the form of the chosen entry on the right; the green button at the top of the list creates one – it names what you create (**+ Folder type**, **+ View**, **+ User** …).
+Areas in which you create and edit something – whether there are many entries or few: folder types, views, number sequences, automations, packages, users, data protection requests, stamps, tasks, designs, mailboxes – and lists you look through – bin, log and reports – have **three parts**: if you choose an area on the left, its list is in the middle and the form of the chosen entry on the right; the green button at the top of the list creates one – it names what you create (**+ Folder type**, **+ View**, **+ User** …).
 
 ### Searching and filtering in the middle { #suchen-und-filtern }
 
-Above the lists in the middle is the same **search field as in the Library**, below it the list's filters and the number of results – for folder types, views, number sequences, data protection requests and reported problems; tasks and the log use the search field with their filters. The search runs as you type, ignores upper and lower case and knows umlaut variants: “kuendigen” and “kundigen” find “kündigen”. Several words must all occur. The **×** in the field or **Esc** clears it.
+Above the lists in the middle is the same **search field as in the Library**, below it the list's filters and the number of results – for folder types, views, number sequences, data protection requests and reports; tasks and the log use the search field with their filters. The search runs as you type, ignores upper and lower case and knows umlaut variants: “kuendigen” and “kundigen” find “kündigen”. Several words must all occur. The **×** in the field or **Esc** clears it.
 
 Under every result it says **where** Ablago found the word – the area in bold, then the passage with the word highlighted, e.g. “Field “Cancel by” · help text: … the date by which you have to **cancel** …”. More than two places are summed up as “+ 3 more”. A match in the name is highlighted in the name itself. If the search finds nothing, **Reset search and filters** resets everything.
 
@@ -128,7 +128,7 @@ Pages for building – folder types, views, number sequences, automations and th
 
 ## Overview {#ubersicht}
 
-The workbench begins with the **overview**. It is split in two like the start page of the Library: the areas on the left, the overview itself wide on the right – on a phone the overview alone, where **Areas ›** at the top leads to the areas. At the very top is the card **[What Ablago may do](was-ablago-darf.md)** with your two answers and **Change …**. Below it are the **tiles**: first **To do for you** with the number of open notes below (and how many of them are warnings, the same number as at *Overview* in the sidebar) – a click jumps to them. Then the text recognition queue, bin, reported errors, collection (folders, documents, storage, users and the **tasks open in the library**, the open tasks of the users) and version. That way you first see what you yourself should do.
+The workbench begins with the **overview**. It is split in two like the start page of the Library: the areas on the left, the overview itself wide on the right – on a phone the overview alone, where **Areas ›** at the top leads to the areas. At the very top is the card **[What Ablago may do](was-ablago-darf.md)** with your two answers and **Change …**. Below it are the **tiles**: first **To do for you** with the number of open notes below (and how many of them are warnings, the same number as at *Overview* in the sidebar) – a click jumps to them. Then the text recognition queue, bin, reports, collection (folders, documents, storage, users and the **tasks open in the library**, the open tasks of the users) and version. That way you first see what you yourself should do.
 
 Below them, under **Notes**, are the **messages**, each exactly once: one or two sentences, below them a button with the action (such as **Set up email**) and next to it **Acknowledge** (for plain notices **Hide**) – **No, thanks** only where the note really asks a question. **This also applies to areas that are hidden in your template.** They are sorted by severity:
 
@@ -217,7 +217,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | ABLAGO_LASTTEST in a real installation | yellow | `lasttest` |
 | [Demo data](demodaten.md) is loaded (until you remove it) | notice | `demodaten` |
 | Package still needs settings | yellow | `paket-einstellungen` |
-| Request for a package – a family member asked for it in “New post”; **View package** leads to installing it | notice | `paket.bitte` |
+| Request for a package – a family member asked for it under [Report](fehlersuche.md#meldungen) or in “New post”; **View package** leads to installing it | notice | `paket.bitte` |
 | Packages paused – each with the reason in words ([Pausing](pakete.md#anhalten)) | yellow | `pakete.angehalten` |
 | Errors are piling up for a package – one per package, with the kind of error in words ([Activity](pakete.md#fehler-gehaeuft)) | yellow | `paket-fehler` |
 | Packages not complete – solutions on the package ([Damaged package](pakete.md#beschaedigt)) | yellow | `pakete.beschaedigt` |
@@ -233,7 +233,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | Environment variables that are no longer needed (each with a reason) | notice | `variablen` |
 | Email sending is not set up | yellow | `mail` |
 | Recommended packages: text recognition, notifications – **Install** per row | notice (yellow as soon as scans wait for text recognition) | `pakete.empfohlen` |
-| Open reported errors | yellow | `fehlermeldungen` |
+| Open reports: errors and wishes | yellow | `fehlermeldungen` |
 | Intake folder: files older than the limit (default 180 days) | yellow | `eingangsordner.alt` |
 | Intake folder: all files together above the limit (default 2 GB) | yellow | `eingangsordner.groesse` |
 | Intake folder: files in `fehler/` | yellow | `eingangsordner.fehler` |
@@ -315,7 +315,7 @@ You choose the level in the setup wizard in the step “Use” and later here. E
 | [Database connection](installation.md#datenbank-anbindung) |   |   |   |   | ● |
 | [System health](speicherplatz.md) |   | ● | ● | ● | ● |
 | [Log](fehlersuche.md#protokoll) |   | ● | ● | ● | ● |
-| [Reported errors](fehlersuche.md#gemeldete-fehler) |   | ● | ● | ● | ● |
+| [Reports](fehlersuche.md#meldungen) |   | ● | ● | ● | ● |
 | [Maintenance](wartungsmodus.md) |   | ● | ● | ● | ● |
 | [User tasks](aufgaben.md#werkbank-aufgaben) |   | ● | ● | ● | ● |
 | **Number** | **6** | **29** | **34** | **36** | **37** |
@@ -371,7 +371,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Database connection](installation.md#datenbank-anbindung) | The connection to the database | Everything only |
 | [System health](speicherplatz.md) | See how the server is doing: storage, shrink PDFs, load of CPU, memory, network and database, version and updates | from Household |
 | [Log](fehlersuche.md#protokoll) | Read the technical log | from Household |
-| [Reported errors](fehlersuche.md#gemeldete-fehler) | Errors users have reported | from Household |
+| [Reports](fehlersuche.md#meldungen) | What users report: errors, package requests, wishes | from Household |
 | [Maintenance](wartungsmodus.md) | Temporarily lock users out (maintenance mode) and one-off upkeep work | from Household |
 | [User tasks](aufgaben.md#werkbank-aufgaben) | Keep an eye on the tasks of all users and pass them on when something is left lying | from Household |
 <!-- /bereiche:wofuer -->

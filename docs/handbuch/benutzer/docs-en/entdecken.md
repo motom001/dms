@@ -14,7 +14,7 @@ When you visit a page for the first time, a short tour shows you what is there �
 |---|---|---|
 | **Your library at a glance** | on your first visit to the Library | logo, search, **+ New**, your menu at the top right, the views with *To do* on the left, the list in the middle, the [assistant](assistent.md) at the bottom right |
 | **Working in a folder** | the first time you open a folder | what the folder is, the star, the **Folder** menu, the tabs, **Save folder** at the bottom |
-| **My account** | never – the page only shows a sentence | the ✕ that closes it, then the sections Account, Security, Appearance, Notifications, Absence, Report an error |
+| **My account** | never – the page only shows a sentence | the ✕ that closes it, then the sections Account, Security, Appearance, Notifications, Absence, Report |
 | **The Workbench at a glance** | on your first visit to the Workbench (only if you may administer Ablago) | logo, Library and Workbench, your menu, the areas on the left, users, the overview, **Customise Workbench**, the assistant |
 
 ![First step of the tour through the Library](bilder/rundgang.png)

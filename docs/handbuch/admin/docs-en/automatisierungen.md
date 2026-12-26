@@ -154,11 +154,11 @@ Under **Then** is what happens if the And conditions are met. Under **Otherwise*
 
 Some things do not concern a folder but the **operation** of Ablago. For these there are three If cards (in the catalogue under *Operations*) and one Then card. These cards have **no folder**: the only possible condition is a feature of the Library, and a **Task** or **Notification** goes to people or roles – it is attached to the recipient's user folder.
 
-Only someone who may manage the matching area themselves may set up a Workbench card: *Error reported* needs *Reported errors*, *Log message* the *Log*, *New version available* the *System health* and *Start a backup* the *Backup*. This also applies when editing: someone who does not manage the area can change the name, on/off and the Then and Otherwise cards of an existing automation with a Workbench card, but not its If card (neither the kind nor level, module or text) – nor restore a [version](fassungen.md) that changes it. Packages do not bring these cards.
+Only someone who may manage the matching area themselves may set up a Workbench card: *Error reported* needs *Reports*, *Log message* the *Log*, *New version available* the *System health* and *Start a backup* the *Backup*. This also applies when editing: someone who does not manage the area can change the name, on/off and the Then and Otherwise cards of an existing automation with a Workbench card, but not its If card (neither the kind nor level, module or text) – nor restore a [version](fassungen.md) that changes it. Packages do not bring these cards.
 
 ### Error reported { #fehler-gemeldet }
 
-Runs as soon as someone reports an error via **Report an error**. Placeholders: `{zeitpunkt}`, `{meldung}` (text of the report) and `{gemeldet_von}`. A recipient only sees the text and sender if they may manage [Reported errors](fehlersuche.md#gemeldete-fehler) – everyone else sees “(not visible)”. Images and technical details of the report never go into a task. The **run history** also leaves out the text and the account of the reporting person as long as you do not manage Reported errors.
+Runs as soon as someone reports an error under **Report** (“Something doesn’t work”); package requests and wishes do not trigger it. Placeholders: `{zeitpunkt}`, `{meldung}` (text of the report) and `{gemeldet_von}`. A recipient only sees the text and sender if they may manage [Reports](fehlersuche.md#meldungen) – everyone else sees “(not visible)”. Images and technical details of the report never go into a task. The **run history** also leaves out the text and the account of the reporting person as long as you do not manage Reports.
 
 *Example:* If **Error reported** → Then task to Markus, due in 1 day: `New error report from {gemeldet_von}: {meldung}`.
 
@@ -189,7 +189,7 @@ Automations run under the system account **“Automation”**. It may never ente
 | Full text | – | regenerate and the like |
 | Bin | – | empty, delete permanently |
 | Technology and versions | check whether there is a new version | – |
-| Reported errors | see | – |
+| Reports | see | – |
 | Log | find messages from a level | – |
 | Users | nothing in the Workbench (users are folders, permissions on them via the role *System account*) | manage users and permissions |
 

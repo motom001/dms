@@ -1,4 +1,5 @@
 /** Schnittstelle (#1234): Konto, Anmeldung und Verwaltungsmodus: Status, Benutzer und Rollen, Passkeys, Zwei-Faktor, Anbieter, Anmeldeschutz, Sprache, Entdecken. */
+import type { Anlass, Ausgang, MeldePaket } from '../../../shared/src/anliegen';
 import type { SystemkontoFehler } from '../../../shared/src/systemkonten';
 import type { GemerktesPasswort } from '../../../shared/src/entsperren';
 import type { UebersetzenAngebot } from '../../../shared/src/uebersetzung';
@@ -294,8 +295,14 @@ export interface VollexportStand {
 export interface MeineFehlermeldung {
   id: string;
   erstellt: string;
+  anlass: Anlass;
   anfang: string | null;
+  /** Name des Pakets, um das es geht (#2494). */
+  paket: string | null;
   erledigt: string | null;
+  /** Bei einer Bitte um ein Paket: installiert oder „Jetzt nicht“, dazu der Satz der Verwaltenden. */
+  ausgang: Ausgang | null;
+  antwort: string | null;
 }
 
 export interface Diagnose {
@@ -589,10 +596,18 @@ export const kontoApi = {
   /** Aktive Sperren eines Kontos (#1481), für Werkbank → Benutzer → Person. */
   sperrenVon: (email: string) =>
     anfrage<{ sperren: AktiveSperre[] }>('GET', `/api/werkbank/anmeldeschutz/sperren?email=${encodeURIComponent(email)}`),
-  // Fehler melden (#70)
+  // Melden (#70, #2494)
   diagnose: () => anfrage<Diagnose>('GET', '/api/konto/diagnose'),
-  fehlerMelden: (e: { text: string; angaben: Record<string, unknown>; bilder: Array<{ name: string; daten: string }> }) =>
-    anfrage<{ id: string }>('POST', '/api/konto/fehlermeldung', e),
+  /** Fehler, Bitte um ein Paket oder Wunsch (#2494); Angaben und Bilder nur bei einem Fehler. */
+  melde: (e: {
+    anlass: Anlass;
+    text: string;
+    paket?: string;
+    angaben?: Record<string, unknown>;
+    bilder?: Array<{ name: string; daten: string }>;
+  }) => anfrage<{ id: string }>('POST', '/api/konto/fehlermeldung', e),
+  meldePakete: () => anfrage<MeldePaket[]>('GET', '/api/konto/melden/pakete'),
+  meldeVorschlag: (text: string) => anfrage<{ paket: MeldePaket | null }>('POST', '/api/konto/melden/vorschlag', { text }),
   /** „Meine Meldungen“ (#1331): nur die eigenen, neueste zuerst. */
   meineFehlermeldungen: () => anfrage<MeineFehlermeldung[]>('GET', '/api/konto/fehlermeldungen'),
   profil: (name: string) => anfrage<Benutzer>('PUT', '/api/konto/profil', { name }),

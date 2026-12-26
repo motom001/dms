@@ -182,7 +182,8 @@ const REGELN: Regel[] = [
   R('*', '/api/werkbank/last*', 'systemzustand'),
   R('*', '/api/werkbank/protokoll', 'protokoll'),
   R('*', '/api/werkbank/debug', 'protokoll'),
-  R('*', '/api/werkbank/fehlermeldungen*', 'fehlermeldungen'),
+  // Meldungen (#2494): Wer die Pakete verwaltet, kommt auch hinein, sieht aber nur die Bitten um Pakete (prüft die Route).
+  S('*', '/api/werkbank/fehlermeldungen*', 'fehlermeldungen'),
   R('*', '/api/werkbank/wartung*', 'wartung'),
   // Demo-Daten (#1918) vor „demo*“; dazu die Beispiel-Mappen aus Paketen der früheren Beispiel-Ablage (#988).
   R('*', '/api/werkbank/demodaten*', 'demodaten'),

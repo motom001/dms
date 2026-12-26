@@ -51,6 +51,7 @@ const VERTRETUNG_ERLAUBT: Record<string, string> = {
   'PUT /api/konto/einstellungen/:schluessel': 'Einstellungen der Oberfläche – ändern keinen Zugang',
   'PUT /api/konto/zusammenfassung': 'Zeit der täglichen Zusammenfassung – ändert keinen Zugang',
   'POST /api/konto/fehlermeldung': 'einen Fehler melden ändert nichts am Konto',
+  'POST /api/konto/melden/vorschlag': 'schlägt nur ein Paket zum Text vor und speichert nichts',
 };
 
 /** Rumpf, der die Prüfung des Rumpfs besteht, damit die Rechteprüfung dahinter erreicht wird. */
@@ -443,6 +444,46 @@ describe('Rechte-Matrix (#1262)', () => {
       assert.ok(ok.includes(p), `Markus bekommt ${p} nicht – Aufbau der Objektebene prüfen`);
     }
     assert.ok(ok.length >= 15, `nur ${ok.length} Lese-Routen mit 200`);
+  });
+
+  it('Meldungen (#2494): wer nur die Pakete verwaltet, sieht nur die Bitten um Pakete', async () => {
+    const y = await aufbau();
+    const jonas = (await y.konten.listeBenutzer()).find((b) => b.email === 'jonas@example.org')!;
+    y.fehler.pakete = {
+      installiertSeit: async () => new Map(),
+      meldePaket: async (id) => ({ id, name: 'Fahrzeuge' }),
+    };
+    const fehler = await y.fehler.melde(jonas.id, { text: 'Knopf geht nicht' });
+    const wunsch = await y.fehler.melde(jonas.id, { anlass: 'wunsch', text: 'Größere Schrift' });
+    const bitte = await y.fehler.melde(jonas.id, { anlass: 'paket', text: 'Für das Auto', paket: 'fahrzeuge' });
+    const ruf = (method: Methode, pfad: string, cookie = y.cJonas) =>
+      y.app.inject({
+        method,
+        url: `/api/werkbank/fehlermeldungen${pfad}`,
+        headers: { 'x-dms': '1', cookie },
+        ...(method === 'GET' ? {} : { payload: {} }),
+      });
+    assert.equal((await ruf('GET', '')).statusCode, 403, 'nur „Benutzer“: gar nichts');
+    const lena = (await y.konten.listeBenutzer()).find((b) => b.email === 'lena@example.org')!;
+    await y.konten.setzeVerwaltung(imModus(lena), jonas.id, ['pakete']);
+    // Die Sitzung liest das neue Recht mit der nächsten Anmeldung im Verwaltungsmodus.
+    await y.app.inject({ method: 'POST', url: '/api/konto/verwaltung', payload: {}, headers: { 'x-dms': '1', cookie: y.cJonas } });
+    const liste = (await ruf('GET', '')).json() as Array<{ id: string }>;
+    assert.deepEqual(
+      liste.map((m) => m.id),
+      [bitte.id],
+    );
+    for (const { id } of [fehler, wunsch])
+      for (const [m, p] of [
+        ['GET', `/${id}`],
+        ['GET', `/${id}/bilder/1`],
+        ['POST', `/${id}/erledigt`],
+        ['POST', `/${id}/jetzt-nicht`],
+        ['DELETE', `/${id}`],
+      ] as Array<[Methode, string]>)
+        assert.equal((await ruf(m, p)).statusCode, 404, `${m} ${p}`);
+    assert.equal((await ruf('POST', `/${bitte.id}/jetzt-nicht`)).statusCode, 200);
+    assert.equal((await y.fehler.liste(false)).length, 2, 'Fehler und Wunsch unberührt');
   });
 
   it('Objektebene: fremde Mappen, Dokumente, Notizen, Aufgaben, Abläufe und Papierkorb → 403/404', async () => {

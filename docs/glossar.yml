@@ -1464,12 +1464,12 @@ begriffe:
     beschreibung: Ein ausführlicheres technisches Protokoll für die Fehlersuche.
     einsteiger: fachwort
     begegnet: fortgeschritten
-  - begriff: Gemeldete Fehler
+  - begriff: Meldungen
     bereich: betrieb
-    beschreibung: Fehler, die Benutzer über „Fehler melden“ eingereicht haben (Werkbank → Gemeldete Fehler).
+    beschreibung: Was Benutzer über „Melden“ schicken – Fehler, Bitten um ein Paket und Wünsche (Werkbank → Meldungen).
     einsteiger: alltag
     begegnet: admin
-    nicht_verwenden: [Fehlermeldungen]
+    nicht_verwenden: [Fehlermeldungen, Gemeldete Fehler]
   - begriff: Gerät, auf dem Ablago läuft
     bereich: betrieb
     beschreibung: Der Rechner, auf dem Ablago installiert ist – ein NAS, ein Mini-PC oder Raspberry Pi, ein gemieteter Server oder ein Container bei einem Cloud-Anbieter. So heißt er in Texten, die für jeden Betrieb gelten; „NAS“ steht nur, wo wirklich nur ein NAS gemeint ist (etwa dessen Docker-Oberfläche), und dann neben dem Weg beim Cloud-Anbieter (dessen Protokoll, dessen Volume).
@@ -1629,7 +1629,7 @@ konflikte:
     titel: „Fehlermeldungen“ meint gemeldete Fehler
     vorschlag: „Gemeldete Fehler“.
     entschieden: '2026-10-31'
-    entscheidung: „Gemeldete Fehler“.
+    entscheidung: „Gemeldete Fehler“; seit #2494 „Meldungen“, weil dort auch Bitten um ein Paket und Wünsche stehen.
   - nr: 8
     titel: Verweis, Referenz, Verknüpfung, Link, Direktlink
     vorschlag: Feldart „Verweis“, Gegenrichtung „Verknüpfungen“, „Link“ nur für Adressen; eines von „Direktlink“ und „sprechender Link“.

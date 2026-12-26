@@ -40,6 +40,7 @@ export const TIPP_SYMBOLE: Readonly<Record<string, string>> = {
   postfach_hilfe: 'mail',
   pakete_mehrere: 'boxes',
   auftraege_assistent: 'list-checks',
+  paket_wuenschen: 'hand-helping',
   schriftgroesse: 'glasses',
   startseite_kachel: 'house',
   laufwerk: 'hard-drive',

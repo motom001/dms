@@ -1,4 +1,6 @@
+import { Fragment } from 'react';
 import { t, tn } from '../../sprache';
+import { Person } from '../../Person';
 import { betriebApi, type WerkbankUebersicht } from '../../api/betrieb';
 import { variablenHinweis } from '../../../../shared/src/umgebungsvariablen';
 import { NEUIGKEITEN_HINWEIS } from '../../../../shared/src/neuigkeiten';
@@ -283,7 +285,13 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
   for (const x of u.paketBitten ?? []) jePaket.set(x.paket, [...(jePaket.get(x.paket) ?? []), x]);
   for (const [paket, bitten] of jePaket) {
     const b = bitten[0];
-    const von = [...new Set(bitten.map((x) => x.von.name))].join(', ');
+    const personen = [...new Set(bitten.map((x) => x.von))];
+    const von = personen.map((id, i) => (
+      <Fragment key={id ?? ''}>
+        {i > 0 && ', '}
+        <Person id={id} />
+      </Fragment>
+    ));
     h.push({
       schluessel: `paket.bitte:${paket}`,
       datum: b.am,
@@ -292,8 +300,8 @@ export function paketeUndDarf(u: WerkbankUebersicht, h: Hinweis[]) {
         <>
           <strong>{t('werkbank.uebersicht.paket-bitte', { paket: b.paketName })}</strong>{' '}
           {b.typName
-            ? t('werkbank.uebersicht.paket-bitte.text', { von, typ: b.typName })
-            : t('werkbank.uebersicht.paket-bitte.ergaenzung', { von })}
+            ? tn('werkbank.uebersicht.paket-bitte.text', { von, typ: b.typName })
+            : tn('werkbank.uebersicht.paket-bitte.ergaenzung', { von })}
         </>
       ),
       ziel: `/werkbank/pakete?installieren=${encodeURIComponent(paket)}`,

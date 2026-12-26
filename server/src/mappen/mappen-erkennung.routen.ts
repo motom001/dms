@@ -11,7 +11,7 @@ import type { Route } from '../http/routen-typen';
 
 /** „Wohin gehört das?“ (#939), „Aus Dokument ausfüllen“ (#391) und Erkennung (#336). */
 export function erkennungRouten(k: RoutenKontext): Route[] {
-  const { dienst, zg } = k;
+  const { dienst, zg, meldungen } = k;
   return [
     // „Wohin gehört das?“ mehrstufig (#939): Pakete mit dms:klassifizieren, Kern-Erkennung und Abgleich – ein Vorschlag mit Belegen.
     {
@@ -106,7 +106,7 @@ export function erkennungRouten(k: RoutenKontext): Route[] {
       lesend: true,
       handler: async (a) => ok(await dienst.erkennung.stammdatenFuerZiel(a.params.id, b(a), await zg(a))),
     },
-    // Fehlendes Paket (#1920): Familienmitglieder bitten die Verwaltenden darum – ein Hinweis in der Werkbank.
+    // Fehlendes Paket (#1920): Familienmitglieder bitten die Verwaltenden darum – eine Meldung mit dem Verweis auf das Paket (#2494).
     {
       methode: 'POST',
       pfad: '/api/post/:id/paket-bitte',
@@ -114,8 +114,7 @@ export function erkennungRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await dienst.rechtepruefung.pruefeRecht(await zg(a), a.params.id, 'R');
         const x = (b(a) ?? {}) as { paket?: unknown; typ?: unknown };
-        const i = ich(a);
-        return ok(await dienst.erkennung.fehlendePakete.bitteUm(x.paket, x.typ, a.params.id, { id: i.id, name: i.name || i.email }));
+        return ok(await meldungen().bitte(ich(a).id, await dienst.erkennung.fehlendePakete.verweisZumBrief(x.paket, x.typ)));
       },
     },
     {

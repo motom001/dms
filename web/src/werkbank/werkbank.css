@@ -239,3 +239,10 @@
 .extern-fehlerliste li { display: flex; flex-direction: column; gap: 2px; }
 .extern-meldung { overflow-wrap: anywhere; }
 .extern-wege { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+/* Meldungen (#2494): vier Anlässe passen auch in die schmale Mitte – mit der Maus jede Wahl so breit wie ihr Text, mit dem
+   Finger gleich breit und knapper gepolstert; darunter, wer um ein Paket bittet. */
+@media (pointer: fine) { .meldungen-filter.meldungen-filter { grid-auto-columns: auto; } }
+@media (pointer: coarse) { .meldungen-filter.meldungen-filter > button { padding-inline: 8px; } }
+.bitten { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.bitten p { margin: 2px 0 0; }
