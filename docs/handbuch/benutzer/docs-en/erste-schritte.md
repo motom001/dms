@@ -80,6 +80,10 @@ If there is a small **?** next to a heading, it opens exactly the matching secti
     - For things with very serious consequences (restoring a backup, changing the key), you type a word to confirm.
     - On a smartphone, the question appears at the bottom of the screen, with large buttons.
 
+## If Ablago would like to get to know you {#kennenlernen}
+
+On your first visit Ablago may introduce itself and ask whether you have a few minutes. From your answers it proposes what it can already prepare. You can stop at any time or look around on your own: [Getting to know each other](kennenlernen.md).
+
 ## Your first letter {#erster-brief}
 
 As long as there is no post of your own in the Library, the [home page](startseite.md#erster-brief) shows **File your first letter** at the top: on a phone **Take a photo**, otherwise **Choose a file** – or simply drag the file onto the page. It becomes [post](post.md), and Ablago suggests where it belongs.

@@ -80,6 +80,10 @@ Steht neben einer Überschrift ein kleines **?**, öffnet es in einem neuen Tab 
     - Bei sehr Folgenreichem (Wiederherstellen einer Sicherung, Schlüssel wechseln) tippst du zur Bestätigung ein Wort ein.
     - Auf dem Smartphone erscheint die Frage unten am Bildschirm, mit großen Knöpfen.
 
+## Wenn Ablago dich kennenlernen möchte { #kennenlernen }
+
+Vielleicht stellt Ablago sich beim ersten Besuch vor und fragt, ob du ein paar Minuten hast. Aus deinen Antworten schlägt es vor, was es schon vorbereiten kann. Du kannst jederzeit aufhören oder dich lieber allein umsehen: [Kennenlernen](kennenlernen.md).
+
 ## Dein erster Brief { #erster-brief }
 
 Solange noch keine eigene Post in der Ablage liegt, zeigt die [Startseite](startseite.md#erster-brief) oben **Leg deinen ersten Brief ab**: am Handy **Foto machen**, sonst **Datei auswählen** – oder die Datei einfach auf die Seite ziehen. Daraus wird eine [Post](post.md), und Ablago schlägt vor, wohin sie gehört.
