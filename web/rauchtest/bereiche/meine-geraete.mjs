@@ -130,7 +130,8 @@ rauchtest('Meine Geräte: iPhone mit QR-Code verbinden, ohne etwas abzutippen (#
   const { vergleich, abholen } = await codeAnfragen('iphone', { einladung: link.searchParams.get('einladung'), name: 'iPhone 17 Pro' });
   await s.getByText('Ist das dein iPhone?').waitFor();
   await s.getByText('iPhone 17 Pro möchte sich verbinden.').waitFor();
-  await s.getByText(vergleich, { exact: true }).waitFor();
+  // Nur auf der Seite suchen: Die zufällige Zahl kann auch am Papierkorb in der Navigation stehen.
+  await s.getByRole('region', { name: 'Meine Geräte' }).getByText(vergleich, { exact: true }).waitFor();
   assert.ok(await s.getByRole('button', { name: 'Das war ich nicht' }).isVisible());
   const name = s.getByLabel('Name in Ablago');
   assert.match(await name.inputValue(), /^iPhone von \S+$/);
