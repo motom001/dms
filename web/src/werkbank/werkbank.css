@@ -152,7 +152,7 @@
 .ba-wb-nav .ba-wb-nav__title { margin: 0 0 22px; font-size: calc(19px * var(--skala, 1)); }
 .ba-wb-nav .ba-sidenav__tabs [role="tablist"] { min-width: 0; max-width: 100%; margin: 2px 0 6px; }
 .wb-handykopf { min-width: 0; margin: -10px 0 4px; }
-.ba-wb-phonehead a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: var(--akzent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.ba-wb-phonehead a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; color: var(--akzent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .ba-wb-phonehead--forward { display: flex; justify-content: flex-end; }
 /* Seiten zum Aufbauen am Handy (#1292): ein ruhiger Hinweis unter dem Weg zurück – kein Sperren, kein Umleiten. */
 .ba-wb-phonehead__hint { margin: 0 0 4px; color: var(--leise); font-size: calc(12.5px * var(--skala, 1)); }
