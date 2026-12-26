@@ -217,7 +217,7 @@ Erster Lauf am 31.10.2026: **6,1 von 10**. So gehen wir mit den einzelnen Prüfu
 Unter **Settings → Rules → Rulesets** ein Ruleset für den Standard-Branch anlegen (einschalten tut es der Maintainer):
 
 - **Require a pull request before merging** (ohne Pflicht-Review, siehe oben),
-- **Require status checks to pass:** `pruefen`, `image-probe (linux/amd64, ubuntu-24.04)`, `image-probe (linux/arm64, ubuntu-24.04-arm)`, `bauen` (Handbuch),
+- **Require status checks to pass:** `pruefen`, `image-probe (linux/amd64, ubuntu-24.04)`, `image-probe (linux/arm64, ubuntu-24.04-arm)`, `bauen` (Handbuch), `stil`, `Suche / Gate` (Geheimnisse und persönliche Daten),
 - **Require code scanning results:** CodeQL, Schwelle wie in den Einstellungen („High or higher“),
 - **Block force pushes** und **Restrict deletions**,
 - **Bypass:** nur der Maintainer (Rolle *Repository admin*), damit Notfall-Korrekturen möglich bleiben.
