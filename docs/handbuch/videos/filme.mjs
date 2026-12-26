@@ -1015,6 +1015,7 @@ export const filme = {
     // soll keine offene Bitte behalten.
     const haus = { id: 'haus', name: 'Haus', beschreibung: 'Zählerstände, Handwerker, Wartungen und Unterlagen zum Haus.' };
     let bitte = null;
+    await s.goto(`${h.basis}/ablage`);
     await wechsle(h, 'Tom');
     const { benutzer } = await (await s.request.get(`${h.basis}/api/konto/status`, { headers: { 'x-dms': '1' } })).json();
     await s.route('**/api/konto/melden/pakete', (r) => r.fulfill({ json: [haus] }));
@@ -1052,7 +1053,7 @@ export const filme = {
     await schritt(5);
     await klick(s.getByRole('button', { name: 'Meldung senden' }));
     await pause(2500);
-    await klick(s.getByRole('button', { name: 'Schließen' }).first());
+    await kontoSchliessen(h);
     await wechsle(h, 'Lena');
     await schritt(6);
     await s.goto(`${h.basis}/werkbank/fehlermeldungen`);
