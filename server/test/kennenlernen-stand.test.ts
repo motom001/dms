@@ -49,6 +49,7 @@ function dienst(...pakete: InstalliertesPaket[]) {
     einstellungen: async (b) => gemerkt[b.id] ?? {},
     setzeEinstellung: async (b, k, w) => void (gemerkt[b.id] = { ...gemerkt[b.id], [k]: w }),
     pakete: async () => pakete,
+    mehrfach: async () => [],
     mappen: async (typId) => mappen.filter((m) => m.typId === typId),
     legeAn: async (_b, typId, werte) => {
       if (werte.name === 'Kaputt') throw new Fachfehler(422, 'Pflichtfeld fehlt');
@@ -57,6 +58,7 @@ function dienst(...pakete: InstalliertesPaket[]) {
       mappen.push(m);
       return m;
     },
+    aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
     jetzt: () => new Date('2026-12-26T10:00:00Z'),
   });
 }

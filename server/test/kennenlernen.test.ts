@@ -9,7 +9,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { parse } from 'yaml';
-import { DMS_KENNENLERNEN_AB, folgenAus, kennenlernText, seitenJetzt, type GespraechStand } from '../../shared/src/kennenlernen';
+import { DMS_KENNENLERNEN_AB, kennenlernText, type GespraechStand } from '../../shared/src/kennenlernen';
+import { seitenJetzt } from '../../shared/src/kennenlernen-ablauf';
+import { folgenAus, type FolgeMappe } from '../../shared/src/kennenlernen-folgen';
 import { pruefeKennenlernen } from '../../shared/src/kennenlernen-pruefen';
 import { mitkommtKurz } from '../../shared/src/mitkommt';
 import { pruefePakete } from '../src/pakete/paketpruefung';
@@ -119,6 +121,7 @@ const stand = (antworten: GespraechStand['antworten'], andere?: GespraechStand['
 });
 const TOM = { name: 'Tom', art: 'erwachsen' as const };
 const MIA = { name: 'Mia', art: 'kind' as const };
+const ohneSchluessel = (l: FolgeMappe[]) => l.map(({ schluessel: _s, ...rest }) => rest);
 const dran = (s: GespraechStand) => seitenJetzt(gespraech(), s).map((x) => [x.seite.schluessel, x.person, x.fragen.length]);
 
 describe('Kennenlernen im Paket: inhalt.kennenlernen (#2519)', () => {
@@ -203,7 +206,9 @@ describe('Kennenlernen: welche Seiten dran sind (#2519)', () => {
     // Erst Miete mit Vermieter, dann doch das eigene Haus: die alte Antwort „vermieter: ja“ bleibt gespeichert.
     const s = stand({ wohnen: ['haus'], vermieter: ['ja'], vermietername: 'Ahorn' });
     assert.deepEqual(dran(s)[1], ['wohnen', undefined, 1]);
-    assert.deepEqual(folgenAus(gespraech(), s).mappen, [{ typ: 'haus:immobilie', name: 'Mein Haus', werte: { bezeichnung: 'Mein Haus' } }]);
+    assert.deepEqual(ohneSchluessel(folgenAus(gespraech(), s).mappen), [
+      { typ: 'haus:immobilie', name: 'Mein Haus', werte: { bezeichnung: 'Mein Haus' } },
+    ]);
   });
 
   it('stellt eine Seite auch für andere Erwachsene, nicht für Kinder oder Fremde', () => {
@@ -220,8 +225,8 @@ describe('Kennenlernen: was aus den Antworten folgt (#2519)', () => {
     const s = stand({ leute: [TOM], wohnen: ['haus'], beruf: ['angestellt', 'rente'], 'beruf@Tom': ['angestellt'] }, { arbeit: ['Tom'] });
     const f = folgenAus(gespraech(), s);
     assert.deepEqual(f.pakete, ['basis', 'haus', 'finanzen']);
-    assert.deepEqual(f.mappen[0], { typ: 'basis:person', name: 'Tom', werte: { name: 'Tom' } });
-    assert.deepEqual(f.mappen[1], {
+    assert.deepEqual(ohneSchluessel(f.mappen)[0], { typ: 'basis:person', name: 'Tom', werte: { name: 'Tom' } });
+    assert.deepEqual(ohneSchluessel(f.mappen)[1], {
       typ: 'haus:immobilie',
       name: 'Unser Haus',
       werte: { bezeichnung: 'Unser Haus', selbst_genutzt: true },
@@ -233,7 +238,7 @@ describe('Kennenlernen: was aus den Antworten folgt (#2519)', () => {
   it('lässt Werte und Sätze weg, zu denen eine Angabe fehlt', () => {
     const s = { wohnen: ['miete'], vermieter: ['ja'], vermietername: ' Genossenschaft Ahornfeld ' };
     const ohne = folgenAus(gespraech(), stand(s));
-    assert.deepEqual(ohne.mappen, [
+    assert.deepEqual(ohneSchluessel(ohne.mappen), [
       { typ: 'basis:organisation', name: 'Genossenschaft Ahornfeld', werte: { name: 'Genossenschaft Ahornfeld' } },
     ]);
     assert.deepEqual(ohne.notizen, []);

@@ -4,25 +4,7 @@ Ablago kann mehr, als man auf den ersten Blick sieht. Damit du nichts suchen mus
 
 ## Das Kennenlernen { #kennenlernen }
 
-Ist ein Paket mit Fragen für den Einstieg installiert, stellt Ablago sich beim ersten Besuch der Ablage kurz vor und fragt, ob du ein paar Minuten hast. Gefragt wird, wer Ablago verwalten darf. Ohne ein solches Paket bleibt alles wie bisher.
-
-- **Ja, gern** beginnt das Gespräch: je Seite eine Frage, meist mit Antworten zum Antippen. Jede Frage lässt sich **überspringen**, **Zurück** geht immer.
-- Gehören mehrere zum Haushalt, geht es erst um alle und dann nur um dich. Was andere Erwachsene betrifft, kannst du mit einem Haken gleich mit ausfüllen.
-- Auf dem **Spickzettel** links steht, was Ablago bisher weiß und welche Papiere vermutlich noch fehlen (nur auf breiten Bildschirmen).
-- **Später weiter** und ++esc++ machen eine Pause. Auf der Startseite steht dann **Weitermachen**, und es geht genau dort weiter, auch an einem anderen Gerät.
-- **Lieber allein umsehen** beendet das Gespräch. Ablago fragt dann nicht wieder.
-
-Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welche Papiere vermutlich noch fehlen und was als Nächstes dran ist. Jeder Punkt hat einen Haken, den du herausnehmen kannst. Erst mit **So einrichten** entsteht etwas:
-
-1. Fehlt für eine Mappe noch ein Paket, zeigt Ablago vorher, welches es dazuholen möchte. Du kannst das auch überspringen.
-2. Danach legt Ablago die Mappen an. Gibt es eine Mappe mit denselben Angaben schon, nimmt es diese.
-3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste.
-
-Auf der Startseite steht danach **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
-
-Danach fragt Ablago, ob es dir zeigen soll, wo alles ist. Erst mit **Ja, zeig mal** startet der Rundgang.
-
-Deine Antworten bleiben in deinem Ablago und gehen nirgendwohin. Im Einrichtungsassistenten ist ein passendes Paket mit Fragen schon ausgewählt, wenn es für dein Land eines gibt.
+Beim ersten Besuch stellt Ablago sich vor, stellt wenige kurze Fragen und schlägt vor, was es schon für dich vorbereiten kann. Wie das geht, steht unter [Kennenlernen](kennenlernen.md). Magst du später noch etwas erzählen, findest du hier im Fenster **Mehr erzählen**.
 
 ## Die Rundgänge { #rundgang }
 

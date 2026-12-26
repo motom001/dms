@@ -1,28 +1,21 @@
 import { useId, useState } from 'react';
-import { kennenlernText, type Antwort, type FrageAngabe, type Mensch, type MenschArt } from '../../../shared/src/kennenlernen';
+import { kennenlernText, type Mensch, type MenschArt } from '../../../shared/src/kennenlernen';
 import { NAME_MAX, waehle } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { Feld, Knopf } from '../bausteine';
 import { t } from '../sprache';
+import { DatumFrage, ListeFrage, PersonenFrage, ZeilenFrage } from './FragenListen';
 import s from './Kennenlernen.module.css';
+import { mitNamen, type FrageProps } from './texte';
 
-/** Was eine Frage braucht: die bisherige Antwort und wohin die neue geht; `sagt`: Erwiderung der Figur. */
-interface FrageProps {
-  f: FrageAngabe;
-  wert: Antwort | undefined;
-  setze(a: Antwort | undefined, sagt?: string): void;
-  /** Name der Gruppe, wenn die Frage keinen eigenen Text hat: der Titel der Seite. */
-  titel: string;
-}
-
-function AuswahlFrage({ f, wert, setze, titel }: FrageProps) {
+function AuswahlFrage({ f, wert, setze, titel, ich, stelle }: FrageProps) {
   const gewaehlt = Array.isArray(wert) ? (wert as unknown[]) : [];
-  const text = kennenlernText(f, 'text', sprache());
+  const text = mitNamen(kennenlernText(f, 'text', sprache()), ich, stelle);
   return (
     <>
       {text && <h3>{text}</h3>}
       {f.mehrere && <p className="leise">{t('entdecken.kennenlernen.mehreres')}</p>}
-      <div role="group" aria-label={text || titel} className={s.antworten}>
+      <div role="group" aria-label={text || titel} className={f.dicht || f.aus ? `${s.antworten} ${s.dicht}` : s.antworten}>
         {f.antworten?.map((a) => {
           const an = gewaehlt.includes(a.schluessel);
           return (
@@ -41,8 +34,8 @@ function AuswahlFrage({ f, wert, setze, titel }: FrageProps) {
   );
 }
 
-const EingabeFrage = ({ f, wert, setze, titel }: FrageProps) => (
-  <Feld beschriftung={kennenlernText(f, 'text', sprache()) || titel} className={s.eingabe}>
+const EingabeFrage = ({ f, wert, setze, titel, ich, stelle }: FrageProps) => (
+  <Feld beschriftung={mitNamen(kennenlernText(f, 'text', sprache()), ich, stelle) || titel} className={s.eingabe}>
     <input
       value={typeof wert === 'string' ? wert : ''}
       placeholder={kennenlernText(f, 'beispiel', sprache())}
@@ -141,16 +134,23 @@ function HaushaltFrage({ wert, setze, ich, offen, setzeOffen }: FrageProps & Hau
 }
 
 interface HaushaltProps {
-  ich: string;
   /** Vorname, der noch im Feld steht; „Weiter“ fragt dann nach, statt ihn zu verlieren. */
   offen: string;
   setzeOffen(x: string): void;
 }
 
-const ARTEN = { auswahl: AuswahlFrage, eingabe: EingabeFrage, zahl: ZahlFrage };
+const ARTEN = {
+  auswahl: AuswahlFrage,
+  eingabe: EingabeFrage,
+  zahl: ZahlFrage,
+  datum: DatumFrage,
+  liste: ListeFrage,
+  personen: PersonenFrage,
+  zeilen: ZeilenFrage,
+};
 
 export function Frage(p: FrageProps & HaushaltProps) {
-  const { ich: _ich, offen: _offen, setzeOffen: _setzeOffen, ...einfach } = p;
+  const { offen: _offen, setzeOffen: _setzeOffen, ...einfach } = p;
   const Art = p.f.art === 'haushalt' ? null : ARTEN[p.f.art];
   const hinweis = kennenlernText(p.f, 'hinweis', sprache());
   return (

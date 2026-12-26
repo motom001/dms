@@ -1,13 +1,13 @@
 // Reihenfolge im Gesamtlauf (#1775): 249
 /**
- * Rauchtests: Kennenlernen beim ersten Besuch der Ablage (#2520) – Begrüßung, kurze Fragen, Pause, Weitermachen und die
- * Frage nach dem Rundgang. Die Fragen kommen aus einer Attrappe (kennenlernenattrappe.mjs).
+ * Rauchtests: Kennenlernen beim ersten Besuch der Ablage (#2520) – Begrüßung, kurze Fragen, Pause, Weitermachen,
+ * Themen zum Vertiefen (#2522) und die Frage nach dem Rundgang. Die Fragen kommen aus einer Attrappe (kennenlernenattrappe.mjs).
  * Allein starten (frisch gestartetes Ablago, siehe rauchtest.mjs): node web/rauchtest/bereiche/kennenlernen.mjs [fehlerordner] [musterordner]
  */
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
 import { BASIS, keineWaagerechteRolle, LENA, rauchtest, rundgaengeGesehen, schemaWechseln, sitzung } from '../hilfen.mjs';
-import { FRAGEN_BERUFLICH, FRAGEN_PRIVAT, kennenlernenAttrappe } from '../kennenlernenattrappe.mjs';
+import { FRAGEN_BERUFLICH, FRAGEN_PRIVAT, FRAGEN_THEMEN, kennenlernenAttrappe } from '../kennenlernenattrappe.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
 
 const fenster = (s) => s.getByRole('dialog', { name: 'Kennenlernen' });
@@ -129,6 +129,89 @@ rauchtest('Kennenlernen: Esc macht Pause, auf der Startseite geht es weiter (#25
   assert.equal(await s.getByRole('button', { name: 'Weitermachen' }).count(), 0);
 });
 
+/** Mit einer Mitbewohnerin mehr und beiden kurzen Fragen beantwortet, bis zum Dank. */
+const bisZumDank = async (s) => {
+  await s.goto(BASIS + '/ablage/start');
+  await knopf(s, 'Ja, gern').click();
+  await fenster(s).getByRole('textbox', { name: 'Wer noch?' }).fill('Tom');
+  await knopf(s, 'Erwachsen').click();
+  await knopf(s, 'Weiter').click();
+  await knopf(s, 'Zur Miete').click();
+  await knopf(s, 'Weiter').click();
+  await frage(s, 'Danke, Lena! Jetzt habe ich einen ersten Eindruck.');
+};
+const thema = (s, name) => fenster(s).getByRole('listitem').filter({ hasText: name }).getByRole('button');
+
+rauchtest('Kennenlernen: Themen vertiefen, eins genügt, später mehr (#2522)', { als: LENA }, async (s) => {
+  await gesehen();
+  const x = await kennenlernenAttrappe(s, FRAGEN_THEMEN);
+  await bisZumDank(s);
+  await knopf(s, 'Ja, gern').click();
+  await frage(s, 'Schön! Worüber möchtest du reden?');
+
+  // Ein Auto: Die Mappe füllt sich mit, ein zweites kommt mit dem Haken dazu.
+  await thema(s, 'Autos und Räder').click();
+  await frage(s, 'Euer Auto');
+  const mappe = fenster(s).getByRole('region', { name: 'Diese Mappe entsteht' });
+  await mappe.getByText('HU: noch offen').waitFor();
+  await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Roter Kombi');
+  await mappe.getByText('Roter Kombi', { exact: true }).waitFor();
+  await mappe.getByText('Reicht zum Anlegen').waitFor();
+  await knopf(s, 'Uns beiden').click();
+  await fenster(s).getByRole('checkbox', { name: 'Es gibt noch ein weiteres Auto' }).check();
+  await knopf(s, 'Weiter').click();
+  await frage(s, 'Euer 2. Auto');
+  await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Bus');
+  await knopf(s, 'Weiter').click();
+  await frage(s, 'Schön! Worüber möchtest du reden?');
+  await fenster(s).getByRole('listitem').filter({ hasText: 'Autos und Räder' }).getByText('Bus', { exact: true }).waitFor();
+  assert.deepEqual(x.stand.antworten.auto_wer, ['Lena', 'Tom']);
+
+  // Verträge: Nur bei den eigenen fragt Ablago nach Anbieter und Nummer.
+  await thema(s, 'Verträge').click();
+  await knopf(s, 'Strom').click();
+  await fenster(s).getByRole('textbox', { name: 'Noch andere?, Zeile 1' }).fill('Zeitung');
+  await s.keyboard.press('Enter');
+  await fenster(s).getByRole('textbox', { name: 'Noch andere?, Zeile 2' }).waitFor();
+  await knopf(s, 'Weiter').click();
+  await frage(s, 'Wer kümmert sich darum?');
+  const zeile = (name) => fenster(s).getByRole('group', { name, exact: true });
+  await zeile('Zeitung').getByRole('button', { name: 'Tom' }).click();
+  assert.equal(await zeile('Zeitung').getByRole('textbox').count(), 0);
+  await zeile('Strom').getByRole('button', { name: 'Ich', exact: true }).click();
+  await zeile('Strom').getByRole('textbox', { name: 'Anbieter' }).fill('Stadtwerke Ahornfeld');
+  await knopf(s, 'Weiter').click();
+
+  // Vertrauliches steht nicht im Klartext in der Übersicht.
+  await thema(s, 'Gesundheit').click();
+  await fenster(s).getByRole('textbox', { name: 'Praxen, Zeile 1' }).fill('Praxis Birkenweg');
+  await knopf(s, 'Weiter').click();
+  await fenster(s).getByText('Gemerkt, vertraulich').waitFor();
+  assert.equal(await fenster(s).getByText('Praxis Birkenweg').count(), 0);
+  await knopf(s, 'Fertig für heute').click();
+  await fenster(s).getByRole('checkbox', { name: 'Roter Kombi' }).waitFor();
+  assert.deepEqual(x.stand.themen, ['t_autos', 't_vertraege', 't_gesundheit']);
+});
+
+rauchtest('Kennenlernen: nach dem Einrichten geht es mit den Themen weiter (#2522)', { als: LENA }, async (s) => {
+  await gesehen();
+  const x = await kennenlernenAttrappe(s, FRAGEN_THEMEN, { zustand: 'fertig', themen: ['t_autos'] });
+  await s.goto(BASIS + '/ablage/start');
+  await s.getByText('Noch offen: Verträge und Gesundheit.').waitFor();
+  await s.getByRole('button', { name: 'Mehr erzählen' }).click();
+  await frage(s, 'Schön! Worüber möchtest du reden?');
+  await knopf(s, 'Später weiter').click();
+  await fenster(s).waitFor({ state: 'detached' });
+  assert.equal(x.stand.zustand, 'fertig');
+  // Ausgeblendet bleibt es im Fenster „Ablago entdecken“ erreichbar.
+  await s.getByRole('button', { name: 'Ausblenden' }).click();
+  await s.getByText('Noch offen: Verträge und Gesundheit.').waitFor({ state: 'detached' });
+  await s.goto(BASIS + '/entdecken');
+  await s.getByRole('button', { name: 'Mehr erzählen' }).click();
+  await frage(s, 'Schön! Worüber möchtest du reden?');
+  assert.equal(x.stand.still, true);
+});
+
 rauchtest('Kennenlernen: hält den Rundgang an und fragt danach (#2520)', { als: LENA }, async (s) => {
   await gesehen();
   let starten = 'ablago';
@@ -170,6 +253,16 @@ rauchtest(
   },
 );
 
+/** Prüft das Fenster hell und dunkel: Kontraste, Namen, Größe der Tippflächen am Handy, keine Rolle zur Seite. */
+const pruefer = (s, handy, funde) => async (wo) => {
+  for (const schema of ['light', 'dark']) {
+    await schemaWechseln(s, schema);
+    await keineWaagerechteRolle(s);
+    for (const v of await axePruefen(s, ['dialog[open]'])) funde.push(`${wo} (${schema}): ${v}`);
+  }
+  if (handy) for (const v of await tippflaechenPruefen(s, ['dialog[open]'])) funde.push(`${wo}: ${v}`);
+};
+
 for (const [welche, fragen, los] of [
   ['privat', FRAGEN_PRIVAT, 'Ja, gern'],
   ['beruflich', FRAGEN_BERUFLICH, 'Ja, bitte'],
@@ -185,14 +278,7 @@ for (const [welche, fragen, los] of [
         await s.goto(BASIS + '/ablage/start');
         await knopf(s, los).waitFor();
         const funde = [];
-        const pruefe = async (wo) => {
-          for (const schema of ['light', 'dark']) {
-            await schemaWechseln(s, schema);
-            await keineWaagerechteRolle(s);
-            for (const v of await axePruefen(s, ['dialog[open]'])) funde.push(`${wo} (${schema}): ${v}`);
-          }
-          if (handy) for (const v of await tippflaechenPruefen(s, ['dialog[open]'])) funde.push(`${wo}: ${v}`);
-        };
+        const pruefe = pruefer(s, handy, funde);
         await pruefe('Begrüßung');
         await knopf(s, los).click();
         if (welche === 'beruflich') {
@@ -210,3 +296,30 @@ for (const [welche, fragen, los] of [
         assert.deepEqual(funde, [], funde.join('\n'));
       },
     );
+
+for (const handy of [false, true])
+  rauchtest(
+    `${handy ? 'Handy' : 'Rechner'}: Themen zum Vertiefen – axe hell und dunkel, nichts läuft hinaus (#2522)`,
+    { als: LENA, handy },
+    async (s) => {
+      await gesehen();
+      await s.emulateMedia({ reducedMotion: 'reduce' });
+      await kennenlernenAttrappe(s, FRAGEN_THEMEN);
+      const funde = [];
+      const pruefe = pruefer(s, handy, funde);
+      await bisZumDank(s);
+      await knopf(s, 'Ja, gern').click();
+      await pruefe('Themen');
+      await thema(s, 'Autos und Räder').click();
+      await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Roter Kombi');
+      await pruefe('Seite mit Mappe');
+      await knopf(s, 'Weiter').click();
+      await thema(s, 'Verträge').click();
+      await knopf(s, 'Strom').click();
+      await pruefe('Liste');
+      await knopf(s, 'Weiter').click();
+      await knopf(s, 'Ich').click();
+      await pruefe('Zeilen');
+      assert.deepEqual(funde, [], funde.join('\n'));
+    },
+  );

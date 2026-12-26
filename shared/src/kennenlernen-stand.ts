@@ -2,7 +2,18 @@
  * Was Ablago sich vom Kennenlernen einer Person merkt (#2520): Antworten, für wen sie noch gelten, die Stelle im
  * Gespräch und ob es erst beginnt, ruht oder fertig ist. Server und Oberfläche teilen diese Form.
  */
-import { grundschluessel, haushalt, type Antwort, type Folgen, type FrageAngabe, type Kennenlernen, type Mensch } from './kennenlernen';
+import {
+  alleSeiten,
+  grundschluessel,
+  type Antwort,
+  type FrageAngabe,
+  type Kennenlernen,
+  type Mensch,
+  type SeiteAngabe,
+  type Zeile,
+} from './kennenlernen';
+import { haushalt } from './kennenlernen-ablauf';
+import type { Folgen } from './kennenlernen-folgen';
 
 /** neu: noch nie gezeigt. pause: „Später“ oder geschlossen. allein: möchte sich selbst umsehen. fertig: bis zum Dank gekommen. */
 type KennenlernenZustand = 'neu' | 'pause' | 'allein' | 'fertig';
@@ -12,7 +23,13 @@ export interface KennenlernenStand {
   zustand: KennenlernenZustand;
   antworten: Record<string, Antwort>;
   andere: Record<string, string[]>;
-  /** Seite, an der es weitergeht: Schlüssel, bei einer Seite für jemand anderen mit `@Name`. */
+  /** Je Seite, wie oft es sie noch einmal gibt („Es gibt noch ein weiteres …“). */
+  mehr?: Record<string, number>;
+  /** Themen, die schon einmal offen waren (#2522). */
+  themen?: string[];
+  /** Das Angebot, noch etwas zu erzählen, ist ausgeblendet. */
+  still?: boolean;
+  /** Seite, an der es weitergeht: Schlüssel, dahinter `#2` beim zweiten Mal und `@Name` für jemand anderen. */
   seite?: string;
   am?: string;
   /** Abgewählte Vorschläge ({@link Vorschlag.schluessel}): entstehen nicht und kommen nicht wieder. */
@@ -24,6 +41,8 @@ export interface KennenlernenStand {
 /** Nach dem Einrichten: angelegte Mappen je Vorschlag und die Merkliste für die Startseite. */
 interface KennenlernenErgebnis {
   mappen: Record<string, string>;
+  /** Was Ablago je Mappe eingetragen hat: Nur das darf eine spätere Antwort ändern, nie eine Änderung von Hand. */
+  werte?: Record<string, Record<string, unknown>>;
   liste: Vorschlag[];
 }
 
@@ -36,22 +55,18 @@ export interface Vorschlag {
   text: string;
 }
 
-/** Schlüssel einer Mappe: Mappentyp und Werte – dieselben Antworten ergeben denselben. */
-export const mappenSchluessel = (m: Folgen['mappen'][number]) => `mappe:${m.typ}:${JSON.stringify(m.werte)}`;
-
 /** Was aus den Antworten folgt als Liste zum Abwählen, in der Reihenfolge des Gesprächs. */
 export function vorschlaege(f: Folgen): Vorschlag[] {
   const texte = (art: VorschlagArt, l: string[]) => l.map((text) => ({ schluessel: `${art}:${text}`, art, text }));
-  const mappen = f.mappen.map((m) => ({
-    schluessel: mappenSchluessel(m),
-    art: 'mappe' as const,
-    text: m.name,
-  }));
+  const mappen = f.mappen.map((m) => ({ schluessel: m.schluessel, art: 'mappe' as const, text: m.name }));
   return [...mappen, ...texte('fehlt', f.fehlt), ...texte('naechstes', f.naechstes), ...texte('notiz', f.notizen)];
 }
 
-/** Seite nach der letzten Frage: Dank und Vorschlag. */
+/** Seiten ohne Frage: der Dank nach der letzten kurzen Frage, die Wahl der Themen und der Vorschlag. */
 export const SEITE_DANK = 'dank';
+export const SEITE_THEMEN = 'themen';
+export const SEITE_VORSCHLAG = 'vorschlag';
+const OHNE_FRAGE = [SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG];
 
 /** Antwort von `GET /api/kennenlernen`. */
 export interface KennenlernenAntwort {
@@ -74,6 +89,9 @@ const OHNE_MAX = 200;
 const TEXT_MAX = 300;
 const MENSCHEN_MAX = 20;
 const ZAHL_MAX = 9999;
+/** So viele Zeilen hat eine Liste, so oft gibt es eine Seite oder Zeile noch einmal. */
+export const LISTE_MAX = 30;
+export const MEHR_MAX = 20;
 
 const istObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -87,14 +105,49 @@ function menschen(v: unknown): Mensch[] {
   return aus;
 }
 
+const kurzerText = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.slice(0, TEXT_MAX) : undefined);
+
+function zeilen(v: unknown): Zeile[] {
+  const aus: Zeile[] = [];
+  for (const z of Array.isArray(v) ? v.slice(0, LISTE_MAX * 2) : []) {
+    const zeile = istObj(z) ? kurzerText(z.zeile) : undefined;
+    if (!istObj(z) || !zeile) continue;
+    const nr = Number.isInteger(z.nr) && (z.nr as number) > 1 && (z.nr as number) <= MEHR_MAX ? (z.nr as number) : undefined;
+    const x: Zeile = { zeile, ...(nr ? { nr } : {}) };
+    for (const feld of ['wer', 'anbieter', 'nummer'] as const) {
+      const text = kurzerText(z[feld]);
+      if (text) x[feld] = text;
+    }
+    aus.push(x);
+  }
+  return aus;
+}
+
+/** Freie Texte: Zeilen einer Liste, Namen, Antworten aus einer Liste. Leere Zeilen bleiben, damit das Tippen nicht springt. */
+const freieTexte = (v: unknown): string[] =>
+  (Array.isArray(v) ? v : [])
+    .filter((x): x is string => typeof x === 'string')
+    .slice(0, LISTE_MAX)
+    .map((x) => x.slice(0, TEXT_MAX));
+
+const belegt = <T extends Antwort>(l: T & unknown[]): T | undefined => (l.length ? l : undefined);
+
+const FORMEN: Partial<Record<FrageAngabe['art'], (v: unknown) => Antwort | undefined>> = {
+  eingabe: kurzerText,
+  datum: (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined),
+  zahl: (v) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= ZAHL_MAX ? v : undefined),
+  haushalt: (v) => belegt(menschen(v)),
+  liste: (v) => (freieTexte(v).some((x) => x.trim()) ? freieTexte(v) : undefined),
+  personen: (v) => belegt(freieTexte(v)),
+  zeilen: (v) => belegt(zeilen(v)),
+};
+
 /** Eine Antwort in der Form ihrer Frage; undefined, wenn nichts davon übrig bleibt. */
 function antwort(f: FrageAngabe, v: unknown): Antwort | undefined {
-  if (f.art === 'eingabe') return typeof v === 'string' && v.trim() ? v.slice(0, TEXT_MAX) : undefined;
-  if (f.art === 'zahl') return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= ZAHL_MAX ? v : undefined;
-  if (f.art === 'haushalt') {
-    const m = menschen(v);
-    return m.length ? m : undefined;
-  }
+  const form = FORMEN[f.art];
+  if (form) return form(v);
+  // Antworten aus einer Liste ändern sich mit ihr; was nicht mehr dasteht, zählt beim Rechnen nicht.
+  if (f.aus) return belegt(freieTexte(v));
   const da = (f.antworten ?? []).filter((x) => Array.isArray(v) && v.includes(x.schluessel));
   const allein = da.find((x) => x.allein);
   const l = (allein ? [allein] : f.mehrere ? da : da.slice(0, 1)).map((x) => x.schluessel);
@@ -111,13 +164,24 @@ function ergebnis(v: unknown): KennenlernenErgebnis | undefined {
     (x): x is Vorschlag =>
       istObj(x) && typeof x.schluessel === 'string' && typeof x.text === 'string' && VORSCHLAG_ARTEN.includes(x.art as VorschlagArt),
   );
-  return { mappen: Object.fromEntries(mappen), liste };
+  const werte = Object.entries(istObj(v.werte) ? v.werte : {}).filter((x): x is [string, Record<string, unknown>] => istObj(x[1]));
+  return { mappen: Object.fromEntries(mappen), liste, ...(werte.length ? { werte: Object.fromEntries(werte) } : {}) };
+}
+
+/** Wie oft es eine Seite noch einmal gibt: nur Seiten, die das vorsehen. */
+function mehrfach(v: unknown, seiten: SeiteAngabe[]): Record<string, number> {
+  const da = Object.entries(istObj(v) ? v : {}).filter(
+    (x): x is [string, number] =>
+      Number.isInteger(x[1]) && (x[1] as number) > 0 && seiten.some((s) => s.mehr && s.schluessel === grundschluessel(x[0])),
+  );
+  return Object.fromEntries(da.map(([k, n]) => [k, Math.min(n, MEHR_MAX)]));
 }
 
 /** Bringt Gemerktes in Form: Nach einem Update des Pakets fallen Antworten weg, zu denen es die Frage nicht mehr gibt. */
 export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand {
   const x = istObj(roh) ? roh : {};
-  const fragen = new Map(k.seiten.flatMap((s) => s.fragen.map((f) => [f.schluessel, f] as const)));
+  const seiten = alleSeiten(k);
+  const fragen = new Map(seiten.flatMap((s) => s.fragen.map((f) => [f.schluessel, f] as const)));
   const roheAntworten = istObj(x.antworten) ? x.antworten : {};
   const antworten: Record<string, Antwort> = {};
   const lies = (nur: (schluessel: string) => boolean) => {
@@ -129,27 +193,36 @@ export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand
   };
   // Erst die eigenen Antworten: Aus ihnen folgt, für wen es sonst noch welche geben kann.
   lies((s) => !s.includes('@'));
-  const namen = haushalt(k, { ich: '', antworten })
-    .filter((m) => m.art === 'erwachsen')
-    .map((m) => m.name);
-  lies((s) => s.includes('@') && namen.includes(s.slice(s.indexOf('@') + 1)));
+  const leute = haushalt(k, { antworten });
+  const namen = leute.filter((m) => m.art === 'erwachsen').map((m) => m.name);
+  const seiteVon = new Map(seiten.flatMap((s) => s.fragen.map((f) => [f.schluessel, s] as const)));
+  lies((s) => {
+    const art = s.includes('@') && leute.find((m) => m.name === s.slice(s.indexOf('@') + 1))?.art;
+    const seite = seiteVon.get(grundschluessel(s));
+    return !!art && (seite?.je === art || (!!seite?.andere && art === 'erwachsen'));
+  });
   const andere: Record<string, string[]> = {};
-  for (const s of k.seiten) {
+  for (const s of seiten) {
     const l = istObj(x.andere) ? x.andere[s.schluessel] : undefined;
     const da = s.andere && Array.isArray(l) ? namen.filter((n) => l.includes(n)) : [];
     if (da.length) andere[s.schluessel] = da;
   }
   const seite =
-    typeof x.seite === 'string' && (x.seite === SEITE_DANK || k.seiten.some((s) => s.schluessel === grundschluessel(x.seite as string)))
+    typeof x.seite === 'string' && (OHNE_FRAGE.includes(x.seite) || seiten.some((s) => s.schluessel === grundschluessel(x.seite as string)))
       ? x.seite
       : undefined;
   const ohne = texte(x.ohne, SCHLUESSEL_MAX);
   const fertig = ergebnis(x.ergebnis);
+  const mehr = mehrfach(x.mehr, seiten);
+  const themen = texte(x.themen, NAME_MAX).filter((y) => k.themen?.some((z) => z.schluessel === y));
   return {
     zustand: ZUSTAENDE.find((z) => z === x.zustand) ?? 'neu',
     antworten,
     andere,
-    ...(seite ? { seite: seite.slice(0, NAME_MAX * 2 + 1) } : {}),
+    ...(seite ? { seite: seite.slice(0, NAME_MAX * 2 + 4) } : {}),
+    ...(Object.keys(mehr).length ? { mehr } : {}),
+    ...(themen.length ? { themen } : {}),
+    ...(x.still === true ? { still: true } : {}),
     ...(ohne.length ? { ohne } : {}),
     ...(fertig ? { ergebnis: fertig } : {}),
     ...(typeof x.am === 'string' ? { am: x.am.slice(0, 30) } : {}),

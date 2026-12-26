@@ -1,0 +1,50 @@
+# Kennenlernen { #kennenlernen }
+
+Beim ersten Besuch deiner Ablage stellt Ablago sich vor und fragt, ob du ein paar Minuten hast. Es stellt dir wenige kurze Fragen und schlägt danach vor, was es schon für dich vorbereiten kann: Mappen, Pakete und eine Liste der Papiere, die vermutlich noch fehlen. Angelegt wird nur, was du am Ende bestätigst.
+
+Die Fragen kommen aus einem Paket. Für Deutschland gibt es zwei: **Kennenlernen zu Hause** für Haushalte und **Kennenlernen im Betrieb** für Betriebe, Selbständige und Vereine. Im Einrichtungsassistenten ist das passende schon ausgewählt, wenn es für dein Land eines gibt. Gefragt wird, wer Ablago verwalten darf. Ohne ein solches Paket bleibt alles wie bisher.
+
+## Die kurzen Fragen { #fragen }
+
+**Ja, gern** beginnt das Gespräch. Je Seite kommt eine Frage, meist mit Antworten zum Antippen; das dauert etwa drei Minuten.
+
+- **Zu Hause** geht es darum, wer zum Haushalt gehört, wie ihr wohnt, womit ihr unterwegs seid, wo euer Papier heute liegt, was du beruflich machst und was dich am Papierkram nervt.
+- **Im Betrieb** geht es um Branche und Rechtsform, das Team, eure Kunden, den größten Dokumentenberg und die Buchhaltung. Die Fragen richten sich nach eurer Branche.
+
+So behältst du die Fäden in der Hand:
+
+- Jede Frage lässt sich **überspringen**, **Zurück** geht immer.
+- Gehören mehrere zum Haushalt, geht es erst um alle und dann nur um dich. Was andere Erwachsene betrifft, kannst du mit einem Haken gleich mit ausfüllen.
+- Auf dem **Spickzettel** links steht, was Ablago bisher weiß und welche Papiere vermutlich noch fehlen (nur auf breiten Bildschirmen).
+- **Später weiter** und ++esc++ machen eine Pause. Auf der Startseite steht dann **Weitermachen**, und es geht genau dort weiter, auch an einem anderen Gerät.
+- **Lieber allein umsehen** beendet das Gespräch. Ablago fragt dann nicht wieder.
+
+## In Ruhe mehr erzählen { #themen }
+
+Nach den kurzen Fragen bietet Ablago an, in Ruhe weiterzureden, wenn das Paket Themen dafür hat, zum Beispiel Wohnen, Fahrzeuge oder Verträge. Du suchst dir aus, worüber du reden magst. Eins genügt, und **Fertig für heute** geht jederzeit.
+
+- Entsteht auf einer Seite eine Mappe, siehst du daneben, wie sie sich füllt.
+- Bei Verträgen und Ähnlichem fragt Ablago erst, wer sich darum kümmert. Nach Anbieter und Nummer fragt es nur bei deinen eigenen.
+- Bei vertraulichen Themen wie Gesundheit steht auf dem Spickzettel nur, dass etwas notiert ist.
+- Was du auslässt, läuft nicht weg: Die Startseite fragt **Magst du noch etwas erzählen?**. Blendest du das aus, findest du **Mehr erzählen** weiter unter deinem Namen → **Ablago entdecken**.
+
+## Der Vorschlag { #vorschlag }
+
+Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welche Papiere vermutlich noch fehlen und was als Nächstes dran ist. Jeder Punkt hat einen Haken, den du herausnehmen kannst. Erst mit **So einrichten** entsteht etwas:
+
+1. Fehlt für eine Mappe noch ein Paket, zeigt Ablago vorher, welches es dazuholen möchte. Du kannst das auch überspringen.
+2. Danach legt Ablago die Mappen an. Gibt es eine Mappe schon, nimmt es diese und ergänzt nur, was dort noch leer ist.
+3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste.
+
+!!! example "Aus dem Gespräch wird eine Ablage"
+    Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Auf der Liste steht, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.
+
+## Danach auf der Startseite { #startseite }
+
+Auf der Startseite steht **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
+
+Danach fragt Ablago, ob es dir zeigen soll, wo alles ist. Erst mit **Ja, zeig mal** startet der [Rundgang](entdecken.md#rundgang).
+
+## Was mit deinen Antworten passiert { #antworten }
+
+Deine Antworten bleiben in deinem Ablago und gehen nirgendwohin. Sie stehen an deinem Konto, damit du an einem anderen Gerät weitermachen kannst.
