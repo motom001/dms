@@ -9,7 +9,6 @@ import {
   inMB,
   type HerkunftPruefung,
   istKiPaket,
-  liesKatalog,
   vergleicheVersion,
   type InstalliertesPaket,
   type Katalog,
@@ -19,6 +18,7 @@ import {
   darfAusCode,
   gleicheDarf,
 } from '../../../../shared/src/pakete';
+import { liesKatalog } from './katalog-lesen';
 import { fehlendePflicht } from '../../../../shared/src/paketeinstellungen';
 import type { PaketQuelleEintrag } from '../index';
 import { Fachfehler } from '../../grundlagen/fehler';

@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { liesKatalog, liesKatalogPlaketten } from '../../shared/src/pakete';
+import { liesKatalog } from '../src/pakete/verwaltung/index';
 
 const katalogMit = (plaketten?: unknown) =>
   liesKatalog({
@@ -21,6 +21,8 @@ const katalogMit = (plaketten?: unknown) =>
     ],
   });
 
+const plaketten = (v: unknown) => katalogMit(v).pakete[0].plaketten;
+
 describe('Katalog: Plaketten (dms-registry #24)', () => {
   it('übernimmt alle gültigen Angaben', () => {
     const p = {
@@ -34,21 +36,18 @@ describe('Katalog: Plaketten (dms-registry #24)', () => {
   });
 
   it('verwaist mit Datum, Tests rot', () => {
-    assert.deepEqual(
-      liesKatalogPlaketten({ pflege: 'verwaist', verwaistSeit: '2026-09-01', ablago: '0.352.0', passt: false, tests: 'rot' }),
-      {
-        pflege: 'verwaist',
-        verwaistSeit: '2026-09-01',
-        ablago: '0.352.0',
-        passt: false,
-        tests: 'rot',
-      },
-    );
+    assert.deepEqual(plaketten({ pflege: 'verwaist', verwaistSeit: '2026-09-01', ablago: '0.352.0', passt: false, tests: 'rot' }), {
+      pflege: 'verwaist',
+      verwaistSeit: '2026-09-01',
+      ablago: '0.352.0',
+      passt: false,
+      tests: 'rot',
+    });
   });
 
   it('lässt Ungültiges weg', () => {
     assert.deepEqual(
-      liesKatalogPlaketten({
+      plaketten({
         pflege: 'super',
         verwaistSeit: '2026-09-01', // nur bei verwaist
         ablago: '0.352.0',
@@ -59,10 +58,10 @@ describe('Katalog: Plaketten (dms-registry #24)', () => {
       { ablago: '0.352.0' },
     );
     // passt und tests nur mit gültiger Ablago-Version
-    assert.deepEqual(liesKatalogPlaketten({ pflege: 'community', ablago: 'neu', passt: true, tests: 'gruen' }), { pflege: 'community' });
-    assert.equal(liesKatalogPlaketten({ geprueft: 'gestern' }), undefined);
-    assert.equal(liesKatalogPlaketten([]), undefined);
-    assert.equal(liesKatalogPlaketten('offiziell'), undefined);
+    assert.deepEqual(plaketten({ pflege: 'community', ablago: 'neu', passt: true, tests: 'gruen' }), { pflege: 'community' });
+    assert.equal(plaketten({ geprueft: 'gestern' }), undefined);
+    assert.equal(plaketten([]), undefined);
+    assert.equal(plaketten('offiziell'), undefined);
   });
 
   it('ohne oder mit ungültigem Feld: Paket bleibt, ohne Plaketten', () => {

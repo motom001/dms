@@ -17,7 +17,6 @@ import {
   EMPFOHLEN_MAX,
   empfehlungen,
   ergaenzungenZuInstallierten,
-  liesKatalog,
   neueVersionen,
   paketArt,
   type Katalog,
@@ -25,6 +24,7 @@ import {
   type NeueVersion,
   type RundenVorschau,
 } from '../../shared/src/pakete';
+import { liesKatalog } from '../src/pakete/verwaltung/index';
 
 const OFFIZIELL = 'https://catalog.example.org/katalog.json';
 const HAUSHALT = '00000000-0000-4000-8000-000000000001';

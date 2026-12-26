@@ -32,7 +32,7 @@ export interface PaketDienst {
 
 /** Fester Wert für `serverstandort`: Der Anbieter nennt das Land nicht. */
 export const STANDORT_NICHT_GENANNT = 'nicht_genannt';
-const VERTRAG_NICHT_NOETIG = 'nicht_noetig';
+export const VERTRAG_NICHT_NOETIG = 'nicht_noetig';
 
 const TEXT_MAX = 100;
 const KOSTENTEXT_MAX = 200;

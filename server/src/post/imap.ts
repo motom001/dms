@@ -1,6 +1,6 @@
-import { ImapFlow } from 'imapflow';
+import { ImapFlow, type MessageStructureObject } from 'imapflow';
 import { simpleParser } from 'mailparser';
-import type { GeleseneMail, ImapSitzung, ImapVerbinder, MailLeser } from './postfach-typen';
+import type { GeleseneMail, ImapSitzung, ImapVerbinder, MailKopf, MailLeser } from './postfach-typen';
 import { t } from '../sprache/sprache';
 import { MAIL_INLINE_BILD_MAX } from '../grundlagen/grenzen';
 
@@ -8,6 +8,18 @@ import { MAIL_INLINE_BILD_MAX } from '../grundlagen/grenzen';
  * Anbindung der Postfächer (#196) an imapflow und mailparser (beide MIT). Getrennt von postfach.ts,
  * damit der Ablauf ohne Mailserver testbar bleibt.
  */
+
+/** Der Tag davor als Datum: Der Server zählt Tage in seiner Zeitzone, genau prüft postfach.ts. */
+const tagVorher = (tag: string) => new Date(Date.parse(`${tag}T00:00:00Z`) - 24 * 3600_000);
+
+/** Anhänge am Aufbau erkennen (Probe, #2495): alles außer Text und eingebetteten Bildern, wie `liesMail`. */
+function hatAnhang(x: MessageStructureObject | undefined): boolean {
+  if (!x) return false;
+  if (x.type?.startsWith('multipart/')) return !!x.childNodes?.some(hatAnhang);
+  if (x.disposition === 'attachment') return true;
+  if (x.type?.startsWith('image/')) return x.disposition !== 'inline' && !x.id;
+  return !x.type?.startsWith('text/') || !!x.dispositionParameters?.filename;
+}
 
 export const verbindeImap: ImapVerbinder = async (z, ordner) => {
   const client = new ImapFlow({
@@ -35,11 +47,29 @@ export const verbindeImap: ImapVerbinder = async (z, ordner) => {
   const sitzung: ImapSitzung = {
     uidValidity: box ? String(box.uidValidity) : '',
     anzahl: box ? box.exists : 0,
-    async neue(abUid) {
-      const aus: Array<{ uid: number; messageId?: string }> = [];
+    async neue(abUid, o = {}) {
+      const aus: MailKopf[] = [];
       if (!client.mailbox || !client.mailbox.exists) return aus;
-      for await (const m of client.fetch(`${Math.max(1, abUid)}:*`, { uid: true, envelope: true }, { uid: true })) {
-        if (m.uid >= abUid) aus.push({ uid: m.uid, messageId: m.envelope?.messageId });
+      let bereich = `${Math.max(1, abUid)}:*`;
+      if (o.seit) {
+        const uids = await client.search({ uid: bereich, since: tagVorher(o.seit) }, { uid: true });
+        if (!uids || !uids.length) return aus;
+        bereich = uids.join(',');
+      }
+      const felder = { uid: true, envelope: true, internalDate: true, bodyStructure: o.aufbau };
+      for await (const m of client.fetch(bereich, felder, { uid: true })) {
+        if (m.uid < abUid) continue;
+        const von = m.envelope?.from?.[0];
+        const datum = m.internalDate ?? m.envelope?.date;
+        aus.push({
+          uid: m.uid,
+          messageId: m.envelope?.messageId,
+          betreff: m.envelope?.subject,
+          absenderName: von?.name,
+          absenderAdresse: von?.address?.toLowerCase(),
+          datum: datum ? new Date(datum) : undefined,
+          ...(o.aufbau ? { anhang: hatAnhang(m.bodyStructure) } : {}),
+        });
       }
       return aus.sort((a, b) => a.uid - b.uid);
     },
@@ -61,6 +91,9 @@ export const verbindeImap: ImapVerbinder = async (z, ordner) => {
     },
     async ordnerListe() {
       return (await client.list()).map((x) => x.path);
+    },
+    async legeOrdnerAn(name) {
+      await client.mailboxCreate(name);
     },
     async schliessen() {
       lock?.release();

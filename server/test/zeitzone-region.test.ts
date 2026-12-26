@@ -197,6 +197,7 @@ async function postAusMail(datum: string) {
     gelesen: async () => {},
     loesche: async (uid) => void mails.delete(uid),
     ordnerListe: async () => ['INBOX'],
+    legeOrdnerAn: async () => {},
     schliessen: async () => {},
   };
   const lies = async (q: Buffer): Promise<GeleseneMail> => {

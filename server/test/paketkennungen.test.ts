@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
-import { ergaenzungenVon, liesKatalog, type Katalog } from '../../shared/src/pakete';
+import { ergaenzungenVon, type Katalog } from '../../shared/src/pakete';
+import { liesKatalog } from '../src/pakete/verwaltung/index';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';

@@ -5,6 +5,7 @@ import {
   anbieterFuerMx,
   anbieterFuerServer,
   domainVon,
+  IMAP_PORT,
   type MailAnbieter,
   type MailAnbieterId,
   type MailVerbindung,
@@ -13,23 +14,25 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { MAILSUCHE_ANTWORT_MAX as MAX_ANTWORT } from '../grundlagen/grenzen';
-import { holeOeffentlich, nimmtAnmeldung } from './mailsuche-netz';
+import { bietetAbruf, holeOeffentlich, nimmtAnmeldung } from './mailsuche-netz';
 
 /**
- * Server und Port für den E-Mail-Versand aus der eigenen Adresse finden (#813, #2500) – in dieser Reihenfolge:
+ * Server und Port zum Versenden (SMTP, #813, #2500) oder Abholen (IMAP, #2495) aus der eigenen Adresse finden – in
+ * dieser Reihenfolge:
  *
  * 1. Eingebaute Liste gängiger Anbieter (shared/src/mailanbieter.ts): kein Netzaufruf.
  *
  * Alles Weitere fragt im Netz und läuft nur mit ausdrücklichem Ja (`nachfragen`); ohne antwortet die Suche mit
  * `frage: true` und fragt niemanden, auch kein DNS.
  *
- * 2. DNS der eigenen Domain: SRV `_submissions._tcp` und `_submission._tcp` (RFC 8314, RFC 6186) und MX (eigene
+ * 2. DNS der eigenen Domain: SRV `_submissions._tcp` und `_submission._tcp` bzw. `_imaps._tcp` und `_imap._tcp`
+ *    (RFC 8314, RFC 6186) und MX (eigene
  *    Domain bei IONOS, Strato, Microsoft 365, Google). Die Anfrage geht an den DNS-Server des Geräts.
  * 3. Die Autoconfig-Datei der eigenen Domain: `https://autoconfig.<domain>/mail/config-v1.1.xml` und
  *    `https://<domain>/.well-known/autoconfig/mail/config-v1.1.xml`.
  * 4. Die Autoconfig-Datei des Hosters, dem der MX-Server gehört: `https://autoconfig.<domain des MX>/…`. So steht es im
  *    Autoconfig-Entwurf der IETF („MX lookup“); nötig, wenn der Hoster für die Kundendomain kein Zertifikat hat.
- * 5. Der MX-Server selbst: Nimmt er Anmeldungen auf 465 oder 587 an, verschlüsselt und mit gültigem Zertifikat auf
+ * 5. Der MX-Server selbst: Nimmt er Anmeldungen auf 465 oder 587 (zum Abholen: 993) an, verschlüsselt und mit gültigem Zertifikat auf
  *    seinen Namen, ist er der Vorschlag. Dabei geht nichts außer dem Verbindungsaufbau hinaus.
  * 6. Die Thunderbird-Datenbank (autoconfig.thunderbird.net) nur auf ausdrücklichen Wunsch (eigener Knopf).
  *
@@ -37,6 +40,9 @@ import { holeOeffentlich, nimmtAnmeldung } from './mailsuche-netz';
  * Namen `mail@<domain>`. Adresse und Passwort verlassen das Gerät dabei nie. Jede Abfrage hat ein Zeitlimit. `gefragt`
  * nennt, wen Ablago gefragt hat; `bei` nennt den fremden Betreiber, damit die Oberfläche ihn bestätigen lässt.
  */
+
+/** Wofür der Server gesucht wird: Versenden oder Abholen. */
+export type MailDienst = 'smtp' | 'imap';
 
 export type Fundquelle = 'liste' | 'dns' | 'mx' | 'autoconfig' | 'hoster' | 'mxserver' | 'thunderbird';
 
@@ -80,6 +86,8 @@ export interface SucheDeps {
   abrufHoster(url: string, signal: AbortSignal): Promise<string | null>;
   /** Nimmt der Server verschlüsselt, mit gültigem Zertifikat und öffentlicher Adresse Anmeldungen an? */
   nimmtAnmeldung(host: string, port: number, verbindung: 'ssl' | 'starttls', ms: number): Promise<boolean>;
+  /** Meldet sich auf 993 ein IMAP-Server, mit gültigem Zertifikat und öffentlicher Adresse? */
+  bietetAbruf(host: string, ms: number): Promise<boolean>;
   /** Zeitlimit je Abfrage in Millisekunden. */
   zeitMs?: number;
 }
@@ -95,6 +103,7 @@ export function standardSuche(): SucheDeps {
     abruf: (url, init) => fetch(url, init),
     abrufHoster: holeOeffentlich,
     nimmtAnmeldung,
+    bietetAbruf,
   };
 }
 
@@ -122,9 +131,15 @@ const PLATZHALTER = 'mail';
 /** Benutzername ist nur der Teil vor dem @: als Platzhalter der Datei oder schon mit unserem festen Namen gefüllt. */
 const NUR_LOKALTEIL = new RegExp(`^(%EMAILLOCALPART%|${PLATZHALTER})$`, 'i');
 
-/** Ausgehender Server aus einer Autoconfig-Datei (config-v1.1.xml); bevorzugt SSL/TLS, dann STARTTLS. */
-export function ausAutoconfig(xml: string): Omit<MailFund, 'quelle' | 'anbieter' | 'bei'> | null {
-  const bloecke = [...xml.matchAll(/<outgoingServer\b[^>]*type\s*=\s*["']smtp["'][^>]*>([\s\S]*?)<\/outgoingServer>/gi)].map((m) => m[1]);
+/** Die Blöcke einer Autoconfig-Datei je Dienst; POP3 zählt nicht. */
+const BLOCK: Record<MailDienst, RegExp> = {
+  smtp: /<outgoingServer\b[^>]*type\s*=\s*["']smtp["'][^>]*>([\s\S]*?)<\/outgoingServer>/gi,
+  imap: /<incomingServer\b[^>]*type\s*=\s*["']imap["'][^>]*>([\s\S]*?)<\/incomingServer>/gi,
+};
+
+/** Server aus einer Autoconfig-Datei (config-v1.1.xml); bevorzugt SSL/TLS, dann STARTTLS. */
+export function ausAutoconfig(xml: string, dienst: MailDienst = 'smtp'): Omit<MailFund, 'quelle' | 'anbieter' | 'bei'> | null {
+  const bloecke = [...xml.matchAll(BLOCK[dienst])].map((m) => m[1]);
   const feld = (b: string, n: string) => new RegExp(`<${n}>\\s*([^<]*?)\\s*</${n}>`, 'i').exec(b)?.[1] ?? '';
   const kandidaten = bloecke
     .map((b) => {
@@ -173,13 +188,27 @@ function hosterDomains(mx: string): string[] {
   return lang !== kurz && lang.endsWith(`.${kurz}`) ? [lang, kurz] : [kurz];
 }
 
+const SRV: Record<MailDienst, { ssl: string; starttls: string }> = {
+  smtp: { ssl: '_submissions._tcp', starttls: '_submission._tcp' },
+  imap: { ssl: '_imaps._tcp', starttls: '_imap._tcp' },
+};
+
+/** Eine Suche: Netzzugriffe, Dienst, Domain, wen sie gefragt hat und das Zeitlimit je Abfrage. */
+interface Lauf {
+  d: SucheDeps;
+  dienst: MailDienst;
+  domain: string;
+  gefragt: string[];
+  ms: number;
+}
+
 type Treffer = Omit<MailFund, 'anbieter' | 'bei'>;
 
 /** SRV-Eintrag der Domain; SSL/TLS (RFC 8314) vor STARTTLS (RFC 6186). */
-async function ausSrv(d: SucheDeps, domain: string, ms: number): Promise<Treffer | null> {
+async function ausSrv({ d, dienst, domain, ms }: Lauf): Promise<Treffer | null> {
   const [ssl, starttls] = await Promise.all([
-    mitZeit(d.srv(`_submissions._tcp.${domain}`), ms),
-    mitZeit(d.srv(`_submission._tcp.${domain}`), ms),
+    mitZeit(d.srv(`${SRV[dienst].ssl}.${domain}`), ms),
+    mitZeit(d.srv(`${SRV[dienst].starttls}.${domain}`), ms),
   ]);
   const erster = (l: Awaited<ReturnType<SucheDeps['srv']>> | null) =>
     [...(l ?? [])]
@@ -191,7 +220,7 @@ async function ausSrv(d: SucheDeps, domain: string, ms: number): Promise<Treffer
 }
 
 /** Autoconfig-Datei unter der eigenen Domain – ohne Weiterleitung an andere Adressen. */
-async function ausEigenerDatei(d: SucheDeps, domain: string, gefragt: string[], ms: number): Promise<Treffer | null> {
+async function ausEigenerDatei({ d, dienst, domain, gefragt, ms }: Lauf): Promise<Treffer | null> {
   const mit = `?emailaddress=${encodeURIComponent(`${PLATZHALTER}@${domain}`)}`;
   for (const url of [
     `https://autoconfig.${domain}/mail/config-v1.1.xml${mit}`,
@@ -199,29 +228,33 @@ async function ausEigenerDatei(d: SucheDeps, domain: string, gefragt: string[], 
   ]) {
     gefragt.push(new URL(url).host);
     const xml = await liesDatei(d, url, 'error', ms);
-    const a = xml ? ausAutoconfig(xml) : null;
+    const a = xml ? ausAutoconfig(xml, dienst) : null;
     if (a) return { ...a, quelle: 'autoconfig' };
   }
   return null;
 }
 
 /** Autoconfig-Datei des Hosters, dem der MX-Server gehört. */
-async function ausHosterDatei(d: SucheDeps, domain: string, mx: string, gefragt: string[], ms: number): Promise<Treffer | null> {
+async function ausHosterDatei({ d, dienst, domain, gefragt, ms }: Lauf, mx: string): Promise<Treffer | null> {
   for (const h of hosterDomains(mx)) {
     if (h === domain) continue; // schon gefragt
     const host = `autoconfig.${h}`;
     gefragt.push(host);
     const url = `https://${host}/mail/config-v1.1.xml?emailaddress=${encodeURIComponent(`${PLATZHALTER}@${domain}`)}`;
     const xml = await mitZeit(d.abrufHoster(url, AbortSignal.timeout(ms)), ms);
-    const a = xml ? ausAutoconfig(xml) : null;
+    const a = xml ? ausAutoconfig(xml, dienst) : null;
     if (a) return { ...a, quelle: 'hoster' };
   }
   return null;
 }
 
-/** Der MX-Server selbst, wenn er Anmeldungen zum Versenden annimmt. */
-async function ausMxServer(d: SucheDeps, mx: string, gefragt: string[], ms: number): Promise<Treffer | null> {
+/** Der MX-Server selbst, wenn er Anmeldungen zum Versenden annimmt bzw. E-Mails abholen lässt. */
+async function ausMxServer({ d, dienst, gefragt, ms }: Lauf, mx: string): Promise<Treffer | null> {
   gefragt.push(mx);
+  if (dienst === 'imap')
+    return (await mitZeit(d.bietetAbruf(mx, ms), ms))
+      ? { host: mx, port: IMAP_PORT, verbindung: 'ssl', quelle: 'mxserver', benutzer: 'adresse' }
+      : null;
   const [ssl, starttls] = await Promise.all([
     mitZeit(d.nimmtAnmeldung(mx, 465, 'ssl', ms), ms),
     mitZeit(d.nimmtAnmeldung(mx, 587, 'starttls', ms), ms),
@@ -231,11 +264,11 @@ async function ausMxServer(d: SucheDeps, mx: string, gefragt: string[], ms: numb
 }
 
 /** Thunderbird-Datenbank: zur eigenen Domain, sonst zur Domain des Hosters (aus dem MX-Eintrag). */
-async function ausThunderbird(d: SucheDeps, domain: string, gefragt: string[], ms: number): Promise<Treffer | null> {
+async function ausThunderbird({ d, dienst, domain, gefragt, ms }: Lauf): Promise<Treffer | null> {
   gefragt.push('autoconfig.thunderbird.net');
   const frage = async (x: string): Promise<Treffer | null> => {
     const xml = await liesDatei(d, `https://autoconfig.thunderbird.net/v1.1/${encodeURIComponent(x)}`, 'follow', ms);
-    const a = xml ? ausAutoconfig(xml) : null;
+    const a = xml ? ausAutoconfig(xml, dienst) : null;
     return a && { ...a, quelle: 'thunderbird' };
   };
   const eigene = await frage(domain);
@@ -250,12 +283,13 @@ async function ausThunderbird(d: SucheDeps, domain: string, gefragt: string[], m
 }
 
 /** Server zur Adresse suchen. Ohne `nachfragen` (oder `thunderbird`) nur in der eingebauten Liste, ohne Netz. */
-export async function sucheMailserver(email: unknown, o: SucheOptionen, d: SucheDeps): Promise<MailSuche> {
+export async function sucheMailserver(email: unknown, o: SucheOptionen, d: SucheDeps, dienst: MailDienst = 'smtp'): Promise<MailSuche> {
   const adresse = typeof email === 'string' ? email.trim() : '';
   const domain = domainVon(adresse);
   if (!domain) throw new Fachfehler(422, t('meldungen.mailsuche.bitte-eine-gueltige-e'));
   const ms = d.zeitMs ?? SUCHE_ZEIT_MS;
   const gefragt: string[] = [];
+  const lauf: Lauf = { d, dienst, domain, gefragt, ms };
   const ergebnis = (x: Treffer | null, bekannt?: MailAnbieterId): MailSuche => {
     if (!x) {
       log.info('Kein Mailserver zur Domain gefunden', { domain });
@@ -267,22 +301,23 @@ export async function sucheMailserver(email: unknown, o: SucheOptionen, d: Suche
     if (x.quelle !== 'liste') log.info('Mailserver gefunden', { domain, server: x.host, quelle: x.quelle });
     return { fund: { ...x, anbieter, bei }, domain, gefragt };
   };
-  const vom = (a: MailAnbieter, quelle: 'liste' | 'mx') =>
-    ergebnis({ host: a.host, port: a.port, verbindung: a.verbindung, quelle, benutzer: 'adresse' }, a.id);
+  const vom = (a: MailAnbieter, quelle: 'liste' | 'mx') => {
+    const server = dienst === 'imap' ? { host: a.imap, port: IMAP_PORT, verbindung: 'ssl' as const } : a;
+    return ergebnis({ host: server.host, port: server.port, verbindung: server.verbindung, quelle, benutzer: 'adresse' }, a.id);
+  };
 
   const bekannt = anbieterFuerAdresse(adresse);
   if (bekannt) return vom(bekannt, 'liste');
-  if (o.thunderbird) return ergebnis(await ausThunderbird(d, domain, gefragt, ms));
+  if (o.thunderbird) return ergebnis(await ausThunderbird(lauf));
   if (!o.nachfragen) return { fund: null, domain, gefragt, frage: true };
 
   gefragt.push(t('meldungen.mailsuche.dns', { domain }));
-  const [srv, mxRoh] = await Promise.all([ausSrv(d, domain, ms), mitZeit(d.mx(domain), ms)]);
+  const [srv, mxRoh] = await Promise.all([ausSrv(lauf), mitZeit(d.mx(domain), ms)]);
   if (srv) return ergebnis(srv);
   const mx = mxNamen(mxRoh);
   const mxAnbieter = mx.map(anbieterFuerMx).find(Boolean);
   if (mxAnbieter) return vom(mxAnbieter, 'mx');
   return ergebnis(
-    (await ausEigenerDatei(d, domain, gefragt, ms)) ??
-      (mx[0] ? ((await ausHosterDatei(d, domain, mx[0], gefragt, ms)) ?? (await ausMxServer(d, mx[0], gefragt, ms))) : null),
+    (await ausEigenerDatei(lauf)) ?? (mx[0] ? ((await ausHosterDatei(lauf, mx[0])) ?? (await ausMxServer(lauf, mx[0]))) : null),
   );
 }

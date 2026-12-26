@@ -238,6 +238,15 @@ fieldset.eigenschaft legend { font-size: calc(12.5px * var(--skala, 1)); font-we
 /* E-Mail-Versand einrichten (#813): Vorschläge des Assistenten sichtbar gekennzeichnet, „Erweitert“ eingeklappt. */
 .hinweis.mail-vorschlag { flex-direction: column; align-items: flex-start; gap: 4px; }
 .hinweis.mail-vorschlag p { margin: 0; }
+/* Wahl mit Erklärung (Zugriff am PC, „Welche E-Mails darf ich holen?“): Punkt links, Text daneben. */
+.wahl-zeile { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; cursor: pointer; }
+.wahl-zeile input { flex: none; margin-top: 3px; }
+/* Postfach mit Hilfe einrichten (#2495): Schritte zum Passwort und Ergebnis der Probe. */
+.postfach-schritte { margin: 0; padding-inline-start: 1.4em; }
+.hinweis.postfach-probe { flex-direction: column; align-items: stretch; gap: 6px; }
+.hinweis.postfach-probe p { margin: 0; }
+.hinweis.postfach-probe ul { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.hinweis.postfach-probe li + li { margin-top: 6px; }
 .mail-weg-frage { margin: 0 0 6px; font-weight: 600; }
 .hinweis > details { flex-basis: 100%; }
 .hinweis > details .mono { overflow-wrap: anywhere; margin: 4px 0 0; }

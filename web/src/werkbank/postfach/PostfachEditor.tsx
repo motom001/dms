@@ -1,16 +1,20 @@
 import { t, tn } from '../../sprache';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { PostfachAnsicht, PostfachEingabe } from '../../api/eingaenge';
 import { useDaten } from '../../daten';
 import { Speicherleiste, useEntwurf, useGespeichertNachziehen } from '../../Speicherleiste';
 import { Hilfe } from '../../Hilfe';
 import { PostfachStand } from '../PostfachStand';
-import { Bereich, Fassungen, Feld, HakenFeld, Schalter, useBereiche, type Klappe } from '../../bausteine';
+import { Bereich, DatumEingabe, Fassungen, Feld, HakenFeld, Schalter, Umschalter, useBereiche, type Klappe } from '../../bausteine';
 import { alsEingabe, NEU, postfachBereiche, type Meldung, type PostfachBereich } from './hilfen';
 import { useRueckkehr, type PostfachZustand } from './zustand';
 import { postfachAktionen } from './postfach-aktionen';
 import { Verbindung } from './Verbindung';
 import { OAuthBereich, postfachZiel } from './OAuthBereich';
+import { useDarfNetz } from '../mail/darf-netz';
+import { usePostfachHilfe } from './hilfe-zustand';
+import { PostfachHilfe } from './PostfachHilfe';
+import { Probe } from './Probe';
 
 type Setze = (x: Partial<PostfachEingabe>) => void;
 
@@ -24,6 +28,10 @@ export function PostfachEditor({ z, id }: { z: PostfachZustand; id: string }) {
   const [bestaetigt, setBestaetigt] = useState(false);
   const [sendet, setSendet] = useState(false);
   const [fehlerOrte, setFehlerOrte] = useState<Set<PostfachBereich>>(new Set());
+  // Ein neues Postfach beginnt mit Hilfe (#2495); „Ja, ich trage sie ein“ zeigt die Felder für Fachleute.
+  const darfNetz = useDarfNetz();
+  const h = usePostfachHilfe(e, setE, darfNetz);
+  const mitHilfe = !vorhanden && h.aktiv;
   const ent = useEntwurf(gespeichert, e, {
     neu: !vorhanden,
     liste: '/werkbank/postfaecher',
@@ -32,6 +40,7 @@ export function PostfachEditor({ z, id }: { z: PostfachZustand; id: string }) {
       setBestaetigt(false);
       setMeldung(undefined);
       setFehlerOrte(new Set());
+      h.zuruecksetzen();
     },
   });
   const liste = postfachBereiche(e.anmeldung === 'oauth', !!vorhanden);
@@ -51,11 +60,12 @@ export function PostfachEditor({ z, id }: { z: PostfachZustand; id: string }) {
       <p className="leise">{t('werkbank.postfaecher.lade')}</p>
     );
   const setze = (x: Partial<PostfachEingabe>) => setE({ ...e, ...x });
-  const eingabe = { ...e, unverschluesseltBestaetigt: bestaetigt };
+  const eingabe = { ...(mitHilfe ? h.eingabe : e), unverschluesseltBestaetigt: bestaetigt };
   const a = postfachAktionen({ z, d, vorhanden, e, setE, eingabe, liste, b, setSendet, setFehlerOrte, setMeldung });
 
   const absenden = (x: FormEvent) => {
     x.preventDefault();
+    if (mitHilfe && h.fehlt) return setMeldung({ art: 'schlecht', text: h.fehlt });
     void a.speichern();
   };
   const hatFehler = (k: PostfachBereich) => fehlerOrte.has(k);
@@ -66,59 +76,91 @@ export function PostfachEditor({ z, id }: { z: PostfachZustand; id: string }) {
         <p className="ueber">{t('werkbank.postfaecher.postfach')}</p>
         <h1>{vorhanden?.name || t('werkbank.postfaecher.neues-postfach')}</h1>
         <p className="leise">
-          {tn('werkbank.postfaecher.am-besten-ein-eigenes', {
-            code: <code>{t('werkbank.postfaecher.dms')}</code>,
-            b: <strong>{t('werkbank.postfaecher.app-passwort')}</strong>,
-            b2: <strong>{t('werkbank.postfaecher.oauth-2-0')}</strong>,
-          })}
+          {mitHilfe
+            ? t('werkbank.postfaecher.hilfe.unter')
+            : tn('werkbank.postfaecher.am-besten-ein-eigenes', {
+                code: <code>{t('werkbank.postfaecher.dms')}</code>,
+                b: <strong>{t('werkbank.postfaecher.app-passwort')}</strong>,
+                b2: <strong>{t('werkbank.postfaecher.oauth-2-0')}</strong>,
+              })}
         </p>
       </div>
-      {b.leiste(hatFehler, t('werkbank.postfaecher.bereiche'))}
+      {!vorhanden && (
+        <div>
+          <p className="mail-weg-frage">{t('werkbank.mail.weg')}</p>
+          <Umschalter
+            wert={h.aktiv ? 'hilfe' : 'selbst'}
+            setze={(w) => (w === 'hilfe' ? h.setAktiv(true) : h.selbst())}
+            beschriftung={t('werkbank.mail.weg')}
+            schmalUntereinander
+            wahlen={[
+              { wert: 'selbst', text: t('werkbank.mail.weg.selbst') },
+              { wert: 'hilfe', text: t('werkbank.mail.weg.hilfe') },
+            ]}
+          />
+        </div>
+      )}
+      {mitHilfe ? (
+        <form id="pf-formular" className="editorform" onSubmit={absenden} onKeyDown={ent.tasten} noValidate>
+          <PostfachHilfe h={h} e={e} setze={setze} darfNetz={darfNetz} />
+        </form>
+      ) : (
+        b.leiste(hatFehler, t('werkbank.postfaecher.bereiche'))
+      )}
       {meldung && (
         <div className={`hinweis ${meldung.art}`} role="status">
           <p>{meldung.text}</p>
         </div>
       )}
-      <form id="pf-formular" className="editorform" onSubmit={absenden} onKeyDown={ent.tasten}>
-        {grunddaten(e, setze, klappe('grunddaten'), d)}
-        <Verbindung
-          e={e}
-          vorhanden={vorhanden}
-          setze={setze}
-          bestaetigt={bestaetigt}
-          setBestaetigt={setBestaetigt}
-          klappe={klappe('verbindung')}
-          testen={a.testen}
-        />
-      </form>
-      {/* „Anmeldung per OAuth 2.0“ hängt an der Wahl in „Verbindung“ und steht darum gleich danach. Die App beim Anbieter
-          gilt für alle Postfächer (und den E-Mail-Versand) – darum mit eigenem Speichern (#370) und außerhalb des
-          Formulars; „Abholen“ ist ein zweites Formular, das dieselbe Speicherleiste speichert. */}
-      {e.anmeldung === 'oauth' && anbieterBereich({ e, vorhanden, z, klappe: klappe('anbieter'), geaendert: ent.geaendert, setMeldung })}
-      <form className="editorform" onSubmit={absenden} onKeyDown={ent.tasten}>
-        {abholen(e, setze, klappe('abholen'))}
-      </form>
-      {vorhanden && (
-        <PostfachStand
-          p={vorhanden}
-          klappe={klappe('stand')}
-          geaendert={ent.geaendert}
-          abrufen={a.abrufen}
-          oeffne={(x) => b.oeffne([x], true, true)}
-        />
-      )}
-      {vorhanden && (
-        <Fassungen
-          art="postfach"
-          eintrag={vorhanden.id}
-          stand={JSON.stringify(gespeichert)}
-          nachher={() => z.laden()}
-          klappe={klappe('fassungen')}
-        />
-      )}
+      {!mitHilfe && felder()}
       {speicherleiste(ent, sendet, vorhanden, a.loeschen)}
     </div>
   );
+
+  /** Alle Felder in Bereichen: jedes gespeicherte Postfach und ein neues ohne Hilfe. */
+  function felder() {
+    return (
+      <>
+        <form id="pf-formular" className="editorform" onSubmit={absenden} onKeyDown={ent.tasten}>
+          {grunddaten(e, setze, klappe('grunddaten'), d)}
+          <Verbindung
+            e={e}
+            vorhanden={vorhanden}
+            setze={setze}
+            bestaetigt={bestaetigt}
+            setBestaetigt={setBestaetigt}
+            klappe={klappe('verbindung')}
+            testen={a.testen}
+          />
+        </form>
+        {/* „Anmeldung per OAuth 2.0“ hängt an der Wahl in „Verbindung“ und steht darum gleich danach. Die App beim Anbieter
+          gilt für alle Postfächer (und den E-Mail-Versand) – darum mit eigenem Speichern (#370) und außerhalb des
+          Formulars; „Abholen“ ist ein zweites Formular, das dieselbe Speicherleiste speichert. */}
+        {e.anmeldung === 'oauth' && anbieterBereich({ e, vorhanden, z, klappe: klappe('anbieter'), geaendert: ent.geaendert, setMeldung })}
+        <form className="editorform" onSubmit={absenden} onKeyDown={ent.tasten}>
+          {abholen(e, setze, klappe('abholen'), <Probe eingabe={eingabe} id={vorhanden?.id} />)}
+        </form>
+        {vorhanden && (
+          <PostfachStand
+            p={vorhanden}
+            klappe={klappe('stand')}
+            geaendert={ent.geaendert}
+            abrufen={a.abrufen}
+            oeffne={(x) => b.oeffne([x], true, true)}
+          />
+        )}
+        {vorhanden && (
+          <Fassungen
+            art="postfach"
+            eintrag={vorhanden.id}
+            stand={JSON.stringify(gespeichert)}
+            nachher={() => z.laden()}
+            klappe={klappe('fassungen')}
+          />
+        )}
+      </>
+    );
+  }
 }
 
 /** Grunddaten: an oder aus, Name, für wen. */
@@ -168,7 +210,7 @@ function grunddaten(e: PostfachEingabe, setze: Setze, klappe: Klappe, d: ReturnT
 }
 
 /** Abholen: Ordner, Abstand, Absender, was danach mit der Mail geschieht. */
-function abholen(e: PostfachEingabe, setze: Setze, klappe: Klappe) {
+function abholen(e: PostfachEingabe, setze: Setze, klappe: Klappe, probe: ReactNode) {
   return (
     <Bereich
       id="abholen"
@@ -199,6 +241,9 @@ function abholen(e: PostfachEingabe, setze: Setze, klappe: Klappe) {
             onChange={(x) => setze({ absender: x.target.value })}
           />
         </Feld>
+        <Feld beschriftung={t('werkbank.postfaecher.seit')} optional hinweis={t('werkbank.postfaecher.seit-hinweis')}>
+          <DatumEingabe id="pf-seit" wert={e.seit ?? ''} setze={(w) => setze({ seit: w || null })} />
+        </Feld>
         <Feld beschriftung={t('werkbank.postfaecher.nach-dem-uebernehmen')}>
           <select id="pf-nachher" value={e.nachher} onChange={(x) => setze({ nachher: x.target.value as PostfachEingabe['nachher'] })}>
             <option value="verschieben">{t('werkbank.postfaecher.in-einen-ordner-verschieben')}</option>
@@ -222,6 +267,7 @@ function abholen(e: PostfachEingabe, setze: Setze, klappe: Klappe) {
       <HakenFeld beschriftung={t('werkbank.postfaecher.original-mail-als-eml')}>
         <input id="pf-original" type="checkbox" checked={e.original} onChange={(x) => setze({ original: x.target.checked })} />
       </HakenFeld>
+      {probe}
     </Bereich>
   );
 }
