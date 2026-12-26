@@ -146,6 +146,34 @@ describe('Postfach mit Hilfe einrichten (#2495)', () => {
     ...x,
   });
 
+  it('Passwort vom Versand (#2535): Probe und Speichern ohne Eingabe, nie in der Antwort; passt es nicht, 422', async () => {
+    const zugaenge: string[] = [];
+    const { pf, server, einstellungen } = await aufbau();
+    const verbinde = server.verbinde;
+    const mit = new Postfaecher({
+      ...(pf as unknown as { d: ConstructorParameters<typeof Postfaecher>[0] }).d,
+      einstellungen,
+      verbinde: (z, o) => {
+        zugaenge.push(z.passwort);
+        return verbinde(z, o);
+      },
+      versandPasswort: (z) => (z.benutzer === 'lena@example.org' && z.server === 'imap.example.org' ? 'vom-versand' : null),
+    });
+    const x = { ...NEUES, passwort: '', passwortVomVersand: true };
+    assert.equal(mit.versandPasswortPasst(x), true);
+    assert.equal(mit.versandPasswortPasst({ ...x, benutzer: 'ben@example.org' }), false);
+    const probe = await mit.probe(x, null);
+    assert.equal(probe.ok, true);
+    const l = await mit.speichere(x, null, 'test');
+    assert.ok(!JSON.stringify([probe, l]).includes('vom-versand'));
+    assert.equal((await mit.teste({ ...x, passwortVomVersand: undefined }, l.at(-1)!.id)).ok, true);
+    assert.deepEqual([...new Set(zugaenge)], ['vom-versand']);
+    for (const falsch of [{ benutzer: 'ben@example.org' }, { server: 'imap.example.net' }]) {
+      await assert.rejects(mit.speichere({ ...x, ...falsch }, null, 'test'), { status: 422 });
+      await assert.rejects(mit.probe({ ...x, ...falsch }, null), { status: 422 });
+    }
+  });
+
   it('Probe: Anzahl und die neuesten zehn, ohne etwas herunterzuladen oder zu ändern', async () => {
     const { pf, server, posten } = await aufbau();
     for (let i = 1; i <= 12; i++) server.lege(mail(i));

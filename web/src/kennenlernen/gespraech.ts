@@ -6,6 +6,9 @@ import { sprache } from '../../../shared/src/sprache';
 import { t } from '../sprache';
 import { merke } from './stand';
 
+/** Stelle, die es nicht gibt: Es geht mit der ersten Frage los, ohne Begrüßung. */
+export const ANFANG = 'anfang';
+
 export const ort = (x: Schritt) => antwortSchluessel(x.seite.schluessel, x);
 
 /** Die Seiten, zwischen denen „Zurück“ und „Weiter“ gerade blättern: die kurzen Fragen oder die eines Themas. */

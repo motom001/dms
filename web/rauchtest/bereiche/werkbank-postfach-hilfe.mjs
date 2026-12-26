@@ -20,8 +20,9 @@ const PROBE = {
 };
 
 /** Seite öffnen; `gesendet` sammelt, was die Seite an Probe, Suche und Speichern schickt. */
-async function oeffnen(s) {
+async function oeffnen(s, { passt = false } = {}) {
   const gesendet = { probe: [], finden: [], neu: [] };
+  await s.route('**/api/werkbank/postfaecher/versandpasswort', (r) => r.fulfill({ json: { passt } }));
   await s.route('**/api/werkbank/postfaecher/probe', async (r) => {
     gesendet.probe.push(r.request().postDataJSON());
     await r.fulfill({ json: PROBE });
@@ -41,6 +42,7 @@ async function oeffnen(s) {
           benutzer: 'adresse',
           bei: 'example.net',
         },
+        probe: { ok: true, meldung: 'Der Server antwortet auf Port 993, verschlüsselt und bereit zum Abholen.' },
       },
     });
   });
@@ -110,6 +112,7 @@ rauchtest('Postfach mit Hilfe: eigene Domain erst fragen, Fund bestätigen, zu d
   assert.equal(gesendet.finden.length, 0, 'ohne Ja keine Suche');
   await s.getByRole('button', { name: 'Ja, frag nach' }).click();
   await s.getByText('Dein Postfach liegt anscheinend bei example.net. Stimmt das?').waitFor();
+  await s.getByText('Der Server antwortet auf Port 993').waitFor();
   assert.equal(await s.locator('#pf-passwort').count(), 0, 'Passwort erst nach der Bestätigung');
   await s.getByRole('button', { name: 'Ja, übernehmen' }).click();
   await s.locator('#pf-passwort').waitFor();
@@ -118,6 +121,25 @@ rauchtest('Postfach mit Hilfe: eigene Domain erst fragen, Fund bestätigen, zu d
   await s.locator('#pf-server').waitFor();
   assert.equal(await s.locator('#pf-server').inputValue(), 'imap.example.net');
   assert.equal(await s.locator('#pf-ordner').inputValue(), 'Ablago', 'die Auswahl kommt mit');
+});
+
+rauchtest('Postfach mit Hilfe: gleiche Adresse wie beim Versand nimmt das Passwort mit (#2535)', { als: LENA }, async (s) => {
+  const gesendet = await oeffnen(s, { passt: true });
+  await adresse(s, 'lena@gmx.de');
+  const haken = s.locator('#pf-versandpasswort');
+  await haken.waitFor();
+  assert.ok(await haken.isChecked());
+  assert.equal(await s.locator('#pf-passwort').count(), 0, 'kein Passwort nötig');
+  await s.getByRole('button', { name: 'Zeigen, was ich holen würde' }).click();
+  await s.getByText('12 E-Mails würde ich jetzt holen:').waitFor();
+  assert.deepEqual([gesendet.probe[0].passwortVomVersand, gesendet.probe[0].passwort], [true, '']);
+  assert.deepEqual(await axePruefen(s, WERKBANK_BEREICHE), []);
+
+  await haken.uncheck();
+  await s.locator('#pf-passwort').fill('ein-anderes');
+  await s.getByRole('button', { name: 'Zeigen, was ich holen würde' }).click();
+  await s.getByText('12 E-Mails würde ich jetzt holen:').waitFor();
+  assert.deepEqual([gesendet.probe[1].passwortVomVersand, gesendet.probe[1].passwort], [undefined, 'ein-anderes']);
 });
 
 rauchtest('Postfach mit Hilfe am Handy: Outlook.com offen erklärt, alles tippbar (#2495)', { als: LENA, handy: true }, async (s) => {

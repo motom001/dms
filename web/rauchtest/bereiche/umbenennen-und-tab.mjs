@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { deflateSync } from 'node:zlib';
 import '../einrichtung.mjs';
-import { api, BASIS, beispielPdf, LENA, rauchtest, sitzung } from '../hilfen.mjs';
+import { api, BASIS, beispielPdf, LENA, rauchtest, sitzung, VORSCHAU_FOLGT } from '../hilfen.mjs';
 import { axePruefen } from '../muster.mjs';
 
 /** Eigener Typ „Stromrechnung“ mit einer Mappe; je Aufruf eine neue Mappe. */
@@ -79,9 +79,6 @@ function png(breite, hoehe, dpi) {
     block('IEND', Buffer.alloc(0)),
   ]);
 }
-
-// Kleine Vorschaubilder entstehen nach dem Hochladen im Hintergrund; bis dahin antwortet Ablago mit 404.
-const VORSCHAU_FOLGT = [{ status: 404, pfad: /^\/api\/dokumente\/[^/]+\/vorschau$/ }];
 
 rauchtest(
   'Dokument umbenennen: Endung bleibt, ursprünglicher Name unter „Über dieses Dokument“ (#1594)',

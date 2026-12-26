@@ -183,7 +183,7 @@ const OHNE_TUER = {
     speicherart
   `),
   loeschen: 'baum',
-  mail: 'mail|mailsuche|mailsuche-netz',
+  mail: 'mail|mailsuche|mailsuche-netz|versandpasswort',
   mappen: 'aufkleber|erwaehnungen',
   notfall: namen(`
     notfall
@@ -214,6 +214,7 @@ const OHNE_TUER = {
     postfach
     postfach-absender
     postfach-anhaenge
+    postfach-fehler
     postfach-oauth
     postfach-probe
     postfach-typen

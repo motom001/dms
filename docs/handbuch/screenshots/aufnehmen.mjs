@@ -1623,18 +1623,18 @@ async function main() {
   await bild(s, 'direktlink-fehler');
 
   // Breite Liste als Tabelle: Liste breit ziehen (gemerkt je Gerät), danach zurücksetzen
-  const breitSchluessel = `dms:bereiche:ablage:${d.admin.id}`;
-  await s.evaluate(([key]) => localStorage.setItem(key, JSON.stringify({ l: 220, m: 900, rechtsZu: true })), [breitSchluessel]);
+  const breitSchluessel = `ablago:columns:ablage:${d.admin.id}`;
+  await s.evaluate(([key]) => localStorage.setItem(key, JSON.stringify({ left: 220, middle: 900, rightFolded: true })), [breitSchluessel]);
   await geheZu(s, `/ablage/${rechnung.id}`);
   await s.locator('.trefferliste table').waitFor();
   await bild(s, 'tabelle');
   // Eingeklappte Spalten (#536): links die Leiste „Ansichten“, rechts der Titel der geöffneten Mappe.
   await s.evaluate(
-    ([key]) => localStorage.setItem(key, JSON.stringify({ l: 220, m: 340, linksZu: true, rechtsZu: true })),
+    ([key]) => localStorage.setItem(key, JSON.stringify({ left: 220, middle: 340, leftFolded: true, rightFolded: true })),
     [breitSchluessel],
   );
   await geheZu(s, `/ablage/${vertrag.id}/${d.strom.id}`);
-  await s.locator('.spl-lasche-rechts').getByText('Stromvertrag Wohnung').waitFor();
+  await s.locator('.ba-tab--right').getByText('Stromvertrag Wohnung').waitFor();
   await bild(s, 'spalten-eingeklappt');
   await s.evaluate(([key]) => localStorage.removeItem(key), [breitSchluessel]);
 

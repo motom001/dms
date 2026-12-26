@@ -105,17 +105,17 @@ export function zugang(k: MailKontext) {
   );
 }
 
-/** „Verbindung prüfen“ (nicht im Assistenten), Suche läuft, Ergebnis direkt darunter (#986). */
+/** „Verbindung prüfen“ , Suche läuft, Ergebnis direkt darunter (#986). */
 function pruefen(k: MailKontext) {
   const { assistent, laeuft, m, sucht, suche, probe, ergebnis } = k;
   const { teste } = k.a;
   return (
     <>
       <div className="knoepfe">
-        {/* Prüfen und Testmail brauchen eine Anmeldung – im Assistenten erst danach in der Werkbank (#803). */}
-        {!assistent && (
+        {/* Im Assistenten, sobald es etwas zu prüfen gibt (#2532); die Testmail erst danach in der Werkbank (#803). */}
+        {(!assistent || (m.host && !suche?.frage && !k.offen)) && (
           <Knopf
-            gesperrt={(!!laeuft && laeuft !== 'pruefen') || !m.host}
+            gesperrt={(!!laeuft && laeuft !== 'pruefen') || !m.host || (assistent && !!m.benutzer && !m.passwort)}
             laeuft={laeuft === 'pruefen'}
             laeuftText={t('werkbank.mail.pruefe')}
             onClick={() => teste('pruefen')}>
@@ -129,7 +129,7 @@ function pruefen(k: MailKontext) {
         )}
       </div>
       {/* Ergebnis direkt unter dem Knopf (#986), angesagt und bei Bedarf ins Bild gerollt. */}
-      {!assistent && <ErgebnisBlock anlass={probe?.was === 'pruefen' && probe}>{probe?.was === 'pruefen' && ergebnis}</ErgebnisBlock>}
+      <ErgebnisBlock anlass={probe?.was === 'pruefen' && probe}>{probe?.was === 'pruefen' && ergebnis}</ErgebnisBlock>
     </>
   );
 }

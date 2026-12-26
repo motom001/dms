@@ -1,37 +1,19 @@
-import { amRechnerBequemer, GRUPPEN, handyBereicheWeg, handyZurueck } from '../../../../shared/src/werkbankansicht';
-import { Link } from '../../ort';
-import { t } from '../../sprache';
-import { Symbol } from '../../Symbol';
+import { PhoneHead } from '@basis-app/workbench';
+import { kennung, LISTE } from '../../../../shared/src/werkbankansicht';
+import { aufLink } from '../../ort';
+import { WORKBENCH_TEXTS } from './texte';
 
 /**
- * Kopf der Werkbank am Handy (#1204): eine Zeile über dem Inhalt statt der Liste aller Bereiche. Auf einer Seite der Weg
- * zurück („‹ Ablage aufbauen“, „‹ Bereiche“ oder „‹ Zur Liste“, `handyZurueck`), auf der Übersicht der Weg nach vorn in
- * die Bereiche. Der Inhalt beginnt gleich darunter; Suche, „Werkbank anpassen“, „Projekt unterstützen“ und das Handbuch
- * stehen in den Bereichen. `an`: nur am Handy (`useWerkbankHandy`), am Rechner und Tablet nichts.
- * Auf Seiten zum Aufbauen (#1292, `amRechnerBequemer`) darunter ein ruhiger Hinweis „Am Rechner oder Tablet bequemer“.
+ * Head of the Workbench on the phone (#1204): one line above the content instead of the list of all areas. On a page the
+ * way back ("‹ Ablage aufbauen", "‹ Bereiche" or "‹ Zur Liste"), on the overview the way forward into the areas; on
+ * building pages (#1292, `HANDY_BEQUEMER`) a quiet hint below. The line itself is `PhoneHead` of `@basis-app/workbench`,
+ * which reads the list of areas. `an`: only on the phone (`useWerkbankHandy`), nothing on a computer or tablet.
  */
 export function HandyKopf({ an, bereich, ebene }: { an: boolean; bereich: string; ebene: 'liste' | 'mappe' }) {
   if (!an) return null;
-  const zurueck = handyZurueck(bereich, ebene);
-  if (!zurueck)
-    return (
-      <div className="wb-handykopf vor">
-        <Link to={handyBereicheWeg()} className="verweis zur-liste">
-          {t('werkbank.werkbank.bereiche-2')} <Symbol name="pfeil-rechts" />
-        </Link>
-      </div>
-    );
-  const text = zurueck.liste
-    ? t('werkbank.werkbank.zur-liste')
-    : zurueck.gruppe
-      ? GRUPPEN[zurueck.gruppe]
-      : t('werkbank.werkbank.bereiche-2');
   return (
-    <div className="wb-handykopf">
-      <Link to={zurueck.weg} className="verweis zur-liste">
-        <Symbol name="pfeil-links" /> {text}
-      </Link>
-      {amRechnerBequemer(bereich) && <p className="wb-bequemer leise klein">{t('werkbank.kopf.bequemer')}</p>}
+    <div className="wb-handykopf" onClick={aufLink}>
+      <PhoneHead areas={LISTE} texts={WORKBENCH_TEXTS} area={kennung(bereich)} step={ebene === 'liste' ? 'list' : 'page'} />
     </div>
   );
 }

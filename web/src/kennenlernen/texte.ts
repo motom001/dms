@@ -1,4 +1,11 @@
-import { kennenlernText, type Antwort, type FrageAngabe, type Stelle } from '../../../shared/src/kennenlernen';
+import {
+  kennenlernText,
+  type Antwort,
+  type FrageAngabe,
+  type SeiteAngabe,
+  type Stelle,
+  type WeiterAngabe,
+} from '../../../shared/src/kennenlernen';
 import type { Durchgang, Schritt } from '../../../shared/src/kennenlernen-ablauf';
 import { sprache } from '../../../shared/src/sprache';
 
@@ -8,6 +15,12 @@ export const mitNamen = (text: string, name: string, { person, nr }: Stelle = {}
     .replaceAll('{name}', name)
     .replaceAll('{person}', person ?? name)
     .replaceAll('{nr}', String(nr ?? 1));
+
+/** Wovon jemand anderes mehr weiß (#2523): `kurz` „Fahrrad“, `ueber` „das Fahrrad“. */
+export const weiterText = ({ weiter }: Pick<SeiteAngabe, 'weiter'>, feld: 'kurz' | 'ueber') =>
+  weiter ? kennenlernText(weiter, feld, sprache()) : '';
+export const aufzaehlung = (l: string[]) => new Intl.ListFormat(sprache()).format([...new Set(l)]);
+export const weiterListe = (l: WeiterAngabe[], feld: 'kurz' | 'ueber') => aufzaehlung(l.map((weiter) => weiterText({ weiter }, feld)));
 
 /** Titel und Grund einer Seite: für jemand anderen, beim zweiten Mal oder für mehrere im Haushalt eigene. */
 export function seitenText(x: Schritt, name: string, mehrere: boolean) {

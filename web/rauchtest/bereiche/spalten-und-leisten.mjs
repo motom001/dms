@@ -226,7 +226,7 @@ rauchtest(
     const leiste = s.locator('.spalte.sichten');
     for (const name of ['Tipps', 'Automatisierungen', 'Stempel']) {
       const eintrag = leiste.getByRole('link', { name: new RegExp(`^${name}`) });
-      await eintrag.locator('[data-zahl]').waitFor();
+      await eintrag.locator('[data-count]').waitFor();
       assert.match((await eintrag.textContent()) ?? '', /\d/, `${name}: Zahl ohne Öffnen`);
     }
   },

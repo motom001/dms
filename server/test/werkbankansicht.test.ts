@@ -1,6 +1,7 @@
 /** Ansicht der Werkbank (#281, #987, #1957): fünf Stufen, Abweichungen, Reihenfolge der Leiste für alle, Speichern. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { parseLocation, phoneAreasHref, phoneBack, type PhoneStep } from '@basis-app/workbench/areas';
 import {
   abschnittUmleitung,
   ANBIETER_RECHT,
@@ -30,14 +31,11 @@ import {
   wartungsPlakette,
   werkbankEbene,
   werkbankUmleitung,
-  handyBereicheWeg,
-  handyGruppe,
-  handyZurueck,
   HANDY_SCHWERPUNKT,
   HANDY_BEQUEMER,
-  amRechnerBequemer,
-  imHandySchwerpunkt,
   einDatentraeger,
+  kennung,
+  LISTE,
 } from '../../shared/src/werkbankansicht';
 import { NUTZUNGEN, vorlageZurNutzung } from '../../shared/src/einrichtungsplan';
 import { EINGEBAUTE_ANBIETER } from '../../shared/src/leistungen';
@@ -48,6 +46,9 @@ import { Fachfehler } from '../src/grundlagen/fehler';
 import { speicherRepo } from '../src/repo/speicher';
 
 const ICH = { id: 'admin-1', email: 'admin@example.org' };
+
+/** Weg zurück am Handy (#1204), aus der Liste der Bereiche. */
+const zurueck = (bereich: string, schritt: PhoneStep) => phoneBack(LISTE, kennung(bereich), schritt);
 
 describe('Werkbank-Ansicht: Regeln', () => {
   it('fünf Stufen (#987): jede enthält die vorige, Einsteiger ist schlank, Alles alles', () => {
@@ -241,10 +242,10 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
 
   it('am Handy keine leere Zwischenstufe', () => {
     assert.equal(werkbankEbene('systemzustand'), 'mappe');
-    assert.equal(handyZurueck('systemzustand', 'mappe')?.weg, '/werkbank?bereiche');
+    assert.equal(zurueck('systemzustand', 'page')?.href, '/werkbank?bereiche');
     assert.equal(werkbankEbene('typen'), 'liste');
     assert.equal(werkbankEbene('typen', 'x'), 'mappe');
-    assert.deepEqual(handyZurueck('typen', 'mappe'), { weg: '/werkbank/typen', liste: true });
+    assert.deepEqual(zurueck('typen', 'page'), { kind: 'list', href: '/werkbank/typen' });
     // Pakete: ohne Auswahl die Liste (Katalog abrufen, installierte Pakete), mit Installations-Link rechts.
     assert.equal(werkbankEbene('pakete'), 'liste');
     assert.equal(werkbankEbene('pakete', undefined, true), 'mappe');
@@ -257,11 +258,11 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
         BEREICHE.some((b) => b.pfad === p),
         p,
       );
-      assert.ok(!imHandySchwerpunkt(p), `${p} steht im Schwerpunkt und wäre am Handy „bequemer am Rechner“`);
-      assert.ok(amRechnerBequemer(p), p);
+      assert.equal(LISTE.get(p)?.onTheGo, undefined, `${p} steht im Schwerpunkt und wäre am Handy „bequemer am Rechner“`);
+      assert.ok(LISTE.get(p)?.easierOnDesk, p);
     }
     // Pakete installieren muss am Handy gehen (#1291), die Übersicht und Einstellungen wie die Region sind nicht mühsam.
-    for (const p of ['pakete', 'uebersicht', 'benutzer', 'region']) assert.equal(amRechnerBequemer(p), false, p);
+    for (const p of ['pakete', 'benutzer', 'region']) assert.equal(LISTE.get(p)?.easierOnDesk, false, p);
   });
 
   it('Werkbank am Handy (#1204): Schwerpunkt vorn, Weg zurück zur Gruppe, zu den Bereichen oder zur Liste', () => {
@@ -273,29 +274,29 @@ describe('Werkbank: mittlere Spalte für Sammlungen zum Anlegen und Bearbeiten (
         BEREICHE.some((b) => b.pfad === p),
         p,
       );
-    assert.ok(imHandySchwerpunkt('sicherung') && !imHandySchwerpunkt('typen'));
+    assert.deepEqual(LISTE.onTheGo(), HANDY_SCHWERPUNKT.map(kennung));
     // Übersicht: kein Weg zurück (dort geht es nach vorn in die Bereiche).
-    assert.equal(handyZurueck('uebersicht', 'liste'), null);
+    assert.equal(zurueck('uebersicht', 'list'), null);
     // Schwerpunkt: zu den Bereichen oben – als Liste (Benutzer) und als Seite (Sicherung).
-    assert.deepEqual(handyZurueck('benutzer', 'liste'), { weg: '/werkbank?bereiche' });
-    assert.deepEqual(handyZurueck('sicherung', 'mappe'), { weg: '/werkbank?bereiche' });
+    assert.deepEqual(zurueck('benutzer', 'list'), { kind: 'areas', href: '/werkbank?bereiche' });
+    assert.deepEqual(zurueck('sicherung', 'page'), { kind: 'areas', href: '/werkbank?bereiche' });
     // Übrige Bereiche: zu ihrer Gruppe, als Liste (Mappentypen) und als Seite (Region).
-    assert.deepEqual(handyZurueck('typen', 'liste'), { weg: '/werkbank?bereiche=ablage', gruppe: 'ablage' });
-    assert.deepEqual(handyZurueck('region', 'mappe'), { weg: '/werkbank?bereiche=einstellungen', gruppe: 'einstellungen' });
+    assert.deepEqual(zurueck('typen', 'list'), { kind: 'group', href: '/werkbank?bereiche=ablage', group: 'ablage' });
+    assert.deepEqual(zurueck('region', 'page'), { kind: 'group', href: '/werkbank?bereiche=einstellungen', group: 'einstellungen' });
     // Ein Eintrag (rechts) zur Liste, auch im Schwerpunkt; Seiten ohne Gruppe (Werkbank anpassen) zu den Bereichen.
-    assert.deepEqual(handyZurueck('benutzer', 'mappe'), { weg: '/werkbank/benutzer', liste: true });
-    assert.deepEqual(handyZurueck('ansicht', 'mappe'), { weg: '/werkbank?bereiche' });
-    assert.equal(handyBereicheWeg('post'), '/werkbank?bereiche=post');
-    assert.equal(handyGruppe('post'), 'post');
-    assert.equal(handyGruppe(''), null);
-    assert.equal(handyGruppe('gibtsnicht'), null);
+    assert.deepEqual(zurueck('benutzer', 'page'), { kind: 'list', href: '/werkbank/benutzer' });
+    assert.deepEqual(zurueck('ansicht', 'page'), { kind: 'areas', href: '/werkbank?bereiche' });
+    assert.equal(phoneAreasHref(LISTE, 'post'), '/werkbank?bereiche=post');
+    assert.equal(parseLocation(LISTE, '/werkbank', '?bereiche=post').group, 'post');
+    assert.equal(parseLocation(LISTE, '/werkbank', '?bereiche').group, null);
+    assert.equal(parseLocation(LISTE, '/werkbank', '?bereiche=gibtsnicht').group, null);
   });
 
   it('Stempel (#990): Vorlagen in der Mitte, alte Links führen auf die Vorlage rechts', () => {
     assert.ok(hatMitte('stempel'));
     assert.equal(werkbankEbene('stempel'), 'liste');
     assert.equal(werkbankEbene('stempel', 'kopie'), 'mappe');
-    assert.deepEqual(handyZurueck('stempel', 'mappe'), { weg: '/werkbank/stempel', liste: true });
+    assert.deepEqual(zurueck('stempel', 'page'), { kind: 'list', href: '/werkbank/stempel' });
     // Früher klappte ?offen=… die Vorlage rechts auf; jetzt steht sie unter /werkbank/stempel/:id.
     assert.equal(werkbankUmleitung('stempel', undefined, '?offen=kopie'), '/werkbank/stempel/kopie');
     assert.equal(werkbankUmleitung('stempel', undefined, '?offen=a%20b'), '/werkbank/stempel/a%20b');

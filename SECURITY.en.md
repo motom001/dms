@@ -27,6 +27,7 @@ The templates use the image tag **`:stabil`** (“stable”, #714). It only move
 | Images `dms` and `dms-komplett` | Trivy: critical vulnerabilities with an available fix block the pull request | every pull request, every release, weekly rebuild |
 | Delivered images `:stabil` and `:latest` (both variants) | Grype as a second database independent of Trivy; plus a direct check of the versions of poppler, qpdf, Node.js and PostgreSQL against [NVD](https://nvd.nist.gov/), even if Alpine does not list the case yet | weekly (Wednesdays), workflow *Sicherheitsabgleich* |
 | Secrets (tokens, passwords) | Secret scanning with push protection | every push |
+| Secrets and personal data (phone numbers, IBANs, e-mail and postal addresses) | gitleaks and a pattern search of our own, without pictures and PDFs | every pull request, every push to `main` |
 | How the project works | [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/motom001/dms) | weekly, every push to `main` |
 
 Findings are listed under **Security** in this repository; only people with write access can see this list. Findings of the image scan that are knowingly accepted are listed with a reason in [`.trivyignore`](.trivyignore); the maintainer closes all others in the Security tab with a reason.

@@ -41,6 +41,22 @@ Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welch
 !!! example "Aus dem Gespräch wird eine Ablage"
     Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Auf der Liste steht, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.
 
+## Mehr weiß … { #weitergeben }
+
+Manches weiß jemand anders besser, zum Beispiel, wann sein Motorrad zur HU muss. Bei solchen Fragen steht **Mehr weiß …** mit den Namen aus dem Haushalt, im Betrieb mit den Benutzern. Tippe auf einen Namen, und Ablago fragt dort statt bei dir.
+
+- Gefragt wird erst, wenn du am Ende **So einrichten** wählst. Bis dahin geht es mit **Doch selbst beantworten** zurück.
+- Fragen kann Ablago nur, wer sich anmelden kann. Fehlt ein Zugang, zeigt es dir am Ende, wo du jemanden [einlädst](https://help.ablago.app/admin/aktuell/benutzer/). Es verschickt nichts von sich aus. Auch Kinder fragt es erst, wenn du ihnen einen Zugang gegeben hast.
+- Weiß Ablago nicht sicher, welcher Zugang zu einem Namen gehört, fragt es dich.
+- Vertrauliche Themen wie Gesundheit lassen sich nicht weitergeben.
+
+**Wer gefragt wird,** sieht auf seiner Startseite **Frage an dich**, von wem sie kommt und wer die Mappe danach sehen kann. **Klar** öffnet das Gespräch mit nur diesen Fragen, **Später** lässt den Hinweis stehen, **Möchte ich nicht** nimmt ihn weg. Deine eigenen Antworten bekommt die Person nicht zu sehen.
+
+- Darf die Person solche Mappen anlegen, richtet Ablago sie gleich ein. Eine Mappe, die es schon gibt, bleibt unverändert.
+- Sonst, und im Betrieb immer, geht die Antwort als Vorschlag an dich. Erst mit **So anlegen** entsteht daraus etwas.
+
+Auf deiner Startseite steht unter **Das frage ich andere**, was noch offen ist und was schon erzählt wurde. Hat jemand abgelehnt, steht dort auch nur **noch offen**. Mit **Zurücknehmen** verschwindet die Frage bei der anderen Person.
+
 ## Danach auf der Startseite { #startseite }
 
 Auf der Startseite steht **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.

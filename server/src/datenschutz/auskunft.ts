@@ -15,7 +15,8 @@
 import { randomUUID } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { oeffneStrom } from '../dateien/dateispeicher';
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { rename, rm, trotzSperre } from '../grundlagen/dateisystem';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -396,7 +397,8 @@ export async function erzeugeAuskunft(
         return e.inhalt();
       },
     }));
-    const zipDatei = join(ordner, `${id}.zip`);
+    // Erst fertig an ihren Platz: Die Liste (`auskuenfteIn`) sieht nie eine halbe Datei.
+    const zipDatei = join(arbeit, 'fertig.zip');
     let groesse: number;
     if (!d.passwort) {
       groesse = zipGroesse(eintraege);
@@ -429,7 +431,10 @@ export async function erzeugeAuskunft(
       vonId: x.von.id,
       bisOhneLink: bis,
     };
-    await writeFile(join(ordner, `${id}.json`), JSON.stringify(stand, null, 2));
+    const angaben = join(arbeit, 'fertig.json');
+    await writeFile(angaben, JSON.stringify(stand, null, 2));
+    await rename(zipDatei, join(ordner, `${id}.zip`));
+    await rename(angaben, join(ordner, `${id}.json`));
     return stand;
   } finally {
     await rm(arbeit, { recursive: true, force: true });
@@ -437,6 +442,21 @@ export async function erzeugeAuskunft(
 }
 
 /* ---------- Verwaltung ---------- */
+
+/** Seit mehr als einem Tag nicht geändert: kein laufender Vorgang mehr. */
+async function istRest(pfad: string, jetzt: Date): Promise<boolean> {
+  const s = await stat(pfad).catch(() => null);
+  return !!s && jetzt.getTime() - s.mtimeMs > 24 * 3600 * 1000;
+}
+
+/** Angaben einer Auskunft; `null`, wenn sie sich nicht lesen lassen. */
+async function liesAngaben(pfad: string): Promise<AuskunftErgebnis | null> {
+  try {
+    return JSON.parse(await trotzSperre(() => readFile(pfad, 'utf8'))) as AuskunftErgebnis;
+  } catch {
+    return null;
+  }
+}
 
 /** Bereitliegende Auskünfte, neueste zuerst; Abgelaufenes (und Reste abgebrochener Läufe) wird dabei gelöscht. */
 export async function auskuenfteIn(ordner: string, jetzt = new Date()): Promise<AuskunftErgebnis[]> {
@@ -451,26 +471,17 @@ export async function auskuenfteIn(ordner: string, jetzt = new Date()): Promise<
     const m = /^([0-9a-f-]{36})\.(json|zip|tmp)$/.exec(n);
     if (!m) continue;
     const [, id, art] = m;
-    if (art === 'tmp') {
-      // Reste nach einem Neustart mitten im Erzeugen: nach einem Tag weg.
-      const s = await stat(join(ordner, n)).catch(() => null);
-      if (s && jetzt.getTime() - s.mtimeMs > 24 * 3600 * 1000) await rm(join(ordner, n), { recursive: true, force: true });
+    if (art === 'tmp' || !namen.includes(`${id}.${art === 'zip' ? 'json' : 'zip'}`)) {
+      // Zwischendateien und Hälften ohne ihr Gegenstück: Gerade entsteht oder verschwindet eine Auskunft, oder ein Lauf
+      // brach ab. Erst nach einem Tag weg.
+      if (await istRest(join(ordner, n), jetzt)) await rm(join(ordner, n), { recursive: true, force: true });
       continue;
     }
-    if (art === 'zip') {
-      if (!namen.includes(`${id}.json`)) await rm(join(ordner, n), { force: true });
-      continue;
-    }
-    try {
-      const s = JSON.parse(await readFile(join(ordner, n), 'utf8')) as AuskunftErgebnis;
-      if (new Date(s.bis).getTime() <= jetzt.getTime() || !namen.includes(`${id}.zip`)) {
-        await loescheAuskunft(ordner, id);
-        continue;
-      }
-      erg.push(s);
-    } catch {
-      await loescheAuskunft(ordner, id);
-    }
+    if (art === 'zip') continue;
+    const s = await liesAngaben(join(ordner, n));
+    if (s && new Date(s.bis).getTime() > jetzt.getTime()) erg.push(s);
+    // Nicht lesbar (gesperrt, gerade gelöscht) ist nicht abgelaufen: liegen lassen, bis es ein Rest ist.
+    else if (s || (await istRest(join(ordner, n), jetzt))) await loescheAuskunft(ordner, id);
   }
   return erg.sort((a, b) => b.erstellt.localeCompare(a.erstellt));
 }
@@ -501,7 +512,9 @@ export async function haltenBis(ordner: string, id: string, bis: string | null, 
     await loescheAuskunft(ordner, id);
     return null;
   }
-  await writeFile(datei, JSON.stringify(n, null, 2));
+  const frisch = join(ordner, `${id}.tmp`);
+  await writeFile(frisch, JSON.stringify(n, null, 2));
+  await rename(frisch, datei);
   return n;
 }
 

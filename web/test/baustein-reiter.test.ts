@@ -39,7 +39,7 @@ g.document ??= {
 g.React = React;
 
 const WEB = new URL('../../web/src/', import.meta.url).href;
-const { Reiter, ReiterFlaeche, reiterId, flaecheId } = await import(WEB + 'bausteine/index.ts');
+const { Reiter, ReiterFlaeche, flaecheId } = await import(WEB + 'bausteine/index.ts');
 const nichts = () => {};
 const WAHLEN = [
   { wert: 'felder', text: 'Felder', fehler: 2 },
@@ -56,7 +56,7 @@ describe('Baustein Reiter (#1210)', () => {
     assert.equal(tabs.length, 2);
     assert.match(
       tabs[0],
-      new RegExp(`id="${reiterId('m', 'felder')}"[^>]*role="tab" aria-selected="false" aria-controls="${flaecheId('m')}" tabindex="-1"`),
+      new RegExp(`id="m-tab-felder"[^>]*role="tab" aria-selected="false" aria-controls="${flaecheId('m')}" tabindex="-1"`),
     );
     assert.match(
       tabs[1],
@@ -71,9 +71,6 @@ describe('Baustein Reiter (#1210)', () => {
 
   it('Fläche: tabpanel, benannt nach dem aktiven Reiter (ohne eigenes tabindex)', () => {
     const html = renderToStaticMarkup(h(ReiterFlaeche, { id: 'm', wert: 'felder' }, 'Inhalt'));
-    assert.equal(
-      html,
-      `<div role="tabpanel" id="${flaecheId('m')}" aria-labelledby="${reiterId('m', 'felder')}" class="ba-tabrow-panel">Inhalt</div>`,
-    );
+    assert.equal(html, `<div role="tabpanel" id="${flaecheId('m')}" aria-labelledby="m-tab-felder" class="ba-tabrow-panel">Inhalt</div>`);
   });
 });

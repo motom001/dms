@@ -127,7 +127,7 @@ Every class of the styles stands **at top level in exactly one file**, that of i
 
 `z-index` has **layers** in `tokens.css` (`--ebene-innen`, `--ebene-leiste`, `--ebene-kopf`, `--ebene-menue`, `--ebene-blatt`, `--ebene-panel` …); a part that must lie above its own layer writes `calc(var(--ebene-blatt) + 1)`.
 
-**Check:** `npm run lint:klassen` (`.github/werkzeuge/klassen-pruefen.mjs`) reports a class in more than one file, a class the interface never sets (no word in a string under `web/src`, for modules no `s.name`), and every `z-index` except a layer, `0`, `-1` and `auto`. CI runs it in the **stil** job.
+**Check:** `npm run lint:klassen` (`.github/werkzeuge/klassen-pruefen.mjs`) reports a class in more than one file, a class the interface never sets (no word in a string under `web/src` or in the code of `@basis-app/*`, for modules no `s.name`), and every `z-index` except a layer, `0`, `-1` and `auto`. CI runs it in the **stil** job.
 
 ## Start and end instead of left and right { #anfang-ende }
 

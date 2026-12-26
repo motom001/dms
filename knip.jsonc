@@ -66,6 +66,9 @@
     // Telefonnummern (#1609): nur shared/src/telefon.ts bindet es ein; Server und Oberfläche führen es in ihrer
     // package.json, damit es im Image (npm ci --workspace server) und im Bündel der Oberfläche ist.
     "libphonenumber-js",
+    // Liste der Werkbank-Bereiche (#2544): nur shared/src/werkbankansicht.ts bindet es ein; in beiden package.json aus
+    // demselben Grund.
+    "@basis-app/workbench",
   ],
   "ignoreBinaries": [
     // Systemprogramme aus apt bzw. dem Image (poppler-utils, qpdf, coreutils), keine npm-Pakete.

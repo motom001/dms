@@ -144,6 +144,8 @@ export interface MailSuche {
     /** Domain eines fremden Betreibers (#2500); null = eigene Domain oder bekannter Anbieter. */
     bei: string | null;
   } | null;
+  /** Antwortet der gefundene Server auf seinem Port (#2532)? Fehlt ohne Netzaufruf und bei Adressen im eigenen Netz. */
+  probe?: { ok: boolean; meldung: string; technisch?: string };
   /** Nicht in der eingebauten Liste, im Netz noch nicht gesucht (#2500). */
   frage?: true;
 }

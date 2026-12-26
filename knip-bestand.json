@@ -543,9 +543,6 @@
     ]
   },
   "server/src/mail/mailsuche.ts": {
-    "exports": [
-      "SUCHE_ZEIT_MS"
-    ],
     "types": [
       "Fundquelle"
     ]

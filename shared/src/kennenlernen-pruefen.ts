@@ -94,6 +94,15 @@ function sammleFragen(roh: Roh): Map<string, Bekannt> {
   return aus;
 }
 
+/** Fragen, auf die etwas zeigt: Bedingungen, `aus`, Verweise auf Menschen und Platzhalter. */
+function genannteFragen(v: unknown): string[] {
+  if (typeof v === 'string') return [...v.matchAll(KENNENLERN_PLATZHALTER)].map((x) => x[1]);
+  if (Array.isArray(v)) return v.flatMap(genannteFragen);
+  if (!istObj(v)) return [];
+  const direkt = [v.frage, v.person, v.personen, ...(Array.isArray(v.aus) ? v.aus : [])].filter((x) => typeof x === 'string');
+  return [...direkt, ...Object.values(v).flatMap(genannteFragen)];
+}
+
 /** Angaben, die nur eine Art von Frage kennt: ein Text, ein Schalter, feste Werte oder etwas Eigenes. */
 type Eigenes = Record<string, 'text' | 'schalter' | 'eigen' | string[]>;
 const WEN = ['alle', 'erwachsene'];
@@ -412,7 +421,7 @@ class Pruefung {
     return [];
   }
 
-  private seite(s: Roh, wo: string, schon: Schon): SeiteAngabe {
+  private seite(s: Roh, wo: string, schon: Schon, vertraulich = false): SeiteAngabe {
     const mit = s.je === undefined ? ['name'] : ['name', 'person'];
     const regeln = {
       titel: { max: TITEL_MAX, pflicht: true, mit },
@@ -422,7 +431,7 @@ class Pruefung {
     };
     this.nurBekannte(
       s,
-      ['schluessel', ...Object.keys(regeln), 'teil', 'andere', 'je', 'mehr', 'mappe', 'wenn', 'fragen', 'beschriftungen'],
+      ['schluessel', ...Object.keys(regeln), 'teil', 'andere', 'je', 'mehr', 'mappe', 'weiter', 'wenn', 'fragen', 'beschriftungen'],
       wo,
     );
     if (s.je !== undefined && s.je !== 'kind' && s.je !== 'erwachsen')
@@ -436,6 +445,7 @@ class Pruefung {
     const andere = this.andere(s, wo);
     const mehr = this.mehr(s.mehr, wo);
     const mappe = this.seitenmappe(s.mappe, wo);
+    const weiter = this.weiter(s, wo, vertraulich);
     return {
       schluessel: this.schluessel(s.schluessel, wo, schon.seiten),
       ...(this.texte(s, regeln, wo) as { titel: string; wozu: string }),
@@ -444,6 +454,7 @@ class Pruefung {
       ...(s.je === 'kind' || s.je === 'erwachsen' ? { je: s.je } : {}),
       ...(mehr ? { mehr } : {}),
       ...(mappe ? { mappe } : {}),
+      ...(weiter ? { weiter } : {}),
       ...(wenn ? { wenn } : {}),
       fragen: roh.map((f, i) => this.frage(f, `${wo}.fragen[${i}]`, schon.fragen, i === 0)),
     };
@@ -468,6 +479,26 @@ class Pruefung {
     return { ...this.mappe(v, wo, 1, ['reiter', 'leer', 'beschriftungen']), ...texte };
   }
 
+  /**
+   * `weiter`: „Mehr weiß …“ (#2523). Die gefragte Person sieht nur diese Seite: Ihre Fragen dürfen auf keine andere
+   * zeigen. Den Haushalt, Vertrauliches und was nur die antwortende Person betrifft, gibt niemand weiter.
+   */
+  private weiter(s: Roh, wo: string, vertraulich: boolean): SeiteAngabe['weiter'] {
+    if (s.weiter === undefined) return undefined;
+    const dort = `${wo}.weiter`;
+    const roh = istObj(s.weiter) ? s.weiter : {};
+    this.nurBekannte(roh, ['kurz', 'ueber', 'beschriftungen'], dort);
+    const fragen = Array.isArray(s.fragen) ? s.fragen.filter(istObj) : [];
+    const nurFuerMich = s.teil === 'ich' && s.andere === undefined;
+    if (vertraulich || nurFuerMich || s.je !== undefined || fragen.some((f) => f.art === 'haushalt'))
+      this.melde(dort, t('gemeinsam.kennenlernen.weiter-nicht'));
+    const eigene = fragen.map((f) => String(f.schluessel));
+    const fremd = [...new Set(genannteFragen([s.mappe, fragen]))].filter((k) => this.fragen.has(k) && !eigene.includes(k));
+    if (fremd.length) this.melde(dort, t('gemeinsam.kennenlernen.weiter-fremd', { liste: fremd.join(', ') }));
+    const regeln = { kurz: { max: KURZ_MAX, pflicht: true }, ueber: { max: KURZ_MAX, pflicht: true } };
+    return this.texte(roh, regeln, dort) as unknown as NonNullable<SeiteAngabe['weiter']>;
+  }
+
   private thema(x: Roh, wo: string, schon: Schon): ThemaAngabe {
     const regeln = { titel: { max: KURZ_MAX, pflicht: true }, kurz: { max: TITEL_MAX, pflicht: true } };
     const eigene = ['schluessel', 'teil', 'minuten', 'vertraulich', 'kennt', 'wenn', 'seiten', 'beschriftungen'];
@@ -490,7 +521,9 @@ class Pruefung {
       ...(x.vertraulich === true ? { vertraulich: true } : {}),
       ...(x.kennt !== undefined ? { kennt: String(x.kennt) } : {}),
       ...(wenn ? { wenn } : {}),
-      seiten: this.liste(x.seiten, 'seiten', wo, 1, SEITEN_MAX).map((s, i) => this.seite(s, `${wo}.seiten[${i}]`, schon)),
+      seiten: this.liste(x.seiten, 'seiten', wo, 1, SEITEN_MAX).map((s, i) =>
+        this.seite(s, `${wo}.seiten[${i}]`, schon, x.vertraulich === true),
+      ),
     };
   }
 

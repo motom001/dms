@@ -136,7 +136,7 @@ rauchtest('Werkbank-Kopfsuche: im Bereich, Rest der Werkbank, keine Geheimnisse,
     await s.mouse.click(5, 880);
     await suche.getByRole('listbox').waitFor({ state: 'detached' });
     // Ein anderer Bereich beginnt leer und mit seinem Chip; Rücktaste im leeren Feld nimmt ihn weg.
-    await s.locator('a[data-anker="werkbank.bereich:pakete"]').click();
+    await s.locator('a[data-anchor="workbench.area:pakete"]').click();
     await suche.getByText('in: Pakete').waitFor();
     assert.equal(await feld.inputValue(), '');
     await feld.press('Backspace');

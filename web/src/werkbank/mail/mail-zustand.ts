@@ -121,6 +121,7 @@ export function mailVorschlaege(x: MailZustand, s: BetriebAnsicht, email: string
   /** Vorschläge aus Adresse und Fund – nur in leere oder selbst vorgeschlagene Felder; ein bestätigter Server immer. */
   function schlageVor(adr: string, fund: MailSuche['fund'], bestaetigt = false) {
     if (!domainVon(adr)) return;
+    setProbe(undefined);
     const n = { ...m };
     const neu = new Set(vorgeschlagen);
     const vor = (f: Feld, wert: unknown, setz: () => void) => {
@@ -280,7 +281,8 @@ export function mailAktionen(
     setLaeuft(was);
     setProbe(undefined);
     try {
-      setProbe({ ...(was === 'pruefen' ? await betriebApi.mailPruefen(eingabe()) : await betriebApi.testmail(eingabe(), an)), was });
+      const p = was === 'pruefen' ? await betriebApi.mailPruefen(eingabe(), assistent) : await betriebApi.testmail(eingabe(), an);
+      setProbe({ ...p, was });
     } catch (x) {
       setProbe({ ok: false, meldung: (x as Error).message, was });
     } finally {

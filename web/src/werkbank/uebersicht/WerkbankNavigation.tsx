@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Link } from '../../ort';
+import { Navigation, type NavigationProps } from '@basis-app/workbench';
+import { OVERVIEW } from '@basis-app/workbench/areas';
+import { aufLink, Link } from '../../ort';
 import { t, tn } from '../../sprache';
-import { Etikett, Knopf, Suchfeld, Zahl } from '../../bausteine';
-import { HandyBereiche } from './HandyBereiche';
+import { Knopf } from '../../bausteine';
 import { AnsichtSymbol } from '../../Symbol';
 import { WERKBANK_SYMBOLE } from '../bereichsymbole';
-import { GRUPPEN, GRUPPEN_VORGABE, type Gruppe } from '../../../../shared/src/werkbankansicht';
+import { bereichWeg, GRUPPEN, GRUPPEN_VORGABE, kennung, LISTE, type Gruppe } from '../../../../shared/src/werkbankansicht';
+import { WORKBENCH_TEXTS } from '../rahmen/texte';
 import { useWerkbankSuche, WerkbankSucheTreffer } from '../suche/WerkbankSuche';
 
-/* ---------- Leiste mit Gruppen (#68) ---------- */
+/* ---------- Navigation with groups (#68) ---------- */
 
 export interface WerkbankEintrag {
   pfad: string;
@@ -26,19 +28,18 @@ export interface WerkbankEintrag {
 }
 
 /**
- * Leiste der Werkbank. Ausgeblendete Bereiche (#281) fehlen – außer dem offenen und solchen mit Hinweis.
- * Unten: wie viele ausgeblendet sind, zum Aufklappen, und der Weg zu „Werkbank anpassen“.
- * `laedt`: Die gewählte Stufe und die Einblendungen (#987) kommen noch; die Leiste sagt das mit `aria-busy` (#1409).
- * Bis dahin steht nur die Übersicht da (sie ist immer sichtbar) und darunter eine leise Zeile – vorher zeigte die Leiste
- * kurz alle Bereiche und schrumpfte danach (#1418). So bleibt die Übersicht oben stehen; die Suche findet ohnehin auch
- * ausgeblendete Bereiche.
- * `handy` (#1204, schmaler Bildschirm): die Bereiche als eigener Schritt – Überschrift, Suche, oben der Handy-Schwerpunkt,
- * darunter „Alle Bereiche“ mit den Gruppen als Reiter (`HandyBereiche`); `gruppe` aus `?bereiche=<gruppe>`.
+ * Navigation of the Workbench: `Navigation` of `@basis-app/workbench` (which grew out of this file) with the list of areas,
+ * Ablago's words and icons. Here is only what belongs to Ablago: the search over all settings (#725, #2204), where one is
+ * (#1947), and below how many areas are hidden (#281) and the way to "Werkbank anpassen".
+ *
+ * Hidden areas are missing, except the open one and those with a notice. `laedt`: the level and the own choice (#987) are
+ * still coming; until then only the overview stands there (#1418). `handy` (#1204, narrow screen): the areas as a step of
+ * their own, first those for on the go, below all others with the groups as tabs; `gruppe` from `?bereiche=<gruppe>`.
  */
 export function WerkbankNavigation({
   bereich,
   eintraege,
-  gruppen: gruppenFolge = GRUPPEN_VORGABE,
+  gruppen = GRUPPEN_VORGABE,
   zeigen = () => true,
   benutzt: eingerichtet = [],
   laedt = false,
@@ -51,75 +52,86 @@ export function WerkbankNavigation({
   zeigen?: (pfad: string) => boolean;
   benutzt?: string[];
   laedt?: boolean;
-  handy?: { gruppe: Gruppe | null } | null;
+  handy?: { gruppe: string | null } | null;
 }) {
   const [alleZeigen, setAlleZeigen] = useState(false);
   // Werkbank-Suche (#725, #2204): Bereiche unter neuem und altem Namen (auch ausgeblendete) und alle Einstellungen mit Wert.
   const [suche, setSuche] = useState('');
   const bereiche = useMemo(() => eintraege.map(({ pfad, name, weg }) => ({ pfad, name, weg })), [eintraege]);
   const sz = useWerkbankSuche(bereiche, suche, setSuche);
-  const treffer = sz.ergebnis;
   const leiste = eintraege.filter((e) => !e.nurSuche);
   const ausgeblendet = leiste.filter((e) => e.pfad !== 'uebersicht' && !zeigen(e.pfad));
-  const sichtbar = (e: WerkbankEintrag) => alleZeigen || zeigen(e.pfad) || e.pfad === bereich || !!e.warn;
-  const liste = inDerLeiste(leiste, laedt, sichtbar);
-  const gruppen = gruppenFolge.filter((g) => liste.some((e) => e.gruppe === g));
-  const eintrag = (e: WerkbankEintrag) => navEintrag(e, bereich, zeigen);
   const benutzt = ausgeblendet.filter((e) => eingerichtet.includes(e.pfad)).length;
   return (
-    <>
-      {handy && <h1 className="wb-bereiche-titel">{t('werkbank.uebersicht.bereiche-der-werkbank')}</h1>}
-      <WoBinIch handy={!!handy} />
-      <nav className="sichtliste werkbankleiste" aria-busy={laedt || undefined}>
-        <Suchfeld
-          className="werkbanksuche"
-          wert={suche}
-          setze={setSuche}
-          platzhalter={t('werkbank.suche.platzhalter')}
-          beschriftung={t('werkbank.suche.label')}
-          beiTab={sz.ergaenze}
-        />
-        <WerkbankSucheTreffer z={sz} setze={setSuche} gruppeVon={(ziel) => gruppeVon(eintraege, ziel)} />
-        {!treffer && handy && <HandyBereiche liste={liste} gruppe={handy.gruppe} gruppen={gruppenFolge} eintrag={eintrag} />}
-        {!treffer &&
-          !handy &&
-          liste
-            .filter((e) => !e.gruppe)
-            .map((e) => (
-              <div key={e.pfad} className="wbgruppe ohne">
-                {eintrag(e)}
-              </div>
-            ))}
-        {ladezeile(laedt, treffer)}
-        {!treffer &&
-          !handy &&
-          gruppen.map((g) => (
-            <div key={g} className="wbgruppe">
-              <h3 className="gruppentitel">{GRUPPEN[g]}</h3>
-              {liste.filter((e) => e.gruppe === g).map(eintrag)}
-            </div>
-          ))}
-        <p className="ausgeblendet-fuss leise klein">
-          {ausgeblendet.length > 0 && (
-            <>
-              <Knopf groesse="klein" aria-expanded={alleZeigen} onClick={() => setAlleZeigen(!alleZeigen)}>
-                {alleZeigen
-                  ? t('werkbank.uebersicht.ausgeblendete-verbergen')
-                  : t('werkbank.uebersicht.bereiche-ausgeblendet', {
-                      anzahl: ausgeblendet.length,
-                      wert: benutzt ? t('werkbank.uebersicht.davon-eingerichtet', { benutzt }) : '',
-                    })}
-              </Knopf>
-              {' · '}
-            </>
-          )}
-          <Link to="/werkbank/ansicht" className="verweis" anker="werkbank.anpassen">
-            {t('werkbank.uebersicht.werkbank-anpassen')}
-          </Link>
-        </p>
-      </nav>
-    </>
+    <div onClick={aufLink}>
+      <Navigation
+        areas={LISTE}
+        texts={WORKBENCH_TEXTS}
+        current={kennung(bereich)}
+        {...ausEintraegen(leiste, gruppen)}
+        shown={(pfad) => zeigen(pfad) || (alleZeigen && 'muted')}
+        loading={laedt}
+        phone={!!handy}
+        phoneGroups="tabs"
+        group={handy?.gruppe}
+        areaIcon={(pfad) => <AnsichtSymbol name={WERKBANK_SYMBOLE[pfad === OVERVIEW ? 'uebersicht' : pfad]} />}
+        head={<WoBinIch handy={!!handy} />}
+        search={{
+          query: suche,
+          onQuery: setSuche,
+          onTab: sz.ergaenze,
+          results: sz.ergebnis ? (
+            <WerkbankSucheTreffer z={sz} setze={setSuche} gruppeVon={(ziel) => gruppeVon(eintraege, ziel)} />
+          ) : undefined,
+        }}
+        foot={
+          <p className="leise klein">
+            {ausgeblendet.length > 0 && (
+              <>
+                <Knopf groesse="klein" aria-expanded={alleZeigen} onClick={() => setAlleZeigen(!alleZeigen)}>
+                  {alleZeigen
+                    ? t('werkbank.uebersicht.ausgeblendete-verbergen')
+                    : t('werkbank.uebersicht.bereiche-ausgeblendet', {
+                        anzahl: ausgeblendet.length,
+                        wert: benutzt ? t('werkbank.uebersicht.davon-eingerichtet', { benutzt }) : '',
+                      })}
+                </Knopf>
+                {' · '}
+              </>
+            )}
+            <Link to="/werkbank/ansicht" className="verweis" anker="werkbank.anpassen">
+              {t('werkbank.uebersicht.werkbank-anpassen')}
+            </Link>
+          </p>
+        }
+      />
+    </div>
   );
+}
+
+/** The entries as `Navigation` reads them: which areas there are, their order, numbers, notices and finished jobs. */
+function ausEintraegen(
+  leiste: WerkbankEintrag[],
+  gruppen: readonly Gruppe[],
+): Pick<NavigationProps, 'managed' | 'order' | 'counts' | 'notices' | 'jobs'> {
+  const je = <T,>(wert: (e: WerkbankEintrag) => T | undefined): Record<string, T> =>
+    Object.fromEntries(
+      leiste.flatMap((e) => {
+        const w = wert(e);
+        return w === undefined ? [] : [[kennung(e.pfad), w]];
+      }),
+    );
+  return {
+    managed: leiste.map((e) => e.pfad),
+    order: {
+      groups: gruppen,
+      areas: Object.fromEntries(gruppen.map((g) => [g, leiste.filter((e) => e.gruppe === g).map((e) => e.pfad)])),
+    },
+    counts: je((e) => e.zahl),
+    // Yellow only for warnings; the word or number stands in the entry, its title says what it is about (#1287).
+    notices: je((e) => (e.warn ? { count: 1, text: String(e.warn), title: e.warnTitel } : undefined)),
+    jobs: je((e) => e.auftrag && (e.auftrag === 'fertig' ? 'done' : 'failed')),
+  };
 }
 
 /**
@@ -130,7 +142,7 @@ export function WerkbankNavigation({
  */
 function WoBinIch({ handy }: { handy: boolean }) {
   return (
-    <div className="wb-hier">
+    <>
       {!handy && <p className="wb-hier-titel">{t('werkbank.uebersicht.ort.titel')}</p>}
       <p className="leise klein">
         {tn('werkbank.uebersicht.ort.text', {
@@ -141,61 +153,12 @@ function WoBinIch({ handy }: { handy: boolean }) {
           ),
         })}
       </p>
-    </div>
+    </>
   );
-}
-
-/** Einträge der Leiste; solange die Stufe lädt (#1418), nur die Übersicht – sie ist immer sichtbar. */
-function inDerLeiste(eintraege: WerkbankEintrag[], laedt: boolean, sichtbar: (e: WerkbankEintrag) => boolean) {
-  return eintraege.filter(laedt ? (e) => e.pfad === 'uebersicht' : sichtbar);
 }
 
 /** Gruppe des Bereichs, zu dem ein Treffer der Suche führt (für die Unterzeile). */
 function gruppeVon(eintraege: WerkbankEintrag[], ziel: string): string | undefined {
-  const e = eintraege.find((x) => (x.weg ?? (x.pfad === 'uebersicht' ? '/werkbank' : `/werkbank/${x.pfad}`)) === ziel);
+  const e = eintraege.find((x) => (x.weg ?? bereichWeg(x.pfad)) === ziel);
   return e?.gruppe ? GRUPPEN[e.gruppe] : undefined;
-}
-
-/** Leise Zeile statt der Bereiche, solange die Stufe lädt (#1418) – nicht bei Suchtreffern. */
-function ladezeile(laedt: boolean, treffer: unknown) {
-  if (!laedt || treffer) return null;
-  return <p className="leise klein werkbankleiste-laedt">{t('werkbank.uebersicht.bereiche-laden')}</p>;
-}
-
-/** Ein Bereich in der Leiste: Name, Hinweis oder Zahl; ausgeblendete mit Titel. */
-function navEintrag(e: WerkbankEintrag, bereich: string, zeigen: (pfad: string) => boolean) {
-  const aus = !e.nurSuche && !zeigen(e.pfad);
-  return (
-    <Link
-      key={e.pfad}
-      anker={`werkbank.bereich:${e.pfad}`}
-      to={e.weg ?? (e.pfad === 'uebersicht' ? '/werkbank' : `/werkbank/${e.pfad}`)}
-      className={`sicht ${bereich === e.pfad ? 'an' : ''} ${aus ? 'ausgeblendet' : ''}`}
-      title={aus ? (e.warn ? t('werkbank.uebersicht.ausgeblendet-steht-hier-wegen') : t('werkbank.uebersicht.ausgeblendet')) : undefined}>
-      {/* #2198: Symbol vor dem Namen; der Name bleibt die Beschriftung. */}
-      <AnsichtSymbol name={WERKBANK_SYMBOLE[e.pfad]} className="leistensymbol" />
-      <span className="nm">{e.name}</span>
-      {/* Gelb nur für Warnungen; Mengen leise grau, auch die 0 (#1287, Leitsatz 9). */}
-      {e.warn ? (
-        <Zahl wert={e.warn} art="warnung" title={e.warnTitel} beschriftung={e.warnTitel ? `${e.warn} – ${e.warnTitel}` : undefined} />
-      ) : e.zahl !== undefined ? (
-        <Zahl wert={e.zahl} />
-      ) : null}
-      {e.auftrag && <AuftragAmBereich art={e.auftrag} />}
-    </Link>
-  );
-}
-
-/** „fertig“ am Bereich (#2181): ein hier angestoßener Auftrag ist zu Ende; grün, ein Fehlschlag gelb. */
-function AuftragAmBereich({ art }: { art: 'fertig' | 'fehler' }) {
-  const gut = art === 'fertig';
-  return (
-    <Etikett
-      art={gut ? 'gut' : 'warn'}
-      punkt
-      klein
-      title={gut ? t('oberflaeche.auftrag-fertig.am-bereich-titel') : t('oberflaeche.auftrag-fertig.am-bereich-titel-fehler')}>
-      {gut ? t('oberflaeche.auftrag-fertig.am-bereich-fertig') : t('oberflaeche.auftrag-fertig.am-bereich-fehler')}
-    </Etikett>
-  );
 }

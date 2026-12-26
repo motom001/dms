@@ -47,6 +47,14 @@ export function postfaecherRouten(k: RoutenKontext): Route[] {
       lesend: true,
       handler: async (a) => ok(await betrieb().findeServer(b(a), 'imap')),
     },
+    // Hat der Versand für diese Adresse schon ein Passwort (#2535)? Nur ja oder nein, das Passwort bleibt im Server.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/postfaecher/versandpasswort',
+      zugang: 'admin',
+      lesend: true,
+      handler: async (a) => ok({ passt: postfaecher().versandPasswortPasst(b(a)) }),
+    },
     {
       methode: 'PUT',
       pfad: '/api/werkbank/postfaecher/:id',

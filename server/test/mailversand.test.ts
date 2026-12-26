@@ -9,7 +9,8 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { createServer } from 'node:tls';
+import { createServer, TLSSocket } from 'node:tls';
+import net from 'node:net';
 import { absenderVorschlag, anbieterFuerAdresse, anbieterFuerMx, MAIL_ANBIETER } from '../../shared/src/mailanbieter';
 import { Betrieb, mailFehler, speicherBetrieb, type transport } from '../src/einstellungen/betrieb';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -17,6 +18,7 @@ import { Dienst } from '../src/dienst/dienst';
 import { Einrichtung } from '../src/einrichtung/einrichtung';
 import { Einrichtungscode } from '../src/einrichtung/einrichtungscode';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
+import { AddressBlocked } from '@basis-app/packages/addresses';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
 import { speicherKontoRepo } from '../src/konten/konto-repo';
@@ -39,6 +41,8 @@ function netz(
     dateien?: Record<string, string>;
     /** Server, die Anmeldungen annehmen: „host:port“. */
     annahme?: string[];
+    /** Antwort der Probe am gefundenen Server; Vorgabe: nimmt Anmeldungen an. */
+    probe?: () => Promise<boolean>;
     haengt?: boolean;
   } = {},
 ) {
@@ -74,9 +78,17 @@ function netz(
       gefragt.push(`smtp ${host}:${port}`);
       return o.haengt ? nie : !!o.annahme?.includes(`${host}:${port}`);
     },
+    probeServer: async (host, port, verbindung) => {
+      gefragt.push(`probe ${host}:${port} ${verbindung}`);
+      return o.probe ? o.probe() : true;
+    },
     bietetAbruf: async (host) => {
       gefragt.push(`imap ${host}`);
       return o.haengt ? nie : !!o.annahme?.includes(`${host}:993`);
+    },
+    probeAbruf: async (host, port, verbindung) => {
+      gefragt.push(`imap-probe ${host}:${port} ${verbindung}`);
+      return o.probe ? o.probe() : true;
     },
   };
   return { d, gefragt };
@@ -353,18 +365,167 @@ describe('Server aus der Adresse finden (#813)', () => {
         ['EHLO [127.0.0.1]'],
         'nichts außer der Begrüßung',
       );
-      assert.equal(await bietetAnmeldung('127.0.0.1', o), false, 'unbekanntes Zertifikat');
-      assert.equal(await bietetAnmeldung('127.0.0.1', { ...o, ca, host: 'mail.example.org' }), false, 'Zertifikat auf anderen Namen');
+      await assert.rejects(bietetAnmeldung('127.0.0.1', o), /certificate|self-signed/i, 'unbekanntes Zertifikat');
+      await assert.rejects(bietetAnmeldung('127.0.0.1', { ...o, ca, host: 'mail.example.org' }), 'Zertifikat auf anderen Namen');
       anmeldung = false;
       assert.equal(await bietetAnmeldung('127.0.0.1', { ...o, ca }), false, 'reiner Empfangsserver');
       // Zum Abholen zählt die Begrüßung eines IMAP-Servers (#2495), nicht die eines Mailservers („220 …“).
       assert.equal(await begruesstImap('127.0.0.1', { ...o, ca }), false, 'kein IMAP-Server');
       begruessung = '* OK IMAP4rev1 bereit';
       assert.equal(await begruesstImap('127.0.0.1', { ...o, ca }), true, 'IMAP-Server');
-      assert.equal(await begruesstImap('127.0.0.1', o), false, 'IMAP-Server mit unbekanntem Zertifikat');
+      await assert.rejects(begruesstImap('127.0.0.1', o), /certificate|self-signed/i, 'IMAP-Server mit unbekanntem Zertifikat');
+      await starttlsPruefen({ key: await readFile(key), cert: ca });
     } finally {
       server.close();
     }
+  });
+});
+
+/** IMAP mit STARTTLS (#2535): erst die Begrüßung, dann der Wechsel; gesendet wird sonst nichts. */
+async function starttlsPruefen(z: { key: Buffer; cert: string }) {
+  const empfangen: string[] = [];
+  let kann = true;
+  const server = net.createServer((s) => {
+    s.on('error', () => {});
+    s.write('* OK IMAP4rev1 bereit\r\n');
+    s.once('data', (b) => {
+      empfangen.push(b.toString());
+      if (!kann) return s.write('a1 BAD unbekannt\r\n');
+      s.write('a1 OK los\r\n');
+      new TLSSocket(s, { isServer: true, ...z }).on('error', () => {});
+    });
+  });
+  await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
+  try {
+    const o = { host: 'mx1.example.net', port: (server.address() as AddressInfo).port, verbindung: 'starttls' as const, ms: 3000 };
+    assert.equal(await begruesstImap('127.0.0.1', { ...o, ca: z.cert }), true, 'STARTTLS');
+    assert.deepEqual(empfangen, ['a1 STARTTLS\r\n']);
+    await assert.rejects(begruesstImap('127.0.0.1', o), /certificate|self-signed/i, 'STARTTLS mit unbekanntem Zertifikat');
+    kann = false;
+    assert.equal(await begruesstImap('127.0.0.1', { ...o, ca: z.cert }), false, 'ohne STARTTLS');
+  } finally {
+    server.close();
+  }
+  await assert.rejects(
+    begruesstImap('127.0.0.1', { host: 'mx1.example.net', port: 1, verbindung: 'starttls', ms: 3000 }),
+    /ECONNREFUSED/,
+    'Port zu',
+  );
+}
+
+describe('Passwort vom Versand für ein Postfach (#2535)', () => {
+  const m = { host: 'smtp.example.org', port: 465, verbindung: 'ssl', benutzer: 'lena@example.org', absender: 'Ablago <lena@example.org>' };
+  const ziel = { server: 'imap.example.org', verschluesselung: 'ssl', benutzer: 'lena@example.org' };
+  const betrieb = async (x: object = {}) => {
+    const speicher = speicherBetrieb();
+    await speicher.schreibe('mail', { ...m, aktiv: true, selbstsigniert: false, passwort: 'gespeichert', ...x });
+    const b = new Betrieb(speicher, 'http://nas');
+    await b.laden();
+    return b;
+  };
+
+  it('nur dieselbe Adresse, derselbe Betreiber und verschlüsselt', async () => {
+    const b = await betrieb();
+    assert.equal(b.versandPasswort(ziel), 'gespeichert');
+    assert.equal(b.versandPasswort({ ...ziel, benutzer: 'Lena@Example.org', verschluesselung: 'starttls' }), 'gespeichert');
+    assert.equal(b.versandPasswort({ ...ziel, benutzer: 'lena' }), 'gespeichert', 'nur der Teil vor dem @');
+    assert.equal(b.versandPasswort({ ...ziel, benutzer: 'ben@example.org' }), null, 'andere Adresse');
+    assert.equal(b.versandPasswort({ ...ziel, benutzer: '' }), null);
+    assert.equal(b.versandPasswort({ ...ziel, verschluesselung: 'keine' }), null, 'unverschlüsselt');
+    for (const server of ['imap.example.net', 'example.org.example.net', '192.0.2.1', ''])
+      assert.equal(b.versandPasswort({ ...ziel, server }), null, server);
+  });
+
+  it('bekannter Anbieter auch mit verschiedenen Servern; nie bei OAuth oder ohne Passwort', async () => {
+    const icloud = await betrieb({ host: 'smtp.mail.me.com', benutzer: 'lena@icloud.com', absender: '' });
+    assert.equal(icloud.versandPasswort({ ...ziel, server: 'imap.mail.me.com', benutzer: 'lena@icloud.com' }), 'gespeichert');
+    assert.equal((await betrieb({ anmeldung: 'oauth', anbieter: 'google' })).versandPasswort(ziel), null);
+    assert.equal((await betrieb({ passwort: '' })).versandPasswort(ziel), null);
+  });
+});
+
+describe('Gefundenen Server gleich prüfen (#2532)', () => {
+  const srv = { '_submissions._tcp.example.org': [{ name: 'smtp.example.org', port: 465 }] };
+  const finde = async (o: Parameters<typeof netz>[0], e: object = { email: 'lena@example.org', nachfragen: true }) => {
+    const { d, gefragt } = netz(o);
+    const b = new Betrieb(speicherBetrieb(), 'http://nas', undefined, { suche: d });
+    await b.laden();
+    return { r: await b.findeServer(e), gefragt };
+  };
+
+  it('Fund aus dem Netz: antwortet, ohne Anmeldung oder die Ursache; hinaus gehen weder Adresse noch Passwort', async () => {
+    const gut = await finde({ srv });
+    assert.equal(gut.r.probe?.ok, true);
+    assert.match(gut.r.probe!.meldung, /Port 465/);
+    assert.equal(gut.gefragt.at(-1), 'probe smtp.example.org:465 ssl');
+    assert.ok(!gut.gefragt.join().includes('lena'));
+
+    const ohne = await finde({ srv, probe: async () => false });
+    assert.equal(ohne.r.probe?.ok, false);
+    assert.match(ohne.r.probe!.meldung, /keine Anmeldung/);
+
+    const zu = await finde({
+      srv,
+      probe: async () => {
+        throw Object.assign(new Error('connect ETIMEDOUT'), { code: 'ETIMEDOUT' });
+      },
+    });
+    assert.equal(zu.r.fund?.host, 'smtp.example.org', 'der Fund bleibt');
+    assert.equal(zu.r.probe?.ok, false);
+    assert.match(zu.r.probe!.meldung, /antwortet nicht/);
+  });
+
+  it('beim Abholen fragt die Probe den IMAP-Server (#2535)', async () => {
+    const { d, gefragt } = netz({ srv: { '_imaps._tcp.example.org': [{ name: 'imap.example.org', port: 993 }] } });
+    const b = new Betrieb(speicherBetrieb(), 'http://nas', undefined, { suche: d });
+    const e = { email: 'lena@example.org', nachfragen: true };
+    assert.match((await b.findeServer(e, 'imap')).probe!.meldung, /Port 993.*Abholen/);
+    assert.equal(gefragt.at(-1), 'imap-probe imap.example.org:993 ssl');
+    assert.ok(!gefragt.join().includes('lena'));
+    d.probeAbruf = async () => {
+      throw Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' });
+    };
+    const { probe } = await b.findeServer(e, 'imap');
+    assert.equal(probe?.ok, false);
+    assert.match(probe!.meldung, /nicht erreichbar/);
+  });
+
+  it('keine Probe: eingebaute Liste, nichts gefunden, ohne Ja und bei Adressen im eigenen Netz', async () => {
+    for (const [o, e] of [
+      [{}, { email: 'lena@gmx.de', nachfragen: true }],
+      [{}, undefined],
+      [{ srv }, { email: 'lena@example.org' }],
+    ] as const) {
+      const { r, gefragt } = await finde(o, e);
+      assert.equal(r.probe, undefined);
+      assert.ok(!gefragt.some((g) => g.startsWith('probe')));
+    }
+    const heim = await finde({
+      srv,
+      probe: async () => {
+        throw new AddressBlocked('smtp.example.org');
+      },
+    });
+    assert.equal(heim.r.probe, undefined);
+    assert.equal(heim.r.fund?.host, 'smtp.example.org');
+  });
+
+  it('Prüfen im Assistenten nimmt nie das gespeicherte Passwort', async () => {
+    const benutzt: string[] = [];
+    const speicher = speicherBetrieb();
+    const m = { host: 'smtp.example.org', port: 465, verbindung: 'ssl', benutzer: 'lena@example.org', absender: '', selbstsigniert: false };
+    await speicher.schreibe('mail', { ...m, aktiv: true, passwort: 'gespeichert' });
+    const b = new Betrieb(speicher, 'http://nas', undefined, {
+      transport: ((_m: unknown, passwort: string) => {
+        benutzt.push(passwort);
+        return { verify: async () => true, sendMail: async () => ({}) };
+      }) as never,
+    });
+    await b.laden();
+    benutzt.length = 0;
+    await b.pruefeImAssistenten({ ...m, host: 'mail.example.net' });
+    assert.equal((await b.pruefeImAssistenten({ ...m, passwort: 'eingegeben' })).ok, true);
+    assert.deepEqual(benutzt, ['', 'eingegeben']);
   });
 });
 
@@ -743,6 +904,9 @@ describe('E-Mail-Versand im Einrichtungsassistenten (#813, #804)', () => {
     await assert.rejects(rufe({}), status(403));
     await assert.rejects(rufe({ einrichtungscode: 'AAAA-AAAA-AAAA' }), status(403));
     assert.deepEqual(gefragt, [], 'ohne Code fragt Ablago niemanden');
+    const pruefen = tabelle.find((r) => r.methode === 'POST' && r.pfad === '/api/einrichtung/mail/pruefen')!;
+    const eingabe = { host: 'smtp.example.org', port: 465, verbindung: 'ssl', benutzer: 'lena@example.org', passwort: 'x' };
+    await assert.rejects(async () => pruefen.handler({ body: eingabe, params: {}, query: {}, ip: '1' }), status(403));
     const r = (await rufe({ einrichtungscode: c })).body as { fund: { host: string; port: number; quelle: string } | null };
     assert.deepEqual([r.fund?.host, r.fund?.port, r.fund?.quelle], ['smtp.example.org', 465, 'dns']);
     // Gespeichert ist dabei nichts (#804).

@@ -515,12 +515,6 @@ jobs:
         run: |
           node --test .github/werkzeuge/farben-pruefen.test.mjs
           node .github/werkzeuge/farben-pruefen.mjs
-      # Jede Klasse der Gestaltung steht auf oberster Ebene in genau einer Datei, der ihres Besitzers; keine ungenutzten
-      # Klassen; z-index nur als Stufe aus tokens.css (#1270). Jeder Fund erscheint als Anmerkung an der Datei.
-      - name: Klassen einmal und beim Besitzer
-        run: |
-          node --test .github/werkzeuge/klassen-pruefen.test.mjs
-          node .github/werkzeuge/klassen-pruefen.mjs
       # Neue Gestaltung nennt Anfang und Ende statt links und rechts (#2437); der Bestand darf nur kleiner werden.
       - name: Anfang und Ende statt links und rechts
         run: |
@@ -541,6 +535,13 @@ jobs:
           node --test .github/werkzeuge/bestandteile.test.mjs .github/werkzeuge/lizenzen.test.mjs
           node .github/werkzeuge/bestandteile.mjs --handbuch-pruefen
       - run: npm ci --no-audit --no-fund
+      # Jede Klasse der Gestaltung steht auf oberster Ebene in genau einer Datei, der ihres Besitzers; keine ungenutzten
+      # Klassen; z-index nur als Stufe aus tokens.css (#1270). Jeder Fund erscheint als Anmerkung an der Datei.
+      # Nach npm ci, weil Klassen im Code der Pakete aus @basis-app als benutzt gelten (#2548).
+      - name: Klassen einmal und beim Besitzer
+        run: |
+          node --test .github/werkzeuge/klassen-pruefen.test.mjs
+          node .github/werkzeuge/klassen-pruefen.mjs
       # Formatierung (#1280): Prettier in fester Version aus npm ci; Einstellungen in .prettierrc.json, Ausnahmen in
       # .prettierignore. Rot, wenn eine Datei nicht so aussieht, wie Prettier sie schreibt (`npm run format` behebt das).
       - name: Formatierung (Prettier)

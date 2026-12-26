@@ -89,6 +89,7 @@
   "postfach.ordner-nicht-gefunden": "Ordner nicht gefunden: {message}",
   "postfach.ordner-nicht-angelegt": "Der Ordner „{ordner}“ ließ sich im Postfach nicht anlegen: {fehler}",
   "postfach.seit-kein-tag": "Erst ab diesem Tag: Bitte einen Tag angeben oder das Feld leeren.",
+  "postfach.versandpasswort-passt-nicht": "Das Passwort vom Versand gilt nur für dieselbe E-Mail-Adresse beim selben Anbieter. Bitte trag das Passwort dieses Postfachs ein.",
   "postfach.unbekannter-fehler-beim-abruf": "Unbekannter Fehler beim Abruf.",
   "postfach.dieses-postfach-gibt-es": "Dieses Postfach gibt es nicht.",
   "postfach.diesen-benutzer-gibt-es": "Diese Person oder Rolle für „An“ gibt es nicht.",

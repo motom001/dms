@@ -60,6 +60,9 @@ function dienst(...pakete: InstalliertesPaket[]) {
     },
     aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
     jetzt: () => new Date('2026-12-26T10:00:00Z'),
+    nutzer: async () => [],
+    rechte: async () => ({ lesen: new Set(), anlegen: new Set() }),
+    lesbar: async (_b, ids) => new Set(ids),
   });
 }
 const mappen: Mappe[] = [];

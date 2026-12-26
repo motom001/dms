@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Knopf } from '../bausteine';
 import { t } from '../sprache';
 import { entferne, useKennenlernen } from './stand';
+import { Weitergaben } from './Weitergaben';
 import s from './Kennenlernen.module.css';
 
 /** So viele Punkte je Gruppe stehen ohne Aufklappen auf der Startseite. */
@@ -12,47 +13,51 @@ export function KennenlernenMerkliste() {
   const { liste, offen } = useKennenlernen(true);
   const [alle, setAlle] = useState(false);
   const punkte = liste.filter((x) => x.art !== 'notiz');
-  if (offen || !punkte.length) return null;
+  if (offen) return null;
+  if (!punkte.length) return <Weitergaben />;
   const je = (art: string) => punkte.filter((x) => x.art === art);
   const mehr = !alle && (je('fehlt').length > KURZ || je('naechstes').length > KURZ);
   return (
-    <section className={s.merkliste} aria-label={t('entdecken.kennenlernen.liste')}>
-      <h2>{t('entdecken.kennenlernen.liste')}</h2>
-      {(['fehlt', 'naechstes'] as const).map((art) => {
-        const teil = alle ? je(art) : je(art).slice(0, KURZ);
-        if (!teil.length) return null;
-        return (
-          <div key={art}>
-            <h3>{t.frei(`entdecken.kennenlernen.art.${art}`)}</h3>
-            <ul>
-              {teil.map((x) => (
-                <li key={x.paket + x.schluessel}>
-                  <span>{x.text}</span>
-                  <span className={s.aktionen}>
-                    <Knopf groesse="klein" onClick={() => entferne(x.paket, x.schluessel)}>
-                      <span className="sr">{x.text}: </span>
-                      {t('entdecken.kennenlernen.liste.erledigt')}
-                    </Knopf>
-                    {art === 'fehlt' && (
-                      <Knopf groesse="klein" onClick={() => entferne(x.paket, x.schluessel)}>
+    <>
+      <section className={s.merkliste} aria-label={t('entdecken.kennenlernen.liste')}>
+        <h2>{t('entdecken.kennenlernen.liste')}</h2>
+        {(['fehlt', 'naechstes'] as const).map((art) => {
+          const teil = alle ? je(art) : je(art).slice(0, KURZ);
+          if (!teil.length) return null;
+          return (
+            <div key={art}>
+              <h3>{t.frei(`entdecken.kennenlernen.art.${art}`)}</h3>
+              <ul>
+                {teil.map((x) => (
+                  <li key={x.paket + (x.von ?? '') + x.schluessel}>
+                    <span>{x.text}</span>
+                    <span className={s.aktionen}>
+                      <Knopf groesse="klein" onClick={() => entferne(x.paket, x.schluessel, x.von)}>
                         <span className="sr">{x.text}: </span>
-                        {t('entdecken.kennenlernen.liste.weg')}
+                        {t('entdecken.kennenlernen.liste.erledigt')}
                       </Knopf>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                      {art === 'fehlt' && (
+                        <Knopf groesse="klein" onClick={() => entferne(x.paket, x.schluessel, x.von)}>
+                          <span className="sr">{x.text}: </span>
+                          {t('entdecken.kennenlernen.liste.weg')}
+                        </Knopf>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        {mehr && (
+          <div className={s.mehr}>
+            <Knopf groesse="klein" onClick={() => setAlle(true)}>
+              {t('entdecken.kennenlernen.liste.alle', { anzahl: punkte.length })}
+            </Knopf>
           </div>
-        );
-      })}
-      {mehr && (
-        <div className={s.mehr}>
-          <Knopf groesse="klein" onClick={() => setAlle(true)}>
-            {t('entdecken.kennenlernen.liste.alle', { anzahl: punkte.length })}
-          </Knopf>
-        </div>
-      )}
-    </section>
+        )}
+      </section>
+      <Weitergaben />
+    </>
   );
 }

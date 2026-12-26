@@ -7,19 +7,21 @@ import {
   type Kennenlernen as Fragen,
 } from '../../../shared/src/kennenlernen';
 import { texteAus, themenAus, type Durchgang, type Schritt } from '../../../shared/src/kennenlernen-ablauf';
-import { SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import { SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG, type Gefragt, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { HakenFeld, Knopf } from '../bausteine';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { Frage } from './Fragen';
-import { ort, useGespraech, type Lauf } from './gespraech';
+import { GefragtEnde, Wohin } from './Gefragt';
+import { ANFANG, ort, useGespraech, type Lauf } from './gespraech';
 import { NochEine, Seitenmappe } from './Mappenseite';
 import { merke, pausiere, schliesseKennenlernen, useKennenlernen } from './stand';
 import { Szene } from './Szene';
 import { seitenText } from './texte';
 import { Dank, Themenwahl } from './Themen';
 import { Vorschlag } from './Vorschlag';
+import { FrageIch, MehrWeiss } from './Weiter';
 import { Zettel } from './Zettel';
 import s from './Kennenlernen.module.css';
 
@@ -29,9 +31,22 @@ import s from './Kennenlernen.module.css';
  * „Später weiter“ und Esc schließen und merken sich die Stelle. Das Fenster behält seine Größe.
  */
 export function Kennenlernen() {
-  const { gespraech, offen, fehler, anfang } = useKennenlernen(true);
-  if (!offen || !gespraech) return null;
-  return <Gespraech key={gespraech.paket} fragen={gespraech.fragen} stand={gespraech.stand} fehler={fehler} anfang={anfang} />;
+  const { gespraech, gefragt, fremd, offen, fehler, anfang } = useKennenlernen(true);
+  if (!offen) return null;
+  if (fremd)
+    return (
+      gefragt && (
+        <Gespraech
+          key="gefragt"
+          fragen={gefragt.fragen}
+          stand={gefragt.stand}
+          fehler={fehler}
+          anfang={gefragt.stand.seite ?? ANFANG}
+          gefragt={gefragt}
+        />
+      )
+    );
+  return gespraech && <Gespraech key={gespraech.paket} fragen={gespraech.fragen} stand={gespraech.stand} fehler={fehler} anfang={anfang} />;
 }
 
 /** So lange dauert der Auftritt. */
@@ -54,17 +69,26 @@ interface GespraechProps {
   stand: KennenlernenStand;
   fehler: boolean;
   anfang?: string;
+  /** Weitergegebene Fragen (#2523): ohne Begrüßung, mit eigenem Schluss. */
+  gefragt?: Gefragt;
 }
 
-function Gespraech({ fragen, stand, fehler, anfang }: GespraechProps) {
+function Gespraech({ fragen, stand, fehler, anfang, gefragt }: GespraechProps) {
   const { ich } = useKonto();
   const name = ich.name?.split(/\s+/)[0] || ich.email;
   const dialog = useRef<HTMLDialogElement>(null);
   const titel = useRef<HTMLHeadingElement>(null);
   const nachname = ich.name?.trim().split(/\s+/).slice(1).join(' ');
-  const g: GespraechStand = { ich: name, nachname, antworten: stand.antworten, andere: stand.andere, mehr: stand.mehr };
+  const g: GespraechStand = {
+    ich: name,
+    nachname,
+    antworten: stand.antworten,
+    andere: stand.andere,
+    mehr: stand.mehr,
+    weiter: stand.weiter,
+    leute: gefragt?.leute,
+  };
   const x = useGespraech(fragen, stand, g, anfang);
-  const mitThemen = themenAus(x.d).length > 0;
   const [spiel, setSpiel] = useState(x.wo === null);
   const beruflich = fragen.fuer === 'beruflich';
   const auftritt = x.wo === null;
@@ -91,21 +115,35 @@ function Gespraech({ fragen, stand, fehler, anfang }: GespraechProps) {
       <Buehne x={x} fragen={fragen} ohne={stand.ohne} />
       <div className={s.tafel}>
         {auftritt && <Auftritt fragen={fragen} titel={titel} beginnen={x.beginnen} />}
-        {x.jetzt && <Blatt key={ort(x.jetzt)} x={x} jetzt={x.jetzt} name={name} stand={stand} titelRef={titel} />}
-        {x.wo === SEITE_DANK && mitThemen && <Dank x={x} fragen={fragen} stand={stand} titelRef={titel} />}
-        {x.wo === SEITE_THEMEN && <Themenwahl x={x} fragen={fragen} stand={stand} titelRef={titel} />}
-        {(x.wo === SEITE_VORSCHLAG || (x.wo === SEITE_DANK && !mitThemen)) && (
-          <Vorschlag fragen={fragen} stand={stand} g={g} titelRef={titel} zurueck={x.zurueck} dank={!mitThemen} />
-        )}
+        {x.jetzt && <Blatt key={ort(x.jetzt)} x={x} jetzt={x.jetzt} name={name} stand={stand} titelRef={titel} gefragt={gefragt} />}
+        {!auftritt && !x.jetzt && <OhneFrage x={x} fragen={fragen} stand={stand} g={g} titelRef={titel} gefragt={gefragt} />}
         {!auftritt && fehler && (
           <p role="alert" className={s.fehler}>
             {t('entdecken.kennenlernen.nicht-gemerkt')}
           </p>
         )}
-        {x.jetzt && <Fuss x={x} />}
+        {x.jetzt && <Fuss x={x} anfang={!!gefragt && x.nr === 0} />}
       </div>
     </dialog>
   );
+}
+
+interface OhneFrageProps {
+  x: Lauf;
+  fragen: Fragen;
+  stand: KennenlernenStand;
+  g: GespraechStand;
+  titelRef: TitelRef;
+  gefragt?: Gefragt;
+}
+
+/** Nach den Fragen: Dank, Wahl der Themen und Vorschlag. Ohne Themen steht der Dank gleich beim Vorschlag. */
+function OhneFrage({ x, fragen, stand, g, titelRef, gefragt }: OhneFrageProps) {
+  if (gefragt) return <GefragtEnde gefragt={gefragt} x={x} titelRef={titelRef} />;
+  if (x.wo === SEITE_THEMEN) return <Themenwahl x={x} fragen={fragen} stand={stand} titelRef={titelRef} />;
+  const mitThemen = themenAus(x.d).length > 0;
+  if (x.wo === SEITE_DANK && mitThemen) return <Dank x={x} fragen={fragen} stand={stand} titelRef={titelRef} />;
+  return <Vorschlag fragen={fragen} stand={stand} g={g} titelRef={titelRef} zurueck={x.zurueck} dank={!mitThemen} />;
 }
 
 /** Links die Szene, davor der Spickzettel und was die Figur gerade sagt. Abgewähltes steht nicht mehr darauf. */
@@ -131,11 +169,12 @@ function Buehne({ x, fragen, ohne }: { x: Lauf; fragen: Fragen; ohne?: string[] 
   );
 }
 
-function Fuss({ x }: { x: Lauf }) {
+/** `anfang`: Davor gibt es nichts. */
+function Fuss({ x, anfang }: { x: Lauf; anfang: boolean }) {
   return (
     <div className={s.fuss}>
-      <Knopf onClick={x.zurueck}>{t('entdecken.kennenlernen.zurueck')}</Knopf>
-      <Knopf onClick={() => x.weiter(true)}>{t('entdecken.kennenlernen.ueberspringen')}</Knopf>
+      {!anfang && <Knopf onClick={x.zurueck}>{t('entdecken.kennenlernen.zurueck')}</Knopf>}
+      {!x.jetzt?.an && <Knopf onClick={() => x.weiter(true)}>{t('entdecken.kennenlernen.ueberspringen')}</Knopf>}
       <Knopf onClick={pausiere}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>
       <Knopf art="haupt" className={s.vor} onClick={() => x.weiter()}>
         {t('entdecken.kennenlernen.weiter')}
@@ -174,10 +213,11 @@ interface BlattProps {
   name: string;
   stand: KennenlernenStand;
   titelRef: TitelRef;
+  gefragt?: Gefragt;
 }
 
-function Blatt({ x, jetzt, name, stand, titelRef }: BlattProps) {
-  const { seite, person, thema } = jetzt;
+function Blatt({ x, jetzt, name, stand, titelRef, gefragt }: BlattProps) {
+  const { seite, person, thema, an } = jetzt;
   const { leute } = x.d;
   const erwachsene = leute.filter((m) => m.art === 'erwachsen').map((m) => m.name);
   const { titel, wozu } = seitenText(jetzt, name, leute.length > 0);
@@ -202,13 +242,16 @@ function Blatt({ x, jetzt, name, stand, titelRef }: BlattProps) {
     <>
       <div className={s.ringe} />
       <div className={s.blatt}>
-        {!thema && <Kopf x={x} jetzt={jetzt} name={name} />}
+        {!thema && !gefragt && <Kopf x={x} jetzt={jetzt} name={name} />}
         <p className={s.wo}>{woran(x, jetzt)}</p>
         <h2 ref={titelRef} tabIndex={-1}>
           {titel}
         </h2>
         <p className={s.wozu}>{wozu}</p>
-        {seite.mappe ? (
+        {gefragt && <Wohin gefragt={gefragt} />}
+        {an ? (
+          <FrageIch an={an} jetzt={jetzt} fragen={x.d.k} stand={stand} />
+        ) : seite.mappe ? (
           <Seitenmappe mappe={seite.mappe} jetzt={jetzt} d={x.d} name={name}>
             {fragen}
           </Seitenmappe>
@@ -216,6 +259,7 @@ function Blatt({ x, jetzt, name, stand, titelRef }: BlattProps) {
           fragen
         )}
         {x.nachfrage && <p role="alert">{x.nachfrage}</p>}
+        {!an && !gefragt && <MehrWeiss jetzt={jetzt} d={x.d} stand={stand} />}
         {seite.mehr && <NochEine jetzt={jetzt} mehr={seite.mehr} stand={stand} />}
         {seite.andere && !person && erwachsene.length > 0 && <FuerAndere seite={seite.schluessel} leute={erwachsene} stand={stand} />}
       </div>

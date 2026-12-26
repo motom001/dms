@@ -99,7 +99,7 @@ export function WerkbankSucheTreffer({
   const r = z.ergebnis;
   if (!r) return null;
   return (
-    <div className="wbgruppe wbs" aria-busy={z.laedt || undefined}>
+    <div className="wbs" aria-busy={z.laedt || undefined}>
       <p className="sr" role="status">
         {r.treffer.length ? t('werkbank.suche.treffer', { anzahl: r.treffer.length + r.mehr }) : t('werkbank.suche.nichts')}
       </p>

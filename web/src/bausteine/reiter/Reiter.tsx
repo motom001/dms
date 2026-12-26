@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TabPanel, Tabs, tabId, tabPanelId } from '@basis-app/ui';
+import { TabPanel, Tabs, tabPanelId } from '@basis-app/ui';
 import { t } from '../../sprache';
 
 /**
@@ -43,8 +43,7 @@ export interface ReiterProps<T extends string> {
   anker?: string;
 }
 
-/** `id` eines Reiters und der Fläche – für `ReiterFlaeche` und Sprünge. */
-export const reiterId = tabId;
+/** `id` der Fläche – für `ReiterFlaeche` und Sprünge. */
 export const flaecheId = tabPanelId;
 
 export function Reiter<T extends string>({ id, wert, setze, wahlen, beschriftung, className, anker }: ReiterProps<T>) {

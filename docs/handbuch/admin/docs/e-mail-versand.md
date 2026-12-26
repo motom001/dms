@@ -1,6 +1,6 @@
 # E-Mail-Versand
 
-Ablago verschickt Einladungen, Passwort-Links, die [Tägliche Zusammenfassung](aufgaben.md#tagliche-zusammenfassung) und Mappen, die jemand [per E-Mail versendet](https://help.ablago.app/benutzer/aktuell/versenden/). Dafür braucht es ein Postfach, über dessen Mailserver (SMTP) Ablago schreibt. Den Versand richtest du im [Einrichtungsassistenten](installation.md#optionales) ein oder später unter **Werkbank → E-Mail und Adresse**. Beide Stellen sind gleich aufgebaut; nur **Verbindung prüfen** und die Testmail gibt es erst in der Werkbank, weil sie eine Anmeldung brauchen.
+Ablago verschickt Einladungen, Passwort-Links, die [Tägliche Zusammenfassung](aufgaben.md#tagliche-zusammenfassung) und Mappen, die jemand [per E-Mail versendet](https://help.ablago.app/benutzer/aktuell/versenden/). Dafür braucht es ein Postfach, über dessen Mailserver (SMTP) Ablago schreibt. Den Versand richtest du im [Einrichtungsassistenten](installation.md#optionales) ein oder später unter **Werkbank → E-Mail und Adresse**. Beide Stellen sind gleich aufgebaut; nur die Testmail gibt es erst in der Werkbank.
 
 Was dabei hinausgeht, steht unter [Was deine Ablage verlässt](datenschutz.md#was-deine-ablage-verlasst): nur Mails, die jemand auslöst oder einschaltet, über deinen Mailserver.
 
@@ -11,7 +11,7 @@ Was dabei hinausgeht, steht unter [Was deine Ablage verlässt](datenschutz.md#wa
 1. **Kennst du die technischen Daten deines Postfachs?** Mit **Ja, ich trage sie ein** stehen Server, Port und alle anderen Felder gleich offen da. Mit **Hilf mir dabei** (vorgewählt, solange kein Server eingetragen ist) sucht Ablago sie mit dir. Umschalten kannst du jederzeit.
 2. **Mit welcher E-Mail-Adresse soll Ablago schreiben?** Vorbelegt ist die Adresse deines Kontos (im Assistenten die aus dem Schritt „Dein Konto“). Am besten nimmst du eine eigene Adresse für Ablago, etwa `ablage@example.org`.
 3. **Passwort** bzw. **App-Passwort** des Postfachs eintragen. Mit Hilfe erscheint das Feld, sobald der Server feststeht.
-4. **Verbindung prüfen** (in der Werkbank). Ablago meldet sich am Server an, ohne etwas zu senden.
+4. **Verbindung prüfen**. Ablago meldet sich am Server an, ohne etwas zu senden.
 
 Den Rest schlägt der Assistent aus der Adresse vor und kennzeichnet ihn mit **vorgeschlagen vom Assistenten**:
 
@@ -44,9 +44,9 @@ Dann sucht Ablago in dieser Reihenfolge und hört beim ersten Fund auf:
 
 Findet Ablago nichts, kannst du **In der Thunderbird-Datenbank nachschlagen**. Das geschieht immer nur auf diesen Knopfdruck.
 
-**Du prüfst, bevor es gilt:** Was Ablago im Netz gefunden hat, zeigt es dir mit der Frage „Stimmt das?“ und nennt den Betreiber, wenn der Server nicht zu deiner Domain gehört. Erst mit **Ja, übernehmen** steht der Server im Formular, und erst danach fragt Ablago nach dem Passwort.
+**Du prüfst, bevor es gilt:** Was Ablago im Netz gefunden hat, zeigt es dir mit der Frage „Stimmt das?“ und nennt den Betreiber, wenn der Server nicht zu deiner Domain gehört. Vorher baut es eine verschlüsselte Verbindung auf und sagt dazu, ob der Server auf seinem Port antwortet und Anmeldungen annimmt. Scheitert das, steht die Ursache dabei. Server unter Adressen in deinem Heimnetz prüft es hier nicht. Erst mit **Ja, übernehmen** steht der Server im Formular, und erst danach fragt Ablago nach dem Passwort.
 
-**Was das Gerät dabei verlässt:** nur die Domain, z. B. `example.org`. Sie geht als DNS-Anfrage an den DNS-Server, den dein Gerät sowieso nutzt, und per HTTPS an deine Domain und an deinen Hoster. Manche Hoster erwarten eine Adresse; ihnen nennt Ablago den festen Namen `mail@<domain>`, nie deine echte. Bei der Probe am Mailserver geht nichts außer dem Verbindungsaufbau hinaus. Weiterleitungen an andere Adressen folgt Ablago nicht, und Hoster fragt es nur unter öffentlichen Adressen, nie in deinem Heimnetz. Die Thunderbird-Datenbank (`autoconfig.thunderbird.net`, Mozilla) bekommt deine Domain und, wenn sie dazu nichts weiß, die Domain deines Hosters. Adresse und Passwort verlassen das Gerät bei der Suche nie. Jede Anfrage hat ein Zeitlimit von wenigen Sekunden. Unter dem Fund steht, wen Ablago gefragt hat.
+**Was das Gerät dabei verlässt:** nur die Domain, z. B. `example.org`. Sie geht als DNS-Anfrage an den DNS-Server, den dein Gerät sowieso nutzt, und per HTTPS an deine Domain und an deinen Hoster. Manche Hoster erwarten eine Adresse; ihnen nennt Ablago den festen Namen `mail@<domain>`, nie deine echte. Bei der Probe am gefundenen Mailserver geht nichts außer dem Verbindungsaufbau hinaus. Weiterleitungen an andere Adressen folgt Ablago nicht, und Hoster fragt es nur unter öffentlichen Adressen, nie in deinem Heimnetz. Die Thunderbird-Datenbank (`autoconfig.thunderbird.net`, Mozilla) bekommt deine Domain und, wenn sie dazu nichts weiß, die Domain deines Hosters. Adresse und Passwort verlassen das Gerät bei der Suche nie. Jede Anfrage hat ein Zeitlimit von wenigen Sekunden. Unter dem Fund steht, wen Ablago gefragt hat.
 
 Findet Ablago keinen Server, öffnet sich **Erweitert**. Server und Port stehen dann meist in der Hilfe deines Anbieters.
 
@@ -72,7 +72,7 @@ Dieselben Hinweise zeigt Ablago unter dem Vorschlag an, mit Link zur Hilfe des A
 
 ![Werkbank → E-Mail und Adresse: E-Mail-Versand](bilder/werkbank-mail.png)
 
-**Verbindung prüfen** steht gleich unter dem Passwort. **Testmail senden** schickt eine Mail an die Adresse unter *Testmail an*. Beides geht mit den Werten im Formular, auch bevor du speicherst.
+**Verbindung prüfen** steht gleich unter dem Passwort, auch im Assistenten. Ablago meldet sich dabei mit Benutzer und Passwort an. Den Benutzer allein kann es nicht prüfen: Mailserver antworten erst nach dem Passwort und sagen bei einer Ablehnung nicht, welches von beiden falsch war. **Testmail senden** schickt eine Mail an die Adresse unter *Testmail an*. Beides geht mit den Werten im Formular, auch bevor du speicherst.
 
 Klappt etwas nicht, nennt Ablago die Ursache in einem Satz. Die genaue Antwort des Servers steht darunter unter *Antwort des Servers*.
 

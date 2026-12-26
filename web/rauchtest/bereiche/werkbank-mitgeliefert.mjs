@@ -227,9 +227,9 @@ for (const handy of [false, true])
       if (handy) await keineWaagerechteRolle(s);
       // Leiste: „Suche und Volltext“ steht nicht mehr da; die Suche findet es unter altem Namen und führt zur neuen Seite.
       await s.goto(BASIS + (handy ? '/werkbank?bereiche' : '/werkbank'));
-      const nav = s.locator('nav.werkbankleiste');
+      const nav = s.locator('.ba-wb-nav');
       await nav.waitFor();
-      await s.waitForFunction(() => document.querySelector('nav.werkbankleiste')?.getAttribute('aria-busy') !== 'true');
+      await s.waitForFunction(() => document.querySelector('.ba-wb-nav')?.getAttribute('aria-busy') !== 'true');
       assert.equal(await nav.locator('a[href="/werkbank/texterkennung"]').count(), 0, 'kein Eintrag „Suche und Volltext“ mehr');
       await nav.getByRole('searchbox').fill('Suche und Volltext');
       const treffer = nav.getByRole('link', { name: 'Text aus PDF und Texterkennung' });

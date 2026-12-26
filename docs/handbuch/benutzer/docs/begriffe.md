@@ -541,7 +541,7 @@ Haken in den Grunddaten eines Mappentyps. Nur Mappentypen damit stehen beim Übe
 Siehe auch: [Mappentyp](#mappentyp), [Post](#post), [Woran man ihn erkennt](#woran-man-ihn-erkennt).
 
 <a id="kennenlernen"></a>**Kennenlernen** · ✓ Alltagswort · Verwaltung  
-Ein kurzes Gespräch beim Einstieg. Ablago stellt ein paar Fragen und bereitet danach passend vor. Die Fragen dazu bringt ein Paket mit, je Land und Nutzung.  
+Ein kurzes Gespräch beim Einstieg. Ablago stellt ein paar Fragen und bereitet danach passend vor. Die Fragen dazu bringt ein Paket mit, je Land und Nutzung. Einzelne Fragen lassen sich an jemanden weitergeben, der mehr weiß.  
 Siehe auch: [Paket](#paket).
 
 <a id="kennworthinweis"></a>**Kennworthinweis** · ✓ Alltagswort · alle  

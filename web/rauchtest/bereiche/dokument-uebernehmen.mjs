@@ -18,6 +18,7 @@ import {
   schemaWechseln,
   sitzung,
   verwalten,
+  VORSCHAU_FOLGT,
 } from '../hilfen.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
 
@@ -512,7 +513,7 @@ async function seitenansicht(s, brief) {
 
 rauchtest(
   'Post: „Anlage ab hier“ in der Seitenansicht – Seiten 3–5 werden Anlage 1 des Dokuments (#1162)',
-  { als: LENA, timeout: 90_000 },
+  { als: LENA, timeout: 90_000, erwartet: VORSCHAU_FOLGT },
   async (s) => {
     const { brief, cookie } = await postMitScan('Werkstatt Petra – HU');
     const ansicht = await seitenansicht(s, brief);
@@ -565,7 +566,7 @@ rauchtest(
 
 rauchtest(
   'Post: „Anlage ab hier“ an einem Dokument mit Anlage – die bisherige wandert mit, die neue wird Anlage 2 (#1303)',
-  { als: LENA, timeout: 90_000 },
+  { als: LENA, timeout: 90_000, erwartet: VORSCHAU_FOLGT },
   async (s) => {
     const { brief, cookie } = await postMitScan('Werkstatt Petra – Teilebestellung');
     // Die bisherige Anlage: das HU-Protokoll, wie aus einer E-Mail, als Anlage 1 am Scan.
@@ -632,7 +633,7 @@ rauchtest(
 
 rauchtest(
   'Handy: „Anlage ab hier“ in der Seitenansicht mit 44-px-Tippflächen (#1162)',
-  { handy: true, als: LENA, timeout: 90_000 },
+  { handy: true, als: LENA, timeout: 90_000, erwartet: VORSCHAU_FOLGT },
   async (s) => {
     const { brief, cookie } = await postMitScan('Werkstatt Jonas – HU');
     const ansicht = await seitenansicht(s, brief);
