@@ -555,6 +555,9 @@ begriffe:
   Notfallkontakt:
     begriff: Emergency contact
     beschreibung: A person you trust who should be asked in an emergency. They appear on the emergency sheet and get a short info email, but no access.
+  Kennenlernen:
+    begriff: Getting to know you
+    beschreibung: A short conversation at the start. Ablago asks a few questions and then prepares things to match. A package brings the questions, one per country and kind of use.
   Im Notfall:
     begriff: In an emergency
     beschreibung: A page on a person's folder (menu "Folder") that gathers what relatives need in an emergency – directives, powers of attorney and cards from packages that point to the person and still apply, with where the original is, who knows the place and who holds power of attorney, and below that whom to call. Prints on one page. Not the emergency sheet of the Workbench, which is about the key and the backup.

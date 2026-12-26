@@ -508,6 +508,10 @@ See also: [Package](#paket), [Package catalogue](#paketkatalog).
 Tick on a field – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
 See also: [Use to find existing folders](#zum-wiederfinden-nutzen).
 
+<a id="kennenlernen"></a>**Getting to know you** (*Kennenlernen*) · ✓ everyday word · administration  
+A short conversation at the start. Ablago asks a few questions and then prepares things to match. A package brings the questions, one per country and kind of use.  
+See also: [Package](#paket).
+
 <a id="trefferquote"></a>**Hit rate** (*Trefferquote*) · ~ with explanation · administration  
 How often Ablago's suggestions fitted when mail was assigned – folder type, folder and fields, the last 30 days. It is based on the correction log, which stores only names of folder types and fields, no values (#1676).  
 See also: [Self-test](#selbsttest).
