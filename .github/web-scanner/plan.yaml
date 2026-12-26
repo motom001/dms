@@ -152,6 +152,12 @@ jobs:
       - high
       - medium
       - low
+    # Nur Hoch und Mittel: Niedrig und Info halten das Release nicht auf und stehen nur im Bericht (siehe oben). Im SARIF
+    # wurden sie zu offenen Warnungen, die nie zu beheben sind (bewusst hingenommene CSP der Hilfe, 10055-5 mit Low),
+    # und jede neue Adresse der Hilfe öffnete eine weitere.
+    risks:
+      - high
+      - medium
     parameters:
       template: sarif-json
       reportDir: /zap/wrk/bericht
