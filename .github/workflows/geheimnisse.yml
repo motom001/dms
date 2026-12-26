@@ -1,0 +1,40 @@
+name: Geheimnisse und persönliche Daten
+
+# Sucht in allen Dateien nach Schlüsseln und Passwörtern (gitleaks) sowie nach Telefonnummern, IBANs, Mail- und
+# Postadressen (#2465). Ergänzt GitHubs Secret Scanning mit Push-Schutz, das nur bekannte Schlüssel und Tokens kennt.
+# Die Prüfung kommt fertig aus basis-app (docs/guides/ci.md dort, „Secrets and personal data“), an einem Commit
+# festgemacht; Dependabot hebt ihn an. Sie läuft auch bei Entwürfen und reinen Text-Änderungen: Was hochgeladen ist, ist
+# öffentlich. Bilder, PDFs und andere Binärdateien prüft sie nicht.
+#
+# Ein echter Fund: erst widerrufen, dann entfernen. Ausgedachtes für Tests kommt mit Begründung in
+# .github/personal-data-exceptions.json bzw. .gitleaks.toml, so eng wie möglich.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  suche:
+    name: Suche
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: motom001/basis-app/.github/workflows/node-ci.yml@fa2c37c030b31b130c9979cd207ddc4e5c1ae38c # workflows/v2.0.0
+    with:
+      # Alles andere prüft Ablago selbst: Mit diesem Muster zählt keine Datei als Code, die übrigen Jobs entfallen.
+      ignore: '.'
+      lint: false
+      knip: false
+      audit-level: ''
+      license-check: false
+      actionlint: false
+      hadolint: false

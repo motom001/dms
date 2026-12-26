@@ -1,0 +1,21 @@
+# Zusätze zu den gemeinsamen Regeln der App-Familie (basis-app, docs/guides/ci.md, „Secrets and personal data“).
+# Nie ein echtes Geheimnis erlauben: erst widerrufen, dann entfernen.
+
+[extend]
+path = "node_modules/@basis-app/tooling/gitleaks.toml"
+
+[[allowlists]]
+description = "Oberflächentexte: Wörter wie „Passwort“ im Schlüssel, daneben nur Sätze."
+targetRules = ["generic-api-key"]
+paths = ['''^shared/src/sprachen/.+\.json$''']
+
+[[allowlists]]
+description = "Ausgedachte Werte der Tests, am Wort Geheim oder probe-passwort zu erkennen."
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^server/test/geheimnis-sperre\.test\.ts$''',
+  '''^server/test/postfach-oauth\.test\.ts$''',
+  '''^deploy/vorlagen-probe\.sh$''',
+]
+regexes = ['''(?i)-geheim|^probe-passwort-''']
