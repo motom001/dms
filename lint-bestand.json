@@ -276,11 +276,6 @@
       "count": 1
     }
   },
-  "server/src/einrichtung/einrichtungsdatei.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "server/src/einrichtung/einrichtungsmodus.ts": {
     "ablago/fehler-nicht-verschlucken": {
       "count": 1

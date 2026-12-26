@@ -19,7 +19,7 @@ The keys are German in every language, like the API's names.
 | Where | What |
 | --- | --- |
 | `shared/src/einrichtungsplan.ts` | The plan as interface and server exchange it (`Einrichtungsplan`), reference pattern, steps |
-| `server/src/einrichtung/einrichtungsdatei.ts` | Schema (`SCHEMA`), check with line and field, reading and writing (YAML with comments, library `yaml`) |
+| `server/src/einrichtung/einrichtungsdatei.ts` | Schema (`SCHEMA`), check with line and field, reading and writing (YAML with comments) through `SetupFile` from `@basis-app/server/setup` |
 | `server/src/einrichtung/einrichtung.ts` | Checking a plan per step, reading and writing the file – only with the setup code or with "Full administration" while the assistant is open |
 | `web/src/assistent/` | Collecting, summary, "Set up now" with progress (#804), loading and saving the file |
 
