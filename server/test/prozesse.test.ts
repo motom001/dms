@@ -17,13 +17,8 @@ import { arbeiterAus } from '../src/arbeit';
 import { teileArbeit } from '../src/prozesse/aufteilung';
 import { Auftraege } from '../src/prozesse/auftrag';
 import { speicherDateien } from '../src/dateien/dateispeicher';
-import {
-  VERBINDUNGEN_LEITER_MIN,
-  verbindungenAus,
-  verbindungenFuer,
-  verbindungenVorgabe,
-  verbindungsaufteilung,
-} from '../src/datenbank/db';
+import { defaultConnections, shareConnections } from '@basis-app/postgres';
+import { verbindungenAus } from '../src/datenbank/db';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
@@ -205,52 +200,15 @@ describe('Einstellung ABLAGO_PROZESSE (#745)', () => {
     for (const v of [8, 10, 24, 100]) {
       const e = prozesseAus({ ABLAGO_DB_VERBINDUNGEN: String(v) }, ohne, nas);
       assert.equal(e.anzahl, 2, `ABLAGO_DB_VERBINDUNGEN=${v}`);
-      const a = verbindungsaufteilung(v, e.anzahl, null);
-      assert.ok(!a.angehoben && a.leiter + a.andere * (e.anzahl - 1) <= v, `zusammen höchstens ${v}: ${JSON.stringify(a)}`);
+      const a = shareConnections(v, e.anzahl, null);
+      assert.ok(!a.raised && a.leader + a.others * (e.anzahl - 1) <= v, `zusammen höchstens ${v}: ${JSON.stringify(a)}`);
     }
     // Ohne die Variable: die Vorgabe für zwei Prozesse (14) passt in die übliche Grenze der Datenbank (100, 10 bleiben frei).
-    const vorgabe = verbindungsaufteilung(verbindungenVorgabe(2), 2, 100);
-    assert.deepEqual([vorgabe.gesamt, vorgabe.angehoben, vorgabe.gekuerzt], [14, false, false]);
+    const vorgabe = shareConnections(defaultConnections(2), 2, 100);
+    assert.deepEqual([vorgabe.total, vorgabe.raised, vorgabe.cut], [14, false, false]);
   });
 
-  it('Verbindungen (#874): ABLAGO_DB_VERBINDUNGEN gilt für alle Prozesse zusammen; Leiter bekommt 4 vorab (Sperrverbindung und Hintergrund, #1198), mindestens 6, jeder weitere 2', () => {
-    assert.deepEqual(
-      verbindungsaufteilung(10, 1, 20),
-      { gesamt: 10, leiter: 10, andere: 0, angehoben: false, gekuerzt: false },
-      'ein Prozess: wie bisher',
-    );
-    assert.deepEqual(verbindungsaufteilung(10, 1, null), { gesamt: 10, leiter: 10, andere: 0, angehoben: false, gekuerzt: false });
-    assert.deepEqual(verbindungsaufteilung(14, 2, 100), { gesamt: 14, leiter: 9, andere: 5, angehoben: false, gekuerzt: false });
-    assert.deepEqual(verbindungsaufteilung(22, 4, 100), { gesamt: 22, leiter: 10, andere: 4, angehoben: false, gekuerzt: false });
-    assert.deepEqual(verbindungsaufteilung(12, 4, 100), { gesamt: 12, leiter: 6, andere: 2, angehoben: false, gekuerzt: false });
-    assert.deepEqual(
-      verbindungsaufteilung(10, 4, 100),
-      { gesamt: 12, leiter: 6, andere: 2, angehoben: true, gekuerzt: false },
-      'zu wenig: angehoben',
-    );
-    assert.deepEqual(
-      verbindungsaufteilung(100, 4, 50),
-      { gesamt: 40, leiter: 13, andere: 9, angehoben: false, gekuerzt: true },
-      'max_connections − 10',
-    );
-    for (const n of [1, 2, 3, 4, 8, 16]) {
-      for (const g of [2, 10, 13, 22, 40, 100]) {
-        const a = verbindungsaufteilung(g, n, 200);
-        assert.equal(a.leiter + (n - 1) * a.andere, a.gesamt, `Summe ${g}/${n}`);
-        if (n > 1) {
-          assert.ok(a.leiter >= VERBINDUNGEN_LEITER_MIN, `Leiter ${g}/${n}`);
-          assert.ok(a.andere >= 2);
-        }
-      }
-      const a = verbindungsaufteilung(verbindungenVorgabe(n), n, 100);
-      assert.equal(verbindungenFuer(a, 1), a.leiter);
-      if (n > 1) assert.equal(verbindungenFuer(a, 2), a.andere);
-    }
-    assert.deepEqual(
-      [1, 2, 4].map((n) => verbindungenVorgabe(n)),
-      [10, 14, 22],
-      'Vorgabe: 10, je weiteren Prozess 4 mehr',
-    );
+  it('Verbindungen (#874): ABLAGO_DB_VERBINDUNGEN gilt für alle Prozesse zusammen (die Aufteilung prüft @basis-app/postgres)', () => {
     assert.deepEqual(verbindungenAus({}, 4), { max: 22, quelle: 'vorgabe' });
     assert.deepEqual(
       verbindungenAus({ ABLAGO_DB_VERBINDUNGEN: '20' }, 4),

@@ -30,7 +30,7 @@ import {
 } from '../../../shared/src/textsprache';
 import { bessererText, schlechtGelesen, textVomScannerSchlecht } from '../../../shared/src/scantext';
 import { INFO_SCANTEXT_BLEIBT, INFO_SCANTEXT_NEU, INFO_TEXTEBENE, infoWartet, NICHT_GESPEICHERT } from '../../../shared/src/volltext';
-import { istVerklemmung } from '../datenbank/db';
+import { isDeadlock } from '@basis-app/postgres';
 import type { DokumentArchivfassung, DokumenteDienst, DokumentUmwandlung } from '../dokumente';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern } from '../kern';
@@ -586,7 +586,7 @@ export class VolltextDienst {
         ...mehr,
       });
     } catch (f) {
-      if (!istVerklemmung(f)) throw f;
+      if (!isDeadlock(f)) throw f;
       // Auch nach den Wiederholungen nicht gespeichert (#575): sichtbar am Dokument, und der Absender erfährt es (503).
       protokoll.modul('ablage').error('Volltext nicht gespeichert', { dokument: id, herkunft: von.herkunft, fehler: (f as Error).message });
       await this.repo

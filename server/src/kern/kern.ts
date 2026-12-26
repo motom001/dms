@@ -27,7 +27,7 @@ import type { Dateispeicher } from '../dateien/dateispeicher';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { Repo } from '../repo';
 import type { Haushaltsstand } from '../zwischenspeicher/zaehlerspeicher';
-import { beiVerklemmungWiederholen } from '../datenbank/db';
+import { retryOnDeadlock } from '@basis-app/postgres';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { Anlaesse } from './anlaesse';
@@ -241,7 +241,7 @@ export class Kern {
    */
   async inEinemZug<T>(f: () => Promise<T>): Promise<T> {
     if (transaktionen.getStore()?.kern === this) return f();
-    return beiVerklemmungWiederholen(() => this.inTransaktion(f));
+    return retryOnDeadlock(() => this.inTransaktion(f));
   }
 
   /** Läuft das in einer HTTP-Anfrage, die Arbeit nach der Antwort annimmt (#928)? */

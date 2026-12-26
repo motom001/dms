@@ -40,7 +40,7 @@ import { WEBDAV_METHODEN, WEBDAV_ZUSATZMETHODEN, type Webdav } from '../webdav/w
 import { anfrageStufe, leseCookie, modulAus, pruefeZugang, routen, SITZUNG_COOKIE, sitzungsCookie } from './routen';
 import type { Anfrage, Route } from './routen-typen';
 import { dateiKoepfe } from './datei-koepfe';
-import { istVerbindungWarten } from '../datenbank/db';
+import { isWaitTimeout } from '@basis-app/postgres';
 import { mitSprache, setzeAnfrageSprache, t, tDe } from '../sprache/sprache';
 import { erlaubteSprachen } from '../../../shared/src/beschriftung';
 import { spracheAusKopf } from '../../../shared/src/sprachwahl';
@@ -183,7 +183,7 @@ interface Optionen {
   /** Gesundheitsprüfung mit Datenbank (#1198): kurze Abfrage mit Zeitgrenze, kurz zwischengespeichert. */
   datenbank?: { befund(): Promise<import('../datenbank/db').DatenbankBefund> };
   /** Wartezeit auf Verbindungen für den Lasttest (#874). */
-  poolmessung?: import('../datenbank/poolmessung').Poolmessung;
+  poolmessung?: import('@basis-app/postgres').PoolMeter;
   /** Sitzungen der Datenbank mit Sperren (#874). */
   sitzungen?: () => Promise<import('../datenbank/poolmessung').Sitzungsstand | null>;
   /** Teuerste Abfragen für den Lasttest (#894). */
@@ -295,9 +295,9 @@ function setzeFehlerbehandlung(app: FastifyInstance) {
         : undefined;
     if (typeof nochmal === 'number') reply.header('retry-after', String(nochmal));
     if (fehler instanceof Fachfehler) return reply.code(fehler.status).send({ fehler: fehler.message, details: fehler.details });
-    // Keine freie Verbindung zur Datenbank nach VERBINDUNG_WARTEN_S (#1198): 503 statt endlos zu warten. `datenbank`
+    // Keine freie Verbindung zur Datenbank nach WAIT_FOR_CONNECTION_S (#1198): 503 statt endlos zu warten. `datenbank`
     // sagt der Oberfläche, dass Ablago läuft, die Datenbank aber nicht antwortet (Leiste „beschäftigt“).
-    if (istVerbindungWarten(fehler))
+    if (isWaitTimeout(fehler))
       return reply
         .code(503)
         .header('retry-after', '10')

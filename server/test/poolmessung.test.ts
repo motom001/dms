@@ -1,74 +1,32 @@
 /**
- * Wo es unter Last hakt (#874) ohne Datenbank: Wartezeit auf Verbindungen aus den Meldungen von postgres.js
- * (diagnostics_channel), Zusammenzählen über Prozesse, Rechenzeit von PostgreSQL und Ablago aus /proc.
+ * Wo es unter Last hakt (#874) ohne Datenbank: Werte der Verbindungen für den Lasttest, Rechenzeit von PostgreSQL und
+ * Ablago aus /proc.
  */
 import assert from 'node:assert/strict';
-import dc from 'node:diagnostics_channel';
 import { describe, it } from 'node:test';
-import type postgres from 'postgres';
-import { AN_MS, KLASSEN_MS, klasseVon, Poolmessung, poolZusammen, quantilAusKlassen } from '../src/datenbank/poolmessung';
+import { sumReadings, WAIT_CLASSES_MS, type MeterReading } from '@basis-app/postgres';
+import { poolStandAus, sitzungenAus } from '../src/datenbank/poolmessung';
 import { liesCpuJeArt, liesCpuSekunden } from '../src/system/systemlast';
 
-const stats = { connections: 6, opening: 0, idle: 2, leased: 1, waiting: 3 };
-const sql = { stats } as unknown as postgres.Sql;
-
 describe('Poolmessung (#874)', () => {
-  it('Klassen und Quantil', () => {
-    assert.equal(klasseVon(0.2), 0);
-    assert.equal(klasseVon(1), 0);
-    assert.equal(klasseVon(1.2), 1);
-    assert.equal(klasseVon(31_000), KLASSEN_MS.length);
-    const k = new Array(KLASSEN_MS.length + 1).fill(0);
-    k[0] = 94;
-    k[klasseVon(40)] = 6;
-    assert.equal(quantilAusKlassen(k, 0.95), 50);
-    assert.equal(quantilAusKlassen(k, 0.5), 1);
-  });
-
-  it('misst erst nach an(): Abfragen (queued → sent) und ausgeliehene Verbindungen (lease, waited)', () => {
-    let jetzt = 1_000_000;
-    const m = new Poolmessung(sql, 6, () => jetzt);
-    const abfrage = dc.tracingChannel('postgres:query');
-    const pool = dc.channel('postgres:pool');
-    const fertig = (ctx: object) => {
-      abfrage.asyncEnd.publish(ctx);
+  // Gemessen und gezählt wird in @basis-app/postgres; der Lasttest liest die Werte mit diesen Namen.
+  it('Lasttest: Werte mehrerer Prozesse zusammen, unter den Namen, die er kennt', () => {
+    const klassen = (...n: number[]) => [...n, ...new Array<number>(WAIT_CLASSES_MS.length + 1 - n.length).fill(0)];
+    const a: MeterReading = {
+      on: true,
+      classes: klassen(1, 2),
+      count: 3,
+      longestMs: 5,
+      max: 6,
+      open: 6,
+      busy: 2,
+      busyPeak: 5,
+      waitingPeak: 1,
     };
-    fertig({ queued: 0, sent: 500 });
-    assert.equal(m.stand().anzahl, 0, 'aus: nichts gemessen');
-    m.an();
-    try {
-      fertig({ queued: 10, sent: 10.5 });
-      fertig({ queued: 10, sent: 250 });
-      fertig({ queued: 10, sent: null }); // nie gesendet (Fehler vorher): zählt nicht
-      pool.publish({ event: 'lease', waited: 40 });
-      pool.publish({ event: 'idle' });
-      const s = m.stand();
-      assert.equal(s.an, true);
-      assert.equal(s.anzahl, 3);
-      assert.equal(s.wartenMax, 240);
-      assert.equal(s.klassen[0], 1);
-      assert.equal(s.klassen[klasseVon(40)], 1);
-      assert.deepEqual([s.max, s.offen, s.belegt, s.belegtMax, s.warteschlangeMax], [6, 6, 4, 4, 3]);
-      // Nach dem Fenster gilt der Höchstwert nicht mehr; die Klassen zählen fortlaufend weiter.
-      jetzt += 11_000;
-      assert.equal(m.stand().wartenMax, null);
-      assert.equal(m.stand().anzahl, 3);
-      // Nach AN_MS ohne Frage schaltet sie sich ab (die Uhr prüft alle 250 ms; hier direkt).
-      jetzt += AN_MS;
-    } finally {
-      m.aus();
-    }
-    fertig({ queued: 0, sent: 100 });
-    assert.equal(m.stand().anzahl, 3, 'aus: keine weiteren');
-    assert.equal(m.stand().an, false);
-  });
-
-  it('über alle Prozesse: Klassen und Verbindungen zusammen, Wartezeit das Höchste', () => {
-    const a = { an: true, klassen: [1, 2, 0], anzahl: 3, wartenMax: 5, max: 6, offen: 6, belegt: 2, belegtMax: 5, warteschlangeMax: 1 };
-    const b = { an: true, klassen: [3, 0, 1], anzahl: 4, wartenMax: 30, max: 6, offen: 4, belegt: 1, belegtMax: 6, warteschlangeMax: 0 };
-    assert.deepEqual(poolZusammen([a, null, b]), {
+    const b: MeterReading = { ...a, classes: klassen(3, 0, 1), count: 4, longestMs: 30, open: 4, busy: 1, busyPeak: 6, waitingPeak: 0 };
+    assert.deepEqual(poolStandAus(sumReadings([a, null, b])), {
       an: true,
-      klassen: [4, 2, 1, ...new Array(KLASSEN_MS.length - 2).fill(0)],
+      klassen: klassen(4, 2, 1),
       anzahl: 7,
       wartenMax: 30,
       max: 12,
@@ -77,7 +35,7 @@ describe('Poolmessung (#874)', () => {
       belegtMax: 11,
       warteschlangeMax: 1,
     });
-    assert.equal(poolZusammen([null, undefined]), null);
+    assert.deepEqual(sitzungenAus({ blocked: 1, blockedMs: 20, active: 2, open: 9 }), { sperren: 1, sperreMs: 20, aktiv: 2, offen: 9 });
   });
 });
 

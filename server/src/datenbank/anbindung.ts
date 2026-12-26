@@ -1,13 +1,25 @@
-import { randomBytes } from 'node:crypto';
-import { chmod, readFile, writeFile } from 'node:fs/promises';
-import { rename } from '../grundlagen/dateisystem';
+import {
+  authMethod,
+  checkConnection,
+  ConnectionFile,
+  createDatabase,
+  explainError,
+  invalidFields,
+  isDatabaseName,
+  settingsFromUrl,
+  urlFromSettings,
+  type AuthMethod,
+  type ConnectionProblem,
+  type ConnectionSettings,
+  type InvalidField,
+  type OpenConnection,
+} from '@basis-app/postgres';
 import { join } from 'node:path';
-import postgres from 'postgres';
+import type postgres from 'postgres';
 import { Fachfehler } from '../grundlagen/fehler';
 import { fehlerText, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { aufVolume } from '../geheimnisse/tresor';
-import { anmeldeverfahren, type Anmeldeverfahren } from './anmeldeverfahren';
 
 /**
  * Anbindung an die Datenbank (#119): eine Datei unter /data/geheim, führend vor ABLAGO_DATABASE_URL.
@@ -38,21 +50,25 @@ export interface AnbindungAnsicht {
 export const ANBINDUNG_DATEI = 'datenbank.json';
 export const STANDARD_ANBINDUNG: Omit<Anbindung, 'passwort'> = { host: 'db', port: 5432, datenbank: 'dms', benutzer: 'dms' };
 
+/** Die Angaben mit den Namen von `@basis-app/postgres` und zurück; Datei und Schnittstelle behalten die deutschen. */
+const alsVerbindung = (a: Anbindung): ConnectionSettings => ({
+  host: a.host,
+  port: a.port,
+  database: a.datenbank,
+  user: a.benutzer,
+  password: a.passwort,
+});
+const ausVerbindung = (v: ConnectionSettings): Anbindung => ({
+  host: v.host,
+  port: v.port,
+  datenbank: v.database,
+  benutzer: v.user,
+  passwort: v.password,
+});
+
 export function ausUrl(url: string | undefined): Anbindung | null {
-  if (!url) return null;
-  try {
-    const u = new URL(url);
-    if (u.protocol !== 'postgres:' && u.protocol !== 'postgresql:') return null;
-    return {
-      host: decodeURIComponent(u.hostname) || 'localhost',
-      port: Number(u.port || 5432),
-      datenbank: decodeURIComponent(u.pathname.replace(/^\//, '')) || 'postgres',
-      benutzer: decodeURIComponent(u.username),
-      passwort: decodeURIComponent(u.password),
-    };
-  } catch {
-    return null;
-  }
+  const v = settingsFromUrl(url);
+  return v && ausVerbindung(v);
 }
 
 /**
@@ -118,12 +134,8 @@ export function passwortZumVerbinden(a: Anbindung, env: Record<string, string | 
   return imContainer ? env.ABLAGO_DB_KOMPLETT_PASSWORT : a.passwort;
 }
 
-export function alsUrl(a: Anbindung, datenbank = a.datenbank): string {
-  const e = encodeURIComponent;
-  const host = a.host.includes(':') && !a.host.startsWith('[') ? `[${a.host}]` : a.host;
-  const passwort = passwortZumVerbinden(a);
-  return `postgres://${e(a.benutzer)}${passwort ? `:${e(passwort)}` : ''}@${host}:${a.port}/${e(datenbank)}`;
-}
+export const alsUrl = (a: Anbindung, datenbank = a.datenbank): string =>
+  urlFromSettings({ ...alsVerbindung(a), password: passwortZumVerbinden(a) }, datenbank);
 
 export const ansicht = (a: Anbindung | null): AnbindungAnsicht | null =>
   a ? { host: a.host, port: a.port, datenbank: a.datenbank, benutzer: a.benutzer, passwortGesetzt: !!a.passwort } : null;
@@ -132,62 +144,50 @@ export const ansicht = (a: Anbindung | null): AnbindungAnsicht | null =>
 export const gleicheVerbindung = (a: Anbindung, b: Anbindung) =>
   a.host === b.host && a.port === b.port && a.datenbank === b.datenbank && a.benutzer === b.benutzer && a.passwort === b.passwort;
 
+/** Feld im Formular und Meldung dazu. */
+const FELDFEHLER = {
+  host: ['host', 'meldungen.anbindung.rechnername-oder-ip-adresse'],
+  port: ['port', 'meldungen.anbindung.port-zwischen-1-und'],
+  database: ['datenbank', 'meldungen.anbindung.name-der-datenbank-angeben'],
+  user: ['benutzer', 'meldungen.anbindung.benutzer-der-datenbank-angeben'],
+} as const satisfies Record<InvalidField, readonly [feld: string, meldung: string]>;
+
 /** Eingabe aus dem Formular prüfen; ein leeres Passwort heißt „wie bisher“. */
 export function anbindungAus(x: unknown, bisher: Anbindung | null): Anbindung {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
   const eintrag = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-  const host = eintrag(o.host),
-    datenbank = eintrag(o.datenbank),
-    benutzer = eintrag(o.benutzer);
-  const port = Number(o.port ?? 5432);
-  const fehler: Record<string, string> = {};
-  if (!host || /[\s/]/.test(host)) fehler.host = t('meldungen.anbindung.rechnername-oder-ip-adresse');
-  if (!Number.isInteger(port) || port < 1 || port > 65535) fehler.port = t('meldungen.anbindung.port-zwischen-1-und');
-  if (!datenbank) fehler.datenbank = t('meldungen.anbindung.name-der-datenbank-angeben');
-  if (!benutzer) fehler.benutzer = t('meldungen.anbindung.benutzer-der-datenbank-angeben');
-  if (Object.keys(fehler).length) throw new Fachfehler(422, t('meldungen.anbindung.bitte-die-markierten-angaben'), { felder: fehler });
-  const passwort = typeof o.passwort === 'string' && o.passwort !== '' ? o.passwort : (bisher?.passwort ?? '');
-  return { host, port, datenbank, benutzer, passwort, ...(bisher?.mandant ? { mandant: bisher.mandant } : {}) };
+  const a: Anbindung = {
+    host: eintrag(o.host),
+    port: Number(o.port ?? 5432),
+    datenbank: eintrag(o.datenbank),
+    benutzer: eintrag(o.benutzer),
+    passwort: typeof o.passwort === 'string' && o.passwort !== '' ? o.passwort : (bisher?.passwort ?? ''),
+    ...(bisher?.mandant ? { mandant: bisher.mandant } : {}),
+  };
+  const falsch = invalidFields(alsVerbindung(a)).map((f) => FELDFEHLER[f]);
+  if (falsch.length)
+    throw new Fachfehler(422, t('meldungen.anbindung.bitte-die-markierten-angaben'), {
+      felder: Object.fromEntries(falsch.map(([feld, meldung]) => [feld, t(meldung)])),
+    });
+  return a;
 }
 
+const datei = (ordner: string) =>
+  new ConnectionFile({
+    path: join(ordner, ANBINDUNG_DATEI),
+    fields: { database: 'datenbank', user: 'benutzer', password: 'passwort' },
+    extra: ['mandant'],
+    onOpenToOthers: (e) => protokoll.modul('datenbank').warn('Anbindungsdatei: Rechte 600 nicht gesetzt', { fehler: fehlerText(e) }),
+  });
+
 export async function liesAnbindung(ordner: string): Promise<Anbindung | null> {
-  let text: string;
-  try {
-    text = await readFile(join(ordner, ANBINDUNG_DATEI), 'utf8');
-  } catch {
-    return null;
-  }
-  const j = JSON.parse(text) as Partial<Anbindung>;
-  if (!j.host || !j.datenbank || !j.benutzer)
-    throw new Error(`${join(ordner, ANBINDUNG_DATEI)} ist unvollständig (host, datenbank, benutzer).`);
-  return {
-    host: j.host,
-    port: Number(j.port ?? 5432),
-    datenbank: j.datenbank,
-    benutzer: j.benutzer,
-    passwort: j.passwort ?? '',
-    ...(j.mandant ? { mandant: j.mandant } : {}),
-  };
+  const d = await datei(ordner).read();
+  return d && { ...ausVerbindung(d.settings), ...(d.extra.mandant ? { mandant: d.extra.mandant } : {}) };
 }
 
 /** Schreibt die Datei erst vollständig, dann sichtbar; nur für den Besitzer lesbar. */
-export async function schreibeAnbindung(ordner: string, a: Anbindung) {
-  const ziel = join(ordner, ANBINDUNG_DATEI);
-  const tmp = `${ziel}.${randomBytes(4).toString('hex')}.tmp`;
-  const inhalt = {
-    host: a.host,
-    port: a.port,
-    datenbank: a.datenbank,
-    benutzer: a.benutzer,
-    passwort: a.passwort,
-    ...(a.mandant ? { mandant: a.mandant } : {}),
-  };
-  await writeFile(tmp, `${JSON.stringify(inhalt, null, 2)}\n`, { mode: 0o600 });
-  await chmod(tmp, 0o600).catch((e: unknown) =>
-    protokoll.modul('datenbank').warn('Anbindungsdatei: Rechte 600 nicht gesetzt', { fehler: fehlerText(e) }),
-  );
-  await rename(tmp, ziel);
-}
+export const schreibeAnbindung = (ordner: string, a: Anbindung): Promise<void> =>
+  datei(ordner).write(alsVerbindung(a), a.mandant ? { mandant: a.mandant } : {});
 
 /* ---------- Verbindung prüfen ---------- */
 
@@ -196,29 +196,25 @@ export type Pruefung =
   | { ok: true; postgres: string; eingerichtet: boolean; benutzer: number }
   | { ok: false; art: Fehlerart; text: string; anlegenMoeglich?: boolean; technisch: string };
 
-type Verbinder = (url: string) => postgres.Sql;
-const kurz: Verbinder = (url) => postgres(url, { max: 1, connect_timeout: 6, idle_timeout: 1, onnotice: () => {}, infer: true });
+/** Art und Meldung zu dem, was `@basis-app/postgres` als Grund nennt. */
+const GRUND = {
+  'unknown-host': ['nicht_erreichbar', 'meldungen.anbindung.den-rechner-gibt-es'],
+  'no-answer': ['nicht_erreichbar', 'meldungen.anbindung.der-datenbank-server-ist'],
+  password: ['anmeldung', 'meldungen.anbindung.das-passwort-fuer-den'],
+  'not-allowed': ['anmeldung', 'meldungen.anbindung.der-benutzer-darf-sich'],
+  'no-database': ['datenbank_fehlt', 'meldungen.anbindung.die-datenbank-gibt-es'],
+  other: ['sonst', 'meldungen.anbindung.die-verbindung-ist-fehlgeschlagen'],
+} as const satisfies Record<ConnectionProblem, readonly [art: Fehlerart, meldung: string]>;
+type Ziel = Pick<Anbindung, 'host' | 'port' | 'datenbank' | 'benutzer'>;
+
+function meldungZu(g: ReturnType<typeof explainError>, a: Ziel): { art: Fehlerart; text: string; technisch: string } {
+  const [art, meldung] = GRUND[g.problem];
+  const { host, port, datenbank, benutzer } = a;
+  return { art, text: t(meldung, { host, port, datenbank, benutzer, wert: g.message }), technisch: g.technical };
+}
 
 /** Verständliche Meldung zu einem Verbindungsfehler. */
-export function deute(
-  e: unknown,
-  a: Pick<Anbindung, 'host' | 'port' | 'datenbank' | 'benutzer'>,
-): { art: Fehlerart; text: string; technisch: string } {
-  const x = e as { code?: string; message?: string; errno?: string };
-  const code = x.code ?? x.errno ?? '';
-  const technisch = `${code ? `${code}: ` : ''}${x.message ?? String(e)}`;
-  if (['ENOTFOUND', 'EAI_AGAIN'].includes(code))
-    return { art: 'nicht_erreichbar', text: t('meldungen.anbindung.den-rechner-gibt-es', { host: a.host }), technisch };
-  if (['ECONNREFUSED', 'ETIMEDOUT', 'CONNECT_TIMEOUT', 'EHOSTUNREACH', 'ENETUNREACH', 'ECONNRESET'].includes(code))
-    return { art: 'nicht_erreichbar', text: t('meldungen.anbindung.der-datenbank-server-ist', { host: a.host, port: a.port }), technisch };
-  if (code === '28P01')
-    return { art: 'anmeldung', text: t('meldungen.anbindung.das-passwort-fuer-den', { benutzer: a.benutzer }), technisch };
-  if (code === '28000')
-    return { art: 'anmeldung', text: t('meldungen.anbindung.der-benutzer-darf-sich', { benutzer: a.benutzer }), technisch };
-  if (code === '3D000')
-    return { art: 'datenbank_fehlt', text: t('meldungen.anbindung.die-datenbank-gibt-es', { datenbank: a.datenbank }), technisch };
-  return { art: 'sonst', text: t('meldungen.anbindung.die-verbindung-ist-fehlgeschlagen', { wert: x.message ?? String(e) }), technisch };
-}
+export const deute = (e: unknown, a: Ziel) => meldungZu(explainError(e), a);
 
 /**
  * Benutzer, die Menschen sind (#2203): Dienstkonten der Pakete und Systemkonten wie „Automatisierung“ zählen nicht mit –
@@ -235,49 +231,37 @@ async function zaehlePersonen(sql: postgres.Sql): Promise<number> {
   return Number(n);
 }
 
-export async function pruefeAnbindung(a: Anbindung, verbinde: Verbinder = kurz): Promise<Pruefung> {
-  const sql = verbinde(alsUrl(a));
-  try {
-    const [{ v }] = await sql`SELECT current_setting('server_version') AS v`;
-    const [{ hat }] = await sql`SELECT to_regclass('public.benutzer') IS NOT NULL AS hat`;
-    const benutzer = hat ? await zaehlePersonen(sql) : 0;
-    return { ok: true, postgres: String(v), eingerichtet: !!hat, benutzer };
-  } catch (e) {
-    const d = deute(e, a);
-    if (d.art !== 'datenbank_fehlt') return { ok: false, ...d };
-    return { ok: false, ...d, anlegenMoeglich: await darfAnlegen(a, verbinde) };
-  } finally {
-    await sql.end({ timeout: 1 }).catch(() => {});
-  }
+const zumVerbinden = (a: Anbindung): ConnectionSettings => ({ ...alsVerbindung(a), password: passwortZumVerbinden(a) });
+
+export async function pruefeAnbindung(a: Anbindung, oeffne?: OpenConnection): Promise<Pruefung> {
+  const p = await checkConnection(
+    zumVerbinden(a),
+    async (sql) => {
+      const [{ hat }] = await sql`SELECT to_regclass('public.benutzer') IS NOT NULL AS hat`;
+      return { eingerichtet: !!hat, benutzer: hat ? await zaehlePersonen(sql) : 0 };
+    },
+    oeffne,
+  );
+  if (p.ok) return { ok: true, postgres: p.version, ...p.found };
+  return { ok: false, ...meldungZu(p, a), ...(p.canCreate === undefined ? {} : { anlegenMoeglich: p.canCreate }) };
 }
 
-/** Darf der Benutzer Datenbanken anlegen? Geprüft über die Verwaltungsdatenbank „postgres“. */
-async function darfAnlegen(a: Anbindung, verbinde: Verbinder): Promise<boolean> {
-  const sql = verbinde(alsUrl(a, 'postgres'));
-  try {
-    const [r] = await sql`SELECT rolcreatedb OR rolsuper AS darf FROM pg_roles WHERE rolname = current_user`;
-    return !!r?.darf;
-  } catch {
-    return false;
-  } finally {
-    await sql.end({ timeout: 1 }).catch(() => {});
-  }
-}
-
-export async function legeDatenbankAn(a: Anbindung, verbinde: Verbinder = kurz) {
-  if (!/^[\p{L}\p{N}_-]{1,63}$/u.test(a.datenbank))
-    throw new Error('Der Name der Datenbank darf nur Buchstaben, Ziffern, _ und - enthalten.');
-  const sql = verbinde(alsUrl(a, 'postgres'));
-  try {
-    await sql.unsafe(`CREATE DATABASE "${a.datenbank}"`);
-  } catch (e) {
-    throw new Error(`Die Datenbank ließ sich nicht anlegen: ${(e as Error).message}`);
-  } finally {
-    await sql.end({ timeout: 1 }).catch(() => {});
-  }
+export async function legeDatenbankAn(a: Anbindung, oeffne?: OpenConnection) {
+  if (!isDatabaseName(a.datenbank)) throw new Error('Der Name der Datenbank darf nur Buchstaben, Ziffern, _ und - enthalten.');
+  await createDatabase(zumVerbinden(a), oeffne).catch((e: Error) => {
+    throw new Error(`Die Datenbank ließ sich nicht anlegen: ${e.message}`);
+  });
 }
 
 /* ---------- Werkbank: Anbindung ansehen und ändern ---------- */
+
+/** Wie sich Ablago an PostgreSQL anmeldet (#1612); die Werkbank weist auf das abgekündigte MD5 hin. */
+export type Anmeldeverfahren = 'md5' | 'scram' | 'ohne' | 'klartext' | 'andere';
+const VERFAHREN: Record<AuthMethod, Anmeldeverfahren> = { md5: 'md5', scram: 'scram', none: 'ohne', plain: 'klartext', other: 'andere' };
+async function anmeldeverfahren(a: Anbindung): Promise<Anmeldeverfahren | null> {
+  const m = await authMethod(alsVerbindung(a));
+  return m && VERFAHREN[m];
+}
 
 export interface AnbindungStand {
   anbindung: AnbindungAnsicht;

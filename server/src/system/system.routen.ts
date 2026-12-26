@@ -612,7 +612,7 @@ function lastRouten(k: RoutenKontext): Route[] {
           })(),
           datenbank: v
             ? {
-                verbindungen: x.verbindungen?.aufteilung?.gesamt ?? v.max,
+                verbindungen: x.verbindungen?.aufteilung?.total ?? v.max,
                 jeProzess: v.max,
                 wartenJetzt: jetzt === null ? null : Math.round(jetzt * 10) / 10,
                 wartenP95: v.p95,
