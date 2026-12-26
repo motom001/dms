@@ -42,6 +42,7 @@ Am Handy (bis 600 px) steht alles in einer Zeile; „… löschen“ zeigt dann 
 | geändert | Entwurf weicht ab | Stand „Ungespeicherte Änderungen“, beide Knöpfe aktiv |
 | neu | `useEntwurf(…, { neu: true })` | Hauptknopf „… anlegen“, „Entwurf verwerfen“ führt zurück zur Liste |
 | speichert | `sendet` | Hauptknopf „läuft“ mit „Speichere …“ |
+| legt an | `sendet` und neu | Hauptknopf „läuft“ mit „Lege an …“; die Felder sind gesperrt (`inert`), bis der neue Eintrag offen ist – sonst ginge verloren, was man dabei tippt (#2497) |
 | ungültig | `ungueltig` | Hauptknopf blass |
 | Löschen gesperrt aus einem Grund | `loeschen.gesperrt` | „… löschen“ gestrichelt mit Schloss und ⓘ, Erklärung auf Klick |
 | nur lesen | `nurLesen` | nur „… löschen“ und der Stand |
@@ -87,6 +88,8 @@ const ent = useEntwurf(gespeichert, e, { neu, zuruecksetzen: () => setE(gespeich
 `loeschen.rueckfrage` darf `mitGrund` tragen (siehe [Knopf](bausteine-knopf.md) und [Rückfrage](bausteine-rueckfrage.md)); `loeschen.onClick` bekommt dann den gewählten Anlass. Nach erfolgreichem Speichern mit anschließendem Seitenwechsel vorher `loeseWache()` aufrufen, sonst fragt die Warnung beim Verlassen nach.
 
 Bleibt der Editor nach dem Speichern offen, soll er zeigen, was der Server gespeichert hat – der entfernt etwa Leerzeichen am Ende (#2470). `useGespeichertNachziehen(gespeichert, e, setE)` liefert dafür `sichere`: `await sichere(e, async () => …)` umschließt das Speichern; die Funktion setzt den gespeicherten Stand aus der Antwort des Servers (nicht erst aus einem Nachladen, das scheitern kann). Wer inzwischen weitergetippt hat, behält seine Eingabe.
+
+Holt der Editor den Stand regelmäßig neu und prüft der Server beim Speichern eine Version, schickt er die Version mit, auf der der **Entwurf** beruht, nicht die zuletzt geladene (#2496). `useEntwurfsVersion(gespeichert, e, version)` merkt sie sich: `gilt()` liefert sie zum Mitschicken, `gespeichert(inhalt, version)` setzt sie nach dem eigenen Speichern. Hat inzwischen jemand anderes gespeichert, antwortet der Server mit 409, statt dass dessen Änderung verloren geht.
 
 ### Bestand { #bestand }
 

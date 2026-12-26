@@ -42,6 +42,7 @@ export { Kartenfluss, Kartenkatalog } from './kartenfluss/Kartenfluss';
 export {
   Speicherleiste,
   useEntwurf,
+  useEntwurfsVersion,
   useGespeichertNachziehen,
   type Entwurf,
   type SpeicherleisteLoeschen,

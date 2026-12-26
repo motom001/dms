@@ -40,9 +40,10 @@ export function PaketAblauf({
   quelle: AblaufQuelle;
   /**
    * Gleich prüfen, wenn es nichts zu wählen gibt (#1515): ein einzelnes Paket aus der Werkbank ohne Ergänzungen geht
-   * ohne Auswahl direkt zu den Schritten – was mitkommt, steht in der Zusammenfassung.
+   * ohne Auswahl direkt zu den Schritten – was mitkommt, steht in der Zusammenfassung. „immer“ auch dann, wenn es
+   * Ergänzungen gäbe: Beim Kennenlernen (#2521) ist schon entschieden, welche Pakete es braucht.
    */
-  sofort?: boolean;
+  sofort?: boolean | 'immer';
   /** Nicht wählbar, mit Grund (Einrichtungsassistent nach „Was Ablago darf“, #1566). */
   sperren?: Record<string, string>;
   /** Keine eigene Frage nach Beispielen (Einrichtungsassistent, #1592: dort fragt die Beispiel-Ablage). */
@@ -96,7 +97,7 @@ export function PaketAblauf({
 
   const nichtsZuWaehlen = !liste.some((k) => k.ergaenzt && wahl.includes(k.ergaenzt.paket));
   useEffect(() => {
-    if (sofort && (nur || nichtsZuWaehlen) && wahl.length) void pruefen();
+    if (sofort && (sofort === 'immer' || nichtsZuWaehlen) && wahl.length) void pruefen();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nur beim Öffnen; „Zurück zur Auswahl“ zeigt danach die Auswahl wie sonst
 
   if (ergebnis) return <AblaufErgebnisAnsicht e={ergebnis} weiter={() => fertig(ergebnis)} />;

@@ -507,6 +507,26 @@ for (const pg of [false, true]) {
         assert.deepEqual(zeilen.at(-1), { art: 'fehler', text: 'Keine Antwort: Dienst nicht erreichbar' });
       });
 
+      it('#2460: zwei Fragen im selben Augenblick – nur eine geht an das Paket; nach einer abgelehnten Frage geht die nächste', async () => {
+        const x = await aufbau();
+        const a = attrappe('Steht in [1].');
+        x.d.fragen.anbieter = a.anbieter;
+        const frage = () => x.d.fragen.frage(x.L, { frage: 'Wann läuft die Kfz-Versicherung aus?' }, () => {});
+        const beide = await Promise.allSettled([frage(), frage()]);
+        assert.deepEqual(
+          beide.map((r) => (r.status === 'rejected' ? (r.reason as Fachfehler).status : 'beantwortet')),
+          ['beantwortet', 429],
+        );
+        assert.equal(a.eingaenge.length, 1, 'das Paket wurde einmal gefragt');
+        // Lehnt eine spätere Prüfung die Frage ab, ist der Platz wieder frei.
+        await assert.rejects(
+          x.d.fragen.frage(x.J, { frage: 'Hallo?', bereich: { art: 'mappe', id: x.kfz.id } }, () => {}),
+          (e) => e instanceof Fachfehler && e.status === 404,
+        );
+        await x.d.fragen.frage(x.J, { frage: 'Hallo?' }, () => {});
+        assert.equal(a.eingaenge.length, 2);
+      });
+
       it('Route: GET zeigt, ob es ein Paket gibt; POST antwortet als NDJSON; Werkbank setzt die Höchstmenge', async () => {
         const x = await aufbau();
         const tabelle = routen(x.d, x.konten, {});

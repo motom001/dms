@@ -171,7 +171,7 @@ export function PaketeDazuholen({
       <PaketAblauf
         quelle={{ art: 'katalog', katalog: sortiert, dms: stand.dms, installiert: stand.installiert, land: stand.land }}
         nur={nur}
-        sofort={!!nur}
+        sofort={nur && 'immer'}
         direkt={!!nur}
         start={start ?? (erneut ? [] : empfohlen)}
         empfohlen={empfohlen}
