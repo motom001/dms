@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createCipheriv, createHmac, pbkdf2Sync } from 'node:crypto';
-import { mkdtemp, readdir } from 'node:fs/promises';
+import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -558,6 +558,14 @@ for (const pg of [false, ...(process.env.TEST_DATABASE_URL ? [true] : [])]) {
       assert.ok(!JSON.stringify(h).includes('pünktlich') && !JSON.stringify(h).includes('Mustermieter'));
       // Bereit zum Herunterladen; nach 7 Tagen weg
       assert.equal((await auskuenfteIn(ordner)).length, 1);
+      // Die Liste löscht nichts, was gerade entsteht oder sich nur nicht lesen lässt; Reste erst nach einem Tag.
+      const halb = ['11111111-1111-4111-8111-111111111111.zip', '22222222-2222-4222-8222-222222222222.json'];
+      const kaputt = '33333333-3333-4333-8333-333333333333';
+      for (const n of [...halb, `${kaputt}.zip`, `${kaputt}.json`]) await writeFile(join(ordner, n), '{');
+      assert.equal((await auskuenfteIn(ordner)).length, 1);
+      assert.equal((await readdir(ordner)).length, 6);
+      assert.equal((await auskuenfteIn(ordner, new Date(Date.now() + 2 * 24 * 3600 * 1000))).length, 1);
+      assert.equal((await readdir(ordner)).length, 2);
       assert.equal((await auskuenfteIn(ordner, new Date(Date.now() + 8 * 24 * 3600 * 1000))).length, 0);
       assert.deepEqual(await readdir(ordner), []);
     });
