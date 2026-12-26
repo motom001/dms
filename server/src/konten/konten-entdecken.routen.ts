@@ -63,6 +63,28 @@ export function entdeckenRouten(k: RoutenKontext): Route[] {
   ];
 }
 
+/** Kennenlernen (#2520): Fragen aus einem Paket und was die Person geantwortet hat. In Vertretung keins von beidem. */
+export function kennenlernenRouten(k: RoutenKontext): Route[] {
+  const { kennenlernen } = k;
+  return [
+    {
+      methode: 'GET',
+      pfad: '/api/kennenlernen',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await kennenlernen.stand(ich(a), { vertretung: !!a.sitzungsDaten?.vertretungId })),
+    },
+    {
+      methode: 'PUT',
+      pfad: '/api/kennenlernen/:paket',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        if (!a.sitzungsDaten?.vertretungId) await kennenlernen.merke(ich(a), a.params.paket, a.body);
+        return leer;
+      },
+    },
+  ];
+}
+
 /** Werkbank → Rundgänge (#941). */
 export function rundgaengeRouten(k: RoutenKontext): Route[] {
   const { dienst, entdecken, rundgaengeWerkbank } = k;

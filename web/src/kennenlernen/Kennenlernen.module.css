@@ -1,0 +1,135 @@
+/* Fenster des Kennenlernens (#2520): links die Szene mit dem Spickzettel, rechts die Tafel mit der Frage. Es behält seine
+   Größe über das ganze Gespräch. Beim Auftritt ([data-gross]) steht die Szene oben, die Begrüßung darunter. */
+.fenster {
+  --wand: light-dark(#CFDDE8, #22303D); /* farbe-erlaubt: Zeichnung */
+  --wand2: light-dark(#BFD0DE, #2C3C4B); /* farbe-erlaubt: Zeichnung */
+  --boden: light-dark(#A9774F, #4B3423); /* farbe-erlaubt: Zeichnung */
+  --boden2: light-dark(#94643F, #3D2A1C); /* farbe-erlaubt: Zeichnung */
+  --holz: light-dark(#7B4B2A, #8A5A36); /* farbe-erlaubt: Zeichnung */
+  --holz2: light-dark(#5F381E, #6B4326); /* farbe-erlaubt: Zeichnung */
+  --tuch: light-dark(#FFFFFF, #D9DEE5); /* farbe-erlaubt: Zeichnung */
+  --tuch2: #E8A33D; /* farbe-erlaubt: Zeichnung */
+  --warm: light-dark(#FFDF9A, #FFD27A); /* farbe-erlaubt: Zeichnung */
+  --zettel: #FFF4D2; /* farbe-erlaubt: Notizzettel bleibt gelb */
+  --zettel-tinte: #3A3115; /* farbe-erlaubt: Schrift auf dem Notizzettel */
+  position: fixed; inset: 0; margin: auto; width: min(1080px, calc(100vw - 32px)); height: min(700px, calc(100dvh - 32px)); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--flaeche); color: var(--tinte); box-shadow: 0 24px 70px var(--schatten-stark); animation: ein .4s ease;
+}
+.fenster.beruflich {
+  --wand: light-dark(#D5E0DA, #24302C); /* farbe-erlaubt: Zeichnung */
+  --wand2: light-dark(#C3D2CA, #2E3C37); /* farbe-erlaubt: Zeichnung */
+  --boden: light-dark(#8E979F, #39424A); /* farbe-erlaubt: Zeichnung */
+  --boden2: light-dark(#7A848D, #2F373E); /* farbe-erlaubt: Zeichnung */
+  --holz: light-dark(#C79A66, #8A5A36); /* farbe-erlaubt: Zeichnung */
+  --holz2: light-dark(#A67A48, #6B4326); /* farbe-erlaubt: Zeichnung */
+  --warm: light-dark(#EAF4FF, #FFD27A); /* farbe-erlaubt: Zeichnung */
+}
+.fenster::backdrop { background: var(--schleier-stark); animation: ein .4s ease; }
+.buehne, .tafel { position: absolute; transition: inset-inline-start .8s cubic-bezier(.6, 0, .2, 1), top .8s cubic-bezier(.6, 0, .2, 1), width .8s cubic-bezier(.6, 0, .2, 1), height .8s cubic-bezier(.6, 0, .2, 1); }
+.buehne { inset-inline-start: 0; top: 0; width: 36%; height: 100%; overflow: hidden; background: linear-gradient(var(--wand2), var(--wand) 60%); }
+.tafel { inset-inline-start: 36%; top: 0; width: 64%; height: 100%; display: flex; flex-direction: column; background: var(--flaeche); }
+.fenster[data-gross] .buehne { width: 100%; height: 57%; }
+.fenster[data-gross] .tafel { inset-inline-start: 0; top: 57%; width: 100%; height: 43%; }
+.fenster[data-spiel] .tafel { animation: hochfahren .9s 2.6s cubic-bezier(.5, 0, .2, 1) backwards; }
+.fenster[data-spiel] .buehne { animation: kleiner .9s 2.6s cubic-bezier(.5, 0, .2, 1) backwards; }
+
+/* Auftritt: Begrüßung mit drei Wegen. */
+.auftritt { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px 28px; overflow: auto; text-align: center; }
+.auftritt h2 { margin: 0; font-size: calc(31px * var(--skala, 1)); line-height: 1.15; }
+.auftritt p { margin: 0; max-width: 40em; font-size: calc(18px * var(--skala, 1)); }
+.wege { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+.fenster[data-spiel] .auftritt > * { animation: hoch .5s 3.3s ease-out backwards; }
+.fenster[data-spiel] .auftritt > :nth-child(2) { animation-delay: 3.7s; }
+.fenster[data-spiel] .auftritt > :nth-child(3) { animation-delay: 4.1s; }
+
+/* Das Blatt mit der Frage; oben die Ringe eines Blocks. */
+.ringe { flex: none; height: 16px; background: radial-gradient(circle at 12px 8px, var(--linie) 4px, transparent 4.6px) 6px 0 / 24px 16px repeat-x; }
+.blatt { flex: 1; min-height: 0; overflow: auto; padding: 14px 32px 20px; animation: blattrein .42s cubic-bezier(.2, .7, .3, 1) backwards; }
+.blatt h2 { margin: 0; font-size: calc(25px * var(--skala, 1)); line-height: 1.2; }
+.fenster h2:focus { outline: none; }
+.wo { margin: 0; font-size: calc(14px * var(--skala, 1)); color: var(--leise); }
+.wozu { margin: 6px 0 16px; color: var(--leise); }
+.fuss { flex: none; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 14px 32px 18px; border-top: 1px solid var(--linie); }
+.fuss .vor { margin-inline-start: auto; }
+.fehler { margin: 0; padding: 8px 32px; font-size: calc(14px * var(--skala, 1)); background: var(--warn-zart); }
+
+.teile { display: flex; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; font-size: calc(14px * var(--skala, 1)); }
+.teile li { flex: 1 1 0; max-width: 220px; padding: 0 2px 6px; border-bottom: 3px solid var(--linie); color: var(--leise); overflow-wrap: anywhere; }
+.teile li[aria-current] { border-color: var(--akzent); color: var(--tinte); font-weight: 600; }
+.wechsel { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; padding: 12px 14px; border-inline-start: 4px solid var(--akzent); border-radius: 8px; background: var(--senke); }
+.wechsel strong { font-size: calc(19px * var(--skala, 1)); }
+
+/* Fragen */
+.frage { margin-bottom: 18px; }
+.frage h3 { margin: 0 0 8px; font-size: calc(17px * var(--skala, 1)); }
+.frage > :global(.leise) { margin: 0 0 10px; font-size: calc(14px * var(--skala, 1)); }
+.frage > .hinweis { margin: 8px 0 0; }
+.antworten { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
+.antworten .antwort { min-height: 50px; padding: 8px 14px; border: 1px solid var(--linie-stark); border-radius: var(--r); background: var(--flaeche); color: var(--tinte); font: inherit; font-weight: 600; text-align: start; justify-content: flex-start; cursor: pointer; }
+.antworten .antwort:hover { background: var(--senke); border-color: var(--rand-eingabe); }
+.antworten .antwort[aria-pressed='true'] { border-color: var(--akzent); background: var(--akzent-zart); box-shadow: inset 0 0 0 1px var(--akzent); }
+.eingabe { max-width: 420px; }
+.zahl { display: flex; align-items: flex-end; gap: 12px; }
+.zahl > button { min-width: 48px; min-height: 48px; }
+.zahl input { width: 110px; min-height: 48px; font-size: calc(22px * var(--skala, 1)); font-weight: 700; text-align: center; }
+.andere { margin: 16px 0 0; padding: 14px 0 0; border: 0; border-top: 1px dashed var(--linie); display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.andere legend { float: inline-start; width: 100%; padding: 0; font-weight: 600; }
+
+.liste { margin: 0 0 16px; padding: 0; list-style: none; border: 1px solid var(--linie); border-radius: 12px; overflow: hidden; }
+.liste li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; min-height: 52px; padding: 6px 16px; border-top: 1px solid var(--linie); background: var(--senke); overflow-wrap: anywhere; }
+.liste li:first-child { border-top: 0; }
+.liste li > :nth-child(3) { margin-inline-start: auto; }
+.dazu { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.dazu > :first-child { flex: 1 1 180px; }
+.meldung { min-height: 24px; margin: 6px 0 0; font-size: calc(14px * var(--skala, 1)); color: var(--leise); }
+
+/* Dank: was Ablago sich gemerkt hat. */
+.gemerkt { max-width: 520px; padding: 16px 18px; border: 1px solid var(--linie); border-radius: 12px; }
+.gemerkt h3 { margin: 0 0 6px; font-size: calc(16px * var(--skala, 1)); }
+.gemerkt ul { margin: 0; padding-inline-start: 20px; }
+
+/* Spickzettel an der Wand und was die Figur gerade sagt. */
+.zettel { position: absolute; inset-inline: 24px; top: 22px; max-height: calc(100% - 290px); overflow: hidden; padding: 20px 18px 14px; border-radius: 3px; background: var(--zettel); color: var(--zettel-tinte); box-shadow: 0 8px 20px var(--schatten); font-size: calc(14px * var(--skala, 1)); line-height: 1.35; transform: rotate(-1.2deg); animation: zettel .6s .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.zettel::before { content: ''; position: absolute; inset-inline-start: calc(50% - 5px); top: 7px; width: 11px; height: 11px; border-radius: 50%; background: var(--schlecht); }
+.zettel h3 { margin: 0 0 4px; font-size: calc(15px * var(--skala, 1)); }
+.zettel p { margin: 0; }
+.zettel ul { margin: 1px 0 5px; padding: 0; list-style: none; }
+.zettel li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid var(--schatten-zart); }
+.sagt { position: absolute; inset-inline: 0; bottom: 226px; width: fit-content; max-width: 84%; margin: 0 auto; padding: 8px 14px; border-radius: 14px; background: var(--flaeche); box-shadow: 0 6px 18px var(--schatten); text-align: center; animation: plopp .4s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* Nach dem Gespräch: Darf Ablago herumführen? Steht über dem Knopf des Assistenten. */
+.blase { position: fixed; z-index: calc(var(--ebene-begleiter) + 1); inset-inline-end: max(24px, env(safe-area-inset-right)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 72px); width: min(360px, calc(100vw - 32px)); padding: 16px 18px; border: 1px solid var(--linie-stark); border-radius: 14px; background: var(--flaeche); box-shadow: 0 16px 40px var(--schatten-stark); animation: hoch .4s .3s ease-out backwards; }
+.blase > div { display: flex; gap: 12px; align-items: center; }
+.blase p { margin: 0; }
+.blase .wege { justify-content: flex-start; margin-top: 12px; }
+
+/* Ruhiges Angebot auf der Startseite. */
+.angebot { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 18px; padding: 16px 18px; border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); }
+.angebot > div { flex: 1 1 300px; }
+.angebot h2 { margin: 0; font-size: calc(18px * var(--skala, 1)); }
+.angebot p { margin: 0; color: var(--leise); }
+
+@keyframes ein { from { opacity: 0; } }
+@keyframes hoch { from { opacity: 0; transform: translateY(12px); } }
+@keyframes blattrein { from { opacity: 0; transform: translateY(16px); } }
+@keyframes hochfahren { from { transform: translateY(102%); } }
+@keyframes kleiner { from { height: 100%; } }
+@keyframes zettel { from { opacity: 0; transform: rotate(-7deg) translateY(-60px); } }
+@keyframes plopp { from { opacity: 0; transform: scale(.7); } }
+
+@media (max-width: 760px) {
+  .fenster { width: 100vw; height: 100dvh; border-radius: 0; }
+  .buehne { width: 100%; height: 158px; }
+  .tafel { inset-inline-start: 0; top: 158px; width: 100%; height: calc(100% - 158px); }
+  .fenster[data-gross] .buehne { height: 46%; }
+  .fenster[data-gross] .tafel { top: 46%; height: 54%; }
+  .zettel, .ringe { display: none; }
+  .sagt { bottom: auto; top: 8px; inset-inline: 12px auto; max-width: 112px; padding: 6px 9px; font-size: calc(13px * var(--skala, 1)); line-height: 1.3; text-align: start; animation: none; }
+  .blatt { padding: 12px 18px 16px; }
+  .fuss { padding: 12px 18px max(14px, env(safe-area-inset-bottom)); }
+  .fuss .vor { flex: 1 0 auto; }
+  .dazu > :first-child { flex-basis: 100%; }
+  .antworten { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fenster, .fenster *, .fenster::backdrop, .blase { animation: none !important; transition: none !important; }
+}

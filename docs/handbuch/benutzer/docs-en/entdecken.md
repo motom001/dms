@@ -2,6 +2,20 @@
 
 Ablago can do more than you see at first glance. So that you don't have to search, there are three quiet helpers: short **tours** when you visit a page for the first time, a **tip** in the assistant at the bottom right now and then, and the page **Discover Ablago**, where you can read everything at your own pace.
 
+## Getting to know each other { #kennenlernen }
+
+If a package with questions for the start is installed, Ablago briefly introduces itself on your first visit to the Library and asks whether you have a few minutes. It asks people who may administer Ablago. Without such a package everything stays as it was.
+
+- **Yes, please** starts the conversation: one question per page, mostly with answers to tap. You can **skip** every question, and **Back** always works.
+- If several people belong to the household, it is first about all of you and then only about you. You can tick a box to fill in the part for other adults right away.
+- The **notes** on the left show what Ablago knows so far and which papers are probably still missing (on wide screens only).
+- **Continue later** and ++esc++ take a break. The start page then shows **Continue**, and you go on exactly where you stopped, on another device as well.
+- **I’d rather look around on my own** ends the conversation. Ablago does not ask again.
+
+Afterwards Ablago asks whether it should show you where everything is. The tour starts only with **Yes, show me**.
+
+Your answers stay in your Ablago and go nowhere else. For now, nothing is created from them.
+
 ## The tours { #rundgang }
 
 When you visit a page for the first time, a short tour shows you what is there – right on the real interface. Every tour goes the way you read: **from the top left to the top right, then on downwards** – the assistant at the bottom right comes last. Things that belong together in a workflow come one after the other.

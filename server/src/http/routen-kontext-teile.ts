@@ -10,6 +10,7 @@ import { Paketverwaltung } from '../pakete/verwaltung/index';
 import { Paketerstellung } from '../pakete/erstellung/index';
 import { Umwandlung } from '../pakete/umwandlung';
 import { Entdecken } from '../entdecken/entdecken';
+import { KennenlernenDienst } from '../entdecken/kennenlernen';
 import { RundgaengeWerkbank, WERKBANK_EINSTELLUNG } from '../entdecken/entdecken-werkbank';
 import { heuteIn } from '../../../shared/src/sichten';
 import { eigeneVersion } from '../system/system';
@@ -33,8 +34,13 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
   });
   const entdecken = x.entdecken ?? baueEntdecken(dienst, konten, x);
   const rundgaengeWerkbank = baueRundgaengeWerkbank(dienst, entdecken);
+  const kennenlernen = new KennenlernenDienst({
+    einstellungen: (b) => konten.einstellungen(b),
+    setzeEinstellung: (b, k, w) => konten.setzeEinstellung(b, k, w),
+    pakete: () => dienst.kern.repo.listePakete(),
+  });
   const umwandlung = new Umwandlung(dienst);
-  return { fotostapel, pakete, paketerstellung, entdecken, rundgaengeWerkbank, umwandlung };
+  return { fotostapel, pakete, paketerstellung, entdecken, kennenlernen, rundgaengeWerkbank, umwandlung };
 }
 
 /** Ablago entdecken (#831, #832): Rundgänge und Tipps je Person; Funktionen, nach denen Tipps gefiltert werden. */

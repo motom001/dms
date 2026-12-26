@@ -9,7 +9,7 @@ import { hatEchteEmail } from '../../../shared/src/schutzart';
 import { L, ok, leer, b, info, ich, ohneVertretung, verlangeFrisch } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
-import { entdeckenRouten, rundgaengeRouten, tippsRouten } from './konten-entdecken.routen';
+import { entdeckenRouten, kennenlernenRouten, rundgaengeRouten, tippsRouten } from './konten-entdecken.routen';
 import { benutzerListeRouten, benutzerVerwaltenRouten } from './konten-benutzer.routen';
 import { profilbildRouten } from './konten-profilbild.routen';
 
@@ -18,6 +18,7 @@ export function kontenRouten(k: RoutenKontext): Route[] {
     ...profilRouten(k),
     ...abwesenheitRouten(k),
     ...entdeckenRouten(k),
+    ...kennenlernenRouten(k),
     ...rundgaengeRouten(k),
     ...tippsRouten(k),
     ...benutzerListeRouten(k),

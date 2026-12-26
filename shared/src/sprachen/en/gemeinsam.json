@@ -1814,5 +1814,6 @@
   "kennenlernen.teil": "teil expects alle or ich.",
   "kennenlernen.andere": "andere expects a title and only works with teil: ich.",
   "kennenlernen.kopf": "expects {liste}.",
-  "kennenlernen.fuer": "fuer expects privat or beruflich."
+  "kennenlernen.fuer": "fuer expects privat or beruflich.",
+  "kennenlernen.bild": "there is no bild “{wert}” – possible are {liste}."
 }

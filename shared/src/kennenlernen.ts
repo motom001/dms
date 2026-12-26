@@ -35,6 +35,28 @@ export type Folge = { wenn?: Bedingung[]; beschriftungen?: Uebersetzung } & (
   | { notiz: string }
 );
 
+/** Was die Szene auf den Tisch stellt, wenn von etwas die Rede ist (`bild` an einer Antwort). */
+export const BILDER = [
+  'auto',
+  'becher',
+  'blume',
+  'hammer',
+  'haus',
+  'helme',
+  'karten',
+  'karton',
+  'koffer',
+  'lupe',
+  'rad',
+  'rechner',
+  'schild',
+  'schluessel',
+  'stapel',
+  'tasse',
+  'uhr',
+] as const;
+export type BildName = (typeof BILDER)[number];
+
 export type FrageArt = 'auswahl' | 'eingabe' | 'zahl' | 'haushalt';
 
 export interface AntwortAngabe {
@@ -42,6 +64,8 @@ export interface AntwortAngabe {
   text: string;
   /** Kurze Erwiderung der Figur. */
   sagt?: string;
+  /** Gegenstand, der in der Szene auf den Tisch kommt. */
+  bild?: BildName;
   /** Schließt alle anderen Antworten aus („Nichts davon“). */
   allein?: boolean;
   folgt?: Folge[];
@@ -89,13 +113,13 @@ export interface Kennenlernen {
   seiten: SeiteAngabe[];
 }
 
-type MenschArt = 'erwachsen' | 'kind';
-interface Mensch {
+export type MenschArt = 'erwachsen' | 'kind';
+export interface Mensch {
   name: string;
   art: MenschArt;
 }
 /** Auswahl: Schlüssel der Antworten. Eingabe: Text. Haushalt: die Menschen außer der antwortenden Person. */
-type Antwort = string[] | string | number | Mensch[];
+export type Antwort = string[] | string | number | Mensch[];
 
 /** Was die Person bisher gesagt hat. */
 export interface GespraechStand {
@@ -115,7 +139,9 @@ export interface GespraechSeite {
 }
 
 /** Wo die Antwort auf eine Frage steht. Der Schlüssel einer Frage enthält nie ein „@“. */
-const antwortSchluessel = (frage: string, person?: string): string => (person ? `${frage}@${person}` : frage);
+export const antwortSchluessel = (frage: string, person?: string): string => (person ? `${frage}@${person}` : frage);
+/** Schlüssel der Frage bzw. Seite ohne die Person dahinter. */
+export const grundschluessel = (k: string): string => k.split('@', 1)[0];
 
 const istMensch = (x: unknown): x is Mensch => !!x && typeof x === 'object' && 'name' in x;
 const menschen = (a: Antwort | undefined): Mensch[] => (Array.isArray(a) ? (a as unknown[]).filter(istMensch) : []);
@@ -134,7 +160,7 @@ function trifftZu(b: Bedingung, a: Antwort | undefined): boolean {
 }
 
 /** Alle Menschen, die unter „haushalt“ genannt sind. */
-const haushalt = (k: Kennenlernen, stand: GespraechStand): Mensch[] =>
+export const haushalt = (k: Kennenlernen, stand: GespraechStand): Mensch[] =>
   k.seiten.flatMap((s) => s.fragen.filter((f) => f.art === 'haushalt').flatMap((f) => menschen(stand.antworten[f.schluessel])));
 
 type Lesen = (frage: string, person?: string) => Antwort | undefined;

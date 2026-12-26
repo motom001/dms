@@ -109,7 +109,7 @@ const OHNE_TUER = {
     einstellungen
     region
   `),
-  entdecken: 'entdecken|entdecken-werkbank',
+  entdecken: 'entdecken|entdecken-werkbank|kennenlernen',
   ereignisse: 'ereignisse',
   erkennung: namen(`
     codes
