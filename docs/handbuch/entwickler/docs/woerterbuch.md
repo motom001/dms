@@ -67,6 +67,7 @@ Code, Oberfläche und Handbuch von Ablago benutzen dieselben deutschen Wörter. 
 | Kachel | `Kachel` | Tile |
 | Kalender verbinden | `kalender_caldav` | Connect calendar |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |
+| Kennenlernen | `Kennenlernen`, `inhalt.kennenlernen` | Getting to know you |
 | Kennung | `key`, `schluessel` | Identifier |
 | Leerseite | `Dokument.leerseiten`, `dms:leerseiten` | Blank page |
 | Link | `Direktlink` | Link (address) |
