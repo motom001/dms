@@ -32,7 +32,7 @@ Without a key, no backup can be created; the page then points to encryption.
 
 ## Back up now { #jetzt-sichern }
 
-The page is divided into sections, and the bar at the top jumps to them: **Status**, the backups, the schedule, the test restore, the storage location, **Off-site** and restoring.
+The page is divided into sections, and the bar at the top jumps to them: **Status**, the backups, the test restore, the schedule, the storage space, the storage location, **Off-site** and restoring.
 
 At the top of the **Status** section, one line shows: last backup, number and size of the backups, next date according to the schedule, free space and, if set up, the last off-site copy. There is nothing about the emergency sheet there: it belongs to [Encryption](verschluesselung.md#notfallblatt), which also shows when it was last downloaded.
 
@@ -50,7 +50,7 @@ To tidy up, tick the backups you want to remove in the list, or **Select all**. 
 
 No backup has special protection, not even the newest one: **Select all** really selects all of them, and **Delete selected** deletes all selected ones. The protection is the confirmation – if all are selected, it also says that afterwards there is no local backup left. Exactly the selected ones are deleted: a backup created in the meantime is not among them. Copies [off-site](sicherung-ausser-haus.md) stay at the destination and remain in the list. If you want to be sure to keep a backup, [download](#sicherung-herunterladen) it first.
 
-Backups that [only exist off-site](sicherung-ausser-haus.md#nur-ausser-haus) have a checkbox too. They can't be deleted here – for them, next to **Delete selected (n)**, there is **Remove from list (n)** (see [Remove from list](sicherung-ausser-haus.md#aus-der-liste-nehmen)). Each of the two buttons is only active if it fits all selected backups; otherwise the reason is shown next to it.
+Backups that [only exist off-site](sicherung-ausser-haus.md#nur-ausser-haus) have a checkbox too. They can't be deleted here – for them, next to **Delete selected (n)**, there is **Remove from list (n)** (see [Remove from list](sicherung-ausser-haus.md#aus-der-liste-nehmen)). If both kinds are selected, each of the two buttons only takes the ones it fits; the number behind it says how many.
 
 Above the list it says what [retention](#zeitplan-und-aufbewahrung) clears away by itself, with the link **Change retention**. So you don't need to delete older automatic backups by hand.
 

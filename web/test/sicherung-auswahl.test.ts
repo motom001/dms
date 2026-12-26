@@ -39,57 +39,123 @@ g.document = {
 };
 g.React = React;
 
-const { gewaehlteSicherungen, sammelFrage } = await import('../src/werkbank/SicherungListe');
-type Eintrag = Parameters<typeof gewaehlteSicherungen>[0][number];
+const { backupDeleteQuestion } = await import('@basis-app/workbench');
+const { alsAntwort, sicherungApi, ausPlan } = await import('../src/werkbank/sicherung/antwort');
+const { sicherungsTexte } = await import('../src/werkbank/sicherung/texte');
+type Stand = Parameters<typeof alsAntwort>[0];
 
-// Nur, was Auswahl und Rückfrage lesen: Name, Größe, Beginn, Prüfung.
-const sicherung = (name: string, beginn: string, geprueft = false) =>
-  ({ name, bytes: 1024 * 1024, meta: { beginn }, pruefung: geprueft ? { ok: true } : null }) as unknown as Eintrag;
+const sicherung = (name: string, art: 'manuell' | 'automatisch', beginn: string, geprueft = false) => ({
+  name,
+  bytes: 1024 * 1024,
+  meta: {
+    datei: `${name}.dms-sicherung`,
+    umgebung: { dms: '0.358.0' },
+    art,
+    ausgeloestVon: 'Lena',
+    beginn,
+    ende: beginn,
+    dauerSekunden: 3,
+    groessen: { datenbankBytes: 1, dateienBytes: 2, sicherungBytes: 3 },
+    verschluesselung: { verfahren: 'aes', fingerabdruck: 'f1' },
+    sha256: 'a',
+    ...(art === 'manuell' ? { wozu: 'Vor dem Umzug' } : { nachgeholt: true }),
+  },
+  ...(geprueft ? { pruefung: { am: beginn, ok: true } } : {}),
+});
 // Neueste zuerst, die neueste geprüft – früher war sie geschützt (#1169).
-const liste = [
-  sicherung('2026-11-03_0200-automatisch', '2026-11-03T01:00:00Z', true),
-  sicherung('2026-11-02_0200-automatisch', '2026-11-02T01:00:00Z'),
-  sicherung('2026-11-01_0900-manuell', '2026-11-01T08:00:00Z'),
-];
+const stand = {
+  lauf: null,
+  liste: [
+    sicherung('2026-11-03_0200-automatisch', 'automatisch', '2026-11-03T01:00:00Z', true),
+    sicherung('2026-11-02_0200-automatisch', 'automatisch', '2026-11-02T01:00:00Z'),
+    sicherung('2026-11-01_0900-manuell', 'manuell', '2026-11-01T08:00:00Z'),
+  ],
+  plan: {
+    aktiv: true,
+    uhrzeit: '02:00',
+    haeufigkeit: 'woechentlich',
+    wochentag: 3,
+    aufbewahrung: { taeglich: 7, woechentlich: 4, monatlich: 6 },
+    mindestFreiGB: 5,
+    aktivSeit: null,
+    nurNeueste: true,
+  },
+  zustand: {
+    letzte: null,
+    fehler: { am: '2026-11-03T01:00:00Z', art: 'automatisch', grund: 'Platte voll' },
+    zuAlt: false,
+    planAktiv: true,
+    notfallblatt: { aktuell: true },
+    schluessel: true,
+    fingerabdruck: 'f1',
+    ort: { ordner: '/sicherung', volume: true, gleichePlatte: false },
+    probe: { ampel: 'gelb', letzte: null, plan: { aktiv: true, wochentag: 7, uhrzeit: '04:00' } },
+    nurNeueste: { gesetzt: true, moeglich: false, wirksam: false },
+  },
+  speicher: { dateienBytes: 5, dateien: 2, datenbankBytes: 7, hochrechnung: { stueck: 14, bytes: 99 }, mindestBytes: 1 },
+} as unknown as Stand;
+const { list, plan, status, storage } = alsAntwort(stand);
+const texte = sicherungsTexte();
 const ALLE = 'Damit sind alle gewählt: Danach ist lokal keine Sicherung mehr da.';
 
 describe('Sicherungen: alle auswählen, alle löschen – ohne Sonderschutz (#1310)', () => {
-  it('„Alle auswählen“ wählt alle, auch die neueste geprüfte', () => {
-    const alle = new Set(liste.map((x) => x.name));
+  it('jede Sicherung der Liste steht zur Auswahl, auch die neueste geprüfte', () => {
     assert.deepEqual(
-      gewaehlteSicherungen(liste, alle).map((x) => x.name),
-      liste.map((x) => x.name),
+      list.map((x) => x.name),
+      stand.liste.map((x) => x.name),
     );
+    assert.equal(list[0].check?.ok, true);
   });
 
-  it('gelöscht werden genau die gewählten: keine später hinzugekommene, keine nicht gewählte', () => {
-    const auswahl = new Set(liste.map((x) => x.name));
-    // Während die Auswahl steht, entsteht eine neue Sicherung (Zeitplan): Sie ist nicht gewählt.
-    const neu = sicherung('2026-11-04_0200-automatisch', '2026-11-04T01:00:00Z');
-    const danach = [neu, ...liste];
+  it('gelöscht werden genau die genannten, nacheinander; was scheitert, kommt mit Grund zurück', async () => {
+    const gerufen: string[] = [];
+    g.fetch = async (url: string, init: { method: string }) => {
+      gerufen.push(`${init.method} ${url}`);
+      return url.includes('manuell')
+        ? new Response(JSON.stringify({ fehler: 'Datei gesperrt' }), { status: 409, headers: { 'content-type': 'application/json' } })
+        : new Response(null, { status: 204 });
+    };
+    const ergebnis = await sicherungApi.remove([list[1].name, list[2].name]);
+    assert.deepEqual(gerufen, [
+      'DELETE /api/werkbank/sicherung/2026-11-02_0200-automatisch',
+      'DELETE /api/werkbank/sicherung/2026-11-01_0900-manuell',
+    ]);
+    assert.deepEqual(ergebnis.deleted, [list[1].name]);
     assert.deepEqual(
-      gewaehlteSicherungen(danach, auswahl).map((x) => x.name),
-      liste.map((x) => x.name),
+      ergebnis.failed.map((x) => x.name),
+      [list[2].name],
     );
-    assert.ok(!gewaehlteSicherungen(danach, auswahl).includes(neu));
-    // Eine gewählte, die es nicht mehr gibt (schon gelöscht), wird nicht noch einmal gelöscht.
-    assert.deepEqual(gewaehlteSicherungen([neu], auswahl), []);
-    // Nur zwei gewählt: die dritte bleibt.
-    const zwei = new Set([liste[1].name, liste[2].name]);
-    assert.deepEqual(
-      gewaehlteSicherungen(liste, zwei).map((x) => x.name),
-      [liste[1].name, liste[2].name],
-    );
+    assert.ok(ergebnis.failed[0].error.text);
   });
 
   it('Rückfrage: Anzahl, Zeitraum, Platz; sind alle gewählt, dazu „lokal keine Sicherung mehr“', () => {
-    const alle = sammelFrage(liste, true);
-    assert.equal(alle.titel, '3 Sicherungen löschen?');
-    assert.match(alle.text, /^Vom .+ bis .+\. Frei werden etwa 3(,0)? MB\. Sie sind danach endgültig weg\. /);
-    assert.ok(alle.text.endsWith(ALLE), alle.text);
-    assert.equal(alle.ja, 'Endgültig löschen');
-    const teil = sammelFrage(liste.slice(1), false);
-    assert.equal(teil.titel, '2 Sicherungen löschen?');
-    assert.ok(!teil.text.includes(ALLE), teil.text);
+    const alle = backupDeleteQuestion(list, true, texte).split('\n\n');
+    assert.equal(alle[0], '3 Sicherungen löschen?');
+    assert.match(alle[1], /^Vom .+ bis .+\. Frei werden etwa 3(,0)? MB\. Sie sind danach endgültig weg\.$/);
+    assert.equal(alle[2], ALLE);
+    const teil = backupDeleteQuestion(list.slice(1), false, texte);
+    assert.ok(teil.startsWith('2 Sicherungen löschen?'));
+    assert.ok(!teil.includes(ALLE), teil);
+  });
+});
+
+describe('Seite „Sicherung“ aus basis-app: Ablagos Antworten übersetzt (#2565)', () => {
+  it('Art, Wozu?, nachgeholt und Schlüssel je Sicherung', () => {
+    assert.equal(list[2].metadata?.kind, 'manual');
+    assert.equal(list[2].metadata?.reason, 'Vor dem Umzug');
+    assert.equal(list[0].metadata?.caughtUp, true);
+    assert.equal(list[0].fingerprint, 'f1');
+  });
+
+  it('der Zeitplan geht unverändert hin und zurück', () => {
+    assert.equal(plan.frequency, 'weekly');
+    assert.deepEqual(ausPlan(plan), stand.plan);
+  });
+
+  it('Zustand und Speicher', () => {
+    assert.equal(status.failure?.reason.text, 'Platte voll');
+    assert.equal(status.test.light, 'yellow');
+    assert.deepEqual(status.keepOnlyNewest, { set: true, possible: false, effective: false });
+    assert.equal(storage.sourcesBytes, 12);
   });
 });

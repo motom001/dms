@@ -231,7 +231,7 @@ export interface SicherungStand {
     knapp: boolean;
   };
 }
-export interface ProbeStand {
+interface ProbeStand {
   ampel: 'gruen' | 'gelb' | 'rot' | null;
   letzte: { name: string; am: string; ok: boolean; info: string } | null;
   plan: { aktiv: boolean; wochentag: number; uhrzeit: string };

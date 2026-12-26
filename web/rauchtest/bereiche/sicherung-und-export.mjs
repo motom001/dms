@@ -286,7 +286,7 @@ rauchtest(
     const zeitplan = await nurNeuesteStand(s, { gesetzt: false, moeglich: false, wirksam: false });
     assert.equal(await zeitplan.getByRole('checkbox', { name: 'Lokal nur die neueste behalten' }).isDisabled(), true);
     await zeitplan.getByText('Erst möglich, wenn eine Sicherung außer Haus eingerichtet ist').waitFor();
-    assert.equal(await zeitplan.getByRole('link', { name: 'Zur Sicherung außer Haus' }).getAttribute('href'), '#ausser-haus');
+    assert.equal(await zeitplan.getByRole('link', { name: 'Zur Sicherung außer Haus' }).getAttribute('href'), '#backup-offsite');
     assert.equal(await zeitplan.getByRole('spinbutton', { name: 'Wöchentliche' }).isDisabled(), false, 'die Aufbewahrung bleibt änderbar');
     const funde = [];
     for (const schema of ['light', 'dark']) {
@@ -346,8 +346,8 @@ rauchtest(
   },
 );
 
-// „Aus der Liste nehmen“ (#1320): Haken auch an Sicherungen, die nur außer Haus liegen; der Knopf ist nur aktiv, wenn
-// alle gewählten nur außer Haus liegen (sonst mit Grund), die Rückfrage ist nicht rot und sagt, dass die Dateien am Ziel
+// „Aus der Liste nehmen“ (#1320): Haken auch an Sicherungen, die nur außer Haus liegen; der Knopf nimmt nur
+// diese von den gewählten (#2565), die Rückfrage ist nicht rot und sagt, dass die Dateien am Ziel
 // bleiben; danach unter „Ausgeblendete (1)“ mit „Wieder zeigen“. Ohne echtes Ziel beantwortet der Test die Aufrufe.
 rauchtest(
   'Werkbank: Sicherungen nur außer Haus aus der Liste nehmen und wieder zeigen, axe (#1320)',
@@ -377,15 +377,11 @@ rauchtest(
     const entfernt = bearbeitung.locator('#liste tbody tr', { hasText: 'nur außer Haus' });
     await entfernt.first().waitFor();
     const lokal = bearbeitung.locator('#liste tbody tr:not(.entfernt)').first();
-    // Gemischt gewählt: beide Knöpfe gesperrt, mit Grund.
+    // Gemischt gewählt: Jeder Knopf nennt und nimmt nur, was zu ihm passt – gelöscht werden nur lokale.
     await entfernt.nth(1).getByRole('checkbox').check();
     await lokal.getByRole('checkbox').check();
-    const aus = bearbeitung.getByRole('button', { name: 'Aus der Liste nehmen (2)', exact: true });
-    assert.equal(await aus.getAttribute('aria-disabled'), 'true', 'gemischt: Aus der Liste nehmen gesperrt');
-    assert.equal(
-      await bearbeitung.getByRole('button', { name: 'Ausgewählte löschen (2)', exact: true }).getAttribute('aria-disabled'),
-      'true',
-    );
+    await bearbeitung.getByRole('button', { name: 'Aus der Liste nehmen (1)', exact: true }).waitFor();
+    await bearbeitung.getByRole('button', { name: 'Ausgewählte löschen (1)', exact: true }).waitFor();
     const gemischt = [];
     for (const schema of ['light', 'dark']) {
       await schemaWechseln(s, schema);

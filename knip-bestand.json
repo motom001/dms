@@ -2081,11 +2081,6 @@
       "RUNDGAENGE_PFAD"
     ]
   },
-  "web/src/werkbank/SicherungEntfernt.tsx": {
-    "exports": [
-      "EntferntOrt"
-    ]
-  },
   "web/src/werkbank/SichtRechte.tsx": {
     "exports": [
       "sichtRechteKurz"

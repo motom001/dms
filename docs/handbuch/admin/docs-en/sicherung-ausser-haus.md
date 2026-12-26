@@ -57,7 +57,7 @@ The package never gets the key and only delivers what Ablago requests from it. T
 
 ### Remove from list { #aus-der-liste-nehmen }
 
-If you no longer need a backup that only exists off-site, remove it from the list – with **Remove from list** in its row, or for several at once: tick them and use **Remove from list (n)** above the list. The button is only active if all selected backups only exist off-site; local backups are deleted as usual.
+If you no longer need a backup that only exists off-site, remove it from the list – with **Remove from list** in its row, or for several at once: tick them and use **Remove from list (n)** above the list. The button only takes the selected backups that only exist off-site; local backups are deleted as usual.
 
 - **Nothing is deleted** at the destination. The confirmation says so and names where the files remain. Tidying up at the destination is up to you (or you keep them).
 - Ablago remembers the backup by name and checksum. If the destination reports it again at the next check, it stays off the list. If a different file with the same name (different checksum) turns up there later, it appears.
