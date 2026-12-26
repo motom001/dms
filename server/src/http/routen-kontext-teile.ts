@@ -42,6 +42,13 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
     mehrfach: async (typId) => ((await dienst.kern.repo.holeTyp(typId))?.felder ?? []).filter((f) => f.mehrfach).map((f) => f.key),
     legeAn: async (b, typId, werte) => dienst.mappen.legeMappeAn({ typId, werte }, b.id, false, await dienst.rechtepruefung.zugriff(b)),
     aendere: async (b, id, werte) => dienst.mappen.aendereMappe(id, { werte }, b.id, await dienst.rechtepruefung.zugriff(b)),
+    nutzer: async () => (await konten.listeBenutzer()).filter((b) => b.aktiv !== false),
+    rechte: async (b) => {
+      const alle = await dienst.mappentypen.rechteUebersicht(await dienst.rechtepruefung.zugriff(b));
+      const darf = (recht: 'R' | 'C') => new Set(alle.filter((x) => x.rechte[recht] !== 'nie').map((x) => x.typId));
+      return { lesen: darf('R'), anlegen: darf('C') };
+    },
+    lesbar: async (b, ids) => dienst.rechtepruefung.lesbare(await dienst.rechtepruefung.zugriff(b), ids),
   });
   const umwandlung = new Umwandlung(dienst);
   return { fotostapel, pakete, paketerstellung, entdecken, kennenlernen, rundgaengeWerkbank, umwandlung };

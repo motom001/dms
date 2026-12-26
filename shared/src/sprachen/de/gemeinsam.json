@@ -1818,6 +1818,8 @@
   "kennenlernen.art": "Die Art „{wert}“ gibt es nicht – möglich sind {liste}.",
   "kennenlernen.teil": "teil erwartet alle oder ich.",
   "kennenlernen.andere": "andere erwartet einen Titel und geht nur mit teil: ich.",
+  "kennenlernen.weiter-nicht": "weiter geht nicht mit je, bei Vertraulichem, bei der Frage nach dem Haushalt und bei teil: ich nur zusammen mit andere.",
+  "kennenlernen.weiter-fremd": "weiter: Die Fragen dieser Seite dürfen auf keine andere Seite zeigen ({liste}).",
   "kennenlernen.kopf": "erwartet {liste}.",
   "kennenlernen.fuer": "fuer erwartet privat oder beruflich.",
   "kennenlernen.bild": "Das bild „{wert}“ gibt es nicht – möglich sind {liste}."

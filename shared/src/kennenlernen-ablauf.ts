@@ -68,6 +68,8 @@ export interface ZeilenAngabe {
 /** Eine Seite im Durchgang; `thema`, wenn sie zu einem gehört. */
 export interface Schritt extends GespraechSeite {
   thema?: ThemaAngabe;
+  /** Weitergegeben an (#2523): Hier wird nichts gefragt, und es folgt nichts daraus. */
+  an?: string;
 }
 
 /**
@@ -86,7 +88,7 @@ export class Durchgang {
     readonly stand: GespraechStand,
     private readonly sprache = 'de',
   ) {
-    this.leute = haushalt(k, stand);
+    this.leute = stand.leute ?? haushalt(k, stand);
     const themen: Array<ThemaAngabe | undefined> = [undefined, ...(k.themen ?? [])];
     this.fragen = new Map(themen.flatMap((x) => (x ?? k).seiten.flatMap((s) => s.fragen.map((f) => [f.schluessel, f] as const))));
     for (const thema of themen) {
@@ -129,15 +131,22 @@ export class Durchgang {
     });
   }
 
+  /** Wer mehr weiß – im Haushalt nur, solange die Person dazugehört. */
+  private an(seite: SeiteAngabe, stelle: Stelle): string | undefined {
+    const name = seite.weiter && this.stand.weiter?.[antwortSchluessel(seite.schluessel, stelle)];
+    return name && (this.k.fuer === 'beruflich' || this.leute.some((m) => m.name === name)) ? name : undefined;
+  }
+
   private nimm(seite: SeiteAngabe, stelle: Stelle, thema: ThemaAngabe | undefined) {
     if (!this.passt(seite.wenn, stelle)) return;
+    const an = this.an(seite, stelle);
     const fragen: FrageAngabe[] = [];
     for (const f of seite.fragen) {
       const x = this.passt(f.wenn, stelle) ? this.mitAntworten(f, stelle) : null;
-      this.dran.set(antwortSchluessel(f.schluessel, stelle), !!x);
+      this.dran.set(antwortSchluessel(f.schluessel, stelle), !!x && !an);
       if (x) fragen.push(x);
     }
-    if (fragen.length) this.schritte.push({ seite, fragen, ...stelle, ...(thema ? { thema } : {}) });
+    if (fragen.length) this.schritte.push({ seite, fragen, ...stelle, ...(thema ? { thema } : {}), ...(an ? { an } : {}) });
   }
 
   /** Die Frage mit den Antworten, die hier passen; ohne eine einzige entfällt sie. */
