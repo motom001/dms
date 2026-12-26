@@ -6,16 +6,7 @@
 import { readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SicherungExtern } from './sicherung-extern';
-import {
-  type Lauf,
-  type ExternAnbindung,
-  type SicherungsQuellen,
-  ortszeit,
-  log,
-  ENDUNG,
-  artAusName,
-  vermerkeFehlschlag,
-} from './sicherung-hilfen';
+import { type ExternAnbindung, type SicherungsQuellen, ortszeit, log, ENDUNG, artAusName, vermerkeFehlschlag } from './sicherung-hilfen';
 import { EntfernteSicherungen } from './sicherung-entfernt';
 import { SicherungHochladen } from './sicherung-hochladen';
 import { wochentagVon, laufeFaellige, einstellungsMerker } from '../zeitplan/zeitplan';
@@ -44,7 +35,6 @@ export const istNachgeholt = (tag: string, jetzt: { datum: string; uhr: string }
   tag !== jetzt.datum || minuten(jetzt.uhr) - minuten(uhrzeit) > PUENKTLICH_MIN;
 
 export class Sicherung extends SicherungExtern {
-  protected lauf: Lauf | null = null;
   private zeitgeber?: NodeJS.Timeout;
   protected jetzt: () => Date;
   /** Läuft gerade eine Wiederherstellung (#107)? Dann keine Sicherung (außer der davor). */
@@ -52,7 +42,7 @@ export class Sicherung extends SicherungExtern {
   /** Pakete, die jede Sicherung außer Haus kopieren (#585); null = keine Pakete eingerichtet (Tests, frühe Startphase). */
   extern: ExternAnbindung | null = null;
   /** Entfernte Sicherungen (#976): auflisten und zurückholen. */
-  readonly entfernt = new EntfernteSicherungen(this);
+  readonly entfernt = new EntfernteSicherungen(() => this.ausserHaus);
   /** Sicherung im Browser hochladen (#2270): in Stücken in den Sicherungsordner. */
   readonly hochladen = new SicherungHochladen(this);
 
@@ -67,9 +57,6 @@ export class Sicherung extends SicherungExtern {
     super();
     this.jetzt = q.jetzt ?? (() => new Date());
   }
-
-  /** Änderungen am Stand außer Haus nacheinander – Rückmeldung, neue Sicherung und Aufbewahrung können sich überschneiden. */
-  protected externKette: Promise<unknown> = Promise.resolve();
 
   /* ---------- Zeitplan (#104) ---------- */
 
