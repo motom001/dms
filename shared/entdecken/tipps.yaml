@@ -228,3 +228,10 @@
   recht: pakete
   ab_version: naechste
   issue: 2486
+# Aufträge beim Assistenten (#2507): was gerade läuft und zuletzt fertig wurde, mit dem Weg zurück.
+- schluessel: auftraege_assistent
+  bereich: verwalten
+  handbuch: benutzer/assistent/#auftraege
+  fuer: verwalten
+  ab_version: naechste
+  issue: 2507

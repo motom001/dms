@@ -48,6 +48,37 @@ export interface Auftrag {
   abgebrochen?: boolean;
 }
 
+/** Ein beendeter Auftrag im Verlauf (#2507): was es war und wie es ausging, ohne Ergebnis. */
+export type AuftragKurz = Pick<Auftrag, 'id' | 'art' | 'titel' | 'gestartet' | 'beendet' | 'fehler' | 'abgebrochen'> & {
+  status: 'fertig' | 'fehler';
+};
+
+/** Der laufende Auftrag und die zuletzt beendeten, neueste zuerst (#2507). */
+export interface AuftragVerlauf {
+  laeuft: Omit<Auftrag, 'ergebnis'> | null;
+  zuletzt: AuftragKurz[];
+}
+
+/** So viele beendete Aufträge merkt sich Ablago. */
+const VERLAUF_MAX = 10;
+
+/** Der Verlauf mit einem eben beendeten Auftrag vorn. */
+export function mitBeendetem(zuletzt: readonly AuftragKurz[], a: Auftrag): AuftragKurz[] {
+  if (a.status === 'laeuft') return [...zuletzt];
+  const { id, art, titel, status, gestartet, beendet, fehler, abgebrochen } = a;
+  const kurz: AuftragKurz = {
+    id,
+    art,
+    titel,
+    status,
+    gestartet,
+    beendet,
+    ...(fehler ? { fehler } : {}),
+    ...(abgebrochen ? { abgebrochen } : {}),
+  };
+  return [kurz, ...zuletzt.filter((x) => x.id !== id)].slice(0, VERLAUF_MAX);
+}
+
 /** Rückmeldung der Arbeit: Stand einer Phase (ohne `phase`: die laufende bzw. erste). */
 export type Fortschritt = (fertig: number, gesamt: number, phase?: string, extra?: Pick<AuftragPhase, 'uebersprungen' | 'gruende'>) => void;
 

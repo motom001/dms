@@ -508,6 +508,10 @@ See also: [Package](#paket), [Package catalogue](#paketkatalog).
 Tick on a field – the button "Fill in from document" may fill this field from a photo or document as a suggestion. With kind ("What is in the field?") and recognition hint.  
 See also: [Use to find existing folders](#zum-wiederfinden-nutzen).
 
+<a id="kennenlernen"></a>**Getting to know you** (*Kennenlernen*) · ✓ everyday word · administration  
+A short conversation at the start. Ablago asks a few questions and then prepares things to match. A package brings the questions, one per country and kind of use.  
+See also: [Package](#paket).
+
 <a id="trefferquote"></a>**Hit rate** (*Trefferquote*) · ~ with explanation · administration  
 How often Ablago's suggestions fitted when mail was assigned – folder type, folder and fields, the last 30 days. It is based on the correction log, which stores only names of folder types and fields, no values (#1676).  
 See also: [Self-test](#selbsttest).
@@ -781,7 +785,7 @@ The level under "Customise the workbench" for a household that sets up more itse
 See also: [Business](#betrieb), [Customise the workbench](#werkbank-anpassen), [Library](#ablage).
 
 <a id="auftrag"></a>**Job** (*Auftrag*) · ✗ technical term · administration  
-Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
+Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. What is running and what finished recently is listed at the assistant under "Jobs". Only one of these runs at a time; backups and package updates run alongside. Work for people is called a task.
 
 <a id="schlussel"></a>**Key** (*Schlüssel*) · ~ with explanation · administration  
 The secret key with which password fields and backups are encrypted. It is never in the database. The fixed name of a field, on the other hand, is called identifier.  

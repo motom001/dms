@@ -1,6 +1,6 @@
 # Assistant {#assistent}
 
-At the bottom right of every page there is a round button with a small **folder with a face**: the **assistant**. It opens a small window with three tabs – **Ask · Tips · Manual**. That way help is where you are working, and the home page stays calm.
+At the bottom right of every page there is a round button with a small **folder with a face**: the **assistant**. It opens a small window with the tabs **Ask · Tips · Manual**; if you may administer Ablago, there is also [Jobs](#auftraege). That way help is where you are working, and the home page stays calm.
 
 ![Assistant with the “Tips” tab](bilder/assistent.png)
 
@@ -47,3 +47,13 @@ Under **Manual** you search the manual without leaving Ablago: type a word, and 
 - **In the Library** the assistant searches the **user manual**, **in the Workbench** the **admin manual**. The line above the hits says which one it is.
 - It searches the manual that comes with your Ablago installation – **without the internet**, in the edition that matches your version.
 - You can use the words you know from work or everyday life: **follow-up** finds “Remind”, **file** finds folders. Which words Ablago understands this way is listed on the [Terms](begriffe.md) page under “Elsewhere also called”.
+
+## Jobs {#auftraege}
+
+Some things take longer: a backup, a package update, reading the text of all documents again. Ablago does them in the background while you keep working. If you may administer Ablago, the tab **Jobs** shows how they are doing:
+
+- **Running now:** every job with its progress, including one started in another tab or on a schedule. If one is waiting for your confirmation, it says so.
+- **Finished recently:** what ended, when and with which result. If something did not succeed, the reason is next to it.
+- **A click on the name** takes you to where you continue, for example to the page of the package you started it from.
+
+While something you started in this tab is running, the round button carries a **dot**. Backups and other jobs are only shown while you are administering Ablago; otherwise the tab shows the way there. Package updates run in the tab you started them in and are only listed there.

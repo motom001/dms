@@ -254,6 +254,8 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
       ...(paket.region ? { region: paket.region } : {}),
       // Notfall-Übersicht (#2279): Angaben dieser Version; ein Update ohne die Datei nimmt sie weg.
       ...(paket.notfall ? { notfall: paket.notfall } : {}),
+      // Kennenlernen (#2519): Fragen dieser Version; ein Update ohne die Datei nimmt sie weg.
+      ...(paket.kennenlernen ? { kennenlernen: paket.kennenlernen } : {}),
       // Steckbriefe (#2331): Angaben dieser Version; ein Update ohne die Datei nimmt sie weg.
       ...(paket.steckbriefe ? { steckbriefe: paket.steckbriefe } : {}),
       // Ergänzung (#2442) und Zusätze an fremden Mappentypen (#2441); an eigenen, was ohne die Zusätze anderer gilt.
