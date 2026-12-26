@@ -367,13 +367,13 @@ rauchtest('Ansichten: Baum ohne Neuladen nach Verwaltungsmodus und Änderungen (
     assert.equal(await eintrag('Rauchtest gesperrt').count(), 0, 'gesperrte Ansicht ohne Verwaltungsmodus nicht im Baum');
     // Im Verwaltungsmodus erscheint sie, nach „Verwaltung beenden“ ist sie wieder weg – ohne Neuladen.
     await verwalten(s);
-    await s.getByRole('navigation', { name: 'Bereiche' }).getByRole('link', { name: 'Ablage' }).click();
+    await s.getByRole('navigation', { name: 'Bereiche', exact: true }).getByRole('link', { name: 'Ablage' }).click();
     await eintrag('Rauchtest gesperrt').waitFor();
     await s.getByRole('button', { name: 'Verwaltung beenden' }).click();
     await s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' }).waitFor({ state: 'detached' });
     await eintrag('Rauchtest gesperrt').waitFor({ state: 'detached' });
     // #1948: Der Reiter „Werkbank“ bleibt stehen und wirkt wie „Ablago verwalten“ – danach wieder beenden.
-    const reiter = s.getByRole('navigation', { name: 'Bereiche' }).getByRole('link', { name: 'Werkbank' });
+    const reiter = s.getByRole('navigation', { name: 'Bereiche', exact: true }).getByRole('link', { name: 'Werkbank' });
     await reiter.click();
     const balken = s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' });
     const dialog = s.getByRole('dialog');
