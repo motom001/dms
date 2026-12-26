@@ -218,7 +218,7 @@
   handbuch: admin/e-mail-versand/#server-und-port-finden
   fuer: verwalten
   recht: betrieb
-  ab_version: naechste
+  ab_version: 0.357.0
   issue: 2500
 # Postfach mit Hilfe (#2495): Die Adresse genügt, dazu die Schritte zum Passwort und eine Probe vorher.
 - schluessel: postfach_hilfe
@@ -226,7 +226,7 @@
   handbuch: admin/postfaecher/#mit-hilfe
   fuer: verwalten
   recht: postfaecher
-  ab_version: naechste
+  ab_version: 0.357.0
   issue: 2495
 # Mehrere Pakete auf einmal (#2486): Haken in „Verfügbar“, ein Durchgang für alle.
 - schluessel: pakete_mehrere
@@ -234,19 +234,19 @@
   handbuch: admin/pakete/#mehrere-pakete-auswaehlen
   fuer: verwalten
   recht: pakete
-  ab_version: naechste
+  ab_version: 0.357.0
   issue: 2486
 # Aufträge beim Assistenten (#2507): was gerade läuft und zuletzt fertig wurde, mit dem Weg zurück.
 - schluessel: auftraege_assistent
   bereich: verwalten
   handbuch: benutzer/assistent/#auftraege
   fuer: verwalten
-  ab_version: naechste
+  ab_version: 0.357.0
   issue: 2507
 # Melden (#2494): Fehler, Bitte um ein Paket und Wunsch an einer Stelle.
 - schluessel: paket_wuenschen
   bereich: konto
   handbuch: benutzer/profil/#fehler-melden
   fuer: lesen
-  ab_version: naechste
+  ab_version: 0.357.0
   issue: 2494
