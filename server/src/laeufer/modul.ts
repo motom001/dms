@@ -9,6 +9,8 @@
  *   optional `dms_aktion(zeiger, laenge) → 0|Fehler`, optional `_initialize` (Reaktor-Modell von wasi-sdk).
  */
 
+import { pruefeAbschnitte } from './modul-abschnitte';
+
 export const SEITE = 65536;
 /** netz_strom, netz_weiter und teil seit DMS 0.124.0 (#444): Antworten Stück für Stück lesen und weitergeben. */
 export const DMS_FUNKTIONEN = [
@@ -108,8 +110,7 @@ export function pruefeModul(modul: WebAssembly.Module, bytes: Uint8Array): Modul
         .map((i) => `${i.module}.${i.name}`)
         .join(', ')}.`,
     );
-  if (exporte.get('memory') === 'memory' && !importe.some((i) => i.kind === 'memory'))
-    throw new Error('Das Modul bringt eigenen Speicher mit. Bitte mit -Wl,--import-memory bauen (der Läufer setzt die Obergrenze).');
+  pruefeAbschnitte(bytes);
   const sp = speicherImport(bytes);
   if (!sp) throw new Error('Das Modul importiert keinen Speicher (env.memory). Bitte mit -Wl,--import-memory bauen.');
   if (sp.geteilt || sp.bit64) throw new Error('Geteilter oder 64-Bit-Speicher wird nicht unterstützt.');

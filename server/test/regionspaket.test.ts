@@ -182,14 +182,17 @@ describe('Regionspakete (#1696)', () => {
         },
       ],
     });
+    // Ab dem nächsten Jahr: Vergangene Fristen rücken auf ihre nächste Wiederholung vor, ein festes Jahr leerte den
+    // Vergleich, sobald es vorbei war (rot ab dem 26.12.2026).
+    const j = new Date().getFullYear() + 1;
     for (const [name, datum] of [
-      ['Strom', '2027-10-31'],
-      ['Gas', '2026-12-25'],
-      ['Wasser', '2027-11-17'],
+      ['Strom', `${j}-10-31`],
+      ['Gas', `${j}-12-25`],
+      ['Wasser', `${j + 1}-11-17`],
     ])
       await d.mappen.legeMappeAn({ typId: vertrag.id, werte: { name, kuendigung: datum } }, admin.id);
     const z = await d.rechtepruefung.zugriff({ id: admin.id, rolle: 'admin' });
-    for (const jahr of [2026, 2027, 2028])
+    for (const jahr of [j, j + 1, j + 2])
       for (const l of LAENDER) {
         const zeitraum = { von: `${jahr}-01-01`, bis: `${jahr}-12-31` };
         const region = { land: 'DE', bundesland: l };

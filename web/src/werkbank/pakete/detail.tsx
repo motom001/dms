@@ -15,12 +15,10 @@ import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 import { istOffiziellerHerausgeber } from '../../../../shared/src/kennungen';
 import { fragtPaketdatenAn } from '../../../../shared/src/paketdaten';
 import { sprachname } from '../../../../shared/src/beschriftung';
-import { paketeApi } from '../../api/pakete';
 import { useDaten } from '../../daten';
+import { rundeLaeuft, usePaketRunde } from '../../paket-runde';
 import { Hilfe } from '../../Hilfe';
-import { geheZu } from '../../ort';
 import { t as tx, t, tn } from '../../sprache';
-import { archivNeuText } from '../paket-vorschau/teile';
 import { Symbol } from '../../Symbol';
 import { VektorStandBlock } from '../../ablage/Aehnlich';
 import { KlassifizierenBlock } from '../ErkennungPaket';
@@ -37,7 +35,8 @@ import { Kurzanleitung } from '../PaketMitkommt';
 import { dienstSaetze } from '../paket-ablauf/schritte';
 import { PaketUmwandeln } from '../PaketUmwandeln';
 import { LaeuferUebersicht } from '../PaketVerlauf';
-import { Herausgeber, MeldungBox, SprachHerkunft, VorschauBlock } from '../PaketVorschau';
+import { Herausgeber, MeldungBox, SprachHerkunft } from '../PaketVorschau';
+import { Update } from './detail-update';
 import { usePaketDetail, type DetailZustand } from './detail-zustand';
 import { datum } from './pfade';
 import { PlakettenZeile } from './plaketten';
@@ -394,6 +393,8 @@ function VersionText({ x }: { x: DetailZustand }) {
 /** Version (als Text) mit Installieren bzw. Aktualisieren – unter den Angaben. */
 function Knoepfe({ x }: { x: DetailZustand }) {
   const { inst, kp, laeuft, ablauf, katalog, neuer } = x;
+  // Es läuft immer nur eine Runde (#2501) – auch mit geschlossenem Fenster.
+  const runde = rundeLaeuft(usePaketRunde());
   if (inst && !neuer) return null;
   return (
     <>
@@ -405,7 +406,10 @@ function Knoepfe({ x }: { x: DetailZustand }) {
           </Knopf>
         )}
         {inst && neuer && (
-          <Knopf art="haupt" gesperrt={laeuft} onClick={() => void x.zeigeVorschau(neuer)}>
+          <Knopf
+            art="haupt"
+            gesperrt={laeuft || (runde && t('werkbank.pakete.alle.laeuft-schon'))}
+            onClick={() => void x.zeigeVorschau(neuer)}>
             {t('werkbank.pakete.auf-aktualisieren', { neuer })}
           </Knopf>
         )}
@@ -550,52 +554,6 @@ function Installieren({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: st
           }}
         />
       </section>
-    </Fenster>
-  );
-}
-
-/** Vorschau vor Installieren bzw. Update aus dem Katalog; nach einem Umzug (#1084) zur neuen Id. */
-function Update({ x: zustand, id, quelle }: { x: DetailZustand; id: string; quelle?: string }) {
-  const { vorschau, offiziell, inst, kp, tu, setVorschau, laeuft } = zustand;
-  if (!vorschau) return null;
-  // Im großen Fenster (#2208); solange das Update läuft, lässt es sich nicht schließen.
-  return (
-    <Fenster
-      verlauf={false}
-      titel={t('werkbank.pakete.vorschau-von', { name: inst?.name ?? kp?.name ?? vorschau.paket.name })}
-      schliessen={laeuft ? undefined : () => setVorschau(null)}>
-      <VorschauBlock
-        v={vorschau}
-        warnung={
-          offiziell || vorschau.pruefung?.bestaetigen === false
-            ? null
-            : t('werkbank.pakete.aus-dem-katalog', { wert: String(inst?.herkunft.art === 'katalog' ? inst.herkunft.url : quelle) })
-        }
-        abbrechen={() => setVorschau(null)}
-        los={(x) =>
-          tu(async () => {
-            if (vorschau.update) {
-              const r = await paketeApi.paketAktualisieren(id, vorschau.paket.version, x.bestaetigt, x.rechteBestaetigt, {
-                automatisierungen: x.automatisierungen,
-                herausgeberBestaetigt: x.herausgeberBestaetigt,
-                umbauBestaetigt: x.umbauBestaetigt,
-                umbauEntscheidungen: x.umbauEntscheidungen,
-                sichtenErsetzen: x.sichtenErsetzen,
-                typTeileErsetzen: x.typTeileErsetzen,
-                felderBehalten: x.felderBehalten,
-                archivNeu: x.archivNeu,
-              });
-              // Umzug (#1084): Das Paket heißt jetzt anders – dorthin.
-              if (r.id !== id) geheZu(`/werkbank/pakete/${r.id}`);
-              return [t('werkbank.pakete.ist-jetzt-auf-version', { name: r.name, version: r.version }), archivNeuText(r.archivNeu)]
-                .filter(Boolean)
-                .join(' ');
-            }
-            const r = await paketeApi.paketInstallieren({ id, version: vorschau.paket.version, quelle, ...x });
-            return t('werkbank.pakete.ist-installiert', { name: r.name, version: r.version });
-          })
-        }
-      />
     </Fenster>
   );
 }

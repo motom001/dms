@@ -51,6 +51,15 @@ export async function frischAngemeldet(): Promise<boolean> {
   return frage('frisch');
 }
 
+/**
+ * Vor etwas, das erst später eine frische Anmeldung braucht (#2501: Pakete mit Umbau nach einer Sicherung): jetzt fragen,
+ * solange die Person davorsitzt – nur, wenn die Anmeldung nicht schon frisch ist. `true` = weiter.
+ */
+export async function frischSichern(): Promise<boolean> {
+  const st = await kontoApi.status().catch(() => null);
+  return !!st?.verwaltungsmodus?.frisch || frischAngemeldet();
+}
+
 export function Verwaltungsanmeldung({ stand, nachher }: { stand: Verwaltungsstand | null; nachher(): void }) {
   const [offen, setOffen] = useState<Offen | null>(null);
   useEffect(() => {
@@ -255,8 +264,7 @@ export async function heikelHerunterladen(e: { preventDefault(): void }, url: st
  * Speicher der Seite zu holen. `true` = gestartet, `false` = Anmeldung abgebrochen.
  */
 export async function heikelLaden(url: string): Promise<boolean> {
-  const st = await kontoApi.status().catch(() => null);
-  if (!st?.verwaltungsmodus?.frisch && !(await frischAngemeldet())) return false;
+  if (!(await frischSichern())) return false;
   const a = Object.assign(document.createElement('a'), { href: url, download: '' });
   document.body.append(a);
   a.click();

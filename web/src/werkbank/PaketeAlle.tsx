@@ -1,16 +1,18 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Fenster, FensterSchritt, FensterSchritte, Knopf, KnopfLink } from '../bausteine';
-import { haengenAn } from '../../../shared/src/pakete';
-import { paketeApi } from '../api/pakete';
 import { useDaten } from '../daten';
 import { Hilfe } from '../Hilfe';
 import { geheZu, Link } from '../ort';
+import { rundeLaeuft, usePaketRunde, zeigeRunde } from '../paket-runde';
 import { t } from '../sprache';
-import { archivNeuText } from './paket-vorschau/teile';
+import { frischSichern } from '../verwaltungsmodus';
 import { Kopf } from './Kopf';
-import { alsMeldung, sicherungVorher, VorschauBlock, type Meldung, type VorschauAntwort } from './PaketVorschau';
-import { useVorschauen, zaehler, type Eintrag, type Lauf, type LadeStand, type Zaehler } from './pakete/alle-lauf';
-import { useMitlaufen } from './pakete/mitlaufen';
+import { brauchtFrisch, VorschauBlock, type VorschauAntwort } from './PaketVorschau';
+import { aktualisierePaket, RUNDEN_HELFER } from './pakete/aktualisieren';
+import { useVorschauen, type Eintrag, type LadeStand } from './pakete/alle-lauf';
+import { starteRunde, vergissRunde, type Auftrag } from './pakete/alle-runde';
+import { ALLE } from './pakete/pfade';
+import { RundeFenster } from './pakete/runde-fenster';
 import type { PaketeZustand } from './paketeZustand';
 
 /**
@@ -24,55 +26,58 @@ import type { PaketeZustand } from './paketeZustand';
  * Bestätigung, hält das die anderen nicht auf: „13 aktualisieren, Trennblatt später“ steht neben „Alle 14 aktualisieren“.
  * Was später kommt, und was davon abhängt, bleibt auf seiner Version.
  *
- * Die Vorschau lädt einmal beim Öffnen, mit Fortschritt je Paket; Zusammenfassung und Fortschritt zählen aus dem Lauf
- * selbst (#2311, pakete/alle-lauf.ts).
+ * Die Vorschau lädt einmal beim Öffnen, mit Fortschritt je Paket (#2311, pakete/alle-lauf.ts). Die Runde läuft in diesem Tab
+ * weiter, auch wenn das Fenster zu ist (#2501, pakete/alle-runde.ts); braucht ein Umbau erst die neue Version eines anderen
+ * Pakets der Runde, kommt er danach mit eigener Vorschau.
  */
 
-/** Zustand ohne eigenen Text (fertig, Fehler und ausgelassen bringen ihren mit). */
-const ZUSTAND: Record<Lauf['zustand'], () => string> = {
-  wartet: () => t('werkbank.pakete.alle.wartet'),
-  laeuft: () => t('werkbank.pakete.alle.laeuft'),
-  fertig: () => '',
-  fehler: () => '',
-  ausgelassen: () => '',
-};
 /** Warnung für Pakete außerhalb des offiziellen Katalogs – wie beim einzelnen Update. */
 const warnung = (e: Eintrag) => (e.fremd ? t('werkbank.pakete.aus-dem-katalog', { wert: e.u.quelle }) : null);
 
-/** Ein Paket der Runde aktualisieren, mit den Antworten aus seiner Vorschau; Ergebnis als Zustand mit Text. */
-async function aktualisiere(e: Eintrag, x: VorschauAntwort | null | undefined): Promise<Lauf> {
-  try {
-    const r = await paketeApi.paketAktualisieren(e.u.id, e.u.neu, x?.bestaetigt, x?.rechteBestaetigt, {
-      automatisierungen: x?.automatisierungen,
-      herausgeberBestaetigt: x?.herausgeberBestaetigt,
-      umbauBestaetigt: x?.umbauBestaetigt,
-      umbauEntscheidungen: x?.umbauEntscheidungen,
-      sichtenErsetzen: x?.sichtenErsetzen,
-      typTeileErsetzen: x?.typTeileErsetzen,
-      felderBehalten: x?.felderBehalten,
-      archivNeu: x?.archivNeu,
-    });
-    return {
-      zustand: 'fertig',
-      text: [t('werkbank.pakete.alle.fertig', { version: r.version }), archivNeuText(r.archivNeu)].filter(Boolean).join(' '),
-    };
-  } catch (f) {
-    const m = alsMeldung(f);
-    return { zustand: 'fehler', text: m.text, gruende: m.gruende };
-  }
+/** Seite und Fenster: Läuft eine Runde oder ist sie gerade fertig, zeigt es sie – sonst die Vorschau. */
+export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
+  const r = usePaketRunde();
+  const hier = `/werkbank/pakete/${ALLE}`;
+  if (!r || (!rundeLaeuft(r) && r.pfad !== hier)) return <VorschauFenster z={z} pfad={hier} />;
+  return (
+    <div className="einspaltig">
+      <AlleKopf />
+      <RundeFenster
+        r={r}
+        weiter={vergissRunde}
+        schliessen={() => {
+          zeigeRunde(false);
+          vergissRunde();
+          geheZu('/werkbank/pakete');
+        }}
+      />
+    </div>
+  );
 }
 
-export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
+const AlleKopf = () => <Kopf titel={t('werkbank.pakete.alle.titel')} ueber={t('werkbank.pakete.pakete')} hilfe="werkbank.pakete.alle" />;
+
+/** Ein Paket der Vorschau als Auftrag der Runde. */
+const alsAuftrag = (e: Eintrag, x: VorschauAntwort | null | undefined, spaeter: boolean): Auftrag => ({
+  id: e.u.id,
+  neueId: e.id,
+  name: e.u.name,
+  von: e.u.installiert,
+  auf: e.u.neu,
+  abhaengigkeiten: e.abhaengigkeiten,
+  frisch: brauchtFrisch(x),
+  spaeter,
+  aktualisiere: () => aktualisierePaket(e.u.id, e.u.neu, x),
+});
+
+function VorschauFenster({ z, pfad }: { z: PaketeZustand; pfad: string }) {
   const d = useDaten();
   const [antworten, setAntworten] = useState<Record<string, VorschauAntwort | null>>({});
-  const [lauf, setLauf] = useState<Record<string, Lauf> | null>(null);
-  const [fertig, setFertig] = useState(false);
-  const [meldung, setMeldung] = useState<Meldung>();
-  // Die Runde steht fest, sobald sie anfängt: Updates während der Runde ändern die Liste nicht mehr.
+  // Die Runde steht fest, sobald das Fenster offen ist: Die Vorschau gilt für genau diese Updates.
   const [updates] = useState(() => z.updates);
   const { geladen, laden } = useVorschauen(updates, z.stand?.katalogUrl);
   const reihe = geladen ?? [];
-  const moeglich = reihe.filter((e) => e.v && !e.probleme.length);
+  const moeglich = reihe.filter(geht);
   // Je Paket eine feste Rückmeldung für den Block – sonst meldet er bei jedem Zeichnen.
   const ids = moeglich.map((e) => e.u.id).join('\n');
   const melder = useMemo(
@@ -80,103 +85,64 @@ export function AlleAktualisieren({ z }: { z: PaketeZustand }) {
     [ids],
   );
   const offen = moeglich.filter((e) => !antworten[e.u.id]);
-
   const bereit = moeglich.filter((e) => antworten[e.u.id]);
-  const los = useCallback(
-    async (nurBereite: boolean) => {
-      setMeldung(undefined);
-      const spaeter = nurBereite ? moeglich.filter((e) => !antworten[e.u.id]) : [];
-      const stand: Record<string, Lauf> = Object.fromEntries(moeglich.map((e) => [e.u.id, { zustand: 'wartet' as const }]));
-      for (const e of spaeter) stand[e.u.id] = { zustand: 'ausgelassen', text: t('werkbank.pakete.alle.spaeter') };
-      const zeige = () => setLauf({ ...stand });
-      zeige();
-      // „Vorher sichern“ (#702) einmal für alle Umbauten; scheitert die Sicherung, läuft nichts.
-      if (moeglich.some((e) => !spaeter.includes(e) && antworten[e.u.id]?.sichern)) {
-        const f = await sicherungVorher();
-        if (f) {
-          setMeldung({ art: 'schlecht', text: f });
-          setLauf(null);
-          return;
-        }
-      }
-      // Was später kommt, zählt für die Abhängigen wie nicht aktualisiert.
-      const gescheitert: string[] = spaeter.map((e) => e.id);
-      for (const e of moeglich) {
-        if (spaeter.includes(e)) continue;
-        // Hängt es an einem gescheiterten Paket (#646), fällt es weg – die übrigen laufen weiter.
-        const an = haengenAn(moeglich, gescheitert).get(e.id);
-        if (an) {
-          stand[e.u.id] = {
-            zustand: 'ausgelassen',
-            text: t('werkbank.pakete.alle.braucht', { name: moeglich.find((x) => x.id === an)?.u.name ?? an }),
-          };
-          zeige();
-          continue;
-        }
-        stand[e.u.id] = { zustand: 'laeuft' };
-        zeige();
-        stand[e.u.id] = await aktualisiere(e, antworten[e.u.id]);
-        if (stand[e.u.id]!.zustand === 'fehler') gescheitert.push(e.id);
-        zeige();
-      }
-      await z.laden();
-      await d.neuLaden();
-      setFertig(true);
-    },
-    [moeglich, antworten, z, d],
-  );
+  const los = async () => {
+    // Die frische Anmeldung für Umbauten jetzt, solange die Person davorsitzt – nicht mitten in der Runde.
+    if (bereit.some((e) => brauchtFrisch(antworten[e.u.id])) && !(await frischSichern())) return;
+    const nicht = reihe.filter((e) => !geht(e));
+    // Läuft ohne das Fenster weiter; es verschwindet, sobald die Runde beginnt.
+    void starteRunde(
+      {
+        pfad,
+        auftraege: moeglich.map((e) => alsAuftrag(e, antworten[e.u.id], !antworten[e.u.id])),
+        sichern: bereit.some((e) => antworten[e.u.id]?.sichern),
+        nicht: nicht.filter((e) => !e.danach).map((e) => ({ id: e.u.id, name: e.u.name, auf: e.u.neu, grund: grundVon(e) })),
+        danach: nicht.flatMap((e) => (e.danach ? [{ id: e.u.id, name: e.u.name, auf: e.u.neu, braucht: e.danach }] : [])),
+      },
+      RUNDEN_HELFER,
+    ).then(() => d.neuLaden());
+  };
 
   const zu = () => geheZu('/werkbank/pakete');
-  const kopf = <Kopf titel={t('werkbank.pakete.alle.titel')} ueber={t('werkbank.pakete.pakete')} hilfe="werkbank.pakete.alle" />;
   if (!z.stand || !updates.length)
     return (
       <div className="einspaltig">
-        {kopf}
+        <AlleKopf />
         <p className="leise">{!z.kataloge ? t('werkbank.pakete.alle.erst-suchen') : t('werkbank.pakete.alle.nichts')}</p>
         <div className="knoepfe">
           <KnopfLink to="/werkbank/pakete">{t('werkbank.pakete.alle.zurueck')}</KnopfLink>
         </div>
       </div>
     );
-  const laeuft = !!lauf && !fertig;
-  const n = zaehler(lauf);
   return (
     <div className="einspaltig">
-      {kopf}
+      <AlleKopf />
       {/* Die Seite selbst ist die Adresse des Fensters: Zurück verlässt sie, also kein eigener Eintrag im Verlauf. */}
       <Fenster
         titel={t('werkbank.pakete.alle.fenster-titel', { anzahl: updates.length })}
-        einleitung={fertig ? <Summe n={n} /> : t('werkbank.pakete.alle.text')}
-        schliessen={laeuft ? undefined : zu}
+        einleitung={t('werkbank.pakete.alle.text')}
+        schliessen={zu}
         verlauf={false}
-        hinweis={fussHinweis({ meldung, fertig, n, offen: geladen && !lauf ? offen : [] })}
+        hinweis={geladen ? fussHinweis(offen) : undefined}
         knoepfe={
-          fertig ? (
-            <Knopf art="haupt" onClick={zu}>
-              {t('werkbank.pakete.alle.weiter')}
-            </Knopf>
-          ) : lauf ? undefined : (
-            <Knoepfe
-              moeglich={geladen ? moeglich.length : updates.length}
-              laedt={!geladen}
-              offen={offen}
-              bereit={bereit.length}
-              zu={zu}
-              los={los}
-            />
-          )
+          <Knoepfe
+            moeglich={geladen ? moeglich.length : updates.length}
+            laedt={!geladen}
+            offen={offen}
+            bereit={bereit.length}
+            zu={zu}
+            los={los}
+          />
         }>
-        {!geladen ? (
-          <LadeFortschritt staende={laden} />
-        ) : lauf ? (
-          <Fortschritt reihe={moeglich} lauf={lauf} />
-        ) : (
-          <Vorschauen reihe={reihe} melder={melder} />
-        )}
+        {geladen ? <Vorschauen reihe={reihe} melder={melder} /> : <LadeFortschritt staende={laden} />}
       </Fenster>
     </div>
   );
 }
+
+const geht = (e: Eintrag) => !!e.v && !e.probleme.length;
+/** Warum ein Update gerade nicht geht. */
+const grundVon = (e: Eintrag) => e.fehler ?? e.probleme.join(' ');
 
 /** Solange die Vorschau lädt (#2311): wie viele Pakete schon geprüft sind, aufklappbar je Paket. */
 function LadeFortschritt({ staende }: { staende: LadeStand[] }) {
@@ -200,26 +166,8 @@ function LadeFortschritt({ staende }: { staende: LadeStand[] }) {
   );
 }
 
-/** Die Zusammenfassung oben im Fenster, sobald die Runde fertig ist. */
-function Summe({ n }: { n: Zaehler }) {
-  return (
-    <span role="status">
-      {t('werkbank.pakete.alle.summe', { anzahl: n('fertig') })}
-      {n('fehler') > 0 && ` ${t('werkbank.pakete.alle.summe-fehler', { anzahl: n('fehler') })}`}
-      {n('ausgelassen') > 0 && ` ${t('werkbank.pakete.alle.summe-ausgelassen', { anzahl: n('ausgelassen') })}`}
-    </span>
-  );
-}
-
-/** Der Satz über den Knöpfen: ein Fehler, was nicht geklappt hat, oder warum ein Paket später kommen kann. */
-function fussHinweis({ meldung, fertig, n, offen }: { meldung: Meldung | undefined; fertig: boolean; n: Zaehler; offen: Eintrag[] }) {
-  if (meldung)
-    return (
-      <span className="fehlertext" role="alert">
-        {meldung.text}
-      </span>
-    );
-  if (fertig) return n('fehler') + n('ausgelassen') > 0 ? t('werkbank.pakete.alle.summe-einzeln') : undefined;
+/** Der Satz über den Knöpfen: warum ein Paket später kommen kann. */
+function fussHinweis(offen: Eintrag[]) {
   if (!offen.length) return undefined;
   return offen.length === 1
     ? t('werkbank.pakete.alle.ohne-zustimmung', { name: offen[0]!.u.name })
@@ -244,13 +192,13 @@ function Knoepfe({
   offen: Eintrag[];
   bereit: number;
   zu(): void;
-  los(nurBereite: boolean): Promise<void>;
+  los(): Promise<void>;
 }) {
   return (
     <>
       <Knopf onClick={zu}>{t('werkbank.pakete.abbrechen')}</Knopf>
       {offen.length > 0 && bereit > 0 && (
-        <Knopf onClick={() => los(true)}>
+        <Knopf onClick={los}>
           {offen.length === 1
             ? t('werkbank.pakete.alle.einige-spaeter-name', { anzahl: bereit, name: offen[0]!.u.name })
             : t('werkbank.pakete.alle.einige-spaeter', { anzahl: bereit, offen: offen.length })}
@@ -263,7 +211,7 @@ function Knoepfe({
             ? t('werkbank.pakete.alle.lade-gesperrt')
             : !moeglich || (offen.length > 0 && t('werkbank.pakete.alle.offen', { anzahl: offen.length }))
         }
-        onClick={() => los(false)}>
+        onClick={los}>
         {t('werkbank.pakete.alle.alle-n', { anzahl: moeglich })}
       </Knopf>
     </>
@@ -275,8 +223,9 @@ function Knoepfe({
  * Karte mit Nummer, darunter, was gerade nicht geht.
  */
 function Vorschauen({ reihe, melder }: { reihe: Eintrag[]; melder: Record<string, (x: VorschauAntwort | null) => void> }) {
-  const nicht = reihe.filter((e) => !e.v || e.probleme.length);
-  const moeglich = reihe.filter((e) => e.v && !e.probleme.length);
+  const nicht = reihe.filter((e) => !geht(e) && !e.danach);
+  const danach = reihe.filter((e) => !geht(e) && e.danach);
+  const moeglich = reihe.filter(geht);
   const entscheiden = moeglich.filter((e) => e.entscheiden);
   const rest = moeglich.filter((e) => !e.entscheiden);
   return (
@@ -309,6 +258,11 @@ function Vorschauen({ reihe, melder }: { reihe: Eintrag[]; melder: Record<string
             </section>
           </FensterSchritt>
         ))}
+        {danach.map((e) => (
+          <FensterSchritt key={e.u.id} zustand="wartet" titel={t('werkbank.pakete.alle.danach-titel', { name: e.u.name, auf: e.u.neu })}>
+            {t('werkbank.pakete.alle.danach-text', { name: reihe.find((x) => x.id === e.danach)?.u.name ?? e.danach ?? '' })}
+          </FensterSchritt>
+        ))}
         {nicht.length > 0 && (
           <FensterSchritt zustand="fehler" titel={t('werkbank.pakete.alle.nicht-moeglich')}>
             <ul>
@@ -317,7 +271,7 @@ function Vorschauen({ reihe, melder }: { reihe: Eintrag[]; melder: Record<string
                   <Link to={`/werkbank/pakete/${e.u.id}`} className="verweis">
                     {e.u.name}
                   </Link>{' '}
-                  {e.u.neu}: {e.fehler ?? e.probleme.join(' ')}
+                  {e.u.neu}: {grundVon(e)}
                 </li>
               ))}
             </ul>
@@ -328,38 +282,5 @@ function Vorschauen({ reihe, melder }: { reihe: Eintrag[]; melder: Record<string
         {t('werkbank.pakete.alle.einzeln')} <Hilfe ort="werkbank.pakete.alle" />
       </p>
     </>
-  );
-}
-
-const SCHRITT = { wartet: 'wartet', laeuft: 'laeuft', fertig: 'fertig', fehler: 'fehler', ausgelassen: 'wartet' } as const;
-
-/** Fortschritt je Paket als Schritte, das laufende bleibt im Blick (#2383); die Zusammenfassung steht oben im Fenster. */
-function Fortschritt({ reihe, lauf }: { reihe: Eintrag[]; lauf: Record<string, Lauf> }) {
-  const laufend = useMitlaufen(reihe.find((e) => lauf[e.u.id]?.zustand === 'laeuft')?.u.id);
-  return (
-    <FensterSchritte beschriftung={t('werkbank.pakete.alle.fortschritt')}>
-      {reihe.map((e) => {
-        const l = lauf[e.u.id] ?? { zustand: 'wartet' };
-        return (
-          <FensterSchritt
-            key={e.u.id}
-            zustand={SCHRITT[l.zustand]}
-            titel={
-              <span ref={l.zustand === 'laeuft' ? laufend : undefined} data-zustand={l.zustand}>
-                {e.u.name} {e.u.installiert} → {e.u.neu}
-              </span>
-            }>
-            <span className={l.zustand === 'fehler' ? 'fehlertext' : undefined}>{l.text ?? ZUSTAND[l.zustand]()}</span>
-            {!!l.gruende?.length && (
-              <ul>
-                {l.gruende.map((g) => (
-                  <li key={g}>{g}</li>
-                ))}
-              </ul>
-            )}
-          </FensterSchritt>
-        );
-      })}
-    </FensterSchritte>
   );
 }

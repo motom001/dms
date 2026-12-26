@@ -160,7 +160,8 @@ function aktivMerken(url: string) {
 /**
  * Endet der Verwaltungsmodus während der Arbeit oder braucht eine heikle Handlung eine frische Anmeldung (#819), fragt
  * die Oberfläche nur erneut nach der Anmeldung und schickt dieselbe Anfrage danach noch einmal – nichts geht verloren.
- * `true` = bestätigt, noch einmal versuchen.
+ * `true` = bestätigt, noch einmal versuchen. Höchstens zwei Rückfragen: erst der Modus, dann die frische Anmeldung (#2501) –
+ * der Wiedereinstieg mit einem Klick macht die Anmeldung nicht frisch.
  */
 export type Bestaetigung = (
   art: 'modus' | 'frisch',
@@ -171,7 +172,7 @@ export function setzeBestaetigung(f: Bestaetigung | null) {
   bestaetigung = f;
 }
 const MODUS_URL = /^\/api\/konto\/verwaltung/;
-export async function anfrage<T>(methode: string, url: string, body?: unknown, nochmal = true): Promise<T> {
+export async function anfrage<T>(methode: string, url: string, body?: unknown, rueckfragen = 2): Promise<T> {
   try {
     return await anfrageEinmal<T>(methode, url, body);
   } catch (e) {
@@ -179,9 +180,9 @@ export async function anfrage<T>(methode: string, url: string, body?: unknown, n
       e instanceof ApiFehler && e.status === 403
         ? (e.details as { verwaltungsmodus?: boolean; frisch?: boolean; heuteBestaetigt?: boolean; handlung?: string } | undefined)
         : undefined;
-    if (!nochmal || !bestaetigung || !d || MODUS_URL.test(url) || !(d.verwaltungsmodus || d.frisch)) throw e;
+    if (rueckfragen <= 0 || !bestaetigung || !d || MODUS_URL.test(url) || !(d.verwaltungsmodus || d.frisch)) throw e;
     if (!(await bestaetigung(d.verwaltungsmodus ? 'modus' : 'frisch', d))) throw e;
-    return anfrage<T>(methode, url, body, false);
+    return anfrage<T>(methode, url, body, rueckfragen - 1);
   }
 }
 /**

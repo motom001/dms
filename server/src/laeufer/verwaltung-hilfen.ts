@@ -1,7 +1,8 @@
 /** Paket-Läufer, Seite des DMS (#1278 aus verwaltung.ts): Typen, Grenzen, Netzprotokoll und Hilfen ohne die Klasse. */
 import type { Zugang, AktionsDatei } from '../paketaktionen';
 import { protokoll } from '../protokoll/protokoll';
-import type { Grenzen, NetzEintrag, VomLaeufer, NetzMessung } from './prozess';
+import type { NetzEintrag } from './netz-protokoll';
+import type { Grenzen, VomLaeufer, NetzMessung } from './prozess';
 import { WIEDERHOLEN_MIN } from '../../../shared/src/ereignisse';
 import { WEITER_MAX_BYTES, KB, MB, GB } from '../grundlagen/grenzen';
 import { gebietsschema } from '../../../shared/src/sprache';
@@ -127,8 +128,8 @@ export function merkeNetz(protokoll: Protokolleintrag[], neu: NetzEintrag[], max
         : { ...n };
     if (i >= 0) protokoll.splice(i, 1);
     protokoll.push({ zeit: e.bis, stufe: e.abgelehnt ? 2 : 1, text: netzText(e), netz: e });
+    if (protokoll.length > max) protokoll.splice(0, protokoll.length - max);
   }
-  if (protokoll.length > max) protokoll.splice(0, protokoll.length - max);
 }
 
 /** Anfrage an die eigene API (im Betrieb über fastify.inject, ohne Netz). */

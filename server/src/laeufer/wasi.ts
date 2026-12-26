@@ -33,16 +33,19 @@ export function wasiImporte(
   const u8 = () => new Uint8Array(speicher().buffer);
   const puffer: Record<1 | 2, string> = { 1: '', 2: '' };
   let ausgegeben = 0;
+  const gibAus = (zeile: string, fd: 1 | 2) => {
+    if (ausgegeben++ < 200) ausgabe(zeile.slice(0, 2000), fd);
+  };
   const schreibe = (fd: 1 | 2, text: string) => {
     puffer[fd] += text;
     let i: number;
     while ((i = puffer[fd].indexOf('\n')) >= 0) {
       const zeile = puffer[fd].slice(0, i);
       puffer[fd] = puffer[fd].slice(i + 1);
-      if (ausgegeben++ < 200) ausgabe(zeile.slice(0, 2000), fd);
+      gibAus(zeile, fd);
     }
     if (puffer[fd].length > 4000) {
-      ausgabe(puffer[fd].slice(0, 2000), fd);
+      gibAus(puffer[fd], fd);
       puffer[fd] = '';
     }
   };
