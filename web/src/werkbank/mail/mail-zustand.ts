@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type MutableRefObject } from 'react';
-import { absenderVorschlag, anbieterFuerAdresse, domainVon, OAUTH_VERSAND_SERVER } from '../../../../shared/src/mailanbieter';
+import { absenderVorschlag, domainVon, OAUTH_VERSAND_SERVER } from '../../../../shared/src/mailanbieter';
 import { betriebApi, type BetriebAnsicht, type MailEingabe } from '../../api/betrieb';
 import { einrichtungApi, type MailSuche } from '../../api/einrichtung';
 import { useEntwurf } from '../../Speicherleiste';
 import { t } from '../../sprache';
 import { useRueckkehr, type Meldung } from '../Postfaecher';
 import type { BetriebZustand } from '../betriebZustand';
-import { adresseAus, type Feld, type MailGriff, type Weg } from './hilfen';
+import { adresseAus, ohneNetz, type Feld, type MailGriff, type Weg } from './hilfen';
 import type { Probe } from '../../api/betrieb';
 
 /** Zustand des Formulars: Eingaben, Vorschläge, Suche, Probe, Meldung, Entwurf für die Speicherleiste. */
@@ -164,16 +164,6 @@ export function mailVorschlaege(x: MailZustand, s: BetriebAnsicht, email: string
     setVorgeschlagen(neu);
   }
   return { setze, schlageVor };
-}
-
-/** Was Ablago ohne Netzaufruf weiß: der Anbieter aus der eingebauten Liste, sonst die Frage, ob es nachsehen darf. */
-function ohneNetz(adresse: string): MailSuche | null {
-  const domain = domainVon(adresse);
-  if (!domain) return null;
-  const a = anbieterFuerAdresse(adresse);
-  if (!a) return { domain, gefragt: [], fund: null, frage: true };
-  const { host, port, verbindung, id } = a;
-  return { domain, gefragt: [], fund: { host, port, verbindung, quelle: 'liste', anbieter: id, benutzer: 'adresse', bei: null } };
 }
 
 /** Beim Öffnen: Vorschlag aus der eingebauten Liste – ohne Netzaufruf. */

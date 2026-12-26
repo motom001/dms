@@ -218,6 +218,8 @@
   "tipp.teilen-an-ablago.titel": "Share from your phone",
   "tipp.meine-geraete": "Connect Thunderbird under My account → My devices. Then you send an email to your New post with one click.",
   "tipp.meine-geraete.titel": "Connect Thunderbird",
+  "tipp.postfach-hilfe": "Invoices from emails arrive in Ablago by themselves. Your email address is enough, and you see beforehand what Ablago would fetch.",
+  "tipp.postfach-hilfe.titel": "Connect a mailbox easily",
   "tipp.mailserver-finden": "Ablago can send emails. It usually finds the mail server for your address itself, even with your own domain.",
   "tipp.mailserver-finden.titel": "Ablago finds your mail server",
   "tipp.pakete-mehrere": "Under Workbench → Packages → Available you tick several packages and install them in one go.",

@@ -648,6 +648,7 @@ async function durchAlleDienste(person: string) {
       gelesen: async () => {},
       loesche: async () => {},
       ordnerListe: async () => ['INBOX'],
+      legeOrdnerAn: async () => {},
       schliessen: async () => {},
       bytes: () => ({ hin: 100, zurueck: 900 }),
     };

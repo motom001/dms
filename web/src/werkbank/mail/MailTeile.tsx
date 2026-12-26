@@ -9,6 +9,7 @@ import { Link } from '../../ort';
 import { Symbol } from '../../Symbol';
 import { t } from '../../sprache';
 import { portFuer, QUELLE, type Feld as MailFeld } from './hilfen';
+import { FundBestaetigen, GefragtZeile, Nachfragen } from './Serversuche';
 import type { mailAktionen, mailVorschlaege, MailZustand } from './mail-zustand';
 
 /** Was die Abschnitte des Formulars brauchen. */
@@ -135,66 +136,23 @@ function pruefen(k: MailKontext) {
 
 /** Nicht in der eingebauten Liste: fragen, ob Ablago nachsehen darf (#2500). */
 function nachfragen(k: MailKontext) {
-  const { suche, sucht, darfNetz } = k;
   const { finden, wegWaehlen } = k.a;
   return (
-    <div className="hinweis info mail-vorschlag" role="status">
-      <p>
-        <strong>{t(darfNetz ? 'werkbank.mail.frage.erlaubt' : 'werkbank.mail.frage')}</strong>
-      </p>
-      <p>{t('werkbank.mail.frage.text', { domain: suche!.domain })}</p>
-      <div className="knoepfe">
-        <Knopf groesse="klein" laeuft={sucht} laeuftText={t('werkbank.mail.sucht')} onClick={() => finden()}>
-          {t(darfNetz ? 'werkbank.mail.frage.suchen' : 'werkbank.mail.frage.ja')}
-        </Knopf>
-        <Knopf groesse="klein" onClick={() => wegWaehlen('selbst')}>
-          {t('werkbank.mail.frage.nein')}
-        </Knopf>
-      </div>
-    </div>
+    <Nachfragen domain={k.suche!.domain} sucht={k.sucht} darfNetz={k.darfNetz} ja={() => void finden()} nein={() => wegWaehlen('selbst')} />
   );
 }
 
-/** Wen Ablago gefragt hat – oder dass es niemanden gefragt hat. */
-const gefragtZeile = (suche: MailKontext['suche']) =>
-  suche && (
-    <p className="leise klein">
-      {suche.gefragt.length ? t('werkbank.mail.gefragt', { wen: suche.gefragt.join(', ') }) : t('werkbank.mail.ohne-netz')}
-    </p>
-  );
-
 /** Gefunden, aber noch nicht im Formular: Die Person bestätigt den Server, bevor sie ihr Passwort einträgt (#2500). */
 function bestaetigen(k: MailKontext) {
-  const fund = k.suche!.fund!;
   const { uebernehmen, wegWaehlen } = k.a;
   return (
-    <div className="hinweis info mail-vorschlag" role="status">
-      <p>
-        <strong>
-          {fund.bei
-            ? t('werkbank.mail.stimmt.bei', { betreiber: fund.bei })
-            : k.anbieter
-              ? t('werkbank.mail.stimmt.bei', { betreiber: k.anbieter.name })
-              : t('werkbank.mail.stimmt')}
-        </strong>
-      </p>
-      <p>
-        {t('werkbank.mail.server')}:{' '}
-        <span className="mono">
-          {fund.host}:{fund.port}
-        </span>{' '}
-        ({k.s.verbindungen[fund.verbindung]}) <span className="leise klein">– {t.frei(QUELLE[fund.quelle])}</span>
-      </p>
-      {gefragtZeile(k.suche)}
-      <div className="knoepfe">
-        <Knopf groesse="klein" onClick={uebernehmen}>
-          {t('werkbank.mail.stimmt.ja')}
-        </Knopf>
-        <Knopf groesse="klein" onClick={() => wegWaehlen('selbst')}>
-          {t('werkbank.mail.frage.nein')}
-        </Knopf>
-      </div>
-    </div>
+    <FundBestaetigen
+      suche={k.suche!}
+      anbieter={k.anbieter?.name}
+      verbindung={k.s.verbindungen[k.suche!.fund!.verbindung]}
+      ja={uebernehmen}
+      nein={() => wegWaehlen('selbst')}
+    />
   );
 }
 
@@ -224,7 +182,7 @@ function vorschlag(k: MailKontext) {
           <strong>{t('werkbank.mail.nicht-gefunden', { domain: suche.domain })}</strong> {t('werkbank.mail.nicht-gefunden.text')}
         </p>
       )}
-      {gefragtZeile(suche)}
+      <GefragtZeile suche={suche} />
       {suche && !suche.fund && !sucht && domain && (
         <p className="klein">
           <Knopf groesse="klein" onClick={() => finden(true)}>

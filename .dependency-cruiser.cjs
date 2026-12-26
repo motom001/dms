@@ -212,8 +212,10 @@ const OHNE_TUER = {
     imap
     maildatei
     postfach
+    postfach-absender
     postfach-anhaenge
     postfach-oauth
+    postfach-probe
     postfach-typen
   `),
   protokoll: namen(`
