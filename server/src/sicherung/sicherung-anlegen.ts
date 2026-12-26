@@ -8,13 +8,14 @@ import {
   type Sicherungsart,
   type Lauf,
   log,
-  ZU_ALT_TAGE,
-  TAG_MS,
+  type ExternAnbindung,
   fehlgrundVon,
   vermerkeFehlschlag,
   type Fehlgrund,
 } from './sicherung-hilfen';
-import { alsFachfehler, Sicherungsbaustein, type Anbindung } from './sicherung-baustein';
+import type { OffsiteNotice } from '@basis-app/server/backup';
+import { AusserHaus } from './sicherung-ausserhaus';
+import { alsFachfehler, Sicherungsbaustein, wer, type Anbindung } from './sicherung-baustein';
 import { ABLAGO_FORMAT, alsMetadaten } from './sicherung-dateiformat';
 import { Fachfehler } from '../grundlagen/fehler';
 import { MB } from '../grundlagen/grenzen';
@@ -27,14 +28,16 @@ export interface Zusaetze {
 
 const KIND = { manuell: 'manual', automatisch: 'automatic', 'vor-wiederherstellung': 'before-restore' } as const;
 const GRUND: Record<string, Fehlgrund> = { space: 'platz', key: 'schluessel', error: 'fehler' };
-/** Wer etwas auslöst: Der Baustein nennt in den Metadaten die E-Mail-Adresse. */
-const wer = (von: string) => ({ id: von, email: von, role: 'admin' });
 
 export abstract class SicherungAnlegen extends SicherungBasis {
-  /** Steht weiter oben in der Kette (sicherung-extern.ts). */
-  protected abstract kuendigeAn(name: string, meta: Metadaten): Promise<void>;
+  /** Steht weiter oben in der Kette (sicherung-extern.ts, sicherung.ts). */
+  abstract extern: ExternAnbindung | null;
+  abstract melde(): Promise<string | null>;
+  protected abstract mailAusserHaus(art: OffsiteNotice['kind']): Promise<void>;
 
-  protected abstract lauf: Lauf | null;
+  /** Zeigt der Lauf das Zurückholen vom Ziel (#976) oder den Baustein? Es gilt, was zuletzt begann. */
+  private holt = false;
+  private kopien?: AusserHaus;
   private teil?: Sicherungsbaustein;
   /** Einträge ins Nachweis-Journal; der Lauf ist erst fertig, wenn sie stehen. */
   private vermerke: Promise<unknown> = Promise.resolve();
@@ -51,32 +54,52 @@ export abstract class SicherungAnlegen extends SicherungBasis {
       jetzt: () => this.jetzt(),
       pruefeFrei: (vorher) => this.pruefeFrei(vorher),
       beginnt: () => {
-        this.lauf = null;
+        this.holt = false;
       },
       ereignis: (e) => this.ereignis(e),
-      ausserHaus: {
-        backupCreated: async (name, m) => {
-          this.abgelegt = true;
-          await this.kuendigeAn(name, alsMetadaten(m));
-        },
-        inTransit: (name) => this.unterwegs(name),
-        keepOnlyNewestPossible: async () => {
-          const moeglich = await this.nurNeuesteMoeglich();
-          if (!moeglich)
-            log.warn('„Lokal nur die neueste“ wirkt nicht: keine erfolgreiche Kopie außer Haus – es gilt die normale Aufbewahrung');
-          return moeglich;
-        },
-        backupsRemoved: async (weg) => {
-          const sicherungen = weg.map((x) => ({ name: x.name, meta: x.metadata && alsMetadaten(x.metadata) }));
-          await this.entfernt.merke(sicherungen, await this.externStaende());
-          await this.vergissExtern(weg.map((x) => x.name));
-        },
-      },
+      ausserHaus: this.anschlussAusserHaus(),
     }));
   }
 
+  /** Kopien außer Haus (#585, #976) mit dem Baustein aus basis-app (#2558). */
+  protected get ausserHaus(): AusserHaus {
+    return (this.kopien ??= new AusserHaus({
+      ordner: this.ordner,
+      einstellungen: this.q.einstellungen,
+      extern: () => this.extern,
+      jetzt: () => this.jetzt(),
+      belege: () => {
+        this.holt = false;
+        this.pruefeFrei();
+        this.holt = true;
+      },
+      geholt: (name) => this.merkePruefung(name, true),
+      melde: () => this.melde(),
+      mail: (art) => this.mailAusserHaus(art),
+    }));
+  }
+
+  /** Was beim Anlegen und Aufräumen dazukommt: das Journal und ein Hinweis im Protokoll. */
+  private anschlussAusserHaus(): Anbindung['ausserHaus'] {
+    const b = this.ausserHaus;
+    return {
+      backupCreated: (name, m) => {
+        this.abgelegt = true;
+        return b.backupCreated(name, m);
+      },
+      inTransit: (name) => b.inTransit(name),
+      keepOnlyNewestPossible: async () => {
+        const moeglich = await b.keepOnlyNewestPossible();
+        if (!moeglich)
+          log.warn('„Lokal nur die neueste“ wirkt nicht: keine erfolgreiche Kopie außer Haus – es gilt die normale Aufbewahrung');
+        return moeglich;
+      },
+      backupsRemoved: (weg) => b.backupsRemoved(weg),
+    };
+  }
+
   protected bausteinLauf() {
-    return this.teil?.lauf() ?? null;
+    return (this.holt ? this.kopien : this.teil)?.lauf() ?? null;
   }
 
   /* ---------- Sicherung anlegen (#103) ---------- */
@@ -136,13 +159,5 @@ export abstract class SicherungAnlegen extends SicherungBasis {
       // Ins Journal nur der feste Grund – der Fehlertext kann Pfade enthalten.
       if (!this.abgelegt) this.vermerke = vermerkeFehlschlag({ art, ort: 'lokal', grund: GRUND[String(details.cause)] ?? 'fehler' });
     }
-  }
-
-  /** Wird die Kopie außer Haus noch gemacht? Dann bleibt die Sicherung bis zu 2 Tage stehen (#585). */
-  private async unterwegs(name: string): Promise<boolean> {
-    const jetzt = this.jetzt().getTime();
-    return Object.values((await this.externStaende())[name] ?? {}).some(
-      (s) => (s.status === 'offen' || s.status === 'laeuft') && jetzt - Date.parse(s.seit) < ZU_ALT_TAGE * TAG_MS,
-    );
   }
 }

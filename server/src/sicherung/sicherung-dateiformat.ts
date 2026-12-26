@@ -32,7 +32,9 @@ const ARTEN: Record<BackupMetadata['kind'], Sicherungsart> = {
   automatic: 'automatisch',
   'before-restore': 'vor-wiederherstellung',
 };
-const VERFAHREN = 'AES-256-GCM';
+/** Das Verfahren in Worten, wie es in `<name>.json` steht. */
+export const verfahrenText = (verfahren: string) =>
+  verfahren === 'AES-256-GCM' ? t('meldungen.sicherung.aes-256-gcm-schluessel') : verfahren;
 
 const objekt = (x: unknown): Json => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Json) : {});
 const texte = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : []);
@@ -100,7 +102,7 @@ export function alsMetadaten(m: BackupMetadata): Metadaten {
     anzahl: { ...(zaehler as unknown as Zaehler), dateien: anzahlDateien, tabellen, ...fassungen },
     groessen: { datenbankBytes: db?.bytes ?? 0, dateienBytes: dateien?.bytes ?? 0, sicherungBytes: m.sizes.archiveBytes },
     verschluesselung: {
-      verfahren: m.encryption.method === VERFAHREN ? t('meldungen.sicherung.aes-256-gcm-schluessel') : m.encryption.method,
+      verfahren: verfahrenText(m.encryption.method),
       fingerabdruck: m.encryption.fingerprint,
     },
     sha256: m.sha256,
