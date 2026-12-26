@@ -11,6 +11,7 @@ import { Fachfehler } from '../src/grundlagen/fehler';
 import { protokoll } from '../src/protokoll/protokoll';
 import { bereinigePlan, ortszeit, PLAN_STANDARD, Sicherung, type Metadaten } from '../src/sicherung/sicherung';
 import { liesSicherung, sammle, ZWECK } from '../src/sicherung/sicherungsformat';
+import type { AusserHaus } from '../src/sicherung/sicherung-ausserhaus';
 import type { Sicherungsbaustein } from '../src/sicherung/sicherung-baustein';
 import { leiteAb, Tresor } from '../src/geheimnisse/tresor';
 import { mailText } from '../src/mail/mail';
@@ -260,12 +261,12 @@ describe('Sicherung (#103–#105)', () => {
     for (const scheitert of [null, 'kuendigeAn', 'raeumeAuf'] as const) {
       const { s, einstellungen } = await aufbau();
       const schritte: string[] = [];
-      const n = s as unknown as { kuendigeAn: () => Promise<void> };
-      const kuendigeAn = n.kuendigeAn.bind(s);
+      const kopien = (s as unknown as { ausserHaus: AusserHaus }).ausserHaus;
+      const kuendigeAn = kopien.backupCreated.bind(kopien);
       const b = baustein(s);
       const raeumeAuf = b.cleanUp.bind(b);
-      n.kuendigeAn = async (...a: unknown[]) => {
-        await (kuendigeAn as (...x: unknown[]) => Promise<void>)(...a);
+      kopien.backupCreated = async (...a) => {
+        await kuendigeAn(...a);
         schritte.push('angekuendigt');
         if (scheitert === 'kuendigeAn') throw new Error('Ankündigen gescheitert');
       };

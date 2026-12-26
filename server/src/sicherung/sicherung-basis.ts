@@ -1,7 +1,7 @@
 /** Sicherung (#1278 aus sicherung.ts): Grundklasse – Einstellungen, Liste der Sicherungen, Speicherplatz und Speicherort. */
 import { join } from 'node:path';
 import { statfs, readdir, stat, readFile, mkdir, writeFile } from 'node:fs/promises';
-import { rename, rm } from '../grundlagen/dateisystem';
+import { rename } from '../grundlagen/dateisystem';
 import {
   type SicherungsQuellen,
   type Lauf,
@@ -28,7 +28,7 @@ import { GB } from '../grundlagen/grenzen';
 import type { Abrufbar } from '../http/teilabruf';
 import { oeffneStrom } from '../dateien/dateispeicher';
 import type { Ort } from './sicherungsformat';
-import { alsFachfehler, type Sicherungsbaustein } from './sicherung-baustein';
+import { alsFachfehler, meldung, wer, type Sicherungsbaustein } from './sicherung-baustein';
 import { huellenImOrdner } from './sicherung-huelle';
 import { aufVolume, geraetVon } from '../geheimnisse/tresor';
 import { hochrechnung } from '../../../shared/src/sicherungsplan';
@@ -39,16 +39,14 @@ export abstract class SicherungBasis {
   abstract readonly dateiWurzel: string;
   abstract readonly haushaltId: string;
   protected abstract q: SicherungsQuellen;
-  protected abstract lauf: Lauf | null;
   protected abstract jetzt: () => Date;
-  /** Der Baustein aus basis-app (sicherung-anlegen.ts) und sein Lauf. */
+  /** Der Baustein aus basis-app (sicherung-anlegen.ts) und der Lauf, der zuletzt begann. */
   protected abstract get baustein(): Sicherungsbaustein;
   protected abstract bausteinLauf(): Lauf | null;
   abstract sperre: () => boolean;
   abstract readonly entfernt: EntfernteSicherungen;
   protected abstract externStaende(): Promise<Record<string, Record<string, ExternStand>>>;
-  protected abstract vergissExtern(namen: string[]): Promise<void>;
-  abstract nurNeuesteMoeglich(liste?: Eintragsliste[]): Promise<boolean>;
+  abstract nurNeuesteMoeglich(): Promise<boolean>;
 
   get dateiOrdner() {
     return join(this.dateiWurzel, this.haushaltId);
@@ -57,7 +55,7 @@ export abstract class SicherungBasis {
     return this.q.einstellungen;
   }
   aktuellerLauf(): Lauf | null {
-    return this.lauf ? { ...this.lauf } : this.bausteinLauf();
+    return this.bausteinLauf();
   }
   /**
    * Stand für die Routen (#1341): hier der eigene Lauf; in weiteren Prozessen fragt `teileArbeit` den Leiter, der den Lauf
@@ -73,13 +71,6 @@ export abstract class SicherungBasis {
     const lauf = this.aktuellerLauf();
     if (lauf?.status === 'laeuft') throw new Fachfehler(409, t('meldungen.sicherung.es-laeuft-bereits-bitte', { titel: lauf.titel }));
     if (!vorWiederherstellung && this.sperre()) throw new Fachfehler(409, t('meldungen.sicherung.gerade-laeuft-eine-wiederherstellung'));
-  }
-
-  /** Ein Lauf außerhalb des Bausteins: Zurückholen vom Ziel (sicherung-entfernt.ts). */
-  belege(art: Lauf['art'], titel: string): Lauf {
-    this.pruefeFrei();
-    this.lauf = { art, titel, status: 'laeuft', schritt: 'Vorbereiten', bytes: 0, gesamt: 0, gestartet: this.jetzt().toISOString() };
-    return this.lauf;
   }
 
   /* ---------- Einstellungen ---------- */
@@ -274,11 +265,8 @@ export abstract class SicherungBasis {
     const p = this.pfad(name);
     if (!(await stat(p).catch(() => null))) throw new Fachfehler(404, t('meldungen.sicherung.diese-sicherung-gibt-es'));
     // Liegt eine Kopie außer Haus, bleibt die Sicherung als entfernte in der Liste (#976).
-    const meta = JSON.parse(await readFile(join(this.ordner, `${name}.json`), 'utf8').catch(() => 'null')) as Metadaten | null;
-    await this.entfernt.merke([{ name, meta }], await this.externStaende());
-    await rm(p, { force: true });
-    await rm(join(this.ordner, `${name}.json`), { force: true });
-    await this.vergissExtern([name]);
+    const { failed } = await this.baustein.remove([name], wer(von));
+    if (failed[0]) throw new Fachfehler(500, meldung(failed[0].error));
     log.warn('Sicherung gelöscht', { name, von });
   }
 
@@ -361,7 +349,7 @@ export abstract class SicherungBasis {
   pruefe(name: string, von: string): Lauf {
     try {
       this.pruefeFrei();
-      this.baustein.check(name, { id: von, email: von, role: 'admin' });
+      this.baustein.check(name, wer(von));
     } catch (e) {
       throw alsFachfehler(e);
     }
@@ -392,7 +380,7 @@ export abstract class SicherungBasis {
     }
     const plan = await this.plan();
     // Jede Sicherung ist vollständig; Zahl der höchstens aufbewahrten Sicherungen (shared/src/sicherungsplan.ts, #1509).
-    const hoch = hochrechnung(plan, plan.nurNeueste && (await this.nurNeuesteMoeglich(liste)), dateienBytes + datenbankBytes);
+    const hoch = hochrechnung(plan, plan.nurNeueste && (await this.nurNeuesteMoeglich()), dateienBytes + datenbankBytes);
     const letzte = liste.find((x) => x.meta)?.bytes ?? dateienBytes + datenbankBytes;
     const mindest = plan.mindestFreiGB * GB;
     return {

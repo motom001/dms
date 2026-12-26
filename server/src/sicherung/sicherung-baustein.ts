@@ -14,6 +14,7 @@ import {
   type BackupSettings,
   type BackupSource,
   type BackupsOptions,
+  type OffsiteHook,
 } from '@basis-app/server/backup';
 import { ARCHIV_PFAD } from '../dateien/archivfassung';
 import { FASSUNG_PFAD } from '../dateien/dateiumwandlung';
@@ -56,7 +57,7 @@ const MELDUNGEN: Partial<Record<BackupMessage['key'], (w: Werte) => string>> = {
   'step.checksum': () => t('meldungen.sicherung.pruefsumme-berechnen'),
 };
 
-function meldung(m: BackupMessage): string {
+export function meldung(m: BackupMessage): string {
   const w = m.values ?? {};
   return MELDUNGEN[m.key]?.(w) ?? backupText(sprache() === 'de' ? 'de' : 'en', m.key, w);
 }
@@ -64,12 +65,16 @@ function meldung(m: BackupMessage): string {
 /** Fehler des Bausteins als Fachfehler mit dem Text von Ablago. */
 export const alsFachfehler = (e: unknown): unknown => (e instanceof BackupError ? new Fachfehler(e.status, meldung(e.toMessage())) : e);
 
+/** Wer etwas auslöst: Der Baustein nennt in den Metadaten die E-Mail-Adresse. */
+export const wer = (von: string) => ({ id: von, email: von, role: 'admin' });
+
 /* ---------- Einstellungen ---------- */
 
 const ART: Record<string, Sicherungsart> = ABLAGO_FORMAT.kinds as Record<string, Sicherungsart>;
 
-/** Die Einstellungen des Bausteins, die er bei Ablago benutzt: Name und Wert, wie Ablago sie speichert. */
-const EINSTELLUNGEN: Record<string, { name: string; lies(v: never): unknown; schreibe?(v: never): unknown }> = {
+/** Einstellungen eines Bausteins, die er bei Ablago benutzt: Name und Wert, wie Ablago sie speichert. */
+export type Einstellungskarte = Record<string, { name: string; art?: 'string'; lies(v: never): unknown; schreibe?(v: never): unknown }>;
+const EINSTELLUNGEN: Einstellungskarte = {
   'backup.plan': {
     name: 'sicherung_plan',
     lies: (p: Plan) => ({
@@ -101,15 +106,15 @@ const EINSTELLUNGEN: Record<string, { name: string; lies(v: never): unknown; sch
   'backup.tests': { name: 'sicherung_proben', lies: (alle: object) => alle, schreibe: (alle: object) => alle },
 };
 
-function einstellungen(e: Einstellungen): BackupSettings {
+export function uebersetzteEinstellungen(e: Pick<Einstellungen, 'lies' | 'schreibe'>, karte: Einstellungskarte): BackupSettings {
   return {
     async get<T>(schluessel: string) {
-      const x = EINSTELLUNGEN[schluessel];
+      const x = karte[schluessel];
       const wert = x ? await e.lies(x.name) : null;
-      return (wert && typeof wert === 'object' ? x.lies(wert as never) : null) as T | null;
+      return (wert && typeof wert === (x.art ?? 'object') ? x.lies(wert as never) : null) as T | null;
     },
     async set(schluessel, wert) {
-      const x = EINSTELLUNGEN[schluessel];
+      const x = karte[schluessel];
       if (!x?.schreibe) throw new Error(`Einstellung „${schluessel}“ gehört nicht zu Ablago.`);
       await e.schreibe(x.name, wert === null ? null : x.schreibe(wert as never));
     },
@@ -203,7 +208,7 @@ export interface Anbindung {
   /** Ein Lauf des Bausteins hat begonnen. */
   beginnt(): void;
   ereignis: NonNullable<BackupsOptions['log']>['record'];
-  ausserHaus: NonNullable<BackupsOptions['offsite']>;
+  ausserHaus: OffsiteHook;
 }
 
 const LAUFARTEN = { backup: 'sicherung', check: 'pruefsumme' } as const;
@@ -220,7 +225,7 @@ export class Sicherungsbaustein extends Backups {
       folder: a.ordner,
       format: ABLAGO_FORMAT,
       sources: [datenbankQuelle(q.daten, a.haushaltId, stand), dateienQuelle(a.dateiOrdner)],
-      settings: einstellungen(q.einstellungen),
+      settings: uebersetzteEinstellungen(q.einstellungen, EINSTELLUNGEN),
       async backupKey() {
         // Mehrere Prozesse (#1419): Hat ein anderer Prozess den Schlüssel eben erst erzeugt, kennt dieser ihn erst nach
         // dem nächsten Abgleich (bis zu 2 s). Vor dem Ablehnen darum einmal nachlesen – sonst scheitert „Sicherung jetzt“

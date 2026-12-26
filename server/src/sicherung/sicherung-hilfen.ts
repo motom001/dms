@@ -242,9 +242,6 @@ export interface ExternAnbindung {
   /** Aufträge „auflisten“ und „holen“ an ein Paket mit dms:sicherung-holen (#976). */
   holen?: HolAufruf;
 }
-export const EXTERN_STATUS: ExternStatus[] = ['laeuft', 'hochgeladen', 'geprueft', 'fehlgeschlagen'];
-export const EXTERN_PRUEFUNG: ExternPruefung[] = ['pruefsumme', 'stichprobe', 'groesse', 'keine'];
-export const erfolgreich = (s: ExternStand) => s.status === 'hochgeladen' || s.status === 'geprueft';
 /** Zugangsdaten aus einer Adresse im Text entfernen (https://benutzer:passwort@host → https://host). */
 export const ohneZugangsdaten = (t: string) => t.replace(/(\w+:\/\/)[^/@\s]*@/g, '$1');
 
@@ -400,6 +397,3 @@ export async function* dateienUnter(wurzel: string): AsyncGenerator<{ pfad: stri
     yield { pfad: relative(wurzel, voll).split(sep).join('/'), voll, groesse: s.size };
   }
 }
-
-/** #2269: Ein Ziel ohne ausgefüllte Pflichtfelder nimmt nicht teil (fehlt die Angabe: eingerichtet). */
-export const eingerichtet = (p: { eingerichtet?: boolean }) => p.eingerichtet !== false;
