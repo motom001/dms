@@ -14,6 +14,8 @@ interface Ansicht {
   gespraech: Gespraech | null;
   liste: KennenlernenAntwort['liste'];
   offen: boolean;
+  /** Seite, mit der es losgeht, statt dort weiterzumachen: „Mehr erzählen“ beginnt bei den Themen. */
+  anfang?: string;
   /** Das Fenster ging gerade zu: Jetzt fragt Ablago nach dem Rundgang. */
   danach: boolean;
   fehler: boolean;
@@ -65,17 +67,21 @@ export function merke(x: Partial<KennenlernenStand>) {
 }
 
 /** Öffnet das Gespräch. Gemerkt wird sofort „pause“: Von selbst öffnet es sich nur dieses eine Mal. */
-export function oeffneKennenlernen() {
+export function oeffneKennenlernen(anfang?: string) {
   const g = ansicht.gespraech;
   if (!g || ansicht.offen) return;
-  setze({ offen: true, danach: false });
-  if (g.stand.zustand !== 'pause') merke({ zustand: 'pause' });
+  setze({ offen: true, danach: false, anfang });
+  // Eingerichtet bleibt eingerichtet, auch wenn jemand noch etwas dazu erzählt.
+  if (g.stand.zustand === 'neu' || g.stand.zustand === 'allein') merke({ zustand: 'pause' });
 }
 
 export function schliesseKennenlernen(zustand: 'pause' | 'allein' | 'fertig') {
   setze({ offen: false, danach: true });
   merke({ zustand });
 }
+
+/** „Später weiter“ und Esc: Es geht beim nächsten Mal hier weiter. */
+export const pausiere = () => schliesseKennenlernen(ansicht.gespraech?.stand.zustand === 'fertig' ? 'fertig' : 'pause');
 
 /** Richtet ein, was vorgeschlagen und nicht abgewählt ist; vorher muss alles gemerkt sein. */
 export async function richteEin(): Promise<KennenlernenEingerichtet | null> {

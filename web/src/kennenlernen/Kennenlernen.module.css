@@ -69,6 +69,8 @@
 .antworten .antwort { min-height: 50px; padding: 8px 14px; border: 1px solid var(--linie-stark); border-radius: var(--r); background: var(--flaeche); color: var(--tinte); font: inherit; font-weight: 600; text-align: start; justify-content: flex-start; cursor: pointer; }
 .antworten .antwort:hover { background: var(--senke); border-color: var(--rand-eingabe); }
 .antworten .antwort[aria-pressed='true'] { border-color: var(--akzent); background: var(--akzent-zart); box-shadow: inset 0 0 0 1px var(--akzent); }
+.antworten.dicht { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.antworten.dicht .antwort { min-height: 44px; padding: 6px 12px; font-weight: 500; }
 .eingabe { max-width: 420px; }
 .zahl { display: flex; align-items: flex-end; gap: 12px; }
 .zahl > button { min-width: 48px; min-height: 48px; }

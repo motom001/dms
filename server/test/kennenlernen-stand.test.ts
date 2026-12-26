@@ -57,6 +57,7 @@ function dienst(...pakete: InstalliertesPaket[]) {
       mappen.push(m);
       return m;
     },
+    aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
     jetzt: () => new Date('2026-12-26T10:00:00Z'),
   });
 }

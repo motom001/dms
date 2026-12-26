@@ -6,10 +6,9 @@
  *
  * Gefragt wird, wer die Ablage verwaltet: Aus den Antworten entstehen Pakete und Mappen für alle.
  */
-import { folgenAus, type Folgen } from '../../../shared/src/kennenlernen';
+import { folgenAus, type Folgen, type FolgeMappe, type FolgeWert } from '../../../shared/src/kennenlernen-folgen';
 import {
   bereinigeStand,
-  mappenSchluessel,
   vorschlaege,
   type KennenlernenAntwort,
   type KennenlernenEingerichtet,
@@ -32,13 +31,31 @@ export interface KennenlernenOptionen {
   mappen(typId: string): Promise<Mappe[]>;
   /** Legt eine Mappe mit den Rechten der Person an, wie die Oberfläche. */
   legeAn(b: Benutzer, typId: string, werte: Record<string, unknown>): Promise<Mappe>;
+  /** Ändert einzelne Felder einer Mappe mit den Rechten der Person. */
+  aendere(b: Benutzer, id: string, werte: Record<string, unknown>): Promise<unknown>;
   jetzt?(): Date;
 }
 
 /** Wie die Oberfläche die Person nennt. */
 const vorname = (b: Benutzer) => b.name?.split(/\s+/)[0] || b.email;
+const nachname = (b: Benutzer) => b.name?.trim().split(/\s+/).slice(1).join(' ') || undefined;
+const leer = (x: unknown) => x === undefined || x === null || x === '';
 const gleich = (a: unknown, b: unknown) =>
   typeof a === 'string' && typeof b === 'string' ? a.trim().toLowerCase() === b.trim().toLowerCase() : a === b;
+
+type Gesetzt = Record<string, Record<string, unknown>>;
+
+/** Die gewählten Mappen, jede nach denen, auf die sie verweist. */
+function verweiseZuerst({ mappen }: Folgen, gewaehlt: Set<string>): FolgeMappe[] {
+  const aus = new Set<FolgeMappe>();
+  const nimm = (m: FolgeMappe | undefined) => {
+    if (!m || aus.has(m) || !gewaehlt.has(m.schluessel)) return;
+    for (const w of Object.values(m.werte)) if (typeof w === 'object' && 'auf' in w) nimm(mappen.find((x) => x.schluessel === w.auf));
+    aus.add(m);
+  };
+  mappen.forEach(nimm);
+  return [...aus];
+}
 
 export class KennenlernenDienst {
   constructor(private readonly o: KennenlernenOptionen) {}
@@ -110,34 +127,75 @@ export class KennenlernenDienst {
   private async richteEin(b: Benutzer, paket: string): Promise<KennenlernenEingerichtet> {
     const k = (await this.paket(b, paket)).kennenlernen!;
     let stand = bereinigeStand((await this.gemerkt(b))[paket], k);
-    const folgen = folgenAus(k, { ich: vorname(b), antworten: stand.antworten, andere: stand.andere }, sprache());
+    const wer = { ich: vorname(b), nachname: nachname(b) };
+    const folgen = folgenAus(k, { ...wer, antworten: stand.antworten, andere: stand.andere, mehr: stand.mehr }, sprache());
     const alle = vorschlaege(folgen).filter((v) => !stand.ohne?.includes(v.schluessel));
     const mappen: Record<string, string> = { ...stand.ergebnis?.mappen };
-    const aus: KennenlernenEingerichtet = { mappen: [], offen: [], ergebnis: { mappen, liste: alle.filter((v) => v.art !== 'mappe') } };
-    for (const v of alle.filter((x) => x.art === 'mappe')) {
-      const m = folgen.mappen.find((x) => mappenSchluessel(x) === v.schluessel)!;
+    const werte: Gesetzt = { ...stand.ergebnis?.werte };
+    const aus: KennenlernenEingerichtet = {
+      mappen: [],
+      offen: [],
+      ergebnis: { mappen, werte, liste: alle.filter((v) => v.art !== 'mappe') },
+    };
+    for (const v of verweiseZuerst(folgen, new Set(alle.map((x) => x.schluessel)))) {
       try {
-        mappen[v.schluessel] ??= await this.mappe(b, m);
-        aus.mappen.push({ id: mappen[v.schluessel], text: v.text });
-        stand = await this.speichere(b, paket, { ...stand, ergebnis: { mappen, liste: stand.ergebnis?.liste ?? [] } });
+        const neu = this.aufgeloest(v.werte, mappen, await this.o.pakete());
+        mappen[v.schluessel] = await this.mappe(b, v, neu, mappen[v.schluessel], werte[v.schluessel]);
+        werte[v.schluessel] = neu;
+        aus.mappen.push({ id: mappen[v.schluessel], text: v.name });
+        stand = await this.speichere(b, paket, { ...stand, ergebnis: { mappen, werte, liste: stand.ergebnis?.liste ?? [] } });
       } catch (f) {
         if (!(f instanceof Fachfehler)) throw f;
-        aus.offen.push({ text: v.text, grund: f.message });
+        aus.offen.push({ text: v.name, grund: f.message });
         // Bleibt auf der Startseite stehen, damit nichts verloren geht.
-        aus.ergebnis.liste.splice(aus.offen.length - 1, 0, { ...v, art: 'fehlt' });
+        aus.ergebnis.liste.splice(aus.offen.length - 1, 0, { schluessel: v.schluessel, art: 'fehlt', text: v.name });
       }
     }
     await this.speichere(b, paket, { ...stand, zustand: 'fertig', ergebnis: aus.ergebnis });
     return aus;
   }
 
-  /** Eine Mappe anlegen – oder die nehmen, die es mit genau diesen Angaben schon gibt. */
-  private async mappe(b: Benutzer, m: Folgen['mappen'][number]): Promise<string> {
+  /** Verweise einsetzen: auf Mappen, die es jetzt gibt, und auf Vorgaben aus Paketen. Was fehlt, bleibt offen. */
+  private aufgeloest(werte: FolgeMappe['werte'], mappen: Record<string, string>, pakete: InstalliertesPaket[]): Record<string, unknown> {
+    const wert = (w: FolgeWert): unknown => {
+      if (typeof w !== 'object') return w;
+      if ('auf' in w) return mappen[w.auf];
+      const [paket, schluessel] = w.vorgabe.split(':');
+      return pakete.find((p) => p.id === paket)?.vorgaben?.[schluessel]?.mappe;
+    };
+    return Object.fromEntries(
+      Object.entries(werte)
+        .map(([feld, w]) => [feld, wert(w)] as const)
+        .filter(([, w]) => !leer(w)),
+    );
+  }
+
+  /**
+   * Eine Mappe anlegen oder die nehmen, die es schon gibt: die von einem früheren Einrichten, sonst eine mit denselben
+   * Angaben (`gleich`). Offene Felder füllt Ablago; Eingetragenes ändert es nur, wenn es selbst es eingetragen hat.
+   */
+  private async mappe(
+    b: Benutzer,
+    m: FolgeMappe,
+    werte: Record<string, unknown>,
+    id: string | undefined,
+    gesetzt: Record<string, unknown> = {},
+  ): Promise<string> {
     const [paket, typ] = m.typ.split(':');
     const typId = (await this.o.pakete()).find((p) => p.id === paket)?.typen[typ];
     if (!typId) throw new Fachfehler(422, t('meldungen.entdecken.kennenlernen-paket-fehlt'));
-    const da = (await this.o.mappen(typId)).find((x) => Object.entries(m.werte).every(([feld, w]) => gleich(x.werte[feld], w)));
-    return da?.id ?? (await this.o.legeAn(b, typId, m.werte)).id;
+    const alle = await this.o.mappen(typId);
+    const woran = (m.gleich ?? Object.keys(werte)).filter((feld) => feld in werte);
+    const da =
+      (id && alle.find((x) => x.id === id)) ||
+      (woran.length > 0 && alle.find((x) => woran.every((feld) => gleich(x.werte[feld], werte[feld]))));
+    // Gelöscht bleibt gelöscht.
+    if (!da) return id ?? (await this.o.legeAn(b, typId, werte)).id;
+    const neu = Object.entries(werte).filter(
+      ([feld, w]) => !gleich(da.werte[feld], w) && (leer(da.werte[feld]) || (feld in gesetzt && gleich(da.werte[feld], gesetzt[feld]))),
+    );
+    if (neu.length) await this.o.aendere(b, da.id, Object.fromEntries(neu));
+    return da.id;
   }
 
   /** „Habe ich nicht“ oder erledigt: Der Punkt verschwindet und kommt nicht wieder. */

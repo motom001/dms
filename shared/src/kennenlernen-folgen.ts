@@ -1,0 +1,251 @@
+/**
+ * Was aus den Antworten beim Kennenlernen folgt (#2519, #2522): Pakete, Mappen, „Fehlt noch“, „Als Nächstes“ und Notizen.
+ * Hier entsteht nichts – gerechnet wird für den Vorschlag, angelegt erst nach „So einrichten“.
+ */
+import {
+  antwortSchluessel,
+  EXTRA,
+  JEMAND,
+  KENNENLERN_PLATZHALTER,
+  kennenlernText,
+  type Antwort,
+  type Folge,
+  type FrageAngabe,
+  type GespraechStand,
+  type Kennenlernen,
+  type MappenAngabe,
+  type Stelle,
+  type WertAngabe,
+  type Zeile,
+} from './kennenlernen';
+import { Durchgang, istGefuellt, menschen, texteAus, trifftZu, zeilenAus, type Schritt } from './kennenlernen-ablauf';
+
+/** Wert einer Mappe im Vorschlag; `auf`: Schlüssel einer anderen vorgeschlagenen Mappe, `vorgabe`: `paket:schluessel`. */
+export type FolgeWert = string | number | boolean | { auf: string } | { vorgabe: string };
+
+export interface FolgeMappe {
+  /** Bleibt gleich, auch wenn sich Werte ändern, sofern das Paket eine Kennung nennt. */
+  schluessel: string;
+  typ: string;
+  name: string;
+  werte: Record<string, FolgeWert>;
+  gleich?: string[];
+}
+
+/** Was aus den Antworten folgt, ohne Doppelte und in der Reihenfolge des Gesprächs. */
+export interface Folgen {
+  pakete: string[];
+  mappen: FolgeMappe[];
+  fehlt: string[];
+  naechstes: string[];
+  notizen: string[];
+}
+
+/** Liest einen Platzhalter; `roh`: für ein Feld statt für einen Satz (Datum als JJJJ-MM-TT). */
+type Platz = (name: string, roh?: boolean) => string;
+
+/** Setzt Platzhalter ein; `null`, wenn einer davon leer ist – dann fehlt der Satz lieber ganz. */
+export function einsetzen(text: string, wert: Platz, roh = false): string | null {
+  let leer = false;
+  const aus = text.replace(KENNENLERN_PLATZHALTER, (_, name: string) => {
+    const w = wert(name, roh);
+    if (!w) leer = true;
+    return w;
+  });
+  return leer ? null : aus;
+}
+
+/** Datum als Text: „09/2027“ oder „1.9.2027“. */
+function datumText(iso: string, genau: FrageAngabe['genau']): string {
+  const [jahr, monat, tag] = iso.split('-');
+  if (!tag) return iso;
+  return genau === 'monat' ? `${monat}/${jahr}` : `${Number(tag)}.${Number(monat)}.${jahr}`;
+}
+
+/** Eine Antwort als Text für einen Platzhalter; bei einer Auswahl die Texte der Antworten. */
+export function antwortText(f: FrageAngabe | undefined, a: Antwort | undefined, sprache: string, roh = false): string {
+  if (typeof a === 'string') return f?.art === 'datum' && !roh ? datumText(a.trim(), f.genau) : a.trim();
+  if (typeof a === 'number') return String(a);
+  const texte = texteAus(a);
+  if (f?.art === 'haushalt')
+    return menschen(a)
+      .map((m) => m.name)
+      .join(', ');
+  if (f?.art === 'personen') return new Intl.ListFormat(sprache, { type: 'conjunction' }).format(texte);
+  if (!f?.antworten) return texte.map((x) => x.trim()).join(', ');
+  return f.antworten
+    .filter((x) => texte.includes(x.schluessel))
+    .map((x) => kennenlernText(x, 'text', sprache))
+    .join(', ');
+}
+
+/** Wo eine Folge gerade gerechnet wird. */
+interface Lage {
+  stelle: Stelle;
+  wert: string;
+  zeile?: Zeile;
+}
+
+interface Teil extends Omit<FolgeMappe, 'name'> {
+  name: string | null;
+}
+
+/** Sammelt Folgen ohne Doppelte. */
+class Sammler {
+  private readonly teile = new Map<string, Teil>();
+  private readonly texte = { pakete: [] as string[], fehlt: [] as string[], naechstes: [] as string[], notizen: [] as string[] };
+
+  constructor(
+    private readonly d: Durchgang,
+    private readonly sprache: string,
+  ) {}
+
+  folgen(): Folgen {
+    const mappen = [...this.teile.values()].filter((x): x is FolgeMappe => !!x.name && Object.keys(x.werte).length > 0);
+    const da = new Set(mappen.map((x) => x.schluessel));
+    // Ein Verweis auf eine Mappe, die nicht entsteht, fällt weg.
+    for (const m of mappen) m.werte = Object.fromEntries(Object.entries(m.werte).filter(([, w]) => !istAuf(w) || da.has(w.auf)));
+    return { ...this.texte, mappen };
+  }
+
+  private dazu(liste: string[], text: string | null) {
+    if (text && !liste.includes(text)) liste.push(text);
+  }
+
+  alle(folgen: Folge[] | undefined, lage: Lage) {
+    for (const f of folgen ?? []) if (this.gilt(f, lage)) this.nimm(f, lage);
+  }
+
+  private gilt(f: Folge, { stelle, zeile }: Lage): boolean {
+    const eigen: Record<string, Antwort | undefined> = zeile
+      ? { zeile: [zeile.zeile], wer: zeile.wer ? [zeile.wer] : undefined, anbieter: zeile.anbieter, nummer: zeile.nummer }
+      : {};
+    const lies = (frage: string) => (frage in eigen ? eigen[frage] : this.d.lies(frage, stelle));
+    return (f.wenn ?? []).every((b) => trifftZu(b, lies(b.frage), stelle.person ?? this.d.stand.ich));
+  }
+
+  private nimm(f: Folge, lage: Lage) {
+    const x = this.texte;
+    const text = (feld: string) => einsetzen(kennenlernText(f, feld as keyof Folge, this.sprache), this.platz(lage));
+    if ('paket' in f) this.dazu(x.pakete, f.paket);
+    else if ('mappe' in f) this.mappe(f.mappe, lage);
+    else if ('fehlt' in f) this.dazu(x.fehlt, text('fehlt'));
+    else if ('naechstes' in f) this.dazu(x.naechstes, text('naechstes'));
+    else this.dazu(x.notizen, text('notiz'));
+  }
+
+  private platz({ stelle, wert, zeile }: Lage): Platz {
+    return (name, roh) => {
+      const person = stelle.person ?? this.d.stand.ich;
+      const fest: Record<string, string | undefined> = {
+        wert,
+        person,
+        ...this.namen(person),
+        ...(zeile ? { anbieter: zeile.anbieter?.trim(), nummer: zeile.nummer?.trim(), wer: this.wer(zeile) } : {}),
+      };
+      if (name in fest) return fest[name] ?? '';
+      return antwortText(this.d.frage(name), this.d.lies(name, stelle), this.sprache, roh);
+    };
+  }
+
+  private wer = ({ wer }: Zeile) => (!wer || wer === JEMAND || wer === EXTRA ? '' : wer);
+
+  /** Vor- und Nachname; ohne eigenen Nachnamen gilt der von der Person, die antwortet. */
+  private namen(person: string): { vorname: string; nachname: string } {
+    const [vorname, ...rest] = person.trim().split(/\s+/);
+    return { vorname, nachname: rest.join(' ') || (this.d.stand.nachname ?? '') };
+  }
+
+  /** Eine Mappe braucht das Paket ihres Mappentyps. Werte mit leerem Platzhalter fehlen; ohne Werte oder Namen keine Mappe. */
+  mappe(m: MappenAngabe, lage: Lage): string {
+    const wert = this.platz(lage);
+    const werte: FolgeMappe['werte'] = {};
+    for (const [feld, w] of Object.entries(m.werte)) {
+      const v = this.wert(w, lage);
+      if (v !== null) werte[feld] = v;
+    }
+    const name = einsetzen(m.name, wert);
+    const kennung = m.kennung && `${antwortSchluessel(m.kennung, lage.stelle)}${zeilenOrt(lage.zeile)}`;
+    const schluessel = `mappe:${m.typ}:${kennung ?? JSON.stringify(werte)}`;
+    const alt = this.teile.get(schluessel);
+    this.teile.set(schluessel, {
+      schluessel,
+      typ: m.typ,
+      name: name ?? alt?.name ?? null,
+      werte: { ...alt?.werte, ...werte },
+      ...((m.gleich ?? alt?.gleich) ? { gleich: m.gleich ?? alt?.gleich } : {}),
+    });
+    if (this.teile.get(schluessel)!.name && Object.keys(werte).length) this.dazu(this.texte.pakete, m.typ.slice(0, m.typ.indexOf(':')));
+    return schluessel;
+  }
+
+  private wert(w: WertAngabe, lage: Lage): FolgeWert | null {
+    if (typeof w === 'string') return einsetzen(w, this.platz(lage), true);
+    if (typeof w !== 'object' || 'vorgabe' in w) return w;
+    if ('mappe' in w) return { auf: this.mappe(w.mappe, lage) };
+    const person = w.person === 'person' ? (lage.stelle.person ?? this.d.stand.ich) : texteAus(this.liesPerson(w.person, lage))[0];
+    return person ? this.mensch(person) : null;
+  }
+
+  private liesPerson(frage: string, { stelle, zeile }: Lage): Antwort | undefined {
+    if (frage === 'wer') return zeile && [this.wer(zeile)];
+    const f = this.d.frage(frage);
+    const wahl = f ? this.d.waehlbar(f) : [];
+    return wahl.length === 1 ? wahl : this.d.lies(frage, stelle);
+  }
+
+  /** Verweis auf die Mappe eines Menschen aus dem Haushalt; ohne Nachnamen keine. */
+  private mensch(person: string): FolgeWert | null {
+    const { vorname, nachname } = this.namen(person);
+    if (!nachname) return null;
+    const werte: Record<string, string> = { vorname, nachname };
+    if (person !== this.d.stand.ich) werte.beziehung = 'Familie';
+    return { auf: this.mappe({ ...PERSON, name: `${vorname} ${nachname}`, werte }, { stelle: { person }, wert: person }) };
+  }
+}
+
+const PERSON = { typ: 'basis:person', kennung: 'person', gleich: ['vorname', 'nachname'] };
+const istAuf = (w: FolgeWert): w is { auf: string } => typeof w === 'object' && 'auf' in w;
+const zeilenOrt = (z: Zeile | undefined) => (z ? `/${z.zeile}${z.nr && z.nr > 1 ? `#${z.nr}` : ''}` : '');
+
+/** Folgen einer Seite: erst ihre Mappe, dann Frage für Frage. */
+function seite(d: Durchgang, sammler: Sammler, { seite: s, fragen, person, nr }: Schritt, sprache: string) {
+  const stelle: Stelle = { ...(person ? { person } : {}), ...(nr ? { nr } : {}) };
+  if (s.mappe) sammler.mappe(s.mappe, { stelle, wert: '' });
+  for (const f of fragen) {
+    const a = d.lies(f.schluessel, stelle);
+    // Eine Zeile zählt auch, solange niemand dabeisteht: Der Vertrag ist ja da.
+    if (!istGefuellt(a) && f.art !== 'zeilen') continue;
+    const nimm = (wert: string, mehr: Partial<Lage> = {}) => sammler.alle(f.folgt, { stelle, wert, ...mehr });
+    if (f.art === 'haushalt') for (const m of menschen(a)) nimm(m.name, { stelle: { person: m.name } });
+    else if (f.art === 'liste') for (const x of texteAus(a)) nimm(x.trim());
+    else if (f.art === 'zeilen') {
+      for (const { text, zeile } of zeilenVon(d, f, a, stelle)) nimm(zeilenName(text, zeile), { zeile });
+    } else if (f.aus)
+      for (const x of f.antworten ?? []) {
+        if (texteAus(a).includes(x.schluessel)) nimm(x.text);
+      }
+    else nimm(antwortText(f, a, sprache));
+    if (f.aus) continue;
+    for (const x of f.antworten ?? [])
+      if (texteAus(a).includes(x.schluessel)) sammler.alle(x.folgt, { stelle, wert: kennenlernText(x, 'text', sprache) });
+  }
+}
+
+/** Alle Zeilen einer Frage „zeilen“, in Reihenfolge; ohne Antwort eine leere. */
+export const zeilenVon = (d: Durchgang, f: FrageAngabe, a: Antwort | undefined, stelle: Stelle): Array<{ text: string; zeile: Zeile }> =>
+  d.zeilen(f, stelle).flatMap(({ schluessel, text }) => {
+    const da = zeilenAus(a).filter((z) => z.zeile === schluessel);
+    return (da.length ? da : [{ zeile: schluessel }]).map((zeile) => ({ text, zeile }));
+  });
+
+/** „Handy“, beim zweiten Mal „Handy (2)“. */
+export const zeilenName = (text: string, { nr }: Pick<Zeile, 'nr'>) => (nr && nr > 1 ? `${text} (${nr})` : text);
+
+/** Rechnet aus, was Ablago nach diesen Antworten vorbereiten kann. `ohneVertrauliches`: für Spickzettel und Übersicht. */
+export function folgenAus(k: Kennenlernen, stand: GespraechStand, sprache = 'de', o: { ohneVertrauliches?: boolean } = {}): Folgen {
+  const d = new Durchgang(k, stand, sprache);
+  const sammler = new Sammler(d, sprache);
+  for (const x of d.schritte) if (!o.ohneVertrauliches || !x.thema?.vertraulich) seite(d, sammler, x, sprache);
+  return sammler.folgen();
+}

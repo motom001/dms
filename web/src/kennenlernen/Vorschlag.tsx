@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { folgenAus, kennenlernText, type Kennenlernen as Fragen } from '../../../shared/src/kennenlernen';
+import { kennenlernText, type GespraechStand, type Kennenlernen as Fragen } from '../../../shared/src/kennenlernen';
+import { folgenAus } from '../../../shared/src/kennenlernen-folgen';
 import { vorschlaege, type KennenlernenEingerichtet, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { darfBereich } from '../../../shared/src/verwaltungsrecht';
@@ -11,7 +12,7 @@ import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { verwaltungBeginnen } from '../verwaltungsmodus';
 import { PaketeDazuholen } from '../werkbank/PaketeDazuholen';
-import { merke, richteEin, schliesseKennenlernen } from './stand';
+import { merke, pausiere, richteEin, schliesseKennenlernen } from './stand';
 import { mitNamen } from './texte';
 import s from './Kennenlernen.module.css';
 
@@ -26,13 +27,16 @@ const ARTEN = ['mappe', 'fehlt', 'naechstes', 'notiz'] as const;
 interface VorschlagProps {
   fragen: Fragen;
   stand: KennenlernenStand;
-  ich: string;
+  g: GespraechStand;
+  /** Ohne Themen steht der Dank gleich hier. */
+  dank: boolean;
   titelRef: React.RefObject<HTMLHeadingElement | null>;
   zurueck(): void;
 }
 
-export function Vorschlag({ fragen, stand, ich, titelRef, zurueck }: VorschlagProps) {
-  const x = useEinrichten(fragen, stand, ich);
+export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: VorschlagProps) {
+  const x = useEinrichten(fragen, stand, g);
+  const { ich } = g;
   const { schritt } = x;
   useEffect(() => titelRef.current?.focus({ preventScroll: true }), [schritt.art, titelRef]);
   const titel = (text: string) => (
@@ -58,19 +62,24 @@ export function Vorschlag({ fragen, stand, ich, titelRef, zurueck }: VorschlagPr
   if (schritt.art === 'laeuft') return <Blatt>{titel(t('entdecken.kennenlernen.laeuft'))}</Blatt>;
   if (schritt.art === 'fertig') return <Eingerichtet e={schritt.e} titel={titel} nochmal={x.starte} />;
   const alle = vorschlaege(x.folgen);
-  const beruflich = fragen.fuer === 'beruflich';
+  const schonDa = alle.filter((v) => stand.ergebnis?.mappen[v.schluessel]);
+  const ueber =
+    fragen.fuer === 'beruflich' ? t('entdecken.kennenlernen.vorschlag.titel.beruflich') : t('entdecken.kennenlernen.vorschlag.titel');
   return (
     <>
       <Blatt>
-        <p className={s.wo}>{t('entdecken.kennenlernen.geschafft')}</p>
-        {titel(mitNamen(kennenlernText(fragen.dank, 'titel', sprache()), ich))}
-        <p className={s.wozu}>{mitNamen(kennenlernText(fragen.dank, 'text', sprache()), ich)}</p>
+        <p className={s.wo}>{dank ? t('entdecken.kennenlernen.geschafft') : t('entdecken.kennenlernen.zusammenfassung')}</p>
+        {titel(dank ? mitNamen(kennenlernText(fragen.dank, 'titel', sprache()), ich) : ueber)}
+        {dank && <p className={s.wozu}>{mitNamen(kennenlernText(fragen.dank, 'text', sprache()), ich)}</p>}
         {alle.length ? (
           <section className={s.vorschlag}>
-            <h3>{beruflich ? t('entdecken.kennenlernen.vorschlag.titel.beruflich') : t('entdecken.kennenlernen.vorschlag.titel')}</h3>
+            {dank && <h3>{ueber}</h3>}
             <p className="leise">{t('entdecken.kennenlernen.vorschlag.text')}</p>
+            {schonDa.length > 0 && (
+              <p>{t('entdecken.kennenlernen.vorschlag.schon-da', { liste: schonDa.map((v) => v.text).join(', ') })}</p>
+            )}
             {ARTEN.map((art) => (
-              <Gruppe key={art} art={art} liste={alle.filter((v) => v.art === art)} ohne={stand.ohne ?? []} />
+              <Gruppe key={art} art={art} liste={alle.filter((v) => v.art === art && !schonDa.includes(v))} ohne={stand.ohne ?? []} />
             ))}
           </section>
         ) : (
@@ -80,7 +89,7 @@ export function Vorschlag({ fragen, stand, ich, titelRef, zurueck }: VorschlagPr
       </Blatt>
       <div className={s.fuss}>
         <Knopf onClick={zurueck}>{t('entdecken.kennenlernen.zurueck')}</Knopf>
-        {alle.length > 0 && <Knopf onClick={() => schliesseKennenlernen('pause')}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>}
+        {alle.length > 0 && <Knopf onClick={pausiere}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>}
         {alle.length ? (
           <Knopf art="haupt" className={s.vor} onClick={x.starte}>
             {t('entdecken.kennenlernen.einrichten')}
@@ -121,13 +130,13 @@ function Gruppe({ art, liste, ohne }: { art: (typeof ARTEN)[number]; liste: Retu
 }
 
 /** Die Schritte nach „So einrichten“: fehlende Pakete holen (im Verwaltungsmodus), dann anlegen. */
-function useEinrichten(fragen: Fragen, stand: KennenlernenStand, ich: string) {
+function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechStand) {
   const d = useDaten();
   const { ich: person, verwaltungsmodus } = useKonto();
   const [schritt, setSchritt] = useState<Schritt>({ art: 'wahl' });
   const [fehler, setFehler] = useState('');
   const [begonnen, setBegonnen] = useState(false);
-  const folgen = folgenAus(fragen, { ich, antworten: stand.antworten, andere: stand.andere }, sprache());
+  const folgen = folgenAus(fragen, g, sprache());
 
   /** Pakete der gewählten Mappen, die es noch nicht gibt. Ohne gewählte Mappe zählen die genannten Pakete trotzdem. */
   async function fehlende(): Promise<string[]> {

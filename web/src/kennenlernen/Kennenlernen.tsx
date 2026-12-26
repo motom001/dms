@@ -1,26 +1,26 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   antwortSchluessel,
-  folgenAus,
-  haushalt,
   kennenlernText,
-  seitenJetzt,
-  type Antwort,
   type BildName,
-  type GespraechSeite,
   type GespraechStand,
   type Kennenlernen as Fragen,
 } from '../../../shared/src/kennenlernen';
-import { SEITE_DANK, vorschlaege, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
-import { Vorschlag } from './Vorschlag';
+import { texteAus, themenAus, type Durchgang, type Schritt } from '../../../shared/src/kennenlernen-ablauf';
+import { SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { HakenFeld, Knopf } from '../bausteine';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { Frage } from './Fragen';
-import { merke, schliesseKennenlernen, useKennenlernen } from './stand';
+import { ort, useGespraech, type Lauf } from './gespraech';
+import { NochEine, Seitenmappe } from './Mappenseite';
+import { merke, pausiere, schliesseKennenlernen, useKennenlernen } from './stand';
 import { Szene } from './Szene';
-import { mitNamen } from './texte';
+import { seitenText } from './texte';
+import { Dank, Themenwahl } from './Themen';
+import { Vorschlag } from './Vorschlag';
+import { Zettel } from './Zettel';
 import s from './Kennenlernen.module.css';
 
 /**
@@ -29,96 +29,42 @@ import s from './Kennenlernen.module.css';
  * „Später weiter“ und Esc schließen und merken sich die Stelle. Das Fenster behält seine Größe.
  */
 export function Kennenlernen() {
-  const { gespraech, offen, fehler } = useKennenlernen(true);
+  const { gespraech, offen, fehler, anfang } = useKennenlernen(true);
   if (!offen || !gespraech) return null;
-  return <Gespraech key={gespraech.paket} fragen={gespraech.fragen} stand={gespraech.stand} fehler={fehler} />;
+  return <Gespraech key={gespraech.paket} fragen={gespraech.fragen} stand={gespraech.stand} fehler={fehler} anfang={anfang} />;
 }
 
 /** So lange dauert der Auftritt. */
 const AUFTRITT_MS = 5600;
-const DANK = SEITE_DANK;
-const ort = (x: GespraechSeite) => antwortSchluessel(x.seite.schluessel, x.person);
-
-function seitenText({ seite, person }: GespraechSeite, name: string, mehrere: boolean) {
-  const spr = sprache();
-  const text = (feld: 'titel' | 'wozu') => {
-    const fuerAndere = person && seite.andere ? kennenlernText(seite.andere, feld, spr) : '';
-    const viele = mehrere ? kennenlernText(seite, `${feld}_mehrere`, spr) : '';
-    return mitNamen(fuerAndere || viele || kennenlernText(seite, feld, spr), name, person);
-  };
-  return { titel: text('titel'), wozu: text('wozu') };
-}
-
 /** Gegenstände auf dem Tisch: von allem, was gerade gewählt ist. */
-function bilder(seiten: GespraechSeite[], antworten: Record<string, Antwort>): BildName[] {
+function bilder(d: Durchgang): BildName[] {
   const aus = new Set<BildName>();
-  for (const { fragen, person } of seiten)
-    for (const f of fragen) {
-      const a = antworten[antwortSchluessel(f.schluessel, person)];
-      for (const x of f.antworten ?? []) if (x.bild && Array.isArray(a) && (a as unknown[]).includes(x.schluessel)) aus.add(x.bild);
+  for (const x of d.schritte)
+    for (const f of x.fragen) {
+      const a = texteAus(d.lies(f.schluessel, x));
+      for (const y of f.antworten ?? []) if (y.bild && a.includes(y.schluessel)) aus.add(y.bild);
     }
   return [...aus];
 }
 
 type TitelRef = React.RefObject<HTMLHeadingElement | null>;
 
-/** Wo das Gespräch steht (null = Begrüßung), was die Figur sagt und was die Knöpfe unten tun. */
-function useGespraech(fragen: Fragen, stand: KennenlernenStand, g: GespraechStand) {
-  // Wer schon angefangen hat, macht ohne Auftritt dort weiter.
-  const [wo, setWo] = useState<string | null>(stand.zustand === 'fertig' ? null : (stand.seite ?? null));
-  const [sagt, setSagt] = useState({ text: '', nr: 0 });
-  const [offenerName, setOffenerName] = useState('');
-  const [nachfrage, setNachfrage] = useState('');
-  const seiten = seitenJetzt(fragen, g);
-  const i = Math.max(
-    0,
-    seiten.findIndex((x) => ort(x) === wo),
-  );
-  const geheZuSeite = (k: string | null) => {
-    setWo(k);
-    setSagt((x) => ({ ...x, text: '' }));
-    setNachfrage('');
-    merke({ seite: k ?? undefined });
-  };
-  return {
-    wo,
-    seiten,
-    nr: i,
-    jetzt: wo === null || wo === DANK ? null : seiten[i],
-    sagt,
-    nachfrage,
-    offenerName,
-    setzeOffen: (x: string) => {
-      setOffenerName(x);
-      setNachfrage('');
-    },
-    beginnen: () => geheZuSeite(ort(seiten[0])),
-    /** `ohne`: überspringen – ein angefangener Vorname fällt dann weg. */
-    weiter: (ohne = false) => {
-      const rest = offenerName.trim();
-      if (rest && !ohne) return setNachfrage(t('entdecken.kennenlernen.leute.art-waehlen', { name: rest }));
-      setOffenerName('');
-      geheZuSeite(seiten[i + 1] ? ort(seiten[i + 1]) : DANK);
-    },
-    zurueck: () => {
-      if (wo === DANK) geheZuSeite(ort(seiten[seiten.length - 1]));
-      else geheZuSeite(i > 0 ? ort(seiten[i - 1]) : null);
-    },
-    antworte: (k: string, a: Antwort | undefined, text?: string) => {
-      const { [k]: _alt, ...rest } = stand.antworten;
-      merke({ antworten: a === undefined ? rest : { ...rest, [k]: a } });
-      if (text) setSagt((x) => ({ text, nr: x.nr + 1 }));
-    },
-  };
+interface GespraechProps {
+  fragen: Fragen;
+  stand: KennenlernenStand;
+  fehler: boolean;
+  anfang?: string;
 }
 
-function Gespraech({ fragen, stand, fehler }: { fragen: Fragen; stand: KennenlernenStand; fehler: boolean }) {
+function Gespraech({ fragen, stand, fehler, anfang }: GespraechProps) {
   const { ich } = useKonto();
   const name = ich.name?.split(/\s+/)[0] || ich.email;
   const dialog = useRef<HTMLDialogElement>(null);
   const titel = useRef<HTMLHeadingElement>(null);
-  const g: GespraechStand = { ich: name, antworten: stand.antworten, andere: stand.andere };
-  const x = useGespraech(fragen, stand, g);
+  const nachname = ich.name?.trim().split(/\s+/).slice(1).join(' ');
+  const g: GespraechStand = { ich: name, nachname, antworten: stand.antworten, andere: stand.andere, mehr: stand.mehr };
+  const x = useGespraech(fragen, stand, g, anfang);
+  const mitThemen = themenAus(x.d).length > 0;
   const [spiel, setSpiel] = useState(x.wo === null);
   const beruflich = fragen.fuer === 'beruflich';
   const auftritt = x.wo === null;
@@ -140,14 +86,17 @@ function Gespraech({ fragen, stand, fehler }: { fragen: Fragen; stand: Kennenler
       onClick={() => setSpiel(false)}
       onCancel={(e) => {
         e.preventDefault();
-        // Eingerichtet bleibt eingerichtet; sonst geht es beim nächsten Mal hier weiter.
-        schliesseKennenlernen(stand.zustand === 'fertig' ? 'fertig' : 'pause');
+        pausiere();
       }}>
-      <Buehne x={x} fragen={fragen} stand={{ ...g, ohne: stand.ohne }} />
+      <Buehne x={x} fragen={fragen} ohne={stand.ohne} />
       <div className={s.tafel}>
         {auftritt && <Auftritt fragen={fragen} titel={titel} beginnen={x.beginnen} />}
-        {x.jetzt && <Blatt key={ort(x.jetzt)} x={x} jetzt={x.jetzt} fragen={fragen} name={name} stand={stand} titelRef={titel} />}
-        {x.wo === DANK && <Vorschlag fragen={fragen} stand={stand} ich={name} titelRef={titel} zurueck={x.zurueck} />}
+        {x.jetzt && <Blatt key={ort(x.jetzt)} x={x} jetzt={x.jetzt} name={name} stand={stand} titelRef={titel} />}
+        {x.wo === SEITE_DANK && mitThemen && <Dank x={x} fragen={fragen} stand={stand} titelRef={titel} />}
+        {x.wo === SEITE_THEMEN && <Themenwahl x={x} fragen={fragen} stand={stand} titelRef={titel} />}
+        {(x.wo === SEITE_VORSCHLAG || (x.wo === SEITE_DANK && !mitThemen)) && (
+          <Vorschlag fragen={fragen} stand={stand} g={g} titelRef={titel} zurueck={x.zurueck} dank={!mitThemen} />
+        )}
         {!auftritt && fehler && (
           <p role="alert" className={s.fehler}>
             {t('entdecken.kennenlernen.nicht-gemerkt')}
@@ -159,23 +108,18 @@ function Gespraech({ fragen, stand, fehler }: { fragen: Fragen; stand: Kennenler
   );
 }
 
-type Lauf = ReturnType<typeof useGespraech>;
-
-/** Was der Spickzettel braucht: Abgewähltes steht nicht mehr darauf. */
-type ZettelStand = GespraechStand & Pick<KennenlernenStand, 'ohne'>;
-
-/** Links die Szene, davor der Spickzettel und was die Figur gerade sagt. */
-function Buehne({ x, fragen, stand }: { x: Lauf; fragen: Fragen; stand: ZettelStand }) {
+/** Links die Szene, davor der Spickzettel und was die Figur gerade sagt. Abgewähltes steht nicht mehr darauf. */
+function Buehne({ x, fragen, ohne }: { x: Lauf; fragen: Fragen; ohne?: string[] }) {
   return (
     <div className={s.buehne}>
       <Szene
         beruflich={fragen.fuer === 'beruflich'}
-        dinge={bilder(x.seiten, stand.antworten)}
-        tassen={1 + haushalt(fragen, stand).length}
+        dinge={bilder(x.d)}
+        tassen={1 + x.d.leute.length}
         nick={x.sagt.nr}
-        winkt={x.wo === DANK}
+        winkt={x.wo === SEITE_DANK || x.wo === SEITE_VORSCHLAG}
       />
-      {x.wo !== null && <Zettel fragen={fragen} stand={stand} seiten={x.seiten} />}
+      {x.wo !== null && <Zettel fragen={fragen} d={x.d} ohne={ohne} />}
       <div role="status">
         {x.sagt.text && (
           <p key={x.sagt.nr} className={s.sagt}>
@@ -192,7 +136,7 @@ function Fuss({ x }: { x: Lauf }) {
     <div className={s.fuss}>
       <Knopf onClick={x.zurueck}>{t('entdecken.kennenlernen.zurueck')}</Knopf>
       <Knopf onClick={() => x.weiter(true)}>{t('entdecken.kennenlernen.ueberspringen')}</Knopf>
-      <Knopf onClick={() => schliesseKennenlernen('pause')}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>
+      <Knopf onClick={pausiere}>{t('entdecken.kennenlernen.spaeter-weiter')}</Knopf>
       <Knopf art="haupt" className={s.vor} onClick={() => x.weiter()}>
         {t('entdecken.kennenlernen.weiter')}
       </Knopf>
@@ -224,68 +168,87 @@ function Auftritt({ fragen, titel, beginnen }: { fragen: Fragen; titel: TitelRef
   );
 }
 
-function Blatt({
-  x,
-  jetzt,
-  fragen: gespraech,
-  name,
-  stand,
-  titelRef,
-}: {
+interface BlattProps {
   x: Lauf;
-  jetzt: GespraechSeite;
-  fragen: Fragen;
+  jetzt: Schritt;
   name: string;
   stand: KennenlernenStand;
   titelRef: TitelRef;
-}) {
-  const { seite, person, fragen } = jetzt;
-  const { seiten } = x;
-  const leute = haushalt(gespraech, { ich: name, antworten: stand.antworten });
+}
+
+function Blatt({ x, jetzt, name, stand, titelRef }: BlattProps) {
+  const { seite, person, thema } = jetzt;
+  const { leute } = x.d;
   const erwachsene = leute.filter((m) => m.art === 'erwachsen').map((m) => m.name);
   const { titel, wozu } = seitenText(jetzt, name, leute.length > 0);
-  // Seiten für andere zählen nicht als eigene Frage – es bleibt bei der versprochenen Zahl.
-  const eigene = seiten.filter((y) => !y.person);
-  const nr = seiten.slice(0, x.nr + 1).filter((y) => !y.person).length;
-  const geteilt = leute.length > 0 && seiten.some((y) => y.seite.teil === 'ich') && seiten.some((y) => y.seite.teil === 'alle');
-  const ersteIch = geteilt && x.nr === seiten.findIndex((y) => y.seite.teil === 'ich');
-  const zahlen = { nr, anzahl: eigene.length };
+  const fragen = jetzt.fragen.map((f) => {
+    const k = antwortSchluessel(f.schluessel, jetzt);
+    return (
+      <Frage
+        key={k}
+        f={f}
+        d={x.d}
+        stelle={jetzt}
+        titel={titel}
+        wert={stand.antworten[k]}
+        setze={(a, sagt) => x.antworte(k, a, sagt)}
+        ich={name}
+        offen={x.offenerName}
+        setzeOffen={x.setzeOffen}
+      />
+    );
+  });
   return (
     <>
       <div className={s.ringe} />
       <div className={s.blatt}>
-        {geteilt && <Teile ich={seite.teil === 'ich'} name={name} person={person} />}
-        {ersteIch && (
-          <div className={s.wechsel}>
-            <strong>{t('entdecken.kennenlernen.wechsel', { name })}</strong>
-            <span className="leise">{t('entdecken.kennenlernen.wechsel.text')}</span>
-          </div>
-        )}
-        <p className={s.wo}>
-          {person ? t('entdecken.kennenlernen.frage-fuer', { ...zahlen, name: person }) : t('entdecken.kennenlernen.frage-von', zahlen)}
-        </p>
+        {!thema && <Kopf x={x} jetzt={jetzt} name={name} />}
+        <p className={s.wo}>{woran(x, jetzt)}</p>
         <h2 ref={titelRef} tabIndex={-1}>
           {titel}
         </h2>
         <p className={s.wozu}>{wozu}</p>
-        {fragen.map((f) => {
-          const k = antwortSchluessel(f.schluessel, person);
-          return (
-            <Frage
-              key={k}
-              f={f}
-              titel={titel}
-              wert={stand.antworten[k]}
-              setze={(a, sagt) => x.antworte(k, a, sagt)}
-              ich={name}
-              offen={x.offenerName}
-              setzeOffen={x.setzeOffen}
-            />
-          );
-        })}
+        {seite.mappe ? (
+          <Seitenmappe mappe={seite.mappe} jetzt={jetzt} d={x.d} name={name}>
+            {fragen}
+          </Seitenmappe>
+        ) : (
+          fragen
+        )}
         {x.nachfrage && <p role="alert">{x.nachfrage}</p>}
+        {seite.mehr && <NochEine jetzt={jetzt} mehr={seite.mehr} stand={stand} />}
         {seite.andere && !person && erwachsene.length > 0 && <FuerAndere seite={seite.schluessel} leute={erwachsene} stand={stand} />}
       </div>
+    </>
+  );
+}
+
+/** „Frage 3 von 7“ bzw. „Fahrzeuge, Seite 1 von 2“. Seiten für andere zählen nicht als eigene Frage. */
+function woran({ seiten, nr }: Lauf, { thema, person, seite }: Schritt): string {
+  if (thema) {
+    const titel = kennenlernText(thema, 'titel', sprache());
+    return seiten.length > 1 ? t('entdecken.kennenlernen.thema-seite', { titel, nr: nr + 1, anzahl: seiten.length }) : titel;
+  }
+  const eigene = (l: Schritt[]) => l.filter((y) => !y.person).length;
+  const zahlen = { nr: eigene(seiten.slice(0, nr + 1)), anzahl: eigene(seiten) };
+  return person && seite.andere
+    ? t('entdecken.kennenlernen.frage-fuer', { ...zahlen, name: person })
+    : t('entdecken.kennenlernen.frage-von', zahlen);
+}
+
+/** Bei den kurzen Fragen, sobald mehrere im Haushalt sind: in welchem Teil wir stehen. */
+function Kopf({ x: { d, seiten, nr }, jetzt, name }: { x: Lauf; jetzt: Schritt; name: string }) {
+  const teil = (welcher: 'alle' | 'ich') => seiten.findIndex((y) => y.seite.teil === welcher);
+  if (!d.leute.length || teil('ich') < 0 || teil('alle') < 0) return null;
+  return (
+    <>
+      <Teile ich={jetzt.seite.teil === 'ich'} name={name} person={jetzt.person} />
+      {nr === teil('ich') && (
+        <div className={s.wechsel}>
+          <strong>{t('entdecken.kennenlernen.wechsel', { name })}</strong>
+          <span className="leise">{t('entdecken.kennenlernen.wechsel.text')}</span>
+        </div>
+      )}
     </>
   );
 }
@@ -318,56 +281,3 @@ function FuerAndere({ seite, leute, stand }: { seite: string; leute: string[]; s
     </fieldset>
   );
 }
-
-/** Antworten in Kurzform: je Frage eine Zeile. */
-function kurz(seiten: GespraechSeite[], stand: GespraechStand): string[] {
-  const aus: string[] = [];
-  for (const { fragen, person } of seiten)
-    for (const [i, f] of fragen.entries()) {
-      if (f.art === 'haushalt') continue;
-      const a = stand.antworten[antwortSchluessel(f.schluessel, person)];
-      const text = Array.isArray(a)
-        ? (f.antworten ?? [])
-            .filter((x) => (a as unknown[]).includes(x.schluessel) && !x.allein)
-            .map((x) => kennenlernText(x, 'text', sprache()))
-            .join(', ')
-        : String(a ?? '').trim();
-      // Bei einem „Ja“ oder einer Zahl steht die Frage dabei, sonst sagt die Zeile nichts.
-      const davor = text && (f.art === 'zahl' || (i > 0 && text.length <= 4)) ? kennenlernText(f, 'text', sprache()) : '';
-      if (text) aus.push([person && `${person}:`, davor, text].filter(Boolean).join(' '));
-    }
-  return aus;
-}
-
-/** Ablagos Spickzettel: was es bisher weiß. Nur zum Mitlesen, deshalb für Vorleseprogramme eine eigene Region. */
-function Zettel({ fragen, stand, seiten }: { fragen: Fragen; stand: ZettelStand; seiten: GespraechSeite[] }) {
-  const aus = vorschlaege(folgenAus(fragen, stand, sprache())).filter((v) => !stand.ohne?.includes(v.schluessel));
-  const teile: Array<[string, string[]]> = [
-    [t('entdecken.kennenlernen.zettel.leute'), haushalt(fragen, stand).map((m) => m.name)],
-    [t('entdecken.kennenlernen.art.mappe'), aus.filter((v) => v.art === 'mappe').map((v) => v.text)],
-    [t('entdecken.kennenlernen.zettel.wissen'), kurz(seiten, stand)],
-    [t('entdecken.kennenlernen.zettel.fehlt'), aus.filter((v) => v.art === 'fehlt').map((v) => v.text)],
-  ];
-  const da = teile.filter(([, l]) => l.length);
-  const beruflich = fragen.fuer === 'beruflich';
-  const titel = beruflich ? t('entdecken.kennenlernen.zettel.beruflich') : t('entdecken.kennenlernen.zettel');
-  const leer = beruflich ? t('entdecken.kennenlernen.zettel.leer.beruflich') : t('entdecken.kennenlernen.zettel.leer');
-  return (
-    <section className={s.zettel} aria-label={titel}>
-      <h3>{titel}</h3>
-      {!da.length && <p>{leer}</p>}
-      {da.map(([abschnitt, l]) => (
-        <div key={abschnitt}>
-          <strong>{l.length > ZEILEN ? `${abschnitt} (${l.length})` : abschnitt}</strong>
-          <ul>
-            {l.slice(-ZEILEN).map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </section>
-  );
-}
-/** So viele Zeilen je Abschnitt zeigt der Zettel; die neuesten zuletzt. */
-const ZEILEN = 4;
