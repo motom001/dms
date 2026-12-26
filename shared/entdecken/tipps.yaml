@@ -243,3 +243,10 @@
   fuer: verwalten
   ab_version: naechste
   issue: 2507
+# Melden (#2494): Fehler, Bitte um ein Paket und Wunsch an einer Stelle.
+- schluessel: paket_wuenschen
+  bereich: konto
+  handbuch: benutzer/profil/#fehler-melden
+  fuer: lesen
+  ab_version: naechste
+  issue: 2494

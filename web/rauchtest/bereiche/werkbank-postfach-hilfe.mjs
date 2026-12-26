@@ -130,10 +130,7 @@ rauchtest('Postfach mit Hilfe am Handy: Outlook.com offen erklärt, alles tippba
   assert.deepEqual(await tippflaechenPruefen(s, WERKBANK_BEREICHE), []);
   await adresse(s, 'lena@outlook.de');
   await s.getByRole('button', { name: 'Mit App-Registrierung weiter' }).click();
-  await s
-    .getByRole('button', { name: 'Alle aufklappen' })
-    .click()
-    .catch(() => {});
+  // Neu ist alles offen. Ein Klick auf „Alle aufklappen“ träfe den Knopf, wenn er gerade „Alle zuklappen“ heißt.
   await s.locator('#pf-server').waitFor();
   assert.equal(await s.locator('#pf-server').inputValue(), 'outlook.office365.com');
 });

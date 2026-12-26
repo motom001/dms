@@ -125,9 +125,9 @@ rauchtest('Werkbank: Auskünfte und gemeldete Fehler – Suchfeld oben, Filter d
   await bearbeitung.getByRole('link', { name: 'Vorgaben für jede Auskunft' }).click();
   await s.waitForURL(/\/werkbank\/organisation#auskunft-vorgaben$/);
   await bearbeitung.getByRole('heading', { name: 'Datenschutz-Auskünfte', level: 2 }).waitFor();
-  // Gemeldete Fehler.
+  // Meldungen.
   await s.goto(BASIS + '/werkbank/fehlermeldungen');
-  await elemente.getByRole('searchbox', { name: 'Gemeldete Fehler durchsuchen' }).waitFor();
+  await elemente.getByRole('searchbox', { name: 'Meldungen durchsuchen' }).waitFor();
   await elemente.getByRole('checkbox', { name: 'Erledigte zeigen' }).check();
   await elemente.getByText('Noch keine Meldungen.').waitFor();
 });

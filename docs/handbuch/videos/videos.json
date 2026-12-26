@@ -715,5 +715,43 @@
       ]
     },
     "seit": "0.357.0"
+  },
+  {
+    "id": "paket-wuenschen",
+    "handbuch": {
+      "de": "https://help.ablago.app/benutzer/aktuell/profil/#fehler-melden",
+      "en": "https://help.ablago.app/benutzer/aktuell/en/profil/#fehler-melden"
+    },
+    "de": {
+      "titel": "Um ein Paket bitten",
+      "bereich": "Mein Konto",
+      "kurz": "Dir fehlt etwas in Ablago? Sag es in eigenen Worten, Ablago sucht das passende Paket.",
+      "text": "Unter Melden sagst du, was nicht klappt, welches Paket du brauchst oder was du dir wünschst. Für ein Paket genügen eigene Worte: Ablago vergleicht sie mit dem Katalog und fragt, ob es das richtige meint. Wer Ablago verwaltet, sieht die Bitte in der Werkbank und kann das Paket gleich ansehen.",
+      "stichwoerter": ["Melden", "Paket", "Wunsch", "Bitte"],
+      "schritte": [
+        "Menü unter deinem Namen → Melden",
+        "Sag, worum es geht",
+        "In eigenen Worten schreiben",
+        "Ablago fragt, ob es das richtige Paket ist",
+        "Meldung senden",
+        "Die Verwaltung sieht die Bitte in der Werkbank"
+      ]
+    },
+    "en": {
+      "titel": "Ask for a package",
+      "bereich": "My account",
+      "kurz": "Something missing in Ablago? Say it in your own words and Ablago finds the matching package.",
+      "text": "Under Report you say what doesn’t work, which package you need or what you would like. For a package your own words are enough: Ablago compares them with the catalogue and asks whether it got the right one. Whoever administers Ablago sees the request in the Workbench and can view the package right away.",
+      "stichwoerter": ["report", "package", "wish", "request"],
+      "schritte": [
+        "Menu under your name → Report",
+        "Say what it is about",
+        "Write in your own words",
+        "Ablago asks whether it is the right package",
+        "Send the report",
+        "The administrators see the request in the Workbench"
+      ]
+    },
+    "seit": "0.357.0"
   }
 ]

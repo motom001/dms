@@ -6,6 +6,8 @@
 .meldungsliste li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--linie); }
 .meldungsliste li:first-child { border-top: 0; }
 .meldungsanfang { flex: 1 1 16em; min-width: 0; overflow-wrap: anywhere; }
+.meldungsantwort { display: block; }
+.melde-paket { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .meldungsliste [data-etikett] { margin-left: auto; }
 /* Mein Konto in der Dreiteilung (#1826); Höhe und Schritte am Handy stehen bei `.kontofenster` in stile/rahmen.css.
    Links: wer ich bin, die Gruppen – am Handy untereinander als eigener Schritt. */

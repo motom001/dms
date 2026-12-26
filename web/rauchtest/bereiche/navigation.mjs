@@ -120,7 +120,7 @@ rauchtest('Benutzermenü: jeder Weg nur einmal – ohne Hilfe, Laufwerk und „A
   const eintraege = await menue.locator('.menuepunkt').allInnerTexts();
   assert.deepEqual(
     eintraege.map((x) => x.trim()),
-    ['Mein Konto', 'Fehler melden', 'Über Ablago', 'Abmelden'],
+    ['Mein Konto', 'Melden', 'Über Ablago', 'Abmelden'],
   );
   // „Ablago entdecken“ steckt im Assistenten unter „Tipps“.
   await s.keyboard.press('Escape');
@@ -130,18 +130,18 @@ rauchtest('Benutzermenü: jeder Weg nur einmal – ohne Hilfe, Laufwerk und „A
   await s.getByRole('dialog', { name: 'Ablago entdecken' }).waitFor();
 });
 
-rauchtest('Fehler melden: Bereich in „Mein Konto“, „Meine Meldungen“ offen und erledigt, nur eigene (#1331)', { als: JONAS }, async (s) => {
+rauchtest('Melden: Bereich in „Mein Konto“, „Meine Meldungen“ offen und erledigt, nur eigene (#1331)', { als: JONAS }, async (s) => {
   await ohneErstenRundgang();
   // Eine Meldung von Lena: die darf Jonas nie sehen.
   await api('POST', '/api/konto/fehlermeldung', { cookie: await sitzung(LENA), body: { text: 'Rauchtest Lena: fremde Meldung' } });
   await s.goto(BASIS + '/ablage/start');
   const menue = await benutzermenue(s, JONAS);
-  await menue.getByRole('link', { name: 'Fehler melden' }).click();
+  await menue.getByRole('link', { name: 'Melden' }).click();
   const leiste = s.getByRole('complementary', { name: 'Bereiche des Profils' });
-  const eintrag = leiste.getByRole('link', { name: 'Fehler melden' });
+  const eintrag = leiste.getByRole('link', { name: 'Melden' });
   await eintrag.waitFor();
   assert.equal(await eintrag.getAttribute('aria-current'), 'page');
-  assert.match((await eintrag.getAttribute('class')) ?? '', /\ban\b/, '„Fehler melden“ ist in der Leiste hervorgehoben');
+  assert.match((await eintrag.getAttribute('class')) ?? '', /\ban\b/, '„Melden“ ist in der Leiste hervorgehoben');
   const meine = s.getByRole('region', { name: 'Meine Meldungen' });
   await meine.waitFor();
   await s.getByRole('textbox', { name: 'Was ist passiert?' }).fill('Rauchtest Jonas: Knopf reagiert nicht');

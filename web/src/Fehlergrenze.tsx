@@ -6,7 +6,7 @@ import { Knopf } from './bausteine';
 
 /**
  * Fehlergrenze (#881): Wirft eine Komponente beim Zeichnen, zeigt React sonst eine leere weiße Seite. Stattdessen
- * eine kurze Meldung mit „Neu laden“ und „Fehler melden“ – angemeldet geht es zu Mein Konto → Fehler melden, sonst
+ * eine kurze Meldung mit „Neu laden“ und „Fehler melden“ – angemeldet geht es zu Mein Konto → Melden, sonst
  * (z. B. im Einrichtungsassistenten) kopiert der Knopf die technischen Angaben in die Zwischenablage.
  */
 export class Fehlergrenze extends Component<{ children: ReactNode }, { fehler: Error | null }> {

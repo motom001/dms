@@ -1076,4 +1076,63 @@ export const filme = {
     await pause(3000);
     await s.unrouteAll({ behavior: 'wait' });
   },
+
+  async 'paket-wuenschen'(h) {
+    const { s, pause, schritt, klick, tippe } = h;
+    // Der Katalog und die Meldung sind nachgestellt: Welche Pakete es gibt, ändert sich, und die Ablage der übrigen Videos
+    // soll keine offene Bitte behalten.
+    const haus = { id: 'haus', name: 'Haus', beschreibung: 'Zählerstände, Handwerker, Wartungen und Unterlagen zum Haus.' };
+    let bitte = null;
+    await s.goto(`${h.basis}/ablage`);
+    await wechsle(h, 'Tom');
+    const { benutzer } = await (await s.request.get(`${h.basis}/api/konto/status`, { headers: { 'x-dms': '1' } })).json();
+    await s.route('**/api/konto/melden/pakete', (r) => r.fulfill({ json: [haus] }));
+    await s.route('**/api/konto/melden/vorschlag', (r) =>
+      r.fulfill({ json: { paket: /Handwerker/.test(r.request().postDataJSON().text) ? haus : null } }),
+    );
+    await s.route('**/api/konto/fehlermeldung', (r) => {
+      const paket = { id: haus.id, name: haus.name };
+      const offen = { angaben: {}, bilder: [], erledigt: null, erledigtVon: null, ausgang: null, antwort: null };
+      const { text } = r.request().postDataJSON();
+      bitte = { ...offen, id: 'video-bitte', anlass: 'paket', benutzerId: benutzer.id, erstellt: new Date().toISOString(), text, paket };
+      return r.fulfill({ status: 201, json: { id: bitte.id } });
+    });
+    await s.route('**/api/konto/fehlermeldungen', (r) =>
+      r.fulfill({ json: bitte ? [{ ...bitte, anfang: bitte.text, paket: haus.name }] : [] }),
+    );
+    await s.route(/\/api\/werkbank\/fehlermeldungen(\/video-bitte)?$/, (r) =>
+      r.fulfill({ json: r.request().url().endsWith('video-bitte') ? bitte : [bitte] }),
+    );
+    await schritt(1);
+    await klick(kontoKnopf(s, h.wer));
+    const melden = s.getByRole('menuitem', { name: 'Melden' }).or(s.getByRole('link', { name: 'Melden', exact: true }));
+    await klick(melden.first());
+    await pause(1500);
+    await schritt(2);
+    await klick(s.getByRole('radio', { name: 'Ich brauche ein Paket' }));
+    await pause(1000);
+    await schritt(3);
+    await tippe(s.getByRole('textbox', { name: 'Wofür brauchst du es?' }), 'Ich möchte Zählerstände und Rechnungen vom Handwerker sammeln');
+    await s.getByText('Meinst du das Paket').first().waitFor();
+    await schritt(4);
+    await pause(2500);
+    await klick(s.getByRole('button', { name: 'Ja, das meine ich' }));
+    await pause(1000);
+    await schritt(5);
+    await klick(s.getByRole('button', { name: 'Meldung senden' }));
+    await pause(2500);
+    await kontoSchliessen(h);
+    await wechsle(h, 'Lena');
+    await schritt(6);
+    await s.goto(`${h.basis}/werkbank/fehlermeldungen`);
+    // Ist die Verwaltung noch an, steht die Liste schon da.
+    const verwalten = s.getByRole('button', { name: 'Ablago verwalten' }).first();
+    const eintrag = s.getByRole('link', { name: /^Paket „Haus“/ });
+    await verwalten.or(eintrag).first().waitFor();
+    if (!(await eintrag.isVisible())) await klick(verwalten);
+    await klick(eintrag);
+    await s.getByRole('link', { name: 'Paket ansehen' }).waitFor();
+    await pause(3500);
+    await s.unrouteAll({ behavior: 'wait' });
+  },
 };

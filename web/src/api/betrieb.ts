@@ -1,4 +1,5 @@
 /** Schnittstelle (#1234): Betrieb in der Werkbank: Wartung, Sicherung, Systemzustand, Protokoll, Fehlermeldungen, Übersicht, Export, Tresor, Notfallkontakte. */
+import type { Anlass, Ausgang, PaketVerweis } from '../../../shared/src/anliegen';
 import type { Konfigurationsbefunde } from '../../../shared/src/betriebszustand';
 import type { Dienstbenutzer } from '../../../shared/src/dienstbenutzer';
 import type { UeberfluessigeVariable } from '../../../shared/src/umgebungsvariablen';
@@ -358,8 +359,8 @@ export interface WerkbankUebersicht extends DarfHinweise {
   /** #1312: fehlende eingebaute Werkzeuge (leer, wenn alles da ist oder noch nicht geprüft wurde). */
   werkzeugeFehlen?: WerkzeugArt[];
   aufgaben: { offen: number; ohneEmpfaenger: number };
-  /** #1920: Bitten um ein Paket, das zu einem Brief in „Neue Post“ passt (nur noch nicht installierte). */
-  paketBitten?: Array<{ paket: string; paketName: string; typName?: string; post?: string; von: { id: string; name: string }; am: string }>;
+  /** #1920, #2494: offene Bitten um ein Paket. */
+  paketBitten?: Array<{ meldung: string; paket: string; paketName: string; typName?: string; von: string | null; am: string }>;
   /** #798: offene Fälle – Aufgaben bei Personen ohne Leserecht. */
   ohneLeserecht?: number;
   /** #877: Dokumentdateien, die beim Lesen fehlten und noch fehlen. */
@@ -511,6 +512,9 @@ export interface SpeicherplatzStand {
 }
 export interface Fehlermeldung {
   id: string;
+  anlass: Anlass;
+  /** Verweis auf ein Paket (#2494); bei einer Bitte immer da. */
+  paket: PaketVerweis | null;
   benutzerId: string | null;
   erstellt: string;
   text: string;
@@ -518,6 +522,8 @@ export interface Fehlermeldung {
   bilder: Array<{ nr: number; name: string; mime: string; groesse: number }>;
   erledigt: string | null;
   erledigtVon: string | null;
+  ausgang: Ausgang | null;
+  antwort: string | null;
 }
 export interface Systemuebersicht {
   dms: { version: string; commit: string | null; gebaut: string | null; variante?: 'dms' | 'komplett'; installiertUeber?: string };
@@ -783,6 +789,9 @@ export const betriebApi = {
   fehlermeldung: (id: string) => anfrage<Fehlermeldung>('GET', `/api/werkbank/fehlermeldungen/${id}`),
   fehlermeldungErledigt: (id: string, erledigt: boolean) =>
     anfrage<Fehlermeldung>('POST', `/api/werkbank/fehlermeldungen/${id}/erledigt`, { erledigt }),
+  /** Bitte um ein Paket: „Jetzt nicht“, auf Wunsch mit einem Satz. */
+  fehlermeldungJetztNicht: (id: string, antwort: string) =>
+    anfrage<Fehlermeldung>('POST', `/api/werkbank/fehlermeldungen/${id}/jetzt-nicht`, { antwort }),
   fehlermeldungLoeschen: (id: string) => anfrage<void>('DELETE', `/api/werkbank/fehlermeldungen/${id}`),
   tresorErzeugen: () => anfrage<TresorStatus>('POST', '/api/werkbank/tresor/erzeugen'),
   /** Schlüssel wechseln (#47). */

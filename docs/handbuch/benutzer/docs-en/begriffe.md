@@ -816,8 +816,8 @@ See also: [Workbench](#werkbank).
 The text file in the ZIP that Ablago delivers when a backup is downloaded (README.txt; LIESMICH.txt in German). For people, it gives the date, occasion, version, scope, the fingerprint of the key, the space needed to restore and the checksum – and what to do next. Without personal details, because the ZIP is not encrypted.  
 See also: [Backup](#sicherung), [Fingerprint](#fingerabdruck), [Emergency sheet](#notfallblatt).
 
-<a id="gemeldete-fehler"></a>**Reported problems** (*Gemeldete Fehler*) · ✓ everyday word · administration  
-Problems that users have submitted via "Report a problem" (Workbench → Reported problems).
+<a id="meldungen"></a>**Reports** (*Meldungen*) · ✓ everyday word · administration  
+What users send via "Report" – errors, package requests and wishes (Workbench → Reports).
 
 <a id="wiederherstellen"></a>**Restore** (*Wiederherstellen*) · ✓ everyday word · administration  
 Restoring a backup in Ablago.

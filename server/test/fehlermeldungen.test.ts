@@ -1,12 +1,13 @@
 /** Fehler melden (#70). */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, describe, it } from 'node:test';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { Konten } from '../src/konten';
 import { pgKontoRepo, speicherKontoRepo } from '../src/konten/konto-repo';
 import { Fehlermeldungen, pgFehlerRepo, speicherFehlerRepo, type FehlerRepo } from '../src/system/fehlermeldungen';
-import { eigeneDatenbank, type EigeneDatenbank } from './hilfe-db';
+import { eigeneDatenbank, MIGRATIONEN, type EigeneDatenbank } from './hilfe-db';
 
 const status = (s: number) => (e: unknown) => e instanceof Fachfehler && e.status === s;
 // 1×1-PNG
@@ -101,7 +102,8 @@ describe('Fehlermeldungen (#70)', () => {
         for (const x of rest) {
           assert.equal(x.anfang, null);
           assert.ok(x.erledigt);
-          assert.deepEqual(Object.keys(x).sort(), ['anfang', 'erledigt', 'erstellt', 'id']);
+          assert.deepEqual([x.paket, x.ausgang, x.antwort], [null, null, null]);
+          assert.deepEqual(Object.keys(x).sort(), ['anfang', 'anlass', 'antwort', 'ausgang', 'erledigt', 'erstellt', 'id', 'paket']);
         }
       },
     );
@@ -136,4 +138,91 @@ describe('Fehlermeldungen (#70)', () => {
         }
       },
     );
+
+  /** Katalog mit zwei Paketen; `installiert` wächst im Test. */
+  const paketkenntnis = () => {
+    const installiert = new Map<string, string>([['haus', '2026-01-01T00:00:00.000Z']]);
+    const namen: Record<string, string> = { fahrzeuge: 'Fahrzeuge', haus: 'Haus' };
+    const pakete = {
+      installiertSeit: async () => installiert,
+      meldePaket: async (id: string) => (namen[id] ? { id, name: namen[id], ...(installiert.has(id) ? { da: true } : {}) } : undefined),
+    };
+    return { installiert, namen, pakete };
+  };
+
+  for (const pg of [false, true])
+    it(
+      `Bitte um ein Paket und Wunsch (#2494): ohne Angaben, zusammen erledigt, mit Antwort${pg ? ' (Postgres)' : ''}`,
+      { skip: pg && !process.env.TEST_DATABASE_URL && 'ohne TEST_DATABASE_URL' },
+      async () => {
+        const { f, dateien, lena, jonas } = await aufbauMeine(pg);
+        const k = paketkenntnis();
+        f.pakete = k.pakete;
+        const ereignisse: string[] = [];
+        f.beimMelden = async (m) => void ereignisse.push(m.id);
+        const mitAllem = { bilder: [{ name: 'a.png', daten: PNG }], angaben: { bildschirm: 'x' } };
+        const bitte = await f.melde(jonas, { anlass: 'paket', text: 'Für das Auto', paket: 'fahrzeuge', ...mitAllem });
+        const wunsch = await f.melde(jonas, { anlass: 'wunsch', text: 'Größere Schrift', ...mitAllem });
+        assert.deepEqual(ereignisse, [], '„Fehler gemeldet“ nur bei Fehlern');
+        assert.equal(dateien.anzahl(), 0, 'keine Screenshots');
+        for (const { id } of [bitte, wunsch]) assert.deepEqual((await f.hole(id)).angaben, {}, 'keine technischen Angaben');
+
+        // Ein Wunsch mit einem fehlenden Paket ist eine Bitte; eine Bitte ohne Paket oder um ein installiertes ein Wunsch.
+        const anlass = async (e: object) => (await f.hole((await f.melde(lena, e)).id)).anlass;
+        assert.equal(await anlass({ anlass: 'wunsch', text: '', paket: 'fahrzeuge' }), 'paket');
+        assert.equal(await anlass({ anlass: 'paket', text: 'Etwas für Briefmarken' }), 'wunsch');
+        assert.equal(await anlass({ anlass: 'paket', text: 'Mehr Felder', paket: 'haus' }), 'wunsch');
+        await assert.rejects(f.melde(jonas, { anlass: 'paket', text: 'x', paket: 'fremd' }), status(422));
+        await assert.rejects(f.melde(jonas, { anlass: 'wunsch', text: ' ' }), status(422));
+
+        // Übersicht und Paketverwaltung: nur die Bitten; der Zähler der Meldungen ohne sie.
+        assert.equal((await f.paketBitten()).length, 2);
+        assert.ok((await f.liste(false, true)).every((m) => m.anlass === 'paket'));
+        assert.equal(await f.offen(), 3);
+        // Umbenannt: Der Verweis bleibt gültig und zeigt den neuen Namen.
+        k.namen.fahrzeuge = 'Fahrzeuge und Räder';
+        assert.equal((await f.hole(bitte.id)).paket?.name, 'Fahrzeuge und Räder');
+
+        await assert.rejects(f.jetztNicht(wunsch.id, 'nein', lena), status(422));
+        await assert.rejects(f.jetztNicht(bitte.id, 'x'.repeat(301), lena), status(422));
+        await f.jetztNicht(bitte.id, ' Erst nach dem  Umzug. ', lena);
+        assert.equal((await f.paketBitten()).length, 0, 'alle Bitten um dieses Paket');
+        const meine = (await f.meine(jonas)).find((m) => m.id === bitte.id)!;
+        assert.deepEqual([meine.ausgang, meine.antwort, meine.paket], ['nicht', 'Erst nach dem Umzug.', 'Fahrzeuge']);
+
+        // Wieder geöffnet und dann installiert: von selbst erledigt, ohne die alte Antwort.
+        await f.erledigt(bitte.id, false, lena);
+        assert.equal((await f.hole(bitte.id)).antwort, null);
+        k.installiert.set('fahrzeuge', '2099-01-01T00:00:00.000Z');
+        const da = (await f.meine(jonas)).find((m) => m.id === bitte.id)!;
+        assert.deepEqual([da.ausgang, da.erledigt], ['da', '2099-01-01T00:00:00.000Z']);
+        assert.equal((await f.hole(bitte.id)).erledigtVon, null);
+      },
+    );
+
+  it(
+    'Bisherige Bitten aus der Einstellung werden Meldungen (#2494, Migration 145)',
+    { skip: !process.env.TEST_DATABASE_URL && 'ohne TEST_DATABASE_URL' },
+    async () => {
+      const { jonas } = await aufbauMeine(true);
+      const { sql } = offen.at(-1)!;
+      // Stand vor der Migration herstellen, dann sie noch einmal ausführen.
+      await sql`ALTER TABLE fehlermeldungen DROP COLUMN anlass, DROP COLUMN paket, DROP COLUMN ausgang, DROP COLUMN antwort`;
+      const [{ haushalt_id }] = await sql`SELECT haushalt_id FROM benutzer WHERE id = ${jonas}`;
+      const am = '2026-12-01T08:00:00.000Z';
+      const alt = [
+        { paket: 'fahrzeuge', paketName: 'Fahrzeuge', typName: 'Hauptuntersuchung', post: 'p1', von: { id: jonas, name: 'Jonas' }, am },
+        { paket: 'haus', paketName: 'Haus', von: { id: '00000000-0000-4000-8000-00000000dead', name: 'Weg' }, am },
+      ];
+      await sql`INSERT INTO einstellungen (haushalt_id, schluessel, wert) VALUES (${haushalt_id}, 'paket_bitten', ${sql.json(alt)})`;
+      await sql.unsafe(readFileSync(`${MIGRATIONEN}/145_meldungen_anlass.sql`, 'utf8'));
+      const f = new Fehlermeldungen(pgFehlerRepo(sql, haushalt_id), speicherDateien());
+      const bitten = await f.paketBitten();
+      assert.deepEqual(
+        bitten.map(({ meldung: _, ...b }) => b),
+        [{ paket: 'fahrzeuge', paketName: 'Fahrzeuge', typName: 'Hauptuntersuchung', von: jonas, am }],
+      );
+      assert.equal((await sql`SELECT 1 FROM einstellungen WHERE schluessel = 'paket_bitten'`).length, 0);
+    },
+  );
 });
