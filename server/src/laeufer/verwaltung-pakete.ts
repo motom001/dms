@@ -156,7 +156,9 @@ export abstract class PaketlaeuferPakete extends PaketlaeuferZustellen {
       network: true,
       unrestricted: ts || process.env.ABLAGO_LAEUFER_OHNE_BERECHTIGUNGEN === '1',
       // Der Prozess startet im Ordner seiner Datei: relative Pfade (Tests: --import ./test/…) gelten von hier.
-      execArgv: ladeArgumente(process.execArgv).map((a) => (a.startsWith('./') ? resolve(a) : a)),
+      execArgv: ladeArgumente(process.execArgv).map((a) =>
+        a.replace(/^(--[a-z-]+=)?(\.\/.*)$/, (_x, vor: string | undefined, pfad: string) => `${vor ?? ''}${resolve(pfad)}`),
+      ),
       message: (m) => void this.verarbeite(m),
       started: (pid) => {
         // Niedrigere Priorität (#893): gleich der Hauptfaden (spätere Fäden erben sie), bei „bereit“ alle Fäden.
