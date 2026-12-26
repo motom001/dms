@@ -190,7 +190,7 @@ First run on 31/10/2026: **6.1 out of 10**. This is how we deal with the individ
 Under **Settings → Rules → Rulesets**, create a ruleset for the default branch (the maintainer switches it on):
 
 - **Require a pull request before merging** (without required review, see above),
-- **Require status checks to pass:** `pruefen`, `image-probe (linux/amd64, ubuntu-24.04)`, `image-probe (linux/arm64, ubuntu-24.04-arm)`, `bauen` (manual),
+- **Require status checks to pass:** `pruefen`, `image-probe (linux/amd64, ubuntu-24.04)`, `image-probe (linux/arm64, ubuntu-24.04-arm)`, `bauen` (manual), `stil`, `Suche / Gate` (secrets and personal data),
 - **Require code scanning results:** CodeQL, threshold as in the settings ("High or higher"),
 - **Block force pushes** and **Restrict deletions**,
 - **Bypass:** only the maintainer (role *Repository admin*), so that emergency fixes stay possible.
