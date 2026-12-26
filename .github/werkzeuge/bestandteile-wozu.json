@@ -193,6 +193,12 @@
       "wozu": "Gemeinsame Regeln der App-Familie aus basis-app: Karten eines Ablaufs einfügen, verschieben und duplizieren, Sätze in Text und Werte zerlegen (#2310).",
       "en": "Shared rules of the app family from basis-app: add, move and duplicate the cards of a flow, split sentences into text and values (#2310)."
     },
+    "@basis-app/server": {
+      "einsatz": "Betrieb",
+      "teil": "Server",
+      "wozu": "Gemeinsamer Sicherungsteil der App-Familie aus basis-app: schreibt und prüft die Sicherungen, räumt nach der Aufbewahrung auf und packt die ZIP zum Herunterladen (#2556).",
+      "en": "Shared backup part of the app family from basis-app: writes and checks the backups, applies the retention and packs the ZIP for downloads (#2556)."
+    },
     "@basis-app/ui": {
       "einsatz": "Betrieb",
       "teil": "Oberfläche",

@@ -242,7 +242,9 @@ const OHNE_TUER = {
     erste-sicherung
     sicherung
     sicherung-anlegen
+    sicherung-baustein
     sicherung-basis
+    sicherung-dateiformat
     sicherung-entfernt
     sicherung-extern
     sicherung-hilfen

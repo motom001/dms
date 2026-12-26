@@ -21,9 +21,7 @@ import { SicherungHochladen } from './sicherung-hochladen';
 import { wochentagVon, laufeFaellige, einstellungsMerker } from '../zeitplan/zeitplan';
 
 export {
-  behalten,
   bereinigePlan,
-  isoWoche,
   ohneZugangsdaten,
   ortszeit,
   PLAN_STANDARD,
@@ -121,10 +119,13 @@ export class Sicherung extends SicherungExtern {
     } catch {
       return;
     }
-    for (const n of namen.filter((x) => x.startsWith('.') && x.endsWith(`${ENDUNG}.teil`)))
-      await vermerkeFehlschlag({ art: artAusName(n.slice(1, -`${ENDUNG}.teil`.length)), ort: 'lokal', grund: 'abbruch' });
+    // `.part` schreibt der Baustein (#2556), `.teil` schrieben Versionen davor.
+    for (const n of namen) {
+      const halb = n.startsWith('.') ? new RegExp(`^\\.(.+)\\${ENDUNG}\\.(?:part|teil)$`).exec(n) : null;
+      if (halb) await vermerkeFehlschlag({ art: artAusName(halb[1]), ort: 'lokal', grund: 'abbruch' });
+    }
     // Auch angefangenes Zurückholen (#976): Teildatei und Stand.
-    for (const n of namen.filter((x) => (x.startsWith('.') && x.endsWith('.teil')) || x.startsWith('.holen-')))
+    for (const n of namen.filter((x) => /^\..+\.(?:part|teil)$/.test(x) || x.startsWith('.holen-')))
       await rm(join(this.ordner, n), { force: true });
   }
 

@@ -427,7 +427,7 @@
     "duplicates": [
       "GB = SPEICHER_RESERVE",
       "KB = KOERPER_SPIELRAUM",
-      "MB = LOGO_MAX = SAMMEL_VERZEICHNIS_MAX = NETZ_LANG_AB = AUSGABE_KLEIN = HOCHLADEN_STUECK = SICHERUNG_STUECK = ZUFALL_STUECK"
+      "MB = LOGO_MAX = SAMMEL_VERZEICHNIS_MAX = NETZ_LANG_AB = AUSGABE_KLEIN = HOCHLADEN_STUECK = ZUFALL_STUECK"
     ],
     "exports": [
       "ARCHIVFASSUNG_MAX_BYTES",
@@ -956,11 +956,6 @@
       "ProzessInfo"
     ]
   },
-  "server/src/sicherung/datenbankabzug.ts": {
-    "types": [
-      "Schnappschuss"
-    ]
-  },
   "server/src/sicherung/sicherung-entfernt.ts": {
     "exports": [
       "ENTFERNT_MAX",
@@ -979,11 +974,6 @@
   "server/src/sicherung/sicherung.ts": {
     "exports": [
       "STUECK_MAX"
-    ]
-  },
-  "server/src/sicherung/sicherungsformat.ts": {
-    "types": [
-      "Art"
     ]
   },
   "server/src/sicherung/wiederherstellung-hilfen.ts": {

@@ -15,7 +15,7 @@ Was im Server wo liegt und welche Muster überall gelten. Den Überblick gibt di
 | `pakete/` | Pakete, Katalog, Paket-Einstellungen |
 | `suche/` | Suche, Frag deine Ablage |
 | `wartung/` | Wartungsmodus |
-| `sicherung/` | Sicherung, Wiederherstellen, Notfallblatt, Schlüssel; seit #1278 `Sicherung` und `Wiederherstellung` je als Kette von Teil-Klassen (`sicherung-*.ts`, `wiederherstellung-*.ts`), die Tür bleibt `sicherung.ts` bzw. `wiederherstellung.ts` |
+| `sicherung/` | Sicherung, Wiederherstellen, Notfallblatt, Schlüssel; seit #1278 `Sicherung` und `Wiederherstellung` je als Kette von Teil-Klassen (`sicherung-*.ts`, `wiederherstellung-*.ts`), die Tür bleibt `sicherung.ts` bzw. `wiederherstellung.ts`. Geschrieben, geprüft und aufgeräumt wird seit #2556 mit `@basis-app/server/backup`: `sicherung-baustein.ts` verbindet Quellen, Einstellungen und Meldungen, `sicherung-dateiformat.ts` übersetzt die Namen in der Datei |
 | `system/` | Betrieb, Systemzustand, Anbindung, Anmeldeschutz, Eingangsordner, WebDAV, Fehlermeldungen |
 | `post/` | Postfächer und andere Eingangskanäle; seit #1077 die [Post](fachbereiche.md#post) |
 | `automatisierung/` | Automatisierungen; der Motor in `motor/` (#1278, Kette von Teil-Klassen, eigene Tür `motor/index.ts`, weil er den ganzen Dienst bekommt – `automatisierung/index.ts` reicht seine Namen weiter) |

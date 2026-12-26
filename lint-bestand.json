@@ -865,14 +865,6 @@
       "count": 1
     }
   },
-  "server/src/sicherung/sicherung-anlegen.ts": {
-    "ablago/fehler-nicht-verschlucken": {
-      "count": 3
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "server/src/sicherung/sicherung-basis.ts": {
     "ablago/fehler-nicht-verschlucken": {
       "count": 6
