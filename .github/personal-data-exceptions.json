@@ -35,6 +35,11 @@
     "reason": "Made-up names at real mail providers: the test is about recognising the provider."
   },
   {
+    "file": "web/rauchtest/bereiche/werkbank-postfach-hilfe.mjs",
+    "kind": "e-mail address",
+    "reason": "Made-up names at real mail providers: the test is about the help for each provider."
+  },
+  {
     "file": "server/test/geheimnisse.test.ts",
     "kind": "e-mail address",
     "reason": "Made-up name at a real mail provider."
