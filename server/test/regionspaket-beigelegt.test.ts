@@ -120,10 +120,12 @@ describe('Beigelegtes „Region Deutschland“ (#2333)', () => {
         { key: 'kuendigung', label: 'Kündigung bis', typ: 'datum', frist },
       ],
     });
+    // Ab dem nächsten Jahr: Vergangene Fristen rücken auf ihre nächste Wiederholung vor (wie regionspaket.test.ts).
+    const j = new Date().getFullYear() + 1;
     for (const [name, kuendigung] of [
-      ['Strom', '2027-10-31'],
-      ['Gas', '2026-12-25'],
-      ['Wasser', '2027-11-17'],
+      ['Strom', `${j}-10-31`],
+      ['Gas', `${j}-12-25`],
+      ['Wasser', `${j + 1}-11-17`],
     ])
       await dienst.mappen.legeMappeAn({ typId: vertrag.id, werte: { name, kuendigung } }, admin.id);
     const zugriff = await dienst.rechtepruefung.zugriff({ id: admin.id, rolle: 'admin' });
@@ -131,7 +133,7 @@ describe('Beigelegtes „Region Deutschland“ (#2333)', () => {
       const pakete = await repo.listePakete();
       const erg = [];
       for (const bundesland of Object.keys(BUNDESLAENDER) as Bundesland[])
-        for (const jahr of [2026, 2027, 2028])
+        for (const jahr of [j, j + 1, j + 2])
           erg.push(
             await dienst.fristen.termine(
               zugriff,
