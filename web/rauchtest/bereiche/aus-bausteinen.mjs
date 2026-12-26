@@ -133,7 +133,7 @@ async function kopfUndAssistent(s, pruefe) {
   await s.keyboard.press('Escape');
   await s.getByRole('button', { name: /^Assistent öffnen/ }).click();
   const fenster = s.getByRole('dialog', { name: 'Assistent' });
-  for (const r of ['Fragen', 'Tipps', 'Handbuch']) {
+  for (const r of ['Fragen', 'Tipps', 'Handbuch', 'Aufträge']) {
     await fenster.getByRole('radio', { name: new RegExp(`^${r}`) }).click();
     if (r === 'Handbuch') await fenster.getByRole('searchbox', { name: 'Im Handbuch suchen' }).fill('Post');
     await s.waitForTimeout(300);

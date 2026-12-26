@@ -1586,7 +1586,7 @@ begriffe:
     begegnet: fortgeschritten
   - begriff: Auftrag
     bereich: betrieb
-    beschreibung: Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Vollexport, Nummern nachträglich vergeben. Es läuft immer nur ein Auftrag. Arbeit für Menschen heißt Aufgabe.
+    beschreibung: Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Vollexport, Nummern nachträglich vergeben. Was läuft und was zuletzt fertig wurde, steht beim Assistenten unter „Aufträge“. Von diesen läuft immer nur einer; Sicherung und Paket-Updates laufen daneben. Arbeit für Menschen heißt Aufgabe.
     einsteiger: fachwort
     begegnet: admin
     nicht_verwenden: [Job]

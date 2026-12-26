@@ -736,7 +736,7 @@ Siehe auch: [Werkbank](#werkbank).
 Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
 
 <a id="auftrag"></a>**Auftrag** · ✗ Fachwort · Verwaltung  
-Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Vollexport, Nummern nachträglich vergeben. Es läuft immer nur ein Auftrag. Arbeit für Menschen heißt Aufgabe.
+Arbeit, die Ablago im Hintergrund erledigt und deren Fortschritt man sieht, z. B. Vollexport, Nummern nachträglich vergeben. Was läuft und was zuletzt fertig wurde, steht beim Assistenten unter „Aufträge“. Von diesen läuft immer nur einer; Sicherung und Paket-Updates laufen daneben. Arbeit für Menschen heißt Aufgabe.
 
 <a id="debug-modus"></a>**Debug-Modus** · ✗ Fachwort · Fortgeschrittene  
 Ein ausführlicheres technisches Protokoll für die Fehlersuche.

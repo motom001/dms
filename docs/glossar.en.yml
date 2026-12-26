@@ -660,7 +660,7 @@ begriffe:
     beschreibung: The command "dms" in the container for emergencies and operation.
   Auftrag:
     begriff: Job
-    beschreibung: Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. Only one job runs at a time. Work for people is called a task.
+    beschreibung: Work that Ablago does in the background and whose progress you can see, e.g. full export, assigning numbers retrospectively. What is running and what finished recently is listed at the assistant under "Jobs". Only one of these runs at a time; backups and package updates run alongside. Work for people is called a task.
   Startseite anpassen:
     begriff: Customise home page
     beschreibung: Everyone puts together their own home page – which tiles it shows, in which order and size (small, medium, large). Any view can be added as a number or a list, and folders can be pinned. Applies only to yourself; "Back to default" restores the home page as shipped.

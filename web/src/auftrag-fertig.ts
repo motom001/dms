@@ -111,9 +111,30 @@ export function istNeuerAuftrag(x: unknown): x is { id: string; titel: string } 
   );
 }
 
+const PFADE = 'dms:auftrag-pfade';
+const PFADE_MAX = 20;
+
+/** Von welcher Seite aus dieser Tab Aufträge angestoßen hat (#2507): Kennung → Adresse, neueste zuletzt. */
+export function auftragPfade(): Record<string, string> {
+  try {
+    return (JSON.parse(sessionStorage.getItem(PFADE) ?? 'null') as Record<string, string> | null) ?? {};
+  } catch {
+    return {};
+  }
+}
+function merkePfad(id: string, pfad: string) {
+  try {
+    const alle = Object.entries({ ...auftragPfade(), [id]: pfad }).slice(-PFADE_MAX);
+    sessionStorage.setItem(PFADE, JSON.stringify(Object.fromEntries(alle)));
+  } catch {
+    /* dann führt der Auftrag zur Seite seiner Art */
+  }
+}
+
 /** Auf das Ende warten. Es läuft immer nur ein Auftrag je Quelle – ein neuer ersetzt die vorige Wache. */
 export function beobachte(w: Wache) {
   if (stand.wachen.some((x) => x.quelle === w.quelle && x.id === w.id)) return;
+  merkePfad(w.id, w.pfad);
   setze({ ...stand, wachen: [...stand.wachen.filter((x) => x.quelle !== w.quelle), w] });
 }
 
