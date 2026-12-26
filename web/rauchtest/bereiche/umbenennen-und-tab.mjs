@@ -172,25 +172,29 @@ rauchtest(
   },
 );
 
-rauchtest('Scan mit 600 dpi: Hinweis „von 600 auf 300 dpi verkleinert“ am Dokument (#1600)', { als: LENA }, async (s) => {
-  const c = await sitzung(LENA);
-  const { m, d } = await mappeMit(c, 'scan-600.png', png(1200, 800, 600), 'image/png');
-  // So holt ein Paket (Texterkennung) die Seite: mit 300 dpi, halb so viele Bildpunkte wie das Original.
-  const r = await fetch(`${BASIS}/api/dokumente/${d.id}/seiten/1/scan`, { headers: { cookie: c } });
-  assert.equal(r.status, 200);
-  assert.match(
-    Buffer.from(await r.arrayBuffer())
-      .subarray(0, 12)
-      .toString('latin1'),
-    /^P5\s+600\s+400\s/,
-  );
-  await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
-  const mappe = s.getByRole('region', { name: 'Mappe' });
-  await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
-  await mappe.getByRole('button', { name: 'Weitere Handlungen für scan-600.png' }).click();
-  await s.getByRole('menuitem', { name: 'Über dieses Dokument' }).click();
-  await mappe.getByText('für die Texterkennung von 600 auf 300 dpi verkleinert, das Original bleibt', { exact: false }).waitFor();
-});
+rauchtest(
+  'Scan mit 600 dpi: Hinweis „von 600 auf 300 dpi verkleinert“ am Dokument (#1600)',
+  { als: LENA, erwartet: VORSCHAU_FOLGT },
+  async (s) => {
+    const c = await sitzung(LENA);
+    const { m, d } = await mappeMit(c, 'scan-600.png', png(1200, 800, 600), 'image/png');
+    // So holt ein Paket (Texterkennung) die Seite: mit 300 dpi, halb so viele Bildpunkte wie das Original.
+    const r = await fetch(`${BASIS}/api/dokumente/${d.id}/seiten/1/scan`, { headers: { cookie: c } });
+    assert.equal(r.status, 200);
+    assert.match(
+      Buffer.from(await r.arrayBuffer())
+        .subarray(0, 12)
+        .toString('latin1'),
+      /^P5\s+600\s+400\s/,
+    );
+    await s.goto(BASIS + `/ablage/${typ.id}/${m.id}`);
+    const mappe = s.getByRole('region', { name: 'Mappe' });
+    await mappe.getByRole('tab', { name: /^Dokumente/ }).click();
+    await mappe.getByRole('button', { name: 'Weitere Handlungen für scan-600.png' }).click();
+    await s.getByRole('menuitem', { name: 'Über dieses Dokument' }).click();
+    await mappe.getByText('für die Texterkennung von 600 auf 300 dpi verkleinert, das Original bleibt', { exact: false }).waitFor();
+  },
+);
 
 rauchtest(
   'Mein Konto → Darstellung: Zahl im Tab abschalten – kein Titel mit Zahl, keine Nachfrage im Hintergrund (#1625)',
