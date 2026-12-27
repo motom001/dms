@@ -146,7 +146,7 @@
   "darf.zuordnen.hinweis.nie": "Bisher war es bei {namen} aus – dort ordnet Ablago Post weiter nie automatisch zu, bis ihr angleicht.",
   "darf.zuordnen.hinweis.an": "Bei {namen} war es an – dort ordnet Ablago Post jetzt nur bei „Alles erledigen, ich prüfe danach“ automatisch zu.",
   "darf.zuordnen.hinweis.knopf": "Ausnahmen ansehen",
-  "darf.fehler.direkt": "Bei „Alles erledigen“ übernimmt Ablago Erkanntes direkt. Bitte bestätigt die Liste.",
+  "darf.fehler.direkt": "Bei „Alles erledigen“ ändert Ablago selbst etwas in eurer Ablage. Seht euch an, was das ist, und bestätigt es.",
   "darf.direkt.titel": "Das ändert dann direkt – ihr seht es unter „Zum Nachsehen“",
   "darf.direkt.ablago": "Ablago selbst: ordnet Post zu, füllt leere Felder und legt Mappen an, in allen Mappentypen.",
   "darf.direkt.ablago-ausser": "Ablago selbst: ordnet Post zu, füllt leere Felder und legt Mappen an – außer in {typen} (dort „Hier nie automatisch zuordnen“).",

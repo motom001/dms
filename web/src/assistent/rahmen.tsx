@@ -1,19 +1,23 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { SETUP_SUMMARY, SetupCodeAsk, SetupFileButton, SetupFileErrors, SetupFrame, type StepBarStep } from '@basis-app/ui';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { HILFE, hilfeOnlineUrl, type Hilfeort } from '../../../shared/src/hilfe';
-import { Knopf, Schrittleiste } from '../bausteine';
+import { einrichtungscodeVerlangt } from '../api/anfrage';
 import { Marke } from '../Marke';
 import { rueckfrage } from '../rueckfrage';
 import { t } from '../sprache';
+import { pruefeCode } from './code';
 import { ladeDatei, merkeDatei } from './datei';
-import { CodeNachfrage } from './CodeNachfrage';
-import { setzeStand, useAssistent, type Ansicht, type Assistentenstand } from './stand';
+import type { Ansicht, Antworten } from './sammlung';
+import { setzeAntworten, useAssistent } from './stand';
+import { TEXTE } from './texte';
 
 /**
- * Einrichtungsassistent (#119, #804): erst sammeln, dann eine Zusammenfassung, dann „Jetzt einrichten“.
+ * Einrichtungsassistent (#119, #804): erst sammeln, dann eine Zusammenfassung, dann „Jetzt einrichten“. Karte, Schrittleiste
+ * und Kopf kommen aus `@basis-app/ui` (`SetupFrame`, #2563); hier stehen Ablagos Schritte.
  *
- *   1 Code · 2 Datenbank · 3 Neu oder Sicherung       – sofort, weil technisch nötig
- *   4 Ablage · 5 Dein Konto · 6 Nutzung · 7 Was darf Ablago? · 8 Pakete · 9 Optionales  – nur gesammelt, jederzeit änderbar
- *   10 Zusammenfassung → „Jetzt einrichten“ (mit Fortschritt) · 11 Fertig: Notfallblatt, Zwei-Faktor anbieten, abschließen
+ *   1 Sprache · 2 Code · 3 Datenbank · 4 Neu oder Sicherung       – sofort, weil technisch nötig
+ *   5 Ablage · 6 Dein Konto · 7 Nutzung · 8 Was darf Ablago? · 9 Pakete · 10 Optionales  – nur gesammelt, jederzeit änderbar
+ *   11 Zusammenfassung → „Jetzt einrichten“ (mit Fortschritt) · 12 Fertig: Notfallblatt, Zwei-Faktor anbieten, abschließen
  *
  * Seit #821 gibt es nur „Dein Konto“: die Person, die einrichtet, mit „Gesamte Verwaltung“ – kein Administrator und
  * kein erster Benutzer daneben. Eine zweite Person mit Verwaltungsrecht empfiehlt danach ein Hinweis in der Werkbank.
@@ -21,113 +25,50 @@ import { setzeStand, useAssistent, type Ansicht, type Assistentenstand } from '.
  * Im Assistenten gibt es keine einzelnen Speichern-Knöpfe (#803): „Weiter“ übernimmt alles, was im Schritt sichtbar
  * steht – auch Vorschläge, die man nicht geändert hat. Die Knöpfe stehen in jedem Schritt unten an derselben Stelle.
  */
-export const SCHRITTE = [
-  t('einrichtung.schritt.sprache'),
-  t('einrichtung.schritt.code'),
-  t('einrichtung.schritt.datenbank'),
-  t('einrichtung.schritt.wahl'),
-  t('einrichtung.schritt.ablage'),
-  t('einrichtung.schritt.konto'),
-  t('einrichtung.schritt.nutzung'),
-  t('einrichtung.schritt.darf'),
-  t('einrichtung.schritt.pakete'),
-  t('einrichtung.schritt.optional'),
-  t('einrichtung.schritt.zusammenfassung'),
-  t('einrichtung.schritt.fertig'),
-] as const;
-/** Feste Schritte vor dem Sammeln (#729: Sprache zuerst). */
-export const VOR = { sprache: 0, code: 1, datenbank: 2, wahl: 3 } as const;
-export const NR: Record<Ansicht | 'fertig', number> = {
-  ablage: 4,
-  konto: 5,
-  nutzung: 6,
-  darf: 7,
-  pakete: 8,
-  optional: 9,
-  zusammenfassung: 10,
-  fertig: 11,
-};
-export const REIHE: Ansicht[] = ['ablage', 'konto', 'nutzung', 'darf', 'pakete', 'optional', 'zusammenfassung'];
-/** Die Sammelschritte dieser Einrichtung: am PC (#2484) ohne „Dein Konto“. */
-export const reiheFuer = (st: Pick<Assistentenstand, 'technisch'>): Ansicht[] =>
-  st.technisch?.pc ? REIHE.filter((a) => a !== 'konto') : REIHE;
+export type SchrittId = 'sprache' | 'code' | 'datenbank' | 'wahl' | Ansicht | 'fertig';
+
+/** Alle Schritte in ihrer Reihenfolge, mit ihrem Abschnitt im Handbuch (#278, mit Bildern). */
+const SCHRITTE: ReadonlyArray<{ id: SchrittId; name: string; hilfe: Hilfeort }> = [
+  { id: 'sprache', name: t('einrichtung.schritt.sprache'), hilfe: 'einrichtung.sprache' },
+  { id: 'code', name: t('einrichtung.schritt.code'), hilfe: 'einrichtung.code' },
+  { id: 'datenbank', name: t('einrichtung.schritt.datenbank'), hilfe: 'einrichtung.datenbank' },
+  { id: 'wahl', name: t('einrichtung.schritt.wahl'), hilfe: 'einrichtung.wahl' },
+  { id: 'ablage', name: t('einrichtung.schritt.ablage'), hilfe: 'einrichtung.mandant' },
+  { id: 'konto', name: t('einrichtung.schritt.konto'), hilfe: 'einrichtung.konto' },
+  { id: 'nutzung', name: t('einrichtung.schritt.nutzung'), hilfe: 'einrichtung.nutzung' },
+  { id: 'darf', name: t('einrichtung.schritt.darf'), hilfe: 'einrichtung.darf' },
+  { id: 'pakete', name: t('einrichtung.schritt.pakete'), hilfe: 'einrichtung.pakete' },
+  { id: 'optional', name: t('einrichtung.schritt.optional'), hilfe: 'einrichtung.optional' },
+  { id: SETUP_SUMMARY, name: t('einrichtung.schritt.zusammenfassung'), hilfe: 'einrichtung.zusammenfassung' },
+  { id: 'fertig', name: t('einrichtung.schritt.fertig'), hilfe: 'einrichtung.fertig' },
+];
+const schritt = (id: SchrittId) => SCHRITTE.find((s) => s.id === id)!;
+export const schrittname = (id: SchrittId) => schritt(id).name;
 export const REPO = 'https://github.com/motom001/dms';
 
-/** Hilfe je Schritt (#278): der passende Abschnitt im Online-Handbuch, mit Bildern. */
-const HILFE_JE_SCHRITT: Hilfeort[] = [
-  'einrichtung.sprache',
-  'einrichtung.code',
-  'einrichtung.datenbank',
-  'einrichtung.wahl',
-  'einrichtung.mandant',
-  'einrichtung.konto',
-  'einrichtung.nutzung',
-  'einrichtung.darf',
-  'einrichtung.pakete',
-  'einrichtung.optional',
-  'einrichtung.zusammenfassung',
-  'einrichtung.fertig',
-];
-
-/** Schrittleiste: welche Schritte anklickbar sind, welche gesperrt (mit Grund). */
-export interface Leiste {
-  erledigt(i: number): boolean;
-  klick?(i: number): (() => void) | null;
-  gesperrt?(i: number): string | null;
-}
+/**
+ * Schrittleiste: was ein Klick auf einen Schritt tut bzw. warum er gesperrt ist (Leitsatz 6). Einen Haken haben ohne Angabe alle
+ * Schritte vor dem aktuellen.
+ */
+export type Leiste = (id: SchrittId) => Pick<StepBarStep, 'done' | 'onOpen' | 'locked'>;
 
 /**
  * Ausgelassen (#1996): „Code“ und „Datenbank“, wenn diese Einrichtung sie nicht zeigt, und am PC (#2484) „Neu oder
  * Sicherung“ und „Dein Konto“ – sie fehlen in Leiste und Zählung.
  */
-function ausgelassenFuer(technisch: Assistentenstand['technisch']) {
-  return (i: number) =>
-    (i === VOR.code && technisch?.code === false) ||
-    (i === VOR.datenbank && technisch?.datenbank === false) ||
-    (!!technisch?.pc && (i === VOR.wahl || i === NR.konto));
-}
-
-function Fortschritt({ aktiv, leiste, ausgelassen }: { aktiv: number; leiste?: Leiste; ausgelassen: (i: number) => boolean }) {
-  return (
-    <Schrittleiste
-      schritte={SCHRITTE}
-      aktiv={aktiv}
-      erledigt={leiste ? (i) => leiste.erledigt(i) : undefined}
-      klick={leiste?.klick ? (i) => leiste.klick!(i) : undefined}
-      gesperrt={leiste?.gesperrt ? (i) => leiste.gesperrt!(i) : undefined}
-      ausgelassen={ausgelassen}
-    />
-  );
-}
-
-function SchrittHilfe({ aktiv }: { aktiv: number }) {
-  const z = HILFE[HILFE_JE_SCHRITT[aktiv]];
-  return (
-    <a
-      className="assistent-hilfe"
-      href={hilfeOnlineUrl(z)}
-      target="_blank"
-      rel="noreferrer"
-      title={t('einrichtung.hilfe.titel', { titel: z.titel })}
-      aria-label={t('einrichtung.hilfe.label', { hilfe: t('einrichtung.hilfe') })}>
-      <span className="hilfesymbol" aria-hidden="true">
-        ?
-      </span>{' '}
-      {t('einrichtung.hilfe')}
-    </a>
-  );
-}
+const ausgelassen = (id: SchrittId, technisch: Antworten['technisch']) =>
+  (id === 'code' && technisch?.code === false) ||
+  (id === 'datenbank' && technisch?.datenbank === false) ||
+  (!!technisch?.pc && (id === 'wahl' || id === 'konto'));
 
 /**
  * „Aus Konfigurationsdatei laden“ (#806), klein oben rechts. Auf dem Schritt „Einrichtungscode“ prüft Ablago die Datei
  * erst nach dem Code – ohne Code nimmt der Server nichts an.
  */
 function DateiLaden({ ohneCode, imEinrichtungsmodus }: { ohneCode?: boolean; imEinrichtungsmodus?: boolean }) {
-  const eingabe = useRef<HTMLInputElement>(null);
   const [meldung, setMeldung] = useState<string>();
-  const st = useAssistent();
-  async function gewaehlt(f: File | undefined) {
-    if (!f) return;
+  const { visited } = useAssistent();
+  async function gewaehlt(f: File) {
     setMeldung(undefined);
     if (f.size > 64 * 1024) {
       setMeldung(t('einrichtung.datei.zugross'));
@@ -140,7 +81,7 @@ function DateiLaden({ ohneCode, imEinrichtungsmodus }: { ohneCode?: boolean; imE
       return;
     }
     if (
-      st.sammlung.besucht.length &&
+      visited.length &&
       !(await rueckfrage({
         titel: t('einrichtung.datei.ersetzen.titel'),
         text: t('einrichtung.datei.ersetzen.text'),
@@ -155,26 +96,32 @@ function DateiLaden({ ohneCode, imEinrichtungsmodus }: { ohneCode?: boolean; imE
     }
   }
   return (
-    <span className="assistent-datei klein">
-      <Knopf onClick={() => eingabe.current?.click()} title={t('einrichtung.datei.laden.titel')}>
-        {t('einrichtung.datei.laden')}
-      </Knopf>
-      <input
-        ref={eingabe}
-        type="file"
-        accept=".yaml,.yml,.json,application/yaml,application/json,text/yaml"
-        hidden
-        onChange={(e) => {
-          void gewaehlt(e.target.files?.[0]);
-          e.target.value = '';
-        }}
-      />
+    <span title={t('einrichtung.datei.laden.titel')}>
+      <SetupFileButton onLoad={(f) => void gewaehlt(f)} texts={TEXTE} />
       {meldung && (
         <span className="leise klein" role="status">
+          {' '}
           {meldung}
         </span>
       )}
     </span>
+  );
+}
+
+/**
+ * Code im aktuellen Schritt (#2265): Lehnt der Server eine Anfrage ab, weil der Einrichtungscode fehlt – das Zeitfenster
+ * nach dem Start ist vorbei und dieser Browser hat keinen Ausweis (anderer Browser, Sitzung weg) –, steht das Feld für den
+ * Code hier im Schritt, statt dass man nicht weiterkommt. Der Schritt bleibt, wie er ist: keine Eingabe geht verloren.
+ */
+function CodeNachfrage() {
+  const verlangt = useSyncExternalStore(einrichtungscodeVerlangt.abonniere, einrichtungscodeVerlangt.lies, einrichtungscodeVerlangt.lies);
+  return (
+    <SetupCodeAsk
+      asked={verlangt}
+      check={pruefeCode}
+      where={<p className="klein">{t('einrichtung.code.nachfrage.wo', { datei: '/data/geheim/EINRICHTUNGSCODE' })}</p>}
+      texts={TEXTE}
+    />
   );
 }
 
@@ -186,7 +133,7 @@ export function Rahmen({
   leiste,
   datei,
 }: {
-  aktiv: number;
+  aktiv: SchrittId;
   titel: string;
   unter?: ReactNode;
   children: ReactNode;
@@ -194,53 +141,38 @@ export function Rahmen({
   /** „Aus Konfigurationsdatei laden“ zeigen (#806). */
   datei?: { ohneCode?: boolean; imEinrichtungsmodus?: boolean };
 }) {
-  const st = useAssistent();
-  const ausgelassen = ausgelassenFuer(st.technisch);
-  // Kopf und Leiste zählen nur die Schritte, die diese Einrichtung zeigt (#1996).
-  const vorher = SCHRITTE.filter((_, i) => i < aktiv && ausgelassen(i)).length;
-  const alle = SCHRITTE.filter((_, i) => i !== aktiv && ausgelassen(i)).length;
+  const { technisch, dateiFehler } = useAssistent().answers;
   return (
-    <div className="kartenseite">
-      <div className="karte breit assistent">
-        <div className="marke gross">
-          <Marke logo={null} schriftzug="Ablago" gross />
-        </div>
-        <div className="assistent-kopf">
-          <p className="ueber">{t('einrichtung.kopf', { nr: aktiv + 1 - vorher, von: SCHRITTE.length - alle })}</p>
-          <span className="assistent-kopf-rechts">
-            {datei && <DateiLaden {...datei} />}
-            <SchrittHilfe aktiv={aktiv} />
-          </span>
-        </div>
-        <Fortschritt aktiv={aktiv} leiste={leiste} ausgelassen={ausgelassen} />
-        {datei && st.dateiFehler.length > 0 && (
-          <div className="hinweis schlecht stapel" role="alert">
-            <p>
-              <strong>{t('einrichtung.datei.fehler.titel')}</strong>
-            </p>
-            <ul>
-              {st.dateiFehler.map((f, i) => (
-                <li key={i}>
-                  {f.zeile ? t('einrichtung.datei.fehler.zeile', { zeile: f.zeile, feld: f.feld }) : f.feld}: {f.text}
-                </li>
-              ))}
-            </ul>
-            <div className="knoepfe">
-              <Knopf onClick={() => setzeStand((x) => ({ ...x, dateiFehler: [] }))}>{t('einrichtung.datei.fehler.schliessen')}</Knopf>
-            </div>
-          </div>
-        )}
-        <h1>{titel}</h1>
-        {unter && <p className="leise">{unter}</p>}
-        {/* #2265: Code nachträglich, ohne den Schritt zu verlassen – nicht im Schritt „Code“ selbst. */}
-        {aktiv !== VOR.code && <CodeNachfrage />}
+    <SetupFrame
+      brand={<Marke logo={null} schriftzug="Ablago" gross />}
+      steps={SCHRITTE.filter((s) => s.id === aktiv || !ausgelassen(s.id, technisch)).map((s) => ({
+        id: s.id,
+        label: s.name,
+        ...leiste?.(s.id),
+      }))}
+      current={aktiv}
+      title={titel}
+      lead={unter}
+      helpHref={hilfeOnlineUrl(HILFE[schritt(aktiv).hilfe])}
+      aside={datei && <DateiLaden {...datei} />}
+      notice={
+        datei && (
+          <SetupFileErrors
+            errors={dateiFehler.map((f) => ({ line: f.zeile, field: f.feld, text: f.text }))}
+            onClose={() => setzeAntworten((x) => ({ ...x, dateiFehler: [] }))}
+            texts={TEXTE}
+          />
+        )
+      }
+      texts={TEXTE}>
+      <div className="stapel">
+        {/* Nicht im Schritt „Code“ selbst. */}
+        {aktiv !== 'code' && <CodeNachfrage />}
         {children}
       </div>
-    </div>
+    </SetupFrame>
   );
 }
 
-/* ---------- Sprache (#729) ---------- */
-
-/** Zurück zum ersten Schritt: Sprache wählen. */
-export const zurSprache = () => setzeStand((x) => ({ ...x, spracheGewaehlt: false }));
+/** Zurück zum ersten Schritt (#729): Sprache wählen. */
+export const zurSprache = () => setzeAntworten((x) => ({ ...x, spracheGewaehlt: false }));

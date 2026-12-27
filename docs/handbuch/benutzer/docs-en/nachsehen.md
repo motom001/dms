@@ -13,6 +13,7 @@ Click a folder or a letter and it opens next to the list, so you can compare the
 | **Post assigned** | The sender was recognised with certainty (for example by the customer number), and there was exactly one matching folder. The documents are there now. |
 | **Fields filled in** | In the folder Ablago assigned the post to, some fields were empty. Ablago filled them from the document. Ablago never overwrites what was already there. |
 | **Fields fetched** | A package offers data from a service on the network for a code on the document, such as the inspection report from the KBA, and the administration allowed it. Ablago fetched it once and entered it into empty fields – or into fields it had just read from the document itself. *Undo* then brings back the value it read. If the folder for a link was missing, such as the testing body, it is listed as **Folder created**. |
+| **Document named** | The document still had its name from the scanner or phone, such as `Scan_0001.pdf`. Ablago gave it a [fitting name](post.md#name-in-der-mappe), for example `2026-03-02 Jahresabrechnung Strom.pdf`. The name before is shown below it, and *Undo* brings it back. Ablago does not change names that already say something. |
 | **Package installed** | The letter needed a missing package, and the administration allowed Ablago to fetch it by itself. There is no *Undo* here: you remove it under **Workbench → Packages**. |
 | **Folder created** | The folder type was recognised with certainty, but there was no matching folder yet. Ablago created one, entered the recognised values and assigned the post. |
 
@@ -34,8 +35,9 @@ Click a folder or a letter and it opens next to the list, so you can compare the
 ??? info "More"
     You only see the buttons if you may edit the folder; whoever may only read it sees the list without buttons. Undo takes the same path as a change by hand: archive mode and the deadline lock apply. If something cannot be undone any more, it says so in words below:
 
-    - If you undo assigned post, the fields Ablago filled into the folder from this post are undone as well.
+    - If you undo assigned post, the fields Ablago filled into the folder from this post are undone as well, and the documents get their old names back.
     - A field someone has changed since stays as it is.
+    - A document someone has renamed or moved to another folder since keeps its name.
     - A created folder someone has changed since stays; the documents still go back to the post.
     - Otherwise the created folder goes to the [recycle bin](ablage.md#papierkorb), and the post is back under *New post*.
 

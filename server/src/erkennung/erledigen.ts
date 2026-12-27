@@ -19,10 +19,14 @@
  *   hat (der abgerufene Wert ist genauer als der gelesene; Rückgängig stellt den gelesenen wieder her). Fehlt die Mappe
  *   für einen Verweis (etwa die Prüfstelle, dms-registry #366), legt Ablago sie an → Eintrag „angelegt“.
  *
+ * - **Benannt** (#2608): Dokumente aus der Post, die noch heißen wie vom Scanner oder Handy, bekommen den Namen, den Ablago
+ *   beim Zuordnen von Hand vorschlägt (#2598) → eigener Eintrag mit altem und neuem Namen.
+ *
  * Werte mit Sicherheit „niedrig“ übernimmt Ablago nie von sich aus. Gerechnet wird ohne Person (volle Sicht); Inhalte
  * gehen nur an Pakete, die Frage 1 und die Freigabe der Bereiche erlauben – wie bei „Aus Dokument ausfüllen“.
  */
 import { ohneErkennung } from '../../../shared/src/anlagen';
+import { istGeraetename } from '../../../shared/src/dokumentname';
 import { SICHER_AB } from '../../../shared/src/klassifizierung';
 import { auswahlText, darfErstellen, type Dokument, type Mappe, POST_RICHTUNG, POST_STAND, type Wert } from '../../../shared/src/model';
 import type { PostErkennung } from './erkennung-hilfen';
@@ -107,15 +111,22 @@ export function quelleText(e: TypVorschlaege['engine'] | undefined): string {
   return t(e.netz ? 'meldungen.nachsehen.quelle-netz' : 'meldungen.nachsehen.quelle-paket', { paket: e.name });
 }
 
+/** Was die Erkennung sonst noch beisteuert; was fehlt, lässt Ablago aus. */
+interface Mithilfe {
+  /** Ohne Rückfrage je Mappentyp (#1695); fehlt sie, legt Ablago nie selbst an. */
+  ohneRueckfrage?(typId: string): Promise<OhneRueckfrage | undefined>;
+  /** Dienste im Netz von selbst (#2185, AusfuellAngebote.vonSelbst); fehlt er, ruft Ablago nichts selbst ab. */
+  abruf?(typId: string, dokumente: string[], mappe: string): Promise<SelbstAbruf[]>;
+  /** Passende Namen je Dokument (#2608, Erkennung.dokumentnamen); fehlt er, bleiben die Namen. */
+  namen?(dokumente: string[], ausPost: string): Promise<Record<string, string>>;
+}
+
 export class Erledigen {
   constructor(
     private readonly d: ErkennungDienst,
     private readonly repo: () => Repo,
     private readonly fuerTyp: (typId: string, eingabe: unknown) => Promise<TypVorschlaege>,
-    /** Ohne Rückfrage je Mappentyp (#1695); fehlt sie, legt Ablago nie selbst an. */
-    private readonly ohneRueckfrage?: (typId: string) => Promise<OhneRueckfrage | undefined>,
-    /** Dienste im Netz von selbst (#2185, AusfuellAngebote.vonSelbst); fehlt er, ruft Ablago nichts selbst ab. */
-    private readonly abruf?: (typId: string, dokumente: string[], mappe: string) => Promise<SelbstAbruf[]>,
+    private readonly mit: Mithilfe = {},
   ) {}
 
   /**
@@ -186,8 +197,38 @@ export class Erledigen {
     // Nur die Dokumente aus dieser Post – nicht alles, was in der Mappe schon liegt.
     const da = new Set((await this.repo().listeDokumente(zielId)).map((x) => x.id));
     const dokumente = (e?.auto?.dokumente ?? []).map((x) => x.id).filter((id) => da.has(id));
+    await this.benenne(zielId, dokumente.slice(0, 10), postId);
     const gefuellt = await this.fuelleLeere(zielId, dokumente.slice(0, 10), postId);
     await this.rufeAb(zielId, dokumente.slice(0, 10), postId, gefuellt);
+  }
+
+  /**
+   * Dokumente aus der Post passend benennen (#2608) – nur, was noch den Namen von Scanner oder Handy trägt. Hat ihn die
+   * Namensregel des Registers oder jemand von Hand schon geändert, bleibt er. Ein Fehler hält die Erledigung nie auf.
+   */
+  private async benenne(mappeId: string, dokumente: string[], postId: string) {
+    if (!this.mit.namen) return;
+    try {
+      const offen = (await this.repo().listeDokumente(mappeId))
+        .filter((d) => dokumente.includes(d.id) && !d.anlageZu && istGeraetename(d.name) && (d.nameOriginal ?? d.name) === d.name)
+        .map((d) => d.id);
+      if (!offen.length) return;
+      const felder: NachsehenFeld[] = [];
+      for (const [id, name] of Object.entries(await this.mit.namen(offen, postId))) {
+        const r = await this.d.dokumente.benenneBeimZuordnen(id, name, null, { automatisch: true, system: 'Erkennung' });
+        if (r) felder.push({ key: id, neu: r.neu, vorher: r.vorher });
+      }
+      if (!felder.length) return;
+      await this.d.nachsehen.notiere({
+        art: 'benannt',
+        mappe: mappeId,
+        post: postId,
+        felder,
+        grund: t('meldungen.nachsehen.grund-benannt'),
+      });
+    } catch (x) {
+      log.info('Dokumente nicht automatisch benannt', { mappe: mappeId, grund: (x as Error).message.slice(0, 300) });
+    }
   }
 
   /**
@@ -228,11 +269,11 @@ export class Erledigen {
    * abgerufenen Wert; was eine Person eingetragen hat, bleibt. Ein Fehler hält die Erledigung nie auf.
    */
   private async rufeAb(mappeId: string, dokumente: string[], postId: string | null, vonAblago: NachsehenFeld[]) {
-    if (!this.abruf || !dokumente.length) return;
+    if (!this.mit.abruf || !dokumente.length) return;
     try {
       const m = await this.repo().holeMappe(mappeId);
       if (!m) return;
-      for (const a of await this.abruf(m.typId, dokumente, m.id)) await this.trageEin(mappeId, a, postId, vonAblago);
+      for (const a of await this.mit.abruf(m.typId, dokumente, m.id)) await this.trageEin(mappeId, a, postId, vonAblago);
     } catch (x) {
       log.info('Dienste im Netz nicht von selbst abgerufen', { mappe: mappeId, grund: (x as Error).message.slice(0, 300) });
     }
@@ -302,7 +343,7 @@ export class Erledigen {
     if (!typ || typ.archiv || !darfErstellen(typ) || !typ.register.some((r) => r.art === 'dokumente')) return null;
     if (!(await this.d.post.automatischErlaubt(typ.id))) return null;
     // Nur, wo die Erkennung an der eigenen Ablage nachweislich gut ist (#1695) – sonst bleibt es beim Vorschlag.
-    const frei = await this.ohneRueckfrage?.(typ.id);
+    const frei = await this.mit.ohneRueckfrage?.(typ.id);
     if (frei?.stand !== 'frei') {
       log.info('Keine Mappe angelegt: Mappentyp nur mit Rückfrage', { post: postId, typ: typ.name, stand: frei?.stand ?? 'aus' });
       return null;
@@ -344,6 +385,7 @@ export class Erledigen {
       grund: felder.length ? `${grund}. ${quelleText(je?.vorschlaege?.engine)}` : grund,
     });
     const dokumente = (await this.repo().listeDokumente(ziel.id)).map((d) => d.id);
+    await this.benenne(ziel.id, dokumente.slice(0, 10), postId);
     await this.rufeAb(ziel.id, dokumente.slice(0, 10), postId, felder);
   }
 }

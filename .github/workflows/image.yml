@@ -447,6 +447,16 @@ jobs:
           DB_HOST: localhost
           DB_PASSWORT: dms
           DB_NAME: dms_rauchtest
+      # Die ganze Einrichtung mit jeder Antwort unter „Was darf Ablago?“ (#2618), je ein frisches Ablago mit eigener Datenbank
+      # (etwa 20 Sekunden). Hier, weil dieser Job Bau, Browser und PostgreSQL schon hat und kürzer läuft als die Gruppen.
+      - name: Einrichtung mit jeder Antwort
+        shell: bash
+        run: |
+          set -o pipefail
+          node web/rauchtest/einrichtung-antworten.mjs "$RUNNER_TEMP/rauchtest-fehler" 2>&1 | tee -a "$RUNNER_TEMP/rauchtest.log"
+        env:
+          DB_HOST: localhost
+          DB_PASSWORT: dms
       - name: Fehler der Rauchtests melden
         if: failure()
         shell: bash

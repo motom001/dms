@@ -26,7 +26,9 @@ So behältst du die Fäden in der Hand:
 Nach den kurzen Fragen bietet Ablago an, in Ruhe weiterzureden, wenn das Paket Themen dafür hat, zum Beispiel Wohnen, Fahrzeuge oder Verträge. Du suchst dir aus, worüber du reden magst. Eins genügt, und **Fertig für heute** geht jederzeit.
 
 - Entsteht auf einer Seite eine Mappe, siehst du daneben, wie sie sich füllt.
-- Bei Verträgen und Ähnlichem fragt Ablago erst, wer sich darum kümmert. Nach Anbieter und Nummer fragt es nur bei deinen eigenen.
+- Bei Verträgen und Ähnlichem fragt Ablago erst, wer sich darum kümmert. Nach Anbieter und Nummer fragt es nur bei deinen eigenen. Was du nicht weißt, lässt du leer, es steht dann unter **Fehlt noch**.
+- Müsstest du für eine Angabe erst aufstehen und nachsehen, tippst du auf **Weiß ich gerade nicht**. Sie steht dann unter **Fehlt noch**, und du erzählst einfach weiter.
+- Bei einem Datum genügen oft Monat und Jahr, zum Beispiel „05/27“, „5.2027“ oder „Mai 2027“. Was Ablago nicht lesen kann, sagt es dir am Feld. Du kannst trotzdem weitergehen, die Angabe steht dann unter **Fehlt noch**.
 - Bei vertraulichen Themen wie Gesundheit steht auf dem Spickzettel nur, dass etwas notiert ist.
 - Was du auslässt, läuft nicht weg: Die Startseite fragt **Magst du noch etwas erzählen?**. Blendest du das aus, findest du **Mehr erzählen** weiter unter deinem Namen → **Ablago entdecken**.
 
@@ -36,7 +38,7 @@ Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welch
 
 1. Fehlt für eine Mappe noch ein Paket, zeigt Ablago vorher, welches es dazuholen möchte. Du kannst das auch überspringen.
 2. Danach legt Ablago die Mappen an. Gibt es eine Mappe schon, nimmt es diese und ergänzt nur, was dort noch leer ist.
-3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste.
+3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste. Passt nur eine einzelne Angabe nicht, etwa eine vertippte IBAN, entsteht die Mappe ohne sie.
 
 !!! example "Aus dem Gespräch wird eine Ablage"
     Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Auf der Liste steht, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.
