@@ -2,7 +2,7 @@
 
 You want to use Ablago in the office, the workshop or the practice, with a few people? Then this order helps. The basics – backup, a second person who can manage Ablago – are under [Set up in five steps](fuenf-schritte.md); this page is about what a business needs on top.
 
-Start small: **one process, two people, two weeks.** Incoming invoices work best. Once that runs, add the next one.
+Start small, **with one process**. You get a first look within minutes and a good impression within hours, and often you work with it after a few days. Incoming invoices work best. Once that runs, add the next one.
 
 ## 1. Enter your business
 
