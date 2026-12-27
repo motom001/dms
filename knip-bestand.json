@@ -210,18 +210,6 @@
       "gleicheVerbindung"
     ]
   },
-  "server/src/datenbank/db.ts": {
-    "exports": [
-      "DB_PRUEFUNG_GUELTIG_MS",
-      "DB_PRUEFUNG_MS",
-      "SPERRVERBINDUNGEN",
-      "VERBINDUNGEN_JE_WEITEREM",
-      "VERBINDUNGEN_LEITER_RESERVIERT",
-      "VERBINDUNG_WARNUNG_MS",
-      "VERKLEMMUNG_VERSUCHE",
-      "poolbelegung"
-    ]
-  },
   "server/src/datenbank/erweiterungen.ts": {
     "exports": [
       "ERWEITERUNGEN"
@@ -235,17 +223,6 @@
     "types": [
       "Langlaeufer",
       "LaufendeAbfrage"
-    ]
-  },
-  "server/src/datenbank/poolmessung.ts": {
-    "exports": [
-      "FENSTER_MS"
-    ]
-  },
-  "server/src/datenbank/sperrverbindung.ts": {
-    "exports": [
-      "SPERRABFRAGE_MS",
-      "WIEDER_MS"
     ]
   },
   "server/src/datenschutz/auskunft.ts": {

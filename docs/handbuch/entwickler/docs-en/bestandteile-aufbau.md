@@ -12,6 +12,7 @@ Ablago includes only a few packages **directly** (**level 1**). What they need c
 | Package | Purpose | Licence | Brings along |
 | --- | --- | --- | ---: |
 | `@basis-app/packages` | Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). Also signature check, download and archive reader of the package manager (#2498), module check, worker and separate process of the package runner (#2499, #2513). | Apache-2.0 | 0 |
+| `@basis-app/postgres` | Shared connection to PostgreSQL from basis-app: connections and how the processes share them, locks between processes, health check, migrations and the check of the database settings (#2555). | Apache-2.0 | 0 |
 | `@basis-app/server` | Shared backup part of the app family from basis-app: writes and checks the backups, applies the retention and packs the ZIP for downloads (#2556). | Apache-2.0 | 43 |
 | `@basis-app/workbench` | Shared frame of the Workbench from basis-app, first the list of areas: groups, levels, rights to open, addresses and order (#2544); also the navigation and the steps on the phone (#2548), the notices of the overview and “Customise Workbench” (#2550). | Apache-2.0 | 2 |
 | `@kenjiuno/msgreader` | Splitting Outlook messages (.msg) dragged from Outlook into “New post” into text and attachments (#1884); only in the worker thread. | Apache-2.0 | 3 |
