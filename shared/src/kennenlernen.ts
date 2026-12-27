@@ -110,6 +110,8 @@ export interface FrageAngabe {
   kurz?: string;
   /** Steht nicht auf dem Spickzettel, weil es ohne die anderen Antworten nichts sagt (Ort, Telefon). */
   still?: boolean;
+  /** Eingabe, Datum: Dafür muss man oft nachsehen, deshalb steht „Weiß ich gerade nicht“ am Feld (#2620). */
+  nachsehen?: boolean;
   /** Auswahl, Personen: mehrere Antworten möglich. */
   mehrere?: boolean;
   /** Auswahl: Antworten eng nebeneinander, für lange Listen. */
@@ -126,6 +128,8 @@ export interface FrageAngabe {
   /** Zeilen: Name des Felds für die Nummer und eine weitere Wahl statt eines Menschen („Läuft über die Miete“). */
   nummer?: string;
   extra?: string;
+  /** Zeilen: Beschriftung von „Weiteren Vertrag hinzufügen“. */
+  weitere?: string;
   /** Zeile in der Mappe, die auf der Seite entsteht ({@link SeiteAngabe.mappe}): solange nichts dasteht und danach mit `{wert}`. */
   leer?: string;
   voll?: string;
@@ -162,6 +166,8 @@ export interface SeiteAngabe {
   mappe?: MappenAngabe & { reiter: string; leer: string; beschriftungen?: Uebersetzung };
   /** „Mehr weiß …“: Diese Seite darf jemand anderes beantworten. Sie kommt dann ohne die anderen Seiten aus. */
   weiter?: WeiterAngabe;
+  /** Unter dem Grund steht ein Verweis auf die Hilfe, wie man festlegt, wer was sehen darf (#2592). */
+  rechte?: boolean;
   wenn?: Bedingung[];
   fragen: FrageAngabe[];
   beschriftungen?: Uebersetzung;
@@ -211,11 +217,14 @@ export interface Zeile {
 export const JEMAND = 'jemand';
 /** Die weitere Wahl der Frage ({@link FrageAngabe.extra}). */
 export const EXTRA = 'extra';
+/** „Weiß ich gerade nicht“ (#2620): zählt nicht als Antwort, die Angabe steht unter „Fehlt noch“. */
+export const WEISS_NICHT = false;
+
 /**
  * Auswahl: Schlüssel der Antworten. Eingabe, Datum (JJJJ-MM-TT): Text. Liste: Zeilen. Personen: Namen, auch der eigene.
  * Haushalt: die Menschen außer der antwortenden Person.
  */
-export type Antwort = string[] | string | number | Mensch[] | Zeile[];
+export type Antwort = string[] | string | number | Mensch[] | Zeile[] | typeof WEISS_NICHT;
 
 /** Was die Person bisher gesagt hat. */
 export interface GespraechStand {

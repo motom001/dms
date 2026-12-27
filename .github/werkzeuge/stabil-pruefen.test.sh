@@ -30,9 +30,9 @@ auswahl 0.201.0 0.200.0 $'0.201.0\t2026-11-07T10:00:00Z\t\n0.202.0-rc.1\t2026-11
 MA=0 auswahl 0.203.0 0.200.0 "$liste"     # sofort-stabil: ohne Mindestalter
 MA=0 auswahl - 0.200.0 $'0.202.0\t2026-11-10T04:00:00Z\tsofort-stabil,nicht-stabil'   # „nicht-stabil“ gewinnt
 
-# Ruhezeit 72 Stunden (#1401): Standard ohne MINDESTALTER; 0.201.0 ist erst 66 Stunden alt.
+# Ruhezeit 7 Tage (#2569): Standard ohne MINDESTALTER; 0.201.0 ist erst 66 Stunden alt, 0.200.0 fast neun Tage.
 ist=$(printf '%b' "$liste" | NOTIZEN="$d" ./stabil-auswahl.sh 0.199.0 "$jetzt" 2>/dev/null) || ist="-"
-[ "$ist" = 0.200.0 ] || { echo "FEHLER: Standard-Ruhezeit 72 Stunden → $ist, erwartet 0.200.0"; f=1; }
+[ "$ist" = 0.200.0 ] || { echo "FEHLER: Standard-Ruhezeit 7 Tage → $ist, erwartet 0.200.0"; f=1; }
 # Offene schwere Fehler (#1401): Zeilen <nummer> <Ablago-Version> <erstellt> <schwere>, 0.200.0 und 0.201.0 sind alt genug.
 fe=$(mktemp)
 fehler() { printf '%b' "$1" > "$fe"; FE="$fe" auswahl "$2" "$3" "$liste"; }
@@ -46,6 +46,10 @@ fehler $'7\t-\t2026-10-01T10:00:00Z\tschwere: hoch' - 0.199.0                  #
 fehler $'7\t-\t2026-11-09T21:00:00Z\tschwere: hoch' 0.201.0 0.200.0            # nur 0.203.0 betroffen
 fehler $'7\t0.201.0\t2026-11-08T10:00:00Z\tschwere: mittel' 0.201.0 0.199.0   # mittel zählt nicht
 fehler '' 0.201.0 0.199.0                                                     # geschlossen: steht nicht in der Liste
+# Behoben (#2569): zählt nur für Versionen, die vor der Behebung erschienen sind.
+fehler $'7\t0.200.0\t2026-11-06T10:00:00Z\tschwere: hoch\t2026-11-07T09:00:00Z' 0.201.0 0.199.0   # in 0.201.0 behoben
+fehler $'7\t0.200.0\t2026-11-06T10:00:00Z\tschwere: hoch\t2026-11-08T09:00:00Z' - 0.199.0         # erst danach behoben
+fehler $'7\t0.201.0\t2026-11-08T08:00:00Z\tschwere: hoch\t2026-11-08T09:00:00Z' 0.200.0 0.199.0   # 0.200.0 nicht betroffen
 fehler $'7\t0.199.5\t2026-11-08T10:00:00Z\tschwere: hoch' - 0.200.0           # nie unter oder gleich dem bisherigen Stand
 fehler $'7\t0.200.0\t2026-11-08T10:00:00Z\tschwere: hoch\n8\t0.300.0\t2026-11-09T10:00:00Z\tschwere: hoch' - 0.199.0
 # Der Grund steht je übersprungener Version auf stderr.
@@ -53,13 +57,16 @@ printf '%b' $'7\t0.201.0\t2026-11-08T10:00:00Z\tschwere: hoch' > "$fe"
 grund=$(printf '%b' "$liste" | FEHLER="$fe" NOTIZEN="$d" MINDESTALTER=86400 ./stabil-auswahl.sh 0.199.0 "$jetzt" 2>&1 >/dev/null)
 grep -q '^0.201.0: offenes Issue #7 (schwere: hoch, gemeldet für 0.201.0)$' <<< "$grund" || { echo "FEHLER: Grund fehlt: $grund"; f=1; }
 grep -q '^0.203.0: jünger als 24 Stunden$' <<< "$grund" || { echo "FEHLER: Grund Ruhezeit fehlt: $grund"; f=1; }
+# Schon entschiedene Versionen (#2569) stehen nicht mehr zur Wahl.
+AUSGENOMMEN='0.201.0' auswahl 0.200.0 0.199.0 "$liste"
+AUSGENOMMEN='0.201.0 0.200.0' auswahl - 0.199.0 "$liste"
 # Sofort-Weg (#1401): ohne FEHLER keine Fehlerprüfung.
 MA=0 auswahl 0.203.0 0.199.0 "$liste"
 rm -f "$fe"
 
 # Offene schwere Fehler aus GitHub (#1401): Version aus „Ablago-Version: …“, sonst „-“; Pull Requests zählen nicht.
-ist=$(printf '%s' '[{"number":5,"created_at":"2026-11-08T10:00:00Z","labels":[{"name":"bug"},{"name":"schwere: hoch"}],"body":"Was passiert\r\nAblago-Version: v0.291.3\r\n"},{"number":6,"created_at":"2026-11-09T10:00:00Z","labels":[{"name":"schwere: kritisch"},{"name":"bug"}],"body":"Ablago-Version: \n\nkeine Angabe"},{"number":9,"created_at":"2026-11-09T10:00:00Z","labels":[],"body":null,"pull_request":{}},{"number":10,"created_at":"2026-11-09T10:00:00Z","labels":[{"name":"bug"},{"name":"schwere: hoch"},{"name":"abnahme: offen"}],"body":"Ablago-Version: 0.291.3"}]' | ./stabil-fehler.sh -)
-soll=$'5\t0.291.3\t2026-11-08T10:00:00Z\tschwere: hoch\n6\t-\t2026-11-09T10:00:00Z\tschwere: kritisch'
+ist=$(printf '%s' '[{"number":5,"created_at":"2026-11-08T10:00:00Z","labels":[{"name":"bug"},{"name":"schwere: hoch"}],"body":"Was passiert\r\nAblago-Version: v0.291.3\r\n"},{"number":6,"created_at":"2026-11-09T10:00:00Z","labels":[{"name":"schwere: kritisch"},{"name":"bug"}],"body":"Ablago-Version: \n\nkeine Angabe"},{"number":9,"created_at":"2026-11-09T10:00:00Z","labels":[],"body":null,"pull_request":{}},{"number":10,"created_at":"2026-11-09T10:00:00Z","labels":[{"name":"bug"},{"name":"schwere: hoch"},{"name":"abnahme: offen"}],"body":"Ablago-Version: 0.291.3"},{"number":11,"created_at":"2026-11-09T10:00:00Z","closed_at":"2026-11-09T12:00:00Z","state_reason":"completed","labels":[{"name":"schwere: hoch"}],"body":"Ablago-Version: 0.291.3"},{"number":12,"created_at":"2026-11-09T10:00:00Z","closed_at":"2026-11-09T12:00:00Z","state_reason":"not_planned","labels":[{"name":"schwere: hoch"}],"body":"Ablago-Version: 0.291.3"}]' | ./stabil-fehler.sh -)
+soll=$'5\t0.291.3\t2026-11-08T10:00:00Z\tschwere: hoch\n6\t-\t2026-11-09T10:00:00Z\tschwere: kritisch\n10\t0.291.3\t2026-11-09T10:00:00Z\tschwere: hoch\t2026-11-09T10:00:00Z\n11\t0.291.3\t2026-11-09T10:00:00Z\tschwere: hoch\t2026-11-09T12:00:00Z'
 [ "$ist" = "$soll" ] || { echo "FEHLER: stabil-fehler.sh → $(printf '%q' "$ist")"; f=1; }
 rm -rf "$d"
 rm -f "$n" "$leer"; [ "$f" = 0 ] && echo "stabil-pruefen: alle Fälle richtig"; exit $f

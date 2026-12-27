@@ -34,6 +34,7 @@
   "webdav.nicht-stempelbar": "„{name}“ lässt sich nicht stempeln, der Mappentyp verlangt beim Weitergeben aber einen Stempel. Sieh dir die Datei in Ablago an.",
   "webdav.stempel-ungueltig": "stempel: Id einer Stempel-Vorlage oder null (kein Stempel).",
   "webdav.vorlage-fehlt": "Diese Stempel-Vorlage gibt es nicht (mehr).",
+  "webdav.aufbau-ungueltig": "aufbau: „ansichten“ oder „zugehoerigkeit“.",
   "webdav.nur-lesend-ungueltig": "nurLesend: true oder false.",
   "webdav.vorlage-in-gebrauch": "Die Vorlage „{name}“ stempelt Dokumente beim Lesen über das WebDAV-Laufwerk. Wähle dort zuerst eine andere Vorlage oder „Kein Stempel“.",
   "schluessel.nur-einliefern": "Dieser Schlüssel gehört zu einem Mailprogramm und darf nur E-Mails in „Neue Post“ einliefern (POST /api/v1/post/maildatei). Für alles andere brauchst du einen Schlüssel „nur lesen“ oder „lesen und schreiben“.",

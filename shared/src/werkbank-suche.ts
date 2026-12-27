@@ -249,7 +249,7 @@ export interface SucheEinstellungen {
   region?: { land: string; bundesland: string | null; zeitzone: string };
   sicherung?: { aktiv: boolean; uhrzeit: string | null };
   mail?: { aktiv: boolean; server: string; port: number | null; benutzer: string; passwort: boolean; absender: string };
-  webdav?: { aktiv: boolean; nurLesend: boolean };
+  webdav?: { aktiv: boolean; nurLesend: boolean; aufbau: 'ansichten' | 'zugehoerigkeit' };
   papierkorb?: { tage: number | null };
 }
 

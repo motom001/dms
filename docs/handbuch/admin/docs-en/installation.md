@@ -97,7 +97,7 @@ Here you decide **once** what Ablago may do – for the whole installation (see 
 With the recommended answers, the packages' permissions count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again. If you choose other answers, or the Workbench level *Everything* in the [Use](#nutzung) step, it shows the permissions one by one.
 
 - **Which packages may Ablago use?** *None – only Ablago itself*, *Templates only*, **Also helpers that only work here** (recommended) or *Also helpers that use services on the network*. What comes with Ablago, such as text recognition, runs with every answer.
-- **How much should Ablago do on its own?** *Nothing on its own*, **Recognise and propose** (recommended) or *Do everything, I check afterwards*.
+- **How much should Ablago do on its own?** *Nothing on its own*, **Recognise and propose** (recommended) or *Do everything, I check afterwards*. With *Do everything* it says below what Ablago then does on its own; **Understood, continue** means you agree to it. If the answer comes from a [configuration file](einrichtungsdatei.md), the wizard still asks this step.
 
 It is saved with **Set up now**, before the packages. If your provider set maximum values in the [setup file](einrichtungsdatei.md), higher answers are greyed out and locked. You can change everything later in the [Workbench overview](uebersicht.md) under **What Ablago may do**. If you change the answer to the first question here, Ablago chooses the packages anew in the next step.
 

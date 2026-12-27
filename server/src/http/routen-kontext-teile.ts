@@ -10,7 +10,7 @@ import { Paketverwaltung } from '../pakete/verwaltung/index';
 import { Paketerstellung } from '../pakete/erstellung/index';
 import { Umwandlung } from '../pakete/umwandlung';
 import { Entdecken } from '../entdecken/entdecken';
-import { KennenlernenDienst } from '../entdecken/kennenlernen';
+import { KENNENLERNEN_ZEICHEN, KennenlernenDienst } from '../entdecken/kennenlernen';
 import { RundgaengeWerkbank, WERKBANK_EINSTELLUNG } from '../entdecken/entdecken-werkbank';
 import { heuteIn } from '../../../shared/src/sichten';
 import { eigeneVersion } from '../system/system';
@@ -36,10 +36,10 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
   const rundgaengeWerkbank = baueRundgaengeWerkbank(dienst, entdecken);
   const kennenlernen = new KennenlernenDienst({
     einstellungen: (b) => konten.einstellungen(b),
-    setzeEinstellung: (b, k, w) => konten.setzeEinstellung(b, k, w),
+    setzeEinstellung: (b, k, w) => konten.setzeEinstellung(b, k, w, KENNENLERNEN_ZEICHEN),
     pakete: () => dienst.kern.repo.listePakete(),
     mappen: async (typId) => (await dienst.kern.repo.listeMappen(typId)).filter((m) => !m.demo),
-    mehrfach: async (typId) => ((await dienst.kern.repo.holeTyp(typId))?.felder ?? []).filter((f) => f.mehrfach).map((f) => f.key),
+    felder: async (typId) => (await dienst.kern.repo.holeTyp(typId))?.felder ?? [],
     legeAn: async (b, typId, werte) => dienst.mappen.legeMappeAn({ typId, werte }, b.id, false, await dienst.rechtepruefung.zugriff(b)),
     aendere: async (b, id, werte) => dienst.mappen.aendereMappe(id, { werte }, b.id, await dienst.rechtepruefung.zugriff(b)),
     nutzer: async () => (await konten.listeBenutzer()).filter((b) => b.aktiv !== false),

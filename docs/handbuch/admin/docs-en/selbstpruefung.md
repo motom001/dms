@@ -75,7 +75,7 @@ The weekly runs on GitHub's machines show their result in the summary of each ru
 ## Update and `:stabil` { #update-und-stabil }
 
 - Every new image is started during the build as an **update from the previous version**: the database is migrated, and afterwards the filing must be complete.
-- **`:stabil`** moves at most once a week and only to a version that is at least three days old, has no severe bug open against it, whose update is tested and that nobody has marked as “not stable” (workflow *:stabil befördern*). How to choose between `:stabil` and `:latest` is described under [Updating and backing up](aktualisieren.md).
+- **`:stabil`** only moves to a version that is at least seven days old, has no severe bug against it, whose update is tested and that the maintainer has approved or not rejected for seven more days (workflow *:stabil befördern*). How to choose between `:stabil` and `:latest` is described under [Updating and backing up](aktualisieren.md).
 - If `main` turns red, the CI opens an issue right away (workflow *main ist rot*).
 
 ## Usability tests and acceptance { #usability-tests-und-abnahme }

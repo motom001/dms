@@ -5,6 +5,7 @@
 import {
   alleSeiten,
   grundschluessel,
+  WEISS_NICHT,
   type Antwort,
   type FrageAngabe,
   type Kennenlernen,
@@ -202,7 +203,8 @@ const belegt = <T extends Antwort>(l: T & unknown[]): T | undefined => (l.length
 
 const FORMEN: Partial<Record<FrageAngabe['art'], (v: unknown) => Antwort | undefined>> = {
   eingabe: kurzerText,
-  datum: (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined),
+  // Auch was kein Datum ist, bleibt gemerkt (#2620): Die Person sieht es beim Weitermachen wieder, in eine Mappe kommt es nie.
+  datum: kurzerText,
   zahl: (v) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= ZAHL_MAX ? v : undefined),
   haushalt: (v) => belegt(menschen(v)),
   liste: (v) => (freieTexte(v).some((x) => x.trim()) ? freieTexte(v) : undefined),
@@ -212,6 +214,7 @@ const FORMEN: Partial<Record<FrageAngabe['art'], (v: unknown) => Antwort | undef
 
 /** Eine Antwort in der Form ihrer Frage; undefined, wenn nichts davon übrig bleibt. */
 function antwort(f: FrageAngabe, v: unknown): Antwort | undefined {
+  if (v === WEISS_NICHT && f.nachsehen) return v;
   const form = FORMEN[f.art];
   if (form) return form(v);
   // Antworten aus einer Liste ändern sich mit ihr; was nicht mehr dasteht, zählt beim Rechnen nicht.

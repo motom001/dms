@@ -105,6 +105,22 @@ const LEUTE = [
 const ANTWORTEN = { leute: LEUTE, fahrt: ['rad'], rad_name: 'geraten' };
 const WEITER = { zustand: 'pause', antworten: ANTWORTEN, andere: {}, weiter: { rad: 'Jonas' }, konten: { Jonas: 'jonas' } };
 
+describe('Verweis auf „Wer darf was sehen?“ (#2592)', () => {
+  it('eine Seite nimmt rechte: true, sonst nur false', () => {
+    const mit = (rechte: unknown) => {
+      const roh = kopie();
+      Object.assign(roh.themen[0].seiten[0], { rechte });
+      return roh;
+    };
+    assert.equal(lies(mit(true)).themen![0].seiten[0].rechte, true);
+    assert.equal(lies(mit(false)).themen![0].seiten[0].rechte, undefined);
+    assert.match(
+      fehlerAus((s) => (s.rechte = 'ja')),
+      /rechte erwartet true oder false/,
+    );
+  });
+});
+
 describe('Weitergeben: was ein Paket freigeben darf (#2523)', () => {
   it('nimmt eine Seite, die ohne andere auskommt, samt Übersetzung', () => {
     assert.equal(lies().themen![0].seiten[0].weiter?.beschriftungen?.en.kurz, 'Bicycle');
@@ -177,7 +193,7 @@ describe('Weitergeben: fragen, antworten, bestätigen (#2523)', () => {
           { id: 'zuhause', typen: {}, kennenlernen: lage.fragen },
           ...(lage.installiert ? [{ id: 'haushalt', typen: { ding: 't-ding' } }] : []),
         ] as unknown as InstalliertesPaket[],
-      mehrfach: async () => [],
+      felder: async () => [],
       mappen: async (typId) => mappen.filter((m) => m.typId === typId),
       legeAn: async (b, typId, werte) => {
         if (!lage.darfAnlegen.includes(b.id)) throw new Fachfehler(403, 'darfst du nicht');

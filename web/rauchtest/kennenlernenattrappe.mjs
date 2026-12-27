@@ -209,7 +209,15 @@ export const FRAGEN_THEMEN = {
           mappe: { typ: 'haushalt:fahrzeug', name: '{auto_name}', reiter: 'Fahrzeug', leer: 'Euer Auto', werte: { name: '{auto_name}' } },
           fragen: [
             { schluessel: 'auto_name', art: 'eingabe', text: 'Wie heißt es bei euch?', beispiel: 'z. B. Roter Kombi' },
-            { schluessel: 'auto_hu', art: 'datum', text: 'Nächste HU', genau: 'monat', leer: 'HU: noch offen', voll: 'HU: {wert}' },
+            {
+              schluessel: 'auto_hu',
+              art: 'datum',
+              text: 'Nächste HU',
+              genau: 'monat',
+              nachsehen: true,
+              leer: 'HU: noch offen',
+              voll: 'HU: {wert}',
+            },
             { schluessel: 'auto_wer', art: 'personen', text: 'Wer fährt damit?', wen: 'erwachsene', mehrere: true },
           ],
         },
@@ -243,6 +251,8 @@ export const FRAGEN_THEMEN = {
               art: 'zeilen',
               aus: ['vertrag', 'vertrag_mehr'],
               extra: 'Läuft über die Miete',
+              nummer: 'Zählernummer',
+              weitere: 'Weiteren Zähler hinzufügen',
               folgt: [
                 {
                   mappe: {
@@ -268,8 +278,17 @@ export const FRAGEN_THEMEN = {
           schluessel: 'gesundheit',
           teil: 'ich',
           titel: 'Bei wem bist du in Behandlung, {name}?',
-          wozu: 'Das bleibt unter uns.',
-          fragen: [{ schluessel: 'praxen', art: 'liste', text: 'Praxen', plus: 'Noch eine' }],
+          wozu: 'Wer es sehen darf, bestimmst du allein.',
+          rechte: true,
+          fragen: [
+            {
+              schluessel: 'praxen',
+              art: 'liste',
+              text: 'Praxen',
+              plus: 'Noch eine',
+              folgt: [{ mappe: { typ: 'gesundheit:behandlungsfall', name: '{wert}', werte: { bezeichnung: '{wert}' } } }],
+            },
+          ],
         },
       ],
     },

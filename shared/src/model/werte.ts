@@ -11,6 +11,7 @@ import { gebietsschema } from '../sprache';
 import type { Mappentyp, Register } from './mappentyp';
 import type { Feld } from './felder';
 import { optionText } from '../beschriftung';
+import { alsDateistamm } from '../dokumentname';
 import { alsText } from '../markdown';
 import { ibanGruppen } from '../feldformate';
 import { nummernbereichText } from '../nummernbereich';
@@ -193,9 +194,6 @@ export interface Dokumentangaben {
   dateiname: string;
 }
 
-/** Zeichen, die in Dateinamen stören (Windows, WebDAV, ZIP): werden zu „-“. */
-const UNGUELTIG_IM_DATEINAMEN = /[\\/:*?"<>|]+/g;
-
 /**
  * Name eines Dokuments nach der Regel seines Registers (#1595), ohne Endung: Platzhalter und Filter wie in der
  * Titel-Vorlage. Leer, wenn kein Platzhalter einen Wert bekam – dann bleibt der bisherige Name.
@@ -214,11 +212,7 @@ export function dokumentnameAus(
   };
   const { text, gefuellt } = setzeEinGezaehlt(regel, typ, werte, { titelVon, index, zusatz });
   if (!gefuellt) return '';
-  return text
-    .replace(UNGUELTIG_IM_DATEINAMEN, '-')
-    .replace(/\s+/g, ' ')
-    .replace(/^[\s.-]+|[\s.-]+$/g, '')
-    .slice(0, 180);
+  return alsDateistamm(text);
 }
 
 /** Fehler einer Namensregel (#1595): unbekannte Platzhalter, Passwörter, Tabellen, Filter. */

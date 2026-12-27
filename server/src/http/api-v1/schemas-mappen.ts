@@ -396,4 +396,20 @@ export const SCHEMAS_MAPPEN: Record<string, Schema> = {
     type: 'object',
     properties: { aktuell: ref('Dokument'), aeltere: { type: 'array', items: ref('DokumentVersion'), description: 'neueste zuerst' } },
   },
+  Dokumentnamen: {
+    type: 'object',
+    properties: {
+      namen: {
+        type: 'object',
+        additionalProperties: { type: 'string' },
+        description: 'Dokument-Id → vorgeschlagener Name ohne Endung; Dokumente ohne Vorschlag fehlen',
+      },
+    },
+  },
+  NamenBeimZuordnen: {
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    description:
+      'Dokument-Id → Name in der Zielmappe (#2598). Die Endung bleibt; ein gewählter Name geht der Namensregel des Registers vor. Ohne Eintrag gilt die Regel des Registers, sonst bleibt der bisherige Name',
+  },
 };

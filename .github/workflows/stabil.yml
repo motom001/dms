@@ -1,10 +1,13 @@
 name: ":stabil befördern"
 
 # :stabil nicht mit jedem Release (#907): Releases entstehen einmal pro Woche (version.yml, dienstags), :stabil prüft
-# täglich und wandert auf das neueste Release, das sich bewährt hat (#1401): mindestens 72 Stunden alt,
-# kein offener schwerer Fehler dagegen (Issue mit „bug“ und „schwere: hoch“ oder „schwere: kritisch“), und sein Pull
-# Request trägt nicht das Label „nicht-stabil“ (sonst das nächstältere). Die Gründe je übersprungener Version stehen in
-# der Zusammenfassung des Laufs; wartet ein Release zwei Wochen, legt der Lauf ein Issue an (stabil-stockt.sh). Dieselben
+# täglich, ob ein Release sich bewährt hat (#1401): mindestens 7 Tage alt, kein schwerer Fehler dagegen (Issue mit
+# „bug“ und „schwere: hoch“ oder „schwere: kritisch“), und sein Pull Request trägt nicht das Label „nicht-stabil“
+# (sonst das nächstältere). Dann fragt ein Issue den Maintainer (#2569, stabil-freigabe.mjs): „1“ gibt frei, „2“ mit
+# Grund lehnt für immer ab, ohne Antwort geht es nach weiteren 7 Tagen von selbst weiter, außer ein schwerer Fehler
+# kam dazu. Bis 0.357.0 gilt noch die alte Regel (72 Stunden, ohne Nachfrage). Die Gründe je übersprungener Version stehen
+# in der Zusammenfassung des Laufs; geht es drei Wochen nicht weiter, obwohl kein Vorschlag offen ist, legt der Lauf ein
+# Issue an (stabil-stockt.sh). Dieselben
 # Prüfungen wie bisher (#714): beide Images für amd64 und arm64 mit Herkunftsnachweis, Update-Test
 # vom bisherigen :stabil. Das beförderte Release wird auf GitHub „Latest“ – danach richtet sich der
 # Hinweis „neue Version“ in Ablago – und bekommt die Liste der Versionen seit dem letzten :stabil, dazu „(stabil)“
@@ -12,6 +15,8 @@ name: ":stabil befördern"
 #
 # Aufrufe:
 #  - Zeitplan und Handstart (Actions → „:stabil befördern“ → Run workflow): Auswahl wie oben,
+#  - Handstart mit Version (#2574): legt sofort das Issue „… vorziehen?“ an; „1“ mit Grund befördert ohne Wartezeit,
+#  - Antwort des Maintainers im Vorschlag: gleich auswerten, ohne den nächsten Tag abzuwarten,
 #  - „Prüfen und Image bauen“ nach einem Release mit dem Label „sofort-stabil“ am Pull Request
 #    (dringende Fehlerbehebung): genau diese Version, ohne Ruhezeit und ohne Fehlerprüfung.
 # Zurückrollen in beide Richtungen bleibt beim Workflow „:stabil zurücksetzen“.
@@ -20,11 +25,19 @@ name: ":stabil befördern"
 on:
   schedule:
     # Täglich 04:23 UTC (05:23 bzw. 06:23 deutscher Zeit); nicht zur vollen Stunde, da drängeln sich die Läufe.
-    # Seit dem Wochen-Release (version.yml, dienstags) täglich statt wöchentlich: Das Dienstags-Release rückt so nach
-    # der Wartezeit gleich nach (bei 72 Stunden meist freitags), und ein zurückgehaltenes Release, sobald nichts mehr
-    # dagegen spricht. Ohne neuen Kandidaten passiert nichts.
+    # Täglich, damit Vorschlag und Frist (#2569) nicht erst eine Woche später zählen und ein zurückgehaltenes Release
+    # drankommt, sobald nichts mehr dagegen spricht. Ohne neuen Kandidaten passiert nichts.
     - cron: '23 4 * * *'
+  # Antwort im Vorschlag (#2569). Der Text ist eine fremde Eingabe: Der Lauf reicht nichts daraus weiter, das Werkzeug
+  # liest die Kommentare über die GitHub-API und wertet nur die des Eigentümers aus.
+  issue_comment:
+    types: [created]
   workflow_dispatch:
+    inputs:
+      vorziehen:
+        description: 'Version jetzt vorziehen: „neueste“ oder eine Nummer wie 0.358.0. Leer: normaler Lauf.'
+        required: false
+        type: string
   workflow_call:
     inputs:
       version:
@@ -37,6 +50,13 @@ permissions:
 
 jobs:
   befoerdern:
+    # Kommentare zählen nur vom Eigentümer in einem offenen Vorschlag, den dieser Workflow angelegt hat.
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (!github.event.issue.pull_request && github.event.issue.state == 'open' &&
+      github.event.issue.user.login == 'github-actions[bot]' &&
+      startsWith(github.event.issue.title, ':stabil: Ablago ') &&
+      github.event.comment.user.login == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -48,7 +68,7 @@ jobs:
       packages: write
       # Labels der Pull Requests („nicht-stabil“)
       pull-requests: read
-      # Offene schwere Fehler lesen; Issue „:stabil rückt nicht vor“ anlegen, kommentieren, schließen (#1401)
+      # Schwere Fehler lesen; den Vorschlag (#2569) und „:stabil rückt nicht vor“ (#1401) anlegen, kommentieren, schließen
       issues: write
       # Herkunftsnachweis der Images prüfen
       attestations: read
@@ -78,6 +98,8 @@ jobs:
         name: Version auswählen
         env:
           SOFORT: ${{ inputs.version }}
+          WUNSCH: ${{ github.event_name == 'workflow_dispatch' && inputs.vorziehen || '' }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -o pipefail
           # Bisher stabil: das Release „Latest“ (setzen dieser Workflow und „:stabil zurücksetzen“).
@@ -94,12 +116,12 @@ jobs:
             printf '%s\t%s\t%s\n' "$SOFORT" "$zeit" "$l" > liste.tsv
             export MINDESTALTER=0
           else
-            # Offene schwere Fehler (#1401); schlägt die Abfrage fehl, wird nichts befördert.
-            .github/werkzeuge/stabil-fehler.sh "$REPO" > fehler.tsv || { echo "::error::Offene schwere Fehler nicht abrufbar"; exit 1; }
+            # Schwere Fehler (#1401); schlägt die Abfrage fehl, wird nichts befördert.
+            .github/werkzeuge/stabil-fehler.sh "$REPO" > fehler.tsv || { echo "::error::Schwere Fehler nicht abrufbar"; exit 1; }
             export FEHLER=fehler.tsv
             # Veröffentlichte Releases X.Y.Z über dem bisherigen; nur für die werden die Labels abgefragt. Seitenweise bis
             # zum bisherigen :stabil (100 Releases sind nur gut eine Woche) – sonst fehlten ältere Kandidaten, und das
-            # Stillstand-Issue nach 14 Tagen käme zu spät. Höchstens 30 Seiten.
+            # Stillstand-Issue nach drei Wochen käme zu spät. Höchstens 30 Seiten.
             : > releases.tsv
             for seite in $(seq 1 30); do
               gh api "repos/$REPO/releases?per_page=100&page=$seite" -q '.[] | select(.draft | not) | select(.prerelease | not) | [.tag_name, .published_at] | @tsv' > seite.tsv
@@ -115,7 +137,13 @@ jobs:
             done < releases.tsv > liste.tsv
           fi
           gewaehlt=""
-          if v=$(.github/werkzeuge/stabil-auswahl.sh "$bisher" < liste.tsv 2> gruende.txt); then gewaehlt=1; fi
+          if [ -n "$SOFORT" ]; then
+            if v=$(.github/werkzeuge/stabil-auswahl.sh "$bisher" < liste.tsv 2> gruende.txt); then gewaehlt=1; fi
+          else
+            # Vorschlag, Antwort und Frist (#2569). Ein Fehler dort bricht ab: ohne Stand der Freigabe wird nichts befördert.
+            v=$(node .github/werkzeuge/stabil-freigabe.mjs auswahl "$bisher" liste.tsv 2> gruende.txt) || { cat gruende.txt >&2; exit 1; }
+            [ -z "$v" ] || gewaehlt=1
+          fi
           # Nachvollziehbar (#1401): je übersprungener Version der Grund in der Zusammenfassung.
           {
             echo "### :stabil – Auswahl"
@@ -140,11 +168,11 @@ jobs:
           if [ "$neu" = "$(d stabil || true)" ]; then echo "::notice title=:stabil::zeigt schon auf $v"; exit 0; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo ":stabil wandert von ${bisher:-?} auf $v"
-      # Zwei Wochen ohne Vorrücken (#1401): Issue anlegen bzw. kommentieren; rückt :stabil vor, wird es geschlossen.
+      # Drei Wochen ohne Vorrücken und ohne offenen Vorschlag (#1401, #2569): Issue anlegen bzw. kommentieren; rückt :stabil vor, wird es geschlossen.
       # Nur im Zeitplan (ein offenes Issue bekommt nur dienstags einen Kommentar) und beim Handstart, nicht beim Sofort-Weg. Läuft vor dem Befördern, damit ein späterer Fehler
       # dort das Issue nicht fälschlich schließt: geschlossen wird erst im letzten Schritt.
       - name: ":stabil stockt? Issue anlegen oder kommentieren"
-        if: steps.auswahl.outputs.pruefen && steps.auswahl.outputs.stockt == 'ja'
+        if: steps.auswahl.outputs.pruefen && steps.auswahl.outputs.stockt == 'ja' && steps.auswahl.outputs.laeuft != 'ja' && github.event_name != 'issue_comment'
         env:
           GH_REPO: ${{ github.repository }}
           ERGEBNIS: stockt
@@ -216,6 +244,13 @@ jobs:
         env:
           VERSION: ${{ steps.auswahl.outputs.version }}
         run: .github/werkzeuge/stabil-titel.sh setzen "$REPO" "$VERSION"
+      # Vorschlag schließen (#2569), auch beim Sofort-Weg: Ein offener für eine ältere Version ist damit überholt.
+      - name: Vorschlag schließen
+        if: steps.auswahl.outputs.version
+        env:
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.auswahl.outputs.version }}
+        run: node .github/werkzeuge/stabil-freigabe.mjs befoerdert "$VERSION"
       # Image nur mit stabilen Versionen (#1480): ghcr.io/<owner>/ablago:<version> zeigt auf genau denselben Digest wie
       # dms:<version> (kein neuer Bau, beide Architekturen, derselbe Herkunftsnachweis). App-Kataloge mit eigener
       # Aktualisierung (Renovate bei TrueNAS) sehen dort nur beförderte Versionen. Bewusst ohne :latest und :stabil; beim
@@ -245,6 +280,13 @@ jobs:
           GRUENDE: gruende.txt
           LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: .github/werkzeuge/stabil-stockt.sh
+      - name: Fehlschlag im Vorschlag melden
+        if: failure() && steps.auswahl.outputs.pruefen && steps.auswahl.outputs.version
+        env:
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.auswahl.outputs.version }}
+          LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node .github/werkzeuge/stabil-freigabe.mjs gescheitert "$VERSION"
 
   # Linux-Paketlager (#1958): Suite stabil folgt :stabil – dieselbe Version, die Pakete vom Release.
   linux-paketlager:

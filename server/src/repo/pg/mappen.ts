@@ -2,10 +2,10 @@
 import { fristMonat } from '../../../../shared/src/fristen';
 import type { Werte } from '../../../../shared/src/model';
 import { erhoeheMappenstand, erhoeheZahlenstand, liesStand } from '../../zwischenspeicher/lesespeicher';
-import { feldweise, istUuid, type RepoTeil, StandVeraltet } from '..';
+import { feldweise, istUuid, type ObersteAnfrage, type RepoTeil, StandVeraltet } from '..';
 import type { PgKontext } from './kontext';
 import { STATISTIK_SPALTEN } from './spalten';
-import { json } from './sql';
+import { json, lesefilterSql } from './sql';
 import { alsMappe, iso } from './zeilen';
 
 /** Mappen lesen: einzeln, je Typ, mit Datum oder Frist, Titel und Typen. */
@@ -300,10 +300,60 @@ export function pgSystemmappen(k: PgKontext) {
   } satisfies RepoTeil;
 }
 
+/**
+ * Bedingung „oberste Mappe“ (#2576) für die Zeile `k` (id, typ_id): kein lesbares Übergeordnetes über eines der Felder –
+ * oder, bei Typen mit möglichem Kreis, über Übergeordnete zurück zu sich selbst.
+ */
+function oberste({ sql, haushaltId }: PgKontext, o: ObersteAnfrage) {
+  const felder = o.felder.filter((f) => istUuid(f.typId));
+  const lesen = lesefilterSql(sql, o.lesen);
+  const feldliste = sql`unnest(${felder.map((f) => f.typId)}::uuid[], ${felder.map((f) => f.feldKey)}::text[]) AS f(typ_id, feld_key)`;
+  const direkt = sql`
+    SELECT mappen.id FROM verweise v JOIN mappen ON mappen.id = v.ziel_id
+    WHERE v.haushalt_id = ${haushaltId} AND v.quelle_id = k.id AND v.ziel_id <> k.id
+      AND EXISTS (SELECT 1 FROM ${feldliste} WHERE f.typ_id = k.typ_id AND f.feld_key = v.feld_key) AND ${lesen}`;
+  const kreis = sql`k.typ_id = ANY(${o.kreise.filter(istUuid)}::uuid[]) AND EXISTS (
+    WITH RECURSIVE auf(id) AS (
+      ${direkt}
+      UNION
+      SELECT mappen.id FROM auf JOIN mappen AS q ON q.id = auf.id JOIN verweise v ON v.quelle_id = q.id
+        JOIN mappen ON mappen.id = v.ziel_id
+      WHERE v.haushalt_id = ${haushaltId} AND v.ziel_id <> q.id
+        AND EXISTS (SELECT 1 FROM ${feldliste} WHERE f.typ_id = q.typ_id AND f.feld_key = v.feld_key) AND ${lesen}
+    ) SELECT 1 FROM auf WHERE auf.id = k.id)`;
+  return o.kreise.length ? sql`(NOT EXISTS (${direkt}) OR (${kreis}))` : sql`NOT EXISTS (${direkt})`;
+}
+
 /** Verweise zwischen Mappen: Quellen, Bezüge, Rückverweise, Kanten. */
 export function pgVerweise(k: PgKontext) {
   const { sql, haushaltId } = k;
   return {
+    async obersteMappen(typId, o, max) {
+      if (!istUuid(typId)) return [];
+      const r = await sql`
+        SELECT k.id, k.titel, k.erstellt, k.geaendert
+        FROM (SELECT id, typ_id, titel, erstellt, geaendert FROM mappen
+              WHERE haushalt_id = ${haushaltId} AND typ_id = ${typId} AND ${lesefilterSql(sql, o.lesen)}) AS k
+        WHERE ${oberste(k, o)}
+        ORDER BY lower(k.titel), k.id LIMIT ${max}`;
+      return r.map((z) => ({
+        id: z.id as string,
+        titel: (z.titel as string | null) ?? '',
+        erstellt: iso(z.erstellt),
+        geaendert: iso(z.geaendert),
+      }));
+    },
+    async typenMitObersten(typIds, o) {
+      const gueltig = typIds.filter(istUuid);
+      if (!gueltig.length) return new Set();
+      const r = await sql`
+        SELECT t.id FROM unnest(${gueltig}::uuid[]) AS t(id)
+        WHERE EXISTS (
+          SELECT 1 FROM (SELECT id, typ_id FROM mappen
+                         WHERE haushalt_id = ${haushaltId} AND typ_id = t.id AND ${lesefilterSql(sql, o.lesen)}) AS k
+          WHERE ${oberste(k, o)})`;
+      return new Set(r.map((z) => z.id as string));
+    },
     async quellenVon(zielIds) {
       const gueltig = [...new Set(zielIds.filter(istUuid))];
       if (!gueltig.length) return [];

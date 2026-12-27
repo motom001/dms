@@ -1704,8 +1704,7 @@
   "shared/src/zusammengesetzt.ts": {
     "exports": [
       "SCHLUESSEL_MAX",
-      "TEIL_ARTEN",
-      "teilKennungen"
+      "TEIL_ARTEN"
     ]
   },
   "web/rauchtest/muster.mjs": {
@@ -1828,16 +1827,6 @@
   "web/src/api/mappen.ts": {
     "types": [
       "ErkFund"
-    ]
-  },
-  "web/src/assistent/datei.ts": {
-    "exports": [
-      "ersterProblemschritt"
-    ]
-  },
-  "web/src/assistent/stand.ts": {
-    "exports": [
-      "leereSammlung"
     ]
   },
   "web/src/bausteine/bereiche/Bereiche.tsx": {

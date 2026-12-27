@@ -151,9 +151,30 @@ function useGekuerzt(e: NachsehenAnsicht) {
   return { karte, ganz, setGanz, aufklappbar: gekuerzt || ganz };
 }
 
+/** Neuer und bisheriger Name je Dokument (#2608). */
+function Namen({ e }: { e: NachsehenAnsicht }) {
+  const zeile = (titel: string, name: string) => (
+    <div>
+      <dt className="nachsehen-text">{titel}</dt>
+      <dd className="nachsehen-zeile">
+        <span className="nachsehen-text" title={name}>
+          {name}
+        </span>
+      </dd>
+    </div>
+  );
+  return e.felder.map((f) => (
+    <dl key={f.key} className="nachsehen-felder klein">
+      {zeile(t('ablage.nachsehen.name-neu'), e.texte[f.key] ?? '')}
+      {zeile(t('ablage.nachsehen.name-bisher'), e.labels[f.key] ?? '')}
+    </dl>
+  ));
+}
+
 /** Die Felder, die Ablago gesetzt hat. */
 function Felder({ e }: { e: NachsehenAnsicht }) {
   if (!e.felder.length) return null;
+  if (e.art === 'benannt') return <Namen e={e} />;
   return (
     <dl className="nachsehen-felder klein">
       {e.felder.map((f) => (

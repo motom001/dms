@@ -9,7 +9,7 @@ import {
   type KennenlernenErgebnis,
   type KennenlernenStand,
 } from '../../../shared/src/kennenlernen-stand';
-import type { Benutzer, Mappe } from '../../../shared/src/model';
+import type { Benutzer, Feld, Mappe, Pruefergebnis } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -18,8 +18,7 @@ export interface AnlegerOptionen {
   pakete(): Promise<InstalliertesPaket[]>;
   /** Mappen eines Mappentyps ohne die Beispiele aus Paketen. */
   mappen(typId: string): Promise<Mappe[]>;
-  /** Felder eines Mappentyps, die mehrere Werte aufnehmen. */
-  mehrfach(typId: string): Promise<string[]>;
+  felder(typId: string): Promise<Array<Pick<Feld, 'key' | 'label' | 'mehrfach'>>>;
   /** Legt eine Mappe mit den Rechten der Person an, wie die Oberfläche. */
   legeAn(b: Benutzer, typId: string, werte: Record<string, unknown>): Promise<Mappe>;
   /** Welche dieser Mappen darf die Person sehen? */
@@ -33,6 +32,21 @@ const gleich = (a: unknown, b: unknown) =>
   typeof a === 'string' && typeof b === 'string'
     ? a.trim().toLowerCase() === b.trim().toLowerCase()
     : JSON.stringify(a) === JSON.stringify(b);
+
+const typIdVon = (kennung: string, pakete: InstalliertesPaket[]): string | undefined => {
+  const [paket, typ] = kennung.split(':');
+  return pakete.find((p) => p.id === paket)?.typen[typ];
+};
+
+/**
+ * Felder, deren Angabe die Ablage nicht annimmt (#2620), etwa eine vertippte IBAN: Die Mappe entsteht ohne sie, die
+ * Angabe steht dann unter „Fehlt noch“. Fehlt dagegen etwas Nötiges oder das Recht, bleibt es beim Fehler.
+ */
+function unpassend(f: unknown, werte: Record<string, unknown>): string[] {
+  const p = f instanceof Fachfehler && f.status === 422 ? (f.details as Partial<Pruefergebnis> | undefined) : undefined;
+  const felder = Object.keys(p?.felder ?? {});
+  return !p?.allgemein?.length && felder.every((k) => k in werte) ? felder : [];
+}
 
 type Gesetzt = Record<string, Record<string, unknown>>;
 
@@ -86,11 +100,22 @@ export class KennenlernenAnleger {
       offen: [],
       ergebnis: { ...alt, mappen, werte, liste: alle.filter((v) => v.art !== 'mappe') },
     };
+    /** Angaben, die nicht zu ihrem Feld passen. */
+    const fehlt: string[] = [];
     for (const v of verweiseZuerst(folgen, new Set(alle.map((x) => x.schluessel)))) {
       const pakete = await this.o.pakete();
       try {
         const neu = this.aufgeloest(v.werte, mappen, pakete);
-        mappen[v.schluessel] = await this.mappe(b, v, neu, { id: mappen[v.schluessel], gesetzt: werte[v.schluessel], nurNeue });
+        const lege = (angaben: Record<string, unknown>) =>
+          this.mappe(b, v, angaben, { id: mappen[v.schluessel], gesetzt: werte[v.schluessel], nurNeue });
+        mappen[v.schluessel] = await lege(neu).catch(async (f) => {
+          const falsch = unpassend(f, neu);
+          if (!falsch.length) throw f;
+          for (const feld of falsch) delete neu[feld];
+          const id = await lege(neu);
+          for (const name of await this.feldnamen(v.typ, falsch, pakete)) fehlt.push(`${v.name}: ${name}`);
+          return id;
+        });
         werte[v.schluessel] = neu;
         aus.mappen.push({ id: mappen[v.schluessel], text: v.name });
         await merke({ ...alt, mappen, werte, liste: alt?.liste ?? [] });
@@ -102,7 +127,17 @@ export class KennenlernenAnleger {
         aus.ergebnis.liste.splice(aus.offen.length - 1, 0, { schluessel: v.schluessel, art: 'fehlt', text: v.name });
       }
     }
+    for (const text of fehlt) {
+      const x = { schluessel: `fehlt:${text}`, art: 'fehlt' as const, text };
+      if (!ohne?.includes(x.schluessel) && !aus.ergebnis.liste.some((y) => y.schluessel === x.schluessel)) aus.ergebnis.liste.push(x);
+    }
     return aus;
+  }
+
+  private async feldnamen(kennung: string, felder: string[], pakete: InstalliertesPaket[]): Promise<string[]> {
+    const typId = typIdVon(kennung, pakete);
+    const alle = typId ? await this.o.felder(typId) : [];
+    return felder.map((k) => alle.find((f) => f.key === k)?.label ?? k);
   }
 
   /** Verweise einsetzen: auf Mappen, die es jetzt gibt, und auf Vorgaben aus Paketen. Was fehlt, bleibt offen. */
@@ -130,10 +165,9 @@ export class KennenlernenAnleger {
     angaben: Record<string, unknown>,
     { id, gesetzt = {}, nurNeue }: { id?: string; gesetzt?: Record<string, unknown>; nurNeue: boolean },
   ): Promise<string> {
-    const [paket, typ] = m.typ.split(':');
-    const typId = (await this.o.pakete()).find((p) => p.id === paket)?.typen[typ];
+    const typId = typIdVon(m.typ, await this.o.pakete());
     if (!typId) throw new Fachfehler(422, t('meldungen.entdecken.kennenlernen-paket-fehlt'));
-    const mehrfach = await this.o.mehrfach(typId);
+    const mehrfach = (await this.o.felder(typId)).filter((f) => f.mehrfach).map((f) => f.key);
     const werte = Object.fromEntries(Object.entries(angaben).map(([k, w]) => [k, mehrfach.includes(k) ? [w].flat() : w]));
     const alle = await this.o.mappen(typId);
     const woran = (m.gleich ?? Object.keys(werte)).filter((feld) => feld in werte);

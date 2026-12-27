@@ -1,0 +1,9 @@
+/* Name in der Mappe (#2598): unter dem Kopf eines Dokuments; Feld und Endung in einer Zeile, Hinweis und Knöpfe darunter.
+   Werte nur aus web/src/tokens.css. */
+.zeile { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; padding: 8px 10px; border-bottom: 1px solid var(--linie); }
+.feld { flex: 1 1 0; }
+.endung { padding-bottom: 8px; color: var(--leise); }
+.darunter { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.darunter:empty { display: none; }
+.darunter > p { margin: 0; flex: 1 1 200px; }
+.knopf { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

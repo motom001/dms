@@ -33,7 +33,7 @@
   "webdav.hier-laesst-sich-nichts": "Nothing can be filed here.",
   "webdav.diesen-ordner-gibt-es": "This folder doesn’t exist.",
   "webdav.das-ist-ein-ordner": "That is a folder.",
-  "webdav.hier-laesst-sich-nichts-2": "Nothing can be filed here. Put files into “New post” or into a folder’s tab folder.",
+  "webdav.hier-laesst-sich-nichts-2": "Nothing can be filed here. Put files into “New post” or next to the documents of a folder.",
   "webdav.dieser-api-schluessel-darf": "This API key may only read. For filing it needs “read and write”.",
   "webdav.die-datei-ist-zu-2": "The file is too large (at most 100 MB).",
   "webdav.es-laufen-schon-mehrere": "Several uploads are already running. Please wait a moment.",

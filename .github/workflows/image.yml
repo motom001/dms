@@ -215,10 +215,14 @@ jobs:
         if: matrix.gruppe == 'ablauf'
         run: node --import tsx server/werkzeuge/katalog-erreichbar.ts
       # Wann :stabil weiterwandert (#714, #907): kein Release → kein :stabil, Vorabversionen und „nicht-stabil“ nie;
-      # Auswahl im Wochenlauf (mindestens 24 Stunden alt, nie zurück).
+      # Auswahl im täglichen Lauf (mindestens 7 Tage alt, nie zurück).
       - name: Regeln für :stabil
         if: matrix.gruppe == 'ablauf'
         run: .github/werkzeuge/stabil-pruefen.test.sh
+      # Freigabe durch den Maintainer (#2569): Vorschlag, Antworten, Frist, schwere Fehler.
+      - name: Freigabe von :stabil
+        if: matrix.gruppe == 'ablauf'
+        run: node --test .github/werkzeuge/stabil-freigabe.test.mjs
       # „(stabil)“ im Release-Titel und der Satz am Anfang der Notizen (#1656): setzen, nicht verdoppeln, wieder entfernen.
       - name: Kennzeichnung der stabilen Version
         if: matrix.gruppe == 'ablauf'
@@ -443,6 +447,16 @@ jobs:
           DB_HOST: localhost
           DB_PASSWORT: dms
           DB_NAME: dms_rauchtest
+      # Die ganze Einrichtung mit jeder Antwort unter „Was darf Ablago?“ (#2618), je ein frisches Ablago mit eigener Datenbank
+      # (etwa 20 Sekunden). Hier, weil dieser Job Bau, Browser und PostgreSQL schon hat und kürzer läuft als die Gruppen.
+      - name: Einrichtung mit jeder Antwort
+        shell: bash
+        run: |
+          set -o pipefail
+          node web/rauchtest/einrichtung-antworten.mjs "$RUNNER_TEMP/rauchtest-fehler" 2>&1 | tee -a "$RUNNER_TEMP/rauchtest.log"
+        env:
+          DB_HOST: localhost
+          DB_PASSWORT: dms
       - name: Fehler der Rauchtests melden
         if: failure()
         shell: bash
@@ -1264,7 +1278,7 @@ jobs:
             echo "::notice title=:latest::$image:latest → $VERSION"
           done
 
-  # :stabil (#714, #907): wandert nicht mehr mit jedem Release, sondern einmal pro Woche (stabil.yml).
+  # :stabil (#714, #907): wandert nicht mit jedem Release, sondern nach Wartezeit und Freigabe (stabil.yml, #2569).
   # Ausnahme für dringende Fehlerbehebungen: Label „sofort-stabil“ am Pull Request – dann gleich nach
   # dem Release, mit denselben Prüfungen (beide Images, Herkunftsnachweis, Update-Test vom bisherigen
   # :stabil). „nicht-stabil“ hält auch dann zurück; zurückrollen mit dem Workflow „:stabil zurücksetzen“.
@@ -1276,7 +1290,7 @@ jobs:
       packages: write
       pull-requests: read
       attestations: read
-      # stabil.yml verlangt es für das Issue „:stabil rückt nicht vor“ (#1401); im Sofort-Weg bleibt es ungenutzt.
+      # stabil.yml verlangt es für seine Issues (#1401, #2569); im Sofort-Weg schließt es einen überholten Vorschlag.
       issues: write
     uses: ./.github/workflows/stabil.yml
     with:

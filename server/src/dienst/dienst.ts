@@ -399,6 +399,7 @@ export class Dienst extends DienstBauteile {
       pruefeRecht: (z, id, recht) => this.rechtepruefung.pruefeRecht(z, id, recht),
       aendereMappe: (id, werte, von, z, anlass) => this.mappen.aendereMappe(id, { werte }, von, z, anlass),
       zuordnungZurueck: async (postId, ich, z) => (await this.post.zuordnungZurueck(postId, ich, z)).dokumente,
+      nameZurueck: (dokument, x, von, anlass) => this.dokumente.nimmNamenZurueck(dokument, x, von, anlass),
       inPapierkorb: (id, von, z) => this.loeschen.loescheMappe(id, von, z),
       texte: async (typ, werte, z) =>
         Object.fromEntries((await this.mappenHistorie.werteFuer(typ, werte, z)).map((x) => [x.feld, x.geheim ? '••••' : (x.neu ?? '')])),

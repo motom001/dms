@@ -157,11 +157,40 @@ rauchtest('Kennenlernen: Themen vertiefen, eins genügt, später mehr (#2522)', 
   await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Roter Kombi');
   await mappe.getByText('Roter Kombi', { exact: true }).waitFor();
   await mappe.getByText('Reicht zum Anlegen').waitFor();
+  // Unlesbares sagt Ablago am Feld, nicht beim Tippen; „05/99“ und „Mai 2099“ versteht es (#2620).
+  const hu = fenster(s).getByRole('textbox', { name: 'Nächste HU' });
+  const unlesbar = fenster(s).getByText('Das konnte ich nicht so richtig lesen.');
+  await hu.fill('gdfgdfgdf');
+  assert.equal(await unlesbar.count(), 0, 'Beim Tippen meldet Ablago noch nichts');
+  await hu.blur();
+  await unlesbar.waitFor();
+  await mappe.getByText('HU: noch offen').waitFor();
+  assert.deepEqual(await axePruefen(s, ['dialog']), []);
+  await hu.fill('05/19');
+  await hu.blur();
+  await fenster(s).getByText('05/2019 ist schon vorbei. Stimmt das so?').waitFor();
+  await hu.fill('Mai 2050');
+  await hu.blur();
+  await mappe.getByText('HU: 05/2050').waitFor();
+  assert.equal(await hu.inputValue(), '05/2050', 'Beim Verlassen steht die einheitliche Schreibweise da');
+  // Der Schrägstrich kommt beim Tippen von selbst; Löschen geht wie gewohnt.
+  await hu.fill('');
+  await hu.pressSequentially('06');
+  assert.equal(await hu.inputValue(), '06/');
+  await hu.press('Backspace');
+  await hu.press('Backspace');
+  await hu.pressSequentially('72051');
+  assert.equal(await hu.inputValue(), '07/2051');
+  assert.equal(await unlesbar.count(), 0);
   await knopf(s, 'Uns beiden').click();
   await fenster(s).getByRole('checkbox', { name: 'Es gibt noch ein weiteres Auto' }).check();
   await knopf(s, 'Weiter').click();
   await frage(s, 'Euer 2. Auto');
   await fenster(s).getByRole('textbox', { name: 'Wie heißt es bei euch?' }).fill('Bus');
+  // „Weiß ich gerade nicht“ (#2620): ein Tipp genügt.
+  await knopf(s, 'Weiß ich gerade nicht').click();
+  await fenster(s).getByText('Steht unter „Fehlt noch“.', { exact: true }).waitFor();
+  assert.equal(await knopf(s, 'Weiß ich gerade nicht').getAttribute('aria-pressed'), 'true');
   await knopf(s, 'Weiter').click();
   await frage(s, 'Schön! Worüber möchtest du reden?');
   await fenster(s).getByRole('listitem').filter({ hasText: 'Autos und Räder' }).getByText('Bus', { exact: true }).waitFor();
@@ -180,16 +209,26 @@ rauchtest('Kennenlernen: Themen vertiefen, eins genügt, später mehr (#2522)', 
   assert.equal(await zeile('Zeitung').getByRole('textbox').count(), 0);
   await zeile('Strom').getByRole('button', { name: 'Ich', exact: true }).click();
   await zeile('Strom').getByRole('textbox', { name: 'Anbieter' }).fill('Stadtwerke Ahornfeld');
+  await zeile('Strom').getByRole('textbox', { name: 'Zählernummer' }).waitFor();
+  await zeile('Strom').getByRole('button', { name: 'Strom: Weiteren Zähler hinzufügen' }).click();
+  await zeile('Strom (2)').getByRole('button', { name: 'Strom (2): Entfernen' }).click();
   await knopf(s, 'Weiter').click();
 
   // Vertrauliches steht nicht im Klartext in der Übersicht.
   await thema(s, 'Gesundheit').click();
+  // Wo der Grund vom Sehen spricht, führt ein Verweis zur Hilfe „Wer darf was sehen?“ (#2592).
+  const hilfe = await fenster(s).getByRole('link', { name: 'So legst du es fest' }).getAttribute('href');
+  assert.match(hilfe, /fuenf-schritte\/#wer-darf-was$/);
   await fenster(s).getByRole('textbox', { name: 'Praxen, Zeile 1' }).fill('Praxis Birkenweg');
   await knopf(s, 'Weiter').click();
   await fenster(s).getByText('Gemerkt, vertraulich').waitFor();
   assert.equal(await fenster(s).getByText('Praxis Birkenweg').count(), 0);
   await knopf(s, 'Fertig für heute').click();
   await fenster(s).getByRole('checkbox', { name: 'Roter Kombi' }).waitFor();
+  // Was offen blieb, steht unter „Fehlt noch“ (#2620).
+  const fehlt = fenster(s).getByRole('group', { name: 'Fehlt noch' });
+  await fehlt.getByRole('checkbox', { name: 'Strom: Zählernummer' }).waitFor();
+  await fehlt.getByRole('checkbox', { name: 'Bus: Nächste HU' }).waitFor();
   assert.deepEqual(x.stand.themen, ['t_autos', 't_vertraege', 't_gesundheit']);
 });
 
@@ -493,3 +532,33 @@ for (const handy of [false, true])
       assert.deepEqual(funde, [], funde.join('\n'));
     },
   );
+
+const ATTRAPPE_SCHEITERT = [{ status: 500, pfad: /^\/api\/werkbank\/pakete$/ }];
+rauchtest(
+  'Kennenlernen: Eine Fehlermeldung kommt ins Bild (#2584)',
+  { als: LENA, handy: true, erwartet: ATTRAPPE_SCHEITERT },
+  async (s) => {
+    await gesehen();
+    const praxen = Array.from({ length: 25 }, (_, i) => `Praxis ${i + 1}`);
+    await kennenlernenAttrappe(s, FRAGEN_THEMEN, {
+      zustand: 'pause',
+      seite: 'vorschlag',
+      themen: ['t_gesundheit'],
+      antworten: { praxen },
+    });
+    await s.goto(BASIS + '/ablage/start');
+    await s.getByRole('button', { name: 'Weitermachen' }).click();
+    await keineWaagerechteRolle(s);
+    assert.deepEqual(await axePruefen(s, ['dialog[open]']), []);
+    await fenster(s)
+      .getByRole('group', { name: 'Mappen' })
+      .getByRole('checkbox', { name: 'Praxis 1', exact: true })
+      .scrollIntoViewIfNeeded();
+    await s.route('**/api/werkbank/pakete', (r) => r.fulfill({ status: 500, json: { fehler: 'Attrappe' } }));
+    await knopf(s, 'So einrichten').click();
+    const meldung = fenster(s).getByRole('alert');
+    await meldung.waitFor();
+    const { y, height } = await meldung.boundingBox();
+    assert.ok(y >= 0 && y + height <= s.viewportSize().height, 'Die Meldung ist zu sehen, ohne zu rollen');
+  },
+);

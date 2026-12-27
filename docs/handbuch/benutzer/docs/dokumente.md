@@ -299,6 +299,8 @@ Ist an einem Dokumentenregister die **Versionierung** eingeschaltet (das geschie
 - **Archivmodus:** Solange die Aufbewahrungsfrist der Mappe läuft, lässt sich ein Dokument nicht umbenennen – wie es sich auch nicht löschen lässt.
 - Anlagen benennst du wie bisher an ihrer Zeile unter **⋯ → Umbenennen** um ([Anlagen](#anlagen)); dort gibt es keinen ursprünglichen Namen.
 
+**Beim Zuordnen aus der Post** schlägt Ablago für Scans gleich einen passenden Namen vor ([Name in der Mappe](post.md#name-in-der-mappe)).
+
 **Namensregel:** Hat das Register eine Namensregel (eingestellt in der Werkbank am Mappentyp), heißen neue Dokumente beim Hochladen und beim Zuordnen aus der Post gleich danach, etwa `2026-11-03 Stadtwerke Musterstadt Jahresabrechnung.pdf`. Ältere Dokumente bringst du mit **⋯ → Nach Regel benennen** auf denselben Stand. Fehlen der Mappe noch die Werte für die Regel, bleibt der Name.
 
 ## Archivnummer

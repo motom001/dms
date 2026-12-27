@@ -370,6 +370,8 @@ export const mappenApi = {
       aufloesen?: boolean;
       leerseiten?: LeerseitenWahl;
       originalEmail?: boolean;
+      /** Dokument-Id → Name in der Zielmappe, ohne Endung (#2598). */
+      namen?: Record<string, string>;
       /** Korrektur-Protokoll (#1676): vorgeschlagen → gewählt, nur Kennungen. */
       protokoll?: ProtokollEingabe;
       /** Aus Korrekturen lernen (#1681). */
@@ -401,6 +403,8 @@ export const mappenApi = {
   /** „Dokument übernehmen“ (#934): Abgleich mit vorhandenen Mappen, Folgedokumente abtrennen, Wörter mit Lage. */
   abgleich: (e: { dokumente: string[]; typ?: string }) =>
     anfrage<Abgleich & { bezuege: Bezuege; ohneText: string[]; typ?: TypFund | null }>('POST', '/api/abgleich', e),
+  /** Passende Namen beim Zuordnen (#2598): Dokument-Id → Vorschlag ohne Endung. */
+  dokumentnamen: (dokumente: string[]) => anfrage<{ namen: Record<string, string> }>('POST', '/api/dokumentnamen', { dokumente }),
   /** Stammdatenabgleich beim schnellen Zuordnen (#2176): andere IBAN, Anschrift … als die gewählte Mappe oder ihre verknüpften? */
   stammdaten: (zielId: string, dokumente: string[]) =>
     anfrage<Stammdatenhinweis[]>('POST', `/api/mappen/${zielId}/stammdaten`, { dokumente }),
