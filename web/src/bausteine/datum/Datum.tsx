@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type RefObject } from 'react';
 import { blaettere, istTag, kwDerZeile, monatVon, monatsraster, tagNachTaste } from '../../../../shared/src/kalender';
-import { genauText, gespeichert, leseGenau, type GenauFeld, type Monatstag } from '../../../../shared/src/monatsdatum';
+import { genauText, gespeichert, leseGenau, mitSchraegstrich, type GenauFeld, type Monatstag } from '../../../../shared/src/monatsdatum';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { Symbol } from '../../Symbol';
 import { t } from '../../sprache';
@@ -154,8 +154,16 @@ function useMonatsText(wert: string, setze: (w: string) => void, genau: GenauFel
     placeholder: t(genau.genauigkeit === 'jahr' ? 'oberflaeche.datum.jahr-platzhalter' : 'oberflaeche.datum.monat-platzhalter'),
     value: text,
     onChange: (e: ChangeEvent<HTMLInputElement>) => {
-      setText(e.target.value);
-      setze(e.target.value.trim() ? (leseGenau(genau, e.target.value) ?? e.target.value) : '');
+      const { value, selectionStart } = e.target;
+      const amEnde = selectionStart === value.length;
+      const neu = amEnde && genau.genauigkeit === 'monat' ? mitSchraegstrich(text, value) : value;
+      setText(neu);
+      setze(neu.trim() ? (leseGenau(genau, neu) ?? neu) : '');
+    },
+    // Beim Verlassen steht die einheitliche Schreibweise da: „Mai 27“ → „05/2027“.
+    onBlur: () => {
+      const iso = leseGenau(genau, text);
+      if (iso) setText(genauText(genau, iso));
     },
   };
 }

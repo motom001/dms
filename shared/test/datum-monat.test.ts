@@ -8,7 +8,18 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { pruefeVorschlaege, vorschlaegeAus } from '../src/erkennung';
 import { formatiere, pruefeMappe, type Feld, type Mappentyp } from '../src/model';
-import { genauText, gespeichert, leseGenau, leseMonat, monatsletzter, monatText, nurJahr, nurMonat, ohneTag } from '../src/monatsdatum';
+import {
+  genauText,
+  gespeichert,
+  leseGenau,
+  leseMonat,
+  mitSchraegstrich,
+  monatsletzter,
+  monatText,
+  nurJahr,
+  nurMonat,
+  ohneTag,
+} from '../src/monatsdatum';
 
 type Typ = Pick<Mappentyp, 'felder'>;
 const feld = (key: string, label: string, typ: Feld['typ'], x: Partial<Feld> = {}): Feld => ({ key, label, typ, ...x });
@@ -52,6 +63,26 @@ describe('Genauigkeit Monat: Speichern, Anzeige, Eingabe (#1722)', () => {
       assert.equal(leseMonat(x), iso, x);
     for (const x of ['', '13/28', '04.28', 'Ma 2027', 'gdfgdfgdf', 'Hallo 2027', '13/2028', '00/2028', 'April', '4711', '1234567'])
       assert.equal(leseMonat(x), null, x);
+  });
+
+  it('Beim Tippen kommt der Schrägstrich von selbst, sonst bleibt alles, wie es ist (#2620)', () => {
+    const tippe = (text: string) => [...text].reduce((alt, z) => mitSchraegstrich(alt, alt + z), '');
+    for (const [x, soll] of [
+      ['032018', '03/2018'],
+      ['03/2018', '03/2018'],
+      ['03.2018', '03.2018'],
+      ['3/2018', '3/2018'],
+      ['122018', '12/2018'],
+      ['15.03.2018', '15.03.2018'],
+      ['12.03.2018', '12.03.2018'],
+      ['2018-03', '2018-03'],
+      ['2018', '2018'],
+      ['März 2018', 'März 2018'],
+    ])
+      assert.equal(tippe(x), soll, x);
+    assert.equal(mitSchraegstrich('03/', '03'), '03', 'Löschen setzt ihn nicht wieder');
+    assert.equal(mitSchraegstrich('03', '032'), '03/2', 'Weitertippen schon');
+    assert.equal(mitSchraegstrich('', '032018'), '032018', 'Eingefügtes bleibt bis zum Verlassen des Felds');
   });
 
   it('Anzeige „04/2028“, Feld mit Genauigkeit Tag unverändert „30.04.2028“', () => {

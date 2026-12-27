@@ -172,6 +172,15 @@ rauchtest('Kennenlernen: Themen vertiefen, eins genügt, später mehr (#2522)', 
   await hu.fill('Mai 2050');
   await hu.blur();
   await mappe.getByText('HU: 05/2050').waitFor();
+  assert.equal(await hu.inputValue(), '05/2050', 'Beim Verlassen steht die einheitliche Schreibweise da');
+  // Der Schrägstrich kommt beim Tippen von selbst; Löschen geht wie gewohnt.
+  await hu.fill('');
+  await hu.pressSequentially('06');
+  assert.equal(await hu.inputValue(), '06/');
+  await hu.press('Backspace');
+  await hu.press('Backspace');
+  await hu.pressSequentially('72051');
+  assert.equal(await hu.inputValue(), '07/2051');
   assert.equal(await unlesbar.count(), 0);
   await knopf(s, 'Uns beiden').click();
   await fenster(s).getByRole('checkbox', { name: 'Es gibt noch ein weiteres Auto' }).check();

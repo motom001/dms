@@ -105,6 +105,20 @@ export function leseMonat(text: string): string | null {
   return m[4] ? letzter(+m[5], +m[4]) : m[1] && (+m[1] < 1 || +m[1] > 31) ? null : letzter(+m[3], +m[2]);
 }
 
+/**
+ * Setzt beim Tippen den Schrägstrich hinter den Monat (#2620): „03“ → „03/“, „032“ → „03/2“. Nur wenn am Ende ein Zeichen
+ * dazukam; Löschen, Einfügen und Ändern mittendrin bleiben, wie sie sind. Wer selbst einen Schrägstrich oder Punkt
+ * tippt, bekommt genau den – so geht auch „03.12.2018“.
+ */
+export function mitSchraegstrich(vorher: string, neu: string): string {
+  if (neu.length !== vorher.length + 1 || !neu.startsWith(vorher)) return neu;
+  const m = /^(0[1-9]|1[0-2])(\/?)([^\d]|\d?)$/.exec(neu);
+  if (!m) return neu;
+  const [, monat, strich, zeichen] = m;
+  if (strich) return /[./\s-]/.test(zeichen) ? monat + zeichen : neu;
+  return zeichen === '' || /\d/.test(zeichen) ? `${monat}/${zeichen}` : neu;
+}
+
 /** Jahr eines Werts: „2031“, „2031-04“, „2031-04-15“; null = keins (oder ein ungültiges Datum). */
 function jahrVon(v: string): number | null {
   const s = v.trim();
