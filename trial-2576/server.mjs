@@ -1,7 +1,7 @@
 // Throwaway trial for #2576: tiny read-only WebDAV server with several kinds of folder shortcuts.
-import http from 'node:http';
+import https from 'node:https';
 import { appendFileSync, readFileSync, existsSync } from 'node:fs';
-const PORT = 8080;
+const PORT = 443;
 const u16 = (s) => Buffer.from(s, 'utf16le');
 const u16z = (s) => u16(s + '\0');
 const ansiz = (s) => Buffer.from(s + '\0', 'latin1');
@@ -44,7 +44,7 @@ const F = (s) => ({ file: Buffer.isBuffer(s) ? s : Buffer.from(s) });
 const ICON = ['%SystemRoot%\\System32\\shell32.dll', 3];
 const dirs = ['webdav', 'Kontakte', 'Fachbetrieb Müller'];
 const TARGET = '/webdav/Kontakte/Fachbetrieb%20M%C3%BCller/';
-const root = (h) => { const host = h.replace(':', '@'); return { webdav: {
+const root = (h) => { const host = h.replace(/:.*/, '') + '@SSL'; return { webdav: {
   Kontakte: { 'Fachbetrieb Müller': { 'Visitenkarte.txt': F('Fachbetrieb') } },
   Heizung: {
     'Wartungsprotokoll.txt': F('Protokoll'), 'Echter Ordner': { 'a.txt': F('a') },
@@ -66,13 +66,14 @@ function entry(p, n) {
   const extra = n.ro ? '<Z:Win32FileAttributes xmlns:Z="urn:schemas-microsoft-com:">00000011</Z:Win32FileAttributes>' : n.hidden ? '<Z:Win32FileAttributes xmlns:Z="urn:schemas-microsoft-com:">00000006</Z:Win32FileAttributes>' : '';
   return `<D:response><D:href>${h}</D:href><D:propstat><D:prop><D:displayname>${esc(p.at(-1) ?? '')}</D:displayname><D:resourcetype>${type}</D:resourcetype>${extra}<D:getlastmodified>${D}</D:getlastmodified><D:creationdate>2026-03-12T10:00:00Z</D:creationdate>${n.file ? `<D:getcontentlength>${n.file.length}</D:getcontentlength>` : ''}</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>`;
 }
-http.createServer((q, r) => {
+https.createServer({ pfx: readFileSync('trial.pfx'), passphrase: 'trial' }, (q, r) => {
   const p = decodeURIComponent(q.url).split('/').filter(Boolean), n = find(p, q.headers.host ?? 'x');
   const send = (s, h = {}, b = '') => { appendFileSync('access.log', `${q.method} ${decodeURIComponent(q.url)} ${s} host=${q.headers.host} depth=${q.headers.depth ?? '-'} ua=${q.headers['user-agent']}\n`); r.writeHead(s, { 'content-length': Buffer.byteLength(b), ...h }); r.end(q.method === 'HEAD' ? undefined : b); };
   q.resume();
+  if (q.headers.authorization !== 'Basic ' + Buffer.from('lena@example.org:dms_trial').toString('base64')) return send(401, { 'WWW-Authenticate': 'Basic realm="Ablago", charset="UTF-8"' });
   if (q.method === 'OPTIONS') return send(200, { DAV: '1, 2', 'MS-Author-Via': 'DAV', Allow: 'OPTIONS, GET, HEAD, PROPFIND, LOCK, UNLOCK' });
   if (!n) return send(404);
-  if (n.redirect) return send(302, { Location: `http://${q.headers.host}${n.redirect}`, 'Redirect-Ref': n.redirect });
+  if (n.redirect) return send(302, { Location: `https://${q.headers.host}${n.redirect}`, 'Redirect-Ref': n.redirect });
   if (q.method === 'PROPFIND') {
     const l = [entry(p, n)];
     if (q.headers.depth !== '0' && !n.file) for (const [k, c] of Object.entries(kids(n))) l.push(entry([...p, k], c));

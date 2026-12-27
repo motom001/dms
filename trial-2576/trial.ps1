@@ -10,30 +10,30 @@ Add-Content "$env:windir\System32\drivers\etc\hosts" "`n127.0.0.1 ablago.example
 reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE' /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
 Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle
 Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WindowsTerminal, SecurityHealth* -ErrorAction SilentlyContinue | Stop-Process -Force
+$c = New-SelfSignedCertificate -DnsName ablago.example.org -CertStoreLocation Cert:\LocalMachine\My
+$pw = ConvertTo-SecureString trial -AsPlainText -Force
+[void](Export-PfxCertificate -Cert $c -FilePath trial.pfx -Password $pw); [void](Export-Certificate -Cert $c -FilePath trial.cer); [void](Import-Certificate -FilePath trial.cer -CertStoreLocation Cert:\LocalMachine\Root)
+if ($env:TRIAL_ZONE -eq 'intranet') { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\example.org\ablago'; [void](New-Item $k -Force); Set-ItemProperty $k -Name '*' -Value 1 -Type DWord }
 Start-Process node -ArgumentList 'server.mjs' -WindowStyle Hidden -RedirectStandardError out\node.txt
-foreach ($n in 1..60) { try { [void](Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8080/webdav/); "server up after $n"; break } catch { Start-Sleep 1 } }
+foreach ($n in 1..60) { try { $tc = New-Object Net.Sockets.TcpClient('127.0.0.1', 443); $tc.Close(); "server up after $n"; break } catch { Start-Sleep 1 } }
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Shot($n) { try { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PSScriptRoot\out\$n.png") } catch { "shot $n failed: $_" } }
 $sh = New-Object -ComObject Shell.Application
 $ws = New-Object -ComObject WScript.Shell
 function Windows() { @($sh.Windows()) | ForEach-Object { "  window: $($_.LocationName) | $($_.LocationURL)" } }
 function CloseAll() { @($sh.Windows()) | ForEach-Object { try { $_.Quit() } catch {} }; Start-Sleep 1 }
-# shortcut written by Windows itself, as a reference
-$l = $ws.CreateShortcut("$PSScriptRoot\reference.lnk"); $l.TargetPath = "\\$($env:TRIAL_HOST)@8080\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller"; $l.Save()
-Copy-Item reference.lnk out\
-
 Add-Type 'using System; using System.Runtime.InteropServices; public class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f); public static void Dbl(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(300); for (int i = 0; i < 2; i++) { mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); } } }'
-function Clean() { Get-Process wsl, WindowsTerminal, WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force; $sh.MinimizeAll(); Start-Sleep 1 }
+function Clean() { Get-Process wsl, wslhost, WindowsTerminal, OpenConsole, WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force; $sh.MinimizeAll(); Start-Sleep 1 }
 function Folder() { Clean; Start-Process explorer.exe 'Z:\Heizung'; Start-Sleep 4; $w = @($sh.Windows()) | Select-Object -First 1; if ($w) { [void][M]::SetWindowPos([IntPtr]$w.HWND, [IntPtr](-1), 130, 70, 784, 592, 0x40) }; Start-Sleep 1; $w }
 $h = $env:TRIAL_HOST
-net use Z: "\\$h@8080\DavWWWRoot\webdav"
+net use Z: "\\$h@SSL\DavWWWRoot\webdav" dms_trial /user:lena@example.org
 if (-not (Test-Path Z:\Heizung)) { "NO DRIVE"; Get-Content out\node.txt; Stop-Transcript; exit 1 }
-"zone: $([Security.Policy.Zone]::CreateFromUrl("file://$h@8080/DavWWWRoot/webdav/").SecurityZone)"
+"zone: $([Security.Policy.Zone]::CreateFromUrl("file://$h@SSL/DavWWWRoot/webdav/").SecurityZone)"
 foreach ($f in Get-ChildItem Z:\Heizung -Filter *.lnk) { "-- $($f.Name): target='$($ws.CreateShortcut($f.FullName).TargetPath)'" }
 [void](Folder); Start-Sleep 15; Shot 'folder'
 CloseAll
-$row = @{ H = 1; I = 2; Y = 3; F = 4; G = 5; R = 6; X = 8 }
-foreach ($k in 'F', 'G', 'R', 'H', 'I', 'Y', 'X') {
+$row = @{ H = 1; I = 2; Y = 3; F = 4; G = 5 }
+foreach ($k in 'F', 'G', 'H', 'Y') {
   "-- double click $k"
   [void](Folder); [M]::Dbl(380, 250 + 28 * $row[$k]); Start-Sleep 5
   Windows; Shot "open-$k"
