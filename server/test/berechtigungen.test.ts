@@ -269,6 +269,53 @@ describe('Durchsetzung (#124), Ablage (#126), Aufgaben (#127)', () => {
     assert.deepEqual(await sieht(prakt), [false, false, true]);
   });
 
+  it('Mappentyp ohne Lesen und Anlegen (#2605): nur der Name; mit einem von beiden oder Leserecht auf Zeit ganz', async () => {
+    const { d, max, admin, rechnung, rufe } = await aufbau();
+    type Typ = Mappentyp & { darfAnlegen?: boolean };
+    const typ = async (b: { id: string }) => ((await rufe(b, 'GET', '/api/typen')).body as Typ[]).find((x) => x.id === rechnung.id)!;
+    const setze = (grund: typeof ALLES) => d.berechtigungen.setzeBerechtigungen(rechnung.id, { grund, regeln: [] }, true);
+    await setze({ ...NICHTS, R: true });
+    assert.ok((await typ(max)).felder.length > 0, 'lesbar');
+    await setze({ ...NICHTS, C: true });
+    assert.ok((await typ(max)).felder.length > 0, 'nur anlegen: das Formular braucht die Felder');
+    await setze(NICHTS);
+    const t = await typ(max);
+    assert.deepEqual([t.name, t.felder, t.register, t.darfAnlegen, t.berechtigungen], ['Rechnung', [], [], false, null]);
+    assert.ok(!JSON.stringify(t).includes('Verantwortlich'), 'keine Feldnamen, auch nicht in Listen oder Übersetzungen');
+    assert.ok((await typ(admin)).felder.length > 0, 'im Verwaltungsmodus wie bisher');
+    // Systemtypen (Benutzer, Rolle) bleiben ganz: Namen, Empfänger und Rollen hängen daran.
+    for (const s of ((await rufe(max, 'GET', '/api/typen')).body as Typ[]).filter((x) => x.system)) assert.ok(s.felder.length > 0, s.name);
+    // Leserecht auf Zeit (#798) gilt für eine Mappe – dann braucht die Person den Typ.
+    const m = await d.mappen.legeMappeAn({ typId: rechnung.id, werte: { nr: 'R-1' } }, admin.id);
+    const z = await d.rechtepruefung.zugriff({ id: max.id, rolle: 'mitglied' });
+    assert.ok(z.lesen);
+    z.lesen.je.push({ typId: rechnung.id, ausdruck: { k: 'filter', f: { art: 'id', ids: [m.id] } } });
+    assert.ok((await d.mappentypen.typenFuer(z)).find((x) => x.id === rechnung.id)!.felder.length > 0);
+  });
+
+  it('Mappentyp ohne Lesen und Anlegen (#2605): auch Erkennungsschema und Meldungen zu Links und Suchen nennen keine Felder', async () => {
+    const { d, max, admin, rechnung, rufe } = await aufbau();
+    const schema = (b: { id: string }) => rufe(b, 'GET', '/api/typen/:id/erkennungsschema', { params: { id: rechnung.id } });
+    const meldung = async (b: { id: string }, query: Record<string, string>) => {
+      const e = await rufe(b, 'GET', '/api/mappen', { query }).then(
+        () => null,
+        (x: Error) => x,
+      );
+      return e?.message ?? '';
+    };
+    const link = { sicht: 'link', link: 'typ=Rechnung&verantwortlich=quatsch' };
+    const suche = { sicht: 'suche', link: 'typ=Rechnung&verantwortlich=quatsch' };
+    const setze = (grund: typeof ALLES) => d.berechtigungen.setzeBerechtigungen(rechnung.id, { grund, regeln: [] }, true);
+    await setze({ ...NICHTS, R: true });
+    assert.ok(JSON.stringify((await schema(max)).body).includes('Nummer'));
+    assert.match(await meldung(max, link), /Verantwortlich/);
+    await setze(NICHTS);
+    await assert.rejects(schema(max), { status: 403 });
+    for (const q of [link, suche]) assert.doesNotMatch(await meldung(max, q), /Verantwortlich/);
+    assert.ok((await meldung(max, link)).length > 0, 'eine Meldung kommt trotzdem');
+    assert.ok(JSON.stringify((await schema(admin)).body).includes('Nummer'), 'im Verwaltungsmodus wie bisher');
+  });
+
   it('Aufgabe gibt Zugriff; Eingang ohne Titel, wenn nicht; Hinweis beim Vergeben', async () => {
     const { d, admin, fibu, prakt, R, mitglied, rechnung, rufe } = await aufbau();
     const rw = beispiel(R, mitglied);

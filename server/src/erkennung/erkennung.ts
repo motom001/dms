@@ -53,6 +53,7 @@ import {
 } from '../../../shared/src/erkennung';
 import { type ERechnung, erechnungText, vorschlaegeAusERechnung, textRechnung } from '../../../shared/src/erechnung';
 import { ohneErkennung } from '../../../shared/src/anlagen';
+import { kenntAufbau } from '../mappentypen';
 import { Vorberechnung } from './vorberechnung';
 import { FehlendePakete } from './fehlendes-paket';
 import { istXmlDatei } from './erechnung';
@@ -343,6 +344,7 @@ export class Erkennung extends ErkennungPost {
   async schema(typId: string, z?: Zugriff): Promise<Record<string, unknown>> {
     const typ = z ? z.typen.get(typId) : await this.repo().holeTyp(typId);
     if (!typ) throw new Fachfehler(404, t('meldungen.erkennung.diesen-mappentyp-gibt-es'));
+    if (z && !kenntAufbau(typ, z)) throw new Fachfehler(403, t('meldungen.erkennung.mappen-dieses-typs-darfst'));
     return schemaFuer(typ, this.erlaubteFelder(typ));
   }
 
