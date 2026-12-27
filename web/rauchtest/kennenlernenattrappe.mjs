@@ -268,7 +268,8 @@ export const FRAGEN_THEMEN = {
           schluessel: 'gesundheit',
           teil: 'ich',
           titel: 'Bei wem bist du in Behandlung, {name}?',
-          wozu: 'Das bleibt unter uns.',
+          wozu: 'Wer es sehen darf, bestimmst du allein.',
+          rechte: true,
           fragen: [
             {
               schluessel: 'praxen',

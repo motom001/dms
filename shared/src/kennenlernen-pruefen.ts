@@ -431,12 +431,26 @@ class Pruefung {
     };
     this.nurBekannte(
       s,
-      ['schluessel', ...Object.keys(regeln), 'teil', 'andere', 'je', 'mehr', 'mappe', 'weiter', 'wenn', 'fragen', 'beschriftungen'],
+      [
+        'schluessel',
+        ...Object.keys(regeln),
+        'teil',
+        'andere',
+        'je',
+        'mehr',
+        'mappe',
+        'weiter',
+        'rechte',
+        'wenn',
+        'fragen',
+        'beschriftungen',
+      ],
       wo,
     );
     if (s.je !== undefined && s.je !== 'kind' && s.je !== 'erwachsen')
       this.melde(wo, t('gemeinsam.kennenlernen.eines-von', { name: 'je', liste: 'kind, erwachsen' }));
     if (s.teil !== undefined && s.teil !== 'alle' && s.teil !== 'ich') this.melde(wo, t('gemeinsam.kennenlernen.teil'));
+    if (s.rechte !== undefined && typeof s.rechte !== 'boolean') this.melde(wo, t('gemeinsam.kennenlernen.ja-nein', { name: 'rechte' }));
     // Bedingungen der Seite zeigen auf frühere Seiten: vor der ersten eigenen Frage prüfen.
     this.platz++;
     const wenn = this.wenn(s.wenn, wo);
@@ -455,6 +469,7 @@ class Pruefung {
       ...(mehr ? { mehr } : {}),
       ...(mappe ? { mappe } : {}),
       ...(weiter ? { weiter } : {}),
+      ...(s.rechte === true ? { rechte: true } : {}),
       ...(wenn ? { wenn } : {}),
       fragen: roh.map((f, i) => this.frage(f, `${wo}.fragen[${i}]`, schon.fragen, i === 0)),
     };

@@ -353,4 +353,6 @@ If a folder is deleted, the post is kept. Only the link to this folder is remove
 
 ## Who may do what? {#wer-darf-was}
 
+At first, everyone who works in your Ablago sees new post, even while it is not in a folder yet. **To** only says who takes care of it. Once you have assigned it to a folder, the permissions of that folder apply to the documents there. If only some should see new post, whoever administers Ablago sets that ([New post only for some](https://help.ablago.app/admin/aktuell/en/berechtigungen/#neue-post)).
+
 Who sees, creates, edits and deletes post is governed by the [permissions](mappen.md#was-du-sehen-und-andern-darfst) of the folder type *Post*. To assign, you need the permission to edit the post **and** the target folder. For the post to [become](#post-auflosen) the folder – a new or an existing one –, you also need the permission to delete the post. To **split off** documents you need the permission to create post.

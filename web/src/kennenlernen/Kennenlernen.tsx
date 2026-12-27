@@ -10,6 +10,7 @@ import { texteAus, themenAus, type Durchgang, type Schritt } from '../../../shar
 import { SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG, type Gefragt, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { HakenFeld, Knopf } from '../bausteine';
+import { HilfeVerweis } from '../Hilfe';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { Frage } from './Fragen';
@@ -247,7 +248,15 @@ function Blatt({ x, jetzt, name, stand, titelRef, gefragt }: BlattProps) {
         <h2 ref={titelRef} tabIndex={-1}>
           {titel}
         </h2>
-        <p className={s.wozu}>{wozu}</p>
+        <p className={s.wozu}>
+          {wozu}
+          {seite.rechte && !gefragt && (
+            <>
+              {' '}
+              <HilfeVerweis ort="kennenlernen.rechte">{t('entdecken.kennenlernen.rechte')}</HilfeVerweis>
+            </>
+          )}
+        </p>
         {gefragt && <Wohin gefragt={gefragt} />}
         {an ? (
           <FrageIch an={an} jetzt={jetzt} fragen={x.d.k} stand={stand} />

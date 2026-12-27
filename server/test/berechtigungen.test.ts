@@ -231,6 +231,44 @@ describe('Durchsetzung (#124), Ablage (#126), Aufgaben (#127)', () => {
     assert.deepEqual(ue.find((x) => x.typId === rechnung.id)!.rechte, { C: 'teils', R: 'teils', U: 'teils', D: 'teils', P: 'teils' });
   });
 
+  it('Neue Post (#2592): zunächst für alle, mit den Regeln aus dem Handbuch nur für Büro und Empfänger', async () => {
+    const { d, fibu, max, prakt, R, rufe } = await aufbau();
+    const post = (await d.mappentypen.listeTypen()).find((x) => x.system === 'post')!;
+    const neu = async (betreff: string, an?: string) => (await d.post.legePostAn({ betreff, an }, { id: fibu.id, name: 'Fibu' })).id;
+    const offen = await neu('Ohne Empfänger');
+    const anMax = await neu('An Max', max.id);
+    const anRolle = await neu('An die Praktikanten', R.praktikant);
+    const sieht = async (b: { id: string }) => {
+      const { mappen } = (await rufe(b, 'GET', '/api/mappen', { query: { sicht: `typ:${post.id}` } })).body as {
+        mappen: Array<{ id: string }>;
+      };
+      return [offen, anMax, anRolle].map((id) => mappen.some((m) => m.id === id));
+    };
+    assert.deepEqual(await sieht(max), [true, true, true]);
+    const anMich = (id: string, art: 'ich' | 'meineRollen'): Regelwerk['regeln'][number] => ({
+      id,
+      name: id,
+      wenn: [{ art: 'feld', bedingung: { art: 'feld', feld: 'an', op: 'zeigtAuf', wert: { art } } }],
+      dann: { R: 'erteilen', U: 'erteilen', D: 'erteilen' },
+      stopp: false,
+    });
+    const regeln: Regelwerk['regeln'] = [
+      {
+        id: 'buero',
+        name: 'Post durchsehen',
+        wenn: [{ art: 'rolle', rollen: [R.fibu] }],
+        dann: { C: 'erteilen', R: 'erteilen', U: 'erteilen', D: 'erteilen', P: 'erteilen' },
+        stopp: false,
+      },
+      anMich('an-mich', 'ich'),
+      anMich('an-meine-rolle', 'meineRollen'),
+    ];
+    await d.berechtigungen.setzeBerechtigungen(post.id, { grund: { ...NICHTS, C: true }, regeln }, true);
+    assert.deepEqual(await sieht(fibu), [true, true, true]);
+    assert.deepEqual(await sieht(max), [false, true, false]);
+    assert.deepEqual(await sieht(prakt), [false, false, true]);
+  });
+
   it('Aufgabe gibt Zugriff; Eingang ohne Titel, wenn nicht; Hinweis beim Vergeben', async () => {
     const { d, admin, fibu, prakt, R, mitglied, rechnung, rufe } = await aufbau();
     const rw = beispiel(R, mitglied);

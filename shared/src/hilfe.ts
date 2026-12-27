@@ -46,6 +46,8 @@ export const HILFE = {
   'werkbank.typen': admin('mappentypen/', 'Mappentypen'),
   'werkbank.titelfilter': admin('mappentypen/', 'Platzhalter formatieren', 'platzhalter-formatieren'),
   'werkbank.sichten': admin('sichten/', 'Ansichten'),
+  // #2592: Verweis im Kennenlernen – festlegen, wer welche Unterlagen sieht.
+  'kennenlernen.rechte': admin('fuenf-schritte/', 'Wer darf was sehen?', 'wer-darf-was'),
   'werkbank.benutzer': admin('benutzer/', 'Benutzern und Rollen'),
   // #818: Wer darf Ablago verwalten? Verwaltungsrecht, Bereiche, Verwaltungsmodus.
   'werkbank.verwaltungsrecht': admin('verwalten/', 'Wer darf Ablago verwalten?'),
