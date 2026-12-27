@@ -8,3 +8,4 @@ tipp: keiner – gefragt wird beim Kennenlernen von selbst.
 ## Verbessert
 
 - **Nachnamen im Haushalt sind nur noch ein Vorschlag** (#2625): Wer beim Kennenlernen zum Haushalt dazukommt, bekommt deinen Nachnamen nicht mehr stillschweigend. Er steht im Feld, und du änderst ihn, wenn jemand anders heißt.
+- **Wer sich kümmert, steht in der Mappe** (#2629): Nennst du beim Kennenlernen jemanden, der sich um das Auto oder einen Vertrag kümmert, trägt Ablago deren Konto dort ein. So kommt die Erinnerung bei der richtigen Person an. Dafür braucht es die neue Fassung der Pakete zum Kennenlernen.

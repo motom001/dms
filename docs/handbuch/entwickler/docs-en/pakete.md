@@ -839,6 +839,7 @@ folgt:
 | --- | --- |
 | `{ person: person }` | the person the page is about; instead of `person` also the key of a `personen` question or, in `zeilen`, `wer` |
 | `{ personen: auto_wer }` | everyone chosen, for fields with several links |
+| `{ konto: auto_wer }` | the user account of this person, for fields with `ziel: "dms:benutzer"` such as “Responsible” (from 0.359.0): the own account, the one assigned when passing on questions, or the only one with the same name. Without a clear match the field stays empty |
 | `{ mappe: { … } }` | another folder created along with it, e.g. the provider (one level deep only) |
 | `{ vorgabe: "paket:schluessel" }` | a preset |
 

@@ -935,6 +935,7 @@ folgt:
 | --- | --- |
 | `{ person: person }` | der Mensch, für den die Seite gilt; statt `person` auch der Schlüssel einer Frage `personen` oder in `zeilen` `wer` |
 | `{ personen: auto_wer }` | alle Gewählten, für Felder mit mehreren Verweisen |
+| `{ konto: auto_wer }` | der Benutzer dieses Menschen, für Felder mit `ziel: "dms:benutzer"` wie „Verantwortlich“ (ab 0.359.0): das eigene Konto, das beim Weitergeben zugeordnete oder das eine mit demselben Namen. Ohne eindeutigen Benutzer bleibt das Feld leer |
 | `{ mappe: { … } }` | eine weitere Mappe, die dabei entsteht, z. B. der Anbieter (nur eine Ebene tief) |
 | `{ vorgabe: "paket:schluessel" }` | eine Vorgabe |
 

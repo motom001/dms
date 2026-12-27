@@ -2,7 +2,7 @@
  * Kennenlernen (#2521, #2523): legt aus den Folgen der Antworten Mappen an – mit den Rechten der Person, die bestätigt.
  * Gemeinsam für das eigene Gespräch und für weitergegebene Fragen.
  */
-import { verweise, type Folgen, type FolgeMappe, type FolgeWert } from '../../../shared/src/kennenlernen-folgen';
+import { verweise, type Folgen, type FolgeMappe, type FolgeWert, type KontoWert } from '../../../shared/src/kennenlernen-folgen';
 import {
   vorschlaege,
   type KennenlernenEingerichtet,
@@ -48,6 +48,9 @@ function unpassend(f: unknown, werte: Record<string, unknown>): string[] {
   return !p?.allgemein?.length && felder.every((k) => k in werte) ? felder : [];
 }
 
+/** Der Benutzer eines Menschen aus dem Gespräch (#2629), wenn es genau einen gibt. */
+export type KontoVon = (wer: KontoWert) => string | undefined;
+
 type Gesetzt = Record<string, Record<string, unknown>>;
 
 /** Die gewählten Mappen, jede nach denen, auf die sie verweist. */
@@ -90,7 +93,7 @@ export class KennenlernenAnleger {
     folgen: Folgen,
     { ohne, ergebnis: alt }: Pick<KennenlernenStand, 'ohne' | 'ergebnis'>,
     merke: (e: KennenlernenErgebnis) => Promise<unknown>,
-    nurNeue = false,
+    { kontoVon, nurNeue = false }: { kontoVon: KontoVon; nurNeue?: boolean },
   ): Promise<KennenlernenEingerichtet> {
     const alle = vorschlaege(folgen).filter((v) => !ohne?.includes(v.schluessel));
     const mappen: Record<string, string> = { ...alt?.mappen };
@@ -105,7 +108,7 @@ export class KennenlernenAnleger {
     for (const v of verweiseZuerst(folgen, new Set(alle.map((x) => x.schluessel)))) {
       const pakete = await this.o.pakete();
       try {
-        const neu = this.aufgeloest(v.werte, mappen, pakete);
+        const neu = this.aufgeloest(v.werte, mappen, pakete, kontoVon);
         const lege = (angaben: Record<string, unknown>) =>
           this.mappe(b, v, angaben, { id: mappen[v.schluessel], gesetzt: werte[v.schluessel], nurNeue });
         mappen[v.schluessel] = await lege(neu).catch(async (f) => {
@@ -140,11 +143,17 @@ export class KennenlernenAnleger {
     return felder.map((k) => alle.find((f) => f.key === k)?.label ?? k);
   }
 
-  /** Verweise einsetzen: auf Mappen, die es jetzt gibt, und auf Vorgaben aus Paketen. Was fehlt, bleibt offen. */
-  private aufgeloest(werte: FolgeMappe['werte'], mappen: Record<string, string>, pakete: InstalliertesPaket[]): Record<string, unknown> {
+  /** Verweise einsetzen: auf Mappen, die es jetzt gibt, auf Benutzer und auf Vorgaben aus Paketen. Was fehlt, bleibt offen. */
+  private aufgeloest(
+    werte: FolgeMappe['werte'],
+    mappen: Record<string, string>,
+    pakete: InstalliertesPaket[],
+    kontoVon: KontoVon,
+  ): Record<string, unknown> {
     const wert = (w: FolgeWert): unknown => {
       if (typeof w !== 'object') return w;
       if ('auf' in w) return Array.isArray(w.auf) ? w.auf.map((x) => mappen[x]).filter(Boolean) : mappen[w.auf];
+      if ('konto' in w) return kontoVon(w);
       const [paket, schluessel] = w.vorgabe.split(':');
       return pakete.find((p) => p.id === paket)?.vorgaben?.[schluessel]?.mappe;
     };

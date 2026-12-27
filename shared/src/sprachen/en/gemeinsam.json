@@ -1810,7 +1810,7 @@
   "kennenlernen.mappe-werte": "mappe: werte expects 1 to {max} fields.",
   "kennenlernen.mappe-feld": "mappe: “{wert}” is not a valid field key.",
   "kennenlernen.mappe-gleich": "mappe: gleich names fields from werte.",
-  "kennenlernen.mappe-verweis": "mappe: “{wert}” expects a value or exactly one reference: mappe (no deeper than once), person (person or a question of the kind personen) or vorgabe (paket:schluessel).",
+  "kennenlernen.mappe-verweis": "mappe: “{wert}” expects a value or exactly one reference: mappe (no deeper than once), person or konto (person or a question of the kind personen) or vorgabe (paket:schluessel).",
   "kennenlernen.aus": "aus expects 1 to {max} earlier questions of the kind liste, for zeilen also auswahl.",
   "kennenlernen.eines-von": "{name} expects one of: {liste}.",
   "kennenlernen.minuten": "minuten expects a whole number from 1 to {max}.",

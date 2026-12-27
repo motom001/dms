@@ -43,7 +43,7 @@ seiten:
         art: eingabe
         folgt:
           - mappe: { ${PERSON}, werte: { ${NAMEN}, organisation: { mappe: { typ: "basis:organisation", gleich: [name], name: "{wert}", werte: { name: "{wert}" } } } } }
-      - { schluessel: ding_wer, art: personen, text: Wer kümmert sich?, folgt: [{ mappe: { typ: "basis:ding", name: Ding, werte: { name: Ding, halter: { person: ding_wer } } } }] }
+      - { schluessel: ding_wer, art: personen, text: Wer kümmert sich?, folgt: [{ mappe: { typ: "basis:ding", name: Ding, werte: { name: Ding, halter: { person: ding_wer }, wer: { konto: ding_wer } } } }] }
 `;
 const lies = (text: string) => pruefeKennenlernen(parse(text) as Record<string, unknown>);
 const K = lies(FRAGEN).gespraech!;
@@ -52,7 +52,9 @@ const folgen = (antworten: GespraechStand['antworten'], konto: Kontoname, mehr =
   folgenAus(K, { ...werIch(K, antworten, konto), antworten, ...mehr }).mappen;
 const LENA = { vorname: 'Lena', nachname: 'Muster' };
 
-const aufbau = (name: string) => {
+const nutzer = (id: string, name: string) => ({ id, name, email: `${id}@example.org` }) as Benutzer;
+
+const aufbau = (name: string, andere: Benutzer[] = []) => {
   const gemerkt: Record<string, unknown> = {};
   const mappen: Mappe[] = [];
   const b = { id: 'b', name, email: 'lena@example.org', rolle: 'admin' } as Benutzer;
@@ -73,7 +75,7 @@ const aufbau = (name: string) => {
       return m;
     },
     aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
-    nutzer: async () => [],
+    nutzer: async () => [b, ...andere],
     rechte: async () => ({ lesen: new Set(), anlegen: new Set() }),
     lesbar: async (_b, ids) => new Set(ids),
   });
@@ -81,7 +83,8 @@ const aufbau = (name: string) => {
     await d.merke(b, 'zuhause', { antworten });
     return d.einrichten(b, 'zuhause');
   };
-  return { b, d, gemerkt, einrichten, personen: () => mappen.filter((m) => m.typId === 'person').map((m) => m.werte) };
+  const ding = () => mappen.find((m) => m.typId === 'ding')?.werte;
+  return { b, d, gemerkt, einrichten, ding, personen: () => mappen.filter((m) => m.typId === 'person').map((m) => m.werte) };
 };
 
 describe('Kennenlernen: wie jemand heißt (#2625)', () => {
@@ -125,6 +128,33 @@ describe('Kennenlernen: wie jemand heißt (#2625)', () => {
     assert.deepEqual(person('Tom Beispiel').werte.organisation, org('Linde'));
     assert.deepEqual(person('Ding').werte.halter, { auf: 'mappe:basis:person:person' }, 'dieselbe Mappe');
     assert.equal(l.filter((m) => m.typ === 'basis:person').length, 2);
+  });
+
+  it('wer sich kümmert, steht mit dem eigenen Benutzer in der Mappe (#2629)', async () => {
+    const leute = [{ ...TOM, nachname: 'Beispiel' }];
+    const wer = async (ding_wer: string[], ...andere: Benutzer[]) => {
+      const x = aufbau('Lena Muster', andere);
+      await x.einrichten({ leute, ding_wer });
+      return x.ding()?.wer;
+    };
+    assert.equal(await wer(['Lena']), 'b');
+    assert.equal(await wer(['Tom'], nutzer('t', 'Tom Beispiel')), 't');
+    assert.equal(await wer(['Tom'], nutzer('t', 'Tom')), 't');
+    assert.equal(await wer(['Tom']), undefined, 'ohne Benutzer bleibt das Feld leer');
+    assert.equal(await wer(['Tom'], nutzer('t', 'Tom Ahorn')), undefined, 'ein anderer Tom');
+    assert.equal(await wer(['Tom'], nutzer('t', 'Tom'), nutzer('u', 'Tom Beispiel')), undefined, 'zwei passen');
+  });
+
+  it('der beim Weitergeben zugeordnete Benutzer zählt vor dem Namen (#2629)', async () => {
+    const wer = async (konto: string) => {
+      const x = aufbau('Lena Muster', [nutzer('t', 'Tom Beispiel'), nutzer('u', 'Ute Linde')]);
+      const antworten = { leute: [{ ...TOM, nachname: 'Beispiel' }], ding_wer: ['Tom'] };
+      await x.d.merke(x.b, 'zuhause', { antworten, konten: { Tom: konto } });
+      await x.d.einrichten(x.b, 'zuhause');
+      return x.ding()?.wer;
+    };
+    assert.equal(await wer('u'), 'u');
+    assert.equal(await wer(''), undefined, 'hat keinen Zugang');
   });
 
   it('beim Umbenennen ziehen die eigenen Antworten nach', () => {
