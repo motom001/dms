@@ -1,3 +1,5 @@
+import { PAKETARCHIV_GEMERKT_MAX, PAKETARCHIVE_GEMERKT_MAX } from '../../grundlagen/grenzen';
+
 /**
  * Geprüfte Paket-Archive für kurze Zeit im Arbeitsspeicher (#2622), nach ihrer Prüfsumme: Der Plan lädt jedes Archiv, und
  * die Installation gleich danach dasselbe noch einmal. Läuft ein Abruf schon, warten alle auf ihn. Gemerkt wird nur, was
@@ -11,8 +13,8 @@ export class Archivspeicher {
   private aufraeumen: NodeJS.Timeout | null = null;
 
   constructor(
-    private readonly max = 64 * 1024 * 1024,
-    private readonly jeArchiv = 16 * 1024 * 1024,
+    private readonly max = PAKETARCHIVE_GEMERKT_MAX,
+    private readonly jeArchiv = PAKETARCHIV_GEMERKT_MAX,
     private readonly jetzt: () => number = Date.now,
   ) {}
 
