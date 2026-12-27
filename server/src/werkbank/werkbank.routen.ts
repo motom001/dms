@@ -18,7 +18,7 @@ import { kennungHinweisJetzt } from '../einrichtung/dienstbenutzer';
 import { werkbankZahlen } from './werkbankzahlen';
 import { auskuenfteIn } from '../datenschutz/auskunft';
 import { BeispielAblage } from '../beispiele/beispielablage';
-import { mitFortschritt, type Fortschritt } from '../pakete/verwaltung/fortschritt';
+import { mitFortschritt, type Fortschritt } from '../pakete/verwaltung/index';
 import { Demodaten, demodatenZahl } from '../beispiele/demodaten';
 import { akzeptanzAufheben, akzeptierteMeldungen, meldungAkzeptieren } from './meldungen';
 import { ueberfluessigeVariablen } from '../../../shared/src/umgebungsvariablen';

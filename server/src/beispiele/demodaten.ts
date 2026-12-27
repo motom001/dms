@@ -37,8 +37,15 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { DEMODATEN_ENTPACKT, DEMODATEN_ZIP_MAX, MB } from '../grundlagen/grenzen';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
-import type { Fortschritt } from '../pakete/verwaltung/fortschritt';
-import { beispielWerte, holeDaten, istBeispielVerweis, liesZip, type Handelnder, type Paketverwaltung } from '../pakete/verwaltung/index';
+import {
+  beispielWerte,
+  holeDaten,
+  istBeispielVerweis,
+  liesZip,
+  type Fortschritt,
+  type Handelnder,
+  type Paketverwaltung,
+} from '../pakete/verwaltung/index';
 import { vorgabeMappen } from '../pakete/index';
 import { liesSatz, mimeVon, type Satz, type SatzDokument, type SatzMappe } from './demodaten-satz';
 
