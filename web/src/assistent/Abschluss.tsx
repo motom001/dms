@@ -15,7 +15,18 @@ import { passkeysImBrowser } from '../passkey';
 import { ausfuehren } from './ausfuehren';
 import { useSenden } from './ablauf';
 import { NR, Rahmen, REPO, type Leiste } from './rahmen';
-import { holeStand, inDieAblage, setzeStand, STUFEN, useAssistent, vergiss, type Ansicht, type Lauf, type Stufe } from './stand';
+import {
+  darfUnbestaetigt,
+  holeStand,
+  inDieAblage,
+  setzeStand,
+  STUFEN,
+  useAssistent,
+  vergiss,
+  type Ansicht,
+  type Lauf,
+  type Stufe,
+} from './stand';
 
 /** „Jetzt einrichten“ mit Fortschritt und der Abschluss mit Notfallblatt, Zwei-Faktor und Passkey (#1279 aus Schritte.tsx gezogen). */
 
@@ -66,6 +77,9 @@ export function LaufAnsicht() {
         {STUFEN.filter((s) => l.stufen[s].zustand !== 'ausgelassen').map((s) => {
           const x = l.stufen[s];
           const text = t(STUFE_TEXT[s] as 'einrichtung.lauf.ablage', { ablage: st.sammlung.ablage, anzahl });
+          // „Alles erledigen“ ohne Bestätigung (#2618): Erneut versuchen hilft nicht, der Weg führt nur über den Schritt.
+          const bestaetigen = s === 'darf' && x.zustand === 'fehler' && darfUnbestaetigt(st.sammlung);
+          const meldung = bestaetigen ? t('einrichtung.lauf.darf.bestaetigen') : x.meldung;
           const ziel = s === 'ablage' && st.technisch?.pc ? 'ablage' : SCHRITT_JE_STUFE[s];
           return (
             <li key={s} className={`lauf-${x.zustand}`} aria-busy={x.zustand === 'laeuft' || undefined}>
@@ -86,11 +100,12 @@ export function LaufAnsicht() {
                   {x.zustand === 'laeuft' ? ' …' : ''}
                   <span className="sr"> – {t(`einrichtung.lauf.zustand.${x.zustand}`)}</span>
                 </span>
-                {x.meldung && <span className={x.zustand === 'fehler' ? 'fehlertext klein' : 'leise klein'}>{x.meldung}</span>}
+                {meldung && <span className={x.zustand === 'fehler' ? 'fehlertext klein' : 'leise klein'}>{meldung}</span>}
                 {x.zustand === 'fehler' && (
                   <span className="knoepfe">
                     {ziel && (
                       <Knopf
+                        art={bestaetigen ? 'haupt' : undefined}
                         onClick={() =>
                           setzeStand((a) =>
                             // Vor dem Anlegen der Ablage ist noch nichts passiert: zurück zum Sammeln.
@@ -99,12 +114,14 @@ export function LaufAnsicht() {
                               : { ...a, lauf: null, sammlung: { ...a.sammlung, ansicht: ziel, zurZusammenfassung: true } },
                           )
                         }>
-                        {t('einrichtung.zf.aendern')}
+                        {t(bestaetigen ? 'einrichtung.lauf.darf.ansehen' : 'einrichtung.zf.aendern')}
                       </Knopf>
                     )}
-                    <Knopf art="haupt" laeuft={l.laeuft} onClick={() => void ausfuehren()}>
-                      {t('einrichtung.lauf.nochmal')}
-                    </Knopf>
+                    {!bestaetigen && (
+                      <Knopf art="haupt" laeuft={l.laeuft} onClick={() => void ausfuehren()}>
+                        {t('einrichtung.lauf.nochmal')}
+                      </Knopf>
+                    )}
                   </span>
                 )}
               </span>

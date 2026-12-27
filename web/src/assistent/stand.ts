@@ -122,6 +122,11 @@ export interface Sammlung {
   werkbank?: Vorlage;
   /** Was Ablago darf (#1562): Schritt „Was darf Ablago?“ (#1566) bzw. Konfigurationsdatei, mit Höchstwerten vom Anbieter. */
   darf?: PlanDarf;
+  /**
+   * „Alles erledigen“ bestätigt (#2618), nachdem der Schritt gezeigt hat, was Ablago dann selbst tut: die Antwort auf
+   * Frage 1, mit der bestätigt wurde. Nicht in der Konfigurationsdatei – bestätigen muss immer ein Mensch.
+   */
+  darfBestaetigt?: Darf['pakete'];
   /** Schritte, die schon einmal mit „Weiter“ verlassen wurden. */
   besucht: Ansicht[];
   ansicht: Ansicht;
@@ -210,6 +215,8 @@ function lies(): Assistentenstand {
       // Ein Stand aus 0.191/0.192 (#821): Schritt „Administrator“ heißt jetzt „Dein Konto“, den ersten Benutzer gibt es nicht mehr.
       const alt = x.sammlung as Sammlung & { administrator?: Sammlung['konto'] };
       const sammlung = { ...leereSammlung(), ...x.sammlung, konto: x.sammlung.konto ?? alt.administrator ?? { name: '', email: '' } };
+      // Ein Stand von vor #2618: „Alles erledigen“ gewählt, aber nie bestätigt – der Schritt ist wieder offen.
+      if (darfUnbestaetigt(sammlung)) sammlung.besucht = sammlung.besucht.filter((b) => b !== 'darf');
       return { ...leer(), ...x, sammlung, lauf };
     }
   } catch {
@@ -242,6 +249,14 @@ export const setzeSammlung = (f: (s: Sammlung) => Sammlung) => setzeStand((x) =>
 /** Demo-Daten (#988, #2000, #1918): gewünscht im Schritt „Nutzung“; die nötigen Pakete kommen beim Laden mit. */
 export const mitBeispielablage = (s: Sammlung) => !!s.optional.beispielablage;
 export const holeStand = () => zustand;
+
+/**
+ * Fehlt die Bestätigung für „Alles erledigen“ (#2618)? Der Server nimmt die Antwort nur mit ihr an. Sie gilt für die
+ * Antwort auf Frage 1, mit der sie gegeben wurde: Davon hängt ab, welche Pakete Ablago selbst holt.
+ */
+export function darfUnbestaetigt(s: Pick<Sammlung, 'darf' | 'darfBestaetigt'>): boolean {
+  return s.darf?.selbst === 'alles' && s.darfBestaetigt !== (s.darf.pakete ?? DARF_VORGABE.pakete);
+}
 
 /** Eine Antwort, aber nie über dem Höchstwert des Anbieters. */
 export const gedeckelt = <K extends keyof Darf>(frage: K, wert: Darf[K], hoechstens: Partial<Darf>): Darf[K] =>
@@ -351,13 +366,13 @@ const mitBeispielen = (p: Einrichtungsplan) => p.optional.beispiele || !!p.paket
 
 /**
  * Welche Schritte eine Datei schon beantwortet. Ohne `nutzung` (Datei vor #1045) bzw. ohne beide Antworten in `darf`
- * (vor #1566) fragt der Assistent den Schritt noch ab.
+ * (vor #1566) fragt der Assistent den Schritt noch ab, ebenso bei „Alles erledigen“: Das bestätigt ein Mensch (#2618).
  */
 const besuchtAus = (p: Einrichtungsplan): Ansicht[] => [
   'ablage',
   'konto',
   ...(p.nutzung ? ['nutzung' as const] : []),
-  ...(p.darf?.pakete && p.darf.selbst ? ['darf' as const] : []),
+  ...(p.darf?.pakete && p.darf.selbst && !darfUnbestaetigt(p) ? ['darf' as const] : []),
   ...(p.pakete ? ['pakete' as const] : []),
   'optional',
 ];
