@@ -76,6 +76,12 @@
 .antworten.dicht { display: flex; flex-wrap: wrap; gap: 8px; }
 .antworten.dicht .antwort { min-height: 44px; padding: 6px 12px; font-weight: 500; }
 .eingabe { max-width: 420px; }
+/* Felder nebeneinander (`neben`): Straße und Hausnummer, Postleitzahl und Ort. */
+.felder { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: flex-start; max-width: 460px; }
+.felder > .frage { flex: 1 1 160px; min-width: 0; margin-bottom: 12px; }
+.felder > .frage[data-schmal] { flex: 0 0 110px; }
+.felder input { width: 100%; }
+.felder > p { flex: 1 0 100%; margin: -4px 0 12px; }
 .zahl { display: flex; align-items: flex-end; gap: 12px; }
 .zahl > button { min-width: 48px; min-height: 48px; }
 .zahl input { width: 110px; min-height: 48px; font-size: calc(22px * var(--skala, 1)); font-weight: 700; text-align: center; }
@@ -87,7 +93,7 @@
 .liste li:first-child { border-top: 0; }
 .liste li > :nth-child(3) { margin-inline-start: auto; }
 .dazu { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-.dazu > :first-child { flex: 1 1 180px; }
+.dazu > label, .dazu > :not(button) { flex: 1 1 150px; }
 .meldung { min-height: 24px; margin: 6px 0 0; font-size: calc(14px * var(--skala, 1)); color: var(--leise); }
 
 /* Dank: was Ablago sich gemerkt hat. */

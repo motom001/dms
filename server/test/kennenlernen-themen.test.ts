@@ -276,7 +276,7 @@ describe('Kennenlernen: Themen (#2522)', () => {
   it('Felder mit mehreren Verweisen: alle Gewählten', () => {
     const k = lies(FRAGEN.replace('halter: { person: auto_wer }', 'halter: { personen: auto_wer }')).gespraech!;
     const f = folgenAus(k, stand({ ...AUTO, auto_name: 'Rotes Auto', auto_wer: ['Lena', 'Tom'] }));
-    assert.deepEqual(f.mappen[0].werte.halter, { auf: ['mappe:basis:person:person@Lena', 'mappe:basis:person:person@Tom'] });
+    assert.deepEqual(f.mappen[0].werte.halter, { auf: ['mappe:basis:person:person', 'mappe:basis:person:person@Tom'] });
   });
 
   it('Vertrauliches lässt sich weglassen', () => {
@@ -362,6 +362,7 @@ describe('Kennenlernen: aus Themen einrichten (#2522)', () => {
         return m;
       },
       aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
+      benenne: async () => undefined,
       nutzer: async () => [],
       rechte: async () => ({ lesen: new Set(), anlegen: new Set() }),
       lesbar: async (_b, ids) => new Set(ids),
@@ -392,10 +393,7 @@ describe('Kennenlernen: aus Themen einrichten (#2522)', () => {
     assert.deepEqual(auto, { bezeichnung: 'Mein Schatz', art: 'Pkw', halter: 'm2', hu: '2027-09-30' });
 
     // Abgewählt: Das Auto entsteht ohne Verweis.
-    await merke(
-      { ...mehr, 'auto_name#2': 'Bulli', 'auto_wer#2': ['Lena'] },
-      { mehr: { auto: 1 }, ohne: ['mappe:basis:person:person@Lena'] },
-    );
+    await merke({ ...mehr, 'auto_name#2': 'Bulli', 'auto_wer#2': ['Lena'] }, { mehr: { auto: 1 }, ohne: ['mappe:basis:person:person'] });
     await d.einrichten(LENA, 'zuhause');
     assert.deepEqual(werte('t-fahrzeug')[1], { bezeichnung: 'Bulli', art: 'Pkw' });
   });

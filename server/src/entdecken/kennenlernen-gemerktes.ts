@@ -3,11 +3,14 @@
  * (`kennenlernen`, je Paket) und Antworten auf weitergegebene Fragen (`kennenlernen_gefragt`, je `<Benutzer>/<Paket>`).
  */
 import type { KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import { erlaubteSprachen } from '../../../shared/src/beschriftung';
+import type { Kontoname } from '../../../shared/src/kennenlernen';
 import type { Benutzer } from '../../../shared/src/model';
+import type { KontoVon } from './kennenlernen-anlegen';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { Fachfehler } from '../grundlagen/fehler';
-import { t } from '../sprache/sprache';
+import { mitSprache, t } from '../sprache/sprache';
 
 export type Merkort = 'kennenlernen' | 'kennenlernen_gefragt';
 /** Ein installiertes Paket mit Fragen. */
@@ -21,8 +24,37 @@ export interface GemerktesOptionen {
 }
 
 /** Wie die Oberfläche die Person nennt. */
-export const vorname = (b: Benutzer) => b.name?.split(/\s+/)[0] || b.email;
-export const nachname = (b: Benutzer) => b.name?.trim().split(/\s+/).slice(1).join(' ') || undefined;
+export const vorname = (b: Benutzer) => b.name?.trim().split(/\s+/)[0] || b.email;
+
+/** Namen, die Ablago beim Einrichten selbst vergibt („Mein Konto“), in allen Sprachen. */
+const vorgabenamen = () =>
+  new Set(['de', 'en', ...erlaubteSprachen()].map((s) => mitSprache(s, () => t('anmeldung.schutzart.name-standard'))));
+
+/** Vor- und Nachname des Kontos. Was kein Name ist, wird nicht zerlegt (#2625): Aus „Mein Konto“ würde sonst Herr Konto. */
+export function kontoname(b: Benutzer): Kontoname {
+  const name = b.name?.trim() ?? '';
+  if (!name || name.includes('@') || vorgabenamen().has(name)) return { vorname: name || b.email, offen: true };
+  const [erster, ...rest] = name.split(/\s+/);
+  return { vorname: erster, ...(rest.length ? { nachname: rest.join(' ') } : {}) };
+}
+/**
+ * Findet den Benutzer eines Menschen aus dem Gespräch (#2629): wer selbst antwortet, wer beim Weitergeben zugeordnet wurde
+ * (leer: hat keinen Zugang), sonst der eine mit demselben Namen. Bei zweien bleibt es offen.
+ */
+export function kontenSuche(ich: Benutzer, nenntSich: string, konten: Record<string, string> | undefined, nutzer: Benutzer[]): KontoVon {
+  const klein = (x: string) => x.trim().toLowerCase();
+  return ({ konto: name, nachname }) => {
+    if (name === nenntSich) return ich.id;
+    if (konten?.[name] !== undefined) return nutzer.find((n) => n.id === konten[name])?.id;
+    const passt = nutzer.filter((n) => {
+      const k = kontoname(n);
+      if (n.id === ich.id || k.offen) return false;
+      if (klein(n.name) === klein(name)) return true;
+      return klein(k.vorname) === klein(name) && (!k.nachname || !nachname || klein(k.nachname) === klein(nachname));
+    });
+    return passt.length === 1 ? passt[0].id : undefined;
+  };
+}
 /** Wer die Ablage verwaltet, führt das Gespräch. */
 export const verwaltet = (b: Benutzer) => b.rolle === 'admin' || darfVerwalten(b);
 

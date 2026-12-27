@@ -10,8 +10,8 @@ Two short videos show what it looks like: [at home](https://cdn.ablago.app/en/#k
 
 **Yes, please** starts the conversation. There is one question per page, mostly with answers to tap; it takes about three minutes.
 
-- **At home** it is about who belongs to the household, how you live, how you get around, where your paper is today, what you do for a living and what annoys you most about paperwork.
-- **In a business** it is about your trade and legal form, the team, your customers, the biggest pile of documents and the bookkeeping. The questions follow your trade.
+- **At home** it is about your name and where you live, who belongs to the household, how you live, how you get around, where your paper is today, what you do for a living and what annoys you most about paperwork.
+- **In a business** it is about your name, your trade and legal form, the team, your customers, the biggest pile of documents and the bookkeeping. The questions follow your trade.
 
 You stay in charge:
 
@@ -21,10 +21,19 @@ You stay in charge:
 - **Continue later** and ++esc++ take a break. The start page then shows **Continue**, and you go on exactly where you stopped, on another device as well.
 - **I’d rather look around on my own** ends the conversation. Ablago does not ask again.
 
+### Your name and address { #name }
+
+Right at the beginning Ablago asks for your name, how you would like to be addressed and, at home, also for your address. All of it is optional.
+
+- Your **name** tells Ablago which mail is for you. Write it the way it appears on letters. The name of your account is suggested. If your account is still called “My account”, Ablago enters your name there when setting up.
+- You give your **address** only once. After **Set it up like this** it is filled in for you, for the people in your household and for your home.
+- If someone else belongs to the household, Ablago suggests your **last name**. If theirs is different, change it before you add them. Without a last name Ablago does not create a folder for them yet.
+
 ## Telling more in peace { #themen }
 
 After the short questions Ablago offers to keep talking in peace if the package has topics for it, such as housing, vehicles or contracts. You pick what you would like to talk about. One is enough, and **Done for today** works at any time.
 
+- Ablago links what belongs together right away: your employer is also shown with you, the landlord with your home and the insurance with the car.
 - If a page creates a folder, you see it filling up next to the questions.
 - For contracts and the like, Ablago first asks who looks after them. It asks for provider and number only for your own. Leave empty what you do not know, it is then listed under **Still missing**.
 - If you would have to get up and look something up, choose **I don’t know right now**. It is then listed under **Still missing**, and you simply carry on.

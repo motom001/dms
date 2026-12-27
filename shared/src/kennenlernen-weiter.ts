@@ -2,7 +2,15 @@
  * Fragen an andere weitergeben (#2523): Wer mehr weiß, bekommt nur die weitergegebenen Seiten und antwortet für sich.
  * Server und Oberfläche teilen, welche Seiten das sind und wie die Antworten gemerkt werden.
  */
-import { alleSeiten, grundschluessel, type Folge, type Kennenlernen, type Mensch, type SeiteAngabe } from './kennenlernen';
+import {
+  alleSeiten,
+  grundschluessel,
+  type Folge,
+  type GespraechStand,
+  type Kennenlernen,
+  type Mensch,
+  type SeiteAngabe,
+} from './kennenlernen';
 import { bereinigeStand, type GefragtStand, type KennenlernenStand } from './kennenlernen-stand';
 
 /** Ein Gespräch nur mit diesen Seiten. Wann sie dran wären, hat die Person entschieden, die sie weitergibt. */
@@ -40,8 +48,8 @@ export const nochOffen = (seiten: string[], stand: GefragtStand): string[] =>
   seiten.filter((s) => !LISTEN.some((name) => stand[name].includes(s)));
 
 /** Der Haushalt aus Sicht der gefragten Person: ohne sie selbst, mit der, die gefragt hat. */
-export const leuteFuer = (leute: Mensch[], name: string, von: string): Mensch[] =>
-  leute.length ? [{ name: von, art: 'erwachsen' }, ...leute.filter((m) => m.name !== name)] : [];
+export const leuteFuer = (leute: Mensch[], name: string, von: Pick<GespraechStand, 'ich' | 'nachname'>): Mensch[] =>
+  leute.length ? [{ name: von.ich, art: 'erwachsen', nachname: von.nachname ?? '' }, ...leute.filter((m) => m.name !== name)] : [];
 
 /** Mappentypen (`paket:typ`), die auf diesen Seiten entstehen können. */
 export function mappentypenAuf(seiten: SeiteAngabe[]): string[] {

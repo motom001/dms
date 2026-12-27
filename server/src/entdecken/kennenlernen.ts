@@ -7,11 +7,13 @@
  * Gefragt wird, wer die Ablage verwaltet: Aus den Antworten entstehen Pakete und Mappen für alle. Einzelne Fragen kann sie
  * weitergeben (#2523, kennenlernen-weiter.ts).
  */
-import { folgenAus } from '../../../shared/src/kennenlernen-folgen';
+import { werIch } from '../../../shared/src/kennenlernen-ablauf';
+import { folgenAus, ICH_MAPPE } from '../../../shared/src/kennenlernen-folgen';
 import {
   bereinigeStand,
   type KennenlernenAntwort,
   type KennenlernenEingerichtet,
+  type KennenlernenErgebnis,
   type KennenlernenStand,
 } from '../../../shared/src/kennenlernen-stand';
 import type { Benutzer } from '../../../shared/src/model';
@@ -19,21 +21,35 @@ import { sprache } from '../../../shared/src/sprache';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { KennenlernenAnleger, type AnlegerOptionen } from './kennenlernen-anlegen';
-import { Gemerktes, nachname, verwaltet, vorname, type GemerktesOptionen, type Quelle } from './kennenlernen-gemerktes';
+import { Gemerktes, kontenSuche, kontoname, verwaltet, type GemerktesOptionen, type Quelle } from './kennenlernen-gemerktes';
 import { KennenlernenWeiter, type WeiterOptionen } from './kennenlernen-weiter';
 
 const EINSTELLUNG = 'kennenlernen';
 /** Ein langes Gespräch mit allen Themen und Ergebnissen braucht mehr Platz als eine übliche Einstellung (#2584). */
 export const KENNENLERNEN_ZEICHEN = 400_000;
 
-export type KennenlernenOptionen = AnlegerOptionen & GemerktesOptionen & WeiterOptionen;
+export type KennenlernenOptionen = AnlegerOptionen &
+  GemerktesOptionen &
+  WeiterOptionen & {
+    /** Trägt den bestätigten Namen am eigenen Konto ein. */
+    benenne(b: Benutzer, name: string): Promise<unknown>;
+  };
+
+/** Bis #2625 hing die eigene Mappe „Person“ am Vornamen des Kontos; jetzt nicht mehr, damit er sich ändern darf. */
+function eigeneMappe({ mappen, werte = {}, ...x }: KennenlernenErgebnis): KennenlernenErgebnis {
+  const alt = Object.keys(mappen).find((k) => k.startsWith(`${ICH_MAPPE}@`) && werte[k] && !werte[k].beziehung);
+  if (!alt || mappen[ICH_MAPPE]) return { ...x, mappen, werte };
+  const { [alt]: id, ...andere } = mappen;
+  const { [alt]: angaben, ...rest } = werte;
+  return { ...x, mappen: { ...andere, [ICH_MAPPE]: id }, werte: { ...rest, [ICH_MAPPE]: angaben } };
+}
 
 export class KennenlernenDienst {
   private readonly anleger: KennenlernenAnleger;
   private readonly gemerktes: Gemerktes;
   readonly weiter: KennenlernenWeiter;
 
-  constructor(o: KennenlernenOptionen) {
+  constructor(private readonly o: KennenlernenOptionen) {
     this.anleger = new KennenlernenAnleger(o);
     this.gemerktes = new Gemerktes(o);
     this.weiter = new KennenlernenWeiter(o, this.anleger, this.gemerktes);
@@ -46,12 +62,14 @@ export class KennenlernenDienst {
   async stand(b: Benutzer, o: { vertretung?: boolean } = {}): Promise<KennenlernenAntwort> {
     if (o.vertretung) return { gespraech: null, liste: [] };
     const { gefragt, liste: gefragtes } = await this.weiter.fuer(b);
-    if (!verwaltet(b)) return { gespraech: null, liste: gefragtes, gefragt };
+    const konto = kontoname(b);
+    if (!verwaltet(b)) return { konto, gespraech: null, liste: gefragtes, gefragt };
     const merker = await this.gemerktes.lies(b, EINSTELLUNG);
     const alle = (await this.gemerktes.quellen()).map((p) => ({ p, stand: bereinigeStand(merker[p.id], p.kennenlernen) }));
     const x = alle.find((y) => y.stand.zustand !== 'fertig') ?? alle.at(-1);
     const liste = alle.flatMap((y) => (y.stand.ergebnis?.liste ?? []).map((z) => ({ ...z, paket: y.p.id })));
     return {
+      konto,
       liste: [...liste, ...gefragtes],
       gespraech: x ? { paket: x.p.id, fragen: x.p.kennenlernen, stand: x.stand } : null,
       gefragt,
@@ -89,10 +107,20 @@ export class KennenlernenDienst {
     const k = (await this.paket(b, paket)).kennenlernen;
     let stand = bereinigeStand((await this.gemerktes.lies(b, EINSTELLUNG))[paket], k);
     const { antworten, andere, mehr, weiter } = stand;
-    const folgen = folgenAus(k, { ich: vorname(b), nachname: nachname(b), antworten, andere, mehr, weiter }, sprache());
-    const aus = await this.anleger.lege(b, folgen, stand, async (ergebnis) => {
-      stand = await this.speichere(b, paket, { ...stand, ergebnis });
-    });
+    const konto = kontoname(b);
+    const wer = werIch(k, antworten, konto);
+    if (konto.offen && wer.ich !== konto.vorname) await this.o.benenne(b, [wer.ich, wer.nachname].filter(Boolean).join(' '));
+    const folgen = folgenAus(k, { ...wer, antworten, andere, mehr, weiter }, sprache());
+    if (stand.ergebnis) stand = { ...stand, ergebnis: eigeneMappe(stand.ergebnis) };
+    const aus = await this.anleger.lege(
+      b,
+      folgen,
+      stand,
+      async (ergebnis) => {
+        stand = await this.speichere(b, paket, { ...stand, ergebnis });
+      },
+      { kontoVon: kontenSuche(b, wer.ich, stand.konten, await this.o.nutzer()) },
+    );
     // Erst jetzt wird gefragt, wer mehr weiß (#2523).
     aus.ergebnis.weiter = weiter;
     await this.speichere(b, paket, { ...stand, zustand: 'fertig', ergebnis: aus.ergebnis });
