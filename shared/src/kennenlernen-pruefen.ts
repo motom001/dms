@@ -108,10 +108,11 @@ type Eigenes = Record<string, 'text' | 'schalter' | 'eigen' | string[]>;
 const WEN = ['alle', 'erwachsene'];
 const EIGENE: Partial<Record<FrageArt, Eigenes>> = {
   auswahl: { antworten: 'eigen', aus: 'eigen', mehrere: 'schalter', dicht: 'schalter' },
-  datum: { genau: ['monat', 'monatsanfang'] },
+  eingabe: { nachsehen: 'schalter' },
+  datum: { genau: ['monat', 'monatsanfang'], nachsehen: 'schalter' },
   liste: { plus: 'text' },
   personen: { mehrere: 'schalter', wen: WEN },
-  zeilen: { aus: 'eigen', wen: WEN, nummer: 'text', extra: 'text' },
+  zeilen: { aus: 'eigen', wen: WEN, nummer: 'text', extra: 'text', weitere: 'text' },
 };
 
 /** Schon vergebene Schlüssel. */

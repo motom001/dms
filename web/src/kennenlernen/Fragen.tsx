@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { kennenlernText, type Mensch, type MenschArt } from '../../../shared/src/kennenlernen';
+import { kennenlernText, WEISS_NICHT, type Mensch, type MenschArt } from '../../../shared/src/kennenlernen';
 import { NAME_MAX, waehle } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { Feld, Knopf } from '../bausteine';
@@ -156,6 +156,19 @@ export function Frage(p: FrageProps & HaushaltProps) {
   return (
     <div className={s.frage}>
       {Art ? <Art {...einfach} /> : <HaushaltFrage {...p} />}
+      {p.f.nachsehen && (
+        <div className={s.nachsehen} data-gefuellt={typeof p.wert === 'string' && p.wert ? '' : undefined}>
+          <Knopf
+            groesse="klein"
+            aria-pressed={p.wert === WEISS_NICHT}
+            onClick={() =>
+              p.wert === WEISS_NICHT ? p.setze(undefined, '') : p.setze(WEISS_NICHT, t('entdecken.kennenlernen.weiss-nicht.gemerkt'))
+            }>
+            {t('entdecken.kennenlernen.weiss-nicht')}
+          </Knopf>
+          {p.wert === WEISS_NICHT && <span className="klein leise">{t('entdecken.kennenlernen.weiss-nicht.steht')}</span>}
+        </div>
+      )}
       {hinweis && <p className={`leise ${s.hinweis}`}>{hinweis}</p>}
     </div>
   );

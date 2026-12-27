@@ -65,6 +65,10 @@
 .frage h3 { margin: 0 0 8px; font-size: calc(17px * var(--skala, 1)); }
 .frage > :global(.leise) { margin: 0 0 10px; font-size: calc(14px * var(--skala, 1)); }
 .frage > .hinweis { margin: 8px 0 0; }
+/* „Weiß ich gerade nicht“ (#2620): Der Platz bleibt, damit beim Tippen nichts springt. */
+.nachsehen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
+.nachsehen[data-gefuellt] { visibility: hidden; }
+.frage .nachsehen [aria-pressed='true'] { border-color: var(--akzent); background: var(--akzent-zart); box-shadow: inset 0 0 0 1px var(--akzent); }
 .antworten { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
 .antworten .antwort { min-height: 50px; padding: 8px 14px; border: 1px solid var(--linie-stark); border-radius: var(--r); background: var(--flaeche); color: var(--tinte); font: inherit; font-weight: 600; text-align: start; justify-content: flex-start; cursor: pointer; }
 .antworten .antwort:hover { background: var(--senke); border-color: var(--rand-eingabe); }
