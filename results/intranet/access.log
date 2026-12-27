@@ -1,0 +1,23 @@
+OPTIONS /webdav 401 host=ablago.example.org depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+OPTIONS /webdav 200 host=ablago.example.org depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav 401 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav 207 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav 207 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Desktop.ini 404 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/AutoRun.inf 404 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago.example.org depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago.example.org depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/F Pfad wie Windows.lnk 200 host=ablago.example.org depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/G Liste ohne Symbol.lnk 200 host=ablago.example.org depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago.example.org depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago.example.org depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND / 207 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND / 207 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago.example.org depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago.example.org depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago.example.org depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte 207 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller 207 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller 207 host=ablago.example.org depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller/desktop.ini 404 host=ablago.example.org depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
