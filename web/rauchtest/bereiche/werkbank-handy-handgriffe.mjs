@@ -236,27 +236,31 @@ rauchtest('Handy: Wartungsmodus sofort an und aus – Rückfrage passt, Ergebnis
 });
 
 rauchtest(
-  'Handy: Notfallzugang aus dem Internet fragt dieselbe frische Anmeldung ab wie am Rechner (#1291)',
-  { handy: true, als: LENA, erwartet: [{ status: 403, pfad: /^\/api\/werkbank\/anmeldeschutz\/notfallzugang$/ }] },
+  'Handy: Anmeldeschutz lockern fragt dieselbe frische Anmeldung ab wie am Rechner (#1291)',
+  { handy: true, als: LENA, erwartet: [{ status: 403, pfad: /^\/api\/werkbank\/anmeldeschutz$/ }] },
   async (s) => {
     await s.goto(BASIS + '/ablage/start');
     await verwalten(s);
     // Die Anmeldung ist hier noch frisch (unter 10 Minuten): Die erste Antwort kommt wie nach 10 Minuten vom Server
     // (403 mit „frisch“), damit die Oberfläche ihre Abfrage zeigt; danach antwortet der echte Server.
     let einmal = true;
-    await s.route('**/api/werkbank/anmeldeschutz/notfallzugang', (r) => {
+    await s.route('**/api/werkbank/anmeldeschutz', (r) => {
       if (r.request().method() !== 'PUT' || !einmal) return r.fallback();
       einmal = false;
       return r.fulfill({
         status: 403,
-        json: { fehler: 'Bitte bestätige diese Handlung mit einer frischen Anmeldung.', details: { frisch: true, handlung: 'notfall' } },
+        json: {
+          fehler: 'Bitte bestätige diese Handlung mit einer frischen Anmeldung.',
+          details: { frisch: true, handlung: 'anmeldeschutz' },
+        },
       });
     });
     await s.goto(BASIS + '/werkbank/anmeldeschutz');
-    const haken = s.getByRole('checkbox', { name: /aus dem Internet/ });
-    await haken.click();
-    const frage = await rueckfrageAmHandy(s, 'Notfallzugang aus dem Internet erlauben?');
-    await frage.getByRole('button', { name: 'Aus dem Internet erlauben' }).click();
+    const versuche = s.locator('#as-konto-versuche');
+    const vorher = Number(await versuche.inputValue());
+    const speichern = s.getByRole('button', { name: 'Anmeldeschutz speichern' });
+    await versuche.fill(String(vorher + 1));
+    await speichern.click();
     const anmeldung = s.locator('dialog.verwaltungsdialog');
     await anmeldung.waitFor();
     const lage = await anmeldung.evaluate((d) => {
@@ -266,11 +270,15 @@ rauchtest(
     assert.ok(lage, 'Die Abfrage der frischen Anmeldung passt auf den Bildschirm');
     await anmeldung.getByLabel('Passwort').fill(LENA.passwort);
     await anmeldung.locator('button[type="submit"]').click();
-    await s.getByText('Gespeichert.').or(s.locator('#notfallzugang .hinweis.warn')).first().waitFor();
-    assert.equal(await haken.isChecked(), true);
-    // Zurück auf „nur Heimnetz“ (geht ohne frische Anmeldung).
-    await haken.click();
-    await s.locator('#notfallzugang .hinweis.warn').waitFor({ state: 'detached' });
+    await s.getByText('Gespeichert.').first().waitFor();
+    assert.equal(await versuche.inputValue(), String(vorher + 1));
+    // Zurück auf den strengeren Wert (geht ohne frische Anmeldung).
+    await versuche.fill(String(vorher));
+    await speichern.click();
+    await s.waitForFunction(async (n) => {
+      const r = await fetch('/api/werkbank/anmeldeschutz', { headers: { 'x-dms': '1' } });
+      return (await r.json()).einstellung.konto.versuche === n;
+    }, vorher);
   },
 );
 
