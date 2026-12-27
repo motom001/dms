@@ -640,6 +640,9 @@ begriffe:
   Wo du angemeldet bist:
     begriff: Where you're signed in
     beschreibung: Item under My account → Security with every running sign-in of the person – browser, device and last activity; "this device" is marked. Single sign-ins or all others can be ended. Programs with a key are not listed here but under My devices.
+  Abmelden nach Ruhezeit:
+    begriff: Sign out after inactivity
+    beschreibung: Setting under Sign-in protection for how many days without use until Ablago signs out. One value for all accounts and devices, 30 days by default. Access with a key is not affected.
   Post einliefern:
     begriff: Deliver post
     beschreibung: Level of a key that an email program gets when it is connected. It may only put emails into New post and read their state, nothing else – no folders, no search, no drive.

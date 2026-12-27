@@ -305,9 +305,16 @@ function speicherSitzungen(s: Stand) {
       const b = x && x.ablauf.getTime() > Date.now() ? benutzer.get(x.benutzerId) : undefined;
       return x && b && b.aktiv && b.art !== 'system' ? { sitzung: { ...x }, benutzer: ohneHash(b) } : undefined;
     },
-    async beruehreSitzung(hash) {
+    async beruehreSitzung(hash, ablauf) {
       const x = sitzungen.get(hash);
-      if (x) x.zuletztAktiv = new Date();
+      if (x) Object.assign(x, { zuletztAktiv: new Date(), ablauf });
+    },
+    async setzeRuhezeitDerSitzungen(tage, hoechstens) {
+      for (const x of sitzungen.values()) {
+        if (x.ablauf.getTime() <= Date.now()) continue;
+        const alter = x.vertretungId ? hoechstens.vertretung : hoechstens.sitzung;
+        x.ablauf = new Date(Math.min(x.zuletztAktiv.getTime() + tage * 86_400_000, x.erstellt.getTime() + alter * 86_400_000));
+      }
     },
     async listeSitzungen(benutzerId) {
       return [...sitzungen]

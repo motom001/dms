@@ -125,6 +125,7 @@
   "pc.fehler.titel": "That didn’t work",
   "pc.fehler.verbindung": "Ablago is not responding right now. Is it still running?",
   "schutzart.name-standard": "My account",
+  "ruhezeit.fehler.unbekannt": "Enter a whole number from 1 to 365.",
   "schutzart.fehler.konto-waehlen": "Please choose your account first.",
   "schutzart.fehler.unbekannt": "This way of signing in does not exist.",
   "schutzart.fehler.erst-einschalten": "Turn the password back on first.",

@@ -84,7 +84,8 @@ async function folge(repo: KontoRepo) {
   await f('holeAnmeldung', 's1');
   await f('holeAnmeldung', 'alt');
   await f('holeAnmeldung', 'sys');
-  await f('beruehreSitzung', 's2');
+  await f('beruehreSitzung', 's2', morgen);
+  await f('setzeRuhezeitDerSitzungen', 7, { sitzung: 365, vertretung: 30 });
   await pause();
   await f('setzeSitzungsVerwaltung', 's1', {
     verwaltungSeit: new Date('2026-01-01T00:00:00Z'),

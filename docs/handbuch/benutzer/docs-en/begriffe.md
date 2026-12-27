@@ -829,6 +829,10 @@ The code from the container's log that unlocks the setup.
 The steps when Ablago is started for the first time.  
 See also: [Setup code](#einrichtungscode).
 
+<a id="abmelden-nach-ruhezeit"></a>**Sign out after inactivity** (*Abmelden nach Ruhezeit*) · ~ with explanation · administration  
+Setting under Sign-in protection for how many days without use until Ablago signs out. One value for all accounts and devices, 30 days by default. Access with a key is not affected.  
+See also: [Where you're signed in](#wo-du-angemeldet-bist).
+
 <a id="speicherplatz"></a>**Storage space** (*Speicherplatz*) · ✓ everyday word · administration  
 How full the data folders are, with thresholds for warnings (under system health).  
 See also: [System health](#systemzustand).

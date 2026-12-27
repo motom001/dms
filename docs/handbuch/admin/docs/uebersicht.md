@@ -172,6 +172,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Der Notfallzugang wurde mit dem Notfallcode benutzt – bis „Gelesen“ | rot | `notfallzugang.benutzt` |
 | Ist das dein Reverse-Proxy? Anfragen kommen mit der Gateway-Adresse des Docker-Netzes an ([Hinter einem Reverse-Proxy](anmeldeschutz.md#reverse-proxy)) | gelb | `proxy.unbestaetigt` |
 | ABLAGO_TRUST_PROXY nennt ein ganzes Netz statt der Adresse deines Proxys: Anfragen kommen direkt vom Gateway, und das Netz deckt es ab ([Hinter einem Reverse-Proxy](anmeldeschutz.md#reverse-proxy)) | gelb | `proxy.netz` |
+| Deine Ablago-Adresse beginnt mit `http://` und steht im Internet – Passwörter gehen dann unverschlüsselt hin ([HTTPS und Zertifikate](installation.md#https-und-zertifikate)) | Hinweis | `adresse.ohne-https` |
 | PUID und PGID fehlen – Datenordner auf einem Ordner des NAS gehören jetzt der Vorgabe 1000:1000 ([Ohne Administratorrechte](aktualisieren.md#ohne-root)) | gelb | `kennung.puid` |
 | Das Passwort ist abgeschaltet – jeder im Netzwerk kommt ohne Anmeldung hinein ([Wie ihr euch anmeldet](anmeldeschutz.md#schutzart)) | gelb | `anmeldung.ohne-passwort` |
 | Speicherplatzlimit erreicht | rot | `speicherplatz.grenze` |
@@ -366,7 +367,7 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Sprache und Region](region.md) | Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn; dazu die erlaubten Sprachen | ab Haushalt |
 | [Eigene Organisation](organisation.md) | Ob die Ablage auch beruflich genutzt wird, dazu Name, Anschrift und Verantwortliche des eigenen Betriebs – gepflegt an der Organisation in der Ablage | ab Haushalt |
 | [Einstellungen → Benutzer](benutzerprofile.md) | Was für alle Benutzer gilt: was sie selbst dürfen, Profil, Aufgaben ohne Empfänger, eigener Export und die Anmeldeart | ab Haushalt |
-| [Anmeldeschutz](anmeldeschutz.md) | Zwei-Faktor vorschreiben, Anmeldung über einen Anbieter, gesperrte Adressen | ab Haushalt |
+| [Anmeldeschutz](anmeldeschutz.md) | Abmelden nach Ruhezeit, Zwei-Faktor vorschreiben, Anmeldung über einen Anbieter, gesperrte Adressen | ab Haushalt |
 | [Designs](designs.md) | Logo, Farben und eigenes CSS | ab Betrieb |
 | [Datenbank-Anbindung](installation.md#datenbank-anbindung) | Die Verbindung zur Datenbank | nur Alles |
 | [Systemzustand](speicherplatz.md) | Sehen, wie es dem Server geht: Speicherplatz, PDFs verkleinern, Auslastung von CPU, Arbeitsspeicher, Netzwerk und Datenbank, Version und Updates | ab Haushalt |

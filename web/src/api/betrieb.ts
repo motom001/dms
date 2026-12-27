@@ -349,6 +349,8 @@ export interface WerkbankUebersicht extends DarfHinweise {
   tresor: { zustand: string; eingebunden: boolean | null; betroffen: number } | null;
   mail: boolean;
   adresse: boolean;
+  /** Gepflegte Adresse mit http:// und öffentlichem Namen (#2604), sonst null. */
+  adresseOhneHttps?: string | null;
   texterkennung: Record<'keiner' | 'wartet' | 'laeuft' | 'fertig' | 'fehler' | 'ausgelassen' | 'paket', number> | null;
   /** #459: Ein Paket übernimmt die Texterkennung. */
   texterkennungPaket?: boolean;

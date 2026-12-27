@@ -274,3 +274,11 @@
   fuer: lesen
   ab_version: 0.358.0
   issue: 2598
+# Abmelden nach Ruhezeit (#2604): ein Wert für alle, Vorgabe 30 Tage.
+- schluessel: ruhezeit
+  bereich: verwalten
+  handbuch: admin/anmeldeschutz/#ruhezeit
+  fuer: verwalten
+  recht: anmeldeschutz
+  ab_version: naechste
+  issue: 2604

@@ -247,6 +247,8 @@
   "tipp.dokumentname-vorschlag.titel": "Scans bekommen passende Namen",
   "tipp.laufwerk-aufbau": "Dein Laufwerk kann wie gewohnte Ordner aussehen: das Haus, darin die Heizung, darin ihre Wartungen. Stell es in der Werkbank unter „WebDAV-Laufwerk“ um.",
   "tipp.laufwerk-aufbau.titel": "Laufwerk wie gewohnte Ordner",
+  "tipp.ruhezeit": "Steht ein Gerät offen herum? Unter „Anmeldeschutz“ legst du fest, nach wie vielen Tagen ohne Nutzung Ablago abmeldet.",
+  "tipp.ruhezeit.titel": "Abmelden nach Ruhezeit",
   "tipp.frist-aufheben": "Frist zu lang oder aus Versehen? An der Mappe hebst du sie mit „Frist aufheben“ auf – mit Passwort und kurzer Begründung.",
   "tipp.frist-aufheben.titel": "Aufbewahrungsfrist aufheben",
   "tipp.laufwerk.titel": "Ablage als Laufwerk einbinden",

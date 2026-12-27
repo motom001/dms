@@ -498,6 +498,7 @@
     ["holeAnmeldung", null],
     ["holeAnmeldung", null],
     ["beruehreSitzung", null],
+    ["setzeRuhezeitDerSitzungen", null],
     ["setzeSitzungsVerwaltung", null],
     [
       "sitzungenImVerwaltungsmodus",
@@ -1358,6 +1359,7 @@
     ["holeAnmeldung", null],
     ["holeAnmeldung", null],
     ["beruehreSitzung", null],
+    ["setzeRuhezeitDerSitzungen", null],
     ["setzeSitzungsVerwaltung", null],
     [
       "sitzungenImVerwaltungsmodus",

@@ -125,6 +125,7 @@
   "pc.fehler.titel": "Das hat nicht geklappt",
   "pc.fehler.verbindung": "Ablago antwortet gerade nicht. Ist es noch gestartet?",
   "schutzart.name-standard": "Mein Konto",
+  "ruhezeit.fehler.unbekannt": "Trage eine ganze Zahl von 1 bis 365 ein.",
   "schutzart.fehler.konto-waehlen": "Bitte wähle zuerst dein Konto.",
   "schutzart.fehler.unbekannt": "Diese Art der Anmeldung gibt es nicht.",
   "schutzart.fehler.erst-einschalten": "Schalte zuerst das Passwort wieder ein.",

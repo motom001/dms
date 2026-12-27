@@ -14,7 +14,7 @@ Eine Einladung ist 7 Tage gültig und funktioniert nur einmal. Ist sie abgelaufe
 
 ![Anmeldung](bilder/anmelden.png)
 
-Melde dich mit deiner E-Mail-Adresse und deinem Passwort an. Die Anmeldung bleibt auf diesem Gerät **30 Tage** bestehen – oder bis du dich abmeldest.
+Melde dich mit deiner E-Mail-Adresse und deinem Passwort an. Du bleibst auf diesem Gerät angemeldet, bis du dich abmeldest oder Ablago **30 Tage** lang nicht benutzt. Die Verwaltung kann diese Zeit ändern.
 
 Nach mehreren falschen Versuchen wartet Ablago kurz, bevor es einen weiteren zulässt – das schützt dein Konto vor dem Durchprobieren von Passwörtern.
 
