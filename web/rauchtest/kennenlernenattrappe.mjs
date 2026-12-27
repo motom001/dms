@@ -295,6 +295,37 @@ export const FRAGEN_THEMEN = {
   ],
 };
 
+const text = (schluessel, name, mehr = {}) => ({ schluessel, art: 'eingabe', still: true, text: name, ...mehr });
+const PERSON = {
+  typ: 'basis:person',
+  kennung: 'person',
+  name: '{vorname} {nachname}',
+  werte: { vorname: '{vorname}', nachname: '{nachname}', strasse: '{strasse}' },
+};
+/** Name und Anschrift am Anfang (#2625), dahinter die üblichen Fragen. */
+export const FRAGEN_NAME = {
+  ...FRAGEN_PRIVAT,
+  seiten: [
+    {
+      schluessel: 'ich',
+      teil: 'alle',
+      titel: 'Wie heißt du?',
+      wozu: 'So, wie es auf Briefen steht: Daran erkenne ich deine Post. Deine Anschrift trage ich bei dir und deinem Zuhause ein. Alles hier ist freiwillig.',
+      fragen: [
+        wahl('anrede', [a('Frau'), a('Herr'), a('divers/keine')], { text: 'Anrede', dicht: true, still: true }),
+        text('mein_vorname', 'Vorname', { ich: 'vorname' }),
+        text('mein_nachname', 'Nachname', { ich: 'nachname', neben: true }),
+        text('strasse', 'Straße', { folgt: [{ mappe: PERSON }] }),
+        text('hausnummer', 'Hausnummer', { neben: true, schmal: true }),
+        text('plz', 'Postleitzahl', { schmal: true }),
+        text('ort', 'Ort', { neben: true }),
+      ],
+    },
+    { ...FRAGEN_PRIVAT.seiten[0], fragen: [{ schluessel: 'leute', art: 'haushalt', folgt: [{ mappe: PERSON }] }] },
+    ...FRAGEN_PRIVAT.seiten.slice(1),
+  ],
+};
+
 /** Was jemand anderes gefragt wird (#2523): nur die Seite zum Auto. */
 export const GEFRAGT = {
   paket: 'probe-fragen',

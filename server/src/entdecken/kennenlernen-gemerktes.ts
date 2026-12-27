@@ -3,11 +3,13 @@
  * (`kennenlernen`, je Paket) und Antworten auf weitergegebene Fragen (`kennenlernen_gefragt`, je `<Benutzer>/<Paket>`).
  */
 import type { KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import { erlaubteSprachen } from '../../../shared/src/beschriftung';
+import type { Kontoname } from '../../../shared/src/kennenlernen';
 import type { Benutzer } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { Fachfehler } from '../grundlagen/fehler';
-import { t } from '../sprache/sprache';
+import { mitSprache, t } from '../sprache/sprache';
 
 export type Merkort = 'kennenlernen' | 'kennenlernen_gefragt';
 /** Ein installiertes Paket mit Fragen. */
@@ -21,8 +23,19 @@ export interface GemerktesOptionen {
 }
 
 /** Wie die Oberfläche die Person nennt. */
-export const vorname = (b: Benutzer) => b.name?.split(/\s+/)[0] || b.email;
-export const nachname = (b: Benutzer) => b.name?.trim().split(/\s+/).slice(1).join(' ') || undefined;
+export const vorname = (b: Benutzer) => b.name?.trim().split(/\s+/)[0] || b.email;
+
+/** Namen, die Ablago beim Einrichten selbst vergibt („Mein Konto“), in allen Sprachen. */
+const vorgabenamen = () =>
+  new Set(['de', 'en', ...erlaubteSprachen()].map((s) => mitSprache(s, () => t('anmeldung.schutzart.name-standard'))));
+
+/** Vor- und Nachname des Kontos. Was kein Name ist, wird nicht zerlegt (#2625): Aus „Mein Konto“ würde sonst Herr Konto. */
+export function kontoname(b: Benutzer): Kontoname {
+  const name = b.name?.trim() ?? '';
+  if (!name || name.includes('@') || vorgabenamen().has(name)) return { vorname: name || b.email, offen: true };
+  const [erster, ...rest] = name.split(/\s+/);
+  return { vorname: erster, ...(rest.length ? { nachname: rest.join(' ') } : {}) };
+}
 /** Wer die Ablage verwaltet, führt das Gespräch. */
 export const verwaltet = (b: Benutzer) => b.rolle === 'admin' || darfVerwalten(b);
 

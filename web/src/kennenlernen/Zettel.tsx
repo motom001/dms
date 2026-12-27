@@ -65,7 +65,7 @@ export function Zettel({ fragen, d, ohne = [] }: { fragen: Kennenlernen; d: Durc
     d,
     d.schritte.filter((x) => !x.thema?.vertraulich && (!x.seite.mappe || x.an)),
   );
-  const leute = d.leute.map((m) => m.name);
+  const leute = d.leute.map((m) => [m.name, m.nachname].filter(Boolean).join(' '));
   const teile: Array<[string, string[]]> = [
     [t('entdecken.kennenlernen.zettel.leute'), leute],
     [t('entdecken.kennenlernen.art.mappe'), mappen.filter((x) => !leute.includes(x))],

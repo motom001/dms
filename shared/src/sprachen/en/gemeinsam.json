@@ -1817,6 +1817,7 @@
   "kennenlernen.ja-nein": "{name} expects true or false.",
   "kennenlernen.art": "there is no kind “{wert}” – possible are {liste}.",
   "kennenlernen.teil": "teil expects alle or ich.",
+  "kennenlernen.ich": "ich can be used once each for vorname and nachname, only in the short questions and on a page without je, andere, mehr and weiter.",
   "kennenlernen.andere": "andere expects a title and only works with teil: ich.",
   "kennenlernen.weiter-nicht": "weiter does not work with je, on confidential topics, on the question about the household, and with teil: ich only together with andere.",
   "kennenlernen.zeile.anbieter": "Provider",

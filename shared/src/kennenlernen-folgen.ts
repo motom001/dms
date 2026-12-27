@@ -177,8 +177,11 @@ class Sammler {
 
   private wer = ({ wer }: Zeile) => (!wer || wer === JEMAND || wer === EXTRA ? '' : wer);
 
-  /** Vor- und Nachname; ohne eigenen Nachnamen gilt der von der Person, die antwortet. */
+  /** Vor- und Nachname, wie bestätigt; ältere Antworten ohne Nachnamen bekommen den der Person, die antwortet. */
   private namen(person: string): { vorname: string; nachname: string } {
+    if (person === this.d.stand.ich) return { vorname: person, nachname: this.d.stand.nachname ?? '' };
+    const nachname = this.d.leute.find((m) => m.name === person)?.nachname;
+    if (nachname !== undefined) return { vorname: person, nachname };
     const [vorname, ...rest] = person.trim().split(/\s+/);
     return { vorname, nachname: rest.join(' ') || (this.d.stand.nachname ?? '') };
   }
@@ -228,14 +231,17 @@ class Sammler {
   private mensch(person: string): string | null {
     const { vorname, nachname } = this.namen(person);
     if (!nachname) return null;
-    const werte: Record<string, string> = { vorname, nachname };
-    if (person !== this.d.stand.ich) werte.beziehung = 'Familie';
-    return this.mappe({ ...PERSON, name: `${vorname} ${nachname}`, werte }, { stelle: { person }, wert: person });
+    const ich = person === this.d.stand.ich;
+    const werte = { vorname, nachname, ...(ich ? {} : { beziehung: 'Familie' }) };
+    // Die eigene Mappe hängt nicht am Vornamen: Er darf sich noch ändern.
+    return this.mappe({ ...PERSON, name: `${vorname} ${nachname}`, werte }, { stelle: ich ? {} : { person }, wert: person });
   }
 }
 
 const mappenSchluessel = (typ: string, kennung: string) => `mappe:${typ}:${kennung}`;
 const paketVon = (typ: string) => typ.slice(0, typ.indexOf(':'));
+/** Schlüssel der eigenen Mappe „Person“; die der anderen tragen dahinter `@Vorname`. */
+export const ICH_MAPPE = 'mappe:basis:person:person';
 const PERSON = { typ: 'basis:person', kennung: 'person', gleich: ['vorname', 'nachname'] };
 const zeilenOrt = (z: Zeile | undefined) => (z ? `/${z.zeile}${z.nr && z.nr > 1 ? `#${z.nr}` : ''}` : '');
 

@@ -112,6 +112,11 @@ export interface FrageAngabe {
   still?: boolean;
   /** Eingabe, Datum: Dafür muss man oft nachsehen, deshalb steht „Weiß ich gerade nicht“ am Feld (#2620). */
   nachsehen?: boolean;
+  /** Eingabe: Hier bestätigt die Person ihren Vor- bzw. Nachnamen (#2625); vorbelegt mit dem Namen ihres Kontos. */
+  ich?: 'vorname' | 'nachname';
+  /** Eingabe: steht neben dem vorigen Feld bzw. ist nur so breit wie eine Hausnummer. */
+  neben?: boolean;
+  schmal?: boolean;
   /** Auswahl, Personen: mehrere Antworten möglich. */
   mehrere?: boolean;
   /** Auswahl: Antworten eng nebeneinander, für lange Listen. */
@@ -202,8 +207,17 @@ export interface Kennenlernen {
 
 export type MenschArt = 'erwachsen' | 'kind';
 export interface Mensch {
+  /** Vorname; so heißt die Person im Gespräch. */
   name: string;
   art: MenschArt;
+  /** Bestätigter Nachname (#2625), leer = noch offen. Fehlt er bei älteren Antworten, gilt der eigene. */
+  nachname?: string;
+}
+/** Der Name des Kontos. `offen`: Es heißt noch wie bei der Einrichtung („Mein Konto“) oder wie die E-Mail-Adresse. */
+export interface Kontoname {
+  vorname: string;
+  nachname?: string;
+  offen?: boolean;
 }
 /** Eine Zeile einer Frage „zeilen“. `wer`: Name, {@link JEMAND} oder {@link EXTRA}; `nr` ab 2, wenn es sie noch einmal gibt. */
 export interface Zeile {
@@ -230,7 +244,7 @@ export type Antwort = string[] | string | number | Mensch[] | Zeile[] | typeof W
 export interface GespraechStand {
   /** Vorname der Person, die antwortet. */
   ich: string;
-  /** Nachname dazu; gilt auch für alle im Haushalt, bei denen keiner dasteht. */
+  /** Nachname dazu. */
   nachname?: string;
   /** Je Frage eine Antwort; für andere unter {@link antwortSchluessel}. */
   antworten: Record<string, Antwort>;

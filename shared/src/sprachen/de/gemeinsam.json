@@ -1817,6 +1817,7 @@
   "kennenlernen.ja-nein": "{name} erwartet true oder false.",
   "kennenlernen.art": "Die Art „{wert}“ gibt es nicht – möglich sind {liste}.",
   "kennenlernen.teil": "teil erwartet alle oder ich.",
+  "kennenlernen.ich": "ich steht je einmal für vorname und nachname, nur bei den kurzen Fragen und auf einer Seite ohne je, andere, mehr und weiter.",
   "kennenlernen.andere": "andere erwartet einen Titel und geht nur mit teil: ich.",
   "kennenlernen.weiter-nicht": "weiter geht nicht mit je, bei Vertraulichem, bei der Frage nach dem Haushalt und bei teil: ich nur zusammen mit andere.",
   "kennenlernen.zeile.anbieter": "Anbieter",

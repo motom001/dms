@@ -795,7 +795,9 @@ seiten:
 | `andere` | optional, only with `teil: ich`: the page can also be answered for other adults in the household; `titel` and `wozu` with `{person}` |
 | `weiter` | optional: the page can be passed on to someone who knows more (from Ablago 0.358.0, dms #2523). `kurz` names the subject (“bicycle”), `ueber` completes “Will you tell me something about …?” (“your bicycle”); plus `beschriftungen`. Conditions on questions and consequences and the placeholders must then not name another page, because the other person only sees this one. Not with `je`, the question `haushalt`, in confidential topics, or with `teil: ich` without `andere` |
 | `rechte` | optional: `true` shows the link **How to set it** to the help [Who may see what?](https://help.ablago.app/admin/aktuell/en/fuenf-schritte/#wer-darf-was) after `wozu` (from Ablago 0.358.0, dms #2592). Fits where the text talks about who may see something |
-| `art` of a question | `auswahl` (choice with 1–40 `antworten`; `mehrere: true` for several, `dicht: true` for long lists, `aus` instead of `antworten` takes the lines of earlier lists), `eingabe` (text), `zahl` (number), `haushalt` (people with first name, adult or child), `datum` (date; `genau: monat` or `monatsanfang`: month and year only, stored as the last or first day; `monat` is a deadline, `monatsanfang` a beginning, which decides when Ablago asks back about an unusual date), `liste` (free lines; `plus` = name of the button), `personen` (people from the household; `mehrere`, `wen: alle` includes children) or `zeilen` (for each answer of the questions in `aus`: who looks after it, plus provider and number; `nummer` = name of that field, `weitere` = name of the button for another one, such as “Add another meter”, `extra` = another choice such as “Included in the rent”). On `eingabe` and `datum`, `nachsehen: true` shows the button “I don’t know right now”, for details people would have to get up for |
+| `art` of a question | `auswahl` (choice with 1–40 `antworten`; `mehrere: true` for several, `dicht: true` for long lists, `aus` instead of `antworten` takes the lines of earlier lists), `eingabe` (text), `zahl` (number), `haushalt` (people with first and last name, adult or child; the own last name is suggested), `datum` (date; `genau: monat` or `monatsanfang`: month and year only, stored as the last or first day; `monat` is a deadline, `monatsanfang` a beginning, which decides when Ablago asks back about an unusual date), `liste` (free lines; `plus` = name of the button), `personen` (people from the household; `mehrere`, `wen: alle` includes children) or `zeilen` (for each answer of the questions in `aus`: who looks after it, plus provider and number; `nummer` = name of that field, `weitere` = name of the button for another one, such as “Add another meter”, `extra` = another choice such as “Included in the rent”). On `eingabe` and `datum`, `nachsehen: true` shows the button “I don’t know right now”, for details people would have to get up for |
+| `ich` of an `eingabe` | `vorname` or `nachname`, once each: here people confirm their own name (dms #2625). It is prefilled with the name of their account; from then on `{name}`, `{vorname}` and `{nachname}` are as confirmed. Only in the short questions and on a page without `je`, `andere`, `mehr` and `weiter` |
+| `neben`, `schmal` of an `eingabe` | `neben: true` puts the field on one line with the one before, `schmal: true` makes it as narrow as a house number |
 | `kurz`, `still` of a question | word before the answer on the notes; `still: true` leaves it out there |
 | `leer`, `voll` of a question | line in the folder on the page while nothing is there, and afterwards with `{wert}` |
 | `text`, `beispiel`, `hinweis` of a question | sub-question or field name, example in the empty field, help below it; the first question of a page may leave out `text` |
@@ -818,6 +820,18 @@ seiten:
 | `notiz: …` | Ablago remembers the sentence |
 
 Packages and folder types need not be installed yet, because the questions come first. The texts and values of a consequence may contain `{wert}` (the answer itself, for `haushalt` the first name), `{person}` (whom the page is about) and the key of any question, e.g. `{vermieter}`. If a placeholder is empty, Ablago leaves out the sentence or value. Titles and texts of pages may contain `{name}`, the person’s first name. There are also `{vorname}`, `{nachname}` and `{jahr}` (the current year), and in the consequences of `zeilen` `{zeile}`, `{wer}`, `{anbieter}` and `{nummer}`. These names cannot be keys of questions.
+
+**People** are folders `basis:person`. A consequence with `kennung: person` completes the person the page is for (with `haushalt` everyone named) and does not create a second one:
+
+```yaml
+folgt:
+  - mappe:
+      typ: "basis:person"
+      kennung: person
+      gleich: [vorname, nachname]
+      name: "{vorname} {nachname}"
+      werte: { vorname: "{vorname}", nachname: "{nachname}", strasse: "{strasse}" }
+```
 
 **Values of a folder** are text, number, yes/no or a reference:
 
