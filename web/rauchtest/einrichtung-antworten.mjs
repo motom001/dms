@@ -13,13 +13,16 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import postgres from 'postgres';
+
+// Der Zugang zu PostgreSQL ist der des Servers – die Rauchtests bringen keinen eigenen mit.
+const { default: postgres } = createRequire(new URL('../../server/package.json', import.meta.url))('postgres');
 
 const WURZEL = fileURLToPath(new URL('../../', import.meta.url));
 const FEHLERORDNER = process.argv[2] ?? 'rauchtest-fehler';
