@@ -14,6 +14,7 @@ import {
   httpDatumSicher,
   log,
   ortVon,
+  registerVon,
   verwerfe,
   leere,
   MAX_UPLOADS,
@@ -42,10 +43,12 @@ export abstract class WebdavMethoden extends WebdavOrdner {
     }
     const k = await this.finde(teile, ctx);
     if (!k || k.art === 'hilfsdatei') return text(404, t('meldungen.webdav.nicht-gefunden'));
+    if (k.art === 'verweis' && !(await this.verknuepfung(k.id, ctx))) return text(404, t('meldungen.webdav.nicht-gefunden'));
     const name = teile.length ? teile[teile.length - 1] : 'Ablago';
     const liste = [await this.eintrag(teile, name, k, ctx)];
     if (tiefe === '1' && istOrdner(k))
-      for (const c of await this.kinder(k, ctx)) liste.push(await this.eintrag([...teile, c.name], c.name, c.k, ctx));
+      for (const c of await this.gezeigt(k, await this.kinder(k, ctx), ctx))
+        liste.push(await this.eintrag([...teile, c.name], c.name, c.k, ctx));
     return { ...xmlAntwort(207, multistatus(liste)), lesend: true };
   }
 
@@ -55,6 +58,7 @@ export abstract class WebdavMethoden extends WebdavOrdner {
     if (istOrdner(k)) {
       return { ...text(200, t('meldungen.webdav.dies-ist-ein-ordner')), lesend: true };
     }
+    if (k.art === 'verweis') return this.holeVerknuepfung(k.id, teile[teile.length - 1], ctx, nurKopf);
     if (k.art !== 'dokument') return text(404, t('meldungen.webdav.diese-datei-ist-noch'));
     // Herunterladen gibt Daten hinaus wie ein Export (#294): gemeinsame Prüfstelle aller Wege nach draußen (#723).
     if (!(await this.darfRaus(k.mappeId, ctx))) return text(403, t('api.ausgang.webdav.eine'));
@@ -108,6 +112,20 @@ export abstract class WebdavMethoden extends WebdavOrdner {
     return { status: 200, koepfe, body: inhalt, lesend: true };
   }
 
+  /** Windows-Verknüpfung (#2576): kein Inhalt der Mappe, nur ihr Ort – darum ohne Exportrecht und ohne Eintrag in der Historie. */
+  private async holeVerknuepfung(id: string, name: string, ctx: Ctx, nurKopf: boolean): Promise<WebdavAntwort> {
+    const v = await this.verknuepfung(id, ctx);
+    if (!v) return text(404, t('meldungen.webdav.nicht-gefunden'));
+    const koepfe: Record<string, string> = {
+      ...dateiKoepfe({ inhalt: v.inhalt, name, mime: v.mime, anzeigen: false, groesse: v.inhalt.length }),
+      etag: v.etag,
+      'accept-ranges': 'none',
+    };
+    const lm = httpDatumSicher(v.geaendert);
+    if (lm) koepfe['last-modified'] = lm;
+    return { status: 200, koepfe, ...(nurKopf ? {} : { body: v.inhalt }), lesend: true };
+  }
+
   /** Ziel eines Ablegens (PUT/LOCK): Ordner Neue Post oder Register, sonst Fehler. */
   private async ablageZiel(teile: string[], ctx: Ctx) {
     if (!teile.length) throw new Fachfehler(405, t('meldungen.webdav.hier-laesst-sich-nichts'));
@@ -122,7 +140,7 @@ export abstract class WebdavMethoden extends WebdavOrdner {
     if (ctx.s.recht !== 'schreiben') throw new Fachfehler(403, t('meldungen.webdav.dieser-api-schluessel-darf'));
     // Pflicht-Stempel (#722): Register schreibgeschützt; gestempelt ausgelieferte Dokumente nicht überschreiben
     // (sonst käme der Stempel beim Zurückspeichern in eine neue Version) – neue Dateien ablegen geht.
-    if (eltern.art === 'register' && (await this.pflichtMappe(eltern.mappeId, ctx))) throw new Fachfehler(403, t('api.webdav.pflicht'));
+    if (registerVon(eltern) && (await this.istPflicht(eltern, ctx))) throw new Fachfehler(403, t('api.webdav.pflicht'));
     if (k?.art === 'dokument' && (await this.istGestempelt(k, ctx)))
       throw new Fachfehler(403, t('api.webdav.gestempelt', { name: k.dok.name }));
     return { name, k, eltern, ort };
@@ -141,7 +159,8 @@ export abstract class WebdavMethoden extends WebdavOrdner {
       return { status: 201, koepfe: { 'content-length': '0' } };
     }
     const z = await this.ablageZiel(teile, ctx);
-    if (z.eltern.art === 'register') await this.d.dienst.rechtepruefung.pruefeRecht(ctx.z, z.eltern.mappeId, 'U');
+    const ziel = registerVon(z.eltern);
+    if (ziel) await this.d.dienst.rechtepruefung.pruefeRecht(ctx.z, ziel.mappeId, 'U');
     // Jeder Upload belegt bis zu 100 MB (temporäre Datei, #746): nur wenige gleichzeitig je Benutzer.
     const laufend = this.uploads.get(ctx.b.id) ?? 0;
     if (laufend >= MAX_UPLOADS) {
@@ -198,8 +217,9 @@ export abstract class WebdavMethoden extends WebdavOrdner {
       await this.merkeSchwebend(ctx, z.ort, z.name, groesse);
       return { status: 201, koepfe: { 'content-length': '0' } };
     }
-    if (z.eltern.art !== 'register') throw new Fachfehler(403, t('meldungen.webdav.hier-laesst-sich-nichts'));
-    const reg = z.eltern.register;
+    const ziel = registerVon(z.eltern);
+    if (!ziel) throw new Fachfehler(403, t('meldungen.webdav.hier-laesst-sich-nichts'));
+    const reg = ziel.register;
     if (z.k?.art === 'dokument') {
       // Gleicher Name: neue Version – nur mit Versionierung; sonst nichts überschreiben.
       if (!reg.versionierung) throw new Fachfehler(409, t('meldungen.webdav.im-register-gibt-es', { name: reg.name, name2: z.k.dok.name }));
@@ -211,17 +231,17 @@ export abstract class WebdavMethoden extends WebdavOrdner {
         inhalt,
         ctx.b.id,
       );
-      log.info('Neue Version über WebDAV abgelegt', { datei: neu.name, id: neu.id, groesse, mappe: z.eltern.mappeId, von: ctx.b.email });
+      log.info('Neue Version über WebDAV abgelegt', { datei: neu.name, id: neu.id, groesse, mappe: ziel.mappeId, von: ctx.b.email });
       return { status: 204, koepfe: {} };
     }
     const r = await this.d.dienst.dokumente.ladeHoch(
-      z.eltern.mappeId,
+      ziel.mappeId,
       { register: reg.key, name: z.name, typ, gleicherName: 'zaehler', herkunft: 'webdav' },
       inhalt,
       ctx.b.id,
     );
     await this.vergiss(ctx, z.ort, z.name);
-    log.info('Dokument über WebDAV abgelegt', { datei: r.dokument.name, groesse, mappe: z.eltern.mappeId, von: ctx.b.email });
+    log.info('Dokument über WebDAV abgelegt', { datei: r.dokument.name, groesse, mappe: ziel.mappeId, von: ctx.b.email });
     return { status: 201, koepfe: { 'content-length': '0' } };
   }
 
@@ -234,7 +254,8 @@ export abstract class WebdavMethoden extends WebdavOrdner {
     const token = vorhanden ?? `opaquelocktoken:${randomUUID()}`;
     let status = 200;
     if (z && !z.k) {
-      if (z.eltern.art === 'register') await this.d.dienst.rechtepruefung.pruefeRecht(ctx.z, z.eltern.mappeId, 'U');
+      const ziel = registerVon(z.eltern);
+      if (ziel) await this.d.dienst.rechtepruefung.pruefeRecht(ctx.z, ziel.mappeId, 'U');
       await this.merkeSchwebend(ctx, z.ort, z.name, 0);
       status = 201;
     }

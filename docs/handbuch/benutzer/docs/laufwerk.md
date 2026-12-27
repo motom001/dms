@@ -84,6 +84,12 @@ Ablage/
 - **Verknüpft** – die Mappen, auf die diese Mappe verweist oder die auf sie verweisen. Dort geht es nur eine Ebene tief weiter.
 - Du siehst genau das, was du auch im Browser sehen darfst.
 
+### Nach Zugehörigkeit {#nach-zugehorigkeit}
+
+Wer Ablago verwaltet, kann das Laufwerk auch **nach Zugehörigkeit** aufbauen. Dann blätterst du wie in gewachsenen Ordnern: Unter „Ablage“ stehen zum Beispiel „Immobilien“ und „Kontakte“, in der Immobilie ihre Heizung und in der Heizung ihre Wartungen. Die Dokumente liegen meist direkt in der Mappe.
+
+Unter **Verknüpft** liegen dann auf einem Windows-PC **Verknüpfungen** mit dem kleinen Pfeil, wie du sie vom Desktop kennst. Ein Doppelklick springt zum richtigen Ordner, etwa vom Wartungsprotokoll zum Fachbetrieb. Mit **Zurück** kommst du wieder an die alte Stelle.
+
 ## Dokumente öffnen
 
 Doppelklick öffnet das Dokument mit dem passenden Programm. Das geht nur bei Mappen, die du auch **exportieren** darfst (wie Herunterladen, Export und Versenden per E-Mail) – sonst lehnt das Ablago ab, und dein Programm meldet einen Fehler. Im Browser kannst du solche Dokumente weiterhin ansehen.
@@ -94,7 +100,7 @@ PDFs kommen über das Laufwerk meist mit einer kleinen Fußzeile „Aus Ablago�
 
 - **In „Neue Post“** legst du alles ab, was neu ankommt – auch viele Dateien auf einmal. Jede Datei wird eine eigene Post.
 - **In einen Register-Ordner** einer Mappe legst du eine Datei, die schon zu dieser Mappe gehört. Sie wird ein Dokument im Register. Gibt es dort schon ein Dokument mit **gleichem Namen** und hat das Register [Versionen](versionen.md), entsteht eine **neue Version**. Ohne Versionen lehnt das Ablago ab – gib der Datei dann einen anderen Namen.
-- Direkt in eine Mappe, in eine Ansicht oder unter „Ablage“ lässt sich nichts legen, und neue Ordner gehen nicht.
+- In eine Ansicht oder unter „Ablage“ lässt sich nichts legen, und neue Ordner gehen nicht. Direkt in eine Mappe geht es nur, wenn dort auch ihre Dokumente liegen.
 - **Löschen, Umbenennen und Verschieben** gehen über das Laufwerk (noch) nicht. Das machst du im Browser.
 - **Gestempelte Dokumente** lassen sich über das Laufwerk nicht überschreiben – sonst käme der Stempel als neue Version zurück. Speichere deine Änderung unter einem neuen Namen oder lade die neue Version im Browser hoch. Mappen, deren Typ einen Stempel verlangt, sind im Laufwerk ganz schreibgeschützt.
 - Ist das Laufwerk auf **nur lesend** gestellt, kannst du gar nichts ablegen; Explorer und Finder melden dann „Zugriff verweigert“ bzw. zeigen das Laufwerk schreibgeschützt.

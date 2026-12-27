@@ -357,3 +357,17 @@ export interface NeueVersion {
   /** Volltext übernehmen (Zurückholen); undefined = Texterkennung neu. */
   volltext?: string | null;
 }
+
+/** Was „gehört zu“ heißt (#2576): die Verweisfelder je Typ, wer liest, und ob sich Mappen im Kreis gehören können. */
+export interface ObersteAnfrage {
+  felder: Array<{ typId: string; feldKey: string }>;
+  lesen: Lesefilter | null;
+  /** Typen, bei denen ein Kreis möglich ist; nur dort wird er gesucht. */
+  kreise: string[];
+}
+export interface ObersteMappe {
+  id: string;
+  titel: string;
+  erstellt: string;
+  geaendert: string;
+}

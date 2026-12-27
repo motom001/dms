@@ -66,7 +66,10 @@ export interface WebdavEinstellung {
   stempel: string | null;
   /** Nur lesend für alle Benutzer (#722). */
   nurLesend: boolean;
+  /** Wie `Ablage/` gegliedert ist (#2576). */
+  aufbau: WebdavAufbau;
 }
+export type WebdavAufbau = 'ansichten' | 'zugehoerigkeit';
 export interface WebdavZugriff {
   zeit: string;
   benutzer: string;

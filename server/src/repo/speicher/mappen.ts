@@ -1,7 +1,8 @@
 /** Mappen (Arbeitsspeicher): lesen, anlegen, ändern, Titel, Systemmappen, Stände und Verweise. */
 import { kannTerminHaben } from '../../../../shared/src/fristen';
 import { istLeer, type Mappe, type Werte } from '../../../../shared/src/model';
-import { feldweise, type RepoTeil, type Rueckverweis, StandVeraltet } from '..';
+import { lesbar } from '../../../../shared/src/rechte';
+import { feldweise, type ObersteAnfrage, type RepoTeil, type Rueckverweis, StandVeraltet } from '..';
 import { jetzt, kopie, standWeiter } from './hilfen';
 import type { SpeicherKontext } from './kontext';
 
@@ -247,8 +248,34 @@ export function speicherSystemmappen(sp: SpeicherKontext) {
 
 /** Verweise zwischen Mappen: Quellen, Bezüge, Rückverweise, Kanten. */
 export function speicherVerweise(sp: SpeicherKontext) {
-  const { mappen, verweise } = sp;
+  const { mappen, verweise, zaehl } = sp;
+  /** Lesbare Mappen, zu denen diese gehört (#2576). */
+  const ueber = (id: string, o: ObersteAnfrage): string[] => {
+    const typId = mappen.get(id)?.typId;
+    return (verweise.get(id) ?? [])
+      .filter((v) => v.zielId !== id && o.felder.some((f) => f.typId === typId && f.feldKey === v.feldKey))
+      .map((v) => v.zielId)
+      .filter((z) => mappen.has(z) && lesbar(o.lesen, mappen.get(z)!, zaehl));
+  };
+  const oberste = (typId: string, o: ObersteAnfrage) =>
+    [...mappen.values()].filter((m) => {
+      if (m.typId !== typId || !lesbar(o.lesen, m, zaehl)) return false;
+      const auf = new Set(ueber(m.id, o));
+      if (!auf.size) return true;
+      if (!o.kreise.includes(typId)) return false;
+      for (const x of auf) for (const y of ueber(x, o)) auf.add(y);
+      return auf.has(m.id);
+    });
   return {
+    async obersteMappen(typId, o, max) {
+      return oberste(typId, o)
+        .map((m) => ({ id: m.id, titel: m.titel ?? '', erstellt: m.erstellt, geaendert: m.geaendert }))
+        .sort((a, b) => a.titel.toLowerCase().localeCompare(b.titel.toLowerCase()) || a.id.localeCompare(b.id))
+        .slice(0, max);
+    },
+    async typenMitObersten(typIds, o) {
+      return new Set(typIds.filter((id) => oberste(id, o).length > 0));
+    },
     async quellenVon(zielIds) {
       const z = new Set(zielIds);
       return [...verweise].filter(([q, vs]) => mappen.has(q) && vs.some((v) => z.has(v.zielId))).map(([q]) => q);

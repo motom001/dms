@@ -644,7 +644,7 @@ describe('WebDAV: Stempel beim Lesen, Pflicht, nur lesend (#722)', () => {
 
   it('Vorgabe: mitgelieferte Vorlage an; PDFs kommen gestempelt, Größe und ETag passen zur gestempelten Fassung', async () => {
     const { wd, rufe, A, dok, echt, pfad, reg } = await mitEcht();
-    assert.deepEqual((await wd.stand()).einstellung, { aktiv: true, stempel: 'webdav', nurLesend: false });
+    assert.deepEqual((await wd.stand()).einstellung, { aktiv: true, stempel: 'webdav', nurLesend: false, aufbau: 'ansichten' });
     assert.ok((await wd.stand()).vorlagen.some((v) => v.id === 'webdav' && /Aus Ablago · \{datum\}/.test(v.text)));
     const r = await rufe('GET', pfad, { auth: A });
     assert.equal(r.status, 200);
@@ -693,7 +693,7 @@ describe('WebDAV: Stempel beim Lesen, Pflicht, nur lesend (#722)', () => {
     await assert.rejects(wd.speichere({ stempel: 7 }, 'admin'), /stempel/);
     await assert.rejects(wd.speichere({ nurLesend: 'ja' }, 'admin'), /nurLesend/);
     const s = await wd.speichere({ stempel: null }, 'admin');
-    assert.deepEqual(s.einstellung, { aktiv: true, stempel: null, nurLesend: false }, 'aktiv bleibt');
+    assert.deepEqual(s.einstellung, { aktiv: true, stempel: null, nurLesend: false, aufbau: 'ansichten' }, 'aktiv bleibt');
     const r = await rufe('GET', pfad, { auth: A });
     assert.deepEqual(r.body, echt);
     assert.equal(r.koepfe.etag, etagVon(dok));

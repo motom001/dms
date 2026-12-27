@@ -237,6 +237,12 @@ function haushaltEintraege(e: SucheEinstellungen): SuchEintrag[] {
       t('werkbank.webdav.verhalten'),
       [
         {
+          name: t('werkbank.webdav.aufbau'),
+          art: artText('auswahl'),
+          wert: t(`werkbank.webdav.aufbau.${e.webdav.aufbau}`),
+          hilfe: t(`werkbank.webdav.aufbau.${e.webdav.aufbau}.hinweis`),
+        },
+        {
           name: t('werkbank.webdav.nur-lesend'),
           art: artText('schalter'),
           wert: wertText(e.webdav.nurLesend),

@@ -33,7 +33,7 @@
   "webdav.hier-laesst-sich-nichts": "Hier lässt sich nichts ablegen.",
   "webdav.diesen-ordner-gibt-es": "Diesen Ordner gibt es nicht.",
   "webdav.das-ist-ein-ordner": "Das ist ein Ordner.",
-  "webdav.hier-laesst-sich-nichts-2": "Hier lässt sich nichts ablegen. Lege Dateien in „Neue Post“ oder in den Register-Ordner einer Mappe.",
+  "webdav.hier-laesst-sich-nichts-2": "Hier lässt sich nichts ablegen. Lege Dateien in „Neue Post“ oder zu den Dokumenten einer Mappe.",
   "webdav.dieser-api-schluessel-darf": "Dieser API-Schlüssel darf nur lesen. Zum Ablegen braucht er „lesen und schreiben“.",
   "webdav.die-datei-ist-zu-2": "Die Datei ist zu groß (höchstens 100 MB).",
   "webdav.es-laufen-schon-mehrere": "Es laufen schon mehrere Uploads. Bitte kurz warten.",
