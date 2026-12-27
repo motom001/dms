@@ -7,4 +7,4 @@ tipp: keiner – der Eintrag steht von selbst unter „Zum Nachsehen“, dort is
 
 ## Behoben
 
-- Unter „Zum Nachsehen“ fehlten Pakete, die Ablago für einen Brief selbst installiert hat. Neue stehen jetzt dort.
+- **Selbst installierte Pakete unter „Zum Nachsehen“** (#2608): Pakete, die Ablago für einen Brief selbst installiert hat, fehlten in der Liste. Neue stehen jetzt dort.
