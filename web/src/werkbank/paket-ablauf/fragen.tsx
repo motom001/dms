@@ -1,3 +1,4 @@
+import { FortschrittAnzeige } from '../PaketFortschritt';
 import { inMB, type AblaufEingabe, type AblaufErgebnis, type AblaufPlan } from '../../../../shared/src/pakete';
 import { beschreibungInSprache, type EinstellungFeld } from '../../../../shared/src/paketeinstellungen';
 import { useState, type ReactNode } from 'react';
@@ -615,6 +616,7 @@ function Knopfleiste(x: {
           ))}
         </ul>
       )}
+      <FortschrittAnzeige stand={z.fortschritt} />
       <div className="knoepfe">
         <Knopf gesperrt={z.laeuft} onClick={x.zurueck}>
           {aktiv > 0 ? t('pakete.ablauf.zurueck-schritt') : (x.zurueckText ?? t('pakete.ablauf.zurueck'))}

@@ -38,6 +38,7 @@ import { t } from '../../sprache/sprache';
 import { ARCHIV_MAX, KLEIN_MAX } from '../../grundlagen/grenzen';
 import { paketEinstellungen, paketKatalogStaende, paketQuellen, setzePaketKatalogStand, setzePaketQuellen } from '../index';
 import { daneben, holeDaten } from './abruf';
+import { Archivspeicher } from './archivspeicher';
 import { type Paket } from './format';
 import { zeitText } from './hilfen';
 import { liesPaket } from './lesen';
@@ -54,6 +55,9 @@ export abstract class PaketKataloge extends PaketHerkunft {
   private abruf(url: string, max = ARCHIV_MAX) {
     return this.o.abruf ? this.o.abruf(url) : holeDaten(url, max);
   }
+
+  /** Geprüfte Archive für kurze Zeit (#2622): Plan und Installation holen dasselbe Paket sonst je einmal aus dem Netz. */
+  private readonly archive = new Archivspeicher();
 
   /** Offizieller Katalog und weitere Adressen aus den Einstellungen. */
   async quellen(): Promise<Quelle[]> {
@@ -342,14 +346,17 @@ export abstract class PaketKataloge extends PaketHerkunft {
           wert: t('pakete.groesse.zuGross', { groesse: inMB(v.groesse), max: inMB(ARCHIV_MAX) }),
         }),
       );
-    let daten: Buffer;
-    try {
-      daten = await this.abruf(new URL(v.archiv, url).toString());
-    } catch (e) {
-      throw new Fachfehler(502, t('meldungen.pakete.das-paket-laesst-sich-2', { message: (e as Error).message }));
-    }
-    if (createHash('sha256').update(daten).digest('hex') !== v.sha256)
-      throw new Fachfehler(422, t('meldungen.pakete.die-pruefsumme-von-passt', { name: kp.name, version: v.version }));
+    const daten = await this.archive.hole(v.sha256, async () => {
+      let geladen: Buffer;
+      try {
+        geladen = await this.abruf(new URL(v.archiv, url).toString());
+      } catch (e) {
+        throw new Fachfehler(502, t('meldungen.pakete.das-paket-laesst-sich-2', { message: (e as Error).message }));
+      }
+      if (createHash('sha256').update(geladen).digest('hex') !== v.sha256)
+        throw new Fachfehler(422, t('meldungen.pakete.die-pruefsumme-von-passt', { name: kp.name, version: v.version }));
+      return geladen;
+    });
     const paket = liesPaket(liesZip(daten));
     if (paket.manifest.id !== kp.id || paket.manifest.version !== v.version || (kp.id !== id && !paket.manifest.ersetzt?.includes(id)))
       throw new Fachfehler(

@@ -4,6 +4,7 @@ import { handbuchUrl } from '../../../shared/src/hilfe';
 import { Knopf } from '../bausteine';
 import { heikleDatei } from '../api/anfrage';
 import { betriebApi } from '../api/betrieb';
+import { lies } from '../api/fortschritt';
 import { einrichtungApi } from '../api/einrichtung';
 import { kontoApi } from '../api/konto';
 import { geheZu } from '../ort';
@@ -42,13 +43,21 @@ const STUFE_TEXT: Record<Stufe, string> = {
 export function LaufAnsicht() {
   const { run, answers } = useAssistent();
   const fehler = Object.values(run!.stages).some((s) => s.state === 'failed');
-  const anzahl = answers.sammlung.pakete?.eingabe.pakete?.length ?? 0;
   // „Alles erledigen“ ohne Bestätigung (#2618): Erneut versuchen hilft nicht, der Weg führt nur über den Schritt.
   const { darf } = run!.stages;
   const bestaetigen = darf.state === 'failed' && darfUnbestaetigt(answers.sammlung);
   const lauf = bestaetigen
     ? { ...run!, stages: { ...run!.stages, darf: { ...darf, message: t('einrichtung.lauf.darf.bestaetigen') } } }
     : run!;
+  // Neu geladen, während der Server noch installiert (#2622): von selbst weitermachen, statt nach „Erneut versuchen“ zu fragen.
+  useEffect(() => {
+    if (!ablauf.get().run?.running && (['pakete', 'beispielablage'] as const).some((s) => ablauf.get().run?.stages[s].state === 'failed'))
+      void lies().then(
+        (f) =>
+          (f?.laeuft || (!!f && f.lauf === ablauf.get().answers.abschluss.paketlauf)) && !ablauf.get().run?.running && void ablauf.run(),
+        () => {},
+      );
+  }, []);
   return (
     <Rahmen
       aktiv={SETUP_SUMMARY}
@@ -57,7 +66,7 @@ export function LaufAnsicht() {
       leiste={gesperrteLeiste(t('einrichtung.gesperrt.lauf'))}>
       <SetupRun
         run={lauf}
-        label={(s) => t(STUFE_TEXT[s] as 'einrichtung.lauf.ablage', { ablage: answers.sammlung.ablage, anzahl })}
+        label={(s) => t(STUFE_TEXT[s] as 'einrichtung.lauf.ablage', { ablage: answers.sammlung.ablage })}
         onRetry={() => void ablauf.run()}
         onChange={(s) => (ablauf.stepOf(s) ? () => ablauf.changeStage(s) : null)}
         onlyChange={(s) => (bestaetigen && s === 'darf' ? t('einrichtung.lauf.darf.ansehen') : undefined)}

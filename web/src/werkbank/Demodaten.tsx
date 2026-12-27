@@ -16,6 +16,8 @@ import { sprache } from '../../../shared/src/sprache';
 import { t, tn } from '../sprache';
 import { groesse } from './Eingangsordner';
 import { Kopf } from './Kopf';
+import { FortschrittAnzeige, LaufendeInstallation } from './PaketFortschritt';
+import type { PaketFortschritt } from '../../../shared/src/pakete';
 
 /** Beispiel-E-Mail zum Herunterladen (#1918, #1884): erfunden, liegt der Oberfläche bei. */
 const BEISPIEL_EMAIL = '/demodaten/beispiel-email.eml';
@@ -80,9 +82,10 @@ export function DemodatenPanel() {
   const eintraege = stand?.verzeichnis?.eintraege ?? [];
   const personas = eintraege.filter((e) => e.art === 'persona');
 
+  const [fortschritt, setFortschritt] = useState<PaketFortschritt | null>(null);
   async function laden(): Promise<KnopfErgebnis> {
     try {
-      const r = await werkbankApi.demodatenLaden(wahl, plan?.rechteStand ?? null);
+      const r = await werkbankApi.demodatenLaden(wahl, plan?.rechteStand ?? null, setFortschritt);
       setWahl([]);
       await neu();
       await d.neuLaden();
@@ -92,6 +95,8 @@ export function DemodatenPanel() {
       const neuerPlan = e instanceof ApiFehler && e.status === 409 ? (e.details as { plan?: DemodatenPlan } | undefined)?.plan : undefined;
       if (neuerPlan) setPlan((p) => (p ? { ...p, ...neuerPlan } : p));
       throw e;
+    } finally {
+      setFortschritt(null);
     }
   }
   async function entfernen(): Promise<KnopfErgebnis> {
@@ -127,6 +132,7 @@ export function DemodatenPanel() {
         !fehler && <p className="leise">{t('werkbank.demodaten.lade')}</p>
       ) : (
         <>
+          <LaufendeInstallation art="demodaten" fertig={neu} />
           {stand.geladen.length > 0 && (
             <section className="blatt stapel" aria-labelledby="demodaten-geladen">
               <h2 className="h3" id="demodaten-geladen">
@@ -182,6 +188,7 @@ export function DemodatenPanel() {
                   ))}
                 </ul>
                 {wahl.length > 0 && <PlanAnzeige plan={plan} fehler={planFehler} />}
+                <FortschrittAnzeige stand={fortschritt} />
                 <div className="knoepfe">
                   <Knopf
                     art="haupt"
@@ -407,13 +414,14 @@ function ZipHochladen({ neu, offenAmAnfang }: { neu: () => Promise<unknown>; off
   const [offen, setOffen] = useState(offenAmAnfang);
   const [datei, setDatei] = useState<File | null>(null);
   const [plan, setPlan] = useState<DemodatenPlan | null>(null);
+  const [fortschritt, setFortschritt] = useState<PaketFortschritt | null>(null);
   async function pruefen(): Promise<KnopfErgebnis | void> {
     if (!datei) return;
     const r = await werkbankApi.demodatenDatei(datei);
     if (r.plan) setPlan(r.plan);
   }
   async function laden(): Promise<KnopfErgebnis> {
-    const r = await werkbankApi.demodatenDatei(datei!, plan?.rechteStand ?? null);
+    const r = await werkbankApi.demodatenDatei(datei!, plan?.rechteStand ?? null, setFortschritt).finally(() => setFortschritt(null));
     setDatei(null);
     setPlan(null);
     await neu();
@@ -452,6 +460,7 @@ function ZipHochladen({ neu, offenAmAnfang }: { neu: () => Promise<unknown>; off
             )}
           </Feld>
           {plan && <PlanAnzeige plan={plan} />}
+          <FortschrittAnzeige stand={fortschritt} />
           <div className="knoepfe">
             {plan ? (
               <Knopf art="haupt" onClick={laden}>

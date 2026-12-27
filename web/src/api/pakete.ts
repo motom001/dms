@@ -31,6 +31,7 @@ import type { Abdeckung, Sprachangabe } from '../../../shared/src/sprachpaket';
 import type { PaketdatenAnsicht } from '../../../shared/src/paketdaten';
 import type { MitgeliefertStand } from '../../../shared/src/leistungen';
 import { anfrage, sendeDatei, speichereDatei } from './anfrage';
+import { mitFortschritt, type Melder } from './fortschritt';
 
 /** Externe Dienste (#565): ein Aufruf mit Zeit und Kosten – nur Metadaten (#1278, Schritt 5: vorher in betrieb.ts). */
 export interface ExternZeile extends ExternAufruf {
@@ -330,7 +331,8 @@ export const paketeApi = {
     anfrage<PaketVorschau>('POST', '/api/werkbank/pakete/vorschau', e),
   /** Mehrere Pakete in einem Ablauf (#405): Plan ohne zu speichern, dann alles mit einem Knopf. */
   paketAblaufPlan: (e: AblaufEingabe) => anfrage<AblaufPlan<PaketVorschau>>('POST', '/api/werkbank/pakete/ablauf/plan', e),
-  paketAblaufInstallieren: (e: AblaufInstallation) => anfrage<AblaufErgebnis>('POST', '/api/werkbank/pakete/ablauf/installieren', e),
+  paketAblaufInstallieren: (e: AblaufInstallation, melde?: Melder) =>
+    mitFortschritt((lauf) => anfrage<AblaufErgebnis>('POST', '/api/werkbank/pakete/ablauf/installieren', { ...e, lauf }), melde, e.lauf),
   paketInstallieren: (e: {
     id?: string;
     version?: string;

@@ -32,6 +32,7 @@ import type { AktionsDialog } from '../../../shared/src/paketaktionen';
 import { sprache } from '../../../shared/src/sprache';
 import type { Abdeckung, SprachpaketInfo } from '../../../shared/src/sprachpaket';
 import { ApiFehler, anfrage, sendeDatei } from './anfrage';
+import { mitFortschritt, type Melder } from './fortschritt';
 import type { Bezuege } from './mappen';
 
 /** Antwort auf ein Angebot (#1724): ein Dialog des Pakets oder Vorschläge wie bei „Aus Dokument ausfüllen“. */
@@ -331,14 +332,20 @@ export const werkbankApi = {
   /** `abrufen` (#2313): das Verzeichnis aus dem Netz holen; ohne bleibt es bei dem, was der Server noch gemerkt hat. */
   demodaten: (abrufen = false) => anfrage<DemodatenStand>('GET', `/api/werkbank/demodaten${abrufen ? '?abrufen' : ''}`),
   demodatenPlan: (ids: string[]) => anfrage<DemodatenPlan>('POST', '/api/werkbank/demodaten/plan', { ids }),
-  demodatenLaden: (ids: string[], rechteStand: string | null) =>
-    anfrage<DemodatenLadenErgebnis>('POST', '/api/werkbank/demodaten/laden', { ids, rechteStand }),
+  demodatenLaden: (ids: string[], rechteStand: string | null, melde?: Melder) =>
+    mitFortschritt((lauf) => anfrage<DemodatenLadenErgebnis>('POST', '/api/werkbank/demodaten/laden', { ids, rechteStand, lauf }), melde),
   /** Ohne Internet: ZIP hochladen – ohne `rechteStand` der Plan, mit ihm wird geladen. */
-  demodatenDatei: (datei: Blob, rechteStand?: string | null) =>
-    sendeDatei(
-      `/api/werkbank/demodaten/datei${rechteStand === undefined ? '' : `?rechteStand=${encodeURIComponent(rechteStand ?? '')}`}`,
-      datei,
-    ) as Promise<DemodatenDateiErgebnis>,
+  demodatenDatei: (datei: Blob, rechteStand?: string | null, melde?: Melder) =>
+    rechteStand === undefined
+      ? (sendeDatei('/api/werkbank/demodaten/datei', datei) as Promise<DemodatenDateiErgebnis>)
+      : mitFortschritt(
+          (lauf) =>
+            sendeDatei(
+              `/api/werkbank/demodaten/datei?rechteStand=${encodeURIComponent(rechteStand ?? '')}&lauf=${lauf}`,
+              datei,
+            ) as Promise<DemodatenDateiErgebnis>,
+          melde,
+        ),
   demodatenEntfernen: () => anfrage<DemodatenEntfernenErgebnis>('DELETE', '/api/werkbank/demodaten'),
   // Beispiel-Mappen aus Paketen (frühere Beispiel-Ablage, #988): nur noch entfernen.
   beispielAblageEntfernen: () => anfrage<BeispielAblageEntfernen>('DELETE', '/api/werkbank/beispielablage'),

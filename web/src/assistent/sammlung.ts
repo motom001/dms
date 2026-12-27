@@ -42,6 +42,8 @@ export interface MailSammlung {
 /** Nach dem Lauf, für die Abschlussseite. */
 export interface Abschlussstand {
   pakete?: AblaufErgebnis;
+  /** Kennung der letzten Installation (#2622): Nach dem Neuladen gehört ihr Ergebnis hierher. */
+  paketlauf?: string;
   /** Ohne gespeicherten Stand neu geöffnet (anderer Browser): nur noch Schlüssel und Notfallblatt. */
   unterbrochen?: boolean;
   /** Zwei-Faktor auf der Abschlussseite (#821): eingerichtet oder „Später“ gewählt. */
