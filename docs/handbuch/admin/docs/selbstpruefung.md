@@ -75,7 +75,7 @@ Die wöchentlichen Läufe auf den Rechnern von GitHub zeigen ihr Ergebnis in der
 ## Update und `:stabil`
 
 - Jedes neue Image wird beim Bau als **Update von der bisherigen Version** gestartet: Die Datenbank wird umgestellt, die Ablage muss danach vollständig da sein.
-- **`:stabil`** rückt höchstens einmal pro Woche vor und nur auf eine Version, die mindestens drei Tage alt ist, gegen die kein schwerer Fehler offen ist, deren Update getestet ist und die niemand als „nicht stabil“ markiert hat (Workflow *:stabil befördern*). Wie du zwischen `:stabil` und `:latest` wählst, steht unter [Aktualisieren und Sichern](aktualisieren.md).
+- **`:stabil`** rückt nur auf eine Version vor, die mindestens sieben Tage alt ist, gegen die kein schwerer Fehler spricht, deren Update getestet ist und die der Maintainer freigegeben oder weitere sieben Tage lang nicht abgelehnt hat (Workflow *:stabil befördern*). Wie du zwischen `:stabil` und `:latest` wählst, steht unter [Aktualisieren und Sichern](aktualisieren.md).
 - Wird `main` rot, legt die CI sofort ein Issue an (Workflow *main ist rot*).
 
 ## Usability-Tests und Abnahme { #usability-tests-und-abnahme }

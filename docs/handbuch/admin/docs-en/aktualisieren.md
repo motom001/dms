@@ -74,12 +74,12 @@ The templates use **`:stabil`**. That way, when updating you only get versions w
 
 | Tag | What you get | For whom |
 |---|---|---|
-| `ghcr.io/motom001/dms:stabil` (or `dms-komplett:stabil`) | the tested version: the weekly release, once it has proven itself (usually on Friday) | **Recommended** for everyone |
+| `ghcr.io/motom001/dms:stabil` (or `dms-komplett:stabil`) | the tested version: the weekly release, once it has proven itself (one to two weeks later) | **Recommended** for everyone |
 | `ghcr.io/motom001/dms:latest` (or `dms-komplett:latest`) | the weekly release with number and release notes, every Tuesday early morning (plus rare emergency releases) | anyone who always wants the newest |
 | `ghcr.io/motom001/dms:0.158.0` (a fixed number) | exactly this version, until you raise the number yourself | whoever wants to start every update themselves |
 | `ghcr.io/motom001/dms:main` | every state on `main`, right after each change – including unreleased ones without number and release notes | for the curious and for testing |
 
-Without a tag (e.g. `docker pull ghcr.io/motom001/dms`), Docker uses `:latest`. Many NAS interfaces do the same if you don't enter a tag. You then get the newest version, not the tested one: enter `:stabil` if you want the version tested once a week.
+Without a tag (e.g. `docker pull ghcr.io/motom001/dms`), Docker uses `:latest`. Many NAS interfaces do the same if you don't enter a tag. You then get the newest version, not the tested one: enter `:stabil` if you want the tested version.
 
 **Stable versions only, as an image of their own:** `ghcr.io/motom001/ablago:<version>` is the same image as `ghcr.io/motom001/dms:<version>` (same digest, amd64 and arm64, same provenance) but only carries versions that were promoted to `:stabil` – without `:latest` and without `:stabil`. It is meant for app catalogues that look for the newest version tag themselves (such as TrueNAS with Renovate). If `:stabil` is reset, nothing disappears there; the catalogue gets a newer version again with the next promotion. For your own Compose file, `ghcr.io/motom001/dms:stabil` remains the recommendation.
 
@@ -91,7 +91,7 @@ Without a tag (e.g. `docker pull ghcr.io/motom001/dms`), Docker uses `:latest`. 
 
 **Releases appear once a week**, early on Tuesday: from everything added since the last release, and only if something has changed. The release notes sum up all changes of the week.
 
-`:stabil` follows afterwards (checked daily): to the newest version that has proven itself: it is at least three days old, no severe bug is open against it, and it has passed all checks – release with number and release notes, both images built for amd64 and arm64 with provenance, and an **update test** from the previous `:stabil` to the new version (with sample data, all migrations and a test restore of the old backup). If a version was skipped, the versions come bundled with `:stabil`, and the release of the new stable version lists every version added since then under *Seit der letzten stabilen Version* (since the last stable version). The maintainer can hold back a version; then `:stabil` moves to the one before.
+`:stabil` follows afterwards (checked daily): to the newest version that has proven itself: it is at least seven days old, no severe bug speaks against it, the maintainer has approved it or not objected for seven more days, and it has passed all checks – release with number and release notes, both images built for amd64 and arm64 with provenance, and an **update test** from the previous `:stabil` to the new version (with sample data, all migrations and a test restore of the old backup). If a version was skipped, the versions come bundled with `:stabil`, and the release of the new stable version lists every version added since then under *Seit der letzten stabilen Version* (since the last stable version). If the maintainer rejects a version, for example because a large rework needs more testing, it never becomes `:stabil`; the next suitable one follows.
 
 **Urgent fixes** (for example for a security vulnerability) don't wait for Tuesday: with the label `sofort-stabil` on the pull request, the release is created right after the merge and `:stabil` moves along immediately – with the same checks. The maintainer can also trigger a release by hand at any time.
 
@@ -224,7 +224,7 @@ Every version of Ablago has a number like `0.8.1`. Changes collect on `main`. Ev
 - a **release** on GitHub with the changelog – [Releases](https://github.com/motom001/dms/releases),
 - an **image** with this number, e.g. `ghcr.io/motom001/dms:0.8.1`,
 - right after that, the tag **`:latest`** on this version (for `dms` and `dms-komplett`, amd64 and arm64),
-- after the waiting period (checked daily), once the update test has passed, the tag **`:stabil`** on the newest version that is at least three days old and has no severe bug open against it – for an urgent fix (label `sofort-stabil`) right after the release, which then doesn't wait for Tuesday either.
+- one to two weeks later the tag **`:stabil`**, if no severe bug speaks against it, the maintainer does not reject it and the update test has passed – for an urgent fix (label `sofort-stabil`) right after the release, which then doesn't wait for Tuesday either.
 
 Until the next Tuesday, every change only lands in the image `main` (rebuilt with every merge), as does the weekly rebuild with fresh Alpine packages – never in `:stabil` or `:latest`.
 
