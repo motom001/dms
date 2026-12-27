@@ -84,6 +84,25 @@ Ablage/
 - **Verknüpft** – die Mappen, auf die diese Mappe verweist oder die auf sie verweisen. Dort geht es nur eine Ebene tief weiter.
 - Du siehst genau das, was du auch im Browser sehen darfst.
 
+### Nach Zugehörigkeit {#nach-zugehorigkeit}
+
+Wer Ablago verwaltet, kann das Laufwerk auch **nach Zugehörigkeit** aufbauen. Dann blätterst du wie in gewachsenen Ordnern: Unter „Ablage“ stehen zum Beispiel „Immobilien“ und „Kontakte“, in der Immobilie ihre Heizung und in der Heizung ihre Wartungen. Die Dokumente liegen meist direkt in der Mappe.
+
+Unter **Verknüpft** liegen dann auf einem Windows-PC **Verknüpfungen** mit dem kleinen Pfeil, wie du sie vom Desktop kennst. Ein Doppelklick springt zum richtigen Ordner, etwa vom Wartungsprotokoll zum Fachbetrieb. Mit **Zurück** kommst du wieder an die alte Stelle.
+
+### Ordnersymbol unter Windows {#ordnersymbol}
+
+Windows zeigt diese Verknüpfungen zunächst als **leeres Blatt** mit Pfeil; der Doppelklick funktioniert trotzdem. Das gewohnte Ordnersymbol erscheint, wenn dein PC dem Laufwerk vertraut. Das ist freiwillig und einmal je PC nötig:
+
+1. Öffne **Mein Konto → Schnittstellen → Laufwerk**, wähle **Windows** und klicke unter **Ordnersymbol für Verknüpfungen** auf **Datei herunterladen**.
+2. Öffne die Datei mit einem Doppelklick und bestätige die Nachfragen von Windows mit **Ja**.
+3. Öffne den Ordner im Explorer neu. Fehlt das Symbol noch, melde dich einmal bei Windows ab und wieder an.
+
+??? info "Was die Datei ändert"
+    Sie trägt das Laufwerk bei Windows unter den vertrauenswürdigen Adressen ein – nur für dich an diesem PC und nur für das Laufwerk, nicht für die Webseite von Ablago. Windows kann danach bei Dateien vom Laufwerk weniger nachfragen, und Office blockiert **Makros** darin vielleicht nicht mehr von selbst. Lass Makros nur zu, wenn du weißt, woher die Datei kommt.
+
+    Mit **Datei zum Zurücknehmen** entfernst du den Eintrag wieder; das leere Blatt kommt spätestens nach dem nächsten Anmelden zurück. Der Abschnitt erscheint nur, wenn das Laufwerk nach Zugehörigkeit aufgebaut ist und Ablago unter einem Namen mit `https://` erreichbar ist, nicht unter einer IP-Adresse. An einem verwalteten Firmen-PC kann die IT solche Einträge sperren.
+
 ## Dokumente öffnen
 
 Doppelklick öffnet das Dokument mit dem passenden Programm. Das geht nur bei Mappen, die du auch **exportieren** darfst (wie Herunterladen, Export und Versenden per E-Mail) – sonst lehnt das Ablago ab, und dein Programm meldet einen Fehler. Im Browser kannst du solche Dokumente weiterhin ansehen.
@@ -94,7 +113,7 @@ PDFs kommen über das Laufwerk meist mit einer kleinen Fußzeile „Aus Ablago�
 
 - **In „Neue Post“** legst du alles ab, was neu ankommt – auch viele Dateien auf einmal. Jede Datei wird eine eigene Post.
 - **In einen Register-Ordner** einer Mappe legst du eine Datei, die schon zu dieser Mappe gehört. Sie wird ein Dokument im Register. Gibt es dort schon ein Dokument mit **gleichem Namen** und hat das Register [Versionen](versionen.md), entsteht eine **neue Version**. Ohne Versionen lehnt das Ablago ab – gib der Datei dann einen anderen Namen.
-- Direkt in eine Mappe, in eine Ansicht oder unter „Ablage“ lässt sich nichts legen, und neue Ordner gehen nicht.
+- In eine Ansicht oder unter „Ablage“ lässt sich nichts legen, und neue Ordner gehen nicht. Direkt in eine Mappe geht es nur, wenn dort auch ihre Dokumente liegen.
 - **Löschen, Umbenennen und Verschieben** gehen über das Laufwerk (noch) nicht. Das machst du im Browser.
 - **Gestempelte Dokumente** lassen sich über das Laufwerk nicht überschreiben – sonst käme der Stempel als neue Version zurück. Speichere deine Änderung unter einem neuen Namen oder lade die neue Version im Browser hoch. Mappen, deren Typ einen Stempel verlangt, sind im Laufwerk ganz schreibgeschützt.
 - Ist das Laufwerk auf **nur lesend** gestellt, kannst du gar nichts ablegen; Explorer und Finder melden dann „Zugriff verweigert“ bzw. zeigen das Laufwerk schreibgeschützt.

@@ -46,6 +46,8 @@ export const HILFE = {
   'werkbank.typen': admin('mappentypen/', 'Mappentypen'),
   'werkbank.titelfilter': admin('mappentypen/', 'Platzhalter formatieren', 'platzhalter-formatieren'),
   'werkbank.sichten': admin('sichten/', 'Ansichten'),
+  // #2592: Verweis im Kennenlernen – festlegen, wer welche Unterlagen sieht.
+  'kennenlernen.rechte': admin('fuenf-schritte/', 'Wer darf was sehen?', 'wer-darf-was'),
   'werkbank.benutzer': admin('benutzer/', 'Benutzern und Rollen'),
   // #818: Wer darf Ablago verwalten? Verwaltungsrecht, Bereiche, Verwaltungsmodus.
   'werkbank.verwaltungsrecht': admin('verwalten/', 'Wer darf Ablago verwalten?'),
@@ -74,6 +76,7 @@ export const HILFE = {
   'werkbank.eingangsordner': admin('eingangsordner/', 'Eingangsordner'),
   'werkbank.eingangsordner.personen': admin('eingangsordner/', 'Ordner je Person', 'ordner-je-person'),
   'werkbank.webdav': admin('webdav/', 'WebDAV-Laufwerk'),
+  'webdav.aufbau': admin('webdav/', 'Aufbau der Ordner', 'aufbau-der-ordner'),
   'webdav.stempel': admin('webdav/', 'Stempel beim Lesen', 'stempel-beim-lesen'),
   'webdav.nurLesend': admin('webdav/', 'Nur lesend', 'nur-lesend'),
   'werkbank.postfaecher': admin('postfaecher/', 'Postfächer'),

@@ -10,6 +10,8 @@ import type {
   Zaehlerstand,
   Rueckverweis,
   Kante,
+  ObersteAnfrage,
+  ObersteMappe,
 } from './typen';
 import type { Nummernkreis } from '../../../../shared/src/nummernkreis';
 import type { Lesefilter, Ausdruck, Regelwerk } from '../../../../shared/src/rechte';
@@ -244,6 +246,13 @@ export interface RepoMappen {
     liste: Array<{ mappeId: string | null; feldKey: string; wert: string }>,
   ): Promise<Map<string, { id: string; titel: string }>>;
   rueckverweise(zielId: string): Promise<Rueckverweis[]>;
+  /**
+   * WebDAV-Laufwerk „Nach Zugehörigkeit“ (#2576): lesbare Mappen dieses Typs, die über keines der Felder zu einer anderen
+   * lesbaren Mappe gehören – oder im Kreis zu sich selbst, sonst fehlten sie. Nach Titel, höchstens `max`.
+   */
+  obersteMappen(typId: string, o: ObersteAnfrage, max: number): Promise<ObersteMappe[]>;
+  /** Welche dieser Typen haben mindestens eine solche Mappe (#2576)? */
+  typenMitObersten(typIds: string[], o: ObersteAnfrage): Promise<Set<string>>;
   /** Baum-Sammlung (#396, #424): alle Verweise, deren Quelle oder Ziel eine dieser Mappen ist (beide Richtungen). */
   kantenVon(ids: string[]): Promise<Kante[]>;
 

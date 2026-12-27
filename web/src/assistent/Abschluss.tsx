@@ -16,7 +16,7 @@ import { passkeysImBrowser } from '../passkey';
 import type { Stufe } from './ausfuehren';
 import { gesperrteLeiste, useSenden } from './formular';
 import { Rahmen, REPO } from './rahmen';
-import { inDieAblage, type Abschlussstand } from './sammlung';
+import { darfUnbestaetigt, inDieAblage, type Abschlussstand } from './sammlung';
 import { ablauf, setzeAbschluss, useAssistent } from './stand';
 import { TEXTE } from './texte';
 
@@ -43,6 +43,12 @@ export function LaufAnsicht() {
   const { run, answers } = useAssistent();
   const fehler = Object.values(run!.stages).some((s) => s.state === 'failed');
   const anzahl = answers.sammlung.pakete?.eingabe.pakete?.length ?? 0;
+  // „Alles erledigen“ ohne Bestätigung (#2618): Erneut versuchen hilft nicht, der Weg führt nur über den Schritt.
+  const { darf } = run!.stages;
+  const bestaetigen = darf.state === 'failed' && darfUnbestaetigt(answers.sammlung);
+  const lauf = bestaetigen
+    ? { ...run!, stages: { ...run!.stages, darf: { ...darf, message: t('einrichtung.lauf.darf.bestaetigen') } } }
+    : run!;
   return (
     <Rahmen
       aktiv={SETUP_SUMMARY}
@@ -50,10 +56,11 @@ export function LaufAnsicht() {
       unter={fehler ? t('einrichtung.lauf.unter.fehler') : t('einrichtung.lauf.unter')}
       leiste={gesperrteLeiste(t('einrichtung.gesperrt.lauf'))}>
       <SetupRun
-        run={run!}
+        run={lauf}
         label={(s) => t(STUFE_TEXT[s] as 'einrichtung.lauf.ablage', { ablage: answers.sammlung.ablage, anzahl })}
         onRetry={() => void ablauf.run()}
         onChange={(s) => (ablauf.stepOf(s) ? () => ablauf.changeStage(s) : null)}
+        onlyChange={(s) => (bestaetigen && s === 'darf' ? t('einrichtung.lauf.darf.ansehen') : undefined)}
         texts={TEXTE}
       />
     </Rahmen>

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { Ratenbegrenzung, WEBDAV_PFAD } from './webdav-baum';
 import {
   type WebdavZugriff,
+  type WebdavAufbau,
   type WebdavEinstellung,
   type WebdavDeps,
   STANDARD_GRENZE,
@@ -59,7 +60,12 @@ export abstract class WebdavBasis {
     const roh = (await this.d.einstellungen.lies('webdav')) as Partial<WebdavEinstellung> | null;
     // Stempel (#722): ohne Angabe die mitgelieferte Vorlage (neue Installationen; bestehende über Migration 067).
     const stempel = roh && 'stempel' in roh ? (typeof roh.stempel === 'string' && roh.stempel ? roh.stempel : null) : WEBDAV_VORLAGE;
-    const wert: WebdavEinstellung = { aktiv: roh?.aktiv === true, stempel, nurLesend: roh?.nurLesend === true };
+    const wert: WebdavEinstellung = {
+      aktiv: roh?.aktiv === true,
+      stempel,
+      nurLesend: roh?.nurLesend === true,
+      aufbau: roh?.aufbau === 'zugehoerigkeit' ? 'zugehoerigkeit' : 'ansichten',
+    };
     this.cache = { wert, bis: this.jetzt() + 5000 };
     return wert;
   }
@@ -67,9 +73,12 @@ export abstract class WebdavBasis {
   async speichere(e: unknown, von: string): Promise<WebdavStand> {
     const x = (e && typeof e === 'object' ? e : {}) as Record<string, unknown>;
     const hat = (k: string) => k in x && x[k] !== undefined;
-    if (!hat('aktiv') && !hat('stempel') && !hat('nurLesend')) throw new Fachfehler(422, t('meldungen.webdav.aktiv-true-oder-false'));
+    if (!hat('aktiv') && !hat('stempel') && !hat('nurLesend') && !hat('aufbau'))
+      throw new Fachfehler(422, t('meldungen.webdav.aktiv-true-oder-false'));
     if (hat('aktiv') && typeof x.aktiv !== 'boolean') throw new Fachfehler(422, t('meldungen.webdav.aktiv-true-oder-false'));
     if (hat('nurLesend') && typeof x.nurLesend !== 'boolean') throw new Fachfehler(422, t('api.webdav.nur-lesend-ungueltig'));
+    if (hat('aufbau') && x.aufbau !== 'ansichten' && x.aufbau !== 'zugehoerigkeit')
+      throw new Fachfehler(422, t('api.webdav.aufbau-ungueltig'));
     if (hat('stempel') && x.stempel !== null && typeof x.stempel !== 'string') throw new Fachfehler(422, t('api.webdav.stempel-ungueltig'));
     if (hat('stempel') && x.stempel && !(await this.d.dienst.stempelvorlagen.stempelVorlagen()).some((v) => v.id === x.stempel))
       throw new Fachfehler(422, t('api.webdav.vorlage-fehlt'));
@@ -78,6 +87,7 @@ export abstract class WebdavBasis {
       aktiv: hat('aktiv') ? (x.aktiv as boolean) : vorher.aktiv,
       stempel: hat('stempel') ? (x.stempel as string | null) || null : vorher.stempel,
       nurLesend: hat('nurLesend') ? (x.nurLesend as boolean) : vorher.nurLesend,
+      aufbau: hat('aufbau') ? (x.aufbau as WebdavAufbau) : vorher.aufbau,
     };
     await this.d.einstellungen.schreibe('webdav', neu);
     this.cache = null;
@@ -90,6 +100,7 @@ export abstract class WebdavBasis {
       logKonto.info('WebDAV-Laufwerk: Stempel beim Lesen eingestellt', { vorlage: neu.stempel ?? 'aus', von });
     if (vorher.nurLesend !== neu.nurLesend)
       logKonto.info(neu.nurLesend ? 'WebDAV-Laufwerk nur lesend' : 'WebDAV-Laufwerk wieder mit Ablegen', { von });
+    if (vorher.aufbau !== neu.aufbau) logKonto.info('WebDAV-Laufwerk: Aufbau eingestellt', { aufbau: neu.aufbau, von });
     return this.stand();
   }
 
@@ -149,7 +160,11 @@ export abstract class WebdavBasis {
     return (await this.stempelFuer(m.mappe.typId, ctx)).pflicht;
   }
   private mappeVon(k: Knoten): string | null {
-    return k.art === 'mappe' || k.art === 'verknuepft' ? k.id : k.art === 'register' || k.art === 'dokument' ? k.mappeId : null;
+    return k.art === 'mappe' || k.art === 'verknuepft' || k.art === 'gruppe'
+      ? k.id
+      : k.art === 'register' || k.art === 'dokument'
+        ? k.mappeId
+        : null;
   }
   protected async istPflicht(k: Knoten, ctx: Ctx): Promise<boolean> {
     const id = this.mappeVon(k);

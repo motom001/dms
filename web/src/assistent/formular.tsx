@@ -44,7 +44,7 @@ export async function pruefeSchritt(s: Sammelschritt, passwort?: string): Promis
 /**
  * Ein Sammelschritt mit „Zurück“ und „Weiter“ (`SetupForm`): Beide übernehmen die Eingaben (`merke`), „Weiter“ prüft sie und
  * geht nur weiter, wenn sie passen. Die Gründe stehen oben im Schritt; einen, der schon an seinem Feld steht (`amFeld`),
- * nennt die Liste nicht noch einmal.
+ * nennt die Liste nicht noch einmal. `weiterText`: andere Worte als „Weiter“, wenn der Knopf mehr sagt (#2618).
  */
 export function Schrittformular({
   schritt,
@@ -52,14 +52,17 @@ export function Schrittformular({
   merke,
   pruefen = () => pruefeSchritt(schritt),
   kannWeiter = true,
+  weiterText,
   amFeld,
   children,
 }: {
   schritt: Sammelschritt;
   zurWahl: () => void;
-  merke: () => void;
+  /** `weiter`: mit „Weiter“, sonst mit „Zurück“. */
+  merke: (weiter: boolean) => void;
   pruefen?: () => Promise<string[]> | string[];
   kannWeiter?: boolean;
+  weiterText?: string;
   amFeld?: string;
   children: ReactNode | ((probleme: readonly string[]) => ReactNode);
 }) {
@@ -69,12 +72,13 @@ export function Schrittformular({
     <SetupForm
       changing={!!st.changing}
       disabled={!kannWeiter}
+      nextLabel={weiterText}
       onBack={() => {
-        merke();
+        merke(false);
         zurueckVon(schritt, zurWahl);
       }}
       onNext={async () => {
-        merke();
+        merke(true);
         const p = await pruefen();
         setProbleme(p);
         if (!p.length) ablauf.next(schritt);

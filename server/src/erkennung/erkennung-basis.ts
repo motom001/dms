@@ -83,7 +83,7 @@ export interface ErkennungDienst {
   /** Dienste im Netz von selbst (#2185): passende Angebote der Pakete bei „Alles erledigen“ abrufen. */
   readonly ausfuellAngebote?: { vonSelbst(typId: string, dokumente: string[], mappe?: string): Promise<SelbstAbruf[]> };
   readonly ki: Pick<KiTypen, 'kiSperreFuer'>;
-  readonly dokumente: Pick<DokumenteDienst, 'textAusDatei'>;
+  readonly dokumente: Pick<DokumenteDienst, 'textAusDatei' | 'benenneBeimZuordnen'>;
   readonly dokumentArchiv: Pick<DokumentArchivfassung, 'wortpositionen'>;
   readonly suche: Pick<SucheDienst, 'aehnlicheTypen' | 'typAnzahlen' | 'gleichbedeutendeWoerter'>;
   /** Selbsttest (#1675) als Auftrag im Hintergrund. */

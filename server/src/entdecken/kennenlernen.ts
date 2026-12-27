@@ -23,6 +23,8 @@ import { Gemerktes, nachname, verwaltet, vorname, type GemerktesOptionen, type Q
 import { KennenlernenWeiter, type WeiterOptionen } from './kennenlernen-weiter';
 
 const EINSTELLUNG = 'kennenlernen';
+/** Ein langes Gespräch mit allen Themen und Ergebnissen braucht mehr Platz als eine übliche Einstellung (#2584). */
+export const KENNENLERNEN_ZEICHEN = 400_000;
 
 export type KennenlernenOptionen = AnlegerOptionen & GemerktesOptionen & WeiterOptionen;
 

@@ -94,8 +94,11 @@ jobs:
     # Zeitgrenze (#1369): gewöhnlich 10–60 s.
     timeout-minutes: 10
     steps:
+      # Der Stand des Releases, nicht main: Lizenzen und Versionen der Bestandteile kommen aus seinem package-lock.json.
+      # Das ist nur dann nicht derselbe Commit, wenn „Release ergänzen“ ein Release aus einem Tag neben main nachreicht.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ziel || github.sha }}
           fetch-depth: 0
       - name: Release-Notizen
         run: |

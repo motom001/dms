@@ -22,6 +22,8 @@ interface PostLage {
   emlAus: { originalEmail?: false };
   neuLaden: () => Promise<void>;
   setMeldung(m: UeMeldung): void;
+  /** Namen in der Mappe je Dokument (#2598). */
+  namen: Record<string, string>;
   /** Was „Wohin gehört das?“ vorgeschlagen hat – fürs Korrektur-Protokoll (#1676). */
   vorgeschlagen?: ProtokollEingabe['vorgeschlagen'];
 }
@@ -30,7 +32,7 @@ interface PostLage {
  * Wege der Post (#934, #936, #1217): ab hier abtrennen, weitere Dokumente dazu (auch per Ziehen auf „Neue Post“), in
  * eine vorhandene Mappe legen, ohne Mappe erledigen – und danach weiter mit der nächsten Post.
  */
-export function usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLaden, setMeldung, vorgeschlagen }: PostLage) {
+export function usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLaden, setMeldung, namen, vorgeschlagen }: PostLage) {
   const d = useDaten();
   const m = details.mappe;
   const post = typ.system === 'post';
@@ -108,6 +110,7 @@ export function usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLad
         dokumente: mitDoks,
         kopieren: false,
         aufloesen: true,
+        namen,
         ...emlAus,
         // Korrektur-Protokoll (#1676): vorgeschlagen → gewählt (vorhandene Mappe), nur Kennungen.
         protokoll: { vorgeschlagen: vorgeschlagen ?? null },

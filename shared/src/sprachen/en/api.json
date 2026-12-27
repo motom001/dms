@@ -34,6 +34,7 @@
   "webdav.nicht-stempelbar": "“{name}” can’t be stamped, but the folder type requires a stamp when passing documents on. View the file in Ablago.",
   "webdav.stempel-ungueltig": "stempel: ID of a stamp template or null (no stamp).",
   "webdav.vorlage-fehlt": "This stamp template doesn’t exist (any more).",
+  "webdav.aufbau-ungueltig": "aufbau: “ansichten” or “zugehoerigkeit”.",
   "webdav.nur-lesend-ungueltig": "nurLesend: true or false.",
   "webdav.vorlage-in-gebrauch": "The template “{name}” stamps documents when they are read via the WebDAV drive. First choose another template or “No stamp” there.",
   "schluessel.nur-einliefern": "This key belongs to an email program and may only deliver emails into “New post” (POST /api/v1/post/maildatei). For anything else you need a “read only” or “read and write” key.",

@@ -13,6 +13,7 @@ import { useLeerseiten } from '../Leerseiten';
 import { useBrueckeZustand } from './bruecke-zustand';
 import { useErkannt, useKlassifizierung, useMarken, useVorschlagStart, useWoerter } from './erkennung';
 import { BereichOben, useBereich } from './bereich';
+import { useDokumentnamen } from './dokumentname';
 import { EbenenRahmen, ebenenKlassen, useEbenen } from './ebenen';
 import { erkennungsDokumente, postDokumente } from './hilfen';
 import { MitteDokumente, MitteKopf } from './Mitte';
@@ -97,8 +98,10 @@ export function Uebernehmen({
         : undefined,
     [klass],
   );
-  const wege = usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLaden, setMeldung, vorgeschlagen });
   const wohin = useWohin(details, post, erkennKey);
+  // Name in der Mappe (#2598): nur bei Post, die in eine Mappe geht.
+  const { lage: namenslage, namen } = useDokumentnamen(post, doks, erkennKey, wohin, zielTyp);
+  const wege = usePostWege({ details, typ, sicht, doks, mitDoks, emlAus, neuLaden, setMeldung, namen, vorgeschlagen });
   const folge = useFolge(post, doks, dokKey, zielId, ziele);
   const reihe = useReihe(post, m.id);
   // Der nächste Brief steht beim Weiterklicken schon bereit (#2348); der offene geht vor.
@@ -122,11 +125,12 @@ export function Uebernehmen({
       kopieren: false,
       vorschlag: {} as Record<string, Wert>,
       details,
+      namen,
       ...(eml ? {} : { originalEmail: false as const }),
       // Was „Wohin gehört das?“ vorgeschlagen hat (#1681): Daraus lernt die Erkennung, wenn du einen anderen Typ wählst.
       ...(vorgeschlagen ? { vorgeschlagen } : {}),
     };
-  }, [m.id, mitDoks, zielTyp, eml, vorgeschlagen, details]);
+  }, [m.id, mitDoks, zielTyp, eml, vorgeschlagen, details, namen]);
   // Original herunterladen, wenn es sich nicht anzeigen lässt (#1211): mit Exportrecht, ohne Pflicht-Stempel.
   const herunterladen = details.exportierbar !== false && typ.stempel?.modus !== 'pflicht';
 
@@ -165,7 +169,17 @@ export function Uebernehmen({
             post={post}
             doks={doks}
             meldung={meldung}
-            blatt={{ woerter, marken, hervor, setHervor, insAktive, leer, herunterladen, bereich }}
+            blatt={{
+              woerter,
+              marken,
+              hervor,
+              setHervor,
+              insAktive,
+              leer,
+              herunterladen,
+              bereich,
+              namen: namenslage,
+            }}
             folge={folge}
             eml={eml}
             setEml={setEml}

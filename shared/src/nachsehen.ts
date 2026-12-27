@@ -9,13 +9,15 @@
  * - `angelegt`: Mappe aus Post neu angelegt, weil der Mappentyp sicher erkannt war und es keine passende Mappe gab.
  * - `ausgefuellt`: leere Felder einer Mappe aus dem Dokument gefüllt (nie überschrieben) – oder aus einem Dienst im Netz
  *   abgerufen (#2185).
+ * - `benannt`: Dokumente aus der Post, die noch den Namen von Scanner oder Handy trugen, passend benannt (#2608). Je Dokument
+ *   ein Eintrag in `felder`: `key` ist seine Kennung, `vorher` der alte, `neu` der neue Name.
  * - `paket`: Paket selbst installiert, weil die Post es braucht (#2389); steht an der Post. Nur zur Kenntnis – entfernen
  *   lässt es sich in der Werkbank.
  */
 import type { Vorschlaege } from './erkennung';
 import type { Wert } from './model';
 
-type NachsehenArt = 'zugeordnet' | 'angelegt' | 'ausgefuellt' | 'paket';
+type NachsehenArt = 'zugeordnet' | 'angelegt' | 'ausgefuellt' | 'benannt' | 'paket';
 const BEWERTUNGEN = ['passt', 'falsch'] as const;
 export type Bewertung = (typeof BEWERTUNGEN)[number];
 export const istBewertung = (x: unknown): x is Bewertung => (BEWERTUNGEN as readonly unknown[]).includes(x);
@@ -23,7 +25,7 @@ export const istBewertung = (x: unknown): x is Bewertung => (BEWERTUNGEN as read
 /**
  * Ein Feld, das Ablago gesetzt hat: vorher leer, danach `neu`. `exakt`: aus E-Rechnung oder Code gelesen, nicht gedeutet.
  * `vorher`: Hatte Ablago das Feld eben selbst gefüllt und ein Abruf aus einem Dienst im Netz (#2185) den Wert genauer
- * gesetzt, steht hier der gelesene Wert – Rückgängig stellt ihn wieder her statt das Feld zu leeren.
+ * gesetzt, steht hier der gelesene Wert – Rückgängig stellt ihn wieder her statt das Feld zu leeren. Bei `benannt` der alte Name.
  */
 export interface NachsehenFeld {
   key: string;
@@ -40,7 +42,7 @@ export interface NachsehenEintrag {
   mappe: string;
   /** Die Post, aus der es kam (bei `zugeordnet` und `angelegt`; bei `ausgefuellt`, wenn die Werte aus Post stammen). */
   post: string | null;
-  /** Gesetzte Felder (`angelegt`, `ausgefuellt`). */
+  /** Gesetzte Felder (`angelegt`, `ausgefuellt`) bzw. Dokumente mit neuem Namen (`benannt`). */
   felder: NachsehenFeld[];
   /** Warum und woher, in Worten (z. B. „Absender „Stadtwerke“ eindeutig über die Kundennummer“, „Angaben aus dem Dokument gelesen“). */
   grund: string;
@@ -55,7 +57,7 @@ export interface NachsehenAnsicht extends NachsehenEintrag {
   titel: string;
   typId: string;
   postTitel?: string;
-  /** Feldnamen zu den Keys (Beschriftung des Mappentyps). */
+  /** Feldnamen zu den Keys (Beschriftung des Mappentyps); bei `benannt` der alte Name je Dokument. */
   labels: Record<string, string>;
   /** Die gesetzten Werte lesbar (wie in der Historie). */
   texte: Record<string, string>;

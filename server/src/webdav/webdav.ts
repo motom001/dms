@@ -24,6 +24,7 @@ import { zerlege, istHilfsdatei, basic, proppatchAntwort, proppatchNamen } from 
 import { Fachfehler } from '../grundlagen/fehler';
 import { type ApiSchluessel, PRAEFIX, NUR_ZAEHLER, BETRIEB, EINLIEFERN } from '../anmeldung/apischluessel';
 import type { Benutzer } from '../../../shared/src/model';
+import { freigabeVon, istWindows } from './webdav-lnk';
 import { WEBDAV_XML_MAX as XML_MAX } from '../grundlagen/grenzen';
 
 /** Was außerhalb des Ordners gebraucht wird (Routen, HTTP, Tests), unter dem bisherigen Pfad (#1278). */
@@ -146,14 +147,18 @@ export class Webdav extends WebdavMethoden {
       logKonto.info('WebDAV: Anmeldung abgelehnt', { email: kurz, ip: a.ip, grund: 'Schlüssel Post einliefern' });
       return { status: true, wer: kurz, antwort: text(403, t('api.schluessel.nur-einliefern-laufwerk')) };
     }
+    const e = await this.einstellung();
     return {
       b,
       s,
       z: await this.d.dienst.rechtepruefung.zugriff(b),
-      e: await this.einstellung(),
+      e,
       mappen: new Map(),
       stempel: new Map(),
       raus: new Map(),
+      freigabe: e.aufbau === 'zugehoerigkeit' && istWindows(a.kopf('user-agent')) ? freigabeVon(a.ursprung, this.d.adresse?.()) : null,
+      zugehoerige: new Map(),
+      plaetze: new Map(),
     };
   }
 

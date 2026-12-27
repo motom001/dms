@@ -7,7 +7,8 @@ import type { ApiSchluesselDienst, ApiSchluessel } from '../anmeldung/apischlues
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { Kurzzustand } from '../zwischenspeicher/kurzzustand';
 import type { Sicht } from '../../../shared/src/sichten';
-import type { Register, Dokument, Benutzer } from '../../../shared/src/model';
+import type { Register, Dokument, Benutzer, Mappentyp } from '../../../shared/src/model';
+import type { Zugehoerig } from '../berechtigungen';
 import type { Zugriff } from '../kern';
 import { anteilVon } from '../zwischenspeicher/zwischenspeicher';
 import { WEBDAV_STEMPEL_SPEICHER as STEMPEL_SPEICHER } from '../grundlagen/grenzen';
@@ -21,6 +22,9 @@ import { Fachfehler } from '../grundlagen/fehler';
  *   /webdav/Ablage/<Ansicht>/<Mappe>/<Register>/<Datei>  lesen (Herunterladen nur mit Exportrecht E);
  *                                                        Datei hineinlegen = Dokument (gleicher Name + Versionierung = neue Version)
  *   /webdav/Ablage/<Ansicht>/<Mappe>/Verknüpft/<Mappe>/… verknüpfte Mappen, nur EINE Ebene (keine Endlosschleifen)
+ *
+ * Mit dem Aufbau „Nach Zugehörigkeit“ (#2576) steht unter Ablage/ statt der Ansichten der Mappentyp, darin die Mappen, und
+ * was zu einer Mappe gehört, liegt in ihr – siehe webdav-zugehoerigkeit.ts.
  *
  * Anmeldung: HTTP Basic mit E-Mail-Adresse und API-Schlüssel (nie mit dem Passwort), Fehlversuche zählen im
  * Anmeldeschutz. Rechte wie in der Oberfläche. Namen werden bei jeder Anfrage aus den Listen abgeleitet
@@ -86,7 +90,10 @@ export interface WebdavEinstellung {
   stempel: string | null;
   /** Nur lesend für alle Benutzer (#722): alle schreibenden Methoden einschließlich LOCK → 403. */
   nurLesend: boolean;
+  /** Wie `Ablage/` gegliedert ist (#2576): nach Ansichten (Vorgabe) oder nach Zugehörigkeit der Mappen. */
+  aufbau: WebdavAufbau;
 }
+export type WebdavAufbau = 'ansichten' | 'zugehoerigkeit';
 export interface WebdavZugriff {
   zeit: string;
   benutzer: string;
@@ -111,6 +118,8 @@ export interface WebdavAnfrage {
   url: string;
   kopf(name: string): string | undefined;
   ip: string;
+  /** Adresse (Schema und Host), über die diese Anfrage kam – Ziel der Windows-Verknüpfungen (#2576). */
+  ursprung?: string;
   /** Körper als Strom (Fastify) oder Puffer (Tests); bei Methoden ohne Körper leer. */
   koerper?: Readable | Buffer | null;
 }
@@ -142,12 +151,23 @@ export type Knoten =
   | { art: 'post' }
   | { art: 'ablage' }
   | { art: 'sicht'; sicht: Sicht }
-  | { art: 'mappe'; id: string; tiefe: number; geaendert?: string; erstellt?: string }
-  | { art: 'verknuepft'; id: string }
+  | { art: 'mappe'; id: string; tiefe: number; geaendert?: string; erstellt?: string; bau?: Bau }
+  | { art: 'verknuepft'; id: string; bau?: Bau }
+  /** Nach Zugehörigkeit (#2576): Mappentyp, Gruppe zugehöriger Mappen, Windows-Verknüpfung. */
+  | { art: 'typ'; typ: Mappentyp }
+  | { art: 'gruppe'; id: string; mappen: Zugehoerig[]; bau: Bau }
+  | { art: 'verweis'; id: string }
   | { art: 'register'; mappeId: string; register: Register }
   | { art: 'dokument'; dok: Dokument; mappeId: string; register: Register }
   | { art: 'schwebend'; s: Schwebend }
   | { art: 'hilfsdatei' };
+/** Wo eine Mappe im Aufbau „Nach Zugehörigkeit“ steht (#2576). */
+export interface Bau {
+  /** Ids der Mappen von oben bis hierher, diese eingeschlossen. */
+  weg: string[];
+  /** Das einzige Dokumentenregister: Seine Dateien liegen direkt im Ordner der Mappe. */
+  register?: Register;
+}
 export interface Kind {
   name: string;
   k: Knoten;
@@ -167,6 +187,11 @@ export interface Ctx {
   /** Stempel je Mappentyp (#722) und ob eine Mappe hinausdarf (#723) – einmal je Anfrage. */
   stempel: Map<string, Promise<Awaited<ReturnType<Dienst['ausgang']['laufwerkStempel']>>>>;
   raus: Map<string, Promise<boolean>>;
+  /** Netzpfad für Windows-Verknüpfungen (#2576); null = dieses Programm bekommt unter „Verknüpft“ Ordner. */
+  freigabe: string | null;
+  /** Aufbau „Nach Zugehörigkeit“ (#2576), einmal je Anfrage: zugehörige Mappen und Inhalte von Ordnern. */
+  zugehoerige: Map<string, Promise<Zugehoerig[]>>;
+  plaetze: Map<string, Promise<Kind[]>>;
 }
 /** Was beim Lesen eines Dokuments hinausgeht (#722): gestempelt oder das Original, mit Größe und ETag dazu. */
 export interface Auslieferung {
@@ -199,11 +224,21 @@ export const xmlAntwort = (status: number, body: string, extra: Record<string, s
   koepfe: { 'content-type': 'application/xml; charset=utf-8', ...extra },
   body,
 });
-const ORDNER_ARTEN = new Set(['wurzel', 'post', 'ablage', 'sicht', 'mappe', 'verknuepft', 'register']);
+const ORDNER_ARTEN = new Set(['wurzel', 'post', 'ablage', 'sicht', 'typ', 'mappe', 'gruppe', 'verknuepft', 'register']);
 export const istOrdner = (k: Knoten) => ORDNER_ARTEN.has(k.art);
+/** Register, dessen Dokumente in diesem Ordner liegen: der Register-Ordner oder die Mappe mit nur einem Register (#2576). */
+export const registerVon = (k: Knoten): { mappeId: string; register: Register } | null =>
+  k.art === 'register'
+    ? { mappeId: k.mappeId, register: k.register }
+    : k.art === 'mappe' && k.bau?.register
+      ? { mappeId: k.id, register: k.bau.register }
+      : null;
 /** Ort für schwebende Dateien (leer abgelegt, noch ohne Inhalt): Neue Post oder ein Register einer Mappe. */
-export const ortVon = (k: Knoten): string | null =>
-  k.art === 'post' ? 'post' : k.art === 'register' ? `${k.mappeId}:${k.register.key}` : null;
+export const ortVon = (k: Knoten): string | null => {
+  if (k.art === 'post') return 'post';
+  const r = registerVon(k);
+  return r && `${r.mappeId}:${r.register.key}`;
+};
 
 export async function lies(koerper: WebdavAnfrage['koerper'], max: number): Promise<Buffer> {
   if (!koerper) return Buffer.alloc(0);

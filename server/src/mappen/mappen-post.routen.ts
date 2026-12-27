@@ -113,6 +113,14 @@ export function zuordnenRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => ok(await dienst.postAufloesen.trennePostAb(a.params.id, b(a), ich(a).id, await zg(a))),
     },
+    // Passende Namen für Dokumente, die gleich zugeordnet werden (#2598).
+    {
+      methode: 'POST',
+      pfad: '/api/dokumentnamen',
+      zugang: 'angemeldet',
+      lesend: true,
+      handler: async (a) => ok(await dienst.erkennung.dokumentnamen(b(a), await zg(a))),
+    },
     {
       methode: 'POST',
       pfad: '/api/abgleich',

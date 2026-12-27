@@ -250,3 +250,19 @@
   fuer: lesen
   ab_version: 0.357.0
   issue: 2494
+# Laufwerk nach Zugehörigkeit (#2576): Ordner ineinander wie auf dem eigenen Computer.
+- schluessel: laufwerk_aufbau
+  bereich: verwalten
+  handbuch: admin/webdav/#aufbau-der-ordner
+  fuer: verwalten
+  recht: webdav
+  funktion: laufwerk
+  ab_version: naechste
+  issue: 2576
+# Passender Dokumentname beim Zuordnen (#2598): Vorschlag aus Datum und Betreffzeile statt „Scan_0001“.
+- schluessel: dokumentname_vorschlag
+  bereich: post
+  handbuch: benutzer/post/#name-in-der-mappe
+  fuer: lesen
+  ab_version: naechste
+  issue: 2598
