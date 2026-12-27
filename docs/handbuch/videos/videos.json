@@ -193,7 +193,6 @@
   },
   {
     "id": "neue-post-ablegen",
-    "loop": [3, 5],
     "handbuch": {
       "de": "https://help.ablago.app/benutzer/aktuell/post/",
       "en": "https://help.ablago.app/benutzer/aktuell/en/post/"
@@ -230,7 +229,6 @@
   },
   {
     "id": "fahrzeug-mappe",
-    "loop": [1, 2],
     "handbuch": {
       "de": "https://help.ablago.app/benutzer/aktuell/mappen/",
       "en": "https://help.ablago.app/benutzer/aktuell/en/mappen/"
@@ -523,7 +521,6 @@
   },
   {
     "id": "zu-erledigen",
-    "loop": [2],
     "handbuch": {
       "de": "https://help.ablago.app/benutzer/aktuell/eingang/",
       "en": "https://help.ablago.app/benutzer/aktuell/en/eingang/"

@@ -173,9 +173,8 @@ shutil.copytree(os.path.join(HIER, 'schriften'), os.path.join(ZIEL, 'schriften')
 open(os.path.join(ZIEL, 'index.html'), 'w', encoding='utf-8').write(seite('de'))
 open(os.path.join(ZIEL, 'en', 'index.html'), 'w', encoding='utf-8').write(seite('en'))
 json.dump(ZEITEN, open(os.path.join(ZIEL, 'zeiten.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-for ordner in ('videos', 'loops'):  # loops: kurze Ausschnitte für die Startseite (#1914)
-    if WURZEL_EN and os.path.isdir(os.path.join(WURZEL_EN, 'seite', ordner)):
-        shutil.copytree(os.path.join(WURZEL_EN, 'seite', ordner), os.path.join(ZIEL, 'en', ordner), dirs_exist_ok=True)
+if WURZEL_EN and os.path.isdir(os.path.join(WURZEL_EN, 'seite', 'videos')):
+    shutil.copytree(os.path.join(WURZEL_EN, 'seite', 'videos'), os.path.join(ZIEL, 'en', 'videos'), dirs_exist_ok=True)
 if ZEITEN_EN:
     json.dump(ZEITEN_EN, open(os.path.join(ZIEL, 'en', 'zeiten.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(f'Videoseite gebaut: {len(videos)} Videos in {ZIEL}')
