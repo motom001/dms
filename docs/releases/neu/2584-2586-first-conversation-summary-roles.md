@@ -2,7 +2,7 @@ art: patch
 
 ## Verbessert
 
-- **Anmelden über einen Anbieter** (#2584): Der Ablauf mit dem zweiten Schritt ist jetzt auf allen Wegen gleich.
+- **Anmelden über einen Anbieter** (#2591): Der Ablauf mit dem zweiten Schritt ist jetzt auf allen Wegen gleich.
 
 ## Behoben
 
