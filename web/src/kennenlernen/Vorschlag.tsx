@@ -36,6 +36,9 @@ interface VorschlagProps {
   zurueck(): void;
 }
 
+/** Der Vorschlag ist lang, der Knopf steht darunter fest: Die Meldung kommt von selbst ins Bild (#2584). */
+const insBild = (p: HTMLElement | null) => p?.scrollIntoView({ block: 'nearest' });
+
 export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: VorschlagProps) {
   const x = useEinrichten(fragen, stand, g);
   const { ich } = g;
@@ -90,7 +93,11 @@ export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: Vorschl
         ) : (
           <p>{t('entdecken.kennenlernen.vorschlag.leer')}</p>
         )}
-        {x.fehler && <p role="alert">{x.fehler}</p>}
+        {x.fehler && (
+          <p role="alert" ref={insBild}>
+            {x.fehler}
+          </p>
+        )}
       </Blatt>
       <div className={s.fuss}>
         <Knopf onClick={zurueck}>{t('entdecken.kennenlernen.zurueck')}</Knopf>

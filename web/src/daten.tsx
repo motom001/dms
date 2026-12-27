@@ -314,6 +314,11 @@ export function DatenProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={wert}>{children}</Ctx.Provider>;
 }
 
+/** Reicht die Daten weiter an Inhalte, die außerhalb des DatenProviders erscheinen, etwa in einer Rückfrage (#2586). */
+export const DatenWeiter = ({ daten, children }: { daten: Daten; children: ReactNode }) => (
+  <Ctx.Provider value={daten}>{children}</Ctx.Provider>
+);
+
 export function useDaten(): Daten {
   const d = useContext(Ctx);
   if (!d) throw new Error(t('oberflaeche.daten.datenprovider-fehlt'));

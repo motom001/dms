@@ -27,7 +27,6 @@ Nach den kurzen Fragen bietet Ablago an, in Ruhe weiterzureden, wenn das Paket T
 
 - Entsteht auf einer Seite eine Mappe, siehst du daneben, wie sie sich füllt.
 - Bei Verträgen und Ähnlichem fragt Ablago erst, wer sich darum kümmert. Nach Anbieter und Nummer fragt es nur bei deinen eigenen.
-- Bei vertraulichen Themen wie Gesundheit steht auf dem Spickzettel nur, dass etwas notiert ist.
 - Was du auslässt, läuft nicht weg: Die Startseite fragt **Magst du noch etwas erzählen?**. Blendest du das aus, findest du **Mehr erzählen** weiter unter deinem Namen → **Ablago entdecken**.
 
 ## Der Vorschlag { #vorschlag }
@@ -48,7 +47,6 @@ Manches weiß jemand anders besser, zum Beispiel, wann sein Motorrad zur HU muss
 - Gefragt wird erst, wenn du am Ende **So einrichten** wählst. Bis dahin geht es mit **Doch selbst beantworten** zurück.
 - Fragen kann Ablago nur, wer sich anmelden kann. Fehlt ein Zugang, zeigt es dir am Ende, wo du jemanden [einlädst](https://help.ablago.app/admin/aktuell/benutzer/). Es verschickt nichts von sich aus. Auch Kinder fragt es erst, wenn du ihnen einen Zugang gegeben hast.
 - Weiß Ablago nicht sicher, welcher Zugang zu einem Namen gehört, fragt es dich.
-- Vertrauliche Themen wie Gesundheit lassen sich nicht weitergeben.
 
 **Wer gefragt wird,** sieht auf seiner Startseite **Frage an dich**, von wem sie kommt und wer die Mappe danach sehen kann. **Klar** öffnet das Gespräch mit nur diesen Fragen, **Später** lässt den Hinweis stehen, **Möchte ich nicht** nimmt ihn weg. Deine eigenen Antworten bekommt die Person nicht zu sehen.
 

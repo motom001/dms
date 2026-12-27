@@ -27,7 +27,6 @@ After the short questions Ablago offers to keep talking in peace if the package 
 
 - If a page creates a folder, you see it filling up next to the questions.
 - For contracts and the like, Ablago first asks who looks after them. It asks for provider and number only for your own.
-- For confidential topics such as health, the notes only say that something has been noted.
 - What you leave out won’t run away: the start page asks **Would you like to tell me more?**. If you hide that, you still find **Tell me more** under your name → **Discover Ablago**.
 
 ## The proposal { #vorschlag }
@@ -48,7 +47,6 @@ Some things someone else knows better, for example when their motorbike is due f
 - Nobody is asked until you choose **Set it up** at the end. Until then, **I’ll answer it myself** takes the question back.
 - Ablago can only ask someone who can sign in. If an account is missing, it shows you at the end where to [invite](https://help.ablago.app/admin/aktuell/en/benutzer/) someone. It never sends anything on its own. Children are asked only once you have given them an account, too.
 - If Ablago is not sure which account belongs to a name, it asks you.
-- Confidential topics such as health cannot be passed on.
 
 **Whoever is asked** sees **A question for you** on their start page, who it comes from and who will be able to see the folder afterwards. **Sure** opens the conversation with just these questions, **Later** keeps the notice, **I’d rather not** removes it. The person does not get to see your own answers.
 
