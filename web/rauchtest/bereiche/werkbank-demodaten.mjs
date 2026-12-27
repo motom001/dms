@@ -122,3 +122,25 @@ rauchtest('Handy: Werkbank → Demo-Daten, Tippflächen (#1918)', { handy: true,
   const zuKlein = await tippflaechenPruefen(s, WERKBANK_BEREICHE);
   assert.deepEqual(zuKlein, [], `Zu kleine Tippflächen:\n${zuKlein.join('\n')}`);
 });
+
+rauchtest('Neue Post: Hinweis auf Demo-Daten führt zum Entfernen (#2623)', { als: LENA }, async (s) => {
+  const hinweis = s.getByRole('note').filter({ hasText: 'Hier liegen Demo-Daten' });
+  let mit = false;
+  await s.route('**/api/sichten/rahmen', async (r) => {
+    const antwort = await r.fetch();
+    await r.fulfill({ response: antwort, json: { ...(await antwort.json()), demodaten: mit } });
+  });
+  const oeffnen = async () => {
+    await s.goto(BASIS + '/ablage/start');
+    const { neuePost } = await s.evaluate(() => fetch('/api/sichten/rahmen').then((r) => r.json()));
+    await s.goto(BASIS + `/ablage/${neuePost}`);
+    await s.getByRole('heading', { name: 'Neue Post' }).first().waitFor();
+  };
+  await oeffnen();
+  assert.equal(await hinweis.count(), 0, 'Ohne Demo-Daten kein Hinweis');
+  mit = true;
+  await verwalten(s);
+  await oeffnen();
+  await hinweis.getByRole('link', { name: 'Demo-Daten entfernen' }).click();
+  await s.waitForURL(/\/werkbank\/demodaten/);
+});

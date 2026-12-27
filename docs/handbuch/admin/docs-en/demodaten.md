@@ -20,11 +20,12 @@ You choose one or more personas or just single life stories. A whole persona inc
 
 - **Packages come along.** Before you load, the page says which packages Ablago installs for it, with everything they need. There is no choice of your own, as when [installing packages](pakete.md). The limit from **What may Ablago do?** applies: the page names what lies above it, and the folders for it will then be missing.
 - **Folders.** Ablago creates the folders the life story names: people, organisations, contracts, insurance and so on. If an organisation with the same name already exists, Ablago takes the existing one.
-- **Post.** The letters, invoices and emails then lie in **New post**, in the order of their date. When you open one, the right folder is already suggested (“the solution from the demo data”). So you practise assigning, as later with your own post.
+- **Documents.** The letters, invoices and emails are then already in their folders. Ablago never puts anything invented into a folder that existed before; such documents go to **New post**.
+- **New post.** For each persona or life story, the latest few documents stay in **New post**, plus one piece of advertising. When you open one, the right folder is already suggested (“the solution from the demo data”). So you practise assigning, as later with your own post.
 - **Quiet.** The demo data triggers no automations and no notifications.
 - **Checked.** Ablago fetches the ZIP file from the latest release and checks its checksum. If it does not match, Ablago creates nothing.
 
-As long as demo data is there, the [Overview](uebersicht.md) reminds you of it, with a button to this page.
+As long as demo data is there, the [Overview](uebersicht.md) and a note above **New post** remind you of it, with a button to this page.
 
 ## Without internet
 
@@ -42,7 +43,7 @@ Example folders from packages that an earlier version created as “example Libr
 
 ## In the setup assistant
 
-Under **Optional → Demo data** there is **Start with demo data**. With **Set up now**, Ablago then loads Lena's documents right after the packages. If that does not work, for example without internet, the reason is shown at the step and the setup goes on; you can load the demo data here later.
+The assistant does not ask about demo data, and none comes by itself. Only if a [setup file](einrichtungsdatei.md) asks for it does Ablago load Lena's documents right after the packages. If that does not work, for example without internet, the reason is shown at the step and the setup goes on; you can load the demo data here later.
 
 ## Origin
 

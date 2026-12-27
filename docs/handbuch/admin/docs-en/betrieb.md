@@ -8,7 +8,7 @@ Start small, **with one process**. You get a first look within minutes and a goo
 
 Under **Workbench → Settings → [Own organisation](organisation.md)** set the use to business and enter name and address. Ablago then knows who “we” are: it tells incoming from outgoing invoices and shows fields only a business needs, such as cost centre and VAT.
 
-*Already done if you chose “For my work or my business” in the setup wizard and filled in the details.*
+*If you chose “For work” or “Both” during setup, the use is already set. Then only the name and address are missing.*
 
 ## 2. Choose packages
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { DARF_EINSTELLUNG } from '../../shared/src/darf';
+import { POST_STAND } from '../../shared/src/model';
 import { demodatenDatei, DEMODATEN_QUELLE } from '../../shared/src/demodaten-release';
 import { Demodaten, liesVerzeichnis } from '../src/beispiele/demodaten';
 import { speicherDateien } from '../src/dateien/dateispeicher';
@@ -90,6 +91,32 @@ const verzeichnis = (o: { sha256?: string } = {}) => ({
     },
     { id: 'kaputt', art: 'persona', titel: 'ohne Datei' },
   ],
+});
+
+/** Ein Vertrag mit zehn Rechnungen, eine Rechnung an die Firma ohne Dokumentregister und drei Werbebriefe (#2623). */
+const VIEL = zip({
+  'lena/l1-strom/lebenslauf.yaml': [
+    'mappen:',
+    '  - { schluessel: org, typ: "haushalt:firma", werte: { name: Stadtwerke Beispiel } }',
+    '  - { schluessel: strom, typ: "haushalt:vertrag", werte: { nr: SV-4711, firma: { beispiel: org } } }',
+    '',
+  ].join('\n'),
+  ...Object.fromEntries(
+    [
+      ...Array.from({ length: 10 }, (_, i) => [`rechnung-${String(i + 1).padStart(2, '0')}`, 'strom'] as const),
+      ['anfrage-01', 'org'] as const,
+      ...[1, 2, 3].map((i) => [`werbung-0${i}`, 'keine'] as const),
+    ].flatMap(([titel, mappe], n) => {
+      const name = `${String(n + 1).padStart(2, '0')}-${titel}`;
+      return [
+        [
+          `lena/l1-strom/${name}.md`,
+          `---\nid: ${name}\ndatum: 2026-01-${titel.slice(-2)}\ntitel: ${titel}\nerwartung:\n  mappe: ${mappe}\n---\n`,
+        ],
+        [`ausgabe/lena/l1-strom/${name}.pdf`, pdfMitText([name])],
+      ];
+    }),
+  ),
 });
 
 async function aufbau(o: { sha256?: string } = {}) {
@@ -196,6 +223,43 @@ describe('Demo-Daten (#1918)', () => {
     const weg = await demo.entfernen(ICH);
     assert.deepEqual(weg.behalten, []);
     assert.equal((await d.mappen.listeMappen(vertragTyp.id)).length, 0);
+  });
+
+  it('füllt die Mappen und lässt nur eine Handvoll neuer Post; Entfernen nimmt alles wieder mit (#2623)', async () => {
+    const { d, demo, typ } = await aufbau();
+    const { ergebnis } = await demo.datei(VIEL, '', ICH);
+    assert.equal(ergebnis?.post, 7, '3 von 10 Rechnungen, 1 ohne Register, 3 Werbebriefe');
+    const vertrag = (await d.mappen.listeMappen((await typ('vertrag')).id))[0];
+    const dokumente = (await d.kern.repo.listeDokumente(vertrag.id)).map((x) => x.name).sort();
+    assert.deepEqual(
+      dokumente,
+      [1, 2, 3, 4, 5, 6, 7].map((i) => `0${i}-rechnung-0${i}.pdf`),
+      'die älteren liegen im Vertrag',
+    );
+    const { post: postTyp } = await d.kern.system();
+    const post = await d.mappen.listeMappen(postTyp.id);
+    const neu = post.filter((p) => p.werte.stand !== POST_STAND.erledigt).map((p) => p.werte.betreff);
+    assert.deepEqual(neu.sort(), ['anfrage-01', 'rechnung-08', 'rechnung-09', 'rechnung-10', 'werbung-03']);
+
+    const weg = await demo.entfernen(ICH);
+    assert.deepEqual(weg.behalten, []);
+    assert.equal((await d.mappen.listeMappen(postTyp.id)).length, 0);
+    assert.equal((await d.mappen.listeMappen((await typ('vertrag')).id)).length, 0);
+  });
+
+  it('entfernt eine Demo-Mappe nicht, in der ein eigenes Dokument liegt (#2623)', async () => {
+    const { d, demo, typ } = await aufbau();
+    await demo.datei(VIEL, '', ICH);
+    const vertrag = (await d.mappen.listeMappen((await typ('vertrag')).id))[0];
+    await d.dokumente.ladeHoch(
+      vertrag.id,
+      { register: 'dokumente', name: 'eigenes.pdf', typ: 'application/pdf' },
+      pdfMitText(['Eigenes']),
+      ICH.id,
+    );
+    const weg = await demo.entfernen(ICH);
+    assert.ok(weg.behalten.some((b) => b.id === vertrag.id && b.grund === 'geaendert'));
+    assert.equal((await d.kern.repo.listeDokumente(vertrag.id)).length, 8);
   });
 
   it('lehnt eine ZIP mit falscher Prüfsumme ab und legt nichts an', async () => {
