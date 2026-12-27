@@ -22,8 +22,12 @@ import {
 import { Durchgang, istGefuellt, menschen, texteAus, trifftZu, zeilenAus, type Schritt } from './kennenlernen-ablauf';
 import { t } from './texte';
 
-/** Wert einer Mappe im Vorschlag; `auf`: Schlüssel einer anderen vorgeschlagenen Mappe (oder mehrerer), `vorgabe`: `paket:schluessel`. */
-export type FolgeWert = string | number | boolean | { auf: string } | { auf: string[] } | { vorgabe: string };
+/** Wert einer Mappe im Vorschlag; `auf`: Schlüssel einer anderen vorgeschlagenen Mappe (oder mehrerer), `vorgabe`: `paket:schluessel`, `konto`: der Benutzer dieses Menschen. */
+export type FolgeWert = string | number | boolean | { auf: string } | { auf: string[] } | { vorgabe: string } | KontoWert;
+export interface KontoWert {
+  konto: string;
+  nachname?: string;
+}
 /** Mappen, auf die ein Wert verweist. */
 export const verweise = (w: FolgeWert): string[] => (typeof w === 'object' && 'auf' in w ? [w.auf].flat() : []);
 
@@ -213,11 +217,18 @@ class Sammler {
     if (typeof w === 'string') return einsetzen(w, this.platz(lage), true);
     if (typeof w !== 'object' || 'vorgabe' in w) return w;
     if ('mappe' in w) return { auf: this.mappe(w.mappe, lage) };
-    const wen = 'personen' in w ? w.personen : w.person;
-    const leute = wen === 'person' ? [lage.stelle.person ?? this.d.stand.ich] : texteAus(this.liesPerson(wen, lage));
+    if ('konto' in w) {
+      const [konto] = this.leute(w.konto, lage);
+      return konto ? { konto, nachname: this.namen(konto).nachname } : null;
+    }
+    const leute = this.leute('personen' in w ? w.personen : w.person, lage);
     const auf = leute.map((x) => this.mensch(x)).filter((x) => x !== null);
     if (!auf.length) return null;
     return { auf: 'personen' in w ? auf : auf[0] } as FolgeWert;
+  }
+
+  private leute(wen: string, lage: Lage): string[] {
+    return wen === 'person' ? [lage.stelle.person ?? this.d.stand.ich] : texteAus(this.liesPerson(wen, lage)).filter(Boolean);
   }
 
   private liesPerson(frage: string, { stelle, zeile }: Lage): Antwort | undefined {

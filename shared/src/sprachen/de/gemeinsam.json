@@ -1810,7 +1810,7 @@
   "kennenlernen.mappe-werte": "mappe: werte erwartet 1 bis {max} Felder.",
   "kennenlernen.mappe-feld": "mappe: „{wert}“ ist kein gültiger Feldschlüssel.",
   "kennenlernen.mappe-gleich": "mappe: gleich nennt Felder aus werte.",
-  "kennenlernen.mappe-verweis": "mappe: „{wert}“ erwartet einen Wert oder genau einen Verweis: mappe (nicht tiefer als einmal), person (person oder eine Frage der Art personen) oder vorgabe (paket:schluessel).",
+  "kennenlernen.mappe-verweis": "mappe: „{wert}“ erwartet einen Wert oder genau einen Verweis: mappe (nicht tiefer als einmal), person oder konto (person oder eine Frage der Art personen) oder vorgabe (paket:schluessel).",
   "kennenlernen.aus": "aus erwartet 1 bis {max} frühere Fragen der Art liste, bei zeilen auch auswahl.",
   "kennenlernen.eines-von": "{name} erwartet eines von: {liste}.",
   "kennenlernen.minuten": "minuten erwartet eine ganze Zahl von 1 bis {max}.",

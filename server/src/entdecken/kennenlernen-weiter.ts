@@ -34,7 +34,7 @@ import { sprache } from '../../../shared/src/sprache';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import type { KennenlernenAnleger } from './kennenlernen-anlegen';
-import { kontoname, verwaltet, vorname, type Gemerktes, type Quelle } from './kennenlernen-gemerktes';
+import { kontenSuche, kontoname, verwaltet, vorname, type Gemerktes, type Quelle } from './kennenlernen-gemerktes';
 
 export interface WeiterOptionen {
   /** Menschen, die sich anmelden können. */
@@ -185,7 +185,7 @@ export class KennenlernenWeiter {
       async (ergebnis) => {
         stand = await this.speichere(x, { ...stand, ergebnis });
       },
-      true,
+      { kontoVon: kontenSuche(x.an, kontoname(x.an).vorname, undefined, await this.o.nutzer()), nurNeue: true },
     );
     const fertig = !e.offen.length;
     const neu = fertig ? e.ergebnis.liste.filter((v) => !vorher.some((y) => y.schluessel === v.schluessel)) : [];

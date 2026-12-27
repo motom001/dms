@@ -99,7 +99,7 @@ function genannteFragen(v: unknown): string[] {
   if (typeof v === 'string') return [...v.matchAll(KENNENLERN_PLATZHALTER)].map((x) => x[1]);
   if (Array.isArray(v)) return v.flatMap(genannteFragen);
   if (!istObj(v)) return [];
-  const direkt = [v.frage, v.person, v.personen, ...(Array.isArray(v.aus) ? v.aus : [])].filter((x) => typeof x === 'string');
+  const direkt = [v.frage, v.person, v.personen, v.konto, ...(Array.isArray(v.aus) ? v.aus : [])].filter((x) => typeof x === 'string');
   return [...direkt, ...Object.values(v).flatMap(genannteFragen)];
 }
 
@@ -314,6 +314,7 @@ class Pruefung {
       if (art === 'vorgabe' && typeof w.vorgabe === 'string' && TYPVERWEIS.test(w.vorgabe)) return { vorgabe: w.vorgabe };
       if (art === 'person' && this.zeigtAufMensch(w.person)) return { person: w.person as string };
       if (art === 'personen' && this.zeigtAufMensch(w.personen)) return { personen: w.personen as string };
+      if (art === 'konto' && this.zeigtAufMensch(w.konto)) return { konto: w.konto as string };
     }
     this.melde(wo, t('gemeinsam.kennenlernen.mappe-verweis', { wert: feld }));
     return '';

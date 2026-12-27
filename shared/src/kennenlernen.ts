@@ -29,10 +29,11 @@ export type Bedingung = { frage: string } & (
 /**
  * Wert eines Felds: fest oder mit Platzhaltern – oder ein Verweis: auf eine weitere Mappe, die dabei entsteht, auf einen
  * Menschen (`person`: wen die Seite betrifft, sonst der Schlüssel einer Frage), auf alle Gewählten einer Frage
- * (`personen`, für Felder mit mehreren Verweisen) oder auf eine Vorgabe (`paket:schluessel`).
+ * (`personen`, für Felder mit mehreren Verweisen) oder auf eine Vorgabe (`paket:schluessel`). `konto` (#2629) trägt statt
+ * der Mappe des Menschen seinen Benutzer ein, für Felder wie „Verantwortlich“; ohne Benutzer bleibt das Feld leer.
  */
 export type WertAngabe =
-  string | number | boolean | { mappe: MappenAngabe } | { person: string } | { personen: string } | { vorgabe: string };
+  string | number | boolean | { mappe: MappenAngabe } | { person: string } | { personen: string } | { konto: string } | { vorgabe: string };
 
 /** Eine Mappe, die Ablago anlegen kann. */
 export interface MappenAngabe {

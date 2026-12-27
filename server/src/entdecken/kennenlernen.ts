@@ -21,7 +21,7 @@ import { sprache } from '../../../shared/src/sprache';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { KennenlernenAnleger, type AnlegerOptionen } from './kennenlernen-anlegen';
-import { Gemerktes, kontoname, verwaltet, type GemerktesOptionen, type Quelle } from './kennenlernen-gemerktes';
+import { Gemerktes, kontenSuche, kontoname, verwaltet, type GemerktesOptionen, type Quelle } from './kennenlernen-gemerktes';
 import { KennenlernenWeiter, type WeiterOptionen } from './kennenlernen-weiter';
 
 const EINSTELLUNG = 'kennenlernen';
@@ -112,9 +112,15 @@ export class KennenlernenDienst {
     if (konto.offen && wer.ich !== konto.vorname) await this.o.benenne(b, [wer.ich, wer.nachname].filter(Boolean).join(' '));
     const folgen = folgenAus(k, { ...wer, antworten, andere, mehr, weiter }, sprache());
     if (stand.ergebnis) stand = { ...stand, ergebnis: eigeneMappe(stand.ergebnis) };
-    const aus = await this.anleger.lege(b, folgen, stand, async (ergebnis) => {
-      stand = await this.speichere(b, paket, { ...stand, ergebnis });
-    });
+    const aus = await this.anleger.lege(
+      b,
+      folgen,
+      stand,
+      async (ergebnis) => {
+        stand = await this.speichere(b, paket, { ...stand, ergebnis });
+      },
+      { kontoVon: kontenSuche(b, wer.ich, stand.konten, await this.o.nutzer()) },
+    );
     // Erst jetzt wird gefragt, wer mehr weiß (#2523).
     aus.ergebnis.weiter = weiter;
     await this.speichere(b, paket, { ...stand, zustand: 'fertig', ergebnis: aus.ergebnis });
