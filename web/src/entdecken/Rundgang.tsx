@@ -250,10 +250,13 @@ const ersatzSchritt = (rundgang: Rundgang): RundgangSchritt => ({
   text: rundgang.ersatz ?? t('entdecken.fuehrung.ersatz'),
 });
 
+/** Leisten, die noch laden. In der Werkbank sagt es der Rahmen aus `@basis-app/workbench`, nicht `nav` selbst (#2573). */
+const LEISTE_LAEDT = ':is(nav, .ba-wb-nav)[aria-busy="true"]';
+
 /** Warten, bis keine Leiste mehr lädt (`aria-busy`), höchstens 5 Sekunden. */
 async function warteAufLeiste() {
   const ende = Date.now() + 5000;
-  while (document.querySelector('nav[aria-busy="true"]') && Date.now() < ende) await new Promise((r) => setTimeout(r, 100));
+  while (document.querySelector(LEISTE_LAEDT) && Date.now() < ende) await new Promise((r) => setTimeout(r, 100));
 }
 
 /**
