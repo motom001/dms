@@ -67,8 +67,17 @@ The maintainer decides about `:stabil` (#2569). The daily run of *:stabil beför
 - If a severe bug turns up, nothing moves by itself any more; an explicit 1 still counts. If there is a newer version without this bug, the run withdraws the proposal and proposes the newer one. Otherwise only one proposal is open at a time, even if a newer release is old enough by then.
 - A closed proposal means: decided. To change your mind, reopen the issue and reply with 1.
 - A rejection only applies to this one version. If the reason is in the next one too, such as a large rework, reject that as well; the new proposal shows the old reason.
-- `sofort-stabil` and *:stabil zurücksetzen* need no approval.
+- The label `sofort-stabil` and *:stabil zurücksetzen* need no approval.
 - Up to 0.357.0 the rule was: 72 hours without a severe bug, then without asking.
+
+**Moving a version up right now** (#2574), for example because of a vulnerability:
+
+1. If the fix is not in a release yet, first Actions → *Version vergeben* → *Run workflow*.
+2. Actions → *:stabil befördern* → *Run workflow*, enter the version in the field, or `neueste` for the newest. Left empty, it is the normal run.
+3. This opens the issue “:stabil: Ablago X.Y.Z vorziehen?” (move up?). It says how old the version is and which severe bugs speak against it.
+4. **1** and the reason: `:stabil` moves right away, after the same checks as always. If the reason is missing, the workflow asks once. **2**: the version stays in the normal process and is not rejected. Without a reply nothing is moved up.
+
+The issue is public. For a vulnerability, only write what may already be known.
 
 ### Starting workflows by hand { #workflows-von-hand-starten }
 

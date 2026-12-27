@@ -25,7 +25,7 @@ const von = (login, body, type = 'User') => ({ body, user: { login, type } });
 const ich = (body) => von('thomas', body);
 
 /** Ein Lauf gegen ein nachgestelltes GitHub, aber mit dem echten stabil-auswahl.sh. */
-async function lauf({ bisher = '0.357.0', liste, issues = [], kommentare = {}, fehler = '', befehl = 'auswahl', version }) {
+async function lauf({ bisher = '0.357.0', liste, issues = [], kommentare = {}, fehler = '', befehl = 'auswahl', version, wunsch }) {
   const datei = join(ordner, 'fehler.tsv');
   writeFileSync(datei, fehler);
   const geschrieben = [];
@@ -43,7 +43,7 @@ async function lauf({ bisher = '0.357.0', liste, issues = [], kommentare = {}, f
     jetzt: JETZT,
     melden: (g) => gruende.push(g),
   });
-  const ergebnis = befehl === 'auswahl' ? await f.auswahl(bisher, liste) : await f[befehl](version, 'https://lauf');
+  const ergebnis = befehl === 'auswahl' ? await f.auswahl(bisher, liste, wunsch) : await f[befehl](version, 'https://lauf');
   return {
     ...ergebnis,
     gruende: gruende.join('\n'),
@@ -175,4 +175,39 @@ test('gescheitert: der Vorschlag bleibt offen und nennt den Lauf', async () => {
 
 test('Stichworte einer Release-Notiz ohne Issue-Nummern', () => {
   assert.deepEqual(stichworte('## Neu\n\n- **Eins** (#1): Text **fett**\nText\n- **Zwei**: x'), ['Eins', 'Zwei']);
+});
+
+const anfrage = (version) => vorschlag(version, 1, { number: 70, title: `:stabil: Ablago ${version} vorziehen?` });
+
+test('Vorziehen: der Handstart legt sofort ein Issue an und nennt, was dagegen spricht', async () => {
+  const liste = releases(['0.358.0', 0.5], ['0.357.0', 1.5]);
+  const r = await lauf({ bisher: '0.356.0', liste, wunsch: '0.357.0', fehler: `7\t0.357.0\t${vor(1)}\tschwere: hoch\n` });
+  assert.equal(r.version, null);
+  assert.equal(r.neu.title, ':stabil: Ablago 0.357.0 vorziehen?');
+  assert.match(r.neu.body, /seit 36 Stunden[^]*spricht dagegen[^]*offenes Issue #7/);
+  const neueste = await lauf({ bisher: '0.356.0', liste, wunsch: 'neueste' });
+  assert.match(neueste.neu.title, /0\.358\.0 vorziehen/);
+  assert.doesNotMatch(neueste.neu.body, /spricht dagegen/);
+  await assert.rejects(
+    lauf({ bisher: '0.357.0', liste: releases(['0.358.0', 1]), wunsch: '0.357.0' }),
+    /nur mit einem veröffentlichten Release/,
+  );
+  assert.equal((await lauf({ bisher: '0.356.0', liste, wunsch: '0.357.0', issues: [anfrage('0.357.0')] })).neu, undefined);
+});
+
+test('Vorziehen: 1 braucht einen Grund, 2 lässt die Version im normalen Ablauf, ohne Antwort geschieht nichts', async () => {
+  const liste = releases(['0.358.0', 1]);
+  const mit = (...texte) => lauf({ liste, issues: [anfrage('0.358.0')], kommentare: { 70: texte.map(ich) } });
+  assert.equal((await mit('1 – Sicherheitslücke')).version, '0.358.0');
+  assert.equal((await mit('1\nSicherheitslücke')).version, '0.358.0');
+  assert.equal((await mit('1', 'Sicherheitslücke')).version, '0.358.0');
+  const ohneGrund = await mit('1');
+  assert.deepEqual([ohneGrund.version, ohneGrund.texte.length], [null, 1]);
+  assert.equal((await mit()).version, null);
+  const nein = await mit('2 lieber warten');
+  assert.deepEqual([nein.version, nein.zu], [null, ['70 not_planned']]);
+  // Nicht vorgezogen heißt nicht abgelehnt: Nach 7 Tagen wird sie normal vorgeschlagen.
+  const spaeter = await lauf({ liste: releases(['0.358.0', 8]), issues: [{ ...anfrage('0.358.0'), state: 'closed' }] });
+  assert.match(spaeter.neu.title, /0\.358\.0 freigeben/);
+  assert.deepEqual((await lauf({ befehl: 'befoerdert', version: '0.358.0', issues: [anfrage('0.358.0')] })).zu, ['70 completed']);
 });
