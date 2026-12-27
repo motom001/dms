@@ -53,6 +53,8 @@ Legt fest, wer die neue Post jeden Tag durchsieht. Ohne diese Absprache bleibt s
 - **Archivmodus** für Rechnungen und andere Belege: Ablago hält sie bis zum Ende der Frist unveränderbar ([Archivmodus und Aufbewahrung](archiv.md)).
 - **Verfahrensdokumentation:** beschreibt, wie Belege bei euch ins System kommen und geschützt sind ([Vorlage](verfahrensdokumentation.md)).
 - **Löschkonzept** und **Auskunft** für Daten von Kunden und Beschäftigten ([Löschkonzept](loeschkonzept.md), [Datenschutz](datenschutz.md)).
+- **Kopien, die niemand löschen kann:** Ablago sperrt, was über Ablago läuft. Wer den Server verwaltet, kommt an der Sperre vorbei. Haltet deshalb eine Kopie der Sicherungen auf gesperrtem Speicher ([So geht es](sicherung.md#schreibgeschuetzt)).
+- **Vier Augen:** Ablago verlangt für das Aufheben einer Frist eine Begründung, aber keine zweite Person. Soll bei euch immer jemand mitentscheiden, legt das als Regel in der Verfahrensdokumentation fest.
 
 Die Vorlagen sind keine Rechts- oder Steuerberatung. Zeig sie einmal deiner Steuerberatung.
 
