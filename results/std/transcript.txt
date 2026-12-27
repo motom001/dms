@@ -1,0 +1,98 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227081155
+Username: runnervm6bgbx\runneradmin
+RunAs User: runnervm6bgbx\runneradmin
+Configuration Name: 
+Machine: runnervm6bgbx (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File trial-2576\trial.ps1
+Process ID: 1364
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is out\transcript.txt
+Microsoft Windows 11 Enterprise 10.0.26200.0
+Session 2 interactive=True
+
+
+Name      : WebClient
+Status    : Stopped
+StartType : Manual
+
+
+
+
+
+Status : Running
+
+
+
+
+
+Name                 MainWindowTitle
+----                 ---------------
+hosted-compute-agent C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+wsl                  C:\Windows\system32\wsl.exe
+
+
+PS>TerminatingError(New-Object): "Exception calling ".ctor" with "2" argument(s): "No connection could be made because the target machine actively refused it 127.0.0.1:443""
+server up after 2
+
+  Z:\Neue Post 1
+  Z:\Ablage 1
+  Z:\Ablage\Immobilien 1
+  Z:\Ablage\Kontakte 1
+  Z:\Ablage\Immobilien\Musterweg 1 1
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen 1
+  Z:\Ablage\Immobilien\Musterweg 1\Verknüpft 1
+  Z:\Ablage\Immobilien\Musterweg 1\Grundriss.pdf 13
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung 1
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen 1
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Verknüpft 1
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Handbuch.pdf 13
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026 1
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026\Verknüpft 1
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026\Protokoll.pdf 13
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026\Verknüpft\Wärme & Söhne – Fachbetrieb Müller.lnk 1774
+  Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Verknüpft\Wärme & Söhne – Fachbetrieb Müller.lnk 1774
+  Z:\Ablage\Immobilien\Musterweg 1\Verknüpft\Wärme & Söhne – Fachbetrieb Müller.lnk 1774
+  Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller 1
+  Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft 1
+  Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Visitenkarte.pdf 13
+  Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Heizung – Musterweg 1.lnk 1864
+  Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Musterweg 1.lnk 1628
+  Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Wartung 2026.lnk 2148
+-- Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026\Verknüpft\Wärme & Söhne – Fachbetrieb Müller.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller' exists=True
+-- Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Verknüpft\Wärme & Söhne – Fachbetrieb Müller.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller' exists=True
+-- Z:\Ablage\Immobilien\Musterweg 1\Verknüpft\Wärme & Söhne – Fachbetrieb Müller.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller' exists=True
+-- Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Heizung – Musterweg 1.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung' exists=True
+-- Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Musterweg 1.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Immobilien\Musterweg 1' exists=True
+-- Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Wartung 2026.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026' exists=True
+-- import
+reg : The operation completed successfully.
+At D:\a\dms\dms\trial-2576\trial.ps1:36 char:14
++ ... -- import"; reg import "$PSScriptRoot\$($env:TRIAL_ZONE)-on.reg" 2>&1 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The operation completed successfully.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+zone file://ablago.example.org@SSL/DavWWWRoot/webdav/ Internet
+zone https://ablago.example.org/ Internet
+-- take back
+reg : The operation completed successfully.
+At D:\a\dms\dms\trial-2576\trial.ps1:42 char:17
++ ... take back"; reg import "$PSScriptRoot\$($env:TRIAL_ZONE)-off.reg" 2>& ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The operation completed successfully.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+**********************
+Windows PowerShell transcript end
+End time: 20261227081310
+**********************
