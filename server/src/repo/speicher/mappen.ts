@@ -1,4 +1,5 @@
 /** Mappen (Arbeitsspeicher): lesen, anlegen, ändern, Titel, Systemmappen, Stände und Verweise. */
+import { fristNachAenderung, fristNeu } from '../../../../shared/src/archiv';
 import { kannTerminHaben } from '../../../../shared/src/fristen';
 import { istLeer, type Mappe, type Werte } from '../../../../shared/src/model';
 import { lesbar } from '../../../../shared/src/rechte';
@@ -102,7 +103,7 @@ export function speicherMappenLesen(sp: SpeicherKontext) {
 
 /** Mappen anlegen, ändern und löschen. */
 export function speicherMappenSchreiben(sp: SpeicherKontext) {
-  const { mappen, zieheSync, verweise, dokumente, versionen, aufgaben, notizen, hinweise, ablaeufe } = sp;
+  const { typen, korb, mappen, zieheSync, verweise, dokumente, versionen, aufgaben, notizen, hinweise, ablaeufe } = sp;
   return {
     async legeMappeAn(id, typId, werte: Werte, vs, benutzerId, demo = false, systemKennung = null, nummern) {
       werte = kopie(werte);
@@ -120,6 +121,8 @@ export function speicherMappenSchreiben(sp: SpeicherKontext) {
         problem: null,
         systemKennung,
       };
+      const frist = fristNeu(typen.get(typId)?.archiv, m);
+      if (frist) m.aufbewahrung = frist;
       mappen.set(id, m);
       verweise.set(id, kopie(vs));
       return kopie(m);
@@ -130,7 +133,9 @@ export function speicherMappenSchreiben(sp: SpeicherKontext) {
     async legeMappenAn(liste) {
       const t = jetzt();
       for (const m of liste) {
+        const frist = fristNeu(typen.get(m.typId)?.archiv, { werte: m.werte, erstellt: t });
         mappen.set(m.id, {
+          ...(frist ? { aufbewahrung: frist } : {}),
           id: m.id,
           typId: m.typId,
           werte: kopie(m.werte),
@@ -152,6 +157,8 @@ export function speicherMappenSchreiben(sp: SpeicherKontext) {
       if (fw?.stand !== undefined && a.geaendert !== fw.stand) throw new StandVeraltet();
       const neu = fw ? feldweise(a.werte, fw.basis, werte) : werte;
       const titel = fw?.titel?.(neu);
+      const typ = typen.get(a.typId);
+      const frist = fristNachAenderung(typ?.archiv, a, neu, !!typ?.felder.some((f) => f.key === a.aufbewahrung?.stichtag));
       const m = {
         ...a,
         werte: kopie(neu),
@@ -160,6 +167,7 @@ export function speicherMappenSchreiben(sp: SpeicherKontext) {
         passt: true,
         problem: null,
         ...(titel !== undefined ? { titel } : {}),
+        ...(frist ? { aufbewahrung: frist } : {}),
       };
       mappen.set(id, m);
       verweise.set(id, kopie(fw ? fw.verweise(neu) : vs));
@@ -170,6 +178,10 @@ export function speicherMappenSchreiben(sp: SpeicherKontext) {
         const m = mappen.get(id);
         if (m) mappen.set(id, { ...m, typId, geaendert: standWeiter(m.geaendert) });
       }
+    },
+    async setzeAufbewahrung(liste) {
+      for (const { id, aufbewahrung } of liste)
+        for (const m of [mappen.get(id), korb.get(id)?.mappe]) if (m) m.aufbewahrung = kopie(aufbewahrung);
     },
     async beruehreMappe(id, benutzerId) {
       const m = mappen.get(id);

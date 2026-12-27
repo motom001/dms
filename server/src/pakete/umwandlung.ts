@@ -6,7 +6,7 @@
  * der Mappe, der ganze Vorgang lässt sich rückgängig machen. Grundsatz: Updates ändern nichts heimlich.
  */
 import { randomUUID } from 'node:crypto';
-import { aufbewahrenBis, datumText, inFrist, laeuftNochNicht, stichtagName } from '../../../shared/src/archiv';
+import { datumText, fristBis, fristFeld, fristOffen, inFrist } from '../../../shared/src/archiv';
 import {
   altesTextfeldVon,
   einzigesZiel,
@@ -291,9 +291,9 @@ export class Umwandlung {
 
   /** Archivmodus (#212): in der Aufbewahrungsfrist wird nichts umgeschrieben. */
   private sperre(typ: Mappentyp, m: Mappe): string | null {
-    if (laeuftNochNicht(typ.archiv, m)) return t('pakete.umwandeln.grund.frist-offen', { feld: stichtagName(typ) });
-    const bis = aufbewahrenBis(typ.archiv, m);
-    return typ.archiv && inFrist(bis) ? t('pakete.umwandeln.grund.frist', { bis: datumText(bis!) }) : null;
+    if (fristOffen(m)) return t('pakete.umwandeln.grund.frist-offen', { feld: fristFeld(m, typ) });
+    const bis = fristBis(m);
+    return inFrist(bis) ? t('pakete.umwandeln.grund.frist', { bis: datumText(bis!) }) : null;
   }
 
   private async plane(paketId: string, e: { typId?: unknown; feldKey?: unknown }, z: Zugriff) {

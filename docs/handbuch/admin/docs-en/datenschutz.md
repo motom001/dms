@@ -329,7 +329,7 @@ The following applies:
 
 ### What it contains { #was-drinsteht }
 
-Every step is an entry of its own: **into the bin**, **deleted for good**, **restored** – connected via the id of the folder or document.
+Every step is an entry of its own: **into the bin**, **deleted for good**, **restored** – connected via the id of the folder or document. Two steps about retention are added: **Period changed** (someone [shortened or lifted a folder's period](archiv.md#frist-aufheben), with old and new period and the reason) and **Archive mode changed** (setting on the folder type, before and after).
 
 | Per folder | Per document (also older versions) |
 | --- | --- |
@@ -365,7 +365,7 @@ All ways are covered: individually, several selected, with linked folders, "Rete
 ### Unchangeable, its own retention { #nicht-anderbar-eigene-aufbewahrung }
 
 - Entries can be **neither changed nor deleted** – not in administration mode or via the interface either; the database itself prevents it.
-- Its own **retention**: default **10 years**, configurable from 1 to 30 years below the deletion log, saved with the save bar underneath (**Save retention**). Older entries go automatically during the hourly tidy-up.
+- Its own **retention**: default **10 years**, configurable from 1 to 30 years below the deletion log, saved with the save bar underneath (**Save retention**). Older entries go automatically during the hourly tidy-up. **Exception:** *Period changed* and *Archive mode changed* stay permanently.
 - The deletion log is included in every [backup](sicherung.md) and in the [full export](export.md) (`daten/loeschprotokoll.csv`).
 - Section 8 "Proof" of the [deletion concept](loeschkonzept.md#aus-dem-dms-erzeugen) refers to it.
 

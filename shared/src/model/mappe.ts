@@ -2,6 +2,7 @@
  * Mappen und ihre Werte (#1278, vorher `shared/src/model.ts`): Werte, Mappe, Bezug und das Ergebnis einer Prüfung.
  */
 import { hatZeitraumform, type Zeitraum } from '../feldarten';
+import type { Aufbewahrung } from './angaben';
 import type { Mappentyp } from './mappentyp';
 
 export interface Betrag {
@@ -47,6 +48,8 @@ export interface Mappe {
    * allen anderen Mappen. Eine Vorgabe ist eine gewöhnliche Mappe – sie lässt sich ändern und löschen.
    */
   vorgabe?: string | null;
+  /** Archivmodus (#2594): Aufbewahrungsfrist dieser Mappe; das Repo hält sie bei jedem Schreiben fest. */
+  aufbewahrung?: Aufbewahrung | null;
   /** Berechtigungen (#124): im Eingang wegen einer Aufgabe, aber nicht lesbar – ohne Titel und Werte. */
   verborgen?: boolean;
 }

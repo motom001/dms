@@ -3604,6 +3604,11 @@
           "passt": true,
           "problem": null,
           "systemKennung": null,
+          "aufbewahrung": {
+            "jahre": 6,
+            "stichtag": null,
+            "bis": "2032-12-31"
+          },
           "titel": "Erster"
         }
       ]
@@ -4984,6 +4989,11 @@
           "passt": true,
           "problem": null,
           "systemKennung": null,
+          "aufbewahrung": {
+            "jahre": 6,
+            "stichtag": null,
+            "bis": "2032-12-31"
+          },
           "titel": "Erster"
         }
       ]
@@ -6501,6 +6511,11 @@
           "passt": true,
           "problem": null,
           "systemKennung": null,
+          "aufbewahrung": {
+            "jahre": 6,
+            "stichtag": null,
+            "bis": "2032-12-31"
+          },
           "titel": "Erster"
         }
       ]

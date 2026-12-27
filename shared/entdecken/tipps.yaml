@@ -259,6 +259,14 @@
   funktion: laufwerk
   ab_version: 0.358.0
   issue: 2576
+# Aufbewahrungsfrist an der Mappe (#2594): Einstellung ändern, Frist bleibt; aufheben mit Begründung.
+- schluessel: frist_aufheben
+  bereich: verwalten
+  handbuch: admin/archiv/#frist-aufheben
+  fuer: verwalten
+  recht: typen
+  ab_version: naechste
+  issue: 2594
 # Passender Dokumentname beim Zuordnen (#2598): Vorschlag aus Datum und Betreffzeile statt „Scan_0001“.
 - schluessel: dokumentname_vorschlag
   bereich: post

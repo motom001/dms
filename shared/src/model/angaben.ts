@@ -230,6 +230,17 @@ export interface Archiv {
   leererStichtag?: 'laeuftNicht';
 }
 
+/**
+ * Aufbewahrung an der Mappe (#2594): die Regel, die beim Festhalten galt, und das Ende daraus. Fehlt sie, hatte die Mappe
+ * nie eine Frist.
+ */
+export interface Aufbewahrung extends Archiv {
+  /** Letzter Tag der Frist (JJJJ-12-31); null = die Frist läuft noch nicht (#1051), gesperrt ohne Datum. */
+  bis: string | null;
+  /** Von der Verwaltung aufgehoben (Zeitpunkt): keine Sperre mehr, bis sich der Archivmodus des Typs ändert. */
+  aufgehoben?: string;
+}
+
 /* ---------- Berechnete Felder (berechnet.ts) ---------- */
 
 /** Wer ein berechnetes Feld schreibt (je Paket-Id am Mappentyp, nur beim Lesen ergänzt). */

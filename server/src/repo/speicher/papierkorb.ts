@@ -1,5 +1,5 @@
 /** Papierkorb (Arbeitsspeicher, #43, #344, #424) und Löschprotokoll (#470). */
-import { passt as passtLoesch } from '../../../../shared/src/loeschprotokoll';
+import { DAUERHAFTE_SCHRITTE, passt as passtLoesch } from '../../../../shared/src/loeschprotokoll';
 import type { Dokument } from '../../../../shared/src/model';
 import type { RepoTeil } from '..';
 import { alsDokEintrag, alsEintrag, jetzt, kopie, loeschDok, loeschVersion } from './hilfen';
@@ -169,6 +169,7 @@ export function speicherLoeschprotokoll(sp: SpeicherKontext) {
           id: k.mappe.id,
           typId: k.mappe.typId,
           werte: kopie(k.mappe.werte),
+          aufbewahrung: kopie(k.mappe.aufbewahrung ?? null),
           demo: !!k.mappe.demo,
           vorgang: k.vorgang ?? null,
           entkoppelt: (k.entkoppelt ?? []).length,
@@ -192,12 +193,12 @@ export function speicherLoeschprotokoll(sp: SpeicherKontext) {
     async loeschprotokoll(f) {
       const alle = loeschprotokoll
         .filter((e) => passtLoesch(e, f))
-        .sort((a, b) => b.zeit.localeCompare(a.zeit) || (a.art === b.art ? 0 : a.art === 'mappe' ? -1 : 1));
+        .sort((a, b) => b.zeit.localeCompare(a.zeit) || (a.art === b.art ? 0 : b.art.localeCompare(a.art)));
       return { eintraege: alle.slice(0, f.max ?? 500).map(kopie), gesamt: alle.length };
     },
     async loeschprotokollAufraeumen(vor) {
       const vorher = loeschprotokoll.length;
-      const bleibt = loeschprotokoll.filter((e) => e.zeit >= vor);
+      const bleibt = loeschprotokoll.filter((e) => e.zeit >= vor || DAUERHAFTE_SCHRITTE.includes(e.schritt));
       loeschprotokoll.splice(0, loeschprotokoll.length, ...bleibt);
       return vorher - bleibt.length;
     },

@@ -45,6 +45,7 @@ export const TIPP_SYMBOLE: Readonly<Record<string, string>> = {
   startseite_kachel: 'house',
   laufwerk: 'hard-drive',
   laufwerk_aufbau: 'network',
+  frist_aufheben: 'calendar-clock',
   rundgang: 'map',
   pakete: 'boxes',
   demodaten: 'presentation',
