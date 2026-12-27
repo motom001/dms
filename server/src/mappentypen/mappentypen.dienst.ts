@@ -344,6 +344,7 @@ export class MappentypenDienst {
         typ,
         sicht: (roh as { sichtAnlegen?: unknown }).sichtAnlegen !== false && !typ.teilVon,
       });
+      await this.kern.loeschprotokoll.archivGeaendert(null, typ);
       if (rechte) this.kern.danach(() => this.anschluss.protokolliereBerechtigungen(typ, 0));
       return typ;
     });
@@ -427,6 +428,7 @@ export class MappentypenDienst {
         if (f instanceof KonfigurationVeraltet) throw this.anschluss.konfigurationKonflikt('typ');
         throw f;
       }
+      await this.kern.loeschprotokoll.archivGeaendert(alt, typ);
       // Zusammengesetzt (#1050): Werte aller Mappen nach der neuen Vorlage – vor Titel und Passung (Empfänger unten).
       const neu = await neuBerechnen(this.repo, typ);
       if (neu) protokoll.modul('werkbank').info('Zusammengesetzte Felder neu berechnet', { typ: typ.name, anzahl: neu });

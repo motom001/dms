@@ -1,4 +1,5 @@
 /** Mappentypen (Arbeitsspeicher): anlegen, ändern, Kennung und Berechtigungen, Passung der Mappen. */
+import { fristNachEinstellung, gleicherArchiv } from '../../../../shared/src/archiv';
 import type { Mappentyp, MappentypDaten } from '../../../../shared/src/model';
 import { KonfigurationVeraltet, type RepoTeil } from '..';
 import { jetzt, kopie, listen, mitPaket, ohnePaket, standWeiter, zieleNeu } from './hilfen';
@@ -6,7 +7,7 @@ import type { SpeicherKontext } from './kontext';
 
 /** Mappentypen lesen und schreiben, Kennung, Schlüssel und Berechtigungen. */
 export function speicherTypen(sp: SpeicherKontext) {
-  const { typen, mappen, verweise } = sp;
+  const { typen, mappen, korb, verweise } = sp;
   return {
     async listeTypen() {
       return [...typen.values()].map(kopie).sort((a, b) => a.name.localeCompare(b.name, 'de'));
@@ -50,6 +51,10 @@ export function speicherTypen(sp: SpeicherKontext) {
             m.id,
             (verweise.get(m.id) ?? []).filter((v) => refKeys.has(v.feldKey)),
           );
+      // Archivmodus geändert (#2594) wie in PostgreSQL: Vorhandene Mappen halten ihre Frist fest – nie eine kürzere.
+      if (t.archiv && !gleicherArchiv(alt.archiv, t.archiv))
+        for (const m of [...mappen.values(), ...[...korb.values()].map((e) => e.mappe)])
+          if (m.typId === id) m.aufbewahrung = fristNachEinstellung(t.archiv, m);
       return kopie(t);
     },
     async loescheTyp(id) {

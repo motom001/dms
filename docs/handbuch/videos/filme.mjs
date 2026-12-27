@@ -216,10 +216,6 @@ export const filme = {
     await schritt(5);
     await klick(s.getByRole('radio', { name: t(/^Für zu Hause/, /^For home/) }));
     await pause(800);
-    // Ohne die Demo-Daten von Lena (#1918): Sie legen über 80 Schreiben in „Neue Post“, und die Post der folgenden Videos
-    // ginge darin unter. Was die Videos brauchen, lädt nachher['paket-installieren'].
-    await klick(s.getByRole('radio', { name: t(/^Nein, gleich leer/, /^No, start empty/) }));
-    await pause(800);
     await klick(s.getByRole('button', { name: t('Weiter', 'Continue') }));
     await s.getByRole('heading', { name: t('Was darf Ablago?', 'What may Ablago do?') }).waitFor();
     await schritt(6);

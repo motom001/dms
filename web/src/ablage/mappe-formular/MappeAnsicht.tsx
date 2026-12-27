@@ -18,6 +18,7 @@ import { geheZu, Link } from '../../ort';
 import { Ehemalig, Person } from '../../Person';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
+import { FristAufheben } from '../FristAendern';
 import { Aktionsmenue, Druckansicht, EmailMaske } from '../Aktionen';
 import { NotfallSeite } from '../NotfallSeite';
 import { AblaufFormular, AufgabenHinweis, ErinnerungFormular, Geplant, NeueAufgabe } from '../Aufgaben';
@@ -117,7 +118,15 @@ export function MappeAnsicht({ typ, details, sicht, anhang = '', neuLaden, vorsc
       : undefined;
   return (
     <>
-      <MappeKopf typ={typ} details={details} sicht={sicht} dl={dl} paketAktionen={paketAktionen} mitVerknuepften={mitVerknuepften} />
+      <MappeKopf
+        typ={typ}
+        details={details}
+        sicht={sicht}
+        dl={dl}
+        paketAktionen={paketAktionen}
+        mitVerknuepften={mitVerknuepften}
+        neuLaden={neuLaden}
+      />
       <TeilVon typ={typ} details={details} />
       {details.nurImVerwaltungsmodus && <NurImModus mappeId={mappe.id} />}
       {typ.system === 'post' && <PostLeiste typ={typ} details={details} neuLaden={neuLaden} />}
@@ -186,6 +195,7 @@ function MappeKopf({
   dl,
   paketAktionen,
   mitVerknuepften,
+  neuLaden,
 }: {
   typ: Mappentyp;
   details: MappeDetails;
@@ -193,6 +203,7 @@ function MappeKopf({
   dl: Dialoge;
   paketAktionen: AktionenAnMappe | null;
   mitVerknuepften?: () => void;
+  neuLaden: () => Promise<void>;
 }) {
   const { ich } = useKonto();
   const mappe = details.mappe;
@@ -218,7 +229,7 @@ function MappeKopf({
           />
         </div>
       </div>
-      <Index details={details} />
+      <Index details={details} neuLaden={neuLaden} />
       {typ.system === 'benutzer' && ich.rolle === 'admin' && (
         <p className="leise klein">
           <Link to={`/werkbank/benutzer/${mappe.id}`} className="verweis">
@@ -341,7 +352,7 @@ function Menue({
 }
 
 /** Angelegt, zuletzt geändert und Archivmodus (#212): aufbewahren bis bzw. Frist beginnt mit … (#1051). */
-function Index({ details }: { details: MappeDetails }) {
+function Index({ details, neuLaden }: { details: MappeDetails; neuLaden: () => Promise<void> }) {
   const mappe = details.mappe;
   return (
     <dl className="index">
@@ -366,7 +377,10 @@ function Index({ details }: { details: MappeDetails }) {
               {t('ablage.mappeformular.archiv')}
             </Etikett>
           </dt>
-          <dd>{t('ablage.mappeformular.aufbewahren-frist-beginnt-mit', { feld: details.fristBeginntMit })}</dd>
+          <dd>
+            {t('ablage.mappeformular.aufbewahren-frist-beginnt-mit', { feld: details.fristBeginntMit })}
+            <FristAufheben details={details} neuLaden={neuLaden} />
+          </dd>
         </div>
       )}
       {details.aufbewahrenBis && (
@@ -379,6 +393,7 @@ function Index({ details }: { details: MappeDetails }) {
           <dd>
             {inFrist(details.aufbewahrenBis) ? t('ablage.mappeformular.aufbewahren-bis') : t('ablage.mappeformular.frist-abgelaufen-am')}{' '}
             {datumText(details.aufbewahrenBis)}
+            <FristAufheben details={details} neuLaden={neuLaden} />
           </dd>
         </div>
       )}

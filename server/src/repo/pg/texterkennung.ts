@@ -4,7 +4,7 @@ import { beiblattSeiten } from '../../../../shared/src/erkennung';
 import type { OcrStandArt } from '../../../../shared/src/model';
 import { alsSeitensprachen } from '../../../../shared/src/seitensprachen';
 import { SPRACHE_MARKE, SPRACHE_SQL_MUSTER } from '../../../../shared/src/textsprache';
-import { beiVerklemmungWiederholen } from '../../datenbank/db';
+import { retryOnDeadlock } from '@basis-app/postgres';
 import { protokoll } from '../../protokoll/protokoll';
 import { istUuid, type RepoTeil } from '..';
 import type { PgKontext } from './kontext';
@@ -35,7 +35,7 @@ export function pgTexterkennung(k: PgKontext) {
     async ocrSetze(id, e) {
       // Bricht PostgreSQL das Speichern wegen einer Verklemmung ab (#575), noch einmal versuchen – in einer eigenen
       // Transaktion bzw. innerhalb einer Transaktion in einem Sicherungspunkt, damit der Versuch wiederholbar ist.
-      await beiVerklemmungWiederholen(
+      await retryOnDeadlock(
         () =>
           sql.begin(
             (tx) => tx`
@@ -46,7 +46,7 @@ export function pgTexterkennung(k: PgKontext) {
         WHERE haushalt_id = ${haushaltId} AND id = ${id}`,
           ),
         {
-          nochmal: (versuch, f) =>
+          onRetry: (versuch, f) =>
             log.warn('Volltext speichern: Datenbank hat abgebrochen, neuer Versuch', {
               dokument: id,
               versuch,

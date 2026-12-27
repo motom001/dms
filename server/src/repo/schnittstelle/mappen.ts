@@ -1,5 +1,15 @@
 /** Schnittstelle des Repos (#1278 aus repo/index.ts): Mappentypen, Mappen, Nummernkreise, Favoriten, Zähler, Rechte, Sichten. */
-import type { Mappentyp, MappentypDaten, Systemtyp, Mappe, Werte, Dokument, MappenBezug, Ausschnitt } from '../../../../shared/src/model';
+import type {
+  Aufbewahrung,
+  Mappentyp,
+  MappentypDaten,
+  Systemtyp,
+  Mappe,
+  Werte,
+  Dokument,
+  MappenBezug,
+  Ausschnitt,
+} from '../../../../shared/src/model';
 import type {
   FristKandidat,
   Verweis,
@@ -99,6 +109,12 @@ export interface RepoMappen {
    * steigt bei jedem Schreiben um mindestens eine Millisekunde, damit der Stand eindeutig bleibt.
    */
   aendereMappe(id: string, werte: Werte, verweise: Verweis[], benutzerId: string | null, feldweise?: FeldweiseSchreiben): Promise<Mappe>;
+  /**
+   * Frist an der Mappe (#2594) setzen oder (null) entfernen, auch im Papierkorb – für „Frist aufheben“ und „Fristen neu
+   * berechnen“. Sonst hält das Repo sie selbst fest: beim Anlegen, mit `aendereMappe` und `aendereTyp` (archiv.ts).
+   * „Zuletzt geändert“ bleibt.
+   */
+  setzeAufbewahrung(liste: Array<{ id: string; aufbewahrung: Aufbewahrung | null }>): Promise<void>;
   /** Setzt nur „zuletzt geändert“ (z. B. nach Dokumenten, #76); Werte, Verweise und Passung bleiben. */
   beruehreMappe(id: string, benutzerId: string | null): Promise<void>;
   /**

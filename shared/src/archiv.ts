@@ -3,9 +3,9 @@
  * Kalenderjahres des Stichtags plus N Jahre; vorher lässt sich nichts löschen.
  * Unterstützt eine GoBD-gerechte Aufbewahrung – ersetzt keine Verfahrensdokumentation.
  */
-import type { Archiv, Mappe } from './model/basis';
+import type { Archiv, Aufbewahrung, Mappe } from './model/basis';
 /** Die Form der Aufbewahrung steht im Fachmodell (#1278, Schritt 5); hier weiter erreichbar. */
-export type { Archiv } from './model/basis';
+export type { Archiv, Aufbewahrung } from './model/basis';
 import { datumsformat } from './region';
 import { t } from './texte';
 
@@ -53,6 +53,103 @@ export const inFrist = (bis: string | null, jetzt = new Date()) => bis !== null 
 /** Löschsperre des Archivmodus: in der Frist oder die Frist läuft noch nicht (#1051). */
 export const gesperrt = (a: Archiv | null | undefined, m: MitWerten, jetzt = new Date()): boolean =>
   laeuftNochNicht(a, m) || inFrist(aufbewahrenBis(a, m), jetzt);
+
+/* ---------- Frist an der Mappe (#2594) ---------- */
+
+/**
+ * Jede Mappe trägt ihre Frist selbst. Festgehalten wird sie im Repo – beim Anlegen, bei jeder Änderung der Werte und wenn
+ * sich der Archivmodus des Typs ändert. Von selbst wird sie nur länger; kürzer wird sie nur durch die Berichtigung des
+ * Stichtags (mit Mindestfrist, `mindestens`) oder wenn die Verwaltung sie aufhebt.
+ */
+type MitFrist = { aufbewahrung?: Aufbewahrung | null };
+const geltend = (m: MitFrist): Aufbewahrung | null => (m.aufbewahrung && !m.aufbewahrung.aufgehoben ? m.aufbewahrung : null);
+
+/** „aufbewahren bis“ dieser Mappe (JJJJ-12-31); null ohne Frist und solange sie noch nicht läuft. */
+export const fristBis = (m: MitFrist): string | null => geltend(m)?.bis ?? null;
+
+/** Gesperrt ohne Datum: Die Frist dieser Mappe läuft noch nicht (#1051). */
+export const fristOffen = (m: MitFrist): boolean => geltend(m)?.bis === null;
+
+/** Löschsperre dieser Mappe: in der Frist oder die Frist läuft noch nicht. */
+export const mappeGesperrt = (m: MitFrist, jetzt = new Date()): boolean => fristOffen(m) || inFrist(fristBis(m), jetzt);
+
+/** Ende für Protokolle: Datum, „offen“ oder null (keine Frist). */
+export const fristAngabe = (m: MitFrist): string | null => (fristOffen(m) ? 'offen' : fristBis(m));
+
+/** Beschriftung des Felds, mit dem die Frist dieser Mappe beginnt („Frist beginnt mit …“). */
+export const fristFeld = (m: MitFrist, typ: { felder: Array<{ key: string; label: string }> } | null | undefined): string =>
+  stichtagName(typ && { archiv: m.aufbewahrung, felder: typ.felder });
+
+/** Die Frist, wie sie eine Mappe nach der Einstellung des Typs neu bekäme; null ohne Archivmodus. */
+export function fristNeu(a: Archiv | null | undefined, m: MitWerten): Aufbewahrung | null {
+  if (!a) return null;
+  return {
+    jahre: a.jahre,
+    stichtag: a.stichtag,
+    ...(a.leererStichtag ? { leererStichtag: a.leererStichtag } : {}),
+    bis: aufbewahrenBis(a, m),
+  };
+}
+
+/** Die spätere von zwei Fristen; „läuft noch nicht“ zählt als späteste. Bei gleichem Ende `b`, wenn dessen Regel nicht kürzer ist. */
+function spaetereFrist(a: Aufbewahrung | null | undefined, b: Aufbewahrung | null): Aufbewahrung | null {
+  if (!a || !b) return a ?? b;
+  if (a.bis === b.bis) return b.jahre >= a.jahre ? b : a;
+  if (a.bis === null || b.bis === null) return a.bis === null ? a : b;
+  return a.bis > b.bis ? a : b;
+}
+
+/**
+ * Frühestes Ende nach der Berichtigung eines Stichtags: so viele Jahre ab dem Anlegen, mindestens ab dem Vorjahr. Ein
+ * vertipptes Jahr lässt sich damit richtigstellen; eine laufende Frist endet dadurch nie sofort.
+ */
+const mindestens = (jahre: number, m: MitWerten, jetzt: Date) =>
+  `${Math.max(Number(tag(new Date(m.erstellt)).slice(0, 4)), Number(tag(jetzt).slice(0, 4)) - 1) + jahre}-12-31`;
+
+/** So lange nach dem Anlegen lässt sich der Stichtag frei berichtigen – etwa, wenn erst die Mappe da ist und dann das Datum. */
+const BERICHTIGEN_MS = 24 * 3600_000;
+
+/**
+ * Frist nach einer Änderung der Werte: `alt` ist die Mappe vorher (mit ihrer Frist), `werte` die neuen Werte, `archiv` die
+ * heutige Einstellung des Typs. `feldDa`: Gibt es das Stichtag-Feld der Mappe am Typ noch? Sonst bleibt ihr Ende stehen.
+ */
+export function fristNachAenderung(
+  archiv: Archiv | null | undefined,
+  alt: MitWerten & MitFrist,
+  werte: Mappe['werte'],
+  feldDa: boolean,
+  jetzt = new Date(),
+): Aufbewahrung | null {
+  const bisher = alt.aufbewahrung;
+  if (bisher?.aufgehoben) return bisher;
+  const m = { werte, erstellt: alt.erstellt };
+  const nachTyp = fristNeu(archiv, m);
+  if (!bisher) return nachTyp;
+  let eigene: Aufbewahrung = bisher;
+  if (bisher.stichtag && feldDa) {
+    const neu = aufbewahrenBis(bisher, m);
+    // Nur, wenn das Ende bisher genau aus dem Stichtag kam; sonst (Einstellung gelockert, Mindestfrist) bleibt es.
+    const kamDaher = aufbewahrenBis(bisher, alt) === bisher.bis;
+    const geradeAngelegt = jetzt.getTime() - new Date(alt.erstellt).getTime() < BERICHTIGEN_MS;
+    if (neu === null || (kamDaher && geradeAngelegt)) eigene = { ...bisher, bis: neu };
+    else if (kamDaher && neu !== bisher.bis) {
+      const unten = mindestens(bisher.jahre, m, jetzt);
+      const halt = bisher.bis !== null && bisher.bis < unten ? bisher.bis : unten;
+      eigene = { ...bisher, bis: neu > halt ? neu : halt };
+    } else if (bisher.bis !== null && neu > bisher.bis) eigene = { ...bisher, bis: neu };
+  }
+  return spaetereFrist(eigene, nachTyp);
+}
+
+/** Frist, wenn sich der Archivmodus des Typs geändert hat: nie kürzer; eine aufgehobene gilt wieder nach der neuen Einstellung. */
+export const fristNachEinstellung = (archiv: Archiv | null | undefined, m: MitWerten & MitFrist): Aufbewahrung | null =>
+  !archiv ? (m.aufbewahrung ?? null) : spaetereFrist(m.aufbewahrung?.aufgehoben ? null : m.aufbewahrung, fristNeu(archiv, m));
+
+/** Gleiche Einstellung? Unabhängig von der Reihenfolge der Schlüssel (jsonb sortiert um). */
+export const gleicherArchiv = (a: Archiv | null | undefined, b: Archiv | null | undefined): boolean =>
+  (a?.jahre ?? 0) === (b?.jahre ?? 0) && (a?.stichtag ?? null) === (b?.stichtag ?? null) && a?.leererStichtag === b?.leererStichtag;
+export const gleicheFrist = (a: Aufbewahrung | null | undefined, b: Aufbewahrung | null | undefined): boolean =>
+  !a === !b && gleicherArchiv(a, b) && (a?.bis ?? null) === (b?.bis ?? null) && a?.aufgehoben === b?.aufgehoben;
 
 /** Beschriftung des Stichtag-Felds („Frist beginnt mit …“, #1051); ohne Feld dessen Kennung. */
 export const stichtagName = (typ: { archiv?: Archiv | null; felder: Array<{ key: string; label: string }> } | null | undefined): string =>

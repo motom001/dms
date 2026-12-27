@@ -20,11 +20,12 @@ Du wählst eine oder mehrere Personas oder nur einzelne Lebensläufe. Eine ganze
 
 - **Pakete kommen mit.** Bevor du lädst, steht da, welche Pakete Ablago dafür installiert, mit allem, was sie brauchen. Eine eigene Wahl gibt es nicht, wie beim [Installieren von Paketen](pakete.md). Es gilt die Grenze aus **Was darf Ablago?**: Was darüber liegt, nennt die Seite, und die Mappen dazu fehlen dann.
 - **Mappen.** Ablago legt die Mappen an, die der Lebenslauf nennt: Personen, Organisationen, Verträge, Versicherungen und so weiter. Gibt es eine Organisation mit demselben Namen schon, nimmt Ablago die vorhandene.
-- **Post.** Die Briefe, Rechnungen und E-Mails liegen danach in **Neue Post**, in der Reihenfolge ihres Datums. Öffnest du eine, steht die richtige Mappe schon als Vorschlag da („die Lösung aus den Demo-Daten“). So übst du das Zuordnen, wie später mit deiner eigenen Post.
+- **Dokumente.** Die Briefe, Rechnungen und E-Mails liegen danach fertig in ihren Mappen. In eine Mappe, die es vorher schon gab, legt Ablago nichts Erfundenes; solche Unterlagen kommen in **Neue Post**.
+- **Neue Post.** Je Persona oder Lebenslauf bleiben die neuesten paar Unterlagen in **Neue Post**, dazu ein Werbebrief. Öffnest du eine, steht die richtige Mappe schon als Vorschlag da („die Lösung aus den Demo-Daten“). So übst du das Zuordnen, wie später mit deiner eigenen Post.
 - **Still.** Die Demo-Daten lösen keine Automatisierungen und keine Benachrichtigungen aus.
 - **Geprüft.** Ablago holt die ZIP-Datei aus dem neuesten Release und prüft ihre Prüfsumme. Stimmt sie nicht, legt Ablago nichts an.
 
-Solange Demo-Daten da sind, erinnert die [Übersicht](uebersicht.md) daran, mit einem Knopf zu dieser Seite.
+Solange Demo-Daten da sind, erinnern die [Übersicht](uebersicht.md) und ein Hinweis über **Neue Post** daran, mit einem Knopf zu dieser Seite.
 
 ## Ohne Internet
 
@@ -42,7 +43,7 @@ Beispiel-Mappen aus Paketen, die eine frühere Version als „Beispiel-Ablage“
 
 ## Im Einrichtungsassistenten
 
-Unter **Optionales → Demo-Daten** steht **Mit Demo-Daten starten**. Mit **Jetzt einrichten** lädt Ablago dann gleich nach den Paketen Lenas Unterlagen. Klappt das nicht, etwa ohne Internet, steht der Grund an der Stufe und die Einrichtung geht weiter; laden lassen sich die Demo-Daten später hier.
+Der Assistent fragt nicht nach Demo-Daten, und von selbst kommen keine. Nur wenn eine [Einrichtungsdatei](einrichtungsdatei.md) sie verlangt, lädt Ablago gleich nach den Paketen Lenas Unterlagen. Klappt das nicht, etwa ohne Internet, steht der Grund an der Stufe und die Einrichtung geht weiter; laden lassen sich die Demo-Daten später hier.
 
 ## Herkunft
 

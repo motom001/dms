@@ -10,7 +10,7 @@
  * weitergesammelt. Erreicht die Sammlung sie später doch über eine „Zugehörigkeit“, hängt sie dort ein
  * und wird weiterverfolgt; innerhalb einer Ebene haben Wege über Zugehörigkeit Vorrang.
  */
-import { aufbewahrenBis, gesperrt } from '../../../shared/src/archiv';
+import { fristBis, mappeGesperrt } from '../../../shared/src/archiv';
 import {
   AUSSEN_MAX,
   verweisartVon,
@@ -262,7 +262,7 @@ function knotenVon(l: BaumLauf, id: string, x: Aussen): BaumKnoten {
   const e = l.gesammelt.get(id)!;
   const typ = l.q.typen.get(e.mappe.typId);
   const aussen = aussenVon(l, id, e, x);
-  const bis = aufbewahrenBis(typ?.archiv, e.mappe);
+  const bis = fristBis(e.mappe);
   return {
     id,
     typId: e.mappe.typId,
@@ -275,7 +275,7 @@ function knotenVon(l: BaumLauf, id: string, x: Aussen): BaumKnoten {
     dokumente: x.doks.get(id) ?? 0,
     aussen,
     aufbewahrenBis: bis,
-    gesperrt: gesperrt(typ?.archiv, e.mappe, x.jetzt),
+    gesperrt: mappeGesperrt(e.mappe, x.jetzt),
     rechte: x.rechte.get(id) ?? { ...NICHTS },
   };
 }

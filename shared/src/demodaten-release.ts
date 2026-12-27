@@ -102,5 +102,7 @@ export interface DemodatenEntfernenErgebnis {
   behalten: Array<{ id: string; titel: string; grund: 'geaendert' | 'verwiesen' }>;
 }
 
+/** Was geladen ist, in den Einstellungen – auch die Ablage liest es, für den Hinweis in „Neue Post“ (#2623). */
+export const DEMODATEN_GELADEN = 'demodaten';
 /** Lösungen je Demo-Post (Post-Id → Mappe-Id) in den Einstellungen – die Erkennung schlägt sie vor (#1918). */
 export const DEMODATEN_LOESUNGEN = 'demodaten.loesungen';

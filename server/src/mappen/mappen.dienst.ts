@@ -5,7 +5,7 @@
  */
 import { istTeilVerweis } from '../../../shared/src/teile';
 import { randomUUID } from 'node:crypto';
-import { aufbewahrenBis, datumText, laeuftNochNicht, stichtagName } from '../../../shared/src/archiv';
+import { datumText, fristBis, fristFeld, fristOffen } from '../../../shared/src/archiv';
 import type { Datenschutz } from '../../../shared/src/auskunft';
 import { alsText, ohneTitel } from '../../../shared/src/markdown';
 import {
@@ -27,7 +27,7 @@ import { rollenkennungAus } from '../../../shared/src/rollen';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { fremdeVorgabe, teileVorgabe, type VorgabeHerkunft } from '../../../shared/src/vorgaben';
 import { setzeZusammengesetzte } from '../../../shared/src/zusammengesetzt';
-import { istVerklemmung } from '../datenbank/db';
+import { isDeadlock } from '@basis-app/postgres';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
 import { liesStand } from '../mappentypen';
@@ -376,9 +376,9 @@ export class MappenDienst {
       /** Vorgabe aus einem Paket (#1038): Paket und Name; fehlt bei allen anderen Mappen. */
       ...(vorgabe ? { vorgabe } : {}),
       /** Archivmodus (#212): aufbewahren bis (JJJJ-12-31) oder null. */
-      aufbewahrenBis: aufbewahrenBis(typ?.archiv, mappe),
+      aufbewahrenBis: fristBis(mappe),
       /** Die Frist läuft noch nicht (#1051): Sie beginnt mit diesem Feld (Beschriftung); die Mappe ist gesperrt. */
-      ...(laeuftNochNicht(typ?.archiv, mappe) ? { fristBeginntMit: stichtagName(typ) } : {}),
+      ...(fristOffen(mappe) ? { fristBeginntMit: fristFeld(mappe, typ) } : {}),
       /** Auskunft nach Art. 15 DSGVO (#396): Administratoren, Mappentyp „betrifft eine Person“. */
       ...(z?.admin && datenschutz?.typen[mappe.typId]?.person ? { auskunft: true } : {}),
       /** Seite „Im Notfall“ (#2279) im Menü „Mappe“: an Personen, auf die ein Paket mit `inhalt.notfall` zeigen kann. */
@@ -546,7 +546,7 @@ export class MappenDienst {
         const hinweis = z ? await this.hinweisDanach(z, id) : undefined;
         return { ...neu, ...MappenDienst.hinweise(hinweis, standard) };
       } catch (e) {
-        if (!(e instanceof StandVeraltet || (eigene && istVerklemmung(e))) || versuch >= 5) throw e;
+        if (!(e instanceof StandVeraltet || (eigene && isDeadlock(e))) || versuch >= 5) throw e;
       }
     }
   }
@@ -595,19 +595,6 @@ export class MappenDienst {
     await this.pruefeAuswahlfilter(typ, werte, m.werte, benutzerId);
     await this.pruefeWerte(typ, werte, id, m.werte, z);
     const aenderungen = await this.aenderungen(typ, m.werte, werte);
-    // Archivmodus (#212): eine neue Frist steht in der Historie – auch, wenn sie erst jetzt beginnt (#1051) oder wieder offen ist.
-    const fristText = (w: Mappe['werte']) => {
-      const bis = aufbewahrenBis(typ.archiv, { ...m, werte: w });
-      return bis
-        ? datumText(bis)
-        : laeuftNochNicht(typ.archiv, { ...m, werte: w })
-          ? t('meldungen.dienst.frist-laeuft-noch-nicht', { feld: stichtagName(typ) })
-          : '';
-    };
-    const bisAlt = fristText(m.werte),
-      bisNeu = fristText(werte);
-    if (bisAlt !== bisNeu)
-      aenderungen.push({ feld: '_aufbewahrenBis', label: t('meldungen.dienst.aufbewahren-bis'), alt: bisAlt, neu: bisNeu });
     // Feldweise (#609); mit Stand nur, wenn sich die Mappe seit dem Lesen oben nicht geändert hat.
     const titelFuer = await this.titelVorab(typ, werte, m);
     const neu = await this.repo.aendereMappe(id, werte, [], benutzerId, {
@@ -616,6 +603,12 @@ export class MappenDienst {
       titel: titelFuer,
       ...(stand ? { stand: m.geaendert } : {}),
     });
+    // Archivmodus (#212): eine neue Frist steht in der Historie – so, wie sie jetzt an der Mappe steht (#2594), auch wenn sie
+    // erst jetzt beginnt (#1051) oder wieder offen ist.
+    const bisAlt = this.fristText(m, typ),
+      bisNeu = this.fristText(neu, typ);
+    if (bisAlt !== bisNeu)
+      aenderungen.push({ feld: '_aufbewahrenBis', label: t('meldungen.dienst.aufbewahren-bis'), alt: bisAlt, neu: bisNeu });
     // Kein Rauschen (#1034): Ändert das Paket nur seine berechneten Felder, ein Eintrag je Mappe und Tag (historie.ts).
     const nurBerechnet =
       !!z?.paket && !anlass && aenderungen.length > 0 && aenderungen.every((a) => berechnet.some((f) => f.key === a.feld));
@@ -647,6 +640,13 @@ export class MappenDienst {
     // Ein Standard je Person und Haushalt (#1903): etwa „Standard für Überweisungen“ an den anderen Konten aus.
     const standard = await this.einStandard(typ, { ...neu, titel }, m.werte, { von: benutzerId, z });
     return { ...neu, titel, ...(standard ? { standard } : {}) };
+  }
+
+  /** Frist einer Mappe für Historie und Meldungen: „31.12.2034“, „läuft noch nicht (Feld)“ oder leer. */
+  private fristText(m: Mappe, typ: Mappentyp): string {
+    const bis = fristBis(m);
+    if (bis) return datumText(bis);
+    return fristOffen(m) ? t('meldungen.dienst.frist-laeuft-noch-nicht', { feld: fristFeld(m, typ) }) : '';
   }
 
   /** Eigene Organisation (#995): nach dem Speichern die Notiz an die Verwaltung (wird die Transaktion zurückgerollt, nie). */

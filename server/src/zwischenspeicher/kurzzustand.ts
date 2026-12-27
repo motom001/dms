@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type postgres from 'postgres';
-import { poolSperrquelle, Sperrverbindung } from '../datenbank/sperrverbindung';
+import { pooledLockSession, type LockConnection } from '@basis-app/postgres';
+import { sperrverbindung } from '../datenbank/sperrverbindung';
 
 /**
  * Zustand zwischen Anfragen (#744): Fehlversuche, Sperren, Einmal-Tickets, Merker „kurz hintereinander nur einmal“ und
@@ -210,7 +211,7 @@ export function pgKurzzustand(
   sql: postgres.Sql,
   haushaltId: string,
   jetzt: () => number = Date.now,
-  sperren: Sperrverbindung = new Sperrverbindung(poolSperrquelle(sql)),
+  sperren: LockConnection = sperrverbindung(pooledLockSession(sql)),
 ): Kurzzustand {
   const d = (ms: number | null) => (ms === null ? null : new Date(ms));
   return {
@@ -301,12 +302,12 @@ export function pgKurzzustand(
     },
     async exklusiv(name, f) {
       // Sperrverbindung (#1198): Die Sperre hält keine Verbindung aus dem Pool fest – f() hat ihn ganz für sich.
-      const s = await sperren.versuche({ klasse: SPERRE_KLASSE, name: `${haushaltId}:${name}` }, name);
+      const s = await sperren.take({ space: SPERRE_KLASSE, name: `${haushaltId}:${name}` }, name);
       if (!s) return { ok: false };
       try {
         return { ok: true, wert: await f() };
       } finally {
-        await s.gib().catch(() => {});
+        await s.release().catch(() => {});
       }
     },
   };
@@ -318,7 +319,7 @@ export function pgKurzzustand(
  * „laufende“ Aufträge als unterbrochen zurückstellen (sie können keinem anderen Prozess gehören). Liefert, ob er allein
  * war, und eine Funktion zum Freigeben (beim Beenden).
  */
-export async function lebenszeichen(sperren: Sperrverbindung, haushaltId: string): Promise<{ allein: boolean; ende: () => Promise<void> }> {
-  const { allein, sperre } = await sperren.lebenszeichen({ klasse: SPERRE_KLASSE, name: `${haushaltId}:prozess` }, 'lebenszeichen');
-  return { allein, ende: () => sperre.gib() };
+export async function lebenszeichen(sperren: LockConnection, haushaltId: string): Promise<{ allein: boolean; ende: () => Promise<void> }> {
+  const { alone, lock } = await sperren.alive({ space: SPERRE_KLASSE, name: `${haushaltId}:prozess` }, 'lebenszeichen');
+  return { allein: alone, ende: () => lock.release() };
 }

@@ -2,11 +2,11 @@
  * Start (#1278, aus `ablago.ts`): Pool und Sperrverbindung (#1198), Migrationen, Mandant (#119), Überlastschutz (#544)
  * und Kurzzustand (#744).
  */
-import { verbinde, poolGroesse, VERBINDUNG_WARTEN_S, migriere, Verbindungswarten, Datenbankpruefung } from '../datenbank/db';
-import { Sperrverbindung, eigeneSperrquelle } from '../datenbank/sperrverbindung';
+import { HealthCheck, PoolMeter, poolSize, WAIT_FOR_CONNECTION_S } from '@basis-app/postgres';
+import { befundAus, verbinde, migriere, Verbindungswarten } from '../datenbank/db';
+import { sperrverbindung } from '../datenbank/sperrverbindung';
 import { pruefePgVersion } from '../datenbank/pg-version';
 import { protokoll } from '../protokoll/protokoll';
-import { Poolmessung } from '../datenbank/poolmessung';
 import { Arbeitsplaetze, plaetzeFuer } from '../http/arbeitsplaetze';
 import { maxAnfragenAus, Ueberlastschutz } from '../http/ueberlast';
 import { bestimmeMandant } from '../datenbank/mandant';
@@ -50,9 +50,9 @@ export async function verbindeDatenbank(bisher: Bisher) {
   } = bisher;
   // Sperrverbindung (#1198): Sitzungssperren laufen über eine eigene Verbindung außerhalb des Pools. Im Leiter (er hält
   // immer das Lebenszeichen) zählt sie zu seinem Anteil; weitere Prozesse öffnen sie nur kurz (Pakete installieren).
-  // Wartet eine Anfrage länger als VERBINDUNG_WARTEN_S auf eine freie Verbindung, bricht sie ab (503) statt ewig zu hängen.
-  const sql = verbinde(datenbankUrl, poolGroesse(eigeneVerbindungen, leiter), { wartenS: VERBINDUNG_WARTEN_S });
-  const sperren = new Sperrverbindung(eigeneSperrquelle(datenbankUrl));
+  // Wartet eine Anfrage länger als WAIT_FOR_CONNECTION_S auf eine freie Verbindung, bricht sie ab (503) statt ewig zu hängen.
+  const sql = verbinde(datenbankUrl, poolSize(eigeneVerbindungen, leiter), { wartenS: WAIT_FOR_CONNECTION_S });
+  const sperren = sperrverbindung(datenbankUrl);
   // Hauptversion von PostgreSQL (#1464): zu alt → Abbruch vor den Migrationen, Grund auf der Startseite.
   if (leiter) await pruefePgVersion(sql, (h) => log.warn(h));
   // Datenbank von einer neueren Version (#714) oder fehlgeschlagene Migration: Grund auf der Startseite (beimStartfehler).
@@ -84,24 +84,25 @@ export async function verbindeDatenbank(bisher: Bisher) {
       postgres: pgVersion,
       host: db.host,
       datenbank: db.datenbank,
-      verbindungen: `${verbindungsteile.gesamt}${verbindungsZahl.quelle === 'umgebung' ? ' (ABLAGO_DB_VERBINDUNGEN)' : ''}${verbund.mehrere ? ` zusammen: Leiter ${verbindungsteile.leiter}, jeder weitere Prozess ${verbindungsteile.andere}` : ''}`,
+      verbindungen: `${verbindungsteile.total}${verbindungsZahl.quelle === 'umgebung' ? ' (ABLAGO_DB_VERBINDUNGEN)' : ''}${verbund.mehrere ? ` zusammen: Leiter ${verbindungsteile.leader}, jeder weitere Prozess ${verbindungsteile.others}` : ''}`,
     });
   const verbindungswarten = new Verbindungswarten(sql, eigeneVerbindungen, verbindungsZahl.quelle, verbindungsteile, {
     sperren,
-    pool: poolGroesse(eigeneVerbindungen, leiter),
+    pool: poolSize(eigeneVerbindungen, leiter),
   });
   verbindungswarten.start();
   // Gesundheitsprüfung mit Datenbank (#1198): kurze Abfrage mit Zeitgrenze, Ergebnis kurz zwischengespeichert.
-  const datenbankpruefung = new Datenbankpruefung(sql);
+  const pruefung = new HealthCheck(sql);
+  const datenbankpruefung = { befund: async () => befundAus(await pruefung.check()) };
   // Wo es unter Last hakt (#874): Wartezeit auf eine freie Verbindung, nur während der Lasttest fragt.
-  const poolmessung = new Poolmessung(sql, eigeneVerbindungen);
+  const poolmessung = new PoolMeter(sql, eigeneVerbindungen);
   // Überlastschutz (#544): mehr als ABLAGO_MAX_ANFRAGEN gleichzeitig (Vorgabe 250) → sofort 503 mit Retry-After.
   // Mehrere Prozesse (#745): je Prozess – jeder hat seine eigene Ereignisschleife.
   const ueberlastZahl = maxAnfragenAus(env);
   if (ueberlastZahl.fehler && leiter) log.warn(ueberlastZahl.fehler);
   const ueberlast = new Ueberlastschutz(ueberlastZahl.max, ueberlastZahl.quelle);
   // Volllast (#2321): nur so viele zugleich bearbeiten, wie die Verbindungen hergeben – Angemeldete zuerst.
-  ueberlast.arbeit = new Arbeitsplaetze(plaetzeFuer(poolGroesse(eigeneVerbindungen, leiter)));
+  ueberlast.arbeit = new Arbeitsplaetze(plaetzeFuer(poolSize(eigeneVerbindungen, leiter)));
   const mandant = await bestimmeMandant(sql, db, (a) => schreibeAnbindung(ordner.geheim, a));
   cfg.haushalt = mandant.id;
   // Umzug der Kennungen (#1084): je umgestellte Kennung alt → neu ins Systemprotokoll, einmal nach der Migration.

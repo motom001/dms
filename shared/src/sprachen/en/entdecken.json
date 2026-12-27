@@ -247,6 +247,8 @@
   "tipp.dokumentname-vorschlag.titel": "Scans get fitting names",
   "tipp.laufwerk-aufbau": "Your drive can look like the folders you know: the house, inside it the heating, inside that its services. Change it in the Workbench under “WebDAV drive”.",
   "tipp.laufwerk-aufbau.titel": "A drive like familiar folders",
+  "tipp.frist-aufheben": "Period too long or set by mistake? On the folder you can lift it with “Lift period” – with your password and a short reason.",
+  "tipp.frist-aufheben.titel": "Lift a retention period",
   "tipp.laufwerk.titel": "Connect your Library as a drive",
   "tipp.rundgang": "Would you like to see the short tour of Ablago again? It only takes a minute.",
   "tipp.rundgang.titel": "See the tour again",

@@ -1,7 +1,8 @@
 import { Aufklapper, Knopf, Wahlhaken } from '../bausteine';
-import { useEffect, useState } from 'react';
+import type { BackupListSlots } from '@basis-app/workbench';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Symbol } from '../Symbol';
-import { betriebApi, type EntfernteSicherung, type EntferntStand, type SicherungEintrag, type SicherungStand } from '../api/betrieb';
+import { betriebApi, type EntfernteSicherung, type EntferntStand, type SicherungStand } from '../api/betrieb';
 import { heikelLaden } from '../verwaltungsmodus';
 import { rueckfrage } from '../rueckfrage';
 import { t } from '../sprache';
@@ -16,7 +17,7 @@ import { bytes, zeit } from './sicherungFormat';
  */
 
 /** Ort einer entfernten Sicherung: „nur außer Haus (Sicherungsziel WebDAV)“, Adresse im Titel. */
-export function EntferntOrt({ e }: { e: EntfernteSicherung }) {
+function EntferntOrt({ e }: { e: EntfernteSicherung }) {
   return (
     <span className="ort-zelle" title={[e.paketName, e.ziel].filter(Boolean).join(' – ')}>
       {t('werkbank.sicherung.entfernt.nur', { ziel: e.paketName })} <Symbol name="haken" />
@@ -24,10 +25,9 @@ export function EntferntOrt({ e }: { e: EntfernteSicherung }) {
   );
 }
 
-/** Zeile einer entfernten Sicherung in derselben Tabelle wie die lokalen. */
-export function EntfernteZeile({
+/** Zellen einer entfernten Sicherung in derselben Tabelle wie die lokalen. */
+function EntfernteZellen({
   e,
-  ortSpalte,
   gesperrt,
   holt,
   hole,
@@ -36,7 +36,6 @@ export function EntfernteZeile({
   ausblenden,
 }: {
   e: EntfernteSicherung;
-  ortSpalte: boolean;
   gesperrt: boolean;
   holt: boolean;
   hole(danach: 'laden' | 'pruefen'): void;
@@ -49,7 +48,7 @@ export function EntfernteZeile({
   const handbuch = useHandbuch();
   const wann = e.beginn ? zeit(e.beginn) : e.name;
   return (
-    <tr className={an ? 'entfernt an' : 'entfernt'}>
+    <>
       <td className="sicherung-wahl">
         <Wahlhaken an={an} setze={waehle} beschriftung={t('werkbank.sicherung.liste.waehlen', { zeit: wann })} />
       </td>
@@ -61,16 +60,14 @@ export function EntfernteZeile({
       </td>
       <td className="rechts kurz">{e.groesse !== null ? bytes(e.groesse) : '–'}</td>
       <td>–</td>
-      {ortSpalte && (
-        <td>
-          <EntferntOrt e={e} />
-        </td>
-      )}
       <td>
         <span className="leise">–</span>
       </td>
       <td>
         <span className="leise">–</span>
+      </td>
+      <td>
+        <EntferntOrt e={e} />
       </td>
       <td className="kurz">
         <span className="sicherung-aktionen">
@@ -106,12 +103,12 @@ export function EntfernteZeile({
           </Knopf>
         </span>
       </td>
-    </tr>
+    </>
   );
 }
 
 /** Über der Liste: Ziele, deren Liste nicht kam, und „Ziele neu abfragen“. */
-export function EntferntKopf({ stand, laden }: { stand: EntferntStand; laden(): Promise<void> }) {
+function EntferntKopf({ stand, laden }: { stand: EntferntStand; laden(): Promise<void> }) {
   return (
     <div className="stapel">
       {stand.fehler.map((f) => (
@@ -133,23 +130,11 @@ export function EntferntKopf({ stand, laden }: { stand: EntferntStand; laden(): 
   );
 }
 
-/** Lokale und entfernte Sicherungen in einer Liste, nach Zeitpunkt; Spalte „Wo“, sobald es ein Ziel oder einen Stand gibt. */
-export function mitEntfernten(s: SicherungStand) {
-  const nurEntfernt = s.entfernt?.nur ?? [];
-  const lokal = s.liste.map((x) => ({ x, e: null, wann: x.meta?.beginn ?? x.schlank?.beginn ?? x.name }));
-  const zeilen: Array<{ x: SicherungEintrag | null; e: EntfernteSicherung | null; wann: string }> = [
-    ...lokal,
-    ...nurEntfernt.map((e) => ({ x: null, e, wann: e.beginn ?? e.name })),
-  ].sort((a, b) => b.wann.localeCompare(a.wann));
-  const ortSpalte = !!s.zustand.extern?.ziele.length || s.liste.some((x) => x.extern) || nurEntfernt.length > 0;
-  return { zeilen, nurEntfernt, ortSpalte };
-}
-
 /**
  * Zurückholen (#976): Lauf starten (heikel – die Anfrage fragt selbst nach der frischen Anmeldung), am Ende herunterladen
  * bzw. nur prüfen (das Zurückholen prüft Größe und Prüfsumme). `holt`: Name der Sicherung, die gerade kommt.
  */
-export function useHolen(s: SicherungStand, laden: () => Promise<void>, fehler: (text: string) => void, geladen: (name: string) => void) {
+function useHolen(s: SicherungStand, laden: () => Promise<void>, fehler: (text: string) => void, geladen: (name: string) => void) {
   const [holt, setHolt] = useState<{ name: string; danach: 'laden' | 'pruefen'; gestartet: string } | null>(null);
   useEffect(() => {
     if (!holt || s.lauf?.gestartet !== holt.gestartet || s.lauf.status === 'laeuft') return;
@@ -176,7 +161,7 @@ export function useHolen(s: SicherungStand, laden: () => Promise<void>, fehler: 
  * „Aus der Liste nehmen“ (#1320): Rückfrage im Aufbau wie beim Löschen (Anzahl, Zeitraum), aber nicht rot – am Ziel
  * wird nichts gelöscht. Liefert true, wenn ausgeblendet.
  */
-export async function ausListeNehmen(auswahl: EntfernteSicherung[]): Promise<boolean> {
+async function ausListeNehmen(auswahl: EntfernteSicherung[]): Promise<boolean> {
   const zeiten = auswahl
     .map((e) => e.beginn)
     .filter((x): x is string => !!x)
@@ -198,7 +183,7 @@ export async function ausListeNehmen(auswahl: EntfernteSicherung[]): Promise<boo
 }
 
 /** „Ausgeblendete (n)“ (#1320): eingeklappt unter der Liste, je Zeile wer, wann und „Wieder zeigen“. */
-export function Ausgeblendete({ stand, laden }: { stand: EntferntStand; laden(): Promise<void> }) {
+function Ausgeblendete({ stand, laden }: { stand: EntferntStand; laden(): Promise<void> }) {
   const [auf, setAuf] = useState(false);
   const [fehler, setFehler] = useState<string>();
   const liste = stand.ausgeblendet ?? [];
@@ -239,4 +224,75 @@ export function Ausgeblendete({ stand, laden }: { stand: EntferntStand; laden():
       )}
     </section>
   );
+}
+
+/**
+ * Was die entfernten Sicherungen zur Liste beitragen (#2565): ihre Zeilen, nach Zeitpunkt einsortiert, mit eigener
+ * Auswahl (#1320 – „Aus der Liste nehmen“ statt Löschen), der Kopf darüber und die ausgeblendeten darunter.
+ */
+export function useEntfernte(
+  s: SicherungStand,
+  laden: () => Promise<void>,
+  geladen: (name: string) => void,
+): Pick<BackupListSlots, 'rows' | 'head' | 'bar' | 'foot'> {
+  const [wahl, setWahl] = useState<ReadonlySet<string>>(new Set());
+  const [fehler, setFehler] = useState<string>();
+  const { holt, hole } = useHolen(s, laden, setFehler, geladen);
+  const nur = s.entfernt?.nur ?? [];
+  const laeuft = s.lauf?.status === 'laeuft';
+  const gewaehlt = nur.filter((e) => wahl.has(e.name));
+  const ausblenden = (liste: EntfernteSicherung[]) => {
+    setFehler(undefined);
+    ausListeNehmen(liste)
+      .then(async (ja) => {
+        if (!ja) return;
+        setWahl(new Set());
+        await laden();
+      })
+      .catch((x: Error) => setFehler(x.message));
+  };
+  const kopf: ReactNode = (
+    <>
+      {s.entfernt && <EntferntKopf stand={s.entfernt} laden={laden} />}
+      {fehler && (
+        <p className="fehlertext" role="alert">
+          {fehler}
+        </p>
+      )}
+    </>
+  );
+  return {
+    head: kopf,
+    rows: nur.map((e) => ({
+      key: `${e.paket}:${e.name}`,
+      start: e.beginn ?? e.name,
+      cells: (
+        <EntfernteZellen
+          e={e}
+          gesperrt={laeuft}
+          holt={holt === e.name && laeuft}
+          hole={(danach) => {
+            setFehler(undefined);
+            void hole(e, danach);
+          }}
+          an={wahl.has(e.name)}
+          waehle={(an) =>
+            setWahl((w) => {
+              const y = new Set(w);
+              if (an) y.add(e.name);
+              else y.delete(e.name);
+              return y;
+            })
+          }
+          ausblenden={() => ausblenden([e])}
+        />
+      ),
+    })),
+    bar: gewaehlt.length > 0 && (
+      <Knopf gesperrt={laeuft} onClick={() => ausblenden(gewaehlt)}>
+        {t('werkbank.sicherung.ausblenden.anzahl', { anzahl: gewaehlt.length })}
+      </Knopf>
+    ),
+    foot: s.entfernt && <Ausgeblendete stand={s.entfernt} laden={laden} />,
+  };
 }

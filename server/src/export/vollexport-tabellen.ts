@@ -7,7 +7,7 @@ import { rm } from 'node:fs/promises';
 import { t } from '../sprache/sprache';
 import { type Mappe, type Mappentyp, mehrereZiele, istLeer, formatiere, auswahlText } from '../../../shared/src/model';
 import { wertfelder } from '../../../shared/src/tabelle';
-import { aufbewahrenBis } from '../../../shared/src/archiv';
+import { fristBis } from '../../../shared/src/archiv';
 import { zeitzone } from '../../../shared/src/region';
 import type { Zelle } from '../formate/xlsx';
 import { arbeite } from '../arbeit';
@@ -16,7 +16,7 @@ import { BOM, csvZeile, zelle, ohnePasswoerter, Zeilen, ics, falte } from './vol
 import type { ExportLauf } from './vollexport-lauf';
 
 /** Kopf der CSV: alle Felder, Verweise als Id und Titel. */
-function kopfVon(mappentyp: Mappentyp): string[] {
+function kopfVon(mappentyp: Mappentyp, mitFrist: boolean): string[] {
   return [
     'id',
     'titel',
@@ -24,7 +24,7 @@ function kopfVon(mappentyp: Mappentyp): string[] {
     'angelegt_von',
     'geaendert',
     'geaendert_von',
-    ...(mappentyp.archiv ? ['aufbewahren_bis'] : []),
+    ...(mitFrist ? ['aufbewahren_bis'] : []),
     // Verweise mit mehreren Zieltypen (#1036): dazu der Mappentyp jeder Mappe (Kennung, sonst Name).
     // Tabellen (#1030) haben keinen Wert – keine Spalte.
     // Zusammengesetzt (#1050): der gespeicherte Schlüssel (Verweise als Id) und daneben der Text mit Titeln.
@@ -41,7 +41,7 @@ function kopfVon(mappentyp: Mappentyp): string[] {
 }
 
 /** Eine Zeile der CSV zu einer Mappe. */
-function csvZeileVon(l: ExportLauf, mappentyp: Mappentyp, m: Mappe): string[] {
+function csvZeileVon(l: ExportLauf, mappentyp: Mappentyp, m: Mappe, mitFrist: boolean): string[] {
   const { titel } = l;
   const typVonMappe = (id: string) => {
     const x = l.typVon.get(l.alleMappen.get(id)?.typId ?? '');
@@ -54,7 +54,7 @@ function csvZeileVon(l: ExportLauf, mappentyp: Mappentyp, m: Mappe): string[] {
     m.erstelltVon ?? '',
     m.geaendert,
     m.geaendertVon ?? '',
-    ...(mappentyp.archiv ? [aufbewahrenBis(mappentyp.archiv, m) ?? ''] : []),
+    ...(mitFrist ? [fristBis(m) ?? ''] : []),
     ...wertfelder(mappentyp.felder).flatMap((f) => {
       const v = m.werte[f.key];
       if (f.typ === 'passwort') return [istLeer(v) ? '' : '(gesetzt)'];
@@ -106,8 +106,10 @@ async function schreibeExcel(l: ExportLauf, mappentyp: Mappentyp, ms: Mappe[], d
 export async function schreibeTabellen(l: ExportLauf, mappentyp: Mappentyp, ms: Mappe[], dateiname: string) {
   const { w, q } = l;
   const c = await w.oeffne(`daten/${dateiname}.csv`);
-  await c.schreibe(BOM + csvZeile(kopfVon(mappentyp)));
-  for (const m of ms) await c.schreibe(csvZeile(csvZeileVon(l, mappentyp, m)));
+  // Fristen stehen an den Mappen (#2594) – auch, wenn der Archivmodus inzwischen aus ist.
+  const mitFrist = !!mappentyp.archiv || ms.some((m) => m.aufbewahrung);
+  await c.schreibe(BOM + csvZeile(kopfVon(mappentyp, mitFrist)));
+  for (const m of ms) await c.schreibe(csvZeile(csvZeileVon(l, mappentyp, m, mitFrist)));
   await w.schliesse(c);
   const j = await w.oeffne(`daten/${dateiname}.jsonl`);
   for (const m of ms) await j.schreibe(`${JSON.stringify({ ...m, werte: ohnePasswoerter(mappentyp, m.werte) })}\n`);

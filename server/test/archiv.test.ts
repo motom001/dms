@@ -118,8 +118,10 @@ describe('Archivmodus (#212)', () => {
     await d.mappentypen.aendereTyp(t.id, { ...t, archiv: { jahre: 6, stichtag: null } });
     await assert.rejects(d.papierkorbVerwaltung.loescheEndgueltig([m.id], ICH, true), gesperrt);
     assert.equal(await d.papierkorbVerwaltung.raeumePapierkorbAuf(Date.now() + 365 * 86_400_000), 0);
-    // Ausschalten: dann geht es
+    // Ausschalten ändert nichts an der Frist (#2594); erst, wenn die Verwaltung die Fristen neu berechnen lässt.
     await d.mappentypen.aendereTyp(t.id, { ...t, archiv: null });
+    await assert.rejects(d.papierkorbVerwaltung.loescheEndgueltig([m.id], ICH, true), gesperrt);
+    assert.deepEqual(await d.mappenArchiv.fristenAngleichen({ typId: t.id, grund: 'Versehentlich eingeschaltet' }, ICH.id), { mappen: 1 });
     assert.equal(await d.papierkorbVerwaltung.loescheEndgueltig([m.id], ICH, true), 1);
   });
 

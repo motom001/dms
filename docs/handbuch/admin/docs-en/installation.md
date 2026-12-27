@@ -79,14 +79,13 @@ First you choose **how you all sign in**: **With email address and password** (o
 
 ![Use](bilder/einrichtung-nutzung.png)
 
-**What will you use Ablago for?** Three answers: **For home**, **For my work or my business** or **Both**. You can only continue with an answer; you can change it later under **Workbench → [Own organisation](organisation.md#nutzung)**.
+**What will you use Ablago for?** Three answers: **For home**, **For work** or **Both**. The step asks nothing else, and you can change the answer later under **Workbench → [Own organisation](organisation.md#nutzung)**.
 
-- **For my work or my business** and **Both** set the attribute [used for work](organisation.md#nutzung): folder types then show their work-related fields, and packages that keep records longer for work use set this up straight away when installed.
+- **For work** and **Both** set the attribute [used for work](organisation.md#nutzung): folder types then show their work-related fields, and packages that keep records longer for work use set this up straight away when installed.
 - The answer **helps decide which packages Ablago chooses** ([Packages](#pakete-dazuholen)): for home Basis, Household, Contracts, and Invoices and orders; for work Basis, Contracts, Invoices and orders, Finances, Account assignment, Compliance and Requests for information; for "Both" all of them without Requests for information – as far as they exist in the catalogue and [What may Ablago do?](#was-darf-ablago) allows them.
-- **How much should the Workbench show?** After the answer you choose one of the five levels *Beginner*, *Household*, *Self-employed*, *Business* or *Everything*. Preselected is *Beginner* for home, *Self-employed* for "Both" and *Business* for work. You can change it later for everyone who manages (see [Customising the workbench](uebersicht.md#werkbank-anpassen)).
-- **Would you like to start with demo data?** A question of its own in this step: **Yes, with demo data** loads, with **Set up now**, the invented documents of Lena and her family, **No, start empty** does not. Preselected is *Yes* for home and *No* for work. The packages needed come along when loading; under **Workbench → [Demo data](demodaten.md)** the documents are gone again with one click.
+- The **level of the Workbench** follows from it too: *Beginner* for home, *Self-employed* for "Both" and *Business* for work. You can change it at any time under [Customising the workbench](uebersicht.md#werkbank-anpassen).
 
-**Your organisation:** for work use, the step asks right below for your own organisation – name, address, email and phone. Only the name is required, everything else is optional. With **Set up now**, Ablago creates an organisation with the attribute [own organisation](organisation.md) from it, so Ablago knows who "we" are, for example for GDPR access requests. This needs the **Basis** package (1.7.0 or later) – once an organisation is entered, Basis is required, and the summary tells you if it is missing. If you leave all fields empty, Ablago creates none; you can do that later in the library.
+**What you set up later:** you enter your [own organisation](organisation.md) in the Workbench. If you want invented documents to try things out, load them under **Workbench → [Demo data](demodaten.md)**; none come by themselves. Only a [setup file](einrichtungsdatei.md) can bring the level, organisation and demo data along.
 
 ### What may Ablago do? { #was-darf-ablago }
 
@@ -94,7 +93,7 @@ First you choose **how you all sign in**: **With email address and password** (o
 
 Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). The recommended answers are already chosen and suit most people; then **Continue** is enough. Below each question it says what the chosen answer means. **What suits us?** leads to a [guide for deciding](was-ablago-darf.md#was-passt).
 
-With the recommended answers, the packages' permissions count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again. If you choose other answers, or the Workbench level *Everything* in the [Use](#nutzung) step, it shows the permissions one by one.
+With the recommended answers, the packages' permissions count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again. If you choose other answers, or a setup file brings the Workbench level *Everything*, it shows the permissions one by one.
 
 - **Which packages may Ablago use?** *None – only Ablago itself*, *Templates only*, **Also helpers that only work here** (recommended) or *Also helpers that use services on the network*. What comes with Ablago, such as text recognition, runs with every answer.
 - **How much should Ablago do on its own?** *Nothing on its own*, **Recognise and propose** (recommended) or *Do everything, I check afterwards*. With *Do everything* it says below what Ablago then does on its own; **Understood, continue** means you agree to it. If the answer comes from a [configuration file](einrichtungsdatei.md), the wizard still asks this step.
@@ -147,11 +146,11 @@ Everything can also be set later in the Workbench.
 
 ![Summary](bilder/einrichtung-zusammenfassung.png)
 
-Everything on one page, each section with **Change**: Library, your account (with "Full administration"), use (with the Workbench template and your organisation), what Ablago may do (two sentences), packages (with the number of switched-on automations and whether Ablago chose them) and optional items. Passwords are only shown as "set". After **Change**, **Next** leads back to the summary; everything else stays as it was.
+Everything on one page, each section with **Change**: Library, your account (with "Full administration"), use, what Ablago may do (two sentences), packages (with the number of switched-on automations and whether Ablago chose them) and optional items. Passwords are only shown as "set". After **Change**, **Next** leads back to the summary; everything else stays as it was.
 
 **Save as file** stores the setup as a [configuration file](einrichtungsdatei.md), without passwords and without the key.
 
-**Set up now** checks everything once more and then carries it out, with progress: creating the Library and your account, creating the key, saving address, state, use, what Ablago may do and email sending, installing packages, creating your organisation and the example Library. If something doesn't work, it says what and why – each message once. If the packages cannot be installed, setup still goes on: the reason is shown at the stage, organisation and example Library follow anyway, and you add the packages later under Workbench → Packages. What is already done stays; with **Change** you correct the entry, with **Try again** it continues at this point. Nothing is created twice.
+**Set up now** checks everything once more and then carries it out, with progress: creating the Library and your account, creating the key, saving address, state, use, what Ablago may do and email sending, and installing packages; with a setup file also creating your organisation and loading demo data. If something doesn't work, it says what and why – each message once. If the packages cannot be installed, setup still goes on: the reason is shown at the stage, organisation and example Library follow anyway, and you add the packages later under Workbench → Packages. What is already done stays; with **Change** you correct the entry, with **Try again** it continues at this point. Nothing is created twice.
 
 ### Done: emergency sheet { #fertig }
 
@@ -167,11 +166,11 @@ If the assistant runs over **HTTPS** (or on `localhost`), it then offers a **pas
 
 Plus links to both manuals, "Report a problem" as a prepared GitHub issue and the note about GitHub Sponsors.
 
-**Where you go next:** If you chose **For home** and the *Beginner* level in the [Use](#nutzung) step, **Complete setup** ends administration mode and opens the home page of the Library – where the card **File your first letter** is waiting ([Home page](https://help.ablago.app/benutzer/aktuell/en/startseite/#erster-brief)). With any other choice the Workbench opens. In both cases the Workbench tour only starts when you open it for the first time.
+**Where you go next:** If you chose **For home** in the [Use](#nutzung) step, **Complete setup** ends administration mode and opens the home page of the Library – where the card **File your first letter** is waiting ([Home page](https://help.ablago.app/benutzer/aktuell/en/startseite/#erster-brief)). With the other answers the Workbench opens. In both cases the Workbench tour only starts when you open it for the first time.
 
 Afterwards: how to continue is summarised under [Setting up in five steps](fuenf-schritte.md) – switch on the schedule under **Workbench → [Backup](sicherung.md)**, create your own [folder types](mappentypen.md) and [invite more users](benutzer.md) – ideally also a second person who may manage.
 
-**For the self-employed and small businesses:** if you chose "Both" in the [Use](#nutzung) step, the level **Self-employed** is preselected – with number sequences, archive mode, data protection and everything from *Household*. With "For my work or my business" it is **Business**, which adds tours and themes. Otherwise the slim level *Beginner* is preselected; you can switch at any time under **Workbench → Customise workbench** (see [Overview](uebersicht.md)).
+**For the self-employed and small businesses:** if you chose "Both" in the [Use](#nutzung) step, the level **Self-employed** is preselected – with number sequences, archive mode, data protection and everything from *Household*. With "For work" it is **Business**, which adds tours and themes. Otherwise the slim level *Beginner* is preselected; you can switch at any time under **Workbench → Customise workbench** (see [Overview](uebersicht.md)).
 
 ## Database connection {#datenbank-anbindung}
 

@@ -6,9 +6,9 @@
  *   es erst auf Klick; von selbst nur, wenn „Was Ablago darf“ das erlaubt (#2313, wie #2185).
  * - Plan: welche Pakete fehlen und mitkommen (mit Abhängigkeiten), welche die Grenze aus „Was Ablago darf“ nicht erlaubt.
  * - Laden: Pakete mitinstallieren, die ZIP holen und ihre Prüfsumme prüfen (oder eine hochgeladene ZIP nehmen), die
- *   Mappen aus `lebenslauf.yaml` anlegen und die Dokumente als Post in „Neue Post“. Die Lösung aus dem Satz steht dort
- *   als Vorschlag (Erkennung, `demodatenLoesung`). Alles ohne Mappen-Ereignisse, also ohne Automatisierungen,
- *   Benachrichtigungen und „Post für dich“.
+ *   Mappen aus `lebenslauf.yaml` anlegen und die Dokumente hineinlegen. Nur die neuesten paar bleiben als Post in „Neue
+ *   Post“ (#2623); die Lösung aus dem Satz steht dort als Vorschlag (Erkennung, `demodatenLoesung`). Alles ohne
+ *   Mappen-Ereignisse, also ohne Automatisierungen, Benachrichtigungen und „Post für dich“.
  * - Entfernen: nur unveränderte Demo-Mappen und Post, die noch unberührt in „Neue Post“ liegt; eigene Daten bleiben.
  *
  * Schicht 4 – nutzt Paketverwaltung, Mappen, Dokumente, Post und das Löschen der Beispiel-Mappen.
@@ -17,6 +17,7 @@ import { createHash } from 'node:crypto';
 import {
   DEMODATEN_QUELLE,
   demodatenDatei,
+  DEMODATEN_GELADEN,
   DEMODATEN_LOESUNGEN,
   type DemodatenDateiErgebnis,
   type DemodatenEintrag,
@@ -26,7 +27,7 @@ import {
   type DemodatenStand,
   type DemodatenVerzeichnis,
 } from '../../../shared/src/demodaten-release';
-import { POST_KANAL, type Feld, type Mappentyp } from '../../../shared/src/model';
+import { POST_KANAL, POST_STAND, type Feld, type Mappentyp } from '../../../shared/src/model';
 import { DARF_EINSTELLUNG, erlaubt, liesDarf } from '../../../shared/src/darf';
 import type { BeispielStand, InstalliertesPaket } from '../../../shared/src/pakete';
 import { istVorgabeWert, teileVorgabe, vorgabeKennung } from '../../../shared/src/vorgaben';
@@ -38,17 +39,18 @@ import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { beispielWerte, holeDaten, istBeispielVerweis, liesZip, type Handelnder, type Paketverwaltung } from '../pakete/verwaltung/index';
 import { vorgabeMappen } from '../pakete/index';
-import { liesSatz, mimeVon, type Satz, type SatzMappe } from './demodaten-satz';
+import { liesSatz, mimeVon, type Satz, type SatzDokument, type SatzMappe } from './demodaten-satz';
 
 const log = protokoll.modul('werkbank');
 
-/** Gespeicherter Stand (Einstellungen): je geladenem Eintrag, was entstanden ist. */
-const STAND = 'demodaten';
+/** So viele der neuesten Unterlagen bleiben höchstens in „Neue Post“, zum Ausprobieren des Zuordnens (#2623). */
+const POST_NEU_MAX = 4;
 
 /** Ohne Paket „Office und E-Mail“ liest Ablago den Text von E-Mails nicht (#1746). */
 const EMAIL_PAKET = 'office_email';
 const VERZEICHNIS_MS = 10 * 60_000;
 
+/** Gespeicherter Stand (Einstellungen): je geladenem Eintrag, was entstanden ist. */
 interface Geladen {
   id: string;
   titel: string;
@@ -89,7 +91,7 @@ export function liesVerzeichnis(x: unknown): DemodatenVerzeichnis {
 
 /** Zahl der Demo-Mappen und Demo-Post samt Beispiel-Mappen aus Paketen (#988) – für den Hinweis in der Übersicht. */
 export async function demodatenZahl(kern: Dienst['kern']): Promise<number> {
-  const g = kern.einstellungen ? await kern.einstellungen.lies(STAND) : null;
+  const g = kern.einstellungen ? await kern.einstellungen.lies(DEMODATEN_GELADEN) : null;
   const demo = Array.isArray(g) ? (g as Geladen[]).reduce((n, x) => n + x.mappen.length + x.post.length, 0) : 0;
   return demo + (await kern.repo.listePakete()).reduce((n, p) => n + (p.beispielMappen?.length ?? 0), 0);
 }
@@ -117,11 +119,11 @@ export class Demodaten {
     return this.d.kern.einstellungen;
   }
   private async geladen(): Promise<Geladen[]> {
-    const x = await this.einstellungen.lies(STAND);
+    const x = await this.einstellungen.lies(DEMODATEN_GELADEN);
     return Array.isArray(x) ? (x as Geladen[]) : [];
   }
   private async speichere(g: Geladen[]) {
-    await this.einstellungen.schreibe(STAND, g);
+    await this.einstellungen.schreibe(DEMODATEN_GELADEN, g);
   }
 
   /** Das Verzeichnis, solange es gemerkt ist – ohne Netz. */
@@ -450,7 +452,7 @@ export class Demodaten {
         hinweise.push(`${n.feld.label}: ${(f as Error).message.slice(0, 160)}`);
       }
     }
-    const post = await this.legePostAn(satz, ids, von, hinweise);
+    const post = await this.legeDokumenteAb(satz, { ids, neu: new Set(neu), typVon }, von, hinweise);
     return {
       id: eintrag.id,
       titel: eintrag.titel,
@@ -499,45 +501,66 @@ export class Demodaten {
     return null;
   }
 
-  /** Die Dokumente als Post in „Neue Post“, je mit der Lösung (Mappe) als Vorschlag. */
-  private async legePostAn(
+  /**
+   * Die Dokumente in ihre Mappen (#2623). Als Post in „Neue Post“ bleiben die neuesten paar mit der Lösung als Vorschlag
+   * und was keine eigene Demo-Mappe hat: In eine Mappe, die schon vorher da war, legt Ablago nie etwas Erfundenes. Von
+   * dem, was nirgends hingehört (Werbung), ist nur das neueste neu, der Rest schon erledigt.
+   */
+  private async legeDokumenteAb(
     satz: Satz,
-    ids: Map<string, string>,
+    m: { ids: Map<string, string>; neu: ReadonlySet<string>; typVon: (kennung: string) => Mappentyp | null },
     von: Handelnder & { name?: string },
     hinweise: string[],
   ): Promise<Geladen['post']> {
-    const { post: typ } = await this.d.kern.system();
-    const register = typ.register.find((r) => r.art === 'dokumente')?.key;
+    const zielVon = (dok: SatzDokument) => {
+      const mappe = dok.mappe ? m.ids.get(dok.mappe) : undefined;
+      const register = dok.mappe && m.typVon(satz.mappen.get(dok.mappe)?.typ ?? '')?.register.find((r) => r.art === 'dokumente')?.key;
+      return mappe && register && m.neu.has(mappe) ? { mappe, register } : null;
+    };
+    const { dokumente } = satz;
+    const zuordenbar = dokumente.filter(zielVon);
+    // `dokumente` ist nach Datum sortiert: hinten stehen die neuesten.
+    const alsPost = new Set(zuordenbar.slice(-Math.min(POST_NEU_MAX, Math.ceil(zuordenbar.length / 4))));
+    const werbung = dokumente.filter((d) => !d.mappe);
+    const erledigt = new Set(werbung.slice(0, -1));
     const loesungen = { ...((await this.einstellungen.lies(DEMODATEN_LOESUNGEN)) as Record<string, string> | null) };
     const erg: Geladen['post'] = [];
-    for (const dok of satz.dokumente) {
+    for (const dok of dokumente) {
       try {
-        const p = await this.d.kern.ohneEreignisse(() =>
-          this.d.post.legePostAn(
-            { betreff: dok.titel, datum: /^\d{4}-\d\d-\d\d$/.test(dok.datum) ? dok.datum : undefined },
-            {
-              id: von.id,
-              name: von.name ?? '',
-            },
-            undefined,
-            POST_KANAL.hochgeladen,
-          ),
-        );
-        const { dokument: d } = await this.d.dokumente.ladeHoch(
-          p.id,
-          { register, name: dok.name, typ: mimeVon(dok.name) },
-          dok.datei,
-          von.id,
-        );
-        erg.push({ id: p.id, dokumente: [`${d.id}:${d.sha256}`] });
-        const ziel = dok.mappe ? ids.get(dok.mappe) : undefined;
-        if (ziel) loesungen[p.id] = ziel;
+        const ziel = alsPost.has(dok) ? null : zielVon(dok);
+        if (ziel) {
+          await this.d.kern.ohneEreignisse(() =>
+            this.d.dokumente.ladeHoch(ziel.mappe, { register: ziel.register, name: dok.name, typ: mimeVon(dok.name) }, dok.datei, von.id),
+          );
+          continue;
+        }
+        const p = await this.legePostAn(dok, erledigt.has(dok), von);
+        erg.push(p);
+        const loesung = dok.mappe ? m.ids.get(dok.mappe) : undefined;
+        if (loesung) loesungen[p.id] = loesung;
       } catch (f) {
         hinweise.push(`${dok.name}: ${(f as Error).message.slice(0, 160)}`);
       }
     }
     await this.einstellungen.schreibe(DEMODATEN_LOESUNGEN, loesungen);
     return erg;
+  }
+
+  /** Ein Dokument als Post, neu oder schon erledigt. */
+  private async legePostAn(dok: SatzDokument, erledigt: boolean, von: Handelnder & { name?: string }): Promise<Geladen['post'][number]> {
+    const register = (await this.d.kern.system()).post.register.find((r) => r.art === 'dokumente')?.key;
+    const p = await this.d.kern.ohneEreignisse(() =>
+      this.d.post.legePostAn(
+        { betreff: dok.titel, datum: /^\d{4}-\d\d-\d\d$/.test(dok.datum) ? dok.datum : undefined },
+        { id: von.id, name: von.name ?? '' },
+        undefined,
+        POST_KANAL.hochgeladen,
+      ),
+    );
+    const { dokument: d } = await this.d.dokumente.ladeHoch(p.id, { register, name: dok.name, typ: mimeVon(dok.name) }, dok.datei, von.id);
+    if (erledigt)
+      await this.d.kern.ohneEreignisse(() => this.d.mappen.aendereMappe(p.id, { werte: { stand: POST_STAND.erledigt } }, von.id));
+    return { id: p.id, dokumente: [`${d.id}:${d.sha256}`] };
   }
 
   /** Unveränderte Demo-Mappen und unberührte Demo-Post endgültig weg, im Löschprotokoll; Geändertes bleibt und wird genannt. */

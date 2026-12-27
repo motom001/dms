@@ -2,8 +2,7 @@ import { SetupChoice } from '@basis-app/ui';
 import { useEffect, useState } from 'react';
 import { PASSWORT_MINDESTLAENGE } from '../../../shared/src/model';
 import { HINWEIS_MAX, SCHUTZART_WAHL } from '../../../shared/src/schutzart';
-import { beruflichBei, leereOrganisation, NUTZUNGEN, vorlageZurNutzung, type Nutzung } from '../../../shared/src/einrichtungsplan';
-import { STUFEN as WERKBANK_STUFEN, VORLAGEN, type Vorlage } from '../../../shared/src/werkbankansicht';
+import { beruflichBei, leereOrganisation, NUTZUNGEN, type Nutzung } from '../../../shared/src/einrichtungsplan';
 import { Feld } from '../bausteine';
 import { usePasswortPruefung } from '../passwort-felder';
 import { t } from '../sprache';
@@ -181,31 +180,26 @@ export function KontoSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () 
 }
 
 /**
- * „Wofür nutzt du Ablago?“ (#1045): privat, beruflich oder beides – in Lenas Worten (Hinweis Qualität). Beruflich und
- * beides setzen das Merkmal „beruflich genutzt“ (#1032) und fragen nach der eigenen Organisation (#995); die Antwort
- * wählt im nächsten Schritt Pakete vor. Ohne Antwort geht es nicht weiter – es gibt keine versteckte Vorgabe (#803);
- * eine ältere Datei mit `beruflich: true` schlägt „Beides“ sichtbar vor.
+ * „Wofür nutzt du Ablago?“ (#1045, #2623): nur diese eine Frage – privat, beruflich oder beides. Beruflich und beides
+ * setzen das Merkmal „beruflich genutzt“ (#1032); die Antwort wählt im nächsten Schritt Pakete vor und bestimmt still die
+ * Stufe der Werkbank (`vorlageZurNutzung`). Demo-Daten, Stufe und eigene Organisation gibt es danach in der Werkbank;
+ * was eine Einrichtungsdatei dazu mitbringt, bleibt stehen. Ohne Antwort geht es nicht weiter – es gibt keine
+ * versteckte Vorgabe (#803); eine ältere Datei mit `beruflich: true` schlägt „Beides“ sichtbar vor.
  */
 export function NutzungSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
   const [wahl, setWahl] = useState<Nutzung | null>(s.nutzung ?? (s.optional.beruflich ? 'beides' : null));
+  // Nur eine Datei bringt eine Organisation mit; dann lässt sie sich hier berichtigen, etwa wenn der Name fehlt.
+  const [ausDatei] = useState(() => !!s.organisation);
   const [org, setOrg] = useState(s.organisation ?? leereOrganisation());
-  // Stufe der Werkbank (#987): ohne eigene Wahl die Vorgabe zur Nutzung – privat Einsteiger, beides Selbständig, beruflich Betrieb (#2414).
-  const [stufe, setStufe] = useState<Vorlage | null>(s.werkbank ?? null);
-  // Beispiel-Ablage (#2000): eigene Frage, sichtbar vorgewählt – zu Hause „Ja“, beruflich „Nein“.
-  const [beispiele, setBeispiele] = useState<boolean | null>(s.optional.beispielablage ?? null);
   const beruflich = !!wahl && beruflichBei(wahl);
-  // Leer gelassen heißt: keine Organisation (später in der Ablage). Nur der Name ist Pflicht, sobald etwas dasteht.
-  const mitOrg = beruflich && Object.values(org).some((v) => v.trim());
-  const mitBeispielen = beispiele ?? wahl === 'privat';
+  const mitOrg = ausDatei && beruflich && Object.values(org).some((v) => v.trim());
   const merke = () =>
     setzeSammlung((a) => ({
       ...a,
       nutzung: wahl,
       organisation: mitOrg ? org : null,
-      werkbank: stufe ?? undefined,
-      optional: { ...a.optional, beruflich: beruflich || undefined, beispielablage: mitBeispielen },
+      optional: { ...a.optional, beruflich: beruflich || undefined },
     }));
-  const gewaehlt = stufe ?? vorlageZurNutzung(wahl);
   const namensfehler = t('einrichtung.plan.organisation.name');
   return (
     <Rahmen aktiv="nutzung" titel={t('einrichtung.nutzung.titel')} unter={t('einrichtung.nutzung.unter')} leiste={leiste}>
@@ -213,45 +207,17 @@ export function NutzungSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: (
         {(probleme) => (
           <>
             <SetupChoice
-              legend={t('einrichtung.nutzung.frage')}
-              hint={t('einrichtung.nutzung.spaeter')}
-              options={NUTZUNGEN.map((n) => ({ value: n, label: t(`einrichtung.nutzung.${n}`), text: t(`einrichtung.nutzung.${n}.text`) }))}
+              legend={t('einrichtung.nutzung.titel')}
+              hideLegend
+              options={NUTZUNGEN.map((n) => ({ value: n, label: t(`einrichtung.nutzung.${n}`) }))}
               value={wahl}
               onChange={setWahl}
             />
-            {beruflich && (
+            {ausDatei && beruflich && (
               <section className="blatt stapel" aria-label={t('einrichtung.nutzung.organisation.titel')}>
                 <h2 className="h3">{t('einrichtung.nutzung.organisation.titel')}</h2>
-                <p className="leise klein">{t('einrichtung.nutzung.organisation.text')}</p>
                 <OrganisationFelder wert={org} setze={setOrg} fehler={probleme.find((p) => p === namensfehler)} />
-                <p className="leise klein">{t('einrichtung.nutzung.organisation.basis')}</p>
               </section>
-            )}
-            {wahl && (
-              <SetupChoice
-                legend={t('einrichtung.nutzung.stufe')}
-                hint={t('einrichtung.nutzung.stufe.hinweis')}
-                options={WERKBANK_STUFEN.map((v) => ({
-                  value: v,
-                  label: VORLAGEN[v].name,
-                  text: t.frei(`einrichtung.nutzung.stufe.${v}`),
-                }))}
-                value={gewaehlt}
-                onChange={setStufe}
-              />
-            )}
-            {wahl && (
-              <SetupChoice
-                legend={t('einrichtung.nutzung.beispiele')}
-                hint={t('einrichtung.nutzung.beispiele.hinweis')}
-                options={(['ja', 'nein'] as const).map((w) => ({
-                  value: w,
-                  label: t(`einrichtung.nutzung.beispiele.${w}`),
-                  text: t(`einrichtung.nutzung.beispiele.${w}.text`),
-                }))}
-                value={mitBeispielen ? 'ja' : 'nein'}
-                onChange={(w) => setBeispiele(w === 'ja')}
-              />
             )}
           </>
         )}

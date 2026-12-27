@@ -1,7 +1,7 @@
 import { SETUP_SUMMARY, SetupForm, SetupSummaryPart } from '@basis-app/ui';
 import { useState, type ReactNode } from 'react';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
-import { beruflichBei, SAMMELSCHRITTE, vorlageZurNutzung, type Sammelschritt } from '../../../shared/src/einrichtungsplan';
+import { beruflichBei, SAMMELSCHRITTE, type Sammelschritt } from '../../../shared/src/einrichtungsplan';
 import { VORLAGEN } from '../../../shared/src/werkbankansicht';
 import { DARF_VORGABE } from '../../../shared/src/darf';
 import { landname } from '../../../shared/src/laender';
@@ -91,30 +91,25 @@ function ZfNutzung({ s }: { s: Sammlung }) {
   return s.nutzung ? (
     <>
       <p>{t(`einrichtung.nutzung.${s.nutzung}`)}</p>
-      <p className="leise klein">
-        {t('einrichtung.nutzung.vorlage', {
-          vorlage: VORLAGEN[s.werkbank ?? vorlageZurNutzung(s.nutzung)].name,
-        })}
-      </p>
-      <p>
-        {t('einrichtung.optional.beispiele.titel')}: {mitBeispielablage(s) ? t('einrichtung.zf.beispielablage') : t('einrichtung.zf.nein')}
-      </p>
-      {beruflichBei(s.nutzung) && (
+      {/* Stufe, Demo-Daten und Organisation kommen nur noch aus einer Datei (#2623). */}
+      {s.werkbank && <p className="leise klein">{t('einrichtung.nutzung.vorlage', { vorlage: VORLAGEN[s.werkbank].name })}</p>}
+      {mitBeispielablage(s) && (
+        <p>
+          {t('einrichtung.optional.beispiele.titel')}: {t('einrichtung.zf.beispielablage')}
+        </p>
+      )}
+      {beruflichBei(s.nutzung) && s.organisation && (
         <p>
           {t('einrichtung.zf.organisation')}:{' '}
-          {s.organisation ? (
-            [
-              s.organisation.name,
-              [s.organisation.strasse, s.organisation.hausnummer].filter(Boolean).join(' '),
-              [s.organisation.plz, s.organisation.ort].filter(Boolean).join(' '),
-              s.organisation.email,
-              s.organisation.telefon,
-            ]
-              .filter(Boolean)
-              .join(' · ')
-          ) : (
-            <span className="leise">{t('einrichtung.zf.organisation.keine')}</span>
-          )}
+          {[
+            s.organisation.name,
+            [s.organisation.strasse, s.organisation.hausnummer].filter(Boolean).join(' '),
+            [s.organisation.plz, s.organisation.ort].filter(Boolean).join(' '),
+            s.organisation.email,
+            s.organisation.telefon,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
       )}
     </>

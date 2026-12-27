@@ -187,6 +187,12 @@
       "wozu": "Gemeinsame Adressprüfung der App-Familie aus basis-app: welche Netzadressen ein Aufruf erreichen darf, mit der Public Suffix List (#2444). Dazu Signaturprüfung, Download und Archiv-Leser der Paketverwaltung (#2498) und Prüfung, Worker und eigener Prozess des Paket-Läufers (#2499, #2513).",
       "en": "Shared address check of the app family from basis-app: which network addresses a call may reach, with the Public Suffix List (#2444). Also signature check, download and archive reader of the package manager (#2498), module check, worker and separate process of the package runner (#2499, #2513)."
     },
+    "@basis-app/postgres": {
+      "einsatz": "Betrieb",
+      "teil": "Server",
+      "wozu": "Gemeinsame Anbindung an PostgreSQL aus basis-app: Verbindungen und ihre Aufteilung auf die Prozesse, Sperren zwischen Prozessen, Gesundheitsprüfung, Migrationen und die Prüfung der Zugangsdaten (#2555).",
+      "en": "Shared connection to PostgreSQL from basis-app: connections and how the processes share them, locks between processes, health check, migrations and the check of the database settings (#2555)."
+    },
     "@basis-app/rules": {
       "einsatz": "Betrieb",
       "teil": "Oberfläche",

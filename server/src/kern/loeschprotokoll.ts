@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { Dokument, DokumentVersion, Mappentyp, Werte } from '../../../shared/src/model';
+import { fristAngabe, gleicherArchiv } from '../../../shared/src/archiv';
+import type { Aufbewahrung, Dokument, DokumentVersion, Mappe, Mappentyp, Werte } from '../../../shared/src/model';
 import {
+  type ArchivWechsel,
+  archivStand,
+  DAUERHAFTE_SCHRITTE,
   liesAnlass,
   LOESCH_MAX,
   nummerVon,
@@ -12,7 +16,7 @@ import {
   type Loeschweg,
 } from '../../../shared/src/loeschprotokoll';
 import type { PapierkorbEintrag, Repo } from '../repo';
-import { protokoll } from '../protokoll/protokoll';
+import { kontext, protokoll } from '../protokoll/protokoll';
 
 /**
  * Was das Löschprotokoll vom Kern braucht (#1278, Schritt 5): ein schmaler Anschluss statt der ganzen Klasse – kern.ts
@@ -38,6 +42,7 @@ export interface ProtokollMappe {
   typId: string;
   typ: Mappentyp | undefined;
   werte: Werte;
+  aufbewahrung?: Aufbewahrung | null;
   notizen: number;
   dokumente: LoeschDokument[];
   vorgang?: string | null;
@@ -60,6 +65,22 @@ export const versionInfo = (v: DokumentVersion): LoeschDokument => ({
   seiten: null,
   archivnummer: null,
 });
+
+/** Felder, die es nur bei Dokumenten, Vorgängen oder Fristen gibt. */
+const OHNE_DOKUMENT = {
+  archivnummer: null,
+  dokumentId: null,
+  version: null,
+  sha256: null,
+  groesse: null,
+  mime: null,
+  seiten: null,
+  anzahl: null,
+  vorgang: null,
+  startId: null,
+  frist: null,
+  archiv: null,
+} as const;
 
 /* ---------- Löschprotokoll (#470) schreiben; lesen gehört zum Löschen ---------- */
 
@@ -90,6 +111,8 @@ export class Loeschprotokoll {
         startId: vorgang ? (x.startId ?? (m.id === vorgang ? m.id : null)) : null,
         schritt: x.schritt,
         weg: x.weg,
+        frist: fristAngabe(m),
+        archiv: null,
       };
       const dokumente = new Set(m.dokumente.map((d) => d.dokumentId)).size;
       return [
@@ -119,12 +142,14 @@ export class Loeschprotokoll {
       nummer: string | null;
       vorgang: string | null;
       startId: string | null;
+      frist: string | null;
       schritt: LoeschEintrag['schritt'];
       weg: Loeschweg;
     },
   ): ProtokollTeil[] {
     return liste.map((d) => ({
       ...x,
+      archiv: null,
       art: 'dokument' as const,
       dokumentId: d.dokumentId,
       archivnummer: d.archivnummer,
@@ -139,6 +164,7 @@ export class Loeschprotokoll {
 
   wiederEintrag(e: PapierkorbEintrag, typ: Mappentyp | undefined, vorgang: string | null): ProtokollTeil {
     return {
+      ...OHNE_DOKUMENT,
       art: 'mappe',
       schritt: 'wiederhergestellt',
       weg: vorgang ? 'verknuepft' : 'einzeln',
@@ -146,17 +172,48 @@ export class Loeschprotokoll {
       typId: e.typId,
       typ: typ?.name ?? '',
       nummer: nummerVon(typ, e.werte),
-      archivnummer: null,
-      dokumentId: null,
-      version: null,
-      sha256: null,
-      groesse: null,
-      mime: null,
-      seiten: null,
-      anzahl: null,
+      frist: fristAngabe(e),
       vorgang,
       startId: vorgang && e.id === vorgang ? e.id : null,
     };
+  }
+
+  /** Frist einer Mappe aufgehoben oder neu berechnet (#2594); steht dauerhaft im Protokoll. */
+  fristEintrag(m: Mappe, typ: Mappentyp | undefined, weg: 'aufgehoben' | 'neuberechnet', neu: Aufbewahrung | null): ProtokollTeil {
+    return {
+      ...OHNE_DOKUMENT,
+      art: 'mappe',
+      schritt: 'frist',
+      weg,
+      mappeId: m.id,
+      typId: m.typId,
+      typ: typ?.name ?? '',
+      nummer: nummerVon(typ, m.werte),
+      frist: fristAngabe(m),
+      archiv: { fristNeu: fristAngabe({ aufbewahrung: neu }) },
+    };
+  }
+
+  /** Archivmodus eines Mappentyps geändert oder Fristen aller seiner Mappen neu berechnet (#2594); steht dauerhaft im Protokoll. */
+  typEintrag(typ: Mappentyp, schritt: 'archiv' | 'frist', archiv: ArchivWechsel): ProtokollTeil {
+    return {
+      ...OHNE_DOKUMENT,
+      art: 'typ',
+      schritt,
+      weg: schritt === 'archiv' ? 'einstellung' : 'neuberechnet',
+      mappeId: null,
+      typId: typ.id,
+      typ: typ.name,
+      nummer: null,
+      archiv,
+    };
+  }
+
+  /** Archivmodus nach dem Speichern eines Mappentyps (#2594): ein Eintrag, wenn er sich geändert hat – wer, steht in der Anfrage. */
+  async archivGeaendert(alt: Mappentyp | null, neu: Mappentyp) {
+    if (gleicherArchiv(alt?.archiv, neu.archiv)) return;
+    const wechsel = { vorher: alt && archivStand(alt), nachher: archivStand(neu) };
+    await this.schreibe([this.typEintrag(neu, 'archiv', wechsel)], await this.kontext(kontext.getStore()?.benutzerId ?? null));
   }
 
   /** Letzter Eintrag „in den Papierkorb“ je Mappen- bzw. Dokument-Id (für Grund, Typ und Nummer beim endgültigen Löschen). */
@@ -167,7 +224,7 @@ export class Loeschprotokoll {
       const { eintraege } = await this.kern.repo.loeschprotokoll({ ids: teil, schritt: 'papierkorb', max: LOESCH_MAX * 5 });
       // Neueste zuerst: der erste Treffer je Id zählt.
       for (const e of eintraege) {
-        const k = e.art === 'dokument' ? e.dokumentId! : e.mappeId;
+        const k = e.art === 'dokument' ? e.dokumentId! : e.mappeId!;
         if (!r.has(k)) r.set(k, e);
       }
     }
@@ -193,6 +250,7 @@ export class Loeschprotokoll {
         nummer: m ? nummerVon(typ, m.werte) : k ? nummerVon(typ, k.werte) : (f?.nummer ?? null),
         vorgang: k?.vorgang ?? f?.vorgang ?? null,
         startId: f?.startId ?? null,
+        frist: m ? fristAngabe(m) : k ? fristAngabe(k) : (f?.frist ?? null),
       };
     };
   }
@@ -200,19 +258,19 @@ export class Loeschprotokoll {
   /**
    * Einträge schreiben. `nachGrund`: Grund und Text vom Schritt „in den Papierkorb“ übernehmen, wenn dieser
    * Schritt selbst keinen hat (endgültig löschen, Ablauf). Ein Fehler hier macht das Löschen nicht rückgängig,
-   * steht aber im Protokoll.
+   * steht aber im Protokoll. Dauerhafte Einträge (#2594) sind Pflicht: Ohne sie gilt auch die Änderung nicht.
    */
   async schreibe(teile: ProtokollTeil[], k: LoeschKontext, nachGrund = false) {
     if (!teile.length) return;
     try {
       const frueher =
         nachGrund && !k.grund
-          ? await this.letzteSchritte([...new Set(teile.map((t) => (t.art === 'dokument' ? t.dokumentId! : t.mappeId)))])
+          ? await this.letzteSchritte([...new Set(teile.map((t) => (t.art === 'dokument' ? t.dokumentId! : (t.mappeId ?? ''))))])
           : new Map<string, LoeschEintrag>();
       const zeit = new Date().toISOString();
       await this.kern.repo.loeschprotokollSchreibe(
         teile.map((t) => {
-          const f = frueher.get(t.art === 'dokument' ? t.dokumentId! : t.mappeId) ?? frueher.get(t.mappeId);
+          const f = frueher.get(t.art === 'dokument' ? t.dokumentId! : (t.mappeId ?? '')) ?? frueher.get(t.mappeId ?? '');
           return {
             ...t,
             id: randomUUID(),
@@ -229,6 +287,7 @@ export class Loeschprotokoll {
       );
     } catch (e) {
       protokoll.modul('datenschutz').error('Löschprotokoll nicht geschrieben', { fehler: (e as Error).message, eintraege: teile.length });
+      if (teile.some((x) => DAUERHAFTE_SCHRITTE.includes(x.schritt))) throw e;
     }
   }
 }

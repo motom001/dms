@@ -1,4 +1,4 @@
-import { hoechstens } from '../datenbank/db';
+import { atMost } from '@basis-app/postgres';
 import type { Benutzer } from '../../../shared/src/model';
 import type { Dienst } from '../dienst/dienst';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -330,7 +330,7 @@ export async function pruefeZugang(
   // Datenbank antwortet nicht (#1198): offene Anfragen mit Zeitgrenze laufen dann ohne Anmeldung weiter.
   const s =
     r.zugang === 'offen' && r.anmeldungHoechstensMs
-      ? await hoechstens(sitzung(), r.anmeldungHoechstensMs, (): Sitzung => ({}))
+      ? await atMost(sitzung(), r.anmeldungHoechstensMs, (): Sitzung => ({}))
       : await sitzung();
   a.benutzer = s.benutzer;
   a.sitzungsDaten = s.sitzungsDaten;

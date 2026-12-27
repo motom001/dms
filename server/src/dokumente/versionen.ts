@@ -2,6 +2,7 @@
  * Versionen (#194, #1075 aus dienst.ts): neue Version, ältere zurückholen, nur die letzten N behalten (mit
  * Löschprotokoll, #470), Versionen lesen; „zuletzt geändert“ nachziehen (#76). Schicht 2.
  */
+import { mappeGesperrt } from '../../../shared/src/archiv';
 import { erkenneBildtyp } from '../../../shared/src/dateiumwandlung';
 import { type Dokument, type Herkunft, MAX_DATEIGROESSE, type Mappentyp, type Register } from '../../../shared/src/model';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -162,8 +163,10 @@ export class DokumentVersionen {
       ...(zurueckgeholt ? { zurueckgeholt } : {}),
     });
     await this.beruehre(neu.mappeId, typ, benutzerId);
-    // „Nur die letzten N“ (mit der aktuellen): ältere entfernen, Dateien aufräumen.
-    if (reg.versionenBehalten) {
+    // „Nur die letzten N“ (mit der aktuellen): ältere entfernen, Dateien aufräumen. Nicht während einer Aufbewahrungsfrist
+    // (#2594): Dort bleibt jede Fassung; die überzähligen gehen mit der ersten neuen Version nach dem Fristende.
+    const mappe = reg.versionenBehalten ? await this.repo.holeMappe(neu.mappeId) : undefined;
+    if (reg.versionenBehalten && !(mappe && mappeGesperrt(mappe))) {
       const vorher = await this.repo.versionenVon(neu.id);
       for (const sha of await this.repo.kuerzeVersionen(neu.id, reg.versionenBehalten - 1)) await this.raeumeAuf(sha);
       // Löschprotokoll (#470): auch ältere Versionen, die über die eingestellte Anzahl hinaus wegfallen.

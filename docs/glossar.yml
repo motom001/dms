@@ -1206,7 +1206,7 @@ begriffe:
     code: region
   - begriff: Archivmodus
     bereich: werkbank
-    beschreibung: Eine Einstellung je Mappentyp für Aufbewahrungspflichten – mit Versionen und einer Löschsperre bis zum Fristende.
+    beschreibung: Eine Einstellung je Mappentyp für Aufbewahrungspflichten – mit Versionen und einer Löschsperre bis zum Fristende. Die Frist bleibt an der Mappe, auch wenn du die Einstellung später änderst.
     einsteiger: erklaeren
     begegnet: admin
     code: Archiv

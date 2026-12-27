@@ -257,7 +257,7 @@ rauchtest(
     const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
     await bearbeitung.getByRole('heading', { name: 'Sicherung', level: 1 }).waitFor();
     await bearbeitung
-      .locator('.standzeile')
+      .locator('#jetzt')
       .getByText(/Erste Sicherung und Probe erfolgreich, /)
       .waitFor();
     assert.equal(await bearbeitung.getByText(/Es gibt noch keine Sicherung/).count(), 0);
@@ -324,9 +324,9 @@ rauchtest(
     await bearbeitung.getByRole('button', { name: 'Jetzt sichern' }).click();
     // Seit #1509 liegt schon die erste (automatische) Sicherung aus der Einrichtung da – die neue ist die von Hand.
     const zeile = bearbeitung.locator('#liste tbody tr', { hasText: 'von Hand' }).first();
-    const laden = zeile.getByRole('button', { name: 'Herunterladen' });
+    const laden = zeile.getByRole('link', { name: 'Herunterladen' });
     await laden.waitFor({ timeout: 60_000 });
-    const knoepfe = await zeile.locator('td').last().getByRole('button').allInnerTexts();
+    const knoepfe = await zeile.locator('td').last().locator('a, button').allInnerTexts();
     assert.deepEqual(
       knoepfe.map((x) => x.trim()),
       ['Herunterladen', 'Prüfen', 'Löschen'],

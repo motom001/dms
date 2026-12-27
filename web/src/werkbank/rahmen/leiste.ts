@@ -90,8 +90,9 @@ const BENUTZER: Zusaetze = {
   verschluesselung: ({ z: { tresor } }) => ({
     warn: tresor.stand && tresor.stand.zustand !== 'vorhanden' ? t('werkbank.leiste.fehlt') : undefined,
   }),
-  // Nur mit Archivmodus an einem Mappentyp.
-  aufbewahrung: ({ d, z, uz }) => (d.typen.some((x) => x.archiv) ? { zahl: zahl(z.darfWeg.liste?.length, uz?.darfWeg) } : null),
+  // Nur mit Archivmodus an einem Mappentyp – oder wenn Mappen von früher noch eine Frist haben (#2594).
+  aufbewahrung: ({ d, z, uz }) =>
+    d.typen.some((x) => x.archiv) || uz?.darfWeg ? { zahl: zahl(z.darfWeg.liste?.length, uz?.darfWeg) } : null,
   stempel: ({ z, uz }) => ({ zahl: zahl(z.stempel.liste?.length, uz?.stempel) }),
   auskuenfte: ({ z, uz }) => ({ zahl: zahl(z.datenschutz.stand?.verzeichnis.filter((e) => istOffen(e.zustand)).length, uz?.auskuenfte) }),
   // Lücken im Löschkonzept warnen nur bei beruflicher Nutzung (#1319): Sonst holte die Warnung die Gruppe Datenschutz

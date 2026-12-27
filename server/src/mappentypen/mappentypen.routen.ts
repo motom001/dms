@@ -305,6 +305,31 @@ export function typenArchivRouten(k: RoutenKontext): Route[] {
           ),
         ),
     },
+    // Frist aufheben (#2594): eine Mappe oder alle eines Mappentyps – nur „Gesamte Verwaltung“, mit frischer Anmeldung.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/archiv/frist/:id',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.mappenArchiv.fristVorschau(await zg(a), a.params.id)),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/archiv/frist',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.mappenArchiv.fristAufheben(await zg(a), b(a), ich(a).id)),
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/archiv/fristen/:id',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.mappenArchiv.fristenAbweichend(a.params.id)),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/archiv/fristen',
+      zugang: 'admin',
+      handler: async (a) => ok(await dienst.mappenArchiv.fristenAngleichen(b(a), ich(a).id)),
+    },
     { methode: 'GET', pfad: '/api/werkbank/darf-weg', zugang: 'admin', handler: async () => ok(await dienst.mappenArchiv.darfWeg()) },
     {
       methode: 'POST',
