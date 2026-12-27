@@ -307,6 +307,11 @@ const BRIEF = (betreff) => `${betreff}\nMuster GmbH · Musterweg 9 · 01234 Must
 /** Rechteck mit der Maus über die Textzeilen `von` bis `bis` (ab 0) der ersten Seite ziehen. */
 async function ziehe(s, dokument, von, bis) {
   await dokument.locator('.ue-wort').first().waitFor();
+  // Am Handy liegt der Brief unter Kopf und „Name in der Mappe“ (#2598): erst hinrollen, die Maus zielt auf den Schirm.
+  await dokument
+    .locator('.ue-wort')
+    .first()
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const zeilen = await dokument.evaluate((el) => {
     const z = [];
     for (const w of el.querySelectorAll('.ue-wort')) {

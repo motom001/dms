@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { Dokument } from '../../../../shared/src/model';
 import type { Bereich, SchwaerzSeite } from '../../../../shared/src/schwaerzen';
 import { wegfallendeSeiten, type Leerseiten } from '../../../../shared/src/leerseiten';
@@ -32,6 +32,7 @@ export function DokumentBlatt({
   setzeLeer,
   herunterladen,
   bereich,
+  unterKopf,
 }: {
   x: Dokument;
   w: Woerter | 'keine' | undefined;
@@ -46,6 +47,8 @@ export function DokumentBlatt({
   herunterladen: boolean;
   /** Bereich markieren (#1597); fehlt, wo es kein Formular rechts gibt. */
   bereich?: BereichLage;
+  /** Direkt unter dem Kopf: der Name in der Mappe (#2598). */
+  unterKopf?: ReactNode;
 }) {
   const weg = wegfallendeSeiten(leer);
   const mitArchiv = x.archivfassung?.stand === 'fertig';
@@ -66,6 +69,7 @@ export function DokumentBlatt({
         lage={seiten?.length ? lage : null}
         bereich={bereich}
       />
+      {unterKopf}
       {bereich && <BereichZeilen b={bereich} dokId={x.id} />}
       {w === undefined ? (
         <p className="leise klein ue-betrachter-text">{t('ablage.uebernehmen.lade')}</p>
