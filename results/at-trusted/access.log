@@ -99,9 +99,9 @@ GET /webdav/Ablage/Kontakte/Wärme & Söhne – Fachbetrieb Müller/Verknüpft/W
 PROPFIND /webdav/Ablage/Immobilien/Musterweg 1/Anlagen/Heizung/Wartungen/Wartung 2026/Verknüpft 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
 PROPFIND /webdav/Ablage/Immobilien/Musterweg 1/Anlagen/Heizung/Wartungen/Wartung 2026/Verknüpft/desktop.ini 404 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
 PROPFIND /webdav/Ablage/Immobilien/Musterweg 1/Anlagen/Heizung/Wartungen/Wartung 2026/Verknüpft 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
-PROPFIND /webdav/Ablage/Immobilien/Musterweg 1/Anlagen/Heizung/Wartungen/Wartung 2026/Verknüpft 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
-PROPFIND /webdav/Ablage/Immobilien/Musterweg 1/Anlagen/Heizung/Wartungen/Wartung 2026/Verknüpft 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
-PROPFIND /webdav/Ablage/Immobilien/Musterweg 1/Anlagen/Heizung/Wartungen/Wartung 2026/Verknüpft 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Ablage/Kontakte/Wärme & Söhne – Fachbetrieb Müller 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Ablage/Kontakte/Wärme & Söhne – Fachbetrieb Müller/desktop.ini 404 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Ablage/Kontakte/Wärme & Söhne – Fachbetrieb Müller 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
 PROPFIND /webdav/Ablage/Immobilien/Musterweg 1/Anlagen/Heizung/Wartungen/Wartung 2026/Verknüpft 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
 PROPFIND /webdav/Ablage/Immobilien/Musterweg 1 207 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
 PROPFIND /webdav/Ablage/Immobilien/Musterweg 1/desktop.ini 404 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
