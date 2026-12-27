@@ -14,7 +14,7 @@ const PARTS = ['web/Navigation.js', 'web/PageHead.js', 'web/Overview.js', 'web/C
 const UNUSED = [
   /^workbench\.(name|customise|head\..*|count\.(todo|hint|notice)|area\..*)$/,
   /^workbench\.overview\.(lead|reload.*|checking|checked-at|problem.*|stale|suggestion.*|action-failed)$/,
-  /^workbench\.customise\.(hidden.*|hide-hidden|nothing-off|lead|not-set|full-admin-only|mine.*|like-everyone|everyone|me|show-for-me|item|save-failed)$/,
+  /^workbench\.customise\.(hidden.*|show-hidden|hide-hidden|nothing-off|lead|not-set|full-admin-only|mine.*|like-everyone|everyone|me|show-for-me|item|save-failed)$/,
 ];
 
 describe('words for the parts from @basis-app/workbench', () => {
