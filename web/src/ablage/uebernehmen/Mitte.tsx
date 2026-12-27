@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { typName } from '../../../../shared/src/beschriftung';
 import type { Dokument, Mappe } from '../../../../shared/src/model';
+import { ohneErkennung } from '../../../../shared/src/anlagen';
 import type { Leerseiten } from '../../../../shared/src/leerseiten';
 import { Knopf } from '../../bausteine';
 import { useDaten } from '../../daten';
@@ -13,6 +14,7 @@ import { AnlageMarke, anlageZeilentext, OriginalEmailWahl } from '../Anlagen';
 import type { Marke, Nutzlast } from '../bruecke';
 import type { UeMeldung } from './bruecke-zustand';
 import { DokumentBlatt } from './DokumentBlatt';
+import { NameInMappe, type Namenslage } from './dokumentname';
 import type { BereichLage } from './bereich';
 import type { Woerter } from './hilfen';
 import { Ablageflaeche, PostKopf } from './teile';
@@ -29,6 +31,8 @@ export interface BlattLage {
   herunterladen: boolean;
   /** Bereich markieren (#1597). */
   bereich?: BereichLage;
+  /** Name in der Mappe (#2598); fehlt, wo nichts zugeordnet wird. */
+  namen?: Namenslage;
 }
 
 /**
@@ -109,6 +113,7 @@ export function MitteDokumente({
       setzeLeer={(l) => blatt.leer.setze(x.id, l)}
       herunterladen={blatt.herunterladen}
       bereich={blatt.bereich}
+      unterKopf={blatt.namen && !ohneErkennung(x) && <NameInMappe x={x} lage={blatt.namen} />}
     />
   );
   return (

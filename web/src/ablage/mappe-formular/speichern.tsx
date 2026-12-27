@@ -284,6 +284,7 @@ function nachDemSpeichern(z: Kern) {
         dokumente: zu.dokumente,
         kopieren: zu.kopieren,
         aufloesen: zu.aufloesen === true,
+        namen: zu.namen,
         ...(zu.originalEmail === false ? { originalEmail: false } : {}),
         // Aus Korrekturen lernen (#1681): gewählter statt vorgeschlagener Typ, korrigierte und übernommene Felder.
         lernen: { vorgeschlagen: zu.vorgeschlagen ?? null, ...lernFelder(z) },

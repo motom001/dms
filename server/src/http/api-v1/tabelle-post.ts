@@ -90,6 +90,17 @@ export const V1_POST: V1[] = [
   },
   {
     methode: 'POST',
+    pfad: '/dokumentnamen',
+    gruppe: 'Ablage',
+    zusammenfassung: 'Passende Namen für Dokumente vorschlagen',
+    beschreibung:
+      'Beim Zuordnen (#2598), ohne KI: je Hauptdokument (höchstens 10, Lesen nötig) ein Name ohne Endung aus dem Volltext – Datum des Schreibens und Betreffzeile, sonst Art und Absender, etwa „2026-03-02 Jahresabrechnung Strom“. Nichts wird gespeichert; den gewählten Namen nimmt POST /post/{id}/zuordnen in namen. Dokumente ohne Volltext, ohne erkannte Angaben und Anlagen fehlen in der Antwort.',
+    intern: { methode: 'POST', pfad: '/api/dokumentnamen' },
+    body: 'KlassifizierenEingabe',
+    antwort: 'Dokumentnamen',
+  },
+  {
+    methode: 'POST',
     pfad: '/abgleich',
     gruppe: 'Ablage',
     zusammenfassung: 'Dokumente mit vorhandenen Mappen abgleichen',

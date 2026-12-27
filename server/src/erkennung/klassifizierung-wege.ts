@@ -202,17 +202,22 @@ export async function perAbsender(
   return { belege, bezuege: Object.fromEntries(b) };
 }
 
+/** Der Name eines Mappentyps, ein gleichbedeutendes Wort oder eine Dokumentart, die als Überschrift im Text steht. */
+export function artImText(text: string, ziele: Mappentyp[], gruppen: readonly string[][]) {
+  const arten = artenAlsNamen(text, ziele);
+  return typAusText(
+    text,
+    ziele.flatMap((x) => [...namenVon(x, gruppen), ...(arten.get(x.id) ?? [])]),
+    { schwach: true },
+  );
+}
+
 /**
  * Nach welchem Mappentyp sieht der Text aus (#2013)? Mit denselben Belegen wie „Wohin gehört das?“ (Überschrift und „Woran
  * man ihn erkennt“), aber ohne Rechte einer Person: Nur die Kennung bleibt am Ergebnis der Erkennung, auf dem Server.
  */
 export function briefartAus(text: string, ziele: Mappentyp[], gruppen: readonly string[][]): string | null {
-  const arten = artenAlsNamen(text, ziele);
-  const kern = typAusText(
-    text,
-    ziele.flatMap((x) => [...namenVon(x, gruppen), ...(arten.get(x.id) ?? [])]),
-    { schwach: true },
-  );
+  const kern = artImText(text, ziele, gruppen);
   return textTyp([
     ...perErkennbar(text, ziele),
     ...(kern ? [{ typId: kern.typId, weg: 'kern' as const, sicherheit: kern.schwach ? KERN_SCHWACH : KERN_SICHERHEIT }] : []),

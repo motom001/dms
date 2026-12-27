@@ -110,6 +110,10 @@ const entwurfVon = (typ: Mappentyp, werte: Werte, von: string | null): Mappe => 
   geaendertVon: von,
 });
 
+/** Beim Zuordnen gewählte Namen (#2598): Dokument-Id → Name; Leeres und Unbekanntes zählt nicht. */
+const gewaehlteNamen = (v: unknown): Map<string, string> =>
+  new Map(Object.entries(v && typeof v === 'object' ? v : {}).filter((x): x is [string, string] => !!text(x[1])));
+
 export class PostDienst {
   constructor(
     private readonly kern: Kern,
@@ -359,10 +363,10 @@ export class PostDienst {
           quelle,
           neu: await this.ebenAngelegt(ziel, von),
           leer,
-        }).then(async (r) => (await this.merkeAbsenderZiel(absender, post.id, ziel.id), await this.benenneNachRegel(dokumente, von), r));
+        }).then(async (r) => (await this.nachAufloesen(absender, { post: post.id, ziel: ziel.id, dokumente, von, namen: e.namen }), r));
       hinweis = t('meldungen.dienst.post-bleibt-zugeordnet', { grund });
     }
-    await this.legeAb(dokumente, { ziel, zielTyp, reg: reg!, kopieren, auto: !!auto, von }, leer, alle);
+    await this.legeAb(dokumente, { ziel, zielTyp, reg: reg!, kopieren, auto: !!auto, von }, leer, alle, gewaehlteNamen(e.namen));
     const betreff = auswahlText(post.werte.betreff) || t('meldungen.dienst.post');
     const zielTitel = await this.titel(ziel);
     const n = mit.length;
@@ -484,29 +488,46 @@ export class PostDienst {
     return d.id;
   }
 
-  /** Die gewählten Dokumente in die Mappe (`uebertrage`), danach nach der Namensregel benennen (#1595). */
+  /** Die gewählten Dokumente in die Mappe (`uebertrage`), danach benennen (#1595, #2598). */
   private async legeAb(
     dokumente: Dokument[],
     x: Parameters<PostDienst['uebertrage']>[1],
     leer: Map<string, LeerseitenPlan>,
     alle: Dokument[],
+    namen: Map<string, string>,
   ) {
     const abgelegt: Array<{ id: string }> = [];
-    for (const d of dokumente) abgelegt.push({ id: await this.uebertrage(d, x, leer, anlagenVon(alle, d.id)) });
-    await this.benenneNachRegel(abgelegt, x.von);
+    const neueNamen = new Map<string, string>();
+    for (const d of dokumente) {
+      const id = await this.uebertrage(d, x, leer, anlagenVon(alle, d.id));
+      abgelegt.push({ id });
+      // Eine Kopie hat eine eigene Kennung; der gewählte Name gilt ihr, nicht dem Dokument in der Post.
+      if (namen.has(d.id)) neueNamen.set(id, namen.get(d.id)!);
+    }
+    await this.benenne(abgelegt, x.von, neueNamen);
+  }
+
+  /** Nach dem Auflösen: Absender und Zielmappe merken, die Dokumente benennen. */
+  private async nachAufloesen(
+    absender: Parameters<PostDienst['merkeAbsenderZiel']>[0],
+    x: { post: string; ziel: string; dokumente: Dokument[]; von: string | null; namen: unknown },
+  ): Promise<void> {
+    await this.merkeAbsenderZiel(absender, x.post, x.ziel);
+    await this.benenne(x.dokumente, x.von, gewaehlteNamen(x.namen));
   }
 
   /**
-   * Namensregel (#1595): Abgelegte Dokumente heißen nach der Regel ihres Registers in der Zielmappe. Ein Fehler dabei hält
-   * das Zuordnen nicht auf – das Dokument behält dann seinen Namen.
+   * Abgelegte Dokumente heißen, wie beim Zuordnen gewählt (#2598), sonst nach der Namensregel ihres Registers (#1595). Ein
+   * Fehler dabei hält das Zuordnen nicht auf – das Dokument behält dann seinen Namen.
    */
-  private async benenneNachRegel(dokumente: Array<{ id: string }>, von: string | null): Promise<void> {
-    for (const { id } of dokumente)
-      await this.teile.dokumente
-        .benenneNachRegel(id, von)
-        .catch((x: Error) =>
-          protokoll.modul('ablage').warn('Dokument nicht nach Regel benannt', { dokument: id, fehler: x.message.slice(0, 200) }),
-        );
+  private async benenne(dokumente: Array<{ id: string }>, von: string | null, namen: Map<string, string>): Promise<void> {
+    const { dokumente: dienst } = this.teile;
+    for (const { id } of dokumente) {
+      const gewaehlt = namen.get(id);
+      await (gewaehlt ? dienst.benenneBeimZuordnen(id, gewaehlt, von) : dienst.benenneNachRegel(id, von)).catch((x: Error) =>
+        protokoll.modul('ablage').warn('Dokument beim Zuordnen nicht benannt', { dokument: id, fehler: x.message.slice(0, 200) }),
+      );
+    }
   }
 
   /** Kopie beim Zuordnen mit „Kopie in der Post behalten“: dieselbe Datei, Volltext mitnehmen, Leerseiten an der Kopie. */

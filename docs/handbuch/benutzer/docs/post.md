@@ -144,6 +144,17 @@ Steht im Brief etwas, das Ablago wiedererkennt – etwa Kunden- oder Vertragsnum
 
 Kam die Post per E-Mail, steht die [Original-E-Mail](#original-e-mail) mit ihrem Kennzeichen in der Mitte unter dem Dokument, an dem sie hängt, und geht mit in die Mappe. **Die Original-E-Mail enthält alle Anhänge der Mail. Gehören nicht alle in diese Mappe, lös sie vorher oder lösch sie.** Am schnellsten nimmst du dort den Haken bei **Original-E-Mail mit übernehmen** weg – dann bleibt sie als eigenes Dokument in der Post.
 
+### Name in der Mappe { #name-in-der-mappe }
+
+Unter dem Kopf jedes Dokuments steht **Name in der Mappe** – so heißt es nach dem Zuordnen, in der Mappe und auf dem [Laufwerk](laufwerk.md). Trägt es noch den Namen vom Scanner oder von der Kamera (`Scan_20260302_0001.pdf`), steht dort schon ein Vorschlag: das **Datum des Schreibens** und die **Betreffzeile**, zum Beispiel `2026-03-02 Jahresabrechnung Strom.pdf`. Ohne Betreffzeile nimmt Ablago die Art des Dokuments und den Absender.
+
+- **Passt der Vorschlag,** musst du nichts tun: Mit **Mappe anlegen** oder **Zu „…“ legen** bekommt das Dokument diesen Namen.
+- **Passt er nicht,** änderst du ihn im Feld oder nimmst **Bisherigen Namen behalten**.
+- **Hat das Dokument schon einen eigenen Namen,** bleibt er stehen. Der Vorschlag steht als **Vorschlag nehmen** daneben.
+- **Hat das Register eine [Namensregel](dokumente.md#umbenennen),** benennt sie das Dokument. Mit **Selbst benennen** trägst du trotzdem einen eigenen Namen ein.
+
+Umbenannt wird erst beim Zuordnen. Der ursprüngliche Name bleibt unter *Über dieses Dokument* und in der Historie stehen, [Anlagen](dokumente.md#anlagen) behalten ihren Namen. Der Vorschlag entsteht ohne KI und ohne Internet. Erkennt Ablago nichts, bleibt der bisherige Name.
+
 ### Wohin gehört das? { #wohin-gehort-das }
 
 Zuerst entscheidest du, wohin die Post gehört. Neben der Frage steht ein Umschalter mit drei Wahlen; darunter erscheint nur, was zu deiner Wahl gehört, und unten **ein** blauer Knopf, der genau das tut. Solange nichts gewählt ist, ist er blass.
@@ -280,7 +291,7 @@ Gehören mehrere Briefe gleicher Art zusammen, etwa sieben alte Kontoauszüge zu
 
 1. **Mappentyp** wählen, z. B. *Kontoauszug*. Angeboten werden die Typen, in denen du aus Post Mappen anlegen darfst.
 2. Wo der Typ auf andere Mappen verweist, die **Mappe, zu der alle gehören**, z. B. das Konto. Leer lassen geht: Dann liest Ablago es aus jedem Dokument.
-3. **Zuordnen:** Je Post legt Ablago eine neue Mappe an, füllt die übrigen Felder wie bei [Werte vom Dokument übernehmen](#werte-ubernehmen) aus ihren Dokumenten (Datum, Nummern, Beträge, sonst Betreff und Datum der Post) und löst die Post darin auf.
+3. **Zuordnen:** Je Post legt Ablago eine neue Mappe an, füllt die übrigen Felder wie bei [Werte vom Dokument übernehmen](#werte-ubernehmen) aus ihren Dokumenten (Datum, Nummern, Beträge, sonst Betreff und Datum der Post) und löst die Post darin auf. Mit dem Haken **Dokumente mit Scannernamen passend benennen** wird aus `Scan_0001.pdf` zum Beispiel `2026-03-02 Jahresabrechnung Strom.pdf` ([Name in der Mappe](#name-in-der-mappe)).
 
 Ablago geht die Post der Reihe nach durch, mit denselben Prüfungen wie von Hand. Was nicht geklappt hat, steht danach mit Grund unter der Liste und bleibt in *Neue Post*, z. B. wenn die Texterkennung die Dokumente noch liest oder ein Pflichtfeld fehlt. Höchstens 100 Post auf einmal.
 

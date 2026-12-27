@@ -243,6 +243,8 @@
   "tipp.startseite-kachel": "Under “My account” → “Appearance” you choose which view appears as the fourth tile on your start page.",
   "tipp.startseite-kachel.titel": "Choose a tile for your start page",
   "tipp.laufwerk": "You can connect your Library to your computer as a drive. Under your name → “My account” → “Drive” explains how.",
+  "tipp.dokumentname-vorschlag": "Is a letter still called “Scan_0001”? When you assign it, Ablago suggests a fitting name with date and subject.",
+  "tipp.dokumentname-vorschlag.titel": "Scans get fitting names",
   "tipp.laufwerk-aufbau": "Your drive can look like the folders you know: the house, inside it the heating, inside that its services. Change it in the Workbench under “WebDAV drive”.",
   "tipp.laufwerk-aufbau.titel": "A drive like familiar folders",
   "tipp.laufwerk.titel": "Connect your Library as a drive",

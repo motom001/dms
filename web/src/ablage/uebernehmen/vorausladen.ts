@@ -71,6 +71,7 @@ export const schluessel = {
   mappe: (id: string) => `mappe:${id}`,
   bereit: (id: string) => `bereit:${id}`,
   klass: (doks: string) => `klass:${doks}`,
+  namen: (doks: string) => `namen:${doks}`,
   felder: (typId: string, doks: string) => `treffer:felder:${typId}:${doks}`,
   abgleich: (typId: string, doks: string) => `treffer:abgleich:${typId}:${doks}`,
   woerter: (x: { id: string; sha256: string }, archiv: boolean) => `woerter:${x.id}:${x.sha256}:${archiv}`,
@@ -140,6 +141,7 @@ async function ladeVoraus(id: string, typen: Mappentyp[]) {
   if (!erkennen || !doks.length) return;
   const key = doks.join(',');
   const klass = await hole(schluessel.klass(key), () => mappenApi.klassifizieren({ dokumente: doks }));
+  hole(schluessel.namen(key), () => mappenApi.dokumentnamen(doks)).catch(() => {});
   hole(schluessel.abgleich('', key), () => mappenApi.abgleich({ dokumente: doks })).catch(() => {});
   const typ = typen.find((x) => x.id === klass.vorschlag?.typId && kannAusPost(x) && darfErstellen(x));
   if (!typ) return;

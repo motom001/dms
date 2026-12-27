@@ -3,7 +3,7 @@ import { feldLabel, typName } from '../../../shared/src/beschriftung';
 import { darfErstellen, kannAusPost, type Mappentyp, type Wert, type Werte } from '../../../shared/src/model';
 import { mappenApi, type Bezuege } from '../api/mappen';
 import { werkbankApi } from '../api/werkbank';
-import { Feld, FeldGruppe, Knopf } from '../bausteine';
+import { Feld, FeldGruppe, HakenFeld, Knopf } from '../bausteine';
 import { zieltypen } from './zieltypen';
 import { useDaten } from '../daten';
 import { t, tn } from '../sprache';
@@ -15,6 +15,7 @@ const api = {
   mappe: (id: string) => mappenApi.mappe(id),
   vorschlaege: (typId: string, e: { dokumente: string[] }) => werkbankApi.vorschlaege(typId, e),
   abgleich: (e: { dokumente: string[]; typ: string }) => mappenApi.abgleich(e),
+  dokumentnamen: (dokumente: string[]) => mappenApi.dokumentnamen(dokumente),
   mappeAnlegen: (m: { typId: string; werte: Werte }) => mappenApi.mappeAnlegen(m),
   zuordnen: (postId: string, e: Parameters<typeof mappenApi.zuordnen>[1]) => mappenApi.zuordnen(postId, e),
 };
@@ -35,6 +36,7 @@ export function PostMehrere({ ids, fertig }: { ids: string[]; fertig(e?: PostMeh
   const typ = ziele.find((x) => x.id === typId);
   const [fest, setFest] = useState<Werte>({});
   const [bekannt, setBekannt] = useState<Bezuege>({});
+  const [benennen, setBenennen] = useState(true);
   const [laeuft, setLaeuft] = useState<number | null>(null);
   const post = d.typen.find((x) => x.system === 'post');
   const zuViele = ids.length > POST_MEHRERE_HOECHSTENS;
@@ -43,7 +45,7 @@ export function PostMehrere({ ids, fertig }: { ids: string[]; fertig(e?: PostMeh
     if (!typ || !post) return;
     setLaeuft(0);
     try {
-      const r = await ordneMehrereZu(ids, { typ, fest, postTypId: post.id }, api, setLaeuft);
+      const r = await ordneMehrereZu(ids, { typ, fest, postTypId: post.id, benennen }, api, setLaeuft);
       await d.neuLaden();
       fertig(r);
     } finally {
@@ -97,6 +99,14 @@ export function PostMehrere({ ids, fertig }: { ids: string[]; fertig(e?: PostMeh
                 bekannt={bekannt}
                 merke={(id, b) => setBekannt((x) => ({ ...x, [id]: b }))}
               />
+            )}
+            {typ && !typ.register.find((r) => r.art === 'dokumente')?.namensregel && (
+              <HakenFeld
+                className="eigenschaft breit"
+                beschriftung={t('ablage.postmehrere.benennen')}
+                hinweis={t('ablage.postmehrere.benennen-hinweis')}>
+                <input type="checkbox" checked={benennen} disabled={laeuft !== null} onChange={(e) => setBenennen(e.target.checked)} />
+              </HakenFeld>
             )}
           </div>
           {typ && (

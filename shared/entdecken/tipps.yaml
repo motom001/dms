@@ -259,3 +259,10 @@
   funktion: laufwerk
   ab_version: naechste
   issue: 2576
+# Passender Dokumentname beim Zuordnen (#2598): Vorschlag aus Datum und Betreffzeile statt „Scan_0001“.
+- schluessel: dokumentname_vorschlag
+  bereich: post
+  handbuch: benutzer/post/#name-in-der-mappe
+  fuer: lesen
+  ab_version: naechste
+  issue: 2598
