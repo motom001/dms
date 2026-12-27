@@ -855,6 +855,8 @@
   "auswahl.anzahl": "{count} Einträge",
   "auswahl.eins": "1 Eintrag",
   "auswahl.laedt": "Wird geladen …",
+  "auswahl.land": "Land suchen …",
+  "auswahl.land.nichts": "Kein Land gefunden",
   "fenster.schliessen": "Schließen",
   "fenster.zustand.fertig": "erledigt",
   "fenster.zustand.laeuft": "läuft",

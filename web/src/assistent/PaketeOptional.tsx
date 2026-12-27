@@ -1,7 +1,7 @@
 import { SetupProblems } from '@basis-app/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
-import { laenderNamen, landname } from '../../../shared/src/laender';
+import { landname } from '../../../shared/src/laender';
 import { REGION_STANDARD } from '../../../shared/src/region';
 import { sprache } from '../../../shared/src/sprache';
 import { regionspaketId } from '../../../shared/src/pakete';
@@ -9,7 +9,7 @@ import { regionenAusRegeln, regionspaketFuer } from '../../../shared/src/regions
 import { PAKETE_JE_NUTZUNG } from '../../../shared/src/einrichtungsplan';
 import { DARF_VORGABE, type PaketeGrenze } from '../../../shared/src/darf';
 import { erreichbar, NOTFALLKONTAKTE_MAX, pruefeNotfallkontakt, type NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
-import { Etikett, Feld, HakenFeld, Knopf } from '../bausteine';
+import { Etikett, Feld, HakenFeld, Knopf, LandAuswahl } from '../bausteine';
 import { einrichtungApi } from '../api/einrichtung';
 import { t } from '../sprache';
 import { PaketApiKontext, type PaketApi, type PaketWahl } from '../werkbank/PaketAblauf';
@@ -112,13 +112,7 @@ function Landwahl({ land }: { land: string }) {
   };
   return (
     <Feld beschriftung={t('werkbank.region.land')} hinweis={t('einrichtung.pakete.land.hinweis')}>
-      <select id="einrichtung-land" value={land} onChange={(e) => setze(e.target.value)}>
-        {Object.entries(laenderNamen()).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v}
-          </option>
-        ))}
-      </select>
+      <LandAuswahl id="einrichtung-land" wert={land} setze={setze} />
     </Feld>
   );
 }

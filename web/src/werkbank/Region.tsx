@@ -9,7 +9,7 @@ import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { RegionFormate } from './RegionFormate';
-import { Bereich, Feld, type Klappe } from '../bausteine';
+import { Bereich, Feld, LandAuswahl, type Klappe } from '../bausteine';
 
 /**
  * Werkbank → Einstellungen → Sprache und Region (#726, #2308), Abschnitt Region: Land, Bundesland und Zeitzone an einer Stelle, dazu die Formate (#1610) und
@@ -163,13 +163,7 @@ export function RegionBereich({ z, klappe }: { z: RegionZustand; klappe: Klappe 
         }}
         onKeyDown={ent.tasten}>
         <Feld beschriftung={t('werkbank.region.land')}>
-          <select id="region-land" value={e.land} onChange={(x) => setE({ ...e, land: x.target.value, bundesland: null })}>
-            {Object.entries(s.laender).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
+          <LandAuswahl id="region-land" wert={e.land} setze={(land) => setE({ ...e, land, bundesland: null })} />
         </Feld>
         {!regionen && <p className="leise klein">{t('werkbank.region.ohne-paket')}</p>}
         {hatRegionen && (
