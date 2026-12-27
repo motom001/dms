@@ -24,6 +24,8 @@ interface Umgebung {
   repo: Repo;
   eigen: EigeneLage;
   z?: Zugriff;
+  /** Schon zugeordnet (#2608): aus welcher Post die Dokumente kamen – ihre Erkennung nennt den Absender. */
+  ausPost?: string;
 }
 
 /** Vorschläge je Dokument-Id, ohne Endung; Dokumente ohne Vorschlag (kein Text, nichts erkannt, Anlage) fehlen. */
@@ -56,9 +58,13 @@ export async function dokumentnamen(u: Umgebung, eingabe: unknown): Promise<{ na
 }
 
 /** Eindeutig erkannter Absender der Post, wie seine Mappe heißt. Nur bei einem einzigen Brief: Sonst ist offen, von wem welcher ist. */
-async function bekannterAbsender({ d, repo, z }: Umgebung, dok: Dokument): Promise<string> {
-  const id = ((await repo.erkennungLies(dok.mappeId))?.ergebnis as PostErkennung | undefined)?.eindeutig;
-  if (!id || nurHauptdokumente(await repo.listeDokumente(dok.mappeId)).length !== 1) return '';
+async function bekannterAbsender({ d, repo, z, ausPost }: Umgebung, dok: Dokument): Promise<string> {
+  const e = (await repo.erkennungLies(ausPost ?? dok.mappeId))?.ergebnis as PostErkennung | undefined;
+  const id = e?.eindeutig;
+  if (!id) return '';
+  const alle = await repo.listeDokumente(dok.mappeId);
+  const kamen = new Set(e.auto?.dokumente.map((x) => x.id));
+  if (nurHauptdokumente(ausPost ? alle.filter((x) => kamen.has(x.id)) : alle).length !== 1) return '';
   if (!(await d.rechtepruefung.lesbare(z, [id])).has(id)) return '';
   return (await repo.bezuege([id])).get(id)?.titel ?? '';
 }

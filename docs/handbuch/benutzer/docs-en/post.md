@@ -155,6 +155,8 @@ Below the header of each document you see **Name in the folder** – that is wha
 
 The document is only renamed when you assign it. The original name stays under *About this document* and in the history, and [enclosures](dokumente.md#anlagen) keep their names. The suggestion is made without AI and without the internet. If Ablago recognises nothing, the current name stays.
 
+When Ablago assigns post on its own, it only replaces names from the scanner or phone. This is listed under [To review](nachsehen.md), where you can undo it.
+
 ### Where does this belong? { #wohin-gehort-das }
 
 First you decide where the post belongs. Next to the question there is a toggle with three choices; below it only what belongs to your choice appears, and at the bottom **one** blue button that does exactly that. As long as nothing is chosen, it is faded.
