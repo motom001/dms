@@ -151,6 +151,8 @@ Für einen zweiten Lauf Ablago beenden, die Datenwurzel und die Datenbank `dms_r
 
 <span id="zwei-prozesse"></span>**Mit zwei Prozessen (QS-Runde 11/2026):** `web/rauchtest/zwei-prozesse.mjs` ist eine schnelle Teilmenge (Einrichtung, Start und Suche, Werkbank, Post, Erwähnen; etwa eine Minute) für ein Ablago mit `ABLAGO_PROZESSE=2`. Sie prüft zuerst, dass wirklich zwei Prozesse laufen; danach geht jede Anfrage reihum an einen davon, und was einer schreibt, muss der andere sehen. In der CI läuft sie im eigenen Job `rauchtests-zwei-prozesse` parallel zum vollen Lauf, der bei `ABLAGO_PROZESSE=1` bleibt. Lokal: Ablago mit `ABLAGO_PROZESSE=2` frisch starten, dann `node web/rauchtest/zwei-prozesse.mjs` mit denselben Variablen wie oben.
 
+<span id="einrichtung-antworten"></span>**Einrichtung mit jeder Antwort (#2618):** `web/rauchtest/einrichtung-antworten.mjs` richtet Ablago für jede Antwort auf „Wie viel soll Ablago von sich aus tun?“ einmal ganz ein und setzt eine stecken gebliebene Einrichtung fort. Der Test startet Ablago dafür selbst, je Lauf mit eigener Datenbank; er braucht nur `npm run build` und ein PostgreSQL. In der CI läuft er im Job `rauchtests-zwei-prozesse`.
+
 **Wann ein Rauchtest dazukommt:** Ein neuer Ablauf in der Oberfläche – eine neue Seite, ein neuer Weg zu einem Ergebnis – bekommt seinen Rauchtest im selben PR (in der Datei seines Bereichs unter `web/rauchtest/bereiche/`); ebenso ein Weg, der bei einem Umbau leicht unbemerkt kaputtgeht. Ein Ziel für die Abdeckung gibt es nicht, Einzelheiten prüfen die Tests des Servers. So sieht ein Test aus:
 
 ```js

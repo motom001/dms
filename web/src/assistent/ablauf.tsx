@@ -36,6 +36,12 @@ export function sammelLeiste(s: Sammlung, zurWahl: () => void): Leiste {
 export function weiterVon(von: Ansicht) {
   const st = holeStand();
   if (st.aendern) {
+    // Andere Grenze in „Was darf Ablago?“ (#2618): Die Auswahl der Pakete ist verworfen – erst neu wählen, sonst
+    // liefe die Einrichtung ohne Pakete weiter.
+    if (von === 'darf' && !st.sammlung.besucht.includes('pakete')) {
+      setzeStand((x) => ({ ...x, aendern: 'pakete', sammlung: { ...x.sammlung, ansicht: 'pakete' } }));
+      return;
+    }
     // Ändern während „Jetzt einrichten“ (nach einem Fehler): zurück zum Fortschritt, betroffene Stufen erneut.
     if (von !== 'zusammenfassung') stufenZuruecksetzen([...STUFEN_JE_SCHRITT[von]]);
     setzeStand((x) => ({
@@ -64,7 +70,9 @@ export function weiterVon(von: Ansicht) {
 
 export function zurueckVon(von: Ansicht, zurWahl: () => void) {
   if (holeStand().aendern) {
-    setzeStand((x) => ({ ...x, aendern: null }));
+    // Von den neu zu wählenden Paketen (#2618) zurück zu „Was darf Ablago?“, sonst zum Fortschritt.
+    const neuWaehlen = von === 'pakete' && !holeStand().sammlung.besucht.includes('pakete');
+    setzeStand((x) => ({ ...x, aendern: neuWaehlen ? 'darf' : null }));
     return;
   }
   const reihe = reiheFuer(holeStand());
