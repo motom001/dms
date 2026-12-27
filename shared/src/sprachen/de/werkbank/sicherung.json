@@ -187,7 +187,7 @@
   "sicherung.liste.nicht-geloescht": "nicht gelöscht",
   "sicherung.sicherung-geloescht": "Sicherung gelöscht.",
   "sicherung.loeschen": "Löschen",
-  "sicherung.pruefen-rechnet-die-pruefsumme": "„Prüfen“ rechnet die Prüfsumme der Datei nach und vergleicht sie mit der in den Metadaten: So siehst du, ob die Datei seit dem Anlegen unverändert ist.",
+  "sicherung.pruefen-rechnet-die-pruefsumme": "„Prüfen“ rechnet die Prüfsumme der Datei nach und vergleicht sie mit der in den Metadaten: So siehst du, ob die Datei seit dem Anlegen unverändert ist. Passt der Schlüssel, entschlüsselt Ablago sie dabei einmal bis zum Ende.",
   "sicherung.speicherplatz": "Speicherplatz",
   "sicherung.speicher": "Speicher",
   "sicherung.stand": "Stand",

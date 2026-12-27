@@ -187,7 +187,7 @@
   "sicherung.liste.nicht-geloescht": "not deleted",
   "sicherung.sicherung-geloescht": "Backup deleted.",
   "sicherung.loeschen": "Delete",
-  "sicherung.pruefen-rechnet-die-pruefsumme": "“Check” recalculates the file’s checksum and compares it with the one in the metadata: that shows whether the file is unchanged since it was created.",
+  "sicherung.pruefen-rechnet-die-pruefsumme": "“Check” recalculates the file’s checksum and compares it with the one in the metadata: that shows whether the file is unchanged since it was created. If the key fits, Ablago also decrypts it once to the end.",
   "sicherung.speicherplatz": "Storage space",
   "sicherung.speicher": "Storage",
   "sicherung.stand": "Status",

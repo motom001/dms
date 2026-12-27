@@ -15,6 +15,7 @@ Videodateien.
 |---|---|
 | `videos.json` | Je Video: Titel, kurzer und langer Text, Bereich, Stichwörter, Schritte, seit welcher Version es die Funktion gibt, Link ins Handbuch – Deutsch und Englisch |
 | `filme.mjs` | Was im Browser passiert, je Video eine Funktion |
+| `kennenlernen.mjs` | Die beiden Videos zum Kennenlernen, je in einem eigenen, frischen Ablago |
 | `hilfe.mjs` | Browser mit Aufnahme (1920 × 1080), Mauszeiger, Schrittbalken, langsames Scrollen |
 | `aufnehmen.mjs` | Nimmt alle Videos nacheinander auf; jedes baut auf dem vorigen auf |
 | `nachbearbeiten.py` | Kürzt Wartezeiten, macht MP4, Vorschaubild und eine bewegte GIF-Vorschau (für die README des Repos), rechnet die Zeiten der Schritte um, schneidet die Loops für die Startseite |
@@ -27,6 +28,15 @@ Die Videos spielen bei der erfundenen Familie Muster: Lena richtet Ablago ein un
 beginnt. „Personen einladen“ legt Tom und Jonas an (alle mit demselben Passwort, nur für die Aufnahme). Ab dann
 wechselt ein Video die Person mit `wechsle(h, 'Tom')`: Abmelden, Kachel wählen, Passwort – so, wie es jemand am
 gemeinsamen Rechner tut. Nach dem Video meldet `aufnehmen.mjs` Lena wieder an.
+
+## Kennenlernen
+
+„Kennenlernen zu Hause“ und „Kennenlernen im Betrieb“ (#2530) spielen nicht im Ablago der Familie Muster, denn das
+Gespräch beginnt beim ersten Besuch. In `videos.json` steht dafür `ablage`; `aufnehmen.mjs` richtet das Ablago hinter
+`ABLAGO_URL_ZUHAUSE` bzw. `ABLAGO_URL_BETRIEB` davor ohne Aufnahme ein. Was Lena Becker und Sabine Brandt erzählen, steht so
+in ihren Lebensläufen in [dms-grundlagen](https://github.com/motom001/dms-grundlagen) (`lena-l10-fahrrad`,
+`brandt-t3-formatkreissaege`); am Ende kommt eine Rechnung von dort herein, und Ablago erkennt die Mappe aus dem Gespräch.
+Ohne die beiden Adressen entfallen diese Videos.
 
 ## Ein neues Video
 

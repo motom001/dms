@@ -17,6 +17,11 @@
  * Mit ABLAGO_AB=<id> beginnt es erst bei diesem Video – nur für ein Ablago, das die vorigen schon gesehen hat –, mit
  * ABLAGO_BIS=<id> hört es nach diesem auf. Beides hilft beim Bauen eines neuen Videos.
  *
+ * Die Videos zum Kennenlernen (`ablage` in videos.json) spielen je in einem eigenen, frischen Ablago, weil das Gespräch
+ * beim ersten Besuch beginnt: ABLAGO_URL_ZUHAUSE und ABLAGO_URL_BETRIEB. Eingerichtet wird es davor ohne Aufnahme. Fehlt
+ * die Adresse, entfällt das Video. Ihr Papier kommt aus den Sätzen „lena-l10-fahrrad“ und „brandt-t3-formatkreissaege“,
+ * entpackt in denselben Ordner ABLAGO_DEMODATEN.
+ *
  * Personen: Lena richtet ein; „Personen einladen“ legt Tom und Jonas an. Alle melden sich nur mit Passwort an (Kacheln
  * auf der Anmeldeseite), alle mit demselben Passwort. Videos mit Benutzerwechsel melden sich im Bild ab und an; danach
  * meldet dieses Skript Lena für das nächste Video wieder an.
@@ -28,12 +33,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { request } from '../../../web/rauchtest/playwright.mjs';
 import { BREITE, HOEHE, starte } from './hilfe.mjs';
-import { filme, nachher, vorher } from './filme.mjs';
+import { filme as filmeDerFamilie, nachher, vorher } from './filme.mjs';
+import { filme as filmeKennenlernen, vorabEinrichten } from './kennenlernen.mjs';
+
+const filme = { ...filmeDerFamilie, ...filmeKennenlernen };
 
 /** Text wörtlich in einem regulären Ausdruck. */
 const woertlich = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const BASIS = process.env.ABLAGO_URL ?? 'http://localhost:3000';
+const HAUPT = process.env.ABLAGO_URL ?? 'http://localhost:3000';
+const EIGENE = { zuhause: process.env.ABLAGO_URL_ZUHAUSE, betrieb: process.env.ABLAGO_URL_BETRIEB };
+// Das Ablago des laufenden Videos.
+let BASIS = HAUPT;
 const ZIEL = process.argv[2] ?? 'ausgabe';
 const NUR = process.argv.slice(3);
 const AB = process.env.ABLAGO_AB ?? '';
@@ -48,13 +59,21 @@ const POST_NAME = 'werkstatt-rechnung';
 const SPRACHE = process.env.ABLAGO_SPRACHE === 'en' ? 'en' : 'de';
 // Videos, deren Abläufe in filme.mjs schon englische Namen kennen (t(de, en)). Die übrigen zeigt die englische Seite
 // vorerst in der deutschen Aufnahme.
-const ENGLISCH = ['einrichten', 'paket-installieren', 'neue-post-ablegen', 'fahrzeug-mappe'];
+const ENGLISCH = [
+  'einrichten',
+  'kennenlernen-zuhause',
+  'kennenlernen-betrieb',
+  'paket-installieren',
+  'neue-post-ablegen',
+  'fahrzeug-mappe',
+];
 const PASSWORT = 'video-passwort-1';
 
 const videos = JSON.parse(await readFile(new URL('./videos.json', import.meta.url), 'utf8'));
 const ROH = join(ZIEL, 'roh');
 await mkdir(ROH, { recursive: true });
-const SITZUNG = join(ROH, 'sitzung.json');
+const sitzungVon = (ablage) => join(ROH, ablage ? `sitzung-${ablage}.json` : 'sitzung.json');
+const SITZUNG = sitzungVon();
 
 /**
  * Alle Rundgänge als gesehen markieren und die Tipps, mit denen sich der Assistent von selbst öffnet (#2398), damit kein
@@ -75,6 +94,13 @@ async function rundgaengeGesehen(r) {
     await r
       .post(`${BASIS}/api/entdecken/tipps/${encodeURIComponent(x.schluessel)}`, { headers: { 'x-dms': '1' }, data: { aktion: 'gezeigt' } })
       .catch(() => {});
+  // Das Kennenlernen (#2518) hat eigene Videos; hier fragt Ablago nicht danach, auch nicht auf der Startseite.
+  const { gespraech } = (await (await r.get(`${BASIS}/api/kennenlernen`, { headers: { 'x-dms': '1' } })).json().catch(() => null)) ?? {};
+  if (gespraech)
+    await r.put(`${BASIS}/api/kennenlernen/${gespraech.paket}`, {
+      headers: { 'x-dms': '1' },
+      data: { ...gespraech.stand, zustand: 'allein' },
+    });
 }
 
 /** Konten der Anmeldeseite (Id und Name). Bei genau einem Konto steht dort keiner – dann ist es Lena. */
@@ -197,18 +223,11 @@ async function postEinwerfen() {
   await new Promise((f) => setTimeout(f, 8000));
 }
 
-let fehler = 0;
-const ab = AB ? videos.findIndex((v) => v.id === AB) : 0;
-if (ab < 0) throw new Error(`ABLAGO_AB: kein Video ${AB}`);
-for (const v of videos.slice(ab)) {
-  const lauf = filme[v.id];
-  if (!lauf) throw new Error(`Kein Ablauf für ${v.id} in filme.mjs`);
-  if (SPRACHE === 'en' && !ENGLISCH.includes(v.id)) continue;
-  const aufnehmen = NUR.length === 0 || NUR.includes(v.id);
-  if (v.id === 'neue-post-ablegen') await postEinwerfen();
+/** Browser für ein Video samt dem, was die Abläufe aus filme.mjs und kennenlernen.mjs brauchen. */
+async function starteFuer(v, { aufnahme = null, sitzung = null } = {}) {
   const h = await starte({
-    aufnahme: aufnehmen ? ROH : null,
-    sitzung: v.id === 'einrichten' ? null : SITZUNG,
+    aufnahme,
+    sitzung,
     schritte: v[SPRACHE].schritte,
     sprache: SPRACHE,
   });
@@ -221,6 +240,11 @@ for (const v of videos.slice(ab)) {
     wer: 'Lena',
     gewechselt: false,
     daten: {},
+    /** Pfad eines Dokuments aus den Demo-Daten, z. B. lena/l10-fahrrad/02-rechnung-neues-rad.pdf. */
+    dokument: (pfad) => {
+      if (!DEMODATEN) throw new Error('ABLAGO_DEMODATEN fehlt');
+      return join(DEMODATEN, 'ausgabe', pfad);
+    },
     t: (de, en) => (SPRACHE === 'en' ? en : de),
     // Solange Ablago keinen besseren Titel kennt, steht das Eingangsdatum in der Liste, je nach Sprache anders geschrieben.
     postText: new RegExp(
@@ -235,6 +259,41 @@ for (const v of videos.slice(ab)) {
     ),
     rundgaengeGesehen: () => rundgaengeGesehen(h.ctx.request),
   });
+  return h;
+}
+
+let fehler = 0;
+const ab = AB ? videos.findIndex((v) => v.id === AB) : 0;
+if (ab < 0) throw new Error(`ABLAGO_AB: kein Video ${AB}`);
+for (const v of videos.slice(ab)) {
+  const lauf = filme[v.id];
+  if (!lauf) throw new Error(`Kein Ablauf für ${v.id} in filme.mjs oder kennenlernen.mjs`);
+  if (SPRACHE === 'en' && !ENGLISCH.includes(v.id)) continue;
+  const aufnehmen = NUR.length === 0 || NUR.includes(v.id);
+  if (v.ablage && !aufnehmen) continue;
+  if (v.id === 'neue-post-ablegen') await postEinwerfen();
+  BASIS = v.ablage ? EIGENE[v.ablage] : HAUPT;
+  if (!BASIS) {
+    console.log(`– ${v.id}: ohne eigenes Ablago (ABLAGO_URL_${v.ablage.toUpperCase()}) keine Aufnahme`);
+    continue;
+  }
+  const sitzung = sitzungVon(v.ablage);
+  if (v.ablage) {
+    const e = await starteFuer(v);
+    const gescheitert = await vorabEinrichten(e, v.ablage).then(
+      () => null,
+      (x) => x,
+    );
+    if (gescheitert) await e.s.screenshot({ path: join(ROH, `${v.id}-fehler.png`) }).catch(() => {});
+    else await e.ctx.storageState({ path: sitzung });
+    await e.ende();
+    if (gescheitert) {
+      fehler++;
+      console.error(`✗ ${v.id}, Einrichtung: ${gescheitert.message}`);
+      continue;
+    }
+  }
+  const h = await starteFuer(v, { aufnahme: aufnehmen ? ROH : null, sitzung: v.id === 'einrichten' ? null : sitzung });
   const beginn = Date.now();
   const vorFehlern = fehler;
   try {
@@ -261,8 +320,9 @@ for (const v of videos.slice(ab)) {
     await writeFile(join(ROH, `${v.id}.json`), JSON.stringify({ schritte: h.marken.map((m) => m[1]) }));
     console.log(`✓ ${v.id} (${Math.round((Date.now() - beginn) / 1000)} s, ${h.marken.length} Schritte)`);
   }
-  // Jedes Video baut auf dem vorigen auf; nach einem Fehler hätten die folgenden nur Folgefehler.
-  if (fehler) break;
+  // Jedes Video baut auf dem vorigen auf; nach einem Fehler hätten die folgenden nur Folgefehler. Die mit eigenem
+  // Ablago stehen für sich.
+  if (fehler > vorFehlern && !v.ablage) break;
   if (nachher[v.id]) await nachher[v.id](werkzeug, h.daten);
   // Hat das Video die Person gewechselt, ist Lenas Sitzung abgemeldet: für das nächste Video neu anmelden. Was der
   // Browser sonst gespeichert hat (localStorage), bleibt; nur die Cookies sind neu.

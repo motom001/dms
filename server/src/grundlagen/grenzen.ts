@@ -270,8 +270,6 @@ export const ZWEI_PROZESSE_SPEICHER_AB = 7.5 * GB;
 export const HOCHLADEN_STUECK = MB;
 /** ZIP schreiben. */
 export const ZIP_STUECK = 256 * KB;
-/** Sicherungsformat lesen und schreiben. */
-export const SICHERUNG_STUECK = MB;
 /** Vollexport: Zeichen je Stück im Text. */
 export const EXPORT_STUECK_ZEICHEN = 64 * KB;
 /** Zufallsdaten für Demo-Dokumente: so viele Bytes je Schritt. */

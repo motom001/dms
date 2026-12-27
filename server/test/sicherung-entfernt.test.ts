@@ -13,7 +13,6 @@ import { after, describe, it } from 'node:test';
 import type { Datenquelle } from '../src/sicherung/datenbankabzug';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Sicherung, type Lauf, type SchlankeMetadaten } from '../src/sicherung/sicherung';
-import { liesZielListe, schlankGueltig } from '../src/sicherung/sicherung-entfernt';
 import { Tresor } from '../src/geheimnisse/tresor';
 import { heikleHandlung } from '../src/werkbank/verwaltungsbereiche';
 import { liesCode } from '../../shared/src/pakete';
@@ -166,43 +165,36 @@ describe('Entfernte Sicherungen (#976)', () => {
       const ziel: Ziel = { dateien: new Map(), meta: new Map(), holen: true, verfaelschen };
       const { s, name } = await aufbau(ziel);
       await s.loesche(name, 'markus@example.org');
-      // Im Augenblick des Zustandswechsels nachsehen – synchron, ohne dass ein anderer Schritt dazwischen läuft.
-      const gesehen: Array<{ status: string; liegt: string[] }> = [];
-      const belege = s.belege.bind(s);
-      s.belege = (art, titel) => {
-        const lauf = belege(art, titel);
-        let status = lauf.status;
-        Object.defineProperty(lauf, 'status', {
-          enumerable: true,
-          get: () => status,
-          set: (w: Lauf['status']) => {
-            gesehen.push({ status: w, liegt: readdirSync(s.ordner).filter((n) => n.startsWith('.holen-')) });
-            status = w;
-          },
-        });
-        return lauf;
-      };
-      const l = await warte(await s.entfernt.hole(name, 'webdav', 'markus@example.org'), s);
-      assert.equal(l.status, verfaelschen ? 'fehler' : 'fertig', String(l.fehler));
-      assert.deepEqual(gesehen, [{ status: l.status, liegt: [] }], 'ein Wechsel, danach nichts Vorläufiges mehr');
+      // Beim ersten Blick, der den Lauf beendet sieht, liegt nichts Vorläufiges mehr im Ordner.
+      const vorlaeufig = () => readdirSync(s.ordner).filter((n) => n.startsWith('.'));
+      await s.entfernt.hole(name, 'webdav', 'markus@example.org');
+      let lag = false;
+      while (s.laeuft()) {
+        lag ||= vorlaeufig().length > 0;
+        await new Promise((r) => setImmediate(r));
+      }
+      const liegt = vorlaeufig();
+      assert.equal(s.aktuellerLauf()?.status, verfaelschen ? 'fehler' : 'fertig', String(s.aktuellerLauf()?.fehler));
+      assert.ok(lag, 'unterwegs lag die Teildatei da');
+      assert.deepEqual(liegt, [], 'beendet: nichts Vorläufiges mehr');
     }
   });
 
   it('Vorbereiten scheitert (#1375): Lauf endet mit „fehler“ und Grund, nichts Vorläufiges bleibt, neue Abholung startet sofort', async () => {
     // Schreiben scheitern lassen, auch als root: ein Ordner dort, wo die Teildatei bzw. der Stand hin soll.
-    for (const hindernis of ['teil', 'json']) {
+    for (const hindernis of ['part', 'json.part']) {
       const ziel: Ziel = { dateien: new Map(), meta: new Map(), holen: true };
       const { s, name } = await aufbau(ziel);
       await s.loesche(name, 'markus@example.org');
-      const weg = join(s.ordner, `.holen-${name}.${hindernis}`);
+      const weg = join(s.ordner, `.${name}.fetch.${hindernis}`);
       await mkdir(weg);
-      const l = await s.entfernt.hole(name, 'webdav', 'markus@example.org');
+      const l = await warte(await s.entfernt.hole(name, 'webdav', 'markus@example.org'), s);
       assert.equal(l.status, 'fehler', hindernis);
       assert.match(l.fehler ?? '', /vorläufigen Dateien im Sicherungsordner nicht anlegen \(EISDIR\)/);
       assert.ok(l.beendet);
       assert.equal(s.laeuft(), false, 'blockiert nichts');
-      const liegt = (await readdir(s.ordner)).filter((n) => n.startsWith('.holen-'));
-      assert.deepEqual(liegt, [`.holen-${name}.${hindernis}`], 'nur das Hindernis des Tests, keine vorläufige Datei');
+      const liegt = (await readdir(s.ordner)).filter((n) => n.startsWith('.'));
+      assert.deepEqual(liegt, [`.${name}.fetch.${hindernis}`], 'nur das Hindernis des Tests, keine vorläufige Datei');
       await rm(weg, { recursive: true });
       const zweite = await warte(await s.entfernt.hole(name, 'webdav', 'markus@example.org'), s);
       assert.equal(zweite.status, 'fertig', String(zweite.fehler));
@@ -246,11 +238,20 @@ describe('Entfernte Sicherungen (#976)', () => {
     await warte(l, s);
   });
 
-  it('Liste des Ziels streng gelesen; heikle Handlung; Recht nur mit dms:sicherung-lesen', () => {
-    const r = liesZielListe(JSON.stringify({ ziel: 'x', sicherungen: [{ name: '../a', groesse: 1 }, { name: '.b', groesse: 1 }, { name: 'c', groesse: -1 }, { name: 'd', groesse: 5, meta: { schlank: true } }] }));
-    assert.deepEqual(r.eintraege, [{ name: 'd', groesse: 5, meta: null }]);
-    assert.throws(() => liesZielListe('kein json'), /keine gültige Liste/);
-    assert.equal(schlankGueltig({ schlank: true, format: 1, datei: 'n.dms-sicherung', groesse: 3, sha256: 'a'.repeat(64), beginn: '2026-11-02T02:00:00.000Z', verschluesselung: { verfahren: 'AES', fingerabdruck: 'ab' } }, 'n', 4), null, 'Größe passt nicht');
+  it('Liste des Ziels streng gelesen; heikle Handlung; Recht nur mit dms:sicherung-lesen', async () => {
+    const { s } = await aufbau({ dateien: new Map(), meta: new Map(), holen: true });
+    let liste = 'kein json';
+    s.extern!.holen = async () => liste;
+    const stand = async () => (await s.entfernt.stand([], true))!;
+    assert.match((await stand()).fehler[0].grund, /keine gültige Liste/);
+    liste = '{}';
+    assert.match((await stand()).fehler[0].grund, /keine gültige Liste/);
+    const meta = { schlank: true, format: 1, datei: 'n.dms-sicherung', groesse: 3, sha256: 'a'.repeat(64), beginn: '2026-11-02T02:00:00.000Z', verschluesselung: { verfahren: 'AES', fingerabdruck: 'ab' } };
+    liste = JSON.stringify({ ziel: 'x', sicherungen: [{ name: '../a', groesse: 1 }, { name: '.b', groesse: 1 }, { name: 'c', groesse: -1 }, { name: 'd', groesse: 5, meta: { schlank: true } }, { name: 'n', groesse: 4, meta }] });
+    const { nur, fehler } = await stand();
+    assert.deepEqual(fehler, []);
+    // Metadaten unvollständig (d) oder zu einer anderen Größe (n): in der Liste, aber nicht holbar.
+    assert.deepEqual(nur.map((e) => [e.name, e.groesse, e.sha256, e.holbar, e.grund]).sort(), [['d', 5, null, false, 'ohne-pruefsumme'], ['n', 4, null, false, 'ohne-pruefsumme']]);
     assert.equal(heikleHandlung('POST', '/api/werkbank/sicherung/:name/holen', {}), 'sicherung');
     assert.match(liesCode({ sprache: 'c', rechte: { schnittstellen: ['dms:sicherung-holen'] } }).fehler.join(' '), /nur zusammen mit dms:sicherung-lesen/);
     assert.deepEqual(liesCode({ sprache: 'c', ereignisse: ['sicherung.fertig'], rechte: { schnittstellen: ['dms:sicherung-lesen', 'dms:sicherung-holen'] } }).fehler, []);

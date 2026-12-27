@@ -45,7 +45,7 @@ jobs:
   aufnehmen:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
-    # Vierzehn Videos auf Deutsch brauchen knapp 30 Minuten, vier auf Englisch gut 7; mit Bau und Browser rund 50.
+    # Sechzehn Videos auf Deutsch brauchen gut 35 Minuten, sechs auf Englisch gut 12; mit Bau und Browser rund 60.
     timeout-minutes: 90
     services:
       postgres:
@@ -75,18 +75,23 @@ jobs:
           npm run build
 
       # Mit angebundener Datenbank: Der Assistent fragt nicht nach ihr – wie bei dms-komplett, wo sie im Container steckt.
-      # Zwei Ablago nebeneinander: eins für die deutschen, eins für die englischen Videos, jedes frisch.
+      # Zwei Ablago nebeneinander: eins für die deutschen, eins für die englischen Videos, jedes frisch. Dazu je Sprache
+      # zwei für das Kennenlernen (#2530), denn das Gespräch beginnt beim ersten Besuch: zu Hause und im Betrieb.
       - name: Ablago starten
         run: |
-          PGPASSWORD=dms psql -h localhost -U dms -d dms -c 'CREATE DATABASE dms_en OWNER dms'
           starte() {
+            [ "$3" = dms ] || PGPASSWORD=dms psql -h localhost -U dms -d dms -c "CREATE DATABASE $3 OWNER dms"
             mkdir -p "$RUNNER_TEMP/eingang-$1"
             ABLAGO_DATENWURZEL="$RUNNER_TEMP/daten-$1" ABLAGO_DATABASE_URL="postgres://dms:dms@localhost:5432/$3" \
               ABLAGO_EINGANG="$RUNNER_TEMP/eingang-$1" PORT="$2" nohup node server/dist/index.js > "$RUNNER_TEMP/dms-$1.log" 2>&1 &
           }
           starte de 3000 dms
           starte en 3001 dms_en
-          for port in 3000 3001; do
+          starte zuhause-de 3002 dms_zuhause_de
+          starte zuhause-en 3003 dms_zuhause_en
+          starte betrieb-de 3004 dms_betrieb_de
+          starte betrieb-en 3005 dms_betrieb_en
+          for port in 3000 3001 3002 3003 3004 3005; do
             for i in $(seq 1 60); do curl -fsS -o /dev/null "http://localhost:$port/" && continue 2; sleep 2; done
             cat "$RUNNER_TEMP"/dms-*.log; exit 1
           done
@@ -109,12 +114,16 @@ jobs:
           node -e "require('playwright').chromium.launch().then((b) => b.close())" || timeout 480 npx playwright install-deps chromium
 
       # Das Auto mit Rechnungen, Versicherung und HU-Berichten aus den Demo-Daten (motom001/dms-grundlagen, alles
-      # erfunden), dazu das Schreiben für „Neue Post ablegen“. Pakete bringen keine Beispiel-Mappen mehr mit (dms-registry#328).
+      # erfunden), dazu das Schreiben für „Neue Post ablegen“ und je eine Rechnung für die Videos zum Kennenlernen. Pakete bringen keine Beispiel-Mappen mehr mit (dms-registry#328).
       - name: Demo-Daten holen
         run: |
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/demodaten.zip" https://github.com/motom001/dms-grundlagen/releases/latest/download/markus-m3-auto.zip
-          unzip -q "$RUNNER_TEMP/demodaten.zip" -d "$RUNNER_TEMP/demodaten"
+          for satz in markus-m3-auto lena-l10-fahrrad brandt-t3-formatkreissaege; do
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$satz.zip" "https://github.com/motom001/dms-grundlagen/releases/latest/download/$satz.zip"
+            unzip -qo "$RUNNER_TEMP/$satz.zip" -d "$RUNNER_TEMP/demodaten"
+          done
           test -s "$RUNNER_TEMP/demodaten/markus/m3-auto/lebenslauf.yaml"
+          test -s "$RUNNER_TEMP/demodaten/ausgabe/lena/l10-fahrrad/02-rechnung-neues-rad.pdf"
+          test -s "$RUNNER_TEMP/demodaten/ausgabe/brandt/t3-formatkreissaege/06-wartung-2025-01.pdf"
 
       # Scheitert ein Video, entstehen die folgenden nicht (sie bauen aufeinander auf). Die fertigen werden trotzdem
       # hochgeladen, für die übrigen bleibt die alte Fassung online; am Ende ist der Lauf rot.
@@ -125,6 +134,8 @@ jobs:
         run: node aufnehmen.mjs "$RUNNER_TEMP/videos"
         env:
           ABLAGO_URL: http://localhost:3000
+          ABLAGO_URL_ZUHAUSE: http://localhost:3002
+          ABLAGO_URL_BETRIEB: http://localhost:3004
           ABLAGO_EINGANG: ${{ runner.temp }}/eingang-de
           ABLAGO_DEMODATEN: ${{ runner.temp }}/demodaten
 
@@ -136,6 +147,8 @@ jobs:
         env:
           ABLAGO_SPRACHE: en
           ABLAGO_URL: http://localhost:3001
+          ABLAGO_URL_ZUHAUSE: http://localhost:3003
+          ABLAGO_URL_BETRIEB: http://localhost:3005
           ABLAGO_EINGANG: ${{ runner.temp }}/eingang-en
           ABLAGO_DEMODATEN: ${{ runner.temp }}/demodaten
 

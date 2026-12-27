@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { ABLEITUNG, FORMAT, liesKopf, liesSicherung, MAGIE, sammle, schreibeSicherung, sha256Von, type Eintrag } from '../src/sicherung/sicherungsformat';
+import { ABLEITUNG, FORMAT, liesKopf, liesSicherung, MAGIE, sammle, sha256Von } from '../src/sicherung/sicherungsformat';
+import { schreibeSicherung, type Eintrag } from './hilfen-sicherung-0357';
 
 async function* beispiel(gross: Buffer): AsyncGenerator<Eintrag> {
   yield { art: 'M', kopf: { format: 1, tabellen: ['a'] } };

@@ -15,7 +15,8 @@ import { Sicherung } from '../src/sicherung/sicherung';
 import { Wiederherstellung } from '../src/sicherung/wiederherstellung';
 import type { WiederherstellungsQuellen } from '../src/sicherung/wiederherstellung-hilfen';
 import { Tresor, leiteAb, schluesselAusText } from '../src/geheimnisse/tresor';
-import { liesZipVerzeichnis, zipHuelle, ZipFehler, type HuellenDatei } from '../src/formate/zip-huelle';
+import { liesZipVerzeichnis, ZipFehler } from '../src/formate/zip-huelle';
+import { zipHuelle, type HuellenDatei } from './hilfen-zip-huelle-0357';
 import { crc32, crcEnde, zipPuffer } from '../src/formate/zip';
 import { liesKopf, liesSicherung, sha256Von, ZWECK } from '../src/sicherung/sicherungsformat';
 import { huellenDateiname } from '../../shared/src/sicherungshuelle';
@@ -226,6 +227,9 @@ describe('Sicherung herunterladen als ZIP (#1721)', () => {
     assert.ok(z.inhalt(x.meta.datei).equals(x.inhalt));
     const schluss = await sammle(await d.oeffne({ start: d.groesse - 50, ende: d.groesse - 1 }));
     assert.ok(schluss.equals(zip.subarray(d.groesse - 50)));
+    // Jeder Bereich gleicht derselben Stelle der ganzen ZIP – Anfang, über die Grenzen der Teile, letztes Byte.
+    for (const [start, ende] of [[0, 99], [50, 100_000], [d.groesse - 300, d.groesse - 1], [d.groesse - 1, d.groesse - 1]])
+      assert.ok((await sammle(await d.oeffne({ start, ende }))).equals(zip.subarray(start, ende + 1)), `${start}-${ende}`);
 
     await rm(pfadJson);
     const ohne = await x.s.datei(x.name);

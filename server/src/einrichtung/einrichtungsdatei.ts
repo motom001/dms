@@ -1,4 +1,4 @@
-import { Document, isMap, isScalar, isSeq, LineCounter, parseDocument, type Node } from 'yaml';
+import { EMAIL_PATTERN, reference, SetupFile, type SetupFileProblem, type SetupSchema } from '@basis-app/server/setup';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { HANDBUCH_BASIS } from '../../../shared/src/hilfe';
 import { istLand } from '../../../shared/src/laender';
@@ -9,7 +9,6 @@ import {
   ORGANISATION_ANGABEN,
   ORGANISATION_MAX,
   PLAN_VERBINDUNGEN,
-  VERWEIS_MUSTER,
   type DateiFehler,
   type Einrichtungsplan,
   type Nutzung,
@@ -21,6 +20,7 @@ import { STUFEN, type Vorlage } from '../../../shared/src/werkbankansicht';
 import { PAKETE_GRENZEN, SELBST_STUFEN, ueberHoechstwert, type Darf } from '../../../shared/src/darf';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
+import { sprache } from '../../../shared/src/sprache';
 import { EINRICHTUNGSDATEI_MAX as DATEI_MAX, KB } from '../grundlagen/grenzen';
 import { HINWEIS_MAX, schutzartAus } from '../../../shared/src/schutzart';
 
@@ -28,6 +28,8 @@ import { HINWEIS_MAX, schutzartAus } from '../../../shared/src/schutzart';
  * Einrichtung als Konfigurationsdatei (#806): YAML (JSON geht auch – gültiges JSON ist gültiges YAML), geprüft gegen
  * ein veröffentlichtes JSON Schema. Die Datei enthält keine Geheimnisse: Passwörter höchstens als Verweis auf eine
  * Umgebungsvariable, nie den Schlüssel. Speichern und Laden ergeben dieselbe Datei (Hin und Zurück).
+ *
+ * Lesen, Prüfen und Schreiben macht `SetupFile` aus basis-app (#2561); hier stehen Ablagos Felder, Plan und Worte.
  *
  * Seit #821 heißt der Abschnitt der Person, die einrichtet, `konto` („Dein Konto“). Dateien aus 0.191 und 0.192 mit
  * `administrator` lädt Ablago weiter (als `konto`); einen Abschnitt `erster-benutzer` übergeht es mit einem Hinweis –
@@ -37,40 +39,14 @@ import { HINWEIS_MAX, schutzartAus } from '../../../shared/src/schutzart';
 export { DATEI_MAX };
 export const SCHEMA_DATEI = `ablago-einrichtung-${EINRICHTUNG_FORMAT}.schema.json`;
 
-type Schema = {
-  $schema?: string;
-  $id?: string;
-  title?: string;
-  description?: string;
-  type?: 'object' | 'array' | 'string' | 'integer' | 'boolean';
-  const?: unknown;
-  enum?: readonly unknown[];
-  pattern?: string;
-  minLength?: number;
-  maxLength?: number;
-  minimum?: number;
-  maximum?: number;
-  properties?: Record<string, Schema>;
-  required?: readonly string[];
-  additionalProperties?: boolean | Schema;
-  propertyNames?: Schema;
-  items?: Schema;
-  maxItems?: number;
-  /** Bedingung (#1963): passt `if`, gilt `then`, sonst `else`. */
-  if?: Schema;
-  then?: Schema;
-  else?: Schema;
-};
-
-const verweis = (wofuer: string): Schema => ({
-  type: 'string',
-  pattern: VERWEIS_MUSTER,
-  description: `Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. \${ABLAGO_${wofuer}}. Fehlt das Feld, fragt der Assistent das Passwort ab.`,
-});
-const EMAIL: Schema = { type: 'string', minLength: 3, maxLength: 254, pattern: '^[^\\s@]+@[^\\s@]+$' };
+const verweis = (wofuer: string): SetupSchema =>
+  reference(
+    `Nie das Passwort selbst: höchstens ein Verweis auf eine Umgebungsvariable, z. B. \${ABLAGO_${wofuer}}. Fehlt das Feld, fragt der Assistent das Passwort ab.`,
+  );
+const EMAIL: SetupSchema = { type: 'string', minLength: 3, maxLength: 254, pattern: EMAIL_PATTERN };
 
 /** JSON Schema (2020-12) der Formatversion 1 – veröffentlicht im Administrator- und im Entwicklerhandbuch. */
-export const SCHEMA: Schema = {
+const SCHEMA: SetupSchema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: `${HANDBUCH_BASIS}/admin/aktuell/einrichtungsdatei/${SCHEMA_DATEI}`,
   title: t('meldungen.einrichtungsdatei.einrichtung-von-ablago'),
@@ -202,118 +178,6 @@ export const SCHEMA: Schema = {
   },
 };
 
-/* ---------- Prüfung gegen das Schema ---------- */
-
-interface Verstoss {
-  pfad: Array<string | number>;
-  text: string;
-  schluessel?: boolean;
-  fehlt?: boolean;
-}
-const TYPNAMEN = { object: 'typ.abschnitt', array: 'typ.liste', string: 'typ.text', integer: 'typ.zahl', boolean: 'typ.janein' } as const;
-const istTyp = (v: unknown, typ: NonNullable<Schema['type']>) =>
-  typ === 'object'
-    ? !!v && typeof v === 'object' && !Array.isArray(v)
-    : typ === 'array'
-      ? Array.isArray(v)
-      : typ === 'integer'
-        ? Number.isInteger(v)
-        : typeof v === typ;
-
-/** Der Teil des JSON Schemas, den die Datei braucht: type, const, enum, pattern, Längen, Bereiche, Felder, Listen. */
-function pruefe(v: unknown, s: Schema, pfad: Array<string | number>, aus: Verstoss[]) {
-  const name = String(pfad.at(-1) ?? '');
-  if (s.const !== undefined && v !== s.const) {
-    aus.push({ pfad, text: t('einrichtung.datei.fehler.version', { version: String(s.const) }) });
-    return;
-  }
-  if (s.enum && !s.enum.includes(v)) {
-    aus.push({ pfad, text: t('einrichtung.datei.fehler.auswahl', { werte: s.enum.join(', ') }) });
-    return;
-  }
-  if (s.type && !istTyp(v, s.type)) {
-    aus.push({ pfad, text: t('einrichtung.datei.fehler.typ', { erwartet: t(`einrichtung.datei.${TYPNAMEN[s.type]}`) }) });
-    return;
-  }
-  if (typeof v === 'string') {
-    if (s.minLength !== undefined && v.length < s.minLength) aus.push({ pfad, text: t('einrichtung.datei.fehler.leer') });
-    else if (s.maxLength !== undefined && v.length > s.maxLength)
-      aus.push({ pfad, text: t('einrichtung.datei.fehler.lang', { max: s.maxLength }) });
-    else if (s.pattern && !new RegExp(s.pattern).test(v)) {
-      aus.push({
-        pfad,
-        text:
-          name === 'passwort'
-            ? t('einrichtung.datei.fehler.passwort')
-            : name === 'email'
-              ? t('einrichtung.datei.fehler.email')
-              : name === 'adresse'
-                ? t('einrichtung.datei.fehler.adresse')
-                : t('einrichtung.datei.fehler.muster'),
-      });
-    }
-  }
-  if (typeof v === 'number' && ((s.minimum !== undefined && v < s.minimum) || (s.maximum !== undefined && v > s.maximum))) {
-    aus.push({ pfad, text: t('einrichtung.datei.fehler.bereich', { min: s.minimum ?? '', max: s.maximum ?? '' }) });
-  }
-  if (Array.isArray(v)) {
-    if (s.maxItems !== undefined && v.length > s.maxItems)
-      aus.push({ pfad, text: t('einrichtung.datei.fehler.viele', { max: s.maxItems }) });
-    if (s.items) v.forEach((x, i) => pruefe(x, s.items!, [...pfad, i], aus));
-  }
-  if (s.type === 'object' && v && typeof v === 'object' && !Array.isArray(v)) {
-    const o = v as Record<string, unknown>;
-    for (const r of s.required ?? [])
-      if (!(r in o)) aus.push({ pfad: [...pfad, r], text: t('einrichtung.datei.fehler.pflicht'), fehlt: true });
-    for (const [k, w] of Object.entries(o)) {
-      const unter = s.properties?.[k];
-      if (unter) {
-        pruefe(w, unter, [...pfad, k], aus);
-        continue;
-      }
-      if (s.additionalProperties === false || (s.additionalProperties === undefined && s.properties)) {
-        aus.push({ pfad: [...pfad, k], text: t('einrichtung.datei.fehler.unbekannt'), schluessel: true });
-        continue;
-      }
-      if (
-        s.propertyNames?.pattern &&
-        (!new RegExp(s.propertyNames.pattern).test(k) || k.length > (s.propertyNames.maxLength ?? Infinity))
-      ) {
-        aus.push({ pfad: [...pfad, k], text: t('einrichtung.datei.fehler.muster'), schluessel: true });
-        continue;
-      }
-      if (typeof s.additionalProperties === 'object') pruefe(w, s.additionalProperties, [...pfad, k], aus);
-    }
-    if (s.if) {
-      const probe: Verstoss[] = [];
-      pruefe(v, s.if, pfad, probe);
-      const zweig = probe.length ? s.else : s.then;
-      if (zweig) pruefe(v, zweig, pfad, aus);
-    }
-  }
-}
-
-const feldname = (pfad: Array<string | number>) =>
-  pfad.map((p, i) => (typeof p === 'number' ? `[${p}]` : i ? `.${p}` : p)).join('') || t('einrichtung.datei.ganz');
-
-/** Zeile eines Felds: der Wert (bzw. der Schlüssel); fehlt das Feld, die Zeile des Abschnitts darüber. */
-function zeileVon(doc: Document.Parsed, lc: LineCounter, pfad: Array<string | number>, schluessel = false): number | null {
-  let knoten: Node | null = doc.contents as Node | null;
-  let gefunden = knoten;
-  for (let i = 0; i < pfad.length && knoten; i++) {
-    const seg = pfad[i];
-    let weiter: Node | null = null;
-    if (isMap(knoten)) {
-      const paar = knoten.items.find((p) => (isScalar(p.key) ? p.key.value : p.key) === seg);
-      if (paar) weiter = (schluessel && i === pfad.length - 1 ? paar.key : (paar.value ?? paar.key)) as Node | null;
-    } else if (isSeq(knoten) && typeof seg === 'number') weiter = (knoten.items[seg] as Node | undefined) ?? null;
-    knoten = weiter;
-    if (knoten) gefunden = knoten;
-  }
-  const start = gefunden?.range?.[0];
-  return start === undefined ? null : lc.linePos(start).line;
-}
-
 /* ---------- Datei ⇄ Plan ---------- */
 
 type Roh = Record<string, unknown>;
@@ -390,97 +254,42 @@ function planAus(o: Roh): Einrichtungsplan {
  * Was das Schema allein nicht prüfen kann (#1045): `optionales.beruflich` neben `nutzung` muss zur Antwort passen, und
  * eine eigene Organisation gibt es nur bei beruflicher Nutzung.
  */
-function widersprueche(o: Roh): Verstoss[] {
-  const aus: Verstoss[] = [];
+function widersprueche(o: Roh): SetupFileProblem[] {
+  const aus: SetupFileProblem[] = [];
   const nutzung = o.nutzung as Nutzung | undefined;
   const opt = (o.optionales ?? {}) as Roh;
   if (nutzung && typeof opt.beruflich === 'boolean' && opt.beruflich !== beruflichBei(nutzung))
-    aus.push({ pfad: ['optionales', 'beruflich'], text: t('einrichtung.datei.fehler.beruflich', { nutzung }) });
+    aus.push({ path: ['optionales', 'beruflich'], text: t('einrichtung.datei.fehler.beruflich', { nutzung }) });
   const beruflich = nutzung ? beruflichBei(nutzung) : opt.beruflich === true;
-  if (o.organisation && !beruflich)
-    aus.push({ pfad: ['organisation'], text: t('einrichtung.datei.fehler.organisation'), schluessel: true });
+  if (o.organisation && !beruflich) aus.push({ path: ['organisation'], text: t('einrichtung.datei.fehler.organisation'), at: 'name' });
   // Was Ablago darf (#1562): keine Antwort über dem Höchstwert des Anbieters.
   const darf = (o.darf ?? {}) as Partial<Darf> & { hoechstens?: Partial<Darf> };
   for (const k of ['pakete', 'selbst'] as const)
     if (darf.hoechstens && ueberHoechstwert(darf.hoechstens, { [k]: darf[k] }))
-      aus.push({ pfad: ['darf', k], text: t('einrichtung.datei.fehler.darf') });
+      aus.push({ path: ['darf', k], text: t('einrichtung.datei.fehler.darf') });
   return aus;
 }
 
 /**
- * Ältere Dateien (0.191, 0.192): `administrator` gilt als `konto`, `erster-benutzer` fällt mit Hinweis weg. Liefert das
- * umgestellte Objekt und, unter welchem Namen der Abschnitt in der Datei steht (für Zeile und Feld der Fehler).
- * Entfällt mit Ablago 1.0.0 (uebergaenge.ts, #902).
+ * Ältere Dateien (0.191, 0.192): `administrator` gilt als `konto` (Fehler nennen den Namen aus der Datei),
+ * `erster-benutzer` fällt mit Hinweis weg. Entfällt mit Ablago 1.0.0 (uebergaenge.ts, #902).
  */
-function aelter(wert: unknown): { wert: unknown; kontoIn: string; hinweise: string[] } {
-  if (!wert || typeof wert !== 'object' || Array.isArray(wert)) return { wert, kontoIn: 'konto', hinweise: [] };
-  const o: Roh = { ...(wert as Roh) };
-  const hinweise: string[] = [];
-  let kontoIn = 'konto';
+function aelter(o: Roh): { file: Roh; renamed: Roh; notes: string[] } {
+  const notes: string[] = [];
+  const renamed: Roh = {};
   if (!('konto' in o) && 'administrator' in o) {
     o.konto = o.administrator;
     delete o.administrator;
-    kontoIn = 'administrator';
+    renamed.konto = 'administrator';
   }
   if ('erster-benutzer' in o) {
     const e = o['erster-benutzer'] as Roh | null;
     const wer = e && typeof e === 'object' ? str(e.name) || str(e.email) : '';
-    hinweise.push(t('einrichtung.datei.hinweis.benutzer', { wer: wer || '–' }));
+    notes.push(t('einrichtung.datei.hinweis.benutzer', { wer: wer || '–' }));
     delete o['erster-benutzer'];
   }
-  return { wert: o, kontoIn, hinweise };
+  return { file: o, renamed, notes };
 }
-
-/** Liest eine Konfigurationsdatei; bei Fehlern kein Plan, sondern die Fehler mit Zeile und Feld. */
-export function liesEinrichtungsdatei(text: unknown): { plan: Einrichtungsplan | null; fehler: DateiFehler[]; hinweise: string[] } {
-  if (typeof text !== 'string' || !text.trim())
-    return {
-      plan: null,
-      fehler: [{ zeile: null, feld: t('einrichtung.datei.ganz'), text: t('einrichtung.datei.fehler.leer.datei') }],
-      hinweise: [],
-    };
-  if (Buffer.byteLength(text) > DATEI_MAX) throw new Fachfehler(413, t('einrichtung.datei.fehler.gross', { kb: DATEI_MAX / KB }));
-  const lc = new LineCounter();
-  const doc = parseDocument(text, { lineCounter: lc, prettyErrors: true, uniqueKeys: true });
-  if (doc.errors.length) {
-    return {
-      plan: null,
-      fehler: doc.errors.map((e) => ({
-        zeile: e.linePos?.[0].line ?? null,
-        feld: t('einrichtung.datei.ganz'),
-        text: t('einrichtung.datei.fehler.syntax', { meldung: e.message.split('\n')[0].replace(/ at line \d+, column \d+:?$/, '') }),
-      })),
-      hinweise: [],
-    };
-  }
-  const { wert, kontoIn, hinweise } = aelter(doc.toJS({ maxAliasCount: 0 }) as unknown);
-  const v: Verstoss[] = [];
-  pruefe(wert, SCHEMA, [], v);
-  if (!v.length) v.push(...widersprueche(wert as Roh));
-  // Zeile und Feld so, wie es in der Datei steht (auch „administrator“ aus älteren Dateien).
-  const inDatei = (pfad: Array<string | number>) => (pfad[0] === 'konto' ? [kontoIn, ...pfad.slice(1)] : pfad);
-  if (v.length) {
-    return {
-      plan: null,
-      hinweise,
-      fehler: v.map((x) => {
-        const p = inDatei(x.pfad);
-        return {
-          zeile: x.fehlt ? zeileVon(doc, lc, p.slice(0, -1), true) : zeileVon(doc, lc, p, x.schluessel),
-          feld: feldname(p),
-          text: x.text,
-        };
-      }),
-    };
-  }
-  return { plan: planAus(wert as Roh), fehler: [], hinweise };
-}
-
-/** Kommentar über einem Abschnitt. */
-const ueber = (doc: Document, schluessel: string, text: string) => {
-  const p = (doc.contents as { items?: Array<{ key: unknown }> } | null)?.items?.find((x) => isScalar(x.key) && x.key.value === schluessel);
-  if (p && isScalar(p.key)) p.key.commentBefore = ` ${text}`;
-};
 
 /** Stufe der Werkbank (#1319) und Was Ablago darf (#1562) für die Datei: nur, was gesetzt ist. */
 function werkbankUndDarf(plan: Einrichtungsplan): Roh {
@@ -496,8 +305,8 @@ function werkbankUndDarf(plan: Einrichtungsplan): Roh {
   return o;
 }
 
-/** Schreibt einen Plan als YAML – mit kurzen Kommentaren, ohne Passwörter und ohne Schlüssel. */
-export function schreibeEinrichtungsdatei(plan: Einrichtungsplan): string {
+/** Der Plan als Felder der Datei, in ihrer Reihenfolge. */
+function felderAus(plan: Einrichtungsplan): Roh {
   const o: Roh = { 'ablago-einrichtung': EINRICHTUNG_FORMAT };
   if (plan.datenbank) {
     const d = plan.datenbank;
@@ -553,28 +362,53 @@ export function schreibeEinrichtungsdatei(plan: Einrichtungsplan): string {
       ...(m.passwort ? { passwort: m.passwort } : {}),
     };
   o.optionales = opt;
-
-  const doc = new Document(o);
-  doc.commentBefore = [
-    ` ${t('einrichtung.datei.kommentar.kopf')}`,
-    ` ${t('einrichtung.datei.kommentar.geheim')}`,
-    ` ${t('einrichtung.datei.kommentar.schema', { url: SCHEMA.$id! })}`,
-  ].join('\n');
-  ueber(doc, 'datenbank', t('einrichtung.datei.kommentar.datenbank'));
-  ueber(doc, 'ablage', t('einrichtung.datei.kommentar.ablage'));
-  ueber(doc, 'konto', t('einrichtung.datei.kommentar.konto'));
-  ueber(doc, 'nutzung', t('einrichtung.datei.kommentar.nutzung'));
-  ueber(doc, 'organisation', t('einrichtung.datei.kommentar.organisation'));
-  ueber(doc, 'werkbank', t('einrichtung.datei.kommentar.werkbank'));
-  ueber(doc, 'darf', t('einrichtung.datei.kommentar.darf'));
-  ueber(doc, 'pakete', t('einrichtung.datei.kommentar.pakete'));
-  ueber(doc, 'optionales', t('einrichtung.datei.kommentar.optionales'));
-  // Wer die Datei weitergibt, sieht am Schalter, was er bedeutet – mit dem Satz zur IP-Adresse aus der Werkbank.
-  const optNode = doc.get('optionales', true);
-  const hilfe = isMap(optNode) ? optNode.items.find((x) => isScalar(x.key) && x.key.value === 'hilfe-online') : undefined;
-  if (hilfe && isScalar(hilfe.key)) hilfe.key.commentBefore = ` ${t('einrichtung.datei.kommentar.hilfe-online')}`;
-  return doc.toString({ lineWidth: 0 });
+  return o;
 }
 
+const dateiSprache = () => (sprache().startsWith('de') ? 'de' : 'en');
+
+const DATEI = new SetupFile<Einrichtungsplan>({
+  app: 'Ablago',
+  schema: SCHEMA,
+  maxBytes: DATEI_MAX,
+  referenceExample: '${ABLAGO_KONTO_PASSWORT}',
+  toPlan: planAus,
+  toFile: felderAus,
+  problems: widersprueche,
+  upgrade: aelter,
+  wording: () => ({ 'error.const': t('einrichtung.datei.fehler.version', { version: EINRICHTUNG_FORMAT }) }),
+  comments: () => ({
+    head: [
+      t('einrichtung.datei.kommentar.kopf'),
+      t('einrichtung.datei.kommentar.geheim'),
+      t('einrichtung.datei.kommentar.schema', { url: SCHEMA.$id! }),
+    ],
+    fields: {
+      datenbank: t('einrichtung.datei.kommentar.datenbank'),
+      ablage: t('einrichtung.datei.kommentar.ablage'),
+      konto: t('einrichtung.datei.kommentar.konto'),
+      nutzung: t('einrichtung.datei.kommentar.nutzung'),
+      organisation: t('einrichtung.datei.kommentar.organisation'),
+      werkbank: t('einrichtung.datei.kommentar.werkbank'),
+      darf: t('einrichtung.datei.kommentar.darf'),
+      pakete: t('einrichtung.datei.kommentar.pakete'),
+      optionales: t('einrichtung.datei.kommentar.optionales'),
+      // Wer die Datei weitergibt, sieht am Schalter, was er bedeutet – mit dem Satz zur IP-Adresse aus der Werkbank.
+      'optionales.hilfe-online': t('einrichtung.datei.kommentar.hilfe-online'),
+    },
+  }),
+});
+
+/** Liest eine Konfigurationsdatei; bei Fehlern kein Plan, sondern die Fehler mit Zeile und Feld. */
+export function liesEinrichtungsdatei(text: unknown): { plan: Einrichtungsplan | null; fehler: DateiFehler[]; hinweise: string[] } {
+  if (typeof text === 'string' && Buffer.byteLength(text) > DATEI_MAX)
+    throw new Fachfehler(413, t('einrichtung.datei.fehler.gross', { kb: DATEI_MAX / KB }));
+  const r = DATEI.read(text, dateiSprache());
+  return { plan: r.plan, fehler: r.errors.map((f) => ({ zeile: f.line, feld: f.field, text: f.text })), hinweise: r.notes };
+}
+
+/** Schreibt einen Plan als YAML – mit kurzen Kommentaren, ohne Passwörter und ohne Schlüssel. */
+export const schreibeEinrichtungsdatei = (plan: Einrichtungsplan): string => DATEI.write(plan, dateiSprache());
+
 /** Das veröffentlichte Schema als Datei (Handbücher). */
-export const schemaText = () => `${JSON.stringify(SCHEMA, null, 2)}\n`;
+export const schemaText = () => DATEI.schemaText();

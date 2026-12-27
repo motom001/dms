@@ -17,7 +17,7 @@ Die Konfigurationsdatei des Einrichtungsassistenten (#806) beschreibt eine Einri
 | Wo | Was |
 | --- | --- |
 | `shared/src/einrichtungsplan.ts` | Der Plan, wie Oberfläche und Server ihn austauschen (`Einrichtungsplan`), Verweis-Muster, Schritte |
-| `server/src/einrichtung/einrichtungsdatei.ts` | Schema (`SCHEMA`), Prüfung mit Zeile und Feld, Lesen und Schreiben (YAML mit Kommentaren, Bibliothek `yaml`) |
+| `server/src/einrichtung/einrichtungsdatei.ts` | Schema (`SCHEMA`), Prüfung mit Zeile und Feld, Lesen und Schreiben (YAML mit Kommentaren) über `SetupFile` aus `@basis-app/server/setup` |
 | `server/src/einrichtung/einrichtung.ts` | Prüfen eines Plans je Schritt, Datei lesen und schreiben – nur mit Einrichtungscode bzw. mit „Gesamte Verwaltung“ bei offenem Assistenten |
 | `web/src/assistent/` | Sammeln, Zusammenfassung, „Jetzt einrichten“ mit Fortschritt (#804), Laden und Speichern der Datei |
 

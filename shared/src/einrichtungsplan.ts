@@ -15,7 +15,7 @@ import type { Darf, PaketeGrenze, SelbstStufe } from './darf';
 export const EINRICHTUNG_FORMAT = 1;
 
 /** Verweis auf eine Umgebungsvariable statt eines Passworts, z. B. `${ABLAGO_KONTO_PASSWORT}`. */
-export const VERWEIS_MUSTER = '^\\$\\{[A-Z][A-Z0-9_]{0,63}\\}$';
+const VERWEIS_MUSTER = '^\\$\\{[A-Z][A-Z0-9_]{0,63}\\}$';
 export const istVerweis = (v: unknown): v is string => typeof v === 'string' && new RegExp(VERWEIS_MUSTER).test(v);
 
 export type PlanVerbindung = 'starttls' | 'ssl' | 'keine';
