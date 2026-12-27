@@ -1,0 +1,115 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227063810
+Username: runnervm6bgbx\runneradmin
+RunAs User: runnervm6bgbx\runneradmin
+Configuration Name: 
+Machine: runnervm6bgbx (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File trial-2576\trial.ps1
+Process ID: 7256
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is out\transcript.txt
+Microsoft Windows 11 Enterprise 10.0.26200.0
+Session 2 interactive=True
+
+
+Name      : WebClient
+Status    : Stopped
+StartType : Manual
+
+
+
+
+
+Status : Running
+
+
+
+==== localhost
+
+
+Mode   Length Name                     
+----   ------ ----                     
+d-----        Echter Ordner            
+-a---- 9      Wartungsprotokoll.txt    
+-a---- 335    A Netzpfad.lnk           
+-a---- 403    B Netzpfad mit Symbol.lnk
+-a---- 210    C Relativ.lnk            
+-a---- 430    D Netzpfad Punktname.lnk 
+-a---- 1651   R Von Windows.lnk        
+-a---- 0      Fachbetrieb Müller
+-- A Netzpfad.lnk: target='' icon=',0'
+-- B Netzpfad mit Symbol.lnk: target='' icon='%SystemRoot%\System32\shell32.dll,3'
+-- C Relativ.lnk: target='' icon='%SystemRoot%\System32\shell32.dll,3'
+-- D Netzpfad Punktname.lnk: target='' icon='%SystemRoot%\System32\shell32.dll,3'
+-- R Von Windows.lnk: target='\\localhost@8080\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller' icon=',0'
+  window: Heizung | file:///Z:/Heizung
+  item: Wartungsprotokoll | type=Text Document link=False folder=False
+  item: Echter Ordner | type=File folder link=False folder=True
+  item: A Netzpfad | type=Shortcut link=True folder=False
+  item: B Netzpfad mit Symbol | type=Shortcut link=True folder=False
+  item: C Relativ | type=Shortcut link=True folder=False
+  item: D Netzpfad Punktname | type=Shortcut link=True folder=False
+  item: R Von Windows | type=Shortcut link=True folder=False
+  item: Fachbetrieb Müller | type=File link=False folder=False
+-- open A Netzpfad.lnk
+  window: Heizung | file:///Z:/Heizung
+-- open B Netzpfad mit Symbol.lnk
+  window: Heizung | file:///Z:/Heizung
+-- open C Relativ.lnk
+  window: Heizung | file:///Z:/Heizung
+-- open D Netzpfad Punktname.lnk
+  window: Heizung | file:///Z:/Heizung
+-- open R Von Windows.lnk
+  window: Heizung | file:///Z:/Heizung
+
+==== ablago.example.org
+
+
+Mode   Length Name                     
+----   ------ ----                     
+d-----        Echter Ordner            
+-a---- 9      Wartungsprotokoll.txt    
+-a---- 335    A Netzpfad.lnk           
+-a---- 403    B Netzpfad mit Symbol.lnk
+-a---- 210    C Relativ.lnk            
+-a---- 430    D Netzpfad Punktname.lnk 
+-a---- 1651   R Von Windows.lnk        
+-a---- 0      Fachbetrieb Müller
+-- A Netzpfad.lnk: target='' icon=',0'
+-- B Netzpfad mit Symbol.lnk: target='' icon='%SystemRoot%\System32\shell32.dll,3'
+-- C Relativ.lnk: target='' icon='%SystemRoot%\System32\shell32.dll,3'
+-- D Netzpfad Punktname.lnk: target='' icon='%SystemRoot%\System32\shell32.dll,3'
+-- R Von Windows.lnk: target='\\localhost@8080\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller' icon=',0'
+  window: Heizung | file:///Z:/Heizung
+  item: Wartungsprotokoll | type=Text Document link=False folder=False
+  item: Echter Ordner | type=File folder link=False folder=True
+  item: A Netzpfad | type=Shortcut link=True folder=False
+  item: B Netzpfad mit Symbol | type=Shortcut link=True folder=False
+  item: C Relativ | type=Shortcut link=True folder=False
+  item: D Netzpfad Punktname | type=Shortcut link=True folder=False
+  item: R Von Windows | type=Shortcut link=True folder=False
+  item: Fachbetrieb Müller | type=File link=False folder=False
+-- open A Netzpfad.lnk
+  window: Heizung | file:///Z:/Heizung
+-- open B Netzpfad mit Symbol.lnk
+  window: Heizung | file:///Z:/Heizung
+-- open C Relativ.lnk
+  window: Heizung | file:///Z:/Heizung
+-- open D Netzpfad Punktname.lnk
+  window: Heizung | file:///Z:/Heizung
+-- open R Von Windows.lnk
+  window: Heizung | file:///Z:/Heizung
+
+**********************
+Windows PowerShell transcript end
+End time: 20261227064030
+**********************
