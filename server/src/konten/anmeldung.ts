@@ -24,6 +24,7 @@ import {
   sicherheitslog,
   type Verknuepfung,
   type OffeneVerknuepfung,
+  type VerknuepftDurch,
   ANBIETER_VERKNUEPFEN,
   ANBIETER_VERKNUEPFEN_MS,
 } from './hilfen';
@@ -35,6 +36,9 @@ import { hashePasswort, hasheSchluessel, neuerSchluessel } from '../anmeldung/pa
 import type { Benutzer } from '../../../shared/src/model';
 import type { AnbieterIdentitaet, OidcEinstellung } from '../anmeldung/oidc';
 import { hashe } from '../zwischenspeicher/kurzzustand';
+
+/** Hat die Verwaltung das Verknüpfen ohne Passwort erlaubt, und gilt das noch? */
+const istErlaubt = (b: Benutzer) => !!b.anbieterFreiBis && Date.parse(b.anbieterFreiBis) > Date.now();
 
 /** Einrichten, Anmelden und neue Sitzungen. */
 export abstract class KontenAnmeldung extends KontenBasis {
@@ -274,7 +278,7 @@ export abstract class KontenAnmeldung extends KontenBasis {
     const vorhanden = (await this.repo.holeHash(id.email))?.benutzer;
     if (!vorhanden) return this.weiterMitAnbieter(await this.legeAnbieterBenutzerAn(id, e), id, e, g);
     if (!vorhanden.aktiv) throw new Fachfehler(403, t('anmeldung.fehler.deaktiviert'), { anmeldefehler: 'deaktiviert' });
-    const erlaubt = !!vorhanden.anbieterFreiBis && Date.parse(vorhanden.anbieterFreiBis) > Date.now();
+    const erlaubt = istErlaubt(vorhanden);
     const v: Verknuepfung = { aussteller: e.aussteller, sub: id.sub, gruppen: id.gruppen };
     if (!erlaubt && vorhanden.hatPasswort) return { verknuepfen: await this.merkeVerknuepfung(vorhanden, v, g) } as const;
     if (!erlaubt && (id.ausAnmeldename || vorhanden.anbieter?.aussteller === e.aussteller)) {
@@ -284,7 +288,12 @@ export abstract class KontenAnmeldung extends KontenBasis {
       });
       throw new Fachfehler(403, t('anmeldung.fehler.anbieter.verknuepfen'), { anmeldefehler: 'verknuepfen-noetig' });
     }
-    return this.weiterMitAnbieter(await this.verknuepfe(vorhanden, v, erlaubt ? 'Verwaltung' : 'E-Mail-Adresse'), id, e, g);
+    const durch: VerknuepftDurch = erlaubt ? 'Verwaltung' : 'E-Mail-Adresse';
+    // Wie beim Passwort: erst der zweite Schritt, dann verknüpfen. Es zählt auch das Verwaltungsrecht, das die Gruppe gibt.
+    const gruppeAdmin = !!e.adminGruppe && id.gruppen.includes(e.adminGruppe);
+    const wege = await this.zweiteWege(gruppeAdmin ? { ...vorhanden, verwaltung: [GESAMT] } : vorhanden);
+    if (wege) return { zweiterSchritt: await this.merkeZweitenSchritt(vorhanden.id, vorhanden.email, g, { ...v, durch }), wege } as const;
+    return this.weiterMitAnbieter(await this.verknuepfe(vorhanden, v, durch), id, e, g);
   }
 
   /** Unbekannte Adresse: neuer Benutzer mit Herkunft – nur, wenn eingestellt. */
@@ -343,7 +352,7 @@ export abstract class KontenAnmeldung extends KontenBasis {
 
   /* ---------- Vorhandenes Konto mit dem Anbieter verknüpfen ---------- */
 
-  private async verknuepfe(b: Benutzer, v: Verknuepfung, durch: 'Passwort' | 'Verwaltung' | 'E-Mail-Adresse') {
+  private async verknuepfe(b: Benutzer, v: Verknuepfung, durch: VerknuepftDurch) {
     const r = await this.repo.setzeAnbieter(b.id, { aussteller: v.aussteller, kennung: v.sub });
     sicherheitslog.warn('Benutzer mit dem Anbieter verknüpft', { person: b.email, aussteller: v.aussteller, durch });
     return r;
@@ -386,11 +395,14 @@ export abstract class KontenAnmeldung extends KontenBasis {
     return this.nachErstemFaktor(treffer.benutzer, g, { aussteller: k.aussteller, sub: k.sub, gruppen: k.gruppen });
   }
 
-  /** Alle Faktoren stimmen: verknüpfen – nur, wenn derselbe Anbieter noch eingerichtet ist. */
+  /** Alle Faktoren stimmen: verknüpfen – nur, wenn derselbe Anbieter noch eingerichtet ist und die Voraussetzung noch gilt. */
   protected async schliesseVerknuepfungAb(b: Benutzer, v: Verknuepfung): Promise<Benutzer> {
     const e = await this.anbieter();
-    if (e?.aussteller !== v.aussteller) throw new Fachfehler(401, t('anmeldung.fehler.abgelaufen'));
-    return this.folgeAnbieterGruppe(await this.verknuepfe(b, v, 'Passwort'), v.gruppen, e);
+    const { durch = 'Passwort' } = v;
+    const gilt =
+      durch === 'Passwort' || (durch === 'Verwaltung' ? istErlaubt(b) : !b.hatPasswort && b.anbieter?.aussteller !== v.aussteller);
+    if (e?.aussteller !== v.aussteller || !gilt) throw new Fachfehler(401, t('anmeldung.fehler.abgelaufen'));
+    return this.folgeAnbieterGruppe(await this.verknuepfe(b, v, durch), v.gruppen, e);
   }
 
   /**

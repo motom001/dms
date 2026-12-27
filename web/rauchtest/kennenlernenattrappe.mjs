@@ -270,7 +270,15 @@ export const FRAGEN_THEMEN = {
           titel: 'Bei wem bist du in Behandlung, {name}?',
           wozu: 'Wer es sehen darf, bestimmst du allein.',
           rechte: true,
-          fragen: [{ schluessel: 'praxen', art: 'liste', text: 'Praxen', plus: 'Noch eine' }],
+          fragen: [
+            {
+              schluessel: 'praxen',
+              art: 'liste',
+              text: 'Praxen',
+              plus: 'Noch eine',
+              folgt: [{ mappe: { typ: 'gesundheit:behandlungsfall', name: '{wert}', werte: { bezeichnung: '{wert}' } } }],
+            },
+          ],
         },
       ],
     },
