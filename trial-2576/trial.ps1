@@ -13,8 +13,8 @@ Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WindowsTerminal, Secu
 $c = New-SelfSignedCertificate -DnsName ablago.example.org -CertStoreLocation Cert:\LocalMachine\My
 $pw = ConvertTo-SecureString trial -AsPlainText -Force
 [void](Export-PfxCertificate -Cert $c -FilePath trial.pfx -Password $pw); [void](Export-Certificate -Cert $c -FilePath trial.cer); [void](Import-Certificate -FilePath trial.cer -CertStoreLocation Cert:\LocalMachine\Root)
-$v = @{ intranet = 1; trusted = 2 }[$env:TRIAL_ZONE]
-if ($v) { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\example.org\ablago'; [void](New-Item $k -Force); Set-ItemProperty $k -Name '*' -Value $v -Type DWord }
+$v = @{ trusted = 2; 'trusted-https' = 2; 'trusted-file' = 2; 'intranet-file' = 1 }[$env:TRIAL_ZONE]
+if ($v) { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\example.org\ablago'; [void](New-Item $k -Force); Set-ItemProperty $k -Name $(if ($env:TRIAL_ZONE -match 'https') { 'https' } elseif ($env:TRIAL_ZONE -match 'file') { 'file' } else { '*' }) -Value $v -Type DWord }
 if ($env:TRIAL_ZONE -eq 'policy') { reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer' /v EnableShellShortcutIconRemotePath /t REG_DWORD /d 1 /f }
 Stop-Process -Name explorer -Force; Start-Sleep 4; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep 4 }
 Start-Process node -ArgumentList 'server.mjs' -WindowStyle Hidden -RedirectStandardError out\node.txt
@@ -33,7 +33,7 @@ net use Z: "\\$h@SSL\DavWWWRoot\webdav" dms_trial /user:lena@example.org
 if (-not (Test-Path Z:\Heizung)) { "NO DRIVE"; Get-Content out\node.txt; Stop-Transcript; exit 1 }
 "zone: $([Security.Policy.Zone]::CreateFromUrl("file://$h@SSL/DavWWWRoot/webdav/").SecurityZone)"
 foreach ($f in Get-ChildItem Z:\Heizung -Filter *.lnk) { "-- $($f.Name): target='$($ws.CreateShortcut($f.FullName).TargetPath)'" }
-[void](Folder); Start-Sleep 15; Shot 'folder'
+[void](Folder); foreach ($n in 1..4) { Start-Sleep 4; Get-Process wsl, wslhost, WindowsTerminal, OpenConsole -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 700; Shot "folder-$n" }
 CloseAll
 $row = @{ H = 1; I = 2; Y = 3; F = 4; G = 5 }
 foreach ($k in 'F') {
