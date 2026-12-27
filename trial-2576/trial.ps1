@@ -13,6 +13,7 @@ Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WindowsTerminal, Secu
 $c = New-SelfSignedCertificate -DnsName ablago.example.org -CertStoreLocation Cert:\LocalMachine\My
 $pw = ConvertTo-SecureString trial -AsPlainText -Force
 [void](Export-PfxCertificate -Cert $c -FilePath trial.pfx -Password $pw); [void](Export-Certificate -Cert $c -FilePath trial.cer); [void](Import-Certificate -FilePath trial.cer -CertStoreLocation Cert:\LocalMachine\Root)
+if ($env:TRIAL_ZONE -like 'file-*') { $d = @{ 'file-a' = 'example.org\ablago'; 'file-b' = 'example.org@SSL\ablago'; 'file-c' = 'org@SSL\ablago.example' }[$env:TRIAL_ZONE]; $k = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\$d"; [void](New-Item $k -Force); Set-ItemProperty $k -Name file -Value 2 -Type DWord }
 $v = @{ 'at-intranet' = 1; 'at-trusted' = 2 }[$env:TRIAL_ZONE]
 if ($v) { foreach ($d in 'example.org\ablago', 'example.org@SSL\ablago', 'org@SSL\ablago.example') { $k = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\$d"; [void](New-Item $k -Force); foreach ($s in '*', 'file', 'https') { Set-ItemProperty $k -Name $s -Value $v -Type DWord } } }
 if ($env:TRIAL_ZONE -eq 'user-policy') { reg add 'HKCU\SOFTWARE\Policies\Microsoft\Windows\Explorer' /v EnableShellShortcutIconRemotePath /t REG_DWORD /d 1 /f }
@@ -35,6 +36,7 @@ $dir = 'Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026\
 if (-not (Test-Path $dir)) { "NO DRIVE"; Get-Content out\node.txt, access.log; Stop-Transcript; exit 1 }
 Get-ChildItem Z:\ -Recurse | ForEach-Object { "  $($_.FullName) $($_.Length)" }
 foreach ($f in Get-ChildItem Z:\Ablage -Recurse -Filter *.lnk) { $t = $ws.CreateShortcut($f.FullName).TargetPath; "-- $($f.FullName): target='$t' exists=$(Test-Path -LiteralPath $t)" }
+foreach ($u in "file://$h@SSL/DavWWWRoot/webdav/", "https://$h/") { "zone $u $([Security.Policy.Zone]::CreateFromUrl($u).SecurityZone)" }
 $job = Start-Job { while ($true) { Get-Process wsl, wslhost, WindowsTerminal, OpenConsole, WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 200 } }
 Start-Sleep 5; [void](Folder); Start-Sleep 2; Shot 'folder'
 [M]::Dbl(380, 250); Start-Sleep 6; Windows; Shot 'open'
