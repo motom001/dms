@@ -32,7 +32,7 @@ Ohne Schlüssel lässt sich keine Sicherung anlegen; die Seite weist dann auf di
 
 ## Jetzt sichern
 
-Die Seite ist in Abschnitte gegliedert, die Leiste oben springt dorthin: **Stand**, die Sicherungen, der Zeitplan, die Probe-Wiederherstellung, der Speicherort, **Außer Haus** und das Wiederherstellen.
+Die Seite ist in Abschnitte gegliedert, die Leiste oben springt dorthin: **Stand**, die Sicherungen, die Probe-Wiederherstellung, der Zeitplan, der Speicherplatz, der Speicherort, **Außer Haus** und das Wiederherstellen.
 
 Im Abschnitt **Stand** steht oben in einer Zeile: letzte Sicherung, Anzahl und Größe der Sicherungen, nächster Termin laut Zeitplan, freier Platz und, falls eingerichtet, die letzte Kopie außer Haus. Zum Notfallblatt steht dort nichts: Es gehört zur [Verschlüsselung](verschluesselung.md#notfallblatt), dort steht auch, wann es zuletzt heruntergeladen wurde.
 
@@ -50,7 +50,7 @@ Zum Aufräumen setzt du in der Liste die Haken vor den Sicherungen, die weg soll
 
 Keine Sicherung hat einen Sonderschutz, auch nicht die neueste: **Alle auswählen** wählt wirklich alle, und **Ausgewählte löschen** löscht alle gewählten. Der Schutz ist die Rückfrage – sind alle gewählt, sagt sie zusätzlich, dass danach lokal keine Sicherung mehr da ist. Gelöscht werden genau die gewählten: Entsteht währenddessen eine neue Sicherung, ist sie nicht dabei. Kopien [außer Haus](sicherung-ausser-haus.md) bleiben am Ziel und stehen weiter in der Liste. Willst du eine Sicherung sicher behalten, lade sie vorher [herunter](#sicherung-herunterladen).
 
-Sicherungen, die es [nur noch außer Haus](sicherung-ausser-haus.md#nur-ausser-haus) gibt, haben ebenfalls einen Haken. Löschen lassen sie sich hier nicht – dafür steht neben **Ausgewählte löschen (n)** der Knopf **Aus der Liste nehmen (n)** (siehe [Aus der Liste nehmen](sicherung-ausser-haus.md#aus-der-liste-nehmen)). Jeder der beiden Knöpfe ist nur aktiv, wenn er auf alle gewählten passt; sonst steht der Grund daneben.
+Sicherungen, die es [nur noch außer Haus](sicherung-ausser-haus.md#nur-ausser-haus) gibt, haben ebenfalls einen Haken. Löschen lassen sie sich hier nicht – dafür steht neben **Ausgewählte löschen (n)** der Knopf **Aus der Liste nehmen (n)** (siehe [Aus der Liste nehmen](sicherung-ausser-haus.md#aus-der-liste-nehmen)). Sind beide Arten gewählt, nimmt jeder der beiden Knöpfe nur die, zu denen er passt; die Zahl dahinter sagt, wie viele das sind.
 
 Über der Liste steht, was die [Aufbewahrung](#zeitplan-und-aufbewahrung) von selbst wegräumt, mit dem Link **Aufbewahrung ändern**. Ältere automatische Sicherungen musst du also nicht von Hand löschen.
 
