@@ -37,7 +37,7 @@ const f = await lege(firma.id, { name: 'Wärme & Söhne – Fachbetrieb Müller'
 const h = await lege(haus.id, { name: 'Musterweg 1', verwalter: f.id }, 'Grundriss.pdf');
 const a = await lege(anlage.id, { name: 'Heizung', haus: h.id, fachbetrieb: f.id }, 'Handbuch.pdf');
 await lege(wartung.id, { name: 'Wartung 2026', anlage: a.id, fachbetrieb: f.id }, 'Protokoll.pdf');
-const wd = new Webdav({ dienst: d, konten, schluessel, einstellungen: speicherEinstellungen(), adresse: () => 'https://ablago.example.org' });
+const wd = new Webdav({ dienst: d, konten, schluessel, einstellungen: speicherEinstellungen(), adresse: () => process.env.TRIAL_PORT === '443' ? 'https://ablago.example.org' : `https://ablago.example.org:${process.env.TRIAL_PORT}` });
 await wd.speichere({ aktiv: true, stempel: null, aufbau: 'zugehoerigkeit' }, 'admin');
 const { writeFileSync } = await import('node:fs');
 writeFileSync('key.txt', key);
@@ -53,4 +53,4 @@ https.createServer({ pfx: readFileSync('trial.pfx'), passphrase: 'trial' }, asyn
     r.writeHead(x.status, { 'content-length': b.length, ...x.koepfe });
     r.end(q.method === 'HEAD' ? undefined : b);
   } catch (e) { appendFileSync('access.log', `ERR ${(e as Error).stack}\n`); r.writeHead(500); r.end(); }
-}).listen(443, '127.0.0.1', () => console.log('listening'));
+}).listen(Number(process.env.TRIAL_PORT), '127.0.0.1', () => console.log('listening'));
