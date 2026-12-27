@@ -65,7 +65,7 @@ export interface RoutenExtras {
   /** Gesundheitsprüfung mit Datenbank (#1198): kurze Abfrage mit Zeitgrenze, kurz zwischengespeichert. */
   datenbank?: { befund(): Promise<import('../datenbank/db').DatenbankBefund> };
   /** Wartezeit auf Verbindungen für den Lasttest (#874), in diesem Prozess. */
-  poolmessung?: import('../datenbank/poolmessung').Poolmessung;
+  poolmessung?: import('@basis-app/postgres').PoolMeter;
   /** Sitzungen der Datenbank mit Sperren (#874). */
   sitzungen?: () => Promise<import('../datenbank/poolmessung').Sitzungsstand | null>;
   /** Teuerste Abfragen aus pg_stat_statements für den Lasttest (#894). */

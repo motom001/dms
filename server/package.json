@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@basis-app/packages": "0.14.1-next.202612272041",
+    "@basis-app/postgres": "0.0.1-next.202612271325",
     "@basis-app/server": "1.3.1-next.202612261614",
     "@basis-app/workbench": "0.11.1-next.202612272041",
     "@kenjiuno/msgreader": "^1.29.0",

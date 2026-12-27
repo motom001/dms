@@ -9,6 +9,7 @@
  * - 16 und 17 starten, mit einem Hinweis im Protokoll: Umzug auf 18 über Sicherung und Wiederherstellung. Neuer als 19
  *   startet ebenso, mit dem Hinweis „noch nicht geprüft“.
  */
+import { judgeVersion, serverMajorVersion } from '@basis-app/postgres';
 import type postgres from 'postgres';
 import { t } from '../sprache/sprache';
 
@@ -26,31 +27,17 @@ export class ZuAlteDatenbankFehler extends Error {
   }
 }
 
-/** `server_version_num` (z. B. 180001, 170012, 90624) → Hauptversion (18, 17, 9). */
-export function hauptversion(num: string | number): number {
-  const n = Number(num);
-  if (!Number.isFinite(n) || n <= 0) return 0;
-  return Math.floor(n / 10000);
-}
-
-/** Urteil zur Hauptversion: zu alt (Abbruch), ungetestet (Hinweis) oder in Ordnung. */
-export function pgUrteil(haupt: number): 'zu-alt' | 'ungetestet' | 'ok' {
-  if (haupt < PG_MINDESTVERSION) return 'zu-alt';
-  return haupt >= PG_GETESTET && haupt <= PG_GEPRUEFT_BIS ? 'ok' : 'ungetestet';
-}
-
 /**
  * Liest die Hauptversion und lehnt zu alte ab (vor den Migrationen, damit keine halbe Datenbank entsteht). Andere
  * als die getestete melden `hinweis` – älter: Umzug empfohlen; neuer: noch nicht geprüft.
  */
 export async function pruefePgVersion(sql: postgres.Sql, hinweis: (text: string) => void): Promise<number> {
-  const [{ v }] = await sql<{ v: string }[]>`SELECT current_setting('server_version_num') AS v`;
-  const haupt = hauptversion(v);
-  const urteil = pgUrteil(haupt);
-  if (urteil === 'zu-alt') throw new ZuAlteDatenbankFehler(haupt);
-  if (urteil === 'ungetestet')
+  const haupt = await serverMajorVersion(sql);
+  const urteil = judgeVersion(haupt, { min: PG_MINDESTVERSION, tested: PG_GETESTET, testedUpTo: PG_GEPRUEFT_BIS });
+  if (urteil === 'too-old') throw new ZuAlteDatenbankFehler(haupt);
+  if (urteil !== 'ok')
     hinweis(
-      t(haupt < PG_GETESTET ? 'meldungen.db.pg-aelter' : 'meldungen.db.pg-neuer', {
+      t(urteil === 'older' ? 'meldungen.db.pg-aelter' : 'meldungen.db.pg-neuer', {
         haupt,
         mindestens: PG_MINDESTVERSION,
         getestet: PG_GETESTET,
