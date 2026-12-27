@@ -13,7 +13,6 @@ import { benenneUm, bereinigeStand } from '../../shared/src/kennenlernen-stand';
 import type { Benutzer, Mappe } from '../../shared/src/model';
 import type { InstalliertesPaket } from '../../shared/src/pakete';
 import { KennenlernenDienst } from '../src/entdecken/kennenlernen';
-import { kontoname } from '../src/entdecken/kennenlernen-gemerktes';
 
 const PERSON = 'typ: "basis:person", kennung: person, gleich: [vorname, nachname], name: "{vorname} {nachname}"';
 const NAMEN = 'vorname: "{vorname}", nachname: "{nachname}"';
@@ -53,16 +52,51 @@ const folgen = (antworten: GespraechStand['antworten'], konto: Kontoname, mehr =
   folgenAus(K, { ...werIch(K, antworten, konto), antworten, ...mehr }).mappen;
 const LENA = { vorname: 'Lena', nachname: 'Muster' };
 
+const aufbau = (name: string) => {
+  const gemerkt: Record<string, unknown> = {};
+  const mappen: Mappe[] = [];
+  const b = { id: 'b', name, email: 'lena@example.org', rolle: 'admin' } as Benutzer;
+  const d = new KennenlernenDienst({
+    einstellungen: async () => gemerkt,
+    setzeEinstellung: async (_b, k, w) => void (gemerkt[k] = structuredClone(w)),
+    benenne: async (_b, neu) => void (b.name = neu),
+    pakete: async () =>
+      [
+        { id: 'zuhause', typen: {}, kennenlernen: K },
+        { id: 'basis', typen: { person: 'person', organisation: 'org', ding: 'ding' } },
+      ] as unknown as InstalliertesPaket[],
+    felder: async () => [],
+    mappen: async (typId) => mappen.filter((m) => m.typId === typId),
+    legeAn: async (_b, typId, werte) => {
+      const m = { id: `m${mappen.length}`, typId, werte: { ...werte } } as unknown as Mappe;
+      mappen.push(m);
+      return m;
+    },
+    aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
+    nutzer: async () => [],
+    rechte: async () => ({ lesen: new Set(), anlegen: new Set() }),
+    lesbar: async (_b, ids) => new Set(ids),
+  });
+  const einrichten = async (antworten: GespraechStand['antworten']) => {
+    await d.merke(b, 'zuhause', { antworten });
+    return d.einrichten(b, 'zuhause');
+  };
+  return { b, d, gemerkt, einrichten, personen: () => mappen.filter((m) => m.typId === 'person').map((m) => m.werte) };
+};
+
 describe('Kennenlernen: wie jemand heißt (#2625)', () => {
-  it('ein Konto ohne eigenen Namen wird nicht zerlegt', () => {
-    const konto = (name: string) => kontoname({ id: 'x', name, email: 'lena@example.org' } as Benutzer);
-    assert.deepEqual(konto('Lena Muster'), LENA);
-    assert.deepEqual(konto('Lena'), { vorname: 'Lena' });
-    assert.deepEqual(konto('Mein Konto'), { vorname: 'Mein Konto', offen: true });
-    assert.deepEqual(konto('My account'), { vorname: 'My account', offen: true });
-    assert.deepEqual(konto('lena@example.org'), { vorname: 'lena@example.org', offen: true });
-    assert.deepEqual(konto(''), { vorname: 'lena@example.org', offen: true });
-    assert.deepEqual(folgen({ strasse: 'Ahornweg' }, konto('Mein Konto')), [], 'ohne Namen keine Person');
+  it('ein Konto ohne eigenen Namen wird nicht zerlegt', async () => {
+    const konto = async (name: string) => {
+      const { b, d } = aufbau(name);
+      return (await d.stand(b)).konto!;
+    };
+    assert.deepEqual(await konto('Lena Muster'), LENA);
+    assert.deepEqual(await konto('Lena'), { vorname: 'Lena' });
+    assert.deepEqual(await konto('Mein Konto'), { vorname: 'Mein Konto', offen: true });
+    assert.deepEqual(await konto('My account'), { vorname: 'My account', offen: true });
+    assert.deepEqual(await konto('lena@example.org'), { vorname: 'lena@example.org', offen: true });
+    assert.deepEqual(await konto(''), { vorname: 'lena@example.org', offen: true });
+    assert.deepEqual(folgen({ strasse: 'Ahornweg' }, await konto('Mein Konto')), [], 'ohne Namen keine Person');
   });
 
   it('das Bestätigte zählt vor dem Konto, auch mit zwei Vornamen', () => {
@@ -108,38 +142,6 @@ describe('Kennenlernen: wie jemand heißt (#2625)', () => {
 });
 
 describe('Kennenlernen: Name und Anschrift einrichten (#2625)', () => {
-  const aufbau = (name: string) => {
-    const gemerkt: Record<string, unknown> = {};
-    const mappen: Mappe[] = [];
-    const b = { id: 'b', name, email: 'lena@example.org', rolle: 'admin' } as Benutzer;
-    const d = new KennenlernenDienst({
-      einstellungen: async () => gemerkt,
-      setzeEinstellung: async (_b, k, w) => void (gemerkt[k] = structuredClone(w)),
-      benenne: async (_b, neu) => void (b.name = neu),
-      pakete: async () =>
-        [
-          { id: 'zuhause', typen: {}, kennenlernen: K },
-          { id: 'basis', typen: { person: 'person', organisation: 'org', ding: 'ding' } },
-        ] as unknown as InstalliertesPaket[],
-      felder: async () => [],
-      mappen: async (typId) => mappen.filter((m) => m.typId === typId),
-      legeAn: async (_b, typId, werte) => {
-        const m = { id: `m${mappen.length}`, typId, werte: { ...werte } } as unknown as Mappe;
-        mappen.push(m);
-        return m;
-      },
-      aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
-      nutzer: async () => [],
-      rechte: async () => ({ lesen: new Set(), anlegen: new Set() }),
-      lesbar: async (_b, ids) => new Set(ids),
-    });
-    const einrichten = async (antworten: GespraechStand['antworten']) => {
-      await d.merke(b, 'zuhause', { antworten });
-      return d.einrichten(b, 'zuhause');
-    };
-    return { b, d, gemerkt, einrichten, personen: () => mappen.filter((m) => m.typId === 'person').map((m) => m.werte) };
-  };
-
   it('„Mein Konto“ bekommt den bestätigten Namen, ein eigener Kontoname bleibt', async () => {
     const x = aufbau('Mein Konto');
     assert.equal((await x.d.stand(x.b)).konto?.offen, true);
