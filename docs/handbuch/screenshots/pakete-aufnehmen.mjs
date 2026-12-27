@@ -156,6 +156,12 @@ function auswahl(katalog) {
     for (const d of Object.keys(v.abhaengigkeiten ?? {})) nimm(d);
   };
   for (const p of mitBildern) nimm(p.id);
+  // Der Demo-Satz spielt in Deutschland: Ohne den Länderteil (z. B. aemter.de) fehlen Auswahlwerte und damit Mappen.
+  // Dieselbe Regel wie in Ablago (istLaenderteil): nur Ergänzungen ohne Code.
+  for (const p of katalog.pakete) {
+    const v = aktuell(p);
+    if (p.laender?.includes('DE') && !v.code && alle.has(v.ergaenzt?.paket)) nimm(p.id);
+  }
   // Liest Mails und Office-Dateien des Demo-Satzes; fehlt es, sucht Ablago es beim Laden im Internet.
   if (nachId.has('office_email')) nimm('office_email');
   return { alle: [...alle.values()], mitBildern: mitBildern.map((p) => p.id) };
