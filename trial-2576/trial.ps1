@@ -32,13 +32,13 @@ foreach ($h in 'localhost', 'ablago.example.org') {
   CloseAll
   foreach ($f in (Get-ChildItem Z:\Heizung | Where-Object Name -match '^(A|B|C|D|R|X) ')) {
     "-- open $($f.Name)"
-    Start-Process explorer.exe 'Z:\Heizung'; Start-Sleep 5
+    Start-Process explorer.exe 'Z:\Heizung'; Start-Sleep 3
     $w = @($sh.Windows()) | Select-Object -First 1
     if ($w) {
       $it = $w.Document.Folder.ParseName($f.Name); $w.Document.SelectItem($it, 29)
       [void]$ws.AppActivate($w.LocationName); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}')
     } else { Invoke-Item $f.FullName }
-    Start-Sleep 7; Windows; Shot "$h-open-$($f.Name.Substring(0,1))"
+    Start-Sleep 5; Windows; Shot "$h-open-$($f.Name.Substring(0,1))"
     [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1; CloseAll
   }
   net use Z: /delete /y
