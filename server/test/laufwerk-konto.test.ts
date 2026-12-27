@@ -17,10 +17,11 @@ describe('Laufwerk unter Mein Konto (#720)', () => {
     await konten.einrichten({ email: 'anna@example.org', name: 'Anna', passwort: 'ein-langes-passwort' });
     const { benutzer: lena } = await konten.legeBenutzerAn({ email: 'lena@example.org', name: 'Lena' });
     let aktiv = false;
+    let aufbau = 'ansichten';
     const webdav = {
       einstellung: async () => ({ aktiv }),
       stand: async () => ({
-        einstellung: { aktiv },
+        einstellung: { aktiv, aufbau },
         adresse: 'https://ablage.example.org/webdav/',
         https: true,
         grenze: 0,
@@ -39,6 +40,10 @@ describe('Laufwerk unter Mein Konto (#720)', () => {
       adresse: 'https://ablage.example.org/webdav/',
       https: true,
       benutzername: 'lena@example.org',
+      verknuepfungen: false,
     });
+    // Nach Zugehörigkeit (#2576) gibt es Verknüpfungen; dann bietet die Seite die Datei für das Ordnersymbol an (#2582).
+    aufbau = 'zugehoerigkeit';
+    assert.equal(((await rufe('/api/konto/laufwerk')).body as { verknuepfungen: boolean }).verknuepfungen, true);
   });
 });

@@ -48,7 +48,7 @@ How the structure comes about:
 - **Limits:** at most 1000 folders per folder type at the top level, and eight folders inside each other. Windows only opens paths of up to 259 characters; a shortcut whose target would be longer is left out.
 
 !!! note "Windows shows a blank sheet with an arrow for the shortcuts"
-    Since the updates of June 2026, Windows only shows the folder icon of a shortcut on a network drive if it trusts the address. The double click works all the same.
+    Since the updates of June 2026, Windows only shows the folder icon of a shortcut on a network drive if it trusts the drive. The double click works all the same. Anyone who wants the folder icon finds a file for it under **My account → Connections → Drive**; the user handbook explains what it changes under [Folder symbol on Windows](https://help.ablago.app/benutzer/aktuell/en/laufwerk/#ordnersymbol).
 
 !!! warning "Switching changes all paths"
     Shortcuts on the desktop and recently used files in programs lead nowhere after switching. It is best to decide on the structure before others use the drive.

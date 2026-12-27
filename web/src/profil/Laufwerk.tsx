@@ -3,6 +3,7 @@ import { kontoApi, type ApiSchluessel } from '../api/konto';
 import { Hilfe, useHandbuch } from '../Hilfe';
 import { t } from '../sprache';
 import { NeuerSchluessel } from './ApiSchluessel';
+import { ordnersymbolDatei } from './ordnersymbol';
 import { Feld, Knopf, KnopfLink, Umschalter } from '../bausteine';
 
 /**
@@ -53,7 +54,7 @@ function KopierFeld({ wert, beschriftung, id }: { wert: string; beschriftung: st
   );
 }
 
-type Stand = { adresse: string; https: boolean; benutzername: string };
+type Stand = { adresse: string; https: boolean; benutzername: string; verknuepfungen: boolean };
 
 /** Erklärung oben (#1332): wozu die Seite da ist, die Wahl des Geräts und dessen Anleitung. */
 function Erklaerung({ s, geraet, setGeraet }: { s: Stand; geraet: Geraet; setGeraet(g: Geraet): void }) {
@@ -149,6 +150,51 @@ function SchluesselSchritt() {
   );
 }
 
+/** Datei zum Herunterladen anbieten; der Browser legt sie in „Downloads“. */
+function laden(name: string, inhalt: string) {
+  const link = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([inhalt], { type: 'application/octet-stream' })),
+    download: name,
+  });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
+/** Freiwillig (#2582): Datei, mit der Windows Verknüpfungen auf dem Laufwerk mit Ordnersymbol zeigt, und eine zum Zurücknehmen. */
+function Ordnersymbol({ adresse }: { adresse: string }) {
+  const an = ordnersymbolDatei(adresse);
+  const zurueck = ordnersymbolDatei(adresse, true);
+  const handbuch = useHandbuch();
+  if (!an || !zurueck) return null;
+  return (
+    <section className="blatt" aria-labelledby="laufwerk-symbol">
+      <h2 className="h3" id="laufwerk-symbol">
+        {t('profil.laufwerk.symbol')}
+      </h2>
+      <p className="leise">{t('profil.laufwerk.symbol.text')}</p>
+      <ol>
+        <li>{t('profil.laufwerk.symbol.1')}</li>
+        <li>{t('profil.laufwerk.symbol.2')}</li>
+        <li>{t('profil.laufwerk.symbol.3')}</li>
+      </ol>
+      <div className="hinweis warn">
+        <p>{t('profil.laufwerk.symbol.makros')}</p>
+      </div>
+      <div className="knoepfe">
+        <Knopf onClick={() => laden(t('profil.laufwerk.symbol.datei'), an)}>{t('profil.laufwerk.symbol.laden')}</Knopf>
+        <Knopf onClick={() => laden(t('profil.laufwerk.symbol.datei-zurueck'), zurueck)}>{t('profil.laufwerk.symbol.zurueck')}</Knopf>
+      </div>
+      <p className="leise klein">
+        <a href={`${handbuch('benutzer', 'laufwerk/')}#ordnersymbol`} className="verweis" target="_blank" rel="noreferrer">
+          {t('profil.laufwerk.mehr')}
+        </a>
+      </p>
+    </section>
+  );
+}
+
 export function LaufwerkBereich() {
   const [s, setS] = useState<Stand | null>(null);
   const [fehler, setFehler] = useState<string>();
@@ -188,6 +234,7 @@ export function LaufwerkBereich() {
           </Schritt>
         </ol>
       </section>
+      {geraet === 'windows' && s.verknuepfungen && <Ordnersymbol adresse={s.adresse} />}
     </>
   );
 }
