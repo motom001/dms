@@ -39,6 +39,12 @@ const AUTOS = `- schluessel: pruefen
   wenn: { art: mappe.angelegt, typ: ausweis }
   dann:
     - { art: feld, werte: { stand: "vorgemerkt" } }
+- schluessel: taeglich
+  name: Übersicht verschicken
+  eingeschaltet: true
+  wenn: { art: zeitplan, uhrzeit: "00:00", tage: [1, 2, 3, 4, 5, 6, 7], jeBenutzer: true }
+  dann:
+    - { art: zusammenfassung }
 `;
 const paket = (code = '') => ({
   'manifest.yaml': `schema: 1\nid: haushalt\nname: Haushalt\nversion: 1.0.0\nbeschreibung: Test.\nautor: { name: Test, github: test }\nlizenz: MIT\ndms: ">=0.285.0"\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n  automatisierungen: inhalt/automatisierungen.yaml\n${code}`,
@@ -74,9 +80,9 @@ async function aufbau(code = '') {
     dienstkonto: async (id, name, mitCode) => (await konten.dienstkonto(id, name, mitCode)).id,
   });
   const h = await p.hochladen(archiv(paket(code)), ICH);
-  await p.installiere({ upload: h.upload, bestaetigt: true, rechteBestaetigt: true, automatisierungen: ['pruefen'] }, ICH);
+  await p.installiere({ upload: h.upload, bestaetigt: true, rechteBestaetigt: true, automatisierungen: ['pruefen', 'taeglich'] }, ICH);
   const typId = (await d.kern.repo.listePakete()).find((x) => x.id === 'haushalt')!.typen.ausweis;
-  const auto = (await motor.uebersicht()).automatisierungen.find((a) => a.herkunft === 'paket')!;
+  const auto = (await motor.uebersicht()).automatisierungen.find((a) => a.name === 'Ausweis vormerken')!;
   const lege = async () => {
     const m = await d.mappen.legeMappeAn({ typId, werte: { bezeichnung: 'Personalausweis' } }, markus.id);
     await motor.ereignis({
@@ -142,6 +148,20 @@ describe('Mitgelieferte Automatisierungen unter dem Dienstkonto des Pakets (#124
     assert.equal(l.zustand, 'uebersprungen');
     assert.match(l.schritte[1]?.text ?? '', /Paket „Haushalt“/);
     assert.equal((await x.d.mappen.holeMappe(m.id)).mappe.werte.stand ?? null, null, 'nichts geschrieben');
+  });
+
+  it('nennt das Ereignis nur eine Person (#2585): läuft für sie, ihre Benutzer-Mappe bleibt dem Paket verwehrt', async () => {
+    const x = await aufbau();
+    const bekam: string[] = [];
+    x.d.zusammenfassungAn = async (b) => {
+      bekam.push(b);
+      return { grund: 'verschickt' } as Awaited<ReturnType<NonNullable<Dienst['zusammenfassungAn']>>>;
+    };
+    const taeglich = (await x.motor.uebersicht()).automatisierungen.find((a) => a.name === 'Übersicht verschicken')!;
+    await x.motor.zeitplan();
+    const l = await x.lauf(taeglich.id);
+    assert.equal(l.zustand, 'abgeschlossen', JSON.stringify(l.schritte));
+    assert.deepEqual(bekam, [x.markus.id]);
   });
 
   it('eine Kopie läuft als „Automatisierung“ – auch mit Rechten, die das Paket nicht hat', async () => {
