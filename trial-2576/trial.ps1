@@ -35,8 +35,10 @@ $dir = 'Z:\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026\
 if (-not (Test-Path $dir)) { "NO DRIVE"; Get-Content out\node.txt, access.log; Stop-Transcript; exit 1 }
 Get-ChildItem Z:\ -Recurse | ForEach-Object { "  $($_.FullName) $($_.Length)" }
 foreach ($f in Get-ChildItem Z:\Ablage -Recurse -Filter *.lnk) { $t = $ws.CreateShortcut($f.FullName).TargetPath; "-- $($f.FullName): target='$t' exists=$(Test-Path -LiteralPath $t)" }
-$w = Folder; Start-Sleep 4; Clean; [void](Folder); Shot 'folder'
+$job = Start-Job { while ($true) { Get-Process wsl, wslhost, WindowsTerminal, OpenConsole, WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 200 } }
+Start-Sleep 5; [void](Folder); Start-Sleep 2; Shot 'folder'
 [M]::Dbl(380, 250); Start-Sleep 6; Windows; Shot 'open'
+[Windows.Forms.SendKeys]::SendWait('%{LEFT}'); Start-Sleep 3; "-- back"; Windows
 CloseAll
 $dir = 'Z:\Ablage\Immobilien\Musterweg 1'; [void](Folder); Start-Sleep 2; Shot 'house'; CloseAll
 "-- new file"; Set-Content 'Z:\Ablage\Immobilien\Musterweg 1\Notiz.txt' 'Test'; Get-ChildItem 'Z:\Ablage\Immobilien\Musterweg 1' | ForEach-Object { "  $($_.Name) $($_.Length)" }
