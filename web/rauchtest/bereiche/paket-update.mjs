@@ -190,7 +190,11 @@ rauchtest(
       await s.getByText('Die Feiertage kommen aus dem Paket „Regionsprobe“; Bundesland oder Region wählst du oben.').waitFor();
       await s.getByText('Probetag').waitFor();
       // Ein Land ohne Regionspaket (#2436): Ablago sagt es, die Regionen des alten Landes verschwinden.
-      await s.locator('#region-land').selectOption('AT');
+      // Das Land wird eingetippt; auch der englische Name findet es (#2616).
+      const land = s.locator('#region-land');
+      await land.click();
+      await land.fill('Austria');
+      await s.getByRole('option', { name: /^Österreich/ }).click();
       await s.getByText('Für dieses Land gibt es noch keine Feiertage und Regionen.').waitFor();
       assert.equal(await wahl.count(), 0);
     } finally {
