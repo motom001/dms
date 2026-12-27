@@ -47,7 +47,7 @@ export interface SucheQuellen {
   }>;
   sicherungsplan: (() => Promise<{ aktiv: boolean; uhrzeit: string }>) | null;
   mail(): { aktiv: boolean; host: string; port: number; benutzer: string; passwortGesetzt: boolean; absender: string };
-  webdav: (() => Promise<{ aktiv: boolean; nurLesend: boolean }>) | null;
+  webdav: (() => Promise<{ aktiv: boolean; nurLesend: boolean; aufbau: 'ansichten' | 'zugehoerigkeit' }>) | null;
   papierkorbTage(): Promise<number>;
   postfaecher: (() => Promise<Array<Omit<SuchePostfach, 'passwort'> & { passwortGesetzt: boolean }>>) | null;
 }
@@ -175,7 +175,7 @@ async function einstellungen(q: SucheQuellen, darf: (bereich: string) => boolean
   }
   if (darf('webdav') && q.webdav) {
     const w = await q.webdav();
-    e.webdav = { aktiv: w.aktiv, nurLesend: w.nurLesend };
+    e.webdav = { aktiv: w.aktiv, nurLesend: w.nurLesend, aufbau: w.aufbau };
   }
   if (darf('papierkorb')) e.papierkorb = { tage: await q.papierkorbTage() };
   return e;

@@ -87,6 +87,12 @@ Ablage/
 
     The folder names follow the language of your Library; the example above shows a German one.
 
+### By what belongs together {#nach-zugehorigkeit}
+
+Whoever administers your Ablago can also arrange the drive **by what belongs together**. You then browse as in folders that have grown over the years: under "Ablage" there are, for example, "Properties" and "Contacts", inside the property its heating, and inside the heating its services. The documents usually sit directly in the folder.
+
+On a Windows PC, **Verknüpft** (linked) then contains **shortcuts** with the little arrow you know from the desktop. A double click jumps to the right folder, such as from the service report to the heating firm. **Back** returns you to where you were.
+
 ## Opening documents {#dokumente-offnen}
 
 A double click opens the document with the matching program. This only works for folders you may also **export** (like downloading, exporting and sending by email) – otherwise Ablago refuses, and your program reports an error. In the browser you can still view such documents.
@@ -97,7 +103,7 @@ PDFs usually come out of the network drive with a small footer "From Ablago" and
 
 - **Into "New post"** you put everything that newly arrives – also many files at once. Every file becomes a separate post.
 - **Into a tab folder** of a folder you put a file that already belongs to this folder. It becomes a document in the tab. If there is already a document with the **same name** there and the tab has [versions](versionen.md), a **new version** is created. Without versions, Ablago refuses – then give the file a different name.
-- Nothing can be put directly into a folder, into a view or under "Filing", and new folders aren't possible.
+- Nothing can be put into a view or under "Filing", and new folders aren't possible. Putting files directly into a folder only works where its documents sit there too.
 - **Deleting, renaming and moving** don't work via the network drive (yet). You do that in the browser.
 - **Stamped documents** cannot be overwritten via the network drive – otherwise the stamp would come back as a new version. Save your change under a new name or upload the new version in the browser. Folders whose type requires a stamp are completely read-only in the network drive.
 - If whoever administers your Ablago has set the network drive to **read only**, you can't file anything at all; Explorer and Finder then report "Access denied" or show the drive as read-only.
