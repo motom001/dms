@@ -37,6 +37,7 @@ import {
   sortierungAus,
   suchTypen,
 } from './seite-schritte';
+import { DEMODATEN_GELADEN } from '../../../shared/src/demodaten-release';
 import { istTeiltyp, uebergeordneteId, uebergeordneterTyp } from '../../../shared/src/teile';
 import type { Ausschnitt } from '../../../shared/src/model';
 
@@ -654,7 +655,14 @@ export class SichtenDienst {
       favoritenSicht: await this.favoritenSicht(),
       merkmale: await this.kern.merkmale(),
       eigeneOrganisationen: (await this.kern.eigeneOrganisationen()).map((x) => x.id),
+      demodaten: await this.mitDemodaten(),
     };
+  }
+
+  /** Sind Demo-Daten geladen (#2623)? Dann sagt „Neue Post“ das, mit dem Weg zum Entfernen. */
+  private async mitDemodaten(): Promise<boolean> {
+    const geladen = await this.kern.einstellungen?.lies(DEMODATEN_GELADEN);
+    return Array.isArray(geladen) && geladen.length > 0;
   }
 
   /**

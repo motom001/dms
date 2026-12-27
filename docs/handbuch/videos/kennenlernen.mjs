@@ -31,7 +31,6 @@ export async function vorabEinrichten(h, ablage) {
   await s.getByLabel(t('Passwort wiederholen', 'Repeat password')).fill(h.passwort);
   await weiter();
   await s.getByRole('radio', { name: t(...a.wofuer) }).check();
-  await s.getByRole('radio', { name: t(/^Nein, gleich leer/, /^No, start empty/) }).check();
   await weiter();
   await seite('Was darf Ablago?', 'What may Ablago do?');
   await weiter();

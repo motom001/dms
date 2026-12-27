@@ -47,6 +47,7 @@
   "ablage.mappen-2_other": "{zahl} folders",
   "liste.anzahl-typ_one": "{zahl} {typ}",
   "liste.anzahl-typ_other": "{zahl} × {typ}",
+  "liste.demodaten": "This library contains demo data: made-up documents to try things out. You can remove them at any time; your own stay.",
   "liste.neu-laden": "Reload",
   "liste.neue-anzeigen_one": "{zahl} new – show",
   "liste.neue-anzeigen_other": "{zahl} new – show",

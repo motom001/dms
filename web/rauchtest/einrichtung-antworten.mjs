@@ -133,10 +133,6 @@ async function bisDarf(s, basis) {
   await s.getByLabel('Passwort wiederholen').fill(LENA.passwort);
   await weiter(s);
   await s.getByRole('radio', { name: /^Für zu Hause/ }).check();
-  await s
-    .getByRole('group', { name: 'Möchtest du mit Demo-Daten starten?' })
-    .getByRole('radio', { name: /^Nein, gleich leer/ })
-    .check();
   await weiter(s);
   await ueberschrift(s, 'Was darf Ablago?');
 }

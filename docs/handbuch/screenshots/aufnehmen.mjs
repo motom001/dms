@@ -734,16 +734,10 @@ async function einrichtenImBrowser(browser, bild) {
   // Das Bild zeigt die Vorwahl „Mit E-Mail-Adresse und Passwort“ (#2253); dabei bleibt es für die übrigen Bilder
   // (Anmeldeseite, Verwaltungsmodus).
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Wofür nutzt du Ablago? (#1045): fürs Bild „Beides“ mit Katrins Organisation; weiter geht es mit „Für zu Hause“,
-  // damit die übrigen Bilder zur privaten Nutzung passen (ohne Paket Basis ginge die Organisation nicht).
+  // Wofür nutzt du Ablago? (#1045, #2623): nur die eine Frage; „Für zu Hause“ passt zu den übrigen Bildern.
   await s.getByRole('heading', { name: w('Wofür nutzt du Ablago?') }).waitFor();
-  await s.getByRole('radio', { name: w(/^Beides/) }).check();
-  await s.getByLabel(w('Name'), { exact: true }).fill('Katrin Beispiel Grafikdesign');
-  await bild(s, 'einrichtung-nutzung', { fullPage: true });
-  await s.getByLabel(w('Name'), { exact: true }).fill('');
   await s.getByRole('radio', { name: w(/^Für zu Hause/) }).check();
-  // Ohne Demo-Daten (#1918): Die Bilder legen ihre Daten danach selbst an (Beispiele, Lasttest-Mappen).
-  await s.getByRole('radio', { name: w(/^Nein, gleich leer/) }).check();
+  await bild(s, 'einrichtung-nutzung', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();
   // Was darf Ablago? (#1566, #1997): beide Fragen, die empfohlenen Antworten gewählt (#2385).
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();

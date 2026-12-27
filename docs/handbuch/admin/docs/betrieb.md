@@ -8,7 +8,7 @@ Fang klein an, **mit einem Vorgang**. Einen ersten Blick hast du nach Minuten, e
 
 Unter **Werkbank → Einstellungen → [Eigene Organisation](organisation.md)** stellst du die Nutzung auf beruflich und trägst Name und Anschrift ein. Ablago weiß dann, wer „wir“ sind: Es unterscheidet Eingangs- von Ausgangsrechnungen und zeigt Felder, die nur im Betrieb gebraucht werden, etwa Kostenstelle und Umsatzsteuer.
 
-*Schon erledigt, wenn du im Einrichtungsassistenten „Für meine Arbeit oder meinen Betrieb“ gewählt und die Angaben ausgefüllt hast.*
+*Hast du beim Einrichten „Für die Arbeit“ oder „Beides“ gewählt, ist die Nutzung schon richtig gestellt. Dann fehlen nur noch Name und Anschrift.*
 
 ## 2. Pakete wählen
 
