@@ -463,16 +463,41 @@ export class DokumenteDienst {
 
   /**
    * Beim Zuordnen gewählter Name (#2598): geht der Namensregel vor, behält die Endung und bekommt bei gleichem Namen im
-   * Register einen Zähler. Das Benennen gehört zum Ablegen – der Archivmodus der Zielmappe hält es nicht auf.
+   * Register einen Zähler. Das Benennen gehört zum Ablegen – der Archivmodus der Zielmappe hält es nicht auf. Gibt alten
+   * und neuen Namen zurück; `anlass` steht in der Historie, wenn Ablago von sich aus benennt (#2608).
    */
-  async benenneBeimZuordnen(id: string, gewaehlt: string, von: string | null): Promise<void> {
+  async benenneBeimZuordnen(
+    id: string,
+    gewaehlt: string,
+    von: string | null,
+    anlass: Record<string, unknown> = {},
+  ): Promise<{ vorher: string; neu: string } | null> {
     const d = await this.repo.holeDokument(id);
-    if (!d || d.anlageZu) return;
+    if (!d || d.anlageZu) return null;
     const voll = mitEndungVon(alsDateistamm(gewaehlt), d.name);
     const name = voll && (await this.freierName(d, voll.slice(0, voll.length - stammUndEndung(d.name)[1].length)));
-    if (!name || name === d.name) return;
-    await this.schreibeNamen(d, name, von, { text: t('meldungen.dokumente.umbenannt', { vorher: d.name, name }) });
+    if (!name || name === d.name) return null;
+    await this.schreibeNamen(d, name, von, { ...anlass, text: t('meldungen.dokumente.umbenannt', { vorher: d.name, name }) });
     protokoll.modul('ablage').info('Dokument beim Zuordnen benannt', { dokument: d.id, mappe: d.mappeId });
+    return { vorher: d.name, neu: name };
+  }
+
+  /**
+   * Einen Namen, den Ablago von sich aus gegeben hat (#2608), zurücknehmen: nur, wenn das Dokument noch so heißt und in
+   * einer der `mappen` liegt (Zielmappe oder Post). Sonst bleibt alles, wie es ist (false).
+   */
+  async nimmNamenZurueck(
+    id: string,
+    x: { neu: string; vorher: string; mappen: string[] },
+    von: string,
+    anlass: Record<string, unknown>,
+  ): Promise<boolean> {
+    const d = await this.repo.holeDokument(id);
+    if (!d || d.name !== x.neu || !x.mappen.includes(d.mappeId)) return false;
+    await this.pruefeArchivDokument(d.mappeId, 'umbenennen');
+    const name = await this.freierName(d, stammUndEndung(x.vorher)[0]);
+    await this.schreibeNamen(d, name, von, { ...anlass, text: t('meldungen.dokumente.umbenannt', { vorher: d.name, name }) });
+    return true;
   }
 
   /** Name mit der Endung des Dokuments; heißt im Register schon eines so, mit Zähler „(2)“. */

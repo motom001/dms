@@ -13,6 +13,7 @@ Klickst du auf eine Mappe oder einen Brief, öffnet sie sich neben der Liste. So
 | **Post zugeordnet** | Der Absender war sicher erkannt (etwa an der Kundennummer), und es gab genau eine passende Mappe. Die Dokumente liegen jetzt dort. |
 | **Felder ausgefüllt** | In der Mappe, der Ablago die Post zugeordnet hat, waren Felder leer. Ablago hat sie aus dem Dokument gefüllt. Was schon drinstand, überschreibt Ablago nie. |
 | **Felder abgerufen** | Ein Paket bietet zu einem Code auf dem Dokument Daten aus einem Dienst im Netz an, etwa den Prüfbericht beim KBA, und die Verwaltung hat das erlaubt. Ablago hat sie einmal abgerufen und in leere Felder eingetragen – oder in Felder, die es eben selbst aus dem Dokument gelesen hatte. *Rückgängig* bringt dann den gelesenen Wert zurück. Fehlte für einen Verweis die Mappe, etwa die Prüfstelle, steht sie als **Mappe angelegt** dabei. |
+| **Dokument benannt** | Das Dokument hieß noch wie vom Scanner oder Handy, etwa `Scan_0001.pdf`. Ablago hat ihm einen [passenden Namen](post.md#name-in-der-mappe) gegeben, zum Beispiel `2026-03-02 Jahresabrechnung Strom.pdf`. Der bisherige Name steht darunter, *Rückgängig* bringt ihn zurück. Namen, die schon etwas aussagen, ändert Ablago nicht. |
 | **Paket installiert** | Für den Brief fehlte ein Paket, und die Verwaltung hat Ablago erlaubt, es selbst zu holen. *Rückgängig* gibt es hier nicht: Entfernen lässt es sich unter **Werkbank → Pakete**. |
 | **Mappe angelegt** | Der Mappentyp war sicher erkannt, aber es gab noch keine passende Mappe. Ablago hat eine neue angelegt, die erkannten Werte eingetragen und die Post zugeordnet. |
 
@@ -34,8 +35,9 @@ Klickst du auf eine Mappe oder einen Brief, öffnet sie sich neben der Liste. So
 ??? info "Mehr dazu"
     Die Knöpfe siehst du nur, wenn du die Mappe bearbeiten darfst; wer sie nur lesen darf, sieht die Liste ohne Knöpfe. Rückgängig geht denselben Weg wie eine Änderung von Hand: Archivmodus und Fristsperre gelten. Geht etwas nicht mehr zurück, steht es in Worten darunter:
 
-    - Nimmst du eine zugeordnete Post zurück, gehen auch die Felder mit zurück, die Ablago aus dieser Post in die Mappe gefüllt hat.
+    - Nimmst du eine zugeordnete Post zurück, gehen auch die Felder mit zurück, die Ablago aus dieser Post in die Mappe gefüllt hat, und die Dokumente heißen wieder wie vorher.
     - Ein Feld, das seitdem jemand geändert hat, bleibt, wie es ist.
+    - Ein Dokument, das seitdem jemand umbenannt oder in eine andere Mappe gelegt hat, behält seinen Namen.
     - Eine angelegte Mappe, die seitdem jemand geändert hat, bleibt; die Dokumente kommen trotzdem zurück in die Post.
     - Sonst liegt die angelegte Mappe danach im [Papierkorb](ablage.md#papierkorb), und die Post steht wieder unter *Neue Post*.
 
