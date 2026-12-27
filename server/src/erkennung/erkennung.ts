@@ -61,6 +61,7 @@ import { Zugehoerigkeit } from './gehoert-zu';
 import { Erledigen } from './erledigen';
 import { ohneRueckfrageJeTyp, type OhneRueckfrage } from '../../../shared/src/ohne-rueckfrage';
 import { liesSelbsttest, SELBSTTEST_EINSTELLUNG } from '../../../shared/src/selbsttest';
+import { dokumentnamen } from './dokumentnamen';
 import { stammdatenFuerZiel, stammdatenHinweise } from './stammdaten';
 import { pruefeZaehlerstaende } from './zaehlerstand';
 import { ablageortVorschlaege } from '../mappen';
@@ -302,6 +303,11 @@ export class Erkennung extends ErkennungPost {
     const eigen = await this.eigeneLage();
     const angaben = findeAngaben(text, { keineDaten: eigen.geburtstage });
     return stammdatenFuerZiel({ repo: this.repo(), rechte: this.d.rechtepruefung }, ziel, { angaben, eigen, z });
+  }
+
+  /** Passende Namen beim Zuordnen (#2598), je Dokument aus seinem Volltext. */
+  async dokumentnamen(eingabe: unknown, z?: Zugriff) {
+    return dokumentnamen({ d: this.d, repo: this.repo(), eigen: await this.eigeneLage(), z }, eingabe);
   }
 
   /**

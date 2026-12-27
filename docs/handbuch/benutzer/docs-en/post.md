@@ -144,6 +144,17 @@ If the letter contains something Ablago recognises – such as a customer or con
 
 If the post came by email, the [original email](#original-e-mail) is shown with its label in the middle below the document it hangs on, and it goes into the folder too. **The original email contains all attachments of the email. If not all of them belong in this folder, free it first or delete it.** The quickest way is to untick **Take original email along** there – it then stays in the post as a document of its own.
 
+### Name in the folder { #name-in-der-mappe }
+
+Below the header of each document you see **Name in the folder** – that is what it will be called after assigning, in the folder and on the [drive](laufwerk.md). If it still carries the name from the scanner or camera (`Scan_20260302_0001.pdf`), a suggestion is already there: the **date of the letter** and its **subject line**, for example `2026-03-02 Annual electricity statement.pdf`. Without a subject line, Ablago uses the kind of document and the sender.
+
+- **If the suggestion fits,** there is nothing to do: with **Create folder** or **Put it into "…"** the document gets this name.
+- **If it doesn't,** change it in the field or choose **Keep the current name**.
+- **If the document already has a name of its own,** that name stays. The suggestion is offered next to it as **Use suggestion**.
+- **If the tab has a [naming rule](dokumente.md#umbenennen),** the rule names the document. With **Name it yourself** you can still enter your own name.
+
+The document is only renamed when you assign it. The original name stays under *About this document* and in the history, and [enclosures](dokumente.md#anlagen) keep their names. The suggestion is made without AI and without the internet. If Ablago recognises nothing, the current name stays.
+
 ### Where does this belong? { #wohin-gehort-das }
 
 First you decide where the post belongs. Next to the question there is a toggle with three choices; below it only what belongs to your choice appears, and at the bottom **one** blue button that does exactly that. As long as nothing is chosen, it is faded.
@@ -280,7 +291,7 @@ When several letters of the same kind belong together, such as seven old bank st
 
 1. Choose the **folder type**, e.g. *Bank statement*. Ablago offers the types in which you may create folders from post.
 2. Where the type refers to other folders, choose the **folder they all belong to**, e.g. the account. You can leave it empty: then Ablago reads it from each document.
-3. **Assign:** For each post, Ablago creates a new folder, fills the other fields from its documents as in [Taking values from the document](#werte-ubernehmen) (date, numbers, amounts, otherwise the post's subject and date) and dissolves the post into it.
+3. **Assign:** For each post, Ablago creates a new folder, fills the other fields from its documents as in [Taking values from the document](#werte-ubernehmen) (date, numbers, amounts, otherwise the post's subject and date) and dissolves the post into it. With **Give documents with scanner names a fitting name** ticked, `Scan_0001.pdf` becomes, for example, `2026-03-02 Annual electricity statement.pdf` ([Name in the folder](#name-in-der-mappe)).
 
 Ablago goes through the posts one after the other, with the same checks as by hand. Whatever did not work is listed below the list with a reason and stays in *New post*, for example while text recognition is still reading the documents or a required field is missing. At most 100 posts at once.
 
@@ -352,5 +363,7 @@ When you send a folder [by email](versenden.md), Ablago files the email as post:
 If a folder is deleted, the post is kept. Only the link to this folder is removed.
 
 ## Who may do what? {#wer-darf-was}
+
+At first, everyone who works in your Ablago sees new post, even while it is not in a folder yet. **To** only says who takes care of it. Once you have assigned it to a folder, the permissions of that folder apply to the documents there. If only some should see new post, whoever administers Ablago sets that ([New post only for some](https://help.ablago.app/admin/aktuell/en/berechtigungen/#neue-post)).
 
 Who sees, creates, edits and deletes post is governed by the [permissions](mappen.md#was-du-sehen-und-andern-darfst) of the folder type *Post*. To assign, you need the permission to edit the post **and** the target folder. For the post to [become](#post-auflosen) the folder – a new or an existing one –, you also need the permission to delete the post. To **split off** documents you need the permission to create post.

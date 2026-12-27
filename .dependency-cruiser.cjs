@@ -113,6 +113,7 @@ const OHNE_TUER = {
   ereignisse: 'ereignisse',
   erkennung: namen(`
     codes
+    dokumentnamen
     erechnung
     erkennung
     erkennung-abgleich

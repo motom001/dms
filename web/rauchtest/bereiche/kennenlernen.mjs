@@ -184,6 +184,9 @@ rauchtest('Kennenlernen: Themen vertiefen, eins genügt, später mehr (#2522)', 
 
   // Vertrauliches steht nicht im Klartext in der Übersicht.
   await thema(s, 'Gesundheit').click();
+  // Wo der Grund vom Sehen spricht, führt ein Verweis zur Hilfe „Wer darf was sehen?“ (#2592).
+  const hilfe = await fenster(s).getByRole('link', { name: 'So legst du es fest' }).getAttribute('href');
+  assert.match(hilfe, /fuenf-schritte\/#wer-darf-was$/);
   await fenster(s).getByRole('textbox', { name: 'Praxen, Zeile 1' }).fill('Praxis Birkenweg');
   await knopf(s, 'Weiter').click();
   await fenster(s).getByText('Gemerkt, vertraulich').waitFor();

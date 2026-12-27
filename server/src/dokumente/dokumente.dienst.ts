@@ -5,6 +5,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { mitEndungVon, stammUndEndung } from '../../../shared/src/anlagen';
+import { alsDateistamm } from '../../../shared/src/dokumentname';
 import { erkenneBildtyp, kernTyp } from '../../../shared/src/dateiumwandlung';
 import { type Dokument, dokumentnameAus, type Herkunft, MAX_DATEIGROESSE, type Mappentyp, type Werte } from '../../../shared/src/model';
 import { VOLLTEXT_ZEICHEN_MAX as VOLLTEXT_MAX } from '../../../shared/src/paketvolltext';
@@ -452,26 +453,45 @@ export class DokumenteDienst {
       { titelVon: (x) => titel.get(x) ?? '', index: { erstellt: m.erstellt, geaendert: m.geaendert } },
     );
     if (!stamm) return null;
+    const name = await this.freierName(d, stamm);
+    if (!name || name === d.name) return null;
+    if (vonHand) await this.pruefeArchivDokument(m.id, 'umbenennen');
+    await this.schreibeNamen(d, name, von, { text: t('meldungen.dokumente.nach-regel', { vorher: d.name, name }), regel: true });
+    protokoll.modul('ablage').info('Dokument nach Regel benannt', { dokument: d.id, mappe: m.id });
+    return (await this.repo.holeDokument(id)) ?? null;
+  }
+
+  /**
+   * Beim Zuordnen gewählter Name (#2598): geht der Namensregel vor, behält die Endung und bekommt bei gleichem Namen im
+   * Register einen Zähler. Das Benennen gehört zum Ablegen – der Archivmodus der Zielmappe hält es nicht auf.
+   */
+  async benenneBeimZuordnen(id: string, gewaehlt: string, von: string | null): Promise<void> {
+    const d = await this.repo.holeDokument(id);
+    if (!d || d.anlageZu) return;
+    const voll = mitEndungVon(alsDateistamm(gewaehlt), d.name);
+    const name = voll && (await this.freierName(d, voll.slice(0, voll.length - stammUndEndung(d.name)[1].length)));
+    if (!name || name === d.name) return;
+    await this.schreibeNamen(d, name, von, { text: t('meldungen.dokumente.umbenannt', { vorher: d.name, name }) });
+    protokoll.modul('ablage').info('Dokument beim Zuordnen benannt', { dokument: d.id, mappe: d.mappeId });
+  }
+
+  /** Name mit der Endung des Dokuments; heißt im Register schon eines so, mit Zähler „(2)“. */
+  private async freierName(d: Dokument, stamm: string): Promise<string> {
     const andere = new Set(
-      (await this.repo.listeDokumente(m.id))
+      (await this.repo.listeDokumente(d.mappeId))
         .filter((x) => x.registerKey === d.registerKey && x.id !== d.id)
         .map((x) => x.name.toLowerCase()),
     );
     let name = mitEndungVon(stamm, d.name);
     for (let i = 2; andere.has(name.toLowerCase()); i++) name = mitEndungVon(`${stamm} (${i})`, d.name);
-    if (!name || name === d.name) return null;
-    if (vonHand) await this.pruefeArchivDokument(m.id, 'umbenennen');
+    return name;
+  }
+
+  private async schreibeNamen(d: Dokument, name: string, von: string | null, historie: { text: string; regel?: true }): Promise<void> {
     await this.inTransaktion(async () => {
       await this.repo.benenneDokument(d.id, name);
-      await this.notiere(m.id, von, 'dokument_umbenannt', {
-        text: t('meldungen.dokumente.nach-regel', { vorher: d.name, name }),
-        dokument: name,
-        vorher: d.name,
-        regel: true,
-      });
+      await this.notiere(d.mappeId, von, 'dokument_umbenannt', { ...historie, dokument: name, vorher: d.name });
     });
-    protokoll.modul('ablage').info('Dokument nach Regel benannt', { dokument: d.id, mappe: m.id });
-    return (await this.repo.holeDokument(id)) ?? null;
   }
 
   /**

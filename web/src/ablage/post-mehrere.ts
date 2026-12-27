@@ -8,6 +8,7 @@
  * Ohne React, damit es sich ohne Browser testen lässt; die Wege zum Server kommen von außen (`api`).
  */
 import { eingangsreihenfolge, nurHauptdokumente } from '../../../shared/src/anlagen';
+import { istGeraetename } from '../../../shared/src/dokumentname';
 import type { Abgleich } from '../../../shared/src/erkennung';
 import type { Mappe, Mappentyp, Wert, Werte } from '../../../shared/src/model';
 import type { Bezuege, MappeDetails } from '../api/mappen';
@@ -25,10 +26,17 @@ export interface PostMehrereApi {
   mappe(id: string): Promise<MappeDetails>;
   vorschlaege(typId: string, e: { dokumente: string[] }): Promise<TypVorschlaege>;
   abgleich(e: { dokumente: string[]; typ: string }): Promise<Abgleich & { bezuege: Bezuege }>;
+  dokumentnamen(dokumente: string[]): Promise<{ namen: Record<string, string> }>;
   mappeAnlegen(m: { typId: string; werte: Werte }): Promise<Mappe>;
   zuordnen(
     postId: string,
-    e: { ziel: string; register?: string; aufloesen: true; protokoll: { vorgeschlagen: null; neu: true } },
+    e: {
+      ziel: string;
+      register?: string;
+      aufloesen: true;
+      namen?: Record<string, string>;
+      protokoll: { vorgeschlagen: null; neu: true };
+    },
   ): Promise<{ aufgeloest: boolean; hinweis?: string }>;
 }
 
@@ -91,7 +99,8 @@ async function erkenne(api: PostMehrereApi, typ: Mappentyp, details: MappeDetail
  */
 export async function ordneMehrereZu(
   ids: string[],
-  wohin: { typ: Mappentyp; fest: Werte; postTypId: string },
+  /** `benennen` (#2598): Dokumenten mit Scannernamen den Namen geben, den Ablago vorschlägt. */
+  wohin: { typ: Mappentyp; fest: Werte; postTypId: string; benennen?: boolean },
   api: PostMehrereApi,
   fortschritt: (fertig: number) => void = () => {},
 ): Promise<PostMehrereErgebnis> {
@@ -115,7 +124,8 @@ export async function ordneMehrereZu(
         werteFuer(typ, details.mappe.werte, vorschlaege, fest),
         werteFuer(typ, details.mappe.werte, null, fest),
       );
-      const r = await api.zuordnen(id, { ziel: neu.id, register, aufloesen: true, protokoll: { vorgeschlagen: null, neu: true } });
+      const namen = wohin.benennen ? await passendeNamen(api, typ, details) : undefined;
+      const r = await api.zuordnen(id, { ziel: neu.id, register, aufloesen: true, namen, protokoll: { vorgeschlagen: null, neu: true } });
       ergebnis.zugeordnet++;
       ergebnis.neu.push({ id: neu.id, typId: neu.typId, titel: neu.titel ?? '' });
       // Ohne Recht zum Löschen der Post bleibt sie zugeordnet (#936) – zählt als zugeordnet, mit Hinweis.
@@ -127,6 +137,19 @@ export async function ordneMehrereZu(
     }
   }
   return ergebnis;
+}
+
+/** Vorschläge statt Scannernamen (#2598). Hat das Register eine Namensregel, entscheidet sie; ohne Vorschlag bleibt der Name. */
+async function passendeNamen(api: PostMehrereApi, typ: Mappentyp, details: MappeDetails) {
+  if (typ.register.find((r) => r.art === 'dokumente')?.namensregel) return undefined;
+  const doks = nurHauptdokumente(details.dokumente)
+    .filter((x) => x.ocr?.stand === 'fertig' && istGeraetename(x.name))
+    .slice(0, DOKS_MAX);
+  if (!doks.length) return undefined;
+  return api.dokumentnamen(doks.map((x) => x.id)).then(
+    (r) => r.namen,
+    () => undefined,
+  );
 }
 
 /** Gründe, die schon vor der Erkennung feststehen. */

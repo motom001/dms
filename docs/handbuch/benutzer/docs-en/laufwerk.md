@@ -93,6 +93,19 @@ Whoever administers your Ablago can also arrange the drive **by what belongs tog
 
 On a Windows PC, **Verknüpft** (linked) then contains **shortcuts** with the little arrow you know from the desktop. A double click jumps to the right folder, such as from the service report to the heating firm. **Back** returns you to where you were.
 
+### Folder symbol on Windows {#ordnersymbol}
+
+Windows first shows these shortcuts as a **blank sheet** with an arrow; the double click works all the same. The usual folder symbol appears once your PC trusts the drive. This is optional and needed once per PC:
+
+1. Open **My account → Connections → Drive**, choose **Windows** and click **Download file** under **Folder symbol for shortcuts**.
+2. Open the file with a double click and answer the questions from Windows with **Yes**.
+3. Open the folder in Explorer again. If the symbol is still missing, sign out of Windows once and sign in again.
+
+??? info "What the file changes"
+    It adds the drive to the addresses Windows trusts – only for you on this PC and only for the drive, not for Ablago's website. Windows may then ask less often about files from the drive, and Office may no longer block **macros** in them by itself. Only allow macros if you know where the file comes from.
+
+    **File to take it back** removes the entry again; the blank sheet returns after your next sign-in at the latest. The section only appears if the drive is arranged by what belongs together and Ablago can be reached under a name with `https://`, not an IP address. On a managed company PC, IT may block such entries.
+
 ## Opening documents {#dokumente-offnen}
 
 A double click opens the document with the matching program. This only works for folders you may also **export** (like downloading, exporting and sending by email) – otherwise Ablago refuses, and your program reports an error. In the browser you can still view such documents.
