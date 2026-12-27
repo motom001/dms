@@ -27,7 +27,7 @@ import { rollenkennungAus } from '../../../shared/src/rollen';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { fremdeVorgabe, teileVorgabe, type VorgabeHerkunft } from '../../../shared/src/vorgaben';
 import { setzeZusammengesetzte } from '../../../shared/src/zusammengesetzt';
-import { istVerklemmung } from '../datenbank/db';
+import { isDeadlock } from '@basis-app/postgres';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
 import { liesStand } from '../mappentypen';
@@ -546,7 +546,7 @@ export class MappenDienst {
         const hinweis = z ? await this.hinweisDanach(z, id) : undefined;
         return { ...neu, ...MappenDienst.hinweise(hinweis, standard) };
       } catch (e) {
-        if (!(e instanceof StandVeraltet || (eigene && istVerklemmung(e))) || versuch >= 5) throw e;
+        if (!(e instanceof StandVeraltet || (eigene && isDeadlock(e))) || versuch >= 5) throw e;
       }
     }
   }

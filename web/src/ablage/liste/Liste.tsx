@@ -1,5 +1,7 @@
 /** Mappenliste einer Ansicht, eines Mappentyps, eines Links oder der Suche (#1279: Hooks und Teile). */
 import { typMehrzahl, typName } from '../../../../shared/src/beschriftung';
+import { darfBereich } from '../../../../shared/src/verwaltungsrecht';
+import { useKonto } from '../../konto';
 import { t } from '../../sprache';
 import { Listenkopf } from '../../Listenkopf';
 import { Knopf, KnopfLink, Menue, type MenuePunkt } from '../../bausteine';
@@ -139,6 +141,24 @@ function NeueHinweis({ l }: { l: ListeKern }) {
   );
 }
 
+/** Demo-Daten sind geladen (#2623): in „Neue Post“ gesagt, wo man ihnen zuerst begegnet, mit dem Weg zum Entfernen. */
+function DemodatenHinweis({ l }: { l: ListeKern }) {
+  const { ich } = useKonto();
+  if (!l.p.post || !l.p.typ || !l.d.zaehler.demodaten) return null;
+  return (
+    <div className="hinweis info stapel" role="note">
+      <p>{t('ablage.liste.demodaten')}</p>
+      {darfBereich(ich, 'demodaten') && (
+        <div className="knoepfe">
+          <KnopfLink groesse="klein" to="/werkbank/demodaten">
+            {t('werkbank.demodaten.entfernen')}
+          </KnopfLink>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Liste(p: ListeProps) {
   const l = useListe(p);
   return (
@@ -155,6 +175,7 @@ export function Liste(p: ListeProps) {
         </div>
       )}
       <Unscharf l={l} />
+      <DemodatenHinweis l={l} />
       <NeueHinweis l={l} />
       {l.ergebnis && <ErgebnisHinweis ergebnis={l.ergebnis} schliessen={() => l.setErgebnis(undefined)} />}
       <Rumpf l={l} />

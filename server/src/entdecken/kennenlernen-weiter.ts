@@ -5,7 +5,7 @@
  * ist, steht im Gespräch der fragenden Person – nimmt sie es zurück, ist auch der Hinweis weg.
  */
 import { alleSeiten, grundschluessel, type Kennenlernen, type Mensch } from '../../../shared/src/kennenlernen';
-import { haushalt } from '../../../shared/src/kennenlernen-ablauf';
+import { haushalt, werIch } from '../../../shared/src/kennenlernen-ablauf';
 import { folgenAus, type Folgen } from '../../../shared/src/kennenlernen-folgen';
 import {
   bereinigeStand,
@@ -34,7 +34,7 @@ import { sprache } from '../../../shared/src/sprache';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import type { KennenlernenAnleger } from './kennenlernen-anlegen';
-import { nachname, verwaltet, vorname, type Gemerktes, type Quelle } from './kennenlernen-gemerktes';
+import { kontenSuche, kontoname, verwaltet, vorname, type Gemerktes, type Quelle } from './kennenlernen-gemerktes';
 
 export interface WeiterOptionen {
   /** Menschen, die sich anmelden können. */
@@ -72,7 +72,7 @@ export class KennenlernenWeiter {
     const seiten = seitenFuer(standVon, an.id);
     if (!seiten.length) return null;
     const name = Object.entries(standVon.konten ?? {}).find(([, id]) => id === an.id)?.[0] ?? '';
-    const leute = leuteFuer(haushalt(p.kennenlernen, standVon), name, vorname(von));
+    const leute = leuteFuer(haushalt(p.kennenlernen, standVon), name, werIch(p.kennenlernen, standVon.antworten, kontoname(von)));
     const roh = (await this.gemerktes.lies(an, GEFRAGT))[ortVon({ von, p })];
     return { von, an, p, seiten, leute, stand: bereinigeGefragt(roh, p.kennenlernen) };
   }
@@ -104,10 +104,9 @@ export class KennenlernenWeiter {
   }
 
   private folgen({ an, p, leute, stand }: Anfrage, seiten: string[]): Folgen {
-    const wer = { ich: vorname(an), nachname: nachname(an) };
     return folgenAus(
       nurSeiten(p.kennenlernen, seiten),
-      { ...wer, leute, antworten: stand.antworten, andere: {}, mehr: stand.mehr },
+      { ...werIch(p.kennenlernen, {}, kontoname(an)), leute, antworten: stand.antworten, andere: {}, mehr: stand.mehr },
       sprache(),
     );
   }
@@ -186,7 +185,7 @@ export class KennenlernenWeiter {
       async (ergebnis) => {
         stand = await this.speichere(x, { ...stand, ergebnis });
       },
-      true,
+      { kontoVon: kontenSuche(x.an, kontoname(x.an).vorname, undefined, await this.o.nutzer()), nurNeue: true },
     );
     const fertig = !e.offen.length;
     const neu = fertig ? e.ergebnis.liste.filter((v) => !vorher.some((y) => y.schluessel === v.schluessel)) : [];

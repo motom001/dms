@@ -39,8 +39,13 @@ describe('Entwurf in Werkbank-Formularen (#370)', () => {
       const q = [readFileSync(join(wb, `${f}.tsx`), 'utf8'), ...teile, ...dazu].join('\n');
       // Seiten aus mehreren kleinen Editoren (Grenzen und Warnungen, #1290, #1603) haben eine Sammelleiste – die eine Speicherleiste unten.
       assert.match(q, /<(Speicherleiste|Sammelleiste)\b/, `${f}.tsx ohne <Speicherleiste>`);
-      // „Werkbank anpassen“ (#2550): Den Entwurf führt `CustomiseForm` aus @basis-app/workbench, die Wache bleibt Ablagos.
-      const entwurf = f === 'Ansicht' ? /<CustomiseForm\b[^]*useUngespeichert\(draft\.changed\)/ : /useEntwurf\(/;
+      // „Werkbank anpassen“ (#2550) und „Sicherung“ (#2565): Den Entwurf führen `CustomiseForm` und `BackupPage` aus
+      // @basis-app/workbench, die Wache bleibt Ablagos.
+      const vonBasis: Record<string, RegExp> = {
+        Ansicht: /<CustomiseForm\b[^]*useUngespeichert\(draft\.changed\)/,
+        Sicherung: /<BackupPage\b[^]*useUngespeichert\(draft\.changed\)/,
+      };
+      const entwurf = vonBasis[f] ?? /useEntwurf\(/;
       assert.match(q, entwurf, `${f}.tsx ohne useEntwurf`);
     }
     // Die Aufbewahrung des Papierkorbs steht seit #1197 auf DatenEinstellungen.

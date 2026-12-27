@@ -26,7 +26,7 @@ import { bedieneLaeufer, type Fernlaeufer } from '../laeufer/fern';
 import type { Paketlaeufer } from '../laeufer/verwaltung';
 import type { Messung } from '../datenbank/messung';
 import type { Oidc } from '../anmeldung/oidc';
-import type { Poolmessung, PoolStand } from '../datenbank/poolmessung';
+import type { MeterReading, PoolMeter } from '@basis-app/postgres';
 import type { Postfaecher } from '../post/postfach';
 import { protokoll } from '../protokoll/protokoll';
 import { bedieneProtokoll } from '../protokoll/alleprozesse';
@@ -68,7 +68,7 @@ export interface Prozessstand {
   anfragen: ReturnType<Ueberlastschutz['stand']>;
   verbindungen: { max: number; median: number | null; p95: number | null };
   /** Nur für den Lasttest (`prozess.last`, #874): Wartezeit auf Verbindungen und belegte Verbindungen dieses Prozesses. */
-  pool?: PoolStand;
+  pool?: MeterReading;
 }
 
 /** Für ein Dokument genügt dem Leiter, was die Vorschaubilder brauchen. */
@@ -96,7 +96,7 @@ export interface TeilungsDeps {
   ueberlast: Ueberlastschutz;
   verbindungen: Verbindungswarten;
   /** Wartezeit auf eine freie Verbindung (#874), nur für den Lasttest. */
-  pool?: Poolmessung;
+  pool?: PoolMeter;
   einstellungen?: unknown;
 }
 
@@ -328,8 +328,8 @@ export function teileArbeit(v: Verbund, o: TeilungsDeps): Teilung {
   bedieneProtokoll(v);
   // Lasttest (#874): schaltet die Messung der Wartezeit auf Verbindungen ein (für einige Minuten) und liefert sie mit.
   v.bediene('prozess.last', () => {
-    o.pool?.an();
-    return { ...prozessstand(o), ...(o.pool ? { pool: o.pool.stand() } : {}) };
+    o.pool?.on();
+    return { ...prozessstand(o), ...(o.pool ? { pool: o.pool.read() } : {}) };
   });
   cpuJetzt();
   if (v.mehrere) gleicheAb(o, uhren);

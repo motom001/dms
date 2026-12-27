@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
 import { BASIS, JONAS, keineWaagerechteRolle, LENA, rauchtest, rundgaengeGesehen, schemaWechseln, sitzung } from '../hilfen.mjs';
-import { FRAGEN_BERUFLICH, FRAGEN_PRIVAT, FRAGEN_THEMEN, GEFRAGT, kennenlernenAttrappe } from '../kennenlernenattrappe.mjs';
+import { FRAGEN_BERUFLICH, FRAGEN_NAME, FRAGEN_PRIVAT, FRAGEN_THEMEN, GEFRAGT, kennenlernenAttrappe } from '../kennenlernenattrappe.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
 
 const fenster = (s) => s.getByRole('dialog', { name: 'Kennenlernen' });
@@ -562,3 +562,45 @@ rauchtest(
     assert.ok(y >= 0 && y + height <= s.viewportSize().height, 'Die Meldung ist zu sehen, ohne zu rollen');
   },
 );
+
+rauchtest('Kennenlernen: Name bestätigen, Anschrift einmal, Nachname nur als Vorschlag (#2625)', { als: LENA }, async (s) => {
+  await gesehen();
+  const x = await kennenlernenAttrappe(s, FRAGEN_NAME, {}, { mehr: { konto: { vorname: 'Mein Konto', offen: true } } });
+  await s.goto(BASIS + '/ablage/start');
+  await knopf(s, 'Ja, gern').click();
+  await frage(s, 'Wie heißt du?');
+  const feld = (name) => fenster(s).getByRole('textbox', { name, exact: true });
+  assert.equal(await feld('Vorname').inputValue(), '', '„Mein Konto“ ist kein Name');
+  await fenster(s).getByText('Dein Konto heißt noch „Mein Konto“.').waitFor();
+  await knopf(s, 'Frau').click();
+  await feld('Vorname').fill('Lena');
+  await feld('Nachname').fill('Muster');
+  await feld('Straße').fill('Ahornweg');
+  await feld('Hausnummer').fill('3');
+  await feld('Postleitzahl').fill('01234');
+  await feld('Ort').fill('Ahornfeld');
+  const [strasse, nummer] = [await feld('Straße').boundingBox(), await feld('Hausnummer').boundingBox()];
+  assert.ok(Math.abs(strasse.y - nummer.y) < 2 && nummer.width < strasse.width, 'Hausnummer steht schmal daneben');
+  await axePruefen(s, ['dialog']);
+  await tippflaechenPruefen(s, 'dialog');
+  await keineWaagerechteRolle(s);
+  await knopf(s, 'Weiter').click();
+
+  await frage(s, 'Wer gehört zu deinem Haushalt?');
+  await fenster(s).getByRole('listitem').filter({ hasText: 'das bist du' }).getByText('Lena', { exact: true }).waitFor();
+  assert.equal(await feld('Nachname').inputValue(), 'Muster');
+  await feld('Wer noch?').fill('Tom');
+  await feld('Nachname').fill('Beispiel');
+  await knopf(s, 'Erwachsen').click();
+  await fenster(s).getByRole('listitem').getByText('Tom Beispiel', { exact: true }).first().waitFor();
+  await axePruefen(s, ['dialog']);
+
+  // Ein geänderter Vorname gilt überall, auch wo die Person sich schon selbst gewählt hat.
+  await knopf(s, 'Zurück').click();
+  await feld('Vorname').fill('Leni');
+  await knopf(s, 'Weiter').click();
+  await fenster(s).getByRole('listitem').filter({ hasText: 'das bist du' }).getByText('Leni', { exact: true }).waitFor();
+  const { antworten } = x.stand;
+  assert.deepEqual(antworten.leute, [{ name: 'Tom', art: 'erwachsen', nachname: 'Beispiel' }]);
+  assert.deepEqual([antworten.anrede, antworten.mein_vorname, antworten.ort], [['frau'], 'Leni', 'Ahornfeld']);
+});

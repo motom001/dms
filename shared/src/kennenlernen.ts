@@ -29,10 +29,11 @@ export type Bedingung = { frage: string } & (
 /**
  * Wert eines Felds: fest oder mit Platzhaltern – oder ein Verweis: auf eine weitere Mappe, die dabei entsteht, auf einen
  * Menschen (`person`: wen die Seite betrifft, sonst der Schlüssel einer Frage), auf alle Gewählten einer Frage
- * (`personen`, für Felder mit mehreren Verweisen) oder auf eine Vorgabe (`paket:schluessel`).
+ * (`personen`, für Felder mit mehreren Verweisen) oder auf eine Vorgabe (`paket:schluessel`). `konto` (#2629) trägt statt
+ * der Mappe des Menschen seinen Benutzer ein, für Felder wie „Verantwortlich“; ohne Benutzer bleibt das Feld leer.
  */
 export type WertAngabe =
-  string | number | boolean | { mappe: MappenAngabe } | { person: string } | { personen: string } | { vorgabe: string };
+  string | number | boolean | { mappe: MappenAngabe } | { person: string } | { personen: string } | { konto: string } | { vorgabe: string };
 
 /** Eine Mappe, die Ablago anlegen kann. */
 export interface MappenAngabe {
@@ -112,6 +113,11 @@ export interface FrageAngabe {
   still?: boolean;
   /** Eingabe, Datum: Dafür muss man oft nachsehen, deshalb steht „Weiß ich gerade nicht“ am Feld (#2620). */
   nachsehen?: boolean;
+  /** Eingabe: Hier bestätigt die Person ihren Vor- bzw. Nachnamen (#2625); vorbelegt mit dem Namen ihres Kontos. */
+  ich?: 'vorname' | 'nachname';
+  /** Eingabe: steht neben dem vorigen Feld bzw. ist nur so breit wie eine Hausnummer. */
+  neben?: boolean;
+  schmal?: boolean;
   /** Auswahl, Personen: mehrere Antworten möglich. */
   mehrere?: boolean;
   /** Auswahl: Antworten eng nebeneinander, für lange Listen. */
@@ -202,8 +208,17 @@ export interface Kennenlernen {
 
 export type MenschArt = 'erwachsen' | 'kind';
 export interface Mensch {
+  /** Vorname; so heißt die Person im Gespräch. */
   name: string;
   art: MenschArt;
+  /** Bestätigter Nachname (#2625), leer = noch offen. Fehlt er bei älteren Antworten, gilt der eigene. */
+  nachname?: string;
+}
+/** Der Name des Kontos. `offen`: Es heißt noch wie bei der Einrichtung („Mein Konto“) oder wie die E-Mail-Adresse. */
+export interface Kontoname {
+  vorname: string;
+  nachname?: string;
+  offen?: boolean;
 }
 /** Eine Zeile einer Frage „zeilen“. `wer`: Name, {@link JEMAND} oder {@link EXTRA}; `nr` ab 2, wenn es sie noch einmal gibt. */
 export interface Zeile {
@@ -230,7 +245,7 @@ export type Antwort = string[] | string | number | Mensch[] | Zeile[] | typeof W
 export interface GespraechStand {
   /** Vorname der Person, die antwortet. */
   ich: string;
-  /** Nachname dazu; gilt auch für alle im Haushalt, bei denen keiner dasteht. */
+  /** Nachname dazu. */
   nachname?: string;
   /** Je Frage eine Antwort; für andere unter {@link antwortSchluessel}. */
   antworten: Record<string, Antwort>;

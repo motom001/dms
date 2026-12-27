@@ -11,9 +11,3 @@ export const TAGE = [
   t('werkbank.sicherung.samstag'),
   t('werkbank.sicherung.sonntag'),
 ];
-
-export const AMPEL = {
-  gruen: ['gut', t('werkbank.sicherung.in-ordnung')],
-  gelb: ['warn', t('werkbank.sicherung.zu-alt-oder-noch')],
-  rot: ['schlecht', 'fehlgeschlagen'],
-} as const;

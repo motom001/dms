@@ -124,13 +124,11 @@ th.zahlzelle, td.zahlzelle { text-align: right; font-variant-numeric: tabular-nu
 .aufklappliste li:first-child { border-top: 0; }
 .aufklappliste li.an { background: var(--senke); }
 .aufklappliste dl { margin: 0; padding: 0 12px 10px; }
-.standzeile { margin: 0; color: var(--leise); }
-/* Liste der Sicherungen (#1169): Haken je Zeile und Auswahlleiste. Die Knöpfe der Zeile stehen mit Abstand statt mit
+/* Liste der Sicherungen (#1169): Die Knöpfe der Zeile stehen mit Abstand statt mit
    „ · “ dazwischen: Am Handy wachsen ihre Tippflächen (auch „Löschen“ mit 8 px über und unter dem Knopf), und
    umgebrochen berührten sie sich sonst bei breiteren Schriften. */
-.sicherung-auswahl { align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 td.sicherung-wahl { width: 1%; }
-.sicherung-aktionen { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.sicherung-aktionen { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
 .mitpasswoertern { border-left: 3px solid var(--schlecht); padding-left: 10px; }
 .stempeltext { overflow-wrap: anywhere; }
 /* Werkbank → Stempel (#990): Vorlage rechts in der Dreiteilung, Liste in der Mitte. */
@@ -227,3 +225,6 @@ td.sicherung-wahl { width: 1%; }
 .pakete-reiter > [role='tab'] { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 6px; white-space: normal; text-align: center; }
 /* Am Handy reicht die unsichtbare 44-px-Fläche des „?“ am Zeilenende sonst in die Suche darunter (#2208). */
 @media (pointer: coarse) { .katalog-ansehen { margin-bottom: 18px; } }
+
+/* Die Speicherleiste nimmt die ganze Breite des Abschnitts wie in den anderen Bereichen (#2565). */
+.ba-backup__form > .speicherleiste { justify-self: stretch; }

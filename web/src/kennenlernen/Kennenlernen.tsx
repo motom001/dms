@@ -3,10 +3,12 @@ import {
   antwortSchluessel,
   kennenlernText,
   type BildName,
+  type FrageAngabe,
   type GespraechStand,
   type Kennenlernen as Fragen,
+  type Kontoname,
 } from '../../../shared/src/kennenlernen';
-import { texteAus, themenAus, type Durchgang, type Schritt } from '../../../shared/src/kennenlernen-ablauf';
+import { texteAus, themenAus, werIch, type Durchgang, type Schritt } from '../../../shared/src/kennenlernen-ablauf';
 import { SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG, type Gefragt, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { HakenFeld, Knopf } from '../bausteine';
@@ -76,13 +78,12 @@ interface GespraechProps {
 
 function Gespraech({ fragen, stand, fehler, anfang, gefragt }: GespraechProps) {
   const { ich } = useKonto();
-  const name = ich.name?.split(/\s+/)[0] || ich.email;
+  const [erster = ich.email, ...rest] = ich.name?.trim().split(/\s+/).filter(Boolean) ?? [];
+  const { konto = { vorname: erster, nachname: rest.join(' ') } } = useKennenlernen(true);
   const dialog = useRef<HTMLDialogElement>(null);
   const titel = useRef<HTMLHeadingElement>(null);
-  const nachname = ich.name?.trim().split(/\s+/).slice(1).join(' ');
   const g: GespraechStand = {
-    ich: name,
-    nachname,
+    ...werIch(fragen, stand.antworten, konto),
     antworten: stand.antworten,
     andere: stand.andere,
     mehr: stand.mehr,
@@ -116,7 +117,9 @@ function Gespraech({ fragen, stand, fehler, anfang, gefragt }: GespraechProps) {
       <Buehne x={x} fragen={fragen} ohne={stand.ohne} />
       <div className={s.tafel}>
         {auftritt && <Auftritt fragen={fragen} titel={titel} beginnen={x.beginnen} />}
-        {x.jetzt && <Blatt key={ort(x.jetzt)} x={x} jetzt={x.jetzt} name={name} stand={stand} titelRef={titel} gefragt={gefragt} />}
+        {x.jetzt && (
+          <Blatt key={ort(x.jetzt)} x={x} jetzt={x.jetzt} name={g.ich} konto={konto} stand={stand} titelRef={titel} gefragt={gefragt} />
+        )}
         {!auftritt && !x.jetzt && <OhneFrage x={x} fragen={fragen} stand={stand} g={g} titelRef={titel} gefragt={gefragt} />}
         {!auftritt && fehler && (
           <p role="alert" className={s.fehler}>
@@ -208,21 +211,32 @@ function Auftritt({ fragen, titel, beginnen }: { fragen: Fragen; titel: TitelRef
   );
 }
 
+/** Felder mit `neben` stehen in einer Zeile mit dem davor. */
+function zeilenweise(fragen: FrageAngabe[]): FrageAngabe[][] {
+  const aus: FrageAngabe[][] = [];
+  for (const f of fragen) {
+    if (f.neben && aus.length) aus[aus.length - 1].push(f);
+    else aus.push([f]);
+  }
+  return aus;
+}
+
 interface BlattProps {
   x: Lauf;
   jetzt: Schritt;
   name: string;
+  konto: Kontoname;
   stand: KennenlernenStand;
   titelRef: TitelRef;
   gefragt?: Gefragt;
 }
 
-function Blatt({ x, jetzt, name, stand, titelRef, gefragt }: BlattProps) {
+function Blatt({ x, jetzt, name, konto, stand, titelRef, gefragt }: BlattProps) {
   const { seite, person, thema, an } = jetzt;
   const { leute } = x.d;
   const erwachsene = leute.filter((m) => m.art === 'erwachsen').map((m) => m.name);
   const { titel, wozu } = seitenText(jetzt, name, leute.length > 0);
-  const fragen = jetzt.fragen.map((f) => {
+  const frage = (f: FrageAngabe) => {
     const k = antwortSchluessel(f.schluessel, jetzt);
     return (
       <Frage
@@ -236,7 +250,18 @@ function Blatt({ x, jetzt, name, stand, titelRef, gefragt }: BlattProps) {
         ich={name}
         offen={x.offenerName}
         setzeOffen={x.setzeOffen}
+        konto={konto}
       />
+    );
+  };
+  const fragen = zeilenweise(jetzt.fragen).map((l) => {
+    const kontoOffen = konto.offen && l.some((f) => f.ich);
+    if (l.length === 1 && !kontoOffen) return frage(l[0]);
+    return (
+      <div key={l[0].schluessel} className={s.felder}>
+        {l.map(frage)}
+        {kontoOffen && <p className="leise klein">{t('entdecken.kennenlernen.konto-name', { name: konto.vorname })}</p>}
+      </div>
     );
   });
   return (

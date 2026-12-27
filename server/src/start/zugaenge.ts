@@ -88,7 +88,7 @@ export async function richteZugaengeEin(bisher: Bisher) {
     pause: () => (wartung.aktiv ? 'Wartungsmodus' : wiederherstellung.laeuft() ? t('meldungen.index.wiederherstellung-laeuft') : null),
     platz: () => speicherplatz.pruefeHochladen(),
     anAdmins: anVerwaltendeVon('postfaecher'),
-    sperre: () => postSperre.halte(),
+    sperre: () => postSperre.hold(),
   });
   // Hinweise zu ABLAGO_DATABASE_URL nur, wenn sie aus der Compose-Datei kommt, nicht vom Start-Skript von dms-komplett (#805).
   const anbindungVerwaltung = new AnbindungVerwaltung(

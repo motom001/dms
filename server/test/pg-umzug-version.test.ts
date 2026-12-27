@@ -7,22 +7,14 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import {
-  hauptversion,
-  pgUrteil,
-  pruefePgVersion,
-  PG_GEPRUEFT_BIS,
-  PG_GETESTET,
-  PG_MINDESTVERSION,
-  ZuAlteDatenbankFehler,
-} from '../src/datenbank/pg-version';
+import { pruefePgVersion, PG_GEPRUEFT_BIS, PG_GETESTET, PG_MINDESTVERSION, ZuAlteDatenbankFehler } from '../src/datenbank/pg-version';
 import { LETZTE_VERSION_PG17, startfehlerAus } from '../src/einrichtung/startfehler';
 import { Startmodus } from '../src/einrichtung/startmodus';
 
 const WURZEL = join(import.meta.dirname, '../..');
 const lies = (p: string) => readFileSync(join(WURZEL, p), 'utf8');
 /** Abfrage-Ersatz: liefert für jede Abfrage die eine Zeile mit server_version_num. */
-const mitVersion = (num: string) => (async () => [{ v: num }]) as unknown as Parameters<typeof pruefePgVersion>[0];
+const mitVersion = (num: string) => (async () => [{ num }]) as unknown as Parameters<typeof pruefePgVersion>[0];
 const vergleiche = (a: string, b: string) => {
   const x = a.split('.').map(Number),
     y = b.split('.').map(Number);
@@ -31,24 +23,10 @@ const vergleiche = (a: string, b: string) => {
 };
 
 describe('Hauptversion von PostgreSQL beim Start (#1464)', () => {
-  it('liest die Hauptversion aus server_version_num', () => {
-    assert.equal(hauptversion('180001'), 18);
-    assert.equal(hauptversion(170012), 17);
-    assert.equal(hauptversion('160015'), 16);
-    assert.equal(hauptversion('90624'), 9);
-    assert.equal(hauptversion('kaputt'), 0);
-  });
-
   it('Mindestversion 16, getestet 18', () => {
     assert.equal(PG_MINDESTVERSION, 16);
     assert.equal(PG_GETESTET, 18);
     assert.equal(PG_GEPRUEFT_BIS, 19);
-    assert.equal(pgUrteil(15), 'zu-alt');
-    assert.equal(pgUrteil(16), 'ungetestet');
-    assert.equal(pgUrteil(17), 'ungetestet');
-    assert.equal(pgUrteil(18), 'ok');
-    assert.equal(pgUrteil(19), 'ok');
-    assert.equal(pgUrteil(20), 'ungetestet');
   });
 
   it('lehnt zu alte ab, meldet ungetestete, schweigt bei 18', async () => {
