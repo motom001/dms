@@ -110,7 +110,7 @@ export interface RoutenExtras {
   notfall?: Notfallzugang;
   /** Notfallzugang mit dem Notfallcode vom Notfallblatt (#815). */
   notfallcode?: Notfallcode;
-  /** Wem Ablago die Angaben eines Reverse Proxys glaubt (#234) – für „nur aus dem Heimnetz“ (#815). */
+  /** Wem Ablago die Angaben eines Reverse Proxys glaubt (#234). */
   proxy?: import('./proxy').ProxyVertrauen;
   /** Gateways der eigenen Netze (#1355); ohne Angabe aus der Routing-Tabelle. Für Tests fest. */
   gateways?: import('./gateway').Gateways;

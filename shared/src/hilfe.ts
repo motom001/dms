@@ -259,15 +259,8 @@ export const HILFE = {
   'sicherung.speicher': admin('sicherung/', 'Speicherplatz', 'speicherplatz'),
   'sicherung.ort': admin('sicherung/', 'Speicherort', 'speicherort'),
   'werkbank.notfallzugang': admin('anmeldeschutz/', 'Notfallzugang', 'notfallzugang'),
-  // #885: warum Ablago „nicht im Heimnetz“ meint.
-  'werkbank.notfallzugang.oeffentlich': admin(
-    'anmeldeschutz/',
-    'Zu Hause über den öffentlichen Namen',
-    'zu-hause-uber-den-offentlichen-namen',
-  ),
-  'werkbank.notfallzugang.proxy': admin('installation/', 'Was der Proxy Ablago mitteilt', 'was-der-proxy-dem-dms-mitteilt'),
-  // #1355: Anfragen kommen mit der Gateway-Adresse des Docker-Netzes an.
-  'werkbank.notfallzugang.gateway': admin('anmeldeschutz/', 'Heimnetz nicht bestimmbar', 'heimnetz-nicht-bestimmbar'),
+  // „Das ist mein Proxy“ (#2599).
+  'werkbank.anmeldeschutz.proxy': admin('anmeldeschutz/', 'Hinter einem Reverse-Proxy', 'reverse-proxy'),
   'sicherung.extern': admin('sicherung-ausser-haus/', 'Sicherung außer Haus'),
   'sicherung.probe': admin('wiederherstellen/', 'Probe-Wiederherstellung', 'probe-wiederherstellung'),
   // Ablage und Profil: Benutzerhandbuch

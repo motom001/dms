@@ -227,6 +227,8 @@ const HEIKEL: Record<string, HeikleHandlung> = {
   // Schutzart der Anmeldung lockern (#1963, #1964): aus „E-Mail und Passwort“ nur mit frischer Anmeldung.
   'PUT /api/konto/schutzart': 'anmeldung',
   'POST /api/konto/passwort-abschalten': 'anmeldung',
+  // „Das ist mein Proxy“ (#2599): Dessen Angaben zählen danach für Ausnahmen beim Anmeldeschutz.
+  'POST /api/werkbank/anmeldeschutz/proxy': 'anmeldung',
   // Aufbewahrungsfrist aufheben (#2594): für eine Mappe oder alle eines Mappentyps.
   'POST /api/werkbank/archiv/frist': 'aufbewahrung',
   'POST /api/werkbank/archiv/fristen': 'aufbewahrung',
@@ -267,9 +269,6 @@ export function heikleHandlung(methode: string, pfad: string, body: unknown): He
   switch (k) {
     case 'POST /api/werkbank/export':
       return (body as { passwoerter?: unknown } | null)?.passwoerter === true ? 'vollexport' : null;
-    // Notfallzugang aus dem Internet erlauben (#815); zurück auf „nur Heimnetz“ geht ohne.
-    case 'PUT /api/werkbank/anmeldeschutz/notfallzugang':
-      return (body as { internet?: unknown } | null)?.internet === true ? 'notfall' : null;
     // Einrichtung und Nachweise für Pakete (#1054): „Zugang und Berechtigungen“ und Nachweise nur mit frischer Anmeldung.
     case 'PUT /api/werkbank/pakete/:id/paketdaten':
       return paketdatenHeikel(body);

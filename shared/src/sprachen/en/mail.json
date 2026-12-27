@@ -43,7 +43,7 @@
   "notfall.fehlversuche.betreff": "Ablago: failed attempts at the emergency access",
   "notfall.fehlversuche.text_one": "in the last hour a wrong emergency code was entered {anzahl} time, most recently from {ip}.",
   "notfall.fehlversuche.text_other": "in the last hour a wrong emergency code was entered {anzahl} times, most recently from {ip}.",
-  "notfall.fehlversuche.rat": "Guessing is pointless with a code this long, and after every failed attempt input is locked for 30 seconds. If this wasn’t you and the emergency access is allowed from the internet, set it back to “home network only” under Workbench → Sign-in protection.",
+  "notfall.fehlversuche.rat": "Guessing is pointless with a code this long, and after every failed attempt input is locked for 30 seconds. If this wasn’t you, there is nothing you need to do.",
   "aufgabenmail.uhrzeit-als-hh-mm": "Time as HH:MM in 15-minute steps, e.g. 07:00 or 18:45.",
   "aufgabenmail.wochentage-als-liste-1": "Weekdays as a list, 1 = Monday to 7 = Sunday.",
   "aufgabenmail.ohne-titel": "Untitled",

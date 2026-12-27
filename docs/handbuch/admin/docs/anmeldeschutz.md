@@ -57,11 +57,11 @@ Eine Sperre des Kontos siehst du auch an der Person unter **Werkbank → Benutze
 Anzeigen und Entsperren gehen mit dem Verwaltungsrecht für *Anmeldeschutz* im [Verwaltungsmodus](verwalten.md#der-verwaltungsmodus). Jedes Entsperren steht im [Protokoll](fehlersuche.md#protokoll) mit der Person, die entsperrt hat, und im Nachweis *Zugang* (`zugang.entsperrt`: Art, Konto, gekürzte Adresse und wer entsperrt hat; eine E-Mail-Adresse ohne Konto steht dort nicht).
 
 !!! warning "Hinter einem Reverse-Proxy"
-    Damit die Sperre je IP die richtige Adresse trifft, muss Ablago die Angaben des Proxys glauben. Sitzt der Proxy auf demselben Rechner oder in einem privaten Netz, erkennt Ablago das von selbst (`ABLAGO_TRUST_PROXY` nicht gesetzt oder `auto`). Prüfe oben auf der Seite: Steht dort bei deiner Adresse die Adresse des Proxys statt die deines Geräts, sieht Ablago für alle Anmeldungen dieselbe Adresse und sperrt im Ernstfall alle aus. Siehe [Hinter einem Reverse-Proxy](installation.md#hinter-einem-reverse-proxy).
+    Damit die Sperre je IP die richtige Adresse trifft, muss Ablago die Angaben des Proxys glauben. Sitzt der Proxy auf demselben Rechner oder in einem privaten Netz, erkennt Ablago das von selbst (`ABLAGO_TRUST_PROXY` nicht gesetzt oder `auto`). Prüfe oben auf der Seite: Steht dort bei deiner Adresse die Adresse des Proxys statt die deines Geräts, sieht Ablago für alle Anmeldungen dieselbe Adresse und sperrt im Ernstfall alle aus. Siehe [Hinter einem Reverse-Proxy](#reverse-proxy).
 
 ## Ausnahmen
 
-Unter **Nie sperren** stehen Adressen oder Netze, die nie gesperrt werden, z. B. dein Heimnetz `192.168.0.0/16` oder das Firmennetz. Mehrere durch Komma getrennt, höchstens 50.
+Unter **Nie sperren** stehen Adressen oder Netze, die nie gesperrt werden, z. B. dein Heimnetz `192.168.0.0/16` oder das Firmennetz. Mehrere durch Komma getrennt, höchstens 50. Läuft Ablago hinter einem Reverse-Proxy, gelten die Ausnahmen für die Geräte dahinter erst, wenn du den [Proxy bestätigt](#reverse-proxy) hast.
 
 ## Ausgesperrt?
 
@@ -78,40 +78,37 @@ Kommst du wegen der [Zwei-Faktor-Anmeldung](#zwei-faktor-anmeldung) nicht weiter
 
 Wer sich ausgesperrt hat, kommt mit dem **Notfallcode** vom [Notfallblatt](verschluesselung.md#notfallblatt) über die Adresse von Ablago mit `/notfall` am Ende wieder hinein und legt für eine Person mit Verwaltungsrecht ein neues Passwort fest – Schritt für Schritt unter [Mit dem Notfallcode wieder hinein](was-ist-passiert.md#notfallcode). Hier steht, auf welchem Notfallblatt der gültige Code steht; **Zum Notfallblatt** führt zur [Verschlüsselung](verschluesselung.md#notfallblatt), wo du ein neues herunterlädst. Jedes neue Notfallblatt bringt einen neuen Code; der vorige gilt dann nicht mehr.
 
-- **Vorgabe: nur aus dem Heimnetz.** Die Seite `/notfall` geht nur von Geräten aus privaten Netzen (z. B. `192.168.…`, `10.…`, `fd…`), nicht aus dem Internet.
-- **Notfallzugang aus dem Internet erlauben:** Mit diesem Haken geht es von überall – für alle, die die Adresse kennen und den Code haben. Ablago warnt davor und verlangt dafür eine [frische Anmeldung](verwalten.md#frische-anmeldung). Zurück auf „nur Heimnetz“ geht ohne.
+- Die Seite `/notfall` geht überall, wo du Ablago erreichst.
 - Jede Fehleingabe sperrt die Eingabe 30 Sekunden – je Adressbereich (IPv4 einzeln, IPv6 je /64). Fehlversuche zählen außerdem in den Anmeldeschutz oben; viele Fehlversuche melden die Verwaltenden gebündelt per E-Mail, höchstens einmal je Stunde.
 
-!!! info "Hinter einem Reverse Proxy"
-    Ob eine Anfrage aus dem Heimnetz kommt, entscheidet Ablago nach der echten Adresse des Browsers. Dafür muss der Proxy `X-Forwarded-For` setzen (das tun alle üblichen) und Ablago ihm vertrauen ([Was der Proxy Ablago mitteilt](installation.md#was-der-proxy-dem-dms-mitteilt)). Kommt eine solche Angabe an, obwohl `ABLAGO_TRUST_PROXY=false` gilt, oder steht `ABLAGO_TRUST_PROXY=true` (dann könnte jeder die Angabe fälschen), gilt die Anfrage als „nicht aus dem Heimnetz“. Ein Proxy, der gar keine Adresse weitergibt, lässt alle Anfragen wie aus dem Heimnetz aussehen – richte ihn so ein, dass er `X-Forwarded-For` setzt.
+## Hinter einem Reverse-Proxy { #reverse-proxy }
 
-Meint Ablago, du seist nicht im Heimnetz, steht unter dem Hinweis in der Werkbank, welche Adresse es sieht und warum: Entweder ist es eine **öffentliche Adresse** (siehe unten), oder **dein Proxy gibt die Adresse so weiter, dass Ablago ihr nicht trauen kann** – dann `ABLAGO_TRUST_PROXY` und die Köpfe des Proxys prüfen wie unter [Was der Proxy Ablago mitteilt](installation.md#was-der-proxy-dem-dms-mitteilt), oder die Adresse ist die **Gateway-Adresse des eigenen Netzes** (siehe [Heimnetz nicht bestimmbar](#heimnetz-nicht-bestimmbar)).
+Läuft Ablago hinter einem Reverse-Proxy, kommt jede Anfrage von ihm. Welches Gerät dahintersteckt, meldet er in `X-Forwarded-For`. Glauben sollte Ablago das nur einem Proxy, den du kennst. Kommt deine Anfrage über eine Adresse, die Ablago noch nicht kennt, fragt es unter **Werkbank → Anmeldeschutz**, ob das dein Reverse-Proxy ist:
 
-### Zu Hause über den öffentlichen Namen { #zu-hause-uber-den-offentlichen-namen }
+- **Das ist mein Proxy** bestätigt ihn. Ab dann kennt Ablago die Geräte dahinter, und **Nie sperren** gilt auch für sie. Dafür braucht es eine [frische Anmeldung](verwalten.md#frische-anmeldung). **Entfernen** nimmt die Bestätigung zurück.
+- Kennst du die Adresse nicht, bestätige sie nicht. Alles geht weiter; nur die Ausnahmen gelten für diese Anfragen nicht.
+- Mit `ABLAGO_TRUST_PROXY` in der Compose-Datei legst du den Proxy fest vor. Dann fragt Ablago nicht. Siehe [Was der Proxy Ablago mitteilt](installation.md#was-der-proxy-dem-dms-mitteilt).
 
-Rufst du Ablago zu Hause über seinen öffentlichen Namen auf (z. B. `ablage.example.org`), zeigt dieser Name auf die öffentliche Adresse deines Anschlusses. Die Anfrage geht dann vom Router nach außen und gleich wieder herein (Hairpin-NAT); der Proxy sieht und meldet die öffentliche Adresse, z. B. `203.0.113.7`. Ablago hat dann recht: Diese Anfrage kam über das Internet.
+Öffne Ablago zum Bestätigen über den Proxy, also über die Adresse, die auch die anderen benutzen. Nur dann sieht Ablago ihn.
 
-Abhilfe ist ein **lokaler DNS-Eintrag** (Split-DNS): Im Heimnetz zeigt derselbe Name direkt auf den Proxy, z. B. `ablage.example.org → 192.168.1.10`. Den Eintrag legst du im Router oder in deinem DNS-Server im Heimnetz an (oft „lokaler DNS“, „DNS-Rebind-Schutz – Ausnahmen“ oder „Host-Overrides“ genannt). Danach ein paar Minuten warten oder den Browser neu starten; in der Werkbank steht dann eine Adresse aus dem Heimnetz. Das Zertifikat bleibt gültig, weil der Name gleich bleibt.
+### Das Gateway des Docker-Netzes { #gateway }
 
-### Heimnetz nicht bestimmbar { #heimnetz-nicht-bestimmbar }
+In manchen Docker-Aufbauten sieht Ablago nicht die Adresse des Geräts, sondern die des Docker-Gateways, z. B. `172.17.0.1`. Das kommt vor mit dem Reverse-Proxy des NAS, mit dem Userland-Proxy von Docker (oft bei IPv6), mit Docker Desktop und mit Rootless Docker. Die [Übersicht](uebersicht.md#meldungen) fragt dann „Ist das dein Reverse-Proxy?“, solange in den letzten 24 Stunden solche Anfragen ankamen. Bis zur Klärung zählt Ablago die Fehlversuche aller Geräte dahinter zusammen: Die [Sperre je IP](#zwei-sperren) kann dann alle treffen. Anmelden geht trotzdem.
 
-In manchen Docker-Aufbauten sieht Ablago nicht die Adresse des Geräts, sondern die **Gateway-Adresse des Docker-Netzes** (z. B. `172.17.0.1`) – für Anfragen aus dem Heimnetz genauso wie für Anfragen aus dem Internet. Das kommt vor mit dem Userland-Proxy von Docker (oft bei IPv6 auf einem NAS), mit Docker Desktop und mit Rootless Docker. Ablago liest die Gateways aus der eigenen Routing-Tabelle und erkennt solche Anfragen:
+- **Dein Reverse-Proxy läuft auf demselben Rechner** (z. B. der des NAS): Bestätige ihn mit **Das ist mein Proxy**. Achte darauf, dass Port 8080 dann nur vom Proxy benutzt wird, sonst könnte jemand am Proxy vorbei eine andere Adresse melden.
+- **Du hast keinen Reverse-Proxy:** Bestätige nichts. Schalte stattdessen den Userland-Proxy ab (`"userland-proxy": false` in der `daemon.json`; für IPv6 dazu `"ipv6": true` und `"ip6tables": true`), oder gib dem Container eine eigene Adresse (Docker-Netz vom Typ `macvlan`). Dann sieht Ablago die Geräte direkt.
 
-- Das **Gateway gilt nicht von selbst als Proxy**: Bei `ABLAGO_TRUST_PROXY` nicht gesetzt oder `auto` glaubt Ablago Proxy-Angaben (`X-Forwarded-For`, `X-Forwarded-Proto`) von privaten Adressen, aber nicht vom Gateway – darüber könnte auch eine Anfrage aus dem Internet kommen. Steht das Gateway ausdrücklich in `ABLAGO_TRUST_PROXY` (als Adresse oder Netz), gilt es als Proxy. Trage nur die Adresse deines Proxys ein, z. B. `172.17.0.1` – ein ganzes Netz (etwa `172.16.0.0/12` oder `172.17.0.0/16`) glaubt auch Anfragen, die nur über das Gateway kommen. Deckt ein Netz das Gateway ab und kommen Anfragen direkt vom Gateway, weist die Werkbank darauf hin – in der Übersicht und hier beim Notfallzugang.
-- Solche Anfragen gelten **nicht als Heimnetz** – für den Notfallzugang, für die Einrichtung ohne Einrichtungscode und für die Angabe „Heimnetz“ in den Nachweisen der Fehlanmeldungen. Mit dem Haken **Notfallzugang aus dem Internet erlauben** geht der Notfallzugang trotzdem.
-- Unter **Anmeldeschutz → Notfallzugang** steht, welche Adresse Ablago sieht. Die [Übersicht](uebersicht.md#meldungen) meldet es gelb, solange in den letzten 24 Stunden solche Anfragen ankamen – gleich, welcher Prozess sie bedient hat; im **Systemzustand** unter **Version und Updates** steht dann die Zeile **Heimnetz**.
+Steht in `ABLAGO_TRUST_PROXY` ein ganzes Netz, das auch das Gateway umfasst (z. B. `172.16.0.0/12`), weist die Werkbank darauf hin. Trage besser nur die Adresse deines Proxys ein.
 
-!!! warning "Nebenwirkung: eine Adresse für alle beim Anmeldeschutz"
-    Ohne ausdrückliches `ABLAGO_TRUST_PROXY` teilen sich in diesen Aufbauten alle Anfragen eine Adresse – die des Gateways. Die [Sperre je IP](#zwei-sperren) trifft dann alle: Viele Fehlversuche von außen können auch die Anmeldung zu Hause bremsen. Gegen das Raten von Passwörtern schützt weiter die Sperre je Konto. Abhilfe wie unten.
+## Zugriff auf bestimmte Netze begrenzen { #zugriff-begrenzen }
 
-Damit Ablago die echte Adresse sieht, gibt es vier Wege:
+Ablago unterscheidet nicht, ob eine Anfrage aus deinem Netz oder aus dem Internet kommt. Hinter Proxys und Docker-Netzen lässt sich das nicht zuverlässig erkennen. Wer den Zugriff begrenzen will, macht das vor Ablago:
 
-1. **Reverse-Proxy auf demselben Rechner** (z. B. der Reverse-Proxy des NAS): Er spricht über das Gateway mit dem Container. Trage die Gateway-Adresse ausdrücklich ein, z. B. `ABLAGO_TRUST_PROXY: "172.17.0.1"` – welche es ist, steht im Hinweis der Werkbank. Ohne diesen Eintrag sieht Ablago alle Anfragen mit der Gateway-Adresse. Anmelden geht trotzdem: HTTPS und den öffentlichen Namen (`X-Forwarded-Proto`, `X-Forwarded-Host`) übernimmt Ablago vom Gateway weiter – nur für Links, Cookies, Passkeys und die Anmeldung über einen Anbieter, nie für die Adresse, das Heimnetz oder die Sperre je IP.
-2. **Portfreigabe ohne Userland-Proxy:** Docker leitet dann über die Firewall-Regeln weiter und behält die Absenderadresse. Für IPv6 braucht Docker dafür IPv6 im Docker-Netz (`"ipv6": true` und `"ip6tables": true` in der `daemon.json`); `"userland-proxy": false` schaltet den Userland-Proxy ganz ab.
-3. **Reverse-Proxy als Container** im selben Docker-Netz oder auf einem anderen Rechner im Heimnetz, der `X-Forwarded-For` setzt (siehe [Hinter einem Reverse-Proxy](installation.md#hinter-einem-reverse-proxy)). Ihm glaubt Ablago von selbst; ausdrücklich eintragen geht auch, z. B. `ABLAGO_TRUST_PROXY: "172.18.0.5"`.
-4. **Eine eigene Adresse für den Container** im Heimnetz (Docker-Netz vom Typ `macvlan`). Ablago sieht dann die Adressen der Geräte direkt.
+- **Nur im eigenen Netz:** Richte im Router keine Portfreigabe ein. Dann ist Ablago aus dem Internet nicht erreichbar.
+- **Auch von unterwegs, aber nur für euch:** Nimm ein VPN, z. B. WireGuard im Router oder Tailscale. Die Geräte sind dann wie im eigenen Netz.
+- **Aus dem Internet, aber nur für bestimmte Adressen:** Begrenze die Adressen in der Firewall oder im Reverse-Proxy (bei nginx mit `allow` und `deny`, im Nginx Proxy Manager als *Access List*).
 
-Danach steht unter **Anmeldeschutz → Notfallzugang** keine Gateway-Adresse mehr; die Meldung der Übersicht verschwindet 24 Stunden nach der letzten solchen Anfrage.
+So lässt sich auch eine einzelne Seite begrenzen. Soll der Notfallzugang nicht aus dem Internet erreichbar sein, sperrst du am Proxy die Pfade `/notfall` und `/api/notfall`.
 
 ## Zwei-Faktor-Anmeldung
 

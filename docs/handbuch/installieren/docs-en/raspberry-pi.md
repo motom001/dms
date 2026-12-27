@@ -284,14 +284,14 @@ Fertig! Öffne auf deinem PC, Tablet oder Handy im Browser:
     http://dms.local:8080
     oder http://192.168.178.42:8080
 
-Einrichtungscode (nur nötig, wenn du von außerhalb des Heimnetzes einrichtest):
+Einrichtungscode (erst nach den ersten 5 Minuten nötig):
 
     K7QM-2XPA-9R4T
 
 Deine Daten liegen in /home/lena/dms (Datenbank, Dokumente, Schlüssel, Sicherungen).
 ```
 
-Leave the window open. You only need the **setup code** (*Einrichtungscode*) if you set up Ablago from outside your home network. You can start the script **again at any time**: it leaves your data, the template and the password as they are and shows the address and code again.
+Leave the window open. You only need the **setup code** (*Einrichtungscode*) if you set up Ablago later than 5 minutes after the start. You can start the script **again at any time**: it leaves your data, the template and the password as they are and shows the address and code again.
 
 **If it doesn't work** – the script says what is missing with "Abbruch:" (abort):
 
@@ -332,7 +332,7 @@ Leave the window open. You only need the **setup code** (*Einrichtungscode*) if 
 ## 6. Set up in the browser { #im-browser-einrichten }
 
 1. **Open:** on your PC, enter the address from the script in your browser, i.e. `http://dms.local:8080` (or `http://192.168.178.42:8080` with your IP address). After a fresh start it can take a minute until the page appears.
-2. **Setup code:** if you set up Ablago from home, the wizard skips this step. Only from outside your home network does it ask for the code the script displayed. That way nobody from the internet can set up your Ablago before you. The wizard does **not** ask for a database – the script has already filled it in.
+2. **Setup code:** in the first 5 minutes after the start the wizard skips this step. After that it asks for the code the script displayed. That way nobody can set up your Ablago before you. The wizard does **not** ask for a database – the script has already filled it in.
 
     ![Setup code](bilder/einrichtung-code.png)
 

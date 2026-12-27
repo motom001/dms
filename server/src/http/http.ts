@@ -19,7 +19,7 @@ import { wer } from './api-v1';
 import { oberflaecheSenden } from '../oberflaeche/oberflaeche';
 import { richteOberflaecheEin } from '../oberflaeche/auslieferer';
 import { einbettenAus, hilfeNachgeladenCsp, sicherheitsKoepfe, type Einbetten } from './koepfe';
-import { istHeimnetz } from '../notfall/notfallcode';
+import { adressHerkunft } from './adress-herkunft';
 import { GatewayBeobachtung, gatewayBeobachtung, gegenstellenBeobachtung, gegenstellenMit, type Gateways } from './gateway';
 import { kontext, protokoll, type Kontext } from '../protokoll/protokoll';
 import type { Betrieb } from '../einstellungen/betrieb';
@@ -229,12 +229,12 @@ export async function baueApp(dienst: Dienst, konten: Konten, opt: Optionen = {}
 
   setzeFehlerbehandlung(app);
   haengeZeitmessungEin(app, opt);
-  // Heimnetz nicht bestimmbar (#1355): Anfragen mit der Gateway-Adresse des eigenen Netzes merken (Kurzzustand, je Minute).
+  // Ein nicht genanntes Gateway gibt Anfragen weiter (#1355, #2599): für den Hinweis in der Werkbank (Kurzzustand, je Minute).
   // Dazu das Gateway als direkte Gegenstelle (#1465), auch wenn ABLAGO_TRUST_PROXY es glaubt: für den Hinweis „ganzes Netz“.
   const beobachtung = opt.gateways ? new GatewayBeobachtung(opt.gateways) : gatewayBeobachtung;
   const gegenstelle = opt.gateways ? gegenstellenMit(opt.gateways) : gegenstellenBeobachtung;
   app.addHook('onRequest', async (req) => {
-    beobachtung.notiere(req.ip, dienst.kurzzustand);
+    beobachtung.notiere(herkunft(req, opt).unbestaetigt ?? undefined, dienst.kurzzustand);
     gegenstelle.notiere(req.socket?.remoteAddress, dienst.kurzzustand);
   });
   // Arbeit nach der Antwort (#741).
@@ -401,8 +401,18 @@ const ohneDatei = {
   },
 };
 
+/** Ein Kopf der Anfrage als Text; mehrere gleiche zusammengefasst. */
+function kopfAus(req: FastifyRequest, name: string): string | undefined {
+  const v = req.headers[name];
+  return Array.isArray(v) ? v.join(', ') : v;
+}
+
+/** Woher Ablago die Adresse kennt (#2599), siehe `adressHerkunft`. */
+const herkunft = (req: FastifyRequest, opt: Pick<Optionen, 'proxy' | 'gateways'>) =>
+  adressHerkunft({ peer: req.socket.remoteAddress, kopf: (n) => kopfAus(req, n) }, opt.proxy, opt.gateways);
+
 /** Die Anfrage, wie die Routen sie sehen. */
-function anfrageAus(req: FastifyRequest, opt: Optionen): Anfrage {
+function anfrageAus(req: FastifyRequest): Anfrage {
   return {
     body: req.body,
     params: req.params as Record<string, string>,
@@ -413,26 +423,8 @@ function anfrageAus(req: FastifyRequest, opt: Optionen): Anfrage {
     peer: req.socket.remoteAddress,
     geraet: String(req.headers['user-agent'] ?? ''),
     ...(req.method === 'HEAD' ? { nurKoepfe: true } : {}),
-    // Einrichtung ohne Code nur aus dem Heimnetz (#1359): dieselbe Prüfung wie beim Notfallzugang.
-    einrichtungscode: {
-      ...(typeof req.headers['x-einrichtungscode'] === 'string' ? { code: req.headers['x-einrichtungscode'] } : {}),
-      heimnetz: istHeimnetz(
-        {
-          ip: req.ip,
-          peer: req.socket.remoteAddress,
-          kopf: (n) => {
-            const v = req.headers[n];
-            return Array.isArray(v) ? v.join(', ') : v;
-          },
-        },
-        opt.proxy,
-        opt.gateways,
-      ),
-    },
-    kopf: (n) => {
-      const v = req.headers[n];
-      return Array.isArray(v) ? v.join(', ') : v;
-    },
+    ...(typeof req.headers['x-einrichtungscode'] === 'string' ? { einrichtungscode: req.headers['x-einrichtungscode'] } : {}),
+    kopf: (n) => kopfAus(req, n),
   };
 }
 
@@ -456,14 +448,14 @@ function definiereRoute(ziel: FastifyInstance, r: Route, u: RoutenUmgebung) {
     ...(r.roh && (r.zugang !== 'offen' || r.vorab)
       ? {
           onRequest: async (req: FastifyRequest) => {
-            const a = anfrageAus(req, opt);
+            const a = anfrageAus(req);
             await pruefeZugang(r, a, (n) => req.headers[n] as string | undefined, konten, opt.apiSchluessel, opt.konsole);
             if (r.vorab) await r.vorab(a);
           },
         }
       : {}),
     handler: async (req, reply) => {
-      const a: Anfrage = anfrageAus(req, opt);
+      const a: Anfrage = anfrageAus(req);
       const start = performance.now();
       const zeit = ((req as MitKontext).zeit ??= { eingang: start });
       zeit.start = start;
@@ -474,6 +466,7 @@ function definiereRoute(ziel: FastifyInstance, r: Route, u: RoutenUmgebung) {
         muster: `${req.method} ${r.pfad}`,
         db: { anzahl: 0, ms: 0 },
         ursprung: ursprungAus(req, opt.proxy, opt.gateways).ursprung,
+        gesehen: herkunft(req, opt).gesehen,
         nachAntwort: [],
         // Schon beim Prüfen des Schlüssels (#2316): Dauert das lange, steht im Langläufer, dass ein Programm anfragte.
         ...(schluesselImKopf(req) ? { zugang: 'schluessel' as const } : {}),
@@ -636,6 +629,7 @@ function webdavHandler(wd: Webdav, opt: Pick<Optionen, 'proxy' | 'gateways'>) {
       muster: `${req.method} /webdav/*`,
       db: { anzahl: 0, ms: 0 },
       ursprung: ursprungAus(req, opt.proxy, opt.gateways).ursprung,
+      gesehen: herkunft(req, opt).gesehen,
     };
     (req as MitKontext).dms = k;
     const koerper: Readable = req.body && typeof (req.body as { pipe?: unknown }).pipe === 'function' ? (req.body as Readable) : req.raw;

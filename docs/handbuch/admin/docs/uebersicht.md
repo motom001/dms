@@ -120,7 +120,7 @@ Was du unterwegs bei einer Störung brauchst, ist am Handy **voll bedienbar** �
 | Notfall | **Verschlüsselung** mit dem Notfallblatt; der Notfallzugang unter **Anmeldeschutz**; Verwaltung bestätigen |
 | Pakete | aus dem Katalog **installieren** – Vorschau, Rechte bestätigen, fertig, mit den Vorgaben des Pakets |
 
-**Genauso geschützt wie am Rechner:** Heikle Handlungen fragen am Handy dieselbe Rückfrage ab – der Fokus steht zuerst auf **Abbrechen** – und verlangen dieselbe frische Anmeldung wie am Rechner, z. B. wenn du den Notfallzugang aus dem Internet erlaubst. Mit einem Passkey (etwa Face ID) geht das mit einem Tippen; weniger geprüft wird am Handy nie.
+**Genauso geschützt wie am Rechner:** Heikle Handlungen fragen am Handy dieselbe Rückfrage ab – der Fokus steht zuerst auf **Abbrechen** – und verlangen dieselbe frische Anmeldung wie am Rechner, z. B. wenn du den Anmeldeschutz lockerst. Mit einem Passkey (etwa Face ID) geht das mit einem Tippen; weniger geprüft wird am Handy nie.
 
 Die Einleitung einer Seite steht am Handy in einer Zeile; **Mehr** zeigt den ganzen Text.
 
@@ -170,8 +170,8 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | --- | --- | --- |
 | Notfallzugang ist aktiv (RESCUE-Datei) | rot | `notfallzugang` |
 | Der Notfallzugang wurde mit dem Notfallcode benutzt – bis „Gelesen“ | rot | `notfallzugang.benutzt` |
-| Ablago kann Heimnetz und Internet nicht unterscheiden: Anfragen kommen mit der Gateway-Adresse des Docker-Netzes an ([Heimnetz nicht bestimmbar](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | gelb | `heimnetz.gateway` |
-| ABLAGO_TRUST_PROXY nennt ein ganzes Netz statt der Adresse deines Proxys: Anfragen kommen direkt vom Gateway, und das Netz deckt es ab ([Heimnetz nicht bestimmbar](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | gelb | `proxy.netz` |
+| Ist das dein Reverse-Proxy? Anfragen kommen mit der Gateway-Adresse des Docker-Netzes an ([Hinter einem Reverse-Proxy](anmeldeschutz.md#reverse-proxy)) | gelb | `proxy.unbestaetigt` |
+| ABLAGO_TRUST_PROXY nennt ein ganzes Netz statt der Adresse deines Proxys: Anfragen kommen direkt vom Gateway, und das Netz deckt es ab ([Hinter einem Reverse-Proxy](anmeldeschutz.md#reverse-proxy)) | gelb | `proxy.netz` |
 | PUID und PGID fehlen – Datenordner auf einem Ordner des NAS gehören jetzt der Vorgabe 1000:1000 ([Ohne Administratorrechte](aktualisieren.md#ohne-root)) | gelb | `kennung.puid` |
 | Das Passwort ist abgeschaltet – jeder im Netzwerk kommt ohne Anmeldung hinein ([Wie ihr euch anmeldet](anmeldeschutz.md#schutzart)) | gelb | `anmeldung.ohne-passwort` |
 | Speicherplatzlimit erreicht | rot | `speicherplatz.grenze` |

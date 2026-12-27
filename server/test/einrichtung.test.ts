@@ -130,67 +130,17 @@ describe('Einrichtungscode (#119)', () => {
     assert.throws(() => c.pruefe(code), /bereits abgeschlossen/);
   });
 
-  it('abgeschaltet (ABLAGO_EINRICHTUNGSCODE=aus, #176): keine Datei, jede Eingabe gilt – nur aus dem Heimnetz (#1359)', async () => {
+  it('am PC (ABLAGO_EINRICHTUNGSCODE=aus, #1960): keine Datei, die Einrichtung geht ohne Code', async () => {
     const o = await ordner();
     const c = new Einrichtungscode(o, Date.now, 'aus');
     assert.equal(await c.bereitstellen(), '');
     assert.ok(!existsSync(join(o, 'EINRICHTUNGSCODE')));
-    assert.equal(c.noetigFuer(true), false);
-    assert.equal(c.noetigFuer(false), false);
+    assert.equal(c.noetig, false);
     assert.equal(c.aktiv, false);
-    const heim = { heimnetz: true },
-      aussen = { heimnetz: false };
-    c.pruefe(heim);
-    c.pruefe({ code: 'egal', heimnetz: true });
-    assert.equal(c.stimmt(heim), true);
-    // Von außen (oder ohne Angabe zur Herkunft): 403 mit Hinweis, auch mit irgendeinem Code.
-    for (const x of [aussen, { code: 'AAAA-AAAA-AAAA', heimnetz: false }, undefined, 'AAAA-AAAA-AAAA']) {
-      assert.throws(
-        () => c.pruefe(x),
-        (e: unknown) => e instanceof Fachfehler && e.status === 403 && /nur aus dem Heimnetz/.test(e.message),
-      );
-      assert.equal(c.stimmt(x), false);
-    }
-    const konten = new Konten(speicherKontoRepo(), null, 'http://dms');
-    let name: string | null = 'Mandant';
-    const einst = speicherEinstellungen();
-    const e = new Einrichtung({
-      konten,
-      code: c,
-      einstellungen: einst,
-      mandant: {
-        name: async () => name,
-        umbenennen: async (n) => {
-          name = n;
-        },
-      },
-      schriftzug: async () => {},
-    });
-    assert.equal(e.codeNoetig(true), false);
-    assert.equal(e.codeNoetig(false), false);
-    await assert.rejects(
-      e.einrichten({ mandant: 'Familie Ohne Code', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' }, aussen, {
-        ip: '203.0.113.7',
-        geraet: '',
-      }),
-      /nur aus dem Heimnetz/,
-    );
-    const r = await e.einrichten(
-      { mandant: 'Familie Ohne Code', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' },
-      heim,
-      { ip: '1', geraet: '' },
-    );
-    assert.deepEqual(r.benutzer.verwaltung, ['*']);
-    assert.deepEqual(await einst.lies('ki_typen'), { ausgenommen: [] }, 'Dienste im Netz (#1635): neue Installation – alle Bereiche');
-    assert.deepEqual(
-      await einst.lies('zuordnen_typen'),
-      { ausgenommen: [] },
-      'Post automatisch zuordnen (#1639): wie in „Was Ablago darf“',
-    );
-    await assert.rejects(
-      e.einrichten({ mandant: 'X', name: 'B', email: 'b@example.org', passwort: 'ein-langes-passwort' }, heim, { ip: '1', geraet: '' }),
-      /bereits abgeschlossen/,
-    );
+    c.pruefe(undefined);
+    await c.pruefeGeteilt('egal');
+    assert.equal(c.stimmt(undefined), true);
+    assert.equal(c.sitzungAusstellen(), null);
   });
 });
 
@@ -226,7 +176,7 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
     console.log = (...x: unknown[]) => void ausgaben.push(x.join(' '));
     let c: Einrichtungscode;
     try {
-      c = new Einrichtungscode(o, Date.now, 'heimnetz', 'Haus-am-See-2026');
+      c = new Einrichtungscode(o, Date.now, 'fenster', 'Haus-am-See-2026');
       assert.equal(await c.bereitstellen(), 'Haus-am-See-2026');
     } finally {
       console.log = log;
@@ -234,29 +184,29 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
     assert.ok(!ausgaben.join('\n').includes('Haus-am-See'), 'nicht im Protokoll');
     assert.ok(!ausgaben.join('\n').includes('#einrichtungscode='), 'kein Link mit dem eigenen Code');
     assert.equal((await readFile(join(o, 'EINRICHTUNGSCODE'), 'utf8')).trim(), 'Haus-am-See-2026');
-    c.pruefe({ code: 'haus am see 2026', heimnetz: false });
-    assert.throws(() => c.pruefe({ code: 'Haus-am-See-2025', heimnetz: false }), /stimmt nicht/);
+    c.pruefe('haus am see 2026');
+    assert.throws(() => c.pruefe('Haus-am-See-2025'), /stimmt nicht/);
     // Ein weiterer Prozess übernimmt ihn aus der Datei (#745).
-    const zweiter = new Einrichtungscode(o, Date.now, 'heimnetz');
+    const zweiter = new Einrichtungscode(o, Date.now, 'fenster');
     await zweiter.uebernimm();
-    zweiter.pruefe({ code: 'HAUSAMSEE2026', heimnetz: false });
+    zweiter.pruefe('HAUSAMSEE2026');
   });
 
-  it('Zeitfenster nach dem Start: ohne Code, auch von außen; danach wieder mit; jeder Start öffnet es neu', async () => {
+  it('Zeitfenster nach dem Start: ohne Code; danach mit Code; jeder Start öffnet es neu', async () => {
     const o = await ordner();
     let jetzt = 1_000_000;
-    const c = new Einrichtungscode(o, () => jetzt, 'heimnetz', null, 5);
+    const c = new Einrichtungscode(o, () => jetzt, 'fenster', null, 5);
     await c.bereitstellen();
-    const aussen = { heimnetz: false };
-    assert.equal(c.noetigFuer(false), false);
+    const aussen = undefined;
+    assert.equal(c.noetig, false);
     assert.equal(c.stimmt(aussen), true);
     c.pruefe(aussen);
     await c.pruefeGeteilt(aussen);
     jetzt += 5 * 60_000;
-    assert.equal(c.noetigFuer(false), true, 'nach 5 Minuten wieder mit Code');
+    assert.equal(c.noetig, true, 'nach 5 Minuten wieder mit Code');
     assert.throws(() => c.pruefe(aussen), /eingeben/);
     assert.equal(c.stimmt(aussen), false);
-    const neu = new Einrichtungscode(o, () => jetzt, 'heimnetz', null, 5);
+    const neu = new Einrichtungscode(o, () => jetzt, 'fenster', null, 5);
     await neu.uebernimm();
     neu.pruefe(aussen);
     await neu.entfernen();
@@ -266,31 +216,29 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
   it('Einrichtungs-Sitzung (#2265): wer im Fenster anfängt, richtet zu Ende ein – höchstens zwei Stunden, nur dieser Browser', async () => {
     const o = await ordner();
     let jetzt = 1_000_000;
-    const c = new Einrichtungscode(o, () => jetzt, 'heimnetz', null, 5);
+    const c = new Einrichtungscode(o, () => jetzt, 'fenster', null, 5);
     await c.bereitstellen();
-    assert.equal(c.sitzungAusstellen(true), null, 'im Heimnetz geht es ohnehin ohne Code');
-    const ausweis = c.sitzungAusstellen(false);
+    const ausweis = c.sitzungAusstellen();
     assert.ok(ausweis?.startsWith('pass.'));
     jetzt += 30 * 60_000;
-    assert.equal(c.sitzungAusstellen(false), null, 'nach dem Fenster gibt es keinen neuen Ausweis');
-    const mit = { code: ausweis!, heimnetz: false };
+    assert.equal(c.sitzungAusstellen(), null, 'nach dem Fenster gibt es keinen neuen Ausweis');
+    const mit = ausweis!;
     c.pruefe(mit);
     await c.pruefeGeteilt(mit);
     assert.equal(c.stimmt(mit), true);
     // Anderer Browser ohne Ausweis: Code nötig, und die Oberfläche erfährt, dass sie das Feld zeigen soll.
     assert.throws(
-      () => c.pruefe({ heimnetz: false }),
+      () => c.pruefe(undefined),
       (e: unknown) =>
         e instanceof Fachfehler && e.status === 403 && (e.details as { einrichtungscode?: boolean }).einrichtungscode === true,
     );
     // Ein zweiter Prozess kennt den Code aus der Datei und erkennt den Ausweis.
-    const zweiter = new Einrichtungscode(o, () => jetzt, 'heimnetz', null, 5);
+    const zweiter = new Einrichtungscode(o, () => jetzt, 'fenster', null, 5);
     await zweiter.uebernimm();
     zweiter.pruefe(mit);
     // Gefälscht oder verändert: zählt nicht, aber auch nicht als Fehlversuch.
     const [, bis, zeichen] = ausweis!.split('.');
-    for (let i = 0; i < 12; i++)
-      assert.throws(() => c.pruefe({ code: `pass.${Number(bis) + 1000}.${zeichen}`, heimnetz: false }), /eingeben/);
+    for (let i = 0; i < 12; i++) assert.throws(() => c.pruefe(`pass.${Number(bis) + 1000}.${zeichen}`), /eingeben/);
     c.pruefe(mit);
     // Nach zwei Stunden ist er abgelaufen.
     jetzt += 91 * 60_000;
@@ -303,22 +251,22 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
   });
 
   it('ABLAGO_EINRICHTUNGSFENSTER: Vorgabe 5 Minuten, bei „immer“ keins, 0 schaltet ab, höchstens 60', () => {
-    assert.equal(fensterAus(undefined, 'heimnetz'), 5);
+    assert.equal(fensterAus(undefined, 'fenster'), 5);
     assert.equal(fensterAus('', 'aus'), 5);
     assert.equal(fensterAus(undefined, 'immer'), 0);
-    assert.equal(fensterAus('0', 'heimnetz'), 0);
+    assert.equal(fensterAus('0', 'fenster'), 0);
     assert.equal(fensterAus('15', 'immer'), 15);
-    assert.equal(fensterAus('999', 'heimnetz'), 60);
-    assert.equal(fensterAus('viel', 'heimnetz'), 5);
+    assert.equal(fensterAus('999', 'fenster'), 60);
+    assert.equal(fensterAus('viel', 'fenster'), 5);
   });
 
   it('Code vorab als Datei (etwa vom Hoster): gilt und steht nicht neu im Protokoll', async () => {
     const o = await ordner();
     const { writeFile } = await import('node:fs/promises');
     await writeFile(join(o, 'EINRICHTUNGSCODE'), 'Hoster-Kunde-4711-xyz\n');
-    const c = new Einrichtungscode(o, Date.now, 'heimnetz');
+    const c = new Einrichtungscode(o, Date.now, 'fenster');
     assert.equal(await c.bereitstellen(), 'Hoster-Kunde-4711-xyz');
-    c.pruefe({ code: 'HOSTERKUNDE4711XYZ', heimnetz: false });
+    c.pruefe('HOSTERKUNDE4711XYZ');
   });
 
   it('zufälliger Code: das Protokoll nennt ihn und den Link zum Weitergeben', async () => {
@@ -327,7 +275,7 @@ describe('Einrichtungscode weitergeben (#1593)', () => {
     console.log = (...x: unknown[]) => void ausgaben.push(x.join(' '));
     let code: string;
     try {
-      code = await new Einrichtungscode(await ordner(), Date.now, 'heimnetz').bereitstellen();
+      code = await new Einrichtungscode(await ordner(), Date.now, 'fenster').bereitstellen();
     } finally {
       console.log = log;
     }
@@ -389,48 +337,43 @@ describe('Einrichtungsmodus ohne Datenbank (#119)', () => {
   });
 });
 
-describe('Einrichtungscode nur von außerhalb des Heimnetzes (#1965)', () => {
+describe('Einrichtungscode: für alle gleich (#2599)', () => {
   it('ABLAGO_EINRICHTUNGSCODE: leer oder unbekannt ist die Vorgabe, „aus“ und „immer“ wörtlich', () => {
-    assert.equal(codeArtAus(undefined), 'heimnetz');
-    assert.equal(codeArtAus(''), 'heimnetz');
-    assert.equal(codeArtAus('123456'), 'heimnetz');
-    assert.equal(codeArtAus('aus'), 'aus');
+    assert.equal(codeArtAus(undefined), 'fenster');
+    assert.equal(codeArtAus(''), 'fenster');
+    assert.equal(codeArtAus('123456'), 'fenster');
+    assert.equal(codeArtAus('aus'), 'fenster', 'früher in Vorlagen für App-Stores: wie die Vorgabe');
+    assert.equal(codeArtAus('aus', true), 'aus', 'nur das Programm am PC');
     assert.equal(codeArtAus(' Immer '), 'immer');
   });
 
-  it('aus dem Heimnetz ohne Code, von außen nur mit Code; Fehlversuche nur von außen', async () => {
+  it('ohne Zeitfenster nur mit Code; zehn Fehlversuche sperren', async () => {
     const o = await ordner();
     let jetzt = 0;
-    const c = new Einrichtungscode(o, () => jetzt, 'heimnetz');
+    const c = new Einrichtungscode(o, () => jetzt, 'fenster');
     const code = await c.bereitstellen();
-    assert.equal((await readFile(join(o, 'EINRICHTUNGSCODE'), 'utf8')).trim(), code, 'für die Einrichtung von unterwegs');
-    assert.equal(c.noetigFuer(true), false);
-    assert.equal(c.noetigFuer(false), true);
-    const heim = { heimnetz: true };
-    c.pruefe(heim);
-    c.pruefe({ code: 'AAAA-AAAA-AAAA', heimnetz: true });
-    assert.equal(c.stimmt(heim), true);
-    for (const x of [{ heimnetz: false }, undefined, '']) {
+    assert.equal((await readFile(join(o, 'EINRICHTUNGSCODE'), 'utf8')).trim(), code);
+    assert.equal(c.noetig, true);
+    for (const x of [undefined, '']) {
       assert.throws(
         () => c.pruefe(x),
         (e: unknown) => e instanceof Fachfehler && e.status === 403 && /eingeben/.test(e.message),
       );
       assert.equal(c.stimmt(x), false);
     }
-    c.pruefe({ code, heimnetz: false });
-    assert.equal(c.stimmt({ code, heimnetz: false }), true);
-    for (let i = 0; i < 10; i++) assert.throws(() => c.pruefe({ code: 'AAAA-AAAA-AAAA', heimnetz: false }), /stimmt nicht/);
-    assert.throws(() => c.pruefe({ code, heimnetz: false }), /Zu viele/);
-    c.pruefe(heim);
+    c.pruefe(code);
+    assert.equal(c.stimmt(code), true);
+    for (let i = 0; i < 10; i++) assert.throws(() => c.pruefe('AAAA-AAAA-AAAA'), /stimmt nicht/);
+    assert.throws(() => c.pruefe(code), /Zu viele/);
     jetzt += 11 * 60_000;
-    c.pruefe({ code, heimnetz: false });
+    c.pruefe(code);
     await c.entfernen();
-    assert.throws(() => c.pruefe(heim), /bereits abgeschlossen/, 'auch im Heimnetz nur bis zur Einrichtung');
+    assert.throws(() => c.pruefe(code), /bereits abgeschlossen/);
   });
 
-  it('„Dein Konto“ aus dem Heimnetz ohne Code; Status meldet den Code nur für außen', async () => {
+  it('„Dein Konto“ nur mit Code, gleich von welcher Adresse (#2599)', async () => {
     const o = await ordner();
-    const code = new Einrichtungscode(o, Date.now, 'heimnetz');
+    const code = new Einrichtungscode(o, Date.now, 'fenster');
     const c = await code.bereitstellen();
     let name: string | null = 'Mandant';
     const e = new Einrichtung({
@@ -445,23 +388,19 @@ describe('Einrichtungscode nur von außerhalb des Heimnetzes (#1965)', () => {
       },
       schriftzug: async () => {},
     });
-    assert.equal(e.codeNoetig(true), false);
-    assert.equal(e.codeNoetig(false), true);
+    assert.equal(e.codeNoetig(), true);
     const daten = { mandant: 'Familie Heim', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' };
-    await assert.rejects(e.einrichten(daten, { heimnetz: false }, { ip: '203.0.113.7', geraet: '' }), /eingeben/);
-    await assert.rejects(
-      e.einrichten(daten, { code: 'AAAA-AAAA-AAAA', heimnetz: false }, { ip: '203.0.113.7', geraet: '' }),
-      /stimmt nicht/,
-    );
-    const r = await e.einrichten(daten, { heimnetz: true }, { ip: '192.168.1.20', geraet: '' });
+    await assert.rejects(e.einrichten(daten, undefined, { ip: '192.168.1.20', geraet: '' }), /eingeben/);
+    await assert.rejects(e.einrichten(daten, 'AAAA-AAAA-AAAA', { ip: '203.0.113.7', geraet: '' }), /stimmt nicht/);
+    const r = await e.einrichten(daten, c, { ip: '203.0.113.7', geraet: '' });
     assert.deepEqual(r.benutzer.verwaltung, ['*']);
     assert.ok(!existsSync(code.datei), 'Code nach der Einrichtung gelöscht');
-    assert.equal(e.codeNoetig(false), false);
-    await assert.rejects(e.einrichten(daten, { code: c, heimnetz: false }, { ip: '1', geraet: '' }), /bereits abgeschlossen/);
+    assert.equal(e.codeNoetig(), false);
+    await assert.rejects(e.einrichten(daten, c, { ip: '1', geraet: '' }), /bereits abgeschlossen/);
   });
 
   it(
-    'Einrichtungsmodus: direkt aus dem Heimnetz ohne Code, über einen nicht vertrauten Proxy nur mit Code',
+    'Einrichtungsmodus: nur mit Code, direkt und über einen Proxy gleich',
     { skip: !mitFastify && 'fastify nicht installiert' },
     async () => {
       const { einrichtungsmodus } = await import('../src/einrichtung/einrichtungsmodus');
@@ -469,7 +408,7 @@ describe('Einrichtungscode nur von außerhalb des Heimnetzes (#1965)', () => {
       const port = 4800 + Math.floor(Math.random() * 500);
       const fertig = einrichtungsmodus({
         geheim: o,
-        code: new Einrichtungscode(o, Date.now, 'heimnetz'),
+        code: new Einrichtungscode(o, Date.now, 'fenster'),
         vorbelegt: null,
         quelle: null,
         fehler: null,
@@ -482,23 +421,22 @@ describe('Einrichtungscode nur von außerhalb des Heimnetzes (#1965)', () => {
       for (let i = 0; i < 50 && !existsSync(join(o, 'EINRICHTUNGSCODE')); i++) await new Promise((r) => setTimeout(r, 20));
       await new Promise((r) => setTimeout(r, 100));
       const c = (await readFile(join(o, 'EINRICHTUNGSCODE'), 'utf8')).trim();
-      // Über einen Reverse-Proxy ohne ABLAGO_TRUST_PROXY gilt die Anfrage nicht als Heimnetz (wie beim Notfallzugang).
       const aussen = { 'x-forwarded-for': '203.0.113.7' };
       const status = async (koepfe: Record<string, string> = {}) =>
         ((await (await fetch(`${url}/api/konto/status`, { headers: koepfe })).json()) as { einrichtung: { code: boolean } }).einrichtung
           .code;
-      assert.equal(await status(), false);
+      assert.equal(await status(), true);
       assert.equal(await status(aussen), true);
       const post = (pfad: string, koepfe: Record<string, string>) =>
         fetch(url + pfad, { method: 'POST', headers: { 'content-type': 'application/json', 'x-dms': '1', ...koepfe }, body: '{}' });
       assert.equal((await post('/api/einrichtung/code', aussen)).status, 403);
       assert.equal((await post('/api/einrichtung/code', { ...aussen, 'x-einrichtungscode': 'AAAA-AAAA-AAAA' })).status, 403);
       assert.equal((await post('/api/einrichtung/code', { ...aussen, 'x-einrichtungscode': c })).status, 200);
-      assert.equal((await post('/api/einrichtung/code', {})).status, 200);
+      assert.equal((await post('/api/einrichtung/code', {})).status, 403);
       const eingabe = { anbindung: { host: 'db', port: 5432, datenbank: 'dms', benutzer: 'dms', passwort: 'x' } };
       const r = await fetch(`${url}/api/einrichtung/datenbank/uebernehmen`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-dms': '1' },
+        headers: { 'content-type': 'application/json', 'x-dms': '1', 'x-einrichtungscode': c },
         body: JSON.stringify(eingabe),
       });
       assert.equal(r.status, 200);
@@ -529,7 +467,7 @@ describe('Mandant und „Dein Konto“ mit Code (#119, #821)', () => {
         schriftzug = t;
       },
     });
-    assert.equal(e.codeNoetig(true), true, 'ABLAGO_EINRICHTUNGSCODE=immer: auch im Heimnetz');
+    assert.equal(e.codeNoetig(), true);
     const daten = { mandant: '  Familie   Muster ', name: 'Admin', email: 'admin@example.org', passwort: 'ein-langes-passwort' };
     await assert.rejects(e.einrichten(daten, 'FALSCH', { ip: '1', geraet: '' }), /stimmt nicht/);
     await assert.rejects(e.einrichten({ ...daten, mandant: '' }, c, { ip: '1', geraet: '' }), /Namen angeben/);
@@ -537,7 +475,7 @@ describe('Mandant und „Dein Konto“ mit Code (#119, #821)', () => {
     assert.deepEqual(r.benutzer.verwaltung, ['*']);
     assert.equal(name, 'Familie Muster');
     assert.equal(schriftzug, 'Familie Muster');
-    assert.equal(e.codeNoetig(false), false);
+    assert.equal(e.codeNoetig(), false);
     assert.ok(!existsSync(code.datei));
     assert.deepEqual(await e.stand(), { offen: true, erledigt: [], uebersprungen: [], mandant: 'Familie Muster' });
     await e.merke('schluessel', false, 'admin');

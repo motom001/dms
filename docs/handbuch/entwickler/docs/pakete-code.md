@@ -1283,7 +1283,7 @@ code:
 - Passwörter, Schlüssel, Tokens und verschlüsselte Werte – alles geht durch die zentrale Sperre (`ohneGeheimnisse`).
 - Adressen nur mit Rechner: Sicherungsziele, Postfächer und Dienste ohne Benutzer, Passwort, Pfad und Query; bei Postfächern kein Benutzername, nur „Anmeldung eingerichtet“.
 - In der Einrichtung keine Personen: Verwaltungsrechte nur als Anzahl je Bereich, API-Schlüssel nur als Anzahl, Ausnahmen des Anmeldeschutzes nur als Anzahl.
-- Fehlanmeldungen mit Konto (nur wenn es das Konto gibt), Zeit und gekürzter Adresse (IPv4 /24, IPv6 /48) samt „Heimnetz“ ja/nein. Unbekannte Konten nur als Anzahl – dort steht oft ein vertipptes Passwort.
+- Fehlanmeldungen mit Konto (nur wenn es das Konto gibt), Zeit und gekürzter Adresse (IPv4 /24, IPv6 /48). Unbekannte Konten nur als Anzahl – dort steht oft ein vertipptes Passwort.
 
 ### Bestandsaufnahme { #einrichtung-bestand }
 

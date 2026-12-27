@@ -24,8 +24,8 @@ Damit liegt die Vorlage bei deinen eigenen Vorlagen. Das Terminal kannst du dana
     - **Web-Oberfläche:** Port `8080`.
     - **Ordner:** `/mnt/user/appdata/ablago/files`, `…/geheim`, `…/sicherung` und `…/postgres` (die eingebaute Datenbank, nicht von Hand ändern).
     - Unter **Show more settings** (erweiterte Einstellungen): **PUID** `99` und **PGID** `100`. Damit gehören die Dateien wie bei Unraid üblich *nobody:users*, und du kommst über die Freigabe an die Sicherungen.
-    - **ABLAGO_TRUST_PROXY** leer lassen. Nur wenn ein Reverse-Proxy direkt auf Unraid läuft (nicht als Container), trägst du die Adresse ein, die die Werkbank dazu nennt.
-    - **Einrichtungscode** `aus`: Die Einrichtung geht ohne Code, aber nur aus dem Heimnetz. Richte Ablago deshalb gleich nach dem Start ein.
+    - **ABLAGO_TRUST_PROXY** leer lassen. Nur wenn ein Reverse-Proxy direkt auf Unraid läuft (nicht als Container), fragt die Werkbank danach; dort bestätigst du ihn mit **Das ist mein Proxy**.
+    - **Einrichtungscode** leer lassen: In den ersten 5 Minuten nach dem Start geht die Einrichtung ohne Code. Richte Ablago deshalb gleich nach dem Start ein.
 3. **Apply**. Unraid lädt das Image und startet den Container; die Ordner legt es selbst an.
 
 !!! tip "Optional: Eingangsordner für den Scanner"
@@ -34,7 +34,7 @@ Damit liegt die Vorlage bei deinen eigenen Vorlagen. Das Terminal kannst du dana
 ## 3. Einrichten
 
 1. Im Browser `http://<Unraid>:8080` öffnen.
-2. Der Assistent führt durch die Einrichtung. Einen Einrichtungscode und die Datenbank fragt er nicht ab.
+2. Der Assistent führt durch die Einrichtung. Die Datenbank fragt er nicht ab. Kommst du später als 5 Minuten nach dem Start, starte den Container neu, sonst fragt er nach dem Einrichtungscode aus dem Protokoll.
 
 --8<-- "assistent-weiter.md"
 
@@ -60,7 +60,7 @@ Möchtest du PostgreSQL getrennt von Ablago betreiben, damit es Sicherheits-Upda
 3. Beim Stack auf **Edit Stack → Compose File** und den Inhalt der Vorlage [`deploy/unraid/docker-compose.yml`](https://github.com/motom001/dms/blob/main/deploy/unraid/docker-compose.yml) einfügen.
 4. **Passwort eintragen:** In der Zeile `x-passwort:` ersetzt du `HIER-EIN-LANGES-PASSWORT-EINTRAGEN` durch ein langes Passwort aus Buchstaben und Zahlen. Die Datenbank übernimmt es nur beim allerersten Start.
 5. **Save Changes**, dann **Compose Up**. Die Ordner unter `/mnt/user/appdata/dms/` legt Unraid dabei selbst an; `eingang` ist dort schon als Eingangsordner eingebunden.
-6. Im Browser `http://<Unraid>:8080` öffnen. Den **Einrichtungscode** zeigt das Protokoll des Containers `dms-app-1` (**Docker** → Symbol des Containers → **Logs**). Er steht auch in `appdata/dms/geheim/EINRICHTUNGSCODE`. Aus dem Heimnetz fragt der Assistent nicht danach, nur von außerhalb. Die Datenbank fragt der Assistent nicht ab.
+6. Im Browser `http://<Unraid>:8080` öffnen. Den **Einrichtungscode** zeigt das Protokoll des Containers `dms-app-1` (**Docker** → Symbol des Containers → **Logs**). Er steht auch in `appdata/dms/geheim/EINRICHTUNGSCODE`. In den ersten 5 Minuten nach dem Start fragt der Assistent nicht danach. Die Datenbank fragt der Assistent nicht ab.
 
 ## Updates und Sicherung
 

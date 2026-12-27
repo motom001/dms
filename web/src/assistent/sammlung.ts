@@ -115,7 +115,7 @@ export interface Antworten {
   abschluss: Abschlussstand;
   dateiFehler: DateiFehler[];
   /**
-   * Kommen „Code“ und „Datenbank“ in dieser Einrichtung vor (#1996)? Aus dem Heimnetz fällt der Code meist weg (#1965), mit
+   * Kommen „Code“ und „Datenbank“ in dieser Einrichtung vor (#1996)? Kurz nach dem Start fällt der Code weg (#1593), mit
    * schon angebundener Datenbank ihr Schritt. Fehlt die Angabe, zeigt die Schrittleiste beide.
    */
   technisch?: {

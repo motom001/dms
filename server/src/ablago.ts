@@ -209,7 +209,7 @@ const { aufgabenmail, designs, einrichtungNoetig, einrichtung, eingangsordner, p
 });
 // Ablago als Programm auf dem PC (#1960): Zugriffsstufe, beim ersten Start Ablage und Konto „Ich“.
 const pc = await richtePcBetriebEin({ env, konten, sql, cfg, ordner, sicherung, einrichtung, einrichtungNoetig });
-const { postfachOAuth, postfaecher, anbindungVerwaltung, konsole, oidc, apiSchluessel, notfallcode } = richteZugaengeEin({
+const { postfachOAuth, postfaecher, anbindungVerwaltung, konsole, oidc, apiSchluessel, notfallcode } = await richteZugaengeEin({
   sql,
   cfg,
   tresor,

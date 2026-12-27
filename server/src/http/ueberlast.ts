@@ -11,9 +11,8 @@
  * Je IP-Bereich (#1205): Anfragen ohne Anmeldung (weder Sitzungs-Cookie noch `Authorization`) belegen je Bereich
  * (IPv4 /24, IPv6 /64) höchstens `anteilOhneAnmeldung` Plätze und zusammen nie den Teil, der für Angemeldete frei
  * bleibt (`RESERVE_ANGEMELDET`). So kann eine fremde Adresse mit vielen langsamen Anfragen die Familie nicht
- * aussperren. Anfragen mit Anmeldungsangaben aus öffentlichen Bereichen belegen je Bereich höchstens die Hälfte – ein
- * gefälschtes Cookie kostet nichts, darf also nicht alles öffnen. Aus dem Heimnetz (private Adressen, auch ein Proxy
- * ohne `ABLAGO_TRUST_PROXY`) gilt für sie nur die gemeinsame Grenze. Die Grenzen gelten je Prozess (#745).
+ * aussperren. Für Angemeldete gilt nur die gemeinsame Grenze, von jeder Adresse aus gleich (#2599): Als angemeldet
+ * zählt nur, wessen Angaben geprüft sind (#1870), ein gefälschtes Cookie also nicht. Die Grenzen gelten je Prozess (#745).
  *
  * Angemeldete zuerst (#2321): Für sie zählen nur die Plätze der Angemeldeten – eine Flut ohne Anmeldung nimmt ihnen
  * keinen weg. Umgekehrt weichen Anfragen ohne Anmeldung, sobald insgesamt drei Viertel der Plätze belegt sind; nur ein
@@ -25,7 +24,6 @@ import { AsyncResource } from 'node:async_hooks';
 import { isIP } from 'node:net';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ipv6Netz64 } from '../anmeldung/anmeldesperre';
-import { istPrivat } from '../datenschutz/abruf';
 import { bekannteAnmeldungen, type BekannteAnmeldungen } from '../konten';
 import { kontext, leise, protokoll } from '../protokoll/protokoll';
 import type { Arbeitsplaetze } from './arbeitsplaetze';
@@ -47,8 +45,6 @@ export const ohneAnmeldungZusammen = (max: number) => max - Math.ceil(max * RESE
 export const sockelOhneAnmeldung = (max: number) => Math.min(max, Math.max(2, Math.floor(max * 0.04)));
 /** Angemeldete zusammen, wenn Arbeitsplätze begrenzen, wie viele wirklich zugleich laufen (#2321): die Hälfte mehr. */
 const maxAngemeldete = (max: number) => Math.ceil(max * 1.5);
-/** Plätze je IP-Bereich mit Anmeldungsangaben: die Hälfte der Grenze, mindestens 10. */
-export const anteilAngemeldet = (max: number) => Math.max(10, Math.ceil(max / 2));
 const SITZUNG_COOKIE = /(?:^|;\s*)dms_sitzung=([^;]*)/;
 /**
  * Anfragen, die beim Eingang nicht als angemeldet gelten (#1870): so lange dürfen sie einen Platz halten, dann trennt
@@ -118,8 +114,6 @@ export function mitAnmeldung(
 export interface Herkunft {
   bereich: string;
   angemeldet: boolean;
-  /** Private Adresse: Anfragen mit Anmeldungsangaben ohne Anteil je Bereich. */
-  privat?: boolean;
 }
 
 const AUSGENOMMEN = new Set(['/api/gesundheit', '/api/werkbank/last']);
@@ -181,7 +175,7 @@ export class Ueberlastschutz {
   private pruefWartende = new Set<() => void>();
   /** Abgewiesen, weil ein IP-Bereich seinen Anteil ausgeschöpft hatte (#1205). */
   abgewiesenJeBereich = 0;
-  private jeBereich = new Map<string, { ohne: number; mit: number }>();
+  private jeBereich = new Map<string, { ohne: number }>();
   /** Bereiche (gekürzt) mit Abweisungen seit der letzten Zeile im Protokoll. */
   private bereicheGemeldet = new Map<string, number>();
   private gemeldet = 0;
@@ -211,9 +205,8 @@ export class Ueberlastschutz {
    * wenn die Anfrage abgewiesen ist.
    */
   eintreten(h?: Herkunft): (() => void) | null {
-    const z = h ? (this.jeBereich.get(h.bereich) ?? { ohne: 0, mit: 0 }) : null;
-    const bereichVoll =
-      !!h && !!z && (h.angemeldet ? !h.privat && z.mit >= anteilAngemeldet(this.max) : z.ohne >= anteilOhneAnmeldung(this.max));
+    const z = h ? (this.jeBereich.get(h.bereich) ?? { ohne: 0 }) : null;
+    const bereichVoll = !!h && !!z && !h.angemeldet && z.ohne >= anteilOhneAnmeldung(this.max);
     // #2321: Angemeldete zählen nur gegen Angemeldete; wer nicht angemeldet ist, weicht, sobald es eng wird.
     const voll = !h
       ? this.laufend >= this.max
@@ -233,12 +226,10 @@ export class Ueberlastschutz {
     }
     this.laufend++;
     if (this.laufend > this.hoechstens) this.hoechstens = this.laufend;
-    if (h && z) {
-      if (h.angemeldet) z.mit++;
-      else {
-        z.ohne++;
-        this.ohneAnmeldung++;
-      }
+    const zaehlt = h && z && !h.angemeldet;
+    if (zaehlt) {
+      z.ohne++;
+      this.ohneAnmeldung++;
       this.jeBereich.set(h.bereich, z);
     }
     let frei = false;
@@ -246,13 +237,10 @@ export class Ueberlastschutz {
       if (frei) return;
       frei = true;
       this.fertig();
-      if (!h || !z) return;
-      if (h.angemeldet) z.mit--;
-      else {
-        z.ohne--;
-        this.ohneAnmeldung--;
-      }
-      if (!z.mit && !z.ohne) this.jeBereich.delete(h.bereich);
+      if (!zaehlt) return;
+      z.ohne--;
+      this.ohneAnmeldung--;
+      if (!z.ohne) this.jeBereich.delete(h.bereich);
     };
   }
 
@@ -380,7 +368,7 @@ export class Ueberlastschutz {
       // damit gefälschte Angaben die Datenbank nicht beliebig oft fragen lassen. Sind sie belegt: wie ohne Anmeldung.
       // #1873: je IP-Bereich höchstens ein Platz, damit die übrigen für andere Bereiche frei bleiben.
       if (!angemeldet && (angaben.sitzung || angaben.authorization)) angemeldet = await this.pruefeEingang(bereich, angaben);
-      const frei = this.eintreten({ bereich, angemeldet, privat: istPrivat(req.ip) });
+      const frei = this.eintreten({ bereich, angemeldet });
       if (!frei) {
         abgewiesene.add(req);
         return reply

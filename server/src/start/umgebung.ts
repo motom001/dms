@@ -14,11 +14,10 @@ export function liesUmgebung(bisher: Bisher) {
 
   // Datenbank-Anbindung (#119): Datei unter /data/geheim, führend; sonst ABLAGO_DATABASE_URL übernehmen;
   // sonst (oder wenn sie nicht funktioniert) der Einrichtungsassistent im Browser.
-  // App-Stores (#176): ABLAGO_EINRICHTUNGSCODE=aus – ohne Code einrichten. Vorgabe (#1965): Code nur von außerhalb des
-  // Heimnetzes; ABLAGO_EINRICHTUNGSCODE=immer verlangt ihn auch im Heimnetz.
+  // Vorgabe (#2599): Code nach den ersten Minuten; ABLAGO_EINRICHTUNGSCODE=immer verlangt ihn von Anfang an.
   // Eigener Code (#1593): jeder andere Wert in ABLAGO_EINRICHTUNGSCODE; ein zu schwacher zählt nicht. Zeitfenster nach
   // dem Start ohne Code (#1593): ABLAGO_EINRICHTUNGSFENSTER in Minuten, Vorgabe 5.
-  const art = codeArtAus(env.ABLAGO_EINRICHTUNGSCODE);
+  const art = codeArtAus(env.ABLAGO_EINRICHTUNGSCODE, env.ABLAGO_VARIANTE === 'pc');
   const eigener = eigenerCode(env.ABLAGO_EINRICHTUNGSCODE);
   if (eigener && 'fehler' in eigener)
     log.error(

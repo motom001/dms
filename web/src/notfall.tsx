@@ -43,7 +43,7 @@ async function sende<T>(url: string, body?: unknown): Promise<{ ok: true; daten:
 }
 
 export function Notfallseite() {
-  const [stand, setStand] = useState<{ erlaubt: boolean; warten: number } | null>(null);
+  const [stand, setStand] = useState<{ warten: number } | null>(null);
   const [schritt, setSchritt] = useState<Schritt>({ art: 'code' });
   const [code, setCode] = useState('');
   const [fehler, setFehler] = useState<string>();
@@ -56,12 +56,12 @@ export function Notfallseite() {
     robots.name = 'robots';
     robots.content = 'noindex, nofollow';
     document.head.appendChild(robots);
-    void sende<{ erlaubt: boolean; warten: number }>('/api/notfall').then((r) => {
+    void sende<{ warten: number }>('/api/notfall').then((r) => {
       if (r.ok) {
         setStand(r.daten);
         setWarten(r.daten.warten);
       } else {
-        setStand({ erlaubt: false, warten: 0 });
+        setStand({ warten: 0 });
         setFehler(r.fehler);
       }
     });
@@ -103,13 +103,6 @@ export function Notfallseite() {
           <p className="leise" aria-busy="true">
             …
           </p>
-        ) : !stand.erlaubt ? (
-          <div className="stapel">
-            <p className="hinweis schlecht" role="alert">
-              {fehler ?? t('konten.notfall.fehler.heimnetz')}
-            </p>
-            <p className="leise klein">{t('konten.notfall.seite.heimnetz.rat')}</p>
-          </div>
         ) : schritt.art === 'code' ? (
           <form className="notfall-form" onSubmit={(e) => void pruefen(e)}>
             <p>{t('konten.notfall.seite.einleitung')}</p>

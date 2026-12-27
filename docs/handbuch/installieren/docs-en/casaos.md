@@ -28,7 +28,7 @@ In the app list, open **Ablago** and choose **Install**. CasaOS downloads Ablago
 ## 3. Set up {#3-einrichten}
 
 1. Open the app **right after the installation**, via its icon or at `http://<device>:8478`.
-2. There is no setup code here, and the database is already filled in.
+2. In the first 5 minutes after the start you need no [setup code](https://help.ablago.app/admin/aktuell/en/installation/#einrichtungscode), and the database is already filled in. If you come later, restart the app.
 
 --8<-- "assistent-weiter.md"
 
