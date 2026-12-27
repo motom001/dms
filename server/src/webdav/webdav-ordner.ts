@@ -1,5 +1,5 @@
 /** WebDAV-Laufwerk (#1278, Teil von `Webdav`): schwebende Dateien, Ordnerinhalt, Pfade auflösen, Einträge. */
-import { WebdavBasis } from './webdav-basis';
+import { WebdavZugehoerigkeit } from './webdav-zugehoerigkeit';
 import {
   type Ctx,
   type Schwebend,
@@ -11,6 +11,7 @@ import {
   MAX_EINTRAEGE,
   log,
   ortVon,
+  registerVon,
   istOrdner,
   etagVon,
 } from './webdav-hilfen';
@@ -24,7 +25,7 @@ import { pdfName } from '../ausgang/ausgabe';
 import { Fachfehler } from '../grundlagen/fehler';
 
 /** Schwebende Dateien, Ordner und Pfade. */
-export abstract class WebdavOrdner extends WebdavBasis {
+export abstract class WebdavOrdner extends WebdavZugehoerigkeit {
   /** Liegt der Pfad (oder bei neuen Namen sein Ordner) in einer Mappe mit Pflicht-Stempel? */
   protected async inPflichtMappe(teile: string[], ctx: Ctx): Promise<boolean> {
     const { k, eltern } = await this.loese(teile, ctx);
@@ -55,6 +56,8 @@ export abstract class WebdavOrdner extends WebdavBasis {
   }
 
   protected async kinder(k: Knoten, ctx: Ctx): Promise<Kind[]> {
+    const ordner = await this.kinderNachZugehoerigkeit(k, ctx);
+    if (ordner) return registerVon(k) ? [...ordner, ...(await this.dokumente(k, ctx, ordner))] : ordner;
     switch (k.art) {
       case 'wurzel':
         return [
@@ -115,32 +118,38 @@ export abstract class WebdavOrdner extends WebdavBasis {
         const namen = eindeutig(liste.map((v) => ({ name: v.titel || t('meldungen.webdav.ohne-titel'), kurz: kurzId(v.id) })));
         return liste.map((v, i) => ({ name: namen[i], k: { art: 'mappe', id: v.id, tiefe: 1 } }));
       }
-      case 'register': {
-        const m = await this.mappe(k.mappeId, ctx);
-        const sortiert = m.dokumente
-          .filter((x) => x.registerKey === k.register.key)
-          .sort((x, y) => x.name.localeCompare(y.name, 'de') || x.erstellt.localeCompare(y.erstellt) || x.id.localeCompare(y.id));
-        // Anlagen (#998): gleich hinter ihrem Hauptdokument, mit Namenszusatz „– Anlage n“.
-        const doks = gruppiere(sortiert).flatMap((g) => [g.haupt, ...g.anlagen]);
-        // Pflicht-Stempel (#722): Bilder kommen als PDF heraus und heißen darum auch so.
-        const pflicht = doks.some((x) => x.mime !== 'application/pdf' && kannStempeln(x.mime)) && (await this.pflichtMappe(k.mappeId, ctx));
-        const anzeige = (x: Dokument) => (pflicht && x.mime !== 'application/pdf' && kannStempeln(x.mime) ? pdfName(x.name) : x.name);
-        const haupt = (x: Dokument) => (x.anlageZu ? doks.find((y) => y.id === x.anlageZu) : undefined);
-        const namen = eindeutig(
-          doks.map((x) => ({ name: haupt(x) ? laufwerkName(anzeige(haupt(x)!), { ...x, name: anzeige(x) }) : anzeige(x), datei: true })),
-        );
-        const erg: Kind[] = doks.map((x, i) => ({
-          name: namen[i],
-          k: { art: 'dokument', dok: x, mappeId: k.mappeId, register: k.register },
-        }));
-        const belegt = new Set(namen.map(schluessel));
-        for (const s of await this.schwebende(ctx, ortVon(k)!))
-          if (!belegt.has(schluessel(s.name))) erg.push({ name: s.name, k: { art: 'schwebend', s } });
-        return erg;
-      }
+      case 'register':
+        return this.dokumente(k, ctx);
       default:
         return [];
     }
+  }
+
+  /** Dokumente eines Registers, dahinter schwebende Dateien; `daneben` sind Ordner, deren Namen schon vergeben sind. */
+  private async dokumente(k: Knoten, ctx: Ctx, daneben: Kind[] = []): Promise<Kind[]> {
+    const { mappeId, register } = registerVon(k)!;
+    const m = await this.mappe(mappeId, ctx);
+    const sortiert = m.dokumente
+      .filter((x) => x.registerKey === register.key)
+      .sort((x, y) => x.name.localeCompare(y.name, 'de') || x.erstellt.localeCompare(y.erstellt) || x.id.localeCompare(y.id));
+    // Anlagen (#998): gleich hinter ihrem Hauptdokument, mit Namenszusatz „– Anlage n“.
+    const doks = gruppiere(sortiert).flatMap((g) => [g.haupt, ...g.anlagen]);
+    // Pflicht-Stempel (#722): Bilder kommen als PDF heraus und heißen darum auch so.
+    const pflicht = doks.some((x) => x.mime !== 'application/pdf' && kannStempeln(x.mime)) && (await this.pflichtMappe(mappeId, ctx));
+    const anzeige = (x: Dokument) => (pflicht && x.mime !== 'application/pdf' && kannStempeln(x.mime) ? pdfName(x.name) : x.name);
+    const haupt = (x: Dokument) => (x.anlageZu ? doks.find((y) => y.id === x.anlageZu) : undefined);
+    const namen = eindeutig(
+      doks.map((x) => ({ name: haupt(x) ? laufwerkName(anzeige(haupt(x)!), { ...x, name: anzeige(x) }) : anzeige(x), datei: true })),
+      daneben.map((x) => x.name),
+    );
+    const erg: Kind[] = doks.map((x, i) => ({
+      name: namen[i],
+      k: { art: 'dokument', dok: x, mappeId, register },
+    }));
+    const belegt = new Set([...daneben.map((x) => x.name), ...namen].map(schluessel));
+    for (const s of await this.schwebende(ctx, ortVon(k)!))
+      if (!belegt.has(schluessel(s.name))) erg.push({ name: s.name, k: { art: 'schwebend', s } });
+    return erg;
   }
 
   /** Pfad zum Knoten auflösen; null = gibt es nicht (oder darf man nicht sehen). */
@@ -195,6 +204,19 @@ export abstract class WebdavOrdner extends WebdavBasis {
     }
     if (k.art === 'schwebend')
       return { teile, ordner: false, name, groesse: k.s.groesse, geaendert: k.s.zeit, erstellt: k.s.zeit, nurLesend };
+    if (k.art === 'verweis') {
+      const v = await this.verknuepfung(k.id, ctx);
+      return {
+        teile,
+        ordner: false,
+        name,
+        groesse: v?.inhalt.length,
+        mime: v?.mime,
+        etag: v?.etag,
+        geaendert: v?.geaendert,
+        nurLesend: true,
+      };
+    }
     if (k.art === 'mappe') return { teile, ordner: true, name, geaendert: k.geaendert, erstellt: k.erstellt, nurLesend };
     return { teile, ordner: true, name, nurLesend };
   }

@@ -14,13 +14,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        zone: [at-intranet, at-trusted, user-policy]
+        zone: [plain, at-trusted]
     env:
       TRIAL_HOST: ablago.example.org
       TRIAL_ZONE: ${{ matrix.zone }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: powershell -NoProfile -ExecutionPolicy Bypass -File trial-2576\trial.ps1
       - name: Results onto this trial branch
         if: always()
