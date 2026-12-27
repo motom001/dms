@@ -134,6 +134,16 @@ Mappentyp *Rechnung*, Standard **✓ C R U D P**:
 1. **Buchhaltung darf alles** – wenn *Benutzer hat Rolle Buchhaltung* → ✓ C R U D P, **Stopp**
 2. **Alle anderen nur lesen** – wenn *Benutzer hat nicht Rolle Buchhaltung* → ✗ C U D P
 
+### Neue Post nur für einige { #neue-post }
+
+Neue Post sehen zunächst alle, auch bevor sie in einer Mappe liegt. Sollen es nur die sein, die sie durchsehen, und die, an die sie gerichtet ist: Mappentyp *Post*, Standard **✓ C, ✗ R U D P**:
+
+1. **Post durchsehen** – wenn *Benutzer hat Rolle Büro* (zu Hause: *Benutzer ist* du) → ✓ C R U D P
+2. **An mich** – wenn *An zeigt auf aktueller Benutzer* → ✓ R U D
+3. **An meine Rolle** – wenn *An zeigt auf Rollen des aktuellen Benutzers* → ✓ R U D
+
+Alle können weiter Post ablegen. Wer sie abgelegt hat, sieht sie danach nur, wenn eine der Regeln passt. Solange **An** leer ist, sehen sie also nur die, die Post durchsehen.
+
 ### Praktikanten sehen keine Passwörter
 
 An jedem Mappentyp mit Passwortfeldern (einmal anlegen, dann **kopieren**):

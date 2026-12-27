@@ -162,6 +162,8 @@ export interface SeiteAngabe {
   mappe?: MappenAngabe & { reiter: string; leer: string; beschriftungen?: Uebersetzung };
   /** „Mehr weiß …“: Diese Seite darf jemand anderes beantworten. Sie kommt dann ohne die anderen Seiten aus. */
   weiter?: WeiterAngabe;
+  /** Unter dem Grund steht ein Verweis auf die Hilfe, wie man festlegt, wer was sehen darf (#2592). */
+  rechte?: boolean;
   wenn?: Bedingung[];
   fragen: FrageAngabe[];
   beschriftungen?: Uebersetzung;

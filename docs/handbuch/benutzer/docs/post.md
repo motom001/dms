@@ -353,4 +353,6 @@ Wird eine Mappe gelöscht, bleibt die Post erhalten. Nur der Verweis auf diese M
 
 ## Wer darf was?
 
+Neue Post sehen zunächst alle, die in deinem Ablago arbeiten, auch solange sie noch in keiner Mappe liegt. **An** sagt nur, wer sich kümmert. Hast du sie einer Mappe zugeordnet, gelten für die Dokumente dort die Berechtigungen dieser Mappe. Sollen nur einige neue Post sehen, stellt das ein, wer Ablago verwaltet ([Neue Post nur für einige](https://help.ablago.app/admin/aktuell/berechtigungen/#neue-post)).
+
 Wer Post sieht, anlegt, bearbeitet und löscht, regeln die [Berechtigungen](mappen.md#was-du-sehen-und-andern-darfst) des Mappentyps *Post*. Zum Zuordnen brauchst du das Recht, die Post **und** die Zielmappe zu bearbeiten. Damit aus der Post die Mappe [wird](#post-auflosen) – eine neue wie eine vorhandene –, musst du die Post außerdem löschen dürfen. Zum **Abtrennen** brauchst du das Recht, Post anzulegen.

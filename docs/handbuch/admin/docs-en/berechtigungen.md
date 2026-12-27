@@ -134,6 +134,16 @@ Folder type *Invoice*, default **✓ C R U D P**:
 1. **Accounting may do everything** – if *User has role Accounting* → ✓ C R U D P, **Stop**
 2. **Everyone else read only** – if *User doesn't have role Accounting* → ✗ C U D P
 
+### New post only for some {#neue-post}
+
+At first everyone sees new post, even before it is in a folder. If only those who go through it and those it is addressed to should see it: folder type *Post*, default **✓ C, ✗ R U D P**:
+
+1. **Go through post** – if *User has role Office* (at home: *User is* you) → ✓ C R U D P
+2. **To me** – if *To points to current user* → ✓ R U D
+3. **To my role** – if *To points to roles of the current user* → ✓ R U D
+
+Everyone can still file post. Whoever filed it sees it afterwards only if one of the rules applies. As long as **To** is empty, only those who go through the post see it.
+
 ### Interns don't see passwords {#praktikanten-sehen-keine-passworter}
 
 On every folder type with password fields (create once, then **copy**):
