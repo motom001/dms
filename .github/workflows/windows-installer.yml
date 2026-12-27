@@ -9,7 +9,7 @@ name: Windows-Installer
 # Update mit pg_upgrade unter dem Dienstkonto, Neustart des Dienstes, eigene Datenbank, Deinstallation. Beide Proben
 # aktualisieren auch eine Installation aus der Zeit mit zwei Setups; die Wahl mit Fenster prüft auswahl-probe.ps1.
 #  - Pull Requests, die Installer, Starter oder Updater berühren, und jeder Push auf main,
-#  - von Hand (Actions → „Windows-Installer“ → Run workflow),
+#  - von Hand (Actions → „Windows-Installer“ → Run workflow); mit tag wie unten für ein Release, das nicht aus main entstand,
 #  - aus „Prüfen und Image bauen“ bei einem neuen Release (workflow_call mit tag): Dann wird der geprüfte Installer
 #    über die SignPath Foundation signiert (sobald eingerichtet) und hängt mit Prüfsumme am Release. Der Updater in
 #    Ablago nimmt ihn, sobald das Release „Latest“ (stabil) ist.
@@ -28,6 +28,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag eines Releases, z. B. v0.357.1 – der geprüfte Installer kommt an dieses Release (ohne Tag nur bauen und prüfen)
+        required: false
+        type: string
   workflow_call:
     inputs:
       tag:

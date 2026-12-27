@@ -113,6 +113,7 @@ Das Issue ist öffentlich. Zu einer Sicherheitslücke gehört nur hinein, was sc
 - *Handbuch* (`handbuch.yml`) baut von Hand auf `main` und veröffentlicht neu unter `aktuell` – etwa nach einer Störung. Die Version gibt nur an, welche Release-Notizen *Neu in dieser Version* zeigt.
 - *Web-Scanner* (`web-scanner.yml`) prüft von Hand ein veröffentlichtes `dms-komplett`, vorgegeben ist `:main` (siehe [Web-Scanner](#web-scanner)).
 - *Release* (`release.yml`) startet außerdem bei einem von Hand gepushten Tag `v*` (legt das Release an) und bei einem von Hand veröffentlichten Release (setzt nur den Text).
+- **Windows und Linux zu einem Tag von Hand:** *Linux-Paket* und *Windows-Installer* laufen nur bei einer neuen Version auf `main` mit. Nach einem von Hand gepushten Tag startest du beide unter Actions auf `main` und gibst bei `tag` das Release an, z. B. `v0.357.1`. Sie bauen den Stand des Tags, prüfen ihn und hängen die Pakete an das Release; die Linux-Pakete kommen auch ins Paketlager (Suite `aktuell`). Mach das, bevor die Version `:stabil` wird.
 
 ## Qualitätskontrolle: weiche Zeitangaben
 
