@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        zone: [intranet, internet]
+        zone: [intranet, trusted, policy]
     env:
       TRIAL_HOST: ablago.example.org
       TRIAL_ZONE: ${{ matrix.zone }}

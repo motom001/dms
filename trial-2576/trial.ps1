@@ -13,7 +13,10 @@ Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WindowsTerminal, Secu
 $c = New-SelfSignedCertificate -DnsName ablago.example.org -CertStoreLocation Cert:\LocalMachine\My
 $pw = ConvertTo-SecureString trial -AsPlainText -Force
 [void](Export-PfxCertificate -Cert $c -FilePath trial.pfx -Password $pw); [void](Export-Certificate -Cert $c -FilePath trial.cer); [void](Import-Certificate -FilePath trial.cer -CertStoreLocation Cert:\LocalMachine\Root)
-if ($env:TRIAL_ZONE -eq 'intranet') { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\example.org\ablago'; [void](New-Item $k -Force); Set-ItemProperty $k -Name '*' -Value 1 -Type DWord }
+$v = @{ intranet = 1; trusted = 2 }[$env:TRIAL_ZONE]
+if ($v) { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\example.org\ablago'; [void](New-Item $k -Force); Set-ItemProperty $k -Name '*' -Value $v -Type DWord }
+if ($env:TRIAL_ZONE -eq 'policy') { reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer' /v EnableShellShortcutIconRemotePath /t REG_DWORD /d 1 /f }
+Stop-Process -Name explorer -Force; Start-Sleep 4; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep 4 }
 Start-Process node -ArgumentList 'server.mjs' -WindowStyle Hidden -RedirectStandardError out\node.txt
 foreach ($n in 1..60) { try { $tc = New-Object Net.Sockets.TcpClient('127.0.0.1', 443); $tc.Close(); "server up after $n"; break } catch { Start-Sleep 1 } }
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -33,7 +36,7 @@ foreach ($f in Get-ChildItem Z:\Heizung -Filter *.lnk) { "-- $($f.Name): target=
 [void](Folder); Start-Sleep 15; Shot 'folder'
 CloseAll
 $row = @{ H = 1; I = 2; Y = 3; F = 4; G = 5 }
-foreach ($k in 'F', 'G', 'H', 'Y') {
+foreach ($k in 'F') {
   "-- double click $k"
   [void](Folder); [M]::Dbl(380, 250 + 28 * $row[$k]); Start-Sleep 5
   Windows; Shot "open-$k"
