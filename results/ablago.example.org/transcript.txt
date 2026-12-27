@@ -1,0 +1,70 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227065434
+Username: runnervm6bgbx\runneradmin
+RunAs User: runnervm6bgbx\runneradmin
+Configuration Name: 
+Machine: runnervm6bgbx (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File trial-2576\trial.ps1
+Process ID: 10756
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is out\transcript.txt
+Microsoft Windows 11 Enterprise 10.0.26200.0
+Session 2 interactive=True
+
+
+Name      : WebClient
+Status    : Stopped
+StartType : Manual
+
+
+
+
+
+Status : Running
+
+
+
+
+
+Name                 MainWindowTitle
+----                 ---------------
+hosted-compute-agent C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+
+
+PS>TerminatingError(Invoke-WebRequest): "Unable to connect to the remote server"
+PS>TerminatingError(Invoke-WebRequest): "Unable to connect to the remote server"
+PS>TerminatingError(Invoke-WebRequest): "Unable to connect to the remote server"
+PS>TerminatingError(Invoke-WebRequest): "Unable to connect to the remote server"
+server up after 5
+
+zone: Internet
+-- F Pfad wie Windows.lnk: target='\\ablago.example.org@8080\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller'
+-- G Liste ohne Symbol.lnk: target='\\ablago.example.org@8080\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller'
+-- R Von Windows.lnk: target='\\ablago.example.org@8080\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller'
+-- double click F
+  window: Fachbetrieb Müller | file://ablago.example.org@8080/DavWWWRoot/webdav/Kontakte/Fachbetrieb%20M%FCller
+-- double click G
+  window: Fachbetrieb Müller | file://ablago.example.org@8080/DavWWWRoot/webdav/Kontakte/Fachbetrieb%20M%FCller
+-- double click R
+  window: Fachbetrieb Müller | file://ablago.example.org@8080/DavWWWRoot/webdav/Kontakte/Fachbetrieb%20M%FCller
+-- double click H
+  window: H Ordnerverknuepfung | file:///Z:/Heizung/H%20Ordnerverknuepfung
+-- double click I
+  window: I Ordner mit Symbol | file:///Z:/Heizung/I%20Ordner%20mit%20Symbol
+-- double click Y
+  window: Y Weiterleitung als Ordner | file:///Z:/Heizung/Y%20Weiterleitung%20als%20Ordner
+-- double click X
+  window: Heizung | file:///Z:/Heizung
+**********************
+Windows PowerShell transcript end
+End time: 20261227065652
+**********************
