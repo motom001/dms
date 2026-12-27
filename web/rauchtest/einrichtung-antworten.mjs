@@ -201,7 +201,8 @@ test('Stecken geblieben mit „Alles erledigen“ (#2618): nach dem Update geht 
       .click();
     await s.getByRole('button', { name: 'Verstanden und weiter' }).click();
     await bisZusammenfassung(s);
-    // Wie vor #2618: Die Bestätigung fehlt, der Server lehnt ab, und der gemerkte Stand kennt sie nicht.
+    // Wie vor #2618: Die Bestätigung fehlt, der Server lehnt ab, und der gemerkte Stand kennt sie nicht. Er hat auch noch
+    // die Form von vor #2563, als Ablago den Ablauf selbst führte (web/src/assistent/frueherer-stand.ts).
     const darf = '**/api/werkbank/darf';
     await s.route(darf, (r) => {
       const { bestaetigt: _weg, ...ohne } = r.request().postDataJSON();
@@ -211,9 +212,26 @@ test('Stecken geblieben mit „Alles erledigen“ (#2618): nach dem Update geht 
     await ueberschrift(s, 'Etwas hat nicht geklappt');
     await s.unroute(darf);
     await s.evaluate(() => {
-      const stand = JSON.parse(sessionStorage.getItem('dms:assistent'));
-      delete stand.sammlung.darfBestaetigt;
-      sessionStorage.setItem('dms:assistent', JSON.stringify(stand));
+      const { answers, view, visited, run } = JSON.parse(sessionStorage.getItem('dms:assistent'));
+      const { sammlung, abschluss: _neu, ...uebrige } = answers;
+      delete sammlung.darfBestaetigt;
+      const zustand = { waiting: 'wartet', running: 'laeuft', done: 'fertig', skipped: 'ausgelassen', failed: 'fehler' };
+      const stufen = Object.fromEntries(
+        Object.entries(run.stages).map(([s, { state, message }]) => [s, { zustand: zustand[state], meldung: message }]),
+      );
+      const frueher = {
+        ...uebrige,
+        sammlung: {
+          ...sammlung,
+          besucht: visited,
+          ansicht: view === 'summary' ? 'zusammenfassung' : view,
+          zurZusammenfassung: false,
+          probleme: {},
+        },
+        lauf: { stufen, laeuft: false, fertig: false },
+        aendern: null,
+      };
+      sessionStorage.setItem('dms:assistent', JSON.stringify(frueher));
     });
     await s.reload();
     // Die Meldung sagt, was fehlt; „Erneut versuchen“ hülfe nicht und steht darum nicht da.
