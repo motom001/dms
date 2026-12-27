@@ -6,7 +6,7 @@ Start-Transcript out\transcript.txt
 "Session $((Get-Process -Id $PID).SessionId) interactive=$([Environment]::UserInteractive)"
 Get-Service WebClient | Format-List Name, Status, StartType
 Set-Service WebClient -StartupType Manual; Start-Service WebClient; Get-Service WebClient | Format-List Status
-Add-Content "$env:windir\System32\drivers\etc\hosts" "`n127.0.0.1 ablago.example.org"
+Add-Content "$env:windir\System32\drivers\etc\hosts" "`n127.0.0.1 ablago.example.org ablago"
 reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE' /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
 Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle
 Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WindowsTerminal, SecurityHealth* -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -19,32 +19,24 @@ $ws = New-Object -ComObject WScript.Shell
 function Windows() { @($sh.Windows()) | ForEach-Object { "  window: $($_.LocationName) | $($_.LocationURL)" } }
 function CloseAll() { @($sh.Windows()) | ForEach-Object { try { $_.Quit() } catch {} }; Start-Sleep 1 }
 # shortcut written by Windows itself, as a reference
-$l = $ws.CreateShortcut("$PSScriptRoot\reference.lnk"); $l.TargetPath = '\\localhost@8080\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller'; $l.Save()
+$l = $ws.CreateShortcut("$PSScriptRoot\reference.lnk"); $l.TargetPath = "\\$($env:TRIAL_HOST)@8080\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller"; $l.Save()
 Copy-Item reference.lnk out\
-foreach ($h in 'localhost', 'ablago.example.org') {
-  "==== $h"
-  net use Z: "\\$h@8080\DavWWWRoot\webdav" 2>&1
-  Get-ChildItem Z:\Heizung | Format-Table Mode, Length, Name | Out-String
-  foreach ($f in Get-ChildItem Z:\Heizung -Filter *.lnk) {
-    $t = $ws.CreateShortcut($f.FullName)
-    "-- $($f.Name): target='$($t.TargetPath)' icon='$($t.IconLocation)'"
-  }
-  Start-Process explorer.exe 'Z:\Heizung'; Start-Sleep 8; Shot "$h-folder"; Windows
-  $folder = $sh.NameSpace('Z:\Heizung')
-  foreach ($i in @($folder.Items())) { "  item: $($i.Name) | type=$($i.Type) link=$($i.IsLink) folder=$($i.IsFolder)" }
-  CloseAll
-  foreach ($f in (Get-ChildItem Z:\Heizung | Where-Object Name -match '^(C|E|F|G|R|X|Y) ')) {
-    "-- open $($f.Name)"
-    Start-Process explorer.exe 'Z:\Heizung'; Start-Sleep 3
-    $w = @($sh.Windows()) | Select-Object -First 1
-    if ($w) {
-      $it = $w.Document.Folder.ParseName($f.Name); $w.Document.SelectItem($it, 29)
-      [void]$ws.AppActivate($w.LocationName); Start-Sleep 1; if ($h -eq 'localhost') { $it.InvokeVerb('open') } else { [Windows.Forms.SendKeys]::SendWait('{ENTER}') }
-    } else { Invoke-Item $f.FullName }
-    Start-Sleep 5; Windows; Shot "$h-open-$($f.Name.Substring(0,1))"
-    [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1; CloseAll
-  }
-  net use Z: /delete /y
+
+Add-Type 'using System; using System.Runtime.InteropServices; public class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f); public static void Dbl(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(300); for (int i = 0; i < 2; i++) { mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); System.Threading.Thread.Sleep(60); } } }'
+function Clean() { Get-Process wsl, WindowsTerminal, WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force; $sh.MinimizeAll(); Start-Sleep 1 }
+function Folder() { Clean; Start-Process explorer.exe 'Z:\Heizung'; Start-Sleep 4; $w = @($sh.Windows()) | Select-Object -First 1; if ($w) { [void][M]::SetWindowPos([IntPtr]$w.HWND, [IntPtr](-1), 130, 70, 784, 592, 0x40) }; Start-Sleep 1; $w }
+$h = $env:TRIAL_HOST
+net use Z: "\\$h@8080\DavWWWRoot\webdav"
+"zone: $([Security.Policy.Zone]::CreateFromUrl("file://$h@8080/DavWWWRoot/webdav/").SecurityZone)"
+foreach ($f in Get-ChildItem Z:\Heizung -Filter *.lnk) { "-- $($f.Name): target='$($ws.CreateShortcut($f.FullName).TargetPath)'" }
+[void](Folder); Start-Sleep 15; Shot 'folder'
+CloseAll
+$row = @{ H = 1; I = 2; Y = 3; F = 4; G = 5; R = 6; X = 8 }
+foreach ($k in 'F', 'G', 'R', 'H', 'I', 'Y', 'X') {
+  "-- double click $k"
+  [void](Folder); [M]::Dbl(380, 250 + 28 * $row[$k]); Start-Sleep 5
+  Windows; Shot "open-$k"
+  [Windows.Forms.SendKeys]::SendWait('{ESC}'); CloseAll
 }
 Copy-Item access.log out\
 Stop-Transcript

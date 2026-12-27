@@ -48,21 +48,22 @@ const root = (h) => { const host = h.replace(':', '@'); return { webdav: {
   Kontakte: { 'Fachbetrieb Müller': { 'Visitenkarte.txt': F('Fachbetrieb') } },
   Heizung: {
     'Wartungsprotokoll.txt': F('Protokoll'), 'Echter Ordner': { 'a.txt': F('a') },
-    'C Relativ.lnk': F(lnk({ rel: '..\\Kontakte\\Fachbetrieb Müller', icon: ICON })),
-    'E Pfad.lnk': F(lnk({ host, dirs, env: true, icon: ICON })),
     'F Pfad wie Windows.lnk': F(lnk({ host, dirs, info: true, env: true, vista: true, icon: ICON })),
     'G Liste ohne Symbol.lnk': F(lnk({ host, dirs, ids: true, info: true })),
     ...(existsSync('reference.lnk') ? { 'R Von Windows.lnk': F(readFileSync('reference.lnk')) } : {}),
+    'H Ordnerverknuepfung': { ro: true, items: { 'desktop.ini': { file: Buffer.from('[.ShellClassInfo]\r\nCLSID2={0AFACED1-E828-11D1-9187-B532F1E9575D}\r\nFlags=2\r\n'), hidden: true }, 'target.lnk': F(lnk({ host, dirs, info: true, env: true, vista: true })) } },
+    'I Ordner mit Symbol': { ro: true, items: { 'desktop.ini': { file: Buffer.from('[.ShellClassInfo]\r\nIconResource=%SystemRoot%\\System32\\shell32.dll,43\r\n'), hidden: true }, 'b.txt': F('b') } },
     'X Weiterleitung': { redirect: TARGET },
     'Y Weiterleitung als Ordner': { redirect: TARGET, coll: true },
   } } }; };
-const find = (p, h) => p.reduce((n, x) => (n && !n.file && !n.redirect ? n[Object.keys(n).find((k) => k.toLowerCase() === x.toLowerCase())] : undefined), root(h));
+const kids = (n) => n.items ?? n;
+const find = (p, h) => p.reduce((n, x) => (n && !n.file && !n.redirect ? kids(n)[Object.keys(kids(n)).find((k) => k.toLowerCase() === x.toLowerCase())] : undefined), root(h));
 const esc = (s) => s.replace(/&/g, '&amp;');
 const D = new Date('2026-03-12T10:00:00Z').toUTCString();
 function entry(p, n) {
   const dir = !n.file, h = '/' + p.map(encodeURIComponent).join('/') + (dir && p.length ? '/' : '');
   const type = n.coll ? '<D:collection/>' : n.redirect ? `<D:redirectref/>` : dir ? '<D:collection/>' : '';
-  const extra = '';
+  const extra = n.ro ? '<Z:Win32FileAttributes xmlns:Z="urn:schemas-microsoft-com:">00000011</Z:Win32FileAttributes>' : n.hidden ? '<Z:Win32FileAttributes xmlns:Z="urn:schemas-microsoft-com:">00000006</Z:Win32FileAttributes>' : '';
   return `<D:response><D:href>${h}</D:href><D:propstat><D:prop><D:displayname>${esc(p.at(-1) ?? '')}</D:displayname><D:resourcetype>${type}</D:resourcetype>${extra}<D:getlastmodified>${D}</D:getlastmodified><D:creationdate>2026-03-12T10:00:00Z</D:creationdate>${n.file ? `<D:getcontentlength>${n.file.length}</D:getcontentlength>` : ''}</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>`;
 }
 http.createServer((q, r) => {
@@ -74,7 +75,7 @@ http.createServer((q, r) => {
   if (n.redirect) return send(302, { Location: `http://${q.headers.host}${n.redirect}`, 'Redirect-Ref': n.redirect });
   if (q.method === 'PROPFIND') {
     const l = [entry(p, n)];
-    if (q.headers.depth !== '0' && !n.file) for (const [k, c] of Object.entries(n)) l.push(entry([...p, k], c));
+    if (q.headers.depth !== '0' && !n.file) for (const [k, c] of Object.entries(kids(n))) l.push(entry([...p, k], c));
     return send(207, { 'content-type': 'text/xml; charset="utf-8"' }, `<?xml version="1.0" encoding="utf-8"?><D:multistatus xmlns:D="DAV:">${l.join('')}</D:multistatus>`);
   }
   if (q.method === 'GET' || q.method === 'HEAD') return n.file ? send(200, { 'content-type': 'application/octet-stream', 'last-modified': D }, n.file) : send(200, {}, 'folder');
