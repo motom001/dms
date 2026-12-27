@@ -1,6 +1,6 @@
 /** Schnittstelle des Repos (#1278 aus repo/index.ts): Typen, Fehler und Hilfen, die die Teil-Schnittstellen und ihre Nutzer brauchen. */
 import type { Sprachtexte, SprachBeschriftung } from '../../../../shared/src/sprachpaket';
-import type { Werte, OcrStandArt, Dokument, Herkunft } from '../../../../shared/src/model';
+import type { Aufbewahrung, Werte, OcrStandArt, Dokument, Herkunft } from '../../../../shared/src/model';
 import { t } from '../../sprache/sprache';
 import type { AuskunftLink } from '../../../../shared/src/auskunft';
 import type { Klausel } from '../../../../shared/src/sichten';
@@ -238,6 +238,8 @@ export interface PapierkorbEintrag {
   erstelltVon: string | null;
   geaendert: string;
   geaendertVon: string | null;
+  /** Frist der Mappe (#2594); sie gilt im Papierkorb weiter. */
+  aufbewahrung?: Aufbewahrung | null;
   geloescht: string;
   geloeschtVon: string | null;
   /** Anzahl Dokumente, die mit ihr im Papierkorb liegen. */
@@ -252,6 +254,7 @@ export interface KorbInhalt {
   id: string;
   typId: string;
   werte: Werte;
+  aufbewahrung: Aufbewahrung | null;
   demo: boolean;
   vorgang: string | null;
   entkoppelt: number;

@@ -29,7 +29,7 @@ Hinter Dokumenten- und Verknüpfungsregistern steht, wie viel darin liegt. Ein r
 4. Klicke auf **Mappe speichern**.
 
 ??? info "Archiv – aufbewahren bis"
-    Steht an einer Mappe **Archiv · aufbewahren bis 31.12.JJJJ**, muss sie bis dahin aufbewahrt werden: Bis zu diesem Tag lassen sich weder die Mappe noch ihre Dokumente löschen; Dokumente ersetzt du als neue Version. Danach darf sie löschen, wer das Recht dazu hat; wer verwaltet, findet alle abgelaufenen Mappen gesammelt unter **Werkbank → Aufbewahrung abgelaufen**.
+    Steht an einer Mappe **Archiv · aufbewahren bis 31.12.JJJJ**, muss sie bis dahin aufbewahrt werden: Bis zu diesem Tag lassen sich weder die Mappe noch ihre Dokumente löschen; Dokumente ersetzt du als neue Version. Danach darf sie löschen, wer das Recht dazu hat; wer verwaltet, findet alle abgelaufenen Mappen gesammelt unter **Werkbank → Aufbewahrung abgelaufen**. Ein falsches Datum berichtigst du am besten gleich: Nach 24 Stunden kann die Frist dadurch nur noch länger werden. Stimmt die Frist nicht, kann sie [aufheben, wer verwaltet](https://help.ablago.app/admin/aktuell/archiv/#frist-aufheben).
 
     Steht dort **Archiv · aufbewahren, Frist beginnt mit ‹Feld›** (etwa *Beendet am*), läuft die Frist noch nicht: Die Mappe ist gesperrt, solange das Feld leer ist – etwa bei einem laufenden Vertrag. Trägst du das Datum ein, beginnt die Frist; das steht in der Historie.
 

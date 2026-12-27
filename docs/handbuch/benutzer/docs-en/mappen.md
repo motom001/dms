@@ -29,7 +29,7 @@ After document and link tabs it says how much is in them. A red dot shows on whi
 4. Click **Save folder**.
 
 ??? info "Archive – keep until"
-    If a folder shows **Archive · keep until 31.12.YYYY**, it must be kept until then: until that day, neither the folder nor its documents can be deleted; you replace documents as a new version. After that, whoever has the permission may delete it; whoever administers Ablago finds all expired folders collected under **Workbench → Retention expired**.
+    If a folder shows **Archive · keep until 31.12.YYYY**, it must be kept until then: until that day, neither the folder nor its documents can be deleted; you replace documents as a new version. After that, whoever has the permission may delete it; whoever administers Ablago finds all expired folders collected under **Workbench → Retention expired**. It is best to correct a wrong date right away: after 24 hours it can only make the period longer. If the period is wrong, [whoever administers Ablago can lift it](https://help.ablago.app/admin/aktuell/en/archiv/#frist-aufheben).
 
     If it says **Archive · keep, period starts with ‹field›** (for example *Ended on*), the period isn't running yet: the folder is locked while the field is empty – for example for a running contract. Once you enter the date, the period starts; this is recorded in the history.
 

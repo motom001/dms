@@ -485,7 +485,7 @@ begriffe:
     beschreibung: Where the Library is at home – country, state and time zone (Workbench → Settings → Language and region). Public holidays, "today" for deadlines and all times of reminders, schedules and the Daily summary follow it.
   Archivmodus:
     begriff: Archive mode
-    beschreibung: A setting per folder type for retention obligations – with versions and a deletion lock until the end of the period.
+    beschreibung: A setting per folder type for retention obligations – with versions and a deletion lock until the end of the period. The period stays with the folder even if you change the setting later.
   Stichtag:
     begriff: Reference date
     beschreibung: The date field from which the period runs in archive mode – until 31.12. of its year plus the years. If it is empty, the folder's creation date counts or, with "doesn't expire yet", the period only starts once it is filled in.

@@ -1,6 +1,6 @@
 /** Papierkorb (PostgreSQL, #43, #344, #424) und Löschprotokoll (#470). */
-import { istSha } from '../../../../shared/src/loeschprotokoll';
-import type { Werte } from '../../../../shared/src/model';
+import { DAUERHAFTE_SCHRITTE, istSha } from '../../../../shared/src/loeschprotokoll';
+import type { Aufbewahrung, Werte } from '../../../../shared/src/model';
 import { zeitzone } from '../../../../shared/src/region';
 import { istUuid, type RepoTeil } from '..';
 import type { PgKontext } from './kontext';
@@ -260,13 +260,14 @@ export function pgLoeschprotokoll(k: PgKontext) {
       const g = ids.filter(istUuid);
       if (!g.length) return [];
       const r = await sql`
-        SELECT id, typ_id, mappe -> 'werte' AS werte, coalesce((mappe ->> 'demo')::boolean, false) AS demo, vorgang,
+        SELECT id, typ_id, mappe -> 'werte' AS werte, mappe -> 'aufbewahrung' AS aufbewahrung, coalesce((mappe ->> 'demo')::boolean, false) AS demo, vorgang,
           jsonb_array_length(coalesce(entkoppelt, '[]'::jsonb)) AS entkoppelt, jsonb_array_length(coalesce(notizen, '[]'::jsonb)) AS notizen, dokumente, versionen
         FROM papierkorb WHERE haushalt_id = ${haushaltId} AND id = ANY(${g}::uuid[])`;
       return r.map((z: Zeile) => ({
         id: z.id as string,
         typId: z.typ_id as string,
         werte: (z.werte as Werte) ?? {},
+        aufbewahrung: (z.aufbewahrung as Aufbewahrung | null) ?? null,
         demo: !!z.demo,
         vorgang: (z.vorgang as string | null) ?? null,
         entkoppelt: Number(z.entkoppelt),
@@ -295,7 +296,7 @@ export function pgLoeschprotokoll(k: PgKontext) {
         art: e.art,
         schritt: e.schritt,
         weg: e.weg,
-        mappe_id: e.mappeId,
+        mappe_id: u(e.mappeId),
         typ_id: u(e.typId),
         typ_name: e.typ,
         nummer: e.nummer,
@@ -314,6 +315,8 @@ export function pgLoeschprotokoll(k: PgKontext) {
         grund_text: e.grundText,
         vorgang: u(e.vorgang),
         start_id: u(e.startId),
+        frist: e.frist,
+        archiv: e.archiv ? json(sql, e.archiv) : null,
       }));
       for (let i = 0; i < zeilen.length; i += 500) await sql`INSERT INTO loeschprotokoll ${sql(zeilen.slice(i, i + 500))}`;
     },
@@ -336,7 +339,8 @@ export function pgLoeschprotokoll(k: PgKontext) {
     async loeschprotokollAufraeumen(vor) {
       return sql.begin(async (tx) => {
         await tx`SELECT set_config('dms.loeschprotokoll_aufraeumen', 'ja', true)`;
-        const r = await tx`DELETE FROM loeschprotokoll WHERE haushalt_id = ${haushaltId} AND zeit < ${vor}`;
+        const r =
+          await tx`DELETE FROM loeschprotokoll WHERE haushalt_id = ${haushaltId} AND zeit < ${vor} AND NOT (schritt = ANY(${[...DAUERHAFTE_SCHRITTE]}))`;
         return r.count;
       });
     },

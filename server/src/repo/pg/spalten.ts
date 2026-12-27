@@ -55,6 +55,7 @@ export const MAPPEN_SPALTEN = [
   'problem',
   'system_kennung',
   'vorgabe',
+  'aufbewahrung',
 ] as const;
 /**
  * ANALYZE (#367) für Tabellen mit Volltext nur über diese Spalten: Ohne Spaltenliste rechnet PostgreSQL

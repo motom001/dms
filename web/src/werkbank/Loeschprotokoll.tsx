@@ -7,6 +7,7 @@ import {
   LOESCHWEGE,
   istSha,
   type LoeschEintrag,
+  wechselText,
 } from '../../../shared/src/loeschprotokoll';
 import { datenschutzApi } from '../api/datenschutz';
 import { useDaten } from '../daten';
@@ -261,12 +262,15 @@ function LoeschprotokollBlatt() {
   );
 }
 
-function Zeile({ e, vorgang }: { e: LoeschEintrag; vorgang(v: string): void }) {
-  const was =
-    e.art === 'mappe' ? (
+/** Was der Eintrag betrifft: Mappentyp (Archivmodus, Fristen), Mappe oder Dokument. */
+function Was({ e }: { e: LoeschEintrag }) {
+  const wechsel = wechselText(e);
+  if (e.art === 'typ') return wechsel;
+  if (e.art === 'mappe')
+    return (
       <>
         {tn('werkbank.loeschprotokoll.mappe', {
-          code: <code title={e.mappeId}>{kurz(e.mappeId)}</code>,
+          code: <code title={e.mappeId ?? ''}>{kurz(e.mappeId ?? '')}</code>,
           wert: e.anzahl
             ? t('werkbank.loeschprotokoll.dok', {
                 dokumente: e.anzahl.dokumente,
@@ -276,32 +280,39 @@ function Zeile({ e, vorgang }: { e: LoeschEintrag; vorgang(v: string): void }) {
               })
             : '',
         })}
-      </>
-    ) : (
-      <>
-        {tn('werkbank.loeschprotokoll.dokument', {
-          code: <code title={e.dokumentId ?? ''}>{kurz(e.dokumentId ?? '')}</code>,
-          wert: e.version && e.version > 1 ? ` v${e.version}` : '',
-          groesse: groesse(e.groesse),
-          wert2: e.seiten ? ` · ${e.seiten} S.` : '',
-          mime: e.mime,
-          wert3: e.archivnummer ? t('werkbank.loeschprotokoll.asn', { archivnummer: e.archivnummer }) : '',
-          umbruch: <br />,
-          code2: (
-            <code className="lp-sha" title="SHA-256">
-              {e.sha256}
-            </code>
-          ),
-        })}
+        {wechsel && ` · ${wechsel}`}
       </>
     );
+  return (
+    <>
+      {tn('werkbank.loeschprotokoll.dokument', {
+        code: <code title={e.dokumentId ?? ''}>{kurz(e.dokumentId ?? '')}</code>,
+        wert: e.version && e.version > 1 ? ` v${e.version}` : '',
+        groesse: groesse(e.groesse),
+        wert2: e.seiten ? ` · ${e.seiten} S.` : '',
+        mime: e.mime,
+        wert3: e.archivnummer ? t('werkbank.loeschprotokoll.asn', { archivnummer: e.archivnummer }) : '',
+        umbruch: <br />,
+        code2: (
+          <code className="lp-sha" title="SHA-256">
+            {e.sha256}
+          </code>
+        ),
+      })}
+    </>
+  );
+}
+
+function Zeile({ e, vorgang }: { e: LoeschEintrag; vorgang(v: string): void }) {
   return (
     <li className={`lp-eintrag lp-${e.schritt}`}>
       <span className="lp-kopf">
         <strong>{LOESCHSCHRITTE[e.schritt]}</strong> · {zeit(e.zeit)} · {e.typ || t('werkbank.loeschprotokoll.mappentyp-unbekannt')}
         {e.nummer ? ` · ${e.nummer}` : ''}
       </span>
-      <span className="klein">{was}</span>
+      <span className="klein">
+        <Was e={e} />
+      </span>
       <span className="leise klein">
         {LOESCHWEGE[e.weg] ?? e.weg} · {e.von}
         {e.ausloeser !== 'benutzer' ? ` (${AUSLOESER[e.ausloeser]})` : ''}

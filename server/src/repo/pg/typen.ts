@@ -1,8 +1,10 @@
 /** Mappentypen (PostgreSQL): anlegen, ändern, Kennung und Berechtigungen, Passung der Mappen. */
+import { gleicherArchiv, type Archiv } from '../../../../shared/src/archiv';
 import { teileKennung } from '../../../../shared/src/kennungen';
 import { type MappentypDaten, standardliste, trefferlistenVon } from '../../../../shared/src/model';
 import { istUuid, KonfigurationVeraltet, type RepoTeil } from '..';
 import type { PgKontext } from './kontext';
+import { fristenNachEinstellung } from './fristen';
 import { json } from './sql';
 import { alsTyp, iso } from './zeilen';
 
@@ -34,14 +36,12 @@ export function pgTypen(k: PgKontext) {
     async aendereTyp(id, d, erwartet) {
       return sql.begin(async (tx) => {
         // Gleichzeitig bearbeitet (#917): nur auf dem Stand, auf dem die Bearbeitung beruht.
-        if (erwartet !== undefined) {
-          const [a] = await tx`SELECT geaendert FROM mappentypen WHERE haushalt_id = ${haushaltId} AND id = ${id} FOR UPDATE`;
-          if (a && iso(a.geaendert) !== erwartet) throw new KonfigurationVeraltet();
-        }
+        const [a] = await tx`SELECT geaendert, archiv FROM mappentypen WHERE haushalt_id = ${haushaltId} AND id = ${id} FOR UPDATE`;
+        if (erwartet !== undefined && a && iso(a.geaendert) !== erwartet) throw new KonfigurationVeraltet();
         // Die Kennung ist fest (#145); fehlt sie noch, gilt die neue – Paket und Schlüssel zusammen (#1084).
-        const k = d.schluessel ? teileKennung(d.schluessel) : { paket: null, schluessel: null };
+        const kennung = d.schluessel ? teileKennung(d.schluessel) : { paket: null, schluessel: null };
         const [r] = await tx`
-          UPDATE mappentypen SET name = ${d.name}, paket = CASE WHEN schluessel IS NULL THEN ${k.paket} ELSE paket END, schluessel = coalesce(schluessel, ${k.schluessel}), beschreibung = ${d.beschreibung}, titel_vorlage = ${d.titelVorlage},
+          UPDATE mappentypen SET name = ${d.name}, paket = CASE WHEN schluessel IS NULL THEN ${kennung.paket} ELSE paket END, schluessel = coalesce(schluessel, ${kennung.schluessel}), beschreibung = ${d.beschreibung}, titel_vorlage = ${d.titelVorlage},
             felder = ${json(sql, d.felder)}, register = ${json(sql, d.register)}, trefferliste = ${json(sql, standardliste(d).spalten)}, trefferlisten = ${json(sql, trefferlistenVon(d))},
             erstellen_erlaubt = ${d.erstellenErlaubt !== false}, loeschen_erlaubt = ${d.loeschenErlaubt !== false}, archiv = ${d.archiv ? json(sql, d.archiv) : null},
             beschriftungen = ${d.beschriftungen ? json(sql, d.beschriftungen) : null}, aus_post = ${typeof d.ausPost === 'boolean' ? d.ausPost : null}, erkennbar_an = ${d.erkennbarAn ?? ''},
@@ -53,6 +53,8 @@ export function pgTypen(k: PgKontext) {
           DELETE FROM verweise
           WHERE quelle_id IN (SELECT id FROM mappen WHERE typ_id = ${id})
             AND NOT (feld_key = ANY(${refKeys}::text[]))`;
+        // Archivmodus geändert (#2594): Die vorhandenen Mappen halten ihre Frist fest – nie eine kürzere.
+        if (d.archiv && !gleicherArchiv(a?.archiv as Archiv | null, d.archiv)) await fristenNachEinstellung(k, tx, id, d.archiv);
         return alsTyp(r);
       });
     },

@@ -7,6 +7,7 @@ import { Symbol } from '../Symbol';
 import { t, t as tx } from '../sprache';
 import { FRISTEN, JAHRE_MAX, type Archiv } from '../../../shared/src/archiv';
 import { STEMPEL_MODI, type StempelModus, type StempelTyp } from '../../../shared/src/stempel';
+import { FristenAngleichen } from '../ablage/FristAendern';
 import { useStempelVorlagen } from '../ablage/Stempel';
 import { rueckfrage } from '../rueckfrage';
 import { abflussBestaetigen } from '../werkbank/ErkennungPaket';
@@ -32,7 +33,7 @@ import type { Entwurf } from './entwurf';
  */
 type Teil = { e: Entwurf; setE: Dispatch<SetStateAction<Entwurf>>; klappe: Klappe };
 
-export function ArchivBereich({ e, setE, klappe, typId }: Teil & { typId?: string }) {
+export function ArchivBereich({ e, setE, klappe, typId, gespeichert }: Teil & { typId?: string; gespeichert?: Archiv | null }) {
   return (
     <Bereich
       id="archiv"
@@ -58,6 +59,7 @@ export function ArchivBereich({ e, setE, klappe, typId }: Teil & { typId?: strin
         datumsfelder={e.felder.filter((f) => f.typ === 'datum' && f.key).map((f) => ({ key: f.key, label: f.label || f.key }))}
         typId={typId}
       />
+      {typId && <FristenAngleichen typId={typId} gespeichert={gespeichert ?? null} />}
     </Bereich>
   );
 }

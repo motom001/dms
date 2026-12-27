@@ -64,14 +64,14 @@ export const SCHEMAS_DATENSCHUTZ: Record<string, Schema> = {
     properties: {
       id: uuid,
       zeit,
-      art: { type: 'string', enum: ['mappe', 'dokument'] },
-      schritt: { type: 'string', enum: ['papierkorb', 'endgueltig', 'wiederhergestellt'] },
+      art: { type: 'string', enum: ['mappe', 'dokument', 'typ'] },
+      schritt: { type: 'string', enum: ['papierkorb', 'endgueltig', 'wiederhergestellt', 'frist', 'archiv'] },
       weg: {
         type: 'string',
         description:
-          'einzeln, mehrere, verknuepft, dokument, ersetzt, version, papierkorb, leeren, abmelden, ablauf, ausgeschaltet, zurueckgerollt, beispiele (Beispiele eines Pakets entfernt), aufgeloest (Post in eine Mappe aufgelöst, #936, #934)',
+          'einzeln, mehrere, verknuepft, dokument, ersetzt, version, papierkorb, leeren, abmelden, ablauf, ausgeschaltet, zurueckgerollt, beispiele (Beispiele eines Pakets entfernt), aufgeloest (Post in eine Mappe aufgelöst, #936, #934); bei Fristen (#2594) aufgehoben, neuberechnet, einstellung',
       },
-      mappeId: uuid,
+      mappeId: { ...uuid, nullable: true, description: 'null bei Einträgen zum Mappentyp (art typ, #2594)' },
       typId: { ...uuid, nullable: true },
       typ: { type: 'string', description: 'Name des Mappentyps beim Löschen' },
       nummer: { type: 'string', nullable: true, description: 'Nummer aus dem Nummernkreis der Mappe' },
@@ -99,6 +99,17 @@ export const SCHEMAS_DATENSCHUTZ: Record<string, Schema> = {
       grundText: { type: 'string' },
       vorgang: { ...uuid, nullable: true },
       startId: { ...uuid, nullable: true },
+      frist: {
+        type: 'string',
+        nullable: true,
+        description: 'Frist der Mappe bei diesem Schritt (#2594): JJJJ-MM-TT, offen (läuft noch nicht) oder null (keine)',
+      },
+      archiv: {
+        type: 'object',
+        nullable: true,
+        additionalProperties: true,
+        description: 'Nur bei schritt frist und archiv (#2594): was vorher und nachher galt (vorher, nachher, fristNeu, mappen)',
+      },
     },
   },
   Loeschprotokoll: {

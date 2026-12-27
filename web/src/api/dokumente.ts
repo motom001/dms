@@ -173,6 +173,13 @@ export const dokumenteApi = {
       '/api/werkbank/archiv/vorschau',
       { typId, archiv },
     ),
+  /** Frist aufheben oder neu berechnen (#2594): `frist` und `neu` als JJJJ-MM-TT, „offen“ (läuft noch nicht) oder null (keine). */
+  fristStand: (mappeId: string) => anfrage<{ frist: string | null; neu: string | null }>('GET', `/api/werkbank/archiv/frist/${mappeId}`),
+  fristAendern: (mappeId: string, art: 'neu' | 'aufheben', grund: string) =>
+    anfrage<{ frist: string | null }>('POST', '/api/werkbank/archiv/frist', { mappeId, art, grund }),
+  fristenAbweichend: (typId: string) => anfrage<{ mappen: number }>('GET', `/api/werkbank/archiv/fristen/${typId}`),
+  fristenAngleichen: (typId: string, grund: string) =>
+    anfrage<{ mappen: number }>('POST', '/api/werkbank/archiv/fristen', { typId, grund }),
   /* Versionierung (#194) */
   versionen: (id: string) => anfrage<{ aktuell: Dokument; aeltere: DokumentVersion[] }>('GET', `/api/dokumente/${id}/versionen`),
   zurueckholen: (id: string, nummer: number) => anfrage<Dokument>('POST', `/api/dokumente/${id}/versionen/${nummer}/zurueckholen`),

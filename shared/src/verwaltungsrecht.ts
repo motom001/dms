@@ -46,7 +46,7 @@ export const HEIKLE_BEREICHE: ReadonlySet<string> = new Set([
  * Handlungen, für die immer eine frische Anmeldung nötig ist (#819, Frage 7 von Sicherheit). Danach gilt sie
  * `FRISCH_MINUTEN`. Die Zuordnung zu Schnittstellen steht im Server (`verwaltungsbereiche.ts`). `sicherung`: eine
  * Sicherung herunterladen (#975). `aufruf`: Adresse für Aufrufe von außen anlegen oder erneuern (#679). `aussen`: Ziele
- * nach außen freigeben, Geheimnis für „URL aufrufen“ (#671).
+ * nach außen freigeben, Geheimnis für „URL aufrufen“ (#671). `aufbewahrung`: eine Aufbewahrungsfrist aufheben (#2594).
  */
 export type HeikleHandlung =
   | 'rechte'
@@ -60,7 +60,8 @@ export type HeikleHandlung =
   | 'notfall'
   | 'anmeldung'
   | 'aufruf'
-  | 'aussen';
+  | 'aussen'
+  | 'aufbewahrung';
 
 /**
  * Bereiche nur für „Gesamte Verwaltung“: Sie lassen sich nicht einzeln vergeben. Derzeit keiner: Die Nutzung (#1032)

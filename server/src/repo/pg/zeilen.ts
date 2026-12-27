@@ -136,6 +136,7 @@ export const alsMappe = (r: Zeile): Mappe => ({
   problem: (r.problem as string | null) ?? null,
   systemKennung: (r.system_kennung as string | null) ?? null,
   ...(r.vorgabe ? { vorgabe: r.vorgabe as string } : {}),
+  ...(r.aufbewahrung ? { aufbewahrung: r.aufbewahrung as Mappe['aufbewahrung'] } : {}),
 });
 /** E-Mail-Postfach (#999): Eingangsreihenfolge und Kennzeichen „Original-E-Mail“ – nur, wo gesetzt. */
 const eingangsfelder = (r: Zeile): Pick<Dokument, 'eingangNr' | 'originalEmail' | 'eingangFuer'> => ({
@@ -313,6 +314,7 @@ export const alsPapierkorb = (r: Zeile): PapierkorbEintrag => {
     erstelltVon: (m.erstellt_von as string | null) ?? null,
     geaendert: iso(m.geaendert),
     geaendertVon: (m.geaendert_von as string | null) ?? null,
+    ...(m.aufbewahrung ? { aufbewahrung: m.aufbewahrung as Mappe['aufbewahrung'] } : {}),
     geloescht: iso(r.geloescht),
     geloeschtVon: (r.geloescht_von as string | null) ?? null,
     dokumente: Number(r.anzahl_dokumente ?? 0),
@@ -359,7 +361,7 @@ export const alsLoeschEintrag = (r: Zeile): LoeschEintrag => ({
   art: r.art as LoeschEintrag['art'],
   schritt: r.schritt as LoeschEintrag['schritt'],
   weg: r.weg as LoeschEintrag['weg'],
-  mappeId: r.mappe_id as string,
+  mappeId: (r.mappe_id as string | null) ?? null,
   typId: (r.typ_id as string | null) ?? null,
   typ: r.typ_name as string,
   nummer: (r.nummer as string | null) ?? null,
@@ -378,6 +380,8 @@ export const alsLoeschEintrag = (r: Zeile): LoeschEintrag => ({
   grundText: r.grund_text as string,
   vorgang: (r.vorgang as string | null) ?? null,
   startId: (r.start_id as string | null) ?? null,
+  frist: (r.frist as string | null) ?? null,
+  archiv: (r.archiv as LoeschEintrag['archiv']) ?? null,
 });
 
 export const alsSicht = (r: Zeile): Sicht => ({

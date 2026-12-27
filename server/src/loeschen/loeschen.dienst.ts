@@ -15,7 +15,7 @@ import { istUuid, type Repo, type Rueckverweis } from '../repo';
 import type { SichtenDienst } from '../sichten';
 import { t } from '../sprache/sprache';
 import { NICHT_SICHTBAR, type ZugriffDienst } from '../zugriff';
-import { aufbewahrenBis, datumText, inFrist, laeuftNochNicht, stichtagName } from '../../../shared/src/archiv';
+import { datumText, fristBis, fristFeld, fristOffen, inFrist } from '../../../shared/src/archiv';
 import { type Ausloeser, liesAnlass, type LoeschKontext } from '../../../shared/src/loeschprotokoll';
 import {
   type Aufgabenziel,
@@ -165,17 +165,17 @@ export class LoeschenDienst {
         emails: [],
       };
     // Archivmodus (#212): vor Fristende nicht löschen – auch nicht als Administrator.
-    if (laeuftNochNicht(typ?.archiv, m))
+    if (fristOffen(m))
       return {
         ok: false as const,
         status: 409,
-        grund: t('meldungen.dienst.aufbewahrungspflicht-offen', { feld: stichtagName(typ) }),
+        grund: t('meldungen.dienst.aufbewahrungspflicht-offen', { feld: fristFeld(m, typ) }),
         fremd: [],
         zuordnungen: [],
         emails: [],
         aufbewahrenBis: null,
       };
-    const bis = aufbewahrenBis(typ?.archiv, m);
+    const bis = fristBis(m);
     if (inFrist(bis))
       return {
         ok: false as const,

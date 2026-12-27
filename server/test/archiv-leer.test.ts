@@ -132,6 +132,7 @@ describe('Ist der Stichtag leer: läuft noch nicht ab (#1051)', () => {
     // Vorher im Papierkorb: bleibt dort, bis der Stichtag gefüllt und die Frist abgelaufen ist.
     const p = await aufbau(speicherRepo(), 30);
     const ohne = await p.d.mappentypen.aendereTyp(p.t.id, { ...p.t, archiv: null });
+    await p.d.mappenArchiv.fristenAngleichen({ typId: p.t.id, grund: 'Test' }, ICH.id);
     await p.d.loeschen.loescheMappe(p.aktuell.id, ICH.id);
     await p.d.mappentypen.aendereTyp(p.t.id, { ...ohne, archiv: LEER });
     await assert.rejects(

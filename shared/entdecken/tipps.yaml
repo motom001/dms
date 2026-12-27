@@ -259,3 +259,11 @@
   funktion: laufwerk
   ab_version: naechste
   issue: 2576
+# Aufbewahrungsfrist an der Mappe (#2594): Einstellung ändern, Frist bleibt; aufheben mit Begründung.
+- schluessel: frist_aufheben
+  bereich: verwalten
+  handbuch: admin/archiv/#frist-aufheben
+  fuer: verwalten
+  recht: mappentypen
+  ab_version: naechste
+  issue: 2594

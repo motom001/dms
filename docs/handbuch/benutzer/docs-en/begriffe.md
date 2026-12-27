@@ -446,7 +446,7 @@ There is no separate account or role "Administrator" any more. What is usually m
 See also: [Administration right](#verwaltungsrecht), [Administration mode](#verwaltungsmodus).
 
 <a id="archivmodus"></a>**Archive mode** (*Archivmodus*) · ~ with explanation · administration  
-A setting per folder type for retention obligations – with versions and a deletion lock until the end of the period.
+A setting per folder type for retention obligations – with versions and a deletion lock until the end of the period. The period stays with the folder even if you change the setting later.
 
 <a id="automatisierungsvorlage"></a>**Automation template** (*Automatisierungsvorlage*) · ~ with explanation · administration  
 An automation with gaps that you apply to one folder – “Assign task”, “Remind”, “Follow-up”. It runs straight away, on the chosen date or in a number of days, weeks or months (fixed or as a suggestion that can be changed when applying), asks for recipient, text or date when applied and only knows the “Task / notification” card. An applied template (folder run) runs with the rights of the person who set it up – checked when it runs. Workbench → Build the library → Automation templates.  

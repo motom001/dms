@@ -68,6 +68,8 @@ const REGELN: Regel[] = [
   // Post automatisch zuordnen (#1639): Ausnahmen am Mappentyp angleichen.
   R('POST', '/api/werkbank/zuordnen-angleichen', 'typen'),
   R('*', '/api/werkbank/archiv/vorschau', 'typen'),
+  // Frist einer Mappe oder aller Mappen eines Typs aufheben (#2594).
+  R('*', '/api/werkbank/archiv/frist*', NUR_GESAMT),
   R('GET', '/api/werkbank/erkennung', 'typen', 'texterkennung', 'pakete'),
   R('*', '/api/sichten/*', 'sichten'),
   R('*', '/api/werkbank/sichten/testlauf', 'sichten'),
@@ -225,6 +227,9 @@ const HEIKEL: Record<string, HeikleHandlung> = {
   // Schutzart der Anmeldung lockern (#1963, #1964): aus „E-Mail und Passwort“ nur mit frischer Anmeldung.
   'PUT /api/konto/schutzart': 'anmeldung',
   'POST /api/konto/passwort-abschalten': 'anmeldung',
+  // Aufbewahrungsfrist aufheben (#2594): für eine Mappe oder alle eines Mappentyps.
+  'POST /api/werkbank/archiv/frist': 'aufbewahrung',
+  'POST /api/werkbank/archiv/fristen': 'aufbewahrung',
   'GET /api/werkbank/notfallblatt': 'schluessel',
   'POST /api/werkbank/tresor/erzeugen': 'schluessel',
   'POST /api/werkbank/tresor/wechseln': 'schluessel',

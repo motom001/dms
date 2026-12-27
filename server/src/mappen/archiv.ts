@@ -3,7 +3,21 @@
  * (#212: Frist, „darf weg“, Vorschau beim Einschalten) und „Alle Dateien prüfen“. Schicht 2.
  */
 import { createHash } from 'node:crypto';
-import { aufbewahrenBis, datumText, gesperrt, inFrist, JAHRE_MAX, laeuftNochNicht, stichtagName } from '../../../shared/src/archiv';
+import {
+  type Aufbewahrung,
+  datumText,
+  fristAngabe,
+  fristBis,
+  fristFeld,
+  fristNachEinstellung,
+  fristNeu,
+  fristOffen,
+  inFrist,
+  JAHRE_MAX,
+  laeuftNochNicht,
+  mappeGesperrt,
+} from '../../../shared/src/archiv';
+import { archivStand, fristText, GRUND_TEXT_MAX } from '../../../shared/src/loeschprotokoll';
 import type { Auftrag, Fortschritt, PhasenPlan } from '../../../shared/src/auftrag';
 import type { Dokument } from '../../../shared/src/model';
 import { nummernbereichFeld, ohneAblageort, schreibeNummernbereich } from '../../../shared/src/nummernbereich';
@@ -225,11 +239,11 @@ export class MappenArchiv {
   async pruefeArchivDokument(mappeId: string, was: string) {
     const m = await this.repo.holeMappe(mappeId);
     const typ = m ? await this.repo.holeTyp(m.typId) : undefined;
-    if (m && laeuftNochNicht(typ?.archiv, m))
-      throw new Fachfehler(409, t('meldungen.dienst.aufbewahrungspflicht-offen-dokumente', { feld: stichtagName(typ), was }), {
+    if (m && fristOffen(m))
+      throw new Fachfehler(409, t('meldungen.dienst.aufbewahrungspflicht-offen-dokumente', { feld: fristFeld(m, typ), was }), {
         aufbewahrenBis: null,
       });
-    const bis = m ? aufbewahrenBis(typ?.archiv, m) : null;
+    const bis = m ? fristBis(m) : null;
     if (inFrist(bis))
       throw new Fachfehler(409, t('meldungen.dienst.aufbewahrungspflicht-bis-dokumente', { datumText: datumText(bis!), was }), {
         aufbewahrenBis: bis,
@@ -248,19 +262,100 @@ export class MappenArchiv {
     const stichtagLeer = archiv.stichtag
       ? mappen.filter((m) => laeuftNochNicht({ ...archiv, leererStichtag: 'laeuftNicht' }, m)).length
       : 0;
-    return { mappen: mappen.length, darfWeg: mappen.filter((m) => !gesperrt(archiv, m)).length, stichtagLeer };
+    return {
+      mappen: mappen.length,
+      darfWeg: mappen.filter((m) => !mappeGesperrt({ aufbewahrung: fristNachEinstellung(archiv, m) })).length,
+      stichtagLeer,
+    };
   }
 
-  /** „Darf weg“: Mappen in Typen mit Archivmodus, deren Frist abgelaufen ist. Gelöscht wird nichts automatisch. */
+  /** „Darf weg“: Mappen, deren Frist abgelaufen ist. Gelöscht wird nichts automatisch. */
   async darfWeg() {
     const erg: Array<{ id: string; typId: string; typ: string; titel: string; aufbewahrenBis: string }> = [];
-    for (const t of (await this.repo.listeTypen()).filter((x) => x.archiv)) {
+    for (const t of await this.repo.listeTypen()) {
       for (const m of await this.repo.listeMappen(t.id)) {
-        const bis = aufbewahrenBis(t.archiv, m);
+        const bis = fristBis(m);
         if (bis && !inFrist(bis)) erg.push({ id: m.id, typId: t.id, typ: t.name, titel: m.titel ?? '', aufbewahrenBis: bis });
       }
     }
     return erg.sort((a, b) => a.aufbewahrenBis.localeCompare(b.aufbewahrenBis) || a.titel.localeCompare(b.titel, 'de'));
+  }
+
+  /* ---------- Frist aufheben (#2594) ---------- */
+
+  /** Vor dem Aufheben: die Frist dieser Mappe und die, die sie nach der heutigen Einstellung des Mappentyps bekäme. */
+  async fristVorschau(z: Zugriff, id: string) {
+    const m = await this.rechtepruefung.pruefeRecht(z, id, 'R');
+    const typ = await this.repo.holeTyp(m.typId);
+    return { frist: fristAngabe(m), neu: fristAngabe({ aufbewahrung: fristNeu(typ?.archiv, m) }) };
+  }
+
+  /**
+   * Frist einer Mappe aufheben – oder (`neu`) so setzen, wie sie nach der heutigen Einstellung wäre. Nur „Gesamte
+   * Verwaltung“ mit frischer Anmeldung (verwaltungsbereiche.ts), mit Begründung und dauerhaftem Eintrag im Löschprotokoll.
+   */
+  async fristAufheben(z: Zugriff, e: Record<string, unknown>, von: string) {
+    const anlass = this.begruendung(e.grund);
+    const neuRechnen = e.art === 'neu';
+    if (!neuRechnen && e.art !== 'aufheben') throw new Fachfehler(422, t('meldungen.dienst.frist-art-unbekannt'));
+    return this.kern.inEinemZug(async () => {
+      const m = await this.rechtepruefung.pruefeRecht(z, String(e.mappeId ?? ''), 'R');
+      const typ = await this.repo.holeTyp(m.typId);
+      const vorher = fristAngabe(m);
+      if (vorher === null) throw new Fachfehler(409, t('meldungen.dienst.frist-keine-da'));
+      const neu: Aufbewahrung | null = neuRechnen ? fristNeu(typ?.archiv, m) : { ...m.aufbewahrung!, aufgehoben: new Date().toISOString() };
+      const nachher = fristAngabe({ aufbewahrung: neu });
+      if (nachher === vorher) throw new Fachfehler(409, t('meldungen.dienst.frist-schon-richtig'));
+      await this.repo.setzeAufbewahrung([{ id: m.id, aufbewahrung: neu }]);
+      const lp = this.kern.loeschprotokoll;
+      await lp.schreibe([lp.fristEintrag(m, typ, neuRechnen ? 'neuberechnet' : 'aufgehoben', neu)], await lp.kontext(von, anlass));
+      await this.notiere(m.id, von, 'geaendert', {
+        aenderungen: [
+          { feld: '_aufbewahrenBis', label: t('meldungen.dienst.aufbewahren-bis'), alt: fristText(vorher), neu: fristText(nachher) },
+        ],
+        text: t('meldungen.dienst.frist-geaendert-weil', { grund: anlass.text }),
+      });
+      return { frist: nachher };
+    });
+  }
+
+  /** Mappen eines Typs, deren Frist anders endet als nach der heutigen Einstellung – auch im Papierkorb, ohne die aufgehobenen. */
+  private async abweichende(typId: string) {
+    const typ = istUuid(typId) ? await this.repo.holeTyp(typId) : undefined;
+    if (!typ) throw new Fachfehler(404, t('meldungen.dienst.diesen-mappentyp-gibt-es'));
+    const alle = [...(await this.repo.listeMappen(typ.id)), ...(await this.repo.papierkorb()).filter((x) => x.typId === typ.id)];
+    const liste = alle
+      .filter((m) => !m.aufbewahrung?.aufgehoben)
+      .map((m) => ({ id: m.id, vorher: fristAngabe(m), aufbewahrung: fristNeu(typ.archiv, m) }))
+      .filter((x) => x.vorher !== fristAngabe(x));
+    return { typ, liste };
+  }
+
+  /** Bei wie vielen Mappen dieses Typs die Frist von der heutigen Einstellung abweicht. */
+  async fristenAbweichend(typId: string) {
+    return { mappen: (await this.abweichende(typId)).liste.length };
+  }
+
+  /** Fristen aller Mappen eines Typs nach der heutigen Einstellung neu berechnen – etwa, wenn sie versehentlich galt. */
+  async fristenAngleichen(e: Record<string, unknown>, von: string) {
+    const anlass = this.begruendung(e.grund);
+    return this.kern.inEinemZug(async () => {
+      const { typ, liste } = await this.abweichende(String(e.typId ?? ''));
+      if (!liste.length) throw new Fachfehler(409, t('meldungen.dienst.fristen-schon-richtig'));
+      await this.repo.setzeAufbewahrung(liste);
+      const lp = this.kern.loeschprotokoll;
+      await lp.schreibe([lp.typEintrag(typ, 'frist', { nachher: archivStand(typ), mappen: liste.length })], await lp.kontext(von, anlass));
+      protokoll.modul('werkbank').warn('Aufbewahrungsfristen neu berechnet', { typ: typ.name, mappen: liste.length, von });
+      return { mappen: liste.length };
+    });
+  }
+
+  /** Warum eine Frist geändert wird – Pflicht, steht im Löschprotokoll. */
+  private begruendung(v: unknown) {
+    const text = typeof v === 'string' ? v.trim() : '';
+    if (!text) throw new Fachfehler(422, t('meldungen.dienst.frist-begruendung-fehlt'));
+    if (text.length > GRUND_TEXT_MAX) throw new Fachfehler(422, t('meldungen.dienst.frist-begruendung-lang', { max: GRUND_TEXT_MAX }));
+    return { grund: 'sonstiges' as const, text };
   }
 
   /**

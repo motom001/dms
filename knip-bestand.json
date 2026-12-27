@@ -1442,11 +1442,6 @@
       "verweisText"
     ]
   },
-  "shared/src/loeschprotokoll.ts": {
-    "types": [
-      "Loeschschritt"
-    ]
-  },
   "shared/src/mappenansicht.ts": {
     "types": [
       "NotizenRegister"

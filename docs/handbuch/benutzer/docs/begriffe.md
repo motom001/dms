@@ -440,7 +440,7 @@ Sperre nach Fehlversuchen, gesperrte IP-Adressen, Vorgaben zur Zwei-Faktor-Anmel
 Anmelden mit einem fremden Konto, z. B. Microsoft 365 (OpenID Connect).
 
 <a id="archivmodus"></a>**Archivmodus** · ~ mit Erklärung · Verwaltung  
-Eine Einstellung je Mappentyp für Aufbewahrungspflichten – mit Versionen und einer Löschsperre bis zum Fristende.
+Eine Einstellung je Mappentyp für Aufbewahrungspflichten – mit Versionen und einer Löschsperre bis zum Fristende. Die Frist bleibt an der Mappe, auch wenn du die Einstellung später änderst.
 
 <a id="aufbewahrung-abgelaufen"></a>**Aufbewahrung abgelaufen** · ✓ Alltagswort · Verwaltung  
 Die Liste der Mappen, deren Aufbewahrungsfrist abgelaufen ist (Werkbank → Benutzer und Sicherheit).

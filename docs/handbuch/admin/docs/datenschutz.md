@@ -329,7 +329,7 @@ Dabei gilt:
 
 ### Was drinsteht
 
-Jeder Schritt ist ein eigener Eintrag: **in den Papierkorb**, **endgültig gelöscht**, **wiederhergestellt** – verbunden über die Id der Mappe bzw. des Dokuments.
+Jeder Schritt ist ein eigener Eintrag: **in den Papierkorb**, **endgültig gelöscht**, **wiederhergestellt** – verbunden über die Id der Mappe bzw. des Dokuments. Dazu kommen zwei Schritte zur Aufbewahrung: **Frist geändert** (jemand hat die [Frist einer Mappe verkürzt oder aufgehoben](archiv.md#frist-aufheben), mit alter und neuer Frist und Begründung) und **Archivmodus geändert** (Einstellung am Mappentyp, vorher und nachher).
 
 | Je Mappe | Je Dokument (auch ältere Versionen) |
 | --- | --- |
@@ -365,7 +365,7 @@ Erfasst werden alle Wege: einzeln, mehrere ausgewählt, mit verknüpften Mappen,
 ### Nicht änderbar, eigene Aufbewahrung
 
 - Einträge lassen sich **weder ändern noch löschen** – auch nicht im Verwaltungsmodus oder über die Schnittstelle; die Datenbank selbst verhindert es.
-- Eigene **Aufbewahrung**: Standard **10 Jahre**, einstellbar von 1 bis 30 Jahren unter dem Löschprotokoll, gespeichert mit der Speicherleiste darunter (**Aufbewahrung speichern**). Ältere Einträge fallen beim stündlichen Aufräumen automatisch weg.
+- Eigene **Aufbewahrung**: Standard **10 Jahre**, einstellbar von 1 bis 30 Jahren unter dem Löschprotokoll, gespeichert mit der Speicherleiste darunter (**Aufbewahrung speichern**). Ältere Einträge fallen beim stündlichen Aufräumen automatisch weg. **Ausnahme:** *Frist geändert* und *Archivmodus geändert* bleiben dauerhaft.
 - Das Löschprotokoll ist in jeder [Sicherung](sicherung.md) und im [Vollexport](export.md) (`daten/loeschprotokoll.csv`) enthalten.
 - Abschnitt 8 „Nachweis“ des [Löschkonzepts](loeschkonzept.md#aus-dem-dms-erzeugen) verweist darauf.
 

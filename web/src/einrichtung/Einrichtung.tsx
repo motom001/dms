@@ -85,7 +85,7 @@ export function TypEditor({ typ, vorlage }: { typ?: Mappentyp; vorlage?: Mappent
         klappe={klappe('register')}
         ausblendenFragen={a.ausblendenFragen}
       />
-      <ArchivBereich e={e} setE={setE} klappe={klappe('archiv')} typId={gespeichert?.id} />
+      <ArchivBereich e={e} setE={setE} klappe={klappe('archiv')} typId={gespeichert?.id} gespeichert={gespeichert?.archiv} />
 
       <StempelBereich e={e} setE={setE} klappe={klappe('stempel')} />
 
