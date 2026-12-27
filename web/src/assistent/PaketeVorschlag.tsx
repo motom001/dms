@@ -8,7 +8,7 @@ import { einrichtungApi } from '../api/einrichtung';
 import { t } from '../sprache';
 import { Fragen, PaketApiKontext, type PaketApi, type PaketWahl } from '../werkbank/PaketAblauf';
 import { ersterSatz, vorschlag, zielName, type NichtDabei } from './paketwahl';
-import type { Sammlung } from './stand';
+import type { Sammlung } from './sammlung';
 
 /**
  * „Diese Pakete richtet Ablago für euch ein“ (#1566) statt der Paketliste: Ablago wählt nach „Was darf Ablago?“, der

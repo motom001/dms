@@ -64,10 +64,9 @@ import { Schrittleiste } from '../bausteine';
 | `erledigt` | Welche Schritte einen Haken bekommen; ohne Angabe alle vor dem aktuellen |
 | `klick` | Was ein Klick auf Schritt `i` tut, oder `null` (nicht anklickbar). Üblich: erledigte Schritte führen zurück |
 | `gesperrt` | Grund, warum Schritt `i` gesperrt ist – erscheint auf Klick unter der Leiste (Leitsatz 6) |
-| `ausgelassen` | Schritt `i` kommt in diesem Ablauf nicht vor (#1996): Er fehlt in der Leiste, in den Nummern und in „Schritt x von y“. Die Einrichtung lässt so „Code“ und „Datenbank“ weg, wenn sie nicht gezeigt werden |
 
 ### Dateien und Tests { #dateien }
 
-- Baustein: `web/src/bausteine/schrittleiste/Schrittleiste.tsx`, Aussehen: `.assistent-schritte` in `web/src/stile/gemeinsam-seiten.css`
+- Baustein: `web/src/bausteine/schrittleiste/Schrittleiste.tsx`; Verhalten und Aussehen kommen aus `@basis-app/ui` (`StepBar`). Die Einrichtung bekommt dieselbe Leiste mit ihrem Rahmen (`SetupFrame`), ihre Schritte stehen in `web/src/assistent/rahmen.tsx`
 - Musterseite: `web/src/bausteine/schrittleiste/muster.tsx`
 - Schritte von „Paket installieren“: `web/src/werkbank/paket-ablauf/schritte.ts`, Test `web/test/paket-ablauf-schritte.test.ts`

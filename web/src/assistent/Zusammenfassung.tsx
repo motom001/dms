@@ -1,107 +1,87 @@
+import { SETUP_SUMMARY, SetupForm, SetupSummaryPart } from '@basis-app/ui';
 import { useState, type ReactNode } from 'react';
 import { BUNDESLAENDER } from '../../../shared/src/feiertage';
-import { beruflichBei, vorlageZurNutzung } from '../../../shared/src/einrichtungsplan';
+import { beruflichBei, SAMMELSCHRITTE, vorlageZurNutzung, type Sammelschritt } from '../../../shared/src/einrichtungsplan';
 import { VORLAGEN } from '../../../shared/src/werkbankansicht';
 import { DARF_VORGABE } from '../../../shared/src/darf';
 import { landname } from '../../../shared/src/laender';
 import { Knopf } from '../bausteine';
 import { t } from '../sprache';
-import { ausfuehren, neuerLauf } from './ausfuehren';
 import { pruefeAlles, speichereDatei } from './datei';
-import { Navigation, useSenden, zurueckVon } from './ablauf';
-import { NR, Rahmen, reiheFuer, SCHRITTE, type Leiste } from './rahmen';
-import { geheim, mitBeispielablage, setzeSammlung, setzeStand, useAssistent, type Ansicht, type Sammlung } from './stand';
+import { useSenden } from './formular';
+import { Rahmen, schrittname, type Leiste } from './rahmen';
+import { mitBeispielablage, type Sammlung } from './sammlung';
+import { ablauf, useAssistent, zurueckVon } from './stand';
+import { TEXTE } from './texte';
 
 /** Zusammenfassung vor „Jetzt einrichten“ (#1279 aus Schritte.tsx gezogen). */
 
-function Abschnitt({ titel, ziel, probleme, children }: { titel: string; ziel: Ansicht; probleme?: string[]; children: ReactNode }) {
+/** Ein Teil der Zusammenfassung; „Ändern“ öffnet seinen Schritt, danach geht es hierher zurück. */
+function Abschnitt({ titel, ziel, children }: { titel: string; ziel: Sammelschritt; children: ReactNode }) {
   return (
-    <section className={`blatt zf-abschnitt${probleme?.length ? ' mitfehler' : ''}`} aria-label={titel}>
-      <div className="zf-kopf">
-        <h2 className="h3">{titel}</h2>
-        <Knopf onClick={() => setzeSammlung((s) => ({ ...s, ansicht: ziel, zurZusammenfassung: true }))}>
-          {t('einrichtung.zf.aendern')}
-          <span className="sr"> – {titel}</span>
-        </Knopf>
-      </div>
-      <div className="zf-inhalt">{children}</div>
-      {probleme?.length ? (
-        <ul className="fehlertext klein">
-          {probleme.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      ) : null}
-    </section>
+    <SetupSummaryPart title={titel} onChange={() => ablauf.change(ziel)} problems={useAssistent().problems[ziel]} texts={TEXTE}>
+      {children}
+    </SetupSummaryPart>
   );
 }
 
 export function Zusammenfassung({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
-  const x = useSenden();
-  const [gespeichert, setGespeichert] = useState(false);
-  const p = s.probleme;
   const st = useAssistent();
   // Am PC (#2484): kein Konto anzulegen, und die Konfigurationsdatei ist für Server gedacht.
-  const pc = !!st.technisch?.pc;
-  const offen = reiheFuer(st).filter((a) => a !== 'zusammenfassung' && !s.besucht.includes(a));
-  const keineProbleme = !Object.values(p).some((l) => l?.length) && !offen.length;
+  const pc = !!st.answers.technisch?.pc;
+  const offen = ablauf.notVisited();
+  const passt = !SAMMELSCHRITTE.some((a) => st.problems[a]?.length);
   return (
-    <Rahmen aktiv={NR.zusammenfassung} titel={t('einrichtung.zf.titel')} unter={t('einrichtung.zf.unter')} leiste={leiste}>
-      {offen.length > 0 && (
-        <div className="hinweis info">
-          <p>{t('einrichtung.zf.offen', { schritte: offen.map((a) => SCHRITTE[NR[a]]).join(', ') })}</p>
-        </div>
-      )}
-      <div className="stapel">
-        <Abschnitt titel={t('einrichtung.zf.ablage')} ziel="ablage" probleme={p.ablage}>
+    <Rahmen aktiv={SETUP_SUMMARY} titel={t('einrichtung.zf.titel')} unter={t('einrichtung.zf.unter')} leiste={leiste}>
+      <SetupForm
+        onBack={() => zurueckVon(SETUP_SUMMARY, zurWahl)}
+        nextLabel={t('einrichtung.zf.los')}
+        disabled={offen.length > 0}
+        onNext={async () => {
+          const probleme = await pruefeAlles();
+          if (!Object.values(probleme).some((l) => l?.length)) void ablauf.run();
+        }}
+        texts={TEXTE}>
+        {offen.length > 0 && (
+          <div className="hinweis info">
+            <p>{t('einrichtung.zf.offen', { schritte: offen.map(schrittname).join(', ') })}</p>
+          </div>
+        )}
+        <Abschnitt titel={t('einrichtung.zf.ablage')} ziel="ablage">
           <p>{s.ablage || <span className="leise">{t('einrichtung.zf.fehlt')}</span>}</p>
           {pc && s.konto.name.trim() && <p className="leise klein">{s.konto.name}</p>}
         </Abschnitt>
-        {!pc && <ZfKonto s={s} probleme={p.konto} />}
-        <Abschnitt titel={t('einrichtung.zf.nutzung')} ziel="nutzung" probleme={p.nutzung}>
+        {!pc && <ZfKonto s={s} />}
+        <Abschnitt titel={t('einrichtung.zf.nutzung')} ziel="nutzung">
           <ZfNutzung s={s} />
         </Abschnitt>
-        <Abschnitt titel={t('einrichtung.zf.darf')} ziel="darf" probleme={p.darf}>
+        <Abschnitt titel={t('einrichtung.zf.darf')} ziel="darf">
           <ZfDarf s={s} />
         </Abschnitt>
-        <Abschnitt titel={t('einrichtung.zf.pakete')} ziel="pakete" probleme={p.pakete}>
+        <Abschnitt titel={t('einrichtung.zf.pakete')} ziel="pakete">
           <ZfPakete s={s} />
         </Abschnitt>
-        <Abschnitt titel={t('einrichtung.zf.optional')} ziel="optional" probleme={p.optional}>
+        <Abschnitt titel={t('einrichtung.zf.optional')} ziel="optional">
           <ZfOptional s={s} pc={pc} />
         </Abschnitt>
         <div className="hinweis info">
           <p>{t('einrichtung.zf.schluessel')}</p>
         </div>
-      </div>
-      {!pc && <ZfDatei x={x} gespeichert={gespeichert} setGespeichert={setGespeichert} />}
-      <Navigation
-        sendet={x.sendet}
-        fehler={x.fehler}
-        zurueck={() => zurueckVon('zusammenfassung', zurWahl)}
-        weiterText={t('einrichtung.zf.los')}
-        kannWeiter={!offen.length}
-        weiter={() =>
-          void x.los(async () => {
-            const probleme = await pruefeAlles();
-            if (Object.values(probleme).some((l) => l?.length)) return;
-            setzeStand((a) => ({ ...a, lauf: neuerLauf() }));
-            void ausfuehren();
-          })
-        }
-      />
-      {!keineProbleme && !offen.length && <p className="leise klein">{t('einrichtung.zf.erst')}</p>}
+        {!pc && <ZfDatei />}
+        {!passt && !offen.length && <p className="leise klein">{t('einrichtung.zf.erst')}</p>}
+      </SetupForm>
     </Rahmen>
   );
 }
 
-function ZfKonto({ s, probleme }: { s: Sammlung; probleme?: string[] }) {
+function ZfKonto({ s }: { s: Sammlung }) {
   return (
-    <Abschnitt titel={t('einrichtung.zf.konto')} ziel="konto" probleme={probleme}>
+    <Abschnitt titel={t('einrichtung.zf.konto')} ziel="konto">
       <p>{[s.konto.name, s.konto.email].filter(Boolean).join(' · ') || <span className="leise">{t('einrichtung.zf.fehlt')}</span>}</p>
       <p className="leise klein">
         {t(s.konto.schutzart === 'passwort' ? 'einrichtung.konto.schutzart.passwort' : 'einrichtung.konto.schutzart.voll')} ·{' '}
-        {geheim.konto ? t('einrichtung.zf.passwort.gesetzt') : t('einrichtung.zf.passwort.fehlt')} · {t('einrichtung.zf.konto.recht')}
+        {ablauf.secrets.konto ? t('einrichtung.zf.passwort.gesetzt') : t('einrichtung.zf.passwort.fehlt')} ·{' '}
+        {t('einrichtung.zf.konto.recht')}
       </p>
     </Abschnitt>
   );
@@ -209,7 +189,7 @@ function ZfOptional({ s, pc }: { s: Sammlung; pc: boolean }) {
       <dt>{t('einrichtung.optional.mail')}</dt>
       <dd>
         {m ? (
-          `${m.host}:${m.port}${m.benutzer ? ` · ${m.benutzer}` : ''} · ${m.mitPasswort && geheim.mail ? t('einrichtung.zf.passwort.gesetzt') : t('einrichtung.zf.mail.ohne')}${m.aktiv ? '' : ` · ${t('einrichtung.zf.mail.aus')}`}`
+          `${m.host}:${m.port}${m.benutzer ? ` · ${m.benutzer}` : ''} · ${m.mitPasswort && ablauf.secrets.mail ? t('einrichtung.zf.passwort.gesetzt') : t('einrichtung.zf.mail.ohne')}${m.aktiv ? '' : ` · ${t('einrichtung.zf.mail.aus')}`}`
         ) : (
           <span className="leise">{t('einrichtung.zf.mail.keine')}</span>
         )}
@@ -218,16 +198,10 @@ function ZfOptional({ s, pc }: { s: Sammlung; pc: boolean }) {
   );
 }
 
-/** Konfigurationsdatei speichern (#806) – Senden und Fehler teilt sie mit „Jetzt einrichten“. */
-function ZfDatei({
-  x,
-  gespeichert,
-  setGespeichert,
-}: {
-  x: ReturnType<typeof useSenden>;
-  gespeichert: boolean;
-  setGespeichert: (g: boolean) => void;
-}) {
+/** Konfigurationsdatei speichern (#806). */
+function ZfDatei() {
+  const x = useSenden();
+  const [gespeichert, setGespeichert] = useState(false);
   return (
     <section className="blatt stapel" aria-label={t('einrichtung.zf.datei')}>
       <h2 className="h3">{t('einrichtung.zf.datei')}</h2>
@@ -235,6 +209,7 @@ function ZfDatei({
       <div>
         <Knopf
           symbol="herunterladen"
+          laeuft={x.sendet}
           onClick={() =>
             x.los(async () => {
               await speichereDatei();
@@ -244,6 +219,11 @@ function ZfDatei({
           {t('einrichtung.zf.datei.knopf')}
         </Knopf>
       </div>
+      {x.fehler && (
+        <p className="fehlertext" role="alert">
+          {x.fehler}
+        </p>
+      )}
       {gespeichert && (
         <p className="gutertext klein" role="status">
           {t('einrichtung.zf.datei.fertig')}
