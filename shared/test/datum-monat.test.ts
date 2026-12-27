@@ -41,7 +41,17 @@ describe('Genauigkeit Monat: Speichern, Anzeige, Eingabe (#1722)', () => {
   it('Eingabe: Monat und Jahr genügen, ein ganzes Datum zählt für seinen Monat', () => {
     for (const x of ['04/2028', '4/2028', '04.2028', '4.2028', '04 2028', '042028', '2028-04', ' 04/2028 ', '15.04.2028', '2028-04-15'])
       assert.equal(leseMonat(x), '2028-04-30', x);
-    for (const x of ['', '04/20', '13/2028', '00/2028', 'April', '4711', '1234567']) assert.equal(leseMonat(x), null, x);
+    // Wie auf der Plakette oder ausgeschrieben (#2620).
+    for (const x of ['04/28', '4/28', 'April 2028', 'april 28', 'Apr. 2028', '15. April 2028']) assert.equal(leseMonat(x), '2028-04-30', x);
+    for (const [x, iso] of [
+      ['März 2027', '2027-03-31'],
+      ['May 2027', '2027-05-31'],
+      ['Dez. 27', '2027-12-31'],
+      ['Sept 2027', '2027-09-30'],
+    ])
+      assert.equal(leseMonat(x), iso, x);
+    for (const x of ['', '13/28', '04.28', 'Ma 2027', 'gdfgdfgdf', 'Hallo 2027', '13/2028', '00/2028', 'April', '4711', '1234567'])
+      assert.equal(leseMonat(x), null, x);
   });
 
   it('Anzeige „04/2028“, Feld mit Genauigkeit Tag unverändert „30.04.2028“', () => {

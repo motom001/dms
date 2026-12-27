@@ -54,7 +54,7 @@ export interface DatumEingabeProps extends Partial<FeldVerknuepfung> {
 
 const klassen = (...k: Array<string | false | undefined | null>) => k.filter(Boolean).join(' ');
 /** Heute im Kalender des Geräts (JJJJ-MM-TT). */
-const heuteHier = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
+export const heuteHier = () => new Intl.DateTimeFormat('sv-SE').format(new Date());
 
 /** Offen ohne Fokus (`zeigen`, nach einem Klick ins Feld) oder mit dem Fokus im Kalender (`fokus`). */
 type Offen = false | 'zeigen' | 'fokus';

@@ -7,8 +7,8 @@
  *   Monatsende, „geeicht bis 2031“ am 31.12.) oder `erster` (Abrechnungsmonat, Beginn).
  * - **Angezeigt** wird nur Monat oder Jahr, „04/2028“ bzw. „2031“ – so steht es auf Plakette, Karte und HU-Bericht, in
  *   jeder Sprache gleich.
- * - **Eingegeben** genügen Monat und Jahr („04/2028“, „4/2028“, „04.2028“, „042028“, „2028-04“) bzw. das Jahr; ein
- *   ganzes Datum gilt für seinen Monat bzw. sein Jahr.
+ * - **Eingegeben** genügen Monat und Jahr („04/2028“, „4/2028“, „04.2028“, „042028“, „2028-04“, „04/28“ wie auf der
+ *   Plakette, „April 2028“, #2620) bzw. das Jahr; ein ganzes Datum gilt für seinen Monat bzw. sein Jahr.
  *
  * Ohne Importe, damit Modell, Erkennung und Oberfläche die Datei nutzen können, ohne einen Kreis zu schließen.
  */
@@ -63,16 +63,45 @@ export function monatText(iso: string): string {
   return m ? `${m[2]}/${m[1]}` : iso;
 }
 
+/** Monatsnamen, deutsch und englisch; ab drei Buchstaben genügt der Anfang („Sept.“). */
+const MONATSNAMEN = [
+  ['januar', 'january', 'jänner'],
+  ['februar', 'february'],
+  ['märz', 'march', 'maerz', 'mrz'],
+  ['april'],
+  ['mai', 'may'],
+  ['juni', 'june'],
+  ['juli', 'july'],
+  ['august'],
+  ['september'],
+  ['oktober', 'october'],
+  ['november'],
+  ['dezember', 'december'],
+];
+
+/** Jahr aus vier oder zwei Ziffern: „28“ → 2028. */
+const jahrAus = (s: string) => (s.length === 2 ? 2000 + +s : +s);
+
+/** „April 2028“, „Apr. 28“, „15. April 2028“ → Monatsletzter. */
+function mitMonatsnamen(s: string): string | null {
+  const m = /^(?:(\d{1,2})\.?\s*)?(\p{L}{3,})\.?\s*(\d{4}|\d{2})$/u.exec(s);
+  if (!m || (m[1] && (+m[1] < 1 || +m[1] > 31))) return null;
+  const monat = MONATSNAMEN.findIndex((namen) => namen.some((n) => n.startsWith(m[2].toLowerCase()))) + 1;
+  return letzter(jahrAus(m[3]), monat);
+}
+
 /**
- * Getippter Monat (#1722): „04/2028“, „4/2028“, „04.2028“, „4 2028“, „042028“, „2028-04“ oder ein Datum
- * („15.04.2028“, „2028-04-15“) → Monatsletzter. null = nichts Lesbares.
+ * Getippter Monat (#1722): „04/2028“, „4/2028“, „04.2028“, „4 2028“, „042028“, „2028-04“, „04/28“, „April 2028“ (#2620)
+ * oder ein Datum („15.04.2028“, „2028-04-15“) → Monatsletzter. null = nichts Lesbares.
  */
 export function leseMonat(text: string): string | null {
   const s = text.trim();
   const iso = monatsletzter(s);
   if (iso) return iso;
+  const kurz = /^(\d{1,2})\s*\/\s*(\d{2})$/.exec(s);
+  if (kurz) return letzter(jahrAus(kurz[2]), +kurz[1]);
   const m = /^(?:(\d{1,2})\.)?(\d{1,2})\s*[./\s]\s*(\d{4})$|^(\d{2})(\d{4})$/.exec(s);
-  if (!m) return null;
+  if (!m) return mitMonatsnamen(s);
   return m[4] ? letzter(+m[5], +m[4]) : m[1] && (+m[1] < 1 || +m[1] > 31) ? null : letzter(+m[3], +m[2]);
 }
 

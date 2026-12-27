@@ -5,6 +5,7 @@
 import {
   antwortSchluessel,
   kennenlernText,
+  WEISS_NICHT,
   type Antwort,
   type AntwortAngabe,
   type Bedingung,
@@ -18,6 +19,7 @@ import {
   type ThemaAngabe,
   type Zeile,
 } from './kennenlernen';
+import { istTag } from './kalender';
 
 const objekte = (a: Antwort | undefined): unknown[] => (Array.isArray(a) ? a : []);
 export const menschen = (a: Antwort | undefined): Mensch[] =>
@@ -31,6 +33,20 @@ export function istGefuellt(a: Antwort | undefined): boolean {
   if (typeof a === 'string') return !!a.trim();
   if (typeof a === 'number') return true;
   return texteAus(a).length + menschen(a).length + zeilenAus(a).length > 0;
+}
+
+/** Ab so vielen Jahren in die eine oder andere Richtung fragt Ablago bei einem Datum nach. */
+const JAHRE_WEIT = { monat: 30, monatsanfang: 100, tag: 100 };
+
+/**
+ * Ungewöhnliches Datum (#2620), nach dem Ablago kurz fragt: eine Frist (`genau: monat`), die schon vorbei ist, ein
+ * Beginn (`monatsanfang`), der erst kommt, oder etwas in sehr weiter Ferne. Gespeichert wird es trotzdem.
+ */
+export function ungewoehnlich({ genau }: FrageAngabe, a: Antwort | undefined, heute: string): 'vorbei' | 'kommt' | 'weit' | null {
+  if (!istTag(a)) return null;
+  if (Math.abs(Number(a.slice(0, 4)) - Number(heute.slice(0, 4))) > JAHRE_WEIT[genau ?? 'tag']) return 'weit';
+  if (genau === 'monat' && a < heute) return 'vorbei';
+  return genau === 'monatsanfang' && a > heute ? 'kommt' : null;
 }
 
 /** Kümmert sich jemand anderes als die Person, die antwortet? */
@@ -102,7 +118,18 @@ export class Durchgang {
   }
 
   /** Antwort an dieser Stelle; gibt es die Frage dort nicht, die allgemeine. */
-  readonly lies: Lesen = (frage, { person, nr } = {}) => {
+  readonly lies: Lesen = (frage, stelle) => {
+    const a = this.gesagt(frage, stelle);
+    return this.frage(frage)?.art === 'datum' && !istTag(a) ? undefined : a;
+  };
+
+  /** „Weiß ich gerade nicht“ oder ein Datum, das keines ist (#2620)? Beides ist keine Antwort, sondern fehlt noch. */
+  fehltNoch({ art, schluessel }: FrageAngabe, stelle?: Stelle): boolean {
+    const a = this.gesagt(schluessel, stelle);
+    return a === WEISS_NICHT || (art === 'datum' && istGefuellt(a) && !istTag(a));
+  }
+
+  private readonly gesagt: Lesen = (frage, { person, nr } = {}) => {
     for (const x of [{ person, nr }, { nr }, { person }, {}]) {
       const k = antwortSchluessel(frage, x);
       const gilt = this.dran.get(k);

@@ -1,10 +1,13 @@
+import { useState } from 'react';
+import { istTag } from '../../../shared/src/kalender';
 import { EXTRA, JEMAND, kennenlernText, type Zeile } from '../../../shared/src/kennenlernen';
-import { texteAus, zeilenAus } from '../../../shared/src/kennenlernen-ablauf';
-import { zeilenName, zeilenVon } from '../../../shared/src/kennenlernen-folgen';
+import { texteAus, ungewoehnlich, zeilenAus } from '../../../shared/src/kennenlernen-ablauf';
+import { anbieterName, antwortText, nummerName, zeilenName, zeilenVon } from '../../../shared/src/kennenlernen-folgen';
 import { LISTE_MAX, MEHR_MAX } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { DatumEingabe, Feld, Knopf } from '../bausteine';
 import { t } from '../sprache';
+import { heuteHier } from '../bausteine/datum/Datum';
 import type { FrageProps } from './texte';
 import g from './Kennenlernen.module.css';
 import s from './Themen.module.css';
@@ -13,16 +16,33 @@ import s from './Themen.module.css';
 
 const frageText = ({ f, titel }: FrageProps) => kennenlernText(f, 'text', sprache()) || titel;
 
-export const DatumFrage = (p: FrageProps) => (
-  <Feld beschriftung={frageText(p)} className={g.eingabe}>
-    <DatumEingabe
-      wert={typeof p.wert === 'string' ? p.wert : ''}
-      setze={(w) => p.setze(w || undefined)}
-      nurMonat={!!p.f.genau}
-      monatstag={p.f.genau === 'monatsanfang' ? 'erster' : undefined}
-    />
-  </Feld>
-);
+/**
+ * Datum: Was Ablago nicht lesen kann, sagt es am Feld – aber erst, wenn die Person es verlässt, nicht beim Tippen
+ * (#2620). Weiter geht es immer; ein ungewöhnliches Datum ist nur eine Rückfrage wert.
+ */
+export function DatumFrage(p: FrageProps) {
+  const { f, setze } = p;
+  const wert = typeof p.wert === 'string' ? p.wert : '';
+  const [tippt, setTippt] = useState(false);
+  const unlesbar = !!wert && !istTag(wert);
+  const seltsam = ungewoehnlich(f, wert, heuteHier());
+  return (
+    <div onFocus={() => setTippt(true)} onBlur={() => setTippt(false)}>
+      <Feld
+        beschriftung={frageText(p)}
+        className={g.eingabe}
+        fehler={!tippt && unlesbar && t(f.genau ? 'entdecken.kennenlernen.datum.monat' : 'entdecken.kennenlernen.datum.tag')}
+        hinweis={!tippt && seltsam ? t(`entdecken.kennenlernen.datum.${seltsam}`, { datum: antwortText(f, wert, sprache()) }) : undefined}>
+        <DatumEingabe
+          wert={wert}
+          setze={(w) => setze(w || undefined)}
+          nurMonat={!!f.genau}
+          monatstag={f.genau === 'monatsanfang' ? 'erster' : undefined}
+        />
+      </Feld>
+    </div>
+  );
+}
 
 export function ListeFrage(p: FrageProps) {
   const { f, wert, setze } = p;
@@ -119,7 +139,8 @@ export function ZeilenFrage(p: FrageProps) {
     setze(alle.some((y) => gleich(y, z)) ? alle.map((y) => (gleich(y, z) ? x : y)) : [...alle, x]);
   };
   const extra = kennenlernText(f, 'extra', sprache());
-  const nummer = kennenlernText(f, 'nummer', sprache()) || t('entdecken.kennenlernen.zeile.nummer');
+  const nummer = nummerName(f, sprache());
+  const erste = zeilen.find((x) => x.zeile.wer === ich)?.zeile;
   const wer = [
     ...d.waehlbar(f).map((name) => [name, name === ich ? t('entdecken.kennenlernen.ich') : name]),
     ...(extra ? [[EXTRA, extra]] : []),
@@ -139,7 +160,7 @@ export function ZeilenFrage(p: FrageProps) {
         </div>
         {z.wer === ich && (
           <div className={s.angaben}>
-            <Feld beschriftung={t('entdecken.kennenlernen.zeile.anbieter')}>
+            <Feld beschriftung={anbieterName()}>
               <input
                 value={z.anbieter ?? ''}
                 autoComplete="off"
@@ -152,10 +173,12 @@ export function ZeilenFrage(p: FrageProps) {
             </Feld>
           </div>
         )}
+        {z === erste && <p className="klein leise">{t('entdecken.kennenlernen.zeile.leer')}</p>}
         <div className={s.dazu}>
           {z.wer && z.wer !== JEMAND && z.wer !== EXTRA && nr === letzte && nr < MEHR_MAX && (
             <Knopf groesse="klein" onClick={() => setze([...alle, { zeile: z.zeile, nr: nr + 1 }])}>
-              {t('entdecken.kennenlernen.zeile.nochmal', { name: text })}
+              <span className="sr">{text}: </span>
+              {kennenlernText(f, 'weitere', sprache()) || t('entdecken.kennenlernen.zeile.weitere')}
             </Knopf>
           )}
           {nr > 1 && nr === letzte && (
