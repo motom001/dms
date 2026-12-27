@@ -97,7 +97,7 @@ Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (
 Mit den empfohlenen Antworten gelten die Rechte der Pakete als erteilt: Der Schritt [Pakete](#pakete-dazuholen) fragt nicht noch einmal einzeln nach. Wählst du andere Antworten oder im Schritt [Nutzung](#nutzung) die Werkbank-Stufe *Alles*, zeigt er die Rechte einzeln.
 
 - **Welche Pakete darf Ablago nutzen?** *Keine – nur Ablago selbst*, *Nur Vorlagen*, **Auch Helfer, die nur hier arbeiten** (empfohlen) oder *Auch Helfer, die Dienste im Netz nutzen*. Was Ablago mitbringt, etwa die Texterkennung, läuft auf jeder Antwort.
-- **Wie viel soll Ablago von sich aus tun?** *Nichts von sich aus*, **Erkennen und vorlegen** (empfohlen) oder *Alles erledigen, ich prüfe danach*.
+- **Wie viel soll Ablago von sich aus tun?** *Nichts von sich aus*, **Erkennen und vorlegen** (empfohlen) oder *Alles erledigen, ich prüfe danach*. Bei *Alles erledigen* steht darunter, was Ablago dann selbst macht; mit **Verstanden und weiter** bist du damit einverstanden. Kommt die Antwort aus einer [Einrichtungsdatei](einrichtungsdatei.md), fragt der Assistent diesen Schritt trotzdem ab.
 
 Gespeichert wird mit **Jetzt einrichten**, vor den Paketen. Hat dein Anbieter in der [Einrichtungsdatei](einrichtungsdatei.md) Höchstwerte festgelegt, sind höhere Antworten ausgegraut und gesperrt. Ändern kannst du alles später in der [Werkbank-Übersicht](uebersicht.md) unter **Was Ablago darf**. Änderst du hier die Antwort auf die erste Frage, wählt Ablago die Pakete im nächsten Schritt neu.
 

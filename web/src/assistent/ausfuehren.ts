@@ -9,7 +9,17 @@ import { vorlageZurNutzung } from '../../../shared/src/einrichtungsplan';
 import { regionspaketId } from '../../../shared/src/pakete';
 import { sprache } from '../../../shared/src/sprache';
 import { DEMODATEN_START } from '../../../shared/src/demodaten-release';
-import { geheim, holeStand, mitBeispielablage, setzeStand, STUFEN, type Lauf, type Stufe, type StufeStand } from './stand';
+import {
+  darfUnbestaetigt,
+  geheim,
+  holeStand,
+  mitBeispielablage,
+  setzeStand,
+  STUFEN,
+  type Lauf,
+  type Stufe,
+  type StufeStand,
+} from './stand';
 
 /**
  * „Jetzt einrichten“ (#804): führt aus, was der Assistent gesammelt hat – Stufe für Stufe mit Fortschritt. Scheitert
@@ -101,9 +111,12 @@ const AUSFUEHREN: Record<Stufe, () => Promise<string | void | 'ausgelassen'>> = 
   // Was Ablago darf (#1562, #1566): die Antworten aus dem Schritt „Was darf Ablago?“ bzw. der Konfigurationsdatei, mit
   // Höchstwerten des Anbieters – vor den Paketen, damit der Server sie beim Installieren schon kennt. Sonst gilt die Vorgabe.
   async darf() {
-    const d = holeStand().sammlung.darf;
+    const s = holeStand().sammlung;
+    const d = s.darf;
     if (!d || !Object.keys(d).length) return 'ausgelassen';
-    await betriebApi.darfSetzen(d);
+    // „Alles erledigen“ (#2618) nur mit der Bestätigung aus dem Schritt – nie von selbst mitgeschickt.
+    if (darfUnbestaetigt(s)) throw new Error(t('einrichtung.lauf.darf.bestaetigen'));
+    await betriebApi.darfSetzen({ ...d, ...(d.selbst === 'alles' ? { bestaetigt: true } : {}) });
   },
   async mail() {
     const m = holeStand().sammlung.optional.mail;
