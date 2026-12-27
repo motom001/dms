@@ -94,7 +94,10 @@ export interface Verknuepfung {
   aussteller: string;
   sub: string;
   gruppen: string[];
+  /** Woran das Konto erkannt wurde; ohne Angabe am Passwort. */
+  durch?: VerknuepftDurch;
 }
+export type VerknuepftDurch = 'Passwort' | 'Verwaltung' | 'E-Mail-Adresse';
 /** Verknüpfen mit Passwort: wartet im Kurzzustand, Schlüssel ist der Hash der Kennung. */
 export const ANBIETER_VERKNUEPFEN = 'anbieter-verknuepfen';
 export const ANBIETER_VERKNUEPFEN_MS = 10 * 60_000;

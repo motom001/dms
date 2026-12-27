@@ -7,6 +7,7 @@ import type { FeldKorrektur } from '../../../../shared/src/korrekturen';
 import type { ApiFehler } from '../../api/anfrage';
 import { dokumenteApi } from '../../api/dokumente';
 import { mappenApi } from '../../api/mappen';
+import { DatenWeiter } from '../../daten';
 import { geheZu, Link, loeseWache } from '../../ort';
 import { hinweis, rueckfrage } from '../../rueckfrage';
 import { titelOder } from '../../seiten';
@@ -389,7 +390,9 @@ export function loeschWege(z: Kern) {
           text: (
             <>
               <p>{loeschFrage.text}</p>
-              <Nachfolge rolle={mappe.id} offen={rolle} wahl={nachfolge} />
+              <DatenWeiter daten={z.d}>
+                <Nachfolge rolle={mappe.id} offen={rolle} wahl={nachfolge} />
+              </DatenWeiter>
             </>
           ),
         }

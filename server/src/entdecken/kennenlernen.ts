@@ -22,6 +22,8 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 
 const EINSTELLUNG = 'kennenlernen';
+/** Ein langes Gespräch mit allen Themen und Ergebnissen braucht mehr Platz als eine übliche Einstellung (#2584). */
+export const KENNENLERNEN_ZEICHEN = 400_000;
 
 export interface KennenlernenOptionen {
   einstellungen(b: Benutzer): Promise<Record<string, unknown>>;
