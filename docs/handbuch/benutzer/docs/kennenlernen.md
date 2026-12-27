@@ -70,7 +70,7 @@ Auf deiner Startseite steht unter **Das frage ich andere**, was noch offen ist u
 
 ## Danach auf der Startseite { #startseite }
 
-Auf der Startseite steht **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
+Auf der Startseite steht **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Neben einem Papier, das noch fehlt, legst du es mit **Ablegen** gleich ab. Gehört zu einem Schritt eine Seite in Ablago, bringt dich **Öffnen** hin. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
 
 Danach fragt Ablago, ob es dir zeigen soll, wo alles ist. Erst mit **Ja, zeig mal** startet der [Rundgang](entdecken.md#rundgang).
 

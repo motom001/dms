@@ -38,13 +38,21 @@ const standEtikett = (stand: string): EtikettArt => STAND_ETIKETT[stand.toLowerC
  * Zugeordnet wird auf der Seite „Dokument übernehmen“ (#934, Uebernehmen.tsx).
  */
 
-/** „+ Post“ in den Sichten mit Post: Dateien wählen → eine Post-Mappe (#193, wie Ablegen und „+ Neu“). */
-export function PostKnopf() {
+/**
+ * „+ Post“ in den Sichten mit Post: Dateien wählen → eine Post-Mappe (#193, wie Ablegen und „+ Neu“). Mit `fuer` heißt er
+ * „Ablegen“ und nennt, was fehlt (#2589).
+ */
+export function PostKnopf({ fuer }: { fuer?: string }) {
   const eingabe = useRef<HTMLInputElement>(null);
   return (
     <>
-      <Knopf art="anlegen" groesse="klein" onClick={() => eingabe.current?.click()} title={t('ablage.post.dateien-auswaehlen-sie-kommen')}>
-        {t('ablage.post.post')}
+      <Knopf
+        art={fuer ? undefined : 'anlegen'}
+        groesse="klein"
+        onClick={() => eingabe.current?.click()}
+        title={t('ablage.post.dateien-auswaehlen-sie-kommen')}>
+        {fuer && <span className="sr">{fuer}: </span>}
+        {fuer ? t('ablage.post.ablegen') : t('ablage.post.post')}
       </Knopf>
       {/* Am Handy bietet die Auswahl auch die Kamera an. */}
       <input
