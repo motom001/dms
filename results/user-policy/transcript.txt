@@ -1,0 +1,58 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227070949
+Username: runnervm6bgbx\runneradmin
+RunAs User: runnervm6bgbx\runneradmin
+Configuration Name: 
+Machine: runnervm6bgbx (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File trial-2576\trial.ps1
+Process ID: 4168
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is out\transcript.txt
+Microsoft Windows 11 Enterprise 10.0.26200.0
+Session 2 interactive=True
+
+
+Name      : WebClient
+Status    : Stopped
+StartType : Manual
+
+
+
+
+
+Status : Running
+
+
+
+
+
+Name                 MainWindowTitle
+----                 ---------------
+hosted-compute-agent C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+wsl                  C:\Windows\system32\wsl.exe
+
+
+
+PS>TerminatingError(New-Object): "Exception calling ".ctor" with "2" argument(s): "No connection could be made because the target machine actively refused it 127.0.0.1:443""
+PS>TerminatingError(New-Object): "Exception calling ".ctor" with "2" argument(s): "No connection could be made because the target machine actively refused it 127.0.0.1:443""
+PS>TerminatingError(New-Object): "Exception calling ".ctor" with "2" argument(s): "No connection could be made because the target machine actively refused it 127.0.0.1:443""
+server up after 4
+
+zone: Internet
+-- F Pfad wie Windows.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller'
+-- G Liste ohne Symbol.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Kontakte\Fachbetrieb Müller'
+-- double click F
+  window: Fachbetrieb Müller | file://ablago.example.org@SSL/DavWWWRoot/webdav/Kontakte/Fachbetrieb%20M%FCller
+**********************
+Windows PowerShell transcript end
+End time: 20261227071059
+**********************
