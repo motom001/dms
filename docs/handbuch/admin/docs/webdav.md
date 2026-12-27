@@ -48,7 +48,7 @@ So entsteht der Aufbau:
 - **Grenzen:** höchstens 1000 Mappen je Mappentyp in der obersten Ebene und acht Mappen ineinander. Windows öffnet Pfade nur bis 259 Zeichen; eine Verknüpfung, deren Ziel länger wäre, fehlt.
 
 !!! note "Windows zeigt für die Verknüpfungen ein leeres Blatt mit Pfeil"
-    Seit den Updates vom Juni 2026 zeigt Windows das Ordnersymbol einer Verknüpfung auf einem Netzlaufwerk nur an, wenn es der Adresse vertraut. Der Doppelklick funktioniert trotzdem.
+    Seit den Updates vom Juni 2026 zeigt Windows das Ordnersymbol einer Verknüpfung auf einem Netzlaufwerk nur an, wenn es dem Laufwerk vertraut. Der Doppelklick funktioniert trotzdem. Wer das Ordnersymbol sehen möchte, findet unter **Mein Konto → Schnittstellen → Laufwerk** eine Datei dafür; was sie ändert, steht im Benutzerhandbuch unter [Ordnersymbol unter Windows](https://help.ablago.app/benutzer/aktuell/laufwerk/#ordnersymbol).
 
 !!! warning "Ein Wechsel ändert alle Pfade"
     Verknüpfungen auf dem Desktop oder zuletzt benutzte Dateien in Programmen zeigen nach dem Umschalten ins Leere. Am besten legst du den Aufbau fest, bevor andere das Laufwerk benutzen.

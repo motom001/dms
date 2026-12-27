@@ -18,6 +18,7 @@ import {
   rauchtest,
   schemaWechseln,
   sitzung,
+  VORSCHAU_FOLGT,
 } from '../hilfen.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
 
@@ -111,33 +112,37 @@ rauchtest(
   },
 );
 
-rauchtest('Mappe: PDF als Seiten wie beim Übernehmen, ohne Browser-Betrachter, mit Seitensprung (#1324)', { als: LENA }, async (s) => {
-  const cookie = await sitzung(LENA);
-  const typ = daten.bausteine;
-  const mappe = (await api('POST', '/api/mappen', { cookie, body: { typId: typ.id, werte: { objekt: 'Heizungsraum Seiten' } } })).daten;
-  await hochladen(cookie, mappe.id, 'Wartungsheft Heizung.pdf', seitenPdf('Wartungsheft', 30));
-  try {
-    await s.goto(BASIS + `/ablage/${typ.id}/${mappe.id}`);
-    const bereich = s.getByRole('region', { name: 'Mappe' });
-    await bereich.getByRole('heading', { name: 'Heizungsraum Seiten', level: 1 }).waitFor();
-    await bereich.getByRole('tab', { name: /^Dokumente/ }).click();
-    await bereich.getByRole('button', { name: 'Wartungsheft Heizung.pdf', exact: true }).click();
-    const anzeige = s.locator('.dokansicht');
-    await anzeige.getByRole('img', { name: 'Seite 1 von 30', exact: true }).waitFor();
-    assert.equal(await anzeige.locator('iframe').count(), 0, 'kein PDF-Betrachter des Browsers');
-    assert.ok((await anzeige.locator('figure[data-seite] img').count()) < 30, 'Bilder erst in der Nähe');
-    assert.deepEqual(await eigeneRollen(s, '.spalte.mappe'), [], 'Eigener Scrollbalken in der Mappe');
-    await anzeige.getByRole('link', { name: 'Wartungsheft Heizung.pdf in neuem Tab öffnen' }).waitFor();
-    await springe(s, anzeige, 27, 30);
-    assert.ok(await kopfKlebt(s, anzeige.locator('[data-seitenkopf]')), 'Der Kopf der Anzeige bleibt oben stehen');
-    // Eine Zahl über der letzten Seite springt ans Ende.
-    await springe(s, anzeige, 30, 30);
-    await s.waitForLoadState('networkidle');
-    assert.deepEqual(await axePruefen(s, ['.spalte.mappe']), [], 'axe meldet Verstöße');
-  } finally {
-    await api('DELETE', `/api/mappen/${mappe.id}?grund=nicht_noetig`, { cookie });
-  }
-});
+rauchtest(
+  'Mappe: PDF als Seiten wie beim Übernehmen, ohne Browser-Betrachter, mit Seitensprung (#1324)',
+  { als: LENA, erwartet: VORSCHAU_FOLGT },
+  async (s) => {
+    const cookie = await sitzung(LENA);
+    const typ = daten.bausteine;
+    const mappe = (await api('POST', '/api/mappen', { cookie, body: { typId: typ.id, werte: { objekt: 'Heizungsraum Seiten' } } })).daten;
+    await hochladen(cookie, mappe.id, 'Wartungsheft Heizung.pdf', seitenPdf('Wartungsheft', 30));
+    try {
+      await s.goto(BASIS + `/ablage/${typ.id}/${mappe.id}`);
+      const bereich = s.getByRole('region', { name: 'Mappe' });
+      await bereich.getByRole('heading', { name: 'Heizungsraum Seiten', level: 1 }).waitFor();
+      await bereich.getByRole('tab', { name: /^Dokumente/ }).click();
+      await bereich.getByRole('button', { name: 'Wartungsheft Heizung.pdf', exact: true }).click();
+      const anzeige = s.locator('.dokansicht');
+      await anzeige.getByRole('img', { name: 'Seite 1 von 30', exact: true }).waitFor();
+      assert.equal(await anzeige.locator('iframe').count(), 0, 'kein PDF-Betrachter des Browsers');
+      assert.ok((await anzeige.locator('figure[data-seite] img').count()) < 30, 'Bilder erst in der Nähe');
+      assert.deepEqual(await eigeneRollen(s, '.spalte.mappe'), [], 'Eigener Scrollbalken in der Mappe');
+      await anzeige.getByRole('link', { name: 'Wartungsheft Heizung.pdf in neuem Tab öffnen' }).waitFor();
+      await springe(s, anzeige, 27, 30);
+      assert.ok(await kopfKlebt(s, anzeige.locator('[data-seitenkopf]')), 'Der Kopf der Anzeige bleibt oben stehen');
+      // Eine Zahl über der letzten Seite springt ans Ende.
+      await springe(s, anzeige, 30, 30);
+      await s.waitForLoadState('networkidle');
+      assert.deepEqual(await axePruefen(s, ['.spalte.mappe']), [], 'axe meldet Verstöße');
+    } finally {
+      await api('DELETE', `/api/mappen/${mappe.id}?grund=nicht_noetig`, { cookie });
+    }
+  },
+);
 
 /** Liegt das Seitenbild genau auf seiner Fläche (gleiche Größe, Seitenverhältnis wie das Bild)? */
 const bildFuelltFlaeche = (bild) =>
@@ -174,7 +179,7 @@ async function textBeginntBei(s, flaeche) {
 
 rauchtest(
   'Breite Spalte: Die Seite füllt ihre Fläche wie A4, nicht „wie A3“; Mappe lädt nur Seitengrößen (#1486, #1445)',
-  { als: LENA },
+  { als: LENA, erwartet: VORSCHAU_FOLGT },
   async (s) => {
     await s.setViewportSize({ width: 2400, height: 1300 });
     const cookie = await sitzung(LENA);

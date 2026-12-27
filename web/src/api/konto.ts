@@ -416,7 +416,7 @@ export const kontoApi = {
   /** Verwaltungsrecht einer Person (#818): nur mit „Gesamte Verwaltung“ und frischer Anmeldung. */
   verwaltungSetzen: (id: string, verwaltung: string[]) => anfrage<Benutzer>('PUT', `/api/benutzer/${id}/verwaltung`, { verwaltung }),
   imVerwaltungsmodus: () => anfrage<ModusEintrag[]>('GET', '/api/werkbank/verwaltungsmodus'),
-  laufwerk: () => anfrage<{ adresse: string; https: boolean; benutzername: string }>('GET', '/api/konto/laufwerk'),
+  laufwerk: () => anfrage<{ adresse: string; https: boolean; benutzername: string; verknuepfungen: boolean }>('GET', '/api/konto/laufwerk'),
   /** Am PC (#1960): Einmal-Link vom Ablago-Symbol einlösen; Zugriffsstufe ändern (Ablago startet danach neu). */
   anmeldenAmPc: (wert: string) => anfrage<{ benutzer: Benutzer }>('POST', '/api/pc/anmelden', { wert }),
   pcZugriff: (stufe: 1 | 2 | 3) => anfrage<{ stufe: number; neustart: boolean }>('PUT', '/api/werkbank/pc/zugriff', { stufe }),

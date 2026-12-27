@@ -103,7 +103,9 @@ export function verwaltungsmodusRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         if (!x.webdav || !(await x.webdav.einstellung()).aktiv) throw new Fachfehler(404, t('meldungen.routen.das-laufwerk-ist-nicht'));
         const s = await x.webdav.stand();
-        return ok({ adresse: s.adresse, https: s.https, benutzername: ich(a).email });
+        // Verknüpfungen gibt es nur im Aufbau nach Zugehörigkeit (#2576); dann bietet die Seite die Datei für ihr Symbol an (#2582).
+        const verknuepfungen = s.einstellung.aufbau === 'zugehoerigkeit';
+        return ok({ adresse: s.adresse, https: s.https, benutzername: ich(a).email, verknuepfungen });
       },
     },
     {

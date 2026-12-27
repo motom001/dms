@@ -90,6 +90,19 @@ Wer Ablago verwaltet, kann das Laufwerk auch **nach Zugehörigkeit** aufbauen. D
 
 Unter **Verknüpft** liegen dann auf einem Windows-PC **Verknüpfungen** mit dem kleinen Pfeil, wie du sie vom Desktop kennst. Ein Doppelklick springt zum richtigen Ordner, etwa vom Wartungsprotokoll zum Fachbetrieb. Mit **Zurück** kommst du wieder an die alte Stelle.
 
+### Ordnersymbol unter Windows {#ordnersymbol}
+
+Windows zeigt diese Verknüpfungen zunächst als **leeres Blatt** mit Pfeil; der Doppelklick funktioniert trotzdem. Das gewohnte Ordnersymbol erscheint, wenn dein PC dem Laufwerk vertraut. Das ist freiwillig und einmal je PC nötig:
+
+1. Öffne **Mein Konto → Schnittstellen → Laufwerk**, wähle **Windows** und klicke unter **Ordnersymbol für Verknüpfungen** auf **Datei herunterladen**.
+2. Öffne die Datei mit einem Doppelklick und bestätige die Nachfragen von Windows mit **Ja**.
+3. Öffne den Ordner im Explorer neu. Fehlt das Symbol noch, melde dich einmal bei Windows ab und wieder an.
+
+??? info "Was die Datei ändert"
+    Sie trägt das Laufwerk bei Windows unter den vertrauenswürdigen Adressen ein – nur für dich an diesem PC und nur für das Laufwerk, nicht für die Webseite von Ablago. Windows kann danach bei Dateien vom Laufwerk weniger nachfragen, und Office blockiert **Makros** darin vielleicht nicht mehr von selbst. Lass Makros nur zu, wenn du weißt, woher die Datei kommt.
+
+    Mit **Datei zum Zurücknehmen** entfernst du den Eintrag wieder; das leere Blatt kommt spätestens nach dem nächsten Anmelden zurück. Der Abschnitt erscheint nur, wenn das Laufwerk nach Zugehörigkeit aufgebaut ist und Ablago unter einem Namen mit `https://` erreichbar ist, nicht unter einer IP-Adresse. An einem verwalteten Firmen-PC kann die IT solche Einträge sperren.
+
 ## Dokumente öffnen
 
 Doppelklick öffnet das Dokument mit dem passenden Programm. Das geht nur bei Mappen, die du auch **exportieren** darfst (wie Herunterladen, Export und Versenden per E-Mail) – sonst lehnt das Ablago ab, und dein Programm meldet einen Fehler. Im Browser kannst du solche Dokumente weiterhin ansehen.
