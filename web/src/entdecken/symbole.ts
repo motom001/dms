@@ -44,6 +44,7 @@ export const TIPP_SYMBOLE: Readonly<Record<string, string>> = {
   schriftgroesse: 'glasses',
   startseite_kachel: 'house',
   laufwerk: 'hard-drive',
+  laufwerk_aufbau: 'network',
   rundgang: 'map',
   pakete: 'boxes',
   demodaten: 'presentation',
