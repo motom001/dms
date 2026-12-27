@@ -1,12 +1,12 @@
 ﻿**********************
 Windows PowerShell transcript start
-Start time: 20261227072539
+Start time: 20261227072902
 Username: runnervm6bgbx\runneradmin
 RunAs User: runnervm6bgbx\runneradmin
 Configuration Name: 
 Machine: runnervm6bgbx (Microsoft Windows NT 10.0.26200.0)
 Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File trial-2576\trial.ps1
-Process ID: 11204
+Process ID: 9924
 PSVersion: 5.1.26100.10248
 PSEdition: Desktop
 PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
@@ -75,7 +75,8 @@ server up after 3
 -- Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Heizung – Musterweg 1.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung' exists=True
 -- Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Musterweg 1.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Immobilien\Musterweg 1' exists=True
 -- Z:\Ablage\Kontakte\Wärme & Söhne – Fachbetrieb Müller\Verknüpft\Wartung 2026.lnk: target='\\ablago.example.org@SSL\DavWWWRoot\webdav\Ablage\Immobilien\Musterweg 1\Anlagen\Heizung\Wartungen\Wartung 2026' exists=True
-  window: Verknüpft | file:///Z:/Ablage/Immobilien/Musterweg%201/Anlagen/Heizung/Wartungen/Wartung%202026/Verkn%FCpft
+  window: Wärme & Söhne – Fachbetrieb Müller | file://ablago.example.org@SSL/DavWWWRoot/webdav/Ablage/Kontakte/W%E4rme%20%26%20S%F6hne%20–%20Fachbetrieb%20M%FCller
+-- back
   window: Verknüpft | file:///Z:/Ablage/Immobilien/Musterweg%201/Anlagen/Heizung/Wartungen/Wartung%202026/Verkn%FCpft
 -- new file
   Anlagen 1
@@ -84,5 +85,5 @@ server up after 3
   Notiz.txt 6
 **********************
 Windows PowerShell transcript end
-End time: 20261227072641
+End time: 20261227073006
 **********************
