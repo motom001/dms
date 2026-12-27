@@ -11,7 +11,7 @@ reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE' /v DisablePrivacyExperie
 Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle
 Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WindowsTerminal, SecurityHealth* -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Process node -ArgumentList 'server.mjs' -WindowStyle Hidden -RedirectStandardError out\node.txt
-Start-Sleep 3
+foreach ($n in 1..60) { try { [void](Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8080/webdav/); "server up after $n"; break } catch { Start-Sleep 1 } }
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 function Shot($n) { try { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PSScriptRoot\out\$n.png") } catch { "shot $n failed: $_" } }
 $sh = New-Object -ComObject Shell.Application
@@ -27,6 +27,7 @@ function Clean() { Get-Process wsl, WindowsTerminal, WWAHost -ErrorAction Silent
 function Folder() { Clean; Start-Process explorer.exe 'Z:\Heizung'; Start-Sleep 4; $w = @($sh.Windows()) | Select-Object -First 1; if ($w) { [void][M]::SetWindowPos([IntPtr]$w.HWND, [IntPtr](-1), 130, 70, 784, 592, 0x40) }; Start-Sleep 1; $w }
 $h = $env:TRIAL_HOST
 net use Z: "\\$h@8080\DavWWWRoot\webdav"
+if (-not (Test-Path Z:\Heizung)) { "NO DRIVE"; Get-Content out\node.txt; Stop-Transcript; exit 1 }
 "zone: $([Security.Policy.Zone]::CreateFromUrl("file://$h@8080/DavWWWRoot/webdav/").SecurityZone)"
 foreach ($f in Get-ChildItem Z:\Heizung -Filter *.lnk) { "-- $($f.Name): target='$($ws.CreateShortcut($f.FullName).TargetPath)'" }
 [void](Folder); Start-Sleep 15; Shot 'folder'
