@@ -22,8 +22,12 @@ import {
 import { Durchgang, istGefuellt, menschen, texteAus, trifftZu, zeilenAus, type Schritt } from './kennenlernen-ablauf';
 import { t } from './texte';
 
-/** Wert einer Mappe im Vorschlag; `auf`: Schlüssel einer anderen vorgeschlagenen Mappe (oder mehrerer), `vorgabe`: `paket:schluessel`. */
-export type FolgeWert = string | number | boolean | { auf: string } | { auf: string[] } | { vorgabe: string };
+/** Wert einer Mappe im Vorschlag; `auf`: Schlüssel einer anderen vorgeschlagenen Mappe (oder mehrerer), `vorgabe`: `paket:schluessel`, `konto`: der Benutzer dieses Menschen. */
+export type FolgeWert = string | number | boolean | { auf: string } | { auf: string[] } | { vorgabe: string } | KontoWert;
+export interface KontoWert {
+  konto: string;
+  nachname?: string;
+}
 /** Mappen, auf die ein Wert verweist. */
 export const verweise = (w: FolgeWert): string[] => (typeof w === 'object' && 'auf' in w ? [w.auf].flat() : []);
 
@@ -177,8 +181,11 @@ class Sammler {
 
   private wer = ({ wer }: Zeile) => (!wer || wer === JEMAND || wer === EXTRA ? '' : wer);
 
-  /** Vor- und Nachname; ohne eigenen Nachnamen gilt der von der Person, die antwortet. */
+  /** Vor- und Nachname, wie bestätigt; ältere Antworten ohne Nachnamen bekommen den der Person, die antwortet. */
   private namen(person: string): { vorname: string; nachname: string } {
+    if (person === this.d.stand.ich) return { vorname: person, nachname: this.d.stand.nachname ?? '' };
+    const nachname = this.d.leute.find((m) => m.name === person)?.nachname;
+    if (nachname !== undefined) return { vorname: person, nachname };
     const [vorname, ...rest] = person.trim().split(/\s+/);
     return { vorname, nachname: rest.join(' ') || (this.d.stand.nachname ?? '') };
   }
@@ -210,11 +217,18 @@ class Sammler {
     if (typeof w === 'string') return einsetzen(w, this.platz(lage), true);
     if (typeof w !== 'object' || 'vorgabe' in w) return w;
     if ('mappe' in w) return { auf: this.mappe(w.mappe, lage) };
-    const wen = 'personen' in w ? w.personen : w.person;
-    const leute = wen === 'person' ? [lage.stelle.person ?? this.d.stand.ich] : texteAus(this.liesPerson(wen, lage));
+    if ('konto' in w) {
+      const [konto] = this.leute(w.konto, lage);
+      return konto ? { konto, nachname: this.namen(konto).nachname } : null;
+    }
+    const leute = this.leute('personen' in w ? w.personen : w.person, lage);
     const auf = leute.map((x) => this.mensch(x)).filter((x) => x !== null);
     if (!auf.length) return null;
     return { auf: 'personen' in w ? auf : auf[0] } as FolgeWert;
+  }
+
+  private leute(wen: string, lage: Lage): string[] {
+    return wen === 'person' ? [lage.stelle.person ?? this.d.stand.ich] : texteAus(this.liesPerson(wen, lage)).filter(Boolean);
   }
 
   private liesPerson(frage: string, { stelle, zeile }: Lage): Antwort | undefined {
@@ -228,14 +242,17 @@ class Sammler {
   private mensch(person: string): string | null {
     const { vorname, nachname } = this.namen(person);
     if (!nachname) return null;
-    const werte: Record<string, string> = { vorname, nachname };
-    if (person !== this.d.stand.ich) werte.beziehung = 'Familie';
-    return this.mappe({ ...PERSON, name: `${vorname} ${nachname}`, werte }, { stelle: { person }, wert: person });
+    const ich = person === this.d.stand.ich;
+    const werte = { vorname, nachname, ...(ich ? {} : { beziehung: 'Familie' }) };
+    // Die eigene Mappe hängt nicht am Vornamen: Er darf sich noch ändern.
+    return this.mappe({ ...PERSON, name: `${vorname} ${nachname}`, werte }, { stelle: ich ? {} : { person }, wert: person });
   }
 }
 
 const mappenSchluessel = (typ: string, kennung: string) => `mappe:${typ}:${kennung}`;
 const paketVon = (typ: string) => typ.slice(0, typ.indexOf(':'));
+/** Schlüssel der eigenen Mappe „Person“; die der anderen tragen dahinter `@Vorname`. */
+export const ICH_MAPPE = 'mappe:basis:person:person';
 const PERSON = { typ: 'basis:person', kennung: 'person', gleich: ['vorname', 'nachname'] };
 const zeilenOrt = (z: Zeile | undefined) => (z ? `/${z.zeile}${z.nr && z.nr > 1 ? `#${z.nr}` : ''}` : '');
 

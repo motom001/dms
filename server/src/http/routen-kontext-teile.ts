@@ -38,6 +38,7 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
     einstellungen: (b) => konten.einstellungen(b),
     setzeEinstellung: (b, k, w) => konten.setzeEinstellung(b, k, w, KENNENLERNEN_ZEICHEN),
     pakete: () => dienst.kern.repo.listePakete(),
+    benenne: (b, name) => konten.aendereProfil(b, { name }),
     mappen: async (typId) => (await dienst.kern.repo.listeMappen(typId)).filter((m) => !m.demo),
     felder: async (typId) => (await dienst.kern.repo.holeTyp(typId))?.felder ?? [],
     legeAn: async (b, typId, werte) => dienst.mappen.legeMappeAn({ typId, werte }, b.id, false, await dienst.rechtepruefung.zugriff(b)),

@@ -891,7 +891,9 @@ seiten:
 | `andere` | optional, nur mit `teil: ich`: Die Seite lässt sich auch für andere Erwachsene im Haushalt beantworten; `titel` und `wozu` mit `{person}` |
 | `weiter` | optional: Die Seite lässt sich an jemanden weitergeben, der mehr weiß (ab Ablago 0.358.0, dms #2523). `kurz` nennt das Thema („Fahrrad“), `ueber` ergänzt „Erzählst du mir etwas über …?“ („euer Fahrrad“); dazu `beschriftungen`. Bedingungen an Fragen und Folgen und die Platzhalter dürfen dann keine andere Seite nennen, denn die andere Person sieht nur diese. Nicht mit `je`, der Frage `haushalt`, in vertraulichen Themen oder bei `teil: ich` ohne `andere` |
 | `rechte` | optional: `true` zeigt hinter `wozu` den Verweis **So legst du es fest** auf die Hilfe [Wer darf was sehen?](https://help.ablago.app/admin/aktuell/fuenf-schritte/#wer-darf-was) (ab Ablago 0.358.0, dms #2592). Passt, wo der Text vom Sehen-Dürfen spricht |
-| `art` einer Frage | `auswahl` (mit 1–40 `antworten`; `mehrere: true` für mehrere, `dicht: true` für lange Listen, `aus` statt `antworten` nimmt die Zeilen früherer Listen), `eingabe` (Text), `zahl`, `haushalt` (Menschen mit Vorname, Erwachsener oder Kind), `datum` (`genau: monat` oder `monatsanfang`: nur Monat und Jahr, gespeichert wird der letzte bzw. erste Tag; `monat` ist eine Frist, `monatsanfang` ein Beginn, danach richtet sich die Rückfrage bei ungewöhnlichen Angaben), `liste` (freie Zeilen; `plus` = Name des Knopfs), `personen` (Menschen aus dem Haushalt; `mehrere`, `wen: alle` auch mit Kindern) oder `zeilen` (je Antwort der Fragen in `aus`, wer sich kümmert, dazu Anbieter und Nummer; `nummer` = Name dieses Felds, `weitere` = Name des Knopfs für einen weiteren, etwa „Weiteren Zähler hinzufügen“, `extra` = weitere Wahl wie „Läuft über die Miete“). An `eingabe` und `datum` zeigt `nachsehen: true` den Knopf „Weiß ich gerade nicht“, für Angaben, für die man aufstehen müsste |
+| `art` einer Frage | `auswahl` (mit 1–40 `antworten`; `mehrere: true` für mehrere, `dicht: true` für lange Listen, `aus` statt `antworten` nimmt die Zeilen früherer Listen), `eingabe` (Text), `zahl`, `haushalt` (Menschen mit Vor- und Nachname, Erwachsener oder Kind; vorgeschlagen ist der eigene Nachname), `datum` (`genau: monat` oder `monatsanfang`: nur Monat und Jahr, gespeichert wird der letzte bzw. erste Tag; `monat` ist eine Frist, `monatsanfang` ein Beginn, danach richtet sich die Rückfrage bei ungewöhnlichen Angaben), `liste` (freie Zeilen; `plus` = Name des Knopfs), `personen` (Menschen aus dem Haushalt; `mehrere`, `wen: alle` auch mit Kindern) oder `zeilen` (je Antwort der Fragen in `aus`, wer sich kümmert, dazu Anbieter und Nummer; `nummer` = Name dieses Felds, `weitere` = Name des Knopfs für einen weiteren, etwa „Weiteren Zähler hinzufügen“, `extra` = weitere Wahl wie „Läuft über die Miete“). An `eingabe` und `datum` zeigt `nachsehen: true` den Knopf „Weiß ich gerade nicht“, für Angaben, für die man aufstehen müsste |
+| `ich` einer `eingabe` | `vorname` oder `nachname`, je einmal: Hier bestätigt die Person ihren eigenen Namen (dms #2625). Vorbelegt ist der Name ihres Kontos; danach gelten `{name}`, `{vorname}` und `{nachname}` so, wie bestätigt. Nur bei den kurzen Fragen und auf einer Seite ohne `je`, `andere`, `mehr` und `weiter` |
+| `neben`, `schmal` einer `eingabe` | `neben: true` stellt das Feld in eine Zeile mit dem davor, `schmal: true` macht es so breit wie eine Hausnummer |
 | `kurz`, `still` einer Frage | Wort vor der Antwort auf dem Spickzettel; `still: true` lässt sie dort weg |
 | `leer`, `voll` einer Frage | Zeile in der Mappe auf der Seite, solange nichts dasteht und danach mit `{wert}` |
 | `text`, `beispiel`, `hinweis` einer Frage | Zwischenfrage bzw. Name des Felds, Beispiel im leeren Feld, Hilfe darunter; bei der ersten Frage einer Seite darf `text` fehlen |
@@ -915,12 +917,25 @@ seiten:
 
 Pakete und Mappentypen dürfen noch nicht installiert sein, denn gefragt wird vorher. In den Texten und Werten einer Folge stehen `{wert}` (die Antwort selbst, bei `haushalt` der Vorname), `{person}` (für wen die Seite gilt) und der Schlüssel jeder Frage, z. B. `{vermieter}`. Ist ein Platzhalter leer, lässt Ablago den Satz bzw. den Wert weg. In Titeln und Texten der Seiten geht `{name}`, der Vorname der Person. Dazu kommen `{vorname}`, `{nachname}` und `{jahr}` (das laufende), in den Folgen von `zeilen` außerdem `{zeile}`, `{wer}`, `{anbieter}` und `{nummer}`. Diese Namen sind keine Schlüssel für Fragen.
 
+**Menschen** sind Mappen `basis:person`. Eine Folge mit `kennung: person` ergänzt die Person, für die die Seite gilt (bei `haushalt` jede genannte), und legt keine zweite an:
+
+```yaml
+folgt:
+  - mappe:
+      typ: "basis:person"
+      kennung: person
+      gleich: [vorname, nachname]
+      name: "{vorname} {nachname}"
+      werte: { vorname: "{vorname}", nachname: "{nachname}", strasse: "{strasse}" }
+```
+
 **Werte einer Mappe** sind Text, Zahl, Ja/Nein oder ein Verweis:
 
 | Wert | Bedeutung |
 | --- | --- |
 | `{ person: person }` | der Mensch, für den die Seite gilt; statt `person` auch der Schlüssel einer Frage `personen` oder in `zeilen` `wer` |
 | `{ personen: auto_wer }` | alle Gewählten, für Felder mit mehreren Verweisen |
+| `{ konto: auto_wer }` | der Benutzer dieses Menschen, für Felder mit `ziel: "dms:benutzer"` wie „Verantwortlich“ (ab 0.359.0): das eigene Konto, das beim Weitergeben zugeordnete oder das eine mit demselben Namen. Ohne eindeutigen Benutzer bleibt das Feld leer |
 | `{ mappe: { … } }` | eine weitere Mappe, die dabei entsteht, z. B. der Anbieter (nur eine Ebene tief) |
 | `{ vorgabe: "paket:schluessel" }` | eine Vorgabe |
 

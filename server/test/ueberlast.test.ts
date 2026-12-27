@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Arbeitsplaetze } from '../src/http/arbeitsplaetze';
 import Fastify from 'fastify';
-import { verbindungenAus, VERBINDUNGEN_VORGABE } from '../src/datenbank/db';
+import { CONNECTIONS_DEFAULT } from '@basis-app/postgres';
+import { verbindungenAus } from '../src/datenbank/db';
 import { BEKANNT_MS, BekannteAnmeldungen, bekannteAnmeldungen } from '../src/konten';
 import {
   anteilAngemeldet,
@@ -25,8 +26,8 @@ import {
 
 describe('Einstellungen (#544)', () => {
   it('ABLAGO_DB_VERBINDUNGEN: Vorgabe 10, 2–100, sonst Hinweis', () => {
-    assert.deepEqual(verbindungenAus({}), { max: VERBINDUNGEN_VORGABE, quelle: 'vorgabe' });
-    assert.equal(VERBINDUNGEN_VORGABE, 10);
+    assert.deepEqual(verbindungenAus({}), { max: CONNECTIONS_DEFAULT, quelle: 'vorgabe' });
+    assert.equal(CONNECTIONS_DEFAULT, 10);
     assert.deepEqual(verbindungenAus({ ABLAGO_DB_VERBINDUNGEN: '20' }), { max: 20, quelle: 'umgebung' });
     for (const x of ['1', '101', 'viele', '2.5']) {
       const v = verbindungenAus({ ABLAGO_DB_VERBINDUNGEN: x });

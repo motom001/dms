@@ -15,12 +15,12 @@ import { NUR_GESAMT } from '../werkbank/verwaltungsbereiche';
 import { darfBereich, hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { ZAEHLER_BEREICH, type Bereichskennung, type Zaehler } from '../../../shared/src/werkbankansicht';
 import { protokoll } from '../protokoll/protokoll';
-import { KLASSEN_MS, poolZusammen, type PoolStand } from '../datenbank/poolmessung';
+import { CONNECTIONS_MAX, CONNECTIONS_MIN, sumReadings, WAIT_CLASSES_MS, type MeterReading } from '@basis-app/postgres';
+import { poolStandAus } from '../datenbank/poolmessung';
 import { dateiLeser, liesPss, liesRss } from '../system/systemlast';
 import { PROZESSE_MAX } from '../prozesse/prozesse';
 import type { Prozessstand } from '../prozesse/aufteilung';
 import { ARBEITER_MAX, arbeiterStand } from '../arbeit';
-import { VERBINDUNGEN_MAX, VERBINDUNGEN_MIN } from '../datenbank/db';
 import { MAX_ANFRAGEN_MAX, MAX_ANFRAGEN_MIN } from './ueberlast';
 import { engpaesseAus, VARIABLE, type Grenzwert, type Grenzwerte, type ProzessZeile } from '../../../shared/src/systemlast';
 
@@ -137,16 +137,16 @@ function grenzenUndEngpaesse(x: RoutenExtras) {
     ...(v
       ? {
           verbindungen: {
-            wert: x.verbindungen?.aufteilung?.gesamt ?? v.max,
+            wert: x.verbindungen?.aufteilung?.total ?? v.max,
             quelle: v.quelle,
             variable: VARIABLE.verbindungen,
-            min: VERBINDUNGEN_MIN,
-            max: VERBINDUNGEN_MAX,
+            min: CONNECTIONS_MIN,
+            max: CONNECTIONS_MAX,
             ...(x.verbund?.mehrere && x.verbindungen?.aufteilung
               ? {
                   aufteilung: {
-                    leiter: x.verbindungen.aufteilung.leiter,
-                    andere: x.verbindungen.aufteilung.andere,
+                    leiter: x.verbindungen.aufteilung.leader,
+                    andere: x.verbindungen.aufteilung.others,
                     prozesse: x.verbund.anzahl,
                   },
                 }
@@ -229,11 +229,11 @@ async function prozessZeilen(
  * Rechenzeit von PostgreSQL, Ablago und Container (fortlaufend in Sekunden) und der Arbeitsspeicher je Prozess.
  */
 async function engpassStand(x: RoutenExtras, p: Awaited<ReturnType<typeof prozessZeilen>>) {
-  let pool: PoolStand | null;
-  if (p) pool = poolZusammen(p.staende.map((z) => z?.pool));
+  let pool: MeterReading | null;
+  if (p) pool = sumReadings(p.staende.map((z) => z?.pool));
   else {
-    x.poolmessung?.an();
-    pool = x.poolmessung?.stand() ?? null;
+    x.poolmessung?.on();
+    pool = x.poolmessung?.read() ?? null;
   }
   const pids = p ? p.zeilen.map((z) => z.pid) : [process.pid];
   // Je Prozess: Pss (sonst RSS) und davon die Halde von V8 (heapUsed) – zeigt, ob Daten oder Puffer wachsen.
@@ -253,10 +253,10 @@ async function engpassStand(x: RoutenExtras, p: Awaited<ReturnType<typeof prozes
         },
       ];
   return {
-    pool,
-    klassenMs: KLASSEN_MS,
+    pool: poolStandAus(pool),
+    klassenMs: WAIT_CLASSES_MS,
     verbindungen: x.verbindungen?.aufteilung
-      ? { gesamt: x.verbindungen.aufteilung.gesamt, leiter: x.verbindungen.aufteilung.leiter, andere: x.verbindungen.aufteilung.andere }
+      ? { gesamt: x.verbindungen.aufteilung.total, leiter: x.verbindungen.aufteilung.leader, andere: x.verbindungen.aufteilung.others }
       : null,
     sitzungen: (await x.sitzungen?.().catch(() => null)) ?? null,
     cpu: x.systemlast?.cpuJeArt(pids) ?? null,

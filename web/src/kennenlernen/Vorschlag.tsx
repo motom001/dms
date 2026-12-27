@@ -144,7 +144,7 @@ export function Gruppe({ art, liste, ohne }: { art: (typeof ARTEN)[number]; list
 /** Die Schritte nach „So einrichten“: fehlende Pakete holen (im Verwaltungsmodus), dann anlegen. */
 function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechStand) {
   const d = useDaten();
-  const { ich: person, verwaltungsmodus } = useKonto();
+  const { ich: person, verwaltungsmodus, aktualisieren } = useKonto();
   const [schritt, setSchritt] = useState<Schritt>({ art: 'wahl' });
   const [fehler, setFehler] = useState('');
   const [begonnen, setBegonnen] = useState(false);
@@ -164,7 +164,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
     try {
       const e = await richteEin();
       if (begonnen) await kontoApi.verwaltungBeenden();
-      await d.neuLaden();
+      await Promise.all([d.neuLaden(), aktualisieren()]);
       if (e) setSchritt({ art: 'fertig', e });
     } catch (f) {
       setFehler(t('entdecken.kennenlernen.fehler', { meldung: (f as Error).message }));

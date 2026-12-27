@@ -9,6 +9,7 @@ import {
   type Antwort,
   type FrageAngabe,
   type Kennenlernen,
+  type Kontoname,
   type Mensch,
   type SeiteAngabe,
   type WeiterAngabe,
@@ -78,6 +79,8 @@ const OHNE_FRAGE = [SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG];
 
 /** Antwort von `GET /api/kennenlernen`. */
 export interface KennenlernenAntwort {
+  /** Wie das Konto der Person heißt; fehlt in Vertretung. */
+  konto?: Kontoname;
   gespraech: { paket: string; fragen: Kennenlernen; stand: KennenlernenStand } | null;
   /** „Fehlt noch“ und „Als Nächstes“ für die Startseite, über alle Pakete. */
   liste: Merkpunkt[];
@@ -168,8 +171,13 @@ function menschen(v: unknown): Mensch[] {
   const aus: Mensch[] = [];
   for (const m of Array.isArray(v) ? v.slice(0, MENSCHEN_MAX) : []) {
     const name = istObj(m) && typeof m.name === 'string' ? m.name.trim().slice(0, NAME_MAX) : '';
-    if (name && !aus.some((x) => x.name.toLowerCase() === name.toLowerCase()))
-      aus.push({ name, art: (m as Mensch).art === 'kind' ? 'kind' : 'erwachsen' });
+    if (!name || aus.some((x) => x.name.toLowerCase() === name.toLowerCase())) continue;
+    const { art, nachname } = m as Mensch;
+    aus.push({
+      name,
+      art: art === 'kind' ? 'kind' : 'erwachsen',
+      ...(typeof nachname === 'string' ? { nachname: nachname.trim().slice(0, NAME_MAX) } : {}),
+    });
   }
   return aus;
 }
@@ -326,6 +334,18 @@ export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand
     ...(fertig ? { ergebnis: fertig } : {}),
     ...(typeof x.am === 'string' ? { am: x.am.slice(0, 30) } : {}),
   };
+}
+
+/** Der Vorname hat sich geändert (#2625): Wo die Person sich selbst gewählt hat, steht danach der neue. */
+export function benenneUm(k: Kennenlernen, antworten: Record<string, Antwort>, alt: string, neu: string): Record<string, Antwort> {
+  const art = new Map(alleSeiten(k).flatMap((s) => s.fragen.map((f) => [f.schluessel, f.art] as const)));
+  const um = (schluessel: string, a: Antwort): Antwort => {
+    if (!Array.isArray(a)) return a;
+    const frage = art.get(grundschluessel(schluessel));
+    if (frage === 'personen') return (a as string[]).map((x) => (x === alt ? neu : x));
+    return frage === 'zeilen' ? (a as Zeile[]).map((z) => (z.wer === alt ? { ...z, wer: neu } : z)) : a;
+  };
+  return Object.fromEntries(Object.entries(antworten).map(([k2, a]) => [k2, um(k2, a)]));
 }
 
 /** Auswahl nach einem Tipp auf eine Antwort: „Nichts davon“ schließt die anderen aus, ein zweiter Tipp nimmt sie zurück. */

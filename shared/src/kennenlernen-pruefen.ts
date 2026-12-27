@@ -99,7 +99,7 @@ function genannteFragen(v: unknown): string[] {
   if (typeof v === 'string') return [...v.matchAll(KENNENLERN_PLATZHALTER)].map((x) => x[1]);
   if (Array.isArray(v)) return v.flatMap(genannteFragen);
   if (!istObj(v)) return [];
-  const direkt = [v.frage, v.person, v.personen, ...(Array.isArray(v.aus) ? v.aus : [])].filter((x) => typeof x === 'string');
+  const direkt = [v.frage, v.person, v.personen, v.konto, ...(Array.isArray(v.aus) ? v.aus : [])].filter((x) => typeof x === 'string');
   return [...direkt, ...Object.values(v).flatMap(genannteFragen)];
 }
 
@@ -108,7 +108,7 @@ type Eigenes = Record<string, 'text' | 'schalter' | 'eigen' | string[]>;
 const WEN = ['alle', 'erwachsene'];
 const EIGENE: Partial<Record<FrageArt, Eigenes>> = {
   auswahl: { antworten: 'eigen', aus: 'eigen', mehrere: 'schalter', dicht: 'schalter' },
-  eingabe: { nachsehen: 'schalter' },
+  eingabe: { nachsehen: 'schalter', ich: ['vorname', 'nachname'], neben: 'schalter', schmal: 'schalter' },
   datum: { genau: ['monat', 'monatsanfang'], nachsehen: 'schalter' },
   liste: { plus: 'text' },
   personen: { mehrere: 'schalter', wen: WEN },
@@ -120,6 +120,7 @@ interface Schon {
   seiten: Set<string>;
   fragen: Set<string>;
   themen: Set<string>;
+  ich: Set<string>;
 }
 
 class Pruefung {
@@ -313,6 +314,7 @@ class Pruefung {
       if (art === 'vorgabe' && typeof w.vorgabe === 'string' && TYPVERWEIS.test(w.vorgabe)) return { vorgabe: w.vorgabe };
       if (art === 'person' && this.zeigtAufMensch(w.person)) return { person: w.person as string };
       if (art === 'personen' && this.zeigtAufMensch(w.personen)) return { personen: w.personen as string };
+      if (art === 'konto' && this.zeigtAufMensch(w.konto)) return { konto: w.konto as string };
     }
     this.melde(wo, t('gemeinsam.kennenlernen.mappe-verweis', { wert: feld }));
     return '';
@@ -461,6 +463,7 @@ class Pruefung {
     const mehr = this.mehr(s.mehr, wo);
     const mappe = this.seitenmappe(s.mappe, wo);
     const weiter = this.weiter(s, wo, vertraulich);
+    this.eigenerName(s, roh.filter(istObj), wo, schon);
     return {
       schluessel: this.schluessel(s.schluessel, wo, schon.seiten),
       ...(this.texte(s, regeln, wo) as { titel: string; wozu: string }),
@@ -474,6 +477,15 @@ class Pruefung {
       ...(wenn ? { wenn } : {}),
       fragen: roh.map((f, i) => this.frage(f, `${wo}.fragen[${i}]`, schon.fragen, i === 0)),
     };
+  }
+
+  /** `ich`: der eigene Name, je einmal und nur auf einer kurzen Seite, die es genau einmal gibt. */
+  private eigenerName(s: Roh, fragen: Roh[], wo: string, schon: Schon) {
+    const da = fragen.flatMap((f) => (f.ich === undefined ? [] : [String(f.ich)]));
+    const einmal = [s.je, s.andere, s.mehr, s.weiter].every((x) => x === undefined) && wo.startsWith('seiten[');
+    if (da.some((x, i) => schon.ich.has(x) || da.indexOf(x) !== i) || (da.length && !einmal))
+      this.melde(wo, t('gemeinsam.kennenlernen.ich'));
+    for (const x of da) schon.ich.add(x);
   }
 
   /** `mehr`: „Es gibt noch ein weiteres …“ mit dem Titel der nächsten Seite. */
@@ -574,7 +586,7 @@ class Pruefung {
   gespraech(roh: Roh): Kennenlernen {
     this.nurBekannte(roh, ['fuer', 'vorstellung', 'dank', 'seiten', 'themen'], '');
     if (roh.fuer !== 'privat' && roh.fuer !== 'beruflich') this.melde('', t('gemeinsam.kennenlernen.fuer'));
-    const schon = { seiten: new Set<string>(), fragen: new Set<string>(), themen: new Set<string>() };
+    const schon = { seiten: new Set<string>(), fragen: new Set<string>(), themen: new Set<string>(), ich: new Set<string>() };
     return {
       fuer: roh.fuer === 'beruflich' ? 'beruflich' : 'privat',
       vorstellung: this.kopf(roh.vorstellung, 'vorstellung', ['titel', 'text', 'bitte']) as unknown as Kennenlernen['vorstellung'],

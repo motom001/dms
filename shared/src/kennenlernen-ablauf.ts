@@ -13,6 +13,7 @@ import {
   type GespraechSeite,
   type GespraechStand,
   type Kennenlernen,
+  type Kontoname,
   type Mensch,
   type SeiteAngabe,
   type Stelle,
@@ -71,6 +72,20 @@ export function trifftZu(b: Bedingung, a: Antwort | undefined, ich: string): boo
 /** Alle Menschen, die unter „haushalt“ genannt sind. */
 export const haushalt = (k: Kennenlernen, stand: Pick<GespraechStand, 'antworten'>): Mensch[] =>
   k.seiten.flatMap((s) => s.fragen.filter((f) => f.art === 'haushalt').flatMap((f) => menschen(stand.antworten[f.schluessel])));
+
+/** Wie die Person heißt, die antwortet (#2625): was sie bestätigt hat, sonst der Name ihres Kontos. */
+export function werIch(
+  k: Kennenlernen,
+  antworten: GespraechStand['antworten'],
+  konto: Kontoname,
+): Pick<GespraechStand, 'ich' | 'nachname'> {
+  const sagt = (was: FrageAngabe['ich']) => {
+    const f = k.seiten.flatMap((s) => s.fragen).find((x) => x.ich === was);
+    const a = f && antworten[f.schluessel];
+    return typeof a === 'string' ? a.trim() : '';
+  };
+  return { ich: sagt('vorname') || konto.vorname, nachname: sagt('nachname') || konto.nachname };
+}
 
 export type Lesen = (frage: string, stelle?: Stelle) => Antwort | undefined;
 type Passt = (wenn: Bedingung[] | undefined, stelle?: Stelle) => boolean;
