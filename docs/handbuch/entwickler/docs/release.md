@@ -94,8 +94,17 @@ Dazu kommt bei jedem Bau der Kurz-Hash des Commits (`:sha-…`).
 - Kommt ein schwerer Fehler dazu, geht nichts mehr von selbst; eine ausdrückliche 1 gilt trotzdem. Gibt es eine neuere Version ohne diesen Fehler, zieht der Lauf den Vorschlag zurück und schlägt die neuere vor. Sonst ist immer nur ein Vorschlag offen, auch wenn inzwischen ein neueres Release alt genug ist.
 - Ein geschlossener Vorschlag heißt: entschieden. Wer es sich anders überlegt, öffnet das Issue wieder und antwortet mit 1.
 - Eine Ablehnung gilt nur für diese eine Version. Steckt der Grund auch in der nächsten, etwa ein großer Umbau, lehnst du sie ebenfalls ab; der alte Grund steht im neuen Vorschlag.
-- `sofort-stabil` und *:stabil zurücksetzen* brauchen keine Freigabe.
+- Das Label `sofort-stabil` und *:stabil zurücksetzen* brauchen keine Freigabe.
 - Bis 0.357.0 galt: 72 Stunden ohne schweren Fehler, dann ohne Nachfrage.
+
+**Sofort vorziehen** (#2574), etwa wegen einer Sicherheitslücke:
+
+1. Steckt die Korrektur noch nicht in einem Release, zuerst Actions → *Version vergeben* → *Run workflow*.
+2. Actions → *:stabil befördern* → *Run workflow*, im Feld die Version eintragen oder `neueste`. Leer bleibt es der normale Lauf.
+3. Es entsteht das Issue „:stabil: Ablago X.Y.Z vorziehen?“. Darin steht, wie alt die Version ist und welche schweren Fehler dagegen sprechen.
+4. **1** und der Grund: `:stabil` wandert gleich, nach denselben Prüfungen wie sonst. Fehlt der Grund, fragt der Workflow einmal nach. **2**: Die Version bleibt im normalen Ablauf und ist nicht abgelehnt. Ohne Antwort zieht nichts vor.
+
+Das Issue ist öffentlich. Zu einer Sicherheitslücke gehört nur hinein, was schon bekannt sein darf.
 
 ### Workflows von Hand starten
 

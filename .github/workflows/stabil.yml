@@ -15,6 +15,7 @@ name: ":stabil befördern"
 #
 # Aufrufe:
 #  - Zeitplan und Handstart (Actions → „:stabil befördern“ → Run workflow): Auswahl wie oben,
+#  - Handstart mit Version (#2574): legt sofort das Issue „… vorziehen?“ an; „1“ mit Grund befördert ohne Wartezeit,
 #  - Antwort des Maintainers im Vorschlag: gleich auswerten, ohne den nächsten Tag abzuwarten,
 #  - „Prüfen und Image bauen“ nach einem Release mit dem Label „sofort-stabil“ am Pull Request
 #    (dringende Fehlerbehebung): genau diese Version, ohne Ruhezeit und ohne Fehlerprüfung.
@@ -32,6 +33,11 @@ on:
   issue_comment:
     types: [created]
   workflow_dispatch:
+    inputs:
+      vorziehen:
+        description: 'Version jetzt vorziehen: „neueste“ oder eine Nummer wie 0.358.0. Leer: normaler Lauf.'
+        required: false
+        type: string
   workflow_call:
     inputs:
       version:
@@ -92,6 +98,7 @@ jobs:
         name: Version auswählen
         env:
           SOFORT: ${{ inputs.version }}
+          WUNSCH: ${{ github.event_name == 'workflow_dispatch' && inputs.vorziehen || '' }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -o pipefail
