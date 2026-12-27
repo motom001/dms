@@ -86,6 +86,7 @@ The issue is public. For a vulnerability, only write what may already be known.
 - *Handbuch* (`handbuch.yml`) builds by hand on `main` and republishes under `aktuell` – for instance after a disruption. The version only states which release notes *Neu in dieser Version* shows.
 - *Web-Scanner* (`web-scanner.yml`) checks a published `dms-komplett` by hand, `:main` by default (see [Web scanner](#web-scanner)).
 - *Release* (`release.yml`) also starts on a manually pushed tag `v*` (creates the release) and on a manually published release (only sets the text).
+- **Windows and Linux for a tag pushed by hand:** *Linux-Paket* and *Windows-Installer* only run along for a new version on `main`. After pushing a tag by hand, start both under Actions on `main` and enter the release in `tag`, e.g. `v0.357.1`. They build the state of the tag, check it and attach the packages to the release; the Linux packages also go into the package repository (suite `aktuell`). Do this before the version becomes `:stabil`.
 
 ## Quality control: vague time statements { #qualitatskontrolle-weiche-zeitangaben }
 
