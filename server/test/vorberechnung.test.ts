@@ -34,7 +34,7 @@ Rechnung
 Rechnungsnummer RE-2026-0815
 Betrag 119,00 EUR, zahlbar bis 15.12.2026. Fragen: info@example.org`;
 
-async function aufbau(darf?: { pakete: string; selbst: string }) {
+async function aufbau(darf?: { pakete: string; selbst: string }, datei = 'brief.pdf') {
   const einst = speicherEinstellungen();
   if (darf) await einst.schreibe(DARF_EINSTELLUNG, { ...darf, hoechstens: {}, herkunft: 'neu' });
   const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: einst });
@@ -59,12 +59,7 @@ async function aufbau(darf?: { pakete: string; selbst: string }) {
   const A = await d.rechtepruefung.zugriff({ id: lena.id, rolle: 'admin' });
   const post = await d.post.legePostAn({ betreff: 'Brief' }, { id: lena.id, name: 'Lena Muster' });
   const dok = (
-    await d.dokumente.ladeHoch(
-      post.id,
-      { register: 'dokumente', name: 'brief.pdf', typ: 'application/pdf' },
-      Buffer.from('%PDF-1.4 x'),
-      lena.id,
-    )
+    await d.dokumente.ladeHoch(post.id, { register: 'dokumente', name: datei, typ: 'application/pdf' }, Buffer.from('%PDF-1.4 x'), lena.id)
   ).dokument;
   await d.volltexte.schreibeVolltext(dok.id, { text: RECHNUNG }, { id: lena.id, herkunft: 'Test', paket: false });
   await d.erkennung.vorberechnung.fertig();
@@ -203,7 +198,7 @@ describe('Erkennung vorberechnen (#1567)', () => {
   });
 
   it('„Alles erledigen“ (#1568): sicher erkannter Mappentyp ohne passende Mappe → neue Mappe, Rückgängig legt sie in den Papierkorb', async () => {
-    const x = await aufbau();
+    const x = await aufbau(undefined, 'Scan_0001.pdf');
     // „Sicher“ geht nur, wenn es schon eine Mappe dieses Typs gibt (#1673).
     await x.d.mappen.legeMappeAn({ typId: x.rechnung.id, werte: { nr: 'RE-2026-0001' } }, x.lena.id);
     await x.d.kern.einstellungen!.schreibe(DARF_EINSTELLUNG, { pakete: 'lokal', selbst: 'alles', hoechstens: {}, herkunft: 'neu' });
@@ -235,16 +230,20 @@ describe('Erkennung vorberechnen (#1567)', () => {
     const w = { ich: { id: x.lena.id, rolle: 'admin' }, z: x.A };
     // Die Felder der Post selbst (#2186) stehen als eigener Eintrag daneben.
     const ohnePost = async () => (await x.d.nachsehen.liste(w)).filter((y) => y.mappe !== x.post.id);
-    const [e] = await ohnePost();
+    const [name, e] = await ohnePost();
+    assert.equal(name.art, 'benannt', 'statt des Scannernamens (#2608)');
+    assert.equal((await x.d.dokumente.holeDokument(x.dok.id)).name, name.texte[x.dok.id]);
+    assert.match(name.texte[x.dok.id], /Rechnung/);
     assert.equal(e.art, 'angelegt');
     assert.equal(e.mappe, neu);
     assert.ok(e.felder.some((f) => f.key === 'nr'));
     // Noch einmal rechnen legt nichts doppelt an.
     await x.d.erkennung.vorberechnung.rechne(x.post.id);
-    assert.equal((await ohnePost()).length, 1);
+    assert.equal((await ohnePost()).length, 2);
     const r = await x.d.nachsehen.rueckgaengig(e.id, w);
     assert.equal(r.hinweis, undefined);
-    assert.equal((await x.d.dokumente.holeDokument(x.dok.id)).mappeId, x.post.id);
+    const zurueck = await x.d.dokumente.holeDokument(x.dok.id);
+    assert.deepEqual([zurueck.mappeId, zurueck.name], [x.post.id, 'Scan_0001.pdf']);
     await assert.rejects(x.d.mappen.holeMappe(neu), (f: Error & { status?: number }) => f.status === 404);
     assert.deepEqual(await ohnePost(), [], 'Mappe im Papierkorb: Eintrag ausgeblendet');
   });

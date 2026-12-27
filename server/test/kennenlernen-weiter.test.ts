@@ -193,7 +193,7 @@ describe('Weitergeben: fragen, antworten, bestätigen (#2523)', () => {
           { id: 'zuhause', typen: {}, kennenlernen: lage.fragen },
           ...(lage.installiert ? [{ id: 'haushalt', typen: { ding: 't-ding' } }] : []),
         ] as unknown as InstalliertesPaket[],
-      mehrfach: async () => [],
+      felder: async () => [],
       mappen: async (typId) => mappen.filter((m) => m.typId === typId),
       legeAn: async (b, typId, werte) => {
         if (!lage.darfAnlegen.includes(b.id)) throw new Fachfehler(403, 'darfst du nicht');

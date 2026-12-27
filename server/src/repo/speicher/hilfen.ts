@@ -106,6 +106,7 @@ export const alsEintrag = (k: {
   erstelltVon: k.mappe.erstelltVon,
   geaendert: k.mappe.geaendert,
   geaendertVon: k.mappe.geaendertVon,
+  ...(k.mappe.aufbewahrung ? { aufbewahrung: kopie(k.mappe.aufbewahrung) } : {}),
   geloescht: k.geloescht,
   geloeschtVon: k.geloeschtVon,
   dokumente: k.dokumente.length,

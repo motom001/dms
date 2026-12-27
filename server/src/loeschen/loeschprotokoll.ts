@@ -68,6 +68,7 @@ export class LoeschprotokollVerwaltung {
         typId: m.typId,
         typ: typen.get(m.typId),
         werte: m.werte,
+        aufbewahrung: m.aufbewahrung,
         notizen: notizen.filter((n) => n.mappeId === m.id).length,
         dokumente: [...d.map(dokInfo), ...versionen.filter((v) => ds.has(v.dokumentId)).map(versionInfo)],
       };
@@ -83,6 +84,7 @@ export class LoeschprotokollVerwaltung {
         typId: k.typId,
         typ: typen.get(k.typId),
         werte: k.werte,
+        aufbewahrung: k.aufbewahrung,
         notizen: k.notizen,
         dokumente: k.dokumente,
         vorgang: k.vorgang,

@@ -79,14 +79,13 @@ Zuerst wählst du, **wie ihr euch anmeldet**: **Mit E-Mail-Adresse und Passwort*
 
 ![Nutzung](bilder/einrichtung-nutzung.png)
 
-**Wofür nutzt du Ablago?** Drei Antworten: **Für zu Hause**, **Für meine Arbeit oder meinen Betrieb** oder **Beides**. Weiter geht es erst mit einer Antwort; ändern kannst du sie später unter **Werkbank → [Eigene Organisation](organisation.md#nutzung)**.
+**Wofür nutzt du Ablago?** Drei Antworten: **Für zu Hause**, **Für die Arbeit** oder **Beides**. Mehr fragt dieser Schritt nicht, und du kannst die Antwort später unter **Werkbank → [Eigene Organisation](organisation.md#nutzung)** ändern.
 
-- **Für meine Arbeit oder meinen Betrieb** und **Beides** setzen das Merkmal [beruflich genutzt](organisation.md#nutzung): Mappentypen zeigen dann ihre beruflichen Felder, und Pakete, die bei beruflicher Nutzung länger aufbewahren, richten das beim Installieren gleich so ein.
+- **Für die Arbeit** und **Beides** setzen das Merkmal [beruflich genutzt](organisation.md#nutzung): Mappentypen zeigen dann ihre beruflichen Felder, und Pakete, die bei beruflicher Nutzung länger aufbewahren, richten das beim Installieren gleich so ein.
 - Die Antwort **bestimmt mit, welche Pakete Ablago wählt** ([Pakete](#pakete-dazuholen)): zu Hause Basis, Haushalt, Verträge sowie Rechnungen und Bestellungen; beruflich Basis, Verträge, Rechnungen und Bestellungen, Finanzen, Kontierung, Compliance und Auskunftsersuchen; bei „Beides“ alle davon ohne Auskunftsersuchen – soweit es sie im Katalog gibt und [Was darf Ablago?](#was-darf-ablago) sie erlaubt.
-- **Wie viel soll die Werkbank zeigen?** Nach der Antwort wählst du eine der fünf Stufen *Einsteiger*, *Haushalt*, *Selbständig*, *Betrieb* oder *Alles*. Vorgewählt ist zu Hause *Einsteiger*, bei „Beides“ *Selbständig*, für die Arbeit oder den Betrieb *Betrieb*. Umstellen kannst du das später für alle, die verwalten (siehe [Werkbank anpassen](uebersicht.md#werkbank-anpassen)).
-- **Möchtest du mit Demo-Daten starten?** Eine eigene Frage in diesem Schritt: **Ja, mit Demo-Daten** lädt mit **Jetzt einrichten** die erfundenen Unterlagen von Lena und ihrer Familie, **Nein, gleich leer** nicht. Vorgewählt ist zu Hause *Ja*, beruflich *Nein*. Die nötigen Pakete kommen beim Laden mit; unter **Werkbank → [Demo-Daten](demodaten.md)** sind die Unterlagen mit einem Klick wieder weg.
+- Auch die **Stufe der Werkbank** ergibt sich daraus: zu Hause *Einsteiger*, bei „Beides“ *Selbständig*, für die Arbeit *Betrieb*. Umstellen kannst du sie jederzeit unter [Werkbank anpassen](uebersicht.md#werkbank-anpassen).
 
-**Deine Organisation:** Bei beruflicher Nutzung fragt der Schritt gleich darunter nach deiner eigenen Organisation – Name, Anschrift, E-Mail und Telefon. Nur der Name ist Pflicht, alles andere ist freiwillig. Mit **Jetzt einrichten** legt Ablago daraus eine Organisation mit dem Merkmal [eigene Organisation](organisation.md) an; so weiß Ablago, wer „wir“ sind, etwa für Auskünfte nach der DSGVO. Dafür braucht es das Paket **Basis** (ab 1.7.0) – ist eine Organisation angegeben, ist Basis Pflicht, und die Zusammenfassung meldet, wenn es fehlt. Lässt du alle Felder leer, legt Ablago keine an; das geht auch später in der Ablage.
+**Was du später einstellst:** Deine [eigene Organisation](organisation.md) trägst du in der Werkbank ein. Erfundene Unterlagen zum Ausprobieren lädst du bei Bedarf unter **Werkbank → [Demo-Daten](demodaten.md)**, von selbst kommen keine. Nur eine [Einrichtungsdatei](einrichtungsdatei.md) kann Stufe, Organisation und Demo-Daten schon mitbringen.
 
 ### Was darf Ablago? { #was-darf-ablago }
 
@@ -94,10 +93,10 @@ Zuerst wählst du, **wie ihr euch anmeldet**: **Mit E-Mail-Adresse und Passwort*
 
 Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (siehe [Was Ablago darf](was-ablago-darf.md)). Die empfohlenen Antworten sind schon gewählt und passen für die meisten; dann genügt **Weiter**. Unter jeder Frage steht, was die gewählte Antwort bedeutet. **Was passt zu uns?** führt zu einer [Entscheidungshilfe](was-ablago-darf.md#was-passt).
 
-Mit den empfohlenen Antworten gelten die Rechte der Pakete als erteilt: Der Schritt [Pakete](#pakete-dazuholen) fragt nicht noch einmal einzeln nach. Wählst du andere Antworten oder im Schritt [Nutzung](#nutzung) die Werkbank-Stufe *Alles*, zeigt er die Rechte einzeln.
+Mit den empfohlenen Antworten gelten die Rechte der Pakete als erteilt: Der Schritt [Pakete](#pakete-dazuholen) fragt nicht noch einmal einzeln nach. Wählst du andere Antworten oder bringt eine Einrichtungsdatei die Werkbank-Stufe *Alles* mit, zeigt er die Rechte einzeln.
 
 - **Welche Pakete darf Ablago nutzen?** *Keine – nur Ablago selbst*, *Nur Vorlagen*, **Auch Helfer, die nur hier arbeiten** (empfohlen) oder *Auch Helfer, die Dienste im Netz nutzen*. Was Ablago mitbringt, etwa die Texterkennung, läuft auf jeder Antwort.
-- **Wie viel soll Ablago von sich aus tun?** *Nichts von sich aus*, **Erkennen und vorlegen** (empfohlen) oder *Alles erledigen, ich prüfe danach*.
+- **Wie viel soll Ablago von sich aus tun?** *Nichts von sich aus*, **Erkennen und vorlegen** (empfohlen) oder *Alles erledigen, ich prüfe danach*. Bei *Alles erledigen* steht darunter, was Ablago dann selbst macht; mit **Verstanden und weiter** bist du damit einverstanden. Kommt die Antwort aus einer [Einrichtungsdatei](einrichtungsdatei.md), fragt der Assistent diesen Schritt trotzdem ab.
 
 Gespeichert wird mit **Jetzt einrichten**, vor den Paketen. Hat dein Anbieter in der [Einrichtungsdatei](einrichtungsdatei.md) Höchstwerte festgelegt, sind höhere Antworten ausgegraut und gesperrt. Ändern kannst du alles später in der [Werkbank-Übersicht](uebersicht.md) unter **Was Ablago darf**. Änderst du hier die Antwort auf die erste Frage, wählt Ablago die Pakete im nächsten Schritt neu.
 
@@ -147,11 +146,11 @@ Alles lässt sich auch später in der Werkbank einstellen.
 
 ![Zusammenfassung](bilder/einrichtung-zusammenfassung.png)
 
-Alles auf einer Seite, je Abschnitt mit **Ändern**: Ablage, dein Konto (mit „Gesamte Verwaltung“), Nutzung (mit Vorlage der Werkbank und deiner Organisation), was Ablago darf (zwei Sätze), Pakete (mit der Zahl der eingeschalteten Automatisierungen und ob Ablago sie gewählt hat) und Optionales. Passwörter stehen dort nur als „gesetzt“. Nach **Ändern** führt **Weiter** zurück zur Zusammenfassung; alles andere bleibt, wie es war.
+Alles auf einer Seite, je Abschnitt mit **Ändern**: Ablage, dein Konto (mit „Gesamte Verwaltung“), Nutzung, was Ablago darf (zwei Sätze), Pakete (mit der Zahl der eingeschalteten Automatisierungen und ob Ablago sie gewählt hat) und Optionales. Passwörter stehen dort nur als „gesetzt“. Nach **Ändern** führt **Weiter** zurück zur Zusammenfassung; alles andere bleibt, wie es war.
 
 **Als Datei speichern** legt die Einrichtung als [Konfigurationsdatei](einrichtungsdatei.md) ab, ohne Passwörter und ohne Schlüssel.
 
-**Jetzt einrichten** prüft alles noch einmal und führt es dann aus, mit Fortschritt: Ablage und dein Konto anlegen, Schlüssel erzeugen, Adresse, Bundesland, Nutzung, was Ablago darf und E-Mail-Versand speichern, Pakete installieren, deine Organisation anlegen und die Demo-Daten laden. Klappt etwas nicht, steht dort, was und warum – jede Meldung einmal. Lassen sich die Pakete nicht installieren, hält das die Einrichtung nicht auf: Der Grund steht an der Stufe, Organisation und Demo-Daten folgen trotzdem, und die Pakete holst du unter Werkbank → Pakete nach. Was schon erledigt ist, bleibt erhalten; mit **Ändern** korrigierst du die Angabe, mit **Erneut versuchen** geht es an dieser Stelle weiter. Doppelt angelegt wird nichts.
+**Jetzt einrichten** prüft alles noch einmal und führt es dann aus, mit Fortschritt: Ablage und dein Konto anlegen, Schlüssel erzeugen, Adresse, Bundesland, Nutzung, was Ablago darf und E-Mail-Versand speichern und Pakete installieren; mit einer Einrichtungsdatei auch deine Organisation anlegen und Demo-Daten laden. Klappt etwas nicht, steht dort, was und warum – jede Meldung einmal. Lassen sich die Pakete nicht installieren, hält das die Einrichtung nicht auf: Der Grund steht an der Stufe, Organisation und Demo-Daten folgen trotzdem, und die Pakete holst du unter Werkbank → Pakete nach. Was schon erledigt ist, bleibt erhalten; mit **Ändern** korrigierst du die Angabe, mit **Erneut versuchen** geht es an dieser Stelle weiter. Doppelt angelegt wird nichts.
 
 ### Fertig: Notfallblatt { #fertig }
 
@@ -167,11 +166,11 @@ Läuft der Assistent über **HTTPS** (oder auf `localhost`), bietet er danach ei
 
 Dazu Links zu beiden Handbüchern, „Problem melden“ als vorbereitetes GitHub-Issue und der Hinweis auf GitHub Sponsors.
 
-**Wohin es danach geht:** Hast du im Schritt [Nutzung](#nutzung) **Für zu Hause** und die Stufe *Einsteiger* gewählt, beendet **Einrichtung abschließen** den Verwaltungsmodus und öffnet die Startseite der Ablage – dort wartet die Karte **Leg deinen ersten Brief ab** ([Startseite](https://help.ablago.app/benutzer/aktuell/startseite/#erster-brief)). Mit jeder anderen Wahl öffnet sich die Werkbank. Der Rundgang durch die Werkbank startet in beiden Fällen erst, wenn du sie zum ersten Mal öffnest.
+**Wohin es danach geht:** Hast du im Schritt [Nutzung](#nutzung) **Für zu Hause** gewählt, beendet **Einrichtung abschließen** den Verwaltungsmodus und öffnet die Startseite der Ablage – dort wartet die Karte **Leg deinen ersten Brief ab** ([Startseite](https://help.ablago.app/benutzer/aktuell/startseite/#erster-brief)). Mit den anderen Antworten öffnet sich die Werkbank. Der Rundgang durch die Werkbank startet in beiden Fällen erst, wenn du sie zum ersten Mal öffnest.
 
 Danach: Wie es weitergeht, steht kurz unter [Einrichten in fünf Schritten](fuenf-schritte.md) – unter **Werkbank → [Sicherung](sicherung.md)** den Zeitplan einschalten, eigene [Mappentypen](mappentypen.md) anlegen und weitere [Benutzer einladen](benutzer.md) – am besten auch eine zweite Person, die verwalten darf.
 
-**Für Selbständige und kleine Betriebe:** Hast du im Schritt [Nutzung](#nutzung) „Beides“ gewählt, ist die Stufe **Selbständig** vorgewählt – mit Nummernkreisen, Archivmodus, Datenschutz und allem aus *Haushalt*. Bei „Für meine Arbeit oder meinen Betrieb“ ist es **Betrieb**, dazu mit Rundgängen und Designs. Sonst ist die schlanke Stufe *Einsteiger* vorgewählt; umstellen kannst du jederzeit unter **Werkbank → Werkbank anpassen** (siehe [Übersicht](uebersicht.md)).
+**Für Selbständige und kleine Betriebe:** Hast du im Schritt [Nutzung](#nutzung) „Beides“ gewählt, ist die Stufe **Selbständig** vorgewählt – mit Nummernkreisen, Archivmodus, Datenschutz und allem aus *Haushalt*. Bei „Für die Arbeit“ ist es **Betrieb**, dazu mit Rundgängen und Designs. Sonst ist die schlanke Stufe *Einsteiger* vorgewählt; umstellen kannst du jederzeit unter **Werkbank → Werkbank anpassen** (siehe [Übersicht](uebersicht.md)).
 
 ## Datenbank-Anbindung
 

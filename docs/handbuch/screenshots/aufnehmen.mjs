@@ -734,16 +734,10 @@ async function einrichtenImBrowser(browser, bild) {
   // Das Bild zeigt die Vorwahl „Mit E-Mail-Adresse und Passwort“ (#2253); dabei bleibt es für die übrigen Bilder
   // (Anmeldeseite, Verwaltungsmodus).
   await s.getByRole('button', { name: w('Weiter') }).click();
-  // Wofür nutzt du Ablago? (#1045): fürs Bild „Beides“ mit Katrins Organisation; weiter geht es mit „Für zu Hause“,
-  // damit die übrigen Bilder zur privaten Nutzung passen (ohne Paket Basis ginge die Organisation nicht).
+  // Wofür nutzt du Ablago? (#1045, #2623): nur die eine Frage; „Für zu Hause“ passt zu den übrigen Bildern.
   await s.getByRole('heading', { name: w('Wofür nutzt du Ablago?') }).waitFor();
-  await s.getByRole('radio', { name: w(/^Beides/) }).check();
-  await s.getByLabel(w('Name'), { exact: true }).fill('Katrin Beispiel Grafikdesign');
-  await bild(s, 'einrichtung-nutzung', { fullPage: true });
-  await s.getByLabel(w('Name'), { exact: true }).fill('');
   await s.getByRole('radio', { name: w(/^Für zu Hause/) }).check();
-  // Ohne Demo-Daten (#1918): Die Bilder legen ihre Daten danach selbst an (Beispiele, Lasttest-Mappen).
-  await s.getByRole('radio', { name: w(/^Nein, gleich leer/) }).check();
+  await bild(s, 'einrichtung-nutzung', { fullPage: true });
   await s.getByRole('button', { name: w('Weiter') }).click();
   // Was darf Ablago? (#1566, #1997): beide Fragen, die empfohlenen Antworten gewählt (#2385).
   await s.getByRole('heading', { name: w('Was darf Ablago?') }).waitFor();
@@ -2587,7 +2581,7 @@ async function main() {
   await geheZu(s, '/werkbank/sicherung');
   await s.getByRole('button', { name: w('Jetzt sichern') }).click();
   // „{titel} fertig ({wert}).“ – der Titel ist ein eigener Text, darum die Meldung selbst (#730).
-  await s.locator('p.gutertext[role="status"]').waitFor({ timeout: 120_000 });
+  await s.locator('#jetzt .ba-notice--good[role="status"]').waitFor({ timeout: 120_000 });
   await geheZu(s, '/werkbank/verschluesselung#notfallblatt');
   await s.locator('#notfallblatt').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-notfallblatt');
@@ -2617,7 +2611,7 @@ async function main() {
   await bild(s, 'werkbank-sicherung-zeitplan');
   // Probe-Wiederherstellung (#109)
   await s.getByRole('button', { name: w('Jetzt probeweise wiederherstellen') }).click();
-  await s.locator('#probe [data-etikett="gut"]').first().waitFor({ timeout: 120_000 });
+  await s.locator('#probe .ba-tag--good').first().waitFor({ timeout: 120_000 });
   await s.locator('#probe').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await bild(s, 'werkbank-sicherung-probe');
 

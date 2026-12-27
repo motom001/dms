@@ -16,6 +16,7 @@ import { t } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { PaketSymbol } from '../PaketSymbol';
 import { AnderesLand } from '../PaketDienst';
+import { filterVon, KATEGORIE_SPRACHEN, kategorieName, unterFilter } from './kategorien';
 import type { AblaufQuelle } from './kontext';
 
 /**
@@ -157,19 +158,10 @@ export function aufloesen(
   return { pakete: [...plan.values()], probleme };
 }
 
-/** Name einer Kategorie aus dem Katalog (#645); unbekannte Kennungen zeigt Ablago, wie sie sind. */
-const kategorieName = (k: string) => {
-  const s = `pakete.kategorie.${k}`;
-  const x = t(s as never);
-  return x === s ? k : x;
-};
 const groesseText = (b: number) =>
   b >= 1048576
     ? `${(b / 1048576).toLocaleString(gebietsschema(), { maximumFractionDigits: 1 })} MB`
     : `${Math.max(1, Math.round(b / 1024))} KB`;
-
-/** Filter „Sprachen“ (#1048) neben den Kategorien des Katalogs. */
-const SPRACHEN = '~sprachen';
 
 /** Kurzer Name einer Ergänzung unter ihrem Paket: „Texterkennung – Zusatzsprache Französisch“ → „Zusatzsprache Französisch“. */
 const kurz = (name: string) => (name.includes(' – ') ? name.slice(name.lastIndexOf(' – ') + 3) : name);
@@ -305,19 +297,18 @@ function Chip({ art, children }: { art?: string; children: ReactNode }) {
   );
 }
 
-/** Kategorien wie im Katalog (#645) und „Sprachen“ (#1048) als Filter über der Liste. */
+/** Kategorien wie im Katalog (#645) als Filter über der Liste, darunter die Sprachpakete (#1048). */
 function KategorienFilter({
   kategorien,
-  sprachen,
   kategorie,
   setKategorie,
 }: {
   kategorien: string[];
-  sprachen: boolean;
   kategorie: string | null;
   setKategorie(k: string | null): void;
 }) {
-  if (kategorien.length <= 1 && !sprachen) return null;
+  // Allein bleibt nur „Sprachen und Regionen“ stehen: Ohne ihn wären Sprachpakete hier nicht zu finden.
+  if (kategorien.length <= 1 && kategorien[0] !== KATEGORIE_SPRACHEN) return null;
   return (
     <div className="pd-kategorien" role="group" aria-label={t('pakete.ablauf.kategorien')}>
       <Knopf aria-pressed={kategorie === null} onClick={() => setKategorie(null)}>
@@ -328,11 +319,6 @@ function KategorienFilter({
           {kategorieName(k)}
         </Knopf>
       ))}
-      {sprachen && (
-        <Knopf aria-pressed={kategorie === SPRACHEN} onClick={() => setKategorie(kategorie === SPRACHEN ? null : SPRACHEN)}>
-          {t('pakete.ablauf.kategorien.sprachen')}
-        </Knopf>
-      )}
     </div>
   );
 }
@@ -346,17 +332,14 @@ function baum(quelle: AblaufQuelle, liste: Kandidat[], nur: string[] | undefined
       : null;
   const alleOben = liste.filter((k) => !basis(k) && (!nur || nur.includes(k.id)));
   // Kategorien wie im Katalog (#645): nur die, die hier vorkommen; Gewähltes bleibt beim Filtern sichtbar. Sprachen
-  // (#1048) stehen nicht in der ersten Liste, sondern unter „Sprachen“ – außer, man sieht nur bestimmte Pakete (nur).
-  const sprachen = !nur && alleOben.some((k) => k.sprache);
-  const kategorien = [...new Set(alleOben.filter((k) => !sprachen || !k.sprache).flatMap((k) => k.kategorien ?? []))];
-  const zeigen = (k: Kandidat) =>
-    kategorie === SPRACHEN ? !!k.sprache : (!sprachen || !k.sprache) && (!kategorie || !!k.kategorien?.includes(kategorie));
-  const oben = alleOben.filter((k) => zeigen(k) || wahl.includes(k.schluessel));
+  // (#1048) stehen nicht in der ersten Liste, sondern unter „Sprachen und Regionen“ – außer, man sieht nur bestimmte (nur).
+  const kategorien = filterVon(alleOben);
+  const oben = alleOben.filter((k) => unterFilter(k, kategorie, !!nur) || wahl.includes(k.schluessel));
   const installierteBasen = [
     ...new Set(liste.map(basis).filter((b): b is string => !!b && quelle.installiert.some((x) => x.id === b))),
   ].filter((b) => !nur || nur.includes(b));
   const ergaenzungen = (id: string) => liste.filter((k) => basis(k) === id);
-  return { sprachen, kategorien, oben, installierteBasen, ergaenzungen };
+  return { kategorien, oben, installierteBasen, ergaenzungen };
 }
 
 /** Eine Meldung mit Gründen (Prüfen bzw. Installieren). */
@@ -414,7 +397,7 @@ export function Auswahl({
   const schalten = (s: string, an: boolean) => setWahl(an ? [...wahl, s] : wahl.filter((x) => x !== s));
   return (
     <div className="stapel">
-      <KategorienFilter kategorien={b.kategorien} sprachen={b.sprachen} kategorie={kategorie} setKategorie={setKategorie} />
+      <KategorienFilter kategorien={b.kategorien} kategorie={kategorie} setKategorie={setKategorie} />
       <ul className="pd-liste" aria-label={t('pakete.ablauf.auswahl')}>
         {b.installierteBasen.map((x) => (
           <li key={`da-${x}`}>

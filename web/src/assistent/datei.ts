@@ -1,9 +1,10 @@
-import { SAMMELSCHRITTE, type PlanPaket, type Planprobleme } from '../../../shared/src/einrichtungsplan';
+import type { PlanPaket, Planprobleme } from '../../../shared/src/einrichtungsplan';
 import { DARF_VORGABE } from '../../../shared/src/darf';
 import { einrichtungApi } from '../api/einrichtung';
 import { t } from '../sprache';
 import type { PaketWahl } from '../werkbank/PaketAblauf';
-import { geheim, holeStand, planAus, sammlungAus, setzeSammlung, setzeStand, type Ansicht } from './stand';
+import { besuchtAus, planAus, sammlungAus } from './sammlung';
+import { ablauf, setzeAntworten, setzeSammlung } from './stand';
 
 /**
  * Konfigurationsdatei (#806) und Prüfen vor „Jetzt einrichten“ (#804): Laden füllt alle Schritte vor und springt zur
@@ -11,7 +12,7 @@ import { geheim, holeStand, planAus, sammlungAus, setzeSammlung, setzeStand, typ
  * Assistent fragt sie ab.
  */
 
-export const ersterProblemschritt = (p: Planprobleme): Ansicht | undefined => SAMMELSCHRITTE.find((s) => p[s]?.length);
+const gesammelt = () => ablauf.get().answers.sammlung;
 
 /** Pakete aus der Datei ohne Rückfrage übernehmen – nur, wenn nichts zu bestätigen ist; sonst der Grund. */
 async function paketeAusVorgabe(vorgabe: PlanPaket[]): Promise<string | null> {
@@ -23,8 +24,8 @@ async function paketeAusVorgabe(vorgabe: PlanPaket[]): Promise<string | null> {
     // Mit der Antwort auf „Welche Pakete darf Ablago nutzen?“ (#1591): Ein Paket darüber braucht eine Entscheidung.
     const plan = await einrichtungApi.einrichtungPaketPlan(
       { pakete: vorgabe.map((v) => v.id) },
-      holeStand().sammlung.darf?.pakete ?? DARF_VORGABE.pakete,
-      holeStand().sammlung.optional.land,
+      gesammelt().darf?.pakete ?? DARF_VORGABE.pakete,
+      gesammelt().optional.land,
     );
     // Rechte, Herkunft, Namen und Pflicht-Einstellungen bestätigt immer ein Mensch – auch mit Datei.
     const fragen =
@@ -84,56 +85,51 @@ async function paketeAusVorgabe(vorgabe: PlanPaket[]): Promise<string | null> {
   }
 }
 
-/** Alles prüfen, ohne etwas anzulegen; die Gründe stehen danach je Schritt in der Sammlung. */
+/** Alles prüfen, ohne etwas anzulegen; die Gründe stehen danach je Schritt im Ablauf. */
 export async function pruefeAlles(): Promise<Planprobleme> {
-  const s = holeStand().sammlung;
-  const { probleme } = await einrichtungApi.einrichtungPruefen(planAus(s), geheim.konto || undefined);
+  const s = gesammelt();
+  const { probleme } = await einrichtungApi.einrichtungPruefen(planAus(s, ablauf.get().visited), ablauf.secrets.konto || undefined);
   const p: Planprobleme = { ...probleme };
   const dazu = (k: keyof Planprobleme, m: string | null) => {
     if (m) p[k] = [...(p[k] ?? []), m];
   };
   if (s.paketeVorgabe?.length && !s.pakete) dazu('pakete', await paketeAusVorgabe(s.paketeVorgabe));
-  if (holeStand().sammlung.optional.mail?.mitPasswort && !geheim.mail) dazu('optional', t('einrichtung.plan.mail.passwort'));
-  setzeSammlung((x) => ({ ...x, probleme: p }));
+  if (gesammelt().optional.mail?.mitPasswort && !ablauf.secrets.mail) dazu('optional', t('einrichtung.plan.mail.passwort'));
+  ablauf.setProblems(p);
   return p;
 }
 
 /** Nach dem Laden (bzw. nach der Datenbank): prüfen und zum ersten Schritt springen, der nicht passt. */
 export async function nachDemLaden() {
   setzeSammlung((s) => ({ ...s, pruefungOffen: false }));
-  const p = await pruefeAlles();
+  await pruefeAlles();
   // Zuerst, was nicht passt; dann, was die Datei offen lässt (z. B. ohne Paketliste); sonst die Zusammenfassung.
-  setzeSammlung((s) => ({
-    ...s,
-    ansicht: ersterProblemschritt(p) ?? SAMMELSCHRITTE.find((x) => !s.besucht.includes(x)) ?? 'zusammenfassung',
-    zurZusammenfassung: true,
-  }));
+  ablauf.open(ablauf.firstOpen());
 }
 
 /** Datei lesen; Fehler mit Zeile und Feld stehen danach oben im Schritt. */
 export async function ladeDatei(text: string, imEinrichtungsmodus: boolean) {
   const r = await einrichtungApi.einrichtungDateiLesen(text);
   if (!r.plan || r.fehler.length) {
-    setzeStand((x) => ({ ...x, dateiFehler: r.fehler }));
+    setzeAntworten((x) => ({ ...x, dateiFehler: r.fehler }));
     return;
   }
-  geheim.konto = '';
-  geheim.mail = '';
-  geheim.paketEinstellungen = undefined;
-  setzeStand((x) => ({
-    ...x,
-    neu: true,
-    lauf: null,
-    aendern: null,
-    dateiFehler: [],
-    sammlung: { ...sammlungAus(r.plan!, r.hinweise), pruefungOffen: true },
-  }));
+  ablauf.load(
+    {
+      ...ablauf.get().answers,
+      neu: true,
+      dateiFehler: [],
+      abschluss: {},
+      sammlung: { ...sammlungAus(r.plan, r.hinweise), pruefungOffen: true },
+    },
+    besuchtAus(r.plan),
+  );
   if (!imEinrichtungsmodus) await nachDemLaden();
 }
 
 /** „Als Datei speichern“ in der Zusammenfassung: ohne Passwörter und ohne Schlüssel. */
 export async function speichereDatei() {
-  const r = await einrichtungApi.einrichtungDateiSchreiben(planAus(holeStand().sammlung));
+  const r = await einrichtungApi.einrichtungDateiSchreiben(planAus(gesammelt(), ablauf.get().visited));
   const link = Object.assign(document.createElement('a'), {
     href: URL.createObjectURL(new Blob([r.text], { type: 'application/yaml' })),
     download: r.name,

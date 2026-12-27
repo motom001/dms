@@ -34,8 +34,9 @@ const typ = (schluessel: string, name: string) => `- schluessel: ${schluessel}
   felder:
     - { key: name, label: Name, typ: text }
     - { key: notiz, label: Notiz, typ: text }
+    - { key: iban, label: IBAN, typ: text, format: iban }
   register:
-    - { key: allgemein, name: Allgemein, art: felder, felder: [name, notiz] }
+    - { key: allgemein, name: Allgemein, art: felder, felder: [name, notiz, iban] }
 `;
 const VERTRAEGE = 40;
 const FRAGEN = `fuer: privat
@@ -46,8 +47,13 @@ seiten:
     titel: Welche Verträge?
     wozu: Für Fristen.
     fragen:
+      - schluessel: iban
+        art: eingabe
+        text: IBAN
+        folgt: [{ mappe: { typ: "vertraege:vertrag", kennung: konto, name: Konto, werte: { name: Konto, iban: "{iban}" } } }]
       - schluessel: vertraege
         art: auswahl
+        text: Verträge
         mehrere: true
         antworten:
 ${Array.from({ length: VERTRAEGE }, (_, i) => `          - { schluessel: v${i}, text: Vertrag ${i}, folgt: [{ mappe: { typ: "vertraege:vertrag", kennung: v${i}, name: Vertrag Nummer ${i}, werte: { name: Vertrag Nummer ${i}, notiz: Beim Kennenlernen erzählt } } }] }`).join('\n')}
@@ -72,7 +78,7 @@ async function aufbau() {
   const { kennenlernen } = kontextTeile(d, konten, {});
   const typId = async (paketId: string, t: string) => (await d.kern.repo.listePakete()).find((x) => x.id === paketId)!.typen[t];
   const mappen = async (paketId: string, t: string) => d.kern.repo.listeMappen(await typId(paketId, t));
-  const einrichten = async (antworten: Record<string, string[]>, mehr = {}) => {
+  const einrichten = async (antworten: Record<string, string | string[]>, mehr = {}) => {
     const wer = imModus(lena);
     await kennenlernen.merke(wer, 'zuhause', { zustand: 'pause', antworten, ...mehr });
     return kennenlernen.einrichten(wer, 'zuhause');
@@ -106,5 +112,21 @@ describe('Kennenlernen: ein langes Gespräch (#2584)', () => {
     const e = await x.einrichten({ vertraege: [...erste, 'v3'] });
     assert.equal(e.mappen.length, 4);
     assert.equal((await x.mappen('vertraege', 'vertrag')).length, 4);
+  });
+
+  it('eine vertippte IBAN hält die Mappe nicht auf, sie steht unter „Fehlt noch“ (#2620)', async () => {
+    const x = await aufbau();
+    const e = await x.einrichten({ iban: 'DE00 1234' });
+    assert.deepEqual([e.mappen.map((m) => m.text), e.offen], [['Konto'], []]);
+    assert.deepEqual(
+      e.ergebnis.liste.map((y) => y.text),
+      ['Konto: IBAN'],
+    );
+    const [konto] = await x.mappen('vertraege', 'vertrag');
+    assert.deepEqual([konto.werte.name, konto.werte.iban ?? null], ['Konto', null]);
+    // Mit der richtigen beim nächsten Mal kommt sie dazu.
+    const e2 = await x.einrichten({ iban: 'DE89 3704 0044 0532 0130 00' });
+    assert.deepEqual(e2.ergebnis.liste, []);
+    assert.ok((await x.mappen('vertraege', 'vertrag'))[0].werte.iban);
   });
 });

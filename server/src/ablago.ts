@@ -11,7 +11,8 @@ import { Webdav } from './webdav/webdav';
 import './automatisierung/automatisierung-karten';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sitzungsstand } from './datenbank/poolmessung';
+import { sessionCounts } from '@basis-app/postgres';
+import { sitzungenAus } from './datenbank/poolmessung';
 import { abfragenZuruecksetzen, teuersteAbfragen } from './lasttest/abfragestatistik';
 import { baueApp } from './http/http';
 import { extern } from './system/externmessung';
@@ -296,12 +297,12 @@ const pakete: Paketverwaltung = new Paketverwaltung(dienst, {
   // Installieren, Aktualisieren, Entfernen (#405): nacheinander über alle Instanzen – Sperre in PostgreSQL, solange es läuft.
   // Seit #1198 auf der Sperrverbindung: Die Sperre hält keine Verbindung aus dem Pool, während installiert wird.
   sperre: async (f) => {
-    const s = await sperren.versuche({ klasse: 4711405 }, 'pakete');
+    const s = await sperren.take({ space: 4711405 }, 'pakete');
     if (!s) throw new Fachfehler(409, t('pakete.ablauf.fehler.belegt'));
     try {
       return await f();
     } finally {
-      await s.gib().catch(() => {});
+      await s.release().catch(() => {});
     }
   },
 });
@@ -526,7 +527,10 @@ const app = await baueApp(dienst, konten, {
   // Gesundheitsprüfung mit Datenbank (#1198).
   datenbank: datenbankpruefung,
   poolmessung,
-  sitzungen: () => sitzungsstand(sql),
+  sitzungen: async () => {
+    const s = await sessionCounts(sql);
+    return s && sitzungenAus(s);
+  },
   abfragen: { stand: (n: number) => teuersteAbfragen(sql, n), zuruecksetzen: () => abfragenZuruecksetzen(sql) },
   // #895: gemessen im Leiter – er kennt das Skript des Lasttests; so zählt die Rechenzeit an einer Stelle fortlaufend.
   prozessgruppen: () => verbund.rufe<GruppenStand>('prozessgruppen.stand', [], { ms: 5000 }),
@@ -727,10 +731,10 @@ const beenden = async () => {
       { name: 'ueberlast.leeren', f: () => ueberlast.leeren() },
       { name: 'beendeArbeiter', f: () => beendeArbeiter() },
       { name: 'verbindungswarten.stop', f: () => verbindungswarten.stop() },
-      { name: 'poolmessung.aus', f: () => poolmessung.aus() },
+      { name: 'poolmessung.aus', f: () => poolmessung.off() },
       { name: 'aufteilung.stop', f: () => aufteilung.stop() },
       { name: 'lebt.ende', f: () => lebt.ende() },
-      { name: 'sperren.ende', f: () => sperren.ende() },
+      { name: 'sperren.ende', f: () => sperren.end() },
       { name: 'sql.end', f: () => sql.end({ timeout: 5 }) },
     ],
     { log, ende: (code) => process.exit(code) },

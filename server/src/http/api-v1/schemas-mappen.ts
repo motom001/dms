@@ -39,6 +39,19 @@ export const SCHEMAS_MAPPEN: Record<string, Schema> = {
         description:
           'Vorgabe aus einem Paket (#1038): feste Kennung paket:<id>:<schluessel>. Fehlt bei allen anderen Mappen. Ein Paket ändert und löscht keine Vorgabe eines anderen Pakets und löscht keine Dokumente daran (403).',
       },
+      aufbewahrung: {
+        type: 'object',
+        nullable: true,
+        description:
+          'Aufbewahrungsfrist dieser Mappe (#2594); fehlt ohne Archivmodus. bis null = läuft noch nicht. Mit aufgehoben gilt sie nicht mehr.',
+        properties: {
+          jahre: { type: 'integer' },
+          stichtag: { type: 'string', nullable: true },
+          leererStichtag: { type: 'string', enum: ['laeuftNicht'] },
+          bis: { type: 'string', format: 'date', nullable: true },
+          aufgehoben: zeit,
+        },
+      },
     },
   },
   MappeEingabe: { type: 'object', required: ['typId', 'werte'], properties: { typId: uuid, werte: ref('Werte') } },

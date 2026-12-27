@@ -146,7 +146,7 @@
   "darf.zuordnen.hinweis.nie": "Until now it was off for {namen} – Ablago still never assigns post there automatically until you align them.",
   "darf.zuordnen.hinweis.an": "It was on for {namen} – Ablago now assigns post there automatically only with “Do everything, I check afterwards”.",
   "darf.zuordnen.hinweis.knopf": "View exceptions",
-  "darf.fehler.direkt": "With “Do everything” Ablago applies what it recognises directly. Please confirm the list.",
+  "darf.fehler.direkt": "With “Do everything” Ablago changes things in your archive on its own. Look at what that is and confirm it.",
   "darf.direkt.titel": "This then changes things directly – you see it under “To review”",
   "darf.direkt.ablago": "Ablago itself: assigns post, fills empty fields and creates folders, in all folder types.",
   "darf.direkt.ablago-ausser": "Ablago itself: assigns post, fills empty fields and creates folders – except in {typen} (set to “Never assign automatically here”).",

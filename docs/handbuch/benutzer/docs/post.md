@@ -155,6 +155,8 @@ Unter dem Kopf jedes Dokuments steht **Name in der Mappe** – so heißt es nach
 
 Umbenannt wird erst beim Zuordnen. Der ursprüngliche Name bleibt unter *Über dieses Dokument* und in der Historie stehen, [Anlagen](dokumente.md#anlagen) behalten ihren Namen. Der Vorschlag entsteht ohne KI und ohne Internet. Erkennt Ablago nichts, bleibt der bisherige Name.
 
+Ordnet Ablago Post von selbst zu, ersetzt es nur Namen vom Scanner oder Handy. Das steht unter [Zum Nachsehen](nachsehen.md) und lässt sich dort zurücknehmen.
+
 ### Wohin gehört das? { #wohin-gehort-das }
 
 Zuerst entscheidest du, wohin die Post gehört. Neben der Frage steht ein Umschalter mit drei Wahlen; darunter erscheint nur, was zu deiner Wahl gehört, und unten **ein** blauer Knopf, der genau das tut. Solange nichts gewählt ist, ist er blass.

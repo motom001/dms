@@ -2,8 +2,8 @@
  * „Zum Nachsehen“ (#1568): Liste dessen, was Ablago bei „Was Ablago darf“ → „Alles erledigen, ich prüfe danach“ von
  * sich aus übernommen hat, mit „Passt“, „Falsch“ und „Rückgängig“.
  *
- * - **Eintragen** (`notiere`): die Erkennung, sobald sie Post zugeordnet, eine Mappe angelegt oder leere Felder gefüllt
- *   hat. Die Änderung selbst steht schon in der Historie der Mappe; dazu ein Vermerk im Nachweis-Journal (je Tag mit Anzahl).
+ * - **Eintragen** (`notiere`): die Erkennung, sobald sie Post zugeordnet, eine Mappe angelegt, leere Felder gefüllt oder
+ *   Dokumente benannt (#2608) hat. Die Änderung selbst steht schon in der Historie der Mappe; dazu ein Vermerk im Nachweis-Journal (je Tag mit Anzahl).
  * - **Lesen** (`liste`): nur Einträge, deren Mappe (und Post) die Person lesen darf; Mappen im Papierkorb fallen weg.
  * - **Rückgängig** geht über denselben Weg wie eine Änderung von Hand – mit den Rechten der Person, Archivmodus und
  *   Fristsperre. Felder, die seitdem jemand geändert hat, bleiben; eine angelegte Mappe, die seitdem jemand geändert hat,
@@ -61,6 +61,13 @@ export interface NachsehenAnschluss {
   ): Promise<unknown>;
   /** Zuordnung der Post zurücknehmen (Dokumente zurück, Verweis weg); gibt die Zahl der Dokumente zurück. */
   zuordnungZurueck(postId: string, ich: { id: string; rolle: string }, z: Zugriff | undefined): Promise<number>;
+  /** Alten Dokumentnamen zurückgeben (#2608); false, wenn das Dokument anders heißt, woanders liegt oder weg ist. */
+  nameZurueck(
+    dokument: string,
+    x: { neu: string; vorher: string; mappen: string[] },
+    von: string,
+    anlass: Record<string, unknown>,
+  ): Promise<boolean>;
   /** Mappe in den Papierkorb, wie von Hand. */
   inPapierkorb(id: string, von: string, z: Zugriff | undefined): Promise<void>;
   /** Werte lesbar, wie in der Historie (Beträge, Daten, Titel verwiesener Mappen, soweit `z` sie lesen darf). */
@@ -153,10 +160,7 @@ export class Nachsehen {
       // Mappe weg (Papierkorb) oder nicht lesbar: Eintrag ausblenden. Die Post muss nur lesbar sein, wenn es sie noch gibt.
       if (!b || !lesbar.has(e.mappe) || (e.post && !lesbar.has(e.post))) continue;
       if (!typen.has(b.typId)) typen.set(b.typId, await this.a.holeTyp(b.typId));
-      const typ = typen.get(b.typId);
-      const labels = Object.fromEntries(e.felder.map((f) => [f.key, typ?.felder.find((x) => x.key === f.key)?.label ?? f.key]));
-      const texte =
-        nurZahl || !typ || !e.felder.length ? {} : await this.a.texte(typ, Object.fromEntries(e.felder.map((f) => [f.key, f.neu])), w.z);
+      const { labels, texte } = await this.lesbar(e, typen.get(b.typId), w, nurZahl);
       aus.push({
         ...e,
         // Vor #2392 stand hier der Name der Einstellung statt der Quelle.
@@ -170,6 +174,17 @@ export class Nachsehen {
       });
     }
     return aus;
+  }
+
+  /** Feldnamen und Werte in Worten; bei Dokumentnamen (#2608) der alte und der neue Name. */
+  private async lesbar(e: NachsehenEintrag, typ: Mappentyp | undefined, w: NachsehenWer, nurZahl?: boolean) {
+    const je = (wert: (f: NachsehenFeld) => string) => Object.fromEntries(e.felder.map((f) => [f.key, wert(f)]));
+    if (e.art === 'benannt') return { labels: je((f) => String(f.vorher ?? '')), texte: je((f) => String(f.neu)) };
+    return {
+      labels: je((f) => typ?.felder.find((x) => x.key === f.key)?.label ?? f.key),
+      texte:
+        nurZahl || !typ || !e.felder.length ? {} : await this.a.texte(typ, Object.fromEntries(e.felder.map((f) => [f.key, f.neu])), w.z),
+    };
   }
 
   /** Wie viele offene Einträge die Person sehen kann (Hinweis auf der Startseite) – ohne Angaben nur am Brief (#2392). */
@@ -213,15 +228,20 @@ export class Nachsehen {
     const anlass = { automatisch: true, rueckgaengig: true, system: 'Zum Nachsehen', text: t('meldungen.nachsehen.historie-rueckgaengig') };
     if (e.art === 'paket') throw new Fachfehler(409, t('meldungen.nachsehen.paket-entfernen'));
     if (e.art === 'ausgefuellt') return this.felderZurueck(e, w, anlass);
+    if (e.art === 'benannt') return this.namenZurueck(e, w, anlass);
     if (e.art === 'zugeordnet') {
       if (!e.post) throw new Fachfehler(409, t('meldungen.nachsehen.post-fehlt'));
       await this.a.pruefeRecht(w.z, e.mappe, 'U');
       await this.a.zuordnungZurueck(e.post, w.ich, w.z);
-      return this.ausgefuelltMit(e, w);
+      return this.mitZurueck(e, w);
     }
     // Angelegt: erst die Zuordnung zurück, dann die Mappe in den Papierkorb – wenn sie seitdem niemand geändert hat.
     const m = await this.a.pruefeRecht(w.z, e.mappe, 'U');
-    if (e.post && (await this.a.holeMappe(e.post))) await this.a.zuordnungZurueck(e.post, w.ich, w.z);
+    if (e.post && (await this.a.holeMappe(e.post))) {
+      await this.a.zuordnungZurueck(e.post, w.ich, w.z);
+      // Die Felder gehen mit der Mappe; nur die Namen hängen an den Dokumenten, die jetzt wieder in der Post liegen.
+      await this.mitZurueck(e, w, ['benannt']);
+    }
     const geaendert = m.geaendertVon !== null && m.geaendertVon !== undefined && m.geaendert > e.zeit;
     if (geaendert) return t('meldungen.nachsehen.mappe-bleibt-geaendert', { titel: m.titel ?? '' });
     try {
@@ -233,20 +253,24 @@ export class Nachsehen {
   }
 
   /**
-   * Zur zurückgenommenen Zuordnung gehören die Felder, die Ablago aus derselben Post in dieselbe Mappe gefüllt hat: Sie
-   * gehen mit zurück (gleiche Regel – nur, was noch den Wert von Ablago hat), sonst blieben Werte aus dem falschen
-   * Dokument stehen. Gibt einen Hinweis zurück, wenn etwas bleibt.
+   * Zur zurückgenommenen Zuordnung gehören die Felder, die Ablago aus derselben Post in dieselbe Mappe gefüllt hat, und die
+   * Namen ihrer Dokumente (#2608): Sie gehen mit zurück (gleiche Regel – nur, was noch den Wert von Ablago hat), sonst
+   * blieben Werte aus dem falschen Dokument stehen. Gibt einen Hinweis zurück, wenn etwas bleibt.
    */
-  private async ausgefuelltMit(e: NachsehenEintrag, w: NachsehenWer): Promise<string | undefined> {
+  private async mitZurueck(
+    e: NachsehenEintrag,
+    w: NachsehenWer,
+    arten: ReadonlyArray<NachsehenEintrag['art']> = ['ausgefuellt', 'benannt'],
+  ): Promise<string | undefined> {
     if (!e.post) return undefined;
     const anlass = { automatisch: true, rueckgaengig: true, system: 'Zum Nachsehen', text: t('meldungen.nachsehen.historie-rueckgaengig') };
     const hinweise: string[] = [];
     for (const f of await this.speicher.liste({ mappe: e.mappe, grenze: NACHSEHEN_SEITE })) {
       // Auch schon bestätigte (#2392): Nach „Alles passt“ gehören sie genauso zur falschen Zuordnung.
-      if (f.rueckgaengig || f.art !== 'ausgefuellt' || f.post !== e.post || f.mappe !== e.mappe) continue;
+      if (f.rueckgaengig || !arten.includes(f.art) || f.post !== e.post || f.mappe !== e.mappe) continue;
       let hinweis: string | undefined;
       try {
-        hinweis = await this.felderZurueck(f, w, anlass);
+        hinweis = await (f.art === 'benannt' ? this.namenZurueck(f, w, anlass) : this.felderZurueck(f, w, anlass));
       } catch (x) {
         if (!(x instanceof Fachfehler) || x.status !== 409) throw x;
         hinweis = x.message;
@@ -275,6 +299,20 @@ export class Nachsehen {
     if (!Object.keys(zurueck).length) throw new Fachfehler(409, t('meldungen.nachsehen.felder-geaendert', { felder: namen || '–' }));
     await this.a.aendereMappe(e.mappe, zurueck, w.ich.id, w.z, anlass);
     return geblieben.length ? t('meldungen.nachsehen.felder-teilweise', { felder: namen }) : undefined;
+  }
+
+  /** Dokumente (#2608) bekommen ihren alten Namen zurück; wer seitdem anders heißt oder woanders liegt, bleibt. */
+  private async namenZurueck(e: NachsehenEintrag, w: NachsehenWer, anlass: Record<string, unknown>) {
+    await this.a.pruefeRecht(w.z, e.mappe, 'U');
+    const mappen = [e.mappe, ...(e.post ? [e.post] : [])];
+    const geblieben: string[] = [];
+    for (const f of e.felder) {
+      const neu = String(f.neu);
+      if (!(await this.a.nameZurueck(f.key, { neu, vorher: String(f.vorher ?? ''), mappen }, w.ich.id, anlass))) geblieben.push(`„${neu}“`);
+    }
+    const dokumente = geblieben.join(', ');
+    if (geblieben.length === e.felder.length) throw new Fachfehler(409, t('meldungen.nachsehen.namen-geaendert', { dokumente }));
+    return geblieben.length ? t('meldungen.nachsehen.namen-teilweise', { dokumente }) : undefined;
   }
 
   /** „Passt“ hält fest; „Falsch“ macht rückgängig und speichert die Rückmeldung. */
@@ -333,7 +371,7 @@ export class Nachsehen {
   async rueckgaengigAusAufgabe(aufgabe: string, w: NachsehenWer): Promise<string | undefined> {
     const hinweise: string[] = [];
     for (const e of await this.speicher.liste({ offen: true, aufgabe, grenze: NACHSEHEN_SEITE })) {
-      const hinweis = await this.ausgefuelltMit(e, w).catch((x: Error) => {
+      const hinweis = await this.mitZurueck(e, w).catch((x: Error) => {
         log.info('Felder nach Rückgängig aus der Aufgabe nicht zurückgenommen', { mappe: e.mappe, grund: x.message.slice(0, 300) });
         return x.message;
       });

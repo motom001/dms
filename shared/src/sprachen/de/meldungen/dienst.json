@@ -518,5 +518,12 @@
   "dienst.rollenkennung-ungueltig": "Der Ordnername darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten, 2 bis 40 Zeichen.",
   "dienst.rollenkennung-vergeben": "Diesen Ordnernamen hat schon eine andere Rolle.",
   "dienst.andere-rolle-waehlen": "Diese Rolle wird gerade gelöscht. Bitte eine Person oder eine andere Rolle wählen.",
-  "dienst.weitergegeben-rolle-geloescht": "Rolle {rolle} gelöscht, Aufgabe weitergegeben an {nach}: {text}"
+  "dienst.weitergegeben-rolle-geloescht": "Rolle {rolle} gelöscht, Aufgabe weitergegeben an {nach}: {text}",
+  "dienst.frist-art-unbekannt": "Bitte wählen: Frist aufheben oder neu berechnen.",
+  "dienst.frist-keine-da": "Für diese Mappe gilt keine Aufbewahrungsfrist.",
+  "dienst.frist-schon-richtig": "Die Frist entspricht schon der Einstellung des Mappentyps.",
+  "dienst.fristen-schon-richtig": "Die Fristen aller Mappen entsprechen schon der Einstellung.",
+  "dienst.frist-geaendert-weil": "Aufbewahrungsfrist geändert: {grund}",
+  "dienst.frist-begruendung-fehlt": "Bitte eine Begründung eingeben.",
+  "dienst.frist-begruendung-lang": "Die Begründung darf höchstens {max} Zeichen haben."
 }

@@ -5,9 +5,10 @@
  * in den Papierkorb, endgültig gelöscht, wiederhergestellt – verbunden über die Id.
  */
 import { kreisVon } from './nummernkreis';
-import type { Mappentyp, Werte } from './model';
+import type { Archiv, Mappentyp, Werte } from './model';
 import { datumsformat } from './region';
 import { t } from './texte';
+import { datumText, stichtagName } from './archiv';
 
 export const LOESCHGRUENDE = {
   frist: t('gemeinsam.loeschprotokoll.frist-abgelaufen-aufbewahrung'),
@@ -22,8 +23,14 @@ export const LOESCHSCHRITTE = {
   papierkorb: t('gemeinsam.loeschprotokoll.in-den-papierkorb'),
   endgueltig: t('gemeinsam.loeschprotokoll.endgueltig-geloescht'),
   wiederhergestellt: 'wiederhergestellt',
+  /** #2594: die Verwaltung hat die Aufbewahrungsfrist einer Mappe aufgehoben oder Fristen neu berechnen lassen. */
+  frist: t('gemeinsam.loeschprotokoll.frist-geaendert'),
+  /** #2594: Archivmodus eines Mappentyps ein-, ausgeschaltet oder geändert. */
+  archiv: t('gemeinsam.loeschprotokoll.archivmodus-geaendert'),
 } as const;
 export type Loeschschritt = keyof typeof LOESCHSCHRITTE;
+/** Diese Einträge bleiben für immer (#2594); die eingestellte Aufbewahrung des Protokolls gilt für sie nicht. */
+export const DAUERHAFTE_SCHRITTE: readonly Loeschschritt[] = ['frist', 'archiv'];
 
 /** Wie gelöscht wurde. */
 export const LOESCHWEGE = {
@@ -48,6 +55,10 @@ export const LOESCHWEGE = {
   vorgaben: t('gemeinsam.loeschprotokoll.vorgaben-eines-pakets'),
   /** #1554: mit einer anderen Mappe zusammengeführt; Dokumente, Notizen und Verweise liegen jetzt dort. */
   zusammenfuehren: t('gemeinsam.loeschprotokoll.zusammengefuehrt'),
+  /** #2594: Frist einer Mappe aufgehoben, Fristen nach der Einstellung neu berechnet, Einstellung am Mappentyp. */
+  aufgehoben: t('gemeinsam.loeschprotokoll.frist-aufgehoben'),
+  neuberechnet: t('gemeinsam.loeschprotokoll.frist-neu-berechnet'),
+  einstellung: t('gemeinsam.loeschprotokoll.einstellung-am-mappentyp'),
 } as const;
 export type Loeschweg = keyof typeof LOESCHWEGE;
 
@@ -58,10 +69,11 @@ export type Ausloeser = keyof typeof AUSLOESER;
 export interface LoeschEintrag {
   id: string;
   zeit: string;
-  art: 'mappe' | 'dokument';
+  /** „typ“ (#2594): Einträge zum Archivmodus eines Mappentyps, ohne Mappe. */
+  art: 'mappe' | 'dokument' | 'typ';
   schritt: Loeschschritt;
   weg: Loeschweg;
-  mappeId: string;
+  mappeId: string | null;
   typId: string | null;
   /** Name des Mappentyps beim Löschen (der Typ kann später umbenannt oder gelöscht werden). */
   typ: string;
@@ -86,7 +98,25 @@ export interface LoeschEintrag {
   /** Mit verknüpften Mappen (#424): gemeinsame Id; startId = Start-Mappe. */
   vorgang: string | null;
   startId: string | null;
+  /** Frist der Mappe bei diesem Schritt (#2594): JJJJ-MM-TT, „offen“ (läuft noch nicht) oder null (keine); fehlt bei älteren Einträgen. */
+  frist: string | null;
+  /** Nur Archivmodus und Fristen (#2594): was vorher und nachher galt. */
+  archiv: ArchivWechsel | null;
 }
+
+/** Was sich an Archivmodus oder Fristen geändert hat (#2594). */
+export interface ArchivWechsel {
+  /** Einstellung des Mappentyps, mit der Beschriftung des Stichtag-Felds von damals. */
+  vorher?: ArchivStand | null;
+  nachher?: ArchivStand | null;
+  /** Neues Ende der Frist einer Mappe: Datum, „offen“ oder null (keine Frist mehr). */
+  fristNeu?: string | null;
+  /** Bei allen Mappen eines Typs: wie viele eine andere Frist bekamen. */
+  mappen?: number;
+}
+type ArchivStand = Archiv & { stichtagName?: string };
+export const archivStand = (typ: { archiv?: Archiv | null; felder: Array<{ key: string; label: string }> }): ArchivStand | null =>
+  typ.archiv ? { ...typ.archiv, ...(typ.archiv.stichtag ? { stichtagName: stichtagName(typ) } : {}) } : null;
 
 /** Ein Dokument (oder eine ältere Version) für das Protokoll – ohne Namen. */
 export interface LoeschDokument {
@@ -139,7 +169,7 @@ export interface LoeschFilter {
   typId?: string;
   grund?: Loeschgrund | 'ohne';
   schritt?: Loeschschritt;
-  art?: 'mappe' | 'dokument';
+  art?: LoeschEintrag['art'];
   /** Vorgang (#424) oder Mappen-Id. */
   vorgang?: string;
   /** Nummer (Teil, ohne Groß/klein) oder Prüfsumme (64 Hex-Zeichen, genau). */
@@ -167,7 +197,7 @@ export function liesFilter(q: Record<string, unknown>): LoeschFilter {
     typId: t('typId'),
     grund: grund === 'ohne' || (grund && grund in LOESCHGRUENDE) ? (grund as LoeschFilter['grund']) : undefined,
     schritt: schritt && schritt in LOESCHSCHRITTE ? (schritt as Loeschschritt) : undefined,
-    art: art === 'mappe' || art === 'dokument' ? art : undefined,
+    art: art === 'mappe' || art === 'dokument' || art === 'typ' ? art : undefined,
     vorgang: t('vorgang'),
     suche: t('suche')?.slice(0, 100),
     max: Number.isInteger(max) && max > 0 ? Math.min(max, LOESCH_MAX) : 500,
@@ -184,7 +214,7 @@ export function passt(e: LoeschEintrag, f: LoeschFilter): boolean {
   if (f.schritt && e.schritt !== f.schritt) return false;
   if (f.art && e.art !== f.art) return false;
   if (f.vorgang && e.vorgang !== f.vorgang && e.mappeId !== f.vorgang) return false;
-  if (f.ids && !f.ids.includes(e.mappeId) && !(e.dokumentId && f.ids.includes(e.dokumentId))) return false;
+  if (f.ids && !(e.mappeId && f.ids.includes(e.mappeId)) && !(e.dokumentId && f.ids.includes(e.dokumentId))) return false;
   if (f.suche) {
     const s = f.suche.trim().toLowerCase();
     if (istSha(s)) return e.sha256 === s;
@@ -200,6 +230,36 @@ export function passt(e: LoeschEintrag, f: LoeschFilter): boolean {
 }
 
 /* ---------- Ausgabe ---------- */
+
+/** „31.12.2036“, „läuft noch nicht“ oder „keine“. */
+export const fristText = (f: string | null | undefined): string =>
+  f === 'offen' ? t('gemeinsam.loeschprotokoll.frist-offen') : f ? datumText(f) : t('gemeinsam.loeschprotokoll.frist-keine');
+const standText = (a: ArchivStand | null | undefined): string =>
+  !a
+    ? t('gemeinsam.loeschprotokoll.archivmodus-aus')
+    : t(
+        a.leererStichtag === 'laeuftNicht' ? 'gemeinsam.loeschprotokoll.archivmodus-an-offen' : 'gemeinsam.loeschprotokoll.archivmodus-an',
+        {
+          anzahl: a.jahre,
+          stichtag: a.stichtagName ?? a.stichtag ?? t('gemeinsam.loeschprotokoll.anlagedatum'),
+        },
+      );
+
+/** Was sich an Archivmodus oder Frist geändert hat, als ein Satzteil: „8 Jahre ab Rechnungsdatum → aus“ (#2594). */
+export function wechselText(e: Pick<LoeschEintrag, 'archiv' | 'frist'>): string {
+  const w = e.archiv;
+  if (!w) return '';
+  const teile = [
+    ...(w.vorher !== undefined
+      ? [`${standText(w.vorher)} → ${standText(w.nachher)}`]
+      : w.nachher !== undefined
+        ? [standText(w.nachher)]
+        : []),
+    ...(w.fristNeu !== undefined ? [`${fristText(e.frist)} → ${fristText(w.fristNeu)}`] : []),
+    ...(w.mappen !== undefined ? [t('gemeinsam.loeschprotokoll.fristen-von-mappen', { anzahl: w.mappen })] : []),
+  ];
+  return teile.join(' · ');
+}
 
 export const LOESCH_SPALTEN = [
   'Zeit',
@@ -226,6 +286,8 @@ export const LOESCH_SPALTEN = [
   t('gemeinsam.loeschprotokoll.grund-text'),
   'Vorgang',
   t('gemeinsam.loeschprotokoll.start-mappe'),
+  'Frist',
+  'Änderung',
 ];
 
 export function alsZeile(e: LoeschEintrag): string[] {
@@ -233,10 +295,10 @@ export function alsZeile(e: LoeschEintrag): string[] {
   return [
     e.zeit,
     LOESCHSCHRITTE[e.schritt],
-    e.art === 'mappe' ? 'Mappe' : 'Dokument',
+    { mappe: 'Mappe', dokument: 'Dokument', typ: 'Mappentyp' }[e.art],
     e.typ,
     e.nummer ?? '',
-    e.mappeId,
+    e.mappeId ?? '',
     e.dokumentId ?? '',
     e.archivnummer ?? '',
     z(e.version),
@@ -255,6 +317,8 @@ export function alsZeile(e: LoeschEintrag): string[] {
     e.grundText,
     e.vorgang ?? '',
     e.startId ?? '',
+    e.frist === 'offen' ? fristText(e.frist) : (e.frist ?? ''),
+    wechselText(e),
   ];
 }
 

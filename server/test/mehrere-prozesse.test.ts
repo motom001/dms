@@ -23,7 +23,8 @@ import { Konten } from '../src/konten';
 import { pgKontoRepo } from '../src/konten/konto-repo';
 import { hashe, lebenszeichen, pgKurzzustand, type Kurzzustand } from '../src/zwischenspeicher/kurzzustand';
 import { NotfallSperre } from '../src/notfall/notfallcode';
-import { poolSperrquelle, Sperrverbindung } from '../src/datenbank/sperrverbindung';
+import { pooledLockSession } from '@basis-app/postgres';
+import { sperrverbindung } from '../src/datenbank/sperrverbindung';
 import { Oidc, type Abruf } from '../src/anmeldung/oidc';
 import { PostfachOAuth, RueckrufFehler } from '../src/post/postfach-oauth';
 import { pgRepo } from '../src/repo/pg';
@@ -113,7 +114,7 @@ describe('Mehrere Prozesse an einer Datenbank (#744)', { skip: !url && 'ohne TES
     assert.equal(n, 1);
     // Lebenszeichen: Der erste Prozess ist allein, der zweite nicht; nach dem Ende des ersten ist der nächste wieder allein.
     // Je Prozess eine eigene Sperrverbindung (#1198).
-    const eigene = () => new Sperrverbindung(poolSperrquelle(sql));
+    const eigene = () => sperrverbindung(pooledLockSession(sql));
     const p1 = await lebenszeichen(eigene(), H);
     const p2 = await lebenszeichen(eigene(), H);
     assert.deepEqual([p1.allein, p2.allein], [true, false]);

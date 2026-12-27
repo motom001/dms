@@ -118,18 +118,13 @@ rauchtest(
       assert.equal(await s.getByRole('textbox', { name: /E-Mail-Adresse/ }).inputValue(), LENA.email, 'E-Mail-Adresse bleibt');
       await assistentAxe(s, 'Dein Konto');
       await s.getByRole('button', { name: 'Weiter' }).click();
-      // Wofür nutzt du Ablago? (#1045) – Lena: zu Hause. Vorgewählt ist dann die Stufe Einsteiger (#987); die Rauchtests
-      // nehmen Haushalt, damit Mappentypen, Automatisierungen & Co. in der Leiste stehen.
+      // Wofür nutzt du Ablago? (#1045) – Lena: zu Hause. Nur diese eine Frage: Stufe der Werkbank, Demo-Daten und eigene
+      // Organisation stehen nicht mehr im Assistenten (#2623).
       await s.getByRole('heading', { name: 'Wofür nutzt du Ablago?' }).waitFor();
-      await s.getByRole('radio', { name: /^Für zu Hause/ }).check();
-      const stufen = s.getByRole('group', { name: 'Wie viel soll die Werkbank zeigen?' });
-      assert.ok(await stufen.getByRole('radio', { name: /^Einsteiger/ }).isChecked(), 'Vorgabe zu Hause: Einsteiger');
-      await stufen.getByRole('radio', { name: /^Haushalt/ }).check();
-      // Demo-Daten (#2000, #1918): eigene Frage, zu Hause vorgewählt „Ja“. Der Rauchtest startet leer, damit er nicht
-      // aus dem Internet lädt; die Daten legt er danach selbst an.
-      const beispiele = s.getByRole('group', { name: 'Möchtest du mit Demo-Daten starten?' });
-      assert.ok(await beispiele.getByRole('radio', { name: /^Ja, mit Demo-Daten/ }).isChecked(), 'Vorgabe zu Hause: mit Demo-Daten');
-      await beispiele.getByRole('radio', { name: /^Nein, gleich leer/ }).check();
+      await s.getByRole('radio', { name: 'Beides', exact: true }).check();
+      assert.equal(await s.getByRole('radio').count(), 3, 'Nur drei Antworten, keine weitere Frage');
+      assert.equal(await s.locator('.ba-setup__card input:not([type=radio])').count(), 0, 'Keine Felder');
+      await s.getByRole('radio', { name: 'Für zu Hause', exact: true }).check();
       await assistentAxe(s, 'Nutzung');
       await s.getByRole('button', { name: 'Weiter' }).click();
       await wasDarfAblago(s);
@@ -177,8 +172,16 @@ rauchtest(
         await route.continue();
       });
       await s.getByRole('button', { name: 'Einrichtung abschließen' }).click();
-      await s.waitForURL(/\/werkbank/);
-      // #1512: Nach der Einrichtung landet Lena in der Werkbank – dort startet zuerst deren Rundgang, nicht der der Ablage.
+      // Zu Hause startet die Werkbank als „Einsteiger“ (#987), und Ablago öffnet die Startseite der Ablage (#1999).
+      await s.waitForURL(/\/ablage\/start/);
+      const angemeldet = (await k.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
+      await api('POST', '/api/konto/verwaltung', { cookie: angemeldet, body: {} });
+      const { daten: gewaehlt } = await api('GET', '/api/werkbank/ansicht', { cookie: angemeldet });
+      assert.equal(gewaehlt.installation?.vorlage, 'einsteiger', 'Stufe ergibt sich aus „Für zu Hause“');
+      // Die Rauchtests nehmen Haushalt, damit Mappentypen, Automatisierungen & Co. in der Leiste stehen.
+      await api('PUT', '/api/werkbank/ansicht', { cookie: angemeldet, body: { installation: { vorlage: 'haushalt', ein: [], aus: [] } } });
+      await s.goto(BASIS + '/werkbank');
+      // #1512: In der Werkbank startet zuerst deren Rundgang, nicht der der Ablage.
       const rundgang = s.getByRole('dialog');
       await rundgang.getByText(/Die Werkbank im Überblick/).waitFor();
       await rundgang.getByText('Schritt 1 von 8').waitFor();
@@ -398,7 +401,7 @@ const ASSISTENT_FUNDE = [];
 async function assistentAxe(s, schritt) {
   for (const schema of ['light', 'dark']) {
     await schemaWechseln(s, schema);
-    for (const v of await axePruefen(s, ['.karte.assistent'])) ASSISTENT_FUNDE.push(`${schritt} (${schema}): ${v}`);
+    for (const v of await axePruefen(s, ['.ba-setup__card'])) ASSISTENT_FUNDE.push(`${schritt} (${schema}): ${v}`);
   }
   await schemaWechseln(s, 'light');
 }

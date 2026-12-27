@@ -25,7 +25,7 @@ import { istVerschluesselt } from '../geheimnisse/tresor';
 import type { ExportQuelle } from '../export/vollexport';
 import { VolltextDienst } from '../volltext';
 import type { ZugriffDienst } from '../zugriff';
-import { aufbewahrenBis, datumText, laeuftNochNicht } from '../../../shared/src/archiv';
+import { datumText, fristBis as aufbewahrenBis, fristOffen } from '../../../shared/src/archiv';
 import {
   AUSKUNFT_PASSWORT_MIN,
   type AuskunftEintrag,
@@ -444,11 +444,11 @@ export class DatenschutzDienst {
       anmerkung: typeof o.anmerkung === 'string' ? o.anmerkung.trim().slice(0, 2000) : '',
       aufbewahrung: typen.map((t) => {
         const bis = (jeTyp.get(t.id) ?? [])
-          .map((m) => aufbewahrenBis(t.archiv, m))
+          .map((m) => aufbewahrenBis(m))
           .filter((b): b is string => !!b)
           .sort();
         // Läuft die Frist bei einer Mappe noch nicht (#1051), gibt es kein „längstens bis“.
-        const offen = (jeTyp.get(t.id) ?? []).some((m) => laeuftNochNicht(t.archiv, m));
+        const offen = (jeTyp.get(t.id) ?? []).some(fristOffen);
         return {
           typ: t.name,
           archiv: t.archiv

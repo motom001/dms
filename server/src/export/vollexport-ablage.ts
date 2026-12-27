@@ -7,7 +7,7 @@ import { t } from '../sprache/sprache';
 import { type Mappe, type Mappentyp, verweiseVon, auswahlText } from '../../../shared/src/model';
 import type { Dokument, DokumentVersion, Notiz, Aufgabe } from '../../../shared/src/model';
 import { kernTyp } from '../../../shared/src/dateiumwandlung';
-import { aufbewahrenBis } from '../../../shared/src/archiv';
+import { fristBis } from '../../../shared/src/archiv';
 import { sichererName } from './export';
 import { json, namen, csvZeile, ohnePasswoerter, bytes, kuerzeAufBytes } from './vollexport-formate';
 import type { ExportLauf } from './vollexport-lauf';
@@ -218,7 +218,7 @@ async function schreibeMappe(l: ExportLauf, mappentyp: Mappentyp, m: Mappe, ort:
       ...m,
       werte: ohnePasswoerter(mappentyp, m.werte),
       typ: mappentyp.name,
-      ...(mappentyp.archiv ? { aufbewahrenBis: aufbewahrenBis(mappentyp.archiv, m) } : {}),
+      ...(m.aufbewahrung ? { aufbewahrenBis: fristBis(m), aufbewahrung: m.aufbewahrung } : {}),
     }),
   );
   await w.schreibe(`${pfad}/mappe.pdf`, () =>

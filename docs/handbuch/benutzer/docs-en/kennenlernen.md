@@ -26,7 +26,9 @@ You stay in charge:
 After the short questions Ablago offers to keep talking in peace if the package has topics for it, such as housing, vehicles or contracts. You pick what you would like to talk about. One is enough, and **Done for today** works at any time.
 
 - If a page creates a folder, you see it filling up next to the questions.
-- For contracts and the like, Ablago first asks who looks after them. It asks for provider and number only for your own.
+- For contracts and the like, Ablago first asks who looks after them. It asks for provider and number only for your own. Leave empty what you do not know, it is then listed under **Still missing**.
+- If you would have to get up and look something up, choose **I don’t know right now**. It is then listed under **Still missing**, and you simply carry on.
+- For a date, month and year are often enough, for example “05/27”, “5.2027” or “May 2027”. If Ablago cannot read something, it tells you at the field. You can go on anyway, the item is then listed under **Still missing**.
 - For confidential topics such as health, the notes only say that something has been noted.
 - What you leave out won’t run away: the start page asks **Would you like to tell me more?**. If you hide that, you still find **Tell me more** under your name → **Discover Ablago**.
 
@@ -36,7 +38,7 @@ At the end Ablago shows a **proposal**: which folders it would create, which pap
 
 1. If a folder needs a package that is not there yet, Ablago first shows which one it would like to add. You can skip that.
 2. Then Ablago creates the folders. If a folder is already there, it uses that one and only fills in what is still empty.
-3. If something does not work, the reason is shown. The item then goes on your list.
+3. If something does not work, the reason is shown. The item then goes on your list. If just one detail does not fit, such as a mistyped IBAN, the folder is created without it.
 
 !!! example "A conversation becomes a Library"
     Lena says that the family rents their home and that she has a bicycle, with its make and frame number. After **Set it up** there is a folder for the home and one for the bicycle. The list says that the rental agreement is still missing. When Lena files the invoice for the bicycle, the folder it belongs to is already waiting.

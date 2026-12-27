@@ -92,15 +92,14 @@ export class Erkennung extends ErkennungPost {
       einst,
     );
     // „Alles erledigen“ (#1568): nach der Vorberechnung bei sicherem Mappentyp eine Mappe anlegen.
-    this.erledigen = new Erledigen(
-      d,
-      repo,
-      (typId, e) => this.fuerTyp(typId, e),
+    this.erledigen = new Erledigen(d, repo, (typId, e) => this.fuerTyp(typId, e), {
       // Ohne Rückfrage nur je Mappentyp (#1695): Selbsttest und Korrektur-Protokoll entscheiden.
-      async (typId) => (await this.ohneRueckfrage([typId]))[typId],
+      ohneRueckfrage: async (typId) => (await this.ohneRueckfrage([typId]))[typId],
       // Dienste im Netz von selbst (#2185): Angebote der Pakete, wenn „Was Ablago darf“ es erlaubt.
-      async (typId, dokumente, mappe) => (await this.d.ausfuellAngebote?.vonSelbst(typId, dokumente, mappe)) ?? [],
-    );
+      abruf: async (typId, dokumente, mappe) => (await this.d.ausfuellAngebote?.vonSelbst(typId, dokumente, mappe)) ?? [],
+      // Passende Namen statt „Scan_0001“ (#2608).
+      namen: async (dokumente, ausPost) => (await this.dokumentnamen({ dokumente }, undefined, ausPost)).namen,
+    });
     this.vorberechnung.danach = (postId, v) => this.erledigen.nachVorberechnung(postId, v);
     this.codes = new DokumentCodes(d, repo, () => this.standard());
     this.zugehoerigkeit = new Zugehoerigkeit(repo, (z, ids) => this.d.rechtepruefung.lesbare(z, ids));
@@ -306,8 +305,8 @@ export class Erkennung extends ErkennungPost {
   }
 
   /** Passende Namen beim Zuordnen (#2598), je Dokument aus seinem Volltext. */
-  async dokumentnamen(eingabe: unknown, z?: Zugriff) {
-    return dokumentnamen({ d: this.d, repo: this.repo(), eigen: await this.eigeneLage(), z }, eingabe);
+  async dokumentnamen(eingabe: unknown, z?: Zugriff, ausPost?: string) {
+    return dokumentnamen({ d: this.d, repo: this.repo(), eigen: await this.eigeneLage(), z, ausPost }, eingabe);
   }
 
   /**

@@ -7,7 +7,7 @@ import {
   verfuegbareSprachen,
   type Spracheinstellung,
 } from '../../../shared/src/sprachwahl';
-import { hoechstens } from '../datenbank/db';
+import { atMost } from '@basis-app/postgres';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { leise, protokoll } from '../protokoll/protokoll';
@@ -41,7 +41,7 @@ export class SprachDienst {
 
   /** Wie `lies`, aber höchstens `ms` warten – sonst die zuletzt gelesene Einstellung bzw. die Vorgabe (#1198). */
   liesHoechstens(ms = SPRACHE_HOECHSTENS_MS): Promise<Spracheinstellung> {
-    return hoechstens(this.lies(), ms, () => this.zuletzt ?? liesSpracheinstellung(null));
+    return atMost(this.lies(), ms, () => this.zuletzt ?? liesSpracheinstellung(null));
   }
 
   /** Liest die Sprachpakete und die Einstellung und setzt Sprache und erlaubte Sprachen dieses Prozesses. */

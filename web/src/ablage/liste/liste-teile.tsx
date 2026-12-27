@@ -1,6 +1,6 @@
 /** Teile einer Mappenliste (#1279): Dialoge, „Meintest du …?“, Leiste der Auswahl, Ergebnis und der Rumpf mit den Einträgen. */
 import type { ReactNode } from 'react';
-import { aufbewahrenBis, datumText, gesperrt, stichtagName } from '../../../../shared/src/archiv';
+import { datumText, fristBis, fristFeld, mappeGesperrt } from '../../../../shared/src/archiv';
 import type { Mappe } from '../../../../shared/src/model';
 import type { GefahrRueckfrage } from '../../bausteine';
 import { Etikett, Knopf, Schalter } from '../../bausteine';
@@ -252,7 +252,8 @@ export function ErgebnisHinweis({ ergebnis, schliessen }: { ergebnis: Ergebnis; 
 /** Archivmodus (#212): Hinweis, solange die Frist läuft – oder noch nicht begonnen hat (#1051). */
 function ArchivChip({ l, m }: { l: ListeKern; m: Mappe }) {
   const typ = l.d.typ(m.typId);
-  if (m.verborgen || !typ?.archiv || !gesperrt(typ.archiv, m)) return null;
+  const bis = fristBis(m);
+  if (m.verborgen || !mappeGesperrt(m)) return null;
   return (
     <>
       {' '}
@@ -260,9 +261,9 @@ function ArchivChip({ l, m }: { l: ListeKern; m: Mappe }) {
         art="warn"
         klein
         title={
-          aufbewahrenBis(typ.archiv, m)
-            ? t('ablage.ablage.archiv-aufbewahren-bis', { datumText: datumText(aufbewahrenBis(typ.archiv, m)!) })
-            : t('ablage.ablage.archiv-frist-beginnt-mit', { feld: stichtagName(typ) })
+          bis
+            ? t('ablage.ablage.archiv-aufbewahren-bis', { datumText: datumText(bis) })
+            : t('ablage.ablage.archiv-frist-beginnt-mit', { feld: fristFeld(m, typ) })
         }>
         {t('ablage.ablage.archiv')}
       </Etikett>

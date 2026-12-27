@@ -10,7 +10,7 @@ import { protokoll } from '../protokoll/protokoll';
 import type { DokumentImPapierkorb, PapierkorbEintrag, Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import type { ZugriffDienst } from '../zugriff';
-import { aufbewahrenBis, datumText, gesperrt, stichtagName } from '../../../shared/src/archiv';
+import { datumText, fristBis, fristFeld, mappeGesperrt } from '../../../shared/src/archiv';
 import type { Ausloeser, LoeschDokument, LoeschEintrag, LoeschKontext, Loeschweg } from '../../../shared/src/loeschprotokoll';
 import type { Dokument, Mappentyp } from '../../../shared/src/model';
 import { istTeiltyp, uebergeordneteId } from '../../../shared/src/teile';
@@ -410,17 +410,17 @@ export class Papierkorb {
       const typen = new Map((await this.repo.listeTypen()).map((t) => [t.id, t] as const));
       const korb = (await this.repo.papierkorb()).filter((e) => ids.includes(e.id));
       // Läuft die Frist noch nicht (#1051), bleibt die Mappe genauso.
-      const geschuetzt = korb.filter((e) => gesperrt(typen.get(e.typId)?.archiv, e));
+      const geschuetzt = korb.filter((e) => mappeGesperrt(e));
       if (geschuetzt.length && streng) {
         const erste = geschuetzt[0],
           typ = typen.get(erste.typId),
-          bis = aufbewahrenBis(typ?.archiv, erste),
+          bis = fristBis(erste),
           wert = erste.titel || t('meldungen.dienst.die-mappe');
         throw new Fachfehler(
           409,
           bis
             ? t('meldungen.dienst.aufbewahrungspflicht-bis-vorher-2', { datumText: datumText(bis), wert })
-            : t('meldungen.dienst.aufbewahrungspflicht-offen-endgueltig', { feld: stichtagName(typ), wert }),
+            : t('meldungen.dienst.aufbewahrungspflicht-offen-endgueltig', { feld: fristFeld(erste, typ), wert }),
         );
       }
       ids = ids.filter((id) => !geschuetzt.some((e) => e.id === id));

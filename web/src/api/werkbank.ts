@@ -104,6 +104,8 @@ export interface Zaehler {
   merkmale?: Merkmale;
   /** Ids der eigenen Organisationen (#995) für „zeigt auf eine eigene Organisation“; fehlt bei älteren Servern. */
   eigeneOrganisationen?: string[];
+  /** Demo-Daten sind geladen (#2623): Hinweis in „Neue Post“. */
+  demodaten?: boolean;
   /**
    * Nach eigener Änderung (#1878): Diese Zahlen sind noch die von vorher, der Server zählt im Hintergrund. Die Oberfläche
    * zeigt statt ihrer ein Zeichen und fragt nach.
@@ -237,7 +239,7 @@ export const werkbankApi = {
   sichten: () => anfrage<Zaehler>('GET', '/api/sichten'),
   /** Ohne Zählen (#512): Papierkorb-Tage und „Neue Post“ – vor den Zahlen. */
   sichtenRahmen: () =>
-    anfrage<Pick<Zaehler, 'papierkorbTage' | 'neuePost' | 'favoritenSicht' | 'merkmale' | 'eigeneOrganisationen'>>(
+    anfrage<Pick<Zaehler, 'papierkorbTage' | 'neuePost' | 'favoritenSicht' | 'merkmale' | 'eigeneOrganisationen' | 'demodaten'>>(
       'GET',
       '/api/sichten/rahmen',
     ),

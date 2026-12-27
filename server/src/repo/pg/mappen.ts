@@ -1,8 +1,10 @@
 /** Mappen (PostgreSQL): lesen, anlegen, ändern, Titel, Systemmappen, Stände und Verweise. */
+import { type Archiv, type Aufbewahrung, fristNachAenderung, gleicheFrist } from '../../../../shared/src/archiv';
 import { fristMonat } from '../../../../shared/src/fristen';
 import type { Werte } from '../../../../shared/src/model';
 import { erhoeheMappenstand, erhoeheZahlenstand, liesStand } from '../../zwischenspeicher/lesespeicher';
 import { feldweise, istUuid, type ObersteAnfrage, type RepoTeil, StandVeraltet } from '..';
+import { fristBeimAnlegen, schreibeFristen } from './fristen';
 import type { PgKontext } from './kontext';
 import { STATISTIK_SPALTEN } from './spalten';
 import { json, lesefilterSql } from './sql';
@@ -127,9 +129,10 @@ export function pgMappenSchreiben(k: PgKontext) {
           werte = { ...werte };
           for (const n of nummern.felder) werte[n.feldKey] = await zieheIn(tx, n.kreis, id, nummern.jetzt);
         }
+        const frist = await fristBeimAnlegen(k, tx, [typId]);
         const [r] = await tx`
-          INSERT INTO mappen (id, haushalt_id, typ_id, werte, erstellt_von, geaendert_von, demo, system_kennung)
-          VALUES (${id}, ${haushaltId}, ${typId}, ${json(sql, werte)}, ${benutzerId}, ${benutzerId}, ${demo}, ${systemKennung})
+          INSERT INTO mappen (id, haushalt_id, typ_id, werte, erstellt_von, geaendert_von, demo, system_kennung, aufbewahrung)
+          VALUES (${id}, ${haushaltId}, ${typId}, ${json(sql, werte)}, ${benutzerId}, ${benutzerId}, ${demo}, ${systemKennung}, ${frist(typId, werte)})
           RETURNING ${MAP}`;
         await schreibeVerweise(tx, id, vs);
         return alsMappe(r);
@@ -147,6 +150,7 @@ export function pgMappenSchreiben(k: PgKontext) {
     async legeMappenAn(liste) {
       if (!liste.length) return;
       await sql.begin(async (tx) => {
+        const frist = await fristBeimAnlegen(k, tx, [...new Set(liste.map((m) => m.typId))]);
         await tx`INSERT INTO mappen ${tx(
           liste.map((m) => ({
             id: m.id,
@@ -157,6 +161,7 @@ export function pgMappenSchreiben(k: PgKontext) {
             erstellt_von: m.benutzerId,
             geaendert_von: m.benutzerId,
             demo: m.demo,
+            aufbewahrung: frist(m.typId, m.werte),
           })),
         )}`;
         const vs = liste.flatMap((m) =>
@@ -174,17 +179,32 @@ export function pgMappenSchreiben(k: PgKontext) {
         // Feldweise (#609): unter Sperre der Zeile auf den aktuellen Stand legen. FOR NO KEY UPDATE (#928): Zwei
         // Änderungen derselben Mappe warten aufeinander wie bisher; neue Aufgaben, Notizen, Historie und Favoriten der
         // Mappe (Fremdschlüssel, FOR KEY SHARE) warten nicht mehr bis zum Ende der Transaktion.
+        // Dazu die Frist der Mappe (#2594) und die Einstellung des Typs, aus denen sich die neue ergibt.
+        const [a] = await tx`
+          SELECT m.werte, m.geaendert, m.erstellt, m.aufbewahrung, t.archiv,
+            t.felder @> jsonb_build_array(jsonb_build_object('key', m.aufbewahrung ->> 'stichtag')) AS feld_da
+          FROM mappen m JOIN mappentypen t ON t.id = m.typ_id
+          WHERE m.haushalt_id = ${haushaltId} AND m.id = ${id} FOR NO KEY UPDATE OF m`;
         if (fw) {
-          const [a] = await tx`SELECT werte, geaendert FROM mappen WHERE haushalt_id = ${haushaltId} AND id = ${id} FOR NO KEY UPDATE`;
           if (a && fw.stand !== undefined && iso(a.geaendert) !== fw.stand) throw new StandVeraltet();
           neu = feldweise((a?.werte as Werte | undefined) ?? {}, fw.basis, werte);
           verweise = fw.verweise(neu);
         }
+        const frist =
+          a && (a.archiv || a.aufbewahrung)
+            ? fristNachAenderung(
+                a.archiv as Archiv | null,
+                { werte: a.werte as Werte, erstellt: iso(a.erstellt), aufbewahrung: a.aufbewahrung as Aufbewahrung | null },
+                neu,
+                a.feld_da === true,
+              )
+            : null;
         // Titel im selben UPDATE (#743): eine Zeilenversion, Suchtext und Wörterverzeichnis nur einmal neu.
         const titel = fw?.titel?.(neu);
         const [r] = await tx`
           UPDATE mappen SET werte = ${json(sql, neu)}, geaendert = ${STAND_WEITER}, geaendert_von = ${benutzerId}, passt = true, problem = NULL
             ${titel !== undefined ? tx`, titel = ${titel}` : tx``}
+            ${frist && !gleicheFrist(frist, a.aufbewahrung as Aufbewahrung | null) ? tx`, aufbewahrung = ${json(sql, frist)}` : tx``}
           WHERE haushalt_id = ${haushaltId} AND id = ${id}
           RETURNING ${MAP}`;
         await schreibeVerweise(tx, id, verweise);
@@ -196,6 +216,9 @@ export function pgMappenSchreiben(k: PgKontext) {
       if (!liste.length || !istUuid(typId)) return;
       // Fristtermine ziehen per Trigger mit (Migration 086, „Typ wechseln“).
       await sql`UPDATE mappen SET typ_id = ${typId}, geaendert = ${STAND_WEITER} WHERE haushalt_id = ${haushaltId} AND id = ANY(${liste}::uuid[])`;
+    },
+    async setzeAufbewahrung(liste) {
+      await schreibeFristen(k, liste);
     },
     async beruehreMappe(id, benutzerId) {
       await sql`UPDATE mappen SET geaendert = ${STAND_WEITER}, geaendert_von = ${benutzerId} WHERE haushalt_id = ${haushaltId} AND id = ${id}`;

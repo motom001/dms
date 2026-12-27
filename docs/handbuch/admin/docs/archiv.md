@@ -19,7 +19,7 @@ Im Mappentyp unter **Archivmodus**:
 - **Stichtag:** welches Datumsfeld zählt, z. B. *Rechnungsdatum*; ohne Feld das Anlagedatum der Mappe. Die Frist läuft bis zum **31.12.** des Stichtagsjahres plus die Jahre – eine Rechnung vom 2. März 2026 mit 8 Jahren also bis zum 31.12.2034.
 - **Ist ‹Stichtag› leer** (nur mit Datumsfeld): **ab Anlagedatum (wie bisher)** oder **läuft noch nicht ab** – siehe [unten](#ist-der-stichtag-leer).
 
-Das gilt sofort auch für vorhandene Mappen. Beim Einschalten und Umschalten zeigt Ablago, wie viele Mappen betroffen sind, wie viele davon schon „darf weg“ wären und bei wie vielen das Datumsfeld leer ist. Ein-, Um- und Ausschalten stehen im [Protokoll](fehlersuche.md#protokoll) – erst beim **Speichern** des Mappentyps, mit dem Zustand vorher und nachher (an/aus, Frist, Stichtag, und „Ist der Stichtag leer“, sobald eine Seite „läuft noch nicht ab“ ist); Ausprobieren im Editor ohne Speichern hinterlässt keinen Eintrag. Das Ausschalten fragt vorher nach.
+Das gilt sofort auch für vorhandene Mappen, deren Frist wird dadurch aber **nie kürzer** – siehe [Die Frist bleibt an der Mappe](#frist-an-der-mappe). Beim Einschalten und Umschalten zeigt Ablago, wie viele Mappen betroffen sind, wie viele davon schon „darf weg“ wären und bei wie vielen das Datumsfeld leer ist. Ein-, Um- und Ausschalten stehen im [Protokoll](fehlersuche.md#protokoll) – erst beim **Speichern** des Mappentyps, mit dem Zustand vorher und nachher (an/aus, Frist, Stichtag, und „Ist der Stichtag leer“, sobald eine Seite „läuft noch nicht ab“ ist); Ausprobieren im Editor ohne Speichern hinterlässt keinen Eintrag. Außerdem steht jede dieser Änderungen dauerhaft im [Löschprotokoll](datenschutz.md#loschprotokoll). Das Ausschalten fragt vorher nach.
 
 ### Ist der Stichtag leer { #ist-der-stichtag-leer }
 
@@ -32,10 +32,30 @@ Beispiel: Ein Mietvertrag mit dem Stichtag *Beendet am* und 6 Jahren steht, sola
 
 ## Während der Frist
 
-- An jeder Mappe steht **Archiv · aufbewahren bis 31.12.JJJJ**, in der Liste ein Hinweis **Archiv**. Ändert sich das Datumsfeld, ändert sich die Frist – das steht in der Historie der Mappe.
+- An jeder Mappe steht **Archiv · aufbewahren bis 31.12.JJJJ**, in der Liste ein Hinweis **Archiv**. Ändert sich das Datumsfeld, rechnet Ablago neu – länger wird die Frist jederzeit, kürzer nur in den ersten 24 Stunden nach dem Anlegen. Das steht in der Historie der Mappe.
 - **Keine Löschung vor Fristende:** weder die Mappe noch einzelne Dokumente, auch nicht im Verwaltungsmodus, über Mehrfachauswahl, Papierkorb oder die [Schnittstelle](api.md) (409 mit Datum, bei „läuft noch nicht ab“ mit dem Stichtag-Feld). Mappen, die schon vor dem Einschalten im Papierkorb lagen, bleiben dort bis Fristende und werden nicht automatisch geleert.
 - **Dokumente ändern sich nur als neue Version:** Die [Versionierung](mappentypen.md#register) ist für alle Dokumentenregister des Mappentyps Pflicht; ältere Versionen bleiben bis Fristende („nur die letzten N“ gilt hier nicht).
 - **Feldänderungen** bleiben möglich und stehen wie immer in der Historie. Die Historie dieser Mappen wird nie aufgeräumt.
+
+### Die Frist bleibt an der Mappe { #frist-an-der-mappe }
+
+Jede Mappe trägt ihre Aufbewahrungsfrist selbst. Der Mappentyp gibt sie vor, nimmt sie ihr aber nicht mehr weg:
+
+- **Einstellung geändert:** Eine längere Frist gilt auch für vorhandene Mappen. Eine kürzere gilt nur für neue. Schaltest du den Archivmodus aus, behalten vorhandene Mappen ihre Frist, und neue bekommen keine. Einen Mappentyp mit solchen Mappen kannst du nicht löschen.
+- **Datum geändert:** Ein späterer Stichtag verlängert die Frist. In den **ersten 24 Stunden** nach dem Anlegen lässt sich ein Tippfehler im Datum frei berichtigen, die Frist folgt dann in beide Richtungen, aber nie unter das, was du nach dem Anlegen am Mappentyp geändert hast. Danach wird sie durch ein anderes Datum nicht mehr kürzer.
+- **Beim Update auf diese Version** bekommt jede Mappe im Archivmodus die Frist, die bis dahin an ihr stand.
+
+### Frist aufheben { #frist-aufheben }
+
+Der Archivmodus war aus Versehen an, oder zehn Jahre waren zu viel? Wer die gesamte Verwaltung hat, kann im [Verwaltungsmodus](verwalten.md#der-verwaltungsmodus) eine Frist verkürzen oder aufheben:
+
+- **Eine Mappe:** Öffne sie und wähle neben „aufbewahren bis“ **Frist aufheben …**. Entweder rechnet Ablago nach der heutigen Einstellung des Mappentyps **neu**, oder du hebst die Frist **ganz** auf. Dann lässt sich die Mappe sofort löschen.
+- **Alle Mappen eines Mappentyps:** Stell den Archivmodus richtig ein oder schalte ihn aus und speichere. Darunter steht, wie viele Mappen eine andere Frist behalten. Mit **Fristen neu berechnen …** gleichst du alle auf einmal an.
+
+Beides verlangt eine frische Anmeldung mit Passwort und eine **Begründung**. Wer, wann, warum, die alte und die neue Frist stehen dauerhaft im [Löschprotokoll](datenschutz.md#loschprotokoll). Eine zweite Person fragt Ablago nicht. Soll bei euch immer jemand mitentscheiden, legt das als Regel fest, etwa in der [Verfahrensdokumentation](verfahrensdokumentation.md), und seht ab und zu ins Löschprotokoll.
+
+!!! info "Wo die Sperre endet"
+    Die Sperre gilt für alles, was über Ablago läuft. Wer den Server selbst verwaltet, kommt auch an Datenbank und Dateien heran, und eine ältere Sicherung bringt einen älteren Stand zurück. Dagegen hilft nur eine Kopie an einem Ort, den dieselbe Person nicht ändern kann, siehe [Sicherung](sicherung.md).
 
 <a id="nach-der-frist-darf-weg"></a>
 
