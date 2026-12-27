@@ -14,11 +14,13 @@ import {
   type GespraechStand,
   type Kennenlernen,
   type MappenAngabe,
+  type SeiteAngabe,
   type Stelle,
   type WertAngabe,
   type Zeile,
 } from './kennenlernen';
 import { Durchgang, istGefuellt, menschen, texteAus, trifftZu, zeilenAus, type Schritt } from './kennenlernen-ablauf';
+import { t } from './texte';
 
 /** Wert einer Mappe im Vorschlag; `auf`: Schlüssel einer anderen vorgeschlagenen Mappe (oder mehrerer), `vorgabe`: `paket:schluessel`. */
 export type FolgeWert = string | number | boolean | { auf: string } | { auf: string[] } | { vorgabe: string };
@@ -116,6 +118,18 @@ class Sammler {
 
   private dazu(liste: string[], text: string | null) {
     if (text && !liste.includes(text)) liste.push(text);
+  }
+
+  fehlt(text: string | null) {
+    this.dazu(this.texte.fehlt, text);
+  }
+
+  /** „Rotes Auto: Nächste HU“: eine Angabe, die die Person gerade nicht weiß oder die Ablago nicht lesen konnte (#2620). */
+  angabeFehlt(f: FrageAngabe, s: SeiteAngabe, stelle: Stelle) {
+    const wofuer = s.mappe ? einsetzen(s.mappe.name, this.platz({ stelle, wert: '' })) : stelle.person;
+    const was =
+      kennenlernText(f, 'kurz', this.sprache) || kennenlernText(f, 'text', this.sprache) || kennenlernText(s, 'titel', this.sprache);
+    this.fehlt(wofuer ? `${wofuer}: ${was}` : was);
   }
 
   /** Seite weitergegeben: Ihre Mappe entsteht hier nicht, ihr Paket wird trotzdem gebraucht. */
@@ -246,9 +260,11 @@ function seite(d: Durchgang, sammler: Sammler, { seite: s, fragen, person, nr, a
   if (s.mappe) sammler.mappe(s.mappe, { stelle, wert: '' });
   for (const f of fragen) {
     const a = d.lies(f.schluessel, stelle);
+    if (d.fehltNoch(f, stelle)) sammler.angabeFehlt(f, s, stelle);
     // Eine Zeile zählt auch, solange niemand dabeisteht: Der Vertrag ist ja da.
     if (!istGefuellt(a) && f.art !== 'zeilen') continue;
     for (const lage of einzeln(d, f, stelle, sprache)) sammler.alle(f.folgt, lage);
+    if (f.art === 'zeilen') for (const x of zeilenVon(d, f, a, stelle)) sammler.fehlt(offeneAngaben(f, x, d.stand.ich, sprache));
     // Bei `aus` sind die Antworten Zeilen einer Liste und haben selbst keine Folgen.
     if (!f.aus) for (const x of gewaehlt(f, a)) sammler.alle(x.folgt, { stelle, wert: kennenlernText(x, 'text', sprache) });
   }
@@ -260,6 +276,19 @@ export const zeilenVon = (d: Durchgang, f: FrageAngabe, a: Antwort | undefined, 
     const da = zeilenAus(a).filter((z) => z.zeile === schluessel);
     return (da.length ? da : [{ zeile: schluessel }]).map((zeile) => ({ text, zeile }));
   });
+
+/** Wie das Feld für die Nummer heißt: „Zählernummer“, sonst „Vertragsnummer“. */
+export const nummerName = (f: FrageAngabe, sprache: string) =>
+  kennenlernText(f, 'nummer', sprache) || t('gemeinsam.kennenlernen.zeile.nummer');
+
+export const anbieterName = () => t('gemeinsam.kennenlernen.zeile.anbieter');
+
+/** „Strom: Anbieter und Zählernummer“: was bei einem eigenen Vertrag noch leer ist. Weiter geht es trotzdem. */
+function offeneAngaben(f: FrageAngabe, { text, zeile }: { text: string; zeile: Zeile }, ich: string, sprache: string): string | null {
+  if (zeile.wer !== ich) return null;
+  const leer = [...(zeile.anbieter?.trim() ? [] : [anbieterName()]), ...(zeile.nummer?.trim() ? [] : [nummerName(f, sprache)])];
+  return leer.length ? `${zeilenName(text, zeile)}: ${new Intl.ListFormat(sprache, { type: 'conjunction' }).format(leer)}` : null;
+}
 
 /** „Handy“, beim zweiten Mal „Handy (2)“. */
 export const zeilenName = (text: string, { nr }: Pick<Zeile, 'nr'>) => (nr && nr > 1 ? `${text} (${nr})` : text);

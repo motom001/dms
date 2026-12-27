@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { parse } from 'yaml';
-import type { GespraechStand, Kennenlernen } from '../../shared/src/kennenlernen';
-import { Durchgang, themenAus } from '../../shared/src/kennenlernen-ablauf';
+import type { GespraechStand, Kennenlernen, Zeile } from '../../shared/src/kennenlernen';
+import { Durchgang, themenAus, ungewoehnlich } from '../../shared/src/kennenlernen-ablauf';
 import { folgenAus } from '../../shared/src/kennenlernen-folgen';
 import { pruefeKennenlernen } from '../../shared/src/kennenlernen-pruefen';
 import { bereinigeStand } from '../../shared/src/kennenlernen-stand';
@@ -236,6 +236,43 @@ describe('Kennenlernen: Themen (#2522)', () => {
     assert.deepEqual([f.fehlt, f.notizen], [['Vertrag Handy', 'Vertrag Garten'], ['Strom läuft über die Miete']]);
   });
 
+  it('Zeilen: Anbieter oder Nummer fehlen nur bei eigenen Verträgen, bis sie dastehen (#2620)', () => {
+    const f = (vertrag: Zeile[]) => folgenAus(K, stand({ vertraege: ['handy'], vertrag })).fehlt.filter((x) => x.includes(':'));
+    assert.deepEqual(f([{ zeile: 'handy', wer: 'Lena' }]), ['Handy: Anbieter und Vertragsnummer']);
+    assert.deepEqual(f([{ zeile: 'handy', wer: 'Lena', anbieter: 'Funk AG' }]), ['Handy: Vertragsnummer']);
+    assert.deepEqual(f([{ zeile: 'handy', wer: 'Lena', anbieter: 'Funk AG', nummer: '77' }]), []);
+    assert.deepEqual(f([{ zeile: 'handy', wer: 'Tom' }]), []);
+  });
+
+  it('Ein unlesbares Datum zählt nicht als Antwort und steht unter „Fehlt noch“ (#2620)', () => {
+    for (const auto_hu of ['gdfgdfgdf', '2027-13-45']) {
+      const f = folgenAus(K, stand({ ...AUTO, auto_name: 'Rotes Auto', auto_hu }));
+      assert.equal(f.mappen.find((m) => m.typ === 'fahrzeuge:fahrzeug')!.werte.hu, undefined);
+      assert.deepEqual([f.naechstes, f.fehlt], [[], ['Rotes Auto: Nächste HU']]);
+    }
+  });
+
+  it('„Weiß ich gerade nicht“ ist keine Antwort und steht unter „Fehlt noch“ (#2620)', () => {
+    const k = lies(
+      FRAGEN.replace('genau: monat, text: Nächste HU', 'genau: monat, nachsehen: true, kurz: HU, text: Nächste HU'),
+    ).gespraech!;
+    const { antworten } = bereinigeStand({ antworten: { ...AUTO, auto_name: 'Rotes Auto', auto_hu: false, auto_vers: false } }, k);
+    assert.deepEqual([antworten.auto_hu, antworten.auto_vers], [false, undefined], 'nur wo der Knopf steht');
+    const f = folgenAus(k, stand(antworten));
+    assert.deepEqual([f.naechstes, f.fehlt], [[], ['Rotes Auto: HU']]);
+  });
+
+  it('Bei einem ungewöhnlichen Datum fragt Ablago nach (#2620)', () => {
+    const frage = (genau: 'monat' | 'monatsanfang' | undefined, iso: string) =>
+      ungewoehnlich({ schluessel: 'x', art: 'datum', genau }, iso, '2026-12-27');
+    assert.deepEqual(
+      [frage('monat', '2019-05-31'), frage('monat', '2026-12-31'), frage('monat', '2207-05-31'), frage('monat', 'bald')],
+      ['vorbei', null, 'weit', null],
+    );
+    assert.deepEqual([frage('monatsanfang', '2019-05-01'), frage('monatsanfang', '2028-05-01')], [null, 'kommt']);
+    assert.deepEqual([frage(undefined, '2019-05-01'), frage(undefined, '1019-05-01')], [null, 'weit']);
+  });
+
   it('Felder mit mehreren Verweisen: alle Gewählten', () => {
     const k = lies(FRAGEN.replace('halter: { person: auto_wer }', 'halter: { personen: auto_wer }')).gespraech!;
     const f = folgenAus(k, stand({ ...AUTO, auto_name: 'Rotes Auto', auto_wer: ['Lena', 'Tom'] }));
@@ -270,6 +307,7 @@ describe('Kennenlernen: Themen (#2522)', () => {
       zustand: 'neu',
       antworten: {
         leute: [TOM, MIA],
+        auto_hu: 'bald',
         'auto_hu#2': '2027-09-30',
         dinge: ['Laptop', ''],
         vertrag: [{ zeile: 'handy', wer: 'Tom' }],
@@ -316,7 +354,7 @@ describe('Kennenlernen: aus Themen einrichten (#2522)', () => {
         paket('fahrzeuge', { fahrzeug: 't-fahrzeug' }),
         paket('vertraege', { vertrag: 't-vertrag' }, { vorgaben: { versicherung: { mappe: 'v-vers' } } }),
       ],
-      mehrfach: async (typId) => (typId === 't-person' ? ['beziehung'] : []),
+      felder: async (typId) => (typId === 't-person' ? [{ key: 'beziehung', label: 'Beziehung', mehrfach: true }] : []),
       mappen: async (typId) => mappen.filter((m) => m.typId === typId),
       legeAn: async (_b, typId, werte) => {
         const m = { id: `m${mappen.length}`, typId, werte: { ...werte } } as unknown as Mappe;
