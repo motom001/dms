@@ -1,7 +1,7 @@
 /**
  * Aufbewahrungsfrist an der Mappe (#2594): festgehalten beim Anlegen, wird von selbst nur länger, gilt nach dem Ausschalten
  * des Archivmodus und im Papierkorb weiter, lässt sich mit Begründung aufheben oder neu berechnen – jeweils mit dauerhaftem
- * Eintrag im Löschprotokoll. Im Speicher und in PostgreSQL gleich; dazu die Übernahme vorhandener Mappen (Migration 146).
+ * Eintrag im Löschprotokoll. Im Speicher und in PostgreSQL gleich; dazu die Übernahme vorhandener Mappen (Migration 147).
  */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -230,11 +230,11 @@ describe('Frist an der Mappe: PostgreSQL (#2594)', { skip: !process.env.TEST_DAT
     return pgRepo(sql, HAUSHALT) as never as Repo;
   });
 
-  it('Migration 146: vorhandene Mappen bekommen die Frist, die bisher berechnet wurde – auch im Papierkorb', async () => {
+  it('Migration 147: vorhandene Mappen bekommen die Frist, die bisher berechnet wurde – auch im Papierkorb', async () => {
     const db = await eigeneDatenbank('aufbewahrung_alt', { migrieren: false });
     const ordner = mkdtempSync(join(tmpdir(), 'migrationen-'));
     try {
-      for (const f of readdirSync(MIGRATIONEN)) if (f < '146') copyFileSync(join(MIGRATIONEN, f), join(ordner, f));
+      for (const f of readdirSync(MIGRATIONEN)) if (f < '147') copyFileSync(join(MIGRATIONEN, f), join(ordner, f));
       await migriere(db.sql, ordner);
       const { sql } = db;
       const typ = async (archiv: Archiv | null) =>
