@@ -134,6 +134,22 @@ export function startfehlerAus(e: unknown, stand: Pick<Startstand, 'schritt' | '
   return { art: 'allgemein', schritt: stand.schritt };
 }
 
+/**
+ * Texte, die im Linux-Paket anders lauten (#2590): Dort gibt es weder Image noch Container. Zu jedem Schlüssel gehört in
+ * start.json derselbe mit `.linux`.
+ */
+const LINUX_TEXTE: ReadonlySet<string> = new Set([
+  'start.fehler.neuere-datenbank.tun',
+  'start.fehler.neuere-datenbank.zurueck',
+  'start.fehler.tun.neustart.extern',
+  'start.fehler.tun.sperre',
+  'start.fehler.tun.speicher',
+  'start.fehler.tun.verbindungen',
+  'start.fehler.tun.pg-zu-alt',
+  'start.fehler.tun',
+  'start.fehler.neustart',
+]);
+
 const html = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const schrittText = (s: Pick<Startstand, 'schritt' | 'nr' | 'von'>) =>
@@ -160,7 +176,7 @@ function auswege(f: Startfehler, komplett: boolean): string[] {
       'pg-beendet': ['start.fehler.tun.speicher', 'start.fehler.tun.neustart.komplett'],
       'daten-rechte': ['start.fehler.tun.daten-rechte'],
     }[f.grund];
-  if (f.art === 'neuere-datenbank') return ['start.fehler.neuere-datenbank.tun'];
+  if (f.art === 'neuere-datenbank') return ['start.fehler.neuere-datenbank.tun', 'start.fehler.neuere-datenbank.zurueck'];
   return [];
 }
 
@@ -238,31 +254,38 @@ function laeuftTeile(s: Startstand, dauer: string, k?: StartseitenKennung | null
   ];
 }
 
-function fehlerTeile(f: Startfehler, komplett: boolean, sprache: 'de' | 'en', k?: StartseitenKennung | null): string[] {
-  const wege = auswege(f, komplett);
+function fehlerTeile(f: Startfehler, o: Pick<Startseite, 'komplett' | 'linux' | 'sprache' | 'kennung'>): string[] {
+  const wege = auswege(f, o.komplett);
+  const text = (k: string) => html(t.frei(o.linux && LINUX_TEXTE.has(k) ? `${k}.linux` : k, FESTE_WERTE));
+  const neuer = f.art === 'neuere-datenbank';
+  const hilfe = hilfeUrl(HILFE[neuer ? 'start.zurueck' : 'start.fehler'], null, o.sprache === 'de' ? null : o.sprache);
   return [
     `<h1>${html(t('start.fehler.titel'))}</h1>`,
     `<p class="schritt" role="alert">${html(grundText(f))}</p>`,
-    ...(f.art === 'vorstart' && f.grund === 'daten-rechte' ? rechteTeile(k) : []),
+    ...(f.art === 'vorstart' && f.grund === 'daten-rechte' ? rechteTeile(o.kennung) : []),
     ...(wege.length
-      ? [
-          `<p class="zwischen">${html(t('start.fehler.was-tun'))}</p>`,
-          `<ol>${wege.map((k) => `<li>${html(t.frei(k, FESTE_WERTE))}</li>`).join('')}</ol>`,
-        ]
+      ? [`<p class="zwischen">${html(t('start.fehler.was-tun'))}</p>`, `<ol>${wege.map((k) => `<li>${text(k)}</li>`).join('')}</ol>`]
       : []),
-    `<p>${html(t('start.fehler.tun'))}</p>`,
-    ...(f.art === 'neuere-datenbank' ? [] : [`<p class="leise">${html(t('start.fehler.neustart'))}</p>`]),
-    `<p><a href="${html(hilfeUrl(HILFE['start.fehler'], null, sprache === 'de' ? null : sprache))}">${html(t('start.fehler.hilfe'))}</a></p>`,
+    `<p>${text('start.fehler.tun')}</p>`,
+    ...(neuer ? [] : [`<p class="leise">${text('start.fehler.neustart')}</p>`]),
+    `<p><a href="${html(hilfe)}">${html(t(neuer ? 'start.fehler.hilfe.zurueck' : 'start.fehler.hilfe'))}</a></p>`,
   ];
 }
 
+interface Startseite {
+  dauer: string;
+  neuLadenS: number;
+  komplett: boolean;
+  /** Linux-Paket (#2590): Auswege mit apt und systemctl statt Image und Container. */
+  linux?: boolean;
+  sprache: 'de' | 'en';
+  kennung?: StartseitenKennung | null;
+}
+
 /** Die Seite selbst: schlicht, ohne Skript (Neuladen per meta refresh), Stil inline (CSP erlaubt nur das), nichts von Dritten. */
-export function startseiteHtml(
-  s: Startstand,
-  o: { dauer: string; neuLadenS: number; komplett: boolean; sprache: 'de' | 'en'; kennung?: StartseitenKennung | null },
-): string {
+export function startseiteHtml(s: Startstand, o: Startseite): string {
   const fehler = s.zustand === 'fehler' && s.fehler;
-  const teile = fehler ? fehlerTeile(fehler, o.komplett, o.sprache, o.kennung) : laeuftTeile(s, o.dauer, o.kennung);
+  const teile = fehler ? fehlerTeile(fehler, o) : laeuftTeile(s, o.dauer, o.kennung);
   return `<!doctype html>
 <html lang="${o.sprache}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="${fehler ? 30 : o.neuLadenS}"><meta name="robots" content="noindex">

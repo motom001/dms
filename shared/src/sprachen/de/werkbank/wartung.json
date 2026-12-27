@@ -249,7 +249,7 @@
   "technik.erneut-pruefen": "Erneut prüfen",
   "technik.jetzt-pruefen": "Jetzt prüfen",
   "technik.wird-nicht-mehr-unterstuetzt": "{wert} wird nicht mehr unterstützt.",
-  "technik.eine-neuere-ablago-version": "Eine neuere Ablago-Version ist verfügbar.",
+  "technik.eine-neuere-ablago-version": "Eine neuere Ablago-Version ist verfügbar. Lege vor dem Aktualisieren eine Sicherung an: Sie ist dein Rückweg.",
   "technik.fuer-gibt-es-ein": "Für {wert} gibt es ein Update.",
   "technik.fuer-dich-ist-nichts": "Für dich ist nichts zu tun.",
   "technik.komponente": "Komponente",

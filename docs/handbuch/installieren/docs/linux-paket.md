@@ -48,13 +48,15 @@ Der Assistent beginnt gleich beim Konto, denn die Datenbank ist schon angebunden
 
 ## Aktualisieren
 
-Updates kommen mit den übrigen Updates des Systems:
+Lege zuerst eine Sicherung an: **Werkbank → Sicherung → Jetzt sichern.** Sie ist dein Rückweg, falls nach dem Update etwas nicht stimmt. Danach kommt die neue Version mit den übrigen Updates des Systems:
 
 ```sh
 sudo apt update && sudo apt upgrade
 ```
 
-Ablago startet danach mit der neuen Version neu. Deine Daten und deine Einstellungen in `/etc/ablago/ablago.env` bleiben. Mit `unattended-upgrades` geht das auch von selbst; dazu trägst du in `/etc/apt/apt.conf.d/50unattended-upgrades` unter `Unattended-Upgrade::Origins-Pattern` die Zeile `"origin=Ablago";` ein.
+Ablago startet danach mit der neuen Version neu. Deine Daten und deine Einstellungen in `/etc/ablago/ablago.env` bleiben. Wie du mit der Sicherung zurückkommst, steht unter [Zurück auf die vorige Version](https://help.ablago.app/admin/aktuell/aktualisieren/#zurueck).
+
+Mit `unattended-upgrades` geht das Aktualisieren auch von selbst. Nimm das nur, wenn Ablago nach [Zeitplan](https://help.ablago.app/admin/aktuell/sicherung/) jeden Tag sichert, denn vor einem solchen Update fragt niemand nach. Dazu trägst du in `/etc/apt/apt.conf.d/50unattended-upgrades` unter `Unattended-Upgrade::Origins-Pattern` die Zeile `"origin=Ablago";` ein.
 
 ## Einstellungen
 

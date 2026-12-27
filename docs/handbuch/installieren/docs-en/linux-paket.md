@@ -48,13 +48,15 @@ The wizard starts right at the account, because the database is already connecte
 
 ## Updating {#aktualisieren}
 
-Updates come with the other system updates:
+Create a backup first: **Workbench → Backup → Back up now.** It is your way back if something isn't right after the update. Then the new version comes with the other system updates:
 
 ```sh
 sudo apt update && sudo apt upgrade
 ```
 
-Ablago then restarts with the new version. Your data and your settings in `/etc/ablago/ablago.env` stay. With `unattended-upgrades` this also happens by itself; add the line `"origin=Ablago";` under `Unattended-Upgrade::Origins-Pattern` in `/etc/apt/apt.conf.d/50unattended-upgrades`.
+Ablago then restarts with the new version. Your data and your settings in `/etc/ablago/ablago.env` stay. How to get back with the backup is described under [Going back to the previous version](https://help.ablago.app/admin/aktuell/en/aktualisieren/#zurueck).
+
+With `unattended-upgrades`, updating also happens by itself. Use it only if Ablago backs up every day on a [schedule](https://help.ablago.app/admin/aktuell/en/sicherung/), because nobody asks before such an update. Add the line `"origin=Ablago";` under `Unattended-Upgrade::Origins-Pattern` in `/etc/apt/apt.conf.d/50unattended-upgrades`.
 
 ## Settings {#einstellungen}
 
