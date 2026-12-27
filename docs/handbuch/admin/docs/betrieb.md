@@ -2,7 +2,7 @@
 
 Du willst Ablago im Büro, in der Werkstatt oder in der Praxis nutzen, mit ein paar Leuten? Dann hilft diese Reihenfolge. Die Grundlagen – Sicherung, zweite Person zum Verwalten – stehen unter [Einrichten in fünf Schritten](fuenf-schritte.md); hier geht es um das, was im Betrieb dazukommt.
 
-Fang klein an: **ein Vorgang, zwei Leute, zwei Wochen.** Eingangsrechnungen eignen sich am besten. Läuft das, kommt der nächste Vorgang dazu.
+Fang klein an, **mit einem Vorgang**. Einen ersten Blick hast du nach Minuten, einen guten Eindruck nach Stunden, und oft arbeitet ihr schon nach Tagen damit. Eingangsrechnungen eignen sich am besten. Läuft das, kommt der nächste Vorgang dazu.
 
 ## 1. Den Betrieb eintragen
 
