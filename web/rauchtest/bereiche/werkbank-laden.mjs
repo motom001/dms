@@ -76,3 +76,19 @@ rauchtest('Werkbank-Leiste: beim Laden der Stufe keine Bereiche, die danach vers
   const weg = beimLaden.filter((h) => !danach.includes(h));
   assert.deepEqual(weg, [], `Beim Laden gezeigt, danach verschwunden: ${weg.join(', ')}`);
 });
+
+rauchtest('Werkbank-Leiste: ein Knopf zeigt die ausgeblendeten Bereiche und verbirgt sie wieder (#2610)', { als: LENA }, async (s) => {
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/uebersicht');
+  const leiste = s.getByRole('complementary', { name: 'Bereiche' }).locator('.ba-wb-nav:not([aria-busy])');
+  await leiste.waitFor();
+  const kursiv = leiste.locator('.ba-sidenav__item--muted');
+  const vorher = await kursiv.count();
+  await leiste.getByRole('button', { name: /ausgeblendete[nr]? Bereiche? anzeigen/ }).click();
+  await kursiv.nth(vorher).waitFor();
+  await leiste.getByRole('link', { name: 'Werkbank anpassen' }).waitFor();
+  await leiste.getByRole('button', { name: 'Ausgeblendete verbergen' }).click();
+  await leiste.getByRole('button', { name: /ausgeblendete[nr]? Bereiche? anzeigen/ }).waitFor();
+  assert.equal(await kursiv.count(), vorher, 'Bereiche wieder verborgen');
+});

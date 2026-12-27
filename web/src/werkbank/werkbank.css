@@ -86,13 +86,13 @@
 .ba-wb-nav .ba-sidenav__group + .ba-sidenav__group { margin-top: 12px; }
 .ba-wb-nav .ba-sidenav__title { gap: 8px; margin: 4px 10px 4px; padding: 0; font-size: calc(11px * var(--skala, 1)); letter-spacing: .06em; }
 .ba-wb-nav .ba-sidenav__icon { font-size: inherit; }
-.ba-wb-nav .ba-sidenav__note { margin: 4px 10px; padding: 0; border: 0; color: var(--leise); font-size: calc(12.5px * var(--skala, 1)); }
+.ba-wb-nav .ba-sidenav__note { margin: 14px 0 0; padding: 10px; color: var(--leise); font-size: calc(12.5px * var(--skala, 1)); }
 .ba-wb-nav .ba-sidenav__note p { margin: 0; }
-.ba-wb-nav .ba-sidenav__foot { display: block; margin: 14px 10px 0; padding: 0; border: 0; font-size: calc(12.5px * var(--skala, 1)); }
-.ba-wb-nav .ba-sidenav__foot p { margin: 0; }
-.ba-wb-nav .ba-sidenav__foot .verweis { font: inherit; text-decoration: underline; }
-/* „n Bereiche ausgeblendet“ ist seit #1277 ein Knopf: in der schmalen Leiste darf er umbrechen. */
-.ba-wb-nav .ba-sidenav__foot [data-knopf]:not(:where([data-knopf="link"], [data-knopf="eigen"])) { white-space: normal; text-align: left; max-width: 100%; }
+/* Ausgeblendete Bereiche zeigen (#2610): Knopf über die ganze Breite, darf umbrechen; darunter „Werkbank anpassen“. */
+.ba-wb-hidden { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.ba-wb-hidden .ba-button { justify-content: flex-start; width: 100%; padding-block: 7px; text-align: start; white-space: normal; }
+.ba-wb-hidden__set-up { display: block; color: var(--leise); font-weight: 400; }
+.ba-wb-hidden .verweis { font: inherit; text-decoration: underline; }
 @media not (pointer: coarse) {
   .ba-wb-nav .ba-sidenav__search .ba-search__field input { min-height: 0; }
 }
