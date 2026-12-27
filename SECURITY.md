@@ -16,7 +16,7 @@ Hilfreich sind: betroffene Version (Werkbank → Technik), Schritte zum Nachstel
 
 Korrekturen gibt es für die **neueste Version**. Aktualisiere bitte zuerst, bevor du meldest – siehe [Aktualisieren](https://help.ablago.app/admin/aktuell/aktualisieren/).
 
-Die Vorlagen nutzen das Image-Tag **`:stabil`** (#714). Es wandert nur auf ein Release – Versionsnummer, Release-Notes, beide Images gebaut und mit Herkunftsnachweis, Update-Test vom bisherigen `:stabil` grün – und zwar einmal pro Woche im Workflow *:stabil befördern* (#907). Sicherheitskorrekturen müssen darauf nicht warten: Mit dem Label `sofort-stabil` am Pull Request wandert `:stabil` direkt nach dem Release, mit denselben Prüfungen. Hat eine stabile Version einen schweren Fehler, setzt der Maintainer `:stabil` über den Workflow *:stabil zurücksetzen* auf eine andere veröffentlichte Version; starten kann ihn nur, wer Schreibrecht am Repository hat.
+Die Vorlagen nutzen das Image-Tag **`:stabil`** (#714). Es wandert nur auf ein Release – Versionsnummer, Release-Notes, beide Images gebaut und mit Herkunftsnachweis, Update-Test vom bisherigen `:stabil` grün – und zwar frühestens sieben Tage danach und mit Freigabe des Maintainers; ohne Antwort nach weiteren sieben Tagen (Workflow *:stabil befördern*, #907, #2569). Sicherheitskorrekturen müssen darauf nicht warten: Mit dem Label `sofort-stabil` am Pull Request wandert `:stabil` direkt nach dem Release, mit denselben Prüfungen. Hat eine stabile Version einen schweren Fehler, setzt der Maintainer `:stabil` über den Workflow *:stabil zurücksetzen* auf eine andere veröffentlichte Version; starten kann ihn nur, wer Schreibrecht am Repository hat.
 
 ## Was automatisch geprüft wird
 
