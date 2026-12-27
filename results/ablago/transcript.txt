@@ -1,0 +1,91 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227065009
+Username: runnervm6bgbx\runneradmin
+RunAs User: runnervm6bgbx\runneradmin
+Configuration Name: 
+Machine: runnervm6bgbx (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File trial-2576\trial.ps1
+Process ID: 8504
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is out\transcript.txt
+Microsoft Windows 11 Enterprise 10.0.26200.0
+Session 2 interactive=True
+
+
+Name      : WebClient
+Status    : Stopped
+StartType : Manual
+
+
+
+
+
+Status : Running
+
+
+
+
+
+Name                 MainWindowTitle
+----                 ---------------
+hosted-compute-agent C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+wsl                  C:\Windows\system32\wsl.exe
+
+
+
+zone: Intranet
+Get-ChildItem : Cannot find drive. A drive with the name 'Z' does not exist.
+At D:\a\dms\dms\trial-2576\trial.ps1:31 char:16
++ foreach ($f in Get-ChildItem Z:\Heizung -Filter *.lnk) { "-- $($f.Nam ...
++                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Z:String) [Get-ChildItem], DriveNotFoundException
+    + FullyQualifiedErrorId : DriveNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+Get-ChildItem : Cannot find drive. A drive with the name 'Z' does not exist.
+At D:\a\dms\dms\trial-2576\trial.ps1:31 char:16
++ foreach ($f in Get-ChildItem Z:\Heizung -Filter *.lnk) { "-- $($f.Nam ...
++                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Z:String) [Get-ChildItem], DriveNotFoundException
+    + FullyQualifiedErrorId : DriveNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+
+-- double click F
+  window: Documents | file:///C:/Users/runneradmin/Documents
+-- double click G
+  window: Documents | file:///C:/Users/runneradmin/Documents
+-- double click R
+  window: Documents | file:///C:/Users/runneradmin/Documents
+-- double click H
+  window: Documents | file:///C:/Users/runneradmin/Documents
+-- double click I
+  window: Documents | file:///C:/Users/runneradmin/Documents
+-- double click Y
+  window: Documents | file:///C:/Users/runneradmin/Documents
+-- double click X
+  window: Documents | file:///C:/Users/runneradmin/Documents
+Copy-Item : Cannot find path 'D:\a\dms\dms\trial-2576\access.log' because it does not exist.
+At D:\a\dms\dms\trial-2576\trial.ps1:41 char:1
++ Copy-Item access.log out\
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (D:\a\dms\dms\trial-2576\access.log:String) [Copy-Item], 
+ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.CopyItemCommand
+Copy-Item : Cannot find path 'D:\a\dms\dms\trial-2576\access.log' because it does not exist.
+At D:\a\dms\dms\trial-2576\trial.ps1:41 char:1
++ Copy-Item access.log out\
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (D:\a\dms\dms\trial-2576\access.log:String) [Copy-Item], ItemNotFoundExc
+   eption
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.CopyItemCommand
+
+**********************
+Windows PowerShell transcript end
+End time: 20261227065222
+**********************
