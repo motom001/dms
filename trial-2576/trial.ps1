@@ -13,8 +13,9 @@ Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WindowsTerminal, Secu
 $c = New-SelfSignedCertificate -DnsName ablago.example.org -CertStoreLocation Cert:\LocalMachine\My
 $pw = ConvertTo-SecureString trial -AsPlainText -Force
 [void](Export-PfxCertificate -Cert $c -FilePath trial.pfx -Password $pw); [void](Export-Certificate -Cert $c -FilePath trial.cer); [void](Import-Certificate -FilePath trial.cer -CertStoreLocation Cert:\LocalMachine\Root)
-$v = @{ trusted = 2; 'trusted-https' = 2; 'trusted-file' = 2; 'intranet-file' = 1 }[$env:TRIAL_ZONE]
-if ($v) { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\example.org\ablago'; [void](New-Item $k -Force); Set-ItemProperty $k -Name $(if ($env:TRIAL_ZONE -match 'https') { 'https' } elseif ($env:TRIAL_ZONE -match 'file') { 'file' } else { '*' }) -Value $v -Type DWord }
+$v = @{ 'at-intranet' = 1; 'at-trusted' = 2 }[$env:TRIAL_ZONE]
+if ($v) { foreach ($d in 'example.org\ablago', 'example.org@SSL\ablago', 'org@SSL\ablago.example') { $k = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ZoneMap\Domains\$d"; [void](New-Item $k -Force); foreach ($s in '*', 'file', 'https') { Set-ItemProperty $k -Name $s -Value $v -Type DWord } } }
+if ($env:TRIAL_ZONE -eq 'user-policy') { reg add 'HKCU\SOFTWARE\Policies\Microsoft\Windows\Explorer' /v EnableShellShortcutIconRemotePath /t REG_DWORD /d 1 /f }
 if ($env:TRIAL_ZONE -eq 'policy') { reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer' /v EnableShellShortcutIconRemotePath /t REG_DWORD /d 1 /f }
 Stop-Process -Name explorer -Force; Start-Sleep 4; if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep 4 }
 Start-Process node -ArgumentList 'server.mjs' -WindowStyle Hidden -RedirectStandardError out\node.txt
