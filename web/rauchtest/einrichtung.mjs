@@ -407,6 +407,8 @@ async function assistentAxe(s, schritt) {
 async function vorbereiten(cookie) {
   // Lena kennt Ablago schon: keine Rundgänge über ihren Tests. Die zeigen die Tests mit den neuen Konten.
   await rundgaengeGesehen(cookie);
+  // Sonntags liefe die wöchentliche Probe-Wiederherstellung mitten in den Tests an und lehnte „Jetzt sichern“ ab (#2578).
+  await api('PUT', '/api/werkbank/sicherung/probe-plan', { cookie, body: { aktiv: false } });
   // Die Kern-Beispiele gibt es nur mit ABLAGO_LASTTEST_DATEN (#1919). Ohne – in den Proben der Linux- und Windows-Pakete,
   // die nur Einrichtung und einen Brief prüfen – bleibt es bei der Einrichtung.
   const beispiele = await fetch(BASIS + '/api/beispiele', { method: 'POST', headers: { 'x-dms': '1', cookie } });
