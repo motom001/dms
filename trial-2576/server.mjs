@@ -5,57 +5,68 @@ const PORT = 8080;
 const u16 = (s) => Buffer.from(s, 'utf16le');
 const u16z = (s) => u16(s + '\0');
 const ansiz = (s) => Buffer.from(s + '\0', 'latin1');
-function lnk({ host, path, rel, icon }) {
-  let flags = 0x80, head = Buffer.alloc(76);
-  const parts = [];
-  if (host) {
-    flags |= 2;
-    const net = `\\\\${host}\\DavWWWRoot`, suffix = path;
-    const a = ansiz(net), w = u16z(net);
-    const cn = Buffer.alloc(0x1c);
-    cn.writeUInt32LE(0x1c + a.length + w.length, 0); cn.writeUInt32LE(2, 4); cn.writeUInt32LE(0x1c, 8); cn.writeUInt32LE(0, 12);
-    cn.writeUInt32LE(0x002e0000, 16); cn.writeUInt32LE(0x1c + a.length, 20); cn.writeUInt32LE(0, 24);
-    const cnrl = Buffer.concat([cn, a, w]);
-    const sa = ansiz(suffix), sw = u16z(suffix), e = u16z('');
-    const li = Buffer.alloc(0x24);
-    li.writeUInt32LE(0x24 + cnrl.length + sa.length + e.length + sw.length, 0); li.writeUInt32LE(0x24, 4); li.writeUInt32LE(2, 8);
-    li.writeUInt32LE(0x24, 20); li.writeUInt32LE(0x24 + cnrl.length, 24);
-    li.writeUInt32LE(0, 28); li.writeUInt32LE(0x24 + cnrl.length + sa.length + e.length, 32);
-    parts.push(li, cnrl, sa, e, sw);
-  }
+const CLSID = '0114020000000000c000000000000046';
+const block = (sig, body) => { const h = Buffer.alloc(8); h.writeUInt32LE(8 + body.length, 0); h.writeUInt32LE(sig, 4); return Buffer.concat([h, body]); };
+function envBlock(p) { const b = Buffer.alloc(260 + 520); Buffer.from(p, 'latin1').copy(b, 0, 0, 259); u16(p).copy(b, 260, 0, 518); return block(0xa0000001, b); }
+const item = (b) => { const n = Buffer.alloc(2); n.writeUInt16LE(b.length + 2); return Buffer.concat([n, b]); };
+function folderItem(name) {
+  const main = Buffer.concat([Buffer.from([0x35, 0]), Buffer.alloc(8), Buffer.from([0x10, 0]), u16z(name)]);
+  const head = Buffer.alloc(46); const n = u16z(name), end = Buffer.alloc(2); end.writeUInt16LE(main.length + 2);
+  head.writeUInt16LE(46 + n.length + 2, 0); head.writeUInt16LE(9, 2); head.writeUInt32LE(0xbeef0004, 4); head.writeUInt16LE(0x2e, 16);
+  return item(Buffer.concat([main, head, n, end]));
+}
+function idList(net, dirs) {
+  const root = item(Buffer.from('1f58602c8d20ea3a6910a2d708002b30309d', 'hex'));
+  const share = item(Buffer.concat([Buffer.from([0xc3, 0x01, 0xa5]), ansiz(net), ansiz('Web Client Network'), Buffer.from([0x2e, 0])]));
+  return Buffer.concat([root, share, ...dirs.map(folderItem), Buffer.alloc(2)]);
+}
+function linkInfo(net, suffix) {
+  const a = Buffer.from(net + '\0', 'latin1'), s = Buffer.from(suffix + '\0', 'latin1'), h = Buffer.alloc(0x1c + 0x14);
+  h.writeUInt32LE(h.length + a.length + s.length, 0); h.writeUInt32LE(0x1c, 4); h.writeUInt32LE(2, 8); h.writeUInt32LE(0x1c, 20); h.writeUInt32LE(h.length + a.length, 24);
+  h.writeUInt32LE(0x14 + a.length, 0x1c); h.writeUInt32LE(2, 0x20); h.writeUInt32LE(0x14, 0x24); h.writeUInt32LE(0x2e0000, 0x2c);
+  return Buffer.concat([h, a, s]);
+}
+function lnk({ host, dirs, rel, icon, info, env, vista, ids }) {
+  const net = `\\\\${host}\\DavWWWRoot`, parts = [], head = Buffer.alloc(76); let flags = 0x80;
   const str = (s) => { const n = Buffer.alloc(2); n.writeUInt16LE(s.length); parts.push(n, u16(s)); };
+  if (ids) { flags |= 1; const l = idList(net, dirs), n = Buffer.alloc(2); n.writeUInt16LE(l.length); parts.push(n, l); }
+  if (info) { flags |= 2; parts.push(linkInfo(net, dirs.join('\\'))); }
   if (rel) { flags |= 8; str(rel); }
   if (icon) { flags |= 0x40; str(icon[0]); head.writeInt32LE(icon[1], 56); }
+  if (env) { flags |= 0x200; parts.push(envBlock(`${net}\\${dirs.join('\\')}`)); }
+  if (vista) parts.push(block(0xa000000c, idList(net, dirs)));
   parts.push(Buffer.alloc(4));
-  head.writeUInt32LE(0x4c, 0); Buffer.from('0114020000000000c000000000000046', 'hex').copy(head, 4);
+  head.writeUInt32LE(0x4c, 0); Buffer.from(CLSID, 'hex').copy(head, 4);
   head.writeUInt32LE(flags, 20); head.writeUInt32LE(0x10, 24); head.writeUInt32LE(1, 60);
   return Buffer.concat([head, ...parts]);
 }
 const F = (s) => ({ file: Buffer.isBuffer(s) ? s : Buffer.from(s) });
 const ICON = ['%SystemRoot%\\System32\\shell32.dll', 3];
-const target = 'webdav\\Kontakte\\Fachbetrieb Müller';
-const root = () => ({ webdav: {
+const dirs = ['webdav', 'Kontakte', 'Fachbetrieb Müller'];
+const TARGET = '/webdav/Kontakte/Fachbetrieb%20M%C3%BCller/';
+const root = (h) => { const host = h.replace(':', '@'); return { webdav: {
   Kontakte: { 'Fachbetrieb Müller': { 'Visitenkarte.txt': F('Fachbetrieb') } },
   Heizung: {
     'Wartungsprotokoll.txt': F('Protokoll'), 'Echter Ordner': { 'a.txt': F('a') },
-    'A Netzpfad.lnk': F(lnk({ host: 'localhost@8080', path: target })),
-    'B Netzpfad mit Symbol.lnk': F(lnk({ host: 'localhost@8080', path: target, icon: ICON })),
     'C Relativ.lnk': F(lnk({ rel: '..\\Kontakte\\Fachbetrieb Müller', icon: ICON })),
-    'D Netzpfad Punktname.lnk': F(lnk({ host: 'ablago.example.org@8080', path: target, icon: ICON })),
+    'E Pfad.lnk': F(lnk({ host, dirs, env: true, icon: ICON })),
+    'F Pfad wie Windows.lnk': F(lnk({ host, dirs, info: true, env: true, vista: true, icon: ICON })),
+    'G Liste ohne Symbol.lnk': F(lnk({ host, dirs, ids: true, info: true })),
     ...(existsSync('reference.lnk') ? { 'R Von Windows.lnk': F(readFileSync('reference.lnk')) } : {}),
-    'X Weiterleitung': { redirect: '/webdav/Kontakte/Fachbetrieb%20M%C3%BCller/' },
-  } } });
-const find = (p) => p.reduce((n, x) => (n && !n.file && !n.redirect ? n[Object.keys(n).find((k) => k.toLowerCase() === x.toLowerCase())] : undefined), root());
+    'X Weiterleitung': { redirect: TARGET },
+    'Y Weiterleitung als Ordner': { redirect: TARGET, coll: true },
+  } } }; };
+const find = (p, h) => p.reduce((n, x) => (n && !n.file && !n.redirect ? n[Object.keys(n).find((k) => k.toLowerCase() === x.toLowerCase())] : undefined), root(h));
 const esc = (s) => s.replace(/&/g, '&amp;');
 const D = new Date('2026-03-12T10:00:00Z').toUTCString();
 function entry(p, n) {
   const dir = !n.file, h = '/' + p.map(encodeURIComponent).join('/') + (dir && p.length ? '/' : '');
-  const type = n.redirect ? `<D:redirectref/>` : dir ? '<D:collection/>' : '';
-  const extra = n.redirect ? `<D:reftarget><D:href>${n.redirect}</D:href></D:reftarget><D:redirect-lifetime><D:temporary/></D:redirect-lifetime>` : '';
+  const type = n.coll ? '<D:collection/>' : n.redirect ? `<D:redirectref/>` : dir ? '<D:collection/>' : '';
+  const extra = '';
   return `<D:response><D:href>${h}</D:href><D:propstat><D:prop><D:displayname>${esc(p.at(-1) ?? '')}</D:displayname><D:resourcetype>${type}</D:resourcetype>${extra}<D:getlastmodified>${D}</D:getlastmodified><D:creationdate>2026-03-12T10:00:00Z</D:creationdate>${n.file ? `<D:getcontentlength>${n.file.length}</D:getcontentlength>` : ''}</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>`;
 }
 http.createServer((q, r) => {
-  const p = decodeURIComponent(q.url).split('/').filter(Boolean), n = find(p);
+  const p = decodeURIComponent(q.url).split('/').filter(Boolean), n = find(p, q.headers.host ?? 'x');
   const send = (s, h = {}, b = '') => { appendFileSync('access.log', `${q.method} ${decodeURIComponent(q.url)} ${s} host=${q.headers.host} depth=${q.headers.depth ?? '-'} ua=${q.headers['user-agent']}\n`); r.writeHead(s, { 'content-length': Buffer.byteLength(b), ...h }); r.end(q.method === 'HEAD' ? undefined : b); };
   q.resume();
   if (q.method === 'OPTIONS') return send(200, { DAV: '1, 2', 'MS-Author-Via': 'DAV', Allow: 'OPTIONS, GET, HEAD, PROPFIND, LOCK, UNLOCK' });
@@ -68,4 +79,4 @@ http.createServer((q, r) => {
   }
   if (q.method === 'GET' || q.method === 'HEAD') return n.file ? send(200, { 'content-type': 'application/octet-stream', 'last-modified': D }, n.file) : send(200, {}, 'folder');
   send(405);
-}).listen(PORT, () => console.log('listening'));
+}).listen(PORT, '127.0.0.1', () => console.log('listening'));

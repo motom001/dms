@@ -7,6 +7,9 @@ Start-Transcript out\transcript.txt
 Get-Service WebClient | Format-List Name, Status, StartType
 Set-Service WebClient -StartupType Manual; Start-Service WebClient; Get-Service WebClient | Format-List Status
 Add-Content "$env:windir\System32\drivers\etc\hosts" "`n127.0.0.1 ablago.example.org"
+reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE' /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
+Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle
+Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WindowsTerminal, SecurityHealth* -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Process node -ArgumentList 'server.mjs' -WindowStyle Hidden -RedirectStandardError out\node.txt
 Start-Sleep 3
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -30,13 +33,13 @@ foreach ($h in 'localhost', 'ablago.example.org') {
   $folder = $sh.NameSpace('Z:\Heizung')
   foreach ($i in @($folder.Items())) { "  item: $($i.Name) | type=$($i.Type) link=$($i.IsLink) folder=$($i.IsFolder)" }
   CloseAll
-  foreach ($f in (Get-ChildItem Z:\Heizung | Where-Object Name -match '^(A|B|C|D|R|X) ')) {
+  foreach ($f in (Get-ChildItem Z:\Heizung | Where-Object Name -match '^(C|E|F|G|R|X|Y) ')) {
     "-- open $($f.Name)"
     Start-Process explorer.exe 'Z:\Heizung'; Start-Sleep 3
     $w = @($sh.Windows()) | Select-Object -First 1
     if ($w) {
       $it = $w.Document.Folder.ParseName($f.Name); $w.Document.SelectItem($it, 29)
-      [void]$ws.AppActivate($w.LocationName); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}')
+      [void]$ws.AppActivate($w.LocationName); Start-Sleep 1; if ($h -eq 'localhost') { $it.InvokeVerb('open') } else { [Windows.Forms.SendKeys]::SendWait('{ENTER}') }
     } else { Invoke-Item $f.FullName }
     Start-Sleep 5; Windows; Shot "$h-open-$($f.Name.Substring(0,1))"
     [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1; CloseAll
