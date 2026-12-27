@@ -1,0 +1,65 @@
+GET /webdav/ 200 host=127.0.0.1:8080 depth=- ua=Mozilla/5.0 (Windows NT; Windows NT 10.0; en-US) WindowsPowerShell/5.1.26100.10248
+OPTIONS / 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND / 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND / 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Desktop.ini 404 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/AutoRun.inf 404 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/F Pfad wie Windows.lnk 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/G Liste ohne Symbol.lnk 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/R Von Windows.lnk 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung/H Ordnerverknuepfung/desktop.ini 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/H Ordnerverknuepfung/desktop.ini 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung/I Ordner mit Symbol/desktop.ini 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/I Ordner mit Symbol/desktop.ini 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung/desktop.ini 404 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung/H Ordnerverknuepfung/target.lnk 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/H Ordnerverknuepfung/target.lnk 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller/desktop.ini 404 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Desktop.ini 404 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/AutoRun.inf 404 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/H Ordnerverknuepfung/desktop.ini 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/I Ordner mit Symbol/desktop.ini 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/F Pfad wie Windows.lnk 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung/desktop.ini 404 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/G Liste ohne Symbol.lnk 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/R Von Windows.lnk 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/H Ordnerverknuepfung/target.lnk 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte 207 host=ablago:8080 depth=0 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Kontakte/Fachbetrieb Müller 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung/I Ordner mit Symbol 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+PROPFIND /webdav/Heizung 207 host=ablago:8080 depth=1 ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Heizung/X Weiterleitung 302 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
+GET /webdav/Kontakte/Fachbetrieb Müller/ 200 host=ablago:8080 depth=- ua=Microsoft-WebDAV-MiniRedir/10.0.26200
