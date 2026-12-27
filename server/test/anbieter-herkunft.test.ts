@@ -157,6 +157,32 @@ for (const pg of [false, true]) {
         assert.equal((await repo.holeMitAnbieter(ISS, 'j-1'))?.id, jonas.id);
       });
 
+      it('mit zweitem Faktor: ebenso nach der Erlaubnis der Verwaltung und bei einem Konto ohne Passwort', async () => {
+        const { k, e, zf, repo, lena, jonas, mia, an } = await aufbau();
+        const schritt = Math.floor(Date.now() / 30_000);
+        const faktor = async (b: Benutzer) => {
+          const geheim = ausBase32((await zf.beginne(b)).geheimnis.replace(/ /g, ''));
+          await zf.bestaetige(b.id, totp(geheim, schritt - 1), b.email);
+          return () => totp(geheim, schritt);
+        };
+        const zweiter = async (id: AnbieterIdentitaet) => {
+          const r = await an(id);
+          assert.ok('zweiterSchritt' in r && r.zweiterSchritt, 'fragt nach dem Code');
+          assert.equal(await repo.holeMitAnbieter(ISS, id.sub), undefined, 'noch nicht verknüpft');
+          return r.zweiterSchritt;
+        };
+        const codeJ = await faktor(jonas);
+        const codeM = await faktor(mia);
+        await k.erlaubeAnbieter(lena, jonas.id);
+        await k.anmeldenMitCode({ kennung: await zweiter(wer('j-1', 'jonas@example.org')), code: codeJ() }, G.ip);
+        assert.equal((await repo.holeMitAnbieter(ISS, 'j-1'))?.id, jonas.id);
+        // Gehört das Konto inzwischen zu jemand anderem beim Anbieter, gilt der offene Schritt nicht mehr.
+        const kennung = await zweiter(wer('m-1', 'mia@example.org'));
+        await repo.setzeAnbieter(mia.id, { aussteller: e.aussteller, kennung: 'm-2' });
+        await assert.rejects(k.anmeldenMitCode({ kennung, code: codeM() }, G.ip), /abgelaufen/);
+        assert.equal((await repo.holeMitAnbieter(ISS, 'm-2'))?.id, mia.id);
+      });
+
       it('Konto ohne Passwort: mit der Adresse des Anbieters, nicht mit dem Anmeldenamen und nicht für eine zweite Person', async () => {
         const { mia, drin, code } = await aufbau();
         assert.equal(await code(wer('m-1', 'mia@example.org', { ausAnmeldename: true })), 'verknuepfen-noetig');

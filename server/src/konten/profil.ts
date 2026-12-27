@@ -15,6 +15,9 @@ import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 /** Präfix der Konto-Einstellungen, die nur Ablago selbst schreibt (über das Repo, nicht über setzeEinstellung). */
 export const NUR_INTERN = 'hinweis:';
 
+/** So lang darf eine Einstellung höchstens sein, die eine Person über die API schreibt (Zeichen als JSON). */
+const EINSTELLUNG_ZEICHEN = 4000;
+
 /** Persönliche Einstellungen, Hinweise und eigenes Profil. */
 export abstract class KontenProfil extends KontenSitzungen {
   /* ---------- Persönliche Einstellungen ---------- */
@@ -32,11 +35,12 @@ export abstract class KontenProfil extends KontenSitzungen {
     await this.repo.merkeVorn(ich.id, 'zuletzt_geoeffnet', mappeId, ZULETZT_MERKEN);
   }
 
-  async setzeEinstellung(ich: Benutzer, schluessel: string, wert: unknown) {
+  /** `hoechstens`: Zeichen als JSON. Mehr als die Vorgabe erlaubt nur Ablago selbst, nie die Person über die API. */
+  async setzeEinstellung(ich: Benutzer, schluessel: string, wert: unknown, hoechstens = EINSTELLUNG_ZEICHEN) {
     if (!/^[a-z][a-z0-9:_-]{0,80}$/i.test(schluessel)) throw new Fachfehler(422, t('meldungen.konten.ungueltiger-name-der-einstellung'));
     // Schlüssel mit „hinweis:“ schreibt nur Ablago selbst (z. B. angezeigte Passwort-Links), nicht die Person über die API.
     if (schluessel.toLowerCase().startsWith(NUR_INTERN)) throw new Fachfehler(422, t('meldungen.konten.einstellung-nur-intern'));
-    if (wert !== null && JSON.stringify(wert ?? null).length > 4000)
+    if (wert !== null && JSON.stringify(wert ?? null).length > hoechstens)
       throw new Fachfehler(422, t('meldungen.konten.die-einstellung-ist-zu'));
     await this.repo.setzeEinstellung(ich.id, schluessel, wert ?? null);
   }
