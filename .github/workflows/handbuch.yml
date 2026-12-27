@@ -206,6 +206,13 @@ jobs:
           ABLAGO_KATALOG: ${{ runner.temp }}/katalog
           ABLAGO_DEMODATEN: ${{ runner.temp }}/demodaten
           ABLAGO_DATENWURZEL: ${{ runner.temp }}/daten
+          ABLAGO_FALSCHE_BILDER: ${{ runner.temp }}/falsche-bilder.txt
+
+      # Zeigt ein Bild etwas anderes als das Paket (z. B. den Einrichtungsassistenten), soll es im PR auffallen (#2568).
+      - name: Paketbilder zeigen die Pakete
+        if: matrix.teil == 'pakete' && github.event_name == 'pull_request'
+        run: |
+          if [ -s "$RUNNER_TEMP/falsche-bilder.txt" ]; then cat "$RUNNER_TEMP/falsche-bilder.txt"; exit 1; fi
 
       # Für die Prüfungen (#905): Assistent und dieselben Daten wie für die Bilder, aber ohne Bildschirmfotos.
       - name: Ablago einrichten und Daten anlegen

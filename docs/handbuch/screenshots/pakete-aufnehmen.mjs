@@ -19,7 +19,7 @@
  * Liste, Mappe und Post haben Luft; die Bilder sind 2560 × 1280 Pixel groß.
  */
 import { execFileSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '../../../web/rauchtest/playwright.mjs';
@@ -156,6 +156,12 @@ function auswahl(katalog) {
     for (const d of Object.keys(v.abhaengigkeiten ?? {})) nimm(d);
   };
   for (const p of mitBildern) nimm(p.id);
+  // Der Demo-Satz spielt in Deutschland: Ohne den Länderteil (z. B. aemter.de) fehlen Auswahlwerte und damit Mappen.
+  // Dieselbe Regel wie in Ablago (istLaenderteil): nur Ergänzungen ohne Code.
+  for (const p of katalog.pakete) {
+    const v = aktuell(p);
+    if (p.laender?.includes('DE') && !v.code && alle.has(v.ergaenzt?.paket)) nimm(p.id);
+  }
   // Liest Mails und Office-Dateien des Demo-Satzes; fehlt es, sucht Ablago es beim Laden im Internet.
   if (nachId.has('office_email')) nimm('office_email');
   return { alle: [...alle.values()], mitBildern: mitBildern.map((p) => p.id) };
@@ -233,6 +239,9 @@ async function lade(persona) {
   for (const h of ergebnis.hinweise) console.log(`  ${h}`);
 }
 
+/** Auf dem Schirm steht etwas anderes als das Paket: Es bekommt keine Bilder. */
+class FalscheSeite extends Error {}
+
 async function main() {
   if (!KATALOG) throw new Error('ABLAGO_KATALOG fehlt (Ordner mit katalog.json und archive/)');
   if (!DEMODATEN) throw new Error('ABLAGO_DEMODATEN fehlt (Ordner mit den ZIPs der Personas)');
@@ -260,7 +269,12 @@ async function main() {
       await api('POST', `/api/entdecken/tipps/${encodeURIComponent(x.schluessel)}`, { aktion: 'gezeigt' }).catch(() => {});
 
   const typen = await api('GET', '/api/typen');
-  const browser = await chromium.launch({ channel: 'chromium', args: ['--lang=de-DE'] });
+  // Datumsfelder richten sich unter Linux nach der Umgebung, nicht nur nach --lang (wie in aufnehmen.mjs).
+  const browser = await chromium.launch({
+    channel: 'chromium',
+    args: ['--lang=de-DE'],
+    env: { ...process.env, LANG: 'de_DE.UTF-8', LANGUAGE: 'de' },
+  });
   const k = await browser.newContext({
     viewport: { width: BREITE, height: HOEHE },
     colorScheme: 'light',
@@ -284,6 +298,19 @@ async function main() {
     await s.waitForLoadState('networkidle');
     await s.waitForTimeout(300);
   };
+  /**
+   * Bild nur, wenn die erwartete Überschrift zu sehen ist (#2568). Sonst stand schon der Einrichtungsassistent auf
+   * jedem Paketbild, ohne dass es jemand gemerkt hat.
+   */
+  const fotografiere = async (datei, wo, ueberschrift) => {
+    try {
+      await s.locator(wo).filter({ hasText: ueberschrift, visible: true }).first().waitFor({ timeout: 5000 });
+    } catch {
+      const gesehen = (await s.locator('h1').allInnerTexts()).map((x) => x.trim()).filter(Boolean);
+      throw new FalscheSeite(`„${ueberschrift}“ erwartet, zu sehen: ${gesehen.map((x) => `„${x}“`).join(', ') || 'keine Überschrift'}`);
+    }
+    await s.screenshot({ path: join(ZIEL, datei) });
+  };
 
   const index = { erstellt: new Date().toISOString(), breite: BREITE, hoehe: HOEHE, schaerfe: SCHAERFE, pakete: {} };
   // Was Pakete mit fester Persona schon mitbringen (z. B. Vertragsarten), ist kein gutes Bild – es zählt nur der Demo-Satz.
@@ -305,9 +332,9 @@ async function main() {
       const werte = (m) => Object.values(m.werte ?? {}).filter((x) => x !== null && x !== '' && !(Array.isArray(x) && !x.length)).length;
       const mappe = [...mappen].sort((a, b) => werte(b) - werte(a))[0];
       await geheZu(`/ablage/${t.id}`);
-      await s.screenshot({ path: join(ZIEL, `${id}-liste.png`) });
+      await fotografiere(`${id}-liste.png`, '.listenkopf h1', t.name);
       await geheZu(`/ablage/${t.id}/${mappe.id}`);
-      await s.screenshot({ path: join(ZIEL, `${id}.png`) });
+      await fotografiere(`${id}.png`, 'h1', mappe.titel);
       index.pakete[id] = { version: p.version, mappentyp: t.name, bilder: [`${id}.png`, `${id}-liste.png`] };
       console.log(`  ${id} ${p.version}: ${t.name}`);
       return true;
@@ -319,7 +346,18 @@ async function main() {
     const dran = [...offen].filter((id) => (PERSONA[id] ?? persona) === persona);
     if (!dran.length) continue;
     await lade(persona);
-    for (const id of dran) if (await nimmAuf(id)) offen.delete(id);
+    for (const id of dran) {
+      try {
+        if (await nimmAuf(id)) offen.delete(id);
+      } catch (e) {
+        if (!(e instanceof FalscheSeite)) throw e;
+        offen.delete(id);
+        // Im Pull Request macht handbuch.yml daraus einen roten Lauf; ein Release hält es nicht auf.
+        if (process.env.ABLAGO_FALSCHE_BILDER) await appendFile(process.env.ABLAGO_FALSCHE_BILDER, `${id}: ${e.message}\n`);
+        console.log(`::error title=Paketbilder::${id}: ${e.message}`);
+        for (const datei of [`${id}-liste.png`, `${id}.png`]) await rm(join(ZIEL, datei), { force: true });
+      }
+    }
     await api('DELETE', '/api/werkbank/demodaten');
   }
   for (const id of offen) console.log(`::warning title=Paketbilder::${id}: keine Mappe im Demo-Satz und keine eigenen Beispiele`);
