@@ -3,7 +3,8 @@
  * speichern und prüfen, „niemand kann lesen“, Regel kopieren, Testlauf, WebDAV-Laufwerk. Schicht 2 – bekommt den Kern
  * und die Rechteprüfung, nicht den ganzen Dienst.
  */
-import { type Benutzer, type Mappe, type Mappentyp, verweiseVon } from '../../../shared/src/model';
+import { type Benutzer, type Mappe, type Mappentyp, titelAus, verweiseVon } from '../../../shared/src/model';
+import { verweisartVon } from '../../../shared/src/baum';
 import type { Aufloesung } from '../../../shared/src/sichten';
 import {
   type Ausdruck,
@@ -33,11 +34,20 @@ import { istUuid, type Repo } from '../repo';
 import { t } from '../sprache/sprache';
 import { nachweis } from '../protokoll/nachweisjournal';
 import type { ZugriffDienst } from '../zugriff';
+import { titelNennt, zugehoerigkeitenVon } from './zugehoerigkeit';
 
 /** Was die Berechtigungen außer Kern und Rechteprüfung brauchen – vom Dienst hereingereicht. */
 export interface BerechtigungenAnschluss {
   /** Konten (vom Start verbunden): Benutzer, Systemkonten und Dienstkonten der Pakete (#125, #710). */
   konten(): { benutzer?(): Promise<Benutzer[]>; ohneMensch?(): Promise<Benutzer[]> } | undefined;
+}
+
+/** Eine Mappe, die zu einer anderen gehört (#2576): über welches Feld, und wie sie dort heißt. */
+export interface Zugehoerig {
+  id: string;
+  typId: string;
+  feldKey: string;
+  name: string;
 }
 
 export class BerechtigungenDienst {
@@ -274,9 +284,53 @@ export class BerechtigungenDienst {
     const typ = z.typen.get(mappe.typId) ?? (await this.repo.holeTyp(mappe.typId));
     const ziele = typ ? verweiseVon(typ, mappe.werte).map((v) => v.zielId) : [];
     const rueck = await this.repo.rueckverweise(id);
+    const ueber = typ ? verweiseVon(typ, mappe.werte).filter((v) => verweisartVon(typ, v.feldKey) === 'zugehoerigkeit') : [];
     const bezuege = await this.repo.bezuege([...new Set([...ziele, ...rueck.map((r) => r.quelleId)])].filter((x) => x !== id));
     const lesbar = await this.lesbare(z, [...bezuege.keys()]);
     const verknuepft = [...bezuege].filter(([k]) => lesbar.has(k)).map(([mid, x]) => ({ id: mid, titel: x.titel, typId: x.typId }));
-    return { mappe, typ, dokumente: await this.repo.listeDokumente(id), verknuepft };
+    return {
+      mappe,
+      typ,
+      dokumente: await this.repo.listeDokumente(id),
+      verknuepft,
+      /** Lesbare Mappen, zu denen diese gehört (#2576), in der Reihenfolge der Felder. */
+      ueber: [...new Set(ueber.map((v) => v.zielId))].filter((x) => x !== id && lesbar.has(x)),
+      /** Verweise anderer Mappen hierher – ungefiltert, nur zusammen mit `verknuepft` benutzen. */
+      rueck,
+    };
+  }
+
+  /**
+   * „Nach Zugehörigkeit“ (#2576): die lesbaren Mappen, die zu dieser gehören. `name` ist ihr Titel ohne den Teil, der die
+   * übergeordnete Mappe nennt („Heizung – Musterweg 1“ heißt unter „Musterweg 1“ nur „Heizung“).
+   */
+  async laufwerkZugehoerige(m: Awaited<ReturnType<BerechtigungenDienst['laufwerkMappe']>>, z: Zugriff): Promise<Zugehoerig[]> {
+    const sichtbar = new Map(m.verknuepft.map((v) => [v.id, v] as const));
+    const erg = new Map<string, Zugehoerig>();
+    for (const r of m.rueck) {
+      const v = sichtbar.get(r.quelleId);
+      if (v && !erg.has(r.quelleId) && verweisartVon(z.typen.get(r.quelleTypId), r.feldKey) === 'zugehoerigkeit')
+        erg.set(r.quelleId, { id: v.id, typId: v.typId, feldKey: r.feldKey, name: v.titel });
+    }
+    const kuerzbar = [...erg.values()].filter((x) => titelNennt(z.typen.get(x.typId), x.feldKey)).map((x) => x.id);
+    if (!kuerzbar.length) return [...erg.values()];
+    const mappen = await this.repo.holeMappen(kuerzbar);
+    const titel = await this.repo.titelVon(mappen.flatMap((x) => verweiseVon(z.typen.get(x.typId)!, x.werte).map((v) => v.zielId)));
+    for (const x of mappen) {
+      const kind = erg.get(x.id)!;
+      const wert = x.werte[kind.feldKey];
+      const uebrig = Array.isArray(wert) ? wert.filter((id) => id !== m.mappe.id) : null;
+      const ohne = titelAus(z.typen.get(x.typId), { ...x.werte, [kind.feldKey]: uebrig }, (id) => titel.get(id) ?? '', x);
+      if (ohne) kind.name = ohne;
+    }
+    return [...erg.values()];
+  }
+
+  /** Oberste Mappen eines Typs (#2576): zu keiner anderen lesbaren Mappe gehörig. */
+  laufwerkOberste(typId: string, z: Zugriff, max: number) {
+    return this.repo.obersteMappen(typId, { ...zugehoerigkeitenVon(z.typen), lesen: z.lesen }, max);
+  }
+  laufwerkTypen(typIds: string[], z: Zugriff) {
+    return this.repo.typenMitObersten(typIds, { ...zugehoerigkeitenVon(z.typen), lesen: z.lesen });
   }
 }

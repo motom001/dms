@@ -113,6 +113,7 @@ const OHNE_TUER = {
   ereignisse: 'ereignisse',
   erkennung: namen(`
     codes
+    dokumentnamen
     erechnung
     erkennung
     erkennung-abgleich
@@ -283,8 +284,10 @@ const OHNE_TUER = {
     webdav-basis
     webdav-baum
     webdav-hilfen
+    webdav-lnk
     webdav-methoden
     webdav-ordner
+    webdav-zugehoerigkeit
   `),
   werkbank: namen(`
     dateien-pruefplan

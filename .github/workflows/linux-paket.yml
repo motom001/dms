@@ -4,7 +4,7 @@ name: Linux-Paket
 # (Container mit systemd, deploy/linux/probe.sh): aus dem Paketlager installieren, Einrichtungsassistent und Rauchtest
 # im Browser, Dokumentwerkzeuge getrennt, Update von der Vorversion über das Paketlager, Neustart, Entfernen und purge.
 #  - Pull Requests, die das Paket oder den Start berühren, und jeder Push auf main,
-#  - von Hand (Actions → „Linux-Paket“ → Run workflow),
+#  - von Hand (Actions → „Linux-Paket“ → Run workflow); mit tag wie unten für ein Release, das nicht aus main entstand,
 #  - aus „Prüfen und Image bauen“ bei einem neuen Release (workflow_call mit tag): Dann hängen die geprüften Pakete am
 #    Release, und linux-paketlager.yml legt sie ins Paketlager (Suite aktuell).
 
@@ -28,6 +28,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag eines Releases, z. B. v0.357.1 – die geprüften Pakete kommen an dieses Release (ohne Tag nur bauen und prüfen)
+        required: false
+        type: string
   workflow_call:
     inputs:
       tag:
@@ -87,10 +92,12 @@ jobs:
         id: paket
         env:
           HILFE_ORDNER: ${{ runner.temp }}/hilfe
-          ABLAGO_COMMIT: ${{ github.sha }}
         run: |
           ABLAGO_GEBAUT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           export ABLAGO_GEBAUT
+          # Der ausgecheckte Stand, nicht github.sha: mit tag wird das Release gebaut, nicht main.
+          ABLAGO_COMMIT=$(git rev-parse HEAD)
+          export ABLAGO_COMMIT
           [ "$(dpkg --print-architecture)" = "${{ matrix.arch }}" ] || { echo "::error::Runner ist nicht ${{ matrix.arch }}"; exit 1; }
           datei=$(deploy/linux/bauen.sh "$RUNNER_TEMP/paket")
           echo "::notice title=Linux-Paket ${{ matrix.arch }}::$(basename "$datei"), $(du -h "$datei" | cut -f1)"

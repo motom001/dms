@@ -6,13 +6,52 @@ This is **stage 1: reading and filing**. Deleting, renaming, moving and editing 
 
 ## Switching on {#einschalten}
 
-Under **Workbench → WebDAV drive** in the sections **Basic details** (the switch), **Behaviour** (stamp, read only) and **Status**:
+Under **Workbench → WebDAV drive** in the sections **Basic details** (the switch), **Behaviour** (folder structure, stamp, read only) and **Status**:
 
 - **WebDAV drive** (switch) – default: **off**. When switched off, Ablago answers under `/webdav/` with "not found", as if the drive didn't exist.
+- **Folder structure** – *By view (as before)* or *By what belongs together*. See [below](#aufbau-der-ordner).
 - **Stamp when reading** – *No stamp* or a [stamp template](stempel.md). Default: the built-in template *From Ablago (drive)*. See [below](#stempel-beim-lesen).
 - **Read only** – for all users: browsing and opening yes, filing, changing and deleting no. See [below](#nur-lesend).
 - **Status** – the address for connecting (Ablago's address from *Email and address* plus `/webdav/`), the number of requests since the start and the limit per user.
 - **Recent accesses** – at the bottom of the status the last 50 requests with method, path, time, user and result (HTTP status, errors in red), newest at the top. The list has a fixed height for about ten entries; you reach older ones by scrolling. The accesses are only held in memory; after a restart the list is empty.
+
+## Folder structure { #aufbau-der-ordner }
+
+How `Ablage/` is arranged in the drive applies to all users:
+
+- **By view (as before)** – the views from Ablago, with the folders inside, and one folder per tab inside those.
+- **By what belongs together** – a folder structure as many people know it from their computer: the folder types at the top, with the folders that stand on their own inside. What **belongs** to a folder sits inside it, and so on, further and further in.
+
+```
+Ablage/
+  Properties/
+    Sample Street 1/
+      Floor plan.pdf
+      Installations/
+        Heating/
+          Manual.pdf
+          Services/
+            Service 2026/
+              Report.pdf
+              Verknüpft/
+                Sample Heating Ltd      jumps to Contacts/Sample Heating Ltd
+  Contacts/
+    Sample Heating Ltd/
+```
+
+How the structure comes about:
+
+- **What belongs to what** is set by the kind of reference on the field of the [folder type](mappentypen.md): *belongs to* makes a folder inside the other folder, *reference* an entry under **Verknüpft** (linked). If a folder belongs to several others, it sits in each of them. If a user may not read the parent folder, they find the folder at the top under its folder type.
+- **Names:** the folder that holds what belongs here is named after the link tab that shows it in Ablago, otherwise after the plural of the folder type. If a folder's title names its parent, that part is dropped – "Heating – Sample Street 1" becomes "Heating" inside Sample Street 1. Long titles are cut to about 60 characters.
+- **Documents** sit directly in the folder if its folder type has only one document tab; with several there is one folder per tab.
+- **Verknüpft** contains shortcuts on **Windows**: a double click jumps to the other folder instead of showing it here again. That keeps paths short. On other systems there are folders, one level deep, as before.
+- **Limits:** at most 1000 folders per folder type at the top level, and eight folders inside each other. Windows only opens paths of up to 259 characters; a shortcut whose target would be longer is left out.
+
+!!! note "Windows shows a blank sheet with an arrow for the shortcuts"
+    Since the updates of June 2026, Windows only shows the folder icon of a shortcut on a network drive if it trusts the drive. The double click works all the same. Anyone who wants the folder icon finds a file for it under **My account → Connections → Drive**; the user handbook explains what it changes under [Folder symbol on Windows](https://help.ablago.app/benutzer/aktuell/en/laufwerk/#ordnersymbol).
+
+!!! warning "Switching changes all paths"
+    Shortcuts on the desktop and recently used files in programs lead nowhere after switching. It is best to decide on the structure before others use the drive.
 
 ## Stamp when reading { #stempel-beim-lesen }
 
@@ -51,6 +90,8 @@ Besides GET and PUT, WebDAV uses its own HTTP methods: **OPTIONS, PROPFIND, PROP
 
 ## What can be seen in the drive { #was-im-laufwerk-zu-sehen-ist }
 
+With the structure *By view* – for the other one see [Folder structure](#aufbau-der-ordner):
+
 ```
 Neue Post/                      putting something in = new post
 Ablage/
@@ -72,7 +113,8 @@ Ablage/
 
 - **Into "New post":** every file becomes a separate post with channel *WebDAV*, direction incoming, status *New*. The subject is the file name without the extension; the user created it. Whether they may create post is governed by the [permissions](berechtigungen.md).
 - **Into a tab folder:** the file becomes a document in this tab (permission *Change* on the folder needed). Not in tabs of folder types with a required stamp and not with *Read only* switched on. If there is already a document with the **same name** there, a **new version** is created when [versioning](mappentypen.md) is switched on – always of exactly the document behind the file name in the drive, even if two documents have similar names; without versioning Ablago refuses, so that nothing is overwritten. If the document comes out stamped, it can't be overwritten via the drive (see [Stamp when reading](#stempel-beim-lesen)).
-- **Elsewhere** (e.g. directly into a folder or under `Ablage/`) nothing can be filed. Creating new folders isn't possible.
+- **Directly into a folder:** only with the structure *By what belongs together* and if its folder type has exactly one document tab – then the same applies as for a tab folder.
+- **Elsewhere** (e.g. under `Ablage/`) nothing can be filed. Creating new folders isn't possible.
 - **Helper files** of the operating systems (`desktop.ini`, `Thumbs.db`, `.DS_Store`, `._…`, `~$…`) are silently accepted and discarded by Ablago without caching them – except with *Read only*.
 - **At most three uploads at the same time** per user; on the fourth Ablago briefly answers with 503, and Explorer or Finder try again straight away.
 - Size up to **100 MB** per file; the [storage space](speicherplatz.md) limit applies as when uploading.

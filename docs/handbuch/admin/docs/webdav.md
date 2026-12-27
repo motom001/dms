@@ -6,13 +6,52 @@ Das ist **Stufe 1: lesen und ablegen**. Löschen, Umbenennen, Verschieben und da
 
 ## Einschalten
 
-Unter **Werkbank → WebDAV-Laufwerk** in den Abschnitten **Grunddaten** (der Schalter), **Verhalten** (Stempel, nur lesend) und **Stand**:
+Unter **Werkbank → WebDAV-Laufwerk** in den Abschnitten **Grunddaten** (der Schalter), **Verhalten** (Aufbau der Ordner, Stempel, nur lesend) und **Stand**:
 
 - **WebDAV-Laufwerk** (Schalter) – Standard: **aus**. Ausgeschaltet antwortet Ablago unter `/webdav/` mit „nicht gefunden“, als gäbe es das Laufwerk nicht.
+- **Aufbau der Ordner** – *Nach Ansichten (wie bisher)* oder *Nach Zugehörigkeit*. Siehe [unten](#aufbau-der-ordner).
 - **Stempel beim Lesen** – *Kein Stempel* oder eine [Stempel-Vorlage](stempel.md). Vorgabe: die mitgelieferte Vorlage *Aus Ablago (Laufwerk)*. Siehe [unten](#stempel-beim-lesen).
 - **Nur lesend** – für alle Benutzer: blättern und öffnen ja, ablegen, ändern und löschen nein. Siehe [unten](#nur-lesend).
 - **Stand** – die Adresse zum Einbinden (die Adresse von Ablago aus *E-Mail und Adresse* plus `/webdav/`), die Zahl der Anfragen seit dem Start und die Grenze je Benutzer.
 - **Letzte Zugriffe** – unten im Stand die letzten 50 Anfragen mit Methode, Pfad, Zeit, Benutzer und Ergebnis (HTTP-Status, Fehler rot), neueste oben. Die Liste hat eine feste Höhe für etwa zehn Einträge; ältere erreichst du durch Scrollen. Die Zugriffe stehen nur im Arbeitsspeicher; nach einem Neustart ist die Liste leer.
+
+## Aufbau der Ordner
+
+Wie `Ablage/` im Laufwerk gegliedert ist, gilt für alle Benutzer:
+
+- **Nach Ansichten (wie bisher)** – die Ansichten aus Ablago, darin die Mappen, darin je Register ein Ordner.
+- **Nach Zugehörigkeit** – eine Ordnerstruktur, wie sie viele von ihrem Computer kennen: oben die Mappentypen, darin die Mappen, die für sich stehen. Was zu einer Mappe **gehört**, liegt als Ordner in ihr, und so geht es immer weiter hinein.
+
+```
+Ablage/
+  Immobilien/
+    Musterweg 1/
+      Grundriss.pdf
+      Anlagen/
+        Heizung/
+          Handbuch.pdf
+          Wartungen/
+            Wartung 2026/
+              Protokoll.pdf
+              Verknüpft/
+                Fachbetrieb Muster      springt zu Kontakte/Fachbetrieb Muster
+  Kontakte/
+    Fachbetrieb Muster/
+```
+
+So entsteht der Aufbau:
+
+- **Was wozu gehört**, sagt die Verweisart am Feld des [Mappentyps](mappentypen.md): *gehört zu* macht einen Ordner in der anderen Mappe, *Bezug* einen Eintrag unter **Verknüpft**. Gehört eine Mappe zu mehreren, liegt sie in jeder davon. Darf ein Benutzer die übergeordnete Mappe nicht lesen, findet er die Mappe oben unter ihrem Mappentyp.
+- **Namen:** Der Ordner für zugehörige Mappen heißt wie das Verknüpfungsregister, das sie in Ablago zeigt, sonst wie der Mappentyp in der Mehrzahl. Nennt der Titel einer Mappe die übergeordnete, fällt dieser Teil weg – aus „Heizung – Musterweg 1“ wird im Musterweg 1 „Heizung“. Lange Titel sind auf etwa 60 Zeichen gekürzt.
+- **Dokumente** liegen direkt in der Mappe, wenn ihr Mappentyp nur ein Dokumentenregister hat; bei mehreren gibt es je Register einen Ordner.
+- **Verknüpft** enthält unter **Windows** Verknüpfungen: Ein Doppelklick springt zum Ordner der anderen Mappe, statt sie hier noch einmal zu zeigen. So bleiben die Pfade kurz. Auf anderen Systemen stehen dort wie bisher Ordner, eine Ebene tief.
+- **Grenzen:** höchstens 1000 Mappen je Mappentyp in der obersten Ebene und acht Mappen ineinander. Windows öffnet Pfade nur bis 259 Zeichen; eine Verknüpfung, deren Ziel länger wäre, fehlt.
+
+!!! note "Windows zeigt für die Verknüpfungen ein leeres Blatt mit Pfeil"
+    Seit den Updates vom Juni 2026 zeigt Windows das Ordnersymbol einer Verknüpfung auf einem Netzlaufwerk nur an, wenn es dem Laufwerk vertraut. Der Doppelklick funktioniert trotzdem. Wer das Ordnersymbol sehen möchte, findet unter **Mein Konto → Schnittstellen → Laufwerk** eine Datei dafür; was sie ändert, steht im Benutzerhandbuch unter [Ordnersymbol unter Windows](https://help.ablago.app/benutzer/aktuell/laufwerk/#ordnersymbol).
+
+!!! warning "Ein Wechsel ändert alle Pfade"
+    Verknüpfungen auf dem Desktop oder zuletzt benutzte Dateien in Programmen zeigen nach dem Umschalten ins Leere. Am besten legst du den Aufbau fest, bevor andere das Laufwerk benutzen.
 
 ## Stempel beim Lesen
 
@@ -51,6 +90,8 @@ WebDAV benutzt außer GET und PUT eigene HTTP-Methoden: **OPTIONS, PROPFIND, PRO
 
 ## Was im Laufwerk zu sehen ist
 
+Beim Aufbau *Nach Ansichten* – den anderen beschreibt [Aufbau der Ordner](#aufbau-der-ordner):
+
 ```
 Neue Post/                      hineinlegen = neue Post
 Ablage/
@@ -72,7 +113,8 @@ Ablage/
 
 - **In „Neue Post“:** Jede Datei wird eine eigene Post mit Kanal *WebDAV*, Richtung eingehend, Stand *Neu*. Der Betreff ist der Dateiname ohne Endung, angelegt hat sie der Benutzer. Ob er Post anlegen darf, regeln die [Berechtigungen](berechtigungen.md).
 - **In einen Register-Ordner:** Die Datei wird ein Dokument in diesem Register (Recht *Ändern* an der Mappe nötig). Nicht in Registern von Mappentypen mit Pflicht-Stempel und nicht bei eingeschaltetem *Nur lesend*. Gibt es dort schon ein Dokument mit **gleichem Namen**, entsteht bei eingeschalteter [Versionierung](mappentypen.md) eine **neue Version** – immer genau des Dokuments, das hinter dem Dateinamen im Laufwerk steht, auch wenn zwei Dokumente ähnlich heißen; ohne Versionierung lehnt das Ablago ab, damit nichts überschrieben wird. Kommt das Dokument gestempelt heraus, lässt es sich über das Laufwerk nicht überschreiben (siehe [Stempel beim Lesen](#stempel-beim-lesen)).
-- **Anderswo** (z. B. direkt in einer Mappe oder unter `Ablage/`) lässt sich nichts ablegen. Neue Ordner anlegen geht nicht.
+- **Direkt in eine Mappe:** nur beim Aufbau *Nach Zugehörigkeit* und wenn ihr Mappentyp genau ein Dokumentenregister hat – dann gilt dasselbe wie für einen Register-Ordner.
+- **Anderswo** (z. B. unter `Ablage/`) lässt sich nichts ablegen. Neue Ordner anlegen geht nicht.
 - **Hilfsdateien** der Betriebssysteme (`desktop.ini`, `Thumbs.db`, `.DS_Store`, `._…`, `~$…`) nimmt Ablago still an und verwirft sie, ohne sie zwischenzuspeichern – außer bei *Nur lesend*.
 - **Höchstens drei Uploads gleichzeitig** je Benutzer; beim vierten antwortet Ablago kurz mit 503, und Explorer bzw. Finder versuchen es gleich noch einmal.
 - Größe bis **100 MB** je Datei; die [Speicherplatz](speicherplatz.md)-Grenze gilt wie beim Hochladen.

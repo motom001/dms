@@ -268,3 +268,23 @@ async function pfeilKlappt(s, kind) {
   await kindLink.waitFor();
   assert.doesNotMatch((await baum.getByRole('link', { name: /^Rauchtest Haushalt/ }).getAttribute('class')) ?? '', /\ban\b/);
 }
+
+rauchtest('Rolle mit offener Aufgabe löschen: Rückfrage mit „Weitergeben an“ (#2586)', { als: LENA }, async (s) => {
+  const v = await verwaltung();
+  const typ = (await api('GET', '/api/typen', { cookie: v })).daten.find((x) => x.system === 'rolle');
+  const mappe = (await api('POST', '/api/mappen', { cookie: v, body: { typId: typ.id, werte: { name: 'Rauchtest Kassenwart' } } })).daten;
+  const ich = (await api('GET', '/api/konto/status', { cookie: v })).daten.benutzer;
+  await api('PUT', `/api/benutzer/${ich.id}`, { cookie: v, body: { rollen: [mappe.id] } });
+  const aufgabe = (await api('POST', `/api/mappen/${mappe.id}/aufgaben`, { cookie: v, body: { rolle: mappe.id, text: 'Kasse prüfen' } }))
+    .daten;
+  await s.goto(BASIS + `/ablage/${typ.id}/${mappe.id}`);
+  await s.getByRole('button', { name: 'Mappe löschen' }).click();
+  const frage = s.getByRole('alertdialog');
+  await frage.getByText('An dieser Rolle hängt 1 offene Aufgabe.').waitFor();
+  await frage.getByLabel('Weitergeben an').waitFor();
+  assert.deepEqual(await axePruefen(s, ['dialog[open]']), []);
+  await frage.getByRole('button', { name: 'Abbrechen' }).click();
+  // Wieder weg: Spätere Bereiche zählen Aufgaben und Rollen.
+  await api('POST', `/api/aufgaben/${aufgabe.id}/erledigt`, { cookie: v });
+  await api('DELETE', `/api/mappen/${mappe.id}`, { cookie: v });
+});

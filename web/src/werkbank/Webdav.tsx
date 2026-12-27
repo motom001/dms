@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bereich, Etikett, etikettArt, Feld, HakenFeld, Schalter, useBereiche, type BereichListe, type Klappe } from '../bausteine';
-import { eingaengeApi, type WebdavEinstellung, type WebdavStand } from '../api/eingaenge';
+import { eingaengeApi, type WebdavAufbau, type WebdavEinstellung, type WebdavStand } from '../api/eingaenge';
 import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { t, tn } from '../sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
@@ -113,6 +113,17 @@ function Seite({ z, s }: { z: WebdavZustand; s: WebdavStand }) {
           />
         </Bereich>
         <Bereich id="verhalten" titel={t('werkbank.webdav.verhalten')} klappe={b.klappe('verhalten')}>
+          <Feld beschriftung={t('werkbank.webdav.aufbau')} hilfe="webdav.aufbau" hinweis={t(`werkbank.webdav.aufbau.${e.aufbau}.hinweis`)}>
+            <select id="webdav-aufbau" value={e.aufbau} onChange={(x) => setE({ ...e, aufbau: x.target.value as WebdavAufbau })}>
+              <option value="ansichten">{t('werkbank.webdav.aufbau.ansichten')}</option>
+              <option value="zugehoerigkeit">{t('werkbank.webdav.aufbau.zugehoerigkeit')}</option>
+            </select>
+          </Feld>
+          {e.aufbau !== s.einstellung.aufbau && s.einstellung.aktiv && (
+            <div className="hinweis warn">
+              <p>{t('werkbank.webdav.aufbau.wechsel')}</p>
+            </div>
+          )}
           {/* Stempel beim Lesen (#722): Vorgabe ist die mitgelieferte Vorlage; Pflicht-Stempel der Mappentypen gelten immer. */}
           <Feld beschriftung={t('werkbank.webdav.stempel')} hilfe="webdav.stempel" hinweis={t('werkbank.webdav.stempel.hinweis')}>
             <select id="webdav-stempel" value={e.stempel ?? ''} onChange={(x) => setE({ ...e, stempel: x.target.value || null })}>

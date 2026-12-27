@@ -332,6 +332,25 @@ rauchtest('Mein Konto → Laufwerk: oben Erklärung und Gerätewahl, darunter di
   }),
 );
 
+rauchtest('Mein Konto → Laufwerk: Datei für das Ordnersymbol, nur unter Windows (#2582)', { als: LENA }, async (s) =>
+  mitLaufwerk(async () => {
+    // Die Datei gibt es nur mit https:// und einem Namen; die Rauchtests laufen über http://localhost.
+    await s.route('**/api/konto/laufwerk', (r) =>
+      r.fulfill({
+        json: { adresse: 'https://ablago.example.org/webdav/', https: true, benutzername: LENA.email, verknuepfungen: true },
+      }),
+    );
+    await s.goto(BASIS + '/profil/schnittstellen/laufwerk');
+    const geraet = s.getByRole('radiogroup', { name: 'Dein Gerät' });
+    await geraet.getByRole('radio', { name: 'Windows' }).click();
+    const symbol = s.getByRole('region', { name: /^Ordnersymbol für Verknüpfungen/ });
+    const [datei] = await Promise.all([s.waitForEvent('download'), symbol.getByRole('button', { name: 'Datei herunterladen' }).click()]);
+    assert.equal(datei.suggestedFilename(), 'Ablago-Ordnersymbol.reg');
+    await geraet.getByRole('radio', { name: 'Mac' }).click();
+    await symbol.waitFor({ state: 'detached' });
+  }),
+);
+
 rauchtest('Handy: Laufwerk ohne waagerechtes Rollen, Gerätewahl mit 44-px-Tippflächen (#1332)', { handy: true, als: LENA }, async (s) =>
   mitLaufwerk(async () => {
     await s.goto(BASIS + '/profil/schnittstellen/laufwerk');

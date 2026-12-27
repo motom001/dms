@@ -231,6 +231,14 @@ describe('Zum Nachsehen in PostgreSQL (#1784)', { skip: !url && 'TEST_DATABASE_U
     await s.setze(brief.id, { bewertung: null });
     assert.equal((await s.liste({ grenze: 20, offen: true })).length, 8, 'wieder offen');
 
+    // Jede Art lässt sich speichern (#2608: `benannt`, #2389: `paket`).
+    for (const art of ['benannt', 'paket'] as const) {
+      const e = neu(10, { art, mappe: randomUUID() });
+      await s.lege(e);
+      assert.equal((await s.hole(e.id))?.art, art);
+      await s.loescheZu(e.mappe);
+    }
+
     assert.deepEqual((await s.bezogene()).sort(), [m1, m2, p1].sort(), 'Mappen und Post, je einmal, nur eigener Haushalt');
     assert.equal(await s.loescheZu(m1), 1);
     assert.equal(await s.loescheZu(p1), 2);

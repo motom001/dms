@@ -19,6 +19,11 @@ const VERBOTEN = /[\\/:*?"<>|\u0000-\u001f\u007f]/g;
 /** Unter Windows reservierte Namen (auch mit Endung). */
 const RESERVIERT = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i;
 const MAX_NAME = 120;
+/** Ordner „Nach Zugehörigkeit“ (#2576) stehen ineinander: kürzer, damit der Pfad unter Windows (259 Zeichen) weit reicht. */
+const MAX_ORDNER = 60;
+/** So viele Mappen stehen höchstens ineinander (#2576); je Mappe zwei Ordner, dazu Ablage, Register und Datei. */
+export const MAX_EBENEN = 8;
+const MAX_TEILE = 2 * MAX_EBENEN + 4;
 
 /** Vergleichsschlüssel: Unicode-NFC (macOS schickt Umlaute zerlegt) und ohne Groß-/Kleinschreibung (Windows). */
 export const schluessel = (name: string) => name.normalize('NFC').toLowerCase();
@@ -42,6 +47,15 @@ export function bereinige(name: string, ersatz = t('meldungen.webdavbaum.ohne-ti
   if (!s) s = ersatz;
   if (RESERVIERT.test(s)) s = `_${s}`;
   return s;
+}
+
+/** Name eines Ordners „Nach Zugehörigkeit“ (#2576): lange Titel enden an einer Wortgrenze. */
+export function ordnername(name: string): string {
+  const s = bereinige(name);
+  if (s.length <= MAX_ORDNER) return s;
+  const anfang = s.slice(0, MAX_ORDNER + 1);
+  const luecke = anfang.lastIndexOf(' ');
+  return anfang.slice(0, luecke > MAX_ORDNER / 2 ? luecke : MAX_ORDNER).replace(/[\s.,;–-]+$/, '');
 }
 
 /** Hilfsdateien der Betriebssysteme: beim Ablegen still verwerfen, beim Abrufen „gibt es nicht“. */
@@ -126,7 +140,7 @@ export function zerlege(url: string): { teile: string[]; ordner: boolean } | nul
     if (t === '.' || t === '..' || t.includes('/') || t.includes('\\') || t.includes('\0')) return null;
     teile.push(t.normalize('NFC'));
   }
-  if (teile.length > 12) return null;
+  if (teile.length > MAX_TEILE) return null;
   return { teile, ordner: rest.endsWith('/') || teile.length === 0 };
 }
 

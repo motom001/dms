@@ -346,9 +346,17 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
       [x.view, x.visited, x.toSummary, x.problems],
       ['summary', ['ablage', 'konto'], true, { konto: ['Bitte ein Passwort'] }],
     );
+    assert.equal(x.run, null);
     // Ein Stand von heute bleibt, wie er ist.
     uebernimmFrueherenStand('dms:assistent', sitzung);
     assert.deepEqual(JSON.parse(sitzung.getItem('dms:assistent')!), x);
+    // Auch ein stecken gebliebenes „Jetzt einrichten“ (#2618) geht an seiner Stelle weiter.
+    const lauf = { stufen: { ablage: { zustand: 'fertig' }, darf: { zustand: 'fehler', meldung: 'Nein' } }, laeuft: false, fertig: false };
+    sitzung.setItem('dms:assistent', JSON.stringify({ ...frueher, lauf: { ...lauf, passkey: 'spaeter' }, aendern: 'darf' }));
+    uebernimmFrueherenStand('dms:assistent', sitzung);
+    const y = JSON.parse(sitzung.getItem('dms:assistent')!);
+    assert.deepEqual(y.run, { stages: { ablage: { state: 'done' }, darf: { state: 'failed', message: 'Nein' } }, finished: false });
+    assert.deepEqual([y.changing, y.answers.abschluss], ['darf', { passkey: 'spaeter' }]);
     ablauf.clear();
   });
 

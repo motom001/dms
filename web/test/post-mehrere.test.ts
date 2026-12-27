@@ -63,7 +63,7 @@ const dok = (id: string, stand = 'fertig') => ({ id, name: `${id}.pdf`, register
 /** Nachgebaute Wege zum Server: merkt sich, was angelegt und zugeordnet wurde. */
 function nachbau(posten: Record<string, { typId?: string; betreff: string; doks: ReturnType<typeof dok>[] }>, x: Partial<Api> = {}) {
   const angelegt: Array<{ typId: string; werte: Record<string, unknown> }> = [];
-  const zugeordnet: Array<{ post: string; ziel: string; register?: string; aufloesen: boolean }> = [];
+  const zugeordnet: Array<{ post: string; ziel: string; register?: string; aufloesen: boolean; namen?: Record<string, string> }> = [];
   const api: Api = {
     mappe: async (id) => {
       const p = posten[id];
@@ -82,12 +82,13 @@ function nachbau(posten: Record<string, { typId?: string; betreff: string; doks:
         zeichen: 100,
       }) as never,
     abgleich: async () => ({ treffer: [], verweise: {}, bezuege: {} }) as never,
+    dokumentnamen: async (ids) => ({ namen: Object.fromEntries(ids.map((x) => [x, `2021-03-31 Auszug ${x}`])) }),
     mappeAnlegen: async (m) => {
       angelegt.push(m);
       return { id: `neu-${angelegt.length}`, typId: m.typId, titel: String(m.werte.titel ?? ''), werte: m.werte } as never;
     },
     zuordnen: async (post, e) => {
-      zugeordnet.push({ post, ziel: e.ziel, register: e.register, aufloesen: e.aufloesen });
+      zugeordnet.push({ post, ziel: e.ziel, register: e.register, aufloesen: e.aufloesen, ...(e.namen ? { namen: e.namen } : {}) });
       return { aufgeloest: true };
     },
     ...x,
@@ -123,6 +124,26 @@ describe('Mehrere Post auf einmal zuordnen (#1650)', () => {
       r.neu.map((m) => m.id),
       ['neu-1', 'neu-2'],
     );
+  });
+
+  it('benennt nur Dokumente mit Scannernamen und nur auf Wunsch; eine Namensregel geht vor (#2598)', async () => {
+    const lauf = async (x: { benennen?: boolean; typ?: typeof KONTOAUSZUG }) => {
+      const { api, zugeordnet } = nachbau({
+        p1: {
+          betreff: 'Auszug',
+          doks: [
+            { ...dok('d1'), name: 'Scan_0001.pdf' },
+            { ...dok('d2'), name: 'Auszug März.pdf' },
+          ],
+        },
+      });
+      await ordneMehrereZu(['p1'], { ...wohin, ...x }, api);
+      return zugeordnet[0].namen;
+    };
+    assert.deepEqual(await lauf({ benennen: true }), { d1: '2021-03-31 Auszug d1' });
+    assert.equal(await lauf({}), undefined);
+    const register = KONTOAUSZUG.register.map((r) => (r.art === 'dokumente' ? { ...r, namensregel: '{datum}' } : r));
+    assert.equal(await lauf({ benennen: true, typ: { ...KONTOAUSZUG, register } }), undefined);
   });
 
   it('lässt aus, was keine Post ist, deren Texterkennung noch liest oder die es nicht gibt – die übrigen laufen weiter', async () => {

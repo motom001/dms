@@ -96,6 +96,31 @@ rauchtest('Zum Nachsehen: installiertes Paket ohne „Rückgängig“ (#2389)', 
   assert.deepEqual(await axePruefen(s, ['.spalte.liste']), []);
 });
 
+// #2608: Dokumente, die Ablago passend benannt hat – alter und neuer Name, „Rückgängig“ in einem Klick.
+rauchtest('Zum Nachsehen: benanntes Dokument mit altem und neuem Namen, „Rückgängig“ (#2608)', { als: LENA, handy: true }, async (s) => {
+  let e = {
+    ...EINTRAG,
+    ...{ art: 'benannt', felder: [{ key: 'd-1', neu: '2026-03-02 Jahresabrechnung Strom.pdf', vorher: 'Scan_0001.pdf' }] },
+    labels: { 'd-1': 'Scan_0001.pdf' },
+    texte: { 'd-1': '2026-03-02 Jahresabrechnung Strom.pdf' },
+    grund: 'Der Name kam vom Scanner oder Handy, der neue aus dem Dokument',
+  };
+  await s.route(/\/api\/nachsehen\/anzahl$/, (r) => r.fulfill({ json: { offen: 1 } }));
+  await s.route(/\/api\/nachsehen(\?.*)?$/, (r) => r.fulfill({ json: [e] }));
+  await s.route(/\/api\/nachsehen\/n-rauchtest\/rueckgaengig$/, (r) => {
+    e = { ...e, rueckgaengig: { von: LENA.email, zeit: new Date().toISOString() } };
+    return r.fulfill({ json: { eintrag: e } });
+  });
+  await s.goto(BASIS + '/ablage/nachsehen');
+  const eintrag = s.getByRole('listitem').filter({ hasText: 'Dokument benannt' });
+  await eintrag.getByText('2026-03-02 Jahresabrechnung Strom.pdf').waitFor();
+  await eintrag.getByText('Scan_0001.pdf').waitFor();
+  await keineWaagerechteRolle(s);
+  assert.deepEqual(await axePruefen(s, ['.spalte.liste']), []);
+  await eintrag.getByRole('button', { name: 'Rückgängig', exact: true }).click();
+  await eintrag.getByText('Rückgängig gemacht').waitFor();
+});
+
 rauchtest('Zum Nachsehen: ohne Einträge kein Hinweis, die Liste sagt es in Worten (#1568)', { als: LENA }, async (s) => {
   await s.goto(BASIS + '/ablage/start');
   await s.getByRole('heading', { level: 1 }).waitFor();

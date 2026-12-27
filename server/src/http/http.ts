@@ -644,6 +644,7 @@ function webdavHandler(wd: Webdav, opt: Pick<Optionen, 'proxy' | 'gateways'>) {
         methode: req.method,
         url: req.url,
         ip: req.ip,
+        ursprung: k.ursprung,
         koerper: ['GET', 'HEAD', 'OPTIONS', 'DELETE', 'COPY', 'MOVE', 'UNLOCK'].includes(req.method) ? null : koerper,
         kopf: (n: string) => {
           const v = req.headers[n];

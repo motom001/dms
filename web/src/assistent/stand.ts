@@ -4,6 +4,7 @@ import { t } from '../sprache';
 import { meldungEinmal, nachDemLauf, stufen, type Stufe } from './ausfuehren';
 import { uebernimmFrueherenStand } from './frueherer-stand';
 import {
+  darfUnbestaetigt,
   leereAntworten,
   leereSammlung,
   nichtsGeheimes,
@@ -71,6 +72,8 @@ export const ablauf: SetupFlow<Antworten, Sammelschritt, Stufe, Geheim> = new Se
   },
 });
 aufbau.ablauf = ablauf;
+// Ein Stand von vor #2618: „Alles erledigen“ gewählt, aber nie bestätigt – der Schritt ist wieder offen.
+if (darfUnbestaetigt(ablauf.get().answers.sammlung)) ablauf.reopen('darf');
 
 export const setzeAntworten = (f: (a: Antworten) => Antworten) => ablauf.answer(f);
 export const setzeSammlung = (f: (s: Sammlung) => Sammlung) =>

@@ -7,6 +7,7 @@ import type { FeldKorrektur } from '../../../../shared/src/korrekturen';
 import type { ApiFehler } from '../../api/anfrage';
 import { dokumenteApi } from '../../api/dokumente';
 import { mappenApi } from '../../api/mappen';
+import { DatenWeiter } from '../../daten';
 import { geheZu, Link, loeseWache } from '../../ort';
 import { hinweis, rueckfrage } from '../../rueckfrage';
 import { titelOder } from '../../seiten';
@@ -283,6 +284,7 @@ function nachDemSpeichern(z: Kern) {
         dokumente: zu.dokumente,
         kopieren: zu.kopieren,
         aufloesen: zu.aufloesen === true,
+        namen: zu.namen,
         ...(zu.originalEmail === false ? { originalEmail: false } : {}),
         // Aus Korrekturen lernen (#1681): gewählter statt vorgeschlagener Typ, korrigierte und übernommene Felder.
         lernen: { vorgeschlagen: zu.vorgeschlagen ?? null, ...lernFelder(z) },
@@ -389,7 +391,9 @@ export function loeschWege(z: Kern) {
           text: (
             <>
               <p>{loeschFrage.text}</p>
-              <Nachfolge rolle={mappe.id} offen={rolle} wahl={nachfolge} />
+              <DatenWeiter daten={z.d}>
+                <Nachfolge rolle={mappe.id} offen={rolle} wahl={nachfolge} />
+              </DatenWeiter>
             </>
           ),
         }

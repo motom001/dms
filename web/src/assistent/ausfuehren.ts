@@ -10,7 +10,7 @@ import { vorlageZurNutzung, type Sammelschritt } from '../../../shared/src/einri
 import { regionspaketId } from '../../../shared/src/pakete';
 import { sprache } from '../../../shared/src/sprache';
 import { DEMODATEN_START } from '../../../shared/src/demodaten-release';
-import { mitBeispielablage, type Abschlussstand, type Antworten, type Geheim } from './sammlung';
+import { darfUnbestaetigt, mitBeispielablage, type Abschlussstand, type Antworten, type Geheim } from './sammlung';
 
 /**
  * „Jetzt einrichten“ (#804): die Stufen, die aus den gesammelten Antworten etwas anlegen. Reihenfolge, Fortschritt und „Erneut
@@ -140,9 +140,12 @@ const grundstufen = (z: Zugriff): Stufen => [
     id: 'darf',
     steps: ['darf'],
     async run() {
-      const d = z.antworten().sammlung.darf;
+      const s = z.antworten().sammlung;
+      const d = s.darf;
       if (!d || !Object.keys(d).length) return SETUP_SKIPPED;
-      await betriebApi.darfSetzen(d);
+      // „Alles erledigen“ (#2618) nur mit der Bestätigung aus dem Schritt – nie von selbst mitgeschickt.
+      if (darfUnbestaetigt(s)) throw new Error(t('einrichtung.lauf.darf.bestaetigen'));
+      await betriebApi.darfSetzen({ ...d, ...(d.selbst === 'alles' ? { bestaetigt: true } : {}) });
     },
   },
 ];

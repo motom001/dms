@@ -52,6 +52,7 @@ export const SCHEMAS_POST: Record<string, Schema> = {
         description:
           'Original-E-Mail (#999): geht mit dem Dokument, an dem sie hängt (Standard: ja); false – sie bleibt als eigenes Dokument in der Post, denn sie enthält alle Anhänge der Mail',
       },
+      namen: ref('NamenBeimZuordnen'),
       leerseiten: {
         type: 'string',
         enum: ['weglassen', 'behalten'],

@@ -170,12 +170,19 @@ rauchtest(
         .getByRole('button', { name: 'Jetzt hinzufügen' })
         .waitFor();
       await assistentAxe(s, 'Abschluss');
+      // Die Bereiche der Werkbank kommen hier verspätet: Der Rundgang muss auf sie warten, sonst fehlt „Benutzer“ (#2573).
+      const ansicht = '**/api/werkbank/ansicht';
+      await s.route(ansicht, async (route) => {
+        await new Promise((r) => setTimeout(r, 1500));
+        await route.continue();
+      });
       await s.getByRole('button', { name: 'Einrichtung abschließen' }).click();
       await s.waitForURL(/\/werkbank/);
       // #1512: Nach der Einrichtung landet Lena in der Werkbank – dort startet zuerst deren Rundgang, nicht der der Ablage.
       const rundgang = s.getByRole('dialog');
       await rundgang.getByText(/Die Werkbank im Überblick/).waitFor();
       await rundgang.getByText('Schritt 1 von 8').waitFor();
+      await s.unroute(ansicht);
       // „Später“ merkt sich der Server erst nach dem Schließen; kam das nach dem „gesehen“ aus vorbereiten(), stand der
       // Rundgang in späteren Tests wieder über der Werkbank (#1666, ein Lauf von 20). Daher auf die Antwort warten.
       const gemerkt = s.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/entdecken/rundgaenge/werkbank'));
@@ -400,6 +407,8 @@ async function assistentAxe(s, schritt) {
 async function vorbereiten(cookie) {
   // Lena kennt Ablago schon: keine Rundgänge über ihren Tests. Die zeigen die Tests mit den neuen Konten.
   await rundgaengeGesehen(cookie);
+  // Sonntags liefe die wöchentliche Probe-Wiederherstellung mitten in den Tests an und lehnte „Jetzt sichern“ ab (#2578).
+  await api('PUT', '/api/werkbank/sicherung/probe-plan', { cookie, body: { aktiv: false } });
   // Die Kern-Beispiele gibt es nur mit ABLAGO_LASTTEST_DATEN (#1919). Ohne – in den Proben der Linux- und Windows-Pakete,
   // die nur Einrichtung und einen Brief prüfen – bleibt es bei der Einrichtung.
   const beispiele = await fetch(BASIS + '/api/beispiele', { method: 'POST', headers: { 'x-dms': '1', cookie } });
