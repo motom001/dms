@@ -8,6 +8,7 @@ import { PAKET_ID, SCHLUESSEL, TYPVERWEIS } from './kennungen';
 import {
   BILDER,
   KENNENLERN_PLATZHALTER,
+  WOHIN,
   type AntwortAngabe,
   type Bedingung,
   type Folge,
@@ -253,7 +254,11 @@ class Pruefung {
     const was = FOLGEN.filter((k) => f[k] !== undefined);
     const wenn = this.wenn(f.wenn, wo, true);
     const dazu = wenn ? { wenn } : {};
-    this.nurBekannte(f, [...FOLGEN, 'wenn', 'beschriftungen'], wo);
+    this.nurBekannte(
+      f,
+      [...FOLGEN, 'wenn', 'beschriftungen', ...(f.naechstes === undefined ? [] : ['wohin']), ...(f.fehlt === undefined ? [] : ['zu'])],
+      wo,
+    );
     if (was.length !== 1) {
       this.melde(wo, t('gemeinsam.kennenlernen.folge', { liste: FOLGEN.join(', ') }));
       return { notiz: '' };
@@ -263,7 +268,14 @@ class Pruefung {
       if (f.beschriftungen !== undefined) this.melde(wo, t('gemeinsam.kennenlernen.unbekannt', { wert: 'beschriftungen' }));
       return art === 'paket' ? { paket: this.paket(f.paket, wo), ...dazu } : { mappe: this.mappe(f.mappe, wo), ...dazu };
     }
-    return { ...this.texte(f, { [art]: { max: TITEL_MAX, pflicht: true, mit: this.platzhalter() } }, wo), ...dazu } as unknown as Folge;
+    const wohin = WOHIN.find((x) => x === f.wohin);
+    if (art === 'naechstes' && f.wohin !== undefined && !wohin)
+      this.melde(wo, t('gemeinsam.kennenlernen.unbekannt', { wert: `wohin: ${String(f.wohin)}` }));
+    const zu = art === 'fehlt' ? f.zu : undefined;
+    if (zu !== undefined && !(typeof zu === 'string' && SCHLUESSEL.test(zu)))
+      this.melde(wo, t('gemeinsam.kennenlernen.mappe-feld', { wert: `zu: ${String(zu)}` }));
+    const texte = this.texte(f, { [art]: { max: TITEL_MAX, pflicht: true, mit: this.platzhalter() } }, wo);
+    return { ...texte, ...(wohin ? { wohin } : {}), ...(zu ? { zu } : {}), ...dazu } as unknown as Folge;
   }
 
   private platzhalter(): string[] {

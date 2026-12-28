@@ -42,7 +42,7 @@ Die **Vorschau** zeigt Beispielwerte schon vor dem Speichern.
 
 ## Gut zu wissen
 
-- Eine neue Installation steht auf *Deutschland · ohne Bundesland · Europe/Berlin*. Der Einrichtungsassistent fragt das nicht ab – wer keine Feiertage braucht, muss nichts tun.
+- Eine neue Installation steht auf *Deutschland · ohne Bundesland · Europe/Berlin*. Der Einrichtungsassistent fragt im [ersten Schritt](installation.md#sprache) nach dem Land und unter „Optionales“ nach dem Bundesland.
 - Mit mehreren Servern gilt eine Änderung sofort an dem Server, an dem du speicherst, und an den anderen spätestens nach einer Minute.
 - Die Einstellung steht in der Datenbank und ist damit in jeder [Sicherung](sicherung.md). Der [Vollexport](export.md) legt sie als `struktur/region.json` ab, die [Schnittstelle](api.md) liefert sie lesend unter `GET /api/v1/region`.
 - Datum, Zahlen und Beträge folgen den Formaten in Feldern, Titeln, Listen, E-Mails und Uhrzeiten der Oberfläche. Einzelne Stellen (etwa Tagesüberschriften im Kalender) zeigen ausgeschriebene Daten weiter in der Sprache.

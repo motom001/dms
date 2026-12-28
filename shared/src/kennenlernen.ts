@@ -47,14 +47,18 @@ export interface MappenAngabe {
   werte: Record<string, WertAngabe>;
 }
 
+/** Wohin ein nächster Schritt führt: Bereiche der Werkbank, die ein Paket mit `wohin` nennen darf (#2589). */
+export const WOHIN = ['postfaecher'] as const;
+export type Wohin = (typeof WOHIN)[number];
+
 /** Was aus einer Antwort folgt. In Texten und Werten stehen `{wert}`, `{person}` und `{schluessel}` einer Frage. */
 export type Folge = { wenn?: Bedingung[]; beschriftungen?: Uebersetzung } & (
   | { paket: string }
   | { mappe: MappenAngabe }
-  /** Papier, das noch fehlt („Fehlt noch“). */
-  | { fehlt: string }
-  /** Nächster Schritt („Als Nächstes“). */
-  | { naechstes: string }
+  /** Papier, das noch fehlt („Fehlt noch“). `zu` (#2657): Kennung der Mappe, zu der es gehört; sonst die daneben. */
+  | { fehlt: string; zu?: string }
+  /** Nächster Schritt („Als Nächstes“), mit `wohin` samt Knopf dorthin. */
+  | { naechstes: string; wohin?: Wohin }
   | { notiz: string }
 );
 

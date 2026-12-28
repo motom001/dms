@@ -54,6 +54,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Feld | `Feld` | Field |
 | Feldart | `Feldtyp`, `FELDTYPEN`, `Feld.typ` | Field kind |
 | Format | `Feld.format`, `Feld.landFeld`, `FELDFORMATE`, `shared/src/feldformate.ts` | Format |
+| Gegenseite | `gegenseite`, `_gegenseite` | Other party |
 | Geplant | `mappen_ablaeufe`, `MappenAblauf` | Planned |
 | Gleich eingeschaltet | `eingeschaltet (Paket)` | Switched on straight away |
 | Gutschrift | `Feld.negativ` | Credit note |

@@ -13,17 +13,20 @@ Ablago läuft – **empfohlen** – als zwei Container: die Anwendung (`ghcr.io/
 
 Beim ersten Aufruf führt ein Assistent in bis zu zwölf Schritten durch die Einrichtung. Jeder Schritt hat oben ein **?**, das genau den passenden Abschnitt hier öffnet. Schritte, die deine Installation nicht braucht, fehlen in der Schrittleiste und in der Zählung: gleich nach dem Start der [Code](#einrichtungscode), mit schon angebundener Datenbank (z. B. im Image `dms-komplett` oder mit `ABLAGO_DATABASE_URL`) die [Datenbank](#datenbank). Dann sind es zehn Schritte.
 
-**Erst sammeln, dann einrichten:** Sprache, Code, Datenbank und „Neu oder Sicherung“ wirken sofort, weil sie technisch nötig sind. Ab „Ablage“ sammelt der Assistent nur: Name der Ablage, dein Konto, wofür du Ablago nutzt, was Ablago darf, Pakete und Optionales. Angelegt wird dabei **nichts**. Mit **Zurück** oder einem Klick in die Schrittleiste kommst du jederzeit zu jedem dieser Schritte. Am Ende zeigt die [Zusammenfassung](#zusammenfassung) alles auf einer Seite, und erst **Jetzt einrichten** legt los. Brichst du vorher ab oder lädst die Seite neu, bleibt keine halbe Einrichtung zurück. Deine Eingaben merkt sich der Browser bis dahin, Passwörter nicht.
+**Erst sammeln, dann einrichten:** Sprache und Land, Code, Datenbank und „Neu oder Sicherung“ wirken sofort, weil sie technisch nötig sind. Ab „Ablage“ sammelt der Assistent nur: Name der Ablage, dein Konto, wofür du Ablago nutzt, was Ablago darf, was es im Hintergrund kann und Optionales. Angelegt wird dabei **nichts**. Mit **Zurück** oder einem Klick in die Schrittleiste kommst du jederzeit zu jedem dieser Schritte. Am Ende zeigt die [Zusammenfassung](#zusammenfassung) alles auf einer Seite, und erst **Jetzt einrichten** legt los. Brichst du vorher ab oder lädst die Seite neu, bleibt keine halbe Einrichtung zurück. Deine Eingaben merkt sich der Browser bis dahin, Passwörter nicht.
 
 **Keine einzelnen Speichern-Knöpfe:** In jedem Schritt übernimmt **Weiter** alles, was in den Feldern steht, auch Vorschläge, die du nicht geändert hast (sie tragen den Hinweis „vorgeschlagen – wird mit „Weiter“ übernommen“). Leer gelassene Felder bleiben leer, und es gibt keine versteckten Vorgaben. **Zurück** und **Weiter** stehen in jedem Schritt unten an derselben Stelle.
 
 **Aus Konfigurationsdatei laden:** Oben rechts, klein neben der Hilfe, lädst du eine gespeicherte Einrichtung. Ablago füllt dann alle Schritte vor und springt zur Zusammenfassung, oder zum ersten Schritt, der nicht passt (mit dem Grund). Passwörter stehen nie in der Datei, der Assistent fragt sie ab. Aufbau, Schema und Beispiel: [Einrichtung als Datei](einrichtungsdatei.md).
 
-### Sprache { #sprache }
+### Sprache und Land { #sprache }
 
-![Sprache](bilder/einrichtung-sprache.png)
+![Sprache und Land](bilder/einrichtung-sprache.png)
 
-Der erste Schritt fragt, in welcher Sprache Ablago mit dir spricht: **Deutsch** oder **English**. Vorgeschlagen ist die Sprache deines Browsers. Die Wahl gilt sofort für den Assistenten und wird mit **Jetzt einrichten** zur Sprache der Installation und zu deiner eigenen. Später änderst du sie unter [Werkbank → Sprache und Region](sprachen.md), jede Person ihre eigene unter Mein Konto.
+Der erste Schritt fragt, in welcher Sprache Ablago mit dir spricht und in welchem Land du lebst. Beides gilt für die ganze Ablage und wird nur hier gefragt.
+
+- **Sprache:** **Deutsch** oder **English**, vorgeschlagen ist die Sprache deines Browsers. Die Wahl gilt sofort für den Assistenten und wird mit **Jetzt einrichten** zur Sprache der Installation und zu deiner eigenen. Später änderst du sie unter [Werkbank → Sprache und Region](sprachen.md), jede Person ihre eigene unter Mein Konto.
+- **Land:** Vorgeschlagen ist das Land, das dein Browser nennt, sonst Deutschland. Tippe einfach den Namen: Ablago findet das Land in deiner Sprache, auf Englisch und in der Landessprache, „Schweiz“ also auch als „Switzerland“ oder „Suisse“. Danach richten sich Feiertage, Ämter und die Fragen beim Kennenlernen. Später änderst du es unter [Sprache und Region](region.md).
 
 ### Einrichtungscode
 
@@ -82,7 +85,7 @@ Zuerst wählst du, **wie ihr euch anmeldet**: **Mit E-Mail-Adresse und Passwort*
 **Wofür nutzt du Ablago?** Drei Antworten: **Für zu Hause**, **Für die Arbeit** oder **Beides**. Mehr fragt dieser Schritt nicht, und du kannst die Antwort später unter **Werkbank → [Eigene Organisation](organisation.md#nutzung)** ändern.
 
 - **Für die Arbeit** und **Beides** setzen das Merkmal [beruflich genutzt](organisation.md#nutzung): Mappentypen zeigen dann ihre beruflichen Felder, und Pakete, die bei beruflicher Nutzung länger aufbewahren, richten das beim Installieren gleich so ein.
-- Die Antwort **bestimmt mit, welche Pakete Ablago wählt** ([Pakete](#pakete-dazuholen)): zu Hause Basis, Haushalt, Verträge sowie Rechnungen und Bestellungen; beruflich Basis, Verträge, Rechnungen und Bestellungen, Finanzen, Kontierung, Compliance und Auskunftsersuchen; bei „Beides“ alle davon ohne Auskunftsersuchen – soweit es sie im Katalog gibt und [Was darf Ablago?](#was-darf-ablago) sie erlaubt.
+- Die Antwort **bestimmt, welche Fragen dir Ablago beim [Kennenlernen](https://help.ablago.app/benutzer/aktuell/kennenlernen/) stellt**: zu Hause die für den Haushalt, für die Arbeit die für den Betrieb, bei „Beides“ beide. Daraus ergeben sich dann Mappen und Pakete.
 - Auch die **Stufe der Werkbank** ergibt sich daraus: zu Hause *Einsteiger*, bei „Beides“ *Selbständig*, für die Arbeit *Betrieb*. Umstellen kannst du sie jederzeit unter [Werkbank anpassen](uebersicht.md#werkbank-anpassen).
 
 **Was du später einstellst:** Deine [eigene Organisation](organisation.md) trägst du in der Werkbank ein. Erfundene Unterlagen zum Ausprobieren lädst du bei Bedarf unter **Werkbank → [Demo-Daten](demodaten.md)**, von selbst kommen keine. Nur eine [Einrichtungsdatei](einrichtungsdatei.md) kann Stufe, Organisation und Demo-Daten schon mitbringen.
@@ -93,41 +96,45 @@ Zuerst wählst du, **wie ihr euch anmeldet**: **Mit E-Mail-Adresse und Passwort*
 
 Hier legst du **einmal** fest, was Ablago darf – für die ganze Installation (siehe [Was Ablago darf](was-ablago-darf.md)). Die empfohlenen Antworten sind schon gewählt und passen für die meisten; dann genügt **Weiter**. Unter jeder Frage steht, was die gewählte Antwort bedeutet. **Was passt zu uns?** führt zu einer [Entscheidungshilfe](was-ablago-darf.md#was-passt).
 
-Mit den empfohlenen Antworten gelten die Rechte der Pakete als erteilt: Der Schritt [Pakete](#pakete-dazuholen) fragt nicht noch einmal einzeln nach. Wählst du andere Antworten oder bringt eine Einrichtungsdatei die Werkbank-Stufe *Alles* mit, zeigt er die Rechte einzeln.
+Für alles, was Ablago danach selbst einrichtet, gelten die Rechte innerhalb deiner Antwort als erteilt: Der Schritt [Im Hintergrund](#pakete-dazuholen) fragt nicht einzeln nach. Wählst du dort die Pakete selbst aus, siehst du die Rechte jedes Pakets.
 
 - **Welche Pakete darf Ablago nutzen?** *Keine – nur Ablago selbst*, *Nur Vorlagen*, **Auch Helfer, die nur hier arbeiten** (empfohlen) oder *Auch Helfer, die Dienste im Netz nutzen*. Was Ablago mitbringt, etwa die Texterkennung, läuft auf jeder Antwort.
 - **Wie viel soll Ablago von sich aus tun?** *Nichts von sich aus*, **Erkennen und vorlegen** (empfohlen) oder *Alles erledigen, ich prüfe danach*. Bei *Alles erledigen* steht darunter, was Ablago dann selbst macht; mit **Verstanden und weiter** bist du damit einverstanden. Kommt die Antwort aus einer [Einrichtungsdatei](einrichtungsdatei.md), fragt der Assistent diesen Schritt trotzdem ab.
 
-Gespeichert wird mit **Jetzt einrichten**, vor den Paketen. Hat dein Anbieter in der [Einrichtungsdatei](einrichtungsdatei.md) Höchstwerte festgelegt, sind höhere Antworten ausgegraut und gesperrt. Ändern kannst du alles später in der [Werkbank-Übersicht](uebersicht.md) unter **Was Ablago darf**. Änderst du hier die Antwort auf die erste Frage, wählt Ablago die Pakete im nächsten Schritt neu.
+Gespeichert wird mit **Jetzt einrichten**, vor den Paketen. Hat dein Anbieter in der [Einrichtungsdatei](einrichtungsdatei.md) Höchstwerte festgelegt, sind höhere Antworten ausgegraut und gesperrt. Ändern kannst du alles später in der [Werkbank-Übersicht](uebersicht.md) unter **Was Ablago darf**. Änderst du hier die Antwort auf die erste Frage, siehst du den nächsten Schritt noch einmal.
 
-### Pakete dazuholen { #pakete-dazuholen }
+### Im Hintergrund { #pakete-dazuholen }
 
-![Diese Pakete richtet Ablago für euch ein](bilder/einrichtung-pakete.png)
+![Was soll Ablago im Hintergrund können?](bilder/einrichtung-pakete.png)
 
-Installiert wird erst mit **Jetzt einrichten**; hier siehst du nur, was kommt. Erst in diesem Schritt fragt Ablago den [offiziellen Paketkatalog](pakete.md) ab – vorher baut es keine Verbindung dafür auf. Die Anfrage geht an catalog.ablago.app (ausgeliefert von GitHub Pages); dabei geht nur die Anfrage selbst hinaus, keine Daten aus deiner Ablage.
+**Was soll Ablago im Hintergrund können?** Hier geht es nur um die Technik. Was inhaltlich in deine Ablage gehört, etwa Haushalt, Verträge oder das Auto, fragt Ablago nach der Einrichtung beim [Kennenlernen](https://help.ablago.app/benutzer/aktuell/kennenlernen/) und holt dann die passenden Pakete.
 
-**Land:** Ganz oben steht das Land, in dem du lebst; Deutschland ist vorgewählt. Tippe einfach den Namen: Ablago findet das Land in deiner Sprache, auf Englisch und in der Landessprache, „Schweiz“ also auch als „Switzerland“ oder „Suisse“. Danach richten sich Ämter, Vorlagen und Feiertage. Wechselst du es, wählt Ablago die Pakete neu: In Österreich kommt etwa „Region Österreich“ statt „Region Deutschland“, und zu „Ämter & Papiere“ der österreichische Teil. Später änderst du es unter [Sprache und Region](region.md).
+**Immer dabei**, ohne Frage:
 
-**Diese Pakete richtet Ablago für euch ein:** Ablago wählt die Pakete selbst – passend zu [Was darf Ablago?](#was-darf-ablago), zu deiner Antwort im Schritt [Nutzung](#nutzung) und zu dem, was der Katalog empfiehlt (darunter Texterkennung und Benachrichtigungen). Die Liste zeigt je Paket einen Satz, ohne Haken. Nutzt ein Paket Dienste im Netz, steht das Ziel dabei („Nutzt Dienste im Netz: …“). Was die Antwort auf die erste Frage nicht erlaubt, steht darunter unter **Nicht dabei**, mit einem Satz Grund – etwa „„KI-Assistent“ nutzt Dienste im Netz – das habt ihr nicht erlaubt.“ Dabei gilt:
+- Text aus Scans, Fotos, Word, Excel und E-Mails lesen
+- leere Seiten, Barcodes und Trennblätter in neuer Post erkennen
+- an Aufgaben und Fristen erinnern
+- Personen, Organisationen und Ablageorte (Paket Basis), dazu die Feiertage deines Landes und die Fragen zum Kennenlernen, soweit es sie gibt
 
-- Ablago wählt **nur bei der Einrichtung** und **nur aus dem offiziellen, gültig signierten Katalog**. Ist der Katalog nicht gültig signiert, wählt es nichts von selbst.
-- **Nie über die erste Frage hinaus:** Ein Paket über der Grenze kommt nicht in die Auswahl; auch der Server installiert es nicht.
-- Bei deutscher Sprache ist **Region Deutschland** dabei: Feiertage der Bundesländer und Hinweise auf Werbung in neuer Post. Unter „Selbst auswählen“ kannst du es abwählen.
-- **Später kommen aus dem Katalog keine Pakete von selbst dazu**, auch wenn er neue empfiehlt. Für bestehende Installationen gibt es eine Ausnahme: [Region Deutschland](was-ablago-darf.md#region-deutschland).
-- Die Liste der installierten Pakete und wer sie gewählt hat (Ablago oder du) steht im Nachweis-Journal (Betrieb, Pakete).
+**Auf Wunsch**, anfangs aus:
 
-**Mit „Empfohlen“** steht alles auf dieser einen Seite, unter der Auswahl je eine Zeile:
+- **Briefe übersetzen:** Deutsch und Englisch, direkt auf deinem Gerät. Weitere Sprachen holst du später unter Werkbank → Pakete.
+- **Ähnliche Dokumente finden:** sucht auch nach dem Sinn und schlägt vor, wohin neue Post gehört. Braucht mehr Rechenzeit.
+- **Archivfassung anlegen:** zu jedem Dokument eine Kopie als PDF/A.
+- **E-Mails automatisch senden:** Ablago kann von selbst E-Mails senden und Internetadressen aufrufen. Dabei verlassen Daten deine Ablage, darum geht es nur, wenn du unter [Was darf Ablago?](#was-darf-ablago) Dienste im Netz erlaubst. Der Schalter ist deine Zustimmung. Gesendet wird nur an Ziele, die du später selbst einträgst.
 
-- **Rechte:** Die [Rechte](pakete.md#rechte-eines-pakets) der Pakete mit Code liegen in der gewählten Grenze und gelten damit als erteilt. **Rechte ansehen** klappt sie im Einzelnen auf. Im Nachweis-Journal (Betrieb, Pakete) steht, dass sie mit der Grenze erteilt wurden.
-- **Automatisierungen:** etwa „13 Erinnerungen und Prüfungen sind an“. **Ansehen und ändern** zeigt die Schalter.
+**Was wird wann geladen?** Der Schritt selbst lädt nichts. Erst **Jetzt einrichten** fragt den [offiziellen Paketkatalog](pakete.md) ab und holt die Pakete. Die Anfrage geht an catalog.ablago.app (ausgeliefert von GitHub Pages); dabei geht nur die Anfrage selbst hinaus, keine Daten aus deiner Ablage. Vorher passiert das nur, wenn du **Welche Pakete sind das?** oder **Selbst auswählen** öffnest, und in einem anderen Land als Deutschland beim nächsten Schritt für die Regionen. **Nichts aus dem Internet laden** lässt alles weg. Hast du unter „Was darf Ablago?“ *Keine* gewählt, lädt Ablago von vornherein nichts.
 
-**Weiter** übernimmt die Auswahl. Einen eigenen Schritt gibt es nur noch für das, was wirklich fehlt: Pflicht-Einstellungen, Namen bei Konflikten und heikle Rechte mit eigenem Haken.
+**Dabei gilt:**
 
-**Mit „Anpassen“** (oder der Werkbank-Stufe *Alles*) führt **Weiter** wie bisher zu den Fragen der Pakete in Schritten: die Rechte aller Pakete mit Code, Namen nur bei Konflikten, mitgelieferte Automatisierungen und Pflicht-Einstellungen, dann **Pakete übernehmen und weiter** (siehe [Mehrere Pakete in einem Schritt installieren](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Nach Beispielen fragt schon der Schritt [Nutzung](#nutzung).
+- Ablago nimmt nur Pakete aus dem **offiziellen, gültig signierten Katalog**. Ist er nicht gültig signiert, richtet es nichts von selbst ein.
+- **Nie über die erste Frage hinaus:** Was „Was darf Ablago?“ nicht erlaubt, installiert Ablago nicht und nennt es mit dem Grund.
+- Die [Rechte](pakete.md#rechte-eines-pakets) dieser Pakete liegen in der gewählten Grenze und gelten damit als erteilt. Bringt ein Paket ein heikles Recht mit, dem du nicht zugestimmt hast, lässt Ablago es weg. Im Nachweis-Journal (Betrieb, Pakete) steht, was installiert wurde, wer es gewählt hat und dass die Rechte mit der Grenze erteilt wurden.
+- Bei deutscher Sprache ist **Region Deutschland** dabei: Feiertage der Bundesländer und Hinweise auf Werbung in neuer Post. In einem anderen Land kommt dessen Regionspaket.
 
-**Selbst auswählen** zeigt den ganzen Katalog wie unter Werkbank → Pakete. Was die erste Frage nicht erlaubt, ist ausgegraut, mit dem Grund in Worten. **Abhängigkeiten kommen mit**, z. B. „Basis“ für „Haushalt“; **Weitere Sprachen?** fragt nach Zusatzsprachen der Texterkennung. **Ablagos Auswahl zeigen** führt zurück. **Überspringen** geht jederzeit; Pakete holst du später unter **Werkbank → [Pakete](pakete.md)**.
+**Selbst auswählen** zeigt den ganzen Katalog wie unter Werkbank → Pakete. Was die erste Frage nicht erlaubt, ist ausgegraut, mit dem Grund in Worten. **Abhängigkeiten kommen mit**, z. B. „Basis“ für „Haushalt“; **Weitere Sprachen?** fragt nach Zusatzsprachen der Texterkennung. Hier siehst du die Rechte und Automatisierungen jedes Pakets einzeln (siehe [Mehrere Pakete in einem Schritt installieren](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). **Zurück zur einfachen Auswahl** führt zurück.
 
-Ist der Katalog nicht erreichbar (kein Internet), sagt der Schritt das deutlich: Es fehlen dann die Pakete, etwa die Texterkennung. Überspring den Schritt und hol die Pakete nach der Einrichtung unter **Werkbank → Pakete**, dort auch mit einer **Sammeldatei**, die du an einem anderen Gerät auf der Katalog-Webseite zusammengestellt hast (siehe [Pakete ohne Internet installieren](pakete.md#pakete-ohne-internet-installieren)).
+**Ohne Internet** wird die Einrichtung trotzdem fertig; es fehlen dann die Pakete, etwa die Texterkennung. Hol sie später unter **Werkbank → Pakete**, dort auch mit einer **Sammeldatei**, die du an einem anderen Gerät auf der Katalog-Webseite zusammengestellt hast (siehe [Pakete ohne Internet installieren](pakete.md#pakete-ohne-internet-installieren)).
 
 ### Optionales
 
@@ -136,7 +143,7 @@ Ist der Katalog nicht erreichbar (kein Internet), sagt der Schritt das deutlich:
 Fünf gleich aufgebaute Abschnitte, ohne eigene Speichern-Knöpfe:
 
 - **Adresse von Ablago**, vorgeschlagen mit der Adresse im Browser. Feld leeren, wenn Ablago keine feste Adresse haben soll.
-- **Region:** das Bundesland für die Feiertage, anfangs *keins*. Das Land wählst du beim Schritt [Pakete dazuholen](#pakete-dazuholen); in anderen Ländern stehen hier dessen Regionen, wenn du sein Regionspaket mitnimmst. Die Zeitzone stellst du unter [Werkbank → Einstellungen → Sprache und Region](region.md) ein.
+- **Region:** das Bundesland für die Feiertage, anfangs *keins*. Das Land hast du im [ersten Schritt](#sprache) gewählt; in anderen Ländern stehen hier dessen Regionen, wenn es dafür ein Regionspaket gibt. Die Zeitzone stellst du unter [Werkbank → Einstellungen → Sprache und Region](region.md) ein.
 - **E-Mail-Versand:** erst nach dem Häkchen „E-Mail-Versand jetzt einrichten“. Für den [E-Mail-Versand](e-mail-versand.md) genügen mit **Hilf mir dabei** meist deine Adresse und dein Passwort; Server, Benutzer und Absender schlägt der Assistent vor und kennzeichnet sie. Muss er den Server im Netz suchen, fragt er vorher, außer du hast **Auch im Netz** erlaubt. Kennst du die technischen Daten, wähle **Ja, ich trage sie ein**. **Weiter** übernimmt alles in die Zusammenfassung. Eingerichtet wird der Versand erst mit **Jetzt einrichten**. Testen kannst du ihn nach der Einrichtung unter **Werkbank → E-Mail und Adresse**.
 - **Notfallkontakte:** Vertrauenspersonen für den Ernstfall, mit Name, E-Mail und wahlweise Telefon und Notiz. Sie bekommen keinen Zugang, nur eine kurze Info-Mail ohne Link, sobald der Versand eingerichtet ist, und stehen auf dem Notfallblatt unter „Wen fragen?“. Eingetragen werden sie mit **Jetzt einrichten**, später pflegst du sie unter [Werkbank → Verschlüsselung](verschluesselung.md#notfallkontakte). In der Konfigurationsdatei stehen sie bewusst nicht – es sind Daten Dritter.
 
@@ -146,7 +153,7 @@ Alles lässt sich auch später in der Werkbank einstellen.
 
 ![Zusammenfassung](bilder/einrichtung-zusammenfassung.png)
 
-Alles auf einer Seite, je Abschnitt mit **Ändern**: Ablage, dein Konto (mit „Gesamte Verwaltung“), Nutzung, was Ablago darf (zwei Sätze), Pakete (mit der Zahl der eingeschalteten Automatisierungen und ob Ablago sie gewählt hat) und Optionales. Passwörter stehen dort nur als „gesetzt“. Nach **Ändern** führt **Weiter** zurück zur Zusammenfassung; alles andere bleibt, wie es war.
+Alles auf einer Seite, je Abschnitt mit **Ändern**: Ablage, dein Konto (mit „Gesamte Verwaltung“), Nutzung, was Ablago darf (zwei Sätze), was Ablago im Hintergrund kann (oder deine eigenen Pakete) und Optionales. Passwörter stehen dort nur als „gesetzt“. Nach **Ändern** führt **Weiter** zurück zur Zusammenfassung; alles andere bleibt, wie es war.
 
 **Als Datei speichern** legt die Einrichtung als [Konfigurationsdatei](einrichtungsdatei.md) ab, ohne Passwörter und ohne Schlüssel.
 

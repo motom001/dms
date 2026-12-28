@@ -8,7 +8,8 @@
  * weitergeben (#2523, kennenlernen-weiter.ts).
  */
 import { werIch } from '../../../shared/src/kennenlernen-ablauf';
-import { folgenAus, ICH_MAPPE } from '../../../shared/src/kennenlernen-folgen';
+import { folgenAus, ICH_MAPPE, wohin } from '../../../shared/src/kennenlernen-folgen';
+import type { Bekannt } from '../../../shared/src/kennenlernen-namen';
 import {
   bereinigeStand,
   type KennenlernenAntwort,
@@ -67,7 +68,13 @@ export class KennenlernenDienst {
     const merker = await this.gemerktes.lies(b, EINSTELLUNG);
     const alle = (await this.gemerktes.quellen()).map((p) => ({ p, stand: bereinigeStand(merker[p.id], p.kennenlernen) }));
     const x = alle.find((y) => y.stand.zustand !== 'fertig') ?? alle.at(-1);
-    const liste = alle.flatMap((y) => (y.stand.ergebnis?.liste ?? []).map((z) => ({ ...z, paket: y.p.id })));
+    const liste = alle.flatMap(({ p, stand }) =>
+      (stand.ergebnis?.liste ?? []).map((z) => ({
+        ...z,
+        paket: p.id,
+        wohin: z.art === 'naechstes' ? wohin(p.kennenlernen, z.text) : undefined,
+      })),
+    );
     return {
       konto,
       liste: [...liste, ...gefragtes],
@@ -75,6 +82,11 @@ export class KennenlernenDienst {
       gefragt,
       ...(alle.length ? await this.weiter.von(b, alle) : {}),
     };
+  }
+
+  /** Wen das Gespräch vorschlagen kann (#2658); in Vertretung niemanden. */
+  bekannte(b: Benutzer, o: { vertretung?: boolean } = {}): Promise<Bekannt[]> {
+    return o.vertretung ? Promise.resolve([]) : this.anleger.bekannte(b);
   }
 
   /** Antworten und Stelle merken; was nicht zu den Fragen passt, fällt weg. */
@@ -119,7 +131,7 @@ export class KennenlernenDienst {
       async (ergebnis) => {
         stand = await this.speichere(b, paket, { ...stand, ergebnis });
       },
-      { kontoVon: kontenSuche(b, wer.ich, stand.konten, await this.o.nutzer()) },
+      { paket, antwortet: b.id, kontoVon: kontenSuche(b, wer.ich, stand.konten, await this.o.nutzer()) },
     );
     // Erst jetzt wird gefragt, wer mehr weiß (#2523).
     aus.ergebnis.weiter = weiter;

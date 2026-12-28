@@ -36,6 +36,8 @@ Nach den kurzen Fragen bietet Ablago an, in Ruhe weiterzureden, wenn das Paket T
 - Was zusammengehört, verknüpft Ablago gleich: Dein Arbeitgeber steht auch bei dir, der Vermieter bei deiner Wohnung und die Versicherung beim Auto.
 - Entsteht auf einer Seite eine Mappe, siehst du daneben, wie sie sich füllt.
 - Bei Verträgen und Ähnlichem fragt Ablago erst, wer sich darum kümmert. Nach Anbieter und Nummer fragt es nur bei deinen eigenen. Was du nicht weißt, lässt du leer, es steht dann unter **Fehlt noch**.
+- Fragt Ablago nach einer Firma oder Person, zum Beispiel dem Schornsteinfeger, der Bank oder einem Anbieter, schlägt es dir beim Tippen vor, wen es schon kennt. Ein neuer Name steht als letzter Vorschlag da. Tippe ihn einfach und mach weiter.
+- Heißt jemand fast genauso, fragt Ablago einmal nach: **Meinst du …?** So legst du niemanden doppelt an.
 - Müsstest du für eine Angabe erst aufstehen und nachsehen, tippst du auf **Weiß ich gerade nicht**. Sie steht dann unter **Fehlt noch**, und du erzählst einfach weiter.
 - Bei einem Datum genügen oft Monat und Jahr, zum Beispiel „05/27“, „5.2027“ oder „Mai 2027“. Was Ablago nicht lesen kann, sagt es dir am Feld. Du kannst trotzdem weitergehen, die Angabe steht dann unter **Fehlt noch**.
 - Bei vertraulichen Themen wie Gesundheit steht auf dem Spickzettel nur, dass etwas notiert ist.
@@ -50,7 +52,7 @@ Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welch
 3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste. Passt nur eine einzelne Angabe nicht, etwa eine vertippte IBAN, entsteht die Mappe ohne sie.
 
 !!! example "Aus dem Gespräch wird eine Ablage"
-    Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Auf der Liste steht, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.
+    Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Unter **Zu erledigen** steht an der Wohnung, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.
 
 ## Mehr weiß … { #weitergeben }
 
@@ -70,7 +72,12 @@ Auf deiner Startseite steht unter **Das frage ich andere**, was noch offen ist u
 
 ## Danach auf der Startseite { #startseite }
 
-Auf der Startseite steht **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
+Was an einer Mappe noch fehlt, steht als **Bitte vervollständigen** unter **Zu erledigen**, je Mappe einmal. Ein Klick öffnet die Mappe, mit **Erledigt** ist der Hinweis weg.
+
+- Den Hinweis bekommt, wer sich um die Mappe kümmert, zum Beispiel um den Handyvertrag. Hat die Person keinen Zugang, liegt er bei dir und nennt ihren Namen.
+- Erzählst du später mehr, ändert sich der Hinweis, der schon da ist. Was du abgehakt hast, kommt nicht wieder.
+
+Auf der Startseite steht außerdem **Aus unserem Gespräch**: was als Nächstes dran ist und was fehlt, aber zu keiner Mappe gehört. Bringt dein Paket zum Kennenlernen den Hinweis noch nicht mit, steht dort weiter alles, was fehlt. Neben einem Papier, das noch fehlt, legst du es mit **Ablegen** gleich ab. Gehört zu einem Schritt eine Seite in Ablago, bringt dich **Öffnen** hin. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
 
 Danach fragt Ablago, ob es dir zeigen soll, wo alles ist. Erst mit **Ja, zeig mal** startet der [Rundgang](entdecken.md#rundgang).
 

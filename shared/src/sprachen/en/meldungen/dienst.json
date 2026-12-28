@@ -90,6 +90,8 @@
   "dienst.erledigt": "done ({wert}): {text}",
   "dienst.bitte-beschreiben-was-zu": "Please describe what needs to be done.",
   "dienst.hoechstens-zeichen": "At most {AUFGABE_MAX} characters.",
+  "dienst.vorlage-an-vielen_one": "on one folder",
+  "dienst.vorlage-an-vielen_other": "on {anzahl} folders",
   "dienst.fuer": "for {name}: {text}",
   "dienst.diese-aufgabe-gibt-es": "This task doesn’t exist.",
   "dienst.das-ist-nicht-deine": "This isn’t your task. Only its recipient or someone in administration mode can hand it over or complete it.",

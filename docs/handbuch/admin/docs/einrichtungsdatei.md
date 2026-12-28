@@ -4,7 +4,7 @@ Was du im [Einrichtungsassistenten](installation.md#der-einrichtungsassistent) z
 
 ## Speichern
 
-In der [Zusammenfassung](installation.md#zusammenfassung) des Assistenten speichert **Als Datei speichern** die Datei `ablago-einrichtung.yaml` in deinen Download-Ordner. Darin stehen Datenbank (Rechner, Port, Name, Benutzer), Name der Ablage, dein Konto (Name, E-Mail-Adresse), die Nutzung samt deiner Organisation, die Stufe der Werkbank, was Ablago darf, die Pakete samt ein- und ausgeschalteter Automatisierungen und das Optionale (Adresse, Bundesland, Beispiele, E-Mail-Versand). Kurze Kommentare erklären jeden Abschnitt.
+In der [Zusammenfassung](installation.md#zusammenfassung) des Assistenten speichert **Als Datei speichern** die Datei `ablago-einrichtung.yaml` in deinen Download-Ordner. Darin stehen Datenbank (Rechner, Port, Name, Benutzer), Name der Ablage, dein Konto (Name, E-Mail-Adresse), die Nutzung samt deiner Organisation, die Stufe der Werkbank, was Ablago darf, was Ablago im Hintergrund kann oder deine selbst gewählten Pakete samt ein- und ausgeschalteter Automatisierungen und das Optionale (Adresse, Bundesland, Beispiele, E-Mail-Versand). Kurze Kommentare erklären jeden Abschnitt.
 
 !!! info "Nicht in der Datei: Passwörter und Schlüssel"
     Die Datei enthält **keine Passwörter** und **keinen Schlüssel**. Passwörter fragt der Assistent beim Laden ab. Den Schlüssel erzeugt Ablago bei jeder Einrichtung neu, und das [Notfallblatt](verschluesselung.md#notfallblatt) bleibt Pflicht. Steht in einer Datei trotzdem ein Passwort im Klartext, lehnt Ablago sie ab.
@@ -77,7 +77,7 @@ optionales:
 [Beispieldatei herunterladen](einrichtungsdatei/beispiel.yaml)
 
 - `konto` ist die Person, die einrichtet: Sie bekommt „Gesamte Verwaltung“ und arbeitet auch in der Ablage. Weitere Personen lädst du nach der Einrichtung unter Werkbank → Benutzer ein.
-- Ohne Liste `pakete` wählt Ablago die Pakete im Assistenten nach `darf` (siehe [Was darf Ablago?](installation.md#was-darf-ablago)); `pakete: []` heißt „keine“. Ein Paket über der Antwort in `darf` übernimmt der Assistent nicht ohne Rückfrage.
+- Ohne Liste `pakete` richtet Ablago die technischen Pakete ein, die `darf` erlaubt (siehe [Im Hintergrund](installation.md#pakete-dazuholen)); `faehigkeiten` schaltet dazu, was sonst aus ist: `uebersetzen`, `aehnliche`, `archivfassung`, `nach-aussen`. `pakete: []` heißt „keine“. `pakete` und `faehigkeiten` zusammen gehen nicht. Ein Paket über der Antwort in `darf` übernimmt der Assistent nicht ohne Rückfrage.
 - `optionales.beispiele: true` heißt: mit Demo-Daten starten (Lenas Unterlagen). Beispiele je Paket (`beispiele` unter `pakete`) zählen genauso.
 - `optionales.hilfe-online: true` schaltet [Hilfe online öffnen](installation.md#hilfe-online-offnen) ein (Vorgabe aus). „Als Datei speichern“ schreibt den Schlüssel nur, wenn der Schalter an ist, mit einem Kommentar zur IP-Adresse. Die Zusammenfassung des Assistenten zeigt die Einstellung unter „Optionales“, damit niemand ungefragt die Online-Hilfe bekommt.
 - **Ältere Dateien** lädt Ablago weiter: Der Abschnitt `administrator` gilt als `konto`. Einen Abschnitt `erster-benutzer` übergeht Ablago mit einem Hinweis – den ersten Benutzer gibt es im Assistenten nicht mehr. Beim Speichern steht nur noch `konto` in der Datei.

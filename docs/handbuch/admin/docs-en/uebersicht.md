@@ -329,7 +329,7 @@ Below are the groups with their areas. Per area you show or hide it with the **i
 
 A level of your own per person (“My sidebar”) and “only for me” no longer exist. Whatever individual people had shown for themselves is, since the update, in the bar for everyone who may manage that area. The level only orders the bar and is not a permission.
 
-If a hidden area is set up, for instance a mailbox or sign-in via a provider, it says "set up, but hidden". At the bottom of the bar it says how many areas are hidden. A click on it shows them all temporarily.
+If a hidden area is set up, for instance a mailbox or sign-in via a provider, it says "set up, but hidden". At the bottom of the bar the button **Show … hidden areas** shows them all for the moment, in italics and without changing a setting. **Hide hidden areas** puts them away again.
 
 ![Workbench → Customise workbench](bilder/werkbank-anpassen.png)
 

@@ -932,8 +932,8 @@ seiten:
 | --- | --- |
 | `paket: vertraege` | Dieses Paket passt |
 | `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | Mappe mit Werten vorbereiten; `name` steht im Vorschlag, die Werte nennen am besten alle Pflichtfelder, sonst landet sie unter „Fehlt noch“; das Paket des Mappentyps gilt damit auch als passend |
-| `fehlt: Mietvertrag` | Papier, das noch fehlt |
-| `naechstes: …` | nächster Schritt |
+| `fehlt: Mietvertrag` | Papier, das noch fehlt; `zu: wohnung` dazu nennt die `kennung` der Mappe, zu der es gehört |
+| `naechstes: …` | nächster Schritt; `wohin: postfaecher` dazu zeigt **Öffnen** neben dem Punkt und führt zur Seite *Postfächer* der Werkbank (nur für Leute, die sie sehen dürfen) |
 | `notiz: …` | Ablago merkt sich den Satz |
 
 Pakete und Mappentypen dürfen noch nicht installiert sein, denn gefragt wird vorher. In den Texten und Werten einer Folge stehen `{wert}` (die Antwort selbst, bei `haushalt` der Vorname), `{person}` (für wen die Seite gilt) und der Schlüssel jeder Frage, z. B. `{vermieter}`. Ist ein Platzhalter leer, lässt Ablago den Satz bzw. den Wert weg. In Titeln und Texten der Seiten geht `{name}`, der Vorname der Person. Dazu kommen `{vorname}`, `{nachname}` und `{jahr}` (das laufende), in den Folgen von `zeilen` außerdem `{zeile}`, `{wer}`, `{anbieter}` und `{nummer}`. Diese Namen sind keine Schlüssel für Fragen.
@@ -961,6 +961,25 @@ folgt:
 | `{ vorgabe: "paket:schluessel" }` | eine Vorgabe |
 
 `kennung` an einer Mappe verbindet Angaben aus mehreren Folgen: erst „Auto“, im Thema dann Name und Kennzeichen. `gleich` nennt die Felder, an denen Ablago erkennt, ob es die Mappe schon gibt; sonst zählen alle Werte. Gibt es sie, ergänzt Ablago nur leere Felder.
+
+**Was fehlt, je Mappe** (dms #2657): Bringt das Paket eine [Automatisierungsvorlage](#automatisierungsvorlagen) mit dem Schlüssel `vervollstaendigen` mit, wendet Ablago sie nach dem Einrichten einmal je Mappe an, mit allem, was dort fehlt, als `{eingabe}`:
+
+```yaml
+# inhalt/ablaufvorlagen.yaml
+- schluessel: vervollstaendigen
+  name: Bitte vervollständigen
+  wann: { art: sofort }
+  fragen: [empfaenger, text]
+  karten:
+    - { art: aufgabe, als: benachrichtigung, empfaenger: [{ art: frage }], text: "Bitte vervollständigen: {eingabe}" }
+```
+
+- **Mappe:** die aus `zu`, sonst die in derselben Liste `folgt`, sonst die der Seite, sonst die der Person, für die die Seite gilt. Gibt es keine davon, bleibt der Punkt auf der Startseite.
+- **Empfänger:** wer an der Mappe als `konto` steht, sonst wer in der Zeile gewählt ist, sonst wer geantwortet hat. Ohne Benutzer bekommt es, wer geantwortet hat, und der Text beginnt mit „für …“.
+- **Noch einmal eingerichtet:** Ein offener Hinweis bekommt den neuen Text, ein abgehakter kommt nur für Neues wieder.
+- Fehlt die Vorlage, ist sie abgeschaltet oder passt sie nicht zur Mappe, steht alles wie bisher auf der Startseite.
+
+**Firmen und Personen vorschlagen** (dms #2658): Landet eine Antwort unverändert im Feld `name` einer `basis:organisation` oder im Feld `nachname` einer `basis:person`, schlägt das Feld vor, wen die Person in der Ablage sehen darf und wen sie im Gespräch schon genannt hat. Das gilt für `eingabe`, `liste` und den Anbieter bei `zeilen`; das Paket muss dafür nichts angeben. Steht in den Werten der Organisation eine feste `art`, z. B. `art: Bank`, kommen Organisationen dieser Art zuerst.
 
 ### Themen zum Vertiefen { #kennenlernen-themen }
 

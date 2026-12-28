@@ -5,6 +5,8 @@ import { istLand } from '../../../shared/src/laender';
 import {
   beruflichBei,
   EINRICHTUNG_FORMAT,
+  FAEHIGKEITEN,
+  istFaehigkeit,
   NUTZUNGEN,
   ORGANISATION_ANGABEN,
   ORGANISATION_MAX,
@@ -121,6 +123,13 @@ const SCHEMA: SetupSchema = {
         },
       },
     },
+    // Was Ablago im Hintergrund kann (#2635), statt einer eigenen Paketliste.
+    faehigkeiten: {
+      type: 'array',
+      maxItems: FAEHIGKEITEN.length,
+      description: t('meldungen.einrichtungsdatei.faehigkeiten'),
+      items: { enum: FAEHIGKEITEN },
+    },
     pakete: {
       type: 'array',
       maxItems: 100,
@@ -234,6 +243,7 @@ function planAus(o: Roh): Einrichtungsplan {
           automatisierungen: { ...((p.automatisierungen ?? {}) as Record<string, boolean>) },
         }))
       : null,
+    ...(Array.isArray(o.faehigkeiten) ? { faehigkeiten: [...new Set(o.faehigkeiten.filter(istFaehigkeit))] } : {}),
     optional: {
       adresse: typeof opt.adresse === 'string' ? opt.adresse : null,
       ...(istLand(opt.land) && opt.land !== 'DE' ? { land: opt.land } : {}),
@@ -262,6 +272,7 @@ function widersprueche(o: Roh): SetupFileProblem[] {
     aus.push({ path: ['optionales', 'beruflich'], text: t('einrichtung.datei.fehler.beruflich', { nutzung }) });
   const beruflich = nutzung ? beruflichBei(nutzung) : opt.beruflich === true;
   if (o.organisation && !beruflich) aus.push({ path: ['organisation'], text: t('einrichtung.datei.fehler.organisation'), at: 'name' });
+  if (o.faehigkeiten && o.pakete) aus.push({ path: ['faehigkeiten'], text: t('einrichtung.datei.fehler.faehigkeiten') });
   // Was Ablago darf (#1562): keine Antwort über dem Höchstwert des Anbieters.
   const darf = (o.darf ?? {}) as Partial<Darf> & { hoechstens?: Partial<Darf> };
   for (const k of ['pakete', 'selbst'] as const)
@@ -330,6 +341,7 @@ function felderAus(plan: Einrichtungsplan): Roh {
     o.organisation = Object.fromEntries(
       ORGANISATION_ANGABEN.filter((k) => k === 'name' || plan.organisation![k]).map((k) => [k, plan.organisation![k]]),
     );
+  if (plan.faehigkeiten) o.faehigkeiten = [...plan.faehigkeiten];
   if (plan.pakete) {
     o.pakete = plan.pakete.map((p) => ({
       id: p.id,
@@ -391,6 +403,7 @@ const DATEI = new SetupFile<Einrichtungsplan>({
       organisation: t('einrichtung.datei.kommentar.organisation'),
       werkbank: t('einrichtung.datei.kommentar.werkbank'),
       darf: t('einrichtung.datei.kommentar.darf'),
+      faehigkeiten: t('einrichtung.datei.kommentar.faehigkeiten'),
       pakete: t('einrichtung.datei.kommentar.pakete'),
       optionales: t('einrichtung.datei.kommentar.optionales'),
       // Wer die Datei weitergibt, sieht am Schalter, was er bedeutet – mit dem Satz zur IP-Adresse aus der Werkbank.

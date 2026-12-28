@@ -98,6 +98,8 @@ describe('Konfigurationsdatei (#806): Hin und Zurück', () => {
       ohneNutzung,
       beruflichAlt,
       { ...BEISPIEL, pakete: [] },
+      { ...BEISPIEL, pakete: null, faehigkeiten: ['uebersetzen' as const] },
+      { ...BEISPIEL, pakete: null, faehigkeiten: [] },
       KATRIN,
       { ...KATRIN, nutzung: 'beruflich' as const, organisation: undefined },
     ]) {
@@ -115,6 +117,14 @@ describe('Konfigurationsdatei (#806): Hin und Zurück', () => {
       });
       assert.equal(schreibeEinrichtungsdatei(r.plan!), text, 'dieselbe Datei');
     }
+  });
+
+  it('Fähigkeiten statt Pakete (#2635): beides zusammen und Unbekanntes sind Fehler', () => {
+    const kopf = 'ablago-einrichtung: 1\nablage: Familie Becker\nkonto: { email: lena@example.org }\n';
+    assert.equal(fehlerVon(`${kopf}faehigkeiten: [uebersetzen]\npakete: [{ id: basis }]\n`)[0].feld, 'faehigkeiten');
+    assert.equal(fehlerVon(`${kopf}faehigkeiten: [fliegen]\n`).length, 1);
+    const p = planAusEingabe({ ...BEISPIEL, pakete: [{ id: 'rechnung_bestellung' }], faehigkeiten: ['aehnliche', 'fliegen'] });
+    assert.deepEqual([p.faehigkeiten, p.pakete?.[0].id], [['aehnliche'], 'rechnung_bestellung'], 'Ids mit Unterstrich bleiben');
   });
 
   it('Kopfzeile mit Formatversion, kurze Kommentare, Verweis aufs Schema', () => {
