@@ -172,6 +172,7 @@ Two notices you close with a button of their own instead – they don't come bac
 | Emergency access was used with the emergency code – until "Read" | red | `notfallzugang.benutzt` |
 | Is this your reverse proxy? Requests arrive with the gateway address of the Docker network ([Behind a reverse proxy](anmeldeschutz.md#reverse-proxy)) | yellow | `proxy.unbestaetigt` |
 | ABLAGO_TRUST_PROXY names a whole network instead of your proxy's address: requests come directly from the gateway, and the network covers it ([Behind a reverse proxy](anmeldeschutz.md#reverse-proxy)) | yellow | `proxy.netz` |
+| Your Ablago address starts with `http://` and is on the internet – passwords then travel unencrypted ([HTTPS and certificates](installation.md#https-und-zertifikate)) | note | `adresse.ohne-https` |
 | PUID and PGID are missing – data folders on a NAS folder now belong to the default 1000:1000 ([Without administrator rights](aktualisieren.md#ohne-root)) | yellow | `kennung.puid` |
 | The password is switched off – anyone on the network gets in without signing in ([How you sign in](anmeldeschutz.md#schutzart)) | yellow | `anmeldung.ohne-passwort` |
 | Storage limit reached | red | `speicherplatz.grenze` |
@@ -366,7 +367,7 @@ If a hidden area is set up, for instance a mailbox or sign-in via a provider, it
 | [Language and region](region.md) | Country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week; plus the allowed languages | from Household |
 | [Own organisation](organisation.md) | Whether the Library is also used for work, plus name, address and controllers of your own business – kept at the organisation in the Library | from Household |
 | [Settings → Users](benutzerprofile.md) | What applies to all users: what they may do themselves, profile, tasks without recipient, own export and the sign-in type | from Household |
-| [Sign-in protection](anmeldeschutz.md) | Require two-factor, sign-in through a provider, locked addresses | from Household |
+| [Sign-in protection](anmeldeschutz.md) | Sign out after inactivity, require two-factor, sign-in through a provider, locked addresses | from Household |
 | [Themes](designs.md) | Logo, colours and custom CSS | from Business |
 | [Database connection](installation.md#datenbank-anbindung) | The connection to the database | Everything only |
 | [System health](speicherplatz.md) | See how the server is doing: storage, shrink PDFs, load of CPU, memory, network and database, version and updates | from Household |

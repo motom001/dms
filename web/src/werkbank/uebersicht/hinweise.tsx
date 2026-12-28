@@ -21,6 +21,7 @@ export function hinweiseAus(u: WerkbankUebersicht, mitNotfallblatt = false): Hin
   notfallUndSpeicher(u, h);
   proxyUnbestaetigt(u, h);
   proxyNetz(u, h);
+  adresseOhneHttps(u, h);
   kennung(u, h);
   ohnePasswort(u, h);
   automatisierungen(u, h);
@@ -142,6 +143,23 @@ function proxyNetz(u: WerkbankUebersicht, h: Hinweis[]) {
     ),
     ziel: '/werkbank/anmeldeschutz#proxy',
     knopf: t('werkbank.uebersicht.proxy.knopf'),
+  });
+}
+
+/** Die gepflegte Adresse beginnt mit http:// und steht im Internet (#2604): Passwörter gehen dann unverschlüsselt hin. */
+function adresseOhneHttps(u: WerkbankUebersicht, h: Hinweis[]) {
+  if (!u.adresseOhneHttps) return;
+  h.push({
+    schluessel: 'adresse.ohne-https',
+    art: 'info',
+    text: (
+      <>
+        <strong>{t('werkbank.uebersicht.adresse-ohne-https')}</strong>{' '}
+        {t('werkbank.uebersicht.adresse-ohne-https.text', { adresse: u.adresseOhneHttps })}
+      </>
+    ),
+    ziel: '/werkbank/betrieb',
+    knopf: t('werkbank.uebersicht.zu-e-mail-und'),
   });
 }
 

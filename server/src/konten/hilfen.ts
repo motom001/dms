@@ -10,6 +10,7 @@ import { t } from '../sprache/sprache';
 import { heuteIn } from '../../../shared/src/sichten';
 import { Fachfehler } from '../grundlagen/fehler';
 import { randomBytes } from 'node:crypto';
+import { RUHEZEIT_MAX } from '../../../shared/src/ruhezeit';
 import { HINWEIS_MAX, hinweisVerraetPasswort, OHNE_EMAIL_ENDUNG } from '../../../shared/src/schutzart';
 
 export const log = protokoll.modul('konto');
@@ -17,7 +18,10 @@ export const log = protokoll.modul('konto');
 export const sicherheitslog = protokoll.sicherheit('konto');
 
 export const TAG = 24 * 60 * 60 * 1000;
-export const SITZUNG_TAGE = 30;
+/** So lange gilt eine Anmeldung höchstens, auch wenn sie ständig benutzt wird (#2604); sonst endet sie nach der Ruhezeit. */
+export const SITZUNG_TAGE = RUHEZEIT_MAX;
+/** … und eine Vertretung („Als anderer Benutzer anmelden“, #43). */
+export const VERTRETUNG_TAGE = 30;
 export const EINLADUNG_TAGE = 7;
 export const ZURUECKSETZEN_STUNDEN = 1;
 /** Ein als QR-Code gezeigter Link (#1478) gilt höchstens so lange – der längere Weg bleibt beim Versand per E-Mail. */
@@ -51,6 +55,8 @@ export function pruefeEmail(v: unknown): string {
 
 /** Schutzart der Anmeldung (#1963) in den Einstellungen der Installation. */
 export const SCHUTZART_SCHLUESSEL = 'anmeldung_schutzart';
+/** Abmelden nach Ruhezeit (#2604) in Tagen; nichts gespeichert heißt Vorgabe. */
+export const RUHEZEIT_SCHLUESSEL = 'anmeldung_ruhezeit';
 /**
  * Kennworthinweis (#1963) in den Konto-Einstellungen. Der Präfix „hinweis:“ hält ihn aus `setzeEinstellung` heraus: Nur
  * Ablago schreibt ihn, nach der Prüfung, dass er das Passwort nicht verrät.

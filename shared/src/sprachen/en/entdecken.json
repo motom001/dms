@@ -249,6 +249,8 @@
   "tipp.dokumentname-vorschlag.titel": "Scans get fitting names",
   "tipp.laufwerk-aufbau": "Your drive can look like the folders you know: the house, inside it the heating, inside that its services. Change it in the Workbench under “WebDAV drive”.",
   "tipp.laufwerk-aufbau.titel": "A drive like familiar folders",
+  "tipp.ruhezeit": "Is a device left unused? Under “Sign-in protection” you set after how many days without use Ablago signs out.",
+  "tipp.ruhezeit.titel": "Sign out after inactivity",
   "tipp.frist-aufheben": "Period too long or set by mistake? On the folder you can lift it with “Lift period” – with your password and a short reason.",
   "tipp.frist-aufheben.titel": "Lift a retention period",
   "tipp.liste-sortierung": "Newest contracts on top? In the result list of a folder type you set how the list is sorted for everyone.",
