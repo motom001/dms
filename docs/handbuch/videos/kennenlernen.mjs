@@ -9,7 +9,7 @@
 /** Je Ablage: Name, Person und wofür sie gedacht ist. */
 const ABLAGEN = {
   zuhause: { name: ['Familie Becker', 'The Becker Family'], person: 'Lena Becker', wofuer: [/^Für zu Hause/, /^For home/] },
-  betrieb: { name: ['Tischlerei Brandt', 'Brandt Joinery'], person: 'Sabine Brandt', wofuer: [/^Für meine Arbeit/, /^For my work/] },
+  betrieb: { name: ['Tischlerei Brandt', 'Brandt Joinery'], person: 'Sabine Brandt', wofuer: [/^Für die Arbeit/, /^For work/] },
 };
 
 /** Der Einrichtungsassistent ohne Umwege: nur mit Passwort, ohne Demo-Daten, mit den vorgeschlagenen Paketen. */
