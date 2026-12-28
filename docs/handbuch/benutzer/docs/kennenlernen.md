@@ -50,7 +50,7 @@ Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welch
 3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste. Passt nur eine einzelne Angabe nicht, etwa eine vertippte IBAN, entsteht die Mappe ohne sie.
 
 !!! example "Aus dem Gespräch wird eine Ablage"
-    Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Auf der Liste steht, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.
+    Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Unter **Zu erledigen** steht an der Wohnung, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.
 
 ## Mehr weiß … { #weitergeben }
 
@@ -70,7 +70,12 @@ Auf deiner Startseite steht unter **Das frage ich andere**, was noch offen ist u
 
 ## Danach auf der Startseite { #startseite }
 
-Auf der Startseite steht **Aus unserem Gespräch**: was noch fehlt und was als Nächstes dran ist. Neben einem Papier, das noch fehlt, legst du es mit **Ablegen** gleich ab. Gehört zu einem Schritt eine Seite in Ablago, bringt dich **Öffnen** hin. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
+Was an einer Mappe noch fehlt, steht als **Bitte vervollständigen** unter **Zu erledigen**, je Mappe einmal. Ein Klick öffnet die Mappe, mit **Erledigt** ist der Hinweis weg.
+
+- Den Hinweis bekommt, wer sich um die Mappe kümmert, zum Beispiel um den Handyvertrag. Hat die Person keinen Zugang, liegt er bei dir und nennt ihren Namen.
+- Erzählst du später mehr, ändert sich der Hinweis, der schon da ist. Was du abgehakt hast, kommt nicht wieder.
+
+Auf der Startseite steht außerdem **Aus unserem Gespräch**: was als Nächstes dran ist und was fehlt, aber zu keiner Mappe gehört. Bringt dein Paket zum Kennenlernen den Hinweis noch nicht mit, steht dort weiter alles, was fehlt. Neben einem Papier, das noch fehlt, legst du es mit **Ablegen** gleich ab. Gehört zu einem Schritt eine Seite in Ablago, bringt dich **Öffnen** hin. Mit **Erledigt** oder **Habe ich nicht** verschwindet ein Punkt.
 
 Danach fragt Ablago, ob es dir zeigen soll, wo alles ist. Erst mit **Ja, zeig mal** startet der [Rundgang](entdecken.md#rundgang).
 
