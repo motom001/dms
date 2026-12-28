@@ -736,6 +736,10 @@ Siehe auch: [Werkbank](#werkbank).
 
 ## Betrieb und Sicherheit
 
+<a id="abmelden-nach-ruhezeit"></a>**Abmelden nach Ruhezeit** · ~ mit Erklärung · Verwaltung  
+Einstellung unter Anmeldeschutz, nach wie vielen Tagen ohne Nutzung Ablago abmeldet. Ein Wert für alle Konten und Geräte, Vorgabe 30 Tage. Zugänge mit einem Schlüssel betrifft er nicht.  
+Siehe auch: [Wo du angemeldet bist](#wo-du-angemeldet-bist).
+
 <a id="api"></a>**API** · ✗ Fachwort · Fortgeschrittene  
 Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
 
@@ -943,6 +947,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Ablage | Haushalt (für die Installation), Mandant (in der Oberfläche) | `mandant, haushalt_id` |
 | Ablageort | – | `basis:ablageort` |
 | Ablago | Ablago DMS, ABLAGO, „das DMS“ für das eigene Programm | – |
+| Abmelden nach Ruhezeit | Sitzungs-Timeout, Auto-Logout | `ruhezeit` |
 | Abwesenheit | – | `Abwesenheit` |
 | Administrator | Admin (in der Oberfläche), Administrator (für eine Person mit Verwaltungsrecht) | – |
 | Allgemeine Suche | – | `inSuche, inAllgemeinerSuche` |

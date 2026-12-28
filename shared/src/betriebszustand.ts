@@ -51,6 +51,7 @@ export interface UebersichtEingabe {
   speicherplatz?: { zustand?: string; wartungBeenden?: boolean } | null;
   proxyUnbestaetigt?: unknown;
   trustProxyNetz?: unknown;
+  adresseOhneHttps?: unknown;
   kennungHinweis?: unknown;
   automatisierungen?: {
     angehalten: unknown[];
@@ -179,6 +180,7 @@ function sicherheitUndBetrieb(u: UebersichtEingabe, h: Liste) {
   else if (sp?.zustand === 'warnung') m(h, 'speicherplatz.knapp', 'warn');
   if (u.proxyUnbestaetigt) m(h, 'proxy.unbestaetigt', 'warn');
   if (u.trustProxyNetz) m(h, 'proxy.netz', 'warn');
+  if (u.adresseOhneHttps) m(h, 'adresse.ohne-https', 'info');
   if (u.kennungHinweis) m(h, 'kennung.puid', 'warn');
   if (u.ohnePasswort) m(h, 'anmeldung.ohne-passwort', 'warn');
 }

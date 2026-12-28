@@ -64,6 +64,15 @@ export function heimnetzName(host: string, art: HeimnetzArt = 'ausnahme'): boole
   return endetAuf(h, art === 'hinweis' ? HEIMNETZ_ENDUNGEN_HINWEIS : HEIMNETZ_ENDUNGEN);
 }
 
+/**
+ * Gepflegte Adresse ohne HTTPS mit einem Namen, der im Internet steht (#2604): dann die Adresse, sonst null. Grundlage
+ * nur für einen Hinweis; nach der Herkunft einer Anfrage fragt hier nichts.
+ */
+export function ohneHttps(adresse: string | null | undefined): string | null {
+  if (!adresse || !/^http:\/\//i.test(adresse) || !rechnername(adresse)) return null;
+  return imHeimnetz(adresse, 'hinweis') ? null : adresse;
+}
+
 /** Liegt die Adresse im Heimnetz? Ungültige Adressen: nein. */
 export function imHeimnetz(adresse: string | URL, art: HeimnetzArt = 'ausnahme'): boolean {
   const host = rechnername(adresse);

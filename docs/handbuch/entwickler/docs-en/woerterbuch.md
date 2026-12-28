@@ -9,6 +9,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Abgleich | `kalender.abgleich` | Sync |
 | Ablage | `mandant`, `haushalt_id` | Library |
 | Ablageort | `basis:ablageort` | Storage location |
+| Abmelden nach Ruhezeit | `ruhezeit` | Sign out after inactivity |
 | Abwesenheit | `Abwesenheit` | Absence |
 | Allgemeine Suche | `inSuche`, `inAllgemeinerSuche` | General search |
 | An (Post) | `an` | To (post) |

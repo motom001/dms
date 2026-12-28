@@ -313,8 +313,13 @@ function pgSitzungen(sql: postgres.Sql, haushaltId: string) {
       );
       return { sitzung: alsSitzung(s), benutzer: alsBenutzer(r) };
     },
-    async beruehreSitzung(hash) {
-      await sql`UPDATE sitzungen SET zuletzt_aktiv = now() WHERE schluessel_hash = ${hash}`;
+    async beruehreSitzung(hash, ablauf) {
+      await sql`UPDATE sitzungen SET zuletzt_aktiv = now(), ablauf = ${ablauf} WHERE schluessel_hash = ${hash}`;
+    },
+    async setzeRuhezeitDerSitzungen(tage, hoechstens) {
+      await sql`
+        UPDATE sitzungen s SET ablauf = LEAST(s.zuletzt_aktiv + make_interval(days => ${tage}), s.erstellt + make_interval(days => CASE WHEN s.vertretung_id IS NULL THEN ${hoechstens.sitzung}::int ELSE ${hoechstens.vertretung}::int END))
+        FROM benutzer b WHERE b.id = s.benutzer_id AND b.haushalt_id = ${haushaltId} AND s.ablauf > now()`;
     },
     async listeSitzungen(benutzerId) {
       if (!istUuid(benutzerId)) return [];

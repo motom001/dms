@@ -37,9 +37,9 @@ async function aufbau() {
       const x = await grund.holeAnmeldung!(h);
       return x && { ...x, sitzung: { ...x.sitzung, zuletztAktiv: new Date(0) } };
     },
-    beruehreSitzung: async (h) => {
+    beruehreSitzung: async (h, ablauf) => {
       beruehrt.n++;
-      await grund.beruehreSitzung(h);
+      await grund.beruehreSitzung(h, ablauf);
     },
   };
   const konten = new Konten(repo, null, 'http://nas', d.systemtypen.benutzerspiegel());
@@ -117,7 +117,9 @@ describe('Stand der Ablage (#919, GET /api/ablage/stand)', () => {
     assert.equal((await x.rufe(c, 'GET', '/api/ablage/stand', undefined, { 'x-dms-aktiv': '1' })).statusCode, 200);
     assert.equal(x.beruehrt.n, 0, 'die Abfrage setzt „zuletzt aktiv“ nicht');
     assert.equal((await x.rufe(c, 'GET', '/api/sichten')).statusCode, 200);
-    assert.equal(x.beruehrt.n, 1, 'eine gewöhnliche Anfrage schon (Gegenprobe)');
+    assert.equal(x.beruehrt.n, 0, 'eine Anfrage ohne Eingabe auch nicht (#2604)');
+    assert.equal((await x.rufe(c, 'GET', '/api/sichten', undefined, { 'x-dms-aktiv': '1' })).statusCode, 200);
+    assert.equal(x.beruehrt.n, 1, 'eine gewöhnliche Anfrage nach einer Eingabe schon (Gegenprobe)');
     assert.equal((await x.verwalten(c)).statusCode, 200);
     const imModus = (await x.rufe(c, 'GET', '/api/ablage/stand')).json().stand;
     x.jetzt.t += 10 * MIN;
