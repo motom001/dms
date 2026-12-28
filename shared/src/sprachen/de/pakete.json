@@ -213,6 +213,8 @@
   "ablauf.ergaenzungen.zu_one": "Dazu gibt es {anzahl} Ergänzung – wähle zuerst das Paket.",
   "ablauf.ergaenzungen.zu_other": "Dazu gibt es {anzahl} Ergänzungen – wähle zuerst das Paket.",
   "ablauf.pruefe": "Prüfe …",
+  "ablauf.kommen-dazu_one": "{anzahl} Paket kommt dazu, weil deine Auswahl es braucht.",
+  "ablauf.kommen-dazu_other": "{anzahl} Pakete kommen dazu, weil deine Auswahl sie braucht.",
   "ablauf.weiter_one": "Weiter mit {anzahl} Paket …",
   "ablauf.weiter_other": "Weiter mit {anzahl} Paketen …",
   "ablauf.sammel.gleich": "schon installiert ({version})",

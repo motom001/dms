@@ -6,6 +6,8 @@
 .wer.an { background: var(--akzent-zart); color: var(--akzent); }
 .klein { font-size: calc(12.5px * var(--skala, 1)); }
 .stapel { display: flex; flex-direction: column; gap: 12px; }
+/* Beim Schrittwechsel beginnt hier der Fokus (#2644); sichtbar ist er am ersten Bedienelement, nicht um den ganzen Schritt. */
+.schrittanfang:focus { outline: none; }
 .einspaltig, .einspaltig > .ba-backup { display: flex; flex-direction: column; gap: 14px; }
 /* Die Seite „Sicherung“ aus @basis-app/workbench: Abstände der Bereiche wie auf jeder Seite, nicht die eigenen. */
 .einspaltig > .ba-backup { padding-bottom: 0; }

@@ -2,6 +2,7 @@ import { useContext, useEffect, useState, type ReactNode } from 'react';
 import type { AblaufErgebnis, AblaufPlan } from '../../../shared/src/pakete';
 import { ApiFehler } from '../api/anfrage';
 import type { PaketVorschau } from '../api/pakete';
+import { useSchrittAnfang } from '../bausteine';
 import { aufloesen, Auswahl, kandidaten } from './paket-ablauf/auswahl';
 import { AblaufErgebnisAnsicht } from './paket-ablauf/ergebnis';
 import { Fragen } from './paket-ablauf/fragen';
@@ -100,26 +101,26 @@ export function PaketAblauf({
     if (sofort && (sofort === 'immer' || nichtsZuWaehlen) && wahl.length) void pruefen();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nur beim Öffnen; „Zurück zur Auswahl“ zeigt danach die Auswahl wie sonst
 
-  if (ergebnis) return <AblaufErgebnisAnsicht e={ergebnis} weiter={() => fertig(ergebnis)} />;
-  if (plan)
-    return (
-      <Fragen
-        key={plan.rechte.stand + plan.pakete.map((p) => p.schluessel).join()}
-        plan={plan}
-        eingabe={eingabe}
-        zurueck={() => setPlan(null)}
-        neuerPlan={setPlan}
-        sammeln={sammeln}
-        vorgabe={vorgabe}
-        ohneBeispielfrage={ohneBeispielfrage}
-        fertig={(e) => {
-          geaendert?.();
-          if (direkt && !e.fehler) fertig(e);
-          else setErgebnis(e);
-        }}
-      />
-    );
-  return (
+  const anfang = useSchrittAnfang<HTMLDivElement>(ergebnis ? 'ergebnis' : plan ? 'fragen' : 'auswahl');
+  const inhalt = ergebnis ? (
+    <AblaufErgebnisAnsicht e={ergebnis} weiter={() => fertig(ergebnis)} />
+  ) : plan ? (
+    <Fragen
+      key={plan.rechte.stand + plan.pakete.map((p) => p.schluessel).join()}
+      plan={plan}
+      eingabe={eingabe}
+      zurueck={() => setPlan(null)}
+      neuerPlan={setPlan}
+      sammeln={sammeln}
+      vorgabe={vorgabe}
+      ohneBeispielfrage={ohneBeispielfrage}
+      fertig={(e) => {
+        geaendert?.();
+        if (direkt && !e.fehler) fertig(e);
+        else setErgebnis(e);
+      }}
+    />
+  ) : (
     <Auswahl
       quelle={quelle}
       liste={liste}
@@ -136,5 +137,10 @@ export function PaketAblauf({
       weiterText={weiterText}
       aktionen={aktionen}
     />
+  );
+  return (
+    <div ref={anfang} tabIndex={-1} className="schrittanfang">
+      {inhalt}
+    </div>
   );
 }

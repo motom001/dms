@@ -1,8 +1,8 @@
 import { FortschrittAnzeige } from '../PaketFortschritt';
 import { inMB, type AblaufEingabe, type AblaufErgebnis, type AblaufPlan } from '../../../../shared/src/pakete';
 import { beschreibungInSprache, type EinstellungFeld } from '../../../../shared/src/paketeinstellungen';
-import { useState, type ReactNode } from 'react';
-import { Aufklapper, Feld, HakenFeld, Knopf, KnopfLink, Schrittleiste } from '../../bausteine';
+import { useState, type ReactNode, type RefObject } from 'react';
+import { Aufklapper, Feld, HakenFeld, Knopf, KnopfLink, Knopfleiste, Schrittleiste, useSchrittAnfang } from '../../bausteine';
 import type { PaketVorschau } from '../../api/pakete';
 import { Hilfe } from '../../Hilfe';
 import { t } from '../../sprache';
@@ -94,7 +94,7 @@ function Herkunft({ z, plan }: { z: Z; plan: Plan }) {
     <section className="blatt stapel" aria-label={t('pakete.ablauf.herkunft')}>
       <h2 className="h3">{t('pakete.ablauf.herkunft')}</h2>
       {plan.herkunftBestaetigen && <HerkunftZeile p={plan.herkunft} />}
-      <div className="hinweis warn">
+      <div className="hinweis warn" data-fehlt={!ok || undefined}>
         <p>{plan.herkunftBestaetigen ? t('pakete.ablauf.herkunft.text') : t('pakete.ablauf.herausgeber.text')}</p>
         <HakenFeld beschriftung={ja}>
           <input
@@ -209,9 +209,11 @@ function Rechte({ z, plan, heikel, letzter }: { z: Z; plan: Plan; heikel: string
               </KnopfLink>
             </div>
           )}
-          <HakenFeld beschriftung={t('pakete.ablauf.heikel.ja')}>
-            <input type="checkbox" checked={z.heikelOk} onChange={(e) => z.setHeikelOk(e.target.checked)} />
-          </HakenFeld>
+          <div data-fehlt={!z.heikelOk || undefined}>
+            <HakenFeld beschriftung={t('pakete.ablauf.heikel.ja')}>
+              <input type="checkbox" checked={z.heikelOk} onChange={(e) => z.setHeikelOk(e.target.checked)} />
+            </HakenFeld>
+          </div>
         </div>
       )}
       {z.mitCode.some((p) => p.vorschau.laeufer!.rechte.some((r) => r.hilfe === 'pakete.recht.adresse')) && (
@@ -246,26 +248,32 @@ function Namen({ z }: { z: Z }) {
         <div key={p.schluessel} className="stapel">
           <h3 className="klein">{p.name}</h3>
           {konfliktTypen(p).map((x) => (
-            <Feld
+            <div
               key={x.schluessel}
-              beschriftung={t('pakete.ablauf.namen.typ', { name: x.name })}
-              fehler={gleich(z.namen[p.id]?.[x.schluessel], x.name) ? x.konflikt : undefined}>
-              <input
-                value={z.namen[p.id]?.[x.schluessel] ?? ''}
-                onChange={(e) => z.setNamen({ ...z.namen, [p.id]: { ...z.namen[p.id], [x.schluessel]: e.target.value } })}
-              />
-            </Feld>
+              data-fehlt={leer(z.namen[p.id]?.[x.schluessel]) || gleich(z.namen[p.id]?.[x.schluessel], x.name) || undefined}>
+              <Feld
+                beschriftung={t('pakete.ablauf.namen.typ', { name: x.name })}
+                fehler={gleich(z.namen[p.id]?.[x.schluessel], x.name) ? x.konflikt : undefined}>
+                <input
+                  value={z.namen[p.id]?.[x.schluessel] ?? ''}
+                  onChange={(e) => z.setNamen({ ...z.namen, [p.id]: { ...z.namen[p.id], [x.schluessel]: e.target.value } })}
+                />
+              </Feld>
+            </div>
           ))}
           {konfliktSichten(p).map((x) => (
-            <Feld
+            <div
               key={x.schluessel}
-              beschriftung={t('pakete.ablauf.namen.sicht', { name: x.name })}
-              fehler={gleich(z.sichtNamen[p.id]?.[x.schluessel], x.name) ? x.konflikt : undefined}>
-              <input
-                value={z.sichtNamen[p.id]?.[x.schluessel] ?? ''}
-                onChange={(e) => z.setSichtNamen({ ...z.sichtNamen, [p.id]: { ...z.sichtNamen[p.id], [x.schluessel]: e.target.value } })}
-              />
-            </Feld>
+              data-fehlt={leer(z.sichtNamen[p.id]?.[x.schluessel]) || gleich(z.sichtNamen[p.id]?.[x.schluessel], x.name) || undefined}>
+              <Feld
+                beschriftung={t('pakete.ablauf.namen.sicht', { name: x.name })}
+                fehler={gleich(z.sichtNamen[p.id]?.[x.schluessel], x.name) ? x.konflikt : undefined}>
+                <input
+                  value={z.sichtNamen[p.id]?.[x.schluessel] ?? ''}
+                  onChange={(e) => z.setSichtNamen({ ...z.sichtNamen, [p.id]: { ...z.sichtNamen[p.id], [x.schluessel]: e.target.value } })}
+                />
+              </Feld>
+            </div>
           ))}
         </div>
       ))}
@@ -360,7 +368,7 @@ function PflichtEinstellungen({ z, p, plan, sammeln }: { z: Z; p: AblaufPaketV; 
       </HakenFeld>
       {!z.spaeter.includes(p.id) &&
         p.einstellungen.map((f: EinstellungFeld) => (
-          <div key={f.schluessel}>
+          <div key={f.schluessel} data-fehlt={leer(z.werte[p.id]?.[f.schluessel]) || undefined}>
             <Eingabe
               f={f}
               wert={z.werte[p.id]?.[f.schluessel]}
@@ -401,7 +409,7 @@ function Einstellungen({ z, plan, sammeln }: { z: Z; plan: Plan; sammeln: boolea
         <PflichtEinstellungen key={p.schluessel} z={z} p={p} plan={plan} sammeln={sammeln} />
       ))}
       {z.adressen.length > 0 && (
-        <div className="hinweis warn">
+        <div className="hinweis warn" data-fehlt={!z.adresseOk || undefined}>
           <HakenFeld beschriftung={t('pakete.ablauf.adresse.ja', { adressen: z.adressen.map((a) => `${a.paket} → ${a.wert}`).join(', ') })}>
             <input type="checkbox" checked={z.adresseOk} onChange={(e) => z.setAdresseOk(e.target.checked)} />
           </HakenFeld>
@@ -590,8 +598,9 @@ function SchrittInhalt(x: {
   );
 }
 
-/** Knöpfe unten (wie im Assistenten, B7/C12): links „Zurück“, rechts „Weiter: …“ bzw. im letzten Schritt „Installieren“. */
-function Knopfleiste(x: {
+/** Knöpfe unten (wie im Assistenten, B7/C12): ganz rechts „Weiter: …“ bzw. im letzten Schritt „Installieren“, davor „Zurück“. */
+function Knoepfe(x: {
+  bereich: RefObject<HTMLElement | null>;
   z: Z;
   schritte: AblaufSchritt[];
   aktiv: number;
@@ -599,7 +608,7 @@ function Knopfleiste(x: {
   zurueck(): void;
   weiter(): void;
   los(): void;
-  /** Knapp (#1997): Text des letzten Knopfs und weitere Knöpfe dahinter. */
+  /** Knapp (#1997): Text des letzten Knopfs und weitere Knöpfe davor. */
   losText?: string;
   zurueckText?: string;
   zusatz?: ReactNode;
@@ -607,40 +616,40 @@ function Knopfleiste(x: {
   const { z, schritte, aktiv } = x;
   const offen = schritte[aktiv]?.offen ?? [];
   const naechster = schritte[aktiv + 1] as AblaufSchritt | undefined;
+  const dazu = z.pk.filter((p) => !p.gewaehlt).length;
   return (
-    <div className="pa-knoepfe">
-      {offen.length > 0 && !z.probleme.length && (
-        <ul className="leise klein">
-          {offen.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
-      )}
-      <FortschrittAnzeige stand={z.fortschritt} />
-      <div className="knoepfe">
-        <Knopf gesperrt={z.laeuft} onClick={x.zurueck}>
-          {aktiv > 0 ? t('pakete.ablauf.zurueck-schritt') : (x.zurueckText ?? t('pakete.ablauf.zurueck'))}
+    <Knopfleiste
+      fehlt={z.probleme.length ? [] : offen}
+      bereich={x.bereich}
+      hinweis={
+        <>
+          {/* Warum es mehr sind als gewählt (#2644): Überschrift und Knopf nennen sonst verschiedene Zahlen. */}
+          {!naechster && dazu > 0 && !z.laeuft && <p>{t('pakete.ablauf.kommen-dazu', { anzahl: dazu })}</p>}
+          <FortschrittAnzeige stand={z.fortschritt} />
+        </>
+      }>
+      <Knopf gesperrt={z.laeuft} onClick={x.zurueck}>
+        {aktiv > 0 ? t('pakete.ablauf.zurueck-schritt') : (x.zurueckText ?? t('pakete.ablauf.zurueck'))}
+      </Knopf>
+      {x.zusatz}
+      {naechster ? (
+        <Knopf art="haupt" gesperrt={offen.length > 0} onClick={x.weiter}>
+          {t('pakete.ablauf.weiter-zu', { name: naechster.name })}
         </Knopf>
-        {naechster ? (
-          <Knopf art="haupt" gesperrt={offen.length > 0} onClick={x.weiter}>
-            {t('pakete.ablauf.weiter-zu', { name: naechster.name })}
-          </Knopf>
-        ) : (
-          <Knopf
-            art="haupt"
-            gesperrt={z.probleme.length > 0 || schritte.some((s) => s.offen.length)}
-            laeuft={z.laeuft}
-            laeuftText={t('pakete.ablauf.installiere')}
-            onClick={x.los}>
-            {x.losText ??
-              (x.sammeln
-                ? t('einrichtung.pakete.uebernehmen', { anzahl: z.pk.length })
-                : t('pakete.ablauf.installieren', { anzahl: z.pk.length }))}
-          </Knopf>
-        )}
-        {x.zusatz}
-      </div>
-    </div>
+      ) : (
+        <Knopf
+          art="haupt"
+          gesperrt={z.probleme.length > 0 || schritte.some((s) => s.offen.length)}
+          laeuft={z.laeuft}
+          laeuftText={t('pakete.ablauf.installiere')}
+          onClick={x.los}>
+          {x.losText ??
+            (x.sammeln
+              ? t('einrichtung.pakete.uebernehmen', { anzahl: z.pk.length })
+              : t('pakete.ablauf.installieren', { anzahl: z.pk.length }))}
+        </Knopf>
+      )}
+    </Knopfleiste>
   );
 }
 
@@ -689,7 +698,7 @@ export function Fragen({
   plan: Plan;
   /**
    * Einrichtung mit „Empfohlen“ (#1997): Rechte innerhalb der Grenze gelten als erteilt, Rechte und Automatisierungen
-   * stehen als je eine Zeile zum Aufklappen. `kopf` steht über dem ersten Schritt, `zusatz` hinter dem letzten Knopf.
+   * stehen als je eine Zeile zum Aufklappen. `kopf` steht über dem ersten Schritt, `zusatz` vor dem letzten Knopf.
    */
   knapp?: { kopf?: ReactNode; zusatz?: ReactNode; losText?: string; zurueckText?: string };
   /** Keine eigene Frage nach Beispielen (#1592, Einrichtungsassistent): dort fragt nur die Beispiel-Ablage. */
@@ -713,10 +722,11 @@ export function Fragen({
     : s.jetzt?.schluessel === 'rechte'
       ? { rechteStand: plan.rechte.stand }
       : {};
+  const bereich = useSchrittAnfang<HTMLDivElement>(s.aktiv);
   // Im Einrichtungsassistenten (#804): nur merken – installiert wird erst mit „Jetzt einrichten“.
   const los = () => (sammeln ? sammeln(wahlVon(z, extra)) : void installiere(z, { plan, eingabe, neuerPlan, fertig }, extra));
   return (
-    <div className="stapel pa-fragen">
+    <div ref={bereich} tabIndex={-1} className="stapel pa-fragen schrittanfang">
       {schritte.length > 1 && (
         <Schrittleiste schritte={schritte.map((x) => x.name)} aktiv={s.aktiv} erledigt={s.erledigt} klick={s.klick} gesperrt={s.gesperrt} />
       )}
@@ -730,7 +740,8 @@ export function Fragen({
         sammeln={!!sammeln}
         knapp={knapp && { kopf: knapp.kopf, mitGrenze, erster: s.aktiv === 0 }}
       />
-      <Knopfleiste
+      <Knoepfe
+        bereich={bereich}
         z={z}
         schritte={schritte}
         aktiv={s.aktiv}

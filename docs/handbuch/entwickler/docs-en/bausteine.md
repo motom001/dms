@@ -148,4 +148,5 @@ Every page follows the [structure](#schema): What it is for · How to use it · 
 | [Placeholders](bausteine-platzhalter.md) | A text’s placeholders as clickable buttons: understandable name, grouped by “General” and folder type, inserted at the cursor |
 | [Expander](bausteine-aufklapper.md) | Heading of a section or row of a list that expands and collapses content – arrow, `aria-expanded` and `aria-controls` built in |
 | [Step bar](bausteine-schrittleiste.md) | Bar above a flow in steps: number, name, tick on finished ones, locked ones with a reason, “Step 2 of 3: Permissions” for screen readers |
+| [Button bar](bausteine-schrittleiste.md#knopfleiste) | The buttons of a step or a window, fixed at the bottom and always in the same place: the main button at the far right, “Back” or “Cancel” to its left; what is missing, with a jump there |
 | [Confirmation](bausteine-rueckfrage.md) | The window before a step with consequences: title as a question, verb on the button, filled red only with danger, focus on “Cancel”; word to type, reason for the deletion log, notice with one button |
