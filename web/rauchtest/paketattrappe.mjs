@@ -239,3 +239,26 @@ export async function paketeAttrappe(
   });
   return z;
 }
+
+/** Pakete dazuholen (#1048): Empfehlungsliste im Katalog, zwei Sprachen, Zusatzsprachen der installierten Texterkennung. */
+export const PAKETE_DAZU = {
+  installiert: [installiertesPaket('basis', 'Basis', '1.7.0'), installiertesPaket('texterkennung', 'Texterkennung', '2.0.0')],
+  empfohlen: ['basis', 'haushalt', 'texterkennung', 'benachrichtigungen', 'vertraege', 'rechnungen', 'trennblatt', 'sicherung_webdav'],
+  katalog: [
+    katalogPaket('basis', 'Basis', ['1.7.0']),
+    katalogPaket('haushalt', 'Haushalt', ['1.2.0']),
+    katalogPaket('vertraege', 'Verträge', ['1.1.0']),
+    katalogPaket('trennblatt', 'Trennblatt', ['1.0.0']),
+    katalogPaket('fahrzeuge', 'Fahrzeuge', ['1.1.0']),
+    katalogPaket('texterkennung', 'Texterkennung', ['2.0.0']),
+    katalogPaket('sprache_fr', 'Französisch', ['1.0.0'], { kuerzel: 'FR' }, { sprache: { kennung: 'fr', maschinell: true } }),
+    katalogPaket('sprache_es', 'Spanisch', ['1.0.0'], { kuerzel: 'ES' }, { sprache: { kennung: 'es', maschinell: true } }),
+    katalogPaket(
+      'texterkennung.fra',
+      'Texterkennung – Zusatzsprache Französisch',
+      ['1.0.0'],
+      {},
+      { ergaenzt: { paket: 'texterkennung', gruppe: 'Weitere Sprachen' }, abhaengigkeiten: { texterkennung: '>=2.0.0' } },
+    ),
+  ],
+};
