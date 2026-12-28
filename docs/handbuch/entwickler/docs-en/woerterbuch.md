@@ -65,6 +65,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |
 | Im Notfall | `NotfallUebersicht`, `inhalt.notfall`, `/api/mappen/:id/notfall` | In an emergency |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
+| Je nach Mappe anders | `abweichungen (Feldabweichung)` | Different per folder |
 | Kachel | `Kachel` | Tile |
 | Kalender verbinden | `kalender_caldav` | Connect calendar |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |
