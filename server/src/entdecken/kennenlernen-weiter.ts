@@ -185,7 +185,12 @@ export class KennenlernenWeiter {
       async (ergebnis) => {
         stand = await this.speichere(x, { ...stand, ergebnis });
       },
-      { kontoVon: kontenSuche(x.an, kontoname(x.an).vorname, undefined, await this.o.nutzer()), nurNeue: true },
+      {
+        paket: x.p.id,
+        antwortet: x.an.id,
+        kontoVon: kontenSuche(x.an, kontoname(x.an).vorname, undefined, await this.o.nutzer()),
+        nurNeue: true,
+      },
     );
     const fertig = !e.offen.length;
     const neu = fertig ? e.ergebnis.liste.filter((v) => !vorher.some((y) => y.schluessel === v.schluessel)) : [];

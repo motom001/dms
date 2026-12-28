@@ -29,5 +29,7 @@ export { Bedarfspakete } from './bedarfspakete';
 export { Paketangebote } from './paketangebote';
 export { erkennbarMit } from './typ-zusatz';
 /** Stand einer laufenden Installation und kurz gemerkte Archive (#2622). */
-export { liesFortschritt, mitFortschritt, type Fortschritt } from './fortschritt';
+export { liesFortschritt, mitFortschritt, vergissErgebnis, type Fortschritt } from './fortschritt';
+/** Installation im Hintergrund (#2646). */
+export { starteLauf } from './installationslauf';
 export { Archivspeicher } from './archivspeicher';

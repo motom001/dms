@@ -61,6 +61,7 @@ const aufbau = (name: string, andere: Benutzer[] = []) => {
   const d = new KennenlernenDienst({
     einstellungen: async () => gemerkt,
     setzeEinstellung: async (_b, k, w) => void (gemerkt[k] = structuredClone(w)),
+    wendeAn: async () => new Set(),
     benenne: async (_b, neu) => void (b.name = neu),
     pakete: async () =>
       [

@@ -96,6 +96,25 @@ export function updateVorschau(p, version, mehr = {}) {
   };
 }
 
+/** Der Lauf auf dem Server (#2646): Mit fertig(lauf, ergebnis) ist er gleich zu Ende; „gesehen“ räumt ihn weg. */
+export async function laufAttrappe(s) {
+  let stand = null;
+  await s.route('**/api/werkbank/pakete/ablauf/fortschritt', (r) => r.fulfill({ json: stand }));
+  await s.route('**/api/werkbank/pakete/ablauf/gesehen', (r) => {
+    stand = null;
+    return r.fulfill({ json: { ok: true } });
+  });
+  const grund = { art: 'pakete', phase: 'installieren', nr: 1, anzahl: 1, fertig: 1, von: 2, sekunden: 1 };
+  return {
+    laeuft: (lauf, name) => {
+      stand = { ...grund, lauf, name, laeuft: true };
+    },
+    fertig: (lauf, ergebnis) => {
+      stand = { ...grund, lauf, name: null, laeuft: false, ergebnis };
+    },
+  };
+}
+
 /**
  * Pakete ohne Internet: Die Rauchtests haben keinen Katalog – Katalog, installierte Pakete, Vorschau und Update kommen
  * aus dieser Attrappe. Der Rest der Seite (Selbst erstellt, Menü „Mappe“ …) ist echt. Liefert den Zustand: installierte
@@ -176,20 +195,20 @@ export async function paketeAttrappe(s, { installiert = [], katalog = [], vorsch
       },
     }),
   );
-  await s.route('**/api/werkbank/pakete/ablauf/installieren', (r) => {
+  const lauf = await laufAttrappe(s);
+  await s.route('**/api/werkbank/pakete/ablauf/starten', (r) => {
     const e = r.request().postDataJSON();
     z.anfragen.push(e);
     const [gut, schlecht] = [false, true].map((x) => teile(e.pakete).filter((p) => scheitert.includes(p.id) === x));
     z.installiert.push(...gut.map((p) => installiertesPaket(p.id, p.name, p.aktuell)));
     const fehlgeschlagen = schlecht.map((p) => ({ id: p.id, name: p.name, meldung: 'Das Archiv lässt sich nicht laden.', gruende: [] }));
-    return r.fulfill({
-      json: {
-        installiert: gut.map((p) => ({ id: p.id, name: p.name, version: p.aktuell, einstellungen: 'keine' })),
-        nichtInstalliert: [],
-        fehlgeschlagen,
-        fehler: fehlgeschlagen[0] ?? null,
-      },
+    lauf.fertig(e.lauf, {
+      installiert: gut.map((p) => ({ id: p.id, name: p.name, version: p.aktuell, einstellungen: 'keine' })),
+      nichtInstalliert: [],
+      fehlgeschlagen,
+      fehler: fehlgeschlagen[0] ?? null,
     });
+    return r.fulfill({ json: { lauf: e.lauf } });
   });
   return z;
 }

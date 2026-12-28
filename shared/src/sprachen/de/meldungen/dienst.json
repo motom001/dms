@@ -90,6 +90,8 @@
   "dienst.erledigt": "erledigt ({wert}): {text}",
   "dienst.bitte-beschreiben-was-zu": "Bitte beschreiben, was zu tun ist.",
   "dienst.hoechstens-zeichen": "Höchstens {AUFGABE_MAX} Zeichen.",
+  "dienst.vorlage-an-vielen_one": "an einer Mappe",
+  "dienst.vorlage-an-vielen_other": "an {anzahl} Mappen",
   "dienst.fuer": "für {name}: {text}",
   "dienst.diese-aufgabe-gibt-es": "Diese Aufgabe gibt es nicht.",
   "dienst.das-ist-nicht-deine": "Das ist nicht deine Aufgabe. Weitergeben oder erledigen kann sie nur ihr Empfänger oder wer im Verwaltungsmodus ist.",
