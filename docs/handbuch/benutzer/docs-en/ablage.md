@@ -46,7 +46,7 @@ If something new arrives while a view is open – such as post via the inbox fol
 
 What the list looks like depends on its width:
 
-- **Narrow:** every folder is a compact entry – the first detail in bold, two more below it. If the view shows different folder types, the type is shown small below the title.
+- **Narrow:** every folder is a compact entry – the title in bold, below it up to two details that are not already in the title. If the view shows different folder types, the type is shown small below the title.
 - **Wide:** the list becomes a **table** with one column per detail. The *Folder type* column only appears if the list contains different folder types.
 
 ??? info "More"
