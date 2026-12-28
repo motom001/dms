@@ -263,7 +263,7 @@ rauchtest(
     const karte = s.getByRole('region', { name: 'Was Ablago darf' });
     await karte.getByRole('button', { name: 'Ändern …' }).click();
     await karte.getByRole('radio', { name: 'Alles erledigen' }).click();
-    await karte.getByText('Unter „Zum Nachsehen“ seht ihr alles', { exact: false }).waitFor();
+    await karte.getByText('Unter „Zum Nachsehen“ siehst du alles', { exact: false }).waitFor();
     // #2389: Die Folge steht vor der Wahl da und passt zur ersten Antwort.
     await karte.getByRole('radio', { name: 'Nur Vorlagen' }).click();
     await karte.getByText('Fehlt für einen Brief ein Paket mit Vorlagen', { exact: false }).waitFor();
