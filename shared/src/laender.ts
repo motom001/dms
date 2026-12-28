@@ -29,3 +29,31 @@ export function landname(land: string, in_: string = sprache()): string {
 export function laenderNamen(): Record<string, string> {
   return Object.fromEntries(KENNUNGEN.map((k) => [k, landname(k)] as const).sort((a, b) => a[1].localeCompare(b[1], gebietsschema())));
 }
+
+/** Weitere Landessprachen, wo die eine aus `Intl.Locale` (`maximize`) nicht reicht. */
+const WEITERE_SPRACHEN: Readonly<Record<string, readonly string[]>> = {
+  BE: ['fr', 'de'],
+  CA: ['fr'],
+  CH: ['fr', 'it', 'rm'],
+  CY: ['tr'],
+  ES: ['ca', 'eu', 'gl'],
+  FI: ['sv'],
+  IE: ['ga'],
+  IL: ['ar'],
+  LU: ['de', 'lb'],
+  XK: ['sr'],
+};
+
+/** Weitere Namen eines Landes für die Suche (#2616): Englisch und die Landessprachen, etwa „Switzerland“, „Suisse“, „Svizzera“. */
+export function andereLandnamen(land: string): string[] {
+  const sprachen = ['en', landessprache(land), ...(WEITERE_SPRACHEN[land] ?? [])];
+  return [...new Set(sprachen.filter((x) => x !== null).map((x) => landname(land, x)))];
+}
+
+function landessprache(land: string): string | null {
+  try {
+    return new Intl.Locale(`und-${land}`).maximize().language;
+  } catch {
+    return null;
+  }
+}

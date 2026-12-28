@@ -855,6 +855,8 @@
   "auswahl.anzahl": "{count} entries",
   "auswahl.eins": "1 entry",
   "auswahl.laedt": "Loading …",
+  "auswahl.land": "Search country …",
+  "auswahl.land.nichts": "No country found",
   "fenster.schliessen": "Close",
   "fenster.zustand.fertig": "done",
   "fenster.zustand.laeuft": "running",

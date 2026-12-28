@@ -82,7 +82,7 @@ export function PaketeDazuholen({
       try {
         const st = await pa.stand();
         if (!aktuell) return;
-        setStand({ dms: st.dms, installiert: st.installiert });
+        setStand({ dms: st.dms, installiert: st.installiert, land: st.land });
         // Nur der offizielle Katalog – und erst jetzt, weil der Schritt angezeigt wird (keine Verbindung ohne Anlass).
         const k = (await pa.katalog()).kataloge.find((x) => x.offiziell);
         if (!aktuell) return;
