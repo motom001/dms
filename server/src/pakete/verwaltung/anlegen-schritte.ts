@@ -24,6 +24,7 @@ import {
   formatNeu,
   neueFelderAuf,
   typAngabenNeu,
+  gegenseiteNeu,
   vorbelegenNeu,
   wiederfindenNeu,
 } from './update-neu';
@@ -54,6 +55,7 @@ const nichtsNeu = (p: TypPlan, berechnetNeu: Map<string, string | null>, wahl: A
   !p.erkennung?.length &&
   !p.wiederfinden?.length &&
   !p.vorbelegen?.length &&
+  !p.gegenseite?.length &&
   !p.typAngaben &&
   !p.formate?.length &&
   !p.beschriftungen &&
@@ -182,6 +184,8 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
     const wiederfinden = new Set(wiederfindenNeu(paketTyp, aktuell).map((f) => f.key));
     // Beim Auswählen übernehmen (#1037) genauso: nur an Verweisfeldern ohne eigene Paare.
     const vorbelegen = new Map(vorbelegenNeu(paketTyp, aktuell).map((f) => [f.key, f.vorbelegen] as const));
+    // Gegenseite (#2654) genauso: nur, solange kein Feld eine nennt.
+    const gegenseite = new Map(gegenseiteNeu(paketTyp, aktuell).map((f) => [f.key, f.gegenseite] as const));
     // Formate und Datumsgrenzen (#535) genauso: nur an Feldern ohne eigene Einstellung.
     const vorgaben = new Map(formatNeu(paketTyp, aktuell).map((f) => [f.key, f.vorgaben]));
     // Beschriftungen (#728) genauso: ergänzt, was der Administrator noch nicht beschriftet hat.
@@ -193,6 +197,7 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
         ...(markiert.has(f.key) ? { erkennung: markiert.get(f.key) } : {}),
         ...(wiederfinden.has(f.key) ? { wiederfinden: true } : {}),
         ...(vorbelegen.has(f.key) ? { vorbelegen: vorbelegen.get(f.key) } : {}),
+        ...(gegenseite.has(f.key) ? { gegenseite: gegenseite.get(f.key) } : {}),
         ...vorgaben.get(f.key),
         ...(berechnetNeu.has(f.key) ? { berechnetVon: berechnetNeu.get(f.key) } : {}),
       })),

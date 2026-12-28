@@ -655,6 +655,8 @@ export class SichtenDienst {
       favoritenSicht: await this.favoritenSicht(),
       merkmale: await this.kern.merkmale(),
       eigeneOrganisationen: (await this.kern.eigeneOrganisationen()).map((x) => x.id),
+      // Gegenseite (#2654): eigene Organisationen und Personen des Haushalts für Vorschau und Listen, nur die Ids.
+      eigene: await this.kern.eigene.alle(),
       demodaten: await this.mitDemodaten(),
     };
   }

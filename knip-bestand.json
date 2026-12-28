@@ -576,7 +576,6 @@
   },
   "server/src/mappen/schreibschutz.ts": {
     "exports": [
-      "darfSchreibschutz",
       "geaenderteGeschuetzte"
     ],
     "types": [

@@ -63,6 +63,7 @@ import {
   formatNeu,
   neueFelderAuf,
   typAngabenNeu,
+  gegenseiteNeu,
   vorbelegenNeu,
   wiederfindenNeu,
 } from './update-neu';
@@ -422,6 +423,7 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
       erkennung: erkennungNeu(paketTyp, vorhanden).map((f) => f.label),
       wiederfinden: wiederfindenNeu(paketTyp, vorhanden).map((f) => f.label),
       vorbelegen: vorbelegenNeu(paketTyp, vorhanden).map((f) => f.label),
+      gegenseite: gegenseiteNeu(paketTyp, vorhanden).map((f) => f.label),
       typAngaben: Object.keys(typAngabenNeu(paketTyp, vorhanden)).length > 0,
       umwandeln: await this.umwandelbar(l, paketTyp),
       formate: formatNeu(paketTyp, vorhanden).map((f) => f.label),

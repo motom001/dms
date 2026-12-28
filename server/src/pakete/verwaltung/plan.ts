@@ -37,6 +37,8 @@ export interface TypPlan {
   wiederfinden?: string[];
   /** Bei Update (#1037): vorhandene Verweisfelder, die jetzt „beim Auswählen übernehmen“ (nur wo noch nichts eingestellt ist). */
   vorbelegen?: string[];
+  /** Bei Update (#2654): Verweisfelder, die neu eine Gegenseite nennen. */
+  gegenseite?: string[];
   /** Bei Update (#937): Das Paket gibt „Kann aus Post angelegt werden“ bzw. „Woran man ihn erkennt“ vor, wo noch nichts eingestellt ist. */
   typAngaben?: boolean;
   /** Bei Update (#534): Verweisfelder mit aus_text und wie viele Angaben im alten Textfeld danach umgewandelt werden können. */

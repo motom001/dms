@@ -5,6 +5,7 @@
 import { feldLabel, registerName, typName } from '../../../shared/src/beschriftung';
 import {
   formatiere,
+  gegenseiteText,
   istSystemspalte,
   SYSTEMSPALTEN,
   trefferlistenVon,
@@ -13,6 +14,7 @@ import {
   type Mappe,
   type Mappentyp,
 } from '../../../shared/src/model';
+import { GEGENSEITE_SPALTE } from '../../../shared/src/gegenseite';
 import { spaltenDerSicht } from '../../../shared/src/sichten';
 import { wertfelder } from '../../../shared/src/tabelle';
 import type { Zelle } from '../formate/xlsx';
@@ -23,7 +25,7 @@ import { gebietsschema } from '../../../shared/src/sprache';
 
 export type Spaltenart = 'liste' | 'alle';
 
-const ALLE_SYSTEM = ['_titel', '_typ', '_erstellt', '_erstelltVon', '_geaendert', '_geaendertVon'];
+const ALLE_SYSTEM = ['_titel', '_typ', '_erstellt', '_erstelltVon', '_geaendert', '_geaendertVon', GEGENSEITE_SPALTE];
 const istPasswort = (typen: Mappentyp[], k: string) => typen.some((t) => t.felder.some((f) => f.key === k && f.typ === 'passwort'));
 
 /** Spalten des Exports: wie die Trefferliste der Sicht oder alle Felder; nie Passwörter. */
@@ -66,6 +68,8 @@ const zeit = (iso: string) => {
 export interface Quelle {
   typen: Map<string, Mappentyp>;
   titel(id: string | null | undefined): string;
+  /** Gehört die Mappe zu uns? Für die Spalte „Gegenseite“ (#2654). */
+  istEigen?(id: string): boolean;
 }
 
 /** Eine Zeile: als Text (CSV, PDF) und als Wert (Excel). */
@@ -93,6 +97,12 @@ export function zeile(m: Mappe, spalten: string[], q: Quelle): { text: string[];
         text.push(zeit(m.geaendert));
         werte.push({ zeitpunkt: m.geaendert });
         continue;
+      case '_gegenseite': {
+        const n = gegenseiteText(typ, m.werte, (id) => q.titel(id), q.istEigen);
+        text.push(n);
+        werte.push(n);
+        continue;
+      }
       case '_erstelltVon': {
         const n = m.erstelltVon ? q.titel(m.erstelltVon) : '';
         text.push(n);

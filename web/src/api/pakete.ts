@@ -143,6 +143,7 @@ export interface PaketVorschau {
     erkennung?: string[];
     wiederfinden?: string[];
     vorbelegen?: string[];
+    gegenseite?: string[];
     typAngaben?: boolean;
     formate?: string[];
     beschriftungen?: number;

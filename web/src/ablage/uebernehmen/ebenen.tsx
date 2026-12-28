@@ -1,3 +1,4 @@
+import { useDaten } from '../../daten';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { typName } from '../../../../shared/src/beschriftung';
 import { istLeer, titelAus, type Mappe, type Mappentyp, type Werte } from '../../../../shared/src/model';
@@ -225,7 +226,8 @@ function EbeneKopf({
   feld: string;
   eltern: string;
 }) {
-  const titel = titelAus(typ, werte, (id) => bekannt[id]?.titel ?? '');
+  const { istEigen } = useDaten();
+  const titel = titelAus(typ, werte, (id) => bekannt[id]?.titel ?? '', {}, istEigen);
   return (
     <div className="mappenkopf">
       <p className="ueber">{typName(typ)}</p>

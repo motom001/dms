@@ -356,6 +356,18 @@ Some links follow from another one: a branch belongs to exactly one organisation
 - When saving the folder type Ablago checks: both fields exist, the source is a link field with **one** folder, the value points to the same folder type as this field, and no field follows from another in a circle. Chains work (contact → organisation, contract → contact).
 - In [packages](pakete.md) the property is called `folgtAus: { feld: niederlassung, zielFeld: organisation }`.
 
+#### Other party { #gegenseite }
+
+Invoices, orders and delivery notes go both ways: sometimes the other party is the issuer, for your own papers it is the recipient. So that titles and lists always name the other party, choose the link field with the **recipient** under **Other party is in** on the field with the **issuer**.
+
+- If the issuer belongs to you, the **recipient** is the other party, otherwise the **issuer**. If both belong to you, it stays the issuer.
+- The [own organisation](organisation.md) and the people who have an account in Ablago (same name or same email address) belong to you.
+- If the other party is empty, it is dropped from the title together with its separator.
+- The title has the placeholder **Other party** (`{gegenseite}`) for it, result lists the column **Other party**. You cannot sort by it.
+- When someone sets or removes the attribute *Own organisation*, existing folders get the matching title by themselves.
+
+At most one field per folder type names another party. The key `gegenseite` is then taken: the folder type cannot have a field with this key at the same time.
+
 #### Derive from a date { #aus-datum }
 
 Some links follow from a date: a bank statement from July 2012 belongs to *Tax year 2012*, a service charge statement to its billing year. Under **Derive from a date** you choose a date field of this folder (such as *To*) and below it the field of the folders there that holds the year (**The year is in**, such as *Year*). Only for link fields with exactly one target folder type; the field there is text or number ("2012") or a date (the same year counts).
@@ -444,7 +456,7 @@ You can change folder types at any time, even if folders already exist:
 
 ## A folder's title { #titel-einer-mappe }
 
-The **template** determines what a folder is called in lists and links, e.g. `{rechnungsnummer} of {rechnungsdatum}`. Fields in curly brackets are inserted, everything else stays. There are also `{angelegt}` and `{geaendert}` (the date in each case). Below the template the fields, and under **General** the two dates, are clickable – a click inserts the placeholder at the cursor. The preview shows the result with sample values or with the values of a real folder.
+The **template** determines what a folder is called in lists and links, e.g. `{rechnungsnummer} of {rechnungsdatum}`. Fields in curly brackets are inserted, everything else stays. There are also `{angelegt}` and `{geaendert}` (the date in each case) and, if a field names an [other party](#gegenseite), `{gegenseite}`. Below the template the fields, and under **General** the two dates, are clickable – a click inserts the placeholder at the cursor. The preview shows the result with sample values or with the values of a real folder.
 
 If the title refers to another folder (`{vertragspartner}`), the title is updated when the contract partner changes.
 

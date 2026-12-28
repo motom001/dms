@@ -356,6 +356,18 @@ Manche Verweise ergeben sich aus einem anderen: Eine Niederlassung gehört zu ge
 - Beim Speichern des Mappentyps prüft Ablago: Beide Felder gibt es, die Quelle ist ein Verweisfeld mit **einer** Mappe, die Angabe zeigt auf denselben Mappentyp wie dieses Feld, und kein Feld folgt im Kreis aus einem anderen. Ketten gehen (Ansprechpartner → Organisation, Vertrag → Ansprechpartner).
 - In [Paketen](pakete.md) heißt die Eigenschaft `folgtAus: { feld: niederlassung, zielFeld: organisation }`.
 
+#### Gegenseite { #gegenseite }
+
+Rechnungen, Aufträge und Lieferscheine gibt es in zwei Richtungen: Mal ist die andere Partei der Aussteller, bei deinen eigenen Papieren der Empfänger. Damit Titel und Listen trotzdem immer die andere Partei nennen, wählst du beim Feld mit dem **Aussteller** unter **Gegenseite steht in** das Verweisfeld mit dem **Empfänger**.
+
+- Gehört der Aussteller zu euch, ist der **Empfänger** die Gegenseite, sonst der **Aussteller**. Gehören beide zu euch, bleibt es beim Aussteller.
+- Zu euch gehören die [eigene Organisation](organisation.md) und die Personen, die in Ablago ein Konto haben (gleicher Name oder gleiche E-Mail-Adresse).
+- Ist die Gegenseite leer, fällt sie im Titel samt ihrem Trenner weg.
+- Im Titel gibt es dafür den Platzhalter **Gegenseite** (`{gegenseite}`), in Trefferlisten die Spalte **Gegenseite**. Nach ihr lässt sich nicht sortieren.
+- Setzt oder entfernt jemand das Merkmal *Eigene Organisation*, bekommen vorhandene Mappen den passenden Titel von selbst.
+
+Je Mappentyp nennt höchstens ein Feld eine Gegenseite. Die Kennung `gegenseite` ist dann vergeben: Ein Feld mit dieser Kennung kann der Mappentyp nicht zugleich haben.
+
 #### Aus Datum ableiten { #aus-datum }
 
 Manche Verweise ergeben sich aus einem Datum: Ein Kontoauszug vom Juli 2012 gehört zum *Steuerjahr 2012*, eine Nebenkostenabrechnung zu ihrem Abrechnungsjahr. Unter **Aus Datum ableiten** wählst du ein Datumsfeld dieser Mappe (etwa *Bis*) und darunter, in welchem Feld der Mappen dort das Jahr steht (**Jahr steht dort in**, etwa *Jahr*). Geht nur bei Verweisfeldern mit genau einem Ziel-Mappentyp; das Feld dort ist Text oder Zahl („2012“) oder ein Datum (dasselbe Jahr zählt).
@@ -444,7 +456,7 @@ Du kannst Mappentypen jederzeit ändern, auch wenn es schon Mappen gibt:
 
 ## Titel einer Mappe
 
-Die **Vorlage** bestimmt, wie eine Mappe in Listen und Verweisen heißt, z. B. `{rechnungsnummer} vom {rechnungsdatum}`. Felder in geschweiften Klammern werden eingesetzt, alles andere bleibt stehen. Daneben gibt es `{angelegt}` und `{geaendert}` (jeweils das Datum). Unter der Vorlage stehen die Felder und unter **Allgemein** die beiden Daten zum Anklicken – ein Klick setzt den Platzhalter an der Schreibmarke ein. Die Vorschau zeigt das Ergebnis mit Beispielwerten oder mit den Werten einer echten Mappe.
+Die **Vorlage** bestimmt, wie eine Mappe in Listen und Verweisen heißt, z. B. `{rechnungsnummer} vom {rechnungsdatum}`. Felder in geschweiften Klammern werden eingesetzt, alles andere bleibt stehen. Daneben gibt es `{angelegt}` und `{geaendert}` (jeweils das Datum) und, wenn ein Feld eine [Gegenseite](#gegenseite) nennt, `{gegenseite}`. Unter der Vorlage stehen die Felder und unter **Allgemein** die beiden Daten zum Anklicken – ein Klick setzt den Platzhalter an der Schreibmarke ein. Die Vorschau zeigt das Ergebnis mit Beispielwerten oder mit den Werten einer echten Mappe.
 
 Verweist der Titel auf eine andere Mappe (`{vertragspartner}`), wird der Titel nachgezogen, wenn sich der Vertragspartner ändert.
 
