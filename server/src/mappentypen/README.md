@@ -7,6 +7,7 @@ Passung der Mappen und Pakete am Typ. Schicht 2 der Zielaufteilung – über Ker
 - `mappentypen.dienst.ts` – `MappentypenDienst`: `listeTypen`, `typenFuer`, `rechteUebersicht`, `legeTypAn`,
   `aendereTyp` (mit Stempel- und Erkennungseinstellung, #394, #391, #337; in einer Transaktion, #962; Stand #917),
   `loescheTyp`, `belegteTypen`, `ausDokumentVon`, `typErkennungen`.
+- `nur-name.ts` – Typen ohne Zugriff (#2605): `kenntAufbau` (die eine Bedingung) und `gekuerzt` (sonst nur der Name).
 - `eingabe.ts` – Eingaben bereinigen (reine Funktionen): `bereinigeTyp`, `bereinigeFeld`, `bereinigeRegister`,
   `bereinigeTrefferlisten`, `behalte…` beim Ändern, `liesStand` (#609), Beschriftungen (#728, #729).
 - `passung.ts` – `Passung`: Passt eine Mappe zu ihrem Typ? `pruefePassung`, `passungFuer`, `pruefeUnpassende`,

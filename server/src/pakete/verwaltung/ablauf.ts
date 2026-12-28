@@ -12,6 +12,7 @@ import {
   VERSION,
   type InstalliertesPaket,
   type Katalog,
+  type KatalogPaket,
   type KatalogVersion,
   auswahlMitAbhaengigkeiten,
   mitLaenderteilen,
@@ -47,6 +48,7 @@ import { log } from './optionen';
 import { mitPruefung, type Vorschau } from './plan';
 import { SAMMEL_PAKETE_MAX } from './sammeldatei';
 import { PaketInstallieren } from './installieren';
+import { haeltKatalogEin, mitBeispielzahl, paketAusKatalog } from './aus-katalog';
 
 /** So viele Archive lädt Ablago höchstens zugleich. */
 const LADEN_ZUGLEICH = 4;
@@ -62,6 +64,8 @@ interface AblaufTeil {
   fuer: string[];
   pruefung: HerkunftPruefung;
   upload?: string;
+  /** Nur aus dem Katalog geplant (#2646): Das Archiv ist noch nicht geladen. */
+  nurKatalog?: boolean;
 }
 /** Die Pakete eines Ablaufs und die Herkunft, die der Plan nennt. */
 interface AblaufTeile {
@@ -77,6 +81,11 @@ export interface AusEinrichtung {
   grenze?: PaketeGrenze;
   land?: string;
 }
+/** Wie der Ablauf geplant wird: nur aus dem Katalog, wo er genug sagt (#2646), und wem er seinen Stand meldet. */
+interface PlanArt {
+  nurKatalog?: boolean;
+  fortschritt?: Fortschritt;
+}
 
 /** Ablauf über mehrere Pakete. */
 export abstract class PaketAblauf extends PaketInstallieren {
@@ -84,9 +93,12 @@ export abstract class PaketAblauf extends PaketInstallieren {
    * Plan für einen gemeinsamen Ablauf (#405): alle Pakete samt Abhängigkeiten in der Reihenfolge der Installation, je
    * eine Vorschau (Namenskonflikte auch zwischen den Paketen), die Pflicht-Einstellungen, eine Herkunft und ein Prüfwert
    * aller zu bestätigenden Rechte. Es wird nichts gespeichert – die Installation rechnet den Plan neu.
+   *
+   * Der Plan kommt aus dem Katalog (#2646): Archive lädt erst die Installation. Nur wo der Katalog zu wenig sagt (ältere
+   * oder fremde Kataloge, Regionspakete), lädt schon der Plan das Archiv.
    */
   async ablaufPlan(e: AblaufEingabe, einrichtung?: AusEinrichtung): Promise<AblaufPlan<Vorschau>> {
-    return (await this.ablaufIntern(e, {}, {}, einrichtung)).plan;
+    return (await this.ablaufIntern(e, {}, {}, einrichtung, { nurKatalog: true })).plan;
   }
 
   protected async ablaufIntern(
@@ -94,7 +106,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     namen: Record<string, Record<string, string>> = {},
     sichtNamen: Record<string, Record<string, string>> = {},
     einrichtung: AusEinrichtung = {},
-    fortschritt?: Fortschritt,
+    art: PlanArt = {},
   ) {
     const installierte = await this.d.kern.repo.listePakete();
     const dms = this.o.version();
@@ -103,10 +115,10 @@ export abstract class PaketAblauf extends PaketInstallieren {
     const uploads = Array.isArray(e.uploads) ? [...new Set(e.uploads.map(String))] : [];
     const { teile, herkunft } = uploads.length
       ? await this.teileAusUploads(uploads, installierte, probleme)
-      : await this.teileAusKatalog(e, { installierte, dms, land: einrichtung.land, fortschritt }, probleme, ausgelassen);
+      : await this.teileAusKatalog(e, { installierte, dms, land: einrichtung.land, art }, probleme, ausgelassen);
     const pakete = await this.planeTeile(teile, namen, sichtNamen, einrichtung);
     // Ein Haken für alle Rechte: gilt nur für genau die Rechte, die der Administrator gesehen hat.
-    const zuBestaetigen = pakete
+    const zuBestaetigen: RechteEintrag[] = pakete
       .filter((p) => p.vorschau.laeufer?.bestaetigen)
       .map((p) => [
         p.id,
@@ -123,10 +135,28 @@ export abstract class PaketAblauf extends PaketInstallieren {
       ...(region ? { regionen: regionenAusRegeln(region) } : {}),
       herkunft,
       herkunftBestaetigen: teile.some((x) => x.pruefung.bestaetigen),
-      rechte: { bestaetigen: zuBestaetigen.length > 0, stand: createHash('sha256').update(JSON.stringify(zuBestaetigen)).digest('hex') },
+      rechte: { bestaetigen: zuBestaetigen.length > 0, stand: rechteStand(zuBestaetigen) },
       auswahl: { typen: q.anzeige.typen, benutzer: q.anzeige.benutzer, rollen: q.anzeige.rollen, sichten: q.anzeige.sichten },
     };
-    return { plan, teile };
+    return { plan, teile, zuBestaetigen };
+  }
+
+  /**
+   * Hat die Person genau diese Rechte erlaubt? Ist der Stand ein anderer (#2646), gilt die Bestätigung nur, wenn sie zum
+   * Plan aus dem Katalog gehört und jetzt nichts dazukommt: Lässt sich ein Paket nicht laden, fallen seine Rechte weg –
+   * für die übrigen gilt die Bestätigung weiter.
+   */
+  protected async rechteErlaubt(
+    e: AblaufEingabe & { rechteStand?: unknown },
+    rechte: AblaufPlan<Vorschau>['rechte'],
+    jetzt: RechteEintrag[],
+  ): Promise<boolean> {
+    if (!rechte.bestaetigen || e.rechteStand === rechte.stand) return true;
+    if (typeof e.rechteStand !== 'string' || !Array.isArray(e.pakete)) return false;
+    const { plan, zuBestaetigen } = await this.ablaufIntern(e, {}, {}, {}, { nurKatalog: true });
+    if (plan.rechte.stand !== e.rechteStand) return false;
+    const gesehen = new Set(zuBestaetigen.map((x) => JSON.stringify(x)));
+    return jetzt.every((x) => gesehen.has(JSON.stringify(x)));
   }
 
   /** Sammeldatei (#461): die hochgeladenen Pakete; Abhängigkeiten müssen installiert oder in der Datei sein. */
@@ -182,7 +212,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
    */
   private async teileAusKatalog(
     e: AblaufEingabe,
-    { installierte, dms, land, fortschritt }: { installierte: Installierte; dms: string; land?: string; fortschritt?: Fortschritt },
+    { installierte, dms, land, art }: { installierte: Installierte; dms: string; land?: string; art: PlanArt },
     probleme: string[],
     ausgelassen: AblaufAusgelassen[],
   ): Promise<AblaufTeile> {
@@ -215,7 +245,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     );
     const mit = mitLaenderteilen(katalog, aus, { dms, installiert: installierte, land: land ?? (await this.land()) });
     probleme.push(...mit.probleme);
-    const teile = await this.ladeKatalogTeile(mit.pakete, { katalog, url, pruefung }, ausgelassen, fortschritt);
+    const teile = await this.ladeKatalogTeile(mit.pakete, { katalog, url, pruefung }, ausgelassen, art);
     return { teile, herkunft: pruefung };
   }
 
@@ -224,16 +254,23 @@ export abstract class PaketAblauf extends PaketInstallieren {
     auswahl: ReturnType<typeof auswahlMitAbhaengigkeiten>['pakete'],
     { katalog, url, pruefung }: { katalog: Katalog; url: string; pruefung: HerkunftPruefung },
     ausgelassen: AblaufAusgelassen[],
-    fortschritt?: Fortschritt,
+    { nurKatalog, fortschritt }: PlanArt,
   ): Promise<AblaufTeil[]> {
     const teile: AblaufTeil[] = [];
     const nichtLadbar: string[] = [];
     fortschritt?.ladeAlle(auswahl.length);
     // Mehrere zugleich (#2622); die Reihenfolge der Installation bleibt die der Auswahl.
     const geladen = await mitHoechstens(auswahl, LADEN_ZUGLEICH, async (a) => {
-      fortschritt?.ladeBeginnt(a.id, katalog.pakete.find((x) => x.id === a.id)?.name ?? a.id);
+      const kp = katalog.pakete.find((x) => x.id === a.id);
+      const ausKatalog = nurKatalog ? nurAusKatalog(kp, a.version) : null;
+      if (ausKatalog) return ausKatalog;
+      fortschritt?.ladeBeginnt(a.id, kp?.name ?? a.id);
       try {
-        return await this.lade(a.id, a.version, url);
+        const g = await this.lade(a.id, a.version, url);
+        // Rechte, Einstellungen und Automatisierungen hat die Person aus dem Katalog gesehen: Das Archiv muss dazu passen.
+        if (!haeltKatalogEin(g.paket, g.kp, g.v))
+          throw new Fachfehler(422, t('meldungen.pakete.darf-passt-nicht', { name: g.kp.name, version: g.v.version }));
+        return { paket: g.paket, v: g.v, nurKatalog: false };
       } catch (f) {
         return { fehler: f as Error };
       } finally {
@@ -242,12 +279,13 @@ export abstract class PaketAblauf extends PaketInstallieren {
     });
     for (const [i, a] of auswahl.entries()) {
       const g = geladen[i];
-      if (!('fehler' in g)) {
+      if (!g.fehler) {
         const { paket, v } = g;
         teile.push({
           schluessel: a.id,
           paket,
           v,
+          nurKatalog: g.nurKatalog,
           katalog,
           herkunft: { art: 'katalog', url },
           gewaehlt: a.gewaehlt,
@@ -297,7 +335,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     const pakete: AblaufPlan<Vorschau>['pakete'] = [];
     for (const x of teile) {
       const id = x.paket.manifest.id;
-      const vorschau = mitPruefung(
+      const geplantes = mitPruefung(
         await this.plane(x.paket, x.v, x.katalog ?? offizieller, namen[id] ?? {}, sichtNamen[id] ?? {}, {
           geplant,
           quelle: { herkunft: x.herkunft, pruefung: x.pruefung },
@@ -308,6 +346,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
         }),
         x.pruefung,
       );
+      const vorschau = x.nurKatalog && x.v ? mitBeispielzahl(geplantes, x.v) : geplantes;
       // Abhängigkeiten im selben Ablauf fehlen noch nicht – sie kommen vorher dran.
       vorschau.abhaengigkeiten = vorschau.abhaengigkeiten.map((a) => {
         const mit = teile.find((y) => y.paket.manifest.id === a.id);
@@ -321,6 +360,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
         version: x.paket.manifest.version,
         gewaehlt: x.gewaehlt,
         fuer: x.fuer,
+        ...(x.v ? { groesse: x.v.groesse } : {}),
         ergaenzt: x.paket.manifest.ergaenzt ?? null,
         ...(ergaenztName ? { ergaenztName } : {}),
         vorschau,
@@ -439,6 +479,17 @@ export abstract class PaketAblauf extends PaketInstallieren {
       },
     };
   }
+}
+
+/** Rechte eines Pakets, die zu bestätigen sind: Id, Version, Zeilen, ggf. der neue Dienst dahinter. */
+type RechteEintrag = unknown[];
+const rechteStand = (l: RechteEintrag[]) => createHash('sha256').update(JSON.stringify(l)).digest('hex');
+
+/** Paket und Version nur aus dem Katalog (#2646) – null, wenn er dafür zu wenig sagt. */
+function nurAusKatalog(kp: KatalogPaket | undefined, version: string) {
+  const v = kp?.versionen.find((x) => x.version === version);
+  const paket = kp && v ? paketAusKatalog(kp, v) : null;
+  return paket && v ? { paket, v, nurKatalog: true } : null;
 }
 
 /** „id“ oder „id@1.2.0“ (bestimmte Version, z. B. aus der Versionsauswahl in der Werkbank); höchstens SAMMEL_PAKETE_MAX. */

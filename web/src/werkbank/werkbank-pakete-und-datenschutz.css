@@ -65,6 +65,8 @@
 .pd-ergaenzungsliste .haken > span { font-weight: normal; overflow-wrap: anywhere; }
 .pa-rechte h3 { margin: 8px 0 2px; }
 .pa-rechte ul { margin: 2px 0; padding-left: 18px; }
+/* Je Recht ein Hilfe-Zeichen: am Handy genug Abstand, damit sich ihre Tippflächen nicht überdecken. */
+@media (pointer: coarse) { .pa-rechte li { padding-block: 12px; } }
 /* Paket installieren in Schritten (#1515): Kurzfassung der Rechte. */
 .pa-kurz h3 { margin: 8px 0 2px; }
 .pa-kurz ul { margin: 2px 0; padding-left: 18px; }

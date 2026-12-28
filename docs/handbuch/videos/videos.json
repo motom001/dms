@@ -161,8 +161,8 @@
         "Pakete öffnen",
         "Im Paketkatalog nach „Fahrzeug“ suchen",
         "Lesen, was das Paket mitbringt",
-        "Installieren",
-        "Automatisierungen ansehen und installieren",
+        "Passende Ergänzungen stehen als Link beim Paket",
+        "Installieren: Ohne Rechte und Einstellungen geht es sofort los",
         "Installiert",
         "Zurück in die Ablage: Fahrzeuge steht jetzt links"
       ]
@@ -179,8 +179,8 @@
         "Open packages",
         "Search the package catalog for “vehicle”",
         "Read what the package brings",
-        "Install",
-        "Review and install the automations",
+        "Matching add-ons are a link at the package",
+        "Install: without rights and settings it starts at once",
         "Installed",
         "Back to the Library: Vehicles is now on the left"
       ]

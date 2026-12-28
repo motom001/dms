@@ -43,7 +43,7 @@ import { PlakettenZeile } from './plaketten';
 import { PaketFlaeche, PaketReiter, PaketReiterInhalt } from './reiter';
 import { BietetAn, bietetAn } from '../mitgeliefert/wer-macht';
 import type { MitgeliefertZustand } from '../mitgeliefert/zustand';
-import { ErgaenzungenBlock, fertigText, LizenzAngabe, PaketMitkommt } from './teile';
+import { ErgaenzungenLink, fertigText, LizenzAngabe, PaketMitkommt } from './teile';
 
 /**
  * Seite eines Pakets (#188; #1279 aus Pakete.tsx gezogen): Kopf, Register (#996), Übersicht in Karten, Ablauf zum
@@ -528,7 +528,7 @@ function Installieren({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: st
       schliessen={() => x.setAblauf(false)}>
       <section className="stapel" aria-label={tx('pakete.ablauf.zusammenfassung')}>
         <PaketAblauf
-          sofort
+          ohneAuswahl={() => x.setAblauf(false)}
           direkt
           quelle={{
             art: 'katalog',
@@ -538,9 +538,7 @@ function Installieren({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: st
             installiert: z.stand.installiert,
           }}
           start={[id]}
-          nur={[id]}
           versionen={version ? { [id]: version } : {}}
-          aktionen={<Knopf onClick={() => x.setAblauf(false)}>{t('werkbank.pakete.abbrechen')}</Knopf>}
           geaendert={() => {
             void z.laden();
             void d.neuLaden();
@@ -587,7 +585,7 @@ function PaketKopf({ x }: { x: DetailZustand }) {
 
 /** Register „Übersicht“ (#2390): Hinweise, Angaben, was das Paket tut und meldet, Umwandeln, „Dazu passend“, verwalten. */
 function Uebersicht({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: string }) {
-  const { inst, aus, katalog } = x;
+  const { inst } = x;
   return (
     <>
       <Beschaedigt x={x} />
@@ -611,9 +609,7 @@ function Uebersicht({ z, x, id }: { z: PaketeZustand; x: DetailZustand; id: stri
       </section>
       <Zusaetze x={x} />
       {inst && <PaketUmwandeln key={`${inst.id}|${inst.version}`} paket={inst.id} />}
-      {inst && katalog && z.stand && (
-        <ErgaenzungenBlock z={z} inst={inst} katalog={katalog} quelle={aus?.offiziell ? undefined : aus?.url} />
-      )}
+      <ErgaenzungenLink z={z} id={id} />
       {inst && <Verwalten x={x} inst={inst} />}
     </>
   );

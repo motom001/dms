@@ -4,9 +4,11 @@ import { ApiFehler } from '../api/anfrage';
 import type { PaketVorschau } from '../api/pakete';
 import { useSchrittAnfang } from '../bausteine';
 import { aufloesen, Auswahl, kandidaten } from './paket-ablauf/auswahl';
+import { PlanWarten } from './paket-ablauf/plan-warten';
 import { AblaufErgebnisAnsicht } from './paket-ablauf/ergebnis';
 import { Fragen } from './paket-ablauf/fragen';
 import { PaketApiKontext, type AblaufQuelle, type PaketVorgabe, type PaketWahl } from './paket-ablauf/kontext';
+import { t } from '../sprache';
 
 /**
  * Mehrere Pakete in einem Ablauf (#405): Auswahl als Baum (Abhängigkeiten sichtbar, Ergänzungen wie die Zusatzsprachen
@@ -36,6 +38,7 @@ export function PaketAblauf({
   sperren,
   ohneBeispielfrage,
   sofort,
+  ohneAuswahl,
 }: {
   quelle: AblaufQuelle;
   /**
@@ -44,6 +47,11 @@ export function PaketAblauf({
    * Ergänzungen gäbe: Beim Kennenlernen (#2521) ist schon entschieden, welche Pakete es braucht.
    */
   sofort?: boolean | 'immer';
+  /**
+   * Ohne eigene Auswahl (#2645): Angehakt ist schon in „Verfügbar“, hier geht es gleich an die Fragen. Statt „Zurück zur
+   * Auswahl“ schließt „Abbrechen“ das Fenster. Gibt es nichts zu entscheiden, beginnt das Installieren sofort (#2646).
+   */
+  ohneAuswahl?(): void;
   /** Nicht wählbar, mit Grund (Einrichtungsassistent nach „Was Ablago darf“, #1566). */
   sperren?: Record<string, string>;
   /** Keine eigene Frage nach Beispielen (Einrichtungsassistent, #1592: dort fragt die Beispiel-Ablage). */
@@ -78,16 +86,17 @@ export function PaketAblauf({
   const [laeuft, setLaeuft] = useState(false);
   const pa = useContext(PaketApiKontext);
   const aufgeloest = aufloesen(quelle, liste, wahl, versionen);
-  const eingabe = () =>
+  const eingabeVon = (w: string[]) =>
     quelle.art === 'katalog'
-      ? { quelle: quelle.quelle, pakete: wahl.map((id) => (versionen[id] ? `${id}@${versionen[id]}` : id)) }
-      : { uploads: aufgeloest.pakete.map((p) => p.schluessel) };
+      ? { quelle: quelle.quelle, pakete: w.map((id) => (versionen[id] ? `${id}@${versionen[id]}` : id)) }
+      : { uploads: aufloesen(quelle, liste, w, versionen).pakete.map((p) => p.schluessel) };
+  const eingabe = () => eingabeVon(wahl);
 
-  async function pruefen() {
+  async function pruefen(w = wahl) {
     setLaeuft(true);
     setMeldung(undefined);
     try {
-      setPlan(await pa.plan(eingabe()));
+      setPlan(await pa.plan(eingabeVon(w)));
     } catch (e) {
       setMeldung({ text: (e as Error).message, gruende: e instanceof ApiFehler ? e.gruende : [] });
     } finally {
@@ -97,7 +106,7 @@ export function PaketAblauf({
 
   const nichtsZuWaehlen = !liste.some((k) => k.ergaenzt && wahl.includes(k.ergaenzt.paket));
   useEffect(() => {
-    if (sofort && (sofort === 'immer' || nichtsZuWaehlen) && wahl.length) void pruefen();
+    if (ohneAuswahl || (sofort && (sofort === 'immer' || nichtsZuWaehlen) && wahl.length)) void pruefen();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nur beim Öffnen; „Zurück zur Auswahl“ zeigt danach die Auswahl wie sonst
 
   const anfang = useSchrittAnfang<HTMLDivElement>(ergebnis ? 'ergebnis' : plan ? 'fragen' : 'auswahl');
@@ -108,7 +117,14 @@ export function PaketAblauf({
       key={plan.rechte.stand + plan.pakete.map((p) => p.schluessel).join()}
       plan={plan}
       eingabe={eingabe}
-      zurueck={() => setPlan(null)}
+      zurueck={ohneAuswahl ?? (() => setPlan(null))}
+      zurueckText={ohneAuswahl && t('werkbank.pakete.abbrechen')}
+      gleichLos={!!ohneAuswahl}
+      ohne={(ids) => {
+        const rest = wahl.filter((s) => !ids.includes(liste.find((k) => k.schluessel === s)?.id ?? s));
+        setWahl(rest);
+        void pruefen(rest);
+      }}
       neuerPlan={setPlan}
       sammeln={sammeln}
       vorgabe={vorgabe}
@@ -119,6 +135,8 @@ export function PaketAblauf({
         else setErgebnis(e);
       }}
     />
+  ) : ohneAuswahl ? (
+    <PlanWarten laeuft={laeuft} meldung={meldung} nochmal={() => void pruefen()} abbrechen={ohneAuswahl} />
   ) : (
     <Auswahl
       quelle={quelle}

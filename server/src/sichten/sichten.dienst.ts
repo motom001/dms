@@ -23,6 +23,7 @@ import {
   zeitabhaengig,
 } from '../zwischenspeicher/zaehlerspeicher';
 import { NICHT_SICHTBAR, type ZugriffDienst } from '../zugriff';
+import { gekuerzt } from '../mappentypen';
 import type { Systemsichten } from './systemsichten';
 import type { SichtenVerwaltung } from './verwalten';
 import { gruppenZaehlung } from './gruppenzahlen';
@@ -244,7 +245,9 @@ export class SichtenDienst {
     const typen = z?.typen && !z.paket ? z.typen : new Map((await this.repo.listeTypen()).map((t) => [t.id, t] as const));
     const aufloesung = () => (z?.a && z.ich?.id === ich.id ? Promise.resolve(z.a) : this.aufloesung(ich.id));
     const sichten = await this.repo.listeSichten();
-    const ziel = seitenZiel(q, typen, sichten, () => this.verborgeneSichten(sichten, z));
+    // Meldungen zu Links und Suchen nennen Felder und Auswahlwerte (#2605): nur von Typen, deren Aufbau die Person kennt.
+    const bekannt = z ? new Map([...typen].map(([id, x]) => [id, gekuerzt(x, z)] as const)) : typen;
+    const ziel = seitenZiel(q, bekannt, sichten, () => this.verborgeneSichten(sichten, z));
     // Unscharfe Suche (#356): Varianten (gleichbedeutende Wörter, ohne Bindestrich) für Suche und Volltextfilter.
     const textfilter = ziel.erweitert?.volltext ?? undefined;
     const varianten = await this.suchVarianten([p.suche, textfilter?.text]);
