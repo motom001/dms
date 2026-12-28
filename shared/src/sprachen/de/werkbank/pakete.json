@@ -437,6 +437,7 @@
   "pakete.update.was.erkennbarAn": "Woran man ihn erkennt",
   "pakete.update.was.label": "Beschriftung",
   "pakete.update.was.hilfe": "Hilfetext",
+  "pakete.update.was.pflicht": "Pflicht",
   "pakete.update.was.min": "Untergrenze",
   "pakete.update.was.max": "Obergrenze",
   "pakete.update.was.minLen": "Mindestlänge",

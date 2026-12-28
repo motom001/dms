@@ -437,6 +437,7 @@
   "pakete.update.was.erkennbarAn": "how to recognise it",
   "pakete.update.was.label": "label",
   "pakete.update.was.hilfe": "help text",
+  "pakete.update.was.pflicht": "Required",
   "pakete.update.was.min": "lower limit",
   "pakete.update.was.max": "upper limit",
   "pakete.update.was.minLen": "minimum length",

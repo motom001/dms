@@ -284,7 +284,7 @@ Es **überschreibt nichts**, was du selbst geändert hast: Hast du einen Mappent
 Ablago merkt sich je Mappentyp, wie das Paket ihn zuletzt geschrieben hat – je **Teil**: die Angaben des Typs (Titel-Vorlage, Beschreibung, Mehrzahl, „Woran man ihn erkennt“), jedes Feld und jedes Register. Ein Update übernimmt, was sich im Paket geändert hat, **solange du diesen Teil nicht selbst geändert hast**:
 
 - **Titel-Vorlage**, Beschreibung, Mehrzahl und „Woran man ihn erkennt“,
-- an Feldern **Beschriftung**, Hilfetext, Grenzen, Aus Dokument füllen, Übersetzungen und die **Auswahlwerte** – neue kommen dazu; einer, den das Paket nicht mehr nennt, fällt nur weg, wenn keine Mappe ihn nutzt,
+- an Feldern **Beschriftung**, Hilfetext, Grenzen, „nicht mehr Pflicht“, Aus Dokument füllen, Übersetzungen und die **Auswahlwerte** – neue kommen dazu; einer, den das Paket nicht mehr nennt, fällt nur weg, wenn keine Mappe ihn nutzt,
 - die **Reihenfolge der Felder** in einem Register.
 
 Hast du einen Teil geändert, bleibt er so. Die Vorschau sagt es („Feld „Saldo“ (Hilfetext) – von dir geändert, bleibt so“); mit **Trotzdem durch die Fassung im Paket ersetzen** nimmst du die Fassung des Pakets doch. Was du selbst angelegt hast, bleibt immer.

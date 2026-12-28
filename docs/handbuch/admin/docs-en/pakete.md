@@ -284,7 +284,7 @@ It **overwrites nothing** you have changed yourself: if you renamed a folder typ
 Ablago remembers for each folder type how the package last wrote it – per **part**: the details of the type (title template, description, plural, “how to recognise it”), each field and each tab. An update takes over what has changed in the package **as long as you have not changed that part yourself**:
 
 - **title template**, description, plural and “how to recognise it”,
-- on fields the **label**, help text, limits, fill from document, translations and the **choices** – new ones are added; one the package no longer lists only goes if no folder uses it,
+- on fields the **label**, help text, limits, “no longer required”, fill from document, translations and the **choices** – new ones are added; one the package no longer lists only goes if no folder uses it,
 - the **order of the fields** in a tab.
 
 If you changed a part, it stays as it is. The preview says so (“Field “Balance” (help text) – changed by you, stays as it is”); with **Replace with the version in the package anyway** you take the package's version after all. What you created yourself always stays.

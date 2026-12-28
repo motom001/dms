@@ -106,7 +106,7 @@ describe('Paket-Update: weggefallene Register auf Wunsch entfernen (Folge #1719)
 
 /** Verknüpfungsregister (#2669): unverändert entfernt sie das Update von selbst, geändert oder behalten bleiben sie. */
 describe('Paket-Update: weggefallene Verknüpfungsregister (#2669)', () => {
-  const paket = (version: string, register: string[]) =>
+  const paket = (version: string, register: string[], name = '    - { key: name, label: Name, typ: text }') =>
     zipPuffer(
       Object.entries({
         'manifest.yaml': `schema: 1\nid: haushalt\nname: Haushalt\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n`,
@@ -115,7 +115,7 @@ describe('Paket-Update: weggefallene Verknüpfungsregister (#2669)', () => {
           '  name: Raum',
           '  titelVorlage: "{name}"',
           '  felder:',
-          '    - { key: name, label: Name, typ: text }',
+          name,
           '    - { key: liegt_in, label: Liegt in, typ: referenz, ziel: raum }',
           '  register:',
           '    - { key: allgemein, name: Allgemein, art: felder, felder: [name, liegt_in] }',
@@ -132,7 +132,7 @@ describe('Paket-Update: weggefallene Verknüpfungsregister (#2669)', () => {
   const V2 = paket('2.0.0', NUR_NEU);
   const V3 = paket('3.0.0', NUR_NEU);
 
-  async function aufbau() {
+  async function aufbau(erstes = V1) {
     const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
     const p = new Paketverwaltung(d, {
       version: () => '0.330.0',
@@ -143,7 +143,7 @@ describe('Paket-Update: weggefallene Verknüpfungsregister (#2669)', () => {
       dienstkonto: async () => '00000000-0000-4000-8000-0000000000de',
     });
     const ich = { id: '00000000-0000-4000-8000-0000000000ab', email: 'admin@example.org' };
-    await p.installiere({ upload: (await p.hochladen(V1, ich)).upload, bestaetigt: true }, ich);
+    await p.installiere({ upload: (await p.hochladen(erstes, ich)).upload, bestaetigt: true }, ich);
     const typ = async () => (await d.mappentypen.listeTypen()).find((x) => x.schluessel === 'haushalt:raum')!;
     const update = async (zip: Buffer, wahl: Record<string, unknown> = {}) => {
       const { vorschau, upload } = await p.hochladen(zip, ich);
@@ -183,5 +183,20 @@ describe('Paket-Update: weggefallene Verknüpfungsregister (#2669)', () => {
     await x.update(V2, { felderBehalten: ['raum/register:enthaelt'] });
     assert.equal(await x.update(V3), undefined);
     assert.ok((await x.register()).includes('enthaelt'));
+  });
+
+  it('Pflicht: ein Update lockert sie, setzt sie an vorhandenen Feldern aber nie', async () => {
+    const mit = (version: string, pflicht: string) => paket(version, [ENTHAELT], `    - { key: name, label: Name, typ: text${pflicht} }`);
+    const x = await aufbau();
+    const pflicht = async () => (await x.typ()).felder.find((f) => f.key === 'name')!.pflicht ?? false;
+    await x.update(mit('1.1.0', ', pflicht: true'));
+    assert.equal(await pflicht(), false);
+    const t = await x.typ();
+    await x.d.mappentypen.aendereTyp(t.id, { ...t, felder: t.felder.map((f) => (f.key === 'name' ? { ...f, pflicht: true } : f)) });
+    await x.update(mit('1.2.0', ', pflicht: false'));
+    assert.equal(await pflicht(), true, 'selbst gesetzt: bleibt');
+    const y = await aufbau(mit('1.0.0', ', pflicht: true'));
+    await y.update(mit('1.1.0', ', pflicht: false'));
+    assert.equal((await y.typ()).felder.find((f) => f.key === 'name')!.pflicht ?? false, false);
   });
 });

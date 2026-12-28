@@ -47,7 +47,7 @@ export function ohneFremdeFelder<T extends Pick<PaketTyp, 'felder' | 'register'>
 }
 
 /** Feld-Eigenschaften, die ein Update übernimmt (#1658, Punkt 3). */
-const FELD_UPDATE = ['label', 'hilfe', 'min', 'max', 'minLen', 'maxLen', 'erkennung', 'optionen', 'beschriftungen'] as const;
+const FELD_UPDATE = ['label', 'hilfe', 'pflicht', 'min', 'max', 'minLen', 'maxLen', 'erkennung', 'optionen', 'beschriftungen'] as const;
 /** Typ-Eigenschaften, die ein Update übernimmt (#1658, Punkte 1 und 4). */
 /**
  * Neue Register beim Update an ihrer Stelle (#1719): hinter das Register, das im Paket davor steht, wenn es dieses in
@@ -119,7 +119,16 @@ const zustand = (jetzt: Record<string, unknown> | undefined, stand: Record<strin
 
 /** Wert einer Feld-Eigenschaft im Paket, vergleichbar mit dem in Ablago (Erkennung wie beim Lesen). */
 const paketWert = (f: Pick<Feld, 'typ'> & Partial<Pick<Feld, (typeof FELD_UPDATE)[number]>>, k: (typeof FELD_UPDATE)[number]) =>
-  k === 'erkennung' ? (f.erkennung === undefined ? undefined : liesFeldErkennung(f.erkennung, f.typ, f.optionen)) : f[k];
+  // Pflicht nur lockern (#2669): Wird ein vorhandenes Feld Pflicht, ließen sich Mappen ohne die Angabe nicht mehr speichern.
+  k === 'pflicht'
+    ? f.pflicht === false
+      ? false
+      : undefined
+    : k === 'erkennung'
+      ? f.erkennung === undefined
+        ? undefined
+        : liesFeldErkennung(f.erkennung, f.typ, f.optionen)
+      : f[k];
 
 /**
  * Reihenfolge der Felder eines Registers – unverändert heißt: die Felder aus dem Paketstand in derselben Reihenfolge;
