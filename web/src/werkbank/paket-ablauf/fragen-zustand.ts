@@ -5,6 +5,7 @@ import {
   type AblaufErgebnis,
   type AblaufInstallation,
   type AblaufPlan,
+  type PaketFortschritt,
 } from '../../../../shared/src/pakete';
 import { ApiFehler } from '../../api/anfrage';
 import { paketeApi, type PaketVorschau } from '../../api/pakete';
@@ -121,6 +122,7 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
   const [fehler, setFehler] = useState<Record<string, string>>({});
   const [meldung, setMeldung] = useState<{ text: string; gruende?: string[] }>();
   const [laeuft, setLaeuft] = useState(false);
+  const [fortschritt, setFortschritt] = useState<PaketFortschritt | null>(null);
 
   const mitCode = pk.filter((p) => p.vorschau.laeufer);
   const adressen = e.mitEinstellungen
@@ -179,6 +181,8 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
     setMeldung,
     laeuft,
     setLaeuft,
+    fortschritt,
+    setFortschritt,
     mitCode,
     adressen,
     offenePflicht,
@@ -223,7 +227,7 @@ export async function installiere(
   z.setMeldung(undefined);
   z.setFehler({});
   try {
-    const e = await paketeApi.paketAblaufInstallieren(z.antworten(extra));
+    const e = await paketeApi.paketAblaufInstallieren(z.antworten(extra), z.setFortschritt);
     x.fertig(e);
   } catch (f) {
     const d =
@@ -239,6 +243,7 @@ export async function installiere(
       }
     }
   } finally {
+    z.setFortschritt(null);
     z.setLaeuft(false);
   }
 }

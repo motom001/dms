@@ -1,6 +1,7 @@
 /**
  * Pakete (#960: aus routen.ts): Paketverwaltung, Paket erstellen, Läufer, Paket-Einstellungen und Umwandlungen.
  */
+import { liesFortschritt, mitFortschritt } from './verwaltung/fortschritt';
 import { ARCHIV_MAX, SAMMEL_MAX, type InstallierenEingabe, type UmbauEingabe } from './verwaltung/index';
 import { archivNeuBeimUpdate, type AblaufEingabe, type AblaufInstallation } from '../../../shared/src/pakete';
 import { eigeneVersion } from '../system/system';
@@ -265,7 +266,7 @@ async function aktualisieren(k: RoutenKontext, a: Anfrage, mitRecht: <T extends 
 
 /** Hochladen, Vorschau, Installieren, Ablauf (#405), Updates und Paket-Läufer (#338). */
 function installierenRouten(k: RoutenKontext): Route[] {
-  const { x, pakete, wer } = k;
+  const { x, dienst, pakete, wer } = k;
   // Umbau (#1041): Ob die Person „Gesamte Verwaltung“ hat, setzt der Server – nie die Anfrage.
   const mitRecht = <T extends object>(a: Anfrage): T => ({ ...((a.body ?? {}) as T), gesamteVerwaltung: hatGesamt(a.benutzer) });
   return [
@@ -317,7 +318,9 @@ function installierenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => {
         const e = (a.body ?? {}) as AblaufInstallation;
-        const erg = await pakete.mitSperre(() => pakete.ablaufInstallieren(e, wer(a)));
+        const erg = await pakete.mitSperre(() =>
+          mitFortschritt(dienst.kurzzustand, 'pakete', e.lauf, (f) => pakete.ablaufInstallieren(e, wer(a), f)),
+        );
         // Einrichtungsassistent (#1566): Welche Pakete gewählt wurden – von Ablago oder selbst –, steht im Nachweis-Journal.
         if ((e.einrichtung === 'ablago' || e.einrichtung === 'selbst') && x.einrichtung && (await x.einrichtung.stand()).offen)
           void nachweis('betrieb.paket', {
@@ -330,6 +333,14 @@ function installierenRouten(k: RoutenKontext): Route[] {
           });
         return ok(erg);
       },
+    },
+    // Wie weit eine laufende Installation ist (#2622); null, wenn keine läuft. Wird oft abgefragt und zählt nicht als Aktivität.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/pakete/ablauf/fortschritt',
+      zugang: 'admin',
+      still: true,
+      handler: async () => ok(await liesFortschritt(dienst.kurzzustand)),
     },
     { methode: 'POST', pfad: '/api/werkbank/pakete/updates', zugang: 'admin', handler: async () => ok(await pakete.updates()) },
     // Anhalten und Fortsetzen (#1563): Fortsetzen nur, wenn „Was Ablago darf“ das Paket erlaubt.

@@ -10,6 +10,7 @@
  * - Ein Update ergänzt nur (neue Typen, Felder, Register, Sichten); es löscht und überschreibt nichts – außer Ansichten
  *   des Pakets, die noch so sind, wie das Paket sie geschrieben hat (Prüfwert, #1125, pakete/sichtstand.ts).
  */
+import type { Fortschritt } from './fortschritt';
 import {
   ergaenzungenVon,
   fehlendeTeile,
@@ -524,10 +525,10 @@ export class Paketverwaltung extends PaketEntfernen {
    * beim Anlegen, ist es vollständig zurückgenommen; die übrigen werden weiter installiert, nur Pakete, die das
    * gescheiterte brauchen, fallen mit Grund weg (#646) – das Ergebnis sagt genau, was installiert ist.
    */
-  async ablaufInstallieren(e: AblaufInstallation, von: Handelnder): Promise<AblaufErgebnis> {
+  async ablaufInstallieren(e: AblaufInstallation, von: Handelnder, fortschritt?: Fortschritt): Promise<AblaufErgebnis> {
     const namen = namenKarte(e.namen),
       sichtNamen = namenKarte(e.sichtNamen);
-    const { plan, teile } = await this.ablaufIntern(e, namen, sichtNamen);
+    const { plan, teile } = await this.ablaufIntern(e, namen, sichtNamen, {}, fortschritt);
     this.pruefeAblaufFreigaben(plan, teile, e);
     const { spaeter, zuSpeichern } = await this.ablaufEinstellungen(plan, teile, e);
     const beispiele = new Set(Array.isArray(e.beispiele) ? e.beispiele.map(String) : []);
@@ -538,6 +539,7 @@ export class Paketverwaltung extends PaketEntfernen {
     const erg: AblaufErgebnis = { installiert: [], fehlgeschlagen: [], fehler: null, nichtInstalliert: [...(plan.ausgelassen ?? [])] };
     const abh = plan.pakete.map((p, i) => ({ id: p.id, abhaengigkeiten: teile[i].paket.manifest.abhaengigkeiten }));
     for (const [i, p] of plan.pakete.entries()) {
+      fortschritt?.installiert(i + 1, plan.pakete.length, p.name);
       // Ein gescheitertes Paket hält nur auf, was es braucht (#646); die übrigen werden weiter installiert.
       const an = haengenAn(
         abh,
@@ -565,12 +567,7 @@ export class Paketverwaltung extends PaketEntfernen {
           ...(aktionen.length ? { aktionen } : {}),
         });
       } catch (f) {
-        erg.fehlgeschlagen.push({
-          id: p.id,
-          name: p.name,
-          meldung: (f as Error).message,
-          gruende: ((f as Fachfehler).details as { gruende?: string[] } | undefined)?.gruende ?? [],
-        });
+        erg.fehlgeschlagen.push({ id: p.id, name: p.name, meldung: (f as Error).message, gruende: gruendeVon(f) });
         erg.fehler ??= erg.fehlgeschlagen[0];
         log.warn('Ablauf: Paket nicht installiert', { paket: p.id, fehler: meldungen(f) });
       }
@@ -759,3 +756,5 @@ function namenKarte(x: unknown): Record<string, Record<string, string>> {
       )
     : {};
 }
+
+const gruendeVon = (f: unknown) => ((f as Fachfehler).details as { gruende?: string[] } | undefined)?.gruende ?? [];

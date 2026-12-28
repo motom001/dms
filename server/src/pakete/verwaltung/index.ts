@@ -28,3 +28,6 @@ export { fuegeRegisterEin } from './typ-update';
 export { Bedarfspakete } from './bedarfspakete';
 export { Paketangebote } from './paketangebote';
 export { erkennbarMit } from './typ-zusatz';
+/** Stand einer laufenden Installation und kurz gemerkte Archive (#2622). */
+export { liesFortschritt, mitFortschritt, type Fortschritt } from './fortschritt';
+export { Archivspeicher } from './archivspeicher';

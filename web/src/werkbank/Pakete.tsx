@@ -2,6 +2,7 @@ import { t } from '../sprache';
 import { MappenMenueBlock } from './PaketAktionen';
 import { ERSTELLEN, PaketErstellen, SELBST } from './PaketErstellen';
 import { AlleAktualisieren } from './PaketeAlle';
+import { LaufendeInstallation } from './PaketFortschritt';
 import type { PaketeZustand } from './paketeZustand';
 import { SelbstErstelltAnsicht } from './SelbstErstellt';
 import { PaketDetail } from './pakete/detail';
@@ -32,6 +33,7 @@ export function PaketePanel({ z, id, mitgeliefert }: { z: PaketeZustand; id?: st
           <p className="leise">{t('werkbank.pakete.ein-update-ergaenzt-nur')}</p>
           <p className="leise">{t('werkbank.pakete.eigene-mappentypen-und-ansichten')}</p>
         </div>
+        <LaufendeInstallation art="pakete" fertig={() => void z.laden()} />
         {/* Menü „Mappe“ (#1039): eingebaute Aktionen an einer Stelle, Aktionen der Pakete im Überblick. */}
         {z.stand && <MappenMenueBlock pakete={z.stand.installiert} />}
         {/* „Wer macht das?“ (#1570): nur, wenn eine Tätigkeit mehr als einen hat, der sie kann. */}

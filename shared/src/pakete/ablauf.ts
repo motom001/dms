@@ -131,6 +131,8 @@ export interface AblaufEingabe {
 }
 /** Die Antworten aus dem Ablauf – jede Frage einmal, mit Ausnahmen je Paket. */
 export interface AblaufInstallation extends AblaufEingabe {
+  /** Kennung für den Fortschritt (#2622), den `GET …/ablauf/fortschritt` nennt. */
+  lauf?: string;
   /** Je Paket-Id: Namen für Mappentypen bzw. Ansichten (nur bei Namenskonflikten nötig). */
   namen?: Record<string, Record<string, string>>;
   sichtNamen?: Record<string, Record<string, string>>;
