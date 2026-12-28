@@ -59,6 +59,7 @@ function dienst(...pakete: InstalliertesPaket[]) {
       return m;
     },
     aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
+    wendeAn: async () => new Set(),
     benenne: async () => undefined,
     jetzt: () => new Date('2026-12-26T10:00:00Z'),
     nutzer: async () => [],
