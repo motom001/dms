@@ -192,8 +192,6 @@
   "aufgaben.weitergeben-an": "Hand over to",
   "aufgaben.abbrechen": "Cancel",
   "aufgaben.noch-tage": "{tage} days left",
-  "aufgaben.seit-gestern": "since yesterday",
-  "aufgaben.seit-tagen": "for {wert} days",
   "aufgaben.naechster-termin-eingetragen": "Next date entered: {datumDe}.",
   "aufgaben.naechsten-termin-auf-setzen": "set the next date to {datumDe}?",
   "aufgaben.erledigt-der-termin-wiederholt": "Done. The date recurs – {b}",

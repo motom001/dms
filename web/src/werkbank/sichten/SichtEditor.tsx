@@ -14,6 +14,7 @@ import {
 import { useDaten } from '../../daten';
 import { Link } from '../../ort';
 import { Speicherleiste } from '../../Speicherleiste';
+import type { SpeicherleisteLoeschen } from '../../bausteine';
 import { SichtBerechtigungen, SichtTestlauf } from '../SichtRechte';
 import { t, tn } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
@@ -37,6 +38,11 @@ import { Bedingungen } from './Bedingungen';
 
 type Daten = ReturnType<typeof useDaten>;
 
+async function schalteAnsicht(d: Daten, id: string, an: boolean) {
+  await werkbankApi.sichtSchalten(id, an);
+  await d.neuLaden();
+}
+
 /** Ansicht aus einem Paket (#2314): abschalten statt löschen – wirkt sofort und übersteht Updates. */
 function AktivSchalter({ sicht, pakete }: { sicht: Sicht; pakete: InstalliertesPaket[] }) {
   const d = useDaten();
@@ -46,10 +52,7 @@ function AktivSchalter({ sicht, pakete }: { sicht: Sicht; pakete: InstalliertesP
       an={!sicht.aus}
       beschriftung={t('werkbank.sichten.aktiv')}
       hinweis={sicht.aus ? t('werkbank.sichten.aus-text') : undefined}
-      setze={async (an) => {
-        await werkbankApi.sichtSchalten(sicht.id, an);
-        await d.neuLaden();
-      }}
+      setze={(an) => schalteAnsicht(d, sicht.id, an)}
     />
   );
 }
@@ -153,24 +156,31 @@ export function SichtEditor({ id, pakete = [] }: { id: string; pakete?: Installi
         gegenstand={t('werkbank.sichten.ansicht')}
         sendet={x.sendet}
         meldung={x.meldung}
-        loeschen={
-          !neu
-            ? {
-                text: t('werkbank.sichten.ansicht-loeschen-2'),
-                rueckfrage: {
-                  titel: t('werkbank.sichten.ansicht-loeschen', { name: vorhanden!.name }),
-                  text: t('werkbank.sichten.mappen-werden-nicht-geloescht', {
-                    hinweis: untersichten ? t('werkbank.sichten.ihre-unteransichten-ruecken-eine', { anzahl: untersichten }) : '',
-                  }),
-                  ja: t('werkbank.sichten.loeschen'),
-                },
-                onClick: a.loeschen,
-              }
-            : undefined
-        }
+        loeschen={vorhanden && loeschAngaben(vorhanden, { d, pakete, untersichten, loeschen: a.loeschen })}
       />
     </form>
   );
+}
+
+/** „Ansicht löschen“ mit Rückfrage; aus einem Paket (#2643) steht das Abschalten daneben: Es genügt meist und übersteht Updates. */
+function loeschAngaben(
+  s: Sicht,
+  o: { d: Daten; pakete: InstalliertesPaket[]; untersichten: number; loeschen: () => void | Promise<void> },
+): SpeicherleisteLoeschen {
+  const paketId = paketVonSicht(s, o.pakete);
+  const paket = s.aus ? undefined : o.pakete.find((p) => p.id === paketId);
+  const unter = o.untersichten ? t('werkbank.sichten.ihre-unteransichten-ruecken-eine', { anzahl: o.untersichten }) : '';
+  const text = t('werkbank.sichten.mappen-werden-nicht-geloescht', { hinweis: unter });
+  return {
+    text: t('werkbank.sichten.ansicht-loeschen-2'),
+    rueckfrage: {
+      titel: t('werkbank.sichten.ansicht-loeschen', { name: s.name }),
+      text: paket ? `${text}\n\n${t('werkbank.sichten.lieber-abschalten', { paket: paket.name })}` : text,
+      ja: t('werkbank.sichten.loeschen'),
+      ...(paket ? { stattdessen: { text: t('werkbank.sichten.abschalten'), tu: () => schalteAnsicht(o.d, s.id, false) } } : {}),
+    },
+    onClick: o.loeschen,
+  };
 }
 
 /** Grunddaten: Name, Elternsicht, Beschreibung, Symbol und die Stelle auf der Ebene. */
