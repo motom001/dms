@@ -13,6 +13,7 @@ import {
   type Mensch,
   type SeiteAngabe,
   type WeiterAngabe,
+  type Wohin,
   type Zeile,
 } from './kennenlernen';
 import { haushalt } from './kennenlernen-ablauf';
@@ -98,6 +99,8 @@ export interface KennenlernenAntwort {
 export interface Merkpunkt extends Vorschlag {
   paket: string;
   von?: string;
+  /** Bereich der Werkbank, in dem sich der Punkt erledigen lässt (#2589). */
+  wohin?: Wohin;
 }
 
 export interface Nutzer {

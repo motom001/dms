@@ -30,13 +30,26 @@ rauchtest('Handy: Neue Post öffnen', { handy: true, als: LENA }, async (s) => {
     .getByRole('link', { name: /^Neue Post 2/ })
     .first()
     .click();
-  await s.locator(`a[href$="/${daten.briefHandy.id}"]`).click();
+  // Die Liste nennt den Betreff, nicht nur das Datum (#2588).
+  const eintrag = s.locator(`a[href$="/${daten.briefHandy.id}"]`);
+  await eintrag.getByText('Beitragsrechnung Hausrat 2027').waitFor();
+  await keineWaagerechteRolle(s);
+  await eintrag.click();
   // „Dokument übernehmen“ (#934): bis zur mobilen Fassung alles in einer Spalte untereinander.
   await s.waitForURL(/\/uebernehmen$/);
   await s.getByRole('heading', { name: 'Beitragsrechnung Hausrat 2027' }).waitFor();
   await s.getByRole('radiogroup', { name: 'Wohin gehört das?' }).waitFor();
   await s.getByRole('combobox', { name: 'Mappentyp suchen …' }).waitFor();
   await keineWaagerechteRolle(s);
+});
+
+rauchtest('Neue Post am Rechner: der Betreff steht in der Liste (#2588)', { als: LENA }, async (s) => {
+  await s.goto(BASIS + '/ablage/start');
+  await s
+    .getByRole('link', { name: /^Neue Post 2/ })
+    .first()
+    .click();
+  await s.locator(`.spalte.liste a[href$="/${daten.briefHandy.id}"]`).getByText('Beitragsrechnung Hausrat 2027').waitFor();
 });
 
 // #1218: Am Handy steht oben nur die Lupe (44 px); sie öffnet das Feld über die ganze Kopfzeile.

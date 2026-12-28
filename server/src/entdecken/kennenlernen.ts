@@ -8,7 +8,7 @@
  * weitergeben (#2523, kennenlernen-weiter.ts).
  */
 import { werIch } from '../../../shared/src/kennenlernen-ablauf';
-import { folgenAus, ICH_MAPPE } from '../../../shared/src/kennenlernen-folgen';
+import { folgenAus, ICH_MAPPE, wohin } from '../../../shared/src/kennenlernen-folgen';
 import {
   bereinigeStand,
   type KennenlernenAntwort,
@@ -67,7 +67,13 @@ export class KennenlernenDienst {
     const merker = await this.gemerktes.lies(b, EINSTELLUNG);
     const alle = (await this.gemerktes.quellen()).map((p) => ({ p, stand: bereinigeStand(merker[p.id], p.kennenlernen) }));
     const x = alle.find((y) => y.stand.zustand !== 'fertig') ?? alle.at(-1);
-    const liste = alle.flatMap((y) => (y.stand.ergebnis?.liste ?? []).map((z) => ({ ...z, paket: y.p.id })));
+    const liste = alle.flatMap(({ p, stand }) =>
+      (stand.ergebnis?.liste ?? []).map((z) => ({
+        ...z,
+        paket: p.id,
+        wohin: z.art === 'naechstes' ? wohin(p.kennenlernen, z.text) : undefined,
+      })),
+    );
     return {
       konto,
       liste: [...liste, ...gefragtes],
