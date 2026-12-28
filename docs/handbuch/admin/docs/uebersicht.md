@@ -329,7 +329,7 @@ Darunter stehen die Gruppen mit ihren Bereichen. Je Bereich blendest du ihn mit 
 
 Eine eigene Stufe je Person („Meine Leiste“) und „nur für mich“ gibt es nicht mehr. Was einzelne Personen für sich eingeblendet hatten, steht seit dem Update für alle in der Leiste, die den Bereich verwalten dürfen. Die Stufe ordnet nur die Leiste und ist kein Recht.
 
-Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldung über einen Anbieter, steht dabei „eingerichtet, aber ausgeblendet“. Unten in der Leiste steht, wie viele Bereiche ausgeblendet sind. Ein Klick darauf zeigt sie vorübergehend alle.
+Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldung über einen Anbieter, steht dabei „eingerichtet, aber ausgeblendet“. Unten in der Leiste zeigt der Knopf **… ausgeblendete Bereiche anzeigen** sie vorübergehend alle, kursiv und ohne etwas einzustellen. **Ausgeblendete verbergen** räumt sie wieder weg.
 
 ![Werkbank → Werkbank anpassen](bilder/werkbank-anpassen.png)
 
