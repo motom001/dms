@@ -175,6 +175,7 @@ describe('Kennenlernen: bekannte Firmen und Personen (#2658)', () => {
       einstellungen: async () => gemerkt,
       setzeEinstellung: async (_b, k, w) => void (gemerkt[k] = structuredClone(w)),
       benenne: async () => undefined,
+      setzeLand: async () => undefined,
       pakete: async () =>
         [
           { id: 'zuhause', typen: {}, kennenlernen: FRAGEN },
