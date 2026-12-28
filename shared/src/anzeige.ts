@@ -20,6 +20,7 @@
  * der Id der Vorgabe (server/src/pakete/vorgaben.ts, anzeigeMitVorgaben); „Paket erstellen“ schreibt es umgekehrt.
  */
 import { feldLabel, abschnittTitel, typName } from './beschriftung';
+import { feldRegeln, wendeAbweichungenAn } from './abweichungen';
 import { istMerkmal, merkmalText, type Merkmale } from './merkmale';
 import {
   einzigesZiel,
@@ -272,6 +273,8 @@ export function anzeigeProblemeVon(typ: TypTeil, existiertTyp?: (id: string) => 
   const aus: Record<string, string[]> = {};
   for (const f of typ.felder) {
     const p = anzeigeProbleme(f.anzeigen, typ, [f.key], existiertTyp);
+    // Abweichungen (#2655) dürfen auch auf das Feld selbst schauen: Sie blenden nichts aus.
+    p.push(...(f.abweichungen ?? []).flatMap((a) => anzeigeProbleme(a.wenn, typ, [], existiertTyp)));
     if (p.length) aus[`feld:${f.key}`] = p;
   }
   for (const r of registerVon(typ)) {
@@ -349,25 +352,43 @@ export function anzeigestand(typ: TypTeil, werte: Werte, k: Anzeigekontext = {})
 /** Kennungen der Felder, die bei diesen Werten nicht zu sehen sind (und darum nicht Pflicht). */
 export const verborgeneFelder = (typ: TypTeil, werte: Werte, k: Anzeigekontext = {}) => anzeigestand(typ, werte, k).verborgen;
 
+/**
+ * Der Typ, wie ihn eine Mappe mit diesen Werten zeigt (#2655): Namen, Hilfetexte, Platz und Pflicht nach den Abweichungen,
+ * deren Bedingung zutrifft. Eine Regel, in der keine Bedingung (mehr) gilt, trifft nie zu. Ohne Treffer derselbe Typ.
+ */
+export function typBeiWerten<T extends TypTeil>(typ: T, werte: Werte, k: Anzeigekontext = {}): T {
+  if (!typ.felder.some((f) => f.abweichungen?.length)) return typ;
+  return wendeAbweichungenAn(
+    typ,
+    registerVon(typ),
+    ({ wenn }) => wenn.bedingungen.some((b) => anzeigeBedingungTrifft(b, typ, werte, k) !== null) && zeigtAn(wenn, typ, werte, k),
+  );
+}
+
 /** Hat der Typ Anzeige-Bedingungen? */
 export function hatAnzeige(typ: TypTeil): boolean {
   return typ.felder.some((f) => f.anzeigen) || registerVon(typ).some((r) => (r.abschnitte ?? []).some((a) => a.anzeigen));
 }
 
+/** Alle Regeln des Typs: an Feldern (auch ihren Abweichungen, #2655) und Abschnitten. */
+const regelnVon = (typ: TypTeil): Array<Anzeigeregel | undefined> => [
+  ...typ.felder.flatMap((f) => feldRegeln<Anzeigeregel>(f)),
+  ...registerVon(typ).flatMap((r) => (r.abschnitte ?? []).map((a) => a.anzeigen)),
+];
+
 /** Schaut eine Bedingung des Typs auf ein Merkmal der Ablage? Dann ändert ein neues Merkmal die Pflicht. */
 export function hatMerkmalBedingung(typ: TypTeil): boolean {
-  const regeln = [...typ.felder.map((f) => f.anzeigen), ...registerVon(typ).flatMap((r) => (r.abschnitte ?? []).map((a) => a.anzeigen))];
-  return regeln.some((r) => r?.bedingungen.some((b) => b.art === 'merkmal'));
+  return regelnVon(typ).some((r) => r?.bedingungen.some((b) => b.art === 'merkmal'));
 }
 
 /** Schaut eine Bedingung des Typs, ob ein Verweis auf eine eigene Organisation zeigt (#995)? */
 export function hatEigeneOrganisationBedingung(typ: TypTeil): boolean {
-  const regeln = [...typ.felder.map((f) => f.anzeigen), ...registerVon(typ).flatMap((r) => (r.abschnitte ?? []).map((a) => a.anzeigen))];
-  return regeln.some((r) => r?.bedingungen.some((b) => b.art === 'eigeneOrganisation'));
+  return regelnVon(typ).some((r) => r?.bedingungen.some((b) => b.art === 'eigeneOrganisation'));
 }
 
 /**
- * Eine Mappe prüfen wie `pruefeMappe`, mit den Anzeige-Bedingungen: Was gerade nicht zu sehen ist, ist nicht Pflicht.
+ * Eine Mappe prüfen wie `pruefeMappe`, mit den Anzeige-Bedingungen: Was gerade nicht zu sehen ist, ist nicht Pflicht;
+ * dazu die Pflicht aus Abweichungen (#2655).
  * Server (Speichern, Passung) und Oberfläche rufen beide diese Funktion.
  */
 export function pruefeMitAnzeige(
@@ -375,15 +396,10 @@ export function pruefeMitAnzeige(
   werte: Werte,
   ctx: MappenKontext & Omit<Anzeigekontext, 'typVon'>,
 ): Pruefergebnis {
-  const verborgen = hatAnzeige(typ)
-    ? verborgeneFelder(typ, werte, {
-        merkmale: ctx.merkmale,
-        heute: ctx.heute,
-        typVon: ctx.typVon,
-        eigeneOrganisation: ctx.eigeneOrganisation,
-      })
-    : undefined;
-  return pruefeMappe(typ, werte, { ...ctx, ...(verborgen?.size ? { verborgen } : {}) });
+  const k = { merkmale: ctx.merkmale, heute: ctx.heute, typVon: ctx.typVon, eigeneOrganisation: ctx.eigeneOrganisation };
+  const hier = typBeiWerten(typ, werte, k);
+  const verborgen = hatAnzeige(hier) ? verborgeneFelder(hier, werte, k) : undefined;
+  return pruefeMappe(hier, werte, { ...ctx, ...(verborgen?.size ? { verborgen } : {}) });
 }
 
 /* ---------- Beschreiben ---------- */

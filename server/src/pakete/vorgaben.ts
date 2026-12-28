@@ -20,6 +20,7 @@
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { SCHLUESSEL, TYPVERWEIS } from '../../../shared/src/kennungen';
+import { feldRegeln } from '../../../shared/src/abweichungen';
 import { istLeer, titelAus, type Dokument, type Mappe, type Mappentyp, type Register } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import {
@@ -327,7 +328,7 @@ export function anzeigeVorgaben(typ: {
   register: Array<{ abschnitte?: unknown }>;
 }): Array<{ feld: string; verweise: string[] }> {
   const regeln = [
-    ...typ.felder.map((f) => (f as Record<string, unknown>).anzeigen),
+    ...typ.felder.flatMap((f) => feldRegeln<unknown>(f as { anzeigen?: unknown; abweichungen?: Array<{ wenn: unknown }> })),
     ...typ.register.flatMap((r) => (Array.isArray(r.abschnitte) ? r.abschnitte : []).map((x) => (istObjekt(x) ? x.anzeigen : undefined))),
   ];
   return regeln.flatMap((r) =>

@@ -60,6 +60,7 @@ export function AnzeigeEditor({
   typ,
   eigene,
   typen,
+  texte,
 }: {
   regel?: Anzeigeregel;
   setze: (r: Anzeigeregel | undefined) => void;
@@ -68,6 +69,8 @@ export function AnzeigeEditor({
   /** Felder, auf die die Bedingung nicht schauen darf: das Feld selbst bzw. die des eigenen Abschnitts. */
   eigene: string[];
   typen: Mappentyp[];
+  /** Bedingung einer Abweichung (#2655): eigene Überschrift und Hinweis, solange keine Bedingung da ist. */
+  texte?: { titel: string; leer: string };
 }) {
   const d = useDaten();
   const [titel, setTitel] = useState<Record<string, string>>({});
@@ -123,10 +126,10 @@ export function AnzeigeEditor({
 
   return (
     <FeldGruppe
-      beschriftung={t('mappentypen.anzeige.titel')}
-      hilfe="mappentyp.anzeigen"
+      beschriftung={texte?.titel ?? t('mappentypen.anzeige.titel')}
+      hilfe={texte ? undefined : 'mappentyp.anzeigen'}
       className="anzeigeeditor"
-      hinweis={bedingungen.length ? beschreibeAnzeige(regel, typ, namen) : t('mappentypen.anzeige.immer')}>
+      hinweis={bedingungen.length ? beschreibeAnzeige(regel, typ, namen) : (texte?.leer ?? t('mappentypen.anzeige.immer'))}>
       {bedingungen.length > 1 && (
         <label className="anzeigemodus">
           <span className="leise klein">{t('mappentypen.anzeige.modus')}</span>
@@ -232,7 +235,7 @@ export function AnzeigeEditor({
           }}>
           {t('mappentypen.anzeige.hinzu')}
         </Knopf>
-        {bedingungen.length > 0 && (
+        {bedingungen.length > 0 && !texte && (
           <Knopf groesse="klein" onClick={() => setze(undefined)}>
             {t('mappentypen.anzeige.immer-zeigen')}
           </Knopf>

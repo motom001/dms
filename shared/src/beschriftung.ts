@@ -14,7 +14,7 @@
 import { AUSGANGSSPRACHE, EINGEBAUTE_SPRACHEN, sprache } from './sprache';
 import type { Abschnitt, Beschriftungen, Feld, MappentypDaten, Register, Trefferliste, TypTeile } from './model/basis';
 /** Die Form der Beschriftungen steht im Fachmodell (#1278, Schritt 5); hier weiter erreichbar. */
-export type { Beschriftungen, NamensTeile, AbschnittTeile, TypTeile, FeldTeile } from './model/basis';
+export type { Beschriftungen, NamensTeile, AbschnittTeile, TypTeile, FeldTeile, AbweichungsTeile } from './model/basis';
 
 /**
  * Sprachen, in denen sich Beschriftungen pflegen lassen: die in der Werkbank erlaubten (#729, Werkbank → Sprache und Region).

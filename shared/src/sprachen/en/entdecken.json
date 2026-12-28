@@ -243,6 +243,8 @@
   "tipp.startseite-kachel": "Under “My account” → “Appearance” you choose which view appears as the fourth tile on your start page.",
   "tipp.startseite-kachel.titel": "Choose a tile for your start page",
   "tipp.laufwerk": "You can connect your Library to your computer as a drive. Under your name → “My account” → “Drive” explains how.",
+  "tipp.feldname-je-art": "A field can have another name depending on the folder: “Landlord” in a rental contract, otherwise “Provider”.",
+  "tipp.feldname-je-art.titel": "Field names that fit the kind",
   "tipp.gegenseite": "Titles and lists of invoices can always name the other party: the recipient on your own ones, otherwise the issuer.",
   "tipp.gegenseite.titel": "Titles name the other party",
   "tipp.dokumentname-vorschlag": "Is a letter still called “Scan_0001”? When you assign it, Ablago suggests a fitting name with date and subject.",
