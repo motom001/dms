@@ -1,13 +1,13 @@
 /**
  * Felder je nach Mappe anders (#2655): Unter einer Bedingung heißt ein Feld anders, hat einen anderen Hilfetext, steht
- * oben oder ist Pflicht – z. B. im Vertrag bei Vertragsart Miete „Vermieter“ statt „Anbieter“.
+ * oben, ist Pflicht oder ist nicht zu sehen – z. B. im Vertrag bei Vertragsart Miete „Vermieter“ statt „Anbieter“.
  *
  * - Dieselben Bedingungen wie „Anzeigen, wenn …“ (anzeige.ts); ohne gültige Bedingung gilt die Abweichung nicht.
  * - Treffen mehrere Abweichungen eines Felds zu, gilt je Angabe die erste.
  * - Kennung und Wert bleiben. Nur Formular und Prüfung der Mappe nutzen den abweichenden Typ (`typBeiWerten`); Listen,
  *   Suche, Export, Titel-Vorlage und Schnittstelle nennen das Feld überall gleich.
  */
-import type { Feld, Feldabweichung, MappentypDaten, Register } from './model';
+import type { Anzeigeregel, Feld, Feldabweichung, MappentypDaten, Register } from './model';
 
 /** Erste Ablago-Version mit Abweichungen (Paket: `abweichungen`); #2655. */
 export const DMS_ABWEICHUNGEN_AB = '0.359.0';
@@ -56,6 +56,12 @@ function beschriftungenMit(f: Feld, a: Pick<Feldabweichung, 'label' | 'hilfe' | 
   return Object.keys(aus).length ? (aus as Feld['beschriftungen']) : undefined;
 }
 
+/** Die Umkehrung einer Regel: aus „A und B“ wird „nicht A oder nicht B“. */
+const umgekehrt = (r: Anzeigeregel): Anzeigeregel => ({
+  modus: r.modus === 'eine' ? 'alle' : 'eine',
+  bedingungen: r.bedingungen.map(({ nicht, ...b }) => (nicht ? b : { ...b, nicht: true })),
+});
+
 /** Das Feld mit seinen zutreffenden Abweichungen und dem Platz oben (0 = bleibt, wo es ist). */
 function feldMit(f: Feld, treffer: Feldabweichung[]): { feld: Feld; oben: number } {
   let feld = f;
@@ -63,6 +69,9 @@ function feldMit(f: Feld, treffer: Feldabweichung[]): { feld: Feld; oben: number
     const a = treffer.find((x) => x[k] !== undefined);
     if (a) feld = { ...feld, [k]: a[k], beschriftungen: beschriftungenMit(feld, { [k]: a[k], beschriftungen: a.beschriftungen }) };
   }
+  // Nicht zeigen: Die Bedingung trifft gerade zu, ihre Umkehrung also nicht – der Rest geht wie bei „Anzeigen, wenn …“.
+  const verborgen = treffer.find((x) => x.verbergen);
+  if (verborgen) return { feld: { ...feld, anzeigen: umgekehrt(verborgen.wenn) }, oben: 0 };
   if (!feld.pflicht && kannPflicht(f) && treffer.some((x) => x.pflicht)) feld = { ...feld, pflicht: true };
   return { feld, oben: f.ausgeblendet ? 0 : (treffer.find((x) => x.oben)?.oben ?? 0) };
 }

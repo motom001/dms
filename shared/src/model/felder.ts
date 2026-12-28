@@ -195,6 +195,8 @@ export interface Feldabweichung {
   /** Platz am Anfang des ersten Feldregisters: 1 steht vor 2. */
   oben?: number;
   pflicht?: true;
+  /** Dann nicht zeigen – wie „Anzeigen, wenn …“, nur umgekehrt; ein Wert bleibt gespeichert. */
+  verbergen?: true;
   beschriftungen?: Beschriftungen<AbweichungsTeile>;
 }
 

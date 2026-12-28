@@ -204,6 +204,7 @@ Ein Mappentyp für alle Verträge, und trotzdem steht beim Mietvertrag *Vermiete
 - **Heißt dann** und **Hilfetext dann** – mit Beschriftungen je Sprache. Fehlt eine Übersetzung, gilt der Name aus dem Eintrag, nicht der allgemeine.
 - **Platz im Formular** – ganz oben im ersten Feldregister, nach der Nummer geordnet. So steht auch ein Feld aus einem zugeklappten Abschnitt vorn, wenn es gerade wichtig ist.
 - **Dann ein Pflichtfeld** – der Server prüft es beim Speichern genauso, auch über die [Schnittstelle](api.md). Vorhandene Mappen, denen die Angabe fehlt, bekommen die [Aufgabe](aufgaben.md) „Passt nicht“.
+- **Dann nicht zeigen** – das Feld fällt aus dem Formular weg, solange die Bedingung zutrifft. Steht schon etwas darin, bleibt es gespeichert, und die Mappe sagt es wie bei [Anzeigen, wenn …](#anzeigen-wenn).
 
 Das Formular ändert sich sofort beim Ausfüllen. Treffen mehrere Einträge zu, gilt je Angabe der erste. **Kennung und Wert bleiben gleich:** Suche, Listen, Export, Titel-Vorlage und Schnittstelle nennen das Feld überall mit seinem allgemeinen Namen, denn dort stehen Mappen verschiedener Art untereinander. Im Editor trägt das Feld den Vermerk „heißt auch …“.
 

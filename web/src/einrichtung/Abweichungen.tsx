@@ -10,7 +10,7 @@ const plaetze = Array.from({ length: OBEN_MAX }, (_, i) => i + 1);
 
 /**
  * „Je nach Mappe anders“ (#2655) am Feld im Typ-Editor: unter einer Bedingung ein anderer Name oder Hilfetext, ein Platz
- * oben oder Pflicht. Die Bedingungen sind die von „Anzeigen, wenn …“; Listen, Suche und Export behalten den allgemeinen Namen.
+ * oben, Pflicht oder gar nicht zu sehen. Die Bedingungen sind die von „Anzeigen, wenn …“; Listen, Suche und Export behalten den allgemeinen Namen.
  */
 export function AbweichungenEditor({
   f,
@@ -89,6 +89,9 @@ export function AbweichungenEditor({
               <input type="checkbox" checked={!!a.pflicht} onChange={(e) => aendere(i, { pflicht: e.target.checked || undefined })} />
             </HakenFeld>
           )}
+          <HakenFeld beschriftung={t('mappentypen.abweichung.verbergen')} id={id(`abw-verbergen-${i}`)}>
+            <input type="checkbox" checked={!!a.verbergen} onChange={(e) => aendere(i, { verbergen: e.target.checked || undefined })} />
+          </HakenFeld>
           <div className="knoepfe">
             <Knopf groesse="klein" onClick={() => speichere(liste.filter((_, j) => j !== i))}>
               {t('mappentypen.abweichung.entfernen')}

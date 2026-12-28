@@ -297,7 +297,7 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
         type: 'array',
         maxItems: 10,
         description:
-          'Je nach Mappe anders (#2655): Trifft wenn zu, zeigt das Formular einen anderen Namen (label) oder Hilfetext (hilfe), das Feld an Platz oben (1 zuerst) am Anfang des ersten Feldregisters oder als Pflicht. Treffen mehrere zu, gilt je Angabe die erste. Schlüssel und Wert bleiben; Listen, Suche und Export nennen das Feld mit label des Felds. Die Pflicht gilt auch beim Speichern über die Schnittstelle.',
+          'Je nach Mappe anders (#2655): Trifft wenn zu, zeigt das Formular einen anderen Namen (label) oder Hilfetext (hilfe), das Feld an Platz oben (1 zuerst) am Anfang des ersten Feldregisters, als Pflicht oder nicht (verbergen). Treffen mehrere zu, gilt je Angabe die erste. Schlüssel und Wert bleiben; Listen, Suche und Export nennen das Feld mit label des Felds. Die Pflicht gilt auch beim Speichern über die Schnittstelle.',
         items: {
           type: 'object',
           required: ['wenn'],
@@ -307,6 +307,7 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
             hilfe: { type: 'string' },
             oben: { type: 'integer', minimum: 1, maximum: 9 },
             pflicht: { type: 'boolean' },
+            verbergen: { type: 'boolean' },
             beschriftungen: beschriftungen({ label: { type: 'string' }, hilfe: { type: 'string' } }),
           },
         },
