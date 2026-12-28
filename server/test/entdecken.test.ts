@@ -484,7 +484,7 @@ describe('Server: Stand je Person und Merker (#831, #832)', () => {
     });
     const sichten = await zurWerkbank(['sichten']);
     assert.deepEqual(sichten, {
-      tipps: ['eigene_ansicht', 'ablago_system', 'auftraege_assistent'],
+      tipps: ['eigene_ansicht', 'ablago_system', 'auftraege_assistent', 'dynamische_ansicht', 'ansicht_neue_mappe'],
       rundgaenge: ['werkbank', 'dienste_im_netz', 'eigene_ansicht'],
     });
     // „Text aus PDF und Texterkennung“ liegt unter Pakete, öffnen darf es auch, wer die Texterkennung verwaltet (#1570).

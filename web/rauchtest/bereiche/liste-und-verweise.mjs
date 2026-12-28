@@ -150,6 +150,177 @@ rauchtest('Trefferliste: Sortierung einstellen, selbst umsortieren und zurück (
   await keineWaagerechteRolle(s);
 });
 
+/** Mappentypen einer Ansicht (#2650): Suchfeld statt vieler Haken, ganz mit der Tastatur. */
+rauchtest('Ansicht: Mappentypen suchen, wählen und entfernen, nur mit der Tastatur (#2650)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/sichten/neu#mappentypen');
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByRole('textbox', { name: /^Name/ }).fill('Rauchtest-Auswahl');
+  const suche = bearbeitung.getByRole('combobox', { name: 'Mappentypen der Ansicht' });
+  const gewaehlt = bearbeitung.getByRole('list', { name: 'Mappentypen der Ansicht' });
+  const hinweis = bearbeitung.getByText(/^Bei mehreren Mappentypen gibt es kein „\+ Neu“/);
+  const vorschlaege = s.getByRole('listbox', { name: 'Mappentypen der Ansicht' });
+  // Mit Pfeil nach unten bis zum genauen Namen: Andere Bereiche legen eigene Typen an („Handwerkerrechnung“), die stehen davor.
+  const waehle = async (tippe, name) => {
+    await s.keyboard.type(tippe);
+    const aktiv = vorschlaege.getByRole('option', { name, exact: true, selected: true });
+    for (let i = await vorschlaege.getByRole('option').count(); i > 0 && !(await aktiv.count()); i--) await s.keyboard.press('ArrowDown');
+    await s.keyboard.press('Enter');
+  };
+  await suche.focus();
+  await vorschlaege.getByRole('group').first().waitFor();
+  await waehle('Rechn', 'Rechnung');
+  await gewaehlt.getByText('Rechnung', { exact: true }).waitFor();
+  assert.equal(await hinweis.count(), 0, 'Hinweis zu „+ Neu“ erst ab dem zweiten Mappentyp');
+  await waehle('Zahl', 'Zahlung');
+  await gewaehlt.getByText('Zahlung', { exact: true }).waitFor();
+  await hinweis.waitFor();
+  assert.deepEqual(await axePruefen(s, ['main']), []);
+  // „Alle Mappentypen“: Das Feld verschwindet; wieder abgewählt ist die Auswahl noch da.
+  const alle = bearbeitung.getByRole('checkbox', { name: /^Alle Mappentypen/ });
+  await alle.check();
+  assert.equal(await suche.count(), 0, 'Suchfeld bei „Alle Mappentypen“');
+  await alle.uncheck();
+  await gewaehlt.getByRole('button', { name: '„Zahlung“ entfernen' }).focus();
+  await s.keyboard.press('Enter');
+  await hinweis.waitFor({ state: 'detached' });
+  await bearbeitung.getByRole('button', { name: 'Ansicht anlegen' }).click();
+  await s.waitForURL(/\/werkbank\/sichten\/[0-9a-f-]{36}/);
+  const typen = (await api('GET', '/api/typen', { cookie })).daten;
+  const sichten = (await api('GET', '/api/sichten/definitionen', { cookie })).daten;
+  const neu = sichten.find((x) => x.name === 'Rauchtest-Auswahl');
+  assert.deepEqual(neu.typen, [typen.find((x) => x.name === 'Rechnung').id]);
+});
+
+/** Neue Mappe aus einer Ansicht (#2651): Bedingungen und eigene Werte füllen aus; was fehlt, steht vor dem Speichern da. */
+rauchtest('Ansicht füllt eine neue Mappe aus und sagt, was für die Ansicht fehlt (#2651)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  const typen = (await api('GET', '/api/typen', { cookie })).daten;
+  const [partner, rechnung] = ['Vertragspartner', 'Rechnung'].map((n) => typen.find((x) => x.name === n));
+  const legeAn = async (typId, werte) => (await api('POST', '/api/mappen', { cookie, body: { typId, werte } })).daten;
+  const aussteller = await legeAn(partner.id, { name: 'Rauchtest Vorbelegt GmbH' });
+  const ansicht = (
+    await api('POST', '/api/sichten/definitionen', {
+      cookie,
+      body: {
+        name: 'Rauchtest Vorbelegung',
+        typen: [rechnung.id],
+        bedingungen: [
+          { art: 'feld', feld: 'aussteller', op: 'zeigtAuf', wert: { art: 'fest', wert: [aussteller.id] } },
+          { art: 'feld', feld: 'rechnungsdatum', op: 'nichtLeer' },
+        ],
+      },
+    })
+  ).daten;
+
+  // Werkbank: „Aussteller“ kommt schon aus den Bedingungen, dazu eine eigene Rechnungsnummer.
+  await s.goto(BASIS + `/werkbank/sichten/${ansicht.id}#neue-mappe`);
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByText('weil die Bedingungen es festlegen: Aussteller.').waitFor();
+  await bearbeitung.getByRole('combobox', { name: 'Feld ausfüllen' }).selectOption({ label: 'Rechnungsnummer' });
+  await bearbeitung.getByRole('textbox', { name: /^Rechnungsnummer/ }).fill('RV-');
+  assert.deepEqual(await axePruefen(s, ['main']), []);
+  await bearbeitung.getByRole('button', { name: 'Ansicht speichern' }).click();
+  await bearbeitung.getByRole('button', { name: 'Ansicht speichern', disabled: true }).waitFor();
+
+  // Ablage: beides steht schon da und lässt sich ändern; das leere Datum meldet sich vor dem Speichern.
+  await s.goto(BASIS + `/ablage/${ansicht.id}/neu`);
+  const nummer = s.locator('[data-anker="mappe.feld:rechnungsnummer"]').getByRole('textbox');
+  await nummer.waitFor();
+  assert.equal(await nummer.inputValue(), 'RV-');
+  await s.locator('[data-anker="mappe.feld:aussteller"]').getByRole('link', { name: 'Rauchtest Vorbelegt GmbH' }).waitFor();
+  const fehlt = s.getByText(/^Erscheint so nicht in „Rauchtest Vorbelegung“\. Es fehlt: /);
+  await fehlt.waitFor();
+  await nummer.fill('RV-1');
+
+  // Den Aussteller gibt es nicht mehr: Das Feld bleibt leer statt ein Fehler zu sein, und der Hinweis nennt es.
+  await api('DELETE', `/api/mappen/${aussteller.id}`, { cookie });
+  s.once('dialog', (d) => void d.accept());
+  await s.goto(BASIS + `/ablage/${ansicht.id}/neu`);
+  await s.getByText(/^Erscheint so nicht in .*Aussteller/).waitFor();
+  assert.equal(await s.locator('[data-anker="mappe.feld:aussteller"]').getByRole('link').count(), 0);
+  assert.equal(await nummer.inputValue(), 'RV-');
+  await api('DELETE', `/api/sichten/definitionen/${ansicht.id}`, { cookie });
+});
+
+/** Dynamische Ansicht (#2652): je Wert mit Mappen ein Eintrag im Baum; viele sind gekürzt, „+“ füllt den Wert aus. */
+rauchtest('Dynamische Ansicht: Einträge je Wert, Liste, neue Mappe und Auswahl am Handy (#2652)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  const optionen = ['Bohrer/Schrauber', ...Array.from({ length: 13 }, (_, i) => `Sorte ${i + 1}`), 'Leere Sorte'];
+  const typ = (
+    await api('POST', '/api/typen', {
+      cookie,
+      body: {
+        name: 'Leihgerät',
+        titelVorlage: '{name}',
+        felder: [
+          { key: 'name', label: 'Name', typ: 'text', pflicht: true },
+          { key: 'sorte', label: 'Sorte', typ: 'auswahl', optionen },
+        ],
+        register: [{ key: 'daten', name: 'Daten', art: 'felder', felder: ['name', 'sorte'] }],
+      },
+    })
+  ).daten;
+  for (const [i, sorte] of [optionen[0], ...optionen.slice(0, 14)].entries())
+    await api('POST', '/api/mappen', { cookie, body: { typId: typ.id, werte: { name: `Leihgerät ${i + 1}`, sorte } } });
+  const ansicht = (await api('POST', '/api/sichten/definitionen', { cookie, body: { name: 'Rauchtest Leihgeräte', typen: [typ.id] } }))
+    .daten;
+
+  // Werkbank: das Feld wählen.
+  await s.goto(BASIS + `/werkbank/sichten/${ansicht.id}#mappentypen`);
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByRole('combobox', { name: 'Einträge je Feld' }).selectOption({ label: 'Sorte' });
+  await bearbeitung.getByRole('button', { name: 'Ansicht speichern' }).click();
+  await bearbeitung.getByRole('button', { name: 'Ansicht speichern', disabled: true }).waitFor();
+  assert.deepEqual(await axePruefen(s, ['main']), []);
+
+  // Ablage: je Wert mit Mappen ein Eintrag mit Zahl, erst zehn, dann alle; ein Wert ohne Mappen fehlt.
+  await s.goto(BASIS + `/ablage/${ansicht.id}`);
+  const baum = s.getByRole('complementary', { name: 'Ansichten' });
+  await baum.getByRole('link', { name: /^Bohrer\/Schrauber\s*2$/ }).waitFor();
+  assert.equal(await baum.getByRole('link', { name: /^Sorte 13/ }).count(), 0, 'mehr als zehn Einträge ungekürzt');
+  await baum.getByRole('button', { name: 'Alle 14 anzeigen' }).click();
+  await baum.getByRole('link', { name: /^Sorte 13\s*1$/ }).waitFor();
+  assert.equal(await baum.getByRole('link', { name: /^Leere Sorte/ }).count(), 0, 'Eintrag ohne Mappen');
+
+  // Ein Eintrag ist eine Liste: seine Mappen, und eine neue beginnt mit seinem Wert.
+  await baum.getByRole('link', { name: /^Bohrer\/Schrauber/ }).click();
+  const liste = s.getByRole('region', { name: 'Mappen' });
+  await liste.getByRole('heading', { name: 'Bohrer/Schrauber' }).waitFor();
+  await liste.getByText('2 × Leihgerät', { exact: true }).waitFor();
+  await liste.getByRole('link', { name: '+ Leihgerät' }).click();
+  const sorte = s.locator('[data-anker="mappe.feld:sorte"]').getByRole('combobox');
+  await sorte.waitFor();
+  assert.match(await sorte.evaluate((x) => x.value || x.textContent), /Bohrer\/Schrauber/);
+  await s.locator('[data-anker="mappe.feld:name"]').getByRole('textbox').fill('Leihgerät neu');
+  await s.getByRole('button', { name: 'Mappe speichern' }).click();
+  await baum.getByRole('link', { name: /^Bohrer\/Schrauber\s*3$/ }).waitFor();
+
+  // Neu geladen gilt die Adresse weiter; die Suche über dem Baum findet Einträge.
+  await s.goto(BASIS + `/ablage/${ansicht.id}~${encodeURIComponent(optionen[0])}`);
+  await liste.getByText('3 × Leihgerät', { exact: true }).waitFor();
+  await baum.getByRole('searchbox', { name: 'Ansicht suchen' }).fill('Sorte 13');
+  await baum.getByRole('link', { name: /^Sorte 13/ }).waitFor();
+
+  // Handy: die Ansicht ist eine Gruppe mit denselben Einträgen.
+  await s.setViewportSize({ width: 390, height: 844 });
+  await s.goto(BASIS + `/ablage/${ansicht.id}~${encodeURIComponent(optionen[0])}`);
+  await s.getByRole('button', { name: /^Ansicht\s*Bohrer\/Schrauber/ }).click();
+  const blatt = s.getByRole('dialog', { name: 'Ansicht wählen' });
+  await blatt.getByRole('button', { name: 'Alle 14 anzeigen' }).click();
+  await blatt.getByRole('link', { name: /^Sorte 13/ }).click();
+  await liste.getByRole('heading', { name: 'Sorte 13' }).waitFor();
+  await api('DELETE', `/api/sichten/definitionen/${ansicht.id}`, { cookie });
+});
+
 rauchtest('Listenansicht: „⋯“ im Kopf, Anzahl mit Typ, Auswahlleiste, Spalte „Mappentyp“ (#1285)', { als: LENA }, async (s) => {
   const { verwaltung, geraet, haus, sicht } = await listenDaten();
   const liste = s.getByRole('region', { name: 'Mappen' });

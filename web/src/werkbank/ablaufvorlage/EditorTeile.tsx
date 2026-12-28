@@ -7,64 +7,12 @@ import {
   type AblaufvorlageAnsicht,
   type AblaufWann,
 } from '../../../../shared/src/ablaufvorlagen';
-import type { Mappentyp } from '../../../../shared/src/model';
 import type { Zeitraumeinheit } from '../../../../shared/src/feldarten';
 import { automatisierungApi } from '../../api/automatisierung';
 import { geheZu } from '../../ort';
 import { t } from '../../sprache';
-import {
-  Feld,
-  FeldGruppe,
-  HakenFeld,
-  Knopf,
-  Mehrfachauswahl,
-  Schalter,
-  Umschalter,
-  ZeitraumEingabe,
-  type ZeitraumRoh,
-} from '../../bausteine';
+import { FeldGruppe, HakenFeld, Knopf, Schalter, Umschalter, ZeitraumEingabe, type ZeitraumRoh } from '../../bausteine';
 import { pfad, type Entwurf } from './zustand';
-
-/**
- * Mappentypen fürs Menü „Mappe“ (#1175): dieselbe Mehrfachauswahl wie im Verweisfeld einer Mappe – Suchfeld mit
- * Vorschlägen, Gewähltes darunter; leer heißt „bei allen Mappentypen“.
- */
-export function TypenWahl({ typen, gewaehlt, setze }: { typen: Mappentyp[]; gewaehlt: string[]; setze: (x: string[]) => void }) {
-  const [eingabe, setEingabe] = useState('');
-  const [offen, setOffen] = useState(false);
-  const q = eingabe.trim().toLowerCase();
-  const name = (id: string) => typen.find((x) => x.id === id)?.name ?? id;
-  return (
-    <Feld beschriftung={t('automatisierung.vorlage.ui.typen')} beschriftungVerbergen id="vorlage-typen">
-      {(v) => (
-        <Mehrfachauswahl
-          id={v.id}
-          name={t('automatisierung.vorlage.ui.typen')}
-          platzhalter={t('automatisierung.vorlage.ui.typen.suchen')}
-          eingabe={eingabe}
-          setEingabe={setEingabe}
-          offen={offen}
-          setOffen={setOffen}
-          vorschlaege={typen
-            .filter((x) => !gewaehlt.includes(x.id) && (!q || x.name.toLowerCase().includes(q)))
-            .map((x) => ({ id: x.id, text: x.name }))}
-          leerText={t('automatisierung.vorlage.ui.typen.keine')}
-          waehle={(id) => {
-            setze([...gewaehlt, id]);
-            setEingabe('');
-          }}
-          gewaehlt={gewaehlt.map((id) => ({
-            id,
-            inhalt: name(id),
-            entfernenText: t('automatisierung.vorlage.ui.typen.entfernen', { name: name(id) }),
-          }))}
-          entferne={(id) => setze(gewaehlt.filter((x) => x !== id))}
-          darunter={!gewaehlt.length && <p className="leise klein">{t('automatisierung.vorlage.ui.typen.text')}</p>}
-        />
-      )}
-    </Feld>
-  );
-}
 
 /**
  * Wann (#1175): „Sofort | Am gewählten Datum | In [6] [Monaten]“ – Anzahl und Einheit stehen immer direkt hinter „In“,

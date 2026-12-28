@@ -46,8 +46,9 @@ export function genutzteFunktionen(x: {
   wortlisten: number;
   automatisierungen: number;
   paketTypen: PaketTypDaten[];
+  paketSichten?: Array<Record<string, unknown>>;
 }): MindestFunktion[] {
-  const { paketTypen } = x;
+  const { paketTypen, paketSichten = [] } = x;
   const genutzt: MindestFunktion[] = [];
   if (x.dmsVerweise) genutzt.push('dmsVerweise');
   if (x.beispielVerweise) genutzt.push('beispielVerweise');
@@ -72,6 +73,10 @@ export function genutzteFunktionen(x: {
     genutzt.push('organisation');
   // Anzeige-Bedingung „zeigt auf die Vorgabe …“ (#1038): Ältere Ablago ließen sie weg (Feld immer zu sehen).
   if (JSON.stringify(paketTypen).includes('"art":"vorgabe"')) genutzt.push('vorgaben');
+  // Werte für neue Mappen an Ansichten (#2651): Ältere Ablago übergehen sie.
+  if (paketSichten.some((s) => 'vorbelegung' in s)) genutzt.push('sichtVorbelegung');
+  // Dynamische Ansichten (#2652): Ältere Ablago zeigen sie ohne Einträge.
+  if (paketSichten.some((s) => 'je_feld' in s)) genutzt.push('sichtJeFeld');
   return genutzt;
 }
 

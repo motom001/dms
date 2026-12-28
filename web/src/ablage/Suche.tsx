@@ -25,6 +25,7 @@ import { kontoApi } from '../api/konto';
 import { mappenApi, type Bezuege } from '../api/mappen';
 import { zieltypen } from './zieltypen';
 import { useDaten } from '../daten';
+import { HakenWahl } from '../HakenWahl';
 import { Hilfe } from '../Hilfe';
 import { geheZu } from '../ort';
 import { t } from '../sprache';
@@ -461,18 +462,13 @@ function Feldsuche({
     );
   } else if (art === 'auswahl') {
     eingabe = (
-      <FeldGruppe beschriftung={feld.label} beschriftungVerbergen>
-        {(feld.feld?.optionen ?? []).map((o) => (
-          <label key={o} className="haken klein">
-            <input
-              type="checkbox"
-              checked={werte.includes(o)}
-              onChange={(x) => setze({ ...e, werte: x.target.checked ? [...werte, o] : werte.filter((w) => w !== o) })}
-            />
-            <span>{feld.feld ? optionText(feld.feld, o) : o}</span>
-          </label>
-        ))}
-      </FeldGruppe>
+      <HakenWahl
+        beschriftung={feld.label}
+        beschriftungVerbergen
+        optionen={(feld.feld?.optionen ?? []).map((o) => ({ id: o, label: feld.feld ? optionText(feld.feld, o) : o }))}
+        gewaehlt={werte}
+        setze={(neu) => setze({ ...e, werte: neu })}
+      />
     );
   } else if (art === 'janein') {
     eingabe = (

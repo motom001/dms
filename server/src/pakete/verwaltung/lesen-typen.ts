@@ -7,7 +7,8 @@ import { bereinigeSortierung, FELDTYPEN, MEHRZAHL_MAX, sortierbar, SORTIERUNG_MA
 import { FELDMERKMALE, istFeldmerkmal, istSchreibschutz, SCHREIBSCHUTZ } from '../../../../shared/src/organisation';
 import { type Beschriftungen, type TypTeile } from '../../../../shared/src/beschriftung';
 import { paketArchivFehler, type PaketArchiv } from '../../../../shared/src/archiv';
-import { SCHLUESSEL, TYP_KENNUNG } from '../../../../shared/src/kennungen';
+import { ALLE_TYPEN, SCHLUESSEL, TYP_KENNUNG } from '../../../../shared/src/kennungen';
+import { bereinigeJeFeld } from '../../../../shared/src/sichten';
 import { musterProblem, musterText } from '../../../../shared/src/muster';
 import { DATUM_GENAUIGKEITEN, MONATSTAGE } from '../../../../shared/src/monatsdatum';
 import { t } from '../../sprache/sprache';
@@ -205,6 +206,25 @@ function pruefeSichtEltern(l: LeseLauf, s: Record<string, unknown>, i: number): 
   return fe;
 }
 
+/** Neue Mappe aus der Ansicht (#2651): Feld → Wert. Ob es die Felder gibt, prüft `sichtVorbelegungFehler`. */
+function liesSichtVorbelegung(l: LeseLauf, s: Record<string, unknown>, i: number): Pick<PaketSicht, 'vorbelegung'> {
+  if (s.vorbelegung === undefined || s.vorbelegung === null) return {};
+  if (istObjekt(s.vorbelegung) && Object.keys(s.vorbelegung).every((k) => SCHLUESSEL.test(k)))
+    return Object.keys(s.vorbelegung).length ? { vorbelegung: s.vorbelegung } : {};
+  l.fehler.push(t('meldungen.pakete.sichten-vorbelegung', { wert: i + 1 }));
+  return {};
+}
+
+/** Dynamische Ansicht (#2652): Kennung eines Felds, nur mit genau einem Mappentyp. Ob es passt, prüft `sichtJeFeldFehler`. */
+function liesJeFeld(l: LeseLauf, s: Record<string, unknown>, i: number): Pick<PaketSicht, 'jeFeld'> {
+  if (s.je_feld === undefined || s.je_feld === null) return {};
+  const jeFeld = bereinigeJeFeld(s.je_feld);
+  const typen = [s.typen, s.fremde_typen].flatMap((x) => (Array.isArray(x) ? x : []));
+  if (jeFeld && typen.length === 1 && typen[0] !== ALLE_TYPEN) return { jeFeld };
+  l.fehler.push(t('meldungen.pakete.sichten-je-feld', { wert: i + 1 }));
+  return {};
+}
+
 /** Alle Ansichten: Kennung, Name, Bedingungen, fremde Typen und Symbol. */
 export function liesSichten(l: LeseLauf): PaketSicht[] {
   const { fehler } = l;
@@ -234,6 +254,8 @@ export function liesSichten(l: LeseLauf): PaketSicht[] {
         : {}),
       // Symbol (#428): unbekannte Namen (Paket für eine neuere Version) heißen „ohne Symbol“, kein Fehler.
       symbol: ansichtSymbol(s.symbol) ?? undefined,
+      ...liesSichtVorbelegung(l, s, i),
+      ...liesJeFeld(l, s, i),
       bedingungen: Array.isArray(s.bedingungen)
         ? s.bedingungen.filter(istObjekt).map((b) => ({ feld: str(b.feld), operator: str(b.operator), wert: b.wert }))
         : [],

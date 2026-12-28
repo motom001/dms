@@ -41,7 +41,7 @@ export function liesPaket(roh: Map<string, Buffer>): Paket {
   const typen = liesTypen(l);
   const sichten = liesSichten(l);
   const { beispiele, beispielDateien } = liesBeispiele(l, typen);
-  const { vt, umbau } = liesVorgabenUndUmbau(l, typen, beispiele);
+  const { vt, umbau } = liesVorgabenUndUmbau(l, typen, beispiele, sichten);
   const { automatisierungen, zeitplanKarten } = liesAutomatisierungen(l, typen);
   const ablaufvorlagen = liesAblaufvorlagen(l, typen);
   const wortlisten = liesWortlisten(l);

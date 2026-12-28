@@ -1,4 +1,4 @@
-import { Etikett, Feld, FeldGruppe, HakenFeld, Knopf } from '../../bausteine';
+import { Etikett, Feld, HakenFeld, Knopf } from '../../bausteine';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Mappentyp } from '../../../../shared/src/model';
 import {
@@ -16,6 +16,7 @@ import { t } from '../../sprache';
 import { FeldBedingung } from '../Sichten';
 import { BedingungsLoesung } from '../sichten/BedingungsLoesung';
 import { MappenSuche } from '../MappenSuche';
+import { TypenWahl } from '../TypenWahl';
 import { ARTEN, NAECHSTE, WIRKUNG_TEXT, type Art } from './hilfen';
 
 interface Zeile {
@@ -319,20 +320,13 @@ function Kopieren({ typ, regel, fertig }: { typ: Mappentyp; regel: Regel; fertig
   return (
     <div className="hinweis info">
       <p>{t('werkbank.berechtigungen.die-regel-kommt-in', { name: regel.name })}</p>
-      <FeldGruppe beschriftung={t('werkbank.berechtigungen.kopieren-ziele')} beschriftungVerbergen className="typwahl">
-        {d.typen
-          .filter((mappentyp) => mappentyp.id !== typ.id)
-          .map((mappentyp) => (
-            <label key={mappentyp.id} className="haken">
-              <input
-                type="checkbox"
-                checked={ziele.includes(mappentyp.id)}
-                onChange={(x) => setZiele(x.target.checked ? [...ziele, mappentyp.id] : ziele.filter((y) => y !== mappentyp.id))}
-              />
-              <span>{mappentyp.name}</span>
-            </label>
-          ))}
-      </FeldGruppe>
+      <TypenWahl
+        id={`regel-ziele-${regel.id}`}
+        beschriftung={t('werkbank.berechtigungen.kopieren-ziele')}
+        typen={d.typen.filter((mappentyp) => mappentyp.id !== typ.id)}
+        gewaehlt={ziele}
+        setze={setZiele}
+      />
       <div className="knoepfe">
         <Knopf art="haupt" gesperrt={!ziele.length} onClick={() => los()}>
           {t('werkbank.berechtigungen.kopieren')}

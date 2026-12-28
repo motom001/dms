@@ -6,7 +6,7 @@ You maintain views under **Workbench → Views**. On the left is the tree, on th
 
 ![A view with a condition in the workbench](bilder/werkbank-sichten.png)
 
-As with the [Folder type](mappentypen.md#aufbau-des-editors), the editor is divided into areas: **Basics → folder types → Result list → Conditions → Permissions → Test run → Versions** ([who changed what](fassungen.md)). Every area can be collapsed and then shows a short summary, e.g. the parent view, the folder types or "inherits from "House" · 1 own rule". A new view is fully expanded, an existing one starts collapsed; your device remembers what you expand. The jump bar at the top leads to every area and marks areas with errors.
+As with the [Folder type](mappentypen.md#aufbau-des-editors), the editor is divided into areas: **Basics → folder types → Result list → Conditions → New folder → Permissions → Test run → Versions** ([who changed what](fassungen.md)). Every area can be collapsed and then shows a short summary, e.g. the parent view, the folder types or "inherits from "House" · 1 own rule". A new view is fully expanded, an existing one starts collapsed; your device remembers what you expand. The jump bar at the top leads to every area and marks areas with errors.
 
 **Tip and tour:** Under **Discover Ablago** there is the tour **Create your own view**. It opens an empty form and, using “Open invoices” as an example, shows name and place, folder type, a condition (“Paid on” is empty) and creating the view; only what you save yourself is saved. The new view is seen by everyone its [permissions](#berechtigungen) allow. Anyone who may administer Ablago is offered it now and then as tip of the day. Anyone who may not administer views reads a sentence about whom to ask instead of the steps.
 
@@ -33,12 +33,24 @@ Subviews move along. A view can't be dragged into its own subview. The new order
 
 ## Folder types {#mappentypen}
 
-The view shows folders of the ticked folder types, provided they meet all conditions. In addition, it **always** shows the folders of its subviews – each with its own conditions, without duplicates.
+The view shows folders of the chosen folder types, provided they meet all conditions. Use the search field to add a folder type; the suggestions are grouped by package, and you can search for the name of a package too. Chosen ones are listed below with their icon, **✕** takes one out again. In addition, it **always** shows the folders of its subviews – each with its own conditions, without duplicates.
 
 - A view **without a folder type** only serves for grouping, for instance *Finance* above *Open invoices* and *Payments this year*.
-- **All folder types** (tick above the list) shows folders of all folder types, including those added later. This is how the supplied view **Favourites** is built: all folder types and the condition *is my favourite*. It is created once at the start; if you delete it, it doesn't come back (users' favourites stay). In packages this is written `typen: ["*"]`.
+- **All folder types** (tick above the search field, which then disappears) shows folders of all folder types, including those added later. This is how the supplied view **Favourites** is built: all folder types and the condition *is my favourite*. It is created once at the start; if you delete it, it doesn't come back (users' favourites stay). In packages this is written `typen: ["*"]`.
 - If a view (with subviews) shows **exactly one** folder type, the list behaves as usual: the folder type's result list, sorting by its fields and **+ New**. The button only exists if the user has the permission **C** (create) on the folder type ([permissions](berechtigungen.md)) **and** on the view ([permissions](#berechtigungen)). In views with post it is called **+ Post**.
 - If it shows **several** folder types, there is no **+ New**; sorting is possible by the system columns.
+
+### Entries per field value (dynamic view) { #je-feld }
+
+Instead of setting up a view for each kind of contract, choose a selection or link field at **Entries per field**, for example *Line of insurance* or *Contract partner*. The Library then shows one entry per value under the view, with the number of its folders.
+
+- **By itself:** A new value appears as soon as there is a first folder for it, and disappears with the last one. Folders without a value are only in the view itself.
+- **Order:** Selection values are in the order of the field, links by title. If a field can have several values, the folder is under each of them.
+- **Everything else comes from the view:** Conditions, result list and permissions apply to the entries too. The view can be renamed, moved and switched off like any other.
+- **Permissions:** Everyone only sees entries for folders they may read. With a link they must also be allowed to read the folder it points to.
+- **Many values:** Ten entries are shown at first, **Show all …** shows the rest, at most 1,000. The field **Search view** also finds entries.
+
+This works with exactly one folder type and on one level. A click on **+** in an entry already fills in its value in the [new folder](#neue-mappe).
 
 ## Result list {#trefferliste}
 
@@ -112,6 +124,17 @@ Below the condition you see what is wrong and what helps:
 - **The comparison doesn't fit the field kind:** Ablago names the field kind and the possible comparisons. If it is clear what was meant, a button changes the condition, for example **Change to "Important yes"**.
 
 Ablago also corrects such clear cases in views by itself: when installing and updating packages and at startup.
+
+## New folder { #neue-mappe }
+
+Anyone who creates a folder in a view gets a form that already fits the view. This works in views that have the button for creating, that is with exactly one folder type.
+
+- **By itself:** A condition that asks for exactly one value fills in the field, for example "Issuer points to Stadtwerke Musterstadt", "Paid no", "Date equals today" or "Responsible is me". Conditions with several possible values (*one of*, *greater*, *between*) fill in nothing.
+- **Your own values:** Under **New folder** you choose further fields at **Fill in field** and enter their value. It takes precedence when a condition fills in the same field. **✕** takes a field out again. Passwords, tables and calculated fields can't be chosen.
+
+Every value can be changed when creating. Anyone who may not read a folder that a link points to gets the field empty. The values only apply to new folders; existing ones don't change. If a view only groups, its single subview with this folder type counts.
+
+If a condition asks for something the folder doesn't have yet, a note next to the save button says what is missing for the view. Saving works all the same.
 
 ## Permissions {#berechtigungen}
 

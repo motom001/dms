@@ -2,7 +2,9 @@ import { istTeiltyp } from '../../../../shared/src/teile';
 import { SprachText } from '../../einrichtung/Beschriftung';
 import { useState } from 'react';
 import type { Mappentyp } from '../../../../shared/src/model';
+import { feldLabel } from '../../../../shared/src/beschriftung';
 import {
+  jeFeldVon,
   kinderVon,
   mitNachkommen,
   typenDerSicht,
@@ -18,10 +20,11 @@ import type { SpeicherleisteLoeschen } from '../../bausteine';
 import { SichtBerechtigungen, SichtTestlauf } from '../SichtRechte';
 import { t, tn } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
-import { Bereich, Fassungen, Feld, FeldGruppe, HakenFeld, Knopf, Schalter, useBereiche, type Klappe } from '../../bausteine';
+import { Bereich, Fassungen, Feld, HakenFeld, Knopf, Schalter, useBereiche, type Klappe } from '../../bausteine';
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 import { werkbankApi } from '../../api/werkbank';
 import { paketVonSicht } from '../listensuche';
+import { TypenWahl } from '../TypenWahl';
 import { baumzeilen } from './baum';
 import {
   liveFehler,
@@ -35,6 +38,8 @@ import {
 import { SymbolWahl } from './SymbolWahl';
 import { TrefferlistenWahl } from './TrefferlistenWahl';
 import { Bedingungen } from './Bedingungen';
+import { JeFeldWahl } from './JeFeldWahl';
+import { NeueMappeWerte } from './NeueMappeWerte';
 
 type Daten = ReturnType<typeof useDaten>;
 
@@ -129,11 +134,13 @@ export function SichtEditor({ id, pakete = [] }: { id: string; pakete?: Installi
 
       {grunddaten({ x, d, klappe: klappe('grunddaten'), ausgeschlossen, geschwister, stelle, verschiebe: a.verschiebe })}
 
-      {mappentypen({ x, d, klappe: klappe('mappentypen'), eigeneTypen, untersichten })}
+      <Mappentypen x={x} d={d} pakete={pakete} klappe={klappe('mappentypen')} eigeneTypen={eigeneTypen} untersichten={untersichten} />
 
       <TrefferlistenWahl e={e} setE={setE} typen={wirksam} klappe={klappe('trefferliste')} />
 
       <Bedingungen e={e} setE={setE} typen={eigeneTypen} klappe={klappe('bedingungen')} />
+
+      <NeueMappeWerte e={e} setE={setE} typen={wirksam} klappe={klappe('neue-mappe')} />
 
       <SichtBerechtigungen e={e} setE={setE} alle={d.sichten.filter((s) => !ausgeschlossen.has(s.id))} klappe={klappe('berechtigungen')} />
 
@@ -279,22 +286,32 @@ function grunddaten({
 }
 
 /** Mappentypen der Ansicht: alle oder eine Auswahl; Teile (#1031) nur, wenn schon gewählt. */
-function mappentypen({
+function Mappentypen({
   x: { e, setE },
   d,
+  pakete,
   klappe,
   eigeneTypen,
   untersichten,
 }: {
   x: SichtEntwurf;
   d: Daten;
+  pakete: InstalliertesPaket[];
   klappe: Klappe;
   eigeneTypen: Mappentyp[];
   untersichten: number;
 }) {
   const alleTypen = zeigtAlleTypen(e);
-  const setzeTyp = (text: string, an: boolean) =>
-    setE((x) => ({ ...x, typen: an ? [...x.typen, text] : x.typen.filter((y) => y !== text) }));
+  const jeFeld = jeFeldVon(e, new Map(eigeneTypen.map((x) => [x.id, x] as const)));
+  // „Alle Mappentypen“ aus Versehen an- und wieder abgewählt: Die Auswahl davor ist noch da.
+  const [vorher, setVorher] = useState<string[]>([]);
+  const setzeAlle = (an: boolean) => {
+    if (an) setVorher(e.typen);
+    setE((x) => ({ ...x, typen: an ? [ALLE_TYPEN] : vorher }));
+  };
+  // Das Feld gehört zum einen Mappentyp (#2652): Mit einem anderen gilt es nicht mehr.
+  const setzeTypen = (typen: string[]) =>
+    setE((x) => ({ ...x, typen, jeFeld: typen.length === 1 && typen[0] === x.typen[0] ? x.jeFeld : null }));
   return (
     <Bereich
       id="mappentypen"
@@ -304,9 +321,11 @@ function mappentypen({
       kurz={
         alleTypen
           ? t('werkbank.sichten.alle-mappentypen')
-          : eigeneTypen.length
-            ? `${eigeneTypen.length}: ${eigeneTypen.map((mappentyp) => mappentyp.name).join(', ')}`
-            : t('werkbank.sichten.nur-zum-gruppieren')
+          : jeFeld
+            ? t('werkbank.sichten.je-feld.kurz', { name: eigeneTypen[0].name, feld: feldLabel(jeFeld) })
+            : eigeneTypen.length
+              ? `${eigeneTypen.length}: ${eigeneTypen.map((mappentyp) => mappentyp.name).join(', ')}`
+              : t('werkbank.sichten.nur-zum-gruppieren')
       }
       beschreibung={
         <>
@@ -319,24 +338,21 @@ function mappentypen({
         </>
       }>
       <HakenFeld beschriftung={t('werkbank.sichten.alle-mappentypen-2')} hinweis={t('werkbank.sichten.auch-kuenftige-z-b')}>
-        <input type="checkbox" checked={alleTypen} onChange={(x) => setE((y) => ({ ...y, typen: x.target.checked ? [ALLE_TYPEN] : [] }))} />
+        <input type="checkbox" checked={alleTypen} onChange={(x) => setzeAlle(x.target.checked)} />
       </HakenFeld>
-      <FeldGruppe beschriftung={t('werkbank.sichten.typen-gewaehlt')} beschriftungVerbergen className="typwahl">
-        {/* Teile (#1031) stehen in keiner Ansicht – nur an ihrer übergeordneten Mappe. */}
-        {d.typen
-          .filter((mappentyp) => !istTeiltyp(mappentyp) || e.typen.includes(mappentyp.id))
-          .map((mappentyp) => (
-            <label key={mappentyp.id} className="haken">
-              <input
-                type="checkbox"
-                disabled={alleTypen}
-                checked={alleTypen || e.typen.includes(mappentyp.id)}
-                onChange={(x) => setzeTyp(mappentyp.id, x.target.checked)}
-              />
-              <span>{mappentyp.name}</span>
-            </label>
-          ))}
-      </FeldGruppe>
+      {!alleTypen && (
+        <TypenWahl
+          id="sicht-typen"
+          beschriftung={t('werkbank.sichten.typen-gewaehlt')}
+          // Teile (#1031) stehen in keiner Ansicht – nur an ihrer übergeordneten Mappe.
+          typen={d.typen.filter((mappentyp) => !istTeiltyp(mappentyp) || e.typen.includes(mappentyp.id))}
+          gewaehlt={e.typen}
+          setze={setzeTypen}
+          pakete={pakete}
+        />
+      )}
+      {!alleTypen && eigeneTypen.length === 1 && <JeFeldWahl e={e} setE={setE} typ={eigeneTypen[0]} />}
+      {(alleTypen || e.typen.length > 1) && <p className="leise klein">{t('werkbank.sichten.mehrere-mappentypen')}</p>}
     </Bereich>
   );
 }

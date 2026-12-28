@@ -1,10 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { feldLabel, typName } from '../../../../shared/src/beschriftung';
+import { feldLabel, sichtName, typName } from '../../../../shared/src/beschriftung';
 import { istVersendet, type Mappentyp, type Werte } from '../../../../shared/src/model';
+import type { Sicht } from '../../../../shared/src/sichten';
 import { mappenApi, type Bezuege, type MappeDetails } from '../../api/mappen';
 import type { TypVorschlaege } from '../../api/werkbank';
 import { t } from '../../sprache';
 import { standardRoh, zuRoh, type RohWerte } from '../../werte';
+import { useAnsichtWerte } from './ansicht-werte';
 import { Formular } from './Formular';
 import { belegeVor, type ZuordnenNachher } from './werte';
 
@@ -41,31 +43,45 @@ function aufloesungVon(p: MappeDetails): Aufloesung {
   return { aufloesen: p.rechte?.D !== false && p.loeschbar?.ok !== false, dokumente };
 }
 
-export function NeueMappe({
-  typ,
-  verweis,
-  sicht,
-  zuordnen,
-  vorbelegen,
-  vorschlagStart,
-  kopf,
-}: {
+interface NeueMappeProps {
   typ: Mappentyp;
   verweis?: string;
   sicht: string;
+  /** Ansicht, in der die Mappe entsteht (#2651): füllt Felder aus und sagt, was fehlt, damit die Mappe dort erscheint. */
+  ansicht?: Sicht;
   zuordnen?: ZuordnenNachher;
   vorbelegen?: string;
   /** Seite „Dokument übernehmen“ (#934): Vorschläge aus dem Dokument und ein eigener Kopf (Titel, wie er nach dem Speichern heißt). */
   vorschlagStart?: TypVorschlaege;
   kopf?: (werte: Werte, bekannt: Bezuege) => ReactNode;
-}) {
-  const { start, vorbelegt } = startWerte(typ, verweis, vorbelegen, zuordnen);
+}
+
+export function NeueMappe(p: NeueMappeProps) {
+  const ausAnsicht = useAnsichtWerte(p.typ, p.ansicht);
+  // Kurz warten, bis feststeht, welche vorbelegten Mappen es noch gibt – sonst sprängen Werte ins offene Formular.
+  if (!ausAnsicht) return <p className="leise">{t('ablage.ablage.lade')}</p>;
+  return <NeuesFormular {...p} ausAnsicht={ausAnsicht} />;
+}
+
+function NeuesFormular({
+  typ,
+  verweis,
+  sicht,
+  ansicht,
+  zuordnen,
+  vorbelegen,
+  vorschlagStart,
+  kopf,
+  ausAnsicht,
+}: NeueMappeProps & { ausAnsicht: NonNullable<ReturnType<typeof useAnsichtWerte>> }) {
+  const { start, vorbelegt } = startWerte(typ, verweis, vorbelegen, zuordnen, ausAnsicht.werte);
   const aufloesung = useAufloesung(zuordnen);
   const mitDoks = zuordnen?.dokumente.length
     ? t('ablage.mappeformular.ihre-dokumente-kommen-hierher', { anzahl: zuordnen.dokumente.length })
     : '';
   // Abgetrennt (#936): Nicht gewählte Dokumente kommen als neue Post nach „Neue Post“.
   const uebrig = aufloesung?.aufloesen && zuordnen ? Math.max(0, aufloesung.dokumente - zuordnen.dokumente.length) : 0;
+  const ausgefuellt = typ.felder.filter((f) => f.key in ausAnsicht.werte && !f.ausgeblendet);
   // Auf der Seite „Dokument übernehmen“ (#934) zeigt der Kopf die Mappe; was mit der Post geschieht, sagt die Speicherleiste.
   if (kopf)
     return (
@@ -95,17 +111,35 @@ export function NeueMappe({
           </p>
         </div>
       )}
-      <Formular typ={typ} start={start} sicht={sicht} zuordnen={zuordnen && { ...zuordnen, aufloesen: aufloesung?.aufloesen }} />
+      {ansicht && ausgefuellt.length > 0 && (
+        <p className="leise klein">
+          {t('ablage.mappeformular.aus-ansicht', { ansicht: sichtName(ansicht), felder: ausgefuellt.map((f) => feldLabel(f)).join(', ') })}
+        </p>
+      )}
+      <Formular
+        typ={typ}
+        start={start}
+        sicht={sicht}
+        zuordnen={zuordnen && { ...zuordnen, aufloesen: aufloesung?.aufloesen }}
+        ansichtHinweis={ausAnsicht.hinweis}
+      />
     </>
   );
 }
 
 /**
- * Startwerte einer neuen Mappe: Vorgaben des Typs, ?vorbelegen (Auswahlfilter, #172), Vorschläge aus der Post und der
+ * Startwerte einer neuen Mappe: Vorgaben des Typs, Werte der Ansicht (#2651), ?vorbelegen (Auswahlfilter, #172), Vorschläge aus der Post und der
  * Erkennung (#336) und ?verweis=feldKey:mappeId. `vorbelegt`: Beschriftungen der Felder mit einem Vorschlag aus der Post.
  */
-function startWerte(typ: Mappentyp, verweis: string | undefined, vorbelegen: string | undefined, zuordnen: ZuordnenNachher | undefined) {
+function startWerte(
+  typ: Mappentyp,
+  verweis: string | undefined,
+  vorbelegen: string | undefined,
+  zuordnen: ZuordnenNachher | undefined,
+  ausAnsicht: Werte,
+) {
   const start = standardRoh(typ);
+  for (const f of typ.felder) if (f.key in ausAnsicht) start[f.key] = zuRoh(f, ausAnsicht[f.key]);
   // ?vorbelegen={…} (#172): was sich aus dem Auswahlfilter eines Referenzfelds ergibt, z. B. Art = Arzt.
   try {
     belegeVor(typ, start, vorbelegen ? (JSON.parse(vorbelegen) as Record<string, unknown>) : {});

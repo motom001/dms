@@ -48,9 +48,10 @@ function neuRechts({ sicht, typ, verwaltet, suche }: RechtsProps, d: ReturnType<
     );
   return (
     <NeueMappe
-      key={`${typ.id}-${suche.get('verweis') ?? ''}-${suche.get('zuordnen') ?? ''}-${suche.get('vorbelegen') ?? ''}`}
+      key={`${sicht}-${typ.id}-${suche.get('verweis') ?? ''}-${suche.get('zuordnen') ?? ''}-${suche.get('vorbelegen') ?? ''}`}
       typ={typ}
       sicht={sicht}
+      ansicht={verwaltet}
       verweis={suche.get('verweis') ?? undefined}
       zuordnen={zuordnenAus(suche)}
       vorbelegen={suche.get('vorbelegen') ?? undefined}

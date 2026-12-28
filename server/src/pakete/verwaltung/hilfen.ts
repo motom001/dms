@@ -6,12 +6,13 @@ import { zieleVon, type Feld, type Mappentyp } from '../../../../shared/src/mode
 import { ALLE_TYPEN, type HerkunftPruefung, type InstalliertesPaket, type Katalog } from '../../../../shared/src/pakete';
 import { type Archiv } from '../../../../shared/src/archiv';
 import { typKennung } from '../../../../shared/src/kennungen';
-import { berichtigteBedingungen, typenDerSicht, type Bedingung } from '../../../../shared/src/sichten';
+import { berichtigteBedingungen, bereinigeSichtVorbelegung, typenDerSicht, type Bedingung } from '../../../../shared/src/sichten';
 import { Fachfehler } from '../../grundlagen/fehler';
 import { istVerschluesselt } from '../../geheimnisse/tresor';
 import { t } from '../../sprache/sprache';
 import { zeitText as regionZeitText } from '../../../../shared/src/region';
 import { type UmbauLage } from '../index';
+import { istVorgabeWert } from '../../../../shared/src/vorgaben';
 import { fremdeEltern, type Manifest, type Paket, type PaketCodeTeil, type PaketSicht, type PaketTyp } from './format';
 import { bedingungAus } from './inhalt-pruefen';
 import { type TypPlan } from './plan';
@@ -46,11 +47,18 @@ export const typWahlAus = (e: { typTeileErsetzen?: unknown; felderBehalten?: unk
 /**
  * Eine Ansicht des Pakets, wie Ablago sie anlegt (#1125: auch zum Vergleichen und Ersetzen). `typId` löst Typverweise auf
  * (null = gibt es nicht), `fremd` die Ids der `fremde_typen`, `zieltypenIn` „zeigt auf Mappe vom Typ …“ (#1036).
+ * `vorgabeId` löst Verweise auf Vorgaben auf (#2651, null = gibt es nicht: Das Feld bleibt leer).
  * Bedingungen, die nicht zur Feldart passen, aber eindeutig sind (#2386, „gleich true“ bei Ja/Nein), kommen berichtigt an.
  */
 export function sichtAusPaket(
   s: PaketSicht,
-  x: { typId: (vw: string) => string | null; fremd: string[]; zieltypenIn: (b: Bedingung) => Bedingung; alleTypen: Mappentyp[] },
+  x: {
+    typId: (vw: string) => string | null;
+    fremd: string[];
+    zieltypenIn: (b: Bedingung) => Bedingung;
+    vorgabeId: (vw: string) => string | null;
+    alleTypen: Mappentyp[];
+  },
 ) {
   const typen = [
     ...new Set([
@@ -64,16 +72,28 @@ export function sichtAusPaket(
       x.alleTypen.map((y) => y.id),
     ),
   );
+  const eigene = x.alleTypen.filter((y) => ids.has(y.id));
   return {
     beschreibung: s.beschreibung ?? '',
     typen,
-    bedingungen: berichtigteBedingungen(
-      (s.bedingungen ?? []).map(bedingungAus).map(x.zieltypenIn),
-      x.alleTypen.filter((y) => ids.has(y.id)),
-    ),
+    bedingungen: berichtigteBedingungen((s.bedingungen ?? []).map(bedingungAus).map(x.zieltypenIn), eigene),
     trefferliste: s.trefferliste ?? null,
     symbol: s.symbol ?? null,
+    vorbelegung: bereinigeSichtVorbelegung(werteMitVorgaben(s.vorbelegung ?? {}, eigene, x.vorgabeId)),
+    jeFeld: s.jeFeld ?? null,
   };
+}
+
+/** Werte aus dem Paket (#2651) wie in einer Mappe: `{ vorgabe: … }` wird zur Id, ein Mehrfachfeld bekommt eine Liste. */
+function werteMitVorgaben(werte: Record<string, unknown>, typen: Mappentyp[], vorgabeId: (vw: string) => string | null) {
+  const aufgeloest = (w: unknown): unknown => (istVorgabeWert(w) ? vorgabeId(w.vorgabe) : w);
+  return Object.fromEntries(
+    Object.entries(werte).map(([k, w]) => {
+      const mehrfach = typen.some((y) => y.felder.some((f) => f.key === k && f.mehrfach));
+      const wert = Array.isArray(w) ? w.map(aufgeloest).filter((y) => y !== null) : aufgeloest(w);
+      return [k, mehrfach && wert !== null && !Array.isArray(wert) ? [wert] : wert];
+    }),
+  );
 }
 
 export const modulInfo = (c: PaketCodeTeil) => {

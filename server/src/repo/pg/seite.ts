@@ -454,6 +454,22 @@ export function pgKlauseln(k: PgKontext) {
       const [r] = await sql`SELECT ${sel} FROM mappen WHERE haushalt_id = ${haushaltId} ${lesen}`;
       return liste.map((_, i) => r[`s${i}`] as number);
     },
+    async zaehleJeWert(klauseln, feld, lesefilter, grenze) {
+      if (!klauseln.length) return [];
+      const lesen = lesefilter ? sql`AND ${lesefilterSql(sql, lesefilter)}` : sql``;
+      const typIds = [...new Set(klauseln.flatMap((x) => x.typen))].filter(istUuid);
+      const r = await sql`
+        SELECT je.wert, count(DISTINCT mappen.id)::int AS anzahl
+        FROM mappen CROSS JOIN LATERAL jsonb_array_elements_text(
+          CASE jsonb_typeof(mappen.werte->${feld}::text)
+            WHEN 'array' THEN mappen.werte->${feld}::text
+            WHEN 'string' THEN jsonb_build_array(mappen.werte->${feld}::text)
+            ELSE '[]'::jsonb END) AS je(wert)
+        WHERE mappen.haushalt_id = ${haushaltId} AND mappen.typ_id = ANY(${typIds}::uuid[])
+          AND (${klauselnSql(sql, klauseln)}) ${lesen} AND je.wert <> ''
+        GROUP BY je.wert ORDER BY anzahl DESC, je.wert LIMIT ${grenze}`;
+      return r.map((z) => ({ wert: z.wert as string, anzahl: z.anzahl as number }));
+    },
     async lesbare(ids, lesefilter) {
       const gueltig = [...new Set(ids.filter(istUuid))];
       if (!gueltig.length) return new Set();

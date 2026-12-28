@@ -9,7 +9,16 @@ import { ausgangAus, bereinigeBeschriftungen, type TypTeile } from '../../../sha
 import type { Benutzer, Mappentyp } from '../../../shared/src/model';
 import { ALLE_TYPEN } from '../../../shared/src/pakete';
 import { istTeiltyp } from '../../../shared/src/teile';
-import { bereinigeBedingungen, kinderVon, klauselnFuer, type Sicht, type SichtDaten, waereKreis } from '../../../shared/src/sichten';
+import {
+  bereinigeBedingungen,
+  bereinigeJeFeld,
+  bereinigeSichtVorbelegung,
+  kinderVon,
+  klauselnFuer,
+  type Sicht,
+  type SichtDaten,
+  waereKreis,
+} from '../../../shared/src/sichten';
 import {
   alleSichtRechte,
   bereinigeSichtRegelwerk,
@@ -142,6 +151,10 @@ export class SichtenVerwaltung {
       'beschriftungen' in x
         ? bereinigeBeschriftungen<TypTeile>(x.beschriftungen, TYP_TEILE)
         : alle.find((s) => s.id === id)?.beschriftungen;
+    // Neue Mappe (#2651): fehlt die Angabe, bleiben die Werte, wie sie sind.
+    const vorbelegung = bereinigeSichtVorbelegung('vorbelegung' in x ? x.vorbelegung : alle.find((s) => s.id === id)?.vorbelegung);
+    // Dynamische Ansicht (#2652): ebenso. Gibt es das Feld (noch) nicht, zeigt die Ansicht keine Einträge.
+    const jeFeld = bereinigeJeFeld('jeFeld' in x ? x.jeFeld : alle.find((s) => s.id === id)?.jeFeld);
     return {
       name,
       beschreibung: ausgangAus(x.beschriftungen, 'beschreibung', text(x.beschreibung)).slice(0, 500),
@@ -153,6 +166,8 @@ export class SichtenVerwaltung {
       berechtigungen,
       symbol,
       beschriftungen,
+      vorbelegung,
+      jeFeld,
     };
   }
 
