@@ -253,7 +253,7 @@ test('Stecken geblieben mit „Alles erledigen“ (#2618): nach dem Update geht 
 );
 
 /** Schmale Handys: Die Einrichtung passt ohne waagerechtes Rollen, und nichts ragt rechts hinaus (#2587). */
-const HANDYBREITEN = [360, 390];
+const HANDYBREITEN = [320, 360, 390];
 async function passtAufsHandy(s, schritt) {
   for (const width of HANDYBREITEN) {
     await s.setViewportSize({ width, height: 800 });
