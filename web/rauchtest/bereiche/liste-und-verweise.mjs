@@ -762,8 +762,10 @@ rauchtest(
     await eintrag.getByRole('combobox', { name: 'Platz im Formular' }).selectOption('1');
     await eintrag.getByRole('checkbox', { name: 'Dann ein Pflichtfeld' }).check();
     assert.deepEqual(await axePruefen(s, ['[data-anker="mappentyp.abweichungen"]']), []);
-    await bearbeitung.getByRole('button', { name: 'Mappentyp speichern' }).click();
     await bearbeitung.getByText('heißt auch „Vermieter“').waitFor();
+    // Der Satz steht schon vor dem Speichern da – erst die Meldung sagt, dass der Server es hat.
+    await bearbeitung.getByRole('button', { name: 'Mappentyp speichern' }).click();
+    await bearbeitung.getByText('Mappentyp gespeichert.').waitFor();
     const gespeichert = (await api('GET', '/api/typen', { cookie })).daten.find((x) => x.id === typ.id).felder[2];
     assert.deepEqual(
       [gespeichert.label, gespeichert.abweichungen[0].label, gespeichert.abweichungen[0].oben],
