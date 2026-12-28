@@ -52,6 +52,7 @@ export {
 export { Schalter, type SchalterProps } from './schalter/Schalter';
 export { Aufklapper } from './aufklapper/Aufklapper';
 export { Schrittleiste } from './schrittleiste/Schrittleiste';
+export { Knopfleiste, useSchrittAnfang } from './schrittleiste/Knopfleiste';
 export { Etikett, etikettArt, type EtikettArt } from './etikett/Etikett';
 export { Kachel, Kacheln } from './kachel/Kachel';
 export { Zahl, ZahlWarte } from './zahl/Zahl';

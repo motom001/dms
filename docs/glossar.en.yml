@@ -169,6 +169,9 @@ begriffe:
   Eigene Organisation:
     begriff: Own organisation
     beschreibung: The organisation in the Library that is "us" – your own business, company or trade. Marked by the field "Own organisation" (package Basis); only someone managing the own organisation may set it. Name, address, contact, controller and data protection officer are kept there once and used by requests and the deletion concept; recognition never takes it as sender ("from"); if it is the issuer, recognition only suggests "outgoing" with a note. Several are possible.
+  Gegenseite:
+    begriff: Other party
+    beschreibung: The other side on a paper, that is, the one that does not belong to us. If the issuer is the own organisation or a person with an account, it is the recipient, otherwise the issuer. Titles and result lists can name it (placeholder and column "Other party"); the folder type sets which fields hold issuer and recipient.
   E-Rechnung:
     begriff: E-invoice
     beschreibung: An invoice as structured data (XML) according to EN 16931 – XRechnung (UBL or CII, as a separate XML file) or ZUGFeRD/Factur-X (the XML is inside the PDF). "Fill in from document" takes over details and items directly from the data; the original stays unchanged. With the e-invoice add-on service, Ablago checks them ("Valid e-invoice", "E-invoice with 2 errors") and shows them readable.

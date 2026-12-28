@@ -2,10 +2,12 @@
  * Eingaben der Mappentypen bereinigen (#1073, aus dienst.ts): nur bekannte Eigenschaften übernehmen – Felder, Register,
  * Trefferlisten, Archivmodus, Beschriftungen; was beim Ändern bleibt, wenn die Eingabe es nicht nennt.
  */
+import { gegenseiteFelder, GEGENSEITE_SPALTE } from '../../../shared/src/gegenseite';
 import {
   BELIEBIGER_TYP,
   einzigesZiel,
   ERKENNBAR_AN_MAX,
+  bereinigeSortierung,
   MEHRZAHL_MAX,
   FELDTYPEN,
   istHistoriengruppe,
@@ -20,6 +22,7 @@ import {
   type MappentypDaten,
   type Quelle,
   type Register,
+  type Sortierung,
   type Trefferliste,
 } from '../../../shared/src/model';
 import {
@@ -146,6 +149,8 @@ export function bereinigeFeld(e: unknown): Feld {
     ...(typ === 'referenz' && !ziele.includes(BELIEBIGER_TYP) && bereinigeVorbelegen(f.vorbelegen).length
       ? { vorbelegen: bereinigeVorbelegen(f.vorbelegen) }
       : {}),
+    // Gegenseite (#2654): Kennung des Felds mit der anderen Partei; ob es ein Verweis ist, prüft der Mappentyp.
+    ...(typ === 'referenz' && SCHLUESSEL.test(text(f.gegenseite)) ? { gegenseite: text(f.gegenseite) } : {}),
     // Vorschläge in die verknüpfte Mappe (#1717): nur an Verweisfeldern mit genau einem Zieltyp; geprüft im Mappentyp.
     ...(typ === 'referenz' && einzigesZiel({ zielTypen: ziele }) && bereinigeUebernahme(f.uebernehmen)
       ? { uebernehmen: bereinigeUebernahme(f.uebernehmen) }
@@ -338,8 +343,16 @@ export function bereinigeRegister(e: unknown, felder: Feld[]): Register[] {
 /** Nur bekannte Spalten, jede einmal; Spalten entfernter Felder, Passwortfelder und Tabellen (#1030) fallen still weg. */
 function bereinigeSpalten(e: unknown, felder: Feld[]): string[] {
   return [...new Set((Array.isArray(e) ? e : []).map(text))].filter(
-    (k) => (istSystemspalte(k) && k !== '_typ') || felder.some((f) => f.key === k && f.typ !== 'passwort' && f.typ !== 'tabelle'),
+    (k) =>
+      (istSystemspalte(k) && k !== '_typ' && (k !== GEGENSEITE_SPALTE || !!gegenseiteFelder({ felder }))) ||
+      felder.some((f) => f.key === k && f.typ !== 'passwort' && f.typ !== 'tabelle'),
   );
+}
+
+/** Voreingestellte Sortierung einer Trefferliste (#2649); ohne Schritte keine Angabe. */
+function mitSortierung(roh: unknown, felder: Feld[]): { sortierung?: Sortierung[] } {
+  const sortierung = bereinigeSortierung(roh, felder);
+  return sortierung.length ? { sortierung } : {};
 }
 
 /**
@@ -360,6 +373,7 @@ export function bereinigeTrefferlisten(
       key,
       name,
       spalten: bereinigeSpalten(x?.spalten, felder),
+      ...mitSortierung(x?.sortierung, felder),
       ...(x?.standard === true ? { standard: true } : {}),
       ...mitBeschriftungen(bereinigeBeschriftungen<NamensTeile>(x?.beschriftungen, NAMENS_TEILE)),
     });
@@ -522,10 +536,20 @@ const hatErkennbarAnBeschriftung = (b: unknown) =>
     (x) => !!x && typeof x === 'object' && 'erkennbarAn' in x && (x as Record<string, unknown>).erkennbarAn != null,
   );
 
+/** Sortierung je Trefferliste behalten (#2649), wenn die Eingabe keine Angabe dazu macht. */
+function behalteSortierung(neu: Trefferliste[], roh: unknown, alt: Pick<MappentypDaten, 'trefferlisten'>, felder: Feld[]): Trefferliste[] {
+  const liste = (Array.isArray(roh) ? roh : []) as Array<Record<string, unknown> | null>;
+  return neu.map((l) => {
+    const angabe = liste.find((y) => !!y && typeof y === 'object' && text(y.key) === l.key);
+    if (angabe && 'sortierung' in angabe) return l;
+    return { ...l, ...mitSortierung(alt.trefferlisten?.find((y) => y.key === l.key)?.sortierung, felder) };
+  });
+}
+
 /**
  * Beschriftungen behalten (#728): Wer einen Mappentyp ohne die Angabe `beschriftungen` speichert (z. B. ein älteres
  * Programm über die API), löscht damit keine – je Typ, Feld, Register und Trefferliste bleiben dann die bisherigen.
- * Wer sie mitgibt (auch leer oder null), setzt sie neu.
+ * Wer sie mitgibt (auch leer oder null), setzt sie neu. Ebenso die Sortierung einer Trefferliste (#2649).
  */
 export function behalteBeschriftungen(
   roh: unknown,
@@ -555,7 +579,11 @@ export function behalteBeschriftungen(
     ...(hat(r) ? {} : { beschriftungen: alt.beschriftungen }),
     felder,
     register: nachKey(d.register, r.register, alt.register),
-    ...(d.trefferlisten ? { trefferlisten: nachKey(d.trefferlisten, r.trefferlisten, alt.trefferlisten) } : {}),
+    ...(d.trefferlisten
+      ? {
+          trefferlisten: behalteSortierung(nachKey(d.trefferlisten, r.trefferlisten, alt.trefferlisten), r.trefferlisten, alt, d.felder),
+        }
+      : {}),
   };
 }
 

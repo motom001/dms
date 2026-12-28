@@ -106,6 +106,8 @@ export interface SortierungIntern {
     | 'janein';
   key?: string;
   absteigend: boolean;
+  /** Ordnet gleiche Werte (#2649); danach immer nach Titel. */
+  dann?: SortierungIntern;
 }
 export interface SeitenAnfrage {
   /** Mappen dieses Typs … */

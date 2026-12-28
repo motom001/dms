@@ -3,7 +3,7 @@ import { feldLabel, typName } from '../../../shared/src/beschriftung';
 import { darfErstellen, kannAusPost, type Mappentyp, type Wert, type Werte } from '../../../shared/src/model';
 import { mappenApi, type Bezuege } from '../api/mappen';
 import { werkbankApi } from '../api/werkbank';
-import { Feld, FeldGruppe, HakenFeld, Knopf } from '../bausteine';
+import { Feld, FeldGruppe, HakenFeld, Knopf, Knopfleiste } from '../bausteine';
 import { zieltypen } from './zieltypen';
 import { useDaten } from '../daten';
 import { t, tn } from '../sprache';
@@ -119,7 +119,7 @@ export function PostMehrere({ ids, fertig }: { ids: string[]; fertig(e?: PostMeh
               {t('ablage.postmehrere.fortschritt', { fertig: laeuft, anzahl: ids.length })}
             </p>
           )}
-          <div className="knoepfe">
+          <Knopfleiste>
             <Knopf onClick={() => fertig()} gesperrt={laeuft !== null && t('ablage.postmehrere.laeuft-noch')}>
               {t('ablage.postmehrere.abbrechen')}
             </Knopf>
@@ -131,7 +131,7 @@ export function PostMehrere({ ids, fertig }: { ids: string[]; fertig(e?: PostMeh
               laeuftText={t('ablage.postmehrere.fortschritt', { fertig: laeuft ?? 0, anzahl: ids.length })}>
               {t('ablage.postmehrere.zuordnen', { anzahl: ids.length })}
             </Knopf>
-          </div>
+          </Knopfleiste>
         </form>
       )}
     </section>

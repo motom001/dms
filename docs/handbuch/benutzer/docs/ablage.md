@@ -34,7 +34,7 @@ Am Handy steht statt der Liste ein Knopf mit der aktuellen Ansicht, z. B. **Ansi
 
 ## Die Liste
 
-Die Liste zeigt die Mappen der Ansicht, nach Titel sortiert. Sie lädt zunächst 100 Mappen und beim Herunterscrollen automatisch die nächsten.
+Die Liste zeigt die Mappen der Ansicht, sortiert wie in ihrer Trefferliste eingestellt, sonst nach Titel. Sie lädt zunächst 100 Mappen und beim Herunterscrollen automatisch die nächsten.
 
 Mit **+** und dem Namen des Mappentyps oben rechts, etwa **+ Rechnung**, legst du eine neue Mappe dieses Mappentyps an (siehe [Mappen](mappen.md)). Fehlt der Knopf zum Anlegen, dürfen von diesem Mappentyp in der Ablage keine Mappen angelegt werden – bei *Benutzer* zum Beispiel ist das so. Daneben öffnet **⋯** **Alle … exportieren …** (alle Mappen der Ansicht, mit deiner Suche und Sortierung) und – wenn du in der Werkbank Ansichten bearbeiten darfst – **Ansicht bearbeiten**. In der Liste eines Mappentyps ohne eigene Ansicht steht dort **Mappentyp bearbeiten**: Es führt zum Mappentyp in der Werkbank, wenn du Mappentypen bearbeiten darfst. Löschen und Versenden gehen über die Auswahl (siehe unten).
 
@@ -61,7 +61,7 @@ Wie die Liste aussieht, hängt von ihrer Breite ab:
 In der Tabelle sortiert ein Klick auf eine Spaltenüberschrift nach dieser Spalte, ein zweiter Klick dreht die Reihenfolge um; ein Pfeil im Spaltenkopf zeigt, wonach und in welche Richtung sortiert ist. Leere Werte stehen immer am Ende.
 
 ??? info "Mehr dazu"
-    Ablago merkt sich deine Sortierung je Ansicht – auf allen Geräten. Ist anders sortiert, steht das neben der Zahl der Mappen; **Wieder nach Titel sortieren** daneben stellt die Grundeinstellung wieder her – auch in der schmalen Liste, die keine Spaltenköpfe hat.
+    Ablago merkt sich deine Sortierung je Ansicht – auf allen Geräten. Hast du selbst sortiert, steht das neben der Zahl der Mappen. **⋯** → **Sortierung zurück zur Voreinstellung** stellt die Reihenfolge wieder her, die an der [Trefferliste](https://help.ablago.app/admin/aktuell/mappentypen/#trefferlisten) eingestellt ist, sonst nach Titel. Das geht auch in der schmalen Liste, die keine Spaltenköpfe hat.
 
     Nach Verweisen und langen Texten lässt sich nicht sortieren; diese Spalten haben keinen Pfeil.
 

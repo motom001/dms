@@ -18,13 +18,22 @@ import {
   type PaketeGrenze,
   type PaketStufe,
 } from '../../shared/src/darf';
-import { darfAusCode, eingebauterHelfer, paketStufe, type Katalog, type KatalogDarf, type PaketCode } from '../../shared/src/pakete';
+import { OHNE_EMAIL_ENDUNG } from '../../shared/src/schutzart';
+import {
+  darfAusCode,
+  eingebauterHelfer,
+  istBeschaedigt,
+  paketStufe,
+  type Katalog,
+  type KatalogDarf,
+  type PaketCode,
+} from '../../shared/src/pakete';
 import { liesKatalog } from '../src/pakete/verwaltung/index';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
-import { darfStand, setzeDarf, type DarfKontext } from '../src/pakete/index';
+import { darfStand, paketMitNamen, setzeDarf, werText, type DarfKontext } from '../src/pakete/index';
 import { liesPaket, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { speicherRepo } from '../src/repo/speicher';
 import { zipPuffer } from '../src/formate/zip';
@@ -213,7 +222,7 @@ describe('Was Ablago darf (#1562): Installieren und Aktualisieren im Server', ()
     await p.katalog();
     await assert.rejects(
       p.aktualisiere('helfer', { version: '1.1.0', rechteBestaetigt: true }, ICH),
-      nichtErlaubt(/Das Update für „Helfer“ nutzt neu Dienste im Netz – das habt ihr nicht erlaubt/),
+      nichtErlaubt(/Das Update für „Helfer“ nutzt neu Dienste im Netz – das hast du nicht erlaubt/),
     );
     assert.equal((await d.kern.repo.listePakete())[0].version, '1.0.0', 'die alte Fassung bleibt');
   });
@@ -345,7 +354,7 @@ describe('Was Ablago darf senken hält Pakete an (#1563)', () => {
     const jetzt = await d.kern.repo.listePakete();
     assert.deepEqual(jetzt.find((x) => x.id === 'dienst')?.angehalten?.stufe, 'netz');
     assert.equal(jetzt.find((x) => x.id === 'vorlage')?.angehalten, undefined, 'Vorlagen passen weiter');
-    await assert.rejects(p.setzeFort('dienst', ICH), /nutzt Dienste im Netz – das habt ihr nicht erlaubt/);
+    await assert.rejects(p.setzeFort('dienst', ICH), /nutzt Dienste im Netz – das hast du nicht erlaubt/);
     await setzeDarf(einst, { pakete: 'netz' }, k);
     assert.equal(
       (await d.kern.repo.listePakete()).find((x) => x.id === 'dienst')?.angehalten?.grund,
@@ -388,6 +397,48 @@ describe('Beschädigtes Paket (#1551)', () => {
     assert.equal((await p.installierte()).find((x) => x.id === 'kontakte')?.fehlt, undefined, 'vollständig');
     assert.ok((await d.mappentypen.listeTypen()).some((t) => t.name === 'Kontakt'));
     assert.ok((await d.sichtenVerwaltung.listeSichten()).some((s) => s.name === 'Kontakte'));
+  });
+});
+
+describe('Gelöschte Ansicht eines Pakets (#2643)', () => {
+  const V2 = {
+    ...MIT_TYP,
+    'manifest.yaml': MIT_TYP['manifest.yaml'].replace('version: 1.0.0', 'version: 1.1.0'),
+  };
+  const stand = async (p: Paketverwaltung) => (await p.installierte()).find((x) => x.id === 'kontakte')?.fehlt;
+
+  it('ist kein Schaden; „So lassen“ gilt auch nach einem Update, „Wiederherstellen“ holt sie zurück', async () => {
+    const { p, d, daten } = await aufbau([MIT_TYP], 'lokal');
+    await installiere(p, 'kontakte');
+    await d.sichtenVerwaltung.loescheSicht((await d.kern.repo.listePakete())[0].sichten.kontakte);
+    assert.deepEqual(await stand(p), { typen: [], sichten: ['kontakte'] });
+    assert.equal(istBeschaedigt(await stand(p)), false, 'die Übersicht warnt nicht');
+
+    await p.lasseSichtenWeg('kontakte', ICH);
+    const still = { typen: [], sichten: [], weggelassen: ['kontakte'] };
+    assert.deepEqual(await stand(p), still);
+    katalog([MIT_TYP, V2], daten);
+    await p.abrufen(false);
+    assert.equal((await p.aktualisiere('kontakte', { bestaetigt: true }, ICH)).version, '1.1.0');
+    assert.deepEqual(await stand(p), still, 'nach dem Update weiter still');
+
+    await p.repariere('kontakte', ICH);
+    assert.equal(await stand(p), undefined, 'vollständig');
+    assert.ok((await d.sichtenVerwaltung.listeSichten()).some((s) => s.name === 'Kontakte'));
+  });
+
+  it('zeigt Namen statt der Platzhalter-Adresse eines Kontos ohne E-Mail', async () => {
+    const { p } = await aufbau([MIT_TYP], 'lokal');
+    const lena = { name: 'Lena Becker', email: `${ICH.id}${OHNE_EMAIL_ENDUNG}` };
+    await p.installiere({ id: 'kontakte', rechteBestaetigt: true }, { id: ICH.id, email: lena.email });
+    const inst = await p.halteAn('kontakte', { id: ICH.id, email: lena.email });
+    const mitName = paketMitNamen(inst, werText([lena]));
+    assert.equal(mitName.installiertVon, 'Lena Becker');
+    assert.equal(mitName.angehalten?.von, 'Lena Becker');
+    const ohneKonto = paketMitNamen(inst, werText([]));
+    assert.equal(ohneKonto.installiertVon, null, 'Konto gelöscht: kein Name, keine Adresse');
+    for (const x of [mitName, ohneKonto]) assert.doesNotMatch(JSON.stringify(x), /konto\.invalid/);
+    assert.equal(werText([])('admin@example.org'), 'admin@example.org');
   });
 });
 
@@ -467,7 +518,7 @@ describe('Was Ablago darf im Einrichtungsassistenten (#1566, #1591)', () => {
     const plan = await p.ablaufPlan({ pakete: ['helfer', 'dienst'] }, { grenze: 'lokal' });
     const dienst = plan.pakete.find((x) => x.id === 'dienst')!;
     assert.ok(dienst.vorschau.fehlercodes.includes('darf'));
-    assert.ok(dienst.vorschau.probleme.some((x) => /„Dienst“ nutzt Dienste im Netz – das habt ihr nicht erlaubt/.test(x)));
+    assert.ok(dienst.vorschau.probleme.some((x) => /„Dienst“ nutzt Dienste im Netz – das hast du nicht erlaubt/.test(x)));
     assert.ok(!plan.pakete.find((x) => x.id === 'helfer')!.vorschau.fehlercodes.includes('darf'));
     assert.ok(!(await p.ablaufPlan({ pakete: ['dienst'] }, { grenze: 'netz' })).pakete[0].vorschau.fehlercodes.includes('darf'));
     assert.equal(await einst.lies('darf'), null, 'Planen leitet keine Werte für eine bestehende Installation ab');

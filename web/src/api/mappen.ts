@@ -28,6 +28,7 @@ import type { LoeschAktion, LoeschPlan, LoeschVorschau } from '../../../shared/s
 import type { LoeschAnlass } from '../../../shared/src/loeschprotokoll';
 import type { Abgleich, Sicherheit, Stammdatenhinweis, TypFund } from '../../../shared/src/erkennung';
 import type { Klassifizierung } from '../../../shared/src/klassifizierung';
+import type { Aufgabenlage } from '../../../shared/src/kalender';
 import { zielEingabe } from './aufgaben';
 import { anfrage, sendeDatei, speichereDatei, stilleAnfrage } from './anfrage';
 
@@ -86,6 +87,7 @@ export interface Seite {
   bezuege: Bezuege;
   ausschnitte?: Record<string, Ausschnitt>;
   aufgaben?: Record<string, string>;
+  /** „Zu erledigen“: je Mappe, wie dringend es ist (#2642). */ aufgabenLage?: Record<string, Aufgabenlage>;
   /** Favoriten des Benutzers unter den Mappen dieser Seite (#62). */ favoriten?: string[];
   /** Von anderen geändert seit dem letzten Sehen (#422). */ geaendert?: string[];
   /** Favoriten ohne Benachrichtigung (#422, nur Favoritenliste). */ stumm?: string[];
@@ -214,6 +216,8 @@ export interface MappeDetails {
   /** Hinweise von Paketen (#1034). */ hinweise?: import('../../../shared/src/berechnet').PaketHinweis[];
   /** Vorgabe aus einem Paket (#1038). */ vorgabe?: import('../../../shared/src/vorgaben').VorgabeHerkunft;
   /** Geschützte Felder (#995), die diese Person nicht ändern darf. */ schreibschutz?: string[];
+  /** Aussteller mit dem Namen dieser Person, der noch nicht als eigene Organisation gilt (#2654). */
+  eigeneFrage?: { id: string; titel: string; feld: string };
 }
 export interface Hochgeladen {
   dokument: Dokument;

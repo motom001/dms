@@ -413,11 +413,13 @@ A package with code can be **paused** instead of removed – by hand with **Paus
 
 ## Damaged package { #beschaedigt }
 
-If an installed package is missing folder types or views of its own version – e.g. after a removal that was cancelled earlier –, the [overview](uebersicht.md) shows "… is not complete", and the package page offers **solutions**, each with one sentence:
+If an installed package is missing a folder type of its own version – e.g. after a removal that was cancelled earlier –, the [overview](uebersicht.md) shows "… is not complete", and the package page offers **solutions**, each with one sentence:
 
 - **Repair** creates the missing parts of the same version again; existing folders, folder types and settings stay. It works all or nothing: if it fails, nothing is changed. For an uploaded package, upload the same version again.
 - **Reinstall** removes the package and leads into the usual **Install** process for the same version – only while its folder types hold no folders of your own.
 - **Remove completely** is the usual [removal](#entfernen).
+
+**Deleted view:** If you deleted a view of the package, that is no damage. The package page quietly names it, with **Restore** and **Leave as it is**. After “Leave as it is” it stays away, also after updates. If you just do not need a view right now, rather switch it off under **Views** with **Active**; Ablago offers this when you delete it.
 
 **Installing and updating** also work all or nothing: if something fails halfway, the Library is as before, and a second attempt succeeds without a name conflict.
 

@@ -30,7 +30,8 @@ import {
   standardWahl,
 } from '../../../shared/src/erkennung';
 import type { Zugriff } from '../kern';
-import { type EigeneLage, type TypVorschlaege, TEXT_MAX, type ErkennungAntwort, MAX_EIGENE } from './erkennung-hilfen';
+import { MAX_EIGENE } from '../kern';
+import { type EigeneLage, type TypVorschlaege, TEXT_MAX, type ErkennungAntwort } from './erkennung-hilfen';
 import { t } from '../sprache/sprache';
 import { Fachfehler } from '../grundlagen/fehler';
 import { ohneErkennung } from '../../../shared/src/anlagen';

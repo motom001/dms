@@ -11,12 +11,15 @@ import {
   POST_RICHTUNG,
   titelAus,
   verweiseVon,
+  vorlageFelder,
   type Werte,
 } from '../../../shared/src/model';
+import { gegenseiteFelder, gegenseiteIds, istGegenseite } from '../../../shared/src/gegenseite';
+import { merkmalFeld } from '../../../shared/src/organisation';
 import { setzeZusammengesetzte } from '../../../shared/src/zusammengesetzt';
 import { istOffen, kurzStandard, RECHTE_LISTE, regelwerkVon } from '../../../shared/src/rechte';
 import { Fachfehler } from '../grundlagen/fehler';
-import type { Kern } from '../kern';
+import { istEigen, istPersonentyp, type Kern } from '../kern';
 import { protokoll } from '../protokoll/protokoll';
 import { istUuid, type Repo } from '../repo';
 import { t } from '../sprache/sprache';
@@ -67,8 +70,12 @@ export class MappenTitel {
         });
         const gespeichert = await this.repo.titelVon(ziele.filter((z) => !neu.has(z)));
         const titelVon = (z: string) => neu.get(z) || gespeichert.get(z) || t('meldungen.dienst.ohne-titel');
+        const istEigen = await this.eigeneFuer(
+          mappen.map((m) => ({ typ: typen.get(m.typId), werte: m.werte })),
+          [...typen.values()],
+        );
         for (const m of mappen) {
-          const t = titelAus(typen.get(m.typId), m.werte, titelVon, m);
+          const t = titelAus(typen.get(m.typId), m.werte, titelVon, m, istEigen);
           neu.set(m.id, t);
           if (t !== m.titel) geaendert.push({ id: m.id, titel: t });
         }
@@ -77,6 +84,40 @@ export class MappenTitel {
       offen = geaendert.length ? await this.repo.quellenVon(geaendert.map((g) => g.id)) : [];
     }
     return neu;
+  }
+
+  /** Gegenseite (#2654): Welche Aussteller und Empfänger dieser Mappen gehören zu uns? */
+  private async eigeneFuer(mappen: Array<{ typ: Mappentyp | undefined; werte: Werte }>, alleTypen?: Mappentyp[]) {
+    const ids = await this.kern.eigene.unter(
+      mappen.flatMap((m) => gegenseiteIds(m.typ, m.werte)),
+      alleTypen,
+    );
+    return (id: string) => ids.has(id);
+  }
+
+  /** Wer zu uns gehört, hat sich geändert (Konto, „beruflich genutzt“): Titel mit `{gegenseite}` neu berechnen (#2654). */
+  async gegenseiteNachziehen(): Promise<void> {
+    this.kern.eigene.vergiss();
+    for (const typ of await this.repo.listeTypen())
+      if (vorlageFelder(typ.titelVorlage ?? '').some((k) => istGegenseite(typ, k)))
+        await this.aktualisiereTitel((await this.repo.listeMappen(typ.id)).map((m) => m.id));
+  }
+
+  /** Neue Mappe (#2654): Sie kann zu uns gehören – die gemerkte Liste gilt dann nicht mehr. */
+  neueMappe(typ: Mappentyp): void {
+    if (merkmalFeld(typ) || istPersonentyp(typ)) this.kern.danach(() => this.kern.eigene.vergiss());
+  }
+
+  /** Eine Mappe gehört jetzt zu uns oder nicht mehr (#2654): Titel der Mappen nachziehen, die auf sie verweisen. */
+  async eigenesNachziehen(typ: Mappentyp, alt: Mappe, neu: Mappe): Promise<void> {
+    if (!merkmalFeld(typ) && !istPersonentyp(typ)) return;
+    const typen = await this.repo.listeTypen();
+    if (!typen.some((x) => gegenseiteFelder(x))) return;
+    const lage = await this.kern.eigene.lage(typen);
+    if (istEigen(typ, alt, lage) === istEigen(typ, neu, lage)) return;
+    this.kern.eigene.vergiss();
+    this.kern.danach(() => this.kern.eigene.vergiss());
+    await this.aktualisiereTitel(await this.repo.quellenVon([neu.id]));
   }
 
   /** Beim Start: Titel berechnen, die noch fehlen (z. B. nach dem Update auf eine Version mit gespeicherten Titeln). */
@@ -219,11 +260,15 @@ export class MappenTitel {
   async titelVorab(typ: Mappentyp, werte: Werte, m: Mappe): Promise<(w: Werte) => string | undefined> {
     const ziele = [...new Set([...verweiseVon(typ, werte), ...verweiseVon(typ, m.werte)].map((v) => v.zielId))];
     const titel = await this.repo.titelVon(ziele.filter(istUuid));
+    const istEigen = await this.eigeneFuer([
+      { typ, werte },
+      { typ, werte: m.werte },
+    ]);
     // „Zuletzt geändert“ im Titel ({geaendert}) zeigt den Tag des Speicherns.
     const index = { ...m, geaendert: new Date().toISOString() };
     return (w) =>
       verweiseVon(typ, w).every((v) => titel.has(v.zielId) || !istUuid(v.zielId))
-        ? titelAus(typ, w, (x) => titel.get(x) || t('meldungen.dienst.ohne-titel'), index)
+        ? titelAus(typ, w, (x) => titel.get(x) || t('meldungen.dienst.ohne-titel'), index, istEigen)
         : undefined;
   }
 }

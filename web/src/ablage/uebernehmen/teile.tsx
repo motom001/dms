@@ -1,3 +1,4 @@
+import { useDaten } from '../../daten';
 import { useRef } from 'react';
 import { feldLabel, typName } from '../../../../shared/src/beschriftung';
 import type { Abgleichtreffer } from '../../../../shared/src/erkennung';
@@ -61,7 +62,8 @@ export function PostKopf({
  * gehen erst nach dem Speichern: der Stern blass, „Mappe“ gesperrt mit Grund (Leitsatz 6).
  */
 export function NeuKopf({ typ, werte, bekannt }: { typ: Mappentyp; werte: Werte; bekannt: Bezuege }) {
-  const titel = titelAus(typ, werte, (id) => bekannt[id]?.titel ?? '');
+  const { istEigen } = useDaten();
+  const titel = titelAus(typ, werte, (id) => bekannt[id]?.titel ?? '', {}, istEigen);
   const spaeter = t('ablage.uebernehmen.nach-dem-speichern');
   return (
     <div className="mappenkopf">

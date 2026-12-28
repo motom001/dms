@@ -228,6 +228,7 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
       aktualisiertVon: alt ? von.email : null,
       typen: typMap,
       sichten: sichtMap,
+      ...weggelassen(alt),
       abhaengigkeiten: m.abhaengigkeiten,
       // Ansichten mit Prüfwert (#1125): ein späteres Update ersetzt nur, was noch so ist.
       sichtStand: sichtStandNach({
@@ -461,4 +462,9 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
         .catch(() => {});
     }
   }
+}
+
+/** „So lassen“ (#2643): weggelassene Ansichten bleiben es auch nach einem Update. */
+function weggelassen(alt: AnlegeLauf['a']['alt']): Pick<InstalliertesPaket, 'ohneSichten'> {
+  return alt?.ohneSichten?.length ? { ohneSichten: alt.ohneSichten } : {};
 }
