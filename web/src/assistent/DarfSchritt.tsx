@@ -5,7 +5,7 @@ import { HilfeVerweis } from '../Hilfe';
 import { DarfFrage } from '../werkbank/uebersicht/DarfFrage';
 import { Schrittformular } from './formular';
 import { Rahmen, type Leiste } from './rahmen';
-import { ausfuehrlich, darfUnbestaetigt, empfohlenesDarf, gedeckelt, type Sammlung } from './sammlung';
+import { darfUnbestaetigt, empfohlenesDarf, gedeckelt, type Sammlung } from './sammlung';
 import { ablauf, setzeSammlung } from './stand';
 
 /**
@@ -13,10 +13,10 @@ import { ablauf, setzeSammlung } from './stand';
  * der Werkbank-Übersicht – je Frage eine Knopfreihe, darunter nur die Erklärung der gewählten Antwort (#2385).
  * Vorausgewählt sind die empfohlenen Antworten; Höchstwerte des Anbieters aus der Konfigurationsdatei sperren, was
  * darüber liegt. Gespeichert wird erst mit „Jetzt einrichten“. Ändert sich die Antwort auf Frage 1, wählt Ablago die
- * Pakete im nächsten Schritt neu.
+ * Pakete neu.
  *
- * Eine Ebene (#2385): Die empfohlenen Antworten sind gewählt, „Weiter“ genügt. Mit ihnen gelten die Rechte der Pakete als
- * erteilt; bei anderen Antworten zeigt der Schritt „Pakete“ sie einzeln (#1997, `ausfuehrlich`). Das steht unter den Fragen.
+ * Eine Ebene (#2385): Die empfohlenen Antworten sind gewählt, „Weiter“ genügt. Die Rechte der Pakete, die Ablago selbst
+ * einrichtet, gelten mit der Grenze als erteilt (#1997, #2635); das steht unter den Fragen.
  *
  * „Alles erledigen“ (#2618) nimmt der Server nur mit Bestätigung an, wie in der Werkbank: Der Schritt zeigt, was Ablago
  * dann selbst tut, und „Verstanden und weiter“ bestätigt genau das. „Zurück“ bestätigt nichts.
@@ -44,7 +44,7 @@ export function DarfSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () =
     // Beim Ändern nach einem Fehler verwirft „Zurück zum Einrichten“ die Änderung.
     if (!bestaetigt && ablauf.get().changing) return;
     // Andere Grenze: Die bisherige Auswahl passt vielleicht nicht mehr – Ablago wählt im nächsten Schritt neu.
-    const anders = !!s.pakete && (s.darf?.pakete ?? DARF_VORGABE.pakete) !== wahl.pakete;
+    const anders = (!!s.pakete || !!s.paketeAuswahl) && (s.darf?.pakete ?? DARF_VORGABE.pakete) !== wahl.pakete;
     setzeSammlung((a) => ({
       ...a,
       darf,
@@ -100,8 +100,7 @@ export function DarfSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () =
           </div>
         )}
         <p className="leise klein" aria-live="polite">
-          {t(ausfuehrlich({ ...s, darf }) ? 'einrichtung.darf.rechte.einzeln' : 'einrichtung.darf.rechte.erteilt')}{' '}
-          {t('einrichtung.darf.spaeter')}
+          {t('einrichtung.darf.rechte.erteilt')} {t('einrichtung.darf.spaeter')}
         </p>
       </Schrittformular>
     </Rahmen>

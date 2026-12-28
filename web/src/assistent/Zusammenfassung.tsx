@@ -10,7 +10,7 @@ import { t } from '../sprache';
 import { pruefeAlles, speichereDatei } from './datei';
 import { useSenden } from './formular';
 import { Rahmen, schrittname, type Leiste } from './rahmen';
-import { mitBeispielablage, type Sammlung } from './sammlung';
+import { mitBeispielablage, technikVonAblago, type Sammlung } from './sammlung';
 import { ablauf, useAssistent, zurueckVon } from './stand';
 import { TEXTE } from './texte';
 
@@ -128,7 +128,15 @@ function ZfDarf({ s }: { s: Sammlung }) {
   );
 }
 
+/** Im Hintergrund (#2635): was immer kommt und was dazu gewählt ist; sonst die eigene Auswahl. */
 function ZfPakete({ s }: { s: Sammlung }) {
+  if (technikVonAblago(s))
+    return (
+      <>
+        <p>{[t('einrichtung.zf.technik.immer'), ...s.faehigkeiten.map((f) => t(`einrichtung.technik.${f}`))].join(', ')}</p>
+        <p className="leise klein">{t('einrichtung.zf.technik.ohne-internet')}</p>
+      </>
+    );
   const autoAn = s.pakete?.pakete.reduce((n, q) => n + Object.values(q.automatisierungen).filter(Boolean).length, 0) ?? 0;
   return s.pakete?.pakete.length ? (
     <>
@@ -136,7 +144,6 @@ function ZfPakete({ s }: { s: Sammlung }) {
         {s.pakete.pakete.map((q) => q.name).join(', ')}
         {autoAn ? ` (${t('einrichtung.zf.pakete.automatisierungen', { anzahl: autoAn })})` : ''}
       </p>
-      {s.paketeAuswahl === 'ablago' && <p className="leise klein">{t('einrichtung.zf.pakete.ablago')}</p>}
     </>
   ) : s.paketeVorgabe?.length ? (
     <p>
