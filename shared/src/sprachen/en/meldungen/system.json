@@ -142,5 +142,6 @@
   "pc.ablage-name": "My files",
   "pc.konto-name": "Me",
   "einrichtungsdatei.schutzart": "How you sign in: “passwort” = with a password only, no user name (email address optional); “voll” or left out = with email address and password.",
-  "einrichtungsdatei.hinweis": "Password hint for “passwort”: appears only after a wrong password and must not contain the password."
+  "einrichtungsdatei.hinweis": "Password hint for “passwort”: appears only after a wrong password and must not contain the password.",
+  "einrichtungsdatei.faehigkeiten": "What else Ablago can do in the background. Instead of “pakete”: Ablago then sets up what is always included plus the abilities named here. The assistant asks again before “nach-aussen”."
 }

@@ -224,56 +224,26 @@ export const filme = {
     await pause(1200);
     await klick(s.getByRole('button', { name: t('Weiter', 'Continue') }));
     await s
-      .getByRole('heading', { name: t('Diese Pakete richtet Ablago für euch ein', 'Ablago sets up these packages for you') })
+      .getByRole('heading', { name: t('Was soll Ablago im Hintergrund können?', 'What should Ablago be able to do in the background?') })
       .waitFor();
     await schritt(7);
-    // Erst warten, bis Ablago den Katalog fragt, dann bis die Vorschläge da sind.
-    const fragt = s.getByText(t(/Ablago fragt den offiziellen Paketkatalog/, /Ablago is asking the official package catalogue/));
-    await fragt.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-    await fragt.waitFor({ state: 'hidden', timeout: 120000 }).catch(() => {});
-    await s.getByRole('button', { name: t('Selbst auswählen', 'Choose yourself') }).waitFor({ timeout: 120000 });
     await pause(2500);
-    await sanft(350);
-    await pause(2000);
-    await schritt(8);
-    await klick(s.getByRole('button', { name: t('Selbst auswählen', 'Choose yourself') }));
+    await klick(s.getByRole('switch', { name: t(/Briefe übersetzen/, /Translate letters/) }));
     await pause(1500);
-    const fz = s.getByRole('checkbox', { name: /^(Gesundheit|Health)/ }).first();
-    await hin(fz);
-    await pause(600);
-    await fz.check();
-    await pause(1500);
-    await sanft(500);
-    await pause(1000);
-    await schritt(9);
-    for (let i = 0; i < 10; i++) {
-      if (
-        await s
-          .getByRole('heading', { name: t('Optionales', 'Optional') })
-          .isVisible()
-          .catch(() => false)
-      )
-        break;
-      const b = s.getByRole('button', { name: t(/weiter/i, /continue|next/i) }).last();
-      if (await b.isVisible().catch(() => false)) {
-        await klick(b);
-        await pause(1800);
-        await sanft(300);
-      } else await pause(1000);
-    }
+    await klick(s.getByRole('button', { name: t('Weiter', 'Continue'), exact: true }));
     await s.getByRole('heading', { name: t('Optionales', 'Optional') }).waitFor();
-    await schritt(10);
+    await schritt(8);
     await pause(1500);
     await klick(s.getByRole('button', { name: t('Weiter', 'Continue'), exact: true }));
     await s.getByRole('heading', { name: t('Zusammenfassung', 'Summary') }).waitFor();
-    await schritt(11);
+    await schritt(9);
     await pause(1500);
     await sanft(400);
     await pause(1200);
     await klick(s.getByRole('button', { name: t('Jetzt einrichten', 'Set up now') }));
-    await schritt(12);
+    await schritt(10);
     await s.getByRole('heading', { name: t(/ist eingerichtet/, /is set up/) }).waitFor({ timeout: 240000 });
-    await schritt(13);
+    await schritt(11);
     await pause(1500);
     const dl = s.waitForEvent('download');
     await klick(s.getByRole('button', { name: t('Notfallblatt herunterladen', 'Download emergency sheet') }));
@@ -297,7 +267,7 @@ export const filme = {
       .first();
     await ablage.waitFor({ timeout: 60000 });
     await pause(1500);
-    await schritt(14);
+    await schritt(12);
     await klick(ablage);
     await pause(3500);
   },

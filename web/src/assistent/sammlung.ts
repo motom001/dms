@@ -9,6 +9,8 @@ import {
   type PlanPaket,
   type PlanVerbindung,
   type Sammelschritt,
+  type Faehigkeit,
+  FAEHIGKEIT_MIT_ZUSTIMMUNG,
   type PlanDarf,
   vorlageZurNutzung,
 } from '../../../shared/src/einrichtungsplan';
@@ -57,12 +59,16 @@ export interface Sammlung {
   /** „Dein Konto“ (#821): die Person, die einrichtet – das Passwort nur in `geheim`. */
   /** „Dein Konto“; `schutzart` (#1963): fehlt bei Ständen von vorher – dann mit E-Mail-Adresse und Passwort. */
   konto: { name: string; email: string; schutzart?: 'passwort' | 'voll'; hinweis?: string };
+  /** Land im ersten Schritt bestätigt (#2635) – dann gilt es, auch wenn es Deutschland ist. */
+  landGewaehlt?: boolean;
   /** Pakete: gesammelte Antworten; null = keine bzw. übersprungen. */
   pakete: PaketWahl | null;
   /** Aus einer Datei, noch nicht bestätigt (#806). */
   paketeVorgabe: PlanPaket[] | null;
   /** Wer die Pakete gewählt hat (#1566): Ablago nach „Was darf Ablago?“ oder die Person selbst – fürs Nachweis-Journal. */
   paketeAuswahl?: 'ablago' | 'selbst';
+  /** Wahl unter „Was soll Ablago im Hintergrund können?“ (#2635); gilt, wenn Ablago die Pakete wählt. */
+  faehigkeiten: Faehigkeit[];
   /** beruflich: Merkmal „beruflich genutzt“ (#1032) – seit #1045 aus dem Schritt „Nutzung“, bei älteren Dateien direkt. */
   /** notfallkontakte (#812): gesammelt, angelegt bei „Jetzt einrichten“ – nicht in der Konfigurationsdatei (Daten Dritter). */
   /**
@@ -71,7 +77,7 @@ export interface Sammlung {
    */
   optional: {
     adresse: string;
-    /** Land (#2446) aus dem Schritt „Pakete“; fehlt = Deutschland. */
+    /** Land (#2446) aus dem ersten Schritt (#2635); fehlt = Deutschland. */
     land?: string;
     /** Bundesland; in einem anderen Land (#2446) die Region aus dessen Regionspaket, gesetzt nach den Paketen. */
     bundesland: string;
@@ -143,6 +149,7 @@ export const leereSammlung = (): Sammlung => ({
   konto: { name: '', email: '', schutzart: 'voll' },
   pakete: null,
   paketeVorgabe: null,
+  faehigkeiten: [],
   nutzung: null,
   organisation: null,
   // Vorschlag, sichtbar im Feld: die Adresse, unter der Ablago gerade aufgerufen wird (#803).
@@ -175,16 +182,9 @@ export const empfohlenesDarf = (hoechstens: Partial<Darf> = {}): Darf => ({
   selbst: gedeckelt('selbst', DARF_VORGABE.selbst, hoechstens),
 });
 
-/**
- * Alles einzeln zeigen (#1997)? Wer unter „Was darf Ablago?“ von den empfohlenen Antworten abweicht oder die Werkbank auf
- * „Alles“ stellt, sieht im Schritt „Pakete“ Rechte und Automatisierungen als eigene Schritte. Sonst gilt die Zustimmung mit
- * den empfohlenen Antworten, und beides steht kurz zum Aufklappen da.
- */
-export const ausfuehrlich = (s: Pick<Sammlung, 'darf' | 'werkbank'>): boolean => {
-  if (s.werkbank === 'alles') return true;
-  const empfohlen = empfohlenesDarf(s.darf?.hoechstens);
-  return !!s.darf && (s.darf.pakete !== empfohlen.pakete || s.darf.selbst !== empfohlen.selbst);
-};
+/** Richtet Ablago die Technik selbst ein (#2635)? Dann entsteht die Paketliste erst bei „Jetzt einrichten“. */
+export const technikVonAblago = (s: Pick<Sammlung, 'pakete' | 'paketeAuswahl' | 'darf'>): boolean =>
+  !s.pakete && s.paketeAuswahl === 'ablago' && s.darf?.pakete !== 'keine';
 
 /* ---------- Sammlung ⇄ Plan (#806) ---------- */
 
@@ -215,16 +215,22 @@ function mailAus(s: Sammlung): Einrichtungsplan['optional']['mail'] {
   };
 }
 
-/** `besucht`: Schritte, die schon mit „Weiter“ verlassen wurden – ohne Paketwahl heißt das „keine“ statt „offen“. */
+/** Pakete oder Fähigkeiten (#2635); den Schritt verlassen, ohne etwas zu wählen, heißt „keine“ statt „offen“. */
+function paketeAus(s: Sammlung, besucht: readonly Ansicht[]): Pick<Einrichtungsplan, 'pakete' | 'faehigkeiten'> {
+  if (s.pakete)
+    return { pakete: s.pakete.pakete.map((p) => ({ id: p.id, beispiele: p.beispiele, automatisierungen: p.automatisierungen })) };
+  if (s.paketeAuswahl === 'ablago') return { pakete: s.paketeVorgabe ?? null, faehigkeiten: s.faehigkeiten };
+  return { pakete: s.paketeVorgabe ?? (besucht.includes('pakete') ? [] : null) };
+}
+
+/** `besucht`: Schritte, die schon mit „Weiter“ verlassen wurden. */
 export function planAus(s: Sammlung, besucht: readonly Ansicht[]): Einrichtungsplan {
   const db = s.datenbank;
   return {
     datenbank: db ? { ...db, ...(s.verweise.datenbank ? { passwort: s.verweise.datenbank } : {}) } : null,
     ablage: s.ablage.replace(/\s+/g, ' ').trim(),
     konto: kontoAus(s),
-    pakete: s.pakete
-      ? s.pakete.pakete.map((p) => ({ id: p.id, beispiele: p.beispiele, automatisierungen: p.automatisierungen }))
-      : (s.paketeVorgabe ?? (besucht.includes('pakete') ? [] : null)),
+    ...paketeAus(s, besucht),
     optional: {
       adresse: s.optional.adresse.trim() || null,
       ...(s.optional.land ? { land: s.optional.land } : {}),
@@ -248,14 +254,15 @@ const mitBeispielen = (p: Einrichtungsplan) => p.optional.beispiele || !!p.paket
 
 /**
  * Welche Schritte eine Datei schon beantwortet. Ohne `nutzung` (Datei vor #1045) bzw. ohne beide Antworten in `darf`
- * (vor #1566) fragt der Assistent den Schritt noch ab, ebenso bei „Alles erledigen“: Das bestätigt ein Mensch (#2618).
+ * (vor #1566) fragt der Assistent den Schritt noch ab, ebenso bei „Alles erledigen“ (#2618) und wenn etwas aus Ablago
+ * hinausdarf (#2635): Das bestätigt ein Mensch.
  */
 export const besuchtAus = (p: Einrichtungsplan): Sammelschritt[] => [
   'ablage',
   'konto',
   ...(p.nutzung ? ['nutzung' as const] : []),
   ...(p.darf?.pakete && p.darf.selbst && !darfUnbestaetigt(p) ? ['darf' as const] : []),
-  ...(p.pakete ? ['pakete' as const] : []),
+  ...(p.pakete || (p.faehigkeiten && !p.faehigkeiten.includes(FAEHIGKEIT_MIT_ZUSTIMMUNG)) ? ['pakete' as const] : []),
   'optional',
 ];
 
@@ -267,6 +274,7 @@ export function sammlungAus(p: Einrichtungsplan, hinweise: string[]): Sammlung {
     ablage: p.ablage,
     konto: { name: p.konto.name, email: p.konto.email, schutzart: p.konto.schutzart ?? 'voll', hinweis: p.konto.hinweis ?? '' },
     paketeVorgabe: p.pakete,
+    ...(p.faehigkeiten && !p.pakete ? { paketeAuswahl: 'ablago' as const, faehigkeiten: p.faehigkeiten } : {}),
     nutzung: p.nutzung ?? null,
     organisation: p.organisation ?? null,
     ...(p.werkbank ? { werkbank: p.werkbank } : {}),

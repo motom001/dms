@@ -8,11 +8,21 @@ import { paketeApi } from '../api/pakete';
 import { werkbankApi } from '../api/werkbank';
 import { t } from '../sprache';
 import { vorlageZurNutzung, type Sammelschritt } from '../../../shared/src/einrichtungsplan';
-import { regionspaketId, type AblaufErgebnis } from '../../../shared/src/pakete';
+import { regionspaketId, type AblaufErgebnis, type AblaufInstallation } from '../../../shared/src/pakete';
 import { sprache } from '../../../shared/src/sprache';
+import { DARF_VORGABE } from '../../../shared/src/darf';
 import { DEMODATEN_START, type DemodatenLadenErgebnis } from '../../../shared/src/demodaten-release';
 import { fortschrittText } from '../werkbank/PaketFortschritt';
-import { darfUnbestaetigt, mitBeispielablage, type Abschlussstand, type Antworten, type Geheim } from './sammlung';
+import { planeTechnik, technikEingabe, technischePakete, type NichtDabei } from './paketwahl';
+import {
+  darfUnbestaetigt,
+  mitBeispielablage,
+  technikVonAblago,
+  type Abschlussstand,
+  type Antworten,
+  type Geheim,
+  type Sammlung,
+} from './sammlung';
 
 /**
  * „Jetzt einrichten“ (#804): die Stufen, die aus den gesammelten Antworten etwas anlegen. Reihenfolge, Fortschritt und „Erneut
@@ -171,6 +181,43 @@ async function nachPaketen(z: Zugriff, e: AblaufErgebnis): Promise<string | void
   if (nicht.length) return t('einrichtung.lauf.pakete.teil', { namen: nicht.join(', ') });
 }
 
+/** Die Technik planen (#2635): erst jetzt fragt Ablago den Katalog ab. Ohne signierten Katalog kommt nichts von selbst. */
+async function planeVonAblago(s: Sammlung): Promise<{ eingabe: AblaufInstallation | null; nicht: NichtDabei[] }> {
+  const { installiert } = await paketeApi.pakete();
+  const k = (await paketeApi.paketKatalog(false)).kataloge.find((x) => x.offiziell);
+  if (!k?.katalog) throw new Error(k?.fehler ?? t('werkbank.paketedazuholen.der-katalog-laesst-sich'));
+  if (k.pruefung?.bestaetigen) throw new Error(t('einrichtung.lauf.pakete.unsigniert'));
+  const da = new Set(installiert.map((p) => p.id));
+  const ids = technischePakete({
+    nutzung: s.nutzung,
+    sprache: sprache(),
+    land: s.optional.land,
+    darf: s.darf?.pakete ?? DARF_VORGABE.pakete,
+    faehigkeiten: s.faehigkeiten,
+  }).filter((id) => !da.has(id));
+  const { plan, nicht } = await planeTechnik((e) => paketeApi.paketAblaufPlan(e), k.katalog, ids, s.faehigkeiten);
+  return { eingabe: plan && technikEingabe(plan), nicht };
+}
+
+/** Die Pakete der Einrichtung installieren und merken, was dabei herauskam. */
+async function installiere(z: Zugriff, eingabe: AblaufInstallation, melder: Melder): Promise<AblaufErgebnis> {
+  const lauf = neuerLauf();
+  z.setzeAbschluss({ paketlauf: lauf });
+  return paketeApi.paketAblaufInstallieren({ ...eingabe, lauf }, melder);
+}
+
+/** Ablago richtet die Technik ein; was nicht ging, steht mit Grund als Hinweis an der Stufe. */
+async function technikEinrichten(z: Zugriff, melder: Melder): Promise<string | void> {
+  try {
+    const { eingabe, nicht } = await planeVonAblago(z.antworten().sammlung);
+    const hinweis = eingabe && (await nachPaketen(z, await installiere(z, eingabe, melder)));
+    return [hinweis, ...nicht.map((n) => `${n.name}: ${n.grund}`)].filter(Boolean).join(' ') || undefined;
+  } catch (f) {
+    if (f instanceof ApiFehler && [0, 401, 403].includes(f.status)) throw f;
+    return t('einrichtung.lauf.pakete.keins', { grund: meldungEinmal(f) });
+  }
+}
+
 /** Alles Weitere: Versand, Kontakte, Pakete und was sie brauchen. */
 const weitereStufen = (z: Zugriff): Stufen => [
   {
@@ -213,25 +260,25 @@ const weitereStufen = (z: Zugriff): Stufen => [
   {
     id: 'pakete',
     steps: ['pakete', 'darf'],
-    chosen: (a) => !!a.sammlung.pakete?.eingabe.pakete?.length,
+    chosen: (a) => technikVonAblago(a.sammlung) || !!a.sammlung.pakete?.eingabe.pakete?.length,
     async run(melde) {
       const s = z.antworten().sammlung;
       const w = s.pakete;
-      if (!w || !w.eingabe.pakete?.length) return SETUP_SKIPPED;
+      const vonAblago = technikVonAblago(s);
+      if (!vonAblago && !w?.eingabe.pakete?.length) return SETUP_SKIPPED;
       // Seite neu geladen, während der Server installiert: auf ihn warten, statt noch einmal anzufangen.
       let e = await laufendes<AblaufErgebnis>('pakete', alsMelder(melde), z.antworten().abschluss.paketlauf);
       if (e) return nachPaketen(z, e);
+      if (vonAblago || !w?.eingabe.pakete) return technikEinrichten(z, alsMelder(melde));
       if (w.mitEinstellungen && !z.geheim().paketEinstellungen) throw new Error(t('einrichtung.lauf.pakete.einstellungen'));
       const installiert = new Set((await paketeApi.pakete()).installiert.map((p) => p.id));
       const rest = w.eingabe.pakete.filter((id) => !installiert.has(ohneVersion(id)));
       if (!rest.length) return;
-      const lauf = neuerLauf();
-      z.setzeAbschluss({ paketlauf: lauf });
       try {
-        e = await paketeApi.paketAblaufInstallieren(
+        e = await installiere(
+          z,
           {
             ...w.eingabe,
-            lauf,
             pakete: rest,
             einstellungen: z.geheim().paketEinstellungen ?? {},
             ...(s.paketeAuswahl ? { einrichtung: s.paketeAuswahl } : {}),

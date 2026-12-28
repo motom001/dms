@@ -21,7 +21,6 @@ import { t } from '../sprache';
 /** Teile des Ablaufs stehen seit #1279 unter paket-ablauf/; diese Datei bleibt die Tür. */
 export { PaketApiKontext, type AblaufQuelle, type PaketApi, type PaketVorgabe, type PaketWahl } from './paket-ablauf/kontext';
 export { sammelStand } from './paket-ablauf/auswahl';
-export { Fragen } from './paket-ablauf/fragen';
 
 export function PaketAblauf({
   quelle,

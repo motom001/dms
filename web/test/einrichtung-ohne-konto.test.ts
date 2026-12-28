@@ -49,9 +49,11 @@ const { Hilfe, useHandbuch } = await lade('Hilfe.tsx');
 const { Rahmen, Sammelassistent } = await lade('assistent/Schritte.tsx');
 const { ablauf, setzeAntworten } = await lade('assistent/stand.ts');
 const { uebernimmFrueherenStand } = await lade('assistent/frueherer-stand.ts');
-const { leereAntworten, leereSammlung, inDieAblage, planAus } = await lade('assistent/sammlung.ts');
+const { leereAntworten, leereSammlung, inDieAblage, planAus, besuchtAus, sammlungAus, technikVonAblago } =
+  await lade('assistent/sammlung.ts');
 const { Einrichtungsassistent } = await lade('einrichtung.tsx');
-const { Fragen, PaketApiKontext } = await lade('werkbank/PaketAblauf.tsx');
+const { PaketApiKontext } = await lade('werkbank/PaketAblauf.tsx');
+const { Fragen } = await lade('werkbank/paket-ablauf/fragen.tsx');
 const { SammeldateiAnsicht } = await lade('werkbank/PaketeDazuholen.tsx');
 const { HerkunftZeile } = await lade('werkbank/Herkunft.tsx');
 const { MailSammeln } = await lade('werkbank/MailVersand.tsx');
@@ -166,19 +168,24 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
         h(PaketApiKontext.Provider, { value: ohneNetz }, h(Sammelassistent, { zurWahl: nichts, abschliessen: async () => {} })),
       );
       assert.ok(html.length > 200, html);
-      // #1566: Ablago wählt die Pakete – die Liste kommt erst aus dem Netz.
-      if (ansicht === 'pakete') assert.match(html, /Diese Pakete richtet Ablago für euch ein/, 'Pakete: Ablagos Auswahl');
+      if (ansicht === 'pakete') {
+        // #2635: Fähigkeiten statt Pakete, alle Schalter aus.
+        assert.match(html, /Was soll Ablago im Hintergrund können\?/);
+        assert.equal((html.match(/role="switch"/g) ?? []).length, 4);
+        assert.doesNotMatch(html, /aria-checked="true"/);
+        assert.doesNotMatch(html, /land-auswahl/, 'Das Land fragt nur der erste Schritt');
+      }
       if (ansicht === 'darf') {
         // #2385: gleich die beiden Fragen, die empfohlenen Antworten gewählt; keine Wahl davor.
         assert.equal((html.match(/type="radio"/g) ?? []).length, 0);
         assert.equal((html.match(/aria-checked="true"/g) ?? []).length, 2);
-        assert.match(html, /gelten die Rechte der Pakete als erteilt/);
+        assert.match(html, /gelten die Rechte innerhalb deiner Antwort als erteilt/);
         assert.match(html, /Was darf Ablago\?/);
       }
     });
   }
 
-  it('„Was darf Ablago?“ mit eigenen Antworten oder Werkbank „Alles“ (#1997): Rechte je Paket einzeln', () => {
+  it('„Was darf Ablago?“ mit eigenen Antworten: beide Fragen, der Satz nur unter der gewählten', () => {
     for (const sammlung of [{ darf: { pakete: 'lokal', selbst: 'alles' } }, { werkbank: 'alles' }]) {
       beginne({ neu: true }, sammlung);
       ablauf.open('darf');
@@ -189,7 +196,6 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
         // Zwei Knopfreihen (#2385), die Vorgaben gewählt und als „Empfohlen“ markiert, der Satz nur unter der gewählten.
         assert.match(html, /Welche Pakete darf Ablago nutzen\?/);
         assert.match(html, /Wie viel soll Ablago von sich aus tun\?/);
-        assert.match(html, /siehst du die Rechte jedes Pakets einzeln/);
         assert.equal((html.match(/role="radio"/g) ?? []).length, 7);
         assert.equal((html.match(/aria-checked="true"/g) ?? []).length, 2);
         assert.match(html, /was-ablago-darf\/#was-passt"/, 'Weg zur Entscheidungshilfe (#2385)');
@@ -289,19 +295,19 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     let html = wahl({ code: false, datenbank: false });
     assert.match(html, /Einrichtung · Schritt 2 von 10/);
     assert.match(html, /aria-label="Schritt 2 von 10: Neu oder Sicherung"/);
-    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Neu oder Sicherung', 'Ablage']);
+    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache und Land', 'Neu oder Sicherung', 'Ablage']);
     assert.match(html, /<span class="ba-steps__nr" aria-hidden="true">10<\/span><span class="ba-steps__name">Fertig/, 'Nummern ohne Lücke');
     // Nur der Code fällt weg (Zeitfenster, Datenbank im Assistenten).
     html = wahl({ code: false, datenbank: true });
     assert.match(html, /aria-label="Schritt 3 von 11: Neu oder Sicherung"/);
-    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Datenbank', 'Neu oder Sicherung']);
+    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache und Land', 'Datenbank', 'Neu oder Sicherung']);
     // Ohne Angabe (Stand aus einer älteren Version): alle zwölf wie bisher.
     html = wahl(undefined);
     assert.match(html, /aria-label="Schritt 4 von 12: Neu oder Sicherung"/);
     // Am PC (#2484): auch ohne „Neu oder Sicherung“ und „Dein Konto“.
     beginne({ technisch: { code: false, datenbank: false, pc: true } });
     html = zeichne(h(Rahmen, { aktiv: 'ablage', titel: 'Willkommen' }, 'Inhalt'));
-    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Ablage', 'Nutzung']);
+    assert.deepEqual(schritte(html).slice(0, 3), ['Sprache und Land', 'Ablage', 'Nutzung']);
     assert.deepEqual(ablauf.notVisited(), ['ablage', 'nutzung', 'darf', 'pakete', 'optional']);
     ablauf.clear();
   });
@@ -363,6 +369,26 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
   it('Konfigurationsdatei: ohne Paketwahl „offen“, nach dem Schritt „keine“', () => {
     assert.equal(planAus(leereSammlung(), []).pakete, null);
     assert.deepEqual(planAus(leereSammlung(), ['pakete']).pakete, []);
+  });
+
+  it('Konfigurationsdatei (#2635): Fähigkeiten statt Paketliste, hin und zurück; „nach-aussen“ bestätigt immer ein Mensch', () => {
+    const s = { ...leereSammlung(), paketeAuswahl: 'ablago' as const, faehigkeiten: ['uebersetzen' as const] };
+    const plan = planAus(s, ['pakete']);
+    assert.deepEqual([plan.pakete, plan.faehigkeiten], [null, ['uebersetzen']]);
+    const zurueck = sammlungAus(plan, []);
+    assert.deepEqual([zurueck.paketeAuswahl, zurueck.faehigkeiten], ['ablago', ['uebersetzen']]);
+    assert.ok(besuchtAus(plan).includes('pakete'));
+    assert.ok(!besuchtAus({ ...plan, faehigkeiten: ['nach-aussen'] }).includes('pakete'));
+  });
+
+  it('„Keine“ Pakete (#2647): der Schritt sagt es und bietet nichts an, „Jetzt einrichten“ lässt die Stufe aus', () => {
+    beginne({ neu: true }, { darf: { pakete: 'keine', selbst: 'vorschlag' }, paketeAuswahl: 'ablago' });
+    ablauf.open('pakete');
+    const html = zeichne(h(Sammelassistent, { zurWahl: nichts, abschliessen: async () => {} }));
+    assert.match(html, /lädt deshalb nichts aus dem Internet/);
+    assert.doesNotMatch(html, /role="switch"/);
+    assert.equal(technikVonAblago(ablauf.get().answers.sammlung), false);
+    ablauf.clear();
   });
 
   it('nach dem Abschluss (#1999): zu Hause als Einsteiger in die Ablage, sonst in die Werkbank', () => {

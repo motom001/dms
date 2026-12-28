@@ -23,7 +23,7 @@ const benutzer = (seite: string, titel: string, anker?: string): Hilfeziel => ({
 export const HILFE = {
   // Werkbank: Bereiche
   // Einrichtungsassistent (#278): je Schritt der passende Abschnitt – immer online, s. hilfeOnlineUrl.
-  'einrichtung.sprache': admin('installation/', 'Sprache', 'sprache'),
+  'einrichtung.sprache': admin('installation/', 'Sprache und Land', 'sprache'),
   'einrichtung.code': admin('installation/', 'Einrichtungscode', 'einrichtungscode'),
   'einrichtung.datenbank': admin('installation/', 'Datenbank', 'datenbank'),
   'einrichtung.wahl': admin('installation/', 'Neu einrichten oder wiederherstellen', 'neu-einrichten-oder-wiederherstellen'),
@@ -33,7 +33,7 @@ export const HILFE = {
   'einrichtung.nutzung': admin('installation/', 'Nutzung', 'nutzung'),
   // #1566: „Was darf Ablago?“ vor den Paketen; Ablago wählt danach die Pakete.
   'einrichtung.darf': admin('installation/', 'Was darf Ablago?', 'was-darf-ablago'),
-  'einrichtung.pakete': admin('installation/', 'Pakete dazuholen', 'pakete-dazuholen'),
+  'einrichtung.pakete': admin('installation/', 'Im Hintergrund', 'pakete-dazuholen'),
   'einrichtung.optional': admin('installation/', 'Optionales', 'optionales'),
   'einrichtung.zusammenfassung': admin('installation/', 'Zusammenfassung', 'zusammenfassung'),
   'einrichtung.fertig': admin('installation/', 'Fertig: Notfallblatt', 'fertig'),
