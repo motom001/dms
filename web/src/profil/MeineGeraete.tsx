@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import {
   CUSTOSHOME,
   HOME_ASSISTANT,
@@ -14,7 +14,7 @@ import {
 } from '../../../shared/src/geraete';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { kontoApi, type Kopplung, type VerbundenesGeraet } from '../api/konto';
-import { Etikett, Feld, Knopf, KnopfLink, Schrittleiste } from '../bausteine';
+import { Etikett, Feld, Knopf, Knopfleiste, KnopfLink, Schrittleiste, useSchrittAnfang } from '../bausteine';
 import { useKonto } from '../konto';
 import { geheZu, Link, useOrt } from '../ort';
 import { t, tn } from '../sprache';
@@ -334,7 +334,7 @@ function koppelTexte(art: KoppelArt) {
 }
 
 /** Schritt „Adresse“: was die Person im Gerät einträgt. */
-function AdressSchritt({ art, text, weiter }: { art: KoppelArt; text: string; weiter: () => void }) {
+function AdressSchritt({ art, text, zurueck, weiter }: { art: KoppelArt; text: string; zurueck: () => void; weiter: () => void }) {
   const [kopiert, setKopiert] = useState(false);
   const netz = useNetzadresse();
   // Ein Programm auf diesem Rechner (Thunderbird) nimmt die Adresse, wie sie im Browser steht; ein iPhone braucht die im Netz.
@@ -357,10 +357,13 @@ function AdressSchritt({ art, text, weiter }: { art: KoppelArt; text: string; we
           }>
           {kopiert ? t('profil.apischluessel.kopiert') : t('profil.apischluessel.kopieren')}
         </Knopf>
+      </div>
+      <Knopfleiste>
+        <Knopf onClick={zurueck}>{t('pakete.ablauf.zurueck-schritt')}</Knopf>
         <Knopf art="haupt" onClick={weiter}>
           {t('profil.geraete.weiter')}
         </Knopf>
-      </div>
+      </Knopfleiste>
     </>
   );
 }
@@ -404,6 +407,8 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
     }
   }
 
+  const formular = useId();
+  const anfang = useSchrittAnfang<HTMLDivElement>(`${schritt}-${!!anfrage}`);
   if (fertig !== null)
     return (
       <div className="blatt" data-anker="konto.geraete.fertig">
@@ -415,16 +420,16 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
           {fertig === 'gemeldet' && <p>{t('profil.geraete.gemeldet')}</p>}
           {fertig === 'nicht-gemeldet' && <p>{t('profil.geraete.nicht-gemeldet')}</p>}
         </div>
-        <div className="knoepfe">
+        <Knopfleiste>
           <Knopf art="haupt" onClick={() => geheZu(BASIS)}>
             {t('profil.geraete.zur-liste')}
           </Knopf>
-        </div>
+        </Knopfleiste>
       </div>
     );
 
   return (
-    <div className="blatt" data-anker={`konto.geraete.${art.kennung}`}>
+    <div ref={anfang} tabIndex={-1} className="blatt schrittanfang" data-anker={`konto.geraete.${art.kennung}`}>
       <p>
         <Link to={`${BASIS}/verbinden`} className="verweis">
           {t('profil.geraete.zurueck-wahl')}
@@ -436,19 +441,19 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
       {schritt === 0 && (
         <>
           <p>{texte.holen}</p>
-          <div className="knoepfe">
+          <Knopfleiste>
             <KnopfLink href={art.download} neuesFenster>
               {texte.holenKnopf}
             </KnopfLink>
             <Knopf art="haupt" onClick={() => setSchritt(1)}>
               {t('profil.geraete.weiter')}
             </Knopf>
-          </div>
+          </Knopfleiste>
         </>
       )}
-      {schritt === 1 && <AdressSchritt art={art} text={texte.adresse} weiter={() => setSchritt(2)} />}
+      {schritt === 1 && <AdressSchritt art={art} text={texte.adresse} zurueck={() => setSchritt(0)} weiter={() => setSchritt(2)} />}
       {schritt === 2 && !anfrage && (
-        <form onSubmit={(e) => void pruefen(e)}>
+        <form id={formular} onSubmit={(e) => void pruefen(e)}>
           <p>{texte.codeEingeben}</p>
           <Feld beschriftung={texte.code} fehler={fehler} hinweis={t('profil.geraete.tb.code.hinweis')}>
             <input
@@ -462,11 +467,12 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
               onChange={(e) => setCode(e.target.value)}
             />
           </Feld>
-          <div className="knoepfe">
-            <Knopf art="haupt" type="submit">
+          <Knopfleiste>
+            <Knopf onClick={() => setSchritt(1)}>{t('pakete.ablauf.zurueck-schritt')}</Knopf>
+            <Knopf art="haupt" type="submit" form={formular}>
               {t('profil.geraete.weiter')}
             </Knopf>
-          </div>
+          </Knopfleiste>
         </form>
       )}
       {schritt === 2 && anfrage && (
@@ -479,15 +485,15 @@ function PerCodeVerbinden({ art }: { art: KoppelArt }) {
             <strong>{t('profil.geraete.selbst')}</strong> {t('profil.geraete.selbst.text')}
           </p>
           {fehler && <p className="fehlertext">{fehler}</p>}
-          <div className="knoepfe">
-            <Knopf art="haupt" onClick={() => entscheiden(true)}>
-              {t('profil.geraete.tb.erlauben')}
-            </Knopf>
+          <Knopfleiste>
             <Knopf onClick={() => entscheiden(false)}>{t('profil.geraete.tb.ablehnen')}</Knopf>
             <Knopf symbol="warnung" onClick={() => entscheiden(false, true)}>
               {t('profil.geraete.melden')}
             </Knopf>
-          </div>
+            <Knopf art="haupt" onClick={() => entscheiden(true)}>
+              {t('profil.geraete.tb.erlauben')}
+            </Knopf>
+          </Knopfleiste>
         </div>
       )}
     </div>

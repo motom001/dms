@@ -148,4 +148,5 @@ Jede Seite folgt dem [Schema](#schema): Wofür · So bedient man es · Was es be
 | [Platzhalter](bausteine-platzhalter.md) | Platzhalter eines Texts zum Anklicken: verständlicher Name, gruppiert nach „Allgemein“ und Mappentyp, Einsetzen an der Schreibmarke |
 | [Aufklapper](bausteine-aufklapper.md) | Kopf eines Abschnitts oder Zeile einer Liste, die einen Inhalt auf- und zuklappt – Pfeil, `aria-expanded` und `aria-controls` eingebaut |
 | [Schrittleiste](bausteine-schrittleiste.md) | Leiste über einem Ablauf in Schritten: Nummer, Name, Haken bei erledigten, gesperrte mit Grund, „Schritt 2 von 3: Rechte“ für Screenreader |
+| [Knopfleiste](bausteine-schrittleiste.md#knopfleiste) | Die Knöpfe eines Schritts oder Fensters, unten fest und immer an derselben Stelle: ganz rechts der Hauptknopf, links davon „Zurück“ bzw. „Abbrechen“; was fehlt, mit Sprung dorthin |
 | [Rückfrage](bausteine-rueckfrage.md) | Das Fenster vor einem Schritt mit Folgen: Titel als Frage, Verb auf dem Knopf, rot gefüllt nur bei Gefahr, Fokus auf „Abbrechen“; Wort zum Eintippen, Grund fürs Löschprotokoll, Hinweis mit einem Knopf |

@@ -1,4 +1,4 @@
-import { Etikett, Feld, HakenFeld, Knopf } from '../../bausteine';
+import { Etikett, Feld, HakenFeld, Knopf, Knopfleiste } from '../../bausteine';
 import { inMB, legtEtwasAn } from '../../../../shared/src/pakete';
 import { istKernVorlage, kernVorlage } from '../../../../shared/src/ablaufvorlagen';
 import type { PaketVorschau } from '../../api/pakete';
@@ -376,7 +376,8 @@ export function VorschauKnoepfe({
   abbrechenText: string;
 }) {
   return (
-    <div className="knoepfe">
+    <Knopfleiste>
+      {abbrechen && <Knopf onClick={abbrechen}>{abbrechenText}</Knopf>}
       <Knopf
         art="haupt"
         gesperrt={z.gesperrt}
@@ -392,7 +393,6 @@ export function VorschauKnoepfe({
         }}>
         {v.update ? t('werkbank.pakete.aktualisieren') : t('werkbank.pakete.installieren-2')}
       </Knopf>
-      {abbrechen && <Knopf onClick={abbrechen}>{abbrechenText}</Knopf>}
-    </div>
+    </Knopfleiste>
   );
 }
