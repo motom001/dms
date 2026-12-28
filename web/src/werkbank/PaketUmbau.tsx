@@ -178,14 +178,16 @@ export function UmbauVorschau({
             onChange={(e) => setze({ ...stand, sichern: e.target.checked })}
           />
         </HakenFeld>
-        <HakenFeld beschriftung={t('pakete.umbau.vorschau.bestaetigen')} hinweis={t('pakete.umbau.vorschau.bestaetigen-hinweis')}>
-          <input
-            type="checkbox"
-            checked={stand.bestaetigt}
-            disabled={!gesamt}
-            onChange={(e) => setze({ ...stand, bestaetigt: e.target.checked })}
-          />
-        </HakenFeld>
+        <div data-fehlt={!stand.bestaetigt || undefined}>
+          <HakenFeld beschriftung={t('pakete.umbau.vorschau.bestaetigen')} hinweis={t('pakete.umbau.vorschau.bestaetigen-hinweis')}>
+            <input
+              type="checkbox"
+              checked={stand.bestaetigt}
+              disabled={!gesamt}
+              onChange={(e) => setze({ ...stand, bestaetigt: e.target.checked })}
+            />
+          </HakenFeld>
+        </div>
       </div>
     </section>
   );

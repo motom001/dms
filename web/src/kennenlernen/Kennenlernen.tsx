@@ -13,9 +13,11 @@ import { SEITE_DANK, SEITE_THEMEN, SEITE_VORSCHLAG, type Gefragt, type Kennenler
 import { sprache } from '../../../shared/src/sprache';
 import { HakenFeld, Knopf } from '../bausteine';
 import { HilfeVerweis } from '../Hilfe';
+import { useDaten } from '../daten';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { Frage } from './Fragen';
+import { MeinstDu } from './NamensEingabe';
 import { GefragtEnde, Wohin } from './Gefragt';
 import { ANFANG, ort, useGespraech, type Lauf } from './gespraech';
 import { NochEine, Seitenmappe } from './Mappenseite';
@@ -35,6 +37,7 @@ import s from './Kennenlernen.module.css';
  */
 export function Kennenlernen() {
   const { gespraech, gefragt, fremd, offen, fehler, anfang } = useKennenlernen(true);
+  useNeueMappen();
   if (!offen) return null;
   if (fremd)
     return (
@@ -50,6 +53,17 @@ export function Kennenlernen() {
       )
     );
   return gespraech && <Gespraech key={gespraech.paket} fragen={gespraech.fragen} stand={gespraech.stand} fehler={fehler} anfang={anfang} />;
+}
+
+/** Was im Hintergrund entstand (#2656), soll überall gleich zu sehen sein. */
+function useNeueMappen() {
+  const { neuLaden } = useDaten();
+  const laeuft = useKennenlernen(true).lauf?.zustand === 'laeuft';
+  const lief = useRef(false);
+  useEffect(() => {
+    if (lief.current && !laeuft) void neuLaden();
+    lief.current = laeuft;
+  }, [laeuft, neuLaden]);
 }
 
 /** So lange dauert der Auftritt. */
@@ -270,6 +284,7 @@ function Blatt({ x, jetzt, name, konto, stand, titelRef, gefragt }: BlattProps) 
         offen={x.offenerName}
         setzeOffen={x.setzeOffen}
         konto={konto}
+        namen={x.namen(f)}
       />
     );
   };
@@ -312,6 +327,7 @@ function Blatt({ x, jetzt, name, konto, stand, titelRef, gefragt }: BlattProps) 
           fragen
         )}
         {x.nachfrage && <p role="alert">{x.nachfrage}</p>}
+        {x.doppelt && <MeinstDu key={x.doppelt.name} {...x.doppelt} />}
         {!an && !gefragt && <MehrWeiss jetzt={jetzt} d={x.d} stand={stand} />}
         {seite.mehr && <NochEine jetzt={jetzt} mehr={seite.mehr} stand={stand} />}
         {seite.andere && !person && erwachsene.length > 0 && <FuerAndere seite={seite.schluessel} leute={erwachsene} stand={stand} />}

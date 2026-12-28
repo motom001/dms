@@ -28,6 +28,7 @@ import type { LoeschAktion, LoeschPlan, LoeschVorschau } from '../../../shared/s
 import type { LoeschAnlass } from '../../../shared/src/loeschprotokoll';
 import type { Abgleich, Sicherheit, Stammdatenhinweis, TypFund } from '../../../shared/src/erkennung';
 import type { Klassifizierung } from '../../../shared/src/klassifizierung';
+import type { Aufgabenlage } from '../../../shared/src/kalender';
 import { zielEingabe } from './aufgaben';
 import { anfrage, sendeDatei, speichereDatei, stilleAnfrage } from './anfrage';
 
@@ -75,6 +76,7 @@ export interface Rueckverweis {
   quelleTypId: string;
   feldKey: string;
   titel: string;
+  /** Wann die verweisende Mappe angelegt wurde. */ erstellt?: string;
   /** Nicht lesbar (#126): ohne Link. */ verborgen?: boolean;
 }
 export type Bezuege = Record<string, MappenBezug>;
@@ -85,6 +87,7 @@ export interface Seite {
   bezuege: Bezuege;
   ausschnitte?: Record<string, Ausschnitt>;
   aufgaben?: Record<string, string>;
+  /** „Zu erledigen“: je Mappe, wie dringend es ist (#2642). */ aufgabenLage?: Record<string, Aufgabenlage>;
   /** Favoriten des Benutzers unter den Mappen dieser Seite (#62). */ favoriten?: string[];
   /** Von anderen geändert seit dem letzten Sehen (#422). */ geaendert?: string[];
   /** Favoriten ohne Benachrichtigung (#422, nur Favoritenliste). */ stumm?: string[];
@@ -186,11 +189,13 @@ export interface MappeDetails {
   favorit?: boolean;
   /** Geplante Mappen-Abläufe (#1044; früher nur Erinnerungen, #131) – Bereich „Geplant“. */ erinnerungen?: MappenAblauf[];
   /** Automatisierungsvorlagen fürs Menü „Mappe“ (#1044). */ ablaufvorlagen?: VorlageZumAnwenden[];
-  rueckverweise: Rueckverweis[];
+  /** Verweisende Mappen; mit `verweiszahlen` nur die neuesten je Gruppe (#2653). */ rueckverweise: Rueckverweis[];
+  verweiszahlen?: Array<{ typId: string; feldKey: string; anzahl: number }>;
   loeschbar?: {
     ok: boolean;
     grund?: string;
     rueckverweise?: Rueckverweis[];
+    /** Verweisende Mappen, die `rueckverweise` nicht mehr nennt (#2653). */ weitereVerweise?: number;
     /** Teile (#1031), die beim Löschen mitgehen. */ teile?: number;
     /** Rolle (#2244): offene Aufgaben und neue Post, die an ihr hängen. */ rolle?: { aufgaben: number; post: number };
   };
@@ -211,6 +216,8 @@ export interface MappeDetails {
   /** Hinweise von Paketen (#1034). */ hinweise?: import('../../../shared/src/berechnet').PaketHinweis[];
   /** Vorgabe aus einem Paket (#1038). */ vorgabe?: import('../../../shared/src/vorgaben').VorgabeHerkunft;
   /** Geschützte Felder (#995), die diese Person nicht ändern darf. */ schreibschutz?: string[];
+  /** Aussteller mit dem Namen dieser Person, der noch nicht als eigene Organisation gilt (#2654). */
+  eigeneFrage?: { id: string; titel: string; feld: string };
 }
 export interface Hochgeladen {
   dokument: Dokument;
@@ -296,17 +303,19 @@ export const mappenApi = {
     ),
   /** Stand der Ablage (#919): ein Fingerabdruck ohne Inhalt; ändert er sich, lädt die Oberfläche Zahlen und Startseite neu. */
   ablageStand: () => stilleAnfrage<{ stand: string }>('/api/ablage/stand').then((x) => x.stand),
+  /** Für die Seite „Mappe“ (#2653): je Gruppe nur die neuesten Verknüpfungen und ihre Zahl. */
+  mappeKurz: (id: string) => anfrage<MappeDetails>('GET', `/api/mappen/${id}?verknuepft=neueste`),
   /** `voraus` (#2348): im Voraus geladen, noch nicht geöffnet – zählt nicht als „Zuletzt geöffnet“ oder gesehen. */
   mappe: (id: string, voraus = false) => anfrage<MappeDetails>('GET', `/api/mappen/${id}${voraus ? '?voraus=1' : ''}`),
   /** Kommt gleich an die Reihe (#2348): Der Server rechnet, was fehlt; `erkennen` false bei „Nichts von sich aus“. */
   vorbereiten: (id: string) => anfrage<{ erkennen: boolean }>('POST', `/api/mappen/${id}/vorbereiten`),
   /* Berechtigungen (#123–#127) */
   rechteVorschau: (id: string, werte: unknown) => anfrage<Rechte>('POST', `/api/mappen/${id}/rechte-vorschau`, { werte }),
-  /** Verweisende Mappen eines Typs über ein Feld, vollständig (Tabelle im Verknüpfungsregister, #75). */
-  verweisende: (id: string, typ: string, feld: string) =>
+  /** Verweisende Mappen eines Typs über ein Feld, die neuesten zuerst (Register „Verknüpfungen“, #75, #2653). */
+  verweisende: (id: string, typ: string, feld: string, anzahl: number) =>
     anfrage<{ gesamt: number; mappen: Mappe[]; bezuege: Bezuege }>(
       'GET',
-      `/api/mappen/${id}/verweisende?${new URLSearchParams({ typ, feld })}`,
+      `/api/mappen/${id}/verweisende?${new URLSearchParams({ typ, feld, anzahl: String(anzahl) })}`,
     ),
   /** Seite „Im Notfall“ einer Person (#2279). */
   notfall: (id: string) => anfrage<import('../../../shared/src/notfalluebersicht').NotfallUebersicht>('GET', `/api/mappen/${id}/notfall`),

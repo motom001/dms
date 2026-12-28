@@ -76,6 +76,80 @@ rauchtest('Schmale Liste: der Titel steht oben, darunter nur Neues (#2648)', { h
   await keineWaagerechteRolle(s);
 });
 
+/** Sortierung an der Trefferliste (#2649): in der Werkbank einstellen, gilt breit und schmal; die eigene geht vor. */
+rauchtest('Trefferliste: Sortierung einstellen, selbst umsortieren und zurück (#2649)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  const typ = (
+    await api('POST', '/api/typen', {
+      cookie,
+      body: {
+        name: 'Gartenarbeit',
+        schluessel: 'rauchtest_gartenarbeit',
+        titelVorlage: '{name}',
+        felder: [
+          { key: 'name', label: 'Name', typ: 'text' },
+          { key: 'beginn', label: 'Beginn', typ: 'datum' },
+        ],
+        trefferlisten: [{ key: 'standard', name: 'Standard', standard: true, spalten: ['name', 'beginn'] }],
+      },
+    })
+  ).daten;
+  for (const [name, beginn] of [
+    ['Aussaat', '2026-03-01'],
+    ['Ernte', '2026-09-01'],
+    ['Hecke schneiden', '2026-06-01'],
+  ])
+    await api('POST', '/api/mappen', { cookie, body: { typId: typ.id, werte: { name, beginn } } });
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + `/werkbank/typen/${typ.id}#trefferlisten`);
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByLabel('Sortiert nach').selectOption({ label: 'Beginn' });
+  await bearbeitung.getByLabel('Richtung', { exact: true }).selectOption('ab');
+  await bearbeitung.getByRole('button', { name: 'Mappentyp speichern' }).click();
+  await bearbeitung.getByText('Mappentyp gespeichert.').waitFor();
+  const gelesen = (await api('GET', '/api/typen', { cookie })).daten.find((x) => x.id === typ.id);
+  assert.deepEqual(gelesen.trefferlisten[0].sortierung, [{ spalte: 'beginn', absteigend: true }]);
+  await s.getByRole('button', { name: 'Verwaltung beenden' }).click();
+  await s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' }).waitFor({ state: 'detached' });
+
+  const liste = s.getByRole('region', { name: 'Mappen' });
+  const reihenfolge = async (erwartet, was) => {
+    const jetzt = async () => {
+      const text = await liste.innerText();
+      return ['Aussaat', 'Ernte', 'Hecke schneiden'].sort((a, b) => text.indexOf(a) - text.indexOf(b)).join(', ');
+    };
+    await liste.getByText('Aussaat').first().waitFor();
+    for (let i = 0; i < 50 && (await jetzt()) !== erwartet; i++) await s.waitForTimeout(100);
+    assert.equal(await jetzt(), erwartet, was);
+  };
+  await s.goto(BASIS + `/ablage/${typ.id}`);
+  // Breit: Mappe rechts einklappen – dann ist die Liste eine Tabelle mit Spaltenköpfen.
+  await s.getByRole('separator', { name: /^Mappe einklappen/ }).click();
+  const kopf = liste.getByRole('columnheader', { name: /Beginn/ });
+  await kopf.waitFor();
+  assert.equal(await kopf.getAttribute('aria-sort'), 'descending', 'der Pfeil zeigt die Voreinstellung');
+  await reihenfolge('Ernte, Hecke schneiden, Aussaat', 'breit nach Beginn, neueste oben');
+  // Ohne eigene Sortierung bietet „⋯“ keinen Weg zurück an.
+  const zurueck = s.getByRole('menuitem', { name: 'Sortierung zurück zur Voreinstellung' });
+  const mehr = liste.getByRole('button', { name: /^Weitere Aktionen/ });
+  await mehr.click();
+  await s.getByRole('menuitem', { name: /exportieren/ }).waitFor();
+  assert.equal(await zurueck.count(), 0);
+  await s.keyboard.press('Escape');
+  await kopf.getByRole('button').click();
+  await reihenfolge('Aussaat, Hecke schneiden, Ernte', 'eigene Sortierung geht vor');
+  // Schmal dieselbe Reihenfolge; zurück geht es dort auch ohne Spaltenköpfe.
+  await s.setViewportSize({ width: 390, height: 844 });
+  await s.reload();
+  await reihenfolge('Aussaat, Hecke schneiden, Ernte', 'schmal wie breit');
+  await mehr.click();
+  await zurueck.click();
+  await reihenfolge('Ernte, Hecke schneiden, Aussaat', 'zurück zur Voreinstellung');
+  await keineWaagerechteRolle(s);
+});
+
 rauchtest('Listenansicht: „⋯“ im Kopf, Anzahl mit Typ, Auswahlleiste, Spalte „Mappentyp“ (#1285)', { als: LENA }, async (s) => {
   const { verwaltung, geraet, haus, sicht } = await listenDaten();
   const liste = s.getByRole('region', { name: 'Mappen' });
@@ -403,5 +477,70 @@ rauchtest('Handy: Verweisfeld mit offener Liste und ✕ (#1288)', { handy: true,
   assert.deepEqual(await tippflaechenPruefen(s, [FELD]), [], 'Zu kleine Tippflächen (gesetzt)');
   for (const v of await axePruefen(s, [FELD])) funde.push(`gesetzt: ${v}`);
   assert.deepEqual(funde, [], 'axe meldet Verstöße am Verweisfeld (Handy)');
+  await keineWaagerechteRolle(s);
+});
+
+/* ---------- #2653: Register „Verknüpfungen“ ---------- */
+
+/** Ein Motorrad mit einem Vertrag, zwölf Belegen und mehreren Mappentypen, zu denen es noch nichts gibt. */
+let fahrzeugDaten = null;
+async function fahrzeug() {
+  if (fahrzeugDaten) return fahrzeugDaten;
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  const lege = async (pfad, body) => (await api('POST', pfad, { cookie, body })).daten;
+  const name = { key: 'name', label: 'Name', typ: 'text', pflicht: true };
+  const ziel = await lege('/api/typen', { name: 'Motorrad', schluessel: 'rauchtest_motorrad', titelVorlage: '{name}', felder: [name] });
+  const typ = async (n) =>
+    lege('/api/typen', {
+      name: n,
+      titelVorlage: '{name}',
+      felder: [name, { key: 'fahrzeug', label: 'Fahrzeug', typ: 'referenz', zielTypen: [ziel.id] }],
+    });
+  const beleg = await typ('Werkstattbeleg');
+  const schutzbrief = await typ('Schutzbrief');
+  for (const n of ['Gutachten', 'Hauptuntersuchung', 'Fahrzeugbescheid', 'Rückruf', 'Fahrzeugpapiere']) await typ(n);
+  const motorrad = await lege('/api/mappen', { typId: ziel.id, werte: { name: 'Beispielrad 700' } });
+  for (let i = 1; i <= 12; i++)
+    await lege('/api/mappen', { typId: beleg.id, werte: { name: `Inspektion ${2014 + i}`, fahrzeug: motorrad.id } });
+  await lege('/api/mappen', { typId: schutzbrief.id, werte: { name: 'Schutzbrief – Musterclub', fahrzeug: motorrad.id } });
+  return (fahrzeugDaten = { pfad: `/ablage/${ziel.id}/${motorrad.id}`, motorrad });
+}
+
+/** Die Mappe mit offenem Register „Verknüpfungen“; gibt die Fläche des Registers zurück. */
+async function oeffneVerknuepfungen(s) {
+  const { pfad } = await fahrzeug();
+  await s.goto(BASIS + pfad);
+  await s.getByRole('tab', { name: /^Verknüpfungen/ }).click();
+  await s.getByRole('heading', { name: 'Noch nicht gefüllt' }).waitFor();
+  return s.getByRole('tabpanel', { name: /^Verknüpfungen/ });
+}
+
+rauchtest('Register „Verknüpfungen“: Gefülltes oben, Leeres als Knöpfe, „Mehr anzeigen“, klappen (#2653)', { als: LENA }, async (s) => {
+  const flaeche = await oeffneVerknuepfungen(s);
+  // Die Gruppe mit dem neuesten Eintrag zuerst, je Gruppe höchstens zehn.
+  const koepfe = flaeche.locator('button[data-aufklapper]');
+  assert.deepEqual(await koepfe.allTextContents(), ['Schutzbrief 1', 'Werkstattbeleg 12']);
+  const belege = flaeche.getByRole('link', { name: /^Inspektion/ });
+  assert.equal(await belege.count(), 10);
+  assert.equal(await belege.first().textContent(), 'Inspektion 2026', 'neueste zuerst');
+  await flaeche.getByRole('button', { name: 'Mehr anzeigen (2)' }).click();
+  await flaeche.getByRole('link', { name: 'Inspektion 2015' }).waitFor();
+  assert.equal(await belege.count(), 12);
+  assert.equal(await flaeche.getByRole('button', { name: /^Mehr anzeigen/ }).count(), 0);
+  await koepfe.nth(1).click();
+  assert.equal(await belege.first().isVisible(), false, 'zugeklappt');
+  // Leere Mappentypen: ohne Aufklappen sichtbar, der Klick legt schon verknüpft an.
+  const neu = flaeche.getByRole('link', { name: '+ Gutachten', exact: true });
+  await neu.click();
+  await s.getByRole('link', { name: 'Beispielrad 700' }).first().waitFor();
+  assert.match(new URL(s.url()).search, /verweis=fahrzeug/);
+});
+
+rauchtest('Handy: Register „Verknüpfungen“ ohne waagerechtes Rollen, axe (#2653)', { handy: true, als: LENA }, async (s) => {
+  const flaeche = await oeffneVerknuepfungen(s);
+  await flaeche.getByRole('link', { name: '+ Gutachten', exact: true }).waitFor();
+  assert.deepEqual(await tippflaechenPruefen(s, ['[role="tabpanel"]']), [], 'Zu kleine Tippflächen');
+  assert.deepEqual(await axePruefen(s, ['[role="tabpanel"]']), [], 'axe meldet Verstöße im Register');
   await keineWaagerechteRolle(s);
 });

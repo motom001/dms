@@ -9,6 +9,7 @@ import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
 import { AusDokumentErgebnisse, AusDokumentLeiste } from './AusDokumentTeile';
 import { ErgaenzungAnbieten } from './ErgaenzungAnbieten';
+import { EigeneFrage } from './EigeneFrage';
 import { feldHinweise } from './hinweise';
 import { springeZu } from './Pruefliste';
 import { verknuepfungsGruppen } from './hilfen';
@@ -152,6 +153,7 @@ function Kopfzeilen({ z, zeige }: { z: Kern; zeige(k: string): void }) {
         />
       )}
       {mappe && <PaketHinweisZeile hinweise={details?.hinweise ?? []} />}
+      {mappe && details?.eigeneFrage && <EigeneFrage frage={details.eigeneFrage} neuLaden={z.p.neuLaden} />}
       {mappe && details?.vorgabe && <VorgabeZeile paketName={details.vorgabe.paketName} />}
     </>
   );
@@ -215,7 +217,7 @@ function anzahl(z: Kern, r: AnsichtsRegister): number | undefined {
       (details?.dokumente ?? []).filter((x) => x.registerKey === r.key && !x.anlageZu).filter((x) => !z.entfernt.includes(x.id)).length +
       z.neueDateien.filter((n) => n.register === r.key).length
     );
-  if (r.art === 'verknuepfungen') return verknuepfungsGruppen(z.d, mappe, typ.id, r, details).reduce((a, g) => a + g.treffer.length, 0);
+  if (r.art === 'verknuepfungen') return verknuepfungsGruppen(z.d, mappe, typ.id, r, details).reduce((a, g) => a + g.anzahl, 0);
   return undefined;
 }
 

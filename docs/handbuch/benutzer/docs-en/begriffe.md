@@ -345,6 +345,10 @@ The view with post that has not yet been assigned or completed. Whoever is given
 <a id="notiz"></a>**Note** (*Notiz*) · ✓ everyday word · everyone  
 A comment on a folder.
 
+<a id="gegenseite"></a>**Other party** (*Gegenseite*) · ~ with explanation · administration  
+The other side on a paper, that is, the one that does not belong to us. If the issuer is the own organisation or a person with an account, it is the recipient, otherwise the issuer. Titles and result lists can name it (placeholder and column "Other party"); the folder type sets which fields hold issuer and recipient.  
+See also: [Own organisation](#eigene-organisation), [Title](#titel), [Result list](#trefferliste).
+
 <a id="ubergeordnete-mappe"></a>**Parent folder** (*Übergeordnete Mappe*) · ✓ everyday word · everyone  
 The folder a part belongs to – such as the invoice of its items. The parts are shown at it (usually as a table), new ones are created there, and they go with it when it is deleted and restored.  
 See also: [Part](#teil).

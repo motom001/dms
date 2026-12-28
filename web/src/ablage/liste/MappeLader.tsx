@@ -16,7 +16,7 @@ export function MappeLader({ id, sicht, anhang = '', alsPost = false }: { id: st
   const [details, setDetails] = useState<MappeDetails | null | 'fehlt' | { verborgen: Aufgabe[] }>(null);
   const laden = useCallback(async () => {
     try {
-      setDetails(await mappenApi.mappe(id));
+      setDetails(await mappenApi.mappeKurz(id));
     } catch (x) {
       const v = verborgeneAufgaben(x);
       setDetails(v ? { verborgen: v } : 'fehlt');

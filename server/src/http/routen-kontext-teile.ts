@@ -12,9 +12,12 @@ import { Paketerstellung } from '../pakete/erstellung/index';
 import { Umwandlung } from '../pakete/umwandlung';
 import { Entdecken } from '../entdecken/entdecken';
 import { KENNENLERNEN_ZEICHEN, KennenlernenDienst } from '../entdecken/kennenlernen';
+import { KennenlernenPaketeDienst } from '../entdecken/kennenlernen-pakete';
 import { RundgaengeWerkbank, WERKBANK_EINSTELLUNG } from '../entdecken/entdecken-werkbank';
 import { heuteIn } from '../../../shared/src/sichten';
 import { eigeneVersion } from '../system/system';
+import { darfStand } from '../pakete/index';
+import { speicherEinstellungen, type Einstellungen } from '../einstellungen/einstellungen';
 import { Fotostapel } from '../post/fotostapel';
 import { L } from './routen-hilfen';
 import type { RoutenExtras } from './routen-extras';
@@ -35,6 +38,8 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
   });
   const entdecken = x.entdecken ?? baueEntdecken(dienst, konten, x);
   const rundgaengeWerkbank = baueRundgaengeWerkbank(dienst, entdecken);
+  /** Ohne Datenbank bleibt es im Speicher. */
+  let gemerkt: Einstellungen | undefined;
   const kennenlernen = new KennenlernenDienst({
     einstellungen: (b) => konten.einstellungen(b),
     setzeEinstellung: (b, k, w) => konten.setzeEinstellung(b, k, w, KENNENLERNEN_ZEICHEN),
@@ -54,8 +59,18 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
       anVielen({ repo: dienst.kern.repo, ablaeufe: dienst.ablaeufe }, kennung, liste, b.id, await dienst.rechtepruefung.zugriff(b)),
     lesbar: async (b, ids) => dienst.rechtepruefung.lesbare(await dienst.rechtepruefung.zugriff(b), ids),
   });
+  const kennenlernenPakete = new KennenlernenPaketeDienst({
+    kennenlernen,
+    pakete,
+    installierte: () => dienst.kern.repo.listePakete(),
+    typen: () => dienst.kern.repo.listeTypen(),
+    katalog: dienst.erkennung.fehlendePakete,
+    grenze: async () => (await darfStand(dienst.kern.einstellungen)).pakete,
+    einstellungen: () => (gemerkt ??= dienst.kern.einstellungen ?? speicherEinstellungen()),
+    kurzzustand: () => dienst.kurzzustand,
+  });
   const umwandlung = new Umwandlung(dienst);
-  return { fotostapel, pakete, paketerstellung, entdecken, kennenlernen, rundgaengeWerkbank, umwandlung };
+  return { fotostapel, pakete, paketerstellung, entdecken, kennenlernen, kennenlernenPakete, rundgaengeWerkbank, umwandlung };
 }
 
 /** Ablago entdecken (#831, #832): Rundgänge und Tipps je Person; Funktionen, nach denen Tipps gefiltert werden. */

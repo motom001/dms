@@ -118,6 +118,8 @@
   "sichten.z-b-vertraege-mit": "z. B. Verträge mit Kündigungsfrist",
   "sichten.elternsicht-im-baum": "Elternsicht im Baum",
   "sichten.liegt-unter": "Liegt unter",
+  "sichten.abschalten": "Abschalten",
+  "sichten.lieber-abschalten": "Die Ansicht kommt aus dem Paket „{paket}“. Brauchst du sie nur gerade nicht, schalte sie ab: Sie verschwindet aus der Ablage und lässt sich jederzeit wieder einschalten.",
   "sichten.aktiv": "Aktiv",
   "sichten.aus": "aus",
   "sichten.aus-text": "Abgeschaltet: Die Ansicht und ihre Unteransichten fehlen in der Ablage und zählen nicht für das Recht zum Exportieren. Sie bleibt aus, auch nach Updates des Pakets.",

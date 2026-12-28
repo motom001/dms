@@ -9,7 +9,7 @@ import { feldLabel } from '../../../shared/src/beschriftung';
 import { AENDER_MODI, type AenderModus, type AuslassEintrag, type MehrereAendernLauf } from '../../../shared/src/mehrere-aendern';
 import type { Bezuege } from '../api/mappen';
 import { mehrereAendernApi, type MehrereAendernVorschau } from '../api/mehrere-aendern';
-import { Feld, FeldGruppe, Knopf } from '../bausteine';
+import { Feld, FeldGruppe, Knopf, Knopfleiste } from '../bausteine';
 import { Link } from '../ort';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { rueckfrage } from '../rueckfrage';
@@ -308,7 +308,7 @@ export function FelderAendern({ ids: start, fertig }: { ids: string[]; fertig(me
         <>
           <p className="leise klein">{t('ablage.felderaendern.erklaerung')}</p>
           <FeldWahl v={v} feld={feld} setFeld={setFeld} modus={modus} setModus={setModus} roh={roh} setRoh={setRoh} />
-          <div className="zeile">
+          <Knopfleiste>
             <Knopf onClick={schliessen}>{t('ablage.felderaendern.abbrechen-dialog')}</Knopf>
             <Knopf
               art="haupt"
@@ -318,7 +318,7 @@ export function FelderAendern({ ids: start, fertig }: { ids: string[]; fertig(me
                 ? t('ablage.felderaendern.aendern', { anzahl: v.feld.aendern, zahl: zahl(v.feld.aendern) })
                 : t('ablage.felderaendern.aendern-ohne-feld')}
             </Knopf>
-          </div>
+          </Knopfleiste>
         </>
       )}
     </section>

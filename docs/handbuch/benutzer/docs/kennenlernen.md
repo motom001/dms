@@ -36,6 +36,8 @@ Nach den kurzen Fragen bietet Ablago an, in Ruhe weiterzureden, wenn das Paket T
 - Was zusammengehört, verknüpft Ablago gleich: Dein Arbeitgeber steht auch bei dir, der Vermieter bei deiner Wohnung und die Versicherung beim Auto.
 - Entsteht auf einer Seite eine Mappe, siehst du daneben, wie sie sich füllt.
 - Bei Verträgen und Ähnlichem fragt Ablago erst, wer sich darum kümmert. Nach Anbieter und Nummer fragt es nur bei deinen eigenen. Was du nicht weißt, lässt du leer, es steht dann unter **Fehlt noch**.
+- Fragt Ablago nach einer Firma oder Person, zum Beispiel dem Schornsteinfeger, der Bank oder einem Anbieter, schlägt es dir beim Tippen vor, wen es schon kennt. Ein neuer Name steht als letzter Vorschlag da. Tippe ihn einfach und mach weiter.
+- Heißt jemand fast genauso, fragt Ablago einmal nach: **Meinst du …?** So legst du niemanden doppelt an.
 - Müsstest du für eine Angabe erst aufstehen und nachsehen, tippst du auf **Weiß ich gerade nicht**. Sie steht dann unter **Fehlt noch**, und du erzählst einfach weiter.
 - Bei einem Datum genügen oft Monat und Jahr, zum Beispiel „05/27“, „5.2027“ oder „Mai 2027“. Was Ablago nicht lesen kann, sagt es dir am Feld. Du kannst trotzdem weitergehen, die Angabe steht dann unter **Fehlt noch**.
 - Bei vertraulichen Themen wie Gesundheit steht auf dem Spickzettel nur, dass etwas notiert ist.
@@ -43,11 +45,19 @@ Nach den kurzen Fragen bietet Ablago an, in Ruhe weiterzureden, wenn das Paket T
 
 ## Der Vorschlag { #vorschlag }
 
-Am Ende zeigt Ablago einen **Vorschlag**: welche Mappen es anlegen würde, welche Papiere vermutlich noch fehlen und was als Nächstes dran ist. Jeder Punkt hat einen Haken, den du herausnehmen kannst. Erst mit **So einrichten** entsteht etwas:
+Am Ende steht **Das bereite ich für dich vor**: welche Mappen Ablago anlegen würde, nach Art zusammengefasst, welche Papiere vermutlich noch fehlen und was als Nächstes dran ist. Jeder Punkt hat einen Haken, den du herausnehmen kannst.
 
-1. Fehlt für eine Mappe noch ein Paket, zeigt Ablago vorher, welches es dazuholen möchte. Du kannst das auch überspringen.
+Darunter stehen die **Pakete, die dafür nötig sind**: was jedes bringt und für welche Mappen es kommt. Klappst du eins auf, siehst du, was es darf und woher es stammt. Nimmst du den Haken einer Mappe heraus, die als einzige ein Paket braucht, verschwindet auch das Paket.
+
+Erst mit **So einrichten** entsteht etwas, dann alles mit einem Klick:
+
+1. Ablago holt die Pakete, die noch fehlen. Du kannst das Fenster dabei schließen, es geht im Hintergrund weiter. Auf der Startseite steht, wie weit es ist, und danach, was entstanden ist.
 2. Danach legt Ablago die Mappen an. Gibt es eine Mappe schon, nimmt es diese und ergänzt nur, was dort noch leer ist.
 3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste. Passt nur eine einzelne Angabe nicht, etwa eine vertippte IBAN, entsteht die Mappe ohne sie.
+
+Will ein Paket Daten ins Internet schicken, fragt Ablago dafür eigens und nennt die Adresse. Ohne deinen Haken bleibt es draußen, alles andere entsteht trotzdem. Hast du unter **Was Ablago darf** ein Paket ausgeschlossen, steht es mit dem Grund dabei.
+
+Pakete holt nur, wer sie [verwalten darf](https://help.ablago.app/admin/aktuell/pakete/). Darfst du das nicht, steht es vor dem Klick da. Ablago legt dann an, was schon geht.
 
 !!! example "Aus dem Gespräch wird eine Ablage"
     Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Unter **Zu erledigen** steht an der Wohnung, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.

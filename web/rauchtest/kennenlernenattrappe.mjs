@@ -337,11 +337,56 @@ export const GEFRAGT = {
   selbst: true,
 };
 
+/** Fragen nach Firmen (#2658): Schornsteinfeger, Versicherung und der Anbieter je Vertrag. */
+export const FRAGEN_NAMEN = {
+  ...FRAGEN_PRIVAT,
+  seiten: [
+    {
+      schluessel: 'feger',
+      teil: 'alle',
+      titel: 'Wer kehrt den Schornstein?',
+      wozu: 'Dann erkenne ich den Bescheid.',
+      fragen: [
+        {
+          schluessel: 'feger',
+          art: 'eingabe',
+          text: 'Schornsteinfeger',
+          beispiel: 'z. B. Kaminkehrerei Ahorn',
+          folgt: [{ mappe: { typ: 'basis:organisation', name: '{wert}', gleich: ['name'], werte: { name: '{wert}', art: 'Handwerker' } } }],
+        },
+      ],
+    },
+    {
+      schluessel: 'police',
+      teil: 'alle',
+      titel: 'Wo ist das Auto versichert?',
+      wozu: 'Dann finde ich die Rechnung dazu.',
+      fragen: [
+        {
+          schluessel: 'police',
+          art: 'eingabe',
+          text: 'Versichert bei',
+          folgt: [
+            { mappe: { typ: 'basis:organisation', name: '{wert}', gleich: ['name'], werte: { name: '{wert}', art: 'Versicherung' } } },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 /** Ein Gespräch wie vom Server: `stand` ist, was gemerkt ist; `gemerkt` zählt die Aufrufe zum Merken. `mehr`: weitere Angaben der Antwort. */
 export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) {
   const x = { stand: { zustand: 'neu', antworten: {}, andere: {}, ...stand }, gemerkt: 0, scheitert: false, liste: [], ...antwort };
   await s.route('**/api/kennenlernen', (r) =>
-    r.fulfill({ json: { gespraech: fragen && { paket: 'probe-fragen', fragen, stand: x.stand }, liste: x.liste, ...x.mehr } }),
+    r.fulfill({
+      json: {
+        gespraech: fragen && { paket: 'probe-fragen', fragen, stand: x.stand },
+        liste: x.liste,
+        lauf: x.lauf ?? undefined,
+        ...x.mehr,
+      },
+    }),
   );
   await s.route('**/api/kennenlernen/probe-fragen', (r) => {
     if (x.scheitert) return r.fulfill({ status: 500, json: { fehler: 'Attrappe' } });
@@ -349,12 +394,28 @@ export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) 
     x.stand = r.request().postDataJSON();
     return r.fulfill({ json: x.stand });
   });
+  // Firmen und Personen zum Vorschlagen (#2658) aus `x.bekannte`.
+  await s.route('**/api/kennenlernen/bekannte', (r) => r.fulfill({ json: x.bekannte ?? [] }));
   // Einrichten (#2521): Mappen aus `x.eingerichtet`, die Merkliste aus `x.merkliste`.
   await s.route('**/api/kennenlernen/probe-fragen/einrichten', (r) => {
     const ergebnis = { mappen: {}, liste: x.merkliste ?? [] };
     x.liste = ergebnis.liste.map((v) => ({ ...v, paket: 'probe-fragen' }));
     x.stand = { ...x.stand, zustand: 'fertig', ergebnis };
     return r.fulfill({ json: { mappen: x.eingerichtet ?? [], offen: x.offen ?? [], ergebnis } });
+  });
+  // Pakete dafür und das Einrichten im Hintergrund (#2656): `x.pakete` sagt, was fehlt; der Test stellt `x.lauf` weiter.
+  await s.route('**/api/kennenlernen/probe-fragen/pakete', (r) =>
+    r.fulfill({ json: { darf: true, grenze: 'lokal', pakete: [], typen: {}, ...x.pakete } }),
+  );
+  await s.route('**/api/werkbank/pakete/kennenlernen/probe-fragen', (r) => {
+    x.gestartet = r.request().postDataJSON();
+    x.lauf = { paket: 'probe-fragen', zustand: 'laeuft' };
+    return r.fulfill({ json: { lauf: 'probe' } });
+  });
+  await s.route('**/api/kennenlernen/lauf', (r) => r.fulfill({ json: x.lauf ?? null }));
+  await s.route('**/api/kennenlernen/lauf/gesehen', (r) => {
+    x.lauf = null;
+    return r.fulfill({ json: null });
   });
   await s.route('**/api/kennenlernen/probe-fragen/entfernen', (r) => {
     x.liste = x.liste.filter((v) => v.schluessel !== r.request().postDataJSON().schluessel);

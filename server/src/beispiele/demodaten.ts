@@ -42,6 +42,7 @@ import {
   holeDaten,
   istBeispielVerweis,
   liesZip,
+  machbar,
   type Fortschritt,
   type Handelnder,
   type Paketverwaltung,
@@ -207,34 +208,8 @@ export class Demodaten {
   /** Was mitkommt: Plan der fehlenden Pakete; was die Grenze nicht erlaubt oder es nicht gibt, mit Grund. */
   private async paketPlan(noetig: string[]): Promise<Pick<DemodatenPlan, 'pakete' | 'nicht' | 'rechteStand'>> {
     const da = new Set((await this.d.kern.repo.listePakete()).map((p) => p.id));
-    let fehlen = noetig.filter((id) => !da.has(id));
-    const nicht: DemodatenPlan['nicht'] = [];
-    for (let runde = 0; fehlen.length && runde < 3; runde++) {
-      let plan;
-      try {
-        plan = await this.pakete.ablaufPlan({ pakete: fehlen });
-      } catch (e) {
-        // Katalog nicht erreichbar (ohne Internet): Was schon installiert ist, lässt sich trotzdem laden.
-        return { pakete: [], nicht: [...nicht, ...fehlen.map((id) => ({ id, grund: (e as Error).message }))], rechteStand: null };
-      }
-      // Über der Grenze oder nicht zu haben: weglassen, mit allem, was es braucht, und neu planen.
-      const weg = plan.pakete.filter((p) => p.vorschau.fehlercodes?.length);
-      const ausgelassen = plan.ausgelassen ?? [];
-      if (!weg.length && !ausgelassen.length) {
-        return {
-          pakete: plan.pakete.filter((p) => !da.has(p.id)).map((p) => ({ id: p.id, name: p.name, fuer: p.fuer })),
-          nicht,
-          rechteStand: plan.rechte.stand,
-        };
-      }
-      const raus = new Set([...weg.flatMap((p) => [p.id, ...p.fuer]), ...ausgelassen.map((a) => a.id)]);
-      for (const p of weg) nicht.push({ id: p.id, grund: p.vorschau.probleme[0] ?? p.id });
-      for (const a of ausgelassen) nicht.push({ id: a.id, grund: a.grund });
-      for (const id of fehlen.filter((x) => raus.has(x) && !nicht.some((n) => n.id === x)))
-        nicht.push({ id, grund: t('meldungen.demodaten.braucht-anderes') });
-      fehlen = fehlen.filter((x) => !raus.has(x));
-    }
-    return { pakete: [], nicht, rechteStand: null };
+    const { pakete, nicht, rechteStand } = await machbar(this.pakete, { ids: noetig, da });
+    return { pakete, nicht, rechteStand };
   }
 
   async plan(ids: unknown): Promise<DemodatenPlan> {

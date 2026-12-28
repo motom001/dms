@@ -2,7 +2,7 @@
  * Kennenlernen (#2521, #2523): legt aus den Folgen der Antworten Mappen an – mit den Rechten der Person, die bestätigt.
  * Gemeinsam für das eigene Gespräch und für weitergegebene Fragen.
  */
-import { verweise, type Folgen, type FolgeMappe, type FolgeWert, type OffenePunkte } from '../../../shared/src/kennenlernen-folgen';
+import { beiWem, verweise, type Folgen, type FolgeMappe, type FolgeWert, type OffenePunkte } from '../../../shared/src/kennenlernen-folgen';
 import {
   vorschlaege,
   type KennenlernenEingerichtet,
@@ -10,6 +10,7 @@ import {
   type KennenlernenStand,
 } from '../../../shared/src/kennenlernen-stand';
 import type { Benutzer, Feld, Mappe, Pruefergebnis } from '../../../shared/src/model';
+import { NAMENSTYPEN, type Bekannt } from '../../../shared/src/kennenlernen-namen';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { Fachfehler } from '../grundlagen/fehler';
 import { melde, type KontoVon, type MeldenOptionen } from './kennenlernen-melden';
@@ -117,7 +118,14 @@ export class KennenlernenAnleger {
           return id;
         });
         werte[v.schluessel] = neu;
-        aus.mappen.push({ id: mappen[v.schluessel], text: v.name });
+        const bei = beiWem(folgen, v);
+        aus.mappen.push({
+          id: mappen[v.schluessel],
+          text: v.name,
+          typ: v.typ,
+          typId: typIdVon(v.typ, pakete) ?? '',
+          ...(bei ? { bei } : {}),
+        });
         await merke({ ...alt, mappen, werte, liste: alt?.liste ?? [] });
       } catch (f) {
         if (!(f instanceof Fachfehler)) throw f;
@@ -190,7 +198,7 @@ export class KennenlernenAnleger {
     const woran = (m.gleich ?? Object.keys(werte)).filter((feld) => feld in werte);
     const passt = woran.length ? alle.filter((x) => woran.every((feld) => gleich(x.werte[feld], werte[feld]))) : [];
     const eigene = id && alle.find((x) => x.id === id);
-    const da = eigene || (nurNeue ? await this.sichtbare(b, passt) : passt[0]);
+    const da = eigene || (nurNeue ? await this.sichtbare(b, passt) : passt[0]) || (await this.sichtbare(b, this.namensgleiche(m, alle)));
     // Gelöscht bleibt gelöscht.
     if (!da) return id ?? (await this.o.legeAn(b, typId, werte)).id;
     if (nurNeue && !eigene) return da.id;
@@ -201,6 +209,30 @@ export class KennenlernenAnleger {
     );
     if (neu.length) await this.o.aendere(b, da.id, Object.fromEntries(neu));
     return da.id;
+  }
+
+  /** Eine vorgeschlagene Person (#2658) steht mit ganzem Namen in der Antwort, in der Mappe sind es zwei Felder. */
+  private readonly namensgleiche = (m: FolgeMappe, alle: Mappe[]) =>
+    NAMENSTYPEN.some((typ) => typ === m.typ) ? alle.filter((x) => gleich(x.titel, m.name)) : [];
+
+  /** Organisationen und Personen, die das Gespräch vorschlagen darf (#2658): nur, was die Person selbst sieht. */
+  async bekannte(b: Benutzer): Promise<Bekannt[]> {
+    const pakete = await this.o.pakete();
+    const je = await Promise.all(
+      NAMENSTYPEN.map(async (typ) => {
+        const id = typIdVon(typ, pakete);
+        const mappen = id ? await this.o.mappen(id) : [];
+        const lesbar = await this.o.lesbar(
+          b,
+          mappen.map((m) => m.id),
+        );
+        return mappen.flatMap((m): Bekannt[] => {
+          const art = [m.werte.art].flat().filter((x) => typeof x === 'string');
+          return m.titel?.trim() && lesbar.has(m.id) ? [{ typ, name: m.titel.trim(), ...(art.length ? { art } : {}) }] : [];
+        });
+      }),
+    );
+    return je.flat();
   }
 
   private async sichtbare(b: Benutzer, mappen: Mappe[]): Promise<Mappe | undefined> {

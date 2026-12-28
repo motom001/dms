@@ -25,7 +25,7 @@ Ist E-Mail-Versand eingerichtet, bekommt der Benutzer eine Einladung. Sonst zeig
 
 **Als QR-Code zeigen** neben dem Link zeigt ihn als Code, den die Person mit dem Handy scannt – praktisch, wenn ihr nebeneinandersteht. Der so gezeigte Link gilt nur noch eine Stunde; bei einem Passwort-Link für ein bestehendes Konto bestätigst du vorher deine Anmeldung, und die Person bekommt eine E-Mail darüber.
 
-<span id="aufgaben-ohne-empfanger"></span><span id="benutzer-duerfen"></span>Was für **alle** Benutzer gilt – was sie selbst dürfen, Profilbilder, wer die Aufgaben ohne Empfänger bekommt und wie ihr euch anmeldet –, steht unter **Werkbank → Einstellungen → Benutzer** (siehe [Einstellungen für Benutzer](benutzerprofile.md)).
+<span id="aufgaben-ohne-empfanger"></span><span id="benutzer-duerfen"></span>Was für **alle** Benutzer gilt – was sie selbst dürfen, Profilbilder, wer die Aufgaben ohne Empfänger bekommt und wie du dich anmeldest –, steht unter **Werkbank → Einstellungen → Benutzer** (siehe [Einstellungen für Benutzer](benutzerprofile.md)).
 
 ## Passwort vergessen
 

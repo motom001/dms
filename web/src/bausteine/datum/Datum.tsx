@@ -6,7 +6,7 @@ import { Symbol } from '../../Symbol';
 import { t } from '../../sprache';
 import type { FeldVerknuepfung } from '../feld/Feld';
 import { Knopf } from '../knopf/Knopf';
-import { legeFest } from '../menue/lage';
+import { folgeDerSeite, legeFest } from '../menue/lage';
 import s from './Datum.module.css';
 
 /**
@@ -264,12 +264,7 @@ function useKalenderLage(kasten: RefObject<HTMLElement | null>, fest?: boolean) 
       legeFest(el, feld, true);
     };
     setze();
-    addEventListener('resize', setze);
-    document.addEventListener('scroll', setze, true);
-    return () => {
-      removeEventListener('resize', setze);
-      document.removeEventListener('scroll', setze, true);
-    };
+    return folgeDerSeite(() => kasten.current, setze);
   }, [fest]); // eslint-disable-line react-hooks/exhaustive-deps -- der Ref ist fest
 }
 

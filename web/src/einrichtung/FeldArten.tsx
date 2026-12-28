@@ -14,6 +14,7 @@ import {
   AuswahlReihenfolgeEditor,
   DatumGrenzen,
   FolgtAusEditor,
+  GegenseiteEditor,
   FormatEditor,
   FristEditor,
   ZielTypenWahl,
@@ -249,6 +250,8 @@ function ReferenzEigenschaften({ p, id }: Teil) {
           felderVon={(x) => (x === p.eigeneId ? p.alleFelder : p.typen.find((y) => y.id === x)?.felder)}
         />
       )}
+      {/* Gegenseite (#2654): Aussteller und Empfänger. */}
+      <GegenseiteEditor f={f} id={id} setze={setze} alleFelder={p.alleFelder} />
       {/* Aus Datum ableiten (#1648): nur bei genau einem Ziel-Mappentyp. */}
       {!!einzigesZiel(f) && (
         <AusDatumEditor

@@ -36,6 +36,8 @@ export interface ListeProps {
   /** Sprechender Link (#98): seine Parameter, der Zusatz für Adressen, Sortierung aus der Adresse, erste Mappe öffnen. */
   link?: string;
   anhang?: string;
+  /** Voreingestellte Sortierung der Trefferliste (#2649); fehlt = nach Titel. Der Server wendet sie von selbst an. */
+  vorgabe?: Sortierung[];
   sortierungFest?: { wert: Sortierung | null; setze(n: Sortierung | null): void };
   zuerstOeffnen?: boolean;
   /** Mehrere Mappen auswählen (#149) – in Sichten, nicht im Eingang oder bei Favoriten. */
@@ -78,17 +80,22 @@ export function useListenSuche(p: ListeProps) {
   return suche;
 }
 
-/** Sortierung je Benutzer und Mappentyp (bzw. Eingang), auf dem Server gespeichert – oder fest aus der Adresse (#98). */
+/**
+ * Sortierung je Benutzer und Mappentyp (bzw. Eingang), auf dem Server gespeichert – oder fest aus der Adresse (#98).
+ * `sortierung` ist nur die eigene; `aktiv` die, nach der die Liste gerade steht (sonst Voreinstellung bzw. Titel).
+ */
 export function sortierungVon(p: ListeProps, d: Daten) {
   const sortSchluessel = `sortierung:${p.sicht}`;
   const sortierung = p.sortierungFest ? p.sortierungFest.wert : ((d.einstellungen[sortSchluessel] as Sortierung | undefined) ?? null);
   const setzeSortierung = (n: Sortierung | null) => (p.sortierungFest ? p.sortierungFest.setze(n) : d.setzeEinstellung(sortSchluessel, n));
+  const vorgabe = (p.sortierungFest ? undefined : p.vorgabe?.[0]) ?? { spalte: '_titel', absteigend: false };
+  const aktiv = sortierung ?? vorgabe;
   const sortiere = (spalte: string) => {
-    const n: Sortierung | null =
-      sortierung?.spalte === spalte ? { spalte, absteigend: !sortierung.absteigend } : { spalte, absteigend: false };
-    setzeSortierung(n.spalte === '_titel' && !n.absteigend ? null : n);
+    const n: Sortierung = { spalte, absteigend: aktiv.spalte === spalte && !aktiv.absteigend };
+    // Wieder wie voreingestellt: keine eigene Sortierung mehr – dann gilt auch eine spätere Voreinstellung.
+    setzeSortierung(n.spalte === vorgabe.spalte && n.absteigend === vorgabe.absteigend ? null : n);
   };
-  return { sortierung, setzeSortierung, sortiere };
+  return { sortierung, aktiv, setzeSortierung, sortiere };
 }
 
 /**

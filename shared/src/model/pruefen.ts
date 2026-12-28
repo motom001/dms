@@ -19,6 +19,7 @@ import {
   type Indexplatzhalter,
 } from './werte';
 import { folgtAusProbleme, folgtAusKreis } from '../folgtaus';
+import { gegenseiteProbleme, istGegenseite } from '../gegenseite';
 import { ausDatumProbleme } from '../ausdatum';
 import { auswahlReihenfolgeProbleme } from '../auswahlreihenfolge';
 import { uebernahmeProbleme } from '../uebernahme';
@@ -145,7 +146,7 @@ export function pruefeMappentyp(mappentypDaten: MappentypDaten, ctx: TypKontext)
     return p;
   }
   const unbekannt = vorlageFelder(mappentypDaten.titelVorlage ?? '').filter(
-    (k) => !istIndexplatzhalter(k) && !mappentypDaten.felder.some((f) => f.key === k),
+    (k) => !istIndexplatzhalter(k) && !istGegenseite(mappentypDaten, k) && !mappentypDaten.felder.some((f) => f.key === k),
   );
   if (unbekannt.length) melde(p, 'titel', t('gemeinsam.model.die-titel-vorlage-nennt', { map: unbekannt.map((k) => `{${k}}`).join(', ') }));
   const geheim = vorlageFelder(mappentypDaten.titelVorlage ?? '').filter((k) =>
@@ -195,6 +196,8 @@ export function pruefeMappentyp(mappentypDaten: MappentypDaten, ctx: TypKontext)
       if (f.folgtAus)
         m.push(...folgtAusProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));
     }
+    // Gegenseite (#2654): ein anderes Verweisfeld dieses Typs, höchstens an einem Feld.
+    m.push(...gegenseiteProbleme(mappentypDaten.felder, f));
     // Aus Datum ableiten (#1648): Datumsfeld hier, Feld mit dem Jahr im Zieltyp.
     if (f.ausDatum)
       m.push(...ausDatumProbleme(mappentypDaten.felder, f, (id) => (id === ctx.eigeneId ? mappentypDaten.felder : ctx.felderVon?.(id))));

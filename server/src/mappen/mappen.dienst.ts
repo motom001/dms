@@ -3,6 +3,7 @@
  * Beim Anlegen und Ändern laufen die sofortigen Empfänger über den Anschlusspunkt `mappeGeaendert` des Kerns (#962).
  * Schicht 2 – bekommt den Kern, nicht den ganzen Dienst.
  */
+import { eigeneFrage } from './eigene-frage';
 import { istTeilVerweis } from '../../../shared/src/teile';
 import { randomUUID } from 'node:crypto';
 import { datumText, fristBis, fristFeld, fristOffen } from '../../../shared/src/archiv';
@@ -19,7 +20,6 @@ import {
   type Notiz,
   NOTIZ_MAX,
   verweiseVon,
-  bezugsZiele,
   type Werte,
 } from '../../../shared/src/model';
 import { kreisVon } from '../../../shared/src/nummernkreis';
@@ -43,6 +43,7 @@ import type { MappenHistorie } from './historie';
 import type { MappenTitel } from './titel';
 import { einStandard, type StandardAnschluss } from './standard';
 import { hatNotfall, notfallAngaben, notfallUebersicht } from './notfall';
+import { verweisendeSeite } from './verknuepfungen';
 
 /** Die Teile der Mappen, die der Mappen-Dienst ruft (eigene Klassen in diesem Ordner). */
 export interface MappenTeile {
@@ -121,9 +122,6 @@ export class MappenDienst {
   }
   private pruefeRecht(...a: Parameters<ZugriffDienst['pruefeRecht']>) {
     return this.rechtepruefung.pruefeRecht(...a);
-  }
-  private maskiereBezuege(...a: Parameters<ZugriffDienst['maskiereBezuege']>) {
-    return this.rechtepruefung.maskiereBezuege(...a);
   }
   private notiere(...a: Parameters<MappenHistorie['notiere']>) {
     return this.teile.historie.notiere(...a);
@@ -267,23 +265,10 @@ export class MappenDienst {
     return this.repo.feldwerte(typId, key);
   }
 
-  /**
-   * Verweisende Mappen eines Typs über ein Feld, vollständig (für die Tabelle im
-   * Verknüpfungsregister, #75): höchstens 1000, nach Titel sortiert.
-   */
-  async verweisende(id: string, typId: string, feldKey: string, z?: Zugriff) {
+  /** Verweisende Mappen eines Typs über ein Feld, die neuesten zuerst (Register „Verknüpfungen“, #75, #2653). */
+  async verweisende(id: string, typId: string, feldKey: string, z?: Zugriff, seite: { von?: unknown; anzahl?: unknown } = {}) {
     await this.pruefeRecht(z, id, 'R');
-    const rv = (await this.repo.rueckverweise(id)).filter((r) => r.quelleTypId === typId && r.feldKey === feldKey);
-    const sichtbar = await this.lesbare(
-      z,
-      rv.map((r) => r.quelleId),
-    );
-    const ids = [...new Set(rv.map((r) => r.quelleId))].filter((x) => sichtbar.has(x));
-    const mappen = (await this.repo.holeMappen(ids.slice(0, 1000))).sort((a, b) => (a.titel ?? '').localeCompare(b.titel ?? '', 'de'));
-    const typ = await this.repo.holeTyp(typId);
-    // Mit Erwähnungen in formatierten Feldern (#1333), wie jede Trefferliste.
-    const ziele = typ ? mappen.flatMap((m) => bezugsZiele(typ, m.werte)) : [];
-    return { gesamt: ids.length, mappen, bezuege: await this.maskiereBezuege(z, await this.repo.bezuege(ziele)) };
+    return verweisendeSeite({ repo: this.repo, rechte: this.rechtepruefung }, { id, typId, feldKey, ...seite }, z);
   }
 
   async holeMappe(id: string, z?: Zugriff) {
@@ -383,6 +368,8 @@ export class MappenDienst {
       ...(z?.admin && datenschutz?.typen[mappe.typId]?.person ? { auskunft: true } : {}),
       /** Seite „Im Notfall“ (#2279) im Menü „Mappe“: an Personen, auf die ein Paket mit `inhalt.notfall` zeigen kann. */
       ...(notfall ? { notfall: true } : {}),
+      /** Der Aussteller trägt den Namen dieser Person, gilt aber nicht als eigene Organisation (#2654). */
+      eigeneFrage: await eigeneFrage(this.kern, this.rechtepruefung, typ, mappe, z),
     };
   }
 
@@ -518,6 +505,7 @@ export class MappenDienst {
       const standard = demo ? undefined : await this.einStandard(typ, { ...m, titel }, {}, { von: benutzerId, z });
       return { m, titel, standard };
     });
+    this.teile.titel.neueMappe(typ);
     if (!demo) this.organisationNotiz(typ, {}, m.werte, m.id, benutzerId);
     const hinweis = z ? await this.hinweisDanach(z, m.id) : undefined;
     return { ...m, titel, ...MappenDienst.hinweise(hinweis, standard) };
@@ -626,6 +614,7 @@ export class MappenDienst {
     let titel = neu.titel;
     if (vorab === undefined || vorab !== neu.titel) titel = (await this.aktualisiereTitel([id])).get(id);
     else if (vorab !== m.titel) await this.aktualisiereTitel(await this.repo.quellenVon([id]));
+    await this.teile.titel.eigenesNachziehen(typ, m, neu);
     // Passung, Erwähnungen, Fristen, Post-Aufgaben (#962).
     await this.kern.anlaesse.mappeGeaendert.melde({
       typ,

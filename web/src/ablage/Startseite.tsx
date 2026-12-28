@@ -20,6 +20,7 @@ import { sichtName } from '../../../shared/src/beschriftung';
 import { Kachel, Knopf } from '../bausteine';
 import { useNachsehenAnzahl } from './Nachsehen';
 import { KennenlernenAngebot } from '../kennenlernen/Drumherum';
+import { KennenlernenLaufHinweis } from '../kennenlernen/Fertig';
 import { GefragtHinweis } from '../kennenlernen/Gefragt';
 import { KennenlernenMerkliste } from '../kennenlernen/Merkliste';
 import { MappeKachel, SichtListeKachel, SichtZahlKachel } from './StartKacheln';
@@ -310,6 +311,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
           </Knopf>
         )}
         <GefragtHinweis />
+        <KennenlernenLaufHinweis />
         <KennenlernenAngebot />
         <KennenlernenMerkliste />
         {nachsehen > 0 && (

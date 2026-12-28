@@ -53,6 +53,8 @@ Agree on who goes through the new post every day. Without that it piles up, with
 - **Archive mode** for invoices and other records: Ablago keeps them unchangeable until the retention period ends ([Archive mode and retention](archiv.md)).
 - **Procedure documentation:** describes how records get into the system and how they are protected ([template](verfahrensdokumentation.md)).
 - **Deletion concept** and **access requests** for data of customers and employees ([deletion concept](loeschkonzept.md), [data protection](datenschutz.md)).
+- **Copies nobody can delete:** Ablago locks what goes through Ablago. Whoever manages the server can get around the lock. So keep a copy of the backups on locked storage ([how to](sicherung.md#schreibgeschuetzt)).
+- **Two pairs of eyes:** Ablago asks for a reason when a retention period is lifted, but not for a second person. If someone should always have a say, make it a rule in the procedure documentation.
 
 The templates are not legal or tax advice. Show them to your tax adviser once.
 

@@ -82,10 +82,10 @@ export function SuchListe({
   const typen = suchTypen(suche, d.typen);
   const typ = typen.length === 1 ? typen[0] : undefined;
   const wahl = typ
-    ? { key: 'standard', spalten: standardliste(typ).spalten }
+    ? { key: 'standard', spalten: standardliste(typ).spalten, sortierung: standardliste(typ).sortierung }
     : typen.length
       ? spaltenDerSicht(typen, null)
-      : { key: null, spalten: GEMISCHTE_SPALTEN };
+      : { key: null, spalten: GEMISCHTE_SPALTEN, sortierung: undefined };
   const q = suche.toString();
   return (
     <Liste
@@ -96,6 +96,7 @@ export function SuchListe({
       typ={typ}
       spaltenTyp={typ ?? typen[0]}
       spalten={wahl.spalten}
+      vorgabe={wahl.sortierung}
       listenSpalten={wahl.key ? wahl.spalten : []}
       titel={t('suche.titel')}
       offen={offen}

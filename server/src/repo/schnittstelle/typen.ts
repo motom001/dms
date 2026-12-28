@@ -106,6 +106,8 @@ export interface SortierungIntern {
     | 'janein';
   key?: string;
   absteigend: boolean;
+  /** Ordnet gleiche Werte (#2649); danach immer nach Titel. */
+  dann?: SortierungIntern;
 }
 export interface SeitenAnfrage {
   /** Mappen dieses Typs … */
@@ -225,6 +227,8 @@ export interface Rueckverweis {
   quelleTypId: string;
   feldKey: string;
   titel: string;
+  /** Wann die verweisende Mappe angelegt wurde. */
+  erstellt?: string;
 }
 
 /** Eine Mappe im Papierkorb (#43), mit ihren Werten, wie sie beim Löschen waren. */

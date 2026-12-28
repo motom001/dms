@@ -528,6 +528,16 @@ rauchtest(
     await rechte.getByText('Arbeitet mit den Dokumenten in den Mappen.').waitFor();
     await rechte.getByText('Schickt Daten an api.example.org.').waitFor();
     const weiter = seite.getByRole('button', { name: 'Weiter: Automatisierungen' });
+    // Knopfleiste (#2644): unten fest, darunter nichts, der Hauptknopf ganz rechts; „Dorthin“ springt zum fehlenden Haken.
+    const lage = await weiter.evaluate((b) => {
+      const kasten = (e) => e.getBoundingClientRect();
+      const fenster = kasten(b.closest('dialog'));
+      const andere = [...b.parentElement.children].filter((x) => x !== b).map((x) => kasten(x).right);
+      return { unten: fenster.bottom - kasten(b.closest('footer')).bottom, rechts: andere.every((r) => r <= kasten(b).right) };
+    });
+    assert.ok(Math.abs(lage.unten) <= 2 && lage.rechts, `Knopfleiste unten, Hauptknopf rechts: ${JSON.stringify(lage)}`);
+    await seite.getByRole('button', { name: 'Dorthin' }).click();
+    assert.equal(await s.evaluate(() => document.activeElement?.getAttribute('type')), 'checkbox', '„Dorthin“ setzt den Fokus');
     assert.ok((await weiter.isDisabled()) || (await weiter.getAttribute('aria-disabled')) === 'true', 'ohne Haken gesperrt');
     await keineRolleUndTippflaechen(s, 'Rechte');
     await rechte.getByRole('checkbox', { name: 'Ich erlaube das.' }).check();

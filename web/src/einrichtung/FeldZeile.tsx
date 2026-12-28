@@ -113,6 +113,8 @@ function paketChips(p: FeldZeileProps): string[] {
     chips.push(
       t('mappentypen.editor.folgt-aus-chip', { feld: p.alleFelder.find((x) => x.key === f.folgtAus!.feld)?.label ?? f.folgtAus.feld }),
     );
+  if (f.gegenseite)
+    chips.push(t('mappentypen.editor.gegenseite-chip', { feld: p.alleFelder.find((x) => x.key === f.gegenseite)?.label ?? f.gegenseite }));
   if (f.vorbelegen?.length) chips.push(t('mappentypen.editor.vorbelegen-chip', { anzahl: f.vorbelegen.length }));
   if (f.ausText) chips.push(tx('pakete.typ.austext', { aus: p.alleFelder.find((x) => x.key === f.ausText)?.label ?? f.ausText }));
   return chips;
