@@ -11,7 +11,7 @@ import { after, describe, it } from 'node:test';
 import { parse } from 'yaml';
 import { DMS_KENNENLERNEN_AB, kennenlernText, type GespraechStand } from '../../shared/src/kennenlernen';
 import { seitenJetzt } from '../../shared/src/kennenlernen-ablauf';
-import { folgenAus, type FolgeMappe } from '../../shared/src/kennenlernen-folgen';
+import { folgenAus, wohin, type FolgeMappe } from '../../shared/src/kennenlernen-folgen';
 import { pruefeKennenlernen } from '../../shared/src/kennenlernen-pruefen';
 import { mitkommtKurz } from '../../shared/src/mitkommt';
 import { pruefePakete } from '../src/pakete/paketpruefung';
@@ -59,6 +59,7 @@ seiten:
               - mappe: { typ: "haus:immobilie", name: Mein Haus, werte: { bezeichnung: Mein Haus } }
                 wenn: { frage: vermieter, keine_von: [ja] }
               - naechstes: Grundsteuerbescheid ablegen
+              - { naechstes: Postfach verbinden, wohin: postfaecher, beschriftungen: { en: { naechstes: Connect the mailbox } } }
       - schluessel: vermieter
         art: auswahl
         text: Kennst du deinen Vermieter?
@@ -171,6 +172,8 @@ describe('Kennenlernen im Paket: inhalt.kennenlernen (#2519)', () => {
     ['unbekanntes Bild', 'bild: schluessel', 'bild: rakete', /Das bild „rakete“ gibt es nicht/],
     ['unbekannte Art', 'art: haushalt', 'art: familie', /Die Art „familie“ gibt es nicht/],
     ['zwei Folgen in einem Eintrag', '- paket: vertraege', '- { paket: vertraege, notiz: x }', /genau eines von/],
+    ['unbekannter Weg', 'wohin: postfaecher', 'wohin: https://example.org', /unbekannte Angabe wohin: https/],
+    ['Weg ohne nächsten Schritt', '- paket: vertraege', '- { paket: vertraege, wohin: postfaecher }', /unbekannte Angabe wohin/],
     ['für wen fehlt', 'fuer: privat', 'fuer: alle', /fuer erwartet privat oder beruflich/],
     ['reservierter Schlüssel', 'schluessel: beruf\n', 'schluessel: name\n', /ungültiger Schlüssel „name“/],
     ['andere ohne teil: ich', '    teil: ich\n', '', /geht nur mit teil: ich/],
@@ -232,7 +235,14 @@ describe('Kennenlernen: was aus den Antworten folgt (#2519)', () => {
       werte: { bezeichnung: 'Unser Haus', selbst_genutzt: true },
     });
     assert.deepEqual(f.fehlt, ['Arbeitsvertrag von Lena', 'Arbeitsvertrag von Tom']);
-    assert.deepEqual(f.naechstes, ['Grundsteuerbescheid ablegen']);
+    assert.deepEqual(f.naechstes, ['Grundsteuerbescheid ablegen', 'Postfach verbinden']);
+  });
+
+  it('weiß zu einem nächsten Schritt den Weg, in jeder Sprache (#2589)', () => {
+    const g = gespraech();
+    assert.equal(wohin(g, 'Postfach verbinden'), 'postfaecher');
+    assert.equal(wohin(g, 'Connect the mailbox'), 'postfaecher');
+    assert.equal(wohin(g, 'Grundsteuerbescheid ablegen'), undefined);
   });
 
   it('lässt Werte und Sätze weg, zu denen eine Angabe fehlt', () => {

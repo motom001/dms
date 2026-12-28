@@ -42,7 +42,8 @@ rauchtest('Kennenlernen: Begrüßung, Fragen für alle und für jemand anderen, 
   const zettel = fenster(s).getByRole('region', { name: 'Mein Spickzettel' });
   await zettel.getByText('Mietvertrag').waitFor();
   assert.deepEqual(await fenster(s).boundingBox(), groesse, 'Das Fenster behält seine Größe');
-  await knopf(s, 'Weiter').click();
+  // Ein Doppelklick überspringt keine Frage (#2589).
+  await knopf(s, 'Weiter').dblclick();
   await frage(s, 'Womit seid ihr unterwegs?');
   await knopf(s, 'Auto').click();
   await knopf(s, 'Nichts davon').click();
@@ -76,7 +77,7 @@ rauchtest('Kennenlernen: Begrüßung, Fragen für alle und für jemand anderen, 
   x.offen = [{ text: 'Rad', grund: 'Rahmennummer fehlt.' }];
   x.merkliste = [
     { schluessel: 'fehlt:Arbeitsvertrag', art: 'fehlt', text: 'Arbeitsvertrag' },
-    { schluessel: 'naechstes:Postfach verbinden', art: 'naechstes', text: 'Postfach verbinden' },
+    { schluessel: 'naechstes:Postfach verbinden', art: 'naechstes', text: 'Postfach verbinden', wohin: 'postfaecher' },
   ];
   await knopf(s, 'So einrichten').click();
   await frage(s, 'Fast fertig. Etwas ging noch nicht.');
@@ -88,6 +89,13 @@ rauchtest('Kennenlernen: Begrüßung, Fragen für alle und für jemand anderen, 
   await knopf(s, 'Zu meiner Ablage').click();
   await fenster(s).waitFor({ state: 'detached' });
   const liste = s.getByRole('region', { name: 'Aus unserem Gespräch' });
+  // Jeder Punkt führt dorthin, wo er sich erledigen lässt (#2589).
+  const [auswahl] = await Promise.all([
+    s.waitForEvent('filechooser'),
+    liste.getByRole('button', { name: 'Arbeitsvertrag: Ablegen' }).click(),
+  ]);
+  assert.ok(auswahl.isMultiple());
+  assert.equal(await liste.getByRole('link', { name: 'Postfach verbinden: Öffnen' }).getAttribute('href'), '/werkbank/postfaecher');
   await liste.getByRole('button', { name: 'Arbeitsvertrag: Habe ich nicht' }).click();
   await liste.getByText('Arbeitsvertrag', { exact: true }).waitFor({ state: 'detached' });
   await liste.getByRole('button', { name: 'Postfach verbinden: Erledigt' }).click();
