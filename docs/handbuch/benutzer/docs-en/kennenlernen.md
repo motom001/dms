@@ -50,7 +50,7 @@ At the end Ablago shows a **proposal**: which folders it would create, which pap
 3. If something does not work, the reason is shown. The item then goes on your list. If just one detail does not fit, such as a mistyped IBAN, the folder is created without it.
 
 !!! example "A conversation becomes a Library"
-    Lena says that the family rents their home and that she has a bicycle, with its make and frame number. After **Set it up** there is a folder for the home and one for the bicycle. The list says that the rental agreement is still missing. When Lena files the invoice for the bicycle, the folder it belongs to is already waiting.
+    Lena says that the family rents their home and that she has a bicycle, with its make and frame number. After **Set it up** there is a folder for the home and one for the bicycle. Under **To do**, the folder for the home says that the rental agreement is still missing. When Lena files the invoice for the bicycle, the folder it belongs to is already waiting.
 
 ## Who knows more? { #weitergeben }
 
@@ -70,7 +70,12 @@ Your start page lists under **What I ask others** what is still open and what ha
 
 ## Afterwards on the start page { #startseite }
 
-The start page shows **From our conversation**: what is still missing and what comes next. Next to a missing paper, **File it** lets you file it right away. If a step has its own page in Ablago, **Open** takes you there. **Done** or **I don’t have it** removes an item.
+What is still missing in a folder is listed as **Please complete** under **To do**, once per folder. One click opens the folder, and **Done** removes the note.
+
+- The note goes to the person who looks after the folder, for example the mobile phone contract. If that person has no account, it stays with you and gives their name.
+- If you tell Ablago more later, the note that is already there changes. What you have ticked off does not come back.
+
+The start page also shows **From our conversation**: what comes next, and what is missing but belongs to no folder. If your introduction package does not bring the note yet, everything that is missing stays listed there. Next to a missing paper, **File it** lets you file it right away. If a step has its own page in Ablago, **Open** takes you there. **Done** or **I don’t have it** removes an item.
 
 Afterwards Ablago asks whether it should show you where everything is. The [tour](entdecken.md#rundgang) starts only with **Yes, show me**.
 
