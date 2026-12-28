@@ -2,6 +2,7 @@ import { BUNDESLAENDER } from '../../../shared/src/feiertage';
 import { istLand } from '../../../shared/src/laender';
 import {
   beruflichBei,
+  istFaehigkeit,
   istNutzung,
   istVerweis,
   liesPlanOrganisation,
@@ -20,6 +21,7 @@ import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { Einrichtungscode } from './einrichtungscode';
 import { Fachfehler } from '../grundlagen/fehler';
 import { pruefeEmail, pruefeHinweis, pruefePasswortRegeln, type Konten } from '../konten';
+import { PAKET_ID } from '../../../shared/src/kennungen';
 import { schutzartAus } from '../../../shared/src/schutzart';
 import { merkeRegionspaket } from '../pakete';
 import { KI_ALLE, ZUORDNEN_ALLE, ZUORDNEN_EINSTELLUNG } from '../mappentypen';
@@ -83,7 +85,7 @@ function paketeAus(v: unknown): Einrichtungsplan['pakete'] {
   return v.slice(0, 100).flatMap((p) => {
     const q = (p ?? {}) as Record<string, unknown>;
     const id = text(q.id, 64);
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) return [];
+    if (!PAKET_ID.test(id)) return [];
     const auto =
       q.automatisierungen && typeof q.automatisierungen === 'object'
         ? Object.entries(q.automatisierungen as Record<string, unknown>).filter(
@@ -143,6 +145,7 @@ export function planAusEingabe(x: unknown): Einrichtungsplan {
     ablage: text(o.ablage, 100).replace(/\s+/g, ' '),
     konto: { name: text(ko.name, 100), email: text(ko.email, 254), ...verweis(ko.passwort), ...schutzartAus(ko) },
     pakete: paketeAus(o.pakete),
+    ...(Array.isArray(o.faehigkeiten) ? { faehigkeiten: [...new Set(o.faehigkeiten.filter(istFaehigkeit))] } : {}),
     optional: {
       adresse: text(op.adresse) || null,
       ...(istLand(op.land) && op.land !== 'DE' ? { land: op.land } : {}),

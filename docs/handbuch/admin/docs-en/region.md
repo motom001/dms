@@ -42,7 +42,7 @@ The **preview** shows sample values before you save.
 
 ## Good to know {#gut-zu-wissen}
 
-- A new installation is set to *Germany · without state · Europe/Berlin*. The setup wizard doesn't ask about it – if you don't need public holidays, you don't have to do anything.
+- A new installation is set to *Germany · without state · Europe/Berlin*. The setup wizard asks for the country in the [first step](installation.md#sprache) and for the state under "Optional".
 - With several servers, a change applies immediately on the server where you save, and on the others after a minute at the latest.
 - The setting is in the database and therefore in every [backup](sicherung.md). The [full export](export.md) stores it as `struktur/region.json`, the [interface](api.md) delivers it read-only at `GET /api/v1/region`.
 - Dates, numbers and amounts follow the formats in fields, titles, lists, e-mails and times of the interface. Some places (such as day headings in the calendar) keep showing written-out dates in the language.

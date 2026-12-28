@@ -128,11 +128,9 @@ rauchtest(
       await assistentAxe(s, 'Nutzung');
       await s.getByRole('button', { name: 'Weiter' }).click();
       await wasDarfAblago(s);
-      await ablagoWaehltPakete(s);
-      // Pakete: ohne Internet nur ein Hinweis – die Rauchtests brauchen keine Pakete. Mit Internet lädt Ablago für die
-      // Einordnung die Archive der Pakete mit Code (über 100 MB); bei langsamem Netz dauert das deutlich länger als 30 s.
-      await s.getByRole('heading', { name: 'Diese Pakete richtet Ablago für euch ein' }).waitFor();
-      await s.getByRole('button', { name: 'Überspringen' }).click({ timeout: 75_000 });
+      await imHintergrund(s);
+      // Die Rauchtests brauchen keine Pakete und sollen nichts aus dem Internet holen.
+      await s.getByRole('button', { name: 'Nichts aus dem Internet laden' }).click();
       await s.getByRole('heading', { name: 'Optionales' }).waitFor();
       // Notfallkontakt (#1215): „+ Notfallkontakt“ klein, Entfernen leise mit Rückfrage – danach ist die Liste wieder leer.
       const nk = s.locator('#notfallkontakte');
@@ -225,7 +223,6 @@ async function wasDarfAblago(s) {
   await pakete.getByRole('radio', { name: /^Nur hier/ }).focus();
   await s.keyboard.press('ArrowDown');
   await pakete.getByText(/Sicherung an ein entferntes Ziel/).waitFor();
-  await s.getByText('Im nächsten Schritt siehst du die Rechte jedes Pakets einzeln.', { exact: false }).waitFor();
   await s.keyboard.press('ArrowUp');
   await pakete.getByText('Nichts verlässt Ablago.', { exact: false }).waitFor();
   await s.getByText('gelten die Rechte der Pakete als erteilt', { exact: false }).waitFor();
@@ -234,11 +231,11 @@ async function wasDarfAblago(s) {
 }
 
 /**
- * Ablago wählt die Pakete (#1566, #1591) – mit einem nachgestellten Katalog (die Rauchtests laufen ohne Internet): Die
- * Sicherung mit Internet bietet Ablago unter „nur hier“ nicht an, sondern nennt sie mit Grund unter „Nicht dabei“; unter
- * „Selbst auswählen“ ist sie ausgegraut, mit demselben Grund. Danach ohne Nachstellung weiter.
+ * „Was soll Ablago im Hintergrund können?“ (#2635): Der Schritt fragt den Katalog nicht ab (#2647), erst „Welche Pakete
+ * sind das?“ und „Selbst auswählen“ tun es – mit einem nachgestellten Katalog, die Rauchtests laufen ohne Internet. Die
+ * Sicherung mit Internet ist unter „nur hier“ ausgegraut, mit dem Grund. Danach ohne Nachstellung weiter.
  */
-async function ablagoWaehltPakete(s) {
+async function imHintergrund(s) {
   const version = (code) => ({
     version: '1.0.0',
     dms: '>=0.1.0',
@@ -319,38 +316,32 @@ async function ablagoWaehltPakete(s) {
     '**/api/einrichtung/pakete/stufen': json(stufen),
     '**/api/einrichtung/pakete/plan': json(plan),
   };
-  // Die Einordnung kommt verzögert, damit der Ladehinweis zu sehen ist (#1946).
-  for (const [muster, antwort] of Object.entries(routen))
-    await s.route(muster, async (r) => {
-      if (muster.endsWith('/stufen')) await new Promise((fertig) => setTimeout(fertig, 800));
-      await r.fulfill(antwort);
-    });
+  const anfragen = [];
+  const zaehle = (r) => r.url().includes('/api/einrichtung/pakete/') && anfragen.push(r.url());
+  s.on('request', zaehle);
+  for (const [muster, antwort] of Object.entries(routen)) await s.route(muster, (r) => r.fulfill(antwort));
   try {
-    await s.getByRole('heading', { name: 'Diese Pakete richtet Ablago für euch ein' }).waitFor();
-    await s.getByRole('status').filter({ hasText: 'Einen Moment, du musst nichts tun.' }).waitFor();
-    const liste = s.getByRole('list', { name: 'Diese Pakete richtet Ablago für euch ein' });
-    await liste.getByText('Haushalt', { exact: true }).waitFor();
-    await s.getByText('Schau die Auswahl kurz an und tippe auf „Weiter“.').waitFor();
-    assert.equal(await s.getByText(/^Installiert wird erst mit/).count(), 1, 'Hinweis aufs Installieren einmal, unter der Auswahl');
-    assert.equal(await liste.getByRole('checkbox').count(), 0, 'Ablagos Auswahl ohne Haken');
-    // „Empfohlen“ (#1997): die Automatisierungen als eine Zeile, die Schalter erst mit „Ansehen und ändern“.
-    await s.getByText('1 Erinnerung oder Prüfung ist an.').waitFor();
-    assert.equal(await s.getByRole('switch').count(), 0, 'Schalter zugeklappt');
-    await s.getByRole('button', { name: 'Ansehen und ändern' }).click();
-    await s.getByRole('switch', { name: /An Fristen erinnern/ }).waitFor();
-    assert.equal(await liste.getByText('Sicherung WebDAV').count(), 0, 'nie ein Paket mit Netz unter „nur hier“');
-    const nicht = s.getByRole('region', { name: 'Nicht dabei' });
-    await nicht.getByText(grund).waitFor();
-    assert.equal(await s.getByText(grund).count(), 1, 'jede Meldung einmal');
-    await assistentAxe(s, 'Pakete (Ablagos Auswahl)');
+    await s.getByRole('heading', { name: 'Was soll Ablago im Hintergrund können?' }).waitFor();
+    assert.equal(await s.getByRole('checkbox').count(), 0, 'Keine Paketliste');
+    assert.equal(await s.getByRole('switch', { checked: true }).count(), 0, 'Schalter anfangs aus');
+    const senden = s.getByRole('switch', { name: /E-Mails automatisch senden/ });
+    assert.ok(await senden.isDisabled(), 'Mit „Nur hier“ verlässt nichts Ablago');
+    await s.getByRole('switch', { name: /Briefe übersetzen/ }).click();
+    await s.getByRole('switch', { name: /Briefe übersetzen/, checked: true }).waitFor();
+    await assistentAxe(s, 'Im Hintergrund');
+    assert.deepEqual(anfragen, [], 'Der Schritt fragt den Katalog nicht ab (#2647)');
+    await s.getByRole('button', { name: 'Welche Pakete sind das?' }).click();
+    await s.locator('#technik-pakete ul').waitFor();
+    assert.ok(anfragen.length, 'Erst auf Wunsch');
     await s.getByRole('button', { name: 'Selbst auswählen' }).click();
     await s.getByRole('heading', { name: 'Pakete dazuholen' }).waitFor();
     const gesperrt = s.getByRole('group', { name: 'Sicherung WebDAV' }).getByRole('checkbox');
     assert.ok(await gesperrt.isDisabled(), 'ausgegraut');
     await s.getByText(grund).waitFor();
     await assistentAxe(s, 'Pakete (selbst auswählen)');
-    await s.getByRole('button', { name: 'Ablagos Auswahl zeigen' }).click();
+    await s.getByRole('button', { name: 'Zurück zur einfachen Auswahl' }).click();
   } finally {
+    s.off('request', zaehle);
     for (const muster of Object.keys(routen)) await s.unroute(muster);
   }
 }
