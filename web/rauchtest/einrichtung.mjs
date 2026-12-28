@@ -225,7 +225,7 @@ async function wasDarfAblago(s) {
   await pakete.getByText(/Sicherung an ein entferntes Ziel/).waitFor();
   await s.keyboard.press('ArrowUp');
   await pakete.getByText('Nichts verlässt Ablago.', { exact: false }).waitFor();
-  await s.getByText('gelten die Rechte der Pakete als erteilt', { exact: false }).waitFor();
+  await s.getByText('gelten die Rechte innerhalb deiner Antwort als erteilt', { exact: false }).waitFor();
   await assistentAxe(s, 'Was darf Ablago?');
   await s.getByRole('button', { name: 'Weiter' }).click();
 }
@@ -265,6 +265,7 @@ async function imHintergrund(s) {
     quelle: '',
     empfohlen: ['haushalt', 'sicherung_webdav'],
     pakete: [
+      paket('texterkennung', 'Texterkennung', 'Liest Text aus Scans.', true),
       paket('haushalt', 'Haushalt', 'Mappentypen für den Haushalt. Mit Ansichten.', false),
       paket('sicherung_webdav', 'Sicherung WebDAV', 'Sicherung an ein WebDAV-Ziel.', true),
     ],
@@ -273,6 +274,7 @@ async function imHintergrund(s) {
   const stufen = {
     signiert: true,
     pakete: [
+      { id: 'texterkennung', stufe: 'lokal', erlaubt: true, netz: [], adressen: [] },
       { id: 'haushalt', stufe: 'vorlagen', erlaubt: true, netz: [], adressen: [] },
       { id: 'sicherung_webdav', stufe: 'netz', erlaubt: false, grund, netz: ['https://dav.example.org'], adressen: [] },
     ],
@@ -331,7 +333,7 @@ async function imHintergrund(s) {
     await assistentAxe(s, 'Im Hintergrund');
     assert.deepEqual(anfragen, [], 'Der Schritt fragt den Katalog nicht ab (#2647)');
     await s.getByRole('button', { name: 'Welche Pakete sind das?' }).click();
-    await s.locator('#technik-pakete ul').waitFor();
+    await s.locator('#technik-pakete').getByRole('link', { name: 'Texterkennung' }).waitFor();
     assert.ok(anfragen.length, 'Erst auf Wunsch');
     await s.getByRole('button', { name: 'Selbst auswählen' }).click();
     await s.getByRole('heading', { name: 'Pakete dazuholen' }).waitFor();
