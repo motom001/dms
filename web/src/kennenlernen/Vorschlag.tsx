@@ -41,7 +41,9 @@ const insBild = (p: HTMLElement | null) => p?.scrollIntoView({ block: 'nearest' 
 export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: VorschlagProps) {
   const x = useEinrichten(fragen, stand, g);
   const { ich } = g;
-  const erg = x.lauf?.ergebnis?.eingerichtet ?? x.ergebnis;
+  // Was von einem früheren Mal noch wartet, steht der neuen Zusammenfassung nicht im Weg.
+  const lauf = x.lauf?.zustand === 'wartet' && !x.begonnen ? undefined : x.lauf;
+  const erg = lauf?.ergebnis?.eingerichtet ?? x.ergebnis;
   const imHintergrund = x.lauf?.zustand === 'laeuft';
   const seite = imHintergrund ? 'laeuft' : erg ? 'fertig' : 'wahl';
   useEffect(() => titelRef.current?.focus({ preventScroll: true }), [seite, titelRef]);
@@ -51,7 +53,7 @@ export function Vorschlag({ fragen, stand, g, dank, titelRef, zurueck }: Vorschl
     </h2>
   );
   if (imHintergrund) return <Laeuft lauf={x.lauf} titel={titel} Blatt={Blatt} />;
-  if (erg && !x.laeuft) return <Eingerichtet e={erg} pakete={x.lauf?.ergebnis} titel={titel} Blatt={Blatt} nochmal={x.starte} />;
+  if (erg && !x.laeuft) return <Eingerichtet e={erg} lauf={lauf} titel={titel} Blatt={Blatt} nochmal={x.starte} />;
   const etwas = vorschlaege(x.folgen).length + weitergegebenes(x.d).length > 0;
   return (
     <>
@@ -153,6 +155,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
   const { gespraech, lauf } = useKennenlernen(true);
   const { verwaltungsmodus, aktualisieren } = useKonto();
   const [laeuft, setLaeuft] = useState(false);
+  const [begonnen, setBegonnen] = useState(false);
   const [ergebnis, setErgebnis] = useState<KennenlernenEingerichtet | null>(null);
   const [fehler, setFehler] = useState('');
   const [wissen, setWissen] = useState<KennenlernenPakete | null>(null);
@@ -181,6 +184,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
         if (begonnen && !(await verwaltungBeginnen())) return;
         try {
           await richteImHintergrundEin(zugestimmt);
+          setBegonnen(true);
         } finally {
           if (begonnen) await kontoApi.verwaltungBeenden();
         }
@@ -202,6 +206,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
     pakete: { wissen, noetig, zugestimmt, stimmeZu: setZugestimmt },
     lauf: lauf?.paket === paket ? lauf : undefined,
     laeuft,
+    begonnen,
     ergebnis,
     fehler: fehler || (lauf?.fehler ? t('entdecken.kennenlernen.fehler', { meldung: lauf.fehler }) : ''),
     starte: () => void starte(),

@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import type { Kennenlernen } from '../../shared/src/kennenlernen';
 import type { Folgen } from '../../shared/src/kennenlernen-folgen';
 import { genannte, mitGebrauchten, paketeFuer, type PaketAuskunft } from '../../shared/src/kennenlernen-pakete';
+import type { PaketeGrenze } from '../../shared/src/darf';
 import type { Benutzer } from '../../shared/src/model';
 import type { AblaufInstallation, InstalliertesPaket } from '../../shared/src/pakete';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
@@ -58,14 +59,21 @@ interface Fall {
   netz?: string[];
   installierte?: string[];
   ohneKatalog?: boolean;
+  /** Rechner, mit denen „auto“ laut gemerktem Katalog spricht. */
+  bekannt?: string[];
+  grenze?: PaketeGrenze;
+  konto?: Benutzer | null;
   scheitert?: Error;
   ohne?: string[];
 }
 
-function aufbau(fall: Fall = {}) {
+const autoCode = (netz?: string[]) => (netz ? { code: true, darf: { netz, adressen: [], schnittstellen: [] } } : {});
+
+function aufbau(fall: Fall = {}, einst = speicherEinstellungen()) {
+  let jetzt = Date.parse('2027-01-01T08:00:00Z');
+  let gefragt = 0;
   const installiert: AblaufInstallation[] = [];
   const da = new Set(fall.installierte);
-  const einst = speicherEinstellungen();
   const kurz = speicherKurzzustand();
   let weiter = () => {};
   const haelt = new Promise<void>((r) => (weiter = r));
@@ -89,6 +97,7 @@ function aufbau(fall: Fall = {}) {
     pakete: {
       mitSperre: <T>(f: () => Promise<T>) => f(),
       ablaufPlan: async ({ pakete = [] }) => {
+        gefragt++;
         if (fall.ohneKatalog) throw new Fachfehler(502, 'Der Katalog ist nicht zu erreichen.');
         return {
           pakete: pakete.map((id) => ({
@@ -117,13 +126,15 @@ function aufbau(fall: Fall = {}) {
     katalog: {
       katalogPakete: async () => ({
         pakete: [
-          { id: 'auto', name: 'Fahrzeuge', beschreibung: 'Autos.', code: false, braucht: ['basis'] },
+          { id: 'auto', name: 'Fahrzeuge', beschreibung: 'Autos.', ...autoCode(fall.bekannt), braucht: ['basis'] },
           { id: 'steuer', name: 'Steuer', code: true, darf: { netz: ['https://steuer.example/x'], adressen: [], schnittstellen: [] } },
         ],
         typen: [{ paket: 'auto', schluessel: 'auto', name: 'Fahrzeug' }],
       }),
     },
-    grenze: async () => 'lokal' as const,
+    grenze: async () => fall.grenze ?? 'lokal',
+    benutzer: async (id) => (id === LENA.id && fall.konto !== null ? (fall.konto ?? LENA) : undefined),
+    jetzt: () => jetzt,
     einstellungen: () => einst,
     kurzzustand: () => kurz,
   } satisfies KennenlernenPaketeOptionen;
@@ -133,7 +144,8 @@ function aufbau(fall: Fall = {}) {
     for (let i = 0; i < 50 && (await d.lauf(LENA))?.zustand === 'laeuft'; i++) await new Promise((r) => setTimeout(r, 5));
     return d.lauf(LENA);
   };
-  return { d, installiert, ende };
+  const spaeter = (minuten: number) => (jetzt += minuten * 60_000);
+  return { d, installiert, ende, spaeter, fall, da, einst, anfragen: () => gefragt };
 }
 
 describe('Pakete nach dem Kennenlernen: Auskunft ohne Abruf (#2656)', () => {
@@ -142,7 +154,7 @@ describe('Pakete nach dem Kennenlernen: Auskunft ohne Abruf (#2656)', () => {
     const p = (id: string) => x.pakete.find((y) => y.id === id)!;
     assert.equal(x.darf, true);
     assert.deepEqual(x.typen, { 'auto:auto': 'Fahrzeug' });
-    assert.deepEqual([p('auto').name, p('auto').code, p('auto').netz], ['Fahrzeuge', false, []]);
+    assert.deepEqual([p('auto').name, p('auto').netz], ['Fahrzeuge', []]);
     assert.deepEqual(p('steuer').netz, ['steuer.example']);
     assert.match(p('steuer').gesperrt ?? '', /Steuer/);
     assert.equal(p('basis').code, undefined);
@@ -184,17 +196,33 @@ describe('„So einrichten“ im Hintergrund (#2656)', () => {
     // Die Mappe nennt den wahren Grund, nicht nur „Paket fehlt“.
     assert.equal(x?.ergebnis?.eingerichtet.offen[0].grund, x?.ergebnis?.nicht[0].grund);
 
-    const mit = aufbau({ netz: ['auto'] });
+    const mit = aufbau({ netz: ['auto'], bekannt: ['x.example'] });
     await mit.d.starte(LENA, VON, 'zuhause', ['auto']);
     await mit.ende();
     assert.deepEqual(mit.installiert[0].pakete, ['auto', 'vertraege', 'steuer']);
+  });
+
+  it('holt nichts, was inzwischen mehr will, als bestätigt war', async () => {
+    const { d, installiert, ende } = aufbau({ netz: ['auto'], bekannt: ['anders.example'] });
+    await d.starte(LENA, VON, 'zuhause', ['auto']);
+    const x = await ende();
+    assert.deepEqual(installiert[0].pakete, ['vertraege', 'steuer']);
+    assert.match(x?.ergebnis?.nicht[0].grund ?? '', /mehr, als du bestätigt hast/);
+  });
+
+  it('fragt den Katalog nicht, wenn Ablago keine Pakete nutzen darf', async () => {
+    const { d, ende, anfragen } = aufbau({ grenze: 'keine', ohneKatalog: true });
+    await d.starte(LENA, VON, 'zuhause', []);
+    assert.equal((await ende())?.zustand, 'fertig', 'es wartet nichts');
+    assert.equal(anfragen(), 0);
   });
 
   it('legt ohne Katalog an, was geht, und nennt den Grund für den Rest', async () => {
     const { d, installiert, ende } = aufbau({ ohneKatalog: true });
     await d.starte(LENA, VON, 'zuhause', []);
     const x = await ende();
-    assert.equal(x?.zustand, 'fertig');
+    assert.equal(x?.zustand, 'wartet');
+    assert.deepEqual(x?.ergebnis?.warten, ['auto', 'vertraege', 'steuer']);
     assert.equal(installiert.length, 0);
     assert.equal(x?.ergebnis?.eingerichtet.offen[0].grund, 'Der Katalog ist nicht zu erreichen.');
   });
@@ -211,5 +239,70 @@ describe('„So einrichten“ im Hintergrund (#2656)', () => {
     const { d } = aufbau();
     await assert.rejects(d.starte(LENA, VON, 'fehlt', []), /gibt es nicht/);
     assert.equal(await d.lauf(LENA), null);
+  });
+});
+
+describe('Ohne Internet macht Ablago von selbst weiter (#2639)', () => {
+  const wartend = async (fall: Fall = {}) => {
+    const x = aufbau({ ohneKatalog: true, ...fall });
+    await x.d.starte(LENA, VON, 'zuhause', []);
+    assert.equal((await x.ende())?.zustand, 'wartet');
+    return x;
+  };
+
+  it('versucht es mit wachsenden Pausen und holt dann nur, was bestätigt war', async () => {
+    const x = await wartend();
+    const vorher = x.anfragen();
+    await x.d.versucheWartende();
+    assert.equal(x.anfragen(), vorher, 'die Pause ist noch nicht um');
+    x.spaeter(5);
+    await x.d.versucheWartende();
+    assert.equal(x.anfragen(), vorher + 1);
+    assert.equal((await x.d.lauf(LENA))?.naechster, '2027-01-01T08:15:00.000Z', 'die nächste Pause ist doppelt so lang');
+    x.fall.ohneKatalog = false;
+    x.fall.netz = ['auto'];
+    x.spaeter(10);
+    await x.d.versucheWartende();
+    const e = await x.ende();
+    assert.equal(e?.zustand, 'fertig');
+    assert.deepEqual(x.installiert[0].pakete, ['vertraege', 'steuer']);
+    assert.match(e?.ergebnis?.nicht[0].grund ?? '', /Internet/);
+  });
+
+  it('macht nach einem Neustart weiter', async () => {
+    const { einst } = await wartend();
+    const neu = aufbau({}, einst);
+    assert.equal((await neu.d.lauf(LENA))?.zustand, 'wartet');
+    neu.spaeter(5);
+    await neu.d.versucheWartende();
+    assert.equal((await neu.ende())?.zustand, 'fertig');
+    assert.deepEqual(neu.installiert[0].pakete, ['auto', 'vertraege', 'steuer']);
+  });
+
+  it('legt die Mappen gleich an, wenn die Pakete aus einer Datei kamen', async () => {
+    const x = await wartend();
+    for (const id of ['auto', 'vertraege', 'steuer']) x.da.add(id);
+    const vorher = x.anfragen();
+    await x.d.versucheWartende();
+    assert.deepEqual((await x.ende())?.ergebnis?.eingerichtet.offen, []);
+    assert.equal(x.anfragen(), vorher);
+  });
+
+  it('hört auf, wenn die Person es sagt, nichts mehr installieren darf oder Pakete nicht mehr erlaubt sind', async () => {
+    const a = await wartend();
+    await a.d.gesehen(LENA);
+    assert.equal(await a.d.lauf(LENA), null);
+    for (const [aendere, grund] of [
+      [(f: Fall) => (f.konto = { ...LENA, rolle: 'benutzer', verwaltung: [] } as unknown as Benutzer), /darfst/],
+      [(f: Fall) => (f.grenze = 'keine'), /keine Pakete/],
+    ] as const) {
+      const x = await wartend();
+      const vorher = x.anfragen();
+      aendere(x.fall);
+      x.spaeter(60);
+      await x.d.versucheWartende();
+      assert.match((await x.d.lauf(LENA))?.fehler ?? '', grund);
+      assert.equal(x.anfragen(), vorher);
+    }
   });
 });

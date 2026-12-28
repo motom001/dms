@@ -54,7 +54,7 @@ export function useKennenlernen(aus = false): Ansicht {
     laden ??= kontoApi.kennenlernen().then(
       (a) => {
         setze({ ...a, geladen: true });
-        if (a.lauf?.zustand === 'laeuft') void begleiteLauf();
+        if (unterwegs(a.lauf)) void begleiteLauf();
       },
       () => setze({ geladen: true }),
     );
@@ -129,33 +129,49 @@ export async function richteEin(): Promise<KennenlernenEingerichtet | null> {
 /* ---------- „So einrichten“ im Hintergrund (#2656) ---------- */
 
 const TAKT_MS = 1000;
+/** Ohne Internet (#2639) wartet Ablago Minuten bis Stunden: Dann genügt jeder dreißigste Takt. */
+const TAKTE_WARTET = 30;
 /** So lange ohne Antwort des Servers (Neustart, kein Netz), bis die Anzeige aufgibt; der Lauf geht weiter. */
 const OHNE_ANTWORT_MAX = 300;
 let begleitet = false;
+
+const wartet = (l: Ansicht['lauf']) => l?.zustand === 'wartet';
+/** Es läuft oder wartet darauf, von selbst weiterzugehen. */
+const unterwegs = (l: Ansicht['lauf']) => l?.zustand === 'laeuft' || wartet(l);
+
+/** Ein Lauf ging zu Ende oder wartet jetzt: Startseite und Ergebnis neu holen. */
+async function uebernimmLauf(lauf: Ansicht['lauf']) {
+  const neu = await kontoApi.kennenlernen();
+  // Solange das Fenster offen ist, bleibt sein Gespräch stehen; neu ist nur, was eingerichtet ist.
+  const g = ansicht.gespraech;
+  const ergebnis = neu.gespraech?.paket === g?.paket ? neu.gespraech?.stand.ergebnis : undefined;
+  const fertig = g && { ...g, stand: { ...g.stand, ...(ergebnis ? { ergebnis } : {}) } };
+  setze({ ...neu, lauf, ...(ansicht.offen ? { gespraech: fertig } : {}) });
+}
+
+const abgemeldet = (e: unknown) => e instanceof ApiFehler && (e.status === 401 || e.status === 403);
 
 /** Fragt den Stand ab, bis der Lauf endet; danach ist auch die Startseite neu. */
 async function begleiteLauf() {
   if (begleitet) return;
   begleitet = true;
   let ohneAntwort = 0;
+  let takte = 0;
   while (ohneAntwort < OHNE_ANTWORT_MAX) {
     await new Promise((r) => setTimeout(r, TAKT_MS));
+    const vorher = ansicht.lauf;
+    if (!unterwegs(vorher)) break;
+    if (wartet(vorher) && ++takte % TAKTE_WARTET) continue;
     try {
       const lauf = await kontoApi.kennenlernenLauf();
       ohneAntwort = 0;
-      if (lauf?.zustand === 'laeuft') {
+      // Weggeräumt oder neu gestartet, während die Antwort unterwegs war.
+      if (ansicht.lauf !== vorher) continue;
+      if (lauf?.zustand === 'laeuft' || (wartet(lauf) && wartet(vorher))) {
         setze({ lauf });
-        continue;
-      }
-      const neu = await kontoApi.kennenlernen();
-      // Solange das Fenster offen ist, bleibt sein Gespräch stehen; neu ist nur, was eingerichtet ist.
-      const g = ansicht.gespraech;
-      const ergebnis = neu.gespraech?.paket === g?.paket ? neu.gespraech?.stand.ergebnis : undefined;
-      const fertig = g && { ...g, stand: { ...g.stand, ...(ergebnis ? { ergebnis } : {}) } };
-      setze({ ...neu, lauf, ...(ansicht.offen ? { gespraech: fertig } : {}) });
-      break;
+      } else await uebernimmLauf(lauf);
     } catch (e) {
-      if (e instanceof ApiFehler && (e.status === 401 || e.status === 403)) break;
+      if (abgemeldet(e)) break;
       ohneAntwort++;
     }
   }
@@ -173,9 +189,17 @@ export async function richteImHintergrundEin(zugestimmt: string[]) {
   void begleiteLauf();
 }
 
-/** Das Ergebnis ist gesehen und räumt sich weg. */
+/** Das Ergebnis ist gesehen und räumt sich weg; was noch wartet, bleibt. */
 export function laufVorbei() {
-  if (!ansicht.lauf || ansicht.lauf.zustand === 'laeuft') return;
+  if (ansicht.lauf && !unterwegs(ansicht.lauf)) raeumeWeg();
+}
+
+/** „Nicht mehr warten“ (#2639). */
+export function warteNicht() {
+  if (ansicht.lauf?.zustand === 'wartet') raeumeWeg();
+}
+
+function raeumeWeg() {
   setze({ lauf: null });
   // Klappt es nicht, steht es beim nächsten Laden noch einmal da.
   kontoApi.kennenlernenLaufGesehen().catch(() => undefined);

@@ -148,6 +148,17 @@ function starteWoerterverzeichnis({ dienst, wiederherstellung, log }: Pick<Bishe
   }, 5000).unref();
 }
 
+/** Was Dienste der Routen von selbst tun wollen (#2639): nur im Leiter, unter Sperre, nicht während Wartung. */
+export function taktDesLeiters(b: Pick<Bisher, 'leiter' | 'wartung' | 'wiederherstellung' | 'nurEiner' | 'log'>) {
+  return (name: string, ms: number, f: () => Promise<unknown>): void => {
+    if (!b.leiter) return;
+    wiederkehrend(name, ms, () => {
+      if (b.wartung.aktiv || b.wiederherstellung.laeuft()) return;
+      void b.nurEiner(name, f).catch((e) => b.log.warn('Wiederkehrender Lauf gestört', { lauf: name, fehler: (e as Error).message }));
+    });
+  };
+}
+
 /** Hintergrund und wiederkehrende Läufe. */
 export async function starteHintergrund(bisher: Bisher) {
   const {

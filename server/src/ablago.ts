@@ -60,7 +60,7 @@ import { richteAutomatisierungenEin } from './start/automatisierungen';
 import { zieheNach } from './start/nachziehen';
 import { richteZeitplaeneEin } from './start/zeitplaene';
 import { teileArbeitAuf } from './start/aufteilung';
-import { starteHintergrund } from './start/hintergrund';
+import { starteHintergrund, taktDesLeiters } from './start/hintergrund';
 import { bedieneProzessgruppen } from './start/prozessgruppen';
 import { laufe } from './start/laufen';
 import { anmeldungsPruefer } from './http/ueberlast-pruefer';
@@ -546,6 +546,7 @@ const app = await baueApp(dienst, konten, {
   verwaltung,
   verbund,
   prozessEinstellung,
+  imTakt: taktDesLeiters({ leiter, wartung, wiederherstellung, nurEiner, log }),
 });
 // Fehlende Pakete (#2389): bei „Alles erledigen, ich prüfe danach“ holt Ablago sie, sobald ein Brief sie braucht.
 dienst.erkennung.vorberechnung.holePakete = async (post, k) => !wartung.aktiv && (await pakete.beiBedarf.fuerBrief(post, k));

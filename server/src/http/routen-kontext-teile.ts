@@ -68,7 +68,9 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
     grenze: async () => (await darfStand(dienst.kern.einstellungen)).pakete,
     einstellungen: () => (gemerkt ??= dienst.kern.einstellungen ?? speicherEinstellungen()),
     kurzzustand: () => dienst.kurzzustand,
+    benutzer: async (id) => (await konten.listeBenutzer()).find((b) => b.id === id && b.aktiv !== false),
   });
+  x.imTakt?.('kennenlernen-warten', 60_000, () => kennenlernenPakete.versucheWartende());
   const umwandlung = new Umwandlung(dienst);
   return { fotostapel, pakete, paketerstellung, entdecken, kennenlernen, kennenlernenPakete, rundgaengeWerkbank, umwandlung };
 }

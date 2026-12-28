@@ -101,6 +101,8 @@ interface Optionen {
   pc?: PcZugang;
   /** Paketverwaltung mit Paket-Läufer (#338); ohne: Paketverwaltung ohne Läufer. */
   pakete?: import('../pakete/verwaltung/index').Paketverwaltung;
+  /** Wiederkehrendes aus den Routen (#2639), siehe RoutenExtras. */
+  imTakt?: (name: string, ms: number, f: () => Promise<unknown>) => void;
   paketlaeufer?: import('../laeufer/fern').LaeuferSicht;
   /** Verzeichnis der gebauten Weboberfläche; fehlt es, gibt es nur die API. */
   webDir?: string;

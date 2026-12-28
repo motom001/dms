@@ -55,6 +55,8 @@ Erst mit **So einrichten** entsteht etwas, dann alles mit einem Klick:
 2. Danach legt Ablago die Mappen an. Gibt es eine Mappe schon, nimmt es diese und ergänzt nur, was dort noch leer ist.
 3. Klappt etwas nicht, steht der Grund dabei. Der Punkt kommt dann auf deine Liste. Passt nur eine einzelne Angabe nicht, etwa eine vertippte IBAN, entsteht die Mappe ohne sie.
 
+Ist gerade **kein Internet** da, legt Ablago an, was schon geht, und versucht es für den Rest von selbst wieder, erst nach fünf Minuten, dann in immer größeren Abständen. Das übersteht auch einen Neustart. Auf der Startseite steht, was noch kommt; mit **Nicht mehr warten** hört es auf. Du kannst die Pakete auch [aus einer Datei](https://help.ablago.app/admin/aktuell/pakete/#pakete-ohne-internet-installieren) nehmen, die Mappen entstehen dann kurz danach. Will ein Paket inzwischen mehr, als du bestätigt hast, kommt es nicht einfach, sondern Ablago fragt dich noch einmal.
+
 Will ein Paket Daten ins Internet schicken, fragt Ablago dafür eigens und nennt die Adresse. Ohne deinen Haken bleibt es draußen, alles andere entsteht trotzdem. Hast du unter **Was Ablago darf** ein Paket ausgeschlossen, steht es mit dem Grund dabei.
 
 Pakete holt nur, wer sie [verwalten darf](https://help.ablago.app/admin/aktuell/pakete/). Darfst du das nicht, steht es vor dem Klick da. Ablago legt dann an, was schon geht.
