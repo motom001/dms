@@ -255,6 +255,10 @@ function faelle(pg: boolean) {
         assert.equal(e[verborgen.id], undefined);
         assert.deepEqual(await namen(LENA, eintragId(art.id, 'Strom')), []);
         assert.equal((await eintraege(ADMIN))[jePartner.id].length, 2);
+        // Mappentyp ohne Zugriff (#2605): Sein Aufbau ist unbekannt, also auch keine Einträge – nicht einmal eine leere Liste.
+        await d.berechtigungen.setzeBerechtigungen(vertrag.id, { grund: NICHTS, regeln: [] }, true);
+        assert.equal((await eintraege(LENA))[art.id], undefined);
+        assert.deepEqual(await namen(LENA, eintragId(art.id, 'Miete')), []);
       });
 
       it('abgeschaltet oder ohne passendes Feld: keine Einträge; ohne Angabe bleibt das Feld, null nimmt es weg', async () => {

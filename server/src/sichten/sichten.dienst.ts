@@ -665,7 +665,9 @@ export class SichtenDienst {
   async eintraege(ich: { id: string }, z?: Zugriff): Promise<Record<string, Sichteintrag[]>> {
     const sichten = await this.repo.listeSichten();
     if (!sichten.some((s) => s.jeFeld)) return {};
-    const typen = z?.typen && !z.paket ? z.typen : new Map((await this.repo.listeTypen()).map((x) => [x.id, x] as const));
+    const alle = z?.typen && !z.paket ? z.typen : new Map((await this.repo.listeTypen()).map((x) => [x.id, x] as const));
+    // Kennt die Person den Aufbau eines Typs nicht (#2605), teilt sich dessen Ansicht für sie auch nicht auf.
+    const typen = z ? new Map([...alle].map(([id, x]) => [id, gekuerzt(x, z)] as const)) : alle;
     const aufloesung = z?.a && z.ich?.id === ich.id ? z.a : await this.aufloesung(ich.id);
     return this.eintraegeJeWert.alle({ sichten, verborgen: this.verborgeneSichten(sichten, z), typen, aufloesung }, z);
   }
