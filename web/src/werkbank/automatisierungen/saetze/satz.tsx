@@ -3,7 +3,8 @@ import { sentenceParts } from '@basis-app/rules';
 import type { ReactNode } from 'react';
 import type { AutomatisierungAnsicht, Kontextdaten, WennKarte } from '../../../../../shared/src/automatisierung';
 import type { Mappentyp } from '../../../../../shared/src/model';
-import { Auswahl, Feld, FeldGruppe, Platzhalter, usePlatzhalterEinsetzen, type PlatzhalterGruppe } from '../../../bausteine';
+import { Auswahl, Feld, Platzhalter, usePlatzhalterEinsetzen, type PlatzhalterGruppe } from '../../../bausteine';
+import { HakenWahl } from '../../../HakenWahl';
 import { t } from '../../../sprache';
 
 /**
@@ -175,7 +176,7 @@ export const uhrzeitWert = (uhrzeit: string, setze: (u: string) => void, schritt
     ),
   });
 
-/** Haken untereinander: mehrere aus einer Liste. */
+/** Mehrere aus einer Liste: wenige als Haken untereinander, viele mit Suchfeld (#2650). */
 export function HakenListe({
   label,
   optionen,
@@ -189,20 +190,7 @@ export function HakenListe({
   setze: (ids: string[]) => void;
   hinweis?: ReactNode;
 }) {
-  return (
-    <FeldGruppe beschriftung={label} beschriftungVerbergen hinweis={hinweis}>
-      {optionen.map((o) => (
-        <label key={o.id} className="haken klein">
-          <input
-            type="checkbox"
-            checked={gewaehlt.includes(o.id)}
-            onChange={(x) => setze(x.target.checked ? [...gewaehlt, o.id] : gewaehlt.filter((y) => y !== o.id))}
-          />
-          <span>{o.label}</span>
-        </label>
-      ))}
-    </FeldGruppe>
-  );
+  return <HakenWahl beschriftung={label} beschriftungVerbergen hinweis={hinweis} optionen={optionen} gewaehlt={gewaehlt} setze={setze} />;
 }
 
 /** Text mit Platzhaltern zum Anklicken (#1177), an der Schreibmarke. */
