@@ -92,6 +92,7 @@ function rechteLage({ typ, mappe, details, zuordnen }: FormularProps, d: Daten, 
         ? {
             grund: details.loeschbar.grund ?? t('ablage.mappeformular.diese-mappe-laesst-sich'),
             rueckverweise: details.loeschbar.rueckverweise,
+            weitere: details.loeschbar.weitereVerweise,
           }
         : undefined;
   // Weitere Löschwege trotz Sperre (z. B. „Mit verknüpften Mappen löschen …“, #424) kommen über `wege` dazu.

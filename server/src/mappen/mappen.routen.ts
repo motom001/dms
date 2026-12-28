@@ -150,7 +150,7 @@ function notizenRouten(k: RoutenKontext): Route[] {
       pfad: '/api/mappen/:id/verweisende',
       zugang: 'angemeldet',
       handler: async (a) =>
-        ok(await dienst.mappen.verweisende(a.params.id, String(a.query.typ ?? ''), String(a.query.feld ?? ''), await zg(a))),
+        ok(await dienst.mappen.verweisende(a.params.id, String(a.query.typ ?? ''), String(a.query.feld ?? ''), await zg(a), a.query)),
     },
     // Seite „Im Notfall“ an der Person (#2279): Verfügungen, Vollmachten, Ausweise und wen man anruft.
     {

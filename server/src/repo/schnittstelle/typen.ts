@@ -225,6 +225,8 @@ export interface Rueckverweis {
   quelleTypId: string;
   feldKey: string;
   titel: string;
+  /** Wann die verweisende Mappe angelegt wurde. */
+  erstellt?: string;
 }
 
 /** Eine Mappe im Papierkorb (#43), mit ihren Werten, wie sie beim Löschen waren. */

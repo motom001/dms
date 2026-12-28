@@ -206,7 +206,13 @@ export const SCHEMAS_DETAILS: Record<string, Schema> = {
         type: 'array',
         items: {
           type: 'object',
-          properties: { quelleId: uuid, quelleTypId: uuid, feldKey: { type: 'string' }, titel: { type: 'string' } },
+          properties: {
+            quelleId: uuid,
+            quelleTypId: uuid,
+            feldKey: { type: 'string' },
+            titel: { type: 'string' },
+            erstellt: { type: 'string', format: 'date-time', description: 'Wann die verweisende Mappe angelegt wurde (#2653)' },
+          },
         },
       },
       aufbewahrenBis: {
