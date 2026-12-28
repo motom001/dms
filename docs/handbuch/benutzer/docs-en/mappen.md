@@ -221,7 +221,9 @@ Depending on the setup, the folders of a group appear as a simple list of titles
 
 ![A contract partner's invoices as a table](bilder/verknuepfungen-tabelle.png)
 
-With **+ Create …** in the heading of a group you directly create a new folder that already links to this folder – for example a new invoice for this contract.
+**What is filled stands on top:** the group with the newest entry first, in each group the ten newest folders. **Show more** gets further ones, and a click on the name folds a group.
+
+**Not filled yet:** below, there is a small button for every folder type that has nothing here yet, such as **+ Appraisal**. A click creates a new folder that already links to this folder. In the filled groups you do that with **+ Create …** in the heading – for example a new invoice for this contract. Post only appears once some is assigned.
 
 For a new folder the tab is still empty: links only arise once the folder is saved and others link to it.
 

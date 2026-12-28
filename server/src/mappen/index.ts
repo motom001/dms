@@ -26,3 +26,4 @@ export {
 } from './schreibschutz';
 export { MappenHinweise } from './hinweise';
 export { ablageortVorschlaege } from './ablageorte';
+export { mitGekuerztenVerweisen } from './verknuepfungen';

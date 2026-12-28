@@ -958,6 +958,8 @@ folgt:
 - **Noch einmal eingerichtet:** Ein offener Hinweis bekommt den neuen Text, ein abgehakter kommt nur für Neues wieder.
 - Fehlt die Vorlage, ist sie abgeschaltet oder passt sie nicht zur Mappe, steht alles wie bisher auf der Startseite.
 
+**Firmen und Personen vorschlagen** (dms #2658): Landet eine Antwort unverändert im Feld `name` einer `basis:organisation` oder im Feld `nachname` einer `basis:person`, schlägt das Feld vor, wen die Person in der Ablage sehen darf und wen sie im Gespräch schon genannt hat. Das gilt für `eingabe`, `liste` und den Anbieter bei `zeilen`; das Paket muss dafür nichts angeben. Steht in den Werten der Organisation eine feste `art`, z. B. `art: Bank`, kommen Organisationen dieser Art zuerst.
+
 ### Themen zum Vertiefen { #kennenlernen-themen }
 
 Nach den kurzen Fragen kann die Person Themen in beliebiger Reihenfolge wählen (dms #2522), auch Tage später. Die Seiten eines Themas haben dieselbe Form wie oben.
