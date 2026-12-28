@@ -480,6 +480,7 @@ rauchtest('Paketseite: Installieren geht gleich los, Ergänzungen wählst du in 
   await bearbeitung.getByRole('link', { name: 'Weitere Funktionen (1)' }).waitFor();
   await bearbeitung.getByRole('button', { name: 'Installieren …' }).click();
   await bearbeitung.getByText('Installiert: Fahrzeuge 1.0.0.').waitFor();
+  await s.waitForLoadState('networkidle'); // die Seite des Pakets lädt nach; ohne Attrappe käme 404
 });
 
 rauchtest('Pakete: „Alle empfohlenen installieren“ öffnet die Liste vorangehakt (#2486)', { als: LENA }, async (s) => {
