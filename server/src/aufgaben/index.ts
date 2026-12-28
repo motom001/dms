@@ -11,3 +11,4 @@ export { textFuerRolle } from './rollen-text';
 export { AufgabenRollen } from './rollen';
 export { AufgabenWeitergabe } from './weitergabe';
 export { MappenAblaeufe, type PaketAblaufvorlage } from './ablaeufe';
+export { anVielen, type ViaVorlage } from './ablaeufe-viele';

@@ -49,6 +49,20 @@ export interface Folgen {
   fehlt: string[];
   naechstes: string[];
   notizen: string[];
+  /** Was fehlt, noch einmal je Mappe (#2657). */
+  offen: OffenePunkte[];
+}
+
+/** Was an einer Mappe noch fehlt. */
+export interface OffenePunkte {
+  /** Wie der Punkt in {@link Folgen.fehlt} heißt; ohne steht er dort nicht, weil sich jemand anderes kümmert. */
+  fehlt?: string;
+  /** Kurz, neben dem Namen der Mappe: „Nächste HU“ statt „Rotes Auto: Nächste HU“. */
+  text: string;
+  /** Mappen, zu denen er gehört; es zählt die erste, die es am Ende gibt. */
+  mappen: string[];
+  /** Wer sich kümmert, wenn die Mappe es nicht selbst sagt. */
+  wer?: KontoWert;
 }
 
 /** Liest einen Platzhalter; `roh`: für ein Feld statt für einen Satz (Datum als JJJJ-MM-TT). */
@@ -94,6 +108,8 @@ interface Lage {
   stelle: Stelle;
   wert: string;
   zeile?: Zeile;
+  /** Mappe der Seite. */
+  mappe?: string;
 }
 
 interface Teil extends Omit<FolgeMappe, 'name'> {
@@ -106,6 +122,7 @@ class Sammler {
   /** Mappen, von denen jemand anderes mehr weiß (#2523): Sie entstehen aus dessen Antworten. */
   private readonly fremd = new Set<string>();
   private readonly texte = { pakete: [] as string[], fehlt: [] as string[], naechstes: [] as string[], notizen: [] as string[] };
+  private readonly offen: Array<OffenePunkte & { zu?: string; stelle: Stelle }> = [];
 
   constructor(
     private readonly d: Durchgang,
@@ -119,23 +136,60 @@ class Sammler {
     const da = new Set(mappen.map((x) => x.schluessel));
     // Ein Verweis auf eine Mappe, die nicht entsteht, fällt weg.
     for (const m of mappen) m.werte = Object.fromEntries(Object.entries(m.werte).filter(([, w]) => verweise(w).every((x) => da.has(x))));
-    return { ...this.texte, mappen };
+    // Erst jetzt steht fest, welche Mappen es gibt: `zu` darf auch eine spätere nennen.
+    const offen = this.offen.flatMap(({ zu, stelle, ...x }) => {
+      const alle = [...(zu ? this.mitKennung(zu, stelle) : []), ...x.mappen];
+      const gibtEs = [...new Set(alle)].filter((m) => da.has(m));
+      return gibtEs.length || x.fehlt ? [{ ...x, mappen: gibtEs }] : [];
+    });
+    return { ...this.texte, mappen, offen };
   }
 
   private dazu(liste: string[], text: string | null) {
     if (text && !liste.includes(text)) liste.push(text);
   }
 
-  fehlt(text: string | null) {
-    this.dazu(this.texte.fehlt, text);
+  /** `fremd`: Darum kümmert sich jemand anderes, deshalb steht es nur an der Mappe. */
+  fehlt(
+    text: string | null,
+    lage: Lage,
+    { kurz = text, mappen = [], fremd, zu }: { kurz?: string | null; mappen?: string[]; fremd?: boolean; zu?: string } = {},
+  ) {
+    if (!text || !kurz) return;
+    if (!fremd) this.dazu(this.texte.fehlt, text);
+    const orte = [...mappen, ...(lage.mappe ? [lage.mappe] : []), this.menschSchluessel(lage.stelle.person ?? this.d.stand.ich)];
+    if (this.offen.some((x) => x.text === kurz && x.zu === zu && x.mappen[0] === orte[0])) return;
+    const wer = lage.zeile && this.wer(lage.zeile);
+    this.offen.push({
+      ...(fremd ? {} : { fehlt: text }),
+      text: kurz,
+      mappen: orte,
+      stelle: lage.stelle,
+      ...(zu ? { zu } : {}),
+      ...(wer ? { wer: { konto: wer, nachname: this.namen(wer).nachname } } : {}),
+    });
   }
 
   /** „Rotes Auto: Nächste HU“: eine Angabe, die die Person gerade nicht weiß oder die Ablago nicht lesen konnte (#2620). */
-  angabeFehlt(f: FrageAngabe, s: SeiteAngabe, stelle: Stelle) {
-    const wofuer = s.mappe ? einsetzen(s.mappe.name, this.platz({ stelle, wert: '' })) : stelle.person;
+  angabeFehlt(f: FrageAngabe, s: SeiteAngabe, lage: Lage) {
+    const { stelle } = lage;
+    const wofuer = s.mappe ? einsetzen(s.mappe.name, this.platz(lage)) : stelle.person;
     const was =
       kennenlernText(f, 'kurz', this.sprache) || kennenlernText(f, 'text', this.sprache) || kennenlernText(s, 'titel', this.sprache);
-    this.fehlt(wofuer ? `${wofuer}: ${was}` : was);
+    this.fehlt(wofuer ? `${wofuer}: ${was}` : was, lage, { kurz: was });
+  }
+
+  /**
+   * „Strom: Anbieter und Zählernummer“: was bei einem Vertrag noch leer ist. Weiter geht es trotzdem. Kümmert sich jemand
+   * anderes, erfährt es nur diese Person (#2657).
+   */
+  zeileOffen(f: FrageAngabe, lage: Lage & { zeile: Zeile }, mappen: string[]) {
+    const wer = this.wer(lage.zeile);
+    const { anbieter, nummer } = lage.zeile;
+    const leer = [...(anbieter?.trim() ? [] : [anbieterName()]), ...(nummer?.trim() ? [] : [nummerName(f, this.sprache)])];
+    if (!wer || !leer.length) return;
+    const was = new Intl.ListFormat(this.sprache, { type: 'conjunction' }).format(leer);
+    this.fehlt(`${lage.wert}: ${was}`, lage, { kurz: was, mappen, fremd: wer !== this.d.stand.ich });
   }
 
   /** Seite weitergegeben: Ihre Mappe entsteht hier nicht, ihr Paket wird trotzdem gebraucht. */
@@ -145,7 +199,11 @@ class Sammler {
   }
 
   alle(folgen: Folge[] | undefined, lage: Lage) {
-    for (const f of folgen ?? []) if (this.gilt(f, lage)) this.nimm(f, lage);
+    const da = (folgen ?? []).filter((f) => this.gilt(f, lage));
+    // Erst die Mappen: Was fehlt, gehört zu der, die daneben entsteht.
+    const mappen = da.flatMap((f) => ('mappe' in f ? [this.mappe(f.mappe, lage)] : []));
+    for (const f of da) this.nimm(f, lage, mappen);
+    return mappen;
   }
 
   private gilt(f: Folge, { stelle, zeile }: Lage): boolean {
@@ -156,14 +214,20 @@ class Sammler {
     return (f.wenn ?? []).every((b) => trifftZu(b, lies(b.frage), stelle.person ?? this.d.stand.ich));
   }
 
-  private nimm(f: Folge, lage: Lage) {
+  private nimm(f: Folge, lage: Lage, mappen: string[]) {
     const x = this.texte;
     const text = (feld: string) => einsetzen(kennenlernText(f, feld as keyof Folge, this.sprache), this.platz(lage));
     if ('paket' in f) this.dazu(x.pakete, f.paket);
-    else if ('mappe' in f) this.mappe(f.mappe, lage);
-    else if ('fehlt' in f) this.dazu(x.fehlt, text('fehlt'));
+    else if ('mappe' in f) return;
+    else if ('fehlt' in f) this.fehlt(text('fehlt'), lage, { mappen, zu: f.zu });
     else if ('naechstes' in f) this.dazu(x.naechstes, text('naechstes'));
     else this.dazu(x.notizen, text('notiz'));
+  }
+
+  /** Mappen mit dieser Kennung, die derselben Stelle im Gespräch zuerst. */
+  private mitKennung(kennung: string, stelle: Stelle): string[] {
+    const mit = (k: string) => [...this.teile.keys()].filter((x) => x.split(':').slice(3).join(':') === k);
+    return [...mit(antwortSchluessel(kennung, stelle)), ...mit(kennung)];
   }
 
   private platz({ stelle, wert, zeile }: Lage): Platz {
@@ -240,6 +304,10 @@ class Sammler {
     return wahl.length === 1 ? wahl : this.d.lies(frage, stelle);
   }
 
+  private menschSchluessel(person: string): string {
+    return mappenSchluessel(PERSON.typ, antwortSchluessel(PERSON.kennung, person === this.d.stand.ich ? {} : { person }));
+  }
+
   /** Verweis auf die Mappe eines Menschen aus dem Haushalt; ohne Nachnamen keine. */
   private mensch(person: string): string | null {
     const { vorname, nachname } = this.namen(person);
@@ -276,16 +344,20 @@ function seite(d: Durchgang, sammler: Sammler, { seite: s, fragen, person, nr, a
     if (s.mappe) sammler.weitergegeben(s.mappe, stelle);
     return;
   }
-  if (s.mappe) sammler.mappe(s.mappe, { stelle, wert: '' });
+  const mappe = s.mappe && sammler.mappe(s.mappe, { stelle, wert: '' });
+  const ort = { stelle, ...(mappe ? { mappe } : {}) };
   for (const f of fragen) {
     const a = d.lies(f.schluessel, stelle);
-    if (d.fehltNoch(f, stelle)) sammler.angabeFehlt(f, s, stelle);
+    if (d.fehltNoch(f, stelle)) sammler.angabeFehlt(f, s, { ...ort, wert: '' });
     // Eine Zeile zählt auch, solange niemand dabeisteht: Der Vertrag ist ja da.
     if (!istGefuellt(a) && f.art !== 'zeilen') continue;
-    for (const lage of einzeln(d, f, stelle, sprache)) sammler.alle(f.folgt, lage);
-    if (f.art === 'zeilen') for (const x of zeilenVon(d, f, a, stelle)) sammler.fehlt(offeneAngaben(f, x, d.stand.ich, sprache));
+    for (const x of einzeln(d, f, stelle, sprache)) {
+      const lage = { ...ort, ...x };
+      const mappen = sammler.alle(f.folgt, lage);
+      if (lage.zeile) sammler.zeileOffen(f, { ...lage, zeile: lage.zeile }, mappen);
+    }
     // Bei `aus` sind die Antworten Zeilen einer Liste und haben selbst keine Folgen.
-    if (!f.aus) for (const x of gewaehlt(f, a)) sammler.alle(x.folgt, { stelle, wert: kennenlernText(x, 'text', sprache) });
+    if (!f.aus) for (const x of gewaehlt(f, a)) sammler.alle(x.folgt, { ...ort, wert: kennenlernText(x, 'text', sprache) });
   }
 }
 
@@ -301,13 +373,6 @@ export const nummerName = (f: FrageAngabe, sprache: string) =>
   kennenlernText(f, 'nummer', sprache) || t('gemeinsam.kennenlernen.zeile.nummer');
 
 export const anbieterName = () => t('gemeinsam.kennenlernen.zeile.anbieter');
-
-/** „Strom: Anbieter und Zählernummer“: was bei einem eigenen Vertrag noch leer ist. Weiter geht es trotzdem. */
-function offeneAngaben(f: FrageAngabe, { text, zeile }: { text: string; zeile: Zeile }, ich: string, sprache: string): string | null {
-  if (zeile.wer !== ich) return null;
-  const leer = [...(zeile.anbieter?.trim() ? [] : [anbieterName()]), ...(zeile.nummer?.trim() ? [] : [nummerName(f, sprache)])];
-  return leer.length ? `${zeilenName(text, zeile)}: ${new Intl.ListFormat(sprache, { type: 'conjunction' }).format(leer)}` : null;
-}
 
 /** „Handy“, beim zweiten Mal „Handy (2)“. */
 export const zeilenName = (text: string, { nr }: Pick<Zeile, 'nr'>) => (nr && nr > 1 ? `${text} (${nr})` : text);

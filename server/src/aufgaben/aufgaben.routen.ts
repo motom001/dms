@@ -50,7 +50,8 @@ function aufgabenMappeRouten(k: RoutenKontext): Route[] {
         await darf(a, a.params.id, 'R');
         await empfaengerSichtbar(a, b(a).empfaengerId);
         await empfaengerSichtbar(a, b(a).rolle);
-        const auf = (await dienst.ablaeufe.anwenden(a.params.id, 'aufgabe_vergeben', b(a), ich(a).id, await zg(a))).aufgaben[0];
+        const auf = (await dienst.ablaeufe.anwenden(a.params.id, 'aufgabe_vergeben', b(a), ich(a).id, { zugriff: await zg(a) }))
+          .aufgaben[0];
         return ok({ ...auf, ...(await leseHinweis(auf.empfaengerId, a.params.id, auf.rolle)) }, 201);
       },
     },
@@ -248,7 +249,7 @@ function fristenRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         await darf(a, a.params.id, 'R');
         await empfaengerSichtbar(a, b(a).empfaengerId);
-        const e = (await dienst.ablaeufe.anwenden(a.params.id, 'erinnern', b(a), ich(a).id, await zg(a))).ablauf!;
+        const e = (await dienst.ablaeufe.anwenden(a.params.id, 'erinnern', b(a), ich(a).id, { zugriff: await zg(a) })).ablauf!;
         return ok({ ...e, ...(await leseHinweis(e.empfaengerId, a.params.id)) }, 201);
       },
     },
@@ -301,7 +302,7 @@ function ablaeufeRouten(k: RoutenKontext): Route[] {
         await darf(a, a.params.id, 'R');
         await empfaengerSichtbar(a, b(a).empfaengerId);
         await empfaengerSichtbar(a, b(a).rolle);
-        const r = await dienst.ablaeufe.anwenden(a.params.id, b(a).vorlage, b(a), ich(a).id, await zg(a));
+        const r = await dienst.ablaeufe.anwenden(a.params.id, b(a).vorlage, b(a), ich(a).id, { zugriff: await zg(a) });
         const an = r.aufgaben[0]?.empfaengerId ?? r.ablauf?.empfaengerId ?? null;
         return ok({ ...r, ...(await leseHinweis(an, a.params.id, r.aufgaben[0]?.rolle)) }, 201);
       },

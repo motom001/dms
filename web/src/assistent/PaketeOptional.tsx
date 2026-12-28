@@ -6,22 +6,21 @@ import { REGION_STANDARD } from '../../../shared/src/region';
 import { sprache } from '../../../shared/src/sprache';
 import { regionspaketId } from '../../../shared/src/pakete';
 import { regionenAusRegeln, regionspaketFuer } from '../../../shared/src/regionspaket';
-import { PAKETE_JE_NUTZUNG } from '../../../shared/src/einrichtungsplan';
 import { DARF_VORGABE, type PaketeGrenze } from '../../../shared/src/darf';
 import { erreichbar, NOTFALLKONTAKTE_MAX, pruefeNotfallkontakt, type NotfallkontaktEingabe } from '../../../shared/src/notfallkontakte';
-import { Etikett, Feld, HakenFeld, Knopf, LandAuswahl } from '../bausteine';
+import { Etikett, Feld, HakenFeld, Knopf } from '../bausteine';
 import { einrichtungApi } from '../api/einrichtung';
 import { t } from '../sprache';
 import { PaketApiKontext, type PaketApi, type PaketWahl } from '../werkbank/PaketAblauf';
-import { PaketeDazuholen, VORAUSWAHL } from '../werkbank/PaketeDazuholen';
+import { PaketeDazuholen } from '../werkbank/PaketeDazuholen';
 import { MailSammeln, type MailGriff } from '../werkbank/MailVersand';
 import { eingabeFehler, KontaktFormular, leererKontakt } from '../werkbank/NotfallkontaktFormular';
 import { Schrittformular } from './formular';
-import { gesperrteAus, kennenlernPakete, regionspakete } from './paketwahl';
-import { Laedt, PaketeVorschlag } from './PaketeVorschlag';
+import { gesperrteAus, technischePakete } from './paketwahl';
 import { Rahmen, type Leiste } from './rahmen';
-import { ausfuehrlich, type MailSammlung, type Sammlung } from './sammlung';
+import { technikVonAblago, type MailSammlung, type Sammlung } from './sammlung';
 import { ablauf, setzeSammlung, useAssistent, zurueckVon } from './stand';
+import { Technik } from './Technik';
 import { TEXTE } from './texte';
 
 /** Schritte „Pakete dazuholen“ und „Optionales“ mit Notfallkontakten (#1279 aus Schritte.tsx gezogen). */
@@ -36,9 +35,9 @@ const einrichtungPakete = (darf: PaketeGrenze, land: string): PaketApi => ({
 });
 
 /**
- * Pakete (#460, #1566): Ablago wählt nach „Was darf Ablago?“ und zeigt die Auswahl („Diese Pakete richtet Ablago für
- * euch ein“); „Selbst auswählen“ zeigt den Katalog, Pakete über der Grenze ausgegraut mit Grund. Beim „Ändern“, nach
- * eigener Wahl und mit einer Konfigurationsdatei (#806) öffnet der Schritt gleich die eigene Auswahl.
+ * „Was soll Ablago im Hintergrund können?“ (#2635): nur technische Fähigkeiten (Technik.tsx), keine Paketliste. „Selbst
+ * auswählen“ zeigt den Katalog, Pakete über der Grenze ausgegraut mit Grund. Nach eigener Wahl und mit einer eigenen Liste
+ * aus der Konfigurationsdatei (#806) öffnet der Schritt gleich diese Auswahl.
  */
 export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: () => void; leiste: Leiste }) {
   const probleme = useAssistent().problems.pakete;
@@ -46,74 +45,37 @@ export function PaketeSchritt({ s, zurWahl, leiste }: { s: Sammlung; zurWahl: ()
   const [selbst, setSelbst] = useState(s.paketeAuswahl === 'selbst' || !!s.paketeVorgabe);
   const land = s.optional.land ?? REGION_STANDARD.land;
   const api = useMemo(() => einrichtungPakete(darf, land), [darf, land]);
-  const gesammelt = (w: PaketWahl | null, auswahl?: Sammlung['paketeAuswahl']) => {
+  if (!selbst)
+    return (
+      <Rahmen aktiv="pakete" titel={t('einrichtung.technik.titel')} unter={t('einrichtung.technik.unter')} leiste={leiste}>
+        <Technik s={s} zurWahl={zurWahl} selbst={() => setSelbst(true)} />
+      </Rahmen>
+    );
+  const gesammelt = (w: PaketWahl | null) => {
     ablauf.setSecrets({ paketEinstellungen: w?.eingabe.einstellungen });
-    setzeSammlung((x) => ({ ...x, pakete: w, paketeVorgabe: null, paketeAuswahl: w ? auswahl : undefined }));
+    setzeSammlung((x) => ({ ...x, pakete: w, paketeVorgabe: null, paketeAuswahl: w ? 'selbst' : undefined }));
     ablauf.next('pakete');
   };
-  const zurueck = () => zurueckVon('pakete', zurWahl);
   return (
-    <Rahmen
-      aktiv="pakete"
-      titel={selbst ? t('einrichtung.pakete.titel') : t('einrichtung.pakete.vorschlag.titel')}
-      leiste={leiste}
-      unter={selbst ? t('einrichtung.pakete.unter') : t('einrichtung.pakete.vorschlag.unter')}>
+    <Rahmen aktiv="pakete" titel={t('einrichtung.pakete.titel')} unter={t('einrichtung.pakete.unter')} leiste={leiste}>
       <SetupProblems list={probleme} texts={TEXTE} />
-      <Landwahl land={land} />
-      {selbst && <p className="leise klein">{t('einrichtung.pakete.erst')}</p>}
+      <p className="leise klein">{t('einrichtung.pakete.erst')}</p>
       {s.organisation && (
         <div className="hinweis info">
           <p>{t('einrichtung.pakete.basis', { name: s.organisation.name })}</p>
         </div>
       )}
       <PaketApiKontext.Provider value={api}>
-        {selbst ? (
-          <PaketeSelbst
-            key={land}
-            s={s}
-            darf={darf}
-            sammeln={(w) => gesammelt(w, 'selbst')}
-            zurueck={zurueck}
-            ueberspringen={() => gesammelt(null)}
-            ablago={() => setSelbst(false)}
-          />
-        ) : (
-          <PaketeVorschlag
-            key={land}
-            s={s}
-            darf={darf}
-            selbst={() => setSelbst(true)}
-            sammeln={(w) => gesammelt(w, 'ablago')}
-            zurueck={zurueck}
-            ueberspringen={() => gesammelt(null)}
-            knapp={!ausfuehrlich(s)}
-          />
-        )}
+        <PaketeSelbst
+          s={s}
+          darf={darf}
+          sammeln={gesammelt}
+          zurueck={() => zurueckVon('pakete', zurWahl)}
+          ueberspringen={() => gesammelt(null)}
+          ablago={() => setSelbst(false)}
+        />
       </PaketApiKontext.Provider>
     </Rahmen>
-  );
-}
-
-/**
- * Land (#2446) vor der Auswahl, weil Ämter, Vorlagen und Feiertage davon abhängen; Deutschland ist vorgewählt. Ein Wechsel
- * wählt die Pakete neu – gesammelte Antworten gehörten zum alten Land, ebenso das Bundesland.
- */
-function Landwahl({ land }: { land: string }) {
-  const setze = (neu: string) => {
-    ablauf.setSecrets({ paketEinstellungen: undefined });
-    setzeSammlung((x) => {
-      const { land: _land, regionName: _name, ...optional } = x.optional;
-      return {
-        ...x,
-        pakete: null,
-        optional: { ...optional, ...(neu === REGION_STANDARD.land ? {} : { land: neu }), bundesland: '' },
-      };
-    });
-  };
-  return (
-    <Feld beschriftung={t('werkbank.region.land')} hinweis={t('einrichtung.pakete.land.hinweis')}>
-      <LandAuswahl id="einrichtung-land" wert={land} setze={setze} />
-    </Feld>
   );
 }
 
@@ -164,17 +126,14 @@ function PaketeSelbst({
         .map(([k]) => `${p.id}|${k}`),
     ),
   };
-  // Vorschlag nach der Antwort auf „Wofür nutzt du Ablago?“ (#1045), dazu die bisherige Empfehlung; nur was es im Katalog gibt.
-  // Regionspaket des Landes (#2333, #2446).
-  const empfohlen = [
-    ...new Set([
-      ...(s.nutzung ? PAKETE_JE_NUTZUNG[s.nutzung] : []),
-      ...VORAUSWAHL,
-      ...regionspakete(sprache(), s.optional.land),
-      ...kennenlernPakete(s.nutzung, s.optional.land),
-    ]),
-  ];
-  if (!sperren) return <Laedt />;
+  // Vorgewählt ist, was Ablago selbst einrichten würde (#2635).
+  const empfohlen = technischePakete({ nutzung: s.nutzung, sprache: sprache(), land: s.optional.land, darf, faehigkeiten: s.faehigkeiten });
+  if (!sperren)
+    return (
+      <p className="leise laedt" role="status">
+        {t('einrichtung.pakete.laedt')}
+      </p>
+    );
   return (
     <>
       <div className="knoepfe">
@@ -290,7 +249,7 @@ function useRegionen(s: Sammlung): Record<string, string> {
   const { land } = s.optional;
   const [regionen, setRegionen] = useState<Record<string, string>>(land ? {} : BUNDESLAENDER);
   // Ein anderes Land (#2446): nur mit seinem Regionspaket in der Auswahl, sonst ließe sich die Region nicht setzen.
-  const mitPaket = !!land && !!s.pakete?.pakete.some((p) => p.id === regionspaketId(land));
+  const mitPaket = !!land && (technikVonAblago(s) || !!s.pakete?.pakete.some((p) => p.id === regionspaketId(land)));
   const darf = s.darf?.pakete ?? DARF_VORGABE.pakete;
   useEffect(() => {
     let aktiv = true;

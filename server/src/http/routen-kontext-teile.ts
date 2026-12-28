@@ -4,6 +4,7 @@
  * Reihenfolge gebaut.
  */
 import { darfErstellen } from '../../../shared/src/model';
+import { anVielen } from '../aufgaben';
 import type { Dienst } from '../dienst/dienst';
 import type { Konten } from '../konten';
 import { Paketverwaltung } from '../pakete/verwaltung/index';
@@ -49,6 +50,8 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
       const darf = (recht: 'R' | 'C') => new Set(alle.filter((x) => x.rechte[recht] !== 'nie').map((x) => x.typId));
       return { lesen: darf('R'), anlegen: darf('C') };
     },
+    wendeAn: async (b, kennung, liste) =>
+      anVielen({ repo: dienst.kern.repo, ablaeufe: dienst.ablaeufe }, kennung, liste, b.id, await dienst.rechtepruefung.zugriff(b)),
     lesbar: async (b, ids) => dienst.rechtepruefung.lesbare(await dienst.rechtepruefung.zugriff(b), ids),
   });
   const umwandlung = new Umwandlung(dienst);

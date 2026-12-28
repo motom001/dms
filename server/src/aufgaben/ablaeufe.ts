@@ -223,6 +223,7 @@ export class MappenAblaeufe {
 
   /**
    * Vorlage an einer Mappe anwenden. Die Route hat geprüft, dass die Person die Mappe lesen und den Empfänger sehen darf.
+   * `sammel`: eine von vielen Mappen auf einmal (ablaeufe-viele.ts) – gebremst und vermerkt wird dort, einmal für alle.
    * Sofort: die Aufgaben dieser Anfrage; sonst der geplante Ablauf (ist sein Datum schon da, läuft er gleich).
    */
   async anwenden(
@@ -230,7 +231,7 @@ export class MappenAblaeufe {
     kennung: unknown,
     e: AblaufAntworten,
     von: string,
-    zugriff?: Zugriff,
+    { zugriff, sammel }: { zugriff?: Zugriff; sammel?: boolean } = {},
   ): Promise<{ aufgaben: Aufgabe[]; ablauf: MappenAblauf | null }> {
     const v = await this.vorlage(typeof kennung === 'string' ? kennung : '');
     if (!v.aktiv) throw new Fachfehler(409, tAuto('automatisierung.vorlage.aus', { name: v.name }));
@@ -243,14 +244,14 @@ export class MappenAblaeufe {
       throw new Fachfehler(422, tAuto('automatisierung.vorlage.anderer-typ', { name: v.name }));
     const x = await this.antworten(v, e, von);
     const sofort = v.wann.art === 'sofort';
-    await this.bremse(mappeId, von, sofort);
+    if (!sammel) await this.bremse(mappeId, von, sofort);
     const heute = heuteIn();
     if (sofort) {
       const typ = typen.find((y) => y.id === mappe.typId) ?? null;
       // Rechte der Person dieser Anfrage; ohne (Tests, interne Aufrufe) ihre gespeicherten Rechte.
       const z = zugriff ?? (await this.teile.ohneLeserecht.zugriffVon(von)) ?? (await this.rechte.zugriff({ id: von, rolle: 'mitglied' }));
       const aufgaben = await this.fuehreAus({ v, mappe, typ, person: von, z, ...x, sofort: true });
-      await this.vermerke(v.kennung, 'angewendet', { mappeId, personId: von, text: aufgaben.map((a) => a.text).join(' · ') });
+      if (!sammel) await this.vermerke(v.kennung, 'angewendet', { mappeId, personId: von, text: aufgaben.map((a) => a.text).join(' · ') });
       return { aufgaben, ablauf: null };
     }
     const datum = laeuftAm(v.wann, heute, x.datum)!;
@@ -596,7 +597,7 @@ export class MappenAblaeufe {
 
   /* ---------- Verlauf ---------- */
 
-  private async vermerke(
+  async vermerke(
     vorlage: string,
     art: AblaufVerlauf['art'],
     e: { mappeId?: string | null; ablaufId?: string | null; personId?: string | null; text: string },

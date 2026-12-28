@@ -101,9 +101,12 @@ jobs:
           ref: ${{ inputs.ziel || github.sha }}
           fetch-depth: 0
       - name: Release-Notizen
+        env:
+          EINGABE_TAG: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
+          EINGABE_ZIEL: ${{ inputs.ziel || github.sha }}
         run: |
-          tag="${{ inputs.tag || github.event.release.tag_name || github.ref_name }}"
-          ziel="${{ inputs.ziel || github.sha }}"
+          tag="$EINGABE_TAG"
+          ziel="$EINGABE_ZIEL"
           echo "TAG=$tag" >> "$GITHUB_ENV"
           echo "ZIEL=$ziel" >> "$GITHUB_ENV"
           # Gibt es den Tag schon, reicht der Text bis zu ihm; sonst bis zum Ziel-Commit.

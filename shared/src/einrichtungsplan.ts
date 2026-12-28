@@ -77,6 +77,26 @@ export const PAKETE_JE_NUTZUNG: Record<Nutzung, readonly string[]> = {
 export const PAKET_ORGANISATION = 'basis';
 
 /**
+ * Was Ablago im Hintergrund kann (#2635): Pakete ohne eigene Mappentypen, die jede Ablage bekommt, ohne danach zu fragen.
+ * Alles Inhaltliche, etwa Haushalt oder Verträge, kommt erst aus dem Kennenlernen.
+ */
+export const TECHNIK_IMMER: readonly string[] = ['texterkennung', 'office_email', 'bildformate', 'benachrichtigungen'];
+/** Ebenso, sobald Helfer erlaubt sind, die nur hier arbeiten („Was darf Ablago?“). */
+export const TECHNIK_HELFER: readonly string[] = ['leerseiten', 'barcodes', 'trennblatt'];
+/** Was es dazu auf Wunsch gibt, anfangs aus: Kennung in der Einrichtungsdatei → Paket. */
+export const FAEHIGKEIT_PAKET = {
+  uebersetzen: 'uebersetzen',
+  aehnliche: 'ki_aehnlich2',
+  archivfassung: 'pdfa',
+  'nach-aussen': 'nach_aussen',
+} as const;
+export type Faehigkeit = keyof typeof FAEHIGKEIT_PAKET;
+export const FAEHIGKEITEN = Object.keys(FAEHIGKEIT_PAKET) as readonly Faehigkeit[];
+export const istFaehigkeit = (v: unknown): v is Faehigkeit => typeof v === 'string' && Object.hasOwn(FAEHIGKEIT_PAKET, v);
+/** Lässt etwas aus Ablago hinaus: Der Schalter ist die ausdrückliche Zustimmung, eine Datei allein genügt nicht. */
+export const FAEHIGKEIT_MIT_ZUSTIMMUNG: Faehigkeit = 'nach-aussen';
+
+/**
  * „Deine Organisation“ (#1045, nur bei beruflich und beides): wenige Angaben, nur der Name ist Pflicht. „Jetzt
  * einrichten“ legt daraus eine Mappe vom Typ Organisation (Paket Basis) mit dem Merkmal „eigene Organisation“ an (#995).
  * Leere Angaben sind '' – in der Datei fehlen sie.
@@ -137,6 +157,8 @@ export interface Einrichtungsplan {
   };
   /** null: noch nicht festgelegt bzw. übersprungen; []: bewusst keine. */
   pakete: PlanPaket[] | null;
+  /** Statt einer eigenen Liste (#2635): Ablago richtet die Technik ein, dazu diese Wünsche. Fehlt = keine Angabe. */
+  faehigkeiten?: Faehigkeit[];
   optional: {
     /** null: keine Adresse gepflegt – Links nutzen die Adresse der Anfrage. */
     adresse: string | null;

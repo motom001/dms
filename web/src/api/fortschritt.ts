@@ -1,5 +1,6 @@
 import type { PaketFortschritt } from '../../../shared/src/pakete';
-import { ApiFehler, stilleAnfrage } from './anfrage';
+import { t } from '../sprache';
+import { anfrage, ApiFehler, stilleAnfrage } from './anfrage';
 
 /**
  * Fortschritt einer Installation (#2622): Während die Anfrage läuft, fragt die Oberfläche den echten Stand ab. Geht die
@@ -21,8 +22,8 @@ export const lies = () => stilleAnfrage<PaketFortschritt | null>('/api/werkbank/
 /** Kennung für einen Lauf; ohne `crypto.randomUUID`, das es über HTTP nicht gibt. */
 export const neuerLauf = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/** Bis der Lauf endet: sein Ergebnis; null, wenn der Server keinen Stand (mehr) dazu hat. */
-async function bisZumEnde(passt: (f: PaketFortschritt) => boolean, melde: Melder, takt: number): Promise<{ ergebnis: unknown } | null> {
+/** Bis der Lauf endet: sein letzter Stand mit dem Ergebnis; null, wenn der Server keinen Stand (mehr) dazu hat. */
+async function bisZumEnde(passt: (f: PaketFortschritt) => boolean, melde: Melder, takt: number): Promise<PaketFortschritt | null> {
   let ohneStand = 0;
   let ohneAntwort = 0;
   while (ohneStand < OHNE_STAND_MAX && ohneAntwort < OHNE_ANTWORT_MAX) {
@@ -30,7 +31,7 @@ async function bisZumEnde(passt: (f: PaketFortschritt) => boolean, melde: Melder
       const f = await lies();
       ohneAntwort = 0;
       if (f && passt(f)) {
-        if (!f.laeuft) return { ergebnis: f.ergebnis };
+        if (!f.laeuft) return f;
         ohneStand = 0;
         melde(f);
       } else ohneStand++;
@@ -76,13 +77,57 @@ export async function mitFortschritt<T>(
 }
 
 /**
+ * Im Hintergrund (#2646): Der Server antwortet gleich und installiert weiter, auch wenn die Seite zugeht. Hier warten, bis
+ * er fertig ist; scheitert er, ist der Fehler derselbe wie auf eine Anfrage.
+ */
+export async function imHintergrund<T>(
+  starte: (lauf: string) => Promise<unknown>,
+  melde: Melder | undefined,
+  lauf = neuerLauf(),
+  takt = TAKT_MS,
+): Promise<T> {
+  let verloren: unknown;
+  try {
+    await starte(lauf);
+  } catch (e) {
+    // Kam nur die Antwort nicht an, läuft er vielleicht trotzdem.
+    if (!antwortVerloren(e)) throw e;
+    verloren = e;
+  }
+  const ende = await bisZumEnde((f) => f.lauf === lauf, melde ?? (() => {}), takt);
+  if (ende?.fehler) throw new ApiFehler(ende.fehler.status, ende.fehler.meldung, ende.fehler.details);
+  if (!ende) throw verloren ?? new ApiFehler(0, t('pakete.lauf.verloren'));
+  return ende.ergebnis as T;
+}
+
+/**
+ * Das Ergebnis steht auf der Seite: Der Server muss es nicht weiter bereithalten. Ging die Seite vorher zu, bleibt es liegen
+ * und die Paketseite zeigt es beim nächsten Mal.
+ */
+export const gesehen = (lauf: string) => anfrage('POST', '/api/werkbank/pakete/ablauf/gesehen', { lauf }).catch(() => {});
+
+/** Läuft oder lief gerade eine Installation dieser Art: melden, bis sie endet, dann ihr letzter Stand; sonst null. */
+export async function begleite(art: PaketFortschritt['art'], melde: Melder, takt = TAKT_MS): Promise<PaketFortschritt | null> {
+  const f = await lies().catch(() => null);
+  if (f?.art !== art) return null;
+  if (!f.laeuft) return f;
+  melde(f);
+  return bisZumEnde((x) => x.lauf === f.lauf, melde, takt);
+}
+
+/**
  * Nach dem Neuladen: Läuft auf dem Server schon eine Installation dieser Art, auf sie warten. Mit `lauf` zählt auch eine, die
  * inzwischen fertig ist. undefined, wenn es keine gibt.
  */
 export async function laufendes<T>(art: PaketFortschritt['art'], melde: Melder, lauf?: string, takt = TAKT_MS): Promise<T | undefined> {
-  const f = await lies().catch(() => null);
-  if (!f || f.art !== art) return undefined;
-  if (!f.laeuft) return f.lauf === lauf ? (f.ergebnis as T | undefined) : undefined;
-  melde(f);
-  return (await bisZumEnde((x) => x.lauf === f.lauf, melde, takt))?.ergebnis as T | undefined;
+  let lief = false;
+  const f = await begleite(
+    art,
+    (x) => {
+      lief = true;
+      melde(x);
+    },
+    takt,
+  );
+  return f && (lief || f.lauf === lauf) ? (f.ergebnis as T | undefined) : undefined;
 }
