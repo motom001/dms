@@ -333,7 +333,7 @@ export const filme = {
         await pause(1500);
         await sanft(300);
         await pause(1200);
-        const fertig = s.waitForResponse((r) => r.url().includes('/ablauf/installieren') && r.request().method() === 'POST', {
+        const fertig = s.waitForResponse((r) => r.url().includes('/ablauf/gesehen') && r.request().method() === 'POST', {
           timeout: 180000,
         });
         await klick(b);

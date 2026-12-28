@@ -2,7 +2,7 @@
  * Kennenlernen (#2521, #2523): legt aus den Folgen der Antworten Mappen an – mit den Rechten der Person, die bestätigt.
  * Gemeinsam für das eigene Gespräch und für weitergegebene Fragen.
  */
-import { verweise, type Folgen, type FolgeMappe, type FolgeWert, type KontoWert } from '../../../shared/src/kennenlernen-folgen';
+import { verweise, type Folgen, type FolgeMappe, type FolgeWert, type OffenePunkte } from '../../../shared/src/kennenlernen-folgen';
 import {
   vorschlaege,
   type KennenlernenEingerichtet,
@@ -12,17 +12,16 @@ import {
 import type { Benutzer, Feld, Mappe, Pruefergebnis } from '../../../shared/src/model';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { Fachfehler } from '../grundlagen/fehler';
+import { melde, type KontoVon, type MeldenOptionen } from './kennenlernen-melden';
 import { t } from '../sprache/sprache';
 
-export interface AnlegerOptionen {
+export interface AnlegerOptionen extends MeldenOptionen {
   pakete(): Promise<InstalliertesPaket[]>;
   /** Mappen eines Mappentyps ohne die Beispiele aus Paketen. */
   mappen(typId: string): Promise<Mappe[]>;
   felder(typId: string): Promise<Array<Pick<Feld, 'key' | 'label' | 'mehrfach'>>>;
   /** Legt eine Mappe mit den Rechten der Person an, wie die Oberfläche. */
   legeAn(b: Benutzer, typId: string, werte: Record<string, unknown>): Promise<Mappe>;
-  /** Welche dieser Mappen darf die Person sehen? */
-  lesbar(b: Benutzer, ids: string[]): Promise<Set<string>>;
   /** Ändert einzelne Felder einer Mappe mit den Rechten der Person. */
   aendere(b: Benutzer, id: string, werte: Record<string, unknown>): Promise<unknown>;
 }
@@ -40,16 +39,13 @@ const typIdVon = (kennung: string, pakete: InstalliertesPaket[]): string | undef
 
 /**
  * Felder, deren Angabe die Ablage nicht annimmt (#2620), etwa eine vertippte IBAN: Die Mappe entsteht ohne sie, die
- * Angabe steht dann unter „Fehlt noch“. Fehlt dagegen etwas Nötiges oder das Recht, bleibt es beim Fehler.
+ * Angabe fehlt dann noch. Fehlt dagegen etwas Nötiges oder das Recht, bleibt es beim Fehler.
  */
 function unpassend(f: unknown, werte: Record<string, unknown>): string[] {
   const p = f instanceof Fachfehler && f.status === 422 ? (f.details as Partial<Pruefergebnis> | undefined) : undefined;
   const felder = Object.keys(p?.felder ?? {});
   return !p?.allgemein?.length && felder.every((k) => k in werte) ? felder : [];
 }
-
-/** Der Benutzer eines Menschen aus dem Gespräch (#2629), wenn es genau einen gibt. */
-export type KontoVon = (wer: KontoWert) => string | undefined;
 
 type Gesetzt = Record<string, Record<string, unknown>>;
 
@@ -84,16 +80,16 @@ export class KennenlernenAnleger {
   }
 
   /**
-   * Legt die nicht abgewählten Mappen an und sammelt den Rest für die Startseite. `merke` läuft nach jeder Mappe –
-   * bricht es ab, geht es beim Fehlenden weiter. `nurNeue`: Vorhandene Mappen, die die Person sieht, dienen als Verweis,
-   * bleiben aber unverändert (#2523).
+   * Legt die nicht abgewählten Mappen an, meldet, was an ihnen fehlt (#2657), und sammelt den Rest für die Startseite.
+   * `merke` läuft nach jeder Mappe – bricht es ab, geht es beim Fehlenden weiter. `nurNeue`: Vorhandene Mappen, die die
+   * Person sieht, dienen als Verweis, bleiben aber unverändert (#2523).
    */
   async lege(
     b: Benutzer,
     folgen: Folgen,
     { ohne, ergebnis: alt }: Pick<KennenlernenStand, 'ohne' | 'ergebnis'>,
     merke: (e: KennenlernenErgebnis) => Promise<unknown>,
-    { kontoVon, nurNeue = false }: { kontoVon: KontoVon; nurNeue?: boolean },
+    { paket: fragen, antwortet, kontoVon, nurNeue = false }: { paket: string; antwortet: string; kontoVon: KontoVon; nurNeue?: boolean },
   ): Promise<KennenlernenEingerichtet> {
     const alle = vorschlaege(folgen).filter((v) => !ohne?.includes(v.schluessel));
     const mappen: Record<string, string> = { ...alt?.mappen };
@@ -104,7 +100,7 @@ export class KennenlernenAnleger {
       ergebnis: { ...alt, mappen, werte, liste: alle.filter((v) => v.art !== 'mappe') },
     };
     /** Angaben, die nicht zu ihrem Feld passen. */
-    const fehlt: string[] = [];
+    const fehlt: OffenePunkte[] = [];
     for (const v of verweiseZuerst(folgen, new Set(alle.map((x) => x.schluessel)))) {
       const pakete = await this.o.pakete();
       try {
@@ -116,7 +112,8 @@ export class KennenlernenAnleger {
           if (!falsch.length) throw f;
           for (const feld of falsch) delete neu[feld];
           const id = await lege(neu);
-          for (const name of await this.feldnamen(v.typ, falsch, pakete)) fehlt.push(`${v.name}: ${name}`);
+          for (const name of await this.feldnamen(v.typ, falsch, pakete))
+            fehlt.push({ fehlt: `${v.name}: ${name}`, text: name, mappen: [v.schluessel] });
           return id;
         });
         werte[v.schluessel] = neu;
@@ -130,10 +127,21 @@ export class KennenlernenAnleger {
         aus.ergebnis.liste.splice(aus.offen.length - 1, 0, { schluessel: v.schluessel, art: 'fehlt', text: v.name });
       }
     }
-    for (const text of fehlt) {
+    for (const { fehlt: text = '' } of fehlt) {
       const x = { schluessel: `fehlt:${text}`, art: 'fehlt' as const, text };
       if (!ohne?.includes(x.schluessel) && !aus.ergebnis.liste.some((y) => y.schluessel === x.schluessel)) aus.ergebnis.liste.push(x);
     }
+    const { erledigt, gemeldet } = await melde(this.o, b, {
+      paket: fragen,
+      folgen: { ...folgen, offen: [...folgen.offen, ...fehlt] },
+      ohne: ohne ?? [],
+      mappen,
+      gemeldet: alt?.gemeldet,
+      kontoVon,
+      antwortet,
+    });
+    aus.ergebnis.liste = aus.ergebnis.liste.filter((x) => !erledigt.has(x.schluessel));
+    if (Object.keys(gemeldet).length) aus.ergebnis.gemeldet = gemeldet;
     return aus;
   }
 

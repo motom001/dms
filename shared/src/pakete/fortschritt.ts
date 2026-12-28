@@ -1,3 +1,10 @@
+/** Woran eine Installation scheiterte, wie in der Antwort einer Anfrage. */
+export interface LaufFehler {
+  status: number;
+  meldung: string;
+  details?: unknown;
+}
+
 /**
  * Echter Stand einer laufenden Installation (#2622), wie ihn der Server meldet – nie geschätzt. Der Einrichtungsassistent,
  * der Ablauf in der Werkbank und die Demo-Daten zeigen ihn an, auch nach dem Neuladen der Seite.
@@ -20,6 +27,8 @@ export interface PaketFortschritt {
   sekunden: number;
   /** Nach dem Ende: dasselbe wie die Antwort der Anfrage – falls die verloren ging. */
   ergebnis?: unknown;
+  /** Nach dem Ende im Hintergrund (#2646): Es ging gar nicht los oder brach ab, etwa weil eine Bestätigung fehlte. */
+  fehler?: LaufFehler;
 }
 
 /** Ab hier sagt die Anzeige, dass es bei diesem Paket ungewöhnlich lange dauert. */
