@@ -143,7 +143,7 @@ rauchtest('Handy: Werkbank → Demo-Daten, Tippflächen (#1918)', { handy: true,
 rauchtest('Neue Post: Hinweis auf Demo-Daten führt zum Entfernen (#2623)', { als: LENA }, async (s) => {
   const hinweis = s.getByRole('note').filter({ hasText: 'Hier liegen Demo-Daten' });
   let mit = false;
-  // Beide Antworten sagen es; die mit den Zahlen kommt je nach Last vor oder nach der anderen.
+  // Rahmen und Zahlen nennen beide die Demo-Daten; was zuletzt kommt, gilt.
   await s.route(/\/api\/sichten(\/rahmen)?$/, async (r) => {
     const antwort = await r.fetch();
     await r.fulfill({ response: antwort, json: { ...(await antwort.json()), demodaten: mit } });
