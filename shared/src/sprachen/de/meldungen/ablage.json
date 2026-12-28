@@ -49,6 +49,7 @@
   "entdecken.kennenlernen-mehr": "Das Paket möchte inzwischen mehr, als du bestätigt hast. Sieh es dir noch einmal an.",
   "entdecken.kennenlernen-recht": "Du darfst inzwischen keine Pakete mehr installieren. Bitte jemanden, der Pakete verwaltet.",
   "entdecken.kennenlernen-keine": "Nach „Was Ablago darf“ kommen keine Pakete dazu.",
+  "entdecken.themen-fehlen": "Wähl mindestens ein Thema.",
   "entdecken.kennenlernen-abgeben": "Im Betrieb geht deine Antwort als Vorschlag zurück. Bitte lade die Seite neu.",
   "entdecken.kennenlernen-fuer": "für {name}: {was}",
   "berechnet.nur-paket_one": "{felder} berechnet das Paket {paket} – nur das Paket ändert den Wert.",

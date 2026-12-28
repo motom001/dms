@@ -23,8 +23,20 @@ const ergebnisTitel = (e: KennenlernenEingerichtet, wartet: boolean) =>
 
 type Pakete = Pick<KennenlernenLaufErgebnis, 'installiert' | 'nicht' | 'warten'>;
 
-function Was({ e, pakete, geoeffnet }: { e: KennenlernenEingerichtet; pakete?: Pakete; geoeffnet(): void }) {
+function Was({
+  e,
+  pakete,
+  geoeffnet,
+  gespraech = true,
+}: {
+  /** Ohne Gespräch gab es nur Themen und damit keine Mappen (#2637). */
+  gespraech?: boolean;
+  e: KennenlernenEingerichtet;
+  pakete?: Pakete;
+  geoeffnet(): void;
+}) {
   const warten = pakete?.warten ?? [];
+  const installiert = t('entdecken.kennenlernen.eingerichtet.pakete', { liste: aufzaehlung(pakete?.installiert.map((p) => p.name) ?? []) });
   const kommtNoch = e.offen.filter((m) => m.paket && warten.includes(m.paket));
   const offen = e.offen.filter((m) => !kommtNoch.includes(m));
   const nicht = pakete?.nicht.filter((p) => !warten.includes(p.id)) ?? [];
@@ -36,17 +48,19 @@ function Was({ e, pakete, geoeffnet }: { e: KennenlernenEingerichtet; pakete?: P
           <p>{aufzaehlung(kommtNoch.map((m) => mitAnbieter(m.text, m.bei)))}</p>
         </div>
       )}
-      {e.mappen.length + e.offen.length === 0 && <p>{t('entdecken.kennenlernen.vorschlag.leer')}</p>}
+      {gespraech && e.mappen.length + e.offen.length === 0 && <p>{t('entdecken.kennenlernen.vorschlag.leer')}</p>}
       {e.mappen.length > 0 && (
         <div className={s.gemerkt}>
           <h3>{t('entdecken.kennenlernen.eingerichtet.mappen')}</h3>
           <EingerichteteMappen mappen={e.mappen} geoeffnet={geoeffnet} />
-          {!!pakete?.installiert.length && (
-            <p className="leise">
-              {t('entdecken.kennenlernen.eingerichtet.pakete', { liste: aufzaehlung(pakete.installiert.map((p) => p.name)) })}
-            </p>
-          )}
+          {!!pakete?.installiert.length && <p className="leise">{installiert}</p>}
         </div>
+      )}
+      {!gespraech && !!pakete?.installiert.length && (
+        <>
+          <p>{installiert}</p>
+          <p className="leise">{t('entdecken.themen.fertig')}</p>
+        </>
       )}
       <OhneZugang />
       {offen.length > 0 && (
@@ -166,7 +180,7 @@ export function KennenlernenLaufHinweis() {
       )}
       {(ergebnis || wartet) && <h2>{ergebnis ? ergebnisTitel(ergebnis.eingerichtet, wartet) : t('entdecken.kennenlernen.wartet')}</h2>}
       {wartet && <Wartet zu={laufVorbei} />}
-      {ergebnis && <Was e={ergebnis.eingerichtet} pakete={ergebnis} geoeffnet={laufVorbei} />}
+      {ergebnis && <Was e={ergebnis.eingerichtet} pakete={ergebnis} geoeffnet={laufVorbei} gespraech={!!lauf.paket} />}
       {fehler && (
         <>
           <h2>{t('entdecken.kennenlernen.eingerichtet.offen')}</h2>
@@ -175,11 +189,12 @@ export function KennenlernenLaufHinweis() {
       )}
       {zustand !== 'laeuft' && (
         <div className={`${s.aktionen} ${s.mehr}`}>
-          {(fehler || !!ergebnis?.eingerichtet.offen.length) && (
+          {(fehler || !!ergebnis?.eingerichtet.offen.length || (!lauf.paket && !!ergebnis?.nicht.length)) && (
             <Knopf
               onClick={() => {
                 laufVorbei();
-                oeffneKennenlernen(SEITE_VORSCHLAG);
+                // Ohne Gespräch steht danach die Karte mit den Themen wieder da.
+                if (lauf.paket) oeffneKennenlernen(SEITE_VORSCHLAG);
               }}>
               {t('entdecken.kennenlernen.nochmal')}
             </Knopf>

@@ -234,3 +234,79 @@ rauchtest(
     assert.ok(y >= 0 && y + height <= s.viewportSize().height, 'Die Meldung ist zu sehen, ohne zu rollen');
   },
 );
+
+/** Was der Server ohne Pakete mit Mappentypen anbietet (#2637). */
+const ANGEBOT = {
+  themen: ['fahrzeuge', 'gesundheit', 'vertraege'],
+  wissen: {
+    ...FEHLENDE,
+    darf: true,
+    grenze: 'lokal',
+    pakete: [
+      { id: 'fahrzeuge', name: 'Fahrzeuge', beschreibung: 'Autos und Motorräder.', code: false, netz: [], braucht: [] },
+      ...FEHLENDE.pakete,
+    ],
+  },
+};
+
+for (const handy of [false, true])
+  rauchtest(
+    `Startseite: „Worum soll sich Ablago kümmern?“, wenn das Kennenlernen übersprungen ist (#2637)${handy ? ' (Handy)' : ''}`,
+    { als: LENA, handy },
+    async (s) => {
+      await gesehen();
+      const x = await kennenlernenAttrappe(s, FRAGEN_THEMEN, { zustand: 'allein' }, { themen: ANGEBOT });
+      await s.goto(BASIS + '/ablage/start');
+      const karte = s.getByRole('region', { name: 'Worum soll sich Ablago kümmern?' });
+      await karte.waitFor();
+      assert.equal(await karte.getByRole('checkbox', { checked: true }).count(), 0, 'nichts ist vorausgewählt');
+      const los = karte.getByRole('button', { name: 'So einrichten' });
+      assert.equal(await los.count(), 0);
+      await karte.getByRole('checkbox', { name: 'Auto und Motorrad' }).check();
+      await karte.getByRole('checkbox', { name: 'Gesundheit' }).check();
+      await karte.getByRole('heading', { name: '3 Pakete, die dafür nötig sind' }).waitFor();
+      await karte.getByText('Für: Auto und Motorrad').waitFor();
+      await keineWaagerechteRolle(s);
+      await tippflaechenPruefen(s, ['main']);
+      assert.deepEqual(await axePruefen(s, ['main']), []);
+      await los.click();
+      const hinweis = s.getByRole('region', { name: 'Kennenlernen', exact: true });
+      await hinweis.waitFor();
+      await karte.waitFor({ state: 'detached' });
+      assert.deepEqual(x.gestartet, { themen: ['fahrzeuge', 'gesundheit'], zugestimmt: [] });
+      x.themen = undefined;
+      x.lauf = {
+        paket: '',
+        zustand: 'fertig',
+        ergebnis: {
+          paket: '',
+          installiert: [{ id: 'fahrzeuge', name: 'Fahrzeuge', version: '1.0.0' }],
+          nicht: [],
+          eingerichtet: { mappen: [], offen: [], ergebnis: { mappen: {}, liste: [] } },
+        },
+      };
+      await hinweis.getByText('Jetzt kannst du Mappen dafür anlegen').waitFor();
+      assert.equal(await hinweis.getByRole('button', { name: 'Noch einmal versuchen' }).count(), 0);
+      assert.deepEqual(await axePruefen(s, ['main']), []);
+    },
+  );
+
+rauchtest('Startseite: Die Themen lassen sich ausblenden, ein begonnenes Gespräch geht vor (#2637)', { als: LENA }, async (s) => {
+  await gesehen();
+  const x = await kennenlernenAttrappe(s, FRAGEN_THEMEN, { zustand: 'pause', seite: 'vorschlag' }, { themen: ANGEBOT });
+  await s.goto(BASIS + '/ablage/start');
+  await s.getByRole('button', { name: 'Weitermachen' }).waitFor();
+  const karte = s.getByRole('region', { name: 'Worum soll sich Ablago kümmern?' });
+  assert.equal(await karte.count(), 0);
+  // Gleich am Anfang „Später“ gewählt: Die Karte steht da, und das Kennenlernen bleibt einen Klick entfernt.
+  x.stand = { zustand: 'pause', antworten: {}, andere: {} };
+  await s.reload();
+  await karte.getByRole('button', { name: 'Doch kurz kennenlernen' }).click();
+  await fenster(s).waitFor();
+  await s.reload();
+  await karte.getByRole('button', { name: 'Ausblenden' }).click();
+  await karte.waitFor({ state: 'detached' });
+  await s.reload();
+  await s.getByRole('heading', { level: 1 }).first().waitFor();
+  assert.equal(await karte.count(), 0);
+});

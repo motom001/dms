@@ -64,6 +64,8 @@ export function entdeckenRouten(k: RoutenKontext): Route[] {
   ];
 }
 
+const texte = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : []);
+
 /** Kennenlernen (#2520): Fragen aus einem Paket und was die Person geantwortet hat. In Vertretung keins von beidem. */
 export function kennenlernenRouten(k: RoutenKontext): Route[] {
   const { kennenlernen, kennenlernenPakete, wer } = k;
@@ -86,6 +88,26 @@ export function kennenlernenRouten(k: RoutenKontext): Route[] {
         return leer;
       },
     },
+    /* ---------- Themen für alle ohne Gespräch (#2637) ---------- */
+    {
+      methode: 'GET',
+      pfad: '/api/kennenlernen/themen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        return ok(await kennenlernenPakete.themen(ich(a)));
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/themen',
+      zugang: 'admin',
+      handler: async (a) => {
+        ohneVertretung(a);
+        const { themen, zugestimmt } = b(a);
+        return ok(await kennenlernenPakete.starteThemen(ich(a), wer(a), themen, texte(zugestimmt)));
+      },
+    },
     {
       methode: 'GET',
       pfad: '/api/kennenlernen/:paket/pakete',
@@ -99,7 +121,7 @@ export function kennenlernenRouten(k: RoutenKontext): Route[] {
       handler: async (a) => {
         ohneVertretung(a);
         const { zugestimmt } = b(a);
-        return ok(await kennenlernenPakete.starte(ich(a), wer(a), a.params.paket, Array.isArray(zugestimmt) ? zugestimmt.map(String) : []));
+        return ok(await kennenlernenPakete.starte(ich(a), wer(a), a.params.paket, texte(zugestimmt)));
       },
     },
     {

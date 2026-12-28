@@ -103,7 +103,7 @@
 
 p + .gemerkt, .gemerkt + .gemerkt { margin-top: 12px; }
 .vorschlag h3 { margin: 0 0 4px; font-size: calc(18px * var(--skala, 1)); }
-.vorschlag fieldset { margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--linie); border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 20px; }
+.vorschlag fieldset { margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--linie); border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 20px; }
 .vorschlag legend { padding: 0 6px; font-weight: 600; }
 .vorschlag > h3:not(:first-child) { margin-top: 18px; }
 .vorschlag > p { margin: 4px 0; }
@@ -117,7 +117,7 @@ p + .gemerkt, .gemerkt + .gemerkt { margin-top: 12px; }
 .pakete { margin-top: 18px; }
 .pakete > p { margin: 0 0 12px; }
 .pakete .vertrauen, .pakete .paketliste { margin: 0; padding: 0; list-style: none; }
-.vertrauen li { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+.pakete .vertrauen li { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; justify-content: flex-start; min-height: 0; padding: 3px 0; border: 0; }
 .vertrauen svg { flex: none; color: var(--gruen); }
 .paketliste > li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--linie); }
 .paketliste > li > div { flex: 1 1 0; min-width: 0; }
@@ -132,8 +132,10 @@ p + .gemerkt, .gemerkt + .gemerkt { margin-top: 12px; }
 .merkliste h2 { margin: 0; font-size: calc(18px * var(--skala, 1)); }
 .merkliste h3 { margin: 12px 0 2px; font-size: calc(14px * var(--skala, 1)); color: var(--leise); }
 .merkliste ul { margin: 0; padding: 0; list-style: none; }
+.themenwahl { margin: 8px 0 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 20px; }
 .merkliste .aktionen { display: flex; flex-wrap: wrap; gap: 6px; }
 .merkliste .mehr { margin-top: 12px; }
+.merkliste .paketliste li { align-items: flex-start; }
 .merkliste li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--linie); }
 
 /* Spickzettel an der Wand und was die Figur gerade sagt. */

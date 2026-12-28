@@ -46,6 +46,17 @@ export async function verwaltungBeginnen(): Promise<boolean> {
   }
 }
 
+/** `f` im Verwaltungsmodus, der danach wieder endet, wenn er nicht schon lief. `false`: Die Person hat die Anmeldung abgebrochen. */
+export async function imVerwaltungsmodus(aktiv: boolean, f: () => Promise<unknown>): Promise<boolean> {
+  if (!aktiv && !(await verwaltungBeginnen())) return false;
+  try {
+    await f();
+    return true;
+  } finally {
+    if (!aktiv) await kontoApi.verwaltungBeenden();
+  }
+}
+
 /** Vor einem Link zu einer heiklen Datei (Notfallblatt): erst frisch anmelden, wenn nötig. `true` = weiter. */
 export async function frischAngemeldet(): Promise<boolean> {
   return frage('frisch');

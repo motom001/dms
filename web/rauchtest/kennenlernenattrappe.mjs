@@ -372,6 +372,15 @@ export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) 
     x.lauf = { paket: 'probe-fragen', zustand: 'laeuft' };
     return r.fulfill({ json: { lauf: 'probe' } });
   });
+  // Themen auf der Startseite (#2637): `x.themen` ist das Angebot, `x.gestartet` die Auswahl.
+  await s.route('**/api/kennenlernen/themen', (r) =>
+    r.fulfill({ json: x.themen ?? { themen: [], wissen: { darf: false, grenze: 'lokal', pakete: [], typen: {} } } }),
+  );
+  await s.route('**/api/werkbank/pakete/themen', (r) => {
+    x.gestartet = r.request().postDataJSON();
+    x.lauf = { paket: '', zustand: 'laeuft' };
+    return r.fulfill({ json: { lauf: 'probe' } });
+  });
   await s.route('**/api/kennenlernen/lauf', (r) => r.fulfill({ json: x.lauf ?? null }));
   await s.route('**/api/kennenlernen/lauf/gesehen', (r) => {
     x.lauf = null;

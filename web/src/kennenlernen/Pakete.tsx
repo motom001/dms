@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { beiWem, type Folgen } from '../../../shared/src/kennenlernen-folgen';
-import { mitGebrauchten, paketeFuer, type KennenlernenPakete, type PaketAuskunft } from '../../../shared/src/kennenlernen-pakete';
+import { mitGebrauchten, type KennenlernenPakete, type PaketAuskunft } from '../../../shared/src/kennenlernen-pakete';
 import { ersterSatz } from '../assistent/paketwahl';
 import { Aufklapper, HakenFeld } from '../bausteine';
 import { Link } from '../ort';
@@ -24,8 +24,8 @@ export interface NoetigePakete {
   gesperrt: PaketAuskunft[];
 }
 
-export function noetigePakete(f: Folgen, ohne: string[], wissen: KennenlernenPakete | null, zugestimmt: string[]): NoetigePakete {
-  const alle = wissen ? mitGebrauchten(paketeFuer(f, ohne), wissen.pakete) : [];
+export function noetigePakete(ids: string[], wissen: KennenlernenPakete | null, zugestimmt: string[]): NoetigePakete {
+  const alle = wissen ? mitGebrauchten(ids, wissen.pakete) : [];
   const frei = alle.filter((p) => !p.gesperrt);
   return {
     kommen: frei.filter((p) => !p.netz.length || zugestimmt.includes(p.id)),
@@ -38,11 +38,15 @@ export function noetigePakete(f: Folgen, ohne: string[], wissen: KennenlernenPak
 const FUER_MAX = 3;
 
 /** Wofür das Paket kommt: die gewählten Mappen daraus, sonst die Antwort, sonst das Paket, das es braucht. */
-function wofuer(p: PaketAuskunft, f: Folgen, ohne: string[], alle: PaketAuskunft[]): string {
+export const fuerMappen = (f: Folgen, ohne: string[]) => (p: PaketAuskunft) => {
   const mappen = f.mappen
     .filter((m) => m.typ.startsWith(`${p.id}:`) && !ohne.includes(m.schluessel))
     .map((m) => kurz(m.name, beiWem(f, m)));
-  const gruende = mappen.length ? mappen : (f.wegen[p.id] ?? alle.filter((x) => x.braucht.includes(p.id)).map((x) => x.name));
+  return mappen.length ? mappen : f.wegen[p.id];
+};
+
+function wofuer(p: PaketAuskunft, alle: PaketAuskunft[], fuer: PaketeProps['fuer']): string {
+  const gruende = fuer(p) ?? alle.filter((x) => x.braucht.includes(p.id)).map((x) => x.name);
   const namen = [...new Set(gruende)];
   const mehr = namen.length - FUER_MAX;
   // Ein einzelner weiterer Name braucht nicht mehr Platz als „1 weitere“.
@@ -51,15 +55,17 @@ function wofuer(p: PaketAuskunft, f: Folgen, ohne: string[], alle: PaketAuskunft
 }
 
 interface PaketeProps {
-  folgen: Folgen;
-  ohne: string[];
+  /** Die gewählten Mappen oder Themen, für die ein Paket kommt; nichts, wenn nur ein anderes Paket es braucht. */
+  fuer(p: PaketAuskunft): string[] | undefined;
   wissen: KennenlernenPakete;
   noetig: NoetigePakete;
   zugestimmt: string[];
   stimmeZu(ids: string[]): void;
+  /** Der Satz, was ein Klick alles tut; auf der Startseite steht er schon an der Karte. */
+  klick?: boolean;
 }
 
-export function Pakete({ folgen, ohne, wissen, noetig, zugestimmt, stimmeZu }: PaketeProps) {
+export function Pakete({ fuer, wissen, noetig, zugestimmt, stimmeZu, klick = true }: PaketeProps) {
   const { kommen, fragen, gesperrt } = noetig;
   const alle = [...kommen, ...fragen.filter((p) => !kommen.includes(p)), ...gesperrt];
   if (!alle.length) return null;
@@ -69,7 +75,7 @@ export function Pakete({ folgen, ohne, wissen, noetig, zugestimmt, stimmeZu }: P
         {t('entdecken.kennenlernen.pakete.recht', { liste: aufzaehlung(alle.map((p) => p.name)), anzahl: alle.length })}
       </p>
     );
-  const zeile = (p: PaketAuskunft) => <Paket key={p.id} p={p} fuer={wofuer(p, folgen, ohne, alle)} />;
+  const zeile = (p: PaketAuskunft) => <Paket key={p.id} p={p} fuer={wofuer(p, alle, fuer)} />;
   const bekannt = kommen.every((p) => p.code !== undefined);
   return (
     <>
@@ -83,7 +89,7 @@ export function Pakete({ folgen, ohne, wissen, noetig, zugestimmt, stimmeZu }: P
       ))}
       {kommen.length > 0 && (
         <section className={s.pakete}>
-          <p className="leise">{t('entdecken.kennenlernen.pakete.klick', { anzahl: kommen.length })}</p>
+          {klick && <p className="leise">{t('entdecken.kennenlernen.pakete.klick', { anzahl: kommen.length })}</p>}
           <h3>{t('entdecken.kennenlernen.pakete.noetig', { anzahl: kommen.length })}</h3>
           {bekannt && (
             <ul className={s.vertrauen}>
