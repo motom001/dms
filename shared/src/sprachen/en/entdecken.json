@@ -446,6 +446,7 @@
   "kennenlernen.fehler": "That did not work: {meldung}",
   "kennenlernen.liste": "From our conversation",
   "kennenlernen.liste.weg": "I don’t have it",
+  "kennenlernen.liste.oeffnen": "Open",
   "kennenlernen.liste.erledigt": "Done",
   "kennenlernen.liste.alle": "Show all {anzahl}",
   "kennenlernen.weitergeben": "Who knows more?",
