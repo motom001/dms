@@ -53,7 +53,7 @@
 .abschnittanzeige { list-style: none; margin: 2px 0 8px; padding: 8px 10px; border: 1px solid var(--linie); border-radius: var(--r); background: var(--flaeche); }
 .anzeigechip { gap: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .anzeigechip svg { width: 12px; height: 12px; flex: none; }
-.abweichung { display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--linie); border-radius: var(--r); }
+.abweichung { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--linie); border-radius: var(--r); }
 .anzeigeeditor .bedingungen { margin: 4px 0; }
 .anzeigeeditor .anzeigemodus { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 820px) {
