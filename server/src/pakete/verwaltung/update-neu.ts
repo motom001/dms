@@ -99,6 +99,14 @@ export function gegenseiteNeu(
   });
 }
 
+/** Abweichungen (#2655) bei einem Update: an vorhandenen Feldern (gleiche Kennung und Feldart), die noch keine haben. */
+export function abweichungenNeu(t: PaketTyp, vorhanden: Pick<Mappentyp, 'felder'>): Array<{ key: string; label: string }> {
+  return t.felder.flatMap((f) => {
+    const g = vorhanden.felder.find((x) => x.key === f.key && x.typ === f.typ);
+    return g && f.abweichungen?.length && !g.abweichungen?.length ? [{ key: g.key, label: g.label }] : [];
+  });
+}
+
 /**
  * Angaben am Typ (#937), die das Paket vorgibt und die der Administrator noch nicht eingestellt hat – ebenso „In der
  * allgemeinen Suche zeigen“ (#1220). „Ist Teil einer anderen Mappe“ (#1031) genauso: Ein Update schaltet es ein, wenn

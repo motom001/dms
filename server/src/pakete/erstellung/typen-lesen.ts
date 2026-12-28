@@ -83,6 +83,7 @@ const FELD = [
   'beschriftungen',
   'ausgeblendet',
   'anzeigen',
+  'abweichungen',
   'quelle',
   'vorlage',
 ];

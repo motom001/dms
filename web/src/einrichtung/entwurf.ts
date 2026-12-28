@@ -403,6 +403,7 @@ export function speicherDaten(e: Entwurf) {
       beschriftungen: rest.beschriftungen ?? null,
       ausgeblendet: !!rest.ausgeblendet,
       anzeigen: rest.anzeigen ?? null,
+      abweichungen: rest.abweichungen ?? null,
       ...(_freigeben ? { berechnetVon: null } : {}),
     })),
     register: e.register.map(({ _uid, _neu, _schluesselGetippt, abschnitte, ...r }) => {

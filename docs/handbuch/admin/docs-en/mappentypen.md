@@ -196,6 +196,17 @@ Each condition can be reversed (**does not apply**); with several you choose **a
 
 In the editor, a field or section with a condition carries an eye and the sentence “only if …” – so you won’t wonder why a field is missing in a folder. Conditions that no longer fit – for example because their field was removed – are shown in red; saving only works once they are right. Packages bring the setting along (`anzeigen` on the field and the section); “points to a particular folder” only works in packages once they can name bundled folders by a fixed key – until then **Create package** leaves such conditions out with a note.
 
+### Different per folder { #abweichungen }
+
+One folder type for all contracts, and a rental contract still says *Landlord* and *Tenant* instead of *Provider* and *Customer*: under **Different per folder** you give a field other details for certain folders. **+ Another name or place** creates an entry:
+
+- **Applies if …** – the same conditions as for [Show if …](#anzeigen-wenn), here also on the field itself. Without a condition the entry is not saved.
+- **Is then called** and **Help text then** – with labels per language. If a translation is missing, the name from the entry applies, not the general one.
+- **Place in the form** – at the very top of the first field tab, ordered by number. That way even a field from a folded section comes first when it matters.
+- **Then a required field** – the server checks it the same way when saving, also through the [API](api.md). Existing folders without the value get the [task](aufgaben.md) “Doesn’t fit”.
+
+The form changes immediately while filling in. If several entries apply, the first one counts for each detail. **Key and value stay the same:** search, lists, export, title template and API use the general name of the field everywhere, because folders of different kinds stand there together. In the editor the field carries the note “also called …”.
+
 ### Calculated fields { #berechnete-felder }
 
 Some packages work out themselves what follows from the details – the package *Verträge* (contracts), for example, works out *Cancel by*, *Status* or *Per month*. The package brings such fields in its folder type as **calculated** (in the package format `berechnet: true`).

@@ -130,6 +130,7 @@ function typAenderung(eintrag: Typ): string {
     mitListe(eintrag.wiederfinden, (map) => t('werkbank.pakete.zum-wiederfinden', { map })),
     mitListe(eintrag.vorbelegen, (map) => t('werkbank.pakete.vorbelegen', { map })),
     mitListe(eintrag.gegenseite, (map) => t('werkbank.pakete.gegenseite', { map })),
+    mitListe(eintrag.abweichungen, (map) => t('werkbank.pakete.abweichungen', { map })),
     eintrag.typAngaben ? t('werkbank.pakete.dokument-uebernehmen') : '',
     mitListe(eintrag.formate, (felder) => tx('felder.paket.formate', { felder })),
     eintrag.beschriftungen ? t('werkbank.pakete.beschriftungen', { anzahl: eintrag.beschriftungen }) : '',

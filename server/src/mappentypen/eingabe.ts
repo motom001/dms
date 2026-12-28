@@ -33,6 +33,7 @@ import {
   type TypTeile,
 } from '../../../shared/src/beschriftung';
 import { bereinigeAbschnitte, festigeDarstellung } from '../../../shared/src/darstellung';
+import { bereinigeAbweichungen } from '../../../shared/src/abweichungen-eingabe';
 import { bereinigeAnzeige } from '../../../shared/src/anzeige';
 import { bereinigeFolgtAus } from '../../../shared/src/folgtaus';
 import { bereinigeAusDatum } from '../../../shared/src/ausdatum';
@@ -180,6 +181,8 @@ export function bereinigeFeld(e: unknown): Feld {
     ...(f.ausgeblendet === true ? { ausgeblendet: true } : {}),
     // Anzeigen, wenn … (#1033): nur mit mindestens einer Bedingung; ob sie passen, prüft der Dienst beim Speichern.
     ...(bereinigeAnzeige(f.anzeigen) ? { anzeigen: bereinigeAnzeige(f.anzeigen) } : {}),
+    // Abweichungen (#2655): Name, Hilfe, Platz und Pflicht unter einer Bedingung; geprüft wie „Anzeigen, wenn …“.
+    ...(bereinigeAbweichungen(f.abweichungen) ? { abweichungen: bereinigeAbweichungen(f.abweichungen) } : {}),
     // Tabelle (#1030): Quelle wie beim Verknüpfungsregister, dazu die Beschriftung von „+ Neu“; geprüft im Mappentyp.
     ...(typ === 'tabelle' ? { quelle: bereinigeTabellenquelle(f.quelle) } : {}),
     // Zusammengesetzt (#1050): die Vorlage; ob ihre Platzhalter passen, prüft der Mappentyp.
@@ -503,6 +506,7 @@ export function behalteDarstellung(roh: unknown, d: MappentypDaten, alt: Pick<Ma
     if (!(q && 'ausgeblendet' in q) && vorher?.ausgeblendet) neu = { ...neu, ausgeblendet: true };
     // Anzeigen, wenn … (#1033): Wer es nicht nennt (älteres Programm), behält die bisherige Regel.
     if (!(q && 'anzeigen' in q) && vorher?.anzeigen) neu = { ...neu, anzeigen: vorher.anzeigen };
+    if (!(q && 'abweichungen' in q) && vorher?.abweichungen) neu = { ...neu, abweichungen: vorher.abweichungen };
     return neu;
   });
   const register = d.register.map((x) => {

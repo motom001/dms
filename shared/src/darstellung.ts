@@ -63,6 +63,7 @@ export function festigeDarstellung(d: Pick<MappentypDaten, 'felder' | 'register'
   for (const f of d.felder) if (f.ausgeblendet && f.system) delete f.ausgeblendet;
   // Anzeige-Bedingungen (#1033) nie an Systemfeldern – die gehören immer dazu.
   for (const f of d.felder) if (f.anzeigen && f.system) delete f.anzeigen;
+  for (const f of d.felder) if (f.abweichungen && f.system) delete f.abweichungen;
   for (const r of d.register) if (r.ausgeblendet && !registerAusblendbar(r, d.felder)) delete r.ausgeblendet;
   const aus = ausgeblendeteFelder(d);
   const aufgehoben: string[] = [];

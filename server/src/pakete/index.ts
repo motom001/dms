@@ -60,7 +60,15 @@ export { sichtFassung, sichtPruefwert, sichtStandNach, sichtZustand, standNachUm
 /** Eindeutig falsche Bedingungen vorhandener Ansichten beim Start berichtigen (#2386). */
 export { berichtigeSichtBedingungen } from './bedingungen-berichtigen';
 /** Installieren unabhängig von der Reihenfolge (#1122): zweiter Durchgang, optionale Ziele in Bedingungen, Quellen. */
-export { anzeigeTypIds, anzeigeWartet, optionaleInTyp, quelleAnlegbar, quellenNachtragen, type SollQuelle } from './installation';
+export {
+  anzeigeTypIds,
+  anzeigeWartet,
+  mitRegelnAusPaket,
+  optionaleInTyp,
+  quelleAnlegbar,
+  quellenNachtragen,
+  type SollQuelle,
+} from './installation';
 /** Was mitkommt (#1047): Inhalt eines Pakets für Vorschau und Paketseite. */
 export { mitkommtVon, type MitkommtNamen } from './mitkommt';
 /** Namenskonflikte in der Vorschau (#1123). */

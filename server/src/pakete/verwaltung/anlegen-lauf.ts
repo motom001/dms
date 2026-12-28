@@ -3,6 +3,7 @@
  * gemeinsam brauchen und zum Zurückrollen sammeln, dazu die Auflösung von Typverweisen und die Eingabe je Mappentyp.
  * Alles hier ist ohne Datenbank – die Schritte selbst stehen in `anlegen-schritte.ts` und `anlegen.ts`.
  */
+import { feldRegeln } from '../../../../shared/src/abweichungen';
 import { type Feld, type Mappentyp } from '../../../../shared/src/model';
 import { type BeispielStand, DMS_ALIAS, type InstalliertesPaket, type TypGrund } from '../../../../shared/src/pakete';
 import { typKennung } from '../../../../shared/src/kennungen';
@@ -13,7 +14,7 @@ import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
 import { anzeigeMitVorgaben, type VorgabenErgebnis, type VorgabenLage } from '../index';
 import { type UmbauErgebnis, type UmbauLage } from '../index';
-import { anzeigeTypIds, anzeigeWartet, quelleAnlegbar } from '../index';
+import { anzeigeTypIds, anzeigeWartet, mitRegelnAusPaket, quelleAnlegbar } from '../index';
 import {
   BASIS_ABLAGEORT_AB,
   DMS_VERWEISE_AB,
@@ -177,7 +178,7 @@ function felderEingabe(l: AnlegeLauf, t: PaketTyp, offen: Set<string>, wartet: W
         wiederfinden: wiederfindenAus(f as PaketFeld),
         ...(f.typ === 'referenz' ? { zielTypen: [...new Set(ziele)] } : {}),
         ...(opt?.length ? { zielOptional: opt } : {}),
-        ...(f.anzeigen ? { anzeigen: wartet(f.anzeigen) ? undefined : anzeige(l, f.anzeigen, t.felder) } : {}),
+        ...mitRegelnAusPaket(f, (r) => (wartet(r) ? undefined : anzeige(l, r, t.felder))),
         ...(quelle ? { quelle } : {}),
         berechnetVon: berechnet === true ? l.m.id : null,
       };
@@ -231,7 +232,7 @@ export function typEingabe(l: AnlegeLauf, t: PaketTyp, nurAngelegt: boolean) {
   const unvollstaendig =
     offen.size > 0 ||
     t.register.some((r) => (r.quellen ?? []).some((q) => quelleId(l, t, q, nurAngelegt, felder as Feld[]) === null)) ||
-    t.felder.some((f) => wartet(f.anzeigen)) ||
+    t.felder.some((f) => feldRegeln<unknown>(f).some(wartet)) ||
     t.register.some((r) => Array.isArray(r.abschnitte) && (r.abschnitte as unknown[]).some((x) => istObjekt(x) && wartet(x.anzeigen)));
   const name = plan.typen.find((x) => x.schluessel === t.schluessel)!.name;
   return {

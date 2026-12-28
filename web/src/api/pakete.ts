@@ -144,6 +144,7 @@ export interface PaketVorschau {
     wiederfinden?: string[];
     vorbelegen?: string[];
     gegenseite?: string[];
+    abweichungen?: string[];
     typAngaben?: boolean;
     formate?: string[];
     beschriftungen?: number;

@@ -113,18 +113,28 @@ const tabelleInsPaket = (l: BauLauf, x: Record<string, unknown>, f: Feld, wo: st
   if (typ) x.quelle = ohneLeere({ typ, feld: quelle.feldKey, neu: quelle.neu });
 };
 
+/** Abweichungen (#2655): Bedingungen wie bei „Anzeigen, wenn …“; ohne übertragbare Bedingung bleibt die Abweichung hier. */
+const abweichungenFuersPaket = (l: BauLauf, liste: Feld['abweichungen'], wo: string): Pick<Feld, 'abweichungen'> => {
+  const abweichungen = (liste ?? []).flatMap((a) => {
+    const wenn = anzeigeFuersPaket(l, a.wenn, wo);
+    return wenn ? [{ ...a, wenn }] : [];
+  });
+  return abweichungen.length ? { abweichungen } : {};
+};
+
 /** Ein Feld eines eigenen Typs fürs Paket. */
 function feldInsPaket(l: BauLauf, mappentyp: Mappentyp, f: Feld, wo: (was: string) => string): Record<string, unknown> {
   const { typById } = l;
   // ausText (#534) gehört zu einem Update aus der Registry, nicht in ein selbst erstelltes Paket.
   // berechnetVon (#1034) gehört dem Paket mit Code, das den Typ mitbringt – ein selbst erstelltes Paket rechnet nichts.
-  const { zielTypen, zielOptional, system: _s, auswahlFilter, frist, standard, ausText: _a, anzeigen, ...rest } = f as Feld;
+  const { zielTypen, zielOptional, system: _s, auswahlFilter, frist, standard, ausText: _a, anzeigen, abweichungen, ...rest } = f as Feld;
   delete (rest as Partial<Feld>).berechnetVon;
   // Tabelle (#1030): die Quelle als Typverweis (tabelleInsPaket), nicht mit der Id dieser Installation.
   delete (rest as Partial<Feld>).quelle;
   const x: Record<string, unknown> = ohneLeere(rest as Record<string, unknown>);
   const az = anzeigeFuersPaket(l, anzeigen, wo(`Feld „${f.label}“`));
   if (az) x.anzeigen = az;
+  Object.assign(x, abweichungenFuersPaket(l, abweichungen, wo(`Feld „${f.label}“`)));
   if (f.typ === 'referenz') {
     // Mehrere Zieltypen (#1036): `ziel` einzeln oder als Liste. Optionale Ziele bleiben optional – auch die, die es hier
     // schon gibt; von ihnen soll das Paket nicht abhängen.

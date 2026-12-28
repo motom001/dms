@@ -65,6 +65,7 @@ export function typGegenstand(a: GegenstaendeAnschluss): Gegenstand {
           beschriftungen: f.beschriftungen ?? null,
           ausgeblendet: !!f.ausgeblendet,
           anzeigen: f.anzeigen ?? null,
+          abweichungen: f.abweichungen ?? null,
         })),
         register: d.register.map((r) => ({ ...r, beschriftungen: r.beschriftungen ?? null, ausgeblendet: !!r.ausgeblendet })),
         stand: jetzt?.geaendert,
