@@ -10,7 +10,6 @@ import { CONNECTIONS_DEFAULT } from '@basis-app/postgres';
 import { verbindungenAus } from '../src/datenbank/db';
 import { BEKANNT_MS, BekannteAnmeldungen, bekannteAnmeldungen } from '../src/konten';
 import {
-  anteilAngemeldet,
   anteilOhneAnmeldung,
   fuersProtokoll,
   MAX_ANFRAGEN_VORGABE,
@@ -285,8 +284,8 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
     assert.ok(!mitAnmeldung({}, bekannt));
     uhr += BEKANNT_MS + 1;
     assert.ok(!mitAnmeldung({ cookie: 'dms_sitzung=abc' }, bekannt), 'nach Ablauf wieder ungeprüft');
-    assert.deepEqual([anteilOhneAnmeldung(250), ohneAnmeldungZusammen(250), anteilAngemeldet(250)], [25, 187, 125]);
-    assert.deepEqual([anteilOhneAnmeldung(20), ohneAnmeldungZusammen(20), anteilAngemeldet(20)], [10, 15, 10]);
+    assert.deepEqual([anteilOhneAnmeldung(250), ohneAnmeldungZusammen(250)], [25, 187]);
+    assert.deepEqual([anteilOhneAnmeldung(20), ohneAnmeldungZusammen(20)], [10, 15]);
   });
 
   it('Flut ohne Anmeldung aus einem Bereich: nur dieser Bereich bekommt 503, Angemeldete und andere Bereiche kommen durch', () => {
@@ -336,18 +335,14 @@ describe('Überlastschutz je IP-Bereich (#1205)', () => {
     u.leeren();
   });
 
-  it('gefälschtes Cookie aus einem öffentlichen Bereich: höchstens die Hälfte; aus dem Heimnetz nur die gemeinsame Grenze', () => {
-    const u = new Ueberlastschutz(100);
-    let rein = 0;
-    for (let i = 0; i < 100; i++) if (u.eintreten({ bereich: '203.0.113.0/24', angemeldet: true })) rein++;
-    assert.equal(rein, 50);
-    assert.ok(u.eintreten({ bereich: '192.0.2.0/24', angemeldet: true }));
-    const heim = new Ueberlastschutz(100);
-    rein = 0;
-    for (let i = 0; i < 120; i++) if (heim.eintreten({ bereich: '192.168.1.0/24', angemeldet: true, privat: true })) rein++;
-    assert.equal(rein, 100, 'Lasttest und Proxy ohne ABLAGO_TRUST_PROXY: wie bisher');
-    u.leeren();
-    heim.leeren();
+  it('Angemeldete: nur die gemeinsame Grenze, von jeder Adresse aus gleich (#2599)', () => {
+    for (const bereich of ['203.0.113.0/24', '192.168.1.0/24']) {
+      const u = new Ueberlastschutz(100);
+      let rein = 0;
+      for (let i = 0; i < 120; i++) if (u.eintreten({ bereich, angemeldet: true })) rein++;
+      assert.equal(rein, 100, bereich);
+      u.leeren();
+    }
   });
 
   it('über HTTP: Flut ohne Anmeldung, danach angemeldete Anfrage → 200; Protokoll nennt den Bereich gekürzt', async () => {
@@ -506,7 +501,7 @@ describe('Überlastschutz: Zeitgrenze ohne Anmeldungsangaben (#1870)', () => {
 
   it('mit Arbeitsplätzen warten Angemeldete bis zum Anderthalbfachen der Grenze, statt abgewiesen zu werden (#2321)', () => {
     const schutz = new Ueberlastschutz(100);
-    const rein = (angemeldet: boolean) => schutz.eintreten({ bereich: '192.168.1.0/24', angemeldet, privat: true });
+    const rein = (angemeldet: boolean) => schutz.eintreten({ bereich: '192.168.1.0/24', angemeldet });
     const ohne = Array.from({ length: 160 }, () => rein(true)).filter((f) => f !== null);
     assert.equal(ohne.length, 100, 'ohne Arbeitsplätze gilt die Grenze genau');
     for (const f of ohne) f();

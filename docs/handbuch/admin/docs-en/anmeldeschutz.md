@@ -55,11 +55,11 @@ You also see a block of the account at the person under **Workbench → Users �
 Showing and unlocking need the management permission for *Sign-in protection* in [management mode](verwalten.md#der-verwaltungsmodus). Every unlock is in the [log](fehlersuche.md#protokoll) with the person who unlocked, and in the *Access* evidence (`zugang.entsperrt`: kind, account, shortened address and who unlocked; an email address without an account does not appear there).
 
 !!! warning "Behind a reverse proxy"
-    For the block per IP to hit the right address, Ablago must believe the proxy's information. If the proxy sits on the same computer or in a private network, Ablago recognises this by itself (`ABLAGO_TRUST_PROXY` not set or `auto`). Check at the top of the page: if your address shows the proxy's address instead of your device's, Ablago sees the same address for all sign-ins and, in the worst case, locks everyone out. See [Behind a reverse proxy](installation.md#hinter-einem-reverse-proxy).
+    For the block per IP to hit the right address, Ablago must believe the proxy's information. If the proxy sits on the same computer or in a private network, Ablago recognises this by itself (`ABLAGO_TRUST_PROXY` not set or `auto`). Check at the top of the page: if your address shows the proxy's address instead of your device's, Ablago sees the same address for all sign-ins and, in the worst case, locks everyone out. See [Behind a reverse proxy](#reverse-proxy).
 
 ## Exceptions {#ausnahmen}
 
-Under **Never block** are addresses or networks that are never blocked, e.g. your home network `192.168.0.0/16` or the company network. Several separated by commas, at most 50.
+Under **Never lock** are addresses or networks that are never blocked, e.g. your home network `192.168.0.0/16` or the company network. Several separated by commas, at most 50. If Ablago runs behind a reverse proxy, the exceptions only apply to the devices behind it once you have [confirmed the proxy](#reverse-proxy).
 
 ## Locked out? {#ausgesperrt}
 
@@ -76,40 +76,37 @@ If you can't get further because of [two-factor sign-in](#zwei-faktor-anmeldung)
 
 Whoever has locked themselves out gets back in with the **emergency code** from the [emergency sheet](verschluesselung.md#notfallblatt) via Ablago's address with `/notfall` at the end and sets a new password for a person with management permission – step by step under [Back in with the emergency code](was-ist-passiert.md#notfallcode). Here it says on which emergency sheet the valid code is; **Go to emergency sheet** leads to [Encryption](verschluesselung.md#notfallblatt), where you download a new one. Every new emergency sheet brings a new code; the previous one then no longer applies.
 
-- **Default: only from the home network.** The page `/notfall` only works from devices in private networks (e.g. `192.168.…`, `10.…`, `fd…`), not from the internet.
-- **Allow emergency access from the internet:** with this tick it works from anywhere – for everyone who knows the address and has the code. Ablago warns against it and requires a [fresh sign-in](verwalten.md#frische-anmeldung) for it. Going back to "only home network" works without.
+- The page `/notfall` works wherever you can reach Ablago.
 - Every wrong entry blocks input for 30 seconds – per address range (IPv4 individually, IPv6 per /64). Failed attempts also count towards sign-in protection above; many failed attempts are reported to everyone who administers Ablago bundled by email, at most once an hour.
 
-!!! info "Behind a reverse proxy"
-    Whether a request comes from the home network, Ablago decides by the browser's real address. For that the proxy must set `X-Forwarded-For` (all common ones do) and Ablago must trust it ([What the proxy tells Ablago](installation.md#was-der-proxy-dem-dms-mitteilt)). If such information arrives although `ABLAGO_TRUST_PROXY=false` applies, or if `ABLAGO_TRUST_PROXY=true` is set (then anyone could forge the information), the request counts as "not from the home network". A proxy that passes on no address at all makes all requests look as if from the home network – set it up so that it sets `X-Forwarded-For`.
+## Behind a reverse proxy { #reverse-proxy }
 
-If Ablago thinks you aren't in the home network, the Workbench shows below the note which address it sees and why: either it is a **public address** (see below), or **your proxy passes the address on in a way Ablago can't trust** – then check `ABLAGO_TRUST_PROXY` and the proxy's headers as described under [What the proxy tells Ablago](installation.md#was-der-proxy-dem-dms-mitteilt), or the address is the **gateway address of its own network** (see [Home network can't be determined](#heimnetz-nicht-bestimmbar)).
+If Ablago runs behind a reverse proxy, every request comes from the proxy. It reports the device behind it in `X-Forwarded-For`. Ablago should only believe that from a proxy you know. If your request comes through an address Ablago doesn't know yet, it asks under **Workbench → Sign-in protection** whether that is your reverse proxy:
 
-### At home via the public name { #zu-hause-uber-den-offentlichen-namen }
+- **This is my proxy** confirms it. From then on Ablago knows the devices behind it, and **Never lock** applies to them too. This needs a [fresh sign-in](verwalten.md#frische-anmeldung). **Remove** takes the confirmation back.
+- If you don't know the address, don't confirm it. Everything keeps working; only the exceptions don't apply to these requests.
+- With `ABLAGO_TRUST_PROXY` in the compose file you set the proxy in advance. Then Ablago doesn't ask. See [What the proxy tells Ablago](installation.md#was-der-proxy-dem-dms-mitteilt).
 
-If you open Ablago at home via its public name (e.g. `ablage.example.org`), that name points to the public address of your internet connection. The request then goes out of the router and straight back in (hairpin NAT); the proxy sees and passes on the public address, e.g. `203.0.113.7`. Ablago is right then: this request came via the internet.
+To confirm, open Ablago through the proxy, i.e. at the address the others use too. Only then does Ablago see it.
 
-The remedy is a **local DNS entry** (split DNS): in the home network the same name points straight to the proxy, e.g. `ablage.example.org → 192.168.1.10`. You create the entry in your router or in your DNS server at home (often called "local DNS", "DNS rebind protection – exceptions" or "host overrides"). Then wait a few minutes or restart the browser; the Workbench then shows an address from the home network. The certificate stays valid because the name stays the same.
+### The gateway of the Docker network { #gateway }
 
-### Home network can't be determined { #heimnetz-nicht-bestimmbar }
+In some Docker setups Ablago doesn't see the device's address but that of the Docker gateway, e.g. `172.17.0.1`. This happens with the NAS's reverse proxy, with Docker's userland proxy (often with IPv6), with Docker Desktop and with rootless Docker. The [overview](uebersicht.md#meldungen) then asks "Is this your reverse proxy?" as long as such requests arrived in the last 24 hours. Until that is settled, Ablago counts the failed attempts of all devices behind it together: the [block per IP](#zwei-sperren) can then hit everyone. Signing in still works.
 
-In some Docker setups Ablago doesn't see the device's address but the **gateway address of the Docker network** (e.g. `172.17.0.1`) – for requests from the home network just as for requests from the internet. This happens with Docker's userland proxy (often with IPv6 on a NAS), with Docker Desktop and with rootless Docker. Ablago reads the gateways from its own routing table and recognises such requests:
+- **Your reverse proxy runs on the same computer** (e.g. the NAS's): confirm it with **This is my proxy**. Make sure that only the proxy uses port 8080 then, otherwise someone could go around the proxy and report another address.
+- **You have no reverse proxy:** don't confirm anything. Switch off the userland proxy instead (`"userland-proxy": false` in `daemon.json`; for IPv6 also `"ipv6": true` and `"ip6tables": true`), or give the container an address of its own (Docker network of type `macvlan`). Ablago then sees the devices directly.
 
-- The **gateway doesn't count as a proxy by itself**: with `ABLAGO_TRUST_PROXY` not set or `auto`, Ablago believes proxy information (`X-Forwarded-For`, `X-Forwarded-Proto`) from private addresses, but not from the gateway – a request from the internet could come that way too. If the gateway is entered explicitly in `ABLAGO_TRUST_PROXY` (as an address or network), it counts as a proxy. Enter only your proxy's address, e.g. `172.17.0.1` – a whole network (such as `172.16.0.0/12` or `172.17.0.0/16`) also believes requests that merely come through the gateway. If a network covers the gateway and requests come directly from the gateway, the Workbench points this out – in the overview and here at the emergency access.
-- Such requests **don't count as the home network** – for the emergency access, for setup without a setup code and for the "home network" detail in the records of failed sign-ins. With the box **Allow emergency access from the internet** ticked, the emergency access still works.
-- Under **Sign-in protection → Emergency access** the Workbench shows which address Ablago sees. The [overview](uebersicht.md#meldungen) reports it in yellow as long as such requests arrived in the last 24 hours – whichever process served them; under **System health → Version and updates** the row **Home network** then appears.
+If `ABLAGO_TRUST_PROXY` holds a whole network that also covers the gateway (e.g. `172.16.0.0/12`), the Workbench points it out. It is better to enter only your proxy's address.
 
-!!! warning "Side effect: one address for everyone in sign-in protection"
-    Without an explicit `ABLAGO_TRUST_PROXY`, all requests in these setups share one address – the gateway's. The [block per IP](#zwei-sperren) then hits everyone: many failed attempts from outside can also slow down sign-in at home. The block per account still protects against guessing passwords. Remedy as below.
+## Limit access to certain networks { #zugriff-begrenzen }
 
-There are four ways for Ablago to see the real address:
+Ablago doesn't distinguish whether a request comes from your network or from the internet. Behind proxies and Docker networks this can't be recognised reliably. Whoever wants to limit access does so in front of Ablago:
 
-1. **A reverse proxy on the same computer** (e.g. the NAS's reverse proxy): it talks to the container via the gateway. Enter the gateway address explicitly, e.g. `ABLAGO_TRUST_PROXY: "172.17.0.1"` – the Workbench note shows which one it is. Without this entry Ablago sees all requests with the gateway address. Signing in still works: Ablago keeps taking HTTPS and the public name (`X-Forwarded-Proto`, `X-Forwarded-Host`) from the gateway – only for links, cookies, passkeys and sign-in via a provider, never for the address, the home network or the block per IP.
-2. **Port mapping without the userland proxy:** Docker then forwards via firewall rules and keeps the sender address. For IPv6, Docker needs IPv6 in the Docker network (`"ipv6": true` and `"ip6tables": true` in `daemon.json`); `"userland-proxy": false` switches the userland proxy off entirely.
-3. **A reverse proxy as a container** in the same Docker network or on another computer in the home network that sets `X-Forwarded-For` (see [Behind a reverse proxy](installation.md#hinter-einem-reverse-proxy)). Ablago believes it by itself; entering it explicitly works too, e.g. `ABLAGO_TRUST_PROXY: "172.18.0.5"`.
-4. **An address of its own for the container** in the home network (Docker network of type `macvlan`). Ablago then sees the devices' addresses directly.
+- **Only in your own network:** don't set up port forwarding in the router. Ablago can't be reached from the internet then.
+- **On the road too, but only for you:** use a VPN, e.g. WireGuard in the router or Tailscale. The devices are then as if in your own network.
+- **From the internet, but only for certain addresses:** limit the addresses in the firewall or in the reverse proxy (`allow` and `deny` in nginx, an *Access List* in Nginx Proxy Manager).
 
-Afterwards **Sign-in protection → Emergency access** no longer shows a gateway address; the overview's message disappears 24 hours after the last such request.
+A single page can be limited the same way. If emergency access should not be reachable from the internet, block the paths `/notfall` and `/api/notfall` at the proxy.
 
 ## Two-factor sign-in {#zwei-faktor-anmeldung}
 

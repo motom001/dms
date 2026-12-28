@@ -199,7 +199,7 @@ export function installiertUeber(umgebung: NodeJS.ProcessEnv = env, container = 
 export async function uebersicht(
   quelle: SystemQuelle | undefined,
   betrieb: { mail: string; adresse: string } | undefined,
-  /** Heimnetz nicht bestimmbar (#1355): Gateway-Adresse der letzten 24 Stunden, nur für den Systemzustand. */
+  /** Gateway, das Anfragen weitergibt und nicht als Proxy bestätigt ist (#1355, #2599), nur für den Systemzustand. */
   gateway?: { adresse: string } | null,
   /** Stufe des Wartungsmodus (#1549): aktiv heißt „nichts geht rein oder raus“. */
   wartung?: 'aus' | 'angekuendigt' | 'aktiv' | null,
@@ -248,14 +248,14 @@ export async function uebersicht(
                   : t('meldungen.system.wartung.aus'),
           }
         : {}),
-      ...heimnetzZeile(gateway),
+      ...proxyZeile(gateway),
     },
   };
 }
 
-/** Heimnetz nicht bestimmbar (#1355): nur, wenn in den letzten 24 Stunden Anfragen mit einer Gateway-Adresse ankamen. */
-function heimnetzZeile(g: { adresse: string } | null | undefined): Record<string, string> {
-  return g ? { [t('meldungen.system.heimnetz')]: t('meldungen.system.heimnetz-gateway', { adresse: g.adresse }) } : {};
+/** Nicht bestätigter Reverse-Proxy (#1355, #2599): nur, wenn in den letzten 24 Stunden Anfragen darüber kamen. */
+function proxyZeile(g: { adresse: string } | null | undefined): Record<string, string> {
+  return g ? { [t('meldungen.system.proxy')]: t('meldungen.system.proxy-unbestaetigt', { adresse: g.adresse }) } : {};
 }
 
 export function pgSystemQuelle(sql: postgres.Sql, haushaltId: string): SystemQuelle {

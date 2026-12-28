@@ -120,7 +120,7 @@ What you need on the go when something is wrong is **fully usable** on a phone �
 | Emergency | **Encryption** with the emergency sheet; emergency access under **Sign-in protection**; confirm administration |
 | Packages | **install** from the catalogue – preview, confirm permissions, done, with the package's defaults |
 
-**Protected just as on a computer:** sensitive actions ask the same question on a phone – the focus starts on **Cancel** – and need the same fresh sign-in as on a computer, for instance when you allow emergency access from the internet. With a passkey (such as Face ID) that takes one tap; a phone is never checked less.
+**Protected just as on a computer:** sensitive actions ask the same question on a phone – the focus starts on **Cancel** – and need the same fresh sign-in as on a computer, for instance when you loosen sign-in protection. With a passkey (such as Face ID) that takes one tap; a phone is never checked less.
 
 On a phone the introduction of a page is a single line; **More** shows the whole text.
 
@@ -170,8 +170,8 @@ Two notices you close with a button of their own instead – they don't come bac
 | --- | --- | --- |
 | Emergency access is active (RESCUE file) | red | `notfallzugang` |
 | Emergency access was used with the emergency code – until "Read" | red | `notfallzugang.benutzt` |
-| Ablago can't tell the home network from the internet: requests arrive with the gateway address of the Docker network ([Home network can't be determined](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | yellow | `heimnetz.gateway` |
-| ABLAGO_TRUST_PROXY names a whole network instead of your proxy's address: requests come directly from the gateway, and the network covers it ([Home network can't be determined](anmeldeschutz.md#heimnetz-nicht-bestimmbar)) | yellow | `proxy.netz` |
+| Is this your reverse proxy? Requests arrive with the gateway address of the Docker network ([Behind a reverse proxy](anmeldeschutz.md#reverse-proxy)) | yellow | `proxy.unbestaetigt` |
+| ABLAGO_TRUST_PROXY names a whole network instead of your proxy's address: requests come directly from the gateway, and the network covers it ([Behind a reverse proxy](anmeldeschutz.md#reverse-proxy)) | yellow | `proxy.netz` |
 | PUID and PGID are missing – data folders on a NAS folder now belong to the default 1000:1000 ([Without administrator rights](aktualisieren.md#ohne-root)) | yellow | `kennung.puid` |
 | The password is switched off – anyone on the network gets in without signing in ([How you sign in](anmeldeschutz.md#schutzart)) | yellow | `anmeldung.ohne-passwort` |
 | Storage limit reached | red | `speicherplatz.grenze` |

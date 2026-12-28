@@ -24,8 +24,8 @@ The template is now among your own templates. You can close the terminal afterwa
     - **Web interface:** port `8080`.
     - **Folders:** `/mnt/user/appdata/ablago/files`, `…/geheim`, `…/sicherung` and `…/postgres` (the built-in database, do not change by hand).
     - Under **Show more settings** (advanced settings): **PUID** `99` and **PGID** `100`. The files then belong to *nobody:users*, as usual on Unraid, and you can reach the backups through the share.
-    - Leave **ABLAGO_TRUST_PROXY** empty. Only if a reverse proxy runs directly on Unraid (not as a container) do you enter the address the Workbench names for it.
-    - **Setup code** `aus` (off): setup works without a code, but only from your home network. So set up Ablago right after it starts.
+    - Leave **ABLAGO_TRUST_PROXY** empty. Only if a reverse proxy runs directly on Unraid (not as a container) does the Workbench ask about it; confirm it there with **This is my proxy**.
+    - Leave **Setup code** empty: in the first 5 minutes after the start, setup works without a code. So set up Ablago right after it starts.
 3. **Apply**. Unraid pulls the image and starts the container; it creates the folders itself.
 
 !!! tip "Optional: intake folder for the scanner"
@@ -34,7 +34,7 @@ The template is now among your own templates. You can close the terminal afterwa
 ## 3. Set up {#3-einrichten}
 
 1. Open `http://<Unraid>:8080` in your browser.
-2. The wizard guides you through setup. It does not ask for a setup code or the database.
+2. The wizard guides you through setup. It does not ask for the database. If you come later than 5 minutes after the start, restart the container; otherwise it asks for the setup code from the log.
 
 --8<-- "assistent-weiter.md"
 
@@ -60,7 +60,7 @@ If you want to run PostgreSQL separately from Ablago so that it gets security up
 3. On the stack, go to **Edit Stack → Compose File** and paste the content of the template [`deploy/unraid/docker-compose.yml`](https://github.com/motom001/dms/blob/main/deploy/unraid/docker-compose.yml).
 4. **Enter the password:** in the line `x-passwort:`, replace `HIER-EIN-LANGES-PASSWORT-EINTRAGEN` with a long password made of letters and numbers. The database takes it over only on the very first start.
 5. **Save Changes**, then **Compose Up**. Unraid creates the folders under `/mnt/user/appdata/dms/` itself; `eingang` is already mounted there as the intake folder.
-6. Open `http://<Unraid>:8080` in your browser. The **setup code** is shown in the log of the container `dms-app-1` (**Docker** → the container's icon → **Logs**). It is also in `appdata/dms/geheim/EINRICHTUNGSCODE`. From your home network the wizard doesn't ask for it, only from outside. The wizard does not ask for the database.
+6. Open `http://<Unraid>:8080` in your browser. The **setup code** is shown in the log of the container `dms-app-1` (**Docker** → the container's icon → **Logs**). It is also in `appdata/dms/geheim/EINRICHTUNGSCODE`. In the first 5 minutes after the start the wizard doesn't ask for it. The wizard does not ask for the database.
 
 ## Updates and backup {#updates-und-sicherung}
 

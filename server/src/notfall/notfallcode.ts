@@ -3,7 +3,7 @@ import { NOTFALL_SPERRE_SEKUNDEN } from '../../../shared/src/notfallcode';
 import { istPerson, type Benutzer } from '../../../shared/src/model';
 import { darfVerwalten, hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { zeitzone } from '../../../shared/src/region';
-import { ipBereich, istPrivat, kuerzeIp } from '../datenschutz/abruf';
+import { ipBereich, kuerzeIp } from '../datenschutz/abruf';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { hashe, speicherKurzzustand, type Kurzzustand } from '../zwischenspeicher/kurzzustand';
@@ -11,8 +11,6 @@ import { pruefePasswortRegeln, type Konten } from '../konten';
 import type { Mailer } from '../mail/mail';
 import { mailtexte } from '../mail/mail';
 import { fehlerText, protokoll } from '../protokoll/protokoll';
-import { ausdruecklichVertraut, type ProxyVertrauen } from '../http/proxy';
-import { eigeneGateways, type Gateways } from '../http/gateway';
 import { mitSpracheVon, t } from '../sprache/sprache';
 import { gebietsschema } from '../../../shared/src/sprache';
 
@@ -24,7 +22,7 @@ import { gebietsschema } from '../../../shared/src/sprache';
  * Bauvorgaben von Sicherheit (#815):
  * - Code nur als Hash (scrypt), Vergleich in konstanter Zeit, gleich viel Arbeit bei richtigem und falschem Code.
  *   Einlösen in derselben Transaktion wie das neue Passwort (`Konten.loeseNotfallcodeEin`).
- * - „Nur aus dem Heimnetz“ (Vorgabe) mit der echten Client-Adresse hinter einem Reverse Proxy (`istHeimnetz`).
+ * - Er geht von überall gleich (#2599): Ob eine Anfrage aus dem Heimnetz kommt, lässt sich nicht zuverlässig erkennen.
  * - Jede Fehleingabe sperrt 30 Sekunden – je Adressbereich (IPv4 einzeln, IPv6 je /64), damit niemand Lena durch eigene
  *   Fehlversuche aussperrt. Über alle Bereiche nur eine gebündelte Meldung; dazu zählt der allgemeine Anmeldeschutz.
  * - Die Benachrichtigung geht an die bisherige Adresse des Kontos und an alle mit Verwaltungsrecht, **bevor** sich
@@ -48,70 +46,7 @@ const BLATT = 'notfall-blatt';
 const BLATT_ERZEUGEN = 'notfall-blatt-erzeugen';
 /** Eine Prüfung (scrypt, Mail) dauert Sekunden; danach gibt die Frist den Bereich frei, falls der Prozess endet. */
 const PRUEFUNG_MS = 60_000;
-const EINSTELLUNG = 'notfallzugang';
 const BENUTZT = 'notfallcode_benutzt';
-
-/* ---------- Heimnetz ---------- */
-
-// Private Adressen (#885) stehen seit #1053 in abruf.ts (auch für die Nachweise der Fehlanmeldungen).
-export { istPrivat };
-
-/** Köpfe, mit denen ein Reverse Proxy die echte Adresse weitergibt. */
-const WEITERGELEITET = ['x-forwarded-for', 'forwarded', 'x-real-ip'];
-
-/**
- * Kommt die Anfrage aus dem Heimnetz (#815, Bauvorgabe Sicherheit)? Hinter einem Reverse Proxy kämen sonst alle
- * Anfragen scheinbar vom Proxy, also aus dem Heimnetz – dann wäre /notfall aus dem Internet offen. Darum:
- * - Mit Proxy-Angabe (X-Forwarded-For) gilt die Adresse, die Ablago nach `ABLAGO_TRUST_PROXY` daraus bestimmt hat (`ip`).
- * - Kommt eine Proxy-Angabe an, obwohl kein Proxy vertrauenswürdig ist (`ABLAGO_TRUST_PROXY=false`), gilt die Anfrage als
- *   „nicht Heimnetz“; ebenso mit `ABLAGO_TRUST_PROXY=true` (die Angabe könnte jeder setzen) und mit Köpfen, die Ablago nicht
- *   auswertet (Forwarded, X-Real-IP ohne X-Forwarded-For).
- * - Ist die Adresse ein Gateway eines eigenen Netzes (#1355, z. B. das Docker-Netz), lässt sich nicht sagen, woher die
- *   Anfrage kommt: nicht Heimnetz. Ebenso, wenn die **direkte Gegenstelle** (`peer`) ein Gateway ist und nicht
- *   ausdrücklich in `ABLAGO_TRUST_PROXY` steht – dann könnte die Proxy-Angabe von jedem stammen. Beides macht die Prüfung nur
- *   strenger, nie weiter.
- */
-export function istHeimnetz(
-  a: { ip: string; peer?: string; kopf?: (name: string) => string | undefined },
-  vertrauen: ProxyVertrauen | undefined,
-  gateways: Gateways = eigeneGateways,
-): boolean {
-  const weiter = WEITERGELEITET.filter((k) => !!a.kopf?.(k)?.trim());
-  if (weiter.length) {
-    if (vertrauen === false || vertrauen === undefined || vertrauen === true) return false;
-    if (!weiter.includes('x-forwarded-for')) return false;
-  }
-  if (gatewayGegenstelle(a.peer, vertrauen, gateways)) return false;
-  return istPrivat(a.ip) && !gateways.ist(a.ip);
-}
-
-/** Direkte Gegenstelle ist ein Gateway, das nicht ausdrücklich in `ABLAGO_TRUST_PROXY` steht (#1355)? */
-const gatewayGegenstelle = (peer: string | undefined, vertrauen: ProxyVertrauen | undefined, gateways: Gateways) =>
-  !!peer && gateways.ist(peer) && !ausdruecklichVertraut(vertrauen, peer);
-
-/**
- * Warum „nicht aus dem Heimnetz“ (#885): die Proxy-Angabe wird nicht geglaubt, Ablago sieht eine öffentliche Adresse,
- * oder die Adresse ist ein Gateway des eigenen Netzes und damit nicht bestimmbar (#1355).
- */
-export type HeimnetzGrund = 'oeffentlich' | 'proxy' | 'gateway';
-
-/**
- * Für die Werkbank (#885): `istHeimnetz` plus Grund, wenn nicht. Die Prüfung selbst bleibt `istHeimnetz`; hier wird nur
- * nachträglich unterschieden, damit Markus sieht, was er beheben kann (lokaler DNS-Eintrag oder Proxy-Einstellung).
- */
-export function heimnetzStand(
-  a: { ip: string; peer?: string; kopf?: (name: string) => string | undefined },
-  vertrauen: ProxyVertrauen | undefined,
-  gateways: Gateways = eigeneGateways,
-): { heimnetz: true } | { heimnetz: false; grund: HeimnetzGrund } {
-  if (istHeimnetz(a, vertrauen, gateways)) return { heimnetz: true };
-  const weiter = WEITERGELEITET.filter((k) => !!a.kopf?.(k)?.trim());
-  const glaubt = Array.isArray(vertrauen) || typeof vertrauen === 'function';
-  const geglaubt = !weiter.length || (glaubt && weiter.includes('x-forwarded-for'));
-  if (!geglaubt) return { heimnetz: false, grund: 'proxy' };
-  if (gatewayGegenstelle(a.peer, vertrauen, gateways) || gateways.ist(a.ip)) return { heimnetz: false, grund: 'gateway' };
-  return { heimnetz: false, grund: 'oeffentlich' };
-}
 
 /* ---------- Sperre je Adressbereich ---------- */
 
@@ -156,14 +91,6 @@ export class NotfallSperre {
 
 export interface NotfallAnfrage {
   ip: string;
-  /** Direkte Gegenstelle (#1355): ein Gateway gilt nur als Proxy, wenn es ausdrücklich in `ABLAGO_TRUST_PROXY` steht. */
-  peer?: string;
-  kopf?: (name: string) => string | undefined;
-}
-export interface NotfallEinstellung {
-  internet: boolean;
-  von: string | null;
-  am: string | null;
 }
 /** Ein benutzter Notfallcode: steht in der Werkbank, bis ihn jemand mit „Gesamte Verwaltung“ als gelesen markiert. */
 export interface NotfallBenutzt {
@@ -179,10 +106,6 @@ export interface NotfallDeps {
   konten: Konten;
   einstellungen: Einstellungen;
   mailer: () => Mailer | null;
-  /** ABLAGO_TRUST_PROXY (#234): wem Ablago die Proxy-Angaben glaubt. */
-  proxy?: ProxyVertrauen;
-  /** Gateways der eigenen Netze (#1355); ohne Angabe aus der Routing-Tabelle. */
-  gateways?: Gateways;
   /** Zahl der API-Schlüssel einer Person – die Meldung nennt sie (sie bleiben gültig). */
   apiSchluessel?: (benutzerId: string) => Promise<number>;
   /** Nach dem Einlösen: Das Notfallblatt gilt nicht mehr (Hinweis in der Werkbank, bis ein neues da ist). */
@@ -210,34 +133,13 @@ export class Notfallcode {
     this.sperre = new NotfallSperre(this.jetzt, this.zustand);
   }
 
-  async einstellung(): Promise<NotfallEinstellung> {
-    const e = (await this.d.einstellungen.lies(EINSTELLUNG)) as Partial<NotfallEinstellung> | null;
-    return { internet: e?.internet === true, von: e?.von ?? null, am: e?.am ?? null };
+  /** Stand für die Seite /notfall: wie lange ist die Eingabe noch gesperrt? Verrät sonst nichts. */
+  async stand(a: NotfallAnfrage): Promise<{ warten: number }> {
+    return { warten: await this.sperre.rest(ipBereich(a.ip)) };
   }
 
-  /** „Notfallzugang aus dem Internet erlauben“ – eine heikle Handlung (frische Anmeldung, verwaltungsbereiche.ts). */
-  async setzeEinstellung(eingabe: { internet?: unknown }, von: string): Promise<NotfallEinstellung> {
-    const internet = eingabe.internet === true;
-    const alt = await this.einstellung();
-    if (alt.internet === internet) return alt;
-    const neu: NotfallEinstellung = { internet, von, am: new Date(this.jetzt()).toISOString() };
-    await this.d.einstellungen.schreibe(EINSTELLUNG, neu);
-    log.warn(internet ? 'Notfallzugang aus dem Internet erlaubt' : 'Notfallzugang nur noch aus dem Heimnetz', {
-      von,
-      imVerwaltungsmodus: true,
-    });
-    return neu;
-  }
-
-  /** Stand für die Seite /notfall: geht es von hier, und wie lange ist die Eingabe noch gesperrt? Verrät sonst nichts. */
-  async stand(a: NotfallAnfrage): Promise<{ erlaubt: boolean; warten: number }> {
-    const heimnetz = istHeimnetz(a, this.d.proxy, this.d.gateways);
-    return { erlaubt: heimnetz || (await this.einstellung()).internet, warten: await this.sperre.rest(ipBereich(a.ip)) };
-  }
-
-  /** Vor jeder Prüfung: von hier erlaubt, nicht gesperrt, Anmeldeschutz. Liefert den Bereich und den belegten Platz. */
+  /** Vor jeder Prüfung: nicht gesperrt, Anmeldeschutz. Liefert den Bereich und den belegten Platz. */
   private async vorher(a: NotfallAnfrage): Promise<{ bereich: string; frei: () => Promise<void> }> {
-    if (!(await this.stand(a)).erlaubt) throw new Fachfehler(403, t('konten.notfall.fehler.heimnetz'), { heimnetz: false });
     const bereich = ipBereich(a.ip);
     const warten = await this.sperre.rest(bereich);
     if (warten) throw new Fachfehler(429, t('konten.notfall.fehler.warten', { sekunden: warten }), { warten });

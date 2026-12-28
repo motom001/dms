@@ -1,10 +1,11 @@
-import { useId, useState } from 'react';
-import { kennenlernText, WEISS_NICHT, type Mensch, type MenschArt } from '../../../shared/src/kennenlernen';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { kennenlernText, WEISS_NICHT, type Kontoname, type Mensch, type MenschArt } from '../../../shared/src/kennenlernen';
 import { NAME_MAX, waehle } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { Feld, Knopf } from '../bausteine';
 import { t } from '../sprache';
 import { DatumFrage, ListeFrage, PersonenFrage, ZeilenFrage } from './FragenListen';
+import { benenneMichUm } from './stand';
 import s from './Kennenlernen.module.css';
 import { mitNamen, type FrageProps } from './texte';
 
@@ -46,6 +47,30 @@ const EingabeFrage = ({ f, wert, setze, titel, ich, stelle }: FrageProps) => (
   </Feld>
 );
 
+/** Der eigene Name (#2625), vorbelegt mit dem des Kontos. Nennt die Person sich um, ziehen ihre Antworten nach. */
+function NameFrage({ konto, ...p }: FrageProps & { konto: Kontoname }) {
+  const { f, wert, ich } = p;
+  const vorgabe = (!konto.offen && f.ich && konto[f.ich]) || '';
+  // Wie die Person bis eben hieß; umbenannt wird erst, wenn der Name fertig getippt ist.
+  const bisher = useRef(ich);
+  const jetzt = useRef(ich);
+  const istVorname = f.ich === 'vorname';
+  const fertig = useCallback(() => {
+    if (istVorname) benenneMichUm(bisher.current, jetzt.current);
+    bisher.current = jetzt.current;
+  }, [istVorname]);
+  useEffect(() => {
+    jetzt.current = ich;
+  }, [ich]);
+  // Auch „Später weiter“ mitten im Tippen lässt nichts liegen.
+  useEffect(() => fertig, [fertig]);
+  return (
+    <div onBlur={fertig}>
+      <EingabeFrage {...p} wert={typeof wert === 'string' ? wert : vorgabe} />
+    </div>
+  );
+}
+
 function ZahlFrage({ f, wert, setze, titel }: FrageProps) {
   const n = typeof wert === 'number' ? wert : undefined;
   return (
@@ -72,10 +97,11 @@ function ZahlFrage({ f, wert, setze, titel }: FrageProps) {
 }
 
 /** Menschen im Haushalt: Vorname, dann ein Tipp auf „Erwachsen“ oder „Kind“. */
-function HaushaltFrage({ wert, setze, ich, offen, setzeOffen }: FrageProps & HaushaltProps) {
+function HaushaltFrage({ d, wert, setze, ich, offen, setzeOffen }: FrageProps & HaushaltProps) {
   const id = useId();
   const leute = (Array.isArray(wert) ? wert : []) as Mensch[];
   const [meldung, setMeldung] = useState('');
+  const [nachname, setNachname] = useState(d.stand.nachname ?? '');
   const dazu = (art: MenschArt) => {
     const name = offen.trim();
     if (!name) return setMeldung(t('entdecken.kennenlernen.leute.ohne-name'));
@@ -83,7 +109,7 @@ function HaushaltFrage({ wert, setze, ich, offen, setzeOffen }: FrageProps & Hau
       return setMeldung(t('entdecken.kennenlernen.leute.schon-da', { name }));
     setMeldung('');
     setzeOffen('');
-    setze([...leute, { name, art }], t('entdecken.kennenlernen.leute.dabei', { name }));
+    setze([...leute, { name, art, nachname: nachname.trim() }], t('entdecken.kennenlernen.leute.dabei', { name }));
     document.getElementById(id)?.focus();
   };
   return (
@@ -95,7 +121,7 @@ function HaushaltFrage({ wert, setze, ich, offen, setzeOffen }: FrageProps & Hau
         </li>
         {leute.map((m) => (
           <li key={m.name}>
-            <strong>{m.name}</strong>
+            <strong>{[m.name, m.nachname].filter(Boolean).join(' ')}</strong>
             <span className="leise">{t.frei(`entdecken.kennenlernen.leute.${m.art}`)}</span>
             <Knopf groesse="klein" onClick={() => setze(leute.filter((x) => x !== m))}>
               <span className="sr">{m.name}: </span>
@@ -123,9 +149,13 @@ function HaushaltFrage({ wert, setze, ich, offen, setzeOffen }: FrageProps & Hau
             }}
           />
         </Feld>
+        <Feld beschriftung={t('entdecken.kennenlernen.leute.nachname')}>
+          <input value={nachname} autoComplete="off" maxLength={NAME_MAX} onChange={(e) => setNachname(e.target.value)} />
+        </Feld>
         <Knopf type="submit">{t('entdecken.kennenlernen.leute.erwachsen')}</Knopf>
         <Knopf onClick={() => dazu('kind')}>{t('entdecken.kennenlernen.leute.kind')}</Knopf>
       </form>
+      {d.stand.nachname && <p className={`leise ${s.hinweis}`}>{t('entdecken.kennenlernen.leute.nachname-hinweis')}</p>}
       <p role="status" className={s.meldung}>
         {meldung}
       </p>
@@ -137,6 +167,7 @@ interface HaushaltProps {
   /** Vorname, der noch im Feld steht; „Weiter“ fragt dann nach, statt ihn zu verlieren. */
   offen: string;
   setzeOffen(x: string): void;
+  konto: Kontoname;
 }
 
 const ARTEN = {
@@ -150,12 +181,12 @@ const ARTEN = {
 };
 
 export function Frage(p: FrageProps & HaushaltProps) {
-  const { offen: _offen, setzeOffen: _setzeOffen, ...einfach } = p;
+  const { offen: _offen, setzeOffen: _setzeOffen, konto, ...einfach } = p;
   const Art = p.f.art === 'haushalt' ? null : ARTEN[p.f.art];
   const hinweis = kennenlernText(p.f, 'hinweis', sprache());
   return (
-    <div className={s.frage}>
-      {Art ? <Art {...einfach} /> : <HaushaltFrage {...p} />}
+    <div className={s.frage} data-schmal={p.f.schmal ? '' : undefined}>
+      {!Art ? <HaushaltFrage {...p} /> : p.f.ich ? <NameFrage {...einfach} konto={konto} /> : <Art {...einfach} />}
       {p.f.nachsehen && (
         <div className={s.nachsehen} data-gefuellt={typeof p.wert === 'string' && p.wert ? '' : undefined}>
           <Knopf

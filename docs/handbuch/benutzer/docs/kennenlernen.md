@@ -10,8 +10,8 @@ Zwei kurze Videos zeigen, wie das aussieht: [Kennenlernen zu Hause](https://cdn.
 
 **Ja, gern** beginnt das Gespräch. Je Seite kommt eine Frage, meist mit Antworten zum Antippen; das dauert etwa drei Minuten.
 
-- **Zu Hause** geht es darum, wer zum Haushalt gehört, wie ihr wohnt, womit ihr unterwegs seid, wo euer Papier heute liegt, was du beruflich machst und was dich am Papierkram nervt.
-- **Im Betrieb** geht es um Branche und Rechtsform, das Team, eure Kunden, den größten Dokumentenberg und die Buchhaltung. Die Fragen richten sich nach eurer Branche.
+- **Zu Hause** geht es darum, wie du heißt und wo du wohnst, wer zum Haushalt gehört, wie ihr wohnt, womit ihr unterwegs seid, wo euer Papier heute liegt, was du beruflich machst und was dich am Papierkram nervt.
+- **Im Betrieb** geht es um deinen Namen, um Branche und Rechtsform, das Team, eure Kunden, den größten Dokumentenberg und die Buchhaltung. Die Fragen richten sich nach eurer Branche.
 
 So behältst du die Fäden in der Hand:
 
@@ -21,10 +21,19 @@ So behältst du die Fäden in der Hand:
 - **Später weiter** und ++esc++ machen eine Pause. Auf der Startseite steht dann **Weitermachen**, und es geht genau dort weiter, auch an einem anderen Gerät.
 - **Lieber allein umsehen** beendet das Gespräch. Ablago fragt dann nicht wieder.
 
+### Dein Name und deine Anschrift { #name }
+
+Ganz am Anfang fragt Ablago, wie du heißt, welche Anrede du magst und zu Hause auch nach deiner Anschrift. Alles davon ist freiwillig.
+
+- An deinem **Namen** erkennt Ablago Post, die an dich geht. Schreib ihn so, wie er auf Briefen steht. Vorgeschlagen ist der Name deines Kontos. Heißt dein Konto noch „Mein Konto“, trägt Ablago dort beim Einrichten deinen Namen ein.
+- Deine **Anschrift** gibst du nur einmal an. Nach **So einrichten** steht sie bei dir, bei den Menschen in deinem Haushalt und bei deinem Zuhause.
+- Gehört noch jemand zum Haushalt, schlägt Ablago deinen **Nachnamen** vor. Heißt die Person anders, änderst du ihn vor dem Hinzufügen. Ohne Nachnamen legt Ablago für sie noch keine Mappe an.
+
 ## In Ruhe mehr erzählen { #themen }
 
 Nach den kurzen Fragen bietet Ablago an, in Ruhe weiterzureden, wenn das Paket Themen dafür hat, zum Beispiel Wohnen, Fahrzeuge oder Verträge. Du suchst dir aus, worüber du reden magst. Eins genügt, und **Fertig für heute** geht jederzeit.
 
+- Was zusammengehört, verknüpft Ablago gleich: Dein Arbeitgeber steht auch bei dir, der Vermieter bei deiner Wohnung und die Versicherung beim Auto.
 - Entsteht auf einer Seite eine Mappe, siehst du daneben, wie sie sich füllt.
 - Bei Verträgen und Ähnlichem fragt Ablago erst, wer sich darum kümmert. Nach Anbieter und Nummer fragt es nur bei deinen eigenen. Was du nicht weißt, lässt du leer, es steht dann unter **Fehlt noch**.
 - Müsstest du für eine Angabe erst aufstehen und nachsehen, tippst du auf **Weiß ich gerade nicht**. Sie steht dann unter **Fehlt noch**, und du erzählst einfach weiter.

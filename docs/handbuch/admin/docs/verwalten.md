@@ -59,7 +59,7 @@ Für die heikelsten Handlungen fragt Ablago **immer** das Passwort (und den Code
 - Datenbank-Anbindung ändern
 - Anmeldung über einen Anbieter ändern
 - E-Mail-Versand ändern
-- Notfallzugang aus dem Internet erlauben ([Anmeldeschutz](anmeldeschutz.md#notfallzugang))
+- einen Reverse-Proxy bestätigen ([Anmeldeschutz](anmeldeschutz.md#reverse-proxy))
 - Anmeldeschutz lockern: mehr Fehlversuche, kürzere Sperre, eine neue Ausnahme oder eine Meldung abschalten ([Anmeldeschutz](anmeldeschutz.md)); Verschärfen und Entsperren gehen ohne
 - Ziele nach außen freigeben ([Automatisierungen](automatisierungen.md)) und bei Diensten im Netz **Alle Bereiche erlauben** ([Was Ablago darf](was-ablago-darf.md#feinabstimmung))
 - Zwei-Faktor-Anmeldung oder Passkeys einer Person zurücksetzen ([Benutzer](benutzer.md))

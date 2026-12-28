@@ -38,6 +38,7 @@ export {
 export { Rueckfragen } from './rueckfrage/Rueckfrage';
 export { Fenster, FensterSchritt, FensterSchritte } from './fenster/Fenster';
 export { Auswahl, type AuswahlEintrag, type AuswahlGruppe } from './auswahl/Auswahl';
+export { LandAuswahl } from './auswahl/LandAuswahl';
 export { Kartenfluss, Kartenkatalog } from './kartenfluss/Kartenfluss';
 export {
   Speicherleiste,

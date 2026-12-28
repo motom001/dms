@@ -10,13 +10,13 @@ services:
   ohne-ki:
     image: ghcr.io/motom001/dms-komplett:latest
     environment:
-      # Kein Port nach außen: nur der Prüfstand im selben Docker-Netz spricht mit dieser Ablago, daher ohne Code.
-      ABLAGO_EINRICHTUNGSCODE: aus
+      # Kein Port nach außen: nur der Prüfstand im selben Docker-Netz spricht mit dieser Ablago, daher eine Stunde ohne Code.
+      ABLAGO_EINRICHTUNGSFENSTER: '60'
 
   mit-ki:
     image: ghcr.io/motom001/dms-komplett:latest
     environment:
-      ABLAGO_EINRICHTUNGSCODE: aus
+      ABLAGO_EINRICHTUNGSFENSTER: '60'
 
   pruefstand:
     image: node:24-alpine

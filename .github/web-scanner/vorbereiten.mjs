@@ -6,8 +6,7 @@
  *
  *   ABLAGO_URL=http://127.0.0.1:3000 [ABLAGO_EINRICHTUNGSCODE=…] node .github/web-scanner/vorbereiten.mjs <datei-für-den-cookie>
  *
- * Einrichtungscode: Im Container kommt die Anfrage über das Docker-Netz, nicht aus dem Heimnetz; dann verlangt Ablago
- * den Code wie bei jeder Einrichtung von außen (/data/geheim/EINRICHTUNGSCODE). Ohne Variable geht es nur im Heimnetz.
+ * Einrichtungscode (/data/geheim/EINRICHTUNGSCODE): Ohne Variable geht es nur in den ersten Minuten nach dem Start.
  *
  * Schreibt die Kopfzeile „Cookie: dms_sitzung=…“ (ohne „Cookie: “) in die Datei; das Passwort ist zufällig und wird
  * nirgends gespeichert. Der Verwaltungsmodus ist an, damit der Scanner auch die Werkbank sieht.

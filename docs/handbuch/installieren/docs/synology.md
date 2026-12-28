@@ -47,7 +47,7 @@ docker/dms/sicherung
 ## 4. Einrichten
 
 1. Im Browser `http://<NAS>:8080` öffnen, z. B. `http://192.168.1.20:8080`.
-2. Aus dem Heimnetz geht die Einrichtung ohne Code. Nur wenn du Ablago von außerhalb aufrufst, fragt der Assistent nach dem **Einrichtungscode**. Er steht im **Container Manager → Container → `dms-app-1` → Protokoll** (eine auffällige Zeile *Einrichtungscode für Ablago*). Er steht auch in der Datei `docker/dms/geheim/EINRICHTUNGSCODE`, die du in der File Station öffnen kannst.
+2. In den ersten 5 Minuten nach dem Start geht die Einrichtung ohne Code. Danach fragt der Assistent nach dem **Einrichtungscode**. Er steht im **Container Manager → Container → `dms-app-1` → Protokoll** (eine auffällige Zeile *Einrichtungscode für Ablago*). Er steht auch in der Datei `docker/dms/geheim/EINRICHTUNGSCODE`, die du in der File Station öffnen kannst.
 3. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden.
 
 --8<-- "assistent-weiter.md"
@@ -64,7 +64,7 @@ Ablago sichert sich selbst in den Ordner `sicherung` (**Werkbank → Sicherung**
 
 Erst **nach** der Einrichtung: In DSM unter **Systemsteuerung → Anmeldeportal → Erweitert → Reverse Proxy** einen Eintrag von `https://dms.<deine-domain>` auf `http://localhost:8080` anlegen. Ein Zertifikat gibt es unter **Sicherheit → Zertifikat**. In Ablago dann unter **Werkbank → E-Mail und Adresse** die öffentliche Adresse eintragen.
 
-Der Reverse-Proxy von DSM läuft auf dem NAS selbst und erreicht Ablago über das Gateway des Docker-Netzes. Dem glaubt Ablago nicht von selbst; die Werkbank meldet dann „Ablago kann Heimnetz und Internet nicht unterscheiden“ und nennt die Adresse. Trage sie in der Vorlage unter `environment` ein, z. B. `ABLAGO_TRUST_PROXY: "172.18.0.1"`, und erstelle das Projekt neu. Anmelden geht auch vorher; erst danach sieht Ablago aber die echten Adressen der Geräte, etwa für den Anmeldeschutz. Hintergrund: [Hinter einem Reverse-Proxy](https://help.ablago.app/admin/aktuell/installation/#hinter-einem-reverse-proxy).
+Der Reverse-Proxy von DSM läuft auf dem NAS selbst und erreicht Ablago über das Gateway des Docker-Netzes. Dem glaubt Ablago nicht von selbst; die Werkbank fragt dann „Ist das dein Reverse-Proxy?“ und nennt die Adresse. Öffne Ablago über den Reverse-Proxy und klicke unter **Werkbank → Anmeldeschutz** auf **Das ist mein Proxy**. Anmelden geht auch vorher; erst danach sieht Ablago aber die echten Adressen der Geräte, etwa für den Anmeldeschutz. Hintergrund: [Hinter einem Reverse-Proxy](https://help.ablago.app/admin/aktuell/installation/#hinter-einem-reverse-proxy).
 
 !!! info "Bilder folgen"
     Diese Anleitung ist noch ohne Bildschirmfotos. Die Menüpunkte entsprechen DSM 7.2. Weicht bei dir etwas ab, schreib es gern in ein [Issue](https://github.com/motom001/dms/issues).

@@ -1,7 +1,6 @@
 /**
- * Werkbank-Übersicht (#1355), gezeichnet mit react-dom/server, ohne Browser: Kommen Anfragen mit der Gateway-Adresse des
- * eigenen Netzes an (Heimnetz nicht bestimmbar), steht auf der Startseite der Werkbank genau ein gelber Hinweis mit der
- * Adresse, der Abhilfe und dem Weg zum Notfallzugang. Ohne solche Anfragen steht dort nichts.
+ * Werkbank-Übersicht (#1355, #2599), gezeichnet mit react-dom/server, ohne Browser: Kommen Anfragen über ein Gateway, das
+ * niemand als Proxy bestätigt hat, steht dort genau ein gelber Hinweis mit Adresse und Weg zum Anmeldeschutz.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -60,32 +59,31 @@ const stand = (x: Record<string, unknown>) => ({
   bestand: null,
   ...x,
 });
-const gateway = (u: Record<string, unknown>) => (hinweiseAus(stand(u)) as H[]).filter((x) => x.schluessel === 'heimnetz.gateway');
+const gateway = (u: Record<string, unknown>) => (hinweiseAus(stand(u)) as H[]).filter((x) => x.schluessel === 'proxy.unbestaetigt');
 const text = (x: H) => renderToStaticMarkup(h(DatenProvider, null, x.text));
 
-describe('Werkbank-Übersicht: Heimnetz nicht bestimmbar (#1355)', () => {
-  it('ein gelber Hinweis mit Adresse, Abhilfe und dem Weg zum Notfallzugang', () => {
-    const w = gateway({ heimnetzGateway: { adresse: '172.17.0.1', zuletzt: '2026-11-19T10:00:00.000Z' } });
+describe('Werkbank-Übersicht: Reverse-Proxy nicht bestätigt (#1355, #2599)', () => {
+  it('ein gelber Hinweis mit Adresse und dem Weg zum Anmeldeschutz', () => {
+    const w = gateway({ proxyUnbestaetigt: { adresse: '172.17.0.1', zuletzt: '2026-11-19T10:00:00.000Z' } });
     assert.deepEqual(
       w.map((x) => [x.schluessel, x.art, x.ziel, x.knopf]),
-      [['heimnetz.gateway', 'warn', '/werkbank/anmeldeschutz#notfallzugang', 'Zum Notfallzugang']],
+      [['proxy.unbestaetigt', 'warn', '/werkbank/anmeldeschutz#proxy', 'Zum Anmeldeschutz']],
     );
     const p = text(w[0]);
-    assert.ok(p.includes('<strong>Ablago kann Heimnetz und Internet nicht unterscheiden.</strong>'), p);
+    assert.ok(p.includes('<strong>Ist das dein Reverse-Proxy?</strong>'), p);
     assert.ok(p.includes('172.17.0.1'), 'Adresse');
-    assert.ok(p.includes('Userland-Proxy') && p.includes('ABLAGO_TRUST_PROXY auf 172.17.0.1') && p.includes('macvlan'), 'Abhilfe');
   });
 
   it('ohne Anfragen vom Gateway (oder von einem älteren Server) kein Hinweis', () => {
-    assert.deepEqual(gateway({ heimnetzGateway: null }), []);
+    assert.deepEqual(gateway({ proxyUnbestaetigt: null }), []);
     assert.deepEqual(gateway({}), []);
   });
 
   it('lässt sich zur Kenntnis nehmen wie andere gelbe Meldungen', () => {
-    const u = stand({ heimnetzGateway: { adresse: '172.17.0.1', zuletzt: '2026-11-19T10:00:00.000Z' } });
-    const akzeptiert = { 'heimnetz.gateway': { art: 'warn', von: 'lena@example.org', am: '2026-11-19T11:00:00.000Z', grund: 'bekannt' } };
+    const u = stand({ proxyUnbestaetigt: { adresse: '172.17.0.1', zuletzt: '2026-11-19T10:00:00.000Z' } });
+    const akzeptiert = { 'proxy.unbestaetigt': { art: 'warn', von: 'lena@example.org', am: '2026-11-19T11:00:00.000Z', grund: 'bekannt' } };
     const geordnet = ordneMeldungen(hinweiseAus(u) as never, akzeptiert as never) as unknown as { offen: H[]; akzeptiert: H[] };
-    assert.ok(!geordnet.offen.some((x) => x.schluessel === 'heimnetz.gateway'));
-    assert.ok(geordnet.akzeptiert.some((x) => x.schluessel === 'heimnetz.gateway'));
+    assert.ok(!geordnet.offen.some((x) => x.schluessel === 'proxy.unbestaetigt'));
+    assert.ok(geordnet.akzeptiert.some((x) => x.schluessel === 'proxy.unbestaetigt'));
   });
 });

@@ -71,6 +71,11 @@ export interface Kontext {
   zwischenspeicher?: { art: 'treffer' | 'neu' | 'veraltet'; ms: number };
   /** Adresse, unter der die Anfrage kam, z. B. https://dms.example.org (für Links, solange keine Adresse gepflegt ist). */
   ursprung?: string;
+  /**
+   * Adresse der Anfrage, die Ablago selbst oder ein genannter Proxy gesehen hat (#2599); null, wenn sie nur gemeldet
+   * ist. Fehlt außerhalb von Anfragen.
+   */
+  gesehen?: string | null;
   /** Wer anfragt (#742): Id der Person – eigene Änderungen zeigen die Zahlen sofort. */
   benutzerId?: string;
   /**

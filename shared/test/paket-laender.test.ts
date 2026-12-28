@@ -1,7 +1,7 @@
 /** Länder eines Pakets (#2435) bei den Empfehlungen, Länderliste (#2436). */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { istLand, laenderNamen, landname } from '../src/laender';
+import { andereLandnamen, istLand, laenderNamen, landname } from '../src/laender';
 import { empfehlungen, passtZumLand, type Katalog, type KatalogPaket } from '../src/pakete';
 
 const eintrag = (id: string, laender?: string[]) =>
@@ -41,5 +41,13 @@ describe('Länderliste (#2436)', () => {
     assert.deepEqual([alle.DE, alle.AT, landname('AT', 'en')], ['Deutschland', 'Österreich', 'Austria']);
     for (const [k, n] of Object.entries(alle)) assert.notEqual(n, k, k);
     assert.ok(istLand('CH') && !istLand('XX') && !istLand('de') && !istLand(7));
+  });
+
+  it('nennt ein Land auch auf Englisch und in den Landessprachen (#2616)', () => {
+    assert.deepEqual(andereLandnamen('DE'), ['Germany', 'Deutschland']);
+    assert.deepEqual(andereLandnamen('AT'), ['Austria', 'Österreich']);
+    for (const name of ['Switzerland', 'Schweiz', 'Suisse', 'Svizzera']) assert.ok(andereLandnamen('CH').includes(name), name);
+    assert.ok(andereLandnamen('GR').includes('Ελλάδα'));
+    for (const k of Object.keys(laenderNamen())) assert.ok(andereLandnamen(k).every(Boolean), k);
   });
 });

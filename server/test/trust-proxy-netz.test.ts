@@ -51,7 +51,7 @@ describe('ABLAGO_TRUST_PROXY: Netz statt Adresse des Proxys (#1465)', () => {
     const konten = new Konten(speicherKontoRepo(), null, 'http://nas', dienst.systemtypen.benutzerspiegel());
     dienst.verbindeKonten(konten.papierkorbHaken());
     const proxy = proxyVertrauen(trustProxy, DOCKER).trust;
-    const notfallcode = new Notfallcode({ konten, einstellungen: speicherEinstellungen(), mailer: () => null, proxy, gateways: DOCKER });
+    const notfallcode = new Notfallcode({ konten, einstellungen: speicherEinstellungen(), mailer: () => null });
     const app = await baueApp(dienst, konten, { proxy, gateways: DOCKER, notfallcode });
     let cookie = '';
     const rufe = async (method: InjectOptions['method'], url: string, payload?: unknown) => {
@@ -68,14 +68,14 @@ describe('ABLAGO_TRUST_PROXY: Netz statt Adresse des Proxys (#1465)', () => {
     const e = await rufe('POST', '/api/konto/einrichten', { email: 'markus@example.org', name: 'Markus', passwort: PW });
     cookie = String(e.headers['set-cookie']).split(';')[0];
     await rufe('POST', '/api/konto/verwaltung', {});
-    /** Hinweise der Übersicht und des Notfallzugangs; die Meldung in den Kurzzustand läuft ohne Warten. */
+    /** Hinweise der Übersicht und des Anmeldeschutzes; die Meldung in den Kurzzustand läuft ohne Warten. */
     const hinweise = async (warten: boolean) => {
       let u: { netz: string; adresse: string } | null = null;
       for (let i = 0; i < (warten ? 50 : 3) && !u; i++) {
         u = (await rufe('GET', '/api/werkbank/uebersicht')).json().trustProxyNetz ?? null;
         if (!u) await new Promise((ok) => setTimeout(ok, 10));
       }
-      const n = (await rufe('GET', '/api/werkbank/anmeldeschutz/notfallzugang')).json().proxyNetz ?? null;
+      const n = (await rufe('GET', '/api/werkbank/anmeldeschutz/proxy')).json().proxyNetz ?? null;
       return { u, n, deineIp: (await rufe('GET', '/api/werkbank/anmeldeschutz')).json().deineIp as string };
     };
     return { app, hinweise };

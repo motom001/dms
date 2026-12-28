@@ -57,7 +57,6 @@ export type HeikleHandlung =
   | 'anbindung'
   | 'anbieter'
   | 'mailversand'
-  | 'notfall'
   | 'anmeldung'
   | 'aufruf'
   | 'aussen'

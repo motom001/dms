@@ -1,10 +1,11 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type {
-  Gefragt,
-  GefragtStand,
-  KennenlernenAntwort,
-  KennenlernenEingerichtet,
-  KennenlernenStand,
+import {
+  benenneUm,
+  type Gefragt,
+  type GefragtStand,
+  type KennenlernenAntwort,
+  type KennenlernenEingerichtet,
+  type KennenlernenStand,
 } from '../../../shared/src/kennenlernen-stand';
 import { kontoApi } from '../api/konto';
 
@@ -80,6 +81,12 @@ function schreibe(fremd: boolean, x: Partial<GefragtStand>) {
       () => setze({ fehler: true }),
     );
   });
+}
+
+/** Der Vorname steht fest (#2625): Wo die Person sich schon selbst gewählt hat, zieht er nach. */
+export function benenneMichUm(alt: string, neu: string) {
+  const g = ansicht.gespraech;
+  if (g && neu && alt !== neu) merke({ antworten: benenneUm(g.fragen, g.stand.antworten, alt, neu) });
 }
 
 export const merke = (x: Partial<KennenlernenStand>) => schreibe(ansicht.offen && ansicht.fremd, x);

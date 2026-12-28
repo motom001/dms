@@ -299,8 +299,8 @@ describe('Nachweise je Monat (#1053)', () => {
     assert.deepEqual(
       f.map((x) => x.daten),
       [
-        { konto: 'lena@example.org', netz: '203.0.113.0', heimnetz: false },
-        { konto: 'lena@example.org', netz: '192.168.1.0', heimnetz: true },
+        { konto: 'lena@example.org', netz: '203.0.113.0' },
+        { konto: 'lena@example.org', netz: '192.168.1.0' },
       ],
     );
     assert.deepEqual(s.eintraege.find((x) => x.kennung === 'zugang.fehlanmeldung_unbekannt')?.daten, { anzahl: 1 });
@@ -416,7 +416,7 @@ function journalPruefungen(speicher: () => Promise<JournalSpeicher>) {
     assert.equal(m.zaehler['zugang.fehlanmeldung_unbekannt'], 50);
     assert.deepEqual(
       m.eintraege.slice(JE_MONAT - 30).map((e) => e.daten),
-      Array.from({ length: 30 }, (_, k) => ({ konto: 'lena@example.org', netz: `203.0.${2 * k}.0`, heimnetz: false })),
+      Array.from({ length: 30 }, (_, k) => ({ konto: 'lena@example.org', netz: `203.0.${2 * k}.0` })),
       'die ersten 30 Versuche in ihrer Reihenfolge',
     );
   });
@@ -438,7 +438,7 @@ function journalPruefungen(speicher: () => Promise<JournalSpeicher>) {
     void j.fehlanmeldung('lena@example.org', '192.168.1.20', true);
     assert.deepEqual(
       (await j.monat('2026-11')).eintraege.map((e) => e.daten),
-      [{ konto: 'lena@example.org', netz: '192.168.1.0', heimnetz: true }],
+      [{ konto: 'lena@example.org', netz: '192.168.1.0' }],
       'der eigene Prozess sieht seine Fehlanmeldungen sofort',
     );
   });
@@ -553,7 +553,7 @@ describe(
       const e1 = {
         art: 'zugang.fehlanmeldung',
         zeit: '2026-10-02T08:00:00.000Z',
-        daten: { konto: 'lena@example.org', netz: '203.0.113.0', heimnetz: false },
+        daten: { konto: 'lena@example.org', netz: '203.0.113.0' },
       };
       const e2 = {
         art: 'betrieb.paket',

@@ -90,7 +90,7 @@ All details are under [New NAS, old backup](wiederherstellen.md#neues-nas-alte-s
 
 At the bottom of the emergency sheet, in the box **Locked out?**, there is a long code in groups of four and the address of your Library with `/notfall` at the end. It works on the phone just as on the computer.
 
-1. Open the address **on your home network**, i.e. with a device on the Wi-Fi at home, e.g. `http://nas.home.arpa:8080/notfall`. From the internet it only works if it is allowed under [Sign-in protection](anmeldeschutz.md#notfallzugang).
+1. Open the address on the emergency sheet, e.g. `http://nas.home.arpa:8080/notfall`. This works wherever you can reach Ablago.
 2. Type in the **emergency code**. Upper and lower case, spaces and hyphens don't count. **Not the key** from the emergency sheet – that never belongs in the browser.
 3. If you mistype, it says "The emergency code was wrong", and input is **blocked for 30 seconds** – a countdown counts down. This only applies to your device or your connection; someone making failed attempts elsewhere doesn't lock you out.
 4. If the code is correct, you choose the **account** for which you set a new password. Only people who may administer Ablago are offered.

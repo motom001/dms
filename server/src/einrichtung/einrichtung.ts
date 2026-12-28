@@ -227,13 +227,13 @@ export class Einrichtung {
     await this.d.code?.pruefeGeteilt(code);
   }
   /** Ausweis für diese Browser-Sitzung (#2265), wenn der Code nur dank des Zeitfensters entfällt; sonst nichts. */
-  sitzungAusstellen(heimnetz: boolean): { sitzung: string } | Record<string, never> {
-    const sitzung = this.d.code?.sitzungAusstellen(heimnetz);
+  sitzungAusstellen(): { sitzung: string } | Record<string, never> {
+    const sitzung = this.d.code?.sitzungAusstellen();
     return sitzung ? { sitzung } : {};
   }
-  /** Verlangt der Assistent von dieser Herkunft einen Code? Im Heimnetz meist nicht (#1965). */
-  codeNoetig(heimnetz: boolean) {
-    return !!this.d.code?.aktiv && this.d.code.noetigFuer(heimnetz);
+  /** Verlangt der Assistent gerade einen Code? */
+  codeNoetig() {
+    return !!this.d.code?.aktiv && this.d.code.noetig;
   }
 
   /**

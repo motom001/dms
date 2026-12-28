@@ -42,7 +42,7 @@ Synology (Container Manager), UGREEN (Docker), QNAP (Container Station) und Unra
 
 ## Einrichten
 
-`http://<Gerät>:8080` öffnen. Aus dem Heimnetz geht die Einrichtung ohne Code; nur von außerhalb fragt der Assistent nach dem **Einrichtungscode**. Er steht im Protokoll des Containers und in der Datei `geheim/EINRICHTUNGSCODE`. Die Datenbank fragt er **nicht** ab, sie ist schon angebunden.
+`http://<Gerät>:8080` öffnen. In den ersten 5 Minuten nach dem Start geht die Einrichtung ohne Code; danach fragt der Assistent nach dem **Einrichtungscode**. Er steht im Protokoll des Containers und in der Datei `geheim/EINRICHTUNGSCODE`. Die Datenbank fragt er **nicht** ab, sie ist schon angebunden.
 
 --8<-- "assistent-weiter.md"
 

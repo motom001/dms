@@ -400,8 +400,8 @@ export interface WerkbankUebersicht extends DarfHinweise {
   notfallzugaenge?: Array<{ id: string; name: string; erstellt: string }>;
   /** Notfallcode benutzt (#815), bis jemand den Hinweis als gelesen markiert. */
   notfallcodeBenutzt?: Array<{ id: string; benutzerId: string; name: string; am: string }>;
-  /** #1355: Anfragen mit der Gateway-Adresse des eigenen Netzes (Heimnetz nicht bestimmbar), zuletzt in 24 Stunden. */
-  heimnetzGateway?: { adresse: string; zuletzt: string } | null;
+  /** #1355, #2599: Gateway, das Anfragen weitergibt und nicht als Proxy bestätigt ist, zuletzt in 24 Stunden. */
+  proxyUnbestaetigt?: { adresse: string; zuletzt: string } | null;
   /** #1465: ABLAGO_TRUST_PROXY nennt ein Netz, das das Gateway abdeckt, und Anfragen kamen direkt vom Gateway. */
   trustProxyNetz?: { netz: string; adresse: string; zuletzt: string } | null;
   /** #1964: Das Passwort ist abgeschaltet – jeder im Netzwerk kommt ohne Anmeldung hinein. */

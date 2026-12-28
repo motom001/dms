@@ -26,7 +26,7 @@ Without any window, e.g. for deployment: `Ablago-Setup-<Version>.exe /ALLUSERS /
 
 ## 2. Set up
 
-Open `https://<server name>:8443` in the browser – on the server itself via **Start menu › Ablago**. The setup wizard creates your archive and your account; the database is already connected. If you open it from outside the local network, it asks for the **setup code** – it is on the server in `C:\ProgramData\Ablago\ablago\geheim\EINRICHTUNGSCODE` (readable by administrators only).
+Open `https://<server name>:8443` in the browser – on the server itself via **Start menu › Ablago**. The setup wizard creates your archive and your account; the database is already connected. Later than 5 minutes after the start it asks for the **setup code** – it is on the server in `C:\ProgramData\Ablago\ablago\geheim\EINRICHTUNGSCODE` (readable by administrators only).
 
 ## Certificate on the other devices
 

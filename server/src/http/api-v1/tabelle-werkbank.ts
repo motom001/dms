@@ -413,7 +413,7 @@ export const V1_WERKBANK: V1[] = [
     gruppe: 'Werkbank',
     zusammenfassung: 'Nachweise eines Monats (Pakete)',
     beschreibung:
-      'Für Pakete mit dem Recht „Nachweise lesen“ (code.rechte.nachweise, #1054), nur angehakte Bereiche, freigegeben von einer Person mit Gesamter Verwaltung: Benutzer zum Stichtag, Rechteänderungen, Fehlanmeldungen (Konto nur, wenn es das Konto gibt; Adresse gekürzt auf /24 bzw. /48 mit heimnetz; unbekannte Konten nur als Anzahl), Sicherungsläufe, Prüfungen und Proben, Läufe von „Alle Dateien prüfen“, Updates, Paket-Verlauf, Wartungszeiten, Löschungen nach Fristende, geleerter Papierkorb, Auskünfte, Post je Weg. Fehler wie bei der Einrichtung; 422 bei einem ungültigen Monat.',
+      'Für Pakete mit dem Recht „Nachweise lesen“ (code.rechte.nachweise, #1054), nur angehakte Bereiche, freigegeben von einer Person mit Gesamter Verwaltung: Benutzer zum Stichtag, Rechteänderungen, Fehlanmeldungen (Konto nur, wenn es das Konto gibt; Adresse gekürzt auf /24 bzw. /48; unbekannte Konten nur als Anzahl), Sicherungsläufe, Prüfungen und Proben, Läufe von „Alle Dateien prüfen“, Updates, Paket-Verlauf, Wartungszeiten, Löschungen nach Fristende, geleerter Papierkorb, Auskünfte, Post je Weg. Fehler wie bei der Einrichtung; 422 bei einem ungültigen Monat.',
     intern: { methode: 'GET', pfad: '/api/paketdaten/nachweise/:bereich/:monat' },
     parameter: [
       {

@@ -28,7 +28,7 @@ Im **Ablago App Store** die App **Ablago** öffnen und **Installieren** wählen.
 ## 3. Einrichten
 
 1. Öffne die App **direkt nach der Installation**, über ihr Symbol oder unter `http://<Gerät>:8478`.
-2. Einen Einrichtungscode gibt es hier nicht, und die Datenbank ist schon eingetragen.
+2. In den ersten 5 Minuten nach dem Start brauchst du keinen [Einrichtungscode](https://help.ablago.app/admin/aktuell/installation/#einrichtungscode), und die Datenbank ist schon eingetragen. Kommst du später, starte die App neu.
 
 --8<-- "assistent-weiter.md"
 

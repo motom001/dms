@@ -281,7 +281,7 @@ node server/test/lasttest.mjs extrem --mappen 1000000 --ziel http://127.0.0.1:31
 node server/test/lasttest.mjs extrem --mappen 60000 --ziel http://127.0.0.1:3100 --dauer 10 --schritt-dauer 10 --bis 50
 ```
 
-You start a matching Ablago from `server/` with an own, empty database (e.g. `dmslast`): `NODE_ENV=production ABLAGO_DATENWURZEL=/tmp/dmslast ABLAGO_EINRICHTUNGSCODE=aus ABLAGO_DATABASE_URL=postgres://…/dmslast PORT=3100 node dist/index.js` after `npm run build -w server`. Delete the database again afterwards.
+You start a matching Ablago from `server/` with an own, empty database (e.g. `dmslast`): `NODE_ENV=production ABLAGO_DATENWURZEL=/tmp/dmslast ABLAGO_EINRICHTUNGSFENSTER=60 ABLAGO_DATABASE_URL=postgres://…/dmslast PORT=3100 node dist/index.js` after `npm run build -w server`. Delete the database again afterwards.
 
 **Protecting the real Library:** if Ablago is fresh, the test sets it up (household "Lasttest", accounts with persona names under `example.org`, examples, a role, rules as in a household). If it is already set up, it only measures if it can sign in with its administrator account and at most 200 folders aren't load test folders – otherwise it stops with exit code 2 without creating anything. After new load test folders it waits until the background work (text recognition, thumbnails) is over.
 
@@ -391,7 +391,7 @@ The load test measures the server, the smoke tests check *whether* something wor
 **Running it** – against a fresh Ablago with its own database (never against the real library: it only measures if the measuring account can sign in, and only `--einrichten` creates it):
 
 ```bash
-# start Ablago with an empty database, e.g. ABLAGO_DATABASE_URL=… ABLAGO_EINRICHTUNGSCODE=aus PORT=3100 node server/dist/index.js
+# start Ablago with an empty database, e.g. ABLAGO_DATABASE_URL=… ABLAGO_EINRICHTUNGSFENSTER=60 PORT=3100 node server/dist/index.js
 cd web/rauchtest && npm ci && npx playwright install chromium && cd ../..
 ABLAGO_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --einrichten
 ABLAGO_URL=http://localhost:3100 node web/rauchtest/messen/oberflaeche.mjs --geraet "Laptop against NAS" \
