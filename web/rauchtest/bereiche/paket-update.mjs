@@ -288,3 +288,102 @@ rauchtest(
     }
   },
 );
+
+/* ---------- Gegenseite und die Frage nach der eigenen Organisation (#2654) ---------- */
+
+const GEGENSEITE_ID = 'gegenseiteprobe';
+const gegenseitepaket = () =>
+  zip({
+    'manifest.yaml': [
+      'schema: 1',
+      `id: ${GEGENSEITE_ID}`,
+      'name: Gegenseite-Probe',
+      'version: 1.0.0',
+      'beschreibung: Rauchtest für die Gegenseite in Titeln.',
+      'autor: { name: Rauchtest, github: "" }',
+      'lizenz: MIT',
+      'dms: ">=0.124.0"',
+      'inhalt:',
+      '  mappentypen: inhalt/mappentypen.yaml',
+      '',
+    ].join('\n'),
+    'inhalt/mappentypen.yaml': [
+      '- schluessel: firma',
+      '  name: Probefirma',
+      '  titelVorlage: "{name}"',
+      '  felder:',
+      '    - { key: name, label: Name, typ: text, erkennung: { art: name } }',
+      '    - { key: eigene, label: Eigene Organisation, typ: janein, merkmal: eigeneOrganisation, schreibschutz: verwaltung }',
+      '  register:',
+      '    - { key: allgemein, name: Allgemein, art: felder, felder: [name, eigene] }',
+      '- schluessel: rechnung',
+      '  name: Proberechnung',
+      '  titelVorlage: "{nummer} – {gegenseite}"',
+      '  felder:',
+      '    - { key: nummer, label: Nummer, typ: text }',
+      '    - { key: von, label: Von, typ: referenz, ziel: firma, gegenseite: kunde }',
+      '    - { key: kunde, label: Kunde, typ: referenz, ziel: firma }',
+      '  register:',
+      '    - { key: allgemein, name: Allgemein, art: felder, felder: [nummer, von, kunde] }',
+      '  trefferliste: [nummer, _gegenseite, _erstellt]',
+      '',
+    ].join('\n'),
+  });
+
+rauchtest(
+  'Gegenseite: Frage nach der eigenen Organisation einmal, Titel zieht nach, Spalte in der Liste, axe (#2654)',
+  { als: LENA },
+  async (s) => {
+    const cookie = await sitzung(LENA);
+    await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+    const ids = [];
+    const { beruflich } = (await api('GET', '/api/werkbank/merkmale', { cookie })).daten;
+    try {
+      await api('PUT', '/api/werkbank/merkmale', { cookie, body: { beruflich: true } });
+      const upload = (await api('POST', '/api/werkbank/pakete/hochladen', { cookie, body: gegenseitepaket(), roh: true })).daten.upload;
+      await api('POST', '/api/werkbank/pakete/installieren', { cookie, body: { upload, bestaetigt: true } });
+      const typen = (await api('GET', '/api/typen', { cookie })).daten;
+      const typ = (k) => typen.find((x) => x.schluessel === `${GEGENSEITE_ID}:${k}`).id;
+      const lege = async (k, werte) => {
+        const m = (await api('POST', '/api/mappen', { cookie, body: { typId: typ(k), werte } })).daten;
+        ids.unshift(m.id);
+        return m.id;
+      };
+      const wir = await lege('firma', { name: `${LENA.name} Fotografie` });
+      const kunde = await lege('firma', { name: 'Musterwerk GmbH' });
+      const rechnung = await lege('rechnung', { nummer: 'R-1', von: wir, kunde });
+      await lege('rechnung', { nummer: 'M-7', von: kunde, kunde: wir });
+
+      await s.goto(BASIS + '/ablage/start');
+      await verwalten(s);
+      const mappe = `${BASIS}/ablage/${typ('rechnung')}/${rechnung}`;
+      await s.goto(mappe);
+      await s.getByRole('heading', { name: `R-1 – ${LENA.name} Fotografie` }).waitFor();
+      const frage = s.getByRole('group', { name: 'Eigene Organisation' });
+      await frage.getByText(`Ist ${LENA.name} Fotografie eure eigene Organisation?`).waitFor();
+      assert.deepEqual(await axePruefen(s, ['[data-anker="mappe.eigene-frage"]']), []);
+      await frage.getByRole('button', { name: 'Ja, das sind wir' }).click();
+      await s.getByRole('heading', { name: 'R-1 – Musterwerk GmbH' }).waitFor();
+      assert.equal(await frage.count(), 0);
+      // In der Liste: beide Rechnungen mit der anderen Partei.
+      await s.goto(`${BASIS}/ablage/${typ('rechnung')}`);
+      const liste = s.getByRole('region', { name: 'Mappen' });
+      await liste.getByText('Musterwerk GmbH').nth(1).waitFor();
+      assert.equal(await liste.getByText(`${LENA.name} Fotografie`).count(), 0);
+
+      // „Nein“ gilt auch nach dem Neuladen.
+      await api('PUT', `/api/mappen/${wir}`, { cookie, body: { werte: { eigene: false } } });
+      await s.goto(mappe);
+      await frage.getByRole('button', { name: 'Nein', exact: true }).click();
+      await frage.waitFor({ state: 'detached' });
+      await s.waitForTimeout(500);
+      await s.goto(mappe);
+      await s.getByRole('heading', { name: `R-1 – ${LENA.name} Fotografie` }).waitFor();
+      assert.equal(await frage.count(), 0);
+    } finally {
+      for (const id of ids) await api('DELETE', `/api/mappen/${id}`, { cookie }).catch(() => {});
+      await api('DELETE', `/api/werkbank/pakete/${GEGENSEITE_ID}`, { cookie }).catch(() => {});
+      await api('PUT', '/api/werkbank/merkmale', { cookie, body: { beruflich } }).catch(() => {});
+    }
+  },
+);
