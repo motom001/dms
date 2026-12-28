@@ -7,8 +7,9 @@
  * Gefragt wird, wer die Ablage verwaltet: Aus den Antworten entstehen Pakete und Mappen für alle. Einzelne Fragen kann sie
  * weitergeben (#2523, kennenlernen-weiter.ts).
  */
+import type { Kennenlernen } from '../../../shared/src/kennenlernen';
 import { werIch } from '../../../shared/src/kennenlernen-ablauf';
-import { folgenAus, ICH_MAPPE, wohin } from '../../../shared/src/kennenlernen-folgen';
+import { folgenAus, ICH_MAPPE, wohin, type Folgen } from '../../../shared/src/kennenlernen-folgen';
 import {
   bereinigeStand,
   type KennenlernenAntwort,
@@ -85,11 +86,13 @@ export class KennenlernenDienst {
 
   /** Antworten und Stelle merken; was nicht zu den Fragen passt, fällt weg. */
   async merke(b: Benutzer, paket: string, roh: unknown): Promise<KennenlernenStand> {
-    const p = await this.paket(b, paket);
-    // Was eingerichtet ist, weiß nur der Server.
-    const { ergebnis: _fremd, ...neu } = bereinigeStand(roh, p.kennenlernen);
-    const { ergebnis } = bereinigeStand((await this.gemerktes.lies(b, EINSTELLUNG))[paket], p.kennenlernen);
-    return this.speichere(b, paket, { ...neu, ...(ergebnis ? { ergebnis } : {}) });
+    const fragen = await this.fragen(b, paket);
+    // Was eingerichtet ist, weiß nur der Server. Entstehen gerade Mappen (#2656), wartet das Merken so lange.
+    return this.anleger.nacheinander(b.id, async () => {
+      const { ergebnis: _fremd, ...neu } = bereinigeStand(roh, fragen);
+      const { ergebnis } = bereinigeStand((await this.gemerktes.lies(b, EINSTELLUNG))[paket], fragen);
+      return this.speichere(b, paket, { ...neu, ...(ergebnis ? { ergebnis } : {}) });
+    });
   }
 
   private async paket(b: Benutzer, paket: string): Promise<Quelle> {
@@ -109,14 +112,31 @@ export class KennenlernenDienst {
     return this.anleger.nacheinander(b.id, () => this.richteEin(b, paket));
   }
 
-  private async richteEin(b: Benutzer, paket: string): Promise<KennenlernenEingerichtet> {
-    const k = (await this.paket(b, paket)).kennenlernen;
-    let stand = bereinigeStand((await this.gemerktes.lies(b, EINSTELLUNG))[paket], k);
+  /** Die Fragen eines Pakets. */
+  async fragen(b: Benutzer, paket: string): Promise<Kennenlernen> {
+    return (await this.paket(b, paket)).kennenlernen;
+  }
+
+  /** Was aus den gemerkten Antworten folgt und was davon abgewählt ist (#2656). */
+  async folgen(b: Benutzer, paket: string): Promise<{ folgen: Folgen; ohne: string[] }> {
+    const { folgen, stand } = await this.gerechnet(b, paket);
+    return { folgen, ohne: stand.ohne ?? [] };
+  }
+
+  private async gerechnet(b: Benutzer, paket: string) {
+    const k = await this.fragen(b, paket);
+    const stand = bereinigeStand((await this.gemerktes.lies(b, EINSTELLUNG))[paket], k);
     const { antworten, andere, mehr, weiter } = stand;
+    const wer = werIch(k, antworten, kontoname(b));
+    return { stand, wer, folgen: folgenAus(k, { ...wer, antworten, andere, mehr, weiter }, sprache()) };
+  }
+
+  private async richteEin(b: Benutzer, paket: string): Promise<KennenlernenEingerichtet> {
+    const { folgen, wer, stand: gemerkt } = await this.gerechnet(b, paket);
+    let stand = gemerkt;
+    const { weiter } = stand;
     const konto = kontoname(b);
-    const wer = werIch(k, antworten, konto);
     if (konto.offen && wer.ich !== konto.vorname) await this.o.benenne(b, [wer.ich, wer.nachname].filter(Boolean).join(' '));
-    const folgen = folgenAus(k, { ...wer, antworten, andere, mehr, weiter }, sprache());
     if (stand.ergebnis) stand = { ...stand, ergebnis: eigeneMappe(stand.ergebnis) };
     const aus = await this.anleger.lege(
       b,

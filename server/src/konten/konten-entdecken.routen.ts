@@ -10,6 +10,7 @@ import {
   type WerkbankRundgaengeStand,
   type WerkbankTippsStand,
 } from '../../../shared/src/entdecken-werkbank';
+import type { KennenlernenAntwortMitLauf } from '../../../shared/src/kennenlernen-pakete';
 import { BEREICHE } from '../../../shared/src/werkbankansicht';
 import { ok, leer, b, ich, ohneVertretung } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -65,13 +66,52 @@ export function entdeckenRouten(k: RoutenKontext): Route[] {
 
 /** Kennenlernen (#2520): Fragen aus einem Paket und was die Person geantwortet hat. In Vertretung keins von beidem. */
 export function kennenlernenRouten(k: RoutenKontext): Route[] {
-  const { kennenlernen } = k;
+  const { kennenlernen, kennenlernenPakete, wer } = k;
   return [
+    /* ---------- Pakete dafür und „So einrichten“ im Hintergrund (#2656) ---------- */
+    {
+      methode: 'GET',
+      pfad: '/api/kennenlernen/lauf',
+      zugang: 'angemeldet',
+      still: true,
+      handler: async (a) => ok(a.sitzungsDaten?.vertretungId ? null : await kennenlernenPakete.lauf(ich(a))),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/kennenlernen/lauf/gesehen',
+      zugang: 'angemeldet',
+      handler: async (a) => {
+        ohneVertretung(a);
+        await kennenlernenPakete.gesehen(ich(a));
+        return leer;
+      },
+    },
+    {
+      methode: 'GET',
+      pfad: '/api/kennenlernen/:paket/pakete',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await kennenlernenPakete.auskunft(ich(a), a.params.paket)),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/kennenlernen/:paket',
+      zugang: 'admin',
+      handler: async (a) => {
+        ohneVertretung(a);
+        const { zugestimmt } = b(a);
+        return ok(await kennenlernenPakete.starte(ich(a), wer(a), a.params.paket, Array.isArray(zugestimmt) ? zugestimmt.map(String) : []));
+      },
+    },
     {
       methode: 'GET',
       pfad: '/api/kennenlernen',
       zugang: 'angemeldet',
-      handler: async (a) => ok(await kennenlernen.stand(ich(a), { vertretung: !!a.sitzungsDaten?.vertretungId })),
+      handler: async (a) => {
+        const vertretung = !!a.sitzungsDaten?.vertretungId;
+        const stand = await kennenlernen.stand(ich(a), { vertretung });
+        const lauf = vertretung ? null : await kennenlernenPakete.lauf(ich(a));
+        return ok({ ...stand, ...(lauf ? { lauf } : {}) } satisfies KennenlernenAntwortMitLauf);
+      },
     },
     {
       methode: 'PUT',

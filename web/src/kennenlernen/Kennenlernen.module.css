@@ -105,6 +105,25 @@
 .vorschlag h3 { margin: 0 0 4px; font-size: calc(18px * var(--skala, 1)); }
 .vorschlag fieldset { margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--linie); border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px 20px; }
 .vorschlag legend { padding: 0 6px; font-weight: 600; }
+.vorschlag > h3:not(:first-child) { margin-top: 18px; }
+.vorschlag > p { margin: 4px 0; }
+
+/* Mappen nach Mappentyp, Pakete dafür (#2656). */
+.typ { display: flex; gap: 8px; align-items: center; margin: 0; font-size: inherit; }
+.typ > :global(.pd-symbol) { width: 24px; height: 24px; }
+.anzahl { padding: 0 7px; border-radius: 10px; background: var(--senke); color: var(--leise); font-size: calc(13px * var(--skala, 1)); font-weight: 400; }
+.typgruppe { margin-top: 10px; }
+.typgruppe li { min-height: 32px; }
+.pakete { margin-top: 18px; }
+.pakete > p { margin: 0 0 12px; }
+.pakete .vertrauen, .pakete .paketliste { margin: 0; padding: 0; list-style: none; }
+.vertrauen li { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+.vertrauen svg { flex: none; color: var(--gut); }
+.paketliste > li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--linie); }
+.paketliste > li > div { flex: 1 1 0; min-width: 0; }
+.paketliste p { margin: 2px 0; font-size: calc(15px * var(--skala, 1)); }
+.paketmehr { margin: 8px 0 4px; padding: 10px 14px; border-radius: 10px; background: var(--senke); }
+.paketmehr h4 { margin: 0; font-size: calc(15px * var(--skala, 1)); }
 
 /* Startseite: was aus dem Gespräch noch offen ist. */
 .merkliste { margin-bottom: 18px; padding: 16px 18px; border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); }

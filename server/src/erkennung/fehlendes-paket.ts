@@ -18,7 +18,7 @@ import { typAusText } from '../../../shared/src/erkennung';
 import { erkennbarImText, erkennbarSicherheit, SICHER_AB, type FehlendesPaket } from '../../../shared/src/klassifizierung';
 import type { Katalog, KatalogHelfer } from '../../../shared/src/pakete';
 import { gebietsschema } from '../../../shared/src/sprache';
-import { katalogTypen, type KatalogTyp } from '../../../shared/src/postdiagnose';
+import { katalogTypen, type GemerktesPaket, type KatalogTyp } from '../../../shared/src/postdiagnose';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { protokoll } from '../protokoll/protokoll';
@@ -90,7 +90,20 @@ export class FehlendePakete {
       return bedarf || codeLeser.includes(p.id) ? [{ id: p.id, name: p.name, code: !!code, darf, bedarf }] : [];
     });
     // Zum Melden (#2494): alle Pakete mit ihrer Beschreibung; frühere Kennungen, damit ein alter Verweis gilt.
-    const pakete = k.pakete.map((p) => ({ ...alsMeldePaket(p), ...(p.ersetzt?.length ? { ersetzt: p.ersetzt } : {}) }));
+    // Fürs Kennenlernen (#2656): ob Code dabei ist, was er darf und was das Paket braucht.
+    const pakete = k.pakete.map((p): GemerktesPaket => {
+      const { code, darf, abhaengigkeiten = {} } = p.versionen[0] ?? {};
+      const braucht = Object.keys(abhaengigkeiten);
+      return {
+        ...alsMeldePaket(p),
+        ...(p.ersetzt?.length ? { ersetzt: p.ersetzt } : {}),
+        code: !!code,
+        ...(p.symbol ? { symbol: p.symbol } : {}),
+        ...(p.kuerzel ? { kuerzel: p.kuerzel } : {}),
+        ...(darf ? { darf } : {}),
+        ...(braucht.length ? { braucht } : {}),
+      };
+    });
     const zeit = new Date().toISOString();
     await this.einst()?.schreibe(KATALOG_TYPEN_EINSTELLUNG, { zeit, typen, ergaenzungen, codeLeser, helfer, pakete });
   }
@@ -99,6 +112,12 @@ export class FehlendePakete {
   async katalogWissen(): Promise<{ ergaenzungen: Array<{ id: string; paket: string }>; codeLeser: string[]; helfer: KatalogHelfer[] }> {
     const v = (await this.einst()?.lies(KATALOG_TYPEN_EINSTELLUNG)) as Partial<Awaited<ReturnType<FehlendePakete['katalogWissen']>>> | null;
     return { ergaenzungen: v?.ergaenzungen ?? [], codeLeser: v?.codeLeser ?? [], helfer: v?.helfer ?? [] };
+  }
+
+  /** Pakete und Mappentypen des zuletzt abgerufenen offiziellen Katalogs (#2656), ohne Abruf. */
+  async katalogPakete(): Promise<{ pakete: GemerktesPaket[]; typen: KatalogTyp[] }> {
+    const v = (await this.einst()?.lies(KATALOG_TYPEN_EINSTELLUNG)) as { pakete?: GemerktesPaket[] } | null;
+    return { pakete: v?.pakete ?? [], typen: liesTypen(v) };
   }
 
   /** Ist der Hinweis an? Nicht, wenn abgeschaltet oder bei „Nichts von sich aus“. */

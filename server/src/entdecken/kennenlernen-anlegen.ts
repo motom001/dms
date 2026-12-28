@@ -2,7 +2,7 @@
  * Kennenlernen (#2521, #2523): legt aus den Folgen der Antworten Mappen an – mit den Rechten der Person, die bestätigt.
  * Gemeinsam für das eigene Gespräch und für weitergegebene Fragen.
  */
-import { verweise, type Folgen, type FolgeMappe, type FolgeWert, type OffenePunkte } from '../../../shared/src/kennenlernen-folgen';
+import { beiWem, verweise, type Folgen, type FolgeMappe, type FolgeWert, type OffenePunkte } from '../../../shared/src/kennenlernen-folgen';
 import {
   vorschlaege,
   type KennenlernenEingerichtet,
@@ -117,7 +117,14 @@ export class KennenlernenAnleger {
           return id;
         });
         werte[v.schluessel] = neu;
-        aus.mappen.push({ id: mappen[v.schluessel], text: v.name });
+        const bei = beiWem(folgen, v);
+        aus.mappen.push({
+          id: mappen[v.schluessel],
+          text: v.name,
+          typ: v.typ,
+          typId: typIdVon(v.typ, pakete) ?? '',
+          ...(bei ? { bei } : {}),
+        });
         await merke({ ...alt, mappen, werte, liste: alt?.liste ?? [] });
       } catch (f) {
         if (!(f instanceof Fachfehler)) throw f;

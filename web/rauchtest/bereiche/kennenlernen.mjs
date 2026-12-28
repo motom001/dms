@@ -541,7 +541,143 @@ for (const handy of [false, true])
     },
   );
 
-const ATTRAPPE_SCHEITERT = [{ status: 500, pfad: /^\/api\/werkbank\/pakete$/ }];
+/** Vier Pakete: eins für die Mappen, eins, das es braucht, eins mit Internet und eins, das nicht erlaubt ist. */
+const FEHLENDE = {
+  typen: { 'gesundheit:behandlungsfall': 'Behandlungsfall', 'vertraege:vertrag': 'Vertrag', 'basis:organisation': 'Organisation' },
+  pakete: [
+    {
+      id: 'gesundheit',
+      name: 'Gesundheit',
+      beschreibung: 'Behandlungen und Rechnungen. Mehr dazu später.',
+      code: false,
+      netz: [],
+      braucht: ['basis'],
+    },
+    { id: 'vertraege', name: 'Verträge', beschreibung: 'Laufzeiten und Kündigung.', code: true, netz: [], braucht: ['basis', 'boerse'] },
+    { id: 'basis', name: 'Basis', code: false, netz: [], braucht: ['probe'] },
+    { id: 'boerse', name: 'Kurse', code: true, netz: ['kurse.example.org'], braucht: [] },
+    { id: 'probe', name: 'Nicht erlaubt', code: true, netz: [], braucht: [], gesperrt: '„Nicht erlaubt“ habt ihr nicht erlaubt.' },
+  ],
+};
+const VERTRAG = (wert, anbieter) => ({
+  wenn: [{ frage: 'praxen', gefuellt: true }],
+  mappe: {
+    typ: 'vertraege:vertrag',
+    kennung: wert + anbieter,
+    name: wert,
+    werte: {
+      bezeichnung: wert,
+      von: { mappe: { typ: 'basis:organisation', gleich: ['name'], name: anbieter, werte: { name: anbieter } } },
+    },
+  },
+});
+const MIT_VERTRAEGEN = structuredClone(FRAGEN_THEMEN);
+MIT_VERTRAEGEN.themen[2].seiten[0].fragen.push({
+  schluessel: 'weitere',
+  art: 'auswahl',
+  text: 'Und sonst?',
+  mehrere: true,
+  antworten: [{ schluessel: 'handy', text: 'Handy', folgt: [VERTRAG('Handy', 'Ahorn Mobil'), VERTRAG('Handy (2)', 'Birke Mobil')] }],
+});
+
+for (const handy of [false, true])
+  rauchtest(
+    `Kennenlernen: Ein Klick holt Pakete im Hintergrund, die Startseite zeigt Stand und Ergebnis (#2656)${handy ? ' (Handy)' : ''}`,
+    { als: LENA, handy },
+    async (s) => {
+      await gesehen();
+      const x = await kennenlernenAttrappe(
+        s,
+        MIT_VERTRAEGEN,
+        { zustand: 'pause', seite: 'vorschlag', themen: ['t_gesundheit'], antworten: { praxen: ['Praxis Ahorn'], weitere: ['handy'] } },
+        { pakete: FEHLENDE },
+      );
+      await s.goto(BASIS + '/ablage/start');
+      await s.getByRole('button', { name: 'Weitermachen' }).click();
+      // Nach Mappentyp; der Anbieter unterscheidet die beiden Verträge, nicht „(2)“.
+      const vertraege = fenster(s).getByRole('group', { name: 'Vertrag 2' });
+      await vertraege.getByRole('checkbox', { name: 'Handy · Ahorn Mobil' }).waitFor();
+      await vertraege.getByRole('checkbox', { name: 'Handy · Birke Mobil' }).waitFor();
+      await fenster(s).getByRole('heading', { name: '3 Pakete, die dafür nötig sind' }).waitFor();
+      const paket = (name) =>
+        fenster(s)
+          .getByRole('listitem')
+          .filter({ has: s.getByRole('button', { name, exact: true }) });
+      await paket('Verträge').getByText('Für: Handy').waitFor();
+      await paket('Verträge').getByRole('button', { name: 'Verträge' }).click();
+      await paket('Verträge').getByText('Der läuft nur hier und hat keinen Zugriff aufs Internet.').waitFor();
+      await paket('Nicht erlaubt').getByText('habt ihr nicht erlaubt').waitFor();
+      // Wer ins Internet will, wartet auf ein eigenes Ja.
+      const ja = fenster(s).getByRole('checkbox', { name: 'Kurse darf Daten an kurse.example.org schicken' });
+      assert.equal(await ja.isChecked(), false);
+      await fenster(s).getByText('Nichts davon hat Zugriff aufs Internet.').waitFor();
+      await ja.check();
+      await fenster(s).getByRole('heading', { name: '4 Pakete, die dafür nötig sind' }).waitFor();
+      assert.equal(await fenster(s).getByText('Nichts davon hat Zugriff aufs Internet.').count(), 0);
+      // Abgewählt braucht die Mappe auch ihr Paket nicht mehr.
+      await fenster(s).getByRole('checkbox', { name: 'Praxis Ahorn' }).uncheck();
+      await fenster(s).getByRole('heading', { name: '3 Pakete, die dafür nötig sind' }).waitFor();
+      await fenster(s).getByRole('checkbox', { name: 'Praxis Ahorn' }).check();
+      await keineWaagerechteRolle(s);
+      assert.deepEqual(await axePruefen(s, ['dialog[open]']), []);
+      await tippflaechenPruefen(s, 'dialog');
+
+      await knopf(s, 'So einrichten').click();
+      await frage(s, 'Ich richte alles ein …');
+      assert.deepEqual(x.gestartet, { zugestimmt: ['boerse'] });
+      await knopf(s, 'Zu meiner Ablage').click();
+      await fenster(s).waitFor({ state: 'detached' });
+      const hinweis = s.getByRole('region', { name: 'Kennenlernen', exact: true });
+      await hinweis.getByRole('heading', { name: 'Ich richte alles ein …' }).waitFor();
+      // Auch nach dem Neuladen, und ohne dass jemand etwas tut, kommt das Ergebnis.
+      await s.reload();
+      await hinweis.getByRole('heading', { name: 'Ich richte alles ein …' }).waitFor();
+      const typ = (await (await s.request.get(BASIS + '/api/typen')).json()).find((y) => !y.system);
+      x.lauf = {
+        paket: 'probe-fragen',
+        zustand: 'fertig',
+        ergebnis: {
+          paket: 'probe-fragen',
+          installiert: [{ id: 'vertraege', name: 'Verträge', version: '1.0.0', einstellungen: 'keine' }],
+          nicht: [{ id: 'gesundheit', name: 'Gesundheit', grund: 'Der Katalog hat es gerade nicht.' }],
+          eingerichtet: {
+            mappen: [{ id: 'm1', text: 'Handy (2)', typ: 'vertraege:vertrag', typId: typ.id, bei: 'Birke Mobil' }],
+            offen: [{ text: 'Praxis Ahorn', grund: 'Der Katalog hat es gerade nicht.', paket: 'gesundheit' }],
+            ergebnis: { mappen: {}, liste: [] },
+          },
+        },
+      };
+      await hinweis.getByRole('heading', { name: 'Fast fertig. Etwas ging noch nicht.' }).waitFor();
+      assert.equal(await hinweis.getByRole('link', { name: 'Handy · Birke Mobil' }).getAttribute('href'), `/ablage/${typ.id}/m1`);
+      await hinweis.getByText('Dafür installiert: Verträge').waitFor();
+      await hinweis.getByText('Gesundheit: Der Katalog hat es gerade nicht.').waitFor();
+      assert.deepEqual(await axePruefen(s, ['main']), []);
+      await hinweis.getByRole('button', { name: 'Erledigt' }).click();
+      await hinweis.waitFor({ state: 'detached' });
+      await s.reload();
+      await s.getByRole('main').first().waitFor();
+      await s.waitForLoadState('networkidle');
+      assert.equal(await hinweis.count(), 0);
+    },
+  );
+
+rauchtest('Kennenlernen: Wer Pakete nicht installieren darf, liest das vor dem Klick (#2656)', { als: LENA }, async (s) => {
+  await gesehen();
+  const x = await kennenlernenAttrappe(
+    s,
+    FRAGEN_THEMEN,
+    { zustand: 'pause', seite: 'vorschlag', themen: ['t_gesundheit'], antworten: { praxen: ['Praxis Ahorn'] } },
+    { pakete: { ...FEHLENDE, darf: false } },
+  );
+  await s.goto(BASIS + '/ablage/start');
+  await s.getByRole('button', { name: 'Weitermachen' }).click();
+  await fenster(s).getByText('Installieren darf sie nur, wer die Pakete verwaltet.').waitFor();
+  await knopf(s, 'So einrichten').click();
+  await frage(s, 'Fertig, alles steht bereit.');
+  assert.equal(x.gestartet, undefined);
+});
+
+const ATTRAPPE_SCHEITERT = [{ status: 500, pfad: /^\/api\/kennenlernen\/probe-fragen\/einrichten$/ }];
 rauchtest(
   'Kennenlernen: Eine Fehlermeldung kommt ins Bild (#2584)',
   { als: LENA, handy: true, erwartet: ATTRAPPE_SCHEITERT },
@@ -559,10 +695,10 @@ rauchtest(
     await keineWaagerechteRolle(s);
     assert.deepEqual(await axePruefen(s, ['dialog[open]']), []);
     await fenster(s)
-      .getByRole('group', { name: 'Mappen' })
+      .getByRole('group', { name: 'Mappen 25' })
       .getByRole('checkbox', { name: 'Praxis 1', exact: true })
       .scrollIntoViewIfNeeded();
-    await s.route('**/api/werkbank/pakete', (r) => r.fulfill({ status: 500, json: { fehler: 'Attrappe' } }));
+    await s.route('**/api/kennenlernen/probe-fragen/einrichten', (r) => r.fulfill({ status: 500, json: { fehler: 'Attrappe' } }));
     await knopf(s, 'So einrichten').click();
     const meldung = fenster(s).getByRole('alert');
     await meldung.waitFor();
