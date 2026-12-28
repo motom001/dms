@@ -18,15 +18,10 @@ import { t } from '../sprache/sprache';
  * Rechner im Netz abfragen. Er steht im Container-Protokoll und in /data/geheim/EINRICHTUNGSCODE
  * und wird nach dem Anlegen des Administrators gelöscht.
  *
- * App-Stores (#176): Mit ABLAGO_EINRICHTUNGSCODE=aus entfällt der Code, etwa auf ZimaOS/CasaOS. Dort gilt das Heimnetz
- * bis zur Einrichtung als vertrauenswürdig; der Code ließe sich nur über Protokoll oder Kommandozeile finden.
- * Durchgesetzt wird das (#1359): Ohne Code geht die Einrichtung nur aus dem Heimnetz (dieselbe Prüfung wie beim
- * Notfallzugang, mit ABLAGO_TRUST_PROXY), auch in den ersten Minuten; Anfragen von außen bekommen 403 mit Hinweis.
- * Umbrel nutzt seit #2032 die Vorgabe `heimnetz`, damit die Einrichtung im Zeitfenster auch über Tailscale geht.
- *
- * Vorgabe für Docker und NAS (#1965): aus dem Heimnetz kein Code, von außerhalb weiterhin Pflicht – dieselbe Prüfung
- * mit ABLAGO_TRUST_PROXY. Der Code wird trotzdem erzeugt und ins Protokoll geschrieben, für die Einrichtung von unterwegs.
- * Mit ABLAGO_EINRICHTUNGSCODE=immer verlangt Ablago ihn wie früher auch im Heimnetz (etwa in einem geteilten Netz).
+ * Für alle gleich (#2599): Woher eine Anfrage kommt, spielt keine Rolle – das eigene Netz lässt sich nicht zuverlässig
+ * erkennen. In den ersten Minuten nach dem Start geht es ohne Code, danach mit Code oder nach einem Neustart.
+ * `immer` schaltet das Zeitfenster ab (etwa in einem geteilten Netz). `aus` gilt nur für das Programm am PC (#1960), das
+ * sich beim ersten Start selbst einrichtet; sonst zählt es wie die Vorgabe (früher in Vorlagen für App-Stores, #176).
  *
  * Ohne Suchen im Protokoll (#1593): In den ersten 5 Minuten nach jedem Start geht die Einrichtung ohne Code
  * (ABLAGO_EINRICHTUNGSFENSTER, 0 = aus). Ein eigener Code steht in ABLAGO_EINRICHTUNGSCODE (mindestens 12 Buchstaben und
@@ -41,35 +36,19 @@ import { t } from '../sprache/sprache';
  * Einstellungen, Protokollzeilen und Meldungen.
  */
 export const CODE_DATEI = 'EINRICHTUNGSCODE';
+/** Wann der Code verlangt wird: `fenster` (Vorgabe) nach den ersten Minuten, `immer` von Anfang an, `aus` nie (nur am PC). */
+export type CodeArt = 'fenster' | 'immer' | 'aus';
 /**
- * Wann der Code verlangt wird (#1965): `heimnetz` (Vorgabe) nur von außerhalb, `immer` auch im Heimnetz,
- * `aus` nie – dann geht die Einrichtung nur aus dem Heimnetz (#1359).
+ * ABLAGO_EINRICHTUNGSCODE lesen: `immer` wörtlich, `aus` nur am PC, alles andere (auch leer) ist die Vorgabe – ein anderer
+ * Wert ist dazu ein eigener Code (#1593, `eigenerCode`).
  */
-export type CodeArt = 'heimnetz' | 'immer' | 'aus';
-/**
- * ABLAGO_EINRICHTUNGSCODE lesen: `aus` und `immer` wörtlich, alles andere (auch leer) ist die Vorgabe `heimnetz` – ein
- * anderer Wert ist dazu ein eigener Code (#1593, `eigenerCode`).
- */
-export const codeArtAus = (wert: string | undefined): CodeArt => {
+export const codeArtAus = (wert: string | undefined, pc = false): CodeArt => {
   const w = wert?.trim().toLowerCase();
-  return w === 'aus' || w === 'immer' ? w : 'heimnetz';
+  return w === 'immer' || (w === 'aus' && pc) ? w : 'fenster';
 };
-const MODUS: Record<CodeArt, SetupCodeMode> = { heimnetz: 'outside', immer: 'always', aus: 'never' };
+const MODUS: Record<CodeArt, SetupCodeMode> = { fenster: 'always', immer: 'always', aus: 'never' };
 const GESPERRT_MS = 10 * 60_000;
 const log = protokoll.modul('system');
-
-/**
- * Was eine Anfrage zur Einrichtung mitbringt (#1359): Kopf X-Einrichtungscode und ob sie aus dem Heimnetz kommt.
- * Ein bloßer Text (Tests, ältere Aufrufer) gilt als Code von außerhalb des Heimnetzes.
- */
-export interface EinrichtungsAngabe {
-  code?: string;
-  heimnetz: boolean;
-}
-const angabe = (e: unknown): { eingabe: unknown; heimnetz: boolean } =>
-  e && typeof e === 'object' && 'heimnetz' in e
-    ? { eingabe: (e as EinrichtungsAngabe).code, heimnetz: (e as EinrichtungsAngabe).heimnetz === true }
-    : { eingabe: e, heimnetz: false };
 
 /**
  * 403 „Code fehlt oder stimmt nicht“ (#2265): `einrichtungscode: true` in den Details sagt der Oberfläche, dass sie das
@@ -85,7 +64,8 @@ const codeFehlt = (falsch: boolean) =>
   );
 
 /** ABLAGO_EINRICHTUNGSFENSTER lesen (#1593): Minuten 0–60; leer = 5, bei `immer` (geteiltes Netz) = 0. */
-export const fensterAus = (wert: string | undefined, art: CodeArt): number => setupCodeWindow(wert, MODUS[art]);
+export const fensterAus = (wert: string | undefined, art: CodeArt): number =>
+  setupCodeWindow(wert, art === 'fenster' ? 'outside' : MODUS[art]);
 
 const ZU_SCHWACH: Record<OwnSetupCodeProblem, string> = {
   'too-short': 'mindestens 12 Buchstaben und Ziffern',
@@ -97,7 +77,7 @@ const ZU_SCHWACH: Record<OwnSetupCodeProblem, string> = {
  * Container für eine andere Person aufsetzt, die von außen einrichtet. Ungültig: `fehler` sagt warum.
  */
 export function eigenerCode(wert: string | undefined): { code: string } | { fehler: string } | null {
-  if (codeArtAus(wert) !== 'heimnetz') return null;
+  if (['aus', 'immer'].includes(wert?.trim().toLowerCase() ?? '')) return null;
   const r = ownSetupCode(wert);
   return r && 'problem' in r ? { fehler: ZU_SCHWACH[r.problem] } : r;
 }
@@ -139,20 +119,13 @@ export class Einrichtungscode {
     });
   }
 
-  /** In den ersten Minuten nach jedem Start geht die Einrichtung auch von außen ohne Code (#1593). */
+  /** In den ersten Minuten nach jedem Start geht die Einrichtung ohne Code (#1593). */
   imFenster() {
     return this.code.inWindow;
   }
-  /**
-   * Ausweis für diese Browser-Sitzung (#2265): nur im Zeitfenster und nur, wenn diese Herkunft danach einen Code bräuchte
-   * – sonst null (im Heimnetz geht es ohnehin ohne Code).
-   */
-  sitzungAusstellen(heimnetz: boolean): string | null {
-    return this.code.issuePass(heimnetz);
-  }
-  /** Ganz ohne Code (ABLAGO_EINRICHTUNGSCODE=aus): nur aus dem Heimnetz. */
-  get abgeschaltet() {
-    return this.art === 'aus';
+  /** Ausweis für diese Browser-Sitzung (#2265), nur im Zeitfenster – sonst null. */
+  sitzungAusstellen(): string | null {
+    return this.code.issuePass(false);
   }
   get datei() {
     return this.code.file;
@@ -160,27 +133,23 @@ export class Einrichtungscode {
   get aktiv() {
     return this.code.active;
   }
-  /** Verlangt der Assistent von dieser Herkunft einen Code (#1965)? */
-  noetigFuer(heimnetz: boolean) {
-    return this.code.neededFrom(heimnetz);
+  /** Verlangt der Assistent gerade einen Code? */
+  get noetig() {
+    return this.code.neededFrom(false);
+  }
+  /** Ohne Code (`aus`) darf jeder, der Ablago am PC erreicht; basis-app kennt das als „aus dem eigenen Netz“. */
+  private get offen() {
+    return this.art === 'aus';
   }
 
   /** Vorhandenen Code übernehmen (bleibt über Neustarts gleich) oder neu erzeugen; ins Protokoll schreiben. */
   async bereitstellen(): Promise<string> {
     const code = await this.code.provide();
-    if (this.abgeschaltet) {
-      log.warn(
-        'Ablago ist noch nicht eingerichtet – ohne Einrichtungscode – nur aus dem Heimnetz (ABLAGO_EINRICHTUNGSCODE=aus). Richte es gleich im Browser ein.',
-      );
-      return code;
-    }
+    if (this.offen) return code;
     const zeile = '='.repeat(64);
-    const wann =
-      this.art === 'heimnetz'
-        ? '  Aus dem Heimnetz geht die Einrichtung ohne Code;\n  nur von außerhalb fragt Ablago danach.'
-        : '  Öffne Ablago im Browser und gib den Code dort ein.';
+    const wann = '  Öffne Ablago im Browser und gib den Code dort ein.';
     const fenster = this.imFenster()
-      ? `\n  In den ersten ${this.fensterMinuten} Minuten nach dem Start geht es auch von\n  außerhalb ohne Code – danach Ablago neu starten.`
+      ? `\n  In den ersten ${this.fensterMinuten} Minuten nach dem Start geht es ohne Code –\n  danach mit Code oder nach einem Neustart.`
       : '';
     // Eigener Code (#1593): nicht ins Protokoll – wer ihn gesetzt hat, kennt ihn.
     const welcher = this.eigener ? 'der eigene Wert aus ABLAGO_EINRICHTUNGSCODE' : code;
@@ -203,15 +172,13 @@ export class Einrichtungscode {
   }
 
   /** Stimmt der Code? Ohne Zählen der Fehlversuche – nur, um Angaben im Status mitzuliefern. */
-  stimmt(roh: unknown): boolean {
-    const { eingabe, heimnetz } = angabe(roh);
-    return this.code.matches(eingabe, heimnetz);
+  stimmt(eingabe: unknown): boolean {
+    return this.code.matches(eingabe, this.offen);
   }
 
   /** Wirft 403, wenn der Code fehlt oder falsch ist; nach 10 Fehlversuchen 10 Minuten Sperre. */
-  pruefe(roh: unknown) {
-    const { eingabe, heimnetz } = angabe(roh);
-    this.melde(this.code.check(eingabe, heimnetz));
+  pruefe(eingabe: unknown) {
+    this.melde(this.code.check(eingabe, this.offen));
   }
 
   /** Fehlversuche ab jetzt über alle Prozesse zählen (#956) – sobald die Datenbank da ist. */
@@ -220,9 +187,8 @@ export class Einrichtungscode {
   }
 
   /** Wie `pruefe`, aber mit Zählern für alle Prozesse (#956), wenn `teileZaehler` aufgerufen wurde. */
-  async pruefeGeteilt(roh: unknown) {
-    const { eingabe, heimnetz } = angabe(roh);
-    this.melde(await this.code.checkShared(eingabe, heimnetz));
+  async pruefeGeteilt(eingabe: unknown) {
+    this.melde(await this.code.checkShared(eingabe, this.offen));
   }
 
   /** Was die Prüfung ergab, als Meldung für die Oberfläche. */
@@ -230,8 +196,6 @@ export class Einrichtungscode {
     switch (ergebnis) {
       case 'ok':
         return;
-      case 'not-local':
-        throw new Fachfehler(403, t('meldungen.einrichtungscode.nur-heimnetz'), { heimnetz: false });
       case 'done':
         throw new Fachfehler(409, t('meldungen.einrichtungscode.die-einrichtung-ist-bereits'));
       case 'locked':

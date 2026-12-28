@@ -1,7 +1,7 @@
 /**
  * Notfallzugang mit dem Notfallcode vom Notfallblatt (#815) und „Dein Konto“ samt Empfehlung einer zweiten Person mit
  * Verwaltungsrecht (#821). Bauvorgaben von Sicherheit: Code nur als Hash, einmal gültig (auch bei zwei gleichzeitigen
- * Anfragen), „nur Heimnetz“ hinter einem Reverse Proxy, 30 s Sperre je Adressbereich, Benachrichtigung vorher.
+ * Anfragen), von überall gleich, 30 s Sperre je Adressbereich, Benachrichtigung vorher.
  */
 import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
@@ -14,11 +14,10 @@ import { Konten } from '../src/konten';
 import { pgKontoRepo, speicherKontoRepo, type KontoRepo } from '../src/konten/konto-repo';
 import type { Mailer } from '../src/mail/mail';
 import { notfallblattPlan } from '../src/notfall/notfallblatt';
-import { FEHLVERSUCHE_MELDEN, heimnetzStand, istHeimnetz, istPrivat, Notfallcode, NotfallSperre } from '../src/notfall/notfallcode';
+import { FEHLVERSUCHE_MELDEN, Notfallcode, NotfallSperre } from '../src/notfall/notfallcode';
 import { protokoll } from '../src/protokoll/protokoll';
 import { speicherRepo } from '../src/repo/speicher';
 import { routen, ZWEITE_ABGELEHNT, type Anfrage } from '../src/http/routen';
-import { heikleHandlung } from '../src/werkbank/verwaltungsbereiche';
 import { Zweifaktor } from '../src/anmeldung/zweifaktor';
 import { imModus } from './hilfen';
 import { eigeneDatenbank } from './hilfe-db';
@@ -26,7 +25,6 @@ import { eigeneDatenbank } from './hilfe-db';
 const PW = 'ein-langes-passwort';
 const status = (s: number) => (e: unknown) => e instanceof Fachfehler && e.status === s;
 const HEIM = { ip: '192.168.1.20' };
-const kopf = (k: Record<string, string>) => (n: string) => k[n];
 
 interface Post {
   an: string;
@@ -68,7 +66,6 @@ async function aufbau(o: { repo?: KontoRepo; mitMail?: boolean } = {}) {
     konten,
     einstellungen,
     mailer: () => (o.mitMail === false ? null : mailer),
-    proxy: ['loopback', 'linklocal', 'uniquelocal'],
     apiSchluessel: async (id) => (id === lena.id ? 2 : 0),
     codeBenutzt: async () => {
       benutzt++;
@@ -144,100 +141,14 @@ describe('Notfallcode (#815): Format und Speicherung', () => {
   });
 });
 
-describe('Notfallzugang (#815): nur aus dem Heimnetz – auch hinter einem Reverse Proxy', () => {
-  const AUTO = ['loopback', 'linklocal', 'uniquelocal'];
-  it('private Netze gelten als Heimnetz, öffentliche nicht', () => {
-    for (const ip of ['192.168.1.2', '10.0.0.9', '172.20.1.1', '127.0.0.1', '::1', 'fd12:3456::1', 'fe80::1', '::ffff:192.168.0.5'])
-      assert.ok(istPrivat(ip), ip);
-    for (const ip of ['203.0.113.7', '2001:db8::1', '172.32.0.1', '100.64.0.1', '', 'kaputt']) assert.ok(!istPrivat(ip), ip);
-  });
-
-  it('mit vertrauenswürdigem Proxy gilt die echte Adresse aus X-Forwarded-For (die Ablago daraus bestimmt hat)', () => {
-    // Fastify hat a.ip schon aus X-Forwarded-For bestimmt (ABLAGO_TRUST_PROXY = auto).
-    assert.equal(
-      istHeimnetz({ ip: '203.0.113.7', kopf: kopf({ 'x-forwarded-for': '203.0.113.7' }) }, AUTO),
-      false,
-      'aus dem Internet über den Proxy',
-    );
-    assert.equal(
-      istHeimnetz({ ip: '192.168.1.20', kopf: kopf({ 'x-forwarded-for': '192.168.1.20' }) }, AUTO),
-      true,
-      'aus dem Heimnetz über den Proxy',
-    );
-    assert.equal(istHeimnetz({ ip: '192.168.1.20', kopf: kopf({}) }, AUTO), true, 'ohne Proxy direkt');
-  });
-
-  it('kommt eine Proxy-Angabe an, obwohl kein Proxy eingetragen ist, gilt die Anfrage als „nicht Heimnetz“', () => {
-    // ABLAGO_TRUST_PROXY=false: Fastify nimmt die Adresse des Proxys (privat) – ohne diese Regel wäre /notfall aus dem Internet offen.
-    assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({ 'x-forwarded-for': '203.0.113.7' }) }, false), false);
-    assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({ 'x-real-ip': '203.0.113.7' }) }, false), false);
-    assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({ forwarded: 'for=203.0.113.7' }) }, undefined), false);
-    assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({}) }, false), true, 'ohne Proxy-Angabe zählt die Gegenstelle');
-    // ABLAGO_TRUST_PROXY=true: Die Angabe könnte jeder setzen.
-    assert.equal(istHeimnetz({ ip: '192.168.1.20', kopf: kopf({ 'x-forwarded-for': '192.168.1.20' }) }, true), false);
-    // Nur Köpfe, die Ablago nicht auswertet: lieber nicht.
-    assert.equal(istHeimnetz({ ip: '172.18.0.3', kopf: kopf({ 'x-real-ip': '192.168.1.20' }) }, AUTO), false);
-  });
-
-  it('#885: die Werkbank erfährt, warum „nicht Heimnetz“ – öffentliche Adresse oder nicht geglaubte Proxy-Angabe', () => {
-    // Zu Hause über den öffentlichen Namen (Hairpin-NAT): der Proxy gibt die öffentliche Adresse weiter, Ablago glaubt ihm.
-    assert.deepEqual(heimnetzStand({ ip: '203.0.113.7', kopf: kopf({ 'x-forwarded-for': '203.0.113.7' }) }, AUTO), {
-      heimnetz: false,
-      grund: 'oeffentlich',
-    });
-    assert.deepEqual(
-      heimnetzStand({ ip: '198.51.100.4', kopf: kopf({}) }, false),
-      { heimnetz: false, grund: 'oeffentlich' },
-      'ohne Proxy, öffentlich',
-    );
-    // Proxy-Angabe nicht geglaubt: ABLAGO_TRUST_PROXY=false, =true, nicht gesetzt oder nur Forwarded/X-Real-IP.
-    assert.deepEqual(heimnetzStand({ ip: '172.18.0.3', kopf: kopf({ 'x-forwarded-for': '192.168.1.20' }) }, false), {
-      heimnetz: false,
-      grund: 'proxy',
-    });
-    assert.deepEqual(heimnetzStand({ ip: '192.168.1.20', kopf: kopf({ 'x-forwarded-for': '192.168.1.20' }) }, true), {
-      heimnetz: false,
-      grund: 'proxy',
-    });
-    assert.deepEqual(heimnetzStand({ ip: '172.18.0.3', kopf: kopf({ forwarded: 'for=192.0.2.9' }) }, undefined), {
-      heimnetz: false,
-      grund: 'proxy',
-    });
-    assert.deepEqual(heimnetzStand({ ip: '172.18.0.3', kopf: kopf({ 'x-real-ip': '192.168.1.20' }) }, AUTO), {
-      heimnetz: false,
-      grund: 'proxy',
-    });
-    assert.deepEqual(heimnetzStand({ ip: '172.18.0.3', kopf: kopf({ forwarded: 'for=192.0.2.9' }) }, AUTO), {
-      heimnetz: false,
-      grund: 'proxy',
-    });
-    // Im Heimnetz: kein Grund, nichts weiter.
-    assert.deepEqual(heimnetzStand({ ip: '192.168.1.20', kopf: kopf({ 'x-forwarded-for': '192.168.1.20' }) }, AUTO), { heimnetz: true });
-    assert.deepEqual(heimnetzStand({ ip: '192.168.1.20', kopf: kopf({}) }, false), { heimnetz: true });
-    // Die Prüfung selbst ist unverändert istHeimnetz.
-    for (const [ip, k, v] of [
-      ['203.0.113.7', { 'x-forwarded-for': '203.0.113.7' }, AUTO],
-      ['172.18.0.3', { 'x-real-ip': '1.2.3.4' }, AUTO],
-      ['10.0.0.2', {}, false],
-    ] as const) {
-      assert.equal(heimnetzStand({ ip, kopf: kopf(k) }, v as never).heimnetz, istHeimnetz({ ip, kopf: kopf(k) }, v as never));
-    }
-  });
-
-  it('aus dem Internet erst, wenn es in der Werkbank erlaubt ist – mit frischer Anmeldung (heikle Handlung)', async () => {
+describe('Notfallzugang (#815, #2599): von überall gleich', () => {
+  it('geht aus dem eigenen Netz und aus dem Internet; ein früher gesetzter Haken ändert nichts', async () => {
     const { n, konten } = await aufbau();
-    await konten.neuerNotfallcode();
-    const aussen = { ip: '203.0.113.7' };
-    assert.deepEqual(await n.stand(aussen), { erlaubt: false, warten: 0 });
-    await assert.rejects(n.pruefe(aussen, 'x'), status(403));
-    await n.setzeEinstellung({ internet: true }, 'lena@example.org');
-    assert.equal((await n.stand(aussen)).erlaubt, true);
-    assert.equal(heikleHandlung('PUT', '/api/werkbank/anmeldeschutz/notfallzugang', { internet: true }), 'notfall');
-    assert.equal(
-      heikleHandlung('PUT', '/api/werkbank/anmeldeschutz/notfallzugang', { internet: false }),
-      null,
-      'zurück auf „nur Heimnetz“ ohne',
-    );
+    const code = await konten.neuerNotfallcode();
+    for (const ip of ['192.168.1.20', '203.0.113.7', '2001:db8::1']) {
+      assert.deepEqual(await n.stand({ ip }), { warten: 0 }, ip);
+      assert.ok((await n.pruefe({ ip }, code)).konten.length > 0, ip);
+    }
   });
 });
 
@@ -442,23 +353,6 @@ describe('Schnittstellen (#815, #821): offen für /notfall, Werkbank für den Re
     };
     return { ...x, t, rufe };
   }
-
-  it('#885: die Werkbank-API liefert heimnetz und bei „nicht Heimnetz“ den Grund mit', async () => {
-    const { t, lena } = await tabelle();
-    const r = t.find((y) => y.methode === 'GET' && y.pfad === '/api/werkbank/anmeldeschutz/notfallzugang')!;
-    const hole = async (ip: string, k: Record<string, string> = {}) => {
-      const b = (
-        (await r.handler({ body: {}, params: {}, query: {}, ip, kopf: kopf(k), benutzer: imModus(lena) } as unknown as Anfrage)) as {
-          body: Record<string, unknown>;
-        }
-      ).body;
-      return { heimnetz: b.heimnetz, grund: b.grund, hatGrund: 'grund' in b };
-    };
-    assert.deepEqual(await hole('192.168.1.20'), { heimnetz: true, grund: undefined, hatGrund: false });
-    assert.deepEqual(await hole('203.0.113.7'), { heimnetz: false, grund: 'oeffentlich', hatGrund: true });
-    // Ohne ABLAGO_TRUST_PROXY (hier: kein Proxy eingetragen) wird eine Proxy-Angabe nicht geglaubt.
-    assert.deepEqual(await hole('172.18.0.3', { 'x-forwarded-for': '192.168.1.20' }), { heimnetz: false, grund: 'proxy', hatGrund: true });
-  });
 
   it('/api/notfall ohne Anmeldung, die Einstellung nur in der Werkbank (Bereich Anmeldeschutz)', async () => {
     const { t } = await tabelle();

@@ -6,6 +6,7 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Anfrage } from '../http/routen-typen';
 import { nachweisjournal } from '../protokoll/nachweisjournal';
 import { AKTUALISIERUNGSLOG } from './aktualisierungslog';
 import { neuigkeitenStand } from './neuigkeiten';
@@ -14,7 +15,8 @@ import { zwischenspeicherAus } from '../zwischenspeicher/zaehlerspeicher';
 import type { Prozessstand } from '../prozesse/aufteilung';
 import { arbeiterStand } from '../arbeit';
 import { VERSAND_OAUTH_ID } from '../post/postfach-oauth';
-import { heimnetzStand } from '../notfall/notfallcode';
+import { adressHerkunft } from '../http/adress-herkunft';
+import { eigeneProxys } from '../http/eigene-proxys';
 import { gegenstellenBeobachtung } from '../http/gateway';
 import { proxyNetzHinweis } from '../http/proxy';
 import { HILFE_BILDER_ARCHIV_MAX, MB } from '../grundlagen/grenzen';
@@ -179,9 +181,15 @@ function mailOauthRouten(k: RoutenKontext): Route[] {
 }
 
 export function systemRouten(k: RoutenKontext): Route[] {
-  const { konten, x, nf, anbindung } = k;
-  // Ganzes Netz in ABLAGO_TRUST_PROXY statt der Adresse des Proxys (#1465): Hinweis beim Notfallzugang.
-  const proxyNetz = async () => proxyNetzHinweis(x.proxy, await gegenstellenBeobachtung.stand(k.dienst.kurzzustand));
+  const { konten, x, anbindung } = k;
+  const herkunftVon = (a: Anfrage) => adressHerkunft({ peer: a.peer, kopf: (n) => a.kopf?.(n) }, x.proxy, x.gateways);
+  const proxyStand = async (a: Anfrage) => ({
+    unbestaetigt: herkunftVon(a).unbestaetigt,
+    // Was in ABLAGO_TRUST_PROXY steht, geht vor; bestätigte Proxys gelten nur ohne die Variable.
+    bestaetigt: typeof x.proxy === 'function' ? await eigeneProxys.liste() : [],
+    // Ganzes Netz in ABLAGO_TRUST_PROXY statt der Adresse des Proxys (#1465).
+    proxyNetz: proxyNetzHinweis(x.proxy, await gegenstellenBeobachtung.stand(k.dienst.kurzzustand)),
+  });
   return [
     /* ---------- Einrichtungsassistent (#119) ---------- */
     {
@@ -252,30 +260,41 @@ export function systemRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok({ sperren: await aktiveSperren(konten, a.query.email) }),
     },
-    // Notfallzugang (#815): Vorgabe „nur Heimnetz“; „aus dem Internet erlauben“ ist eine heikle Handlung (frische Anmeldung).
+    // Notfallzugang (#815): ob es einen Notfallcode gibt.
     {
       methode: 'GET',
       pfad: '/api/werkbank/anmeldeschutz/notfallzugang',
       zugang: 'admin',
-      handler: async (a) =>
-        ok({
-          ...(await nf().einstellung()),
-          code: await konten.notfallcodeStand(),
-          ...heimnetzStand(a, x.proxy, x.gateways),
-          proxyNetz: await proxyNetz(),
-        }),
+      handler: async () => ok({ code: await konten.notfallcodeStand() }),
+    },
+    // Reverse-Proxy (#2599): was Ablago von dieser Anfrage sieht, und die bestätigten Proxys.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/anmeldeschutz/proxy',
+      zugang: 'admin',
+      handler: async (a) => ok(await proxyStand(a)),
     },
     {
-      methode: 'PUT',
-      pfad: '/api/werkbank/anmeldeschutz/notfallzugang',
+      methode: 'POST',
+      pfad: '/api/werkbank/anmeldeschutz/proxy',
       zugang: 'admin',
-      handler: async (a) =>
-        ok({
-          ...(await nf().setzeEinstellung(b(a), ich(a).email)),
-          code: await konten.notfallcodeStand(),
-          ...heimnetzStand(a, x.proxy, x.gateways),
-          proxyNetz: await proxyNetz(),
-        }),
+      // Nur die Gegenstelle dieser Anfrage: Eine getippte Adresse könnte danebenliegen.
+      handler: async (a) => {
+        const offen = herkunftVon(a).unbestaetigt;
+        if (!offen || offen !== b(a).adresse) throw new Fachfehler(409, t('meldungen.proxy.nicht-diese-anfrage'));
+        await eigeneProxys.bestaetige(offen, ich(a).email);
+        return ok(await proxyStand(a));
+      },
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/anmeldeschutz/proxy/entfernen',
+      zugang: 'admin',
+      handler: async (a) => {
+        if (!(await eigeneProxys.entferne(String(b(a).adresse ?? ''), ich(a).email)))
+          throw new Fachfehler(404, t('meldungen.proxy.nicht-bestaetigt'));
+        return ok(await proxyStand(a));
+      },
     },
     {
       methode: 'POST',

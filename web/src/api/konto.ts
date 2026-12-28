@@ -217,14 +217,17 @@ export interface WartungOeffentlich {
 }
 /** Werkbank → Anmeldeschutz → Notfallzugang (#815). */
 export interface NotfallzugangStand {
-  internet: boolean;
-  von: string | null;
-  am: string | null;
   code: { vorhanden: boolean; erstellt: string | null };
-  heimnetz: boolean;
-  /** #885: nur bei heimnetz: false; #1355: `gateway` = Adresse nicht bestimmbar */ grund?: 'oeffentlich' | 'proxy' | 'gateway';
-  /** #1465: ABLAGO_TRUST_PROXY nennt ein Netz, das das Gateway abdeckt – ältere Server ohne. */
-  proxyNetz?: { netz: string; adresse: string; zuletzt: string } | null;
+}
+/** Reverse-Proxy (#2599): was Ablago von dieser Anfrage sieht, und die in der Werkbank bestätigten. */
+export interface ProxyStand {
+  /** Gegenstelle, die Adressen meldet, aber nicht bestätigt ist. */ unbestaetigt: string | null;
+  bestaetigt: Array<{ adresse: string; von: string; am: string }>;
+  /** #1465: ABLAGO_TRUST_PROXY nennt ein Netz, das das Gateway abdeckt. */ proxyNetz: {
+    netz: string;
+    adresse: string;
+    zuletzt: string;
+  } | null;
 }
 /** Benutzer für Namen und Empfängerauswahl; abwesend, solange die Abwesenheit an ist (#78). */
 export interface Person {
@@ -607,7 +610,9 @@ export const kontoApi = {
   anmeldeschutz: () => anfrage<AnmeldeschutzStand>('GET', '/api/werkbank/anmeldeschutz'),
   anmeldeschutzSetzen: (e: Partial<SperrEinstellung>) => anfrage<AnmeldeschutzStand>('PUT', '/api/werkbank/anmeldeschutz', e),
   notfallzugang: () => anfrage<NotfallzugangStand>('GET', '/api/werkbank/anmeldeschutz/notfallzugang'),
-  notfallzugangSetzen: (internet: boolean) => anfrage<NotfallzugangStand>('PUT', '/api/werkbank/anmeldeschutz/notfallzugang', { internet }),
+  proxy: () => anfrage<ProxyStand>('GET', '/api/werkbank/anmeldeschutz/proxy'),
+  proxyBestaetigen: (adresse: string) => anfrage<ProxyStand>('POST', '/api/werkbank/anmeldeschutz/proxy', { adresse }),
+  proxyEntfernen: (adresse: string) => anfrage<ProxyStand>('POST', '/api/werkbank/anmeldeschutz/proxy/entfernen', { adresse }),
   /** Eine Sperre aufheben (#1481): IP-Adresse, Konto oder Konto und IP. */
   entsperren: (s: Pick<AktiveSperre, 'art' | 'email' | 'ip'>) =>
     anfrage<AnmeldeschutzStand>('POST', '/api/werkbank/anmeldeschutz/entsperren', { art: s.art, email: s.email, ip: s.ip }),

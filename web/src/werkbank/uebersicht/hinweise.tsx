@@ -19,7 +19,7 @@ export type { Hinweis } from './hilfen';
 export function hinweiseAus(u: WerkbankUebersicht, mitNotfallblatt = false): Hinweis[] {
   const h: Hinweis[] = [];
   notfallUndSpeicher(u, h);
-  heimnetzGateway(u, h);
+  proxyUnbestaetigt(u, h);
   proxyNetz(u, h);
   kennung(u, h);
   ohnePasswort(u, h);
@@ -109,21 +109,21 @@ function notfallUndSpeicher(u: WerkbankUebersicht, h: Hinweis[]) {
     });
 }
 
-/** Heimnetz nicht bestimmbar (#1355): Anfragen kommen mit der Gateway-Adresse des Docker-Netzes an. */
-function heimnetzGateway(u: WerkbankUebersicht, h: Hinweis[]) {
-  const g = u.heimnetzGateway;
+/** Anfragen kommen über das Gateway des Docker-Netzes, das niemand als Proxy bestätigt hat (#1355, #2599). */
+function proxyUnbestaetigt(u: WerkbankUebersicht, h: Hinweis[]) {
+  const g = u.proxyUnbestaetigt;
   if (!g) return;
   h.push({
-    schluessel: 'heimnetz.gateway',
+    schluessel: 'proxy.unbestaetigt',
     art: 'warn',
     text: (
       <>
-        <strong>{t('werkbank.uebersicht.heimnetz-gateway')}</strong>{' '}
-        {t('werkbank.uebersicht.heimnetz-gateway.text', { adresse: g.adresse, datum: datum(g.zuletzt) })}
+        <strong>{t('werkbank.uebersicht.proxy-unbestaetigt')}</strong>{' '}
+        {t('werkbank.uebersicht.proxy-unbestaetigt.text', { adresse: g.adresse, datum: datum(g.zuletzt) })}
       </>
     ),
-    ziel: '/werkbank/anmeldeschutz#notfallzugang',
-    knopf: t('werkbank.uebersicht.heimnetz-gateway.knopf'),
+    ziel: '/werkbank/anmeldeschutz#proxy',
+    knopf: t('werkbank.uebersicht.proxy.knopf'),
   });
 }
 
@@ -140,8 +140,8 @@ function proxyNetz(u: WerkbankUebersicht, h: Hinweis[]) {
         {t('werkbank.uebersicht.proxy-netz.text', { adresse: p.adresse, datum: datum(p.zuletzt) })}
       </>
     ),
-    ziel: '/werkbank/anmeldeschutz#notfallzugang',
-    knopf: t('werkbank.uebersicht.heimnetz-gateway.knopf'),
+    ziel: '/werkbank/anmeldeschutz#proxy',
+    knopf: t('werkbank.uebersicht.proxy.knopf'),
   });
 }
 

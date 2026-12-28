@@ -2,6 +2,7 @@ import { BlockList, isIP } from 'node:net';
 import { t } from '../sprache/sprache';
 import { istPrivat } from '../datenschutz/abruf';
 import { eigeneGateways, type Gateways } from './gateway';
+import { eigeneProxys } from './eigene-proxys';
 
 /**
  * Wem das DMS die Angaben eines Reverse-Proxys glaubt (X-Forwarded-For/-Proto/-Host; #234).
@@ -28,14 +29,17 @@ const gueltig = (x: string) => {
   return /^\d{1,3}$/.test(maske) && Number(maske) <= max;
 };
 
-/** `auto` (#1355): private Gegenstellen, aber kein Gateway eines eigenen Netzes. Für Fastify (`trustProxy`). */
+/**
+ * `auto` (#1355): private Gegenstellen, ein Gateway eines eigenen Netzes nur, wenn es in der Werkbank bestätigt ist
+ * (#2599). Für Fastify (`trustProxy`); so gemeldete Adressen dienen zum Zählen, nicht für Ausnahmen (`adressHerkunft`).
+ */
 function automatischesVertrauen(gateways: Gateways = eigeneGateways): (adresse: string) => boolean {
-  return (adresse) => istPrivat(adresse) && !gateways.ist(adresse);
+  return (adresse) => istPrivat(adresse) && (!gateways.ist(adresse) || eigeneProxys.ist(adresse));
 }
 
 /**
  * Steht die Adresse in einer ausdrücklich gesetzten Liste `ABLAGO_TRUST_PROXY` – als Adresse oder Netz (#1355)? Nur dann
- * gilt eine Anfrage, deren Gegenstelle ein Gateway ist, überhaupt als möglicherweise aus dem Heimnetz. Benannte Netze
+ * zählt ein Gateway als Proxy. Benannte Netze
  * (`uniquelocal` …) zählen nicht: Sie nennen das Gateway nicht ausdrücklich.
  */
 export function ausdruecklichVertraut(vertrauen: ProxyVertrauen | undefined, adresse: string | undefined): boolean {
@@ -60,6 +64,13 @@ const BENANNT: Readonly<Record<string, readonly string[]>> = {
   linklocal: ['169.254.0.0/16', 'fe80::/10'],
   uniquelocal: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'],
 };
+
+/** Deckt die Liste `ABLAGO_TRUST_PROXY` die Adresse ab – als Adresse, Netz oder benanntes Netz? */
+export const stehtInListe = (vertrauen: string[], adresse: string): boolean =>
+  ausdruecklichVertraut(
+    vertrauen.flatMap((x) => BENANNT[x] ?? [x]),
+    adresse,
+  );
 
 /**
  * Ein ganzes Netz statt der Adresse des Proxys (#1465): der erste Eintrag in einer Liste `ABLAGO_TRUST_PROXY`, der die Adresse
@@ -134,11 +145,11 @@ const ersterWert = (k: Koepfe, n: string) => {
  * Schema und Host, mit denen Ablago Links baut, Cookies als `Secure` markiert, HSTS sendet und – ohne gepflegte Adresse –
  * OIDC-Rückleitung und Passkey-RP bestimmt (#1355).
  *
- * Bei `auto` glaubt Fastify dem Gateway nicht (`req.ip`, Heimnetz und die Sperre je IP hängen daran). Ein Reverse-Proxy
+ * Bei `auto` glaubt Fastify dem Gateway nicht (`req.ip` und die Sperre je IP hängen daran). Ein Reverse-Proxy
  * auf demselben Rechner kommt aber genau über das Gateway; ohne `X-Forwarded-Proto` sähe Ablago dann `http` und bräche
  * die Anmeldung über einen Anbieter oder mit Passkey, bevor jemand den Hinweis in der Werkbank liest. Darum zählen hier –
  * und nur hier – `X-Forwarded-Proto` und `X-Forwarded-Host` einer Gateway-Gegenstelle, wie vor #1355. Das gibt keinem
- * Absender mehr, als er über den Kopf `Host` ohnehin bestimmt; über Herkunft und Heimnetz entscheidet es nichts.
+ * Absender mehr, als er über den Kopf `Host` ohnehin bestimmt; über die Herkunft entscheidet es nichts.
  * Mit `ABLAGO_TRUST_PROXY=false` oder einer Liste gilt allein, was Fastify bestimmt hat.
  */
 export function ursprungAus(

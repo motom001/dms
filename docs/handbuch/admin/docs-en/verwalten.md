@@ -59,7 +59,7 @@ For the most sensitive actions, Ablago **always** asks for the password (and the
 - changing the database connection
 - changing sign-in via a provider
 - changing email sending
-- allowing emergency access from the internet ([sign-in protection](anmeldeschutz.md#notfallzugang))
+- confirming a reverse proxy ([sign-in protection](anmeldeschutz.md#reverse-proxy))
 - resetting a person's two-factor sign-in or passkeys ([users](benutzer.md))
 
 Ablago asks **every person** for the same confirmation for actions on their own account that permanently change access or hand out passwords – unless they signed in at most ten minutes ago: adding or removing a passkey, setting up two-factor sign-in or replacing it with a new app, creating or extending API keys "read only" or "read and write", starting and downloading *Export my data* with passwords. New passkeys, a new code app and new API keys of these levels trigger an email to the person. In a [stand-in session](benutzer.md) these actions are blocked.

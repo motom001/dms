@@ -49,7 +49,7 @@ export interface UebersichtEingabe {
   notfallzugaenge?: Array<{ id: string }> | null;
   notfallcodeBenutzt?: Array<{ id: string }> | null;
   speicherplatz?: { zustand?: string; wartungBeenden?: boolean } | null;
-  heimnetzGateway?: unknown;
+  proxyUnbestaetigt?: unknown;
   trustProxyNetz?: unknown;
   kennungHinweis?: unknown;
   automatisierungen?: {
@@ -177,7 +177,7 @@ function sicherheitUndBetrieb(u: UebersichtEingabe, h: Liste) {
   const sp = u.speicherplatz;
   if (sp?.zustand === 'grenze') m(h, 'speicherplatz.grenze', 'schlecht');
   else if (sp?.zustand === 'warnung') m(h, 'speicherplatz.knapp', 'warn');
-  if (u.heimnetzGateway) m(h, 'heimnetz.gateway', 'warn');
+  if (u.proxyUnbestaetigt) m(h, 'proxy.unbestaetigt', 'warn');
   if (u.trustProxyNetz) m(h, 'proxy.netz', 'warn');
   if (u.kennungHinweis) m(h, 'kennung.puid', 'warn');
   if (u.ohnePasswort) m(h, 'anmeldung.ohne-passwort', 'warn');

@@ -90,7 +90,7 @@ Alle Einzelheiten stehen unter [Neues NAS, alte Sicherung](wiederherstellen.md#n
 
 Unten auf dem Notfallblatt steht im Kasten **Ausgesperrt?** ein langer Code in Vierergruppen und die Adresse deiner Ablage mit `/notfall` am Ende. Das geht am Handy genauso wie am Computer.
 
-1. Öffne die Adresse **im Heimnetz**, also mit einem Gerät im WLAN zu Hause, z. B. `http://nas.home.arpa:8080/notfall`. Aus dem Internet geht das nur, wenn es unter [Anmeldeschutz](anmeldeschutz.md#notfallzugang) erlaubt ist.
+1. Öffne die Adresse vom Notfallblatt, z. B. `http://nas.home.arpa:8080/notfall`. Das geht überall, wo du Ablago erreichst.
 2. Tippe den **Notfallcode** ein. Groß- und Kleinschreibung, Leerzeichen und Bindestriche zählen nicht. **Nicht den Schlüssel** vom Notfallblatt – der gehört nie in den Browser.
 3. Tippst du dich vertan, steht dort „Der Notfallcode war falsch“, und die Eingabe ist **30 Sekunden gesperrt** – ein Countdown zählt herunter. Das gilt nur für dein Gerät bzw. deinen Anschluss; wer anderswo Fehlversuche macht, sperrt dich damit nicht aus.
 4. Stimmt der Code, wählst du das **Konto**, für das du ein neues Passwort festlegst. Zur Wahl stehen nur Personen, die Ablago verwalten dürfen.

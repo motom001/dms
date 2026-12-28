@@ -78,7 +78,7 @@ export function Einrichtungsassistent({ status, fertig }: { status: KontoStatus;
   }, [e?.code, phase]);
 
   // Einrichtungs-Sitzung (#2265): Entfällt der Code nur dank des Zeitfensters nach dem Start, holt sich dieser Browser gleich
-  // zu Beginn einen Ausweis – so richtet er auch nach dem Fenster zu Ende ein. Im Heimnetz gibt der Server keinen.
+  // zu Beginn einen Ausweis – so richtet er auch nach dem Fenster zu Ende ein.
   useEffect(() => {
     if (e?.code || hatEinrichtungscode() || phase === 'startet') return;
     einrichtungApi.einrichtungCode().then(

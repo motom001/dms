@@ -15,7 +15,7 @@ Die beiden Wege unterscheiden sich in einigen Punkten:
 | Adresse | `http://<TrueNAS>:30607` (Port änderbar) | `http://<TrueNAS>:8080` |
 | Ordner bzw. Datensätze | `files`, `keys`, `backups`, `postgres_data` | `files`, `geheim`, `sicherung`, `postgres` |
 | Datenbank | PostgreSQL 18 | PostgreSQL 18 (bis Ablago 0.305: 17) |
-| Einrichtungscode | keiner – die Einrichtung geht nur aus dem Heimnetz | nur von außerhalb des Heimnetzes, im Protokoll und in `geheim/EINRICHTUNGSCODE` |
+| Einrichtungscode | erst 5 Minuten nach dem Start, im Protokoll der App | erst 5 Minuten nach dem Start, im Protokoll und in `geheim/EINRICHTUNGSCODE` |
 | Benutzer der Dateien | 568:568 (*apps*) | der Besitzer der Ordner |
 | Updates | **Apps → Ablago → Update** | *Pull Images* und neu starten |
 
@@ -35,9 +35,9 @@ Wo das Handbuch sonst `geheim` und `sicherung` nennt, heißen die Ordner bei der
 6. **Install.** Nach ein bis zwei Minuten steht die App unter **Apps → Installed** auf *Running*.
 
 !!! warning "Einrichtung sofort abschließen"
-    Die App aus dem Katalog hat **keinen Einrichtungscode**. Bis das erste Konto angelegt ist, könnte deshalb jedes Gerät in deinem Heimnetz die Einrichtung übernehmen (aus dem Internet geht das nicht). Öffne gleich nach der Installation `http://<TrueNAS>:30607` und schließe die Einrichtung ab, bevor du die App länger unbeaufsichtigt laufen lässt.
+    In den ersten 5 Minuten nach dem Start geht die Einrichtung ohne [Einrichtungscode](https://help.ablago.app/admin/aktuell/installation/#einrichtungscode). Öffne gleich nach der Installation `http://<TrueNAS>:30607` und richte Ablago ein. Kommst du später, starte die App neu oder nimm den Code aus ihrem Protokoll.
 
-Dann im Browser `http://<TrueNAS>:30607` öffnen. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden; einen Einrichtungscode gibt es nicht.
+Dann im Browser `http://<TrueNAS>:30607` öffnen. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden.
 
 --8<-- "assistent-weiter.md"
 
@@ -73,7 +73,7 @@ Dann im Browser `http://<TrueNAS>:30607` öffnen. Die Datenbank fragt der Assist
 ### 3. Einrichten
 
 1. Im Browser `http://<TrueNAS>:8080` öffnen.
-2. Den **Einrichtungscode** zeigt **Apps → `dms` → Workloads → `app` → Logs**. Er steht auch in `/mnt/tank/apps/dms/geheim/EINRICHTUNGSCODE`. Aus dem Heimnetz fragt der Assistent nicht danach, nur von außerhalb.
+2. Den **Einrichtungscode** zeigt **Apps → `dms` → Workloads → `app` → Logs**. Er steht auch in `/mnt/tank/apps/dms/geheim/EINRICHTUNGSCODE`. In den ersten 5 Minuten nach dem Start fragt der Assistent nicht danach.
 3. Die Datenbank fragt der Assistent nicht ab, sie ist schon angebunden.
 
 --8<-- "assistent-weiter.md"

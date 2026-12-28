@@ -26,7 +26,7 @@ Ohne Fenster, etwa für eine Verteilung: `Ablago-Setup-<Version>.exe /ALLUSERS /
 
 ## 2. Einrichten
 
-Öffne `https://<Name des Servers>:8443` im Browser – am Server selbst über **Startmenü › Ablago**. Der Einrichtungsassistent legt deine Ablage und dein Konto an; die Datenbank ist schon angebunden. Kommt der Aufruf nicht aus dem lokalen Netz, fragt er nach dem **Einrichtungscode** – er steht am Server in `C:\ProgramData\Ablago\ablago\geheim\EINRICHTUNGSCODE` (nur für Administratoren lesbar).
+Öffne `https://<Name des Servers>:8443` im Browser – am Server selbst über **Startmenü › Ablago**. Der Einrichtungsassistent legt deine Ablage und dein Konto an; die Datenbank ist schon angebunden. Später als 5 Minuten nach dem Start fragt er nach dem **Einrichtungscode** – er steht am Server in `C:\ProgramData\Ablago\ablago\geheim\EINRICHTUNGSCODE` (nur für Administratoren lesbar).
 
 ## Zertifikat auf den anderen Geräten
 

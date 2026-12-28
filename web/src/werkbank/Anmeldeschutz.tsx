@@ -20,7 +20,7 @@ import { Speicherleiste, useEntwurf } from '../Speicherleiste';
 import { gebietsschema } from '../../../shared/src/sprache';
 import { NOTFALLBLATT_SEITE } from '../../../shared/src/werkbankansicht';
 import { Kopf } from './Kopf';
-import { HeimnetzGrund, ProxyNetzHinweis } from './HeimnetzGrund';
+import { EigenerProxy } from './EigenerProxy';
 import { SperrListe, sperrWer } from './GesperrteAnmeldungen';
 
 /** Werkbank → Anmeldeschutz (#240): Fehlversuche je Konto und je IP, gesperrte Anmeldungen (#1481), Ausnahmen. */
@@ -166,10 +166,11 @@ export function AnmeldeschutzPanel({ z }: { z: AnmeldeschutzZustand }) {
         </div>
         <Speicherleiste ent={ent} gegenstand={t('werkbank.anmeldeschutz.anmeldeschutz')} sendet={sendet} />
       </form>
+      <EigenerProxy />
       <ZweifaktorPflichtBlatt />
       <PasskeyPflichtBlatt />
       <AnbieterBlatt />
-      <NotfallzugangBlatt deineIp={s.deineIp} />
+      <NotfallzugangBlatt />
       {/* #366: früher die mittlere Spalte; ganz unten, mit fester Höhe – bei Dauerangriffen kommen viele zusammen.
           #1481: alle drei Ebenen, nicht nur die IP-Adressen. */}
       <div className="blatt" id="gesperrt">
@@ -189,42 +190,16 @@ export function AnmeldeschutzPanel({ z }: { z: AnmeldeschutzZustand }) {
   );
 }
 
-/**
- * Notfallzugang mit dem Notfallcode vom Notfallblatt (#815): Vorgabe „nur aus dem Heimnetz“. Aus dem Internet erlauben
- * ist eine heikle Handlung (frische Anmeldung) und kommt mit Warnung.
- */
-function NotfallzugangBlatt({ deineIp }: { deineIp: string }) {
+/** Notfallzugang mit dem Notfallcode vom Notfallblatt (#815): ob es gerade einen gültigen Code gibt. */
+function NotfallzugangBlatt() {
   const [n, setN] = useState<NotfallzugangStand | null>(null);
-  const [meldung, setMeldung] = useState<{ art: 'gut' | 'schlecht'; text: string }>();
-  const [sendet, setSendet] = useState(false);
+  const [fehler, setFehler] = useState<string>();
   useEffect(() => {
     kontoApi
       .notfallzugang()
       .then(setN)
-      .catch((x) => setMeldung({ art: 'schlecht', text: (x as Error).message }));
+      .catch((x) => setFehler((x as Error).message));
   }, []);
-  async function setze(internet: boolean) {
-    if (
-      internet &&
-      !(await rueckfrage({
-        titel: t('werkbank.notfallzugang.frage'),
-        text: t('werkbank.notfallzugang.frage.text'),
-        ja: t('werkbank.notfallzugang.frage.ja'),
-        gefahr: true,
-      }))
-    )
-      return;
-    setSendet(true);
-    setMeldung(undefined);
-    try {
-      setN(await kontoApi.notfallzugangSetzen(internet));
-      setMeldung({ art: 'gut', text: t('werkbank.notfallzugang.gespeichert') });
-    } catch (x) {
-      setMeldung({ art: 'schlecht', text: (x as Error).message });
-    } finally {
-      setSendet(false);
-    }
-  }
   return (
     <div className="blatt" id="notfallzugang">
       <h2 className="h3">
@@ -242,32 +217,9 @@ function NotfallzugangBlatt({ deineIp }: { deineIp: string }) {
           </Link>
         </p>
       )}
-      {n && (
-        <>
-          <HakenFeld beschriftung={t('werkbank.notfallzugang.internet')} hinweis={t('werkbank.notfallzugang.internet.hilfe')}>
-            <input
-              id="notfall-internet"
-              type="checkbox"
-              checked={n.internet}
-              disabled={sendet}
-              onChange={(x) => void setze(x.target.checked)}
-            />
-          </HakenFeld>
-          {n.internet && (
-            <div className="hinweis warn">
-              <p>{t('werkbank.notfallzugang.internet.warnung')}</p>
-            </div>
-          )}
-          {n.internet && n.von && n.am && (
-            <p className="leise klein">{t('werkbank.notfallzugang.internet.von', { von: n.von, am: zeit(n.am) })}</p>
-          )}
-          <HeimnetzGrund n={n} deineIp={deineIp} />
-          <ProxyNetzHinweis n={n} />
-        </>
-      )}
-      {meldung && (
-        <p className={meldung.art === 'gut' ? 'gutertext' : 'fehlertext'} role="status">
-          {meldung.text}
+      {fehler && (
+        <p className="fehlertext" role="status">
+          {fehler}
         </p>
       )}
     </div>

@@ -5,12 +5,11 @@ import type { Kurzzustand } from '../zwischenspeicher/kurzzustand';
 /**
  * Gateway-Adressen der eigenen Netze (#1355). In manchen Docker-Aufbauten kommen Anfragen mit der Gateway-Adresse des
  * Docker-Netzes an statt mit der des Geräts, das sie schickt (Userland-Proxy, oft bei IPv6, Docker Desktop, Rootless
- * Docker). Ablago kann für solche Anfragen nicht sagen, ob sie aus dem Heimnetz oder aus dem Internet kommen.
+ * Docker). Ablago sieht für solche Anfragen nicht, welches Gerät sie schickt.
  *
  * - Die Gateways stehen in der Routing-Tabelle des eigenen Rechners bzw. Containers (`/proc/net/route`,
  *   `/proc/net/ipv6_route`). Ohne diese Dateien (kein Linux) gibt es keine Gateways – dann ändert sich nichts.
- * - Die Erkennung macht Ablago nur strenger: Eine Anfrage von einem Gateway gilt nie als Heimnetz (`istHeimnetz`). Sie
- *   macht nie eine Anfrage zum Heimnetz, die es vorher nicht war.
+ * - Ein Gateway gilt nie von selbst als Proxy, erst wenn es ausdrücklich genannt ist (`eigene-proxys.ts`, #2599).
  * - Für den Hinweis in der Werkbank meldet jeder Prozess die letzte solche Anfrage in den Kurzzustand (alle Prozesse).
  */
 
@@ -22,7 +21,7 @@ const GUELTIG_MS = 60_000;
 export const GATEWAY_HINWEIS_MS = 24 * 60 * 60_000;
 
 /** Adresse ohne IPv4-in-IPv6-Vorsatz und ohne Zonenangabe (`fe80::1%eth0`). */
-function normaleAdresse(ip: string | undefined): string {
+export function normaleAdresse(ip: string | undefined): string {
   return (ip ?? '')
     .trim()
     .replace(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i, '$1')
@@ -128,8 +127,8 @@ export const GATEWAY_MELDEN_MS = 60_000;
 type Stand = { adresse: string; zuletzt: string } | null;
 
 /**
- * Anfragen, deren Adresse (nach `ABLAGO_TRUST_PROXY`, also die, mit der Ablago auch „Heimnetz“ prüft) ein Gateway ist – nur für
- * den Hinweis in der Werkbank; die Prüfung je Anfrage ist davon unabhängig und bleibt lokal.
+ * Anfragen, die ein nicht genanntes Gateway weitergibt – nur für den Hinweis in der Werkbank; die Prüfung je Anfrage
+ * ist davon unabhängig und bleibt lokal.
  *
  * Mit mehreren Prozessen (`ABLAGO_PROZESSE`) bedient irgendein Prozess die Werkbank. Darum meldet jeder Prozess Adresse und
  * Zeitpunkt in den Kurzzustand (#744, in der Datenbank für alle Prozesse) – höchstens einmal je Minute, ohne auf die

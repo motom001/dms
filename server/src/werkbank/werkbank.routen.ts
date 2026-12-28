@@ -12,7 +12,8 @@ import { eigeneVersion, uebersicht } from '../system/system';
 import { neuigkeitenGelesen, neuigkeitenHinweis } from '../system/neuigkeiten';
 import { NEUIGKEITEN_HINWEIS } from '../../../shared/src/neuigkeiten';
 import { werkzeugAbschirmung } from '../prozesse/hintergrund';
-import { gatewayBeobachtung, gegenstellenBeobachtung } from '../http/gateway';
+import { gegenstellenBeobachtung } from '../http/gateway';
+import { unbestaetigtesGateway } from '../http/eigene-proxys';
 import { proxyNetzHinweis } from '../http/proxy';
 import { kennungHinweisJetzt } from '../einrichtung/dienstbenutzer';
 import { werkbankZahlen } from './werkbankzahlen';
@@ -498,8 +499,8 @@ async function uebersichtHinweise(k: RoutenKontext, sicher: Sicher) {
     // Notfallzugänge (#108), bis sie umbenannt oder deaktiviert sind.
     notfallzugaenge: x.notfall ? ((await sicher(() => x.notfall!.offen())) ?? []) : [],
     // Notfallcode benutzt (#815): bis jemand mit „Gesamte Verwaltung“ den Hinweis als gelesen markiert.
-    // Heimnetz nicht bestimmbar (#1355): Anfragen mit der Gateway-Adresse des eigenen Netzes in den letzten 24 Stunden.
-    heimnetzGateway: await gatewayBeobachtung.stand(dienst.kurzzustand),
+    // Ein Gateway gibt Anfragen weiter und ist nicht als Proxy bestätigt (#1355, #2599).
+    proxyUnbestaetigt: await unbestaetigtesGateway(dienst.kurzzustand),
     // Ganzes Netz in ABLAGO_TRUST_PROXY statt der Adresse des Proxys (#1465): Anfragen direkt vom Gateway, das ein Netz abdeckt.
     trustProxyNetz: proxyNetzHinweis(x.proxy, await gegenstellenBeobachtung.stand(dienst.kurzzustand)),
     // PUID/PGID fehlen, Datenordner auf einem Bind-Mount (#1449): die Ordner gehören jetzt der Vorgabe 1000:1000.
@@ -748,7 +749,7 @@ function systemuebersichtRouten(k: RoutenKontext): Route[] {
           ...(await uebersicht(
             system,
             x.betrieb?.kurz(),
-            await gatewayBeobachtung.stand(k.dienst.kurzzustand),
+            await unbestaetigtesGateway(k.dienst.kurzzustand),
             x.wartung?.stand.stufe ?? null,
           )),
           ordner: sp?.ordner ?? null,

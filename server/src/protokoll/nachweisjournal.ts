@@ -25,17 +25,13 @@
  * zählen zusammen richtig – jede Anweisung zählt atomar um ihre Anzahl hoch.
  */
 import type postgres from 'postgres';
-import { kuerzeIp, istPrivat } from '../datenschutz/abruf';
-import { eigeneGateways } from '../http/gateway';
+import { kuerzeIp } from '../datenschutz/abruf';
 import { ohneGeheimnisse } from '../geheimnisse/geheimnis-sperre';
 import { protokoll } from './protokoll';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { PaketdatenWert } from '../../../shared/src/paketdaten';
 
 const log = protokoll.modul('system');
-
-/** „Heimnetz“ im Nachweis (#1053): private Adresse, aber kein Gateway des eigenen Netzes (#1355, nicht bestimmbar). */
-const heimnetzAngabe = (ip: string) => istPrivat(ip) && !eigeneGateways.ist(ip);
 
 /** Arten im Journal – die Kennung ist zugleich die Kennung des Nachweises. */
 export type JournalArt =
@@ -358,7 +354,7 @@ export class Nachweisjournal {
   fehlanmeldung(email: string, ip: string, bekannt: boolean): Promise<void> {
     if (!this.sammelnMs) {
       return bekannt
-        ? this.schreibe('zugang.fehlanmeldung', { konto: email, netz: kuerzeIp(ip), heimnetz: heimnetzAngabe(ip) })
+        ? this.schreibe('zugang.fehlanmeldung', { konto: email, netz: kuerzeIp(ip) })
         : this.zaehle('zugang.fehlanmeldung_unbekannt');
     }
     const jetzt = this.jetzt();
@@ -366,7 +362,7 @@ export class Nachweisjournal {
     let s = this.sammlung.get(monat);
     if (!s) this.sammlung.set(monat, (s = { eintraege: [], zaehler: {}, warten: [] }));
     if (bekannt) {
-      const daten = ohneGeheimnisse({ konto: email, netz: kuerzeIp(ip), heimnetz: heimnetzAngabe(ip) });
+      const daten = ohneGeheimnisse({ konto: email, netz: kuerzeIp(ip) });
       s.eintraege.push({ art: 'zugang.fehlanmeldung', zeit: jetzt.toISOString(), daten });
     } else s.zaehler['zugang.fehlanmeldung_unbekannt'] = (s.zaehler['zugang.fehlanmeldung_unbekannt'] ?? 0) + 1;
     const fertig = new Promise<void>((ja, nein) => s.warten.push({ ja, nein }));
@@ -469,7 +465,7 @@ export function nachweisJeTag(art: JournalArt, merkmale: Record<string, Paketdat
 }
 
 /**
- * Fehlanmeldung: Konto nur, wenn es das Konto gibt; Adresse gekürzt, dazu Heimnetz oder außen. Im Betrieb gesammelt
+ * Fehlanmeldung: Konto nur, wenn es das Konto gibt; Adresse gekürzt. Im Betrieb gesammelt
  * geschrieben (#1415, `SAMMELN_MS`); das Versprechen erfüllt sich, sobald sie geschrieben ist.
  */
 export function fehlanmeldung(email: string, ip: string, bekannt: boolean): Promise<void> {

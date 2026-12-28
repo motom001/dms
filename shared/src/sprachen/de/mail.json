@@ -43,7 +43,7 @@
   "notfall.fehlversuche.betreff": "Ablago: Fehlversuche am Notfallzugang",
   "notfall.fehlversuche.text_one": "in der letzten Stunde wurde {anzahl}-mal ein falscher Notfallcode eingegeben, zuletzt von {ip}.",
   "notfall.fehlversuche.text_other": "in der letzten Stunde wurde {anzahl}-mal ein falscher Notfallcode eingegeben, zuletzt von {ip}.",
-  "notfall.fehlversuche.rat": "Raten bringt bei der Länge des Codes nichts, und nach jedem Fehlversuch ist die Eingabe 30 Sekunden gesperrt. Warst du das nicht und ist der Notfallzugang aus dem Internet erlaubt, stell ihn unter Werkbank → Anmeldeschutz wieder auf „nur Heimnetz“.",
+  "notfall.fehlversuche.rat": "Raten bringt bei der Länge des Codes nichts, und nach jedem Fehlversuch ist die Eingabe 30 Sekunden gesperrt. Warst du das nicht, musst du nichts tun.",
   "aufgabenmail.uhrzeit-als-hh-mm": "Uhrzeit als HH:MM im 15-Minuten-Raster, z. B. 07:00 oder 18:45.",
   "aufgabenmail.wochentage-als-liste-1": "Wochentage als Liste, 1 = Montag bis 7 = Sonntag.",
   "aufgabenmail.ohne-titel": "Ohne Titel",

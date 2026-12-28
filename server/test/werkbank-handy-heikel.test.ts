@@ -16,6 +16,8 @@ import { speicherRepo } from '../src/repo/speicher';
 import { Notfallcode } from '../src/notfall/notfallcode';
 import { Wartung } from '../src/wartung/wartung';
 import { heikleHandlung } from '../src/werkbank/verwaltungsbereiche';
+import { eigeneProxys } from '../src/http/eigene-proxys';
+import { proxyVertrauen } from '../src/http/proxy';
 import { imModus } from './hilfen';
 
 const PW = 'ein-langes-passwort';
@@ -34,6 +36,8 @@ interface Handlung {
   url: (jonas: string) => string;
   /** Rumpf; als Funktion je Stufe neu (Benutzer anlegen: jedes Mal eine andere Adresse). */
   body?: unknown | ((stufe: number) => unknown);
+  /** Direkte Gegenstelle, wenn die Handlung über einen Reverse-Proxy kommen muss (#2599). */
+  proxy?: string;
   /** Verlangt #819 dafür immer eine frische Anmeldung? */
   frisch: boolean;
   /** Entscheidet erst die Route, weil es auf den alten Stand ankommt (Anmeldeschutz lockern) – nicht in `heikleHandlung`. */
@@ -55,10 +59,11 @@ const HANDLUNGEN: Handlung[] = [
   { name: 'Wartungsmodus sofort an', methode: 'POST', url: () => '/api/werkbank/wartung/jetzt', frisch: false },
   { name: 'Wartungsmodus aus', methode: 'POST', url: () => '/api/werkbank/wartung/aus', frisch: false },
   {
-    name: 'Notfallzugang aus dem Internet erlauben',
-    methode: 'PUT',
-    url: () => '/api/werkbank/anmeldeschutz/notfallzugang',
-    body: { internet: true },
+    name: 'Reverse-Proxy bestätigen',
+    methode: 'POST',
+    url: () => '/api/werkbank/anmeldeschutz/proxy',
+    body: { adresse: '172.18.0.5' },
+    proxy: '172.18.0.5',
     frisch: true,
   },
   // Verwaltungsrecht vergeben (#818) steht am Benutzer gleich daneben; heikel nach #819.
@@ -106,6 +111,7 @@ async function aufbau() {
   const { baueApp } = await import('../src/http/http');
   const { ApiSchluesselDienst, speicherApiSchluesselRepo } = await import('../src/anmeldung/apischluessel');
   const app = await baueApp(d, konten, {
+    proxy: proxyVertrauen(undefined).trust,
     apiSchluessel: new ApiSchluesselDienst(speicherApiSchluesselRepo()),
     wartung: new Wartung(speicherEinstellungen(), konten),
     notfallcode: new Notfallcode({ konten, einstellungen: speicherEinstellungen(), mailer: () => null }),
@@ -122,7 +128,7 @@ async function aufbau() {
 async function ablauf(h: Handlung, geraet: Geraet) {
   const x = await aufbau();
   try {
-    const kopf = { 'x-dms': '1', 'user-agent': GERAETE[geraet] };
+    const kopf = { 'x-dms': '1', 'user-agent': GERAETE[geraet], ...(h.proxy ? { 'x-forwarded-for': '192.168.1.20' } : {}) };
     const an = await x.app.inject({
       method: 'POST',
       url: '/api/konto/anmelden',
@@ -135,6 +141,7 @@ async function ablauf(h: Handlung, geraet: Geraet) {
       x.app.inject({
         method,
         url,
+        ...(h.proxy ? { remoteAddress: h.proxy } : {}),
         ...(payload === undefined ? {} : { payload: payload as object }),
         headers: { ...kopf, cookie, ...mehr },
       });
@@ -155,6 +162,7 @@ async function ablauf(h: Handlung, geraet: Geraet) {
     const frisch = await stufe();
     return { ohneModus, nichtFrisch, frisch };
   } finally {
+    if (h.proxy) await eigeneProxys.entferne(h.proxy, 'test');
     await x.app.close();
   }
 }

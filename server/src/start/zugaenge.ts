@@ -11,6 +11,7 @@ import { AnbindungVerwaltung, umgebungAusCompose } from '../datenbank/anbindung'
 import { Konsolenzugang } from '../system/konsole';
 import { Oidc } from '../anmeldung/oidc';
 import { ApiSchluesselDienst, pgApiSchluesselRepo } from '../anmeldung/apischluessel';
+import { eigeneProxys } from '../http/eigene-proxys';
 import { Notfallcode } from '../notfall/notfallcode';
 import { pgBetriebSpeicher } from '../einstellungen/betrieb';
 import type { Benutzer } from '../../../shared/src/model';
@@ -39,7 +40,7 @@ type Bisher = Pick<Awaited<ReturnType<typeof verbindeDatenbank>>, 'sql' | 'zusta
   };
 
 /** Postfächer, Konsole, Anbieter, API-Schlüssel und Notfallcode. */
-export function richteZugaengeEin(bisher: Bisher) {
+export async function richteZugaengeEin(bisher: Bisher) {
   const {
     sql,
     cfg,
@@ -63,6 +64,8 @@ export function richteZugaengeEin(bisher: Bisher) {
     messung,
     sicherung,
   } = bisher;
+  // In der Werkbank bestätigte Reverse-Proxys (#2599).
+  await eigeneProxys.verbinde(pgEinstellungen(sql, cfg.haushalt));
   // Anmeldung per OAuth 2.0 (#358): Token verschlüsselt mit dem Schlüssel des DMS.
   const postfachOAuth = new PostfachOAuth({
     einstellungen: pgEinstellungen(sql, cfg.haushalt),
@@ -111,12 +114,11 @@ export function richteZugaengeEin(bisher: Bisher) {
   tresor.beimWechsel(async () => oidc.vergiss());
   // Paket-Läufer (#338): Pakete mit Code in einem eigenen Prozess; ihre API-Anfragen laufen über app.inject.
   const apiSchluessel = new ApiSchluesselDienst(messung.umhuelle(pgApiSchluesselRepo(sql), 'apischluessel'));
-  // Notfallzugang mit dem Notfallcode vom Notfallblatt (#815): /notfall, Vorgabe „nur aus dem Heimnetz“.
+  // Notfallzugang mit dem Notfallcode vom Notfallblatt (#815): /notfall.
   const notfallcode = new Notfallcode({
     konten,
     einstellungen: pgBetriebSpeicher(sql, cfg.haushalt),
     mailer: () => betrieb.mailer(),
-    proxy: cfg.proxy.trust,
     apiSchluessel: async (id) => (await apiSchluessel.liste({ id } as Benutzer)).length,
     codeBenutzt: () => sicherung.notfallcodeBenutzt(),
     zustand: zustandDb,

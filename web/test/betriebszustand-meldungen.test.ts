@@ -78,7 +78,7 @@ const voll = (x: Record<string, unknown> = {}) =>
     notfallzugaenge: [{ id: 'n1', name: 'notfall', erstellt: '2026-11-30T10:00:00.000Z' }],
     notfallcodeBenutzt: [{ id: 'c1', benutzerId: 'b1', name: 'Markus', am: '2026-11-30T10:00:00.000Z' }],
     speicherplatz: { zustand: 'grenze', ordner: [], wartungBeenden: true },
-    heimnetzGateway: { adresse: '192.0.2.1', zuletzt: '2026-11-30T10:00:00.000Z' },
+    proxyUnbestaetigt: { adresse: '192.0.2.1', zuletzt: '2026-11-30T10:00:00.000Z' },
     trustProxyNetz: { netz: '192.0.2.0/24', adresse: '192.0.2.1', zuletzt: '2026-11-30T10:00:00.000Z' },
     kennungHinweis: { ordner: ['/data'], benutzer: 1000, gruppe: 1000 },
     automatisierungen: {

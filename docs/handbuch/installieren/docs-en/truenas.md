@@ -15,7 +15,7 @@ The two ways differ in a few points:
 | Address | `http://<TrueNAS>:30607` (port can be changed) | `http://<TrueNAS>:8080` |
 | Folders or datasets | `files`, `keys`, `backups`, `postgres_data` | `files`, `geheim`, `sicherung`, `postgres` |
 | Database | PostgreSQL 18 | PostgreSQL 18 (up to Ablago 0.305: 17) |
-| Setup code | none – setup only works from your home network | only from outside the home network, in the log and in `geheim/EINRICHTUNGSCODE` |
+| Setup code | only 5 minutes after the start, in the app's log | only 5 minutes after the start, in the log and in `geheim/EINRICHTUNGSCODE` |
 | Owner of the files | 568:568 (*apps*) | the owner of the folders |
 | Updates | **Apps → Ablago → Update** | *Pull Images* and restart |
 
@@ -35,9 +35,9 @@ Where the manual otherwise says `geheim` and `sicherung`, the folders of the cat
 6. **Install.** After one or two minutes the app shows *Running* under **Apps → Installed**.
 
 !!! warning "Finish the setup right away"
-    The app from the catalogue has **no setup code**. Until the first account exists, any device in your home network could therefore take over the setup (from the internet this is not possible). Open `http://<TrueNAS>:30607` right after installing and finish the setup before you leave the app running unattended for long.
+    In the first 5 minutes after the start, setup works without a [setup code](https://help.ablago.app/admin/aktuell/en/installation/#einrichtungscode). Open `http://<TrueNAS>:30607` right after installing and set up Ablago. If you come later, restart the app or take the code from its log.
 
-Then open `http://<TrueNAS>:30607` in your browser. The wizard does not ask for the database; it is already connected. There is no setup code.
+Then open `http://<TrueNAS>:30607` in your browser. The wizard does not ask for the database; it is already connected.
 
 --8<-- "assistent-weiter.md"
 
@@ -73,7 +73,7 @@ Then open `http://<TrueNAS>:30607` in your browser. The wizard does not ask for 
 ### 3. Set up {#3-einrichten}
 
 1. Open `http://<TrueNAS>:8080` in your browser.
-2. The **setup code** is shown under **Apps → `dms` → Workloads → `app` → Logs**. It is also in `/mnt/tank/apps/dms/geheim/EINRICHTUNGSCODE`. From your home network the wizard doesn't ask for it, only from outside.
+2. The **setup code** is shown under **Apps → `dms` → Workloads → `app` → Logs**. It is also in `/mnt/tank/apps/dms/geheim/EINRICHTUNGSCODE`. In the first 5 minutes after the start the wizard doesn't ask for it.
 3. The wizard does not ask for the database; it is already connected.
 
 --8<-- "assistent-weiter.md"

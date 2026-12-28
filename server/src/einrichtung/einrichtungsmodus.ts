@@ -10,8 +10,7 @@ import {
   type Anbindung,
   type Pruefung,
 } from '../datenbank/anbindung';
-import type { EinrichtungsAngabe, Einrichtungscode } from './einrichtungscode';
-import { istHeimnetz } from '../notfall/notfallcode';
+import type { Einrichtungscode } from './einrichtungscode';
 import { liesEinrichtungsdatei } from './einrichtungsdatei';
 import { Fachfehler } from '../grundlagen/fehler';
 import { protokoll } from '../protokoll/protokoll';
@@ -158,22 +157,17 @@ const kopf = (req: { headers: Record<string, unknown> }, n: string) =>
 /** Die Schnittstelle des Assistenten: Stand, Gesundheit, Code, Datenbank prüfen, anlegen, übernehmen, Datei lesen. */
 function richteRoutenEin(app: FastifyInstance, o: EinrichtungsmodusOptionen, z: Zustand, pruefe: Pruefe, uebernehmen: Uebernehmen) {
   const anlegen = o.anlegen ?? legeDatenbankAn;
-  /** Einrichtungscode und Herkunft (#1359): ohne Code nur aus dem Heimnetz, wie beim Notfallzugang mit ABLAGO_TRUST_PROXY. */
-  const angabe = (req: { ip: string; socket?: { remoteAddress?: string }; headers: Record<string, unknown> }): EinrichtungsAngabe => ({
-    ...(kopf(req, 'x-einrichtungscode') !== undefined ? { code: kopf(req, 'x-einrichtungscode') } : {}),
-    heimnetz: istHeimnetz({ ip: req.ip, peer: req.socket?.remoteAddress, kopf: (n) => kopf(req, n) }, o.proxy),
-  });
+  const code = (req: { headers: Record<string, unknown> }) => kopf(req, 'x-einrichtungscode');
   /** Jede Änderung: Kennung der Oberfläche und Einrichtungscode. */
   const schutz = (req: { ip: string; headers: Record<string, unknown> }) => {
     if (kopf(req, 'x-dms') !== '1') throw new Fachfehler(403, t('meldungen.einrichtungsmodus.anfrage-ohne-kennung-der'));
-    o.code.pruefe(angabe(req));
+    o.code.pruefe(code(req));
   };
   const eingabe = (body: unknown) => anbindungAus((body as { anbindung?: unknown } | null)?.anbindung, z.vorbelegt);
 
   // Angaben zur bisherigen Anbindung (Server, Benutzer, Fehler) nur mit Code.
   app.get('/api/konto/status', async (req) => {
-    const herkunft = angabe(req);
-    const mitCode = o.code.stimmt(herkunft);
+    const mitCode = o.code.stimmt(code(req));
     return {
       einrichtungNoetig: true,
       mail: false,
@@ -182,7 +176,7 @@ function richteRoutenEin(app: FastifyInstance, o: EinrichtungsmodusOptionen, z: 
       wartung: null,
       einrichtung: {
         phase: z.beendet ? 'startet' : 'datenbank',
-        code: o.code.noetigFuer(herkunft.heimnetz),
+        code: o.code.noetig,
         ...(mitCode ? { anbindung: ansicht(z.vorbelegt), quelle: o.quelle, fehler: z.fehler } : {}),
       },
     };
@@ -194,7 +188,7 @@ function richteRoutenEin(app: FastifyInstance, o: EinrichtungsmodusOptionen, z: 
   app.post('/api/einrichtung/code', async (req) => {
     schutz(req);
     // #2265: Im Zeitfenster bekommt dieser Browser einen Ausweis, mit dem er auch danach zu Ende einrichtet.
-    const sitzung = o.code.sitzungAusstellen(angabe(req).heimnetz);
+    const sitzung = o.code.sitzungAusstellen();
     return { ok: true, ...(sitzung ? { sitzung } : {}) };
   });
   app.post('/api/einrichtung/datenbank/pruefen', async (req) => {

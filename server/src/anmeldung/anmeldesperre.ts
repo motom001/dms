@@ -5,7 +5,7 @@ import type { Einstellungen } from '../einstellungen/einstellungen';
 import { speicherEinstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { speicherKurzzustand, type Kurzzustand } from '../zwischenspeicher/kurzzustand';
-import { protokoll } from '../protokoll/protokoll';
+import { kontext, protokoll } from '../protokoll/protokoll';
 import { fehlanmeldung, nachweis } from '../protokoll/nachweisjournal';
 import { kuerzeIp } from '../datenschutz/abruf';
 import { t } from '../sprache/sprache';
@@ -313,6 +313,9 @@ export class Anmeldesperre {
   private ausgenommen(ip: string) {
     // Ausnahmen gelten für die Adresse selbst, nicht für ihr /64.
     const a = ohneMapping(ip);
+    // Nur, wenn Ablago oder ein genannter Proxy die Adresse selbst gesehen hat (#2599); eine bloß gemeldete zählt nicht.
+    const gesehen = kontext.getStore()?.gesehen;
+    if (gesehen !== undefined && (gesehen === null || norm(gesehen) !== norm(a))) return false;
     const f = isIP(a);
     return !!f && this.ausnahmen.check(a, f === 6 ? 'ipv6' : 'ipv4');
   }

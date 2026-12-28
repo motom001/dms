@@ -1282,7 +1282,7 @@ code:
 - Passwords, keys, tokens and encrypted values – everything passes the central lock (`ohneGeheimnisse`).
 - Addresses with the host only: backup targets, mailboxes and services without user, password, path and query; for mailboxes no user name, only “sign-in set up”.
 - No people in the setup: administration rights only as a count per area, API keys and sign-in protection exceptions only as counts.
-- Failed sign-ins with account (only if the account exists), time and shortened address (IPv4 /24, IPv6 /48) plus “home network” yes/no. Unknown accounts only as a count – they often contain a mistyped password.
+- Failed sign-ins with account (only if the account exists), time and shortened address (IPv4 /24, IPv6 /48). Unknown accounts only as a count – they often contain a mistyped password.
 
 ### Inventory { #einrichtung-bestand }
 

@@ -43,7 +43,7 @@ rauchtest(
       await s.goto(BASIS + '/');
       await s.getByRole('heading', { name: 'Sprache' }).waitFor();
       await s.getByRole('button', { name: 'Weiter' }).click();
-      // #1965: Aus dem Heimnetz (hier localhost) überspringt der Assistent den Code, außer mit ABLAGO_EINRICHTUNGSCODE=immer.
+      // In den ersten Minuten nach dem Start überspringt der Assistent den Code (#1593), außer mit ABLAGO_EINRICHTUNGSCODE=immer.
       // Ist die Datenbank schon angebunden (Linux-Paket, #1958: postinst richtet das PostgreSQL des Rechners ein),
       // überspringt er auch ihren Schritt.
       const codeFeld = s.getByLabel('Einrichtungscode');

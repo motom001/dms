@@ -285,13 +285,13 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
       return zeichne(h(Rahmen, { aktiv: 'wahl', titel: 'Neu oder Sicherung' }, 'Inhalt'));
     };
     const schritte = (html: string) => [...html.matchAll(/<span class="ba-steps__name">([^<]*)<\/span>/g)].map((m) => m[1]);
-    // Heimnetz und schon angebundene Datenbank: weder Code noch Datenbank.
+    // Zeitfenster und schon angebundene Datenbank: weder Code noch Datenbank.
     let html = wahl({ code: false, datenbank: false });
     assert.match(html, /Einrichtung · Schritt 2 von 10/);
     assert.match(html, /aria-label="Schritt 2 von 10: Neu oder Sicherung"/);
     assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Neu oder Sicherung', 'Ablage']);
     assert.match(html, /<span class="ba-steps__nr" aria-hidden="true">10<\/span><span class="ba-steps__name">Fertig/, 'Nummern ohne Lücke');
-    // Nur der Code fällt weg (Heimnetz, Datenbank im Assistenten).
+    // Nur der Code fällt weg (Zeitfenster, Datenbank im Assistenten).
     html = wahl({ code: false, datenbank: true });
     assert.match(html, /aria-label="Schritt 3 von 11: Neu oder Sicherung"/);
     assert.deepEqual(schritte(html).slice(0, 3), ['Sprache', 'Datenbank', 'Neu oder Sicherung']);
