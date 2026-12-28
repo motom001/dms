@@ -9,7 +9,7 @@
 /** Je Ablage: Name, Person und wofür sie gedacht ist. */
 const ABLAGEN = {
   zuhause: { name: ['Familie Becker', 'The Becker Family'], person: 'Lena Becker', wofuer: [/^Für zu Hause/, /^For home/] },
-  betrieb: { name: ['Tischlerei Brandt', 'Brandt Joinery'], person: 'Sabine Brandt', wofuer: [/^Für meine Arbeit/, /^For my work/] },
+  betrieb: { name: ['Tischlerei Brandt', 'Brandt Joinery'], person: 'Sabine Brandt', wofuer: [/^Für die Arbeit/, /^For work/] },
 };
 
 /** Der Einrichtungsassistent ohne Umwege: nur mit Passwort, ohne Demo-Daten, mit den vorgeschlagenen Paketen. */
@@ -34,18 +34,9 @@ export async function vorabEinrichten(h, ablage) {
   await weiter();
   await seite('Was darf Ablago?', 'What may Ablago do?');
   await weiter();
-  await seite('Diese Pakete richtet Ablago für dich ein', 'Ablago sets up these packages for you');
-  await s.getByRole('button', { name: t('Selbst auswählen', 'Choose yourself') }).waitFor({ timeout: 120000 });
-  const optional = s.getByRole('heading', { name: t('Optionales', 'Optional') });
-  const uebernehmen = s.getByRole('button', { name: t(/weiter/i, /continue|next/i) }).last();
-  // Ein Paket mit weitergehenden Rechten fragt eigens; ohne den Haken bleibt „Weiter“ gesperrt.
-  const erlauben = s.getByRole('checkbox', { name: t(/Ich erlaube das/, /I allow this/) });
-  for (let i = 0; i < 10 && !(await optional.isVisible()); i++) {
-    for (const haken of await erlauben.all()) await haken.check();
-    if (await uebernehmen.isEnabled().catch(() => false)) await uebernehmen.click();
-    await h.pause(1500);
-  }
-  await optional.waitFor();
+  await seite('Was soll Ablago im Hintergrund können?', 'What should Ablago be able to do in the background?');
+  await weiter();
+  await seite('Optionales', 'Optional');
   await weiter();
   await knopf('Jetzt einrichten', 'Set up now').click();
   await s.getByRole('heading', { name: t(/ist eingerichtet/, /is set up/) }).waitFor({ timeout: 240000 });

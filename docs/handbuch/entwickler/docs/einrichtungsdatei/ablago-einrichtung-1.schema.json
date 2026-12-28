@@ -214,6 +214,19 @@
         }
       }
     },
+    "faehigkeiten": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "Was Ablago im Hintergrund zusätzlich kann. Statt „pakete“: Ablago richtet dann ein, was immer dabei ist, und dazu die genannten Fähigkeiten. „nach-aussen“ bestätigt der Assistent noch einmal.",
+      "items": {
+        "enum": [
+          "uebersetzen",
+          "aehnliche",
+          "archivfassung",
+          "nach-aussen"
+        ]
+      }
+    },
     "pakete": {
       "type": "array",
       "maxItems": 100,

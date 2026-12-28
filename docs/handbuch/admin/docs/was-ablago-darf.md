@@ -171,7 +171,7 @@ Von Hand angehaltene und entfernte Pakete bleiben, wie sie sind. Updates stehen 
 
 ## Bei der Einrichtung { #einrichtung }
 
-Der Einrichtungsassistent stellt beide Fragen im Schritt [Was darf Ablago?](installation.md#was-darf-ablago), vor den Paketen. Danach wählt Ablago die Pakete selbst – passend zur ersten Antwort, zur Nutzung und zur Empfehlung im offiziellen, signierten Katalog; was nicht erlaubt ist, steht mit Grund daneben. Das gibt es nur bei der Einrichtung: Später kommen keine Pakete von selbst dazu, mit drei Ausnahmen: [Region Deutschland](#region-deutschland), das Ablago beiliegt, [fehlende Pakete](#fehlende-pakete), die ein Brief braucht, und passende [Zusatzsprachen](#zusatzsprachen).
+Der Einrichtungsassistent stellt beide Fragen im Schritt [Was darf Ablago?](installation.md#was-darf-ablago), vor den Paketen. Danach richtet Ablago die [technischen Pakete](installation.md#pakete-dazuholen) selbst ein, passend zur ersten Antwort und nur aus dem offiziellen, signierten Katalog; was nicht erlaubt ist, lässt es weg und nennt den Grund. Das gibt es nur bei der Einrichtung: Später kommen keine Pakete von selbst dazu, mit drei Ausnahmen: [Region Deutschland](#region-deutschland), das Ablago beiliegt, [fehlende Pakete](#fehlende-pakete), die ein Brief braucht, und passende [Zusatzsprachen](#zusatzsprachen).
 
 ## Anbieter und Einrichtungsdatei { #anbieter }
 

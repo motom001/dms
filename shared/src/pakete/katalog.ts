@@ -33,6 +33,8 @@ export const SAMMEL_SEITE = `${KATALOG_SEITE}sammeldatei.html`;
  */
 export const sammelSeiteMitVersion = (dms: string): string => mitVersion(SAMMEL_SEITE, dms);
 const mitVersion = (seite: string, dms: string) => (VERSION.test(dms) ? `${seite}#dms=${dms}` : seite);
+/** Seite eines Pakets auf der Katalog-Webseite. */
+export const katalogPaketSeite = (id: string): string => `${KATALOG_SEITE}paket/${encodeURIComponent(id)}/`;
 /** Links auf die Katalog-Webseite: neuer Tab ohne Zugriff aufs DMS und ohne Herkunftsadresse (#622). */
 export const KATALOG_LINK_REL = 'noopener noreferrer';
 export const BEREICH = /^(>=|>|=|\^|~)?(\d+\.\d+\.\d+)( <(\d+\.\d+\.\d+))?$/;

@@ -142,5 +142,6 @@
   "pc.ablage-name": "Meine Ablage",
   "pc.konto-name": "Ich",
   "einrichtungsdatei.schutzart": "Wie du dich anmeldest: „passwort“ = nur mit einem Passwort, ohne Benutzername (E-Mail-Adresse freiwillig); „voll“ oder weggelassen = mit E-Mail-Adresse und Passwort.",
-  "einrichtungsdatei.hinweis": "Kennworthinweis für „passwort“: erscheint erst nach einem falschen Passwort und darf das Passwort nicht enthalten."
+  "einrichtungsdatei.hinweis": "Kennworthinweis für „passwort“: erscheint erst nach einem falschen Passwort und darf das Passwort nicht enthalten.",
+  "einrichtungsdatei.faehigkeiten": "Was Ablago im Hintergrund zusätzlich kann. Statt „pakete“: Ablago richtet dann ein, was immer dabei ist, und dazu die genannten Fähigkeiten. „nach-aussen“ bestätigt der Assistent noch einmal."
 }

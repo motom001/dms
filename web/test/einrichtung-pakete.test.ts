@@ -1,15 +1,16 @@
 /**
- * Einrichtungsassistent (#1566, #1591): Ablago wählt die Pakete nach „Wofür nutzt du Ablago?“, der Empfehlung im
- * Katalog und der Antwort auf „Welche Pakete darf Ablago nutzen?“. Nie kommt ein Paket über der Grenze in die Auswahl;
- * was wegfällt, hat einen Grund in Worten. „Selbst auswählen“ graut dieselben Pakete mit demselben Grund aus.
+ * Einrichtungsassistent (#1566, #2635): Die Einrichtung bringt nur die Technik mit – kein Paket mit Mappentypen außer Basis.
+ * Was die Antwort auf „Welche Pakete darf Ablago nutzen?“ nicht erlaubt oder eine Rückfrage braucht, fällt mit Grund weg.
+ * „Selbst auswählen“ graut Pakete über der Grenze mit demselben Grund aus.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { erlaubt, PAKETE_GRENZEN, type PaketStufe } from '../../shared/src/darf';
-import type { Katalog, KatalogStufe } from '../../shared/src/pakete';
+import { FAEHIGKEITEN } from '../../shared/src/einrichtungsplan';
+import type { AblaufEingabe, Katalog, KatalogStufe } from '../../shared/src/pakete';
 
 const WEB = new URL('../../web/src/', import.meta.url).href;
-const { vorschlag, gesperrteAus, ersterSatz, zielName } = (await import(
+const { technischePakete, planeTechnik, technikEingabe, gesperrteAus, ersterSatz } = (await import(
   WEB + 'assistent/paketwahl.ts'
 )) as typeof import('../src/assistent/paketwahl');
 
@@ -64,67 +65,116 @@ const stufen = (grenze: (typeof PAKETE_GRENZEN)[number]): KatalogStufe[] =>
       adressen: [],
     };
   });
-const o = { nutzung: 'privat' as const, organisation: false, dms: '0.310.0', installiert: [] };
+const o = { nutzung: 'privat' as const, sprache: 'de', darf: 'lokal' as const, faehigkeiten: [] };
 
-describe('Ablago wählt die Pakete (#1566)', () => {
-  for (const grenze of PAKETE_GRENZEN)
-    it(`Antwort „${grenze}“: nur erlaubte Pakete, die übrigen mit Grund`, () => {
-      const v = vorschlag(katalog, stufen(grenze), o);
-      for (const id of v.ids) {
-        const st = STUFE[id];
-        assert.ok(!st || erlaubt(grenze, st), `${id} über der Grenze`);
-      }
-      if (grenze !== 'netz') assert.ok(!v.ids.includes('sicherung_webdav'), 'nie ein Paket mit Netz unterhalb von „mit Internet“');
-      assert.ok(v.ids.includes('texterkennung'), 'eingebauter Helfer auf jeder Antwort');
-      for (const n of v.nicht) assert.match(n.grund, /geht nicht/);
-      assert.equal(v.ids.length + v.nicht.length, Object.keys(STUFE).length);
-    });
+type Plan = Parameters<typeof technikEingabe>[0];
+/** Plan wie vom Server: `probleme` und `rechte` je Paket, `fuer` bei Abhängigkeiten. */
+const planer = (je: Record<string, { probleme?: string[]; recht?: string; fuer?: string[]; autos?: object[]; pflicht?: boolean }> = {}) => {
+  const gefragt: string[][] = [];
+  const planen = async (e: AblaufEingabe) => {
+    gefragt.push([...(e.pakete ?? [])]);
+    const dazu = Object.entries(je).filter(([, x]) => x.fuer?.some((f) => e.pakete?.includes(f)));
+    return {
+      pakete: [...new Set([...dazu.map(([id]) => id), ...(e.pakete ?? [])])].map((id) => ({
+        id,
+        name: id,
+        gewaehlt: !!e.pakete?.includes(id),
+        fuer: je[id]?.fuer ?? [],
+        einstellungen: je[id]?.pflicht ? [{}] : [],
+        vorschau: {
+          probleme: je[id]?.probleme ?? [],
+          automatisierungen: je[id]?.autos ?? [],
+          laeufer: je[id]?.recht ? { rechte: [{ text: 'Recht', hilfe: je[id].recht }] } : null,
+        },
+      })),
+      rechte: { stand: 'abc' },
+    } as unknown as Plan;
+  };
+  return { planen, gefragt };
+};
 
-  it('folgt der Nutzung: Organisation bringt Basis, Installiertes und Unbekanntes fällt weg', () => {
-    const v = vorschlag(katalog, stufen('netz'), { ...o, installiert: [{ id: 'haushalt' }] });
-    assert.ok(!v.ids.includes('haushalt'), 'schon installiert');
-    assert.ok(!v.ids.includes('rechnung_bestellung'), 'nicht im Katalog');
-    const ohne = vorschlag({ ...katalog, empfohlen: ['texterkennung'] }, stufen('netz'), { ...o, nutzung: null, organisation: true });
-    assert.deepEqual(ohne.ids, ['basis', 'texterkennung']);
-  });
-
-  it('„Region Deutschland“ ist bei deutscher Sprache dabei, sonst nicht und nie über der Grenze (#2333)', () => {
-    const mitRegion = { ...katalog, pakete: [...katalog.pakete, paket('region_de', false)] } as Katalog;
-    const st = (erlaubtSein: boolean): KatalogStufe[] => [
-      ...stufen('netz'),
-      { id: 'region_de', stufe: 'vorlagen', erlaubt: erlaubtSein, ...(erlaubtSein ? {} : { grund: 'geht nicht' }), netz: [], adressen: [] },
-    ];
-    assert.ok(vorschlag(mitRegion, st(true), { ...o, sprache: 'de' }).ids.includes('region_de'));
-    assert.ok(!vorschlag(mitRegion, st(true), { ...o, sprache: 'en' }).ids.includes('region_de'));
-    assert.ok(!vorschlag(mitRegion, st(false), { ...o, sprache: 'de' }).ids.includes('region_de'));
-  });
-
-  it('Ein anderes Land bringt sein Regionspaket statt „Region Deutschland“, in jeder Sprache (#2446)', () => {
-    const k = { ...katalog, pakete: [...katalog.pakete, paket('region_de', false), paket('region_at', false)] } as Katalog;
-    const st = [
-      ...stufen('netz'),
-      ...['region_de', 'region_at'].map((id) => ({ id, stufe: 'vorlagen' as const, erlaubt: true, netz: [], adressen: [] })),
-    ];
-    for (const sprache of ['de', 'en']) {
-      const { ids } = vorschlag(k, st, { ...o, sprache, land: 'AT' });
-      assert.ok(ids.includes('region_at') && !ids.includes('region_de'), sprache);
+describe('Die Einrichtung bringt nur die Technik mit (#2635)', () => {
+  it('kein Paket mit eigenen Mappentypen außer Basis', () => {
+    for (const nutzung of ['privat', 'beruflich', 'beides'] as const) {
+      const ids = technischePakete({ ...o, nutzung, darf: 'netz', faehigkeiten: FAEHIGKEITEN });
+      for (const id of ['haushalt', 'vertraege', 'rechnung_bestellung', 'finanzen', 'kontierung', 'compliance'])
+        assert.ok(!ids.includes(id), `${id} kommt erst aus dem Kennenlernen`);
+      assert.ok(ids.includes('basis') && ids.includes('texterkennung'));
     }
-    assert.ok(!vorschlag(k, st, { ...o, sprache: 'de', land: 'CH' }).ids.some((id) => id.startsWith('region_')), 'gibt es noch nicht');
   });
 
-  it('Kennenlernen je Nutzung und Land (#2521)', () => {
-    const namen = ['kennenlernen_privat_de', 'kennenlernen_beruflich_de', 'kennenlernen_privat_at'];
-    const k = { ...katalog, pakete: [...katalog.pakete, ...namen.map((id) => paket(id, false))] } as Katalog;
-    const st = namen.map((id) => ({ id, stufe: 'vorlagen' as const, erlaubt: true, netz: [], adressen: [] }));
-    const fragen = (mehr: object) => vorschlag(k, st, { ...o, sprache: 'de', ...mehr }).ids.filter((id) => id.startsWith('kennenlernen_'));
-    assert.deepEqual(fragen({ nutzung: 'privat' }), ['kennenlernen_privat_de']);
-    assert.deepEqual(fragen({ nutzung: 'beides' }), ['kennenlernen_privat_de', 'kennenlernen_beruflich_de']);
-    assert.deepEqual(fragen({ nutzung: 'privat', land: 'AT' }), ['kennenlernen_privat_at']);
-    assert.deepEqual(fragen({ nutzung: 'beruflich', land: 'AT' }), []);
+  it('Fähigkeiten nur auf Wunsch; Helfer erst, wenn sie erlaubt sind', () => {
+    const ohne = technischePakete(o);
+    for (const id of ['uebersetzen', 'ki_aehnlich2', 'pdfa', 'nach_aussen']) assert.ok(!ohne.includes(id), id);
+    assert.ok(technischePakete({ ...o, faehigkeiten: ['uebersetzen'] }).includes('uebersetzen'));
+    assert.ok(ohne.includes('trennblatt'));
+    assert.ok(!technischePakete({ ...o, darf: 'vorlagen' }).includes('trennblatt'));
   });
 
-  it('ohne Einordnung schlägt Ablago nichts vor – lieber zu wenig als zu viel', () => {
-    assert.deepEqual(vorschlag(katalog, [], o), { ids: [], nicht: [] });
+  it('Region und Fragen zum Kennenlernen nach Land, Sprache und Nutzung (#2333, #2446, #2521)', () => {
+    const je = (x: object) => technischePakete({ ...o, ...x }).filter((id) => /^(region|kennenlernen)_/.test(id));
+    assert.deepEqual(je({}), ['region_de', 'kennenlernen_privat_de']);
+    assert.deepEqual(je({ sprache: 'en' }), ['kennenlernen_privat_de']);
+    assert.deepEqual(je({ sprache: 'en', land: 'AT', nutzung: 'beides' }), [
+      'region_at',
+      'kennenlernen_privat_at',
+      'kennenlernen_beruflich_at',
+    ]);
+  });
+
+  it('plant nur, was der Katalog kennt, und lässt mit Grund weg, was die Antwort nicht erlaubt', async () => {
+    const { planen, gefragt } = planer({ trennblatt: { probleme: ['geht nicht'] } });
+    const { plan, nicht } = await planeTechnik(planen, katalog, ['basis', 'trennblatt', 'gibtsnicht'], []);
+    assert.deepEqual(gefragt, [['basis', 'trennblatt'], ['basis']]);
+    assert.deepEqual(
+      plan?.pakete.map((p) => p.id),
+      ['basis'],
+    );
+    assert.deepEqual(nicht, [{ name: 'trennblatt', grund: 'geht nicht' }]);
+  });
+
+  it('eine gesperrte Abhängigkeit nimmt mit, was sie braucht; bleibt nichts übrig, gibt es keinen Plan', async () => {
+    const { planen } = planer({ sicherung_webdav: { probleme: ['geht nicht'], fuer: ['haushalt'] } });
+    assert.deepEqual(await planeTechnik(planen, katalog, ['haushalt'], []), {
+      plan: null,
+      nicht: [{ name: 'sicherung_webdav', grund: 'geht nicht' }],
+    });
+  });
+
+  it('heikle Rechte nur mit der Zustimmung am Schalter „E-Mails automatisch senden“', async () => {
+    const k = { ...katalog, pakete: [...katalog.pakete, paket('nach_aussen', true)] } as Katalog;
+    const je = { nach_aussen: { recht: 'pakete.recht.nach-aussen' }, texterkennung: { recht: 'pakete.recht.lesen' } };
+    const ids = ['texterkennung', 'nach_aussen'];
+    const ohne = await planeTechnik(planer(je).planen, k, ids, []);
+    assert.deepEqual(
+      ohne.plan?.pakete.map((p) => p.id),
+      ['texterkennung'],
+    );
+    assert.equal(ohne.nicht[0].name, 'nach_aussen');
+    const mit = await planeTechnik(planer(je).planen, k, ids, ['nach-aussen']);
+    assert.deepEqual(
+      mit.plan?.pakete.map((p) => p.id),
+      ids,
+    );
+    // Die Zustimmung gilt nur für dieses Paket.
+    const fremd = await planeTechnik(planer({ texterkennung: { recht: 'pakete.ki' } }).planen, k, ids, ['nach-aussen']);
+    assert.deepEqual(
+      fremd.plan?.pakete.map((p) => p.id),
+      ['nach_aussen'],
+    );
+  });
+
+  it('Antworten: Rechte mit der Grenze, Automatisierungen wie vom Paket vorgesehen, Pflichtangaben später', async () => {
+    const autos = [
+      { schluessel: 'an', neu: true, eingeschaltet: true },
+      { schluessel: 'aus', neu: true, eingeschaltet: false },
+    ];
+    const plan = await planer({ basis: { autos }, haushalt: { fuer: ['basis'], pflicht: true } }).planen({ pakete: ['basis'] });
+    const e = technikEingabe(plan);
+    assert.deepEqual(e.pakete, ['basis']);
+    assert.deepEqual(e.automatisierungen, { haushalt: [], basis: ['an'] });
+    assert.deepEqual(e.spaeter, ['haushalt']);
+    assert.deepEqual([e.rechteStand, e.rechteMitGrenze, e.einrichtung], ['abc', true, 'ablago']);
   });
 
   it('„Selbst auswählen“: gesperrt mit demselben Grund', () => {
@@ -132,10 +182,8 @@ describe('Ablago wählt die Pakete (#1566)', () => {
     assert.deepEqual(gesperrteAus(stufen('netz')), {});
   });
 
-  it('je Paket ein Satz, Ziele als Host', () => {
+  it('je Paket ein Satz', () => {
     assert.equal(ersterSatz('Ordner und Verträge. Mit Vorlagen.'), 'Ordner und Verträge.');
     assert.equal(ersterSatz('ohne Punkt'), 'ohne Punkt');
-    assert.equal(zielName('https://api.example.org/v1'), 'api.example.org');
-    assert.equal(zielName('kein url'), 'kein url');
   });
 });

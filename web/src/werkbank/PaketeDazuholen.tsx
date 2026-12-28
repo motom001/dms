@@ -26,7 +26,7 @@ import { Knopf } from '../bausteine';
  * Vorgewählt (#460): ohne Texterkennung werden gescannte Dokumente nicht durchsuchbar (#458); ohne Benachrichtigungen
  * kommt keine Tägliche Zusammenfassung (#678, dms-registry #109).
  */
-export const VORAUSWAHL = ['texterkennung', 'benachrichtigungen'];
+const VORAUSWAHL = ['texterkennung', 'benachrichtigungen'];
 
 /**
  * Auswahl aus dem offiziellen Katalog und Installation, z. B. im Einrichtungsassistenten (#460).

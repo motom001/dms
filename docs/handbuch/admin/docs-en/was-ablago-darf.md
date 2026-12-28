@@ -171,7 +171,7 @@ Packages paused by hand and removed packages stay as they are. Updates are not i
 
 ## During setup { #einrichtung }
 
-The setup assistant asks both questions in the step [What may Ablago do?](installation.md#was-darf-ablago), before the packages. Afterwards Ablago chooses the packages itself – matching the first answer, the use and the recommendation in the official, signed catalogue; what is not allowed is shown next to it with the reason. This only happens during setup: no packages are added on their own later, with three exceptions: [Region Deutschland](#region-deutschland), which comes with Ablago, [missing packages](#fehlende-pakete) a letter needs, and fitting [additional languages](#zusatzsprachen).
+The setup assistant asks both questions in the step [What may Ablago do?](installation.md#was-darf-ablago), before the packages. Afterwards Ablago sets up the [technical packages](installation.md#pakete-dazuholen) itself, matching the first answer and only from the official, signed catalogue; what is not allowed it leaves out and names the reason. This only happens during setup: no packages are added on their own later, with three exceptions: [Region Deutschland](#region-deutschland), which comes with Ablago, [missing packages](#fehlende-pakete) a letter needs, and fitting [additional languages](#zusatzsprachen).
 
 ## Provider and setup file { #anbieter }
 
