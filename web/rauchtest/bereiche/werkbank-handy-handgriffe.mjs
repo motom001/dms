@@ -548,6 +548,33 @@ rauchtest(
   },
 );
 
+rauchtest(
+  'Handy: Installation ging ohne offene Seite weiter – Stand, dann das Ergebnis, bis es gesehen ist (#2646)',
+  { handy: true, als: LENA },
+  async (s) => {
+    await katalogAttrappe(s);
+    const lauf = await laufAttrappe(s);
+    lauf.laeuft('lauf-0001', 'Haushalt');
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    await s.goto(BASIS + '/werkbank/pakete');
+    const stand = s.getByRole('region', { name: 'Elemente' }).getByRole('region', { name: 'Fortschritt der Installation' });
+    await stand.getByText('Paket 1 von 1: Haushalt wird installiert.').waitFor();
+    lauf.fertig('lauf-0001', {
+      installiert: [{ id: 'haushalt', name: 'Haushalt', version: '1.2.0', einstellungen: 'keine' }],
+      fehlgeschlagen: [],
+      fehler: null,
+      nichtInstalliert: [],
+    });
+    await stand.getByText('Installiert: Haushalt 1.2.0.').waitFor();
+    await s.reload();
+    await stand.getByText('Installiert: Haushalt 1.2.0.').waitFor();
+    await keineRolleUndTippflaechen(s, 'Ergebnis');
+    await stand.getByRole('button', { name: 'Weiter' }).click();
+    await stand.waitFor({ state: 'detached' });
+  },
+);
+
 /** Kein waagerechtes Rollen, nichts zu breit, Tippflächen ab 44 px – für einen Schritt des Ablaufs. */
 async function keineRolleUndTippflaechen(s, schritt) {
   await s.waitForLoadState('networkidle');

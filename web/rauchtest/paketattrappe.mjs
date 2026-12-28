@@ -104,10 +104,13 @@ export async function laufAttrappe(s) {
     stand = null;
     return r.fulfill({ json: { ok: true } });
   });
+  const grund = { art: 'pakete', phase: 'installieren', nr: 1, anzahl: 1, fertig: 1, von: 2, sekunden: 1 };
   return {
+    laeuft: (lauf, name) => {
+      stand = { ...grund, lauf, name, laeuft: true };
+    },
     fertig: (lauf, ergebnis) => {
-      const am = new Date().toISOString();
-      stand = { lauf, art: 'pakete', nr: 1, laeuft: false, pakete: [], beendet: false, am, ergebnis };
+      stand = { ...grund, lauf, name: null, laeuft: false, ergebnis };
     },
   };
 }
