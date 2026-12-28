@@ -9,6 +9,7 @@
  */
 import { werIch } from '../../../shared/src/kennenlernen-ablauf';
 import { folgenAus, ICH_MAPPE, wohin } from '../../../shared/src/kennenlernen-folgen';
+import type { Bekannt } from '../../../shared/src/kennenlernen-namen';
 import {
   bereinigeStand,
   type KennenlernenAntwort,
@@ -81,6 +82,11 @@ export class KennenlernenDienst {
       gefragt,
       ...(alle.length ? await this.weiter.von(b, alle) : {}),
     };
+  }
+
+  /** Wen das Gespräch vorschlagen kann (#2658); in Vertretung niemanden. */
+  bekannte(b: Benutzer, o: { vertretung?: boolean } = {}): Promise<Bekannt[]> {
+    return o.vertretung ? Promise.resolve([]) : this.anleger.bekannte(b);
   }
 
   /** Antworten und Stelle merken; was nicht zu den Fragen passt, fällt weg. */

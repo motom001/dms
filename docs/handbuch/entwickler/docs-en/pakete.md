@@ -870,6 +870,8 @@ folgt:
 - **Set up again:** an open note gets the new text, one that was ticked off only comes back for something new.
 - If the template is missing, turned off or does not fit the folder, everything stays on the start page as before.
 
+**Suggesting companies and people** (dms #2658): If an answer goes unchanged into the field `name` of a `basis:organisation` or the field `nachname` of a `basis:person`, the field suggests whom the person may see in the Library and whom they have already named in the conversation. This applies to `eingabe`, `liste` and the provider in `zeilen`; the package does not have to state anything. If the values of the organisation contain a fixed `art`, e.g. `art: Bank`, organisations of that kind come first.
+
 ### Topics in depth { #kennenlernen-themen }
 
 After the short questions the person can pick topics in any order (dms #2522), even days later. The pages of a topic have the same form as above.
