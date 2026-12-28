@@ -21,6 +21,11 @@ export async function vorabEinrichten(h, ablage) {
   const weiter = () => knopf('Weiter', 'Continue').click();
   await s.goto(`${h.basis}/`);
   await seite('Sprache', 'Language');
+  // Beide Haushalte wohnen in Deutschland; der englische Browser schlägt sonst das Vereinigte Königreich vor (#2635).
+  const land = s.locator('#einrichtung-land');
+  await land.click();
+  await land.fill(t('Deutschland', 'Germany'));
+  await s.getByRole('option', { name: t(/^Deutschland/, /^Germany/) }).click();
   await weiter();
   await s.getByRole('button', { name: t(/^Neu einrichten/, /^Set up new/) }).click();
   await s.getByLabel(t(/Name deiner Ablage/, /Name of your library/)).fill(t(...a.name));
@@ -190,7 +195,7 @@ export const filme = {
     await klick(g.knopf('Weiter', 'Next'));
     await klick(g.knopf('Fertig für heute', 'Done for today'));
 
-    await g.seite(/schon für dich vorbereiten/, /can prepare for you/);
+    await g.seite(/bereite ich für dich vor/, /will prepare this for you/);
     await schritt(7);
     await pause(4000);
     await g.richteEin();
@@ -256,7 +261,7 @@ export const filme = {
     await klick(g.knopf('Weiter', 'Next'));
     await klick(g.knopf('Fertig für heute', 'Done for today'));
 
-    await g.seite(/schon für euch vorbereiten/, /can prepare for you/);
+    await g.seite(/bereite ich für euch vor/, /will prepare this for you/);
     await schritt(7);
     await pause(4000);
     await g.richteEin();
