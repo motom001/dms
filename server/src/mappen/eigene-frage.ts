@@ -1,5 +1,5 @@
 /**
- * „Gehört diese Organisation zu euch?“ (#2654): Wer sich selbst als Aussteller einträgt, meint meist die eigene Firma –
+ * „Gehört diese Organisation zu dir?“ (#2654): Wer sich selbst als Aussteller einträgt, meint meist die eigene Firma –
  * ohne das Merkmal „eigene Organisation“ hielte Ablago sie für fremd, und die Gegenseite wäre falsch. Gefragt wird nur,
  * wer das Merkmal setzen darf und die Organisation ändern kann; einmal je Person (die Oberfläche merkt sich die Antwort).
  */
