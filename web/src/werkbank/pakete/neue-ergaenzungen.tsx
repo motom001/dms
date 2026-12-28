@@ -10,6 +10,8 @@ import {
 import { useKonto } from '../../konto';
 import { t } from '../../sprache';
 import type { PaketeZustand } from '../paketeZustand';
+import { ERGAENZUNGEN_ZU } from './pfade';
+import { kurzName as kurz } from './verfuegbar';
 
 /**
  * Neue Ergänzungen zu installierten Paketen (#1720): Nach „Nach neuen Versionen suchen“ steht oben ein Hinweis wie
@@ -65,18 +67,15 @@ export function useNeueErgaenzungen(z: PaketeZustand) {
 }
 export type NeueErgaenzungenZustand = ReturnType<typeof useNeueErgaenzungen>;
 
-/** „Fahrzeuge – Abruf beim KBA“ → „Abruf beim KBA“ (wie bei „Dazu passend“). */
-const kurz = (name: string) => (name.includes(' – ') ? name.slice(name.lastIndexOf(' – ') + 3) : name);
-
 /** Name im Hinweis; bei Zusatzsprachen mit der Zahl der Dokumente: „Zusatzsprache Französisch (12 Dokumente)“. */
 const mitAnzahl = (name: string, anzahl: number | undefined) =>
   anzahl ? t('werkbank.pakete.ergaenzungen-neu.dokumente', { name: kurz(name), anzahl }) : kurz(name);
 const benannt = (e: PassendeErgaenzung) => mitAnzahl(e.name, e.dokumente);
 
-/** Wohin der Knopf führt: eine Ergänzung auf ihre Seite, mehrere zum Hauptpaket („Dazu passend“, mit Häkchen). */
+/** Wohin der Knopf führt: eine Ergänzung auf ihre Seite, mehrere in die Liste, auf das Hauptpaket gefiltert (#2645). */
 function ziel(g: ErgaenzungenZu): string {
   const quelle = g.quelle === OFFIZIELLER_KATALOG ? '' : `?quelle=${encodeURIComponent(g.quelle)}`;
-  return g.ergaenzungen.length === 1 ? `/werkbank/pakete/${g.ergaenzungen[0].id}${quelle}` : `/werkbank/pakete/${g.haupt.id}`;
+  return g.ergaenzungen.length === 1 ? `/werkbank/pakete/${g.ergaenzungen[0].id}${quelle}` : ERGAENZUNGEN_ZU(g.haupt.id);
 }
 
 /** Bei „Alles erledigen, ich prüfe danach“ (#2382): welche Zusatzsprachen Ablago beim Abruf selbst installiert hat. */

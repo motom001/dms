@@ -117,6 +117,7 @@ function Dahinter({ s, faehigkeiten }: { s: Sammlung; faehigkeiten: readonly Fae
         land: s.optional.land,
         darf: s.darf?.pakete ?? DARF_VORGABE.pakete,
         faehigkeiten,
+        katalog: k.katalog.pakete,
       });
       setPakete(ids.flatMap((id) => k.katalog!.pakete.filter((p) => p.id === id)));
     } catch (e) {

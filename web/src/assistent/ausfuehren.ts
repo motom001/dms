@@ -194,6 +194,7 @@ async function planeVonAblago(s: Sammlung): Promise<{ eingabe: AblaufInstallatio
     land: s.optional.land,
     darf: s.darf?.pakete ?? DARF_VORGABE.pakete,
     faehigkeiten: s.faehigkeiten,
+    katalog: k.katalog.pakete,
   }).filter((id) => !da.has(id));
   const { plan, nicht } = await planeTechnik((e) => paketeApi.paketAblaufPlan(e), k.katalog, ids, s.faehigkeiten);
   return { eingabe: plan && technikEingabe(plan), nicht };

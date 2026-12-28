@@ -55,6 +55,7 @@
   "darf.nach-aussen.angehalten": "“Call URL” and “Send e-mail” are not available right now: the package “{name}” is paused.",
   "darf.nach-aussen.senken": "“{name}” uses “Call URL” or “Send e-mail” – these cards will no longer run.",
   "darf.erlauben": "Allow …",
+  "darf.zurueck-pakete": "Back to the packages",
   "darf.fehler.wert": "This answer does not exist.",
   "darf.fehler.anbieter": "Your provider has not released this.",
   "darf.fehler.hoechstwerte": "Only the provider sets maximum values, in the setup file.",

@@ -95,13 +95,13 @@ function PaketeSelbst({
   ueberspringen(): void;
   ablago(): void;
 }) {
-  const [sperren, setSperren] = useState<Record<string, string> | null>(null);
+  const [stufen, setStufen] = useState<Awaited<ReturnType<typeof einrichtungApi.einrichtungPaketStufen>>['pakete'] | null>(null);
   useEffect(() => {
     let aktuell = true;
     // Ohne Einordnung (Katalog nicht erreichbar) zeigt die Auswahl selbst, was fehlt; der Server prüft beim Planen.
     einrichtungApi.einrichtungPaketStufen(darf).then(
-      (x) => aktuell && setSperren(gesperrteAus(x.pakete)),
-      () => aktuell && setSperren({}),
+      (x) => aktuell && setStufen(x.pakete),
+      () => aktuell && setStufen([]),
     );
     return () => {
       aktuell = false;
@@ -126,14 +126,21 @@ function PaketeSelbst({
         .map(([k]) => `${p.id}|${k}`),
     ),
   };
-  // Vorgewählt ist, was Ablago selbst einrichten würde (#2635).
-  const empfohlen = technischePakete({ nutzung: s.nutzung, sprache: sprache(), land: s.optional.land, darf, faehigkeiten: s.faehigkeiten });
-  if (!sperren)
+  if (!stufen)
     return (
       <p className="leise laedt" role="status">
         {t('einrichtung.pakete.laedt')}
       </p>
     );
+  // Vorgewählt ist, was Ablago selbst einrichten würde (#2635).
+  const empfohlen = technischePakete({
+    nutzung: s.nutzung,
+    sprache: sprache(),
+    land: s.optional.land,
+    darf,
+    faehigkeiten: s.faehigkeiten,
+    katalog: stufen,
+  });
   return (
     <>
       <div className="knoepfe">
@@ -146,7 +153,7 @@ function PaketeSelbst({
         start={start}
         vorgabe={vorgabe}
         empfohlen={empfohlen}
-        sperren={sperren}
+        sperren={gesperrteAus(stufen)}
         ohneBeispielfrage
         sammeln={sammeln}
         zurueck={zurueck}

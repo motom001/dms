@@ -10,6 +10,7 @@ import type {
   HerkunftPruefung,
   InstalliertesPaket,
   Katalog,
+  KatalogStufen,
   LaeuferZustand,
   PaketAngebot,
   RechtePunkt,
@@ -299,6 +300,8 @@ export const paketeApi = {
       /** Land der Ablage (#2435). */
       land: string;
     }>('GET', '/api/werkbank/pakete'),
+  /** Welche Pakete des offiziellen Katalogs „Was Ablago darf“ erlaubt (#2645). */
+  paketStufen: () => anfrage<KatalogStufen>('GET', '/api/werkbank/pakete/stufen'),
   /** `sprachen` (#2382): „Nach neuen Versionen suchen“ – mit den Sprachen der Dokumente; installiert ggf. passende. */
   paketKatalog: (alle: boolean, sprachen = false) =>
     anfrage<{

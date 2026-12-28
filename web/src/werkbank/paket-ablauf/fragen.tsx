@@ -1,17 +1,15 @@
 import { FortschrittAnzeige } from '../PaketFortschritt';
 import { inMB, type AblaufEingabe, type AblaufErgebnis, type AblaufPlan } from '../../../../shared/src/pakete';
 import { beschreibungInSprache, type EinstellungFeld } from '../../../../shared/src/paketeinstellungen';
-import { useState, type ReactNode, type RefObject } from 'react';
-import { Aufklapper, Feld, HakenFeld, Knopf, KnopfLink, Knopfleiste, Schrittleiste, useSchrittAnfang } from '../../bausteine';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Aufklapper, Feld, HakenFeld, Knopf, Knopfleiste, Schrittleiste, useSchrittAnfang } from '../../bausteine';
 import type { PaketVorschau } from '../../api/pakete';
 import { Hilfe } from '../../Hilfe';
 import { t } from '../../sprache';
 import { HerkunftZeile } from '../Herkunft';
-import { FEIN_ZIEL } from '../uebersicht/Feinabstimmung';
 import { NamenskonfliktHinweis } from '../Namenskonflikt';
 import { automatisierungHinweis, AutomatisierungenSchalter } from '../PaketAutomatisierungen';
-import { DienstHinweis, FremderHerausgeber } from '../PaketDienst';
-import { MitkommtAufklappen } from '../PaketMitkommt';
+import { DienstHinweis } from '../PaketDienst';
 import { Eingabe } from '../PaketEinstellungen';
 import { AblaufMeldung } from './auswahl';
 import {
@@ -26,24 +24,33 @@ import {
   type FragenZustand,
 } from './fragen-zustand';
 import type { PaketVorgabe, PaketWahl } from './kontext';
-import { ablaufSchritte, dienstHeikel, kurzfassung, type AblaufSchritt } from './schritte';
+import {
+  ablaufSchritte,
+  dienstHeikel,
+  kurzfassung,
+  nichtsZuEntscheiden,
+  ohneNichtErlaubte,
+  schritteMitUebersicht,
+  zusammengefasst,
+  type AblaufSchritt,
+  type SchrittEingabe,
+} from './schritte';
+import { Heikles, mitNamen, PaketRechte, Uebersicht } from './uebersicht';
 
 /**
  * Fragen im Paket-Ablauf (#405; #1279 aus PaketAblauf.tsx gezogen; #1515 in Schritten): jede Frage einmal und nur, wenn
  * sie sich stellt – Herkunft, Rechte, Namen nur bei Konflikten, Beispiele, Automatisierungen, Pflicht-Einstellungen –,
  * je Schritt eine Seite mit der Schrittleiste darüber und unten „Zurück“ und „Weiter: …“ bzw. „Installieren“. Welche
- * Schritte es gibt, steht im Plan des Servers (schritte.ts); die Zusammenfassung steht im letzten Schritt.
+ * Schritte es gibt, steht im Plan des Servers (schritte.ts); der letzte ist die Übersicht (uebersicht.tsx, #2646).
  */
 
 type Z = FragenZustand;
 type Plan = AblaufPlan<PaketVorschau>;
 const gleich = (a: string | undefined, b: string) => (a ?? '').trim().toLowerCase() === b.toLowerCase();
-/** „– für …“ hinter einem Paket, das als Abhängigkeit mitkommt. */
-const fuerText = (p: AblaufPaketV, pk: AblaufPaketV[]) =>
-  t('pakete.ablauf.fuer', { namen: p.fuer.map((id) => pk.find((x) => x.id === id)?.name ?? id).join(', ') });
 
 /** Probleme des Plans und Pakete, die sich nicht laden ließen (#646) – mit „Nochmal versuchen“. */
-function Probleme({ z, plan, nochmalLos }: { z: Z; plan: Plan; nochmalLos(): void }) {
+function Probleme({ z, plan, nochmalLos, ohne }: { z: Z; plan: Plan; nochmalLos(): void; ohne?(ids: string[]): void }) {
+  const zuviel = ohneNichtErlaubte(plan.pakete);
   return (
     <>
       {z.probleme.length > 0 && (
@@ -53,6 +60,14 @@ function Probleme({ z, plan, nochmalLos }: { z: Z; plan: Plan; nochmalLos(): voi
               <li key={p}>{p}</li>
             ))}
           </ul>
+          {/* Was „Was Ablago darf“ nicht erlaubt (#2645), hält nur sich selbst auf und was es braucht. */}
+          {ohne && zuviel.weg.length > 0 && zuviel.bleibt > 0 && (
+            <div className="knoepfe">
+              <Knopf gesperrt={z.laeuft} onClick={() => ohne(zuviel.weg)}>
+                {t('pakete.ablauf.ohne-diese')}
+              </Knopf>
+            </div>
+          )}
         </div>
       )}
       {/* Ein Paket, das sich nicht laden lässt, hält nur sich selbst und was es braucht auf (#646). */}
@@ -111,44 +126,6 @@ function Herkunft({ z, plan }: { z: Z; plan: Plan }) {
   );
 }
 
-/** Rechte eines Pakets mit Code: Herausgeber, wofür es mitkommt, die Rechte mit Hilfe. */
-function PaketRechte({ p, pk }: { p: AblaufPaketV; pk: AblaufPaketV[] }) {
-  return (
-    <div className="pa-rechte">
-      <h3 className="klein">
-        {p.name} {p.version}
-        {p.vorschau.paket.herausgeber && (
-          <span className="leise" title={t('werkbank.pakete.herausgeber')}>
-            {' '}
-            ·{' '}
-            {p.vorschau.paket.herausgeberGeprueft
-              ? p.vorschau.paket.herausgeber
-              : t('werkbank.pakete.herausgeber-ungeprueft', { wer: p.vorschau.paket.herausgeber })}
-          </span>
-        )}
-        {!p.gewaehlt && p.fuer.length > 0 && <span className="leise"> – {fuerText(p, pk)}</span>}
-      </h3>
-      <ul className="klein">
-        {p.vorschau.laeufer!.rechte.map((r) => (
-          <li key={r.text}>
-            {r.text} <Hilfe ort={r.hilfe} />
-            {r.unter && (
-              <ul>
-                {r.unter.map((u) => (
-                  <li key={u.text}>
-                    {u.text} <Hilfe ort={u.hilfe} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
-      {!p.vorschau.laeufer!.bestaetigen && <p className="leise klein">{t('pakete.ablauf.rechte.gleich')}</p>}
-    </div>
-  );
-}
-
 /**
  * Heikle Punkte (Prüfung Sicherheit, Punkt 3) aller Pakete, deren Rechte neu zu erlauben sind – bei mehreren mit Namen.
  * Nennt der Server für ein Paket genau, welche Bereiche an welches Ziel gehen (Dienste im Netz, #1635), steht sein Satz
@@ -156,13 +133,14 @@ function PaketRechte({ p, pk }: { p: AblaufPaketV; pk: AblaufPaketV[] }) {
  */
 function heikleSaetze(z: Z): string[] {
   const allgemein = t('pakete.ablauf.kurz.ki');
-  return z.mitCode
+  const je = z.mitCode
     .filter((p) => p.vorschau.laeufer!.bestaetigen)
-    .flatMap((p) => {
+    .map((p) => {
       const satz = p.vorschau.dienste?.satz;
       const h = kurzfassung(p.vorschau.laeufer!.rechte).heikel.filter((x) => !satz || x !== allgemein);
-      return [...h, ...(satz ? [satz] : []), ...dienstHeikel(p.vorschau)].map((x) => (z.mitCode.length > 1 ? `${p.name}: ${x}` : x));
+      return { name: p.name, saetze: [...h, ...(satz ? [satz] : []), ...dienstHeikel(p.vorschau)] };
     });
+  return zusammengefasst(je).map((x) => mitNamen(x, z));
 }
 
 /**
@@ -192,30 +170,7 @@ function Rechte({ z, plan, heikel, letzter }: { z: Z; plan: Plan; heikel: string
       {z.mitCode.map((p) => (
         <DienstHinweis key={p.schluessel} p={p.vorschau.paket} mitName={!eins} />
       ))}
-      {heikel.length > 0 && (
-        <div className="hinweis warn stapel">
-          <p>
-            <strong>{t('pakete.ablauf.heikel.titel')}</strong>
-          </p>
-          <ul>
-            {heikel.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
-          {z.mitCode.some((p) => p.vorschau.dienste?.satz) && (
-            <div className="knoepfe">
-              <KnopfLink to={FEIN_ZIEL} groesse="klein">
-                {t('pakete.ki.zur-feinabstimmung')}
-              </KnopfLink>
-            </div>
-          )}
-          <div data-fehlt={!z.heikelOk || undefined}>
-            <HakenFeld beschriftung={t('pakete.ablauf.heikel.ja')}>
-              <input type="checkbox" checked={z.heikelOk} onChange={(e) => z.setHeikelOk(e.target.checked)} />
-            </HakenFeld>
-          </div>
-        </div>
-      )}
+      <Heikles z={z} heikel={heikel} />
       {z.mitCode.some((p) => p.vorschau.laeufer!.rechte.some((r) => r.hilfe === 'pakete.recht.adresse')) && (
         <p className="klein">{t('pakete.ablauf.adresse.hinweis')}</p>
       )}
@@ -419,81 +374,10 @@ function Einstellungen({ z, plan, sammeln }: { z: Z; plan: Plan; sammeln: boolea
   );
 }
 
-/** Eine Zeile der Zusammenfassung: Zahlen in einem Satz. */
-function summe(z: Z) {
-  const { pk } = z;
-  return [
-    t('pakete.ablauf.summe.pakete', { anzahl: pk.length }),
-    pk.some((p) => !p.gewaehlt) ? t('pakete.ablauf.summe.abh', { anzahl: pk.filter((p) => !p.gewaehlt).length }) : '',
-    z.updates.length ? t('pakete.ablauf.summe.updates', { anzahl: z.updates.length }) : '',
-    z.neueTypen ? t('pakete.ablauf.summe.typen', { anzahl: z.neueTypen }) : '',
-    z.neueSichten ? t('pakete.ablauf.summe.sichten', { anzahl: z.neueSichten }) : '',
-    z.beispielPakete.length ? t('pakete.ablauf.summe.beispiele', { anzahl: z.beispielPakete.length }) : '',
-    z.anzahlAn ? t('pakete.ablauf.summe.automatisierungen', { anzahl: z.anzahlAn }) : '',
-    z.mitCode.length ? t('pakete.ablauf.summe.code', { anzahl: z.mitCode.length }) : '',
-    z.spaeter.length ? t('pakete.ablauf.summe.spaeter', { anzahl: z.spaeter.length }) : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
-}
-
-/** Ein Paket in der Reihenfolge der Installation: Version, Herausgeber, Update, wofür, ergänzt, was mitkommt, Hinweise. */
-function ReihenEintrag({ p, pk }: { p: AblaufPaketV; pk: AblaufPaketV[] }) {
-  return (
-    <li>
-      <strong>{p.name}</strong> {p.version}
-      {p.vorschau.paket.herausgeber ? ` · ${p.vorschau.paket.herausgeber}` : ''}
-      {p.vorschau.update ? ` (${t('pakete.ablauf.update', { version: p.vorschau.installiert ?? '' })})` : ''}
-      {!p.gewaehlt && p.fuer.length > 0 && <span className="leise"> – {fuerText(p, pk)}</span>}
-      {p.ergaenzt && <span className="leise"> – {t('pakete.ablauf.ergaenzt', { name: p.ergaenztName ?? p.ergaenzt.paket })}</span>}
-      <FremderHerausgeber wer={p.vorschau.paket.herausgeber} />
-      {/* Was mitkommt (#1047) je Paket zum Aufklappen. */}
-      <MitkommtAufklappen m={p.vorschau.mitkommt} />
-      {p.vorschau.hinweise.length > 0 && (
-        <ul className="leise">
-          {p.vorschau.hinweise.map((h) => (
-            <li key={h}>{h}</li>
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
-
-/** Zusammenfassung (im letzten Schritt): was installiert wird, in welcher Reihenfolge, und Meldungen des Servers. */
-function Zusammenfassung({ z }: { z: Z }) {
-  return (
-    <section className="blatt stapel" aria-label={t('pakete.ablauf.zusammenfassung')}>
-      <h2 className="h3">{t('pakete.ablauf.zusammenfassung')}</h2>
-      <p>{summe(z)}</p>
-      <ol className="pa-reihe klein">
-        {z.pk.map((p) => (
-          <ReihenEintrag key={p.schluessel} p={p} pk={z.pk} />
-        ))}
-      </ol>
-      {/* Dienste im Netz (#1635): der Hinweis beim Paket Gesundheit – es hat selbst keinen Rechte-Schritt. */}
-      {z.pk
-        .filter((p) => p.vorschau.dienste?.gesundheit)
-        .map((p) => (
-          <div key={p.schluessel} className="hinweis info">
-            <p>{p.vorschau.dienste!.gesundheit}</p>
-            <div className="knoepfe">
-              <KnopfLink to={FEIN_ZIEL} groesse="klein">
-                {t('pakete.ki.zur-feinabstimmung')}
-              </KnopfLink>
-            </div>
-          </div>
-        ))}
-      <AblaufMeldung m={z.meldung} />
-      {z.nochKonflikt && z.namenskonflikte.length > 0 && <NamenskonfliktHinweis liste={z.namenskonflikte} />}
-    </section>
-  );
-}
-
 /** Die Schritte dieses Plans (schritte.ts) aus dem Zustand der Fragen. */
 function schritteVon(z: Z, plan: Plan, heikel: string[], ohneBeispielfrage?: boolean, knapp?: boolean): AblaufSchritt[] {
   const mitKonflikt = z.pk.some((p) => konfliktTypen(p).length || konfliktSichten(p).length);
-  const alle = ablaufSchritte({
+  const eingabe: SchrittEingabe = {
     herkunftBestaetigen: !!plan.herkunftBestaetigen,
     herkunftOk: z.herkunftOk,
     erstmals: z.erstmals.length,
@@ -508,10 +392,12 @@ function schritteVon(z: Z, plan: Plan, heikel: string[], ohneBeispielfrage?: boo
     offenePflicht: z.offenePflicht.map((p) => p.name),
     adressen: z.adressen.length,
     adresseOk: z.adresseOk,
-  });
+  };
   // Knapp (#1997): Rechte innerhalb der Grenze und die Automatisierungen stehen kurz im letzten Schritt. Heikles behält
   // seinen Schritt mit eigenem Haken (Prüfung Sicherheit, Punkt 3) – das kommt unter „Empfohlen“ aber nicht vor.
-  return knapp ? alle.filter((x) => x.schluessel !== 'automatisierungen' && (x.schluessel !== 'rechte' || heikel.length > 0)) : alle;
+  return knapp
+    ? ablaufSchritte(eingabe).filter((x) => x.schluessel !== 'automatisierungen' && (x.schluessel !== 'rechte' || heikel.length > 0))
+    : schritteMitUebersicht(eingabe);
 }
 
 /**
@@ -520,7 +406,6 @@ function schritteVon(z: Z, plan: Plan, heikel: string[], ohneBeispielfrage?: boo
  */
 function Knapp({ z, mitGrenze }: { z: Z; mitGrenze: boolean }) {
   const [rechte, setRechte] = useState(false);
-  const [autos, setAutos] = useState(false);
   if (!mitGrenze && !z.mitAutomatisierungen.length) return null;
   return (
     <div className="stapel pa-knapp">
@@ -539,21 +424,26 @@ function Knapp({ z, mitGrenze }: { z: Z; mitGrenze: boolean }) {
           )}
         </div>
       )}
-      {z.mitAutomatisierungen.length > 0 && (
-        <div>
-          <p className="klein">
-            {z.anzahlAn
-              ? t('pakete.ablauf.knapp.automatisierungen', { anzahl: z.anzahlAn })
-              : t('pakete.ablauf.knapp.automatisierungen.keine')}
-          </p>
-          <Aufklapper offen={autos} umschalten={() => setAutos(!autos)} steuert="pa-knapp-automatisierungen">
-            {t('pakete.ablauf.knapp.automatisierungen.ansehen')}
-          </Aufklapper>
-          {autos && (
-            <div id="pa-knapp-automatisierungen">
-              <Automatisierungen z={z} />
-            </div>
-          )}
+      <AutomatisierungenKurz z={z} />
+    </div>
+  );
+}
+
+/** Automatisierungen in einer Zeile: wie viele an sind, die Schalter zum Aufklappen (#1997, #2646). */
+function AutomatisierungenKurz({ z }: { z: Z }) {
+  const [offen, setOffen] = useState(false);
+  if (!z.mitAutomatisierungen.length) return null;
+  return (
+    <div>
+      <p className="klein">
+        {z.anzahlAn ? t('pakete.ablauf.knapp.automatisierungen', { anzahl: z.anzahlAn }) : t('pakete.ablauf.knapp.automatisierungen.keine')}
+      </p>
+      <Aufklapper offen={offen} umschalten={() => setOffen(!offen)} steuert="pa-knapp-automatisierungen">
+        {t('pakete.ablauf.knapp.automatisierungen.ansehen')}
+      </Aufklapper>
+      {offen && (
+        <div id="pa-knapp-automatisierungen">
+          <Automatisierungen z={z} />
         </div>
       )}
     </div>
@@ -568,6 +458,7 @@ function SchrittInhalt(x: {
   heikel: string[];
   letzter: boolean;
   sammeln: boolean;
+  ohneBeispielfrage?: boolean;
   knapp?: { kopf?: ReactNode; mitGrenze: boolean; erster: boolean };
 }) {
   const { z, plan, knapp } = x;
@@ -579,9 +470,13 @@ function SchrittInhalt(x: {
       {k === 'rechte' && <Rechte z={z} plan={plan} heikel={x.heikel} letzter={x.letzter} />}
       {k === 'namen' && <Namen z={z} />}
       {k === 'beispiele' && <Beispiele z={z} />}
-      {k === 'automatisierungen' && <Automatisierungen z={z} />}
       {k === 'einstellungen' && <Einstellungen z={z} plan={plan} sammeln={x.sammeln} />}
-      {x.letzter && !knapp && <Zusammenfassung z={z} />}
+      {k === 'uebersicht' && (
+        <Uebersicht z={z} plan={plan} heikel={x.heikel}>
+          <AutomatisierungenKurz z={z} />
+          {!x.ohneBeispielfrage && <Beispiele z={z} />}
+        </Uebersicht>
+      )}
       {x.letzter && knapp && (
         <>
           <Knapp z={z} mitGrenze={knapp.mitGrenze} />
@@ -689,13 +584,22 @@ export function Fragen({
   vorgabe,
   ohneBeispielfrage,
   knapp,
+  zurueckText,
+  ohne,
+  gleichLos,
 }: {
   plan: Plan;
+  /** Installiert sofort, wenn es nichts zu entscheiden gibt (#2646): Der Klick davor hieß schon „Installieren“. */
+  gleichLos?: boolean;
   /**
    * Einrichtung mit „Empfohlen“ (#1997): Rechte innerhalb der Grenze gelten als erteilt, Rechte und Automatisierungen
    * stehen als je eine Zeile zum Aufklappen. `kopf` steht über dem ersten Schritt, `zusatz` vor dem letzten Knopf.
    */
   knapp?: { kopf?: ReactNode; zusatz?: ReactNode; losText?: string; zurueckText?: string };
+  /** Text des ersten „Zurück“, wenn es keine Auswahl davor gibt (#2645). */
+  zurueckText?: string;
+  /** Ohne diese Pakete neu planen (#2645). */
+  ohne?(ids: string[]): void;
   /** Keine eigene Frage nach Beispielen (#1592, Einrichtungsassistent): dort fragt nur die Beispiel-Ablage. */
   ohneBeispielfrage?: boolean;
   eingabe(): AblaufEingabe;
@@ -711,21 +615,29 @@ export function Fragen({
   const s = useSchritt(z, schritte);
   // Knapp ohne eigenen Schritt „Rechte“: Die Rechte gelten mit der Grenze als erteilt (#1997), das Journal nennt es.
   const mitGrenze = !!knapp && z.mitCode.length > 0 && !schritte.some((x) => x.schluessel === 'rechte');
-  // Mit „Installieren“ im Schritt „Rechte“ gelten die Rechte als erlaubt, bevor der Zustand nachzieht.
+  // Mit „Installieren“ unter den Rechten gelten die Rechte als erlaubt, bevor der Zustand nachzieht.
   const extra = mitGrenze
     ? { rechteStand: plan.rechte.stand, rechteMitGrenze: true }
-    : s.jetzt?.schluessel === 'rechte'
+    : s.jetzt?.schluessel === 'rechte' || s.jetzt?.schluessel === 'uebersicht'
       ? { rechteStand: plan.rechte.stand }
       : {};
   const bereich = useSchrittAnfang<HTMLDivElement>(s.aktiv);
   // Im Einrichtungsassistenten (#804): nur merken – installiert wird erst mit „Jetzt einrichten“.
   const los = () => (sammeln ? sammeln(wahlVon(z, extra)) : void installiere(z, { plan, eingabe, neuerPlan, fertig }, extra));
+  // Nichts zu entscheiden (#2646): „Installieren“ war schon der Klick davor. Genau einmal je Plan – scheitert es, steht hier
+  // die Übersicht mit der Meldung und dem Knopf.
+  const begonnen = useRef(false);
+  useEffect(() => {
+    if (!gleichLos || begonnen.current || !nichtsZuEntscheiden(plan)) return;
+    begonnen.current = true;
+    los();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- nur, wenn der Plan kommt
   return (
     <div ref={bereich} tabIndex={-1} className="stapel pa-fragen schrittanfang">
       {schritte.length > 1 && (
         <Schrittleiste schritte={schritte.map((x) => x.name)} aktiv={s.aktiv} erledigt={s.erledigt} klick={s.klick} gesperrt={s.gesperrt} />
       )}
-      <Probleme z={z} plan={plan} nochmalLos={() => void nochmal(z, eingabe, neuerPlan)} />
+      <Probleme z={z} plan={plan} nochmalLos={() => void nochmal(z, eingabe, neuerPlan)} ohne={ohne} />
       <SchrittInhalt
         z={z}
         plan={plan}
@@ -733,6 +645,7 @@ export function Fragen({
         heikel={heikel}
         letzter={s.letzter}
         sammeln={!!sammeln}
+        ohneBeispielfrage={ohneBeispielfrage}
         knapp={knapp && { kopf: knapp.kopf, mitGrenze, erster: s.aktiv === 0 }}
       />
       <Knoepfe
@@ -745,7 +658,7 @@ export function Fragen({
         weiter={() => s.gehe(s.aktiv + 1)}
         los={los}
         losText={knapp?.losText}
-        zurueckText={knapp?.zurueckText}
+        zurueckText={knapp?.zurueckText ?? zurueckText}
         zusatz={knapp?.zusatz}
       />
     </div>
