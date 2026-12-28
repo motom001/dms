@@ -53,7 +53,7 @@ Das Merkmal entscheidet, wer auf Auskünften und im Löschkonzept als Verantwort
 - Zusätzlich jede Person mit einer Rolle, die du unter **Welche Rollen „eigene Organisation“ setzen dürfen** freigibst – sofern sie die Organisation ohnehin bearbeiten darf. Das Feld ist ein Verweisfeld mit Mehrfachauswahl wie in den Mappen: Rolle suchen, wählen, mit „Entfernen“ wieder herausnehmen. Wer Ablago verwaltet, darf das immer; neue Rollen legst du über **Rollen verwalten** an ([Benutzer und Rollen](benutzer.md)).
 - Alle anderen sehen das Feld nur lesbar. Über die [Schnittstelle](api.md), aus Paketen und Automatisierungen kommt **403** – Verwaltungsrechte gelten über einen API-Schlüssel nie.
 
-Trägst du dich selbst als Aussteller ein und deine Organisation ist noch nicht als eigene gekennzeichnet, fragt Ablago in dieser Mappe einmal: „Ist … eure eigene Organisation?“ Die Frage sieht nur, wer das Merkmal setzen darf. Nach „Nein“ kommt sie für diese Organisation nicht wieder.
+Trägst du dich selbst als Aussteller ein und deine Organisation ist noch nicht als eigene gekennzeichnet, fragt Ablago in dieser Mappe einmal: „Ist … deine eigene Organisation?“ Die Frage sieht nur, wer das Merkmal setzen darf. Nach „Nein“ kommt sie für diese Organisation nicht wieder.
 
 Jede Änderung am Merkmal, am Verantwortlichen oder am Datenschutzbeauftragten steht im **Systemprotokoll** (Modul Datenschutz), als **Notiz** oben auf der Seite (mit „Zur Kenntnis genommen“) und – mit eingerichtetem E-Mail-Versand – als Mail an alle, die den Bereich verwalten. Auch die Wahl „gilt für Auskünfte“ und die freigegebenen Rollen stehen im Systemprotokoll.
 
