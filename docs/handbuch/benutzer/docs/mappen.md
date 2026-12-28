@@ -221,7 +221,9 @@ Je nach Einrichtung erscheinen die Mappen einer Gruppe als einfache Liste der Ti
 
 ![Rechnungen eines Vertragspartners als Tabelle](bilder/verknuepfungen-tabelle.png)
 
-Mit **+ … anlegen** in der Überschrift einer Gruppe legst du direkt eine neue Mappe an, die schon auf diese Mappe verweist – zum Beispiel eine neue Rechnung zu diesem Vertrag.
+**Was gefüllt ist, steht oben:** die Gruppe mit dem neuesten Eintrag zuerst, in jeder Gruppe die zehn neuesten Mappen. **Mehr anzeigen** holt weitere, und mit einem Klick auf den Namen klappst du eine Gruppe zu.
+
+**Noch nicht gefüllt:** Darunter steht für jeden Mappentyp, zu dem es hier noch nichts gibt, ein kleiner Knopf, etwa **+ Gutachten**. Ein Klick legt eine neue Mappe an, die schon auf diese Mappe verweist. Bei den gefüllten Gruppen geht das mit **+ … anlegen** in der Überschrift – zum Beispiel eine neue Rechnung zu diesem Vertrag. Post erscheint erst, wenn welche zugeordnet ist.
 
 Bei einer neuen Mappe ist das Register noch leer: Verknüpfungen entstehen erst, wenn die Mappe gespeichert ist und andere auf sie verweisen.
 

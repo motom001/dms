@@ -310,8 +310,10 @@ export function speicherVerweise(sp: SpeicherKontext) {
       const r: Rueckverweis[] = [];
       for (const [quelleId, vs] of verweise)
         for (const v of vs)
-          if (v.zielId === zielId)
-            r.push({ quelleId, quelleTypId: mappen.get(quelleId)!.typId, feldKey: v.feldKey, titel: mappen.get(quelleId)!.titel ?? '' });
+          if (v.zielId === zielId) {
+            const m = mappen.get(quelleId)!;
+            r.push({ quelleId, quelleTypId: m.typId, feldKey: v.feldKey, titel: m.titel ?? '', erstellt: m.erstellt });
+          }
       return r.sort((a, b) => a.titel.toLowerCase().localeCompare(b.titel.toLowerCase()));
     },
     async kantenVon(ids) {

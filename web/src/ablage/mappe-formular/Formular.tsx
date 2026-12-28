@@ -220,7 +220,7 @@ function anzahl(z: Kern, r: AnsichtsRegister): number | undefined {
       (details?.dokumente ?? []).filter((x) => x.registerKey === r.key && !x.anlageZu).filter((x) => !z.entfernt.includes(x.id)).length +
       z.neueDateien.filter((n) => n.register === r.key).length
     );
-  if (r.art === 'verknuepfungen') return verknuepfungsGruppen(z.d, mappe, typ.id, r, details).reduce((a, g) => a + g.treffer.length, 0);
+  if (r.art === 'verknuepfungen') return verknuepfungsGruppen(z.d, mappe, typ.id, r, details).reduce((a, g) => a + g.anzahl, 0);
   return undefined;
 }
 

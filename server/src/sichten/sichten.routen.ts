@@ -3,6 +3,7 @@
  */
 import { Fachfehler } from '../grundlagen/fehler';
 import { ZULETZT_LISTE } from '../konten';
+import { mitGekuerztenVerweisen } from '../mappen';
 import { t } from '../sprache/sprache';
 import { L, ok, leer, b, ich, passtEtag } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
@@ -270,12 +271,12 @@ function mappeUndStartseiteRouten(k: RoutenKontext): Route[] {
         if (geoeffnet && b) danach.push(() => konten.merkeGeoeffnet(b, a.params.id));
         // Favorit = Abo (#422): geöffnet = gesehen – Hervorhebung weg, offene „Geändert“-Benachrichtigung erledigt.
         if (geoeffnet && b && !a.sitzungsDaten?.vertretungId) danach.push(() => dienst.mappen.gesehen(b, a.params.id, d.aufgaben));
+        const voll = klartext
+          ? { ...antwort, mappe: (await dienst.passwortfelder.entschluesselePasswoerter([d.mappe], klartext, ich(a).id))[0] }
+          : antwort;
         return {
-          ...ok(
-            klartext
-              ? { ...antwort, mappe: (await dienst.passwortfelder.entschluesselePasswoerter([d.mappe], klartext, ich(a).id))[0] }
-              : antwort,
-          ),
+          // Seite „Mappe“ (#2653): je Gruppe nur die neuesten Verknüpfungen und ihre Zahl; Schnittstelle immer vollständig.
+          ...ok(a.query.verknuepft === 'neueste' && !a.apiSchluessel ? mitGekuerztenVerweisen(voll) : voll),
           danach,
         };
       },

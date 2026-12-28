@@ -6,6 +6,7 @@ import type { UebersetzenAngebot } from '../../../shared/src/uebersetzung';
 import type { Abwesenheit, Benutzer, Rolle, Sitzung, Vertretung } from '../../../shared/src/model';
 import type { Recht } from '../../../shared/src/rechte';
 import type { GefragtStand, KennenlernenEingerichtet, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import type { Bekannt } from '../../../shared/src/kennenlernen-namen';
 import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
@@ -543,6 +544,8 @@ export const kontoApi = {
   entdecken: () => anfrage<EntdeckenStand>('GET', '/api/entdecken'),
   // Kennenlernen (#2520): Fragen aus einem Paket und was die Person bisher geantwortet hat.
   kennenlernen: () => anfrage<KennenlernenAntwortMitLauf>('GET', '/api/kennenlernen'),
+  /** Organisationen und Personen, die das Gespräch vorschlägt (#2658). */
+  kennenlernenBekannte: () => anfrage<Bekannt[]>('GET', '/api/kennenlernen/bekannte'),
   kennenlernenMerken: (paket: string, stand: KennenlernenStand) =>
     anfrage<null>('PUT', `/api/kennenlernen/${encodeURIComponent(paket)}`, stand),
   kennenlernenEinrichten: (paket: string) =>

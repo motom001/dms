@@ -168,6 +168,22 @@ As the backups are encrypted, they may also go into a cloud. The [emergency shee
 
 **What is unencrypted and where it is:** full exports, "Export my data" and access copies under Art. 15 are unencrypted. That's why they are not in the backup folder but in their own [export folder](export.md#export-ordner) (`/data/export`, next to `files/`) and are deleted after downloading or after 7 days. So you can copy the backup folder completely into the cloud. If you put the export folder somewhere else yourself, then never into the backup folder – the workbench warns if it is there.
 
+## Copies nobody can delete { #schreibgeschuetzt }
+
+Ablago can't prevent someone with access to the server from deleting or changing files. What helps is a copy on storage that blocks deleting for a set time (often called *WORM*, *WriteOnce* or *Object Lock*). For a business this makes sense; for a household the off-site copy is usually enough.
+
+How to set it up:
+
+1. Ablago backs up to its backup folder as usual.
+2. The NAS or your backup app **copies** the finished backups to the locked storage, such as a WORM folder on the NAS or an S3 bucket with Object Lock. Immutable snapshots of the backup folder work too.
+3. Ablago doesn't know the credentials for it. Ideally they are managed by someone other than the person who administers Ablago.
+4. Check the copy once after setting it up: can it really not be deleted, and can it be [restored](wiederherstellen.md)?
+
+**The database and the folder `files` don't belong on locked storage.** The database changes all the time, and in `files` Ablago has to be able to delete: the recycle bin, expired folders, data under the GDPR. Keep the backup folder itself writable too, otherwise Ablago can't tidy up old backups. Should the storage refuse a deletion after all, Ablago carries on, leaves the file in place and writes it to the [log](fehlersuche.md#protokoll).
+
+!!! warning "Choose the lock time deliberately"
+    What you delete in Ablago is still in the locked copies until their time is up. Against ransomware and mistakes, a few weeks to months are enough. Locking for years often conflicts with deletion duties under the GDPR. Include the lock time in your [deletion concept](loeschkonzept.md) and ask your tax or legal adviser if in doubt.
+
 ## Emergency sheet { #notfallblatt }
 
 The emergency sheet with the key and the emergency code is only under **Workbench → [Encryption](verschluesselung.md#notfallblatt)** – that is where you download it, and where it says what is on it and how to keep it. When it was last downloaded is also only shown there. Backup only speaks up when it is affected: if the emergency sheet is missing, belongs to an earlier key or its emergency code has been used, a notice with the button **Go to emergency sheet** appears at the top.

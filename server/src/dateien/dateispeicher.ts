@@ -89,8 +89,11 @@ const pruefeSha = (sha: string) => {
   return sha;
 };
 
-/** Dateisystem: <wurzel>/<haushalt>/<ab>/<sha256> */
-export function ordnerSpeicher(wurzel: string, haushaltId: string): Dateispeicher {
+/** Der Speicher lässt das Löschen nicht zu (#2603): schreibgeschützt aufbewahrt (WORM) oder es fehlt das Recht. */
+const verweigert = (e: unknown) => ['EPERM', 'EACCES', 'EROFS'].includes((e as NodeJS.ErrnoException)?.code ?? '');
+
+/** Dateisystem: <wurzel>/<haushalt>/<ab>/<sha256>; `entferne` nur für Tests. */
+export function ordnerSpeicher(wurzel: string, haushaltId: string, entferne: typeof rm = rm): Dateispeicher {
   const pfad = (sha: string) => join(wurzel, haushaltId, pruefeSha(sha).slice(0, 2), sha);
   return {
     async schreibe(sha, inhalt) {
@@ -149,7 +152,14 @@ export function ordnerSpeicher(wurzel: string, haushaltId: string): Dateispeiche
       );
     },
     async loesche(sha) {
-      await rm(pfad(sha), { force: true });
+      const p = pfad(sha);
+      try {
+        await entferne(p, { force: true });
+      } catch (e) {
+        if (!verweigert(e)) throw e;
+        // Der Eintrag in der Datenbank ist schon weg; ein Fehler hier ließe die übrigen Dateien einer Löschung stehen.
+        log.warn('Datei bleibt liegen: Der Speicher lässt das Löschen nicht zu', { pfad: p, code: (e as NodeJS.ErrnoException).code });
+      }
     },
   };
 }

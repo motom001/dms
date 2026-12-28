@@ -8,6 +8,7 @@ import { sprache } from '../../../shared/src/sprache';
 import { DatumEingabe, Feld, Knopf } from '../bausteine';
 import { t } from '../sprache';
 import { heuteHier } from '../bausteine/datum/Datum';
+import { NamensEingabe } from './NamensEingabe';
 import type { FrageProps } from './texte';
 import g from './Kennenlernen.module.css';
 import s from './Themen.module.css';
@@ -45,7 +46,7 @@ export function DatumFrage(p: FrageProps) {
 }
 
 export function ListeFrage(p: FrageProps) {
-  const { f, wert, setze } = p;
+  const { f, wert, setze, namen } = p;
   const da = Array.isArray(wert) ? (wert as string[]) : [];
   const zeilen = da.length ? da : [''];
   const name = frageText(p);
@@ -64,20 +65,17 @@ export function ListeFrage(p: FrageProps) {
       {kennenlernText(f, 'text', sprache()) && <h3>{name}</h3>}
       {zeilen.map((z, i) => (
         <div key={i} className={s.reihe}>
-          <Feld beschriftung={t('entdecken.kennenlernen.liste.zeile', { name, nr: i + 1 })} beschriftungVerbergen className={s.breit}>
-            <input
-              value={z}
-              placeholder={i === 0 ? beispiel : ''}
-              autoComplete="off"
-              maxLength={120}
-              onChange={(e) => setze(zeilen.map((x, k) => (k === i ? e.target.value : x)))}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter') return;
-                e.preventDefault();
-                dazu(e.currentTarget);
-              }}
-            />
-          </Feld>
+          <NamensEingabe
+            beschriftung={t('entdecken.kennenlernen.liste.zeile', { name, nr: i + 1 })}
+            beschriftungVerbergen
+            className={s.breit}
+            wert={z}
+            setze={(neu) => setze(zeilen.map((x, k) => (k === i ? neu : x)))}
+            beispiel={i === 0 ? beispiel : ''}
+            max={120}
+            namen={namen}
+            weiter={dazu}
+          />
           {zeilen.length > 1 && (
             <Knopf groesse="klein" onClick={() => setze(zeilen.filter((_, k) => k !== i))}>
               <span className="sr">{z || i + 1}: </span>
@@ -160,14 +158,13 @@ export function ZeilenFrage(p: FrageProps) {
         </div>
         {z.wer === ich && (
           <div className={s.angaben}>
-            <Feld beschriftung={anbieterName()}>
-              <input
-                value={z.anbieter ?? ''}
-                autoComplete="off"
-                maxLength={120}
-                onChange={(e) => aendere(z, { anbieter: e.target.value })}
-              />
-            </Feld>
+            <NamensEingabe
+              beschriftung={anbieterName()}
+              wert={z.anbieter ?? ''}
+              setze={(anbieter) => aendere(z, { anbieter })}
+              max={120}
+              namen={p.namen}
+            />
             <Feld beschriftung={nummer}>
               <input value={z.nummer ?? ''} autoComplete="off" maxLength={120} onChange={(e) => aendere(z, { nummer: e.target.value })} />
             </Feld>
