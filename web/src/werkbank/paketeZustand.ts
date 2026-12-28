@@ -4,32 +4,23 @@
  * bekommen und Pakete.tsx diese Teile zeigt.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  neueVersionen,
-  type HerkunftPruefung,
-  type InstalliertesPaket,
-  type Katalog,
-  type KatalogPaket,
-  type SprachenBeimAbruf,
-} from '../../../shared/src/pakete';
+import { neueVersionen, type KatalogPaket, type KatalogStufe } from '../../../shared/src/pakete';
 import type { SelbstErstellt } from '../../../shared/src/paketerstellung';
 import { usePaketRunde } from '../paket-runde';
-import { paketeApi, type PaketQuelle, type PaketVorschau, type Sammeldatei } from '../api/pakete';
+import { paketeApi, type PaketVorschau, type Sammeldatei } from '../api/pakete';
+import type { PaketeStand } from './pakete/stand';
+import { nichtErlaubteAus } from './pakete/verfuegbar';
 
-type Abruf = { url: string; offiziell: boolean; katalog: Katalog | null; fehler: string | null; pruefung?: HerkunftPruefung | null };
 export function usePakete(offen: boolean) {
-  const [stand, setStand] = useState<{
-    installiert: InstalliertesPaket[];
-    katalogUrl: string;
-    quellen: PaketQuelle[];
-    dms: string;
-    land: string;
-  } | null>(null);
-  const [kataloge, setKataloge] = useState<{ liste: Abruf[]; abgerufen: string; sprachen?: SprachenBeimAbruf } | null>(null);
+  const [stand, setStand] = useState<PaketeStand['stand']>(null);
+  const [kataloge, setKataloge] = useState<PaketeStand['kataloge']>(null);
   const [upload, setUpload] = useState<{ upload: string; vorschau: PaketVorschau; datei: string } | null>(null);
   const [sammel, setSammel] = useState<{ sammeldatei: Sammeldatei; datei: string } | null>(null);
   // Zum gemeinsamen Installieren angehakt (#2486): Ids aus dem offiziellen Katalog.
   const [auswahl, setAuswahl] = useState<string[]>([]);
+  // „Verfügbar“ zeigt nur die Ergänzungen dieses Pakets (#2645); gilt, bis man „Alle anzeigen“ wählt.
+  const [nurZu, setNurZu] = useState<string | null>(null);
+  const [stufen, setStufen] = useState<KatalogStufe[]>([]);
   const [fehler, setFehler] = useState<string>();
   const [laedt, setLaedt] = useState(false);
   // Selbst erstellte Pakete (#652) stehen unter „Installiert“ mit dem Zeichen „selbst erstellt“.
@@ -71,6 +62,20 @@ export function usePakete(offen: boolean) {
     },
     [laden],
   );
+  // „Was Ablago darf“ (#2645): neu gefragt nach jedem Abruf und beim Zurückkommen auf die Seite, denn „Erlauben …“ führt
+  // zur Einstellung und zurück. Ohne Antwort ist nichts markiert; der Plan prüft es vor dem Installieren ohnehin.
+  useEffect(() => {
+    if (!offen || !kataloge?.liste.some((k) => k.offiziell && k.katalog)) return;
+    let aktuell = true;
+    paketeApi.paketStufen().then(
+      (x) => aktuell && setStufen(x.pakete),
+      () => aktuell && setStufen([]),
+    );
+    return () => {
+      aktuell = false;
+    };
+  }, [offen, kataloge]);
+  const nichtErlaubt = useMemo(() => nichtErlaubteAus({ stand, kataloge }, stufen), [stand, kataloge, stufen]);
   // Neuere Versionen (#1167): aus den abgerufenen Katalogen und dem Stand der Installation abgeleitet, nicht gemerkt –
   // nach einem Update stimmt der Merker sofort, ohne erneut zu prüfen.
   // Gemerkt, solange sich beides nicht ändert (#1508): Das Ergebnis am Knopf „Nach neuen Versionen suchen“ hängt daran.
@@ -95,6 +100,9 @@ export function usePakete(offen: boolean) {
     setSammel,
     auswahl,
     setAuswahl,
+    nurZu,
+    setNurZu,
+    nichtErlaubt,
     fehler,
     laedt,
     laden,

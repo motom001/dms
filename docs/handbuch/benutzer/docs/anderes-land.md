@@ -27,7 +27,7 @@ Pakete bringen Ablago bei, was es in einem Land gibt: Ämter, übliche Briefe, F
 
 - **Für das eingestellte Land** musst du meist nichts tun. Installierst du „Ämter & Papiere“, kommt der Teil für dein Land von selbst mit.
 - **Hast du das Land erst später gewechselt,** findest du unter **Sprache und Region**, was noch fehlt und was für ein anderes Land gemacht ist. Das andere kannst du entfernen, wenn du von dort keine Post bekommst.
-- **Für ein zweites Land** öffnest du das Paket „Ämter & Papiere“ und wählst unter **Dazu passend** den Teil dieses Landes dazu. Dein eigenes Land bleibt dabei, wie es ist.
+- **Für ein zweites Land** hakst du unter **Werkbank → Pakete → Verfügbar** bei „Ämter & Papiere“ den Teil dieses Landes an. Dein eigenes Land bleibt dabei, wie es ist.
 - **Feiertage** gelten immer nur für das eingestellte Land.
 
 Pakete für andere Länder stehen am Ende der Liste und tragen ein Etikett wie „Für: Österreich“. Installieren kannst du sie immer.

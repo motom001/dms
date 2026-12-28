@@ -12,7 +12,7 @@ import { type PaketCodeTeil, type PaketTyp } from './format';
 import { type LeseLauf } from './lesen-lauf';
 
 /** WebAssembly-Magie und Version 1. */
-const WASM_KOPF = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
+export const WASM_KOPF = Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
 
 const CODE_DATEI = /^code\/(modul\.wasm|daten\/[A-Za-z0-9._-]{1,80})$/;
 

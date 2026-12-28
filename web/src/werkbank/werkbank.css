@@ -19,9 +19,14 @@
   .paket-auswahl.paket-auswahl { bottom: calc(8px - var(--platz-begleiter)); }
 }
 .paketreihe { position: relative; }
+/* Ergänzungen eingerückt unter ihrem Paket, darunter ggf. der Grund, warum etwas nicht erlaubt ist (#2645). */
+.paket-ergaenzungen { padding-inline-start: 20px; }
+.paket-grund { margin-block: 0 8px; margin-inline: 34px 10px; color: var(--schlecht); }
+.paket-grund > .verweis { white-space: nowrap; }
 @media (pointer: coarse) {
   .verfuegbar-suche { margin-top: 12px; }
   .paketreihe > .eintrag { margin-inline-start: 44px; }
+  .paket-grund { margin-inline-start: 48px; }
   .paketreihe > .wahlhaken-flaeche { inset-inline-start: 0; top: 0; }
 }
 

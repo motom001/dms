@@ -1,3 +1,4 @@
+import { groesseText } from '../pakete/groesse';
 import type { ReactNode } from 'react';
 import { Etikett, etikettArt, FeldGruppe, Knopf, Knopfleiste } from '../../bausteine';
 import {
@@ -13,7 +14,6 @@ import {
 } from '../../../../shared/src/pakete';
 import type { SammelPaket } from '../../api/pakete';
 import { t } from '../../sprache';
-import { gebietsschema } from '../../../../shared/src/sprache';
 import { PaketSymbol } from '../PaketSymbol';
 import { AnderesLand } from '../PaketDienst';
 import { filterVon, KATEGORIE_SPRACHEN, kategorieName, unterFilter } from './kategorien';
@@ -157,11 +157,6 @@ export function aufloesen(
   }
   return { pakete: [...plan.values()], probleme };
 }
-
-const groesseText = (b: number) =>
-  b >= 1048576
-    ? `${(b / 1048576).toLocaleString(gebietsschema(), { maximumFractionDigits: 1 })} MB`
-    : `${Math.max(1, Math.round(b / 1024))} KB`;
 
 /** Kurzer Name einer Ergänzung unter ihrem Paket: „Texterkennung – Zusatzsprache Französisch“ → „Zusatzsprache Französisch“. */
 const kurz = (name: string) => (name.includes(' – ') ? name.slice(name.lastIndexOf(' – ') + 3) : name);

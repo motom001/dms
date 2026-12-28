@@ -23,6 +23,7 @@ import {
   type Katalog,
   type KatalogBedarf,
   type KatalogDarf,
+  type KatalogFragen,
   type KatalogPaket,
   type KatalogPlaketten,
   type KatalogVersion,
@@ -88,6 +89,39 @@ const dienst = (s: CatalogueService): PaketDienst =>
     auftragsverarbeitung: s.agreement === AGREEMENT_NOT_NEEDED ? VERTRAG_NICHT_NOETIG : s.agreement,
   });
 
+const istObjekt = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/**
+ * `fragen` (#2646) je Paket und Version, roh aus dem Katalog: `readCatalogue` kennt das Feld nicht. Den Inhalt prüfen
+ * dieselben Schritte wie beim Archiv (aus-katalog.ts); hier zählt nur, dass die Teile die richtige Form haben.
+ */
+function fragenAus(j: unknown): (id: string, version: string) => KatalogFragen | undefined {
+  const erg = new Map<string, KatalogFragen>();
+  const pakete = istObjekt(j) && Array.isArray(j.pakete) ? j.pakete.filter(istObjekt) : [];
+  for (const p of pakete)
+    for (const v of Array.isArray(p.versionen) ? p.versionen.filter(istObjekt) : [])
+      if (istObjekt(v.fragen) && fragenForm(v.fragen)) erg.set(`${String(p.id)}@${String(v.version)}`, v.fragen);
+  return (id, version) => erg.get(`${id}@${version}`);
+}
+const listeOderNichts = (x: unknown) => x === undefined || (Array.isArray(x) && x.every(istObjekt));
+const objektOderNichts = (x: unknown) => x === undefined || istObjekt(x);
+const istZahl = (x: unknown) => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+function fragenForm(f: Record<string, unknown>): f is Record<string, unknown> & KatalogFragen {
+  const { felder, eltern, beispieldokumente: d } = f;
+  return (
+    objektOderNichts(f.code) &&
+    listeOderNichts(f.mappenaktionen) &&
+    listeOderNichts(f.automatisierungen) &&
+    objektOderNichts(felder) &&
+    Object.values(felder ?? {}).every(
+      (l) => Array.isArray(l) && l.every((x) => istObjekt(x) && typeof x.key === 'string' && typeof x.label === 'string'),
+    ) &&
+    objektOderNichts(eltern) &&
+    Object.values(eltern ?? {}).every((x) => typeof x === 'string') &&
+    (d === undefined || (istObjekt(d) && istZahl(d.anzahl) && istZahl(d.bytes)))
+  );
+}
+
 const version = (v: CatalogueVersion): KatalogVersion =>
   nurDa<KatalogVersion>({
     version: v.version,
@@ -151,11 +185,16 @@ function gelesen(j: unknown): Catalogue {
 /** Prüft und vereinheitlicht einen geladenen Katalog; wirft mit verständlicher Meldung. */
 export function liesKatalog(j: unknown): Katalog {
   const k = gelesen(j);
+  const fragen = fragenAus(j);
+  const mitFragen = (p: KatalogPaket): KatalogPaket => ({
+    ...p,
+    versionen: p.versionen.map((v) => nurDa<KatalogVersion>({ ...v, fragen: fragen(p.id, v.version) })),
+  });
   return nurDa<Katalog>({
     format: k.format,
     erstellt: k.created,
     quelle: k.source,
-    pakete: k.packages.map(paket),
+    pakete: k.packages.map((p) => mitFragen(paket(p))),
     empfohlen: k.recommended,
   });
 }

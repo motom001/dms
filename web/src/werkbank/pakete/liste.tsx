@@ -24,7 +24,7 @@ import { LaufendeInstallation } from '../PaketFortschritt';
 import { PaketeVerfuegbar } from '../PaketeVerfuegbar';
 import type { PaketeZustand } from '../paketeZustand';
 import { Herausgeber } from '../PaketVorschau';
-import { PaketAuswahlleiste, useEmpfohleneWaehlen } from './mehrere';
+import { PaketAuswahlleiste, useEmpfohleneWaehlen, useVerfuegbarOeffnen } from './mehrere';
 import { ALLE, datum, MEHRERE, SAMMEL, UPLOAD } from './pfade';
 import { verfuegbare } from './verfuegbar';
 import { MitgeliefertListe } from '../mitgeliefert/liste';
@@ -191,9 +191,6 @@ function Installiert({ z, offen, nurNeue }: { z: PaketeZustand; offen?: string; 
   );
 }
 
-/** Wie viele Pakete die Kataloge anbieten, die noch nicht installiert sind (wie in PaketeVerfuegbar). */
-const verfuegbarZahl = (z: PaketeZustand): number => new Set(verfuegbare(z).map((e) => e.p.id)).size;
-
 type ListenReiter = 'installiert' | 'neu' | 'verfuegbar';
 
 /**
@@ -249,7 +246,7 @@ function Verfuegbar({ z, offen }: { z: PaketeZustand; offen?: string }) {
             </p>
           </div>
         ))}
-      {/* Verfügbar (#1048): empfohlen, weitere Pakete, Sprachen über den Filter, Ergänzungen beim Hauptpaket, Suche. */}
+      {/* Verfügbar (#1048): empfohlen, weitere Pakete, Ergänzungen unter ihrem Paket (#2645), Sprachen, Suche. */}
       <PaketeVerfuegbar z={z} offen={offen} />
       {/* Herkunft des offiziellen Katalogs (#594): signiert, nicht signiert (Stufe 1: nur Warnung) oder ungültig. */}
       <HerkunftZeile p={z.kataloge?.liste.find((k) => k.offiziell)?.pruefung} />
@@ -264,6 +261,7 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
   const ergaenzungen = useNeueErgaenzungen(z);
   const [reiter, setReiter] = useListenReiter(z);
   useEmpfohleneWaehlen(z, () => setReiter('verfuegbar'));
+  useVerfuegbarOeffnen(z, () => setReiter('verfuegbar'));
   const abrufErgebnis = useMemo(
     () => ergebnisDesAbrufs(z.kataloge, z.updates, installiert.length > 0, ergaenzungen.anzahl),
     [z.kataloge, z.updates, installiert.length, ergaenzungen.anzahl],
@@ -314,7 +312,7 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
         wahlen={[
           { wert: 'installiert', text: t('werkbank.pakete.installiert'), anzahl: installiert.length + (z.selbst?.length ?? 0) },
           { wert: 'neu', text: t('werkbank.pakete.reiter.neu'), anzahl: z.updates.length },
-          { wert: 'verfuegbar', text: t('werkbank.pakete.verfuegbar'), anzahl: z.kataloge ? verfuegbarZahl(z) : undefined },
+          { wert: 'verfuegbar', text: t('werkbank.pakete.verfuegbar'), anzahl: z.kataloge ? verfuegbare(z).length : undefined },
         ]}
       />
       <ReiterFlaeche id="pakete-liste" wert={reiter}>

@@ -316,32 +316,17 @@ export const filme = {
     await sanft(-500);
     await pause(800);
     await schritt(6);
+    // Ergänzungen stehen als Link beim Paket (#2645).
+    await hin(s.locator('[data-anker="werkbank.pakete.ergaenzungen"] a').first());
+    await pause(2500);
+    await schritt(7);
+    const fertig = s.waitForResponse((r) => r.url().includes('/ablauf/gesehen') && r.request().method() === 'POST', { timeout: 180000 });
     await klick(s.getByRole('button', { name: t(/^Installieren/, /^Install/) }));
-    await pause(1500);
-    // Der Ablauf läuft im großen Fenster (#2208).
-    const blatt = s.getByRole('dialog');
-    await hin(blatt.getByText(/Weitere Funktionen|More functions|Further functions/).first());
-    await pause(1500);
-    await klick(blatt.getByRole('button', { name: t(/^Weiter mit/, /^Continue with/) }));
-    for (let i = 0; i < 6; i++) {
-      await pause(1500);
-      const b = s.getByRole('button', { name: t(/^(Weiter|.*installieren$)/i, /^(Continue|Next|Install\b.*)/i) }).last();
-      if (!(await b.isVisible().catch(() => false))) break;
-      if (t(/installieren/i, /^Install/i).test(await b.innerText())) {
-        await schritt(7);
-        await sanft(300);
-        await pause(1500);
-        await sanft(300);
-        await pause(1200);
-        const fertig = s.waitForResponse((r) => r.url().includes('/ablauf/gesehen') && r.request().method() === 'POST', {
-          timeout: 180000,
-        });
-        await klick(b);
-        await fertig;
-        break;
-      }
-      await klick(b);
-    }
+    // „Fahrzeuge“ will keine Rechte und keine Einstellungen: Das Installieren beginnt sofort (#2646). Sonst kommt die Übersicht.
+    const uebersicht = s.getByRole('dialog').getByRole('button', { name: t(/installieren$/i, /^Install\b/) });
+    await Promise.race([fertig, uebersicht.waitFor({ timeout: 180000 }).catch(() => {})]);
+    if (await uebersicht.isVisible()) await klick(uebersicht);
+    await fertig;
     await schritt(8);
     await pause(3000);
     await sanft(300);
