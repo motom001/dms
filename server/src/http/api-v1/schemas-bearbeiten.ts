@@ -167,6 +167,13 @@ export const SCHEMAS_BEARBEITEN: Record<string, Schema> = {
           'Gelten zusammen (UND): {art:"feld", feld, op, wert?, bis?}, {art:"dokumente"|"verknuepfungen", register, vergleich, anzahl}, {art:"dokumenteGesamt"|"verknuepfungenGesamt", vergleich, anzahl}, {art:"favorit"}',
       },
       trefferliste: { type: 'string', nullable: true, description: 'Kennung der Trefferliste; null = Standard' },
+      vorbelegung: {
+        type: 'object',
+        nullable: true,
+        additionalProperties: true,
+        description:
+          'Neue Mappe (#2651): Feld → Wert (Form wie werte der Mappe), mit dem eine in der Ansicht angelegte Mappe in der Oberfläche beginnt; dazu kommt, was die Bedingungen eindeutig festlegen. Beim Anlegen über die Schnittstelle gilt es nicht.',
+      },
       rechte: {
         type: 'object',
         readOnly: true,

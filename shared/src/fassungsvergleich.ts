@@ -348,6 +348,7 @@ export function beschreibeSicht(alt: SichtStand, neu: SichtStand, k: Vergleichsk
     ...saetze([
       () => bedingungsSatz(alt.bedingungen, neu.bedingungen),
       () => !gleich(alt.trefferliste, neu.trefferliste) && t('gemeinsam.fassungen.sicht-liste'),
+      () => !gleich(alt.vorbelegung ?? null, neu.vorbelegung ?? null) && t('gemeinsam.fassungen.sicht-vorbelegung'),
       () => !gleich(alt.symbol, neu.symbol) && t('gemeinsam.fassungen.symbol'),
       () => !gleich(alt.beschriftungen, neu.beschriftungen) && t('gemeinsam.typvergleich.beschriftungen-geaendert'),
     ]),

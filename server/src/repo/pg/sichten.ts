@@ -15,8 +15,8 @@ export function pgSichten(k: PgKontext) {
     },
     async legeSichtAn(id, d: SichtDaten) {
       const [r] = await sql`
-        INSERT INTO sichten (id, haushalt_id, name, beschreibung, eltern_id, position, typen, bedingungen, trefferliste, berechtigungen, symbol, beschriftungen)
-        VALUES (${id}, ${haushaltId}, ${d.name}, ${d.beschreibung}, ${d.elternId}, ${d.position}, ${json(sql, d.typen)}, ${json(sql, d.bedingungen)}, ${d.trefferliste ?? null}, ${d.berechtigungen ? json(sql, d.berechtigungen) : null}, ${d.symbol ?? null}, ${d.beschriftungen ? json(sql, d.beschriftungen) : null})
+        INSERT INTO sichten (id, haushalt_id, name, beschreibung, eltern_id, position, typen, bedingungen, trefferliste, berechtigungen, symbol, beschriftungen, vorbelegung)
+        VALUES (${id}, ${haushaltId}, ${d.name}, ${d.beschreibung}, ${d.elternId}, ${d.position}, ${json(sql, d.typen)}, ${json(sql, d.bedingungen)}, ${d.trefferliste ?? null}, ${d.berechtigungen ? json(sql, d.berechtigungen) : null}, ${d.symbol ?? null}, ${d.beschriftungen ? json(sql, d.beschriftungen) : null}, ${d.vorbelegung ? json(sql, d.vorbelegung) : null})
         RETURNING *`;
       return alsSicht(r);
     },
@@ -25,7 +25,8 @@ export function pgSichten(k: PgKontext) {
         const [r] = await q`
           UPDATE sichten SET name = ${d.name}, beschreibung = ${d.beschreibung}, eltern_id = ${d.elternId}, position = ${d.position},
             typen = ${json(sql, d.typen)}, bedingungen = ${json(sql, d.bedingungen)}, trefferliste = ${d.trefferliste ?? null},
-            berechtigungen = ${d.berechtigungen ? json(sql, d.berechtigungen) : null}, symbol = ${d.symbol ?? null}, beschriftungen = ${d.beschriftungen ? json(sql, d.beschriftungen) : null}, geaendert = ${STAND_WEITER}
+            berechtigungen = ${d.berechtigungen ? json(sql, d.berechtigungen) : null}, symbol = ${d.symbol ?? null}, beschriftungen = ${d.beschriftungen ? json(sql, d.beschriftungen) : null},
+            vorbelegung = ${d.vorbelegung ? json(sql, d.vorbelegung) : null}, geaendert = ${STAND_WEITER}
           WHERE haushalt_id = ${haushaltId} AND id = ${id} RETURNING *`;
         return alsSicht(r);
       };

@@ -162,6 +162,8 @@ export interface PaketSicht {
   bedingungen?: Array<{ feld: string; operator: string; wert?: unknown }>;
   trefferliste?: string;
   symbol?: string;
+  /** Neue Mappe (#2651): Feld → Wert; eine Mappe über ihre feste Kennung (`{ vorgabe: "vertraege:miete" }`, #1038). */
+  vorbelegung?: Record<string, unknown>;
 }
 
 /** Ab dieser Version verstehen DMS Ansichten mit `fremde_typen` (#656). */

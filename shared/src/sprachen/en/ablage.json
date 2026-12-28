@@ -678,6 +678,8 @@
   "loeschgrund.ohne-namen": "No names or other personal details.",
   "loeschgrund.z-b-anfrage-vom": "e.g. request of 3 Nov, case 12",
   "mappeformular.neue-mappe": "New folder",
+  "mappeformular.aus-ansicht": "Already filled in from “{ansicht}”: {felder}.",
+  "mappeformular.nicht-in-ansicht": "Will not show up in “{ansicht}” like this. Missing: {felder}.",
   "mappeformular.ihre-dokumente-kommen-hierher_one": ", its document comes here",
   "mappeformular.ihre-dokumente-kommen-hierher_other": ", its {anzahl} documents come here",
   "mappeformular.nach-dem-speichern-wird": "After saving, the post is assigned to this folder{wert}.",

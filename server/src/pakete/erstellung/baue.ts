@@ -190,6 +190,7 @@ export function baue(e: PaketErstellenEingabe, d: ErstellenDaten): Bau {
       wortlisten: wortlisten.length,
       automatisierungen: automatisierungen.length,
       paketTypen,
+      paketSichten: sortiert,
     }),
   );
   const optionen = dmsOptionen(mindest.version, d.dmsVersion);

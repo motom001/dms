@@ -5,10 +5,11 @@
 import { ALLE_TYPEN } from '../../../../shared/src/pakete';
 import { SCHLUESSEL, SCHLUESSEL_MAX, typKennung } from '../../../../shared/src/kennungen';
 import type { Bedingung, Sicht, WertAngabe } from '../../../../shared/src/sichten';
+import { teileVorgabe } from '../../../../shared/src/vorgaben';
 import { t } from '../../sprache/sprache';
 import { type FremderTyp } from '../verwaltung/format';
 import { frei, mitId, ohneLeere } from './bau-hilfen';
-import { ausPaket, type BauLauf, hinweis, ziel } from './bau-lauf';
+import { abhaengig, ausPaket, type BauLauf, hinweis, ziel } from './bau-lauf';
 
 /** Gewählte eigene Ansichten; aus Paketen kommen sie als Abhängigkeit. */
 function eigeneSichten(l: BauLauf): Sicht[] {
@@ -125,6 +126,24 @@ function sichtBedingungen(l: BauLauf, s: Sicht): Array<{ feld: string; operator:
   });
 }
 
+/** Neue Mappe (#2651) fürs Paket: Vorgaben installierter Pakete mit ihrer Kennung, andere Mappen fallen mit Hinweis weg. */
+function sichtVorbelegungFuersPaket(l: BauLauf, s: Sicht): Record<string, unknown> | undefined {
+  const { d } = l;
+  const werte = Object.entries(s.vorbelegung ?? {}).flatMap(([k, w]): Array<[string, unknown]> => {
+    if (!mitId(w)) return [[k, w]];
+    const teile = (Array.isArray(w) ? w : [w]).map((x) => teileVorgabe(d.vorgaben?.get(String(x))));
+    const pakete = teile.map((v) => (v ? d.pakete.find((p) => p.id === v.paket) : undefined));
+    if (pakete.some((p) => !p)) {
+      hinweis(l, t('meldungen.paketerstellung.ansicht-vorbelegung-mappe', { name: s.name, feld: k }));
+      return [];
+    }
+    for (const p of pakete) abhaengig(l, p!);
+    const verweise = teile.map((v) => ({ vorgabe: `${v!.paket}:${v!.schluessel}` }));
+    return [[k, Array.isArray(w) ? verweise : verweise[0]]];
+  });
+  return werte.length ? Object.fromEntries(werte) : undefined;
+}
+
 /** Eine eigene Ansicht fürs Paket. */
 function sichtInsPaket(l: BauLauf, s: Sicht, eigene: Sicht[]) {
   const eltern = elternVon(l, s, eigene);
@@ -146,6 +165,7 @@ function sichtInsPaket(l: BauLauf, s: Sicht, eigene: Sicht[]) {
       fremde_typen: fremd,
       bedingungen,
       symbol: s.symbol || undefined,
+      vorbelegung: sichtVorbelegungFuersPaket(l, s),
     }),
   };
 }

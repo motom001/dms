@@ -6,7 +6,7 @@ Ansichten pflegst du unter **Werkbank → Ansichten**. Links steht der Baum, rec
 
 ![Eine Ansicht mit Bedingung in der Werkbank](bilder/werkbank-sichten.png)
 
-Der Editor ist wie beim [Mappentyp](mappentypen.md#aufbau-des-editors) in Bereiche gegliedert: **Grunddaten → Mappentypen → Trefferliste → Bedingungen → Berechtigungen → Testlauf → Fassungen** ([wer hat was geändert](fassungen.md)). Jeder Bereich lässt sich einklappen und zeigt dann eine Kurzinfo, z. B. die Elternansicht, die Mappentypen oder „erbt von „Haus“ · 1 eigene Regel“. Eine neue Ansicht ist ganz aufgeklappt, eine bestehende startet eingeklappt; dein Gerät merkt sich, was du aufklappst. Die Sprungleiste oben führt zu jedem Bereich und markiert Bereiche mit Fehler.
+Der Editor ist wie beim [Mappentyp](mappentypen.md#aufbau-des-editors) in Bereiche gegliedert: **Grunddaten → Mappentypen → Trefferliste → Bedingungen → Neue Mappe → Berechtigungen → Testlauf → Fassungen** ([wer hat was geändert](fassungen.md)). Jeder Bereich lässt sich einklappen und zeigt dann eine Kurzinfo, z. B. die Elternansicht, die Mappentypen oder „erbt von „Haus“ · 1 eigene Regel“. Eine neue Ansicht ist ganz aufgeklappt, eine bestehende startet eingeklappt; dein Gerät merkt sich, was du aufklappst. Die Sprungleiste oben führt zu jedem Bereich und markiert Bereiche mit Fehler.
 
 **Tipp und Rundgang:** Unter **Ablago entdecken** gibt es den Rundgang **Eigene Ansicht anlegen**. Er öffnet ein leeres Formular und zeigt am Beispiel „Offene Rechnungen“ Name und Platz, Mappentyp, eine Bedingung („Bezahlt am“ ist leer) und **Ansicht anlegen**; gespeichert wird nur, was du selbst speicherst. Die neue Ansicht sehen alle, die sie laut [Berechtigungen](#berechtigungen) sehen dürfen. Wer Ablago verwalten darf, bekommt ihn ab und zu als Tipp des Tages angeboten. Wer keine Ansichten verwalten darf, liest statt der Schritte einen Satz, wen er fragen kann.
 
@@ -112,6 +112,17 @@ Unter der Bedingung steht, was los ist und was hilft:
 - **Der Vergleich passt nicht zur Feldart:** Ablago nennt die Feldart und die möglichen Vergleiche. Ist eindeutig, was gemeint war, stellt ein Knopf die Bedingung um, etwa **Auf „Wichtig ja“ umstellen**.
 
 Solche eindeutigen Fälle berichtigt Ablago in Ansichten auch selbst: beim Installieren und Aktualisieren von Paketen und beim Start.
+
+## Neue Mappe { #neue-mappe }
+
+Wer in einer Ansicht eine Mappe anlegt, bekommt ein Formular, das schon zur Ansicht passt. Das geht in Ansichten, in denen es den Knopf zum Anlegen gibt, also mit genau einem Mappentyp.
+
+- **Von selbst:** Eine Bedingung, die genau einen Wert verlangt, füllt das Feld aus, etwa „Aussteller zeigt auf Stadtwerke Musterstadt“, „Bezahlt nein“, „Datum gleich heute“ oder „Verantwortlich bin ich“. Bedingungen mit mehreren möglichen Werten (*einer von*, *größer*, *zwischen*) füllen nichts aus.
+- **Eigene Werte:** Unter **Neue Mappe** wählst du bei **Feld ausfüllen** weitere Felder und trägst ihren Wert ein. Er geht vor, wenn eine Bedingung dasselbe Feld ausfüllt. **✕** nimmt ein Feld wieder heraus. Passwörter, Tabellen und berechnete Felder stehen nicht zur Wahl.
+
+Beim Anlegen lässt sich jeder Wert ändern. Wer eine Mappe nicht lesen darf, auf die ein Verweis zeigt, bekommt das Feld leer. Die Werte gelten nur für neue Mappen; vorhandene ändern sich nicht. Gruppiert eine Ansicht nur, zählt ihre einzige Unteransicht mit diesem Mappentyp.
+
+Verlangt eine Bedingung etwas, das die Mappe noch nicht hat, steht beim Speichern dabei, was für die Ansicht fehlt. Speichern geht trotzdem.
 
 ## Berechtigungen
 

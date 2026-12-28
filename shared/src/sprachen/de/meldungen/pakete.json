@@ -52,6 +52,8 @@
   "pakete.sichten-name-fehlt": "sichten[{wert}]: Name fehlt.",
   "pakete.sichten-eltern-ohne-abhaengigkeit": "sichten[{wert}]: Elternsicht „{eltern}“ – das Paket „{paket}“ steht nicht unter abhaengigkeiten.",
   "pakete.sichten-oben-ungueltig": "sichten[{wert}]: oben ist true oder false.",
+  "pakete.sichten-vorbelegung": "sichten[{wert}]: vorbelegung nennt je Feld einen Wert, z. B. art: Miete.",
+  "pakete.sichten-vorbelegung-feld": "{wo}: Das Feld „{feld}“ gibt es am Mappentyp der Ansicht nicht, oder es lässt sich nicht ausfüllen.",
   "pakete.sichten-fremde-typen-ungueltige": "sichten[{wert}]: fremde_typen[{wert2}]: ungültige Kennung „{k}“.",
   "pakete.beispiele-ungueltiger-schluessel": "beispiele[{wert}]: ungültiger Schlüssel „{str}“.",
   "pakete.beispiele-schluessel-doppelt": "beispiele: Schlüssel „{s}“ doppelt.",

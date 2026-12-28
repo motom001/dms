@@ -678,6 +678,8 @@
   "loeschgrund.ohne-namen": "Ohne Namen oder andere Angaben zur Person.",
   "loeschgrund.z-b-anfrage-vom": "z. B. Anfrage vom 03.11., Vorgang 12",
   "mappeformular.neue-mappe": "Neue Mappe",
+  "mappeformular.aus-ansicht": "Aus „{ansicht}“ schon ausgefüllt: {felder}.",
+  "mappeformular.nicht-in-ansicht": "Erscheint so nicht in „{ansicht}“. Es fehlt: {felder}.",
   "mappeformular.ihre-dokumente-kommen-hierher_one": ", ihr Dokument kommt hierher",
   "mappeformular.ihre-dokumente-kommen-hierher_other": ", ihre {anzahl} Dokumente kommen hierher",
   "mappeformular.nach-dem-speichern-wird": "Nach dem Speichern wird die Post dieser Mappe zugeordnet{wert}.",
