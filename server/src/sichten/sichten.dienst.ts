@@ -35,6 +35,7 @@ import {
   type SeitenZiel,
   seitenZiel,
   sortierungAus,
+  vorgabeAus,
   suchTypen,
 } from './seite-schritte';
 import { DEMODATEN_GELADEN } from '../../../shared/src/demodaten-release';
@@ -190,6 +191,7 @@ export class SichtenDienst {
         repo: () => this.repo,
         rechte: this.teile.rechte,
         sortierungAus,
+        vorgabeAus,
         // Ein Dienstkonto eines Pakets kennt nur die Typen, die es lesen darf – fehlt der andere, bleibt die Tabelle leer.
         typen: async (zz) => zz?.typen ?? new Map((await this.repo.listeTypen()).map((x) => [x.id, x] as const)),
       },

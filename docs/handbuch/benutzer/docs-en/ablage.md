@@ -34,7 +34,7 @@ On the phone, instead of the list there is a button with the current view, e.g. 
 
 ## The list {#die-liste}
 
-The list shows the view's folders, sorted by title. It first loads 100 folders and automatically the next ones when you scroll down.
+The list shows the view's folders, sorted as set in its result list, otherwise by title. It first loads 100 folders and automatically the next ones when you scroll down.
 
 With **+** and the name of the folder type at the top right, e.g. **+ Invoice**, you create a new folder of this folder type (see [Folders](mappen.md)). If the button is missing, folders of this folder type may not be created in the Library – that is the case for *User*, for example. Next to it, **⋯** opens **Export all …** (all folders of the view, with your search and sorting) and – if you may edit views in the Workbench – **Edit view**. In the list of a folder type without a view of its own it says **Edit folder type**: it takes you to the folder type in the Workbench if you may edit folder types. Deleting and sending work through the selection (see below).
 
@@ -61,7 +61,7 @@ What the list looks like depends on its width:
 In the table, a click on a column heading sorts by this column, a second click reverses the order; an arrow in the column heading shows what is sorted by and in which direction. Empty values are always at the end.
 
 ??? info "More"
-    Ablago remembers your sorting per view – on all devices. If the list is sorted differently, this is shown next to the number of folders; **Sort by title again** beside it restores the default – also in the narrow list, which has no column headings.
+    Ablago remembers your sorting per view – on all devices. If you have sorted the list yourself, this is shown next to the number of folders. **⋯** → **Back to the default sorting** restores the order set in the [result list](https://help.ablago.app/admin/aktuell/en/mappentypen/#trefferlisten), otherwise by title. This also works in the narrow list, which has no column headings.
 
     Links and long texts can't be sorted by; these columns have no arrow.
 

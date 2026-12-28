@@ -245,6 +245,7 @@ function listeSaetze(a: Trefferliste, l: Trefferliste, alt: TypStand, neu: TypSt
       () =>
         gemeinsam(a.spalten, l.spalten) !== gemeinsam(l.spalten, a.spalten) &&
         t('gemeinsam.fassungen.spalten-reihenfolge', { liste: l.name }),
+      () => !gleich(a.sortierung, l.sortierung) && t('gemeinsam.fassungen.liste-sortierung', { name: l.name }),
       () => !a.standard && !!l.standard && t('gemeinsam.fassungen.liste-standard', { name: l.name }),
       () => !gleich(a.beschriftungen, l.beschriftungen) && t('gemeinsam.fassungen.liste-beschriftungen', { name: l.name }),
     ]),

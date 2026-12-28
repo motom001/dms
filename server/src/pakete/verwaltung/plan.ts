@@ -47,6 +47,8 @@ export interface TypPlan {
   beschriftungen?: number;
   /** Bei Update (#890): Feldregister, die Abschnitte bekommen (nur, wo noch keine sind). */
   abschnitte?: string[];
+  /** Bei Update (#2649): Das Paket gibt der Trefferliste eine (neue) Sortierung – nur, wenn die Verwaltung sie nicht geändert hat. */
+  sortierung?: boolean;
   /** Bei Update (#1658): was sich an Typ-Eigenschaften, Feldern und Registern ändert bzw. bleibt (Prüfwert je Teil). */
   aenderungen?: TeilPlan[];
   /** Bei Update (#1658): Felder, die das Paket nicht mehr mitbringt – mit der Zahl der Mappen mit Wert. */

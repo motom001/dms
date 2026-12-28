@@ -147,6 +147,7 @@ export interface PaketVorschau {
     formate?: string[];
     beschriftungen?: number;
     abschnitte?: string[];
+    sortierung?: boolean;
     umwandeln?: Array<{ feld: string; aus: string; anzahl: number }>;
     /** Update (#1658): Änderungen an Typ, Feldern, Registern je Teil; entfallende Felder. */
     aenderungen?: import('../../../shared/src/pakete').TeilPlan[];

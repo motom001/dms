@@ -1,5 +1,5 @@
 /** Sichten (#1278 aus sichten.ts): Trefferlisten und Spalten einer Sicht (#75). */
-import { type Mappentyp, trefferlistenVon, istSystemspalte, GEMISCHTE_SPALTEN } from '../model/basis';
+import { type Mappentyp, type Sortierung, type Trefferliste, trefferlistenVon, istSystemspalte, GEMISCHTE_SPALTEN } from '../model/basis';
 import { t } from '../texte';
 
 /* ---------- Trefferlisten einer Sicht (#75) ---------- */
@@ -10,6 +10,21 @@ export interface Sichtliste {
   name: string;
   spalten: string[];
   standard: boolean;
+  /** Voreingestellte Sortierung (#2649); fehlt = nach Titel. */
+  sortierung?: Sortierung[];
+}
+
+/**
+ * Voreinstellung für mehrere Typen (#2649): nur, wenn alle dieselbe haben und sie ohne Felder auskommt – nach einem Feld
+ * lässt sich nur sortieren, wenn die Ansicht genau einen Mappentyp zeigt.
+ */
+function gemeinsameSortierung(listen: Trefferliste[]): { sortierung?: Sortierung[] } {
+  const erste = listen[0].sortierung;
+  if (!erste?.length) return {};
+  const passt =
+    listen.length === 1 ||
+    (erste.every((s) => istSystemspalte(s.spalte)) && listen.every((l) => JSON.stringify(l.sortierung) === JSON.stringify(erste)));
+  return passt ? { sortierung: erste } : {};
 }
 
 /**
@@ -30,7 +45,13 @@ export function gemeinsameTrefferlisten(typen: Mappentyp[]): Sichtliste[] {
         (istSystemspalte(k) || typen.every((t) => feld(t, k) && feld(t, k)!.typ === feld(typen[0], k)!.typ)),
     );
     return [
-      { key: l.key, name: [...new Set(andere.map((x) => x!.name))].join(' / '), spalten, standard: andere.every((x) => x!.standard) },
+      {
+        key: l.key,
+        name: [...new Set(andere.map((x) => x!.name))].join(' / '),
+        spalten,
+        standard: andere.every((x) => x!.standard),
+        ...gemeinsameSortierung(andere as Trefferliste[]),
+      },
     ];
   });
 }
@@ -41,6 +62,8 @@ export interface Spaltenwahl {
   name: string;
   spalten: string[];
   ungueltig: boolean;
+  /** Voreingestellte Sortierung der Liste (#2649); fehlt = nach Titel. */
+  sortierung?: Sortierung[];
 }
 
 /**
@@ -55,10 +78,11 @@ export function spaltenDerSicht(typen: Mappentyp[], wahl?: string | null): Spalt
   const ungueltig = !!wahl && !gewaehlt;
   const l = gewaehlt ?? listen.find((x) => x.standard);
   if (!l) return { ...system, ungueltig };
-  if (typen.length === 1) return { key: l.key, name: l.name, spalten: l.spalten, ungueltig };
+  const sortierung = l.sortierung ? { sortierung: l.sortierung } : {};
+  if (typen.length === 1) return { key: l.key, name: l.name, spalten: l.spalten, ungueltig, ...sortierung };
   // Mehrere Typen: Titel und Typ stehen immer vorn, damit jede Zeile erkennbar bleibt.
   const rest = l.spalten.filter((k) => k !== '_titel' && k !== '_typ');
-  return { key: l.key, name: l.name, spalten: ['_titel', '_typ', ...rest], ungueltig };
+  return { key: l.key, name: l.name, spalten: ['_titel', '_typ', ...rest], ungueltig, ...sortierung };
 }
 
 /** Hinweis für die Werkbank, wenn die gewählte Trefferliste nicht (mehr) passt. */
