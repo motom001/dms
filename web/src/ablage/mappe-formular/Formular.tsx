@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { registerName } from '../../../../shared/src/beschriftung';
+import { typFuerLand } from '../../../../shared/src/laenderteile';
 import type { AnsichtsRegister } from '../../../../shared/src/mappenansicht';
 import type { Wert } from '../../../../shared/src/model';
 import { ersteId } from '../../../../shared/src/folgtaus';
@@ -26,7 +27,11 @@ import { FensterKopf, KonfliktZeile, Konfliktfrage, PaketHinweisZeile, VorgabeZe
  * Zustand in kern.tsx, Eingaben mit „folgt aus“ und „beim Auswählen übernehmen“ in vorbelegen.ts, „Aus Dokument
  * ausfüllen“ in vorschlaege.ts, Speichern und Löschen in speichern.tsx, die Register in RegisterInhalt.tsx (#1279).
  */
-export function Formular(p: FormularProps) {
+export function Formular(roh: FormularProps) {
+  // Nur Hinweise und Auswahlwerte aus dem Land der Mappe (#2641); neu gilt das Land der Ablage.
+  const land = roh.mappe?.land;
+  const passend = useMemo(() => typFuerLand(roh.typ, land), [roh.typ, land]);
+  const p = { ...roh, typ: passend };
   const z = useFormularKern(p);
   const { typ, mappe, kopf, vorschlagStart } = p;
   const ein = eingabeWege(z);

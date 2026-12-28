@@ -51,6 +51,7 @@ function dienst(...pakete: InstalliertesPaket[]) {
     pakete: async () => pakete,
     felder: async () => [],
     mappen: async (typId) => mappen.filter((m) => m.typId === typId),
+    setzeLand: async (_b, id, land) => void (mappen.find((m) => m.id === id)!.land = land),
     legeAn: async (_b, typId, werte) => {
       if (werte.name === 'Kaputt') throw new Fachfehler(422, 'Pflichtfeld fehlt');
       if (werte.name === 'Absturz' && absturz.an) throw new Error('weg');
@@ -179,6 +180,19 @@ describe('Kennenlernen: einrichten (#2521)', () => {
       ['Beleg Auto'],
     );
     assert.equal(gespraech?.stand.zustand, 'fertig');
+  });
+
+  it('trägt das andere Land an neuen Mappen ein, später zählt die Mappe (#2641)', async () => {
+    const d = await start(['auto'], { laender: { 'mappe:haus:ding:Auto': 'AT', fremd: 'Unsinn' } });
+    const { schluessel } = (await d.folgen(LENA, 'zuhause')).folgen.mappen[0];
+    const { stand } = (await d.stand(LENA)).gespraech!;
+    assert.deepEqual(Object.values(stand.laender ?? {}), ['AT']);
+    await d.merke(LENA, 'zuhause', { ...stand, laender: { [schluessel]: 'AT' } });
+    await d.einrichten(LENA, 'zuhause');
+    assert.equal(mappen[0].land, 'AT');
+    mappen[0].land = 'CH';
+    await d.einrichten(LENA, 'zuhause');
+    assert.equal(mappen[0].land, 'CH');
   });
 
   it('nimmt eine Mappe, die es mit diesen Angaben schon gibt', async () => {

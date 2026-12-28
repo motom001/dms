@@ -687,6 +687,8 @@
   "mappeformular.mit-verknuepften.text": "This is a big step: contracts, invoices and their documents can go along with the folder. In the next step you see everything attached to it and choose – nothing is deleted until you confirm there.",
   "mappeformular.mit-verknuepften.ja": "Continue to selection",
   "mappeformular.diese-mappe-samt-allen": "This folder together with all folders that belong to it – after a preview as a tree",
+  "mappeformular.land": "Country",
+  "mappeformular.land.titel": "Decides which hints you see here. Your entries stay as they are.",
   "mappeformular.angelegt": "Created",
   "mappeformular.von": "{zeit} by",
   "mappeformular.zuletzt-geaendert": "Last changed",

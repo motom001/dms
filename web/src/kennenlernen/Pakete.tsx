@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { beiWem, type Folgen } from '../../../shared/src/kennenlernen-folgen';
-import { mitGebrauchten, type KennenlernenPakete, type PaketAuskunft } from '../../../shared/src/kennenlernen-pakete';
+import type { KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
+import { mappenDesTeils, mitGebrauchten, type KennenlernenPakete, type PaketAuskunft } from '../../../shared/src/kennenlernen-pakete';
 import { ersterSatz } from '../assistent/paketwahl';
 import { Aufklapper, HakenFeld } from '../bausteine';
 import { Link } from '../ort';
@@ -38,10 +39,9 @@ export function noetigePakete(ids: string[], wissen: KennenlernenPakete | null, 
 const FUER_MAX = 3;
 
 /** Wofür das Paket kommt: die gewählten Mappen daraus, sonst die Antwort, sonst das Paket, das es braucht. */
-export const fuerMappen = (f: Folgen, ohne: string[]) => (p: PaketAuskunft) => {
-  const mappen = f.mappen
-    .filter((m) => m.typ.startsWith(`${p.id}:`) && !ohne.includes(m.schluessel))
-    .map((m) => kurz(m.name, beiWem(f, m)));
+export const fuerMappen = (f: Folgen, stand: Pick<KennenlernenStand, 'ohne' | 'laender'>) => (p: PaketAuskunft) => {
+  const daraus = f.mappen.filter((m) => m.typ.startsWith(`${p.id}:`) && !stand.ohne?.includes(m.schluessel));
+  const mappen = (p.laenderteil ? mappenDesTeils(p, f, stand) : daraus).map((m) => kurz(m.name, beiWem(f, m)));
   return mappen.length ? mappen : f.wegen[p.id];
 };
 

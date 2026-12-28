@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { kennenlernText, type GespraechStand, type Kennenlernen as Fragen } from '../../../shared/src/kennenlernen';
 import { Durchgang } from '../../../shared/src/kennenlernen-ablauf';
 import { folgenAus } from '../../../shared/src/kennenlernen-folgen';
-import { mitPaketen, paketeFuer, type KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
+import { mitPaketen, paketeMitTeilen, type KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
 import { vorschlaege, type KennenlernenEingerichtet, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { kontoApi } from '../api/konto';
@@ -13,6 +13,7 @@ import { t } from '../sprache';
 import { imVerwaltungsmodus } from '../verwaltungsmodus';
 import { Eingerichtet, Laeuft } from './Fertig';
 import { mitAnbieternIm, VorgeschlageneMappen } from './Mappen';
+import { AndereLaender } from './AndereLaender';
 import { fuerMappen, noetigePakete, Pakete } from './Pakete';
 import { laufVorbei, pausiere, richteEin, richteImHintergrundEin, schalteUm, schliesseKennenlernen, useKennenlernen } from './stand';
 import { mitNamen } from './texte';
@@ -107,6 +108,7 @@ function Liste({ x, fragen, stand, ich, dank, titel }: ListeProps) {
           <p className="leise">{t('entdecken.kennenlernen.vorschlag.text')}</p>
           {schonDa.length > 0 && <p>{t('entdecken.kennenlernen.vorschlag.schon-da', { liste: schonDa.map((v) => v.text).join(', ') })}</p>}
           <VorgeschlageneMappen folgen={x.folgen} da={schonDa.map((v) => v.schluessel)} ohne={ohne} wissen={x.pakete.wissen} />
+          <AndereLaender folgen={x.folgen} stand={stand} da={schonDa.map((v) => v.schluessel)} wissen={x.pakete.wissen} />
           {ARTEN.filter((art) => art !== 'mappe').map((art) => (
             <Gruppe
               key={art}
@@ -116,7 +118,7 @@ function Liste({ x, fragen, stand, ich, dank, titel }: ListeProps) {
             />
           ))}
           <WeitergegebenListe liste={gefragt} />
-          {x.pakete.wissen && <Pakete fuer={fuerMappen(x.folgen, ohne)} {...x.pakete} wissen={x.pakete.wissen} />}
+          {x.pakete.wissen && <Pakete fuer={fuerMappen(x.folgen, stand)} {...x.pakete} wissen={x.pakete.wissen} />}
         </section>
       ) : (
         <p>{t('entdecken.kennenlernen.vorschlag.leer')}</p>
@@ -161,7 +163,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
   const [wissen, setWissen] = useState<KennenlernenPakete | null>(null);
   const [zugestimmt, setZugestimmt] = useState<string[]>([]);
   const folgen = folgenAus(fragen, g, sprache());
-  const ids = paketeFuer(folgen, stand.ohne);
+  const ids = paketeMitTeilen(folgen, stand, wissen?.pakete ?? []);
   const noetig = noetigePakete(ids, wissen, zugestimmt);
   const paket = gespraech?.paket ?? '';
 
@@ -179,7 +181,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
     setLaeuft(true);
     try {
       const x = wissen ?? (await frage());
-      const { kommen } = noetigePakete(ids, x, zugestimmt);
+      const { kommen } = noetigePakete(paketeMitTeilen(folgen, stand, x.pakete), x, zugestimmt);
       if (kommen.length && x.darf) {
         if (!(await imVerwaltungsmodus(!!verwaltungsmodus?.aktiv, () => richteImHintergrundEin(zugestimmt)))) return;
         setBegonnen(true);

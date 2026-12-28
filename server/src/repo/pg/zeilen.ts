@@ -136,6 +136,7 @@ export const alsMappe = (r: Zeile): Mappe => ({
   problem: (r.problem as string | null) ?? null,
   systemKennung: (r.system_kennung as string | null) ?? null,
   ...(r.vorgabe ? { vorgabe: r.vorgabe as string } : {}),
+  ...(r.land ? { land: r.land as string } : {}),
   ...(r.aufbewahrung ? { aufbewahrung: r.aufbewahrung as Mappe['aufbewahrung'] } : {}),
 });
 /** E-Mail-Postfach (#999): Eingangsreihenfolge und Kennzeichen „Original-E-Mail“ – nur, wo gesetzt. */

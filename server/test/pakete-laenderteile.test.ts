@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
+import { laenderZurWahl, eigeneOptionen, typFuerLand } from '../../shared/src/laenderteile';
 import { DMS_TYPZUSAETZE_AB, paketeZumLand, pruefeTypzusaetze } from '../../shared/src/pakete';
 import { steckbriefFund } from '../../shared/src/steckbriefe';
 import type { Katalog } from '../../shared/src/pakete';
@@ -267,6 +268,45 @@ describe('Länderteil kommt mit (#2442)', () => {
     const kaputt = { ...DE, dateien: { ...DE.dateien, 'manifest.yaml': DE.dateien['manifest.yaml'].replace('>=2.0.0', '>=9.0.0') } };
     await assert.rejects(x.mit(ALT, KERN(), kaputt).aktualisiere('aemter', {}, ICH));
     assert.equal((await x.d.kern.repo.listePakete())[0].version, '1.0.0');
+  });
+});
+
+describe('Land einer Mappe (#2641)', () => {
+  const Z = { id: ICH.id, rolle: 'admin' } as const;
+
+  it('Hinweise eines Länderteils stehen nur an Mappen seiner Länder, seine Auswahlwerte sonst für sich', async () => {
+    const x = ablage();
+    const p = x.mit(KERN(), DE, AT());
+    await p.installiere({ id: 'aemter' }, ICH);
+    const typ = async () =>
+      (await x.d.mappentypen.typenFuer(await x.d.rechtepruefung.zugriff(Z))).find((t) => t.schluessel === 'aemter:bescheid')!;
+    assert.deepEqual(laenderZurWahl((await typ()).laender, null), [], 'nur der Teil des eigenen Landes: nichts zu wählen');
+    assert.deepEqual(typFuerLand(await typ(), null), await typ());
+    await p.installiere({ id: 'aemter.at' }, ICH);
+    const t = await typ();
+    assert.deepEqual(laenderZurWahl(t.laender, null), ['DE', 'AT']);
+    const sicht = (land: string | null) => {
+      const { felder } = typFuerLand(t, land);
+      const f = (key: string) => felder.find((y) => y.key === key)!;
+      return [eigeneOptionen(f('art')), f('art').fremd, f('frist')?.hilfe];
+    };
+    const de = ['Steuer', 'Kfz-Steuer', 'Sonstiges'];
+    const at = ['Pflegegeld', 'Familienbeihilfe'];
+    assert.deepEqual(sicht(null), [de, [{ laender: ['AT'], optionen: at }], 'Bis wann. Nach vier Tagen (§ 122 AO).']);
+    assert.deepEqual(sicht('AT'), [['Steuer', ...at, 'Sonstiges'], [{ laender: ['DE'], optionen: ['Kfz-Steuer'] }], 'Bis wann.']);
+  });
+
+  it('setzt und räumt das Land, mit Eintrag in der Historie; das der Ablage ist keine Angabe', async () => {
+    const x = ablage();
+    await x.mit(KERN(), DE, AT()).installiere({ id: 'aemter' }, ICH);
+    const m = await x.d.mappen.legeMappeAn({ typId: (await x.typ()).id, werte: { art: 'Kfz-Steuer' } }, ICH.id);
+    const z = await x.d.rechtepruefung.zugriff(Z);
+    const lies = async () => (await x.d.kern.repo.holeMappe(m.id))!;
+    await x.d.mappen.setzeLand(z, m.id, 'AT', ICH.id);
+    assert.deepEqual([(await lies()).land, (await lies()).werte.art], ['AT', 'Kfz-Steuer']);
+    await x.d.mappen.setzeLand(z, m.id, 'DE', ICH.id);
+    assert.equal((await lies()).land, undefined);
+    await assert.rejects(x.d.mappen.setzeLand(z, m.id, 'XX', ICH.id), /Land/);
   });
 });
 

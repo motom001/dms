@@ -45,6 +45,8 @@ Ein Beispiel: Jemand lebt in Dresden und vermietet eine Wohnung in Salzburg. Bei
 
 Beide liegen in derselben Ansicht, und die Suche findet sie zusammen. Willst du sie auseinanderhalten, such nach der Behörde.
 
+Sind beide Teile installiert, steht oben an der Mappe ihr **Land**. Ohne dein Zutun ist es das eingestellte. Für die Wohnung in Salzburg oder das in Österreich zugelassene Motorrad wählst du **Österreich**: Dann stehen dort die Hinweise für Österreich, an allen anderen Mappen die für Deutschland. In einer Auswahl folgen die Werte des anderen Landes am Ende, wählen kannst du sie immer. Was du schon eingetragen hast, bleibt.
+
 !!! warning "Es gilt die Frist im Brief"
     Wie lange du widersprechen kannst, ist von Land zu Land verschieden. Trag die Frist ein, die im Brief steht. Ablago gibt keine Rechtsberatung.
 

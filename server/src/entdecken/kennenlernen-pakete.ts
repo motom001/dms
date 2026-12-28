@@ -15,7 +15,7 @@ import {
   istThema,
   mitPaketen,
   paketeDerThemen,
-  paketeFuer,
+  paketeMitTeilen,
   type KennenlernenLauf,
   type KennenlernenLaufErgebnis,
   type KennenlernenPakete,
@@ -27,7 +27,7 @@ import {
 import type { Kennenlernen } from '../../../shared/src/kennenlernen';
 import type { Folgen } from '../../../shared/src/kennenlernen-folgen';
 import type { GemerktesPaket, KatalogTyp } from '../../../shared/src/postdiagnose';
-import type { KennenlernenEingerichtet } from '../../../shared/src/kennenlernen-stand';
+import type { KennenlernenEingerichtet, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import type { Benutzer, Mappentyp } from '../../../shared/src/model';
 import { darfBereich } from '../../../shared/src/verwaltungsrecht';
 import type { Einstellungen } from '../einstellungen/einstellungen';
@@ -84,7 +84,7 @@ interface GemerkterLauf {
 export interface KennenlernenPaketeOptionen {
   kennenlernen: {
     fragen(b: Benutzer, paket: string): Promise<Kennenlernen>;
-    folgen(b: Benutzer, paket: string): Promise<{ folgen: Folgen; ohne: string[] }>;
+    folgen(b: Benutzer, paket: string): Promise<{ folgen: Folgen } & Pick<KennenlernenStand, 'ohne' | 'laender'>>;
     einrichten(b: Benutzer, paket: string): Promise<KennenlernenEingerichtet>;
   };
   pakete: Pick<Paketverwaltung, 'ablaufPlan' | 'ablaufInstallieren' | 'mitSperre'>;
@@ -93,6 +93,8 @@ export interface KennenlernenPaketeOptionen {
   /** Der zuletzt abgerufene offizielle Katalog, soweit gemerkt. */
   katalog: { katalogPakete(): Promise<{ pakete: GemerktesPaket[]; typen: KatalogTyp[] }> };
   grenze(): Promise<PaketeGrenze>;
+  /** Land der Ablage. */
+  land(): Promise<string>;
   /** Das Konto mit seinen heutigen Rechten; ohne, wenn es das nicht mehr gibt oder es aus ist. */
   benutzer(id: string): Promise<Benutzer | undefined>;
   /** Wird Ablago auch beruflich genutzt? */
@@ -124,7 +126,7 @@ export class KennenlernenPaketeDienst {
         pakete.set(id, { id, name: da?.name ?? id, netz: [], braucht: [], ...(da ? { da: true } : {}) });
         return;
       }
-      const { darf, code, braucht = [], symbol, kuerzel, beschreibung, name } = k;
+      const { darf, code, braucht = [], laenderteil, symbol, kuerzel, beschreibung, name } = k;
       const stufe = darfStufe(
         {
           id,
@@ -143,6 +145,7 @@ export class KennenlernenPaketeDienst {
         kuerzel,
         code,
         braucht,
+        ...(laenderteil ? { laenderteil } : {}),
         netz: darf ? [...darf.netz.map(rechnerVon), ...darf.adressen.map((a) => a.name)] : [],
         ...(da ? { da: true } : {}),
         ...(stufe && !erlaubt(grenze, stufe) ? { gesperrt: t(`werkbank.darf.grund.${stufe}`, { name }) } : {}),
@@ -150,6 +153,8 @@ export class KennenlernenPaketeDienst {
       braucht.forEach(nimm);
     };
     ids.forEach(nimm);
+    // Für Mappen aus einem anderen Land (#2641); der Teil fürs eigene kommt von selbst mit.
+    for (const p of katalog.pakete) if (p.laenderteil && pakete.has(p.laenderteil.zu)) nimm(p.id);
     const namen = new Map((await this.o.typen()).map((x) => [x.id, typName(x)]));
     const bekannt = typen.flatMap((typ) => {
       const [p, schluessel] = typ.split(':');
@@ -157,7 +162,13 @@ export class KennenlernenPaketeDienst {
       const name = namen.get(typId ?? '') ?? katalog.typen.find((x) => x.paket === p && x.schluessel === schluessel)?.name;
       return name ? [[typ, name] as const] : [];
     });
-    return { darf: darfBereich(b, 'pakete'), grenze, pakete: [...pakete.values()], typen: Object.fromEntries(bekannt) };
+    return {
+      darf: darfBereich(b, 'pakete'),
+      grenze,
+      land: await this.o.land(),
+      pakete: [...pakete.values()],
+      typen: Object.fromEntries(bekannt),
+    };
   }
 
   /**
@@ -311,8 +322,8 @@ export class KennenlernenPaketeDienst {
 
   private async noetig(b: Benutzer, { paket, nur }: Was): Promise<string[]> {
     if (nur) return nur;
-    const { folgen, ohne } = await this.o.kennenlernen.folgen(b, paket);
-    return paketeFuer(folgen, ohne);
+    const { folgen, ...stand } = await this.o.kennenlernen.folgen(b, paket);
+    return paketeMitTeilen(folgen, stand, (await this.o.katalog.katalogPakete()).pakete);
   }
 
   private erreichbar(id: string): Promise<boolean> {

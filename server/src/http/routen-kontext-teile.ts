@@ -3,6 +3,7 @@
  * Fotostapel, Paketverwaltung und -erstellung, „Ablago entdecken“, Rundgänge der Werkbank und Umwandlung – in dieser
  * Reihenfolge gebaut.
  */
+import { liesRegion } from '../../../shared/src/region';
 import { darfErstellen } from '../../../shared/src/model';
 import { anVielen } from '../aufgaben';
 import type { Dienst } from '../dienst/dienst';
@@ -49,6 +50,7 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
     felder: async (typId) => (await dienst.kern.repo.holeTyp(typId))?.felder ?? [],
     legeAn: async (b, typId, werte) => dienst.mappen.legeMappeAn({ typId, werte }, b.id, false, await dienst.rechtepruefung.zugriff(b)),
     aendere: async (b, id, werte) => dienst.mappen.aendereMappe(id, { werte }, b.id, await dienst.rechtepruefung.zugriff(b)),
+    setzeLand: async (b, id, land) => dienst.mappen.setzeLand(await dienst.rechtepruefung.zugriff(b), id, land, b.id),
     nutzer: async () => (await konten.listeBenutzer()).filter((b) => b.aktiv !== false),
     rechte: async (b) => {
       const alle = await dienst.mappentypen.rechteUebersicht(await dienst.rechtepruefung.zugriff(b));
@@ -68,6 +70,7 @@ export function kontextTeile(dienst: Dienst, konten: Konten, x: RoutenExtras) {
     grenze: async () => (await darfStand(dienst.kern.einstellungen)).pakete,
     einstellungen: () => (gemerkt ??= dienst.kern.einstellungen ?? speicherEinstellungen()),
     kurzzustand: () => dienst.kurzzustand,
+    land: async () => liesRegion(await dienst.kern.einstellungen?.lies('region')).land,
     beruflich: async () => (await dienst.kern.merkmale()).beruflich,
     benutzer: async (id) => (await konten.listeBenutzer()).find((b) => b.id === id && b.aktiv !== false),
   });

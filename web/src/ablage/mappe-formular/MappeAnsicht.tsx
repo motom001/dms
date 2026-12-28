@@ -31,6 +31,7 @@ import { Stern } from '../Stern';
 import { Formular } from './Formular';
 import { kopiere, mitVerknuepftenFrage, registerVon, zeit } from './hilfen';
 import { rohAusWerten } from '../../werte';
+import { Mappenland } from './Mappenland';
 import { LinkKopiert, NurImModus, TeilVon } from './Zeilen';
 
 interface AnsichtProps {
@@ -229,7 +230,7 @@ function MappeKopf({
           />
         </div>
       </div>
-      <Index details={details} neuLaden={neuLaden} />
+      <Index typ={typ} details={details} neuLaden={neuLaden} />
       {typ.system === 'benutzer' && ich.rolle === 'admin' && (
         <p className="leise klein">
           <Link to={`/werkbank/benutzer/${mappe.id}`} className="verweis">
@@ -352,7 +353,7 @@ function Menue({
 }
 
 /** Angelegt, zuletzt geändert und Archivmodus (#212): aufbewahren bis bzw. Frist beginnt mit … (#1051). */
-function Index({ details, neuLaden }: { details: MappeDetails; neuLaden: () => Promise<void> }) {
+function Index({ typ, details, neuLaden }: { typ: Mappentyp; details: MappeDetails; neuLaden: () => Promise<void> }) {
   const mappe = details.mappe;
   return (
     <dl className="index">
@@ -368,6 +369,7 @@ function Index({ details, neuLaden }: { details: MappeDetails; neuLaden: () => P
           {t('ablage.mappeformular.von', { zeit: zeit(mappe.geaendert) })} <Person id={mappe.geaendertVon} />
         </dd>
       </div>
+      <Mappenland typ={typ} details={details} neuLaden={neuLaden} />
       {/* Archivmodus (#212) */}
       {/* Die Frist läuft noch nicht (#1051): aufbewahren, ohne Datum. */}
       {details.fristBeginntMit !== undefined && (

@@ -805,6 +805,8 @@ inhalt: { typzusaetze: inhalt/typzusaetze.yaml, steckbriefe: inhalt/steckbriefe.
 
 **Im Kern:** `shared/src/pakete/typzusatz.ts` prüft die Angaben, `server/src/pakete/verwaltung/typ-zusatz.ts` rechnet sie ein, `laenderteileFuer` in `shared/src/pakete/versionen.ts` findet die Teile eines Landes. `daten.typzusaetze` steht am Länderteil, `daten.typGrund` am Hauptpaket: was ohne Zusätze gilt. Ablago vor 0.357.0 übergeht die Angabe still, deshalb verlangt ein Paket damit `dms: ">=0.357.0"`.
 
+**Land an der Mappe (#2641):** `mappen.land` steht nur an Mappen aus einem anderen Land als dem der Ablage (`PUT /api/mappen/:id/land`). `GET /api/typen` nennt an Mappentypen mit Länderteilen `laender`: das Land der Ablage und je Teil, was von ihm stammt. Daraus rechnet `typFuerLand` (`shared/src/laenderteile.ts`) das Formular: Hinweise fremder Teile fallen weg, ihre Auswahlwerte stehen in einer eigenen Gruppe. Im Kennenlernen holt `paketeMitTeilen` die Teile zu Mappen aus einem anderen Land.
+
 ## Notfall-Übersicht { #notfall }
 
 An der Mappe einer Person steht im Menü **Mappe** die Seite **Im Notfall** (dms #2279, dms-registry #372): was Angehörige im Ernstfall brauchen, aus allen Paketen gesammelt. Was ein Paket dazu beiträgt, sagt es in `inhalt/notfall.yaml` – ab **Ablago 0.355.0** (`DMS_NOTFALL_AB` in `shared/src/notfalluebersicht.ts`), rein beschreibend, ohne Code. Ältere Ablago übergehen `inhalt.notfall`; Pakete damit verlangen `dms: ">=0.355.0"`. Die Seite ist nicht das Notfallblatt der Werkbank (Schlüssel und Sicherung).

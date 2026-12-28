@@ -252,6 +252,12 @@ export function speicherSystemmappen(sp: SpeicherKontext) {
       if (kennung) m.vorgabe = kennung;
       else delete m.vorgabe;
     },
+    async setzeMappenland(id, land) {
+      const m = mappen.get(id);
+      if (!m) return;
+      if (land) m.land = land;
+      else delete m.land;
+    },
     async mappenMitVorgabe(praefix) {
       return [...mappen.values()].filter((m) => m.vorgabe?.startsWith(praefix)).map((m) => kopie(m));
     },

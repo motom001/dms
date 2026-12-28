@@ -310,6 +310,8 @@ export const mappenApi = {
     ),
   /** Seite „Im Notfall“ einer Person (#2279). */
   notfall: (id: string) => anfrage<import('../../../shared/src/notfalluebersicht').NotfallUebersicht>('GET', `/api/mappen/${id}/notfall`),
+  /** Land einer Mappe (#2641); null = das der Ablage. */
+  land: (id: string, land: string | null) => anfrage<{ land: string | null }>('PUT', `/api/mappen/${id}/land`, { land }),
   favorit: (id: string, an: boolean) => anfrage<null>(an ? 'PUT' : 'DELETE', `/api/mappen/${id}/favorit`),
   favoritBenachrichtigen: (id: string, an: boolean) =>
     anfrage<{ benachrichtigen: boolean }>('PUT', `/api/mappen/${id}/favorit/benachrichtigen`, { an }),

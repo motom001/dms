@@ -709,6 +709,8 @@ inhalt: { typzusaetze: inhalt/typzusaetze.yaml, steckbriefe: inhalt/steckbriefe.
 
 **In the core:** `shared/src/pakete/typzusatz.ts` checks the entries, `server/src/pakete/verwaltung/typ-zusatz.ts` works them in, `laenderteileFuer` in `shared/src/pakete/versionen.ts` finds the parts for a country. `daten.typzusaetze` is stored at the country part, `daten.typGrund` at the main package: what applies without additions. Ablago before 0.357.0 silently ignores the entry, so a package with it requires `dms: ">=0.357.0"`.
 
+**Country at the folder (#2641):** `mappen.land` is only set at folders from another country than that of the archive (`PUT /api/mappen/:id/land`). For folder types with country parts, `GET /api/typen` returns `laender`: the country of the archive and, for each part, what comes from it. From that, `typFuerLand` (`shared/src/laenderteile.ts`) builds the form: hints of other parts are left out, their options are in a group of their own. In the introduction, `paketeMitTeilen` fetches the parts for folders from another country.
+
 ## Emergency overview { #notfall }
 
 On a person’s folder the menu **Folder** has the page **In an emergency** (dms #2279, dms-registry #372): what relatives need in an emergency, gathered from all packages. What a package contributes it says in `inhalt/notfall.yaml` – from **Ablago 0.355.0** (`DMS_NOTFALL_AB` in `shared/src/notfalluebersicht.ts`), purely descriptive, without code. Older Ablago skip `inhalt.notfall`; packages with it require `dms: ">=0.355.0"`. The page is not the emergency sheet of the Workbench (key and backup).

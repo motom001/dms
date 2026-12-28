@@ -250,3 +250,16 @@ export interface Berechnung {
   /** Rechnet das Paket noch? Sonst „nicht mehr berechnet“ – der letzte Wert bleibt. */
   aktiv: boolean;
 }
+
+/** Teil eines Landes an einem Mappentyp (#2641, laenderteile.ts): was nur in seinen Ländern gilt, je Feld. */
+export interface Laenderteil {
+  laender: string[];
+  felder: Record<string, { hilfe?: string; hilfen?: Record<string, string>; optionen?: string[] }>;
+}
+
+/** Was ein Mappentyp dazu mitbringt; nur da, wenn es Länderteile gibt. */
+export interface TypLaender {
+  /** Land der Ablage. */
+  ablage: string;
+  teile: Laenderteil[];
+}

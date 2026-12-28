@@ -365,7 +365,7 @@ export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) 
   });
   // Pakete dafür und das Einrichten im Hintergrund (#2656): `x.pakete` sagt, was fehlt; der Test stellt `x.lauf` weiter.
   await s.route('**/api/kennenlernen/probe-fragen/pakete', (r) =>
-    r.fulfill({ json: { darf: true, grenze: 'lokal', pakete: [], typen: {}, ...x.pakete } }),
+    r.fulfill({ json: { darf: true, grenze: 'lokal', land: 'DE', pakete: [], typen: {}, ...x.pakete } }),
   );
   await s.route('**/api/werkbank/pakete/kennenlernen/probe-fragen', (r) => {
     x.gestartet = r.request().postDataJSON();
@@ -374,7 +374,7 @@ export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) 
   });
   // Themen auf der Startseite (#2637): `x.themen` ist das Angebot, `x.gestartet` die Auswahl.
   await s.route('**/api/kennenlernen/themen', (r) =>
-    r.fulfill({ json: x.themen ?? { themen: [], wissen: { darf: false, grenze: 'lokal', pakete: [], typen: {} } } }),
+    r.fulfill({ json: x.themen ?? { themen: [], wissen: { darf: false, grenze: 'lokal', land: 'DE', pakete: [], typen: {} } } }),
   );
   await s.route('**/api/werkbank/pakete/themen', (r) => {
     x.gestartet = r.request().postDataJSON();

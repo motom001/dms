@@ -39,6 +39,11 @@ export const SCHEMAS_MAPPEN: Record<string, Schema> = {
         description:
           'Vorgabe aus einem Paket (#1038): feste Kennung paket:<id>:<schluessel>. Fehlt bei allen anderen Mappen. Ein Paket ändert und löscht keine Vorgabe eines anderen Pakets und löscht keine Dokumente daran (403).',
       },
+      land: {
+        type: 'string',
+        nullable: true,
+        description: 'Land nach ISO 3166-1 (#2641), wenn die Mappe zu einem anderen gehört als die Ablage; fehlt sonst',
+      },
       aufbewahrung: {
         type: 'object',
         nullable: true,

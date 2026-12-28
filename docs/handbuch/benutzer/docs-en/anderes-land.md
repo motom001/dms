@@ -45,6 +45,8 @@ An example: someone lives in Dresden and lets a flat in Salzburg. Both country p
 
 Both are in the same view, and the search finds them together. If you want to tell them apart, search for the authority.
 
+When both parts are installed, the top of the folder shows its **Country**. Unless you change it, it is the one you have set. For the flat in Salzburg or the motorcycle registered in Austria, choose **Austria**: that folder then shows the hints for Austria, all others those for Germany. In a list of choices, the values of the other country come at the end, and you can always choose them. What you have already entered stays.
+
 !!! warning "The deadline in the letter counts"
     How long you have to object differs from country to country. Enter the deadline given in the letter. Ablago does not give legal advice.
 

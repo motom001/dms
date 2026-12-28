@@ -17,6 +17,7 @@ import {
   type Zeile,
 } from './kennenlernen';
 import { haushalt } from './kennenlernen-ablauf';
+import { istLand } from './laender';
 import type { Folgen } from './kennenlernen-folgen';
 
 /** neu: noch nie gezeigt. pause: „Später“ oder geschlossen. allein: möchte sich selbst umsehen. fertig: bis zum Dank gekommen. */
@@ -38,6 +39,8 @@ export interface KennenlernenStand {
   am?: string;
   /** Abgewählte Vorschläge ({@link Vorschlag.schluessel}): entstehen nicht und kommen nicht wieder. */
   ohne?: string[];
+  /** Mappen aus einem anderen Land als dem der Ablage (#2641): Schlüssel des Vorschlags → Land. */
+  laender?: Record<string, string>;
   /** Weitergegebene Seiten (#2523): Seite wie in {@link seite} → Name der Person, die mehr weiß. */
   weiter?: Record<string, string>;
   /** Name aus dem Gespräch → Id des Benutzers, von der Verwaltung bestätigt; leer: hat keinen Zugang. */
@@ -284,6 +287,11 @@ function ergebnis(v: unknown): KennenlernenErgebnis | undefined {
   };
 }
 
+function laenderAus(v: unknown): Pick<KennenlernenStand, 'laender'> {
+  const da = Object.entries(istObj(v) ? v : {}).filter((x): x is [string, string] => istLand(x[1]) && x[0].length <= SCHLUESSEL_MAX);
+  return da.length ? { laender: Object.fromEntries(da.slice(0, OHNE_MAX)) } : {};
+}
+
 /** Wie oft es eine Seite noch einmal gibt: nur Seiten, die das vorsehen. */
 function mehrfach(v: unknown, seiten: SeiteAngabe[]): Record<string, number> {
   const da = Object.entries(istObj(v) ? v : {}).filter(
@@ -353,6 +361,7 @@ export function bereinigeStand(roh: unknown, k: Kennenlernen): KennenlernenStand
     ...weitergegeben(x, k, leute),
     ...(x.still === true ? { still: true } : {}),
     ...(ohne.length ? { ohne } : {}),
+    ...laenderAus(x.laender),
     ...(fertig ? { ergebnis: fertig } : {}),
     ...(typeof x.am === 'string' ? { am: x.am.slice(0, 30) } : {}),
   };

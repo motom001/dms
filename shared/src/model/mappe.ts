@@ -48,6 +48,8 @@ export interface Mappe {
    * allen anderen Mappen. Eine Vorgabe ist eine gewöhnliche Mappe – sie lässt sich ändern und löschen.
    */
   vorgabe?: string | null;
+  /** Gehört zu einem anderen Land als die Ablage (#2641, ISO 3166-1); fehlt sonst. */
+  land?: string | null;
   /** Archivmodus (#2594): Aufbewahrungsfrist dieser Mappe; das Repo hält sie bei jedem Schreiben fest. */
   aufbewahrung?: Aufbewahrung | null;
   /** Berechtigungen (#124): im Eingang wegen einer Aufgabe, aber nicht lesbar – ohne Titel und Werte. */

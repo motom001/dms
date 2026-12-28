@@ -573,6 +573,12 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
               'Nur beim Lesen, nur mit berechneten Feldern (#1034): je Paket-Id aus berechnetVon der Name und ob es noch rechnet (aktiv = false: „nicht mehr berechnet“, der letzte Wert bleibt)',
             additionalProperties: { type: 'object', properties: { name: { type: 'string' }, aktiv: { type: 'boolean' } } },
           },
+          laender: {
+            type: 'object',
+            description:
+              'Nur beim Lesen, nur mit installierten Länderteilen (#2641): Land der Ablage und je Teil seine Länder mit den Hinweisen und Auswahlwerten, die nur dort gelten',
+            properties: { ablage: { type: 'string' }, teile: { type: 'array', items: { type: 'object' } } },
+          },
           stempel: {
             type: 'object',
             nullable: true,

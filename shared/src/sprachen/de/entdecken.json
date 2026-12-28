@@ -467,6 +467,8 @@
   "themen.datenschutz": "Datenschutz und Nachweise",
   "themen.kennenlernen": "Doch kurz kennenlernen",
   "themen.fertig": "Jetzt kannst du Mappen dafür anlegen: über „+ Neu“ oder gleich beim Ablegen eines Briefs.",
+  "kennenlernen.laender": "Ist etwas davon in einem anderen Land?",
+  "kennenlernen.laender.text": "Dort gelten andere Regeln. Ich hole die passenden dazu und zeige sie nur an diesen Mappen.",
   "kennenlernen.laeuft.text": "Du kannst das Fenster schließen, ich mache weiter. Auf der Startseite siehst du, wie weit ich bin.",
   "kennenlernen.eingerichtet.pakete": "Dafür installiert: {liste}",
   "kennenlernen.eingerichtet.pakete.nicht": "Diese Pakete kamen nicht",
