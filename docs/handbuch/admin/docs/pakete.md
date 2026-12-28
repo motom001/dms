@@ -286,7 +286,7 @@ Es **überschreibt nichts**, was du selbst geändert hast: Hast du einen Mappent
 Ablago merkt sich je Mappentyp, wie das Paket ihn zuletzt geschrieben hat – je **Teil**: die Angaben des Typs (Titel-Vorlage, Beschreibung, Mehrzahl, „Woran man ihn erkennt“), jedes Feld und jedes Register. Ein Update übernimmt, was sich im Paket geändert hat, **solange du diesen Teil nicht selbst geändert hast**:
 
 - **Titel-Vorlage**, Beschreibung, Mehrzahl und „Woran man ihn erkennt“,
-- an Feldern **Beschriftung**, Hilfetext, Grenzen, Aus Dokument füllen, Übersetzungen und die **Auswahlwerte** – neue kommen dazu; einer, den das Paket nicht mehr nennt, fällt nur weg, wenn keine Mappe ihn nutzt,
+- an Feldern **Beschriftung**, Hilfetext, Grenzen, „nicht mehr Pflicht“, Aus Dokument füllen, Übersetzungen und die **Auswahlwerte** – neue kommen dazu; einer, den das Paket nicht mehr nennt, fällt nur weg, wenn keine Mappe ihn nutzt,
 - die **Reihenfolge der Felder** in einem Register.
 
 Hast du einen Teil geändert, bleibt er so. Die Vorschau sagt es („Feld „Saldo“ (Hilfetext) – von dir geändert, bleibt so“); mit **Trotzdem durch die Fassung im Paket ersetzen** nimmst du die Fassung des Pakets doch. Was du selbst angelegt hast, bleibt immer.
@@ -299,10 +299,12 @@ Bringt das Update ein Feld mit einer Kennung, die du am Mappentyp schon selbst v
 - Haben Mappen dort Werte, sagt die Vorschau es („„Zeitraum“ entfällt – die Werte aus 12 Mappen stehen danach in deren Notiz“). Nach dem Update steht der Wert in der Notiz jeder Mappe, mit der Kopfzeile „Aus dem Update von „Finanzen“ 3.1.0:“, und in ihrer Historie. Der Wert selbst bleibt an der Mappe (unter „Werte ohne Felddefinition“).
 - Benennt das Paket das Feld nur um, ziehen die Werte ins neue Feld („„Zeitraum“ heißt jetzt „Abrechnungszeitraum““).
 - Bei vielen Mappen läuft das **im Hintergrund**, in Schüben; die Oberfläche bleibt frei. Bis es fertig ist, steht am Mappentyp „Update von „Finanzen“ wird übernommen (412 von 735)“. Startet Ablago dazwischen neu, macht es dort weiter.
-- Hast du das Feld geändert, bleibt es (mit **Trotzdem entfernen** auf Wunsch). Willst du es als eigenes Feld behalten, setze unter **Für Fortgeschrittene: Felder behalten** den Haken; das Paket kümmert sich danach nicht mehr darum.
+- Hast du das Feld geändert, bleibt es (mit **Trotzdem entfernen** auf Wunsch). Willst du es als eigenes Feld behalten, setze unter **Für Fortgeschrittene: behalten** den Haken; das Paket kümmert sich danach nicht mehr darum.
 - **Rückweg:** Die Fassung des Mappentyps vor dem Update bleibt unter [Fassungen](fassungen.md) erhalten. **Wiederherstellen** holt das Feld zurück – mit seinen Werten; die Notizen bleiben zum Nachsehen.
 
-**Register, die das Paket nicht mehr mitbringt**, bleiben – außer du entfernst sie. Die Vorschau nennt jedes („Das Register „Garantie“ bringt das Paket nicht mehr mit …“) mit dem Haken **Register „Garantie“ entfernen**; er ist aus. Setzt du ihn, geht das Register weg, und seine übrigen Felder rücken ans Ende des ersten Registers – kein Feld verschwindet mit dem Register. Lässt du den Haken aus, bleibt das Register und gehört danach dir: Das nächste Update fragt nicht wieder. Das gilt nur für Register mit Feldern; Dokumente, Verknüpfungen und Historie bleiben immer.
+**Register, die das Paket nicht mehr mitbringt**, bleiben – außer du entfernst sie. Die Vorschau nennt jedes („Das Register „Garantie“ bringt das Paket nicht mehr mit …“) mit dem Haken **Register „Garantie“ entfernen**; er ist aus. Setzt du ihn, geht das Register weg, und seine übrigen Felder rücken ans Ende des ersten Registers – kein Feld verschwindet mit dem Register. Lässt du den Haken aus, bleibt das Register und gehört danach dir: Das nächste Update fragt nicht wieder. Das gilt für Register mit Feldern; Dokumente und Historie bleiben immer.
+
+**Register mit Verknüpfungen, die das Paket nicht mehr mitbringt**, entfernt das Update von selbst, solange du sie nicht geändert hast („Das Register „Kontoauszüge“ entfällt …“). Die Verknüpfungen selbst bleiben, du findest sie im Register **Verknüpfungen**. Hast du das Register geändert, etwa umbenannt, bleibt es, und du kannst es mit dem Haken entfernen. Ein unverändertes behältst du unter **Für Fortgeschrittene: behalten**.
 
 **Ansichten des Pakets**: Unter **Ansichten** sagt die Vorschau je vorhandener Ansicht, was geschieht:
 

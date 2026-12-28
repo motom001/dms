@@ -55,7 +55,11 @@ function zip(dateien) {
   return Buffer.concat([...lokal, zl, ende]);
 }
 
-const paket = (version, titel, felder) =>
+/** Register mit Verknüpfungen (#2669): 3.1.0 bringt statt des alten eines mit dem Namen „Verknüpfungen“. */
+const ALT = ['    - { key: darueber, name: Läuft darüber, art: verknuepfungen }'];
+const NEU = ['    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen }'];
+
+const paket = (version, titel, felder, register) =>
   zip({
     'manifest.yaml': [
       'schema: 1',
@@ -78,6 +82,7 @@ const paket = (version, titel, felder) =>
       ...felder.map((f) => `    - { key: ${f}, label: ${f[0].toUpperCase()}${f.slice(1)}, typ: text }`),
       '  register:',
       `    - { key: allgemein, name: Allgemein, art: felder, felder: [${felder.join(', ')}] }`,
+      ...register,
       '',
     ].join('\n'),
   });
@@ -93,7 +98,7 @@ rauchtest(
       const hoch = async (z) => (await api('POST', '/api/werkbank/pakete/hochladen', { cookie, body: z, roh: true })).daten.upload;
       await api('POST', '/api/werkbank/pakete/installieren', {
         cookie,
-        body: { upload: await hoch(paket('2.2.0', '{konto} {zeitraum}', ['konto', 'zeitraum'])), bestaetigt: true },
+        body: { upload: await hoch(paket('2.2.0', '{konto} {zeitraum}', ['konto', 'zeitraum'], ALT)), bestaetigt: true },
       });
       const typ = (await api('GET', '/api/typen', { cookie })).daten.find((x) => x.schluessel === `${ID}:auszug`);
       for (const zeitraum of ['Januar 2026', 'Februar 2026'])
@@ -107,16 +112,18 @@ rauchtest(
       await s.getByLabel('Paket als ZIP hochladen').setInputFiles({
         name: 'update-probe-3.1.0.zip',
         mimeType: 'application/zip',
-        buffer: paket('3.1.0', '{konto}', ['konto']),
+        buffer: paket('3.1.0', '{konto}', ['konto'], NEU),
       });
       // Update in Schritten (#1817): hochgeladen, nicht signiert – erst die Herkunft bestätigen, dann „Was sich ändert“.
       await s.getByRole('checkbox', { name: /Ich weiß, woher das Paket stammt/ }).check();
       await s.getByRole('button', { name: 'Weiter: Was sich ändert' }).click();
       await s.getByText('„Zeitraum“ entfällt – die Werte aus 2 Mappen stehen danach in deren Notiz.').waitFor();
+      await s.getByText('Das Register „Läuft darüber“ entfällt. Seine Verknüpfungen findest du im Register „Verknüpfungen“.').waitFor();
       await s.getByText(/Übernimmt aus dem Paket: Mappentyp \(Titel-Vorlage\)/).waitFor();
       assert.equal(await s.getByRole('checkbox', { name: '„Zeitraum“ als eigenes Feld behalten' }).count(), 0, 'nur aufgeklappt');
-      await s.getByRole('button', { name: /^Für Fortgeschrittene: Felder behalten/ }).click();
+      await s.getByRole('button', { name: /^Für Fortgeschrittene: behalten/ }).click();
       await s.getByRole('checkbox', { name: '„Zeitraum“ als eigenes Feld behalten' }).waitFor();
+      await s.getByRole('checkbox', { name: 'Register „Läuft darüber“ behalten' }).waitFor();
       for (const schema of ['light', 'dark']) {
         await schemaWechseln(s, schema);
         assert.deepEqual(await axePruefen(s, ['main']), [], `axe ${schema}`);
@@ -129,6 +136,11 @@ rauchtest(
       const nachher = (await api('GET', '/api/typen', { cookie })).daten.find((x) => x.id === typ.id);
       assert.equal(nachher.titelVorlage, '{konto}');
       assert.ok(!nachher.felder.some((f) => f.key === 'zeitraum'));
+      assert.deepEqual(
+        nachher.register.map((r) => r.name),
+        ['Allgemein', 'Verknüpfungen'],
+        'altes Verknüpfungsregister weg (#2669)',
+      );
       let notizen = [];
       for (let i = 0; i < 40 && notizen.length < 1; i++) {
         notizen = (await api('GET', `/api/mappen/${ids[0]}/notizen`, { cookie })).daten;
