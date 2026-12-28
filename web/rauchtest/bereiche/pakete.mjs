@@ -686,13 +686,51 @@ rauchtest('Handy: Pakete mit 44-px-Tippflächen (#1168, #1047, #1048)', { handy:
   assert.deepEqual(funde, [], `Zu kleine Tippflächen am Handy:\n${funde.join('\n')}`);
 });
 
+/** Was das Paket „Kontakte“ mitbringt – die Paketseite nennt Fehlendes damit beim Namen (#2643). */
+const KONTAKTE_MITKOMMT = {
+  mappentypen: [{ schluessel: 'kontakt', name: 'Kontakt', felder: 1 }],
+  sichten: [{ schluessel: 'kontakte', name: 'Adressbuch' }],
+  vorgaben: [],
+  automatisierungen: [],
+  einstellungen: [],
+  beispiele: 0,
+};
+
 /* ---------- Pakete anhalten (#1563) und beschädigte Pakete reparieren (#1551) ---------- */
+
+rauchtest('Pakete: gelöschte Ansicht – ruhiger Hinweis, so lassen oder wiederherstellen (#2643)', { als: LENA }, async (s) => {
+  const z = await paketeAttrappe(s, {
+    installiert: [
+      installiertesPaket('kontakte', 'Kontakte', '1.0.0', {
+        fehlt: { typen: [], sichten: ['kontakte'] },
+        mitkommt: { ...KONTAKTE_MITKOMMT },
+      }),
+    ],
+  });
+  await lebenszyklusAttrappe(s, z);
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/pakete/kontakte');
+  const hinweis = s.getByRole('region', { name: 'Gelöschte Ansichten' });
+  await hinweis.getByText('die Ansicht „Adressbuch“', { exact: false }).waitFor();
+  assert.equal(await s.getByRole('region', { name: 'Beschädigt' }).count(), 0, 'kein Schaden');
+  await hinweis.getByRole('button', { name: 'So lassen' }).click();
+  await hinweis.getByText('Weggelassen: die Ansicht „Adressbuch“.').waitFor();
+  assert.equal(await hinweis.getByRole('button', { name: 'So lassen' }).count(), 0);
+  await hinweis.getByRole('button', { name: 'Wiederherstellen' }).click();
+  await hinweis.waitFor({ state: 'detached' });
+});
 
 /** Anhalten, Fortsetzen und Reparieren in der Attrappe: ändern die installierten Pakete wie der Server. */
 async function lebenszyklusAttrappe(s, z) {
   await s.route('**/api/werkbank/pakete/*/fortsetzen', (r) => {
     const p = z.installiert.find((x) => x.id === decodeURIComponent(new URL(r.request().url()).pathname.split('/').at(-2)));
     delete p.angehalten;
+    return r.fulfill({ json: p });
+  });
+  await s.route('**/api/werkbank/pakete/*/ansichten-weglassen', (r) => {
+    const p = z.installiert.find((x) => x.id === decodeURIComponent(new URL(r.request().url()).pathname.split('/').at(-2)));
+    p.fehlt = { typen: [], sichten: [], weggelassen: p.fehlt.sichten };
     return r.fulfill({ json: p });
   });
   await s.route('**/api/werkbank/pakete/*/reparieren', (r) => {
@@ -706,8 +744,8 @@ async function lebenszyklusAttrappe(s, z) {
     const echt = await (await r.fetch()).json();
     const angehalten = z.installiert
       .filter((p) => p.angehalten)
-      .map((p) => ({ id: p.id, name: p.name, grund: `„${p.name}“ nutzt Dienste im Netz – das habt ihr nicht erlaubt.` }));
-    const beschaedigt = z.installiert.filter((p) => p.fehlt).map((p) => ({ id: p.id, name: p.name }));
+      .map((p) => ({ id: p.id, name: p.name, grund: `„${p.name}“ nutzt Dienste im Netz – das hast du nicht erlaubt.` }));
+    const beschaedigt = z.installiert.filter((p) => p.fehlt?.typen.length).map((p) => ({ id: p.id, name: p.name }));
     await r.fulfill({ json: { ...echt, angehalten, beschaedigt } });
   });
 }
@@ -731,11 +769,11 @@ for (const handy of [false, true])
       // Übersicht: ein Hinweis unter „Hinweise“, der Grund in Worten, der Weg zum Paket.
       await s.goto(BASIS + '/werkbank');
       const hinweis = s.locator('.ba-wb-notice', { hasText: '1 Paket ist angehalten.' });
-      await hinweis.getByText(/„Dienst“ nutzt Dienste im Netz – das habt ihr nicht erlaubt\./).waitFor();
+      await hinweis.getByText(/„Dienst“ nutzt Dienste im Netz – das hast du nicht erlaubt\./).waitFor();
       await hinweis.getByRole('link', { name: 'Zu den Paketen' }).click();
       await s.waitForURL(/\/werkbank\/pakete\/dienst$/);
       const seite = s.getByRole('region', { name: 'Bearbeitung' });
-      await seite.getByText('„Dienst“ nutzt Dienste im Netz – das habt ihr nicht erlaubt.').waitFor();
+      await seite.getByText('„Dienst“ nutzt Dienste im Netz – das hast du nicht erlaubt.').waitFor();
       await seite.getByRole('link', { name: 'Erlauben …' }).waitFor();
       assert.doesNotMatch(await seite.locator('.hinweis.warn').first().textContent(), /Stufe|\d/, 'keine Stufennummern');
       const funde = [];
@@ -753,7 +791,12 @@ for (const handy of [false, true])
 
 rauchtest('Pakete: beschädigtes Paket – Hinweis, Reparieren, vollständig (#1551)', { als: LENA }, async (s) => {
   const z = await paketeAttrappe(s, {
-    installiert: [installiertesPaket('kontakte', 'Kontakte', '1.0.0', { fehlt: { typen: ['kontakt'], sichten: ['kontakte'] } })],
+    installiert: [
+      installiertesPaket('kontakte', 'Kontakte', '1.0.0', {
+        fehlt: { typen: ['kontakt'], sichten: ['kontakte'] },
+        mitkommt: { ...KONTAKTE_MITKOMMT },
+      }),
+    ],
   });
   await lebenszyklusAttrappe(s, z);
   await s.goto(BASIS + '/ablage/start');
@@ -763,7 +806,7 @@ rauchtest('Pakete: beschädigtes Paket – Hinweis, Reparieren, vollständig (#1
   await hinweis.getByRole('link', { name: 'Paket reparieren' }).click();
   await s.waitForURL(/\/werkbank\/pakete\/kontakte$/);
   const loesungen = s.getByRole('region', { name: 'Beschädigt' });
-  await loesungen.getByText('Es fehlen: kontakt, kontakte.', { exact: false }).waitFor();
+  await loesungen.getByText('Es fehlen: der Mappentyp „Kontakt“, die Ansicht „Adressbuch“.', { exact: false }).waitFor();
   // Je Lösung ein Satz, was passiert und was mit vorhandenen Mappen geschieht.
   await loesungen.getByText(/Vorhandene Mappen, Mappentypen und Einstellungen bleiben/).waitFor();
   await loesungen.getByRole('button', { name: 'Neu installieren' }).waitFor();

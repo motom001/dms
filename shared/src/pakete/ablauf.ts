@@ -175,6 +175,8 @@ export interface AblaufPaket<V> {
   /** Größe des Archivs in Bytes (#2646); fehlt bei hochgeladenen Paketen und älteren Servern. */
   groesse?: number;
   ergaenzt: Ergaenzung | null;
+  /** Name des ergänzten Pakets (#2643): aus demselben Ablauf, den installierten oder dem Katalog. */
+  ergaenztName?: string;
   vorschau: V;
   /** Pflicht-Einstellungen (Abschnitte), die nach den Vorgaben noch leer sind – gefragt im selben Ablauf. */
   einstellungen: import('../paketeinstellungen').EinstellungFeld[];

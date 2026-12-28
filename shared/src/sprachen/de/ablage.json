@@ -192,8 +192,6 @@
   "aufgaben.weitergeben-an": "Weitergeben an",
   "aufgaben.abbrechen": "Abbrechen",
   "aufgaben.noch-tage": "noch {tage} Tage",
-  "aufgaben.seit-gestern": "seit gestern",
-  "aufgaben.seit-tagen": "seit {wert} Tagen",
   "aufgaben.naechster-termin-eingetragen": "Nächster Termin eingetragen: {datumDe}.",
   "aufgaben.naechsten-termin-auf-setzen": "nächsten Termin auf {datumDe} setzen?",
   "aufgaben.erledigt-der-termin-wiederholt": "Erledigt. Der Termin wiederholt sich – {b}",

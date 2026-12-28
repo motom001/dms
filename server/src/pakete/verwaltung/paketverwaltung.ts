@@ -14,6 +14,7 @@ import type { Fortschritt } from './fortschritt';
 import {
   ergaenzungenVon,
   fehlendeTeile,
+  istBeschaedigt,
   rechteZeilen,
   type SprachenBeimAbruf,
   type PaketAngehalten,
@@ -422,15 +423,17 @@ export class Paketverwaltung extends PaketEntfernen {
   /**
    * Reparieren (#1551): fehlende eigene Mappentypen und Ansichten derselben Version neu anlegen – aus der Quelle des
    * Pakets, in einer Transaktion wie das Entfernen; scheitert es, bleibt alles wie vorher. Vorhandene Mappen,
-   * Mappentypen und Einstellungen bleiben, wie sie sind.
+   * Mappentypen und Einstellungen bleiben, wie sie sind. Fehlen nur Ansichten, ist es „Wiederherstellen“ (#2643): dann
+   * kommen auch die mit „So lassen“ weggelassenen zurück.
    */
   async repariere(id: string, von: Handelnder): Promise<InstalliertesPaket> {
     const alt = (await this.d.kern.repo.listePakete()).find((p) => p.id === id);
     if (!alt) throw new Fachfehler(404, t('meldungen.pakete.ist-nicht-installiert', { id }));
     const typIds = new Set((await this.d.mappentypen.listeTypen()).map((x) => x.id));
     const sichtIds = new Set((await this.d.sichtenVerwaltung.listeSichten()).map((x) => x.id));
-    const fehlt = fehlendeTeile(alt, typIds, sichtIds);
-    if (!fehlt) return alt;
+    const stand = fehlendeTeile(alt, typIds, sichtIds);
+    if (!stand) return alt;
+    const fehlt = istBeschaedigt(stand) ? stand : { typen: [], sichten: [...stand.sichten, ...(stand.weggelassen ?? [])] };
     if (alt.herkunft.art !== 'katalog') throw new Fachfehler(409, t('werkbank.pakete.reparieren.hochgeladen', { name: alt.name }));
     const quelle = await this.erlaubt(alt.herkunft.url);
     const { paket, v, katalog, pruefung } = await this.lade(id, alt.version, quelle, true);
@@ -438,6 +441,7 @@ export class Paketverwaltung extends PaketEntfernen {
     const neu = await this.d.kern.inTransaktion(async () => {
       // Ohne die fehlenden Teile gilt die Installation als Stand vor ihnen: Die Vorschau plant sie neu.
       const bereinigt: InstalliertesPaket = { ...alt, typen: ohne(alt.typen, fehlt.typen), sichten: ohne(alt.sichten, fehlt.sichten) };
+      bereinigt.ohneSichten = alt.ohneSichten?.filter((k) => !fehlt.sichten.includes(k));
       await this.d.kern.repo.speicherePaket(bereinigt);
       const plan = await this.plane(paket, v, katalog, {}, {}, { quelle: { herkunft: alt.herkunft, pruefung } });
       const gleich = t('meldungen.pakete.version-ist-schon-installiert', { version: alt.version });
@@ -453,6 +457,18 @@ export class Paketverwaltung extends PaketEntfernen {
       sichten: fehlt.sichten.join(', ') || '–',
     });
     void nachweis('betrieb.paket', { aktion: 'repariert', paket: id, version: alt.version, vorher: alt.version, von: von.email });
+    return neu;
+  }
+
+  /** „So lassen“ (#2643): gelöschte Ansichten bleiben weg, auch nach Updates; der Hinweis am Paket ist damit erledigt. */
+  async lasseSichtenWeg(id: string, von: Handelnder): Promise<InstalliertesPaket> {
+    const p = (await this.d.kern.repo.listePakete()).find((x) => x.id === id);
+    if (!p) throw new Fachfehler(404, t('meldungen.pakete.ist-nicht-installiert', { id }));
+    const sichtIds = new Set((await this.d.sichtenVerwaltung.listeSichten()).map((x) => x.id));
+    const weg = Object.keys(p.sichten).filter((k) => !sichtIds.has(p.sichten[k]));
+    const neu: InstalliertesPaket = { ...p, ohneSichten: weg };
+    await this.d.kern.repo.speicherePaket(neu);
+    log.info('Gelöschte Ansichten eines Pakets bleiben weg', { von: von.email, paket: id, sichten: weg.join(', ') || '–' });
     return neu;
   }
 

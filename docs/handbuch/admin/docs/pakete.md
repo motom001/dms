@@ -413,16 +413,18 @@ Ein Paket mit Code lässt sich **anhalten**, statt es zu entfernen – von Hand 
 
 - Sein Code läuft nicht: keine Ereignisse, keine Aufträge, keine Leistungen; seine Aktionen stehen nicht im Menü „Mappe“, seine Automatisierungen ruhen. Auch wenn es durch einen Fehler doch liefe, käme es nicht ins Netz.
 - **Mappentypen, Mappen, Ansichten und Vorlagen bleiben** und sind normal nutzbar – sie gehören euch, nicht dem Paket. Einstellungen und Geheimnisse bleiben gespeichert.
-- In der Paketliste steht **angehalten**, auf der Seite des Pakets der Grund in Worten, etwa „„Übersetzung“ nutzt Dienste im Netz – das habt ihr nicht erlaubt.“, mit **Erlauben …** und **Fortsetzen**; die [Übersicht](uebersicht.md) zeigt einen Hinweis.
+- In der Paketliste steht **angehalten**, auf der Seite des Pakets der Grund in Worten, etwa „„Übersetzung“ nutzt Dienste im Netz – das hast du nicht erlaubt.“, mit **Erlauben …** und **Fortsetzen**; die [Übersicht](uebersicht.md) zeigt einen Hinweis.
 - **Fortsetzen** geht ohne Neueinrichtung, aber nur, wenn „Was Ablago darf“ das Paket wieder erlaubt. Erhöhen allein setzt nichts von selbst fort.
 
 ## Beschädigtes Paket { #beschaedigt }
 
-Fehlen einem installierten Paket eigene Mappentypen oder Ansichten derselben Version – etwa nach einem früher abgebrochenen Entfernen –, zeigt die [Übersicht](uebersicht.md) „… ist nicht vollständig“, und auf der Seite des Pakets stehen **Lösungen**, je mit einem Satz:
+Fehlt einem installierten Paket ein eigener Mappentyp – etwa nach einem früher abgebrochenen Entfernen –, zeigt die [Übersicht](uebersicht.md) „… ist nicht vollständig“, und auf der Seite des Pakets stehen **Lösungen**, je mit einem Satz:
 
 - **Reparieren** legt die fehlenden Teile derselben Version neu an; vorhandene Mappen, Mappentypen und Einstellungen bleiben. Das läuft ganz oder gar nicht: Scheitert es, ist nichts verändert. Für ein hochgeladenes Paket lädst du dieselbe Version noch einmal hoch.
 - **Neu installieren** entfernt das Paket und führt in den gewohnten Ablauf **Installieren** derselben Version – nur, solange es in seinen Mappentypen keine eigenen Mappen gibt.
 - **Ganz entfernen** ist das gewohnte [Entfernen](#entfernen).
+
+**Gelöschte Ansicht:** Hast du eine Ansicht des Pakets gelöscht, ist das kein Schaden. Auf der Seite des Pakets steht ruhig, welche es ist, mit **Wiederherstellen** und **So lassen**. Nach „So lassen“ bleibt sie weg, auch nach Updates. Brauchst du eine Ansicht nur gerade nicht, schalte sie besser unter **Ansichten** mit **Aktiv** ab; beim Löschen bietet Ablago das an.
 
 Auch **Installieren und Aktualisieren** laufen ganz oder gar nicht: Scheitert es mittendrin, ist die Ablage wie vorher, und ein zweiter Versuch gelingt ohne Namenskonflikt.
 

@@ -9,7 +9,7 @@ import { Feld, Knopf } from '../bausteine';
 import { Link } from '../ort';
 
 /**
- * Mein Konto → Konto → Anmeldung (#1963): wie ihr euch anmeldet – seit #2200 nur zum Ansehen. Die Einstellung gilt für
+ * Mein Konto → Konto → Anmeldung (#1963): wie du dich anmeldest – seit #2200 nur zum Ansehen. Die Einstellung gilt für
  * die ganze Installation und steht deshalb in der Werkbank (Anmeldeschutz); wer sie ändern darf, bekommt den Weg dorthin.
  */
 export function AnmeldungBlatt() {

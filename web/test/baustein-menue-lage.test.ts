@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { aufklapplage } from '../src/bausteine/menue/lage';
+import { aufklapplage, naechsterMitAnfang } from '../src/bausteine/menue/lage';
 
 const fenster = { breite: 1366, hoehe: 900 };
 const knopf = (top: number, right = 1300) => ({ top, bottom: top + 28, left: right - 28, right });
@@ -64,5 +64,25 @@ describe('Menü: Lage der Liste (#1488)', () => {
     const l = aufklapplage({ top: 100, bottom: 128, left: 20, right: 48 }, 200, fenster, { breite: 240 });
     assert.equal(l.left, 20);
     assert.equal(l.right, undefined);
+  });
+});
+
+describe('Menü: mit Buchstaben springen (#2638)', () => {
+  const punkte = ['Post hinzufügen', 'Notiz', 'Auto', 'Vertrag', 'Verkehrsunfall', 'Versicherung'];
+
+  it('ein Buchstabe springt zum nächsten Punkt damit und wandert weiter, am Ende von vorn', () => {
+    assert.equal(naechsterMitAnfang(punkte, 0, 'v'), 3);
+    assert.equal(naechsterMitAnfang(punkte, 3, 'vv'), 4);
+    assert.equal(naechsterMitAnfang(punkte, 5, 'v'), 3);
+  });
+
+  it('mehrere Buchstaben zusammen: der Punkt mit diesem Anfang, auch der, auf dem der Fokus schon steht', () => {
+    assert.equal(naechsterMitAnfang(punkte, 3, 'vers'), 5);
+    assert.equal(naechsterMitAnfang(punkte, 3, 've'), 3);
+  });
+
+  it('ohne Treffer bleibt der Fokus, wo er ist', () => {
+    assert.equal(naechsterMitAnfang(punkte, 2, 'x'), -1);
+    assert.equal(naechsterMitAnfang([], -1, 'a'), -1);
   });
 });

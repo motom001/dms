@@ -42,8 +42,8 @@ Bei allen anderen Antworten fragt Ablago für den einzelnen Fall, bevor es beim 
 
 Woran Ablago erkennt, wozu ein Paket gehört, steht im Paket selbst: ohne eigenen Code ist es eine Vorlage, mit Code und ohne Adressen im Netz ein Helfer, der nur hier arbeitet, mit Adressen im Netz (auch einer Dienst-Adresse aus den Einstellungen) ein Helfer, der Dienste im Netz nutzt – ob der Dienst im Internet oder bei euch zu Hause läuft, etwa eine KI auf dem NAS.
 
-- **Installieren und Aktualisieren:** Ein Paket über der Grenze lässt sich nicht installieren. Die Vorschau sagt in Worten, warum, etwa „„Übersetzung“ nutzt Dienste im Netz – das habt ihr nicht erlaubt.“, und bietet **Erlauben …** an.
-- **Updates:** Hebt ein Update ein Paket über die Grenze (zum Beispiel nutzt es neu Dienste im Netz), installiert Ablago es nicht: „Das Update für „Übersetzung“ nutzt neu Dienste im Netz – das habt ihr nicht erlaubt.“ Die installierte Fassung läuft weiter.
+- **Installieren und Aktualisieren:** Ein Paket über der Grenze lässt sich nicht installieren. Die Vorschau sagt in Worten, warum, etwa „„Übersetzung“ nutzt Dienste im Netz – das hast du nicht erlaubt.“, und bietet **Erlauben …** an.
+- **Updates:** Hebt ein Update ein Paket über die Grenze (zum Beispiel nutzt es neu Dienste im Netz), installiert Ablago es nicht: „Das Update für „Übersetzung“ nutzt neu Dienste im Netz – das hast du nicht erlaubt.“ Die installierte Fassung läuft weiter.
 - **Was Ablago mitbringt** (eingebaute Helfer) läuft auf jeder Antwort: Texterkennung, PDF/A, Volltext und Umwandeln aus dem offiziellen Katalog, ohne Internet – samt ihren Zusätzen wie weiteren Sprachen der Texterkennung. Ein Paket eines anderen Herausgebers, das so einen Helfer ersetzt, folgt Frage 1.
 
 ## Feinabstimmung: Welche Mappentypen dürfen an Dienste im Netz gehen? { #feinabstimmung }
@@ -160,7 +160,7 @@ Nach dem Erhöhen zeigt die Karte, was **neu möglich** ist, und fragt: **Soll A
 | Punkt | Wann er dasteht |
 | --- | --- |
 | **Angehaltene Pakete fortsetzen** | Sie waren angehalten, weil sie nicht erlaubt waren, und sind es jetzt. |
-| **Beschädigte Pakete reparieren** | Einem Paket aus dem Katalog fehlen Mappentypen oder Ansichten. |
+| **Beschädigte Pakete reparieren** | Einem Paket aus dem Katalog fehlt ein Mappentyp. |
 | **Empfohlene Pakete installieren** | Sie fehlen, und Ablago darf [Pakete selbst holen](#fehlende-pakete). [Region Deutschland](#region-deutschland) steht auch bei „Erkennen und vorlegen“ da. |
 | **Dokumente mit Fehler noch einmal lesen** | Die Texterkennung ist an ihnen gescheitert. |
 | **Briefe in Neue Post durchgehen** | Sie sind noch nicht zugeordnet. Je nach Antwort ordnet Ablago zu oder legt nur vor. |
