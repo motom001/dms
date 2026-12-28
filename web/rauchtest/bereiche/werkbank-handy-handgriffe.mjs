@@ -366,6 +366,7 @@ async function katalogAttrappe(s) {
     z.katalogUrl = echt.katalogUrl;
     await r.fulfill({ json: { ...echt, installiert: [...echt.installiert, ...z.installiert] } });
   });
+  await s.route('**/api/werkbank/pakete/stufen', (r) => r.fulfill({ json: { signiert: true, pakete: [] } }));
   await s.route('**/api/werkbank/pakete/katalog', (r) =>
     r.fulfill({
       json: {

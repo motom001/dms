@@ -26,7 +26,7 @@ import {
   type FragenZustand,
 } from './fragen-zustand';
 import type { PaketVorgabe, PaketWahl } from './kontext';
-import { ablaufSchritte, dienstHeikel, kurzfassung, type AblaufSchritt } from './schritte';
+import { ablaufSchritte, dienstHeikel, kurzfassung, ohneNichtErlaubte, type AblaufSchritt } from './schritte';
 
 /**
  * Fragen im Paket-Ablauf (#405; #1279 aus PaketAblauf.tsx gezogen; #1515 in Schritten): jede Frage einmal und nur, wenn
@@ -43,7 +43,8 @@ const fuerText = (p: AblaufPaketV, pk: AblaufPaketV[]) =>
   t('pakete.ablauf.fuer', { namen: p.fuer.map((id) => pk.find((x) => x.id === id)?.name ?? id).join(', ') });
 
 /** Probleme des Plans und Pakete, die sich nicht laden ließen (#646) – mit „Nochmal versuchen“. */
-function Probleme({ z, plan, nochmalLos }: { z: Z; plan: Plan; nochmalLos(): void }) {
+function Probleme({ z, plan, nochmalLos, ohne }: { z: Z; plan: Plan; nochmalLos(): void; ohne?(ids: string[]): void }) {
+  const zuviel = ohneNichtErlaubte(plan.pakete);
   return (
     <>
       {z.probleme.length > 0 && (
@@ -53,6 +54,14 @@ function Probleme({ z, plan, nochmalLos }: { z: Z; plan: Plan; nochmalLos(): voi
               <li key={p}>{p}</li>
             ))}
           </ul>
+          {/* Was „Was Ablago darf“ nicht erlaubt (#2645), hält nur sich selbst auf und was es braucht. */}
+          {ohne && zuviel.weg.length > 0 && zuviel.bleibt > 0 && (
+            <div className="knoepfe">
+              <Knopf gesperrt={z.laeuft} onClick={() => ohne(zuviel.weg)}>
+                {t('pakete.ablauf.ohne-diese')}
+              </Knopf>
+            </div>
+          )}
         </div>
       )}
       {/* Ein Paket, das sich nicht laden lässt, hält nur sich selbst und was es braucht auf (#646). */}
@@ -694,6 +703,8 @@ export function Fragen({
   vorgabe,
   ohneBeispielfrage,
   knapp,
+  zurueckText,
+  ohne,
 }: {
   plan: Plan;
   /**
@@ -701,6 +712,10 @@ export function Fragen({
    * stehen als je eine Zeile zum Aufklappen. `kopf` steht über dem ersten Schritt, `zusatz` vor dem letzten Knopf.
    */
   knapp?: { kopf?: ReactNode; zusatz?: ReactNode; losText?: string; zurueckText?: string };
+  /** Text des ersten „Zurück“, wenn es keine Auswahl davor gibt (#2645). */
+  zurueckText?: string;
+  /** Ohne diese Pakete neu planen (#2645). */
+  ohne?(ids: string[]): void;
   /** Keine eigene Frage nach Beispielen (#1592, Einrichtungsassistent): dort fragt nur die Beispiel-Ablage. */
   ohneBeispielfrage?: boolean;
   eingabe(): AblaufEingabe;
@@ -730,7 +745,7 @@ export function Fragen({
       {schritte.length > 1 && (
         <Schrittleiste schritte={schritte.map((x) => x.name)} aktiv={s.aktiv} erledigt={s.erledigt} klick={s.klick} gesperrt={s.gesperrt} />
       )}
-      <Probleme z={z} plan={plan} nochmalLos={() => void nochmal(z, eingabe, neuerPlan)} />
+      <Probleme z={z} plan={plan} nochmalLos={() => void nochmal(z, eingabe, neuerPlan)} ohne={ohne} />
       <SchrittInhalt
         z={z}
         plan={plan}
@@ -750,7 +765,7 @@ export function Fragen({
         weiter={() => s.gehe(s.aktiv + 1)}
         los={los}
         losText={knapp?.losText}
-        zurueckText={knapp?.zurueckText}
+        zurueckText={knapp?.zurueckText ?? zurueckText}
         zusatz={knapp?.zusatz}
       />
     </div>

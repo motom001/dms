@@ -10,14 +10,14 @@ Ablago queries the catalogue **at the push of a button**. It does so by itself i
 
 - **Installed** – packages in this installation, with version and origin, below them [Included with Ablago](#von-ablago-mitgeliefert)
 - **New versions** – only the installed packages that have something newer, with [Update all](#alle-pakete-aktualisieren) above them. When the search finds new versions, Ablago opens this tab by itself
-- **Available** – packages from the catalogue that aren't installed yet, by the same rules as the overview in the catalogue:
+- **Available** – packages from the catalogue that aren't installed yet, all in one list; the number at the tab is the number of entries:
     - at the top **Recommended for you** – the catalogue's recommendations without what is already installed; if you also use Ablago for work (feature under [Workbench → Settings → Own organisation](organisation.md#nutzung)), packages for work such as Compliance are added. If an older catalogue has no recommendations, Ablago takes the preselection of the setup assistant.
-    - below that **More packages**
-    - **Languages** (interface languages) only via the switch **Packages · Languages**
-    - **Add-ons** such as the additional languages of text recognition are not in the list but with their main package under [Goes with it](#mehrere-pakete-in-einem-schritt-installieren)
+    - **Add-ons** such as the additional languages of text recognition indented under their package; if that is already installed, in the section **Add-ons for …**
+    - **More packages** and at the end **Languages** (interface languages)
+    - what [What Ablago may do](was-ablago-darf.md) does not allow, with the reason and without a tick box. **Allow …** leads to the setting and back from there; what you have ticked stays ticked
     - the **search field** above finds everything – name, description and ID, including languages and add-ons
 
-![Workbench → Packages: “Recommended for you” and “More packages”, above them the search field and the switch “Packages · Languages”](bilder/werkbank-pakete-verfuegbar.png)
+![Workbench → Packages: “Recommended for you” and “More packages”, above them the search field](bilder/werkbank-pakete-verfuegbar.png)
 
 A click on a package shows name, description, version, licence, author, the required Ablago version, dependencies, links to the README and the changes and, in the tab next to it, [What comes with it](#was-mitkommt).
 
@@ -38,7 +38,7 @@ GitHub counts how often a release file is downloaded; the numbers in the catalog
 [What Ablago may do](was-ablago-darf.md) decides which packages can be installed. If a package or an update is above it, the preview says why in words and offers **Allow …**; it is then not installed.
 
 1. Choose a package in the tab **Available**. The version is shown as text, e.g. "1.1.4 · latest"; you only pick an older one if you want to, with **Other version**.
-2. Click **Install …**. The process opens in a **large window** over the page, like a setup assistant; **✕**, **Esc** or **Cancel** close it without installing anything. If there is nothing to choose, it goes straight on; if the package has **add-ons** (for text recognition, for instance, **Further languages?**), you choose them first in the [common process](#mehrere-pakete-in-einem-schritt-installieren) and click **Continue with … packages**.
+2. Click **Install …**. The process opens in a **large window** over the page, like a setup assistant; **✕**, **Esc** or **Cancel** close it without installing anything. If the package has **add-ons**, a link on its page such as **Weitere Sprachen (10)** leads to them in the list; tick them there together with the package, then everything comes [in one run](#mehrere-pakete-auswaehlen).
 3. Ablago now asks **step by step** only what this package needs. At the top is the way, e.g. "① Permissions › ② Automations", at the bottom always in the same place **Back** and the button naming the next step ("Next: Automations"):
     - **permissions** for packages with code: in simple sentences what the package does ("Reads folders.", "Does not go on the internet."), everything in detail under **All permissions in detail** (see [A package's permissions](#rechte-eines-pakets)). With **Next** or **Install** you allow them. Only what is sensitive needs a tick of its own, **I allow this.**: sending data to the internet, handing content to a service on the net, reading parts of the setup or records, working with backups
     - **names** that already exist: if there is already a folder type or a view (at the top level) with the same name, Ablago suggests another, e.g. "Organisation (Basis)". Everything else gets the name from the package, without asking. Who already has the name (a package, created yourself, a package earlier in the run) is listed before **Install** under **Names already in use**; if a conversion takes over the existing type, that is not a conflict
@@ -62,10 +62,10 @@ Creation uses the same functions as in the Workbench, with all validation rules.
 In the tab **Available**, every package from the official catalogue has a **tick box**. That way you install many packages at once, for instance if you skipped the setup:
 
 1. Click **Fetch catalogue** (or **Look for new versions**) and open **Available**. Below the search field you see how many packages there are.
-2. Tick what you need. **Select all** takes a whole section or all search results. The selection stays, even if you search on, change the tab or look at a package.
+2. Tick what you need. **Select all** takes a whole section or all search results; you tick add-ons one by one, the button is then called **Select all without add-ons**. The selection stays, even if you search on, change the tab or look at a package.
 3. Click **Install … packages …** in the bar at the bottom. In the large window [the same process](#mehrere-pakete-in-einem-schritt-installieren) follows as for one package, only for all of them together. One run takes up to 50 packages.
 
-What did not work stays ticked. If a package does not fit your Ablago version, it can't be ticked; the row says why. Packages from [further sources](#expertenmodus-weitere-kataloge-und-hochladen) are installed one by one.
+What did not work stays ticked. If a package does not fit your Ablago version or is not allowed, it can't be ticked; the row says why. Packages from [further sources](#expertenmodus-weitere-kataloge-und-hochladen) are installed one by one.
 
 ### Installing several packages in one step { #mehrere-pakete-in-einem-schritt-installieren }
 
@@ -89,7 +89,7 @@ Ablago checks everything **before the first package**: origin, permissions, name
 
 Your confirmation only applies to **exactly the permissions you saw**. If they change before the click (e.g. because the catalogue now has a new version with more permissions), Ablago shows the new permissions and asks again. While an installation is running, other installations, updates and removing packages wait – also on a second server with the same database.
 
-**Later on:** under **Workbench → Packages → *package*** the add-ons that exist for it in the catalogue (e.g. **Further languages** for text recognition) are listed at **Goes with it**, with **Choose …** – then the same process. The [text recognition](texterkennung.md#weitere-sprachen) page suggests languages that occur in your documents.
+**Later on:** under **Workbench → Packages → *package*** the add-ons that exist for it in the catalogue (e.g. **Further languages** for text recognition) are behind a link with their number. It opens **Available** with only these add-ons; tick them there. **Show all** brings back the whole list. The [text recognition](texterkennung.md#weitere-sprachen) page suggests languages that occur in your documents.
 
 Folder types from packages carry a chip with the package icon and the package's name after their name in **Workbench → Folder types**. You can then adjust them like any other folder type.
 
@@ -256,9 +256,9 @@ The deletion log records removed presets as "unused package presets removed".
 
 **Look for new versions** queries the catalogues (at the push of a button) and marks every installed package for which there is something newer, with the new version; the tab **New versions** shows only those. In the package, **Update to … …** opens a large window with the preview: what is added, and a link to the changes. After the update the marker disappears at once; if there is an even newer version by now, that one is shown.
 
-**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Ablago never installs such add-ons by itself, because some fetch data from the internet. **View and install** opens the add-on (with several, the main package with "Goes with it"). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
+**New add-ons** for installed packages (such as "Abruf beim KBA" for the package Fahrzeuge) are shown by Ablago after the search at the top in a notice of their own: "New for Fahrzeuge: Abruf beim KBA". The button then also says "1 new add-on". Ablago never installs such add-ons by itself, because some fetch data from the internet. **View and install** opens the add-on (with several, the list **Available** with only these add-ons). **Hide** is remembered by your browser; if another add-on comes along later, it shows up again.
 
-**Additional languages** (text recognition, translation) are only listed there if you have documents in that language, e.g. "additional language French (12 documents)". You find all others at the main package under **Goes with it**. With **Do everything, I check afterwards**, Ablago installs fitting languages for text recognition itself during the search, see [What Ablago may do](was-ablago-darf.md#zusatzsprachen).
+**Additional languages** (text recognition, translation) are only listed there if you have documents in that language, e.g. "additional language French (12 documents)". You find all others under **Available** with their main package. With **Do everything, I check afterwards**, Ablago installs fitting languages for text recognition itself during the search, see [What Ablago may do](was-ablago-darf.md#zusatzsprachen).
 
 The update runs **in steps like installing**: the step bar at the top, **Back** and **Next: …** at the bottom, **Update** last. There are only the steps the update needs:
 
@@ -595,7 +595,7 @@ Some packages are made for a particular country because their deadlines, authori
 
 Ablago compares this with the country under [Language and region](region.md): packages for other countries come at the end of the list, carry a label such as "For: Austria" and are not recommended. You can still install them; the preview points it out first.
 
-**Country parts:** some packages, such as "Ämter & Papiere", only hold what is true everywhere. What is special to a country comes with a country part such as "Ämter & Papiere Österreich": options, search words, help texts and common letters. The part for your country comes along by itself on installation and update. If you also get post from another country, add its part on the package's page under **Goes with it**; both work side by side in the same folder types. If you remove a country part, your folders and all values you use there stay.
+**Country parts:** some packages, such as "Ämter & Papiere", only hold what is true everywhere. What is special to a country comes with a country part such as "Ämter & Papiere Österreich": options, search words, help texts and common letters. The part for your country comes along by itself on installation and update. If you also get post from another country, tick its part under **Available** with the package; both work side by side in the same folder types. If you remove a country part, your folders and all values you use there stay.
 
 #### Services on the internet: provider and costs { #dienste-im-internet }
 

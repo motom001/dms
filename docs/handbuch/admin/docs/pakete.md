@@ -10,14 +10,14 @@ Ablago fragt den Katalog **auf Knopfdruck** ab. Von selbst tut es das nur in ein
 
 - **Installiert** – Pakete in dieser Installation, mit Version und Herkunft, darunter [Von Ablago mitgeliefert](#von-ablago-mitgeliefert)
 - **Neue Versionen** – nur die installierten Pakete, für die es Neueres gibt, darüber [Alle aktualisieren](#alle-pakete-aktualisieren). Findet die Suche neue Versionen, öffnet Ablago diesen Reiter von selbst
-- **Verfügbar** – Pakete aus dem Katalog, die noch nicht installiert sind, nach denselben Regeln wie die Übersicht im Katalog:
+- **Verfügbar** – Pakete aus dem Katalog, die noch nicht installiert sind, alle in einer Liste; die Zahl am Reiter ist die Zahl der Einträge:
     - oben **Für dich empfohlen** – die Empfehlungen des Katalogs ohne schon Installiertes; nutzt du Ablago auch beruflich (Merkmal unter [Werkbank → Einstellungen → Eigene Organisation](organisation.md#nutzung)), kommen dazu Pakete für die Arbeit wie Compliance. Kennt ein älterer Katalog keine Empfehlungen, nimmt Ablago die Vorauswahl des Einrichtungsassistenten.
-    - darunter **Weitere Pakete**
-    - **Sprachen** (Oberflächen-Sprachen) nur über den Umschalter **Pakete · Sprachen**
-    - **Ergänzungen** wie die Zusatzsprachen der Texterkennung nicht in der Liste, sondern beim Hauptpaket unter [Dazu passend](#mehrere-pakete-in-einem-schritt-installieren)
+    - **Ergänzungen** wie die Zusatzsprachen der Texterkennung eingerückt unter ihrem Paket; ist es schon installiert, im Abschnitt **Ergänzungen zu …**
+    - **Weitere Pakete** und am Ende **Sprachen** (Oberflächen-Sprachen)
+    - was [Was Ablago darf](was-ablago-darf.md) nicht erlaubt, mit dem Grund und ohne Haken. **Erlauben …** führt zur Einstellung und von dort zurück; was du angehakt hast, bleibt angehakt
     - das **Suchfeld** darüber findet alles – Name, Beschreibung und Kennung, auch Sprachen und Ergänzungen
 
-![Werkbank → Pakete: „Für dich empfohlen“ und „Weitere Pakete“, darüber Suchfeld und Umschalter „Pakete · Sprachen“](bilder/werkbank-pakete-verfuegbar.png)
+![Werkbank → Pakete: „Für dich empfohlen“ und „Weitere Pakete“, darüber das Suchfeld](bilder/werkbank-pakete-verfuegbar.png)
 
 Ein Klick auf ein Paket zeigt Name, Beschreibung, Version, Lizenz, Autor, die nötige Ablago-Version, Abhängigkeiten, Links zum README und zu den Änderungen und im Register daneben [Was mitkommt](#was-mitkommt).
 
@@ -35,10 +35,10 @@ GitHub zählt, wie oft eine Release-Datei heruntergeladen wird; daraus kommen di
 
 ## Installieren
 
-Welche Pakete sich installieren lassen, legt [Was Ablago darf](was-ablago-darf.md) fest. Liegt ein Paket oder ein Update darüber, sagt die Vorschau in Worten, warum, und bietet **Erlauben …** an; installiert wird es dann nicht.
+Welche Pakete sich installieren lassen, legt [Was Ablago darf](was-ablago-darf.md) fest. Liegt ein Paket oder ein Update darüber, steht der Grund schon in der Liste und in der Vorschau, mit **Erlauben …**; installiert wird es dann nicht. Stellt sich erst im Ablauf heraus, dass ein mitkommendes Paket nicht erlaubt ist, macht **Ohne diese installieren** mit den übrigen weiter.
 
 1. Wähle ein Paket im Reiter **Verfügbar**. Die Version steht als Text da, z. B. „1.1.4 · neueste“; eine ältere wählst du nur auf Wunsch mit **Andere Version**.
-2. Klicke **Installieren …**. Der Ablauf öffnet sich in einem **großen Fenster** über der Seite, wie ein Einrichtungsassistent; **✕**, **Esc** oder **Abbrechen** schließen es, ohne etwas zu installieren. Gibt es nichts zu wählen, geht es gleich weiter; hat das Paket **Ergänzungen** (bei der Texterkennung etwa **Weitere Sprachen?**), wählst du sie zuerst im [gemeinsamen Ablauf](#mehrere-pakete-in-einem-schritt-installieren) und klickst **Weiter mit … Paketen**.
+2. Klicke **Installieren …**. Der Ablauf öffnet sich in einem **großen Fenster** über der Seite, wie ein Einrichtungsassistent; **✕**, **Esc** oder **Abbrechen** schließen es, ohne etwas zu installieren. Hat das Paket **Ergänzungen**, führt auf seiner Seite ein Link wie **Weitere Sprachen (10)** zu ihnen in die Liste; hake sie dort zusammen mit dem Paket an, dann kommt alles [in einem Durchgang](#mehrere-pakete-auswaehlen).
 3. Ablago fragt jetzt **Schritt für Schritt** nur, was für dieses Paket nötig ist. Oben steht der Weg, z. B. „① Rechte › ② Automatisierungen“, unten immer an derselben Stelle **Zurück** und der Knopf, der den nächsten Schritt nennt („Weiter: Automatisierungen“):
     - **Rechte** bei Paketen mit Code: in einfachen Sätzen, was das Paket tut („Liest Mappen.“, „Kommt nicht ins Internet.“), alles im Einzelnen unter **Alle Rechte im Einzelnen** (siehe [Rechte eines Pakets](#rechte-eines-pakets)). Mit **Weiter** bzw. **Installieren** erlaubst du sie. Nur was heikel ist, braucht einen eigenen Haken **Ich erlaube das.**: Daten ins Internet schicken, Inhalte an einen Dienst im Netz geben, Teile der Einrichtung oder Nachweise lesen, mit Sicherungen arbeiten
     - **Namen**, die es schon gibt: Gibt es einen Mappentyp oder eine Ansicht (auf oberster Ebene) mit gleichem Namen schon, schlägt Ablago einen anderen vor, z. B. „Organisation (Basis)“. Alles andere bekommt den Namen aus dem Paket, ohne Rückfrage. Wer den Namen schon hat (ein Paket, selbst angelegt, ein Paket davor im Ablauf), steht vor **Installieren** unter **Namen schon vergeben**; übernimmt ein Umbau den vorhandenen Typ, ist das kein Konflikt
@@ -62,16 +62,16 @@ Angelegt wird über dieselben Funktionen wie in der Werkbank, mit allen Prüfreg
 Im Reiter **Verfügbar** hat jedes Paket aus dem offiziellen Katalog einen **Haken**. So installierst du viele Pakete auf einmal, etwa wenn du die Einrichtung übersprungen hast:
 
 1. Klicke **Katalog abrufen** (bzw. **Nach neuen Versionen suchen**) und öffne **Verfügbar**. Unter dem Suchfeld steht, wie viele Pakete es gibt.
-2. Hake an, was du brauchst. **Alle auswählen** nimmt einen ganzen Abschnitt oder alle Treffer der Suche. Die Auswahl bleibt, auch wenn du weitersuchst, den Reiter wechselst oder dir ein Paket ansiehst.
+2. Hake an, was du brauchst. **Alle auswählen** nimmt einen ganzen Abschnitt oder alle Treffer der Suche; Ergänzungen hakst du einzeln an, der Knopf heißt dann **Alle ohne Ergänzungen auswählen**. Die Auswahl bleibt, auch wenn du weitersuchst, den Reiter wechselst oder dir ein Paket ansiehst.
 3. Klicke unten in der Leiste **… Pakete installieren …**. Im großen Fenster folgt [derselbe Ablauf](#mehrere-pakete-in-einem-schritt-installieren) wie bei einem Paket, nur für alle zusammen. In einem Durchgang gehen bis zu 50 Pakete.
 
-Was nicht geklappt hat, bleibt angehakt. Passt ein Paket nicht zu deiner Ablago-Version, lässt es sich nicht anhaken; der Grund steht in der Zeile. Pakete aus [weiteren Quellen](#expertenmodus-weitere-kataloge-und-hochladen) installierst du einzeln.
+Was nicht geklappt hat, bleibt angehakt. Passt ein Paket nicht zu deiner Ablago-Version oder ist es nicht erlaubt, lässt es sich nicht anhaken; der Grund steht in der Zeile. Pakete aus [weiteren Quellen](#expertenmodus-weitere-kataloge-und-hochladen) installierst du einzeln.
 
 ### Mehrere Pakete in einem Schritt installieren { #mehrere-pakete-in-einem-schritt-installieren }
 
 Ob ein Paket mit seinen Abhängigkeiten, die Texterkennung mit drei Sprachen oder zehn Pakete im [Einrichtungsassistenten](installation.md#pakete-dazuholen) oder aus einer [Sammeldatei](#pakete-ohne-internet-installieren): Ablago installiert alles in **einem Ablauf** – ohne Kette von Rückfragen je Paket.
 
-1. **Auswahl:** Die Pakete als Kacheln wie im Katalog – mit Symbol, Kurzbeschreibung und Größe des Downloads; oben lässt sich nach **Kategorie** filtern (was du schon gewählt hast, bleibt sichtbar). Im Einrichtungsassistenten sieht die Auswahl genauso aus. Was ein Paket braucht, kommt automatisch mit und ist mit „kommt mit – gebraucht von …“ markiert – **auch Pakete mit Code**. **Ergänzungen** eines Pakets (Pakete, die es erweitern, z. B. die Zusatzsprachen der Texterkennung) stehen als Häkchen direkt darunter, sobald du das Paket wählst; jede Ergänzung bleibt ein eigenes Paket mit eigener Version und eigenem Update.
+1. **Auswahl:** Die Pakete als Kacheln wie im Katalog – mit Symbol, Kurzbeschreibung und Größe des Downloads; oben lässt sich nach **Kategorie** filtern (was du schon gewählt hast, bleibt sichtbar). Im Einrichtungsassistenten sieht die Auswahl genauso aus. Was ein Paket braucht, kommt automatisch mit und ist mit „kommt mit – gebraucht von …“ markiert – **auch Pakete mit Code**. **Ergänzungen** eines Pakets (Pakete, die es erweitern, z. B. die Zusatzsprachen der Texterkennung) stehen als Häkchen direkt darunter, sobald du das Paket wählst (aus der Liste **Verfügbar** ist diese Auswahl schon getroffen, der Ablauf beginnt mit den Fragen); jede Ergänzung bleibt ein eigenes Paket mit eigener Version und eigenem Update.
 2. **Jede Frage einmal, mit Ausnahme je Paket** – jede in einem eigenen Schritt, und nur die Schritte, die es braucht:
     - **Herkunft** (nur außerhalb des offiziellen Katalogs bzw. ohne gültige Signatur, oder wenn ein Paket erstmals einen Herausgeber nennt): ein Haken für alle.
     - **Rechte:** je Paket mit Code in einfachen Sätzen, was es tut, alles im Einzelnen zum Aufklappen. Erlaubt wird mit **Weiter**; Heikles (Netz, Inhalte an Dienste, Einrichtung, Nachweise, Sicherungen) braucht **einen** eigenen Haken für alle. Jedes Paket bekommt trotzdem nur seine **eigenen** Rechte und sein eigenes Dienstkonto.
@@ -89,7 +89,7 @@ Ablago prüft **vor dem ersten Paket** alles: Herkunft, Rechte, Namen, Einstellu
 
 Deine Bestätigung gilt nur für **genau die Rechte, die du gesehen hast**. Ändern sie sich bis zum Klick (z. B. weil der Katalog inzwischen eine neue Version mit mehr Rechten hat), zeigt Ablago die neuen Rechte und fragt noch einmal. Während eine Installation läuft, warten andere Installationen, Updates und das Entfernen von Paketen – auch auf einem zweiten Server mit derselben Datenbank.
 
-**Nachträglich:** Unter **Werkbank → Pakete → *Paket*** stehen bei **Dazu passend** die Ergänzungen, die es dazu im Katalog gibt (z. B. **Weitere Sprachen** bei der Texterkennung), mit **Auswählen …** – danach derselbe Ablauf. Die Seite der [Texterkennung](texterkennung.md#weitere-sprachen) schlägt Sprachen vor, die in deinen Dokumenten vorkommen.
+**Nachträglich:** Unter **Werkbank → Pakete → *Paket*** steht ein Link mit der Zahl der Ergänzungen, die es dazu im Katalog gibt, bei der Texterkennung etwa **Weitere Sprachen (10)**. Er öffnet **Verfügbar** nur mit diesen Ergänzungen; dort hakst du sie an. **Alle anzeigen** zeigt wieder die ganze Liste. Die Seite der [Texterkennung](texterkennung.md#weitere-sprachen) schlägt Sprachen vor, die in deinen Dokumenten vorkommen.
 
 Mappentypen aus Paketen tragen in **Werkbank → Mappentypen** hinter dem Namen einen Chip mit Paket-Symbol und dem Namen des Pakets; ein Klick in der Seite des Mappentyps führt zum Paket. Du kannst sie danach wie jeden anderen Mappentyp anpassen.
 
@@ -256,9 +256,9 @@ Das Löschprotokoll vermerkt entfernte Vorgaben als „Unbenutzte Vorgaben eines
 
 **Nach neuen Versionen suchen** fragt die Kataloge ab (auf Knopfdruck) und markiert jedes installierte Paket, für das es Neueres gibt, mit der neuen Version; der Reiter **Neue Versionen** zeigt nur diese. Im Paket öffnet **Auf … aktualisieren …** ein großes Fenster mit der Vorschau: was dazukommt, und ein Link zu den Änderungen. Nach dem Update verschwindet der Merker sofort; gibt es inzwischen eine noch neuere Version, steht diese da.
 
-**Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Solche Ergänzungen installiert Ablago nie von selbst, denn manche holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren das Hauptpaket mit „Dazu passend“). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
+**Neue Ergänzungen** zu installierten Paketen (etwa „Abruf beim KBA“ zum Paket Fahrzeuge) zeigt Ablago nach der Suche oben in einem eigenen Hinweis: „Neu für Fahrzeuge: Abruf beim KBA“. Am Knopf steht dann zusätzlich „1 neue Ergänzung“. Solche Ergänzungen installiert Ablago nie von selbst, denn manche holen Daten aus dem Netz. **Ansehen und installieren** öffnet die Ergänzung (bei mehreren die Liste **Verfügbar** nur mit diesen Ergänzungen). **Ausblenden** merkt sich dein Browser; kommt später eine weitere Ergänzung dazu, steht sie wieder da.
 
-**Zusatzsprachen** (Texterkennung, Übersetzen) stehen dort nur, wenn du Dokumente in dieser Sprache hast, z. B. „Zusatzsprache Französisch (12 Dokumente)“. Alle anderen findest du beim Hauptpaket unter **Dazu passend**. Bei **Alles erledigen, ich prüfe danach** installiert Ablago passende Sprachen der Texterkennung bei der Suche gleich selbst, siehe [Was Ablago darf](was-ablago-darf.md#zusatzsprachen).
+**Zusatzsprachen** (Texterkennung, Übersetzen) stehen dort nur, wenn du Dokumente in dieser Sprache hast, z. B. „Zusatzsprache Französisch (12 Dokumente)“. Alle anderen findest du unter **Verfügbar** bei ihrem Hauptpaket. Bei **Alles erledigen, ich prüfe danach** installiert Ablago passende Sprachen der Texterkennung bei der Suche gleich selbst, siehe [Was Ablago darf](was-ablago-darf.md#zusatzsprachen).
 
 Das Update läuft **in Schritten wie das Installieren**: oben die Schrittleiste, unten **Zurück** und **Weiter: …**, zuletzt **Aktualisieren**. Es gibt nur die Schritte, die das Update braucht:
 
@@ -596,7 +596,7 @@ Manche Pakete sind für ein bestimmtes Land gemacht, weil ihre Fristen, Ämter o
 
 Ablago vergleicht das mit dem Land unter [Sprache und Region](region.md): Pakete für andere Länder stehen am Ende der Liste, tragen ein Etikett wie „Für: Österreich“ und werden nicht empfohlen. Installieren kannst du sie trotzdem; die Vorschau weist vorher darauf hin.
 
-**Länderteile:** Manche Pakete, etwa „Ämter & Papiere“, enthalten nur, was überall gilt. Was ein Land eigen hat, bringt ein Länderteil wie „Ämter & Papiere Österreich“ mit: Auswahlwerte, Suchwörter, Hilfetexte und verbreitete Briefe. Der Teil für dein Land kommt beim Installieren und Aktualisieren von selbst mit. Bekommst du auch Post aus einem anderen Land, wähle dessen Teil auf der Seite des Pakets unter **Dazu passend** dazu; beide arbeiten nebeneinander in denselben Mappentypen. Entfernst du einen Länderteil, bleiben deine Mappen und alle Werte, die du dort benutzt.
+**Länderteile:** Manche Pakete, etwa „Ämter & Papiere“, enthalten nur, was überall gilt. Was ein Land eigen hat, bringt ein Länderteil wie „Ämter & Papiere Österreich“ mit: Auswahlwerte, Suchwörter, Hilfetexte und verbreitete Briefe. Der Teil für dein Land kommt beim Installieren und Aktualisieren von selbst mit. Bekommst du auch Post aus einem anderen Land, hake dessen Teil unter **Verfügbar** beim Paket an; beide arbeiten nebeneinander in denselben Mappentypen. Entfernst du einen Länderteil, bleiben deine Mappen und alle Werte, die du dort benutzt.
 
 #### Dienste im Internet: Anbieter und Kosten { #dienste-im-internet }
 

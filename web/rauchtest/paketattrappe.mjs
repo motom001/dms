@@ -119,10 +119,19 @@ export async function laufAttrappe(s) {
  * Pakete ohne Internet: Die Rauchtests haben keinen Katalog – Katalog, installierte Pakete, Vorschau und Update kommen
  * aus dieser Attrappe. Der Rest der Seite (Selbst erstellt, Menü „Mappe“ …) ist echt. Liefert den Zustand: installierte
  * Pakete (ändern sich mit jedem Update) und die Reihenfolge der Updates. scheitert: Ids, deren Update 409 meldet;
- * sprachen: Sprachen der Dokumente beim Abruf (#2382); halt: hält ein Update an, bis sein Versprechen erfüllt ist.
+ * nichtErlaubt: Id und Grund nach „Was Ablago darf“ (#2645); sprachen: Sprachen der Dokumente beim Abruf (#2382); halt: hält ein Update an, bis sein Versprechen erfüllt ist.
  */
-export async function paketeAttrappe(s, { installiert = [], katalog = [], vorschau = {}, scheitert = [], empfohlen, sprachen, halt }) {
-  const z = { installiert: installiert.map((p) => ({ ...p })), updates: [], anfragen: [], katalogUrl: '' };
+export async function paketeAttrappe(
+  s,
+  { installiert = [], katalog = [], vorschau = {}, scheitert = [], empfohlen, sprachen, halt, nichtErlaubt = {} },
+) {
+  const z = {
+    installiert: installiert.map((p) => ({ ...p })),
+    updates: [],
+    anfragen: [],
+    katalogUrl: '',
+    nichtErlaubt: { ...nichtErlaubt },
+  };
   await s.route('**/api/werkbank/pakete', async (r) => {
     if (r.request().method() !== 'GET') return r.fallback();
     const echt = await (await r.fetch()).json();
@@ -130,6 +139,21 @@ export async function paketeAttrappe(s, { installiert = [], katalog = [], vorsch
     for (const p of z.installiert) if (!p.herkunft.url) p.herkunft = { art: 'katalog', url: echt.katalogUrl };
     await r.fulfill({ json: { ...echt, installiert: z.installiert } });
   });
+  await s.route('**/api/werkbank/pakete/stufen', (r) =>
+    r.fulfill({
+      json: {
+        signiert: true,
+        pakete: katalog.map((p) => ({
+          id: p.id,
+          stufe: 'vorlagen',
+          erlaubt: !(p.id in z.nichtErlaubt),
+          grund: z.nichtErlaubt[p.id],
+          netz: [],
+          adressen: [],
+        })),
+      },
+    }),
+  );
   await s.route('**/api/werkbank/pakete/katalog', (r) =>
     r.fulfill({
       json: {
@@ -185,7 +209,10 @@ export async function paketeAttrappe(s, { installiert = [], katalog = [], vorsch
           fuer: [],
           ergaenzt: null,
           einstellungen: [],
-          vorschau: updateVorschau({ ...p, version: null, herkunft: null }, p.aktuell, { update: false }),
+          vorschau: updateVorschau({ ...p, version: null, herkunft: null }, p.aktuell, {
+            update: false,
+            ...(z.nichtErlaubt[p.id] ? { fehlercodes: ['darf'], probleme: [z.nichtErlaubt[p.id]] } : {}),
+          }),
         })),
         probleme: [],
         herkunft: null,

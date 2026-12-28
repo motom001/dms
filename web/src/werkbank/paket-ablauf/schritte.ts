@@ -247,3 +247,16 @@ export function neueHeikle(rechte: readonly RechtePunkt[], vorher: readonly Rech
   const alt = new Set(kurzfassung(vorher).heikel);
   return jetzt.filter((x) => !alt.has(x));
 }
+
+/**
+ * Was „Was Ablago darf“ in diesem Plan nicht erlaubt (#2645): diese Pakete und alles Gewählte, das sie braucht – und wie
+ * viele der gewählten ohne sie noch gehen.
+ */
+export function ohneNichtErlaubte(
+  pakete: ReadonlyArray<{ id: string; fuer: string[]; gewaehlt: boolean; vorschau: { fehlercodes?: string[] } }>,
+) {
+  const weg = new Set(pakete.filter((p) => p.vorschau.fehlercodes?.includes('darf')).map((p) => p.id));
+  // Ein Set wächst beim Durchlaufen mit: So kommen auch die dran, die ein Paket erst über ein anderes brauchen.
+  for (const id of weg) for (const f of pakete.find((p) => p.id === id)?.fuer ?? []) weg.add(f);
+  return { weg: [...weg], bleibt: pakete.filter((p) => p.gewaehlt && !weg.has(p.id)).length };
+}

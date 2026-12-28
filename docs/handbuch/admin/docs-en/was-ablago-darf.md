@@ -129,7 +129,7 @@ With **Do everything, I check afterwards**, Ablago installs an additional langua
 
 - With the other answers, Ablago only offers the fitting language.
 - This only concerns packages from the official, signed catalogue that contain nothing but language data: no permissions and no network. You install all other add-ons yourselves.
-- If you remove a language, Ablago does not install it or show it in the notice again. You still find it at the package Text recognition under **Goes with it**.
+- If you remove a language, Ablago does not install it or show it in the notice again. You still find it under **Available** with Text recognition.
 
 ### Assign post automatically { #post-zuordnen }
 

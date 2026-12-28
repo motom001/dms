@@ -19,3 +19,8 @@ export const datum = (iso: string | null) =>
 
 /** Adresse der Paketliste mit allen empfohlenen Paketen vorgewählt (Hinweis „Empfohlene Pakete“ der Übersicht). */
 export const EMPFOHLENE_WAEHLEN = '/werkbank/pakete?auswahl=empfohlen';
+/** „Verfügbar“, nur mit den Ergänzungen eines Pakets (#2645). */
+export const ERGAENZUNGEN_ZU = (id: string) => `/werkbank/pakete?ergaenzt=${encodeURIComponent(id)}`;
+/** „Was Ablago darf“ zum Ändern offen, mit dem Rückweg zu „Verfügbar“ (#2645). */
+export const DARF_ERLAUBEN = '/werkbank?zurueck=pakete#was-ablago-darf';
+export const ZURUECK_VON_DARF = '/werkbank/pakete?reiter=verfuegbar';

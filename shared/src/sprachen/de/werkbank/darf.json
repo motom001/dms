@@ -55,6 +55,7 @@
   "darf.nach-aussen.angehalten": "„URL aufrufen“ und „E-Mail senden“ gehen gerade nicht: Das Paket „{name}“ ist angehalten.",
   "darf.nach-aussen.senken": "„{name}“ nutzt „URL aufrufen“ oder „E-Mail senden“ – diese Karten laufen dann nicht mehr.",
   "darf.erlauben": "Erlauben …",
+  "darf.zurueck-pakete": "Zurück zu den Paketen",
   "darf.fehler.wert": "Diese Antwort gibt es nicht.",
   "darf.fehler.anbieter": "Das hat euer Anbieter nicht freigegeben.",
   "darf.fehler.hoechstwerte": "Höchstwerte legt nur der Anbieter in der Einrichtungsdatei fest.",

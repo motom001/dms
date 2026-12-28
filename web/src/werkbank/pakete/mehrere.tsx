@@ -10,7 +10,7 @@ import { Kopf } from '../Kopf';
 import { PaketAblauf } from '../PaketAblauf';
 import type { PaketeZustand } from '../paketeZustand';
 import { MEHRERE } from './pfade';
-import { empfohlene, gewaehlte, obenIm, verfuegbare, waehlbar, type Verfuegbar } from './verfuegbar';
+import { empfohlene, gewaehlte, verfuegbare, waehlbar, type Verfuegbar } from './verfuegbar';
 
 /**
  * Mehrere Pakete aus „Verfügbar“ auf einmal installieren (#2486): Haken je Paket, eine Leiste mit der Anzahl und
@@ -38,7 +38,7 @@ export function useEmpfohleneWaehlen(z: PaketeZustand, oeffnen: () => void) {
     }
     const nennt: readonly string[] = EMPFOHLENE_PAKETE;
     const ids = [...empfohlene(z, !!d.zaehler.merkmale?.beruflich), ...verfuegbare(z).filter((e) => nennt.includes(e.p.id))]
-      .filter((e) => waehlbar(e, stand.dms))
+      .filter((e) => waehlbar(e, z))
       .map((e) => e.p.id);
     z.setAuswahl((a) => [...new Set([...a, ...ids])]);
     oeffnen();
@@ -46,12 +46,33 @@ export function useEmpfohleneWaehlen(z: PaketeZustand, oeffnen: () => void) {
   }, [wunsch, stand, kataloge]); // eslint-disable-line react-hooks/exhaustive-deps -- nur, wenn Wunsch, Stand oder Katalog kommen
 }
 
-/** „Alle auswählen“ bzw. „Alle abwählen“ für einen Abschnitt oder die Treffer der Suche. */
-export function AlleWaehlen({ z, liste }: { z: PaketeZustand; liste: Verfuegbar[] }) {
-  const ids = liste.filter((e) => waehlbar(e, z.stand?.dms ?? '')).map((e) => e.p.id);
+/**
+ * Links in die Liste (#2645): `?ergaenzt=<paket>` öffnet „Verfügbar“ nur mit den Ergänzungen dieses Pakets,
+ * `?reiter=verfuegbar` öffnet den Reiter, wie man ihn verlassen hat (zurück von „Was Ablago darf“). Der Filter liegt wie
+ * die Auswahl im Zustand der Seite, damit er beim Ansehen eines Pakets bleibt; die Adresse ist danach die der Liste.
+ */
+export function useVerfuegbarOeffnen(z: PaketeZustand, oeffnen: () => void) {
+  const { suche, pfad } = useOrt();
+  const paket = suche.get('ergaenzt');
+  const wunsch = pfad === '/werkbank/pakete' && (!!paket || suche.get('reiter') === 'verfuegbar');
+  const { stand, kataloge } = z;
+  useEffect(() => {
+    if (!wunsch || !stand) return;
+    if (!kataloge) void z.abrufen();
+    if (paket) z.setNurZu(paket);
+    oeffnen();
+    geheZu('/werkbank/pakete', true);
+  }, [wunsch, paket, !stand]); // eslint-disable-line react-hooks/exhaustive-deps -- nur, wenn der Wunsch oder der Stand kommt
+}
+
+/** „Alle auswählen“ bzw. „Alle abwählen“ für einen Abschnitt oder die Treffer der Suche; `ohneErgaenzungen`: sagt es dazu. */
+export function AlleWaehlen({ z, liste, ohneErgaenzungen }: { z: PaketeZustand; liste: Verfuegbar[]; ohneErgaenzungen?: boolean }) {
+  const ids = liste.filter((e) => waehlbar(e, z)).map((e) => e.p.id);
   if (ids.length < 2) return null;
   const alle = ids.every((id) => z.auswahl.includes(id));
-  const text = alle ? t('werkbank.pakete.mehrere.alle-ab') : t('werkbank.pakete.mehrere.alle', { anzahl: ids.length });
+  const text = alle
+    ? t('werkbank.pakete.mehrere.alle-ab')
+    : t(ohneErgaenzungen ? 'werkbank.pakete.mehrere.alle-ohne-ergaenzungen' : 'werkbank.pakete.mehrere.alle', { anzahl: ids.length });
   return (
     <Knopf groesse="klein" onClick={() => z.setAuswahl((a) => (alle ? a.filter((id) => !ids.includes(id)) : [...new Set([...a, ...ids])]))}>
       {text}
@@ -86,14 +107,11 @@ export function PaketAuswahlleiste({ z }: { z: PaketeZustand }) {
 export function MehrereInstallieren({ z }: { z: PaketeZustand }) {
   const d = useDaten();
   // Steht fest, sobald das Fenster offen ist: Nach dem Installieren fallen die Pakete aus „Verfügbar“ heraus.
-  const [wahl] = useState(() => {
-    const w = gewaehlte(z);
-    return { ids: w.map((e) => e.p.id), oben: obenIm(z, w) };
-  });
+  const [ids] = useState(() => gewaehlte(z).map((e) => e.p.id));
   const katalog = z.kataloge?.liste.find((k) => k.offiziell)?.katalog;
   const zu = () => geheZu('/werkbank/pakete');
   const kopf = <Kopf titel={t('werkbank.pakete.mehrere.titel')} ueber={t('werkbank.pakete.pakete')} hilfe="werkbank.pakete.ablauf" />;
-  if (!z.stand || !katalog || !wahl.ids.length)
+  if (!z.stand || !katalog || !ids.length)
     return (
       <div className="einspaltig">
         {kopf}
@@ -112,16 +130,14 @@ export function MehrereInstallieren({ z }: { z: PaketeZustand }) {
         verlauf={false}
         titel={
           <>
-            {t('werkbank.pakete.mehrere.fenster', { anzahl: wahl.ids.length })} <Hilfe ort="werkbank.pakete.ablauf" />
+            {t('werkbank.pakete.mehrere.fenster', { anzahl: ids.length })} <Hilfe ort="werkbank.pakete.ablauf" />
           </>
         }
         schliessen={zu}>
         <PaketAblauf
-          sofort
+          ohneAuswahl={zu}
           quelle={{ art: 'katalog', katalog, dms: z.stand.dms, installiert: z.stand.installiert, land: z.stand.land }}
-          start={wahl.ids}
-          nur={wahl.oben}
-          aktionen={<Knopf onClick={zu}>{t('werkbank.pakete.abbrechen')}</Knopf>}
+          start={ids}
           geaendert={() => {
             void z.laden();
             void d.neuLaden();

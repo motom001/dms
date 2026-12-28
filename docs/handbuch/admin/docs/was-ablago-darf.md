@@ -129,7 +129,7 @@ Bei **Alles erledigen, ich prüfe danach** installiert Ablago eine Zusatzsprache
 
 - Bei den anderen Antworten bietet Ablago die passende Sprache nur an.
 - Es geht nur um Pakete aus dem offiziellen, signierten Katalog, die nichts als Sprachdaten enthalten: ohne Rechte und ohne Netz. Alle anderen Ergänzungen installiert ihr selbst.
-- Eine Sprache, die ihr entfernt, installiert und zeigt Ablago im Hinweis nicht wieder. Beim Paket Texterkennung unter **Dazu passend** bleibt sie zu finden.
+- Eine Sprache, die ihr entfernt, installiert und zeigt Ablago im Hinweis nicht wieder. Unter **Verfügbar** bei der Texterkennung bleibt sie zu finden.
 
 ### Post automatisch zuordnen { #post-zuordnen }
 
