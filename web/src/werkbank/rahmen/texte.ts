@@ -80,6 +80,9 @@ const WORDS: Readonly<Record<string, (values: Values) => string>> = {
   'workbench.customise.on': () => t('oberflaeche.schalter.an'),
   'workbench.customise.off': () => t('oberflaeche.schalter.aus'),
   'workbench.customise.show-for-everyone': ({ name }) => t('werkbank.ansicht.in-der-leiste', { name }),
+  'workbench.customise.show-hidden': ({ count }) => t('werkbank.uebersicht.ausgeblendete-anzeigen', { anzahl: Number(count) }),
+  'workbench.customise.hide-hidden': () => t('werkbank.uebersicht.ausgeblendete-verbergen'),
+  'workbench.customise.hidden-set-up': ({ count }) => t('werkbank.uebersicht.ausgeblendete-eingerichtet', { anzahl: Number(count) }),
   'workbench.customise.saved': () => t('werkbank.ansicht.gespeichert-die-leiste-links'),
   ...Object.fromEntries(STUFEN.map((s) => [`workbench.level.${s}.name`, () => VORLAGEN[s].name])),
   // Names of groups and areas, as everywhere in Ablago; in the navigation the short ones (#1310).

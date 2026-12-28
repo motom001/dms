@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Navigation, type NavigationProps } from '@basis-app/workbench';
+import { HiddenAreas, Navigation, type NavigationProps } from '@basis-app/workbench';
 import { OVERVIEW } from '@basis-app/workbench/areas';
 import { aufLink, Link } from '../../ort';
 import { t, tn } from '../../sprache';
-import { Knopf } from '../../bausteine';
 import { AnsichtSymbol } from '../../Symbol';
 import { WERKBANK_SYMBOLE } from '../bereichsymbole';
 import { bereichWeg, GRUPPEN, GRUPPEN_VORGABE, kennung, LISTE, type Gruppe } from '../../../../shared/src/werkbankansicht';
@@ -30,7 +29,7 @@ export interface WerkbankEintrag {
 /**
  * Navigation of the Workbench: `Navigation` of `@basis-app/workbench` (which grew out of this file) with the list of areas,
  * Ablago's words and icons. Here is only what belongs to Ablago: the search over all settings (#725, #2204), where one is
- * (#1947), and below how many areas are hidden (#281) and the way to "Werkbank anpassen".
+ * (#1947), and below the button that shows the hidden areas for the moment (#281, #2610) and the way to "Werkbank anpassen".
  *
  * Hidden areas are missing, except the open one and those with a notice. `laedt`: the level and the own choice (#987) are
  * still coming; until then only the overview stands there (#1418). `handy` (#1204, narrow screen): the areas as a step of
@@ -84,25 +83,17 @@ export function WerkbankNavigation({
             <WerkbankSucheTreffer z={sz} setze={setSuche} gruppeVon={(ziel) => gruppeVon(eintraege, ziel)} />
           ) : undefined,
         }}
-        foot={
-          <p className="leise klein">
-            {ausgeblendet.length > 0 && (
-              <>
-                <Knopf groesse="klein" aria-expanded={alleZeigen} onClick={() => setAlleZeigen(!alleZeigen)}>
-                  {alleZeigen
-                    ? t('werkbank.uebersicht.ausgeblendete-verbergen')
-                    : t('werkbank.uebersicht.bereiche-ausgeblendet', {
-                        anzahl: ausgeblendet.length,
-                        wert: benutzt ? t('werkbank.uebersicht.davon-eingerichtet', { benutzt }) : '',
-                      })}
-                </Knopf>
-                {' · '}
-              </>
-            )}
+        note={
+          <HiddenAreas
+            count={ausgeblendet.length}
+            setUp={benutzt}
+            open={alleZeigen}
+            onToggle={() => setAlleZeigen(!alleZeigen)}
+            texts={WORKBENCH_TEXTS}>
             <Link to="/werkbank/ansicht" className="verweis" anker="werkbank.anpassen">
               {t('werkbank.uebersicht.werkbank-anpassen')}
             </Link>
-          </p>
+          </HiddenAreas>
         }
       />
     </div>

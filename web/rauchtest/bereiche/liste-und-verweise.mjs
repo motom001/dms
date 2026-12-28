@@ -49,6 +49,33 @@ async function listenDaten() {
   return { verwaltung, geraet, haus, sicht };
 }
 
+/** Schmale Liste (#2648): oben der Titel der Mappe, nicht die erste Spalte; darunter nur, was nicht im Titel steht. */
+rauchtest('Schmale Liste: der Titel steht oben, darunter nur Neues (#2648)', { handy: true, als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  const feld = (key, label) => ({ key, label, typ: 'text' });
+  const typ = (
+    await api('POST', '/api/typen', {
+      cookie,
+      body: {
+        name: 'Gartenfreund',
+        schluessel: 'rauchtest_gartenfreund',
+        titelVorlage: '{vorname} {nachname}',
+        felder: [feld('nachname', 'Nachname'), feld('vorname', 'Vorname'), feld('ort', 'Ort')],
+        trefferlisten: [{ key: 'standard', name: 'Standard', standard: true, spalten: ['nachname', 'vorname', 'ort'] }],
+      },
+    })
+  ).daten;
+  const werte = { nachname: 'Beispiel', vorname: 'Bernd', ort: 'Musterstadt' };
+  const { id } = (await api('POST', '/api/mappen', { cookie, body: { typId: typ.id, werte } })).daten;
+  await s.goto(BASIS + `/ablage/${typ.id}`);
+  const eintrag = s.locator(`.mappenliste a[href$="/${id}"]`);
+  await eintrag.waitFor();
+  assert.equal(await eintrag.locator('.titel').innerText(), 'Bernd Beispiel');
+  assert.equal((await eintrag.innerText()).replace(/\s+/g, ' ').trim(), 'Bernd Beispiel Musterstadt');
+  await keineWaagerechteRolle(s);
+});
+
 rauchtest('Listenansicht: „⋯“ im Kopf, Anzahl mit Typ, Auswahlleiste, Spalte „Mappentyp“ (#1285)', { als: LENA }, async (s) => {
   const { verwaltung, geraet, haus, sicht } = await listenDaten();
   const liste = s.getByRole('region', { name: 'Mappen' });

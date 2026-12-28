@@ -3,6 +3,7 @@
  * Hier entsteht nichts – gerechnet wird für den Vorschlag, angelegt erst nach „So einrichten“.
  */
 import {
+  alleSeiten,
   antwortSchluessel,
   EXTRA,
   JEMAND,
@@ -17,6 +18,7 @@ import {
   type SeiteAngabe,
   type Stelle,
   type WertAngabe,
+  type Wohin,
   type Zeile,
 } from './kennenlernen';
 import { Durchgang, istGefuellt, menschen, texteAus, trifftZu, zeilenAus, type Schritt } from './kennenlernen-ablauf';
@@ -316,4 +318,16 @@ export function folgenAus(k: Kennenlernen, stand: GespraechStand, sprache = 'de'
   const sammler = new Sammler(d, sprache);
   for (const x of d.schritte) if (!o.ohneVertrauliches || !x.thema?.vertraulich) seite(d, sammler, x, sprache);
   return sammler.folgen();
+}
+
+/**
+ * Wohin ein gemerkter nächster Schritt führt (#2589). Gelesen aus den Fragen von heute statt aus dem Gemerkten: So bekommt
+ * auch den Weg, wer sich vor der neuen Fassung des Pakets eingerichtet hat – in jeder Sprache.
+ */
+export function wohin(k: Kennenlernen, text: string): Wohin | undefined {
+  for (const f of alleSeiten(k).flatMap((s) => s.fragen))
+    for (const x of [...(f.folgt ?? []), ...(f.antworten ?? []).flatMap((a) => a.folgt ?? [])])
+      if ('naechstes' in x && x.wohin && [x.naechstes, ...Object.values(x.beschriftungen ?? {}).map((b) => b.naechstes)].includes(text))
+        return x.wohin;
+  return undefined;
 }
