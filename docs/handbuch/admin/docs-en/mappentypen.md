@@ -489,7 +489,7 @@ Deliberately there are **no** conditions, loops or calculations in the title. Th
 A **result list** decides which details appear as columns in a list, and in which order – fields and system values (title, created/changed on/by).
 
 - If the list is **wide**, it becomes a sortable table with these columns.
-- If it is **narrow**, the first three columns form the compact entry: the first in bold, the second and third below it.
+- If it is **narrow**, the compact entry always shows the **title** of the folder in bold. Below it come the first two columns that say something new: Ablago leaves out what is already in the title, empty values and yes/no fields.
 
 If a result list has no columns, the Library shows the title and two more fields.
 

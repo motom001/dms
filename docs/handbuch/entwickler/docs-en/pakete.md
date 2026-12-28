@@ -824,7 +824,7 @@ seiten:
 | `paket: vertraege` | this package fits |
 | `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | prepare a folder with values; `name` is shown in the proposal, the values should cover all required fields, otherwise it ends up under “Still missing”; the package of the folder type then counts as fitting, too |
 | `fehlt: Mietvertrag` | a paper that is still missing |
-| `naechstes: …` | next step |
+| `naechstes: …` | next step; adding `wohin: postfaecher` shows **Open** next to the item, which leads to the *Mailboxes* page of the Workbench (only for people who may see it) |
 | `notiz: …` | Ablago remembers the sentence |
 
 Packages and folder types need not be installed yet, because the questions come first. The texts and values of a consequence may contain `{wert}` (the answer itself, for `haushalt` the first name), `{person}` (whom the page is about) and the key of any question, e.g. `{vermieter}`. If a placeholder is empty, Ablago leaves out the sentence or value. Titles and texts of pages may contain `{name}`, the person’s first name. There are also `{vorname}`, `{nachname}` and `{jahr}` (the current year), and in the consequences of `zeilen` `{zeile}`, `{wer}`, `{anbieter}` and `{nummer}`. These names cannot be keys of questions.

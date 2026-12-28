@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Knopf } from '../bausteine';
+import { darfPostAnlegen } from '../../../shared/src/model';
+import { PostKnopf } from '../ablage/Post';
+import { Knopf, KnopfLink } from '../bausteine';
+import { useDaten } from '../daten';
 import { t } from '../sprache';
 import { entferne, useKennenlernen } from './stand';
 import { Weitergaben } from './Weitergaben';
@@ -12,6 +15,7 @@ const KURZ = 3;
 export function KennenlernenMerkliste() {
   const { liste, offen } = useKennenlernen(true);
   const [alle, setAlle] = useState(false);
+  const darfAblegen = darfPostAnlegen(useDaten().typen.find((x) => x.system === 'post'));
   const punkte = liste.filter((x) => x.art !== 'notiz');
   if (offen) return null;
   if (!punkte.length) return <Weitergaben />;
@@ -32,6 +36,14 @@ export function KennenlernenMerkliste() {
                   <li key={x.paket + (x.von ?? '') + x.schluessel}>
                     <span>{x.text}</span>
                     <span className={s.aktionen}>
+                      {/* Papier lässt sich gleich ablegen; Mappen, die nicht entstehen konnten, nicht (#2589). */}
+                      {x.schluessel.startsWith('fehlt:') && darfAblegen && <PostKnopf fuer={x.text} />}
+                      {x.wohin && (
+                        <KnopfLink groesse="klein" to={`/werkbank/${x.wohin}`}>
+                          <span className="sr">{x.text}: </span>
+                          {t('entdecken.kennenlernen.liste.oeffnen')}
+                        </KnopfLink>
+                      )}
                       <Knopf groesse="klein" onClick={() => entferne(x.paket, x.schluessel, x.von)}>
                         <span className="sr">{x.text}: </span>
                         {t('entdecken.kennenlernen.liste.erledigt')}

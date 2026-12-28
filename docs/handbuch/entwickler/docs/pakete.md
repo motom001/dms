@@ -920,7 +920,7 @@ seiten:
 | `paket: vertraege` | Dieses Paket passt |
 | `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | Mappe mit Werten vorbereiten; `name` steht im Vorschlag, die Werte nennen am besten alle Pflichtfelder, sonst landet sie unter „Fehlt noch“; das Paket des Mappentyps gilt damit auch als passend |
 | `fehlt: Mietvertrag` | Papier, das noch fehlt |
-| `naechstes: …` | nächster Schritt |
+| `naechstes: …` | nächster Schritt; `wohin: postfaecher` dazu zeigt **Öffnen** neben dem Punkt und führt zur Seite *Postfächer* der Werkbank (nur für Leute, die sie sehen dürfen) |
 | `notiz: …` | Ablago merkt sich den Satz |
 
 Pakete und Mappentypen dürfen noch nicht installiert sein, denn gefragt wird vorher. In den Texten und Werten einer Folge stehen `{wert}` (die Antwort selbst, bei `haushalt` der Vorname), `{person}` (für wen die Seite gilt) und der Schlüssel jeder Frage, z. B. `{vermieter}`. Ist ein Platzhalter leer, lässt Ablago den Satz bzw. den Wert weg. In Titeln und Texten der Seiten geht `{name}`, der Vorname der Person. Dazu kommen `{vorname}`, `{nachname}` und `{jahr}` (das laufende), in den Folgen von `zeilen` außerdem `{zeile}`, `{wer}`, `{anbieter}` und `{nummer}`. Diese Namen sind keine Schlüssel für Fragen.

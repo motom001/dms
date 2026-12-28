@@ -489,7 +489,7 @@ Bewusst gibt es **keine** Bedingungen, Schleifen oder Rechnungen im Titel. Unbek
 Eine **Trefferliste** legt fest, welche Angaben in einer Liste als Spalten erscheinen, und in welcher Reihenfolge – Felder und Systemwerte (Titel, angelegt/geändert am/von).
 
 - Ist die Liste **breit**, wird sie zur sortierbaren Tabelle mit diesen Spalten.
-- Ist sie **schmal**, bilden die ersten drei Spalten den kompakten Eintrag: die erste fett, die zweite und dritte darunter.
+- Ist sie **schmal**, steht im kompakten Eintrag immer der **Titel** der Mappe fett. Darunter folgen die ersten zwei Spalten, die etwas Neues sagen: Was schon im Titel steht, leere Werte und Ja/Nein-Felder lässt Ablago aus.
 
 Hat eine Trefferliste keine Spalten, zeigt die Ablage den Titel und zwei weitere Felder.
 

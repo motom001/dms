@@ -61,18 +61,47 @@ export const exportOhneSicht = (admin: boolean, sichten: Array<{ rechte?: { R?: 
 export const absenderFehlt = (typ: Mappentyp | undefined, m: Mappe) =>
   typ?.system === 'post' && !m.werte.von && auswahlText(m.werte.richtung) === POST_RICHTUNG.eingehend;
 
-/** Kompakter Eintrag: mit Trefferliste Spalte 1 fett, 2 und 3 darunter; sonst Titel und zwei Nebenfelder (bzw. der Typ). */
+/** Zeichen, die in Titel und Zelle verschieden sein dürfen (geschütztes Leerzeichen, Groß- und Kleinschreibung). */
+const vergleichbar = (x: string) => x.replace(/\s+/g, ' ').trim().toLocaleLowerCase(gebietsschema());
+
+/** Steht der Wert als ganzes Wort im Titel? „Miete“ steht nicht in „Mietvertrag“, „12“ nicht in „2012“. */
+function stehtImTitel(titel: string, wert: string) {
+  const [t, w] = [vergleichbar(titel), vergleichbar(wert)];
+  const wortzeichen = (z: string | undefined) => !!z && /[\p{L}\p{N}]/u.test(z);
+  for (let i = t.indexOf(w); i >= 0; i = t.indexOf(w, i + 1)) if (!wortzeichen(t[i - 1]) && !wortzeichen(t[i + w.length])) return true;
+  return false;
+}
+
+/**
+ * Was unter dem Titel steht (#2648): die ersten zwei Spalten der Trefferliste, die etwas Neues sagen. Es fehlen leere
+ * Werte, Felder, die der Titel ganz nennt, und was ohne Spaltenkopf nichts sagt (Ja/Nein, Passwort).
+ */
+function neben(m: Mappe, titel: string, x: { liste: string[]; typ: Mappentyp | undefined; bezuege: Bezuege; namen: Namen }) {
+  const vorlage = x.typ ? wirksameVorlage(x.typ) : '';
+  const aus: string[] = [];
+  for (const k of x.liste) {
+    if (aus.length === 2) break;
+    const art = x.typ?.felder.find((f) => f.key === k)?.typ;
+    if (k === '_titel' || art === 'janein' || art === 'passwort' || vorlage.includes(`{${k}}`)) continue;
+    const text = zelle(k, m, x.typ, x.bezuege, x.namen);
+    if (text && !stehtImTitel(titel, text)) aus.push(text);
+  }
+  return aus;
+}
+
+/** Kompakter Eintrag (#2648): immer der Titel, darunter Spalten der Trefferliste – ohne Liste zwei Nebenfelder bzw. der Typ. */
 export function kompakt(
   m: Mappe,
   { liste, einTyp, typ, bezuege, namen }: { liste: string[]; einTyp: boolean; typ: Mappentyp | undefined; bezuege: Bezuege; namen: Namen },
 ) {
+  const titel = titelOder(m.titel);
   if (liste.length) {
-    const [a, ...rest] = liste.slice(0, 3).map((k) => zelle(k, m, typ, bezuege, namen));
-    // Post ohne „von“ (#494): Hinweis zum Ergänzen beim Zuordnen, auch wenn die Spalte nicht unter den ersten drei ist.
-    if (absenderFehlt(typ, m) && liste.includes('von')) rest.push(t('ablage.ablage.absender-fehlt'));
-    return { titel: a || titelOder(m.titel), unter: rest.filter(Boolean).join(' · ') };
+    const unter = neben(m, titel, { liste, typ, bezuege, namen });
+    // Post ohne „von“ (#494): Hinweis zum Ergänzen beim Zuordnen.
+    if (absenderFehlt(typ, m) && liste.includes('von')) unter.push(t('ablage.ablage.absender-fehlt'));
+    return { titel, unter: unter.join(' · ') };
   }
-  return { titel: titelOder(m.titel), unter: einTyp ? (typ ? unterzeile(typ, m, bezuege) : '') : typ ? typName(typ) : '' };
+  return { titel, unter: einTyp ? (typ ? unterzeile(typ, m, bezuege) : '') : typ ? typName(typ) : '' };
 }
 
 /**

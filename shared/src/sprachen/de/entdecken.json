@@ -448,6 +448,7 @@
   "kennenlernen.fehler": "Das hat nicht geklappt: {meldung}",
   "kennenlernen.liste": "Aus unserem Gespräch",
   "kennenlernen.liste.weg": "Habe ich nicht",
+  "kennenlernen.liste.oeffnen": "Öffnen",
   "kennenlernen.liste.erledigt": "Erledigt",
   "kennenlernen.liste.alle": "Alle {anzahl} anzeigen",
   "kennenlernen.weitergeben": "Mehr weiß …",
