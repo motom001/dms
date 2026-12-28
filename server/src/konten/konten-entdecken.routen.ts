@@ -114,6 +114,13 @@ export function kennenlernenRouten(k: RoutenKontext): Route[] {
       },
     },
     {
+      // Firmen und Personen zum Vorschlagen (#2658), nur was die Person sehen darf.
+      methode: 'GET',
+      pfad: '/api/kennenlernen/bekannte',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await kennenlernen.bekannte(ich(a), { vertretung: !!a.sitzungsDaten?.vertretungId })),
+    },
+    {
       methode: 'PUT',
       pfad: '/api/kennenlernen/:paket',
       zugang: 'angemeldet',

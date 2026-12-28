@@ -36,6 +36,8 @@ After the short questions Ablago offers to keep talking in peace if the package 
 - Ablago links what belongs together right away: your employer is also shown with you, the landlord with your home and the insurance with the car.
 - If a page creates a folder, you see it filling up next to the questions.
 - For contracts and the like, Ablago first asks who looks after them. It asks for provider and number only for your own. Leave empty what you do not know, it is then listed under **Still missing**.
+- When Ablago asks for a company or person, for example the chimney sweep, the bank or a provider, it suggests whoever it already knows while you type. A new name is the last suggestion. Just type it and carry on.
+- If a name is almost the same, Ablago asks once: **Do you mean …?** That way you do not create anyone twice.
 - If you would have to get up and look something up, choose **I don’t know right now**. It is then listed under **Still missing**, and you simply carry on.
 - For a date, month and year are often enough, for example “05/27”, “5.2027” or “May 2027”. If Ablago cannot read something, it tells you at the field. You can go on anyway, the item is then listed under **Still missing**.
 - For confidential topics such as health, the notes only say that something has been noted.

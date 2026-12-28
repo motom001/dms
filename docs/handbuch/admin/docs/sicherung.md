@@ -168,6 +168,22 @@ Da die Sicherungen verschlüsselt sind, dürfen sie auch in eine Cloud. Das [Not
 
 **Was unverschlüsselt ist und wo es liegt:** Vollexporte, „Meine Daten exportieren“ und Auskünfte nach Art. 15 sind unverschlüsselt. Sie liegen deshalb nicht im Sicherungsordner, sondern im eigenen [Export-Ordner](export.md#export-ordner) (`/data/export`, neben `files/`) und werden nach dem Herunterladen bzw. nach 7 Tagen gelöscht. Den Sicherungsordner kannst du also vollständig in die Cloud kopieren. Legst du den Export-Ordner selbst an einen anderen Ort, dann nie in den Sicherungsordner – die Werkbank warnt, wenn er dort liegt.
 
+## Kopien, die niemand löschen kann { #schreibgeschuetzt }
+
+Ablago kann nicht verhindern, dass jemand mit Zugang zum Server Dateien löscht oder verändert. Dagegen hilft eine Kopie auf Speicher, der das Löschen für eine festgelegte Zeit sperrt (oft *WORM*, *WriteOnce* oder *Object Lock* genannt). Im Betrieb ist das sinnvoll, im Haushalt reicht meist die Kopie außer Haus.
+
+So richtest du es ein:
+
+1. Ablago sichert wie gewohnt in seinen Sicherungsordner.
+2. Das NAS oder deine Sicherungs-App **kopiert** die fertigen Sicherungen auf den gesperrten Speicher, etwa in einen WORM-Ordner des NAS oder in einen S3-Bucket mit Object Lock. Auch unveränderliche Snapshots des Sicherungsordners gehen.
+3. Die Zugangsdaten dafür kennt Ablago nicht. Am besten verwaltet sie jemand anderes als die Person, die Ablago verwaltet.
+4. Prüfe die Kopie nach dem Einrichten einmal: Lässt sie sich wirklich nicht löschen, und lässt sie sich [wiederherstellen](wiederherstellen.md)?
+
+**Nicht auf gesperrten Speicher gehören die Datenbank und der Ordner `files`.** Die Datenbank ändert sich ständig, und in `files` muss Ablago löschen können: den Papierkorb, abgelaufene Mappen, Daten nach der DSGVO. Auch den Sicherungsordner selbst lässt du beschreibbar, sonst kann Ablago alte Sicherungen nicht aufräumen. Verweigert der Speicher das Löschen doch einmal, arbeitet Ablago weiter, lässt die Datei liegen und schreibt es ins [Protokoll](fehlersuche.md#protokoll).
+
+!!! warning "Wähle die Sperrzeit bewusst"
+    Was du in Ablago löschst, steckt noch in den gesperrten Kopien, bis deren Zeit abläuft. Gegen Erpressersoftware und Versehen reichen einige Wochen bis Monate. Sperrst du jahrelang, passt das oft nicht zu Löschpflichten nach der DSGVO. Nimm die Sperrzeit in dein [Löschkonzept](loeschkonzept.md) auf und frage im Zweifel deine Steuer- oder Rechtsberatung.
+
 ## Notfallblatt
 
 Das Notfallblatt mit dem Schlüssel und dem Notfallcode steht nur unter **Werkbank → [Verschlüsselung](verschluesselung.md#notfallblatt)** – dort lädst du es herunter, und dort steht, was darauf steht und wie du es aufbewahrst. Auch wann es zuletzt heruntergeladen wurde, steht nur dort. Die Sicherung meldet sich erst, wenn es sie betrifft: Fehlt das Notfallblatt, gehört es zu einem früheren Schlüssel oder wurde sein Notfallcode benutzt, erscheint oben ein Hinweis mit dem Knopf **Zum Notfallblatt**.
