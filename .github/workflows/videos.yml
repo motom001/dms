@@ -97,6 +97,8 @@ jobs:
           done
         env:
           ABLAGO_PROZESSE: '1'
+          # Die Einrichtung in den Videos beginnt lange nach dem Start und zeigt den Weg ohne Code.
+          ABLAGO_EINRICHTUNGSFENSTER: '60'
           # Wie im Image: Der Einrichtungsassistent fragt nicht nach der Datenbank.
           ABLAGO_DATENBANK_VOM_IMAGE: '1'
           ABLAGO_VERSION: ${{ inputs.version || 'video' }}
@@ -154,13 +156,15 @@ jobs:
 
       - name: Kürzen und Seite bauen
         working-directory: docs/handbuch/videos
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           python3 nachbearbeiten.py "$RUNNER_TEMP/videos"
           python3 nachbearbeiten.py "$RUNNER_TEMP/videos-en"
           # Zeiten der bisherigen Seite, damit Videos ohne neue Aufnahme dort stehen bleiben.
           curl -fsS --max-time 30 -o "$RUNNER_TEMP/alte-zeiten.json" https://cdn.ablago.app/zeiten.json || echo "Keine bisherigen Zeiten"
           curl -fsS --max-time 30 -o "$RUNNER_TEMP/alte-zeiten-en.json" https://cdn.ablago.app/en/zeiten.json || echo "Keine bisherigen englischen Zeiten"
-          python3 seite/bau.py "$RUNNER_TEMP/videos" "${{ inputs.version }}" "$RUNNER_TEMP/alte-zeiten.json" \
+          python3 seite/bau.py "$RUNNER_TEMP/videos" "$VERSION" "$RUNNER_TEMP/alte-zeiten.json" \
             "$RUNNER_TEMP/videos-en" "$RUNNER_TEMP/alte-zeiten-en.json"
           du -sh "$RUNNER_TEMP/videos/seite"
 
