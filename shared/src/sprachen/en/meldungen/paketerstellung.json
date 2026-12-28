@@ -146,6 +146,7 @@
   "paketerstellung.tabelle": "Field type table",
   "paketerstellung.datum-monat": "Date field with month precision",
   "paketerstellung.datum-jahr": "Date field with year precision or first day of the month",
+  "paketerstellung.abweichungen": "Fields with another name under a condition",
   "paketerstellung.gegenseite": "Other party on reference fields",
   "paketerstellung.vorbelegen": "“Copy when selected” on reference fields",
   "paketerstellung.vorgaben": "“Show if … refers to the preset …”",

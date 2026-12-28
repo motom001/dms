@@ -7,6 +7,7 @@
  * einer, bleibt alles, wie es war. Nur Daten, nie Code: Die Datei kann nichts ausführen.
  */
 import { createHash, randomUUID } from 'node:crypto';
+import { feldRegeln } from '../../../../shared/src/abweichungen';
 import { pruefeMappentyp } from '../../../../shared/src/model';
 import type { Mappentyp } from '../../../../shared/src/model';
 import type { TypenImportErgebnis, TypenImportVorschau } from '../../../../shared/src/typendatei';
@@ -26,7 +27,7 @@ const log = protokoll.modul('werkbank');
 /** Verweise auf Vorgaben (#1038) in den Anzeige-Bedingungen der Datei. */
 function vorgabeVerweise(datei: TypenDatei): string[] {
   const regeln = datei.typen.flatMap((x) => [
-    ...x.felder.map((f) => f.anzeigen as unknown),
+    ...x.felder.flatMap((f) => feldRegeln<unknown>(f)),
     ...x.register.flatMap((r) =>
       (Array.isArray(r.abschnitte) ? (r.abschnitte as unknown[]) : []).map((a) => (istObjekt(a) ? a.anzeigen : null)),
     ),

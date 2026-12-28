@@ -39,6 +39,8 @@ export interface TypPlan {
   vorbelegen?: string[];
   /** Bei Update (#2654): Verweisfelder, die neu eine Gegenseite nennen. */
   gegenseite?: string[];
+  /** Bei Update (#2655): vorhandene Felder, die unter einer Bedingung anders heißen, oben stehen oder Pflicht sind. */
+  abweichungen?: string[];
   /** Bei Update (#937): Das Paket gibt „Kann aus Post angelegt werden“ bzw. „Woran man ihn erkennt“ vor, wo noch nichts eingestellt ist. */
   typAngaben?: boolean;
   /** Bei Update (#534): Verweisfelder mit aus_text und wie viele Angaben im alten Textfeld danach umgewandelt werden können. */
