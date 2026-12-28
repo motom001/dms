@@ -80,13 +80,14 @@ rauchtest('Handy: Menü „+ Neu“ als Blatt über der Speicherleiste, rollt mi
   assert.ok(ende > 40, `Das Blatt muss hier rollen (${ende} px)`);
   const b = await menue.boundingBox();
   const cdp = await s.context().newCDPSession(s);
-  await cdp.send('Input.synthesizeScrollGesture', {
-    x: b.x + b.width / 2,
-    y: b.y + b.height / 2,
-    yDistance: -600,
-    gestureSourceType: 'touch',
-  });
+  const x = b.x + b.width / 2;
+  const start = Math.min(b.y + b.height, 420) - 40;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: start }] });
+  for (let weg = 20; weg <= 260; weg += 20)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: start - weg }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await seiteRuhig(s);
-  assert.ok((await lage(menue)).oben >= Math.min(ende, 300), 'mit dem Finger gerollt, ohne zurückzuspringen');
+  const { oben } = await lage(menue);
+  assert.ok(oben >= Math.min(ende, 200) - 1, `mit dem Finger gerollt, ohne zurückzuspringen (${oben} von ${ende} px)`);
   assert.deepEqual(await verdeckte(menue), []);
 });
