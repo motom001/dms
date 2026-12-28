@@ -544,3 +544,77 @@ rauchtest('Handy: Register „Verknüpfungen“ ohne waagerechtes Rollen, axe (#
   assert.deepEqual(await axePruefen(s, ['[role="tabpanel"]']), [], 'axe meldet Verstöße im Register');
   await keineWaagerechteRolle(s);
 });
+
+/* ---------- #2655: Felder je nach Mappe anders ---------- */
+
+rauchtest(
+  'Feld heißt je nach Mappe anders: Editor behält es, Formular wechselt sofort, Pflicht beim Speichern (#2655)',
+  { als: LENA },
+  async (s) => {
+    const cookie = await sitzung(LENA);
+    await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+    const typ = (
+      await api('POST', '/api/typen', {
+        cookie,
+        body: {
+          name: 'Probevertrag',
+          titelVorlage: '{name}',
+          felder: [
+            { key: 'name', label: 'Name', typ: 'text' },
+            { key: 'art', label: 'Art', typ: 'auswahl', optionen: ['Miete', 'Strom'] },
+            { key: 'anbieter', label: 'Anbieter', typ: 'text' },
+          ],
+          register: [
+            {
+              key: 'a',
+              name: 'Angaben',
+              art: 'felder',
+              felder: ['name', 'art', 'anbieter'],
+              abschnitte: [{ vor: 'anbieter', titel: 'Weitere', eingeklappt: true }],
+            },
+          ],
+        },
+      })
+    ).daten;
+    // Im Editor anlegen: Bedingung „Art ist einer von Miete“, anderer Name, ganz oben, Pflicht.
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    await s.goto(`${BASIS}/werkbank/typen/${typ.id}#felder`);
+    const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+    await bearbeitung.locator('button.feldkopfknopf', { hasText: 'Anbieter' }).click();
+    await bearbeitung.getByRole('button', { name: '+ Anderer Name oder Platz' }).click();
+    const eintrag = bearbeitung.getByRole('group', { name: 'Eintrag 1 für Anbieter' });
+    await eintrag.getByRole('button', { name: '+ Bedingung' }).click();
+    await eintrag.getByRole('combobox', { name: 'Bedingung', exact: true }).selectOption('feld:art');
+    await eintrag.getByRole('checkbox', { name: 'Miete' }).check();
+    await eintrag.getByRole('textbox', { name: /^Heißt dann/ }).fill('Vermieter');
+    await eintrag.getByRole('combobox', { name: 'Platz im Formular' }).selectOption('1');
+    await eintrag.getByRole('checkbox', { name: 'Dann ein Pflichtfeld' }).check();
+    assert.deepEqual(await axePruefen(s, ['[data-anker="mappentyp.abweichungen"]']), []);
+    await bearbeitung.getByRole('button', { name: 'Mappentyp speichern' }).click();
+    await bearbeitung.getByText('heißt auch „Vermieter“').waitFor();
+    const gespeichert = (await api('GET', '/api/typen', { cookie })).daten.find((x) => x.id === typ.id).felder[2];
+    assert.deepEqual(
+      [gespeichert.label, gespeichert.abweichungen[0].label, gespeichert.abweichungen[0].oben],
+      ['Anbieter', 'Vermieter', 1],
+    );
+    // In der Mappe: Mit „Miete“ steht der Vermieter sofort oben und ist Pflicht, mit „Strom“ heißt das Feld wieder Anbieter.
+    await s.goto(`${BASIS}/ablage/${typ.id}/neu`);
+    const vermieter = s.getByRole('textbox', { name: 'Vermieter' });
+    const name = s.getByRole('textbox', { name: /^Name/ });
+    await name.fill('Probe');
+    assert.equal(await vermieter.count(), 0);
+    const art = s.getByRole('combobox', { name: /^Art/ });
+    await art.selectOption('Miete');
+    await vermieter.waitFor();
+    assert.ok((await vermieter.boundingBox()).x < (await name.boundingBox()).x, 'Vermieter steht vor Name');
+    await s.getByRole('button', { name: 'Mappe speichern' }).click();
+    await s.getByText('Pflichtfeld – bitte ausfüllen.').first().waitFor();
+    await art.selectOption('Strom');
+    await vermieter.waitFor({ state: 'detached' });
+    await art.selectOption('Miete');
+    await vermieter.fill('Muster');
+    await s.getByRole('button', { name: 'Mappe speichern' }).click();
+    await s.getByRole('heading', { name: 'Probe', exact: true }).waitFor();
+  },
+);

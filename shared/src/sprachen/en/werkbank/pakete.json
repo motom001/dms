@@ -410,6 +410,7 @@
   "pakete.neu": "new: {wert}",
   "pakete.aus-dokument-fuellen": "“Fill from document”: {map}",
   "pakete.zum-wiederfinden": "“Use to find existing folders”: {map}",
+  "pakete.abweichungen": "Another name or place depending on the folder: {map}",
   "pakete.gegenseite": "Names the other party: {map}",
   "pakete.vorbelegen": "“Copy when selected”: {map}",
   "pakete.dokument-uebernehmen": "“Can be created from post” or “How to recognise it”",

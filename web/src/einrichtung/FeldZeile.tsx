@@ -6,6 +6,7 @@ import { Hilfe } from '../Hilfe';
 import { Symbol } from '../Symbol';
 import { t, t as tx } from '../sprache';
 import { Etikett, Feld, HakenFeld, Knopf } from '../bausteine';
+import { AbweichungenEditor } from './Abweichungen';
 import { AnzeigeChip, AnzeigeEditor } from './Anzeige';
 import { OptionenBeschriftung, SprachText } from './Beschriftung';
 import { ErkennungEditor, WiederfindenEditor } from './FeldEigenschaften';
@@ -137,6 +138,11 @@ function weitereChips(p: FeldZeileProps): string[] {
   if (f.typ === 'betrag' && f.negativ) chips.push(t('mappentypen.editor.chip.negativ'));
   // Eigene Organisation (#995): Merkmal und Schreibschutz kommen aus dem Paket und bleiben, wie sie sind.
   if (f.typ === 'janein' && f.merkmal === 'eigeneOrganisation') chips.push(t('mappentypen.editor.chip.eigene-organisation'));
+  // Je nach Mappe anders (#2655): die anderen Namen, sonst nur, dass es Abweichungen gibt.
+  if (f.abweichungen?.length) {
+    const namen = f.abweichungen.flatMap((a) => (a.label ? [`„${a.label}“`] : []));
+    chips.push(namen.length ? t('mappentypen.abweichung.chip', { namen: namen.join(', ') }) : t('mappentypen.abweichung.titel'));
+  }
   if (f.schreibschutz) chips.push(t('mappentypen.editor.chip.schreibschutz'));
   return chips;
 }
@@ -201,6 +207,7 @@ function FeldEditor({ p, id }: { p: FeldZeileProps; id: (x: string) => string })
             typen={p.typen}
           />
         )}
+        {!f.system && <AbweichungenEditor f={f} id={id} setze={setze} alleFelder={p.alleFelder} typen={p.typen} />}
         {besonders && (
           <>
             <h3 className="zwischen">{t('mappentypen.editor.eigenschaften-fuer', { FELDTYPEN: feldtypName(f.typ) })}</h3>

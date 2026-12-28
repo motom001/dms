@@ -3,21 +3,25 @@
  * Eingabe (Art gewählt → Abschnitt erscheint). Die Auswertung selbst steht in shared/src/anzeige.ts und gilt genauso
  * auf dem Server (Pflicht); hier wird nur aus den rohen Eingaben die gespeicherte Form.
  */
-import { anzeigestand, type Anzeigestand } from '../../../shared/src/anzeige';
+import { anzeigestand, typBeiWerten, type Anzeigekontext, type Anzeigestand } from '../../../shared/src/anzeige';
 import type { Merkmale } from '../../../shared/src/merkmale';
 import { istLeer, type Feld, type Mappentyp } from '../../../shared/src/model';
 import { ausRoh, werteAusRoh, type RohWerte } from '../werte';
 
-export function anzeigeImFormular(
-  typ: Mappentyp,
-  roh: RohWerte,
-  k: { merkmale?: Merkmale; eigene?: string[]; bekannt: Record<string, { typId: string } | undefined> },
-): Anzeigestand {
-  return anzeigestand(typ, werteAusRoh(typ, roh), {
-    merkmale: k.merkmale,
-    typVon: (id) => k.bekannt[id]?.typId,
-    eigeneOrganisation: (id) => !!k.eigene?.includes(id),
-  });
+type Kontext = { merkmale?: Merkmale; eigene?: string[]; bekannt: Record<string, { typId: string } | undefined> };
+const kontext = (k: Kontext): Anzeigekontext => ({
+  merkmale: k.merkmale,
+  typVon: (id) => k.bekannt[id]?.typId,
+  eigeneOrganisation: (id) => !!k.eigene?.includes(id),
+});
+
+/** Der Mappentyp mit den Abweichungen (#2655), die bei diesen Werten gelten: Namen, Hilfetexte, Platz und Pflicht. */
+export function typImFormular(typ: Mappentyp, roh: RohWerte, k: Kontext): Mappentyp {
+  return typBeiWerten(typ, werteAusRoh(typ, roh), kontext(k));
+}
+
+export function anzeigeImFormular(typ: Mappentyp, roh: RohWerte, k: Kontext): Anzeigestand {
+  return anzeigestand(typ, werteAusRoh(typ, roh), kontext(k));
 }
 
 /** Steht im Feld etwas? Ein Ja/Nein-Feld zählt nur mit „ja“ – „nein“ ist seine Vorgabe, kein eingetragener Wert. */

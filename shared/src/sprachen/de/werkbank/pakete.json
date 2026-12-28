@@ -410,6 +410,7 @@
   "pakete.neu": "neu: {wert}",
   "pakete.aus-dokument-fuellen": "„Aus Dokument füllen“: {map}",
   "pakete.zum-wiederfinden": "„Zum Wiederfinden nutzen“: {map}",
+  "pakete.abweichungen": "Je nach Mappe anderer Name oder Platz: {map}",
   "pakete.gegenseite": "Nennt die Gegenseite: {map}",
   "pakete.vorbelegen": "„Beim Auswählen übernehmen“: {map}",
   "pakete.dokument-uebernehmen": "„Kann aus Post angelegt werden“ bzw. „Woran man ihn erkennt“",

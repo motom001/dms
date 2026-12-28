@@ -337,6 +337,13 @@ begriffe:
     nicht_verwenden: [Sichtbarkeitsregel, bedingtes Feld]
     verwandt: [Bedingung, Beruflich genutzt, Mappentyp]
     code: anzeigen (Anzeigeregel)
+  - begriff: Je nach Mappe anders
+    bereich: grundbegriffe
+    beschreibung: Einstellung an einem Feld eines Mappentyps – unter einer Bedingung heißt das Feld im Formular anders, hat einen anderen Hilfetext, steht ganz oben oder ist Pflicht, z. B. „Vermieter“ statt „Anbieter“ bei Vertragsart Miete. Listen, Suche, Export und Schnittstelle nennen es überall mit dem allgemeinen Namen.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: ["Anzeigen, wenn …", Bedingung, Mappentyp]
+    code: abweichungen (Feldabweichung)
   - begriff: Beruflich genutzt
     bereich: grundbegriffe
     beschreibung: Das eine Merkmal der Ablage – die Ablage wird auch beruflich genutzt (Selbständige, Verein, Betrieb). Vorgabe nein. Mappentypen zeigen damit ihre beruflichen Felder und Abschnitte; Rechte, Ansichten und Automatisierungen können darauf schauen. Gilt für die ganze Ablage, nicht je Person; einstellen in Werkbank → Eigene Organisation.

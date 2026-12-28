@@ -5,6 +5,7 @@
  * Bedingung als „wartet auf das Paket“ (trifft nie zu) statt als Fehler, der jedes Speichern des Typs verhindert;
  * kommt das Paket wieder, nimmt Ablago das Ziel wie beim ersten Mal auf.
  */
+import { mitFeldRegeln } from '../../../shared/src/abweichungen';
 import type { Anzeigebedingung, Anzeigeregel, Feld, Mappentyp } from '../../../shared/src/model';
 
 /** Zeigt die Bedingung über ein Feld, das `kennung` als optionales Ziel hat, auf den Typ `id`? Dann auf die Kennung. */
@@ -32,8 +33,7 @@ export function optionalesZielWieder(
 ): Pick<Mappentyp, 'felder' | 'register'> {
   if (!kennung) return { felder: typ.felder, register: typ.register };
   const felder = typ.felder.map((f) => {
-    const anzeigen = regelZurueck(f.anzeigen, typ.felder, id, kennung);
-    return anzeigen === f.anzeigen ? f : { ...f, anzeigen };
+    return mitFeldRegeln<Anzeigeregel, Feld>(f, (r) => regelZurueck(r, typ.felder, id, kennung)!);
   });
   const register = typ.register.map((r) => {
     if (!r.abschnitte?.length) return r;
