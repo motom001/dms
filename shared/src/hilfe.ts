@@ -263,6 +263,7 @@ export const HILFE = {
   'sicherung.ort': admin('sicherung/', 'Speicherort', 'speicherort'),
   'werkbank.notfallzugang': admin('anmeldeschutz/', 'Notfallzugang', 'notfallzugang'),
   // „Das ist mein Proxy“ (#2599).
+  'werkbank.anmeldeschutz.ruhezeit': admin('anmeldeschutz/', 'Abmelden nach Ruhezeit', 'ruhezeit'),
   'werkbank.anmeldeschutz.proxy': admin('anmeldeschutz/', 'Hinter einem Reverse-Proxy', 'reverse-proxy'),
   'sicherung.extern': admin('sicherung-ausser-haus/', 'Sicherung außer Haus'),
   'sicherung.probe': admin('wiederherstellen/', 'Probe-Wiederherstellung', 'probe-wiederherstellung'),

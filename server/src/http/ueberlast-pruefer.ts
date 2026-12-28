@@ -14,8 +14,8 @@ export function anmeldungsPruefer(
   schluessel: Pick<ApiSchluesselDienst, 'pruefe'> | null | undefined,
 ): AnmeldungsPruefer {
   return async (a) => {
-    // „still“: zählt nicht als Aktivität; merkt die Sitzung selbst.
-    if (a.sitzung && (await konten.anmeldungZu(a.sitzung, { still: true }))) return true;
+    // Zählt nicht als Aktivität; merkt die Sitzung selbst.
+    if (a.sitzung && (await konten.anmeldungZu(a.sitzung))) return true;
     if (!a.authorization || !schluessel) return false;
     const b = basic(a.authorization);
     const kopf = b ? `Bearer ${b.passwort}` : a.authorization;

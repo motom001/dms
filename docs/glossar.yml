@@ -1555,6 +1555,14 @@ begriffe:
     nicht_verwenden: [Angemeldete Geräte, Sitzungen (in der Oberfläche)]
     verwandt: [Meine Geräte]
     code: sitzungen
+  - begriff: Abmelden nach Ruhezeit
+    bereich: betrieb
+    beschreibung: Einstellung unter Anmeldeschutz, nach wie vielen Tagen ohne Nutzung Ablago abmeldet. Ein Wert für alle Konten und Geräte, Vorgabe 30 Tage. Zugänge mit einem Schlüssel betrifft er nicht.
+    einsteiger: erklaeren
+    begegnet: admin
+    nicht_verwenden: [Sitzungs-Timeout, Auto-Logout]
+    verwandt: [Wo du angemeldet bist]
+    code: ruhezeit
   - begriff: Post einliefern
     bereich: betrieb
     beschreibung: Stufe eines Schlüssels, die ein Mailprogramm beim Verbinden bekommt. Es darf damit nur E-Mails in die Neue Post legen und deren Stand lesen, sonst nichts – keine Mappen, keine Suche, kein Laufwerk.
