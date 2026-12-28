@@ -145,9 +145,9 @@ async function bisDarf(s, basis) {
   await ueberschrift(s, 'Was darf Ablago?');
 }
 
-/** Pakete überspringen, einen Notfallkontakt eintragen, bis zur Zusammenfassung. */
+/** Nichts aus dem Internet laden, einen Notfallkontakt eintragen, bis zur Zusammenfassung. */
 async function bisZusammenfassung(s) {
-  await s.getByRole('button', { name: 'Überspringen' }).click();
+  await s.getByRole('button', { name: 'Nichts aus dem Internet laden' }).click();
   await ueberschrift(s, 'Optionales');
   const nk = s.locator('#notfallkontakte');
   await nk.getByRole('button', { name: '+ Notfallkontakt' }).click();
@@ -322,8 +322,8 @@ for (const sprache of ['de', 'en']) {
           await vor(); // Nutzung
           await s.getByRole('radio').first().check();
           await vor(); // Was darf Ablago?
-          await vor(); // Pakete
-          await vor(s.getByRole('button', { name: de ? 'Überspringen' : 'Skip' })); // Optionales
+          await vor(); // Im Hintergrund
+          await vor(s.getByRole('button', { name: de ? 'Nichts aus dem Internet laden' : 'Load nothing from the internet' })); // Optionales
           await vor(); // Zusammenfassung
           await vor(); // Lauf, dann fertig
           await s.getByRole('heading', { name: de ? /ist eingerichtet/ : /is set up/ }).waitFor({ timeout: 60_000 });
