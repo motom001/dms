@@ -161,15 +161,20 @@ rauchtest('Ansicht: Mappentypen suchen, wählen und entfernen, nur mit der Tasta
   const suche = bearbeitung.getByRole('combobox', { name: 'Mappentypen der Ansicht' });
   const gewaehlt = bearbeitung.getByRole('list', { name: 'Mappentypen der Ansicht' });
   const hinweis = bearbeitung.getByText(/^Bei mehreren Mappentypen gibt es kein „\+ Neu“/);
+  const vorschlaege = s.getByRole('listbox', { name: 'Mappentypen der Ansicht' });
+  // Mit Pfeil nach unten bis zum genauen Namen: Andere Bereiche legen eigene Typen an („Handwerkerrechnung“), die stehen davor.
+  const waehle = async (tippe, name) => {
+    await s.keyboard.type(tippe);
+    const aktiv = vorschlaege.getByRole('option', { name, exact: true, selected: true });
+    for (let i = await vorschlaege.getByRole('option').count(); i > 0 && !(await aktiv.count()); i--) await s.keyboard.press('ArrowDown');
+    await s.keyboard.press('Enter');
+  };
   await suche.focus();
-  await s.getByRole('listbox', { name: 'Mappentypen der Ansicht' }).getByRole('group').first().waitFor();
-  await s.keyboard.type('Rechn');
-  await s.keyboard.press('ArrowDown');
-  await s.keyboard.press('Enter');
+  await vorschlaege.getByRole('group').first().waitFor();
+  await waehle('Rechn', 'Rechnung');
   await gewaehlt.getByText('Rechnung', { exact: true }).waitFor();
   assert.equal(await hinweis.count(), 0, 'Hinweis zu „+ Neu“ erst ab dem zweiten Mappentyp');
-  await s.keyboard.type('Zahl');
-  await s.keyboard.press('Enter');
+  await waehle('Zahl', 'Zahlung');
   await gewaehlt.getByText('Zahlung', { exact: true }).waitFor();
   await hinweis.waitFor();
   assert.deepEqual(await axePruefen(s, ['main']), []);
