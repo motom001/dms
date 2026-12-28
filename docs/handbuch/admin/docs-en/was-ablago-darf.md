@@ -160,7 +160,7 @@ After raising, the card shows what is **newly possible** and asks: **Should Abla
 | Item | When it is listed |
 | --- | --- |
 | **Resume paused packages** | They were paused because they were not allowed, and now they are. |
-| **Repair damaged packages** | A package from the catalogue is missing folder types or views. |
+| **Repair damaged packages** | A package from the catalogue is missing a folder type. |
 | **Install recommended packages** | They are missing, and Ablago may [fetch packages itself](#fehlende-pakete). [Region Germany](#region-deutschland) is also listed with “Recognise and propose”. |
 | **Read documents with an error again** | Text recognition failed on them. |
 | **Go through letters in New post** | They are not assigned yet. Depending on your answer, Ablago assigns them or only proposes. |

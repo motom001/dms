@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Ausschnitt, Mappe, Sortierung } from '../../shared/src/model';
-import { mappenApi, type AehnlicheMappe, type Bezuege, type Unscharf } from './api/mappen';
+import { mappenApi, type AehnlicheMappe, type Bezuege, type Seite, type Unscharf } from './api/mappen';
 import { t } from './sprache';
 
 export const SEITE = 100;
@@ -28,6 +28,8 @@ export function useSeiten(
   const [ausschnitte, setAusschnitte] = useState<Record<string, Ausschnitt>>({});
   /** Eingang: offene Aufgaben je Mappe (#54). */
   const [aufgaben, setAufgaben] = useState<Record<string, string>>({});
+  /** Eingang: wie dringend es je Mappe ist (#2642). */
+  const [aufgabenLage, setAufgabenLage] = useState<NonNullable<Seite['aufgabenLage']>>({});
   const [bezuege, setBezuege] = useState<Bezuege>({});
   /** Favoriten unter den geladenen Mappen (#62). */
   const [favoriten, setFavoriten] = useState<Set<string>>(new Set());
@@ -62,6 +64,7 @@ export function useSeiten(
         setBezuege((alt) => (ersetzen ? s.bezuege : { ...alt, ...s.bezuege }));
         setAusschnitte((alt) => (ersetzen ? (s.ausschnitte ?? {}) : { ...alt, ...s.ausschnitte }));
         setAufgaben((alt) => (ersetzen ? (s.aufgaben ?? {}) : { ...alt, ...s.aufgaben }));
+        setAufgabenLage((alt) => (ersetzen ? (s.aufgabenLage ?? {}) : { ...alt, ...s.aufgabenLage }));
         setFavoriten((alt) => new Set([...(ersetzen ? [] : alt), ...(s.favoriten ?? [])]));
         setGeaendert((alt) => new Set([...(ersetzen ? [] : alt), ...(s.geaendert ?? [])]));
         setStumm((alt) => new Set([...(ersetzen ? [] : alt), ...(s.stumm ?? [])]));
@@ -124,6 +127,7 @@ export function useSeiten(
     bezuege,
     ausschnitte,
     aufgaben,
+    aufgabenLage,
     favoriten,
     geaendert,
     gesehen,

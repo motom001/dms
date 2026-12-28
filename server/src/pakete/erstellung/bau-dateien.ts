@@ -25,6 +25,8 @@ const AM_FELD: ReadonlyArray<readonly [MindestFunktion, (f: Record<string, unkno
   // Vorschläge in die verknüpfte Mappe (#1717): Ältere Ablago übergehen die Angabe.
   ['uebernahme', (f) => !!f.uebernehmen],
   ['vorbelegen', (f) => Array.isArray(f.vorbelegen) && f.vorbelegen.length > 0],
+  // Gegenseite (#2654): Ältere Ablago lehnen `{gegenseite}` im Titel ab.
+  ['gegenseite', (f) => !!f.gegenseite],
   // Zusammengesetzt (#1050): Ältere Ablago lehnen die unbekannte Feldart ab.
   ['zusammengesetzt', (f) => f.typ === 'zusammengesetzt'],
 ];

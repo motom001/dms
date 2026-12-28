@@ -173,6 +173,8 @@ export interface AblaufPaket<V> {
   gewaehlt: boolean;
   fuer: string[];
   ergaenzt: Ergaenzung | null;
+  /** Name des ergänzten Pakets (#2643): aus demselben Ablauf, den installierten oder dem Katalog. */
+  ergaenztName?: string;
   vorschau: V;
   /** Pflicht-Einstellungen (Abschnitte), die nach den Vorgaben noch leer sind – gefragt im selben Ablauf. */
   einstellungen: import('../paketeinstellungen').EinstellungFeld[];

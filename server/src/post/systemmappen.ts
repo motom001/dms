@@ -197,6 +197,10 @@ export class PostSystemmappen {
       );
       await this.kern.anlaesse.benutzerGespiegelt.melde({ benutzer: b, von, ...(abwesenheit ? { abwesenheit } : {}) });
     });
+    // Gegenseite (#2654): Personen mit Name oder E-Mail-Adresse eines Kontos gehören zu uns.
+    const danach = await this.repo.holeMappe(b.id);
+    if (danach && (danach.werte.name !== alt?.werte.name || danach.werte.email !== alt?.werte.email))
+      await this.kern.nachDerAntwort(() => this.teile.titel.gegenseiteNachziehen());
   }
 
   /** Beim Start: alle Benutzer haben ihre Mappe, und sie stimmt mit dem Konto überein. */

@@ -433,7 +433,7 @@ export abstract class DienstBauteile {
       verknuepft: l.verknuepft,
       beispiele,
       ...d,
-      werkbank: new WerkbankDienst(this.kern),
+      werkbank: new WerkbankDienst(this.kern, () => this.mappenTitel.gegenseiteNachziehen()),
     };
   }
 
@@ -594,6 +594,7 @@ export abstract class DienstBauteile {
     });
     // Vorlage oder Felder können sich geändert haben: Titel aller Mappen dieses Typs neu berechnen.
     a.typGeaendert.anmelden('mappen.titel', async ({ typ }) => {
+      this.kern.danach(() => this.kern.eigene.vergiss());
       await this.mappenTitel.aktualisiereTitel((await this.repo.listeMappen(typ.id)).map((m) => m.id));
     });
     a.typGeaendert.anmelden('mappentypen.passung', async ({ typ }) => {

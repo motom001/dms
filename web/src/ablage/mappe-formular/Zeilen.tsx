@@ -265,7 +265,8 @@ export function Konfliktfrage({
 
 /** Kopf der neuen Mappe im Fenster (#935): Typ und Titel, wie er nach dem Speichern heißt. */
 export function FensterKopf({ typ, werte, bekannt }: { typ: Mappentyp; werte: Werte; bekannt: Bezuege }) {
-  const titel = titelAus(typ, werte, (id) => bekannt[id]?.titel ?? '');
+  const { istEigen } = useDaten();
+  const titel = titelAus(typ, werte, (id) => bekannt[id]?.titel ?? '', {}, istEigen);
   return (
     <div className="mappenkopf">
       <p className="ueber">{typName(typ)}</p>

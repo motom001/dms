@@ -125,11 +125,11 @@ function DoppeltFrage({
         </p>
       )}
       <div className="knoepfe">
-        <Knopf art="haupt" groesse="klein" onClick={weiter}>
-          {t('ablage.neuepost.weiter')}
-        </Knopf>
         <Knopf groesse="klein" onClick={() => setRueckfrage(null)}>
           {t('ablage.neuepost.abbrechen')}
+        </Knopf>
+        <Knopf art="haupt" groesse="klein" onClick={weiter}>
+          {t('ablage.neuepost.weiter')}
         </Knopf>
       </div>
     </div>

@@ -3,6 +3,7 @@
  * Beim Anlegen und Ändern laufen die sofortigen Empfänger über den Anschlusspunkt `mappeGeaendert` des Kerns (#962).
  * Schicht 2 – bekommt den Kern, nicht den ganzen Dienst.
  */
+import { eigeneFrage } from './eigene-frage';
 import { istTeilVerweis } from '../../../shared/src/teile';
 import { randomUUID } from 'node:crypto';
 import { datumText, fristBis, fristFeld, fristOffen } from '../../../shared/src/archiv';
@@ -367,6 +368,8 @@ export class MappenDienst {
       ...(z?.admin && datenschutz?.typen[mappe.typId]?.person ? { auskunft: true } : {}),
       /** Seite „Im Notfall“ (#2279) im Menü „Mappe“: an Personen, auf die ein Paket mit `inhalt.notfall` zeigen kann. */
       ...(notfall ? { notfall: true } : {}),
+      /** Der Aussteller trägt den Namen dieser Person, gilt aber nicht als eigene Organisation (#2654). */
+      eigeneFrage: await eigeneFrage(this.kern, this.rechtepruefung, typ, mappe, z),
     };
   }
 
@@ -502,6 +505,7 @@ export class MappenDienst {
       const standard = demo ? undefined : await this.einStandard(typ, { ...m, titel }, {}, { von: benutzerId, z });
       return { m, titel, standard };
     });
+    this.teile.titel.neueMappe(typ);
     if (!demo) this.organisationNotiz(typ, {}, m.werte, m.id, benutzerId);
     const hinweis = z ? await this.hinweisDanach(z, m.id) : undefined;
     return { ...m, titel, ...MappenDienst.hinweise(hinweis, standard) };
@@ -610,6 +614,7 @@ export class MappenDienst {
     let titel = neu.titel;
     if (vorab === undefined || vorab !== neu.titel) titel = (await this.aktualisiereTitel([id])).get(id);
     else if (vorab !== m.titel) await this.aktualisiereTitel(await this.repo.quellenVon([id]));
+    await this.teile.titel.eigenesNachziehen(typ, m, neu);
     // Passung, Erwähnungen, Fristen, Post-Aufgaben (#962).
     await this.kern.anlaesse.mappeGeaendert.melde({
       typ,

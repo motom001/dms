@@ -10,6 +10,7 @@ import {
   type Feld as FeldDef,
   type Mappentyp,
   type Register,
+  type Sortierung,
   type Trefferliste,
   type Werte,
 } from '../../../shared/src/model';
@@ -77,12 +78,24 @@ export const TYP_BEREICHE = [
 ] as const;
 export type TypBereich = (typeof TYP_BEREICHE)[number][0];
 
+/** Spalte im Entwurf: Systemspalte oder `feld:<_uid>`; undefined = das Feld gibt es nicht. */
+function alsEntwurfSpalte(felder: EntwurfFeld[], k: string): string | undefined {
+  if (k.startsWith('_')) return k;
+  const f = felder.find((x) => x.key === k);
+  return f && `feld:${f._uid}`;
+}
+/** Spalte des Entwurfs wieder als Feldschlüssel. */
+export const alsSchluessel = (felder: EntwurfFeld[], k: string): string =>
+  k.startsWith('feld:') ? (felder.find((f) => `feld:${f._uid}` === k)?.key ?? k) : k;
+
 export interface EntwurfListe {
   _uid: string;
   _neu?: boolean;
   key: string;
   name: string;
   spalten: string[];
+  /** Voreingestellte Sortierung (#2649), Spalten wie oben. */
+  sortierung: Sortierung[];
   standard: boolean;
   beschriftungen?: Trefferliste['beschriftungen'];
 }
@@ -193,7 +206,9 @@ export function entwurfAus(eintrag?: Mappentyp): Entwurf {
       titelVorlage: '',
       felder: [],
       register: standardRegister([]).map(alsEntwurfRegister),
-      trefferlisten: [{ _uid: neueId(), key: 'standard', name: t('mappentypen.editor.standard'), spalten: [], standard: true }],
+      trefferlisten: [
+        { _uid: neueId(), key: 'standard', name: t('mappentypen.editor.standard'), spalten: [], sortierung: [], standard: true },
+      ],
       berechtigungen: structuredClone(OFFENES_REGELWERK),
       archiv: null,
       stempel: null,
@@ -248,10 +263,10 @@ export function entwurfAus(eintrag?: Mappentyp): Entwurf {
     name: l.name,
     standard: !!l.standard,
     beschriftungen: l.beschriftungen,
-    spalten: l.spalten.flatMap((k) => {
-      if (k.startsWith('_')) return [k];
-      const f = e.felder.find((x) => x.key === k);
-      return f ? [`feld:${f._uid}`] : [];
+    spalten: l.spalten.flatMap((k) => alsEntwurfSpalte(e.felder, k) ?? []),
+    sortierung: (l.sortierung ?? []).flatMap((s) => {
+      const spalte = alsEntwurfSpalte(e.felder, s.spalte);
+      return spalte ? [{ ...s, spalte }] : [];
     }),
   }));
   return e;
@@ -435,6 +450,8 @@ export function speicherDaten(e: Entwurf) {
           ? e.felder.filter((f) => `feld:${f._uid}` === k && f.typ !== 'passwort' && f.typ !== 'tabelle').map((f) => f.key)
           : [k],
       ),
+      // Immer mitschicken – ohne die Angabe behielte der Server die bisherige Sortierung.
+      sortierung: l.sortierung.map((s) => ({ ...s, spalte: alsSchluessel(e.felder, s.spalte) })),
     })),
   };
 }

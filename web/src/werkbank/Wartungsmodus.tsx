@@ -1,3 +1,4 @@
+import { emailAnzeige } from '../../../shared/src/schutzart';
 import { t, tn } from '../sprache';
 import { Kopf } from './Kopf';
 import { useWerkbankSchmal } from './rahmen/schmal';
@@ -223,7 +224,7 @@ export function WartungsmodusPanel({ w, abschnitt }: { w: WartungsmodusZustand; 
               </dd>
             </>
           )}
-          {s.stufe !== 'aus' && s.von && (
+          {s.stufe !== 'aus' && emailAnzeige(s.von) && (
             <>
               <dt>{t('werkbank.wartungsmodus.eingeschaltet-von')}</dt>
               <dd>{s.von}</dd>

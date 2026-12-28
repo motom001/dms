@@ -323,6 +323,10 @@ Text mit Überschriften, Listen und Hervorhebungen (Markdown) – als Feldart un
 Eine Aufgabe, die aus einem Datumsfeld mit Vorlauf entsteht, z. B. „Kündigen bis …“.  
 Siehe auch: [Erinnerung](#erinnerung), [Zu erledigen](#zu-erledigen).
 
+<a id="gegenseite"></a>**Gegenseite** · ~ mit Erklärung · Verwaltung  
+Die andere Partei auf einem Papier, also die, die nicht zu uns gehört. Gehört der Aussteller zur eigenen Organisation oder ist er eine Person mit Konto, ist es der Empfänger, sonst der Aussteller. Titel und Trefferlisten können sie nennen (Platzhalter und Spalte „Gegenseite“); der Mappentyp legt fest, in welchen Feldern Aussteller und Empfänger stehen.  
+Siehe auch: [Eigene Organisation](#eigene-organisation), [Titel](#titel), [Trefferliste](#trefferliste).
+
 <a id="geplant"></a>**Geplant** · ✓ Alltagswort · alle  
 Bereich oben in einer Mappe mit allem, was dort noch kommt – Erinnerungen, Wiedervorlagen und andere Abläufe aus Automatisierungsvorlagen. Was gelaufen ist, verschwindet und steht in der Historie. „angehalten“ heißt, die Person, die ihn angelegt hat, darf ihn nicht mehr ausführen; die Verwaltung sieht das.  
 Siehe auch: [Erinnerung](#erinnerung), [Automatisierungsvorlage](#automatisierungsvorlage).
@@ -991,6 +995,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Feld | – | `Feld` |
 | Feldart | Feldtyp, Datentyp, Art (allein) | `Feldtyp, FELDTYPEN, Feld.typ` |
 | Format | Validierung, Datentyp | `Feld.format, Feld.landFeld, FELDFORMATE, shared/src/feldformate.ts` |
+| Gegenseite | – | `gegenseite, _gegenseite` |
 | Geplant | Ausstehend, Warteschlange | `mappen_ablaeufe, MappenAblauf` |
 | Gerät, auf dem Ablago läuft | „das NAS“ für jeden Betrieb, Host | – |
 | Gleich eingeschaltet | – | `eingeschaltet (Paket)` |

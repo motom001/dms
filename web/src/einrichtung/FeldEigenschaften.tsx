@@ -3,6 +3,7 @@ import { Mehrfachauswahl } from '../ablage/Mehrfachauswahl';
 import { einzigesZiel, jedeMappe, zieleVon, type Feld as FeldDef } from '../../../shared/src/model';
 import type { Mappentyp } from '../../../shared/src/model';
 import { moeglicheQuellen, moeglicheZielFelder } from '../../../shared/src/folgtaus';
+import { moeglicheGegenseiten } from '../../../shared/src/gegenseite';
 import { FRIST_STANDARD } from '../../../shared/src/fristen';
 import { FELDFORMATE, formatName, HEUTE, type Feldformat } from '../../../shared/src/feldformate';
 import { artenFuer, artVon, datumsPaare, ERKENNUNG_HINWEIS_MAX, ERKENNUNGSARTEN, type Erkennungsart } from '../../../shared/src/erkennung';
@@ -546,6 +547,39 @@ export function FolgtAusEditor({
           </select>
         </Feld>
       )}
+    </div>
+  );
+}
+
+/** Gegenseite (#2654): Am Feld des Ausstellers steht, in welchem Feld der Empfänger ist – für Titel und Trefferlisten. */
+export function GegenseiteEditor({
+  f,
+  id,
+  setze,
+  alleFelder,
+}: {
+  f: EntwurfFeld;
+  id: (x: string) => string;
+  setze(patch: Partial<EntwurfFeld>): void;
+  alleFelder: FeldDef[];
+}) {
+  const wahl = moeglicheGegenseiten(alleFelder, f);
+  // Höchstens ein Feld je Mappentyp nennt eine; an den anderen steht die Wahl nicht.
+  const anderes = alleFelder.some((x) => x.key !== f.key && x.typ === 'referenz' && x.gegenseite);
+  if (!f.gegenseite && (!wahl.length || anderes)) return null;
+  return (
+    <div className="raster">
+      <Feld beschriftung={t('mappentypen.editor.gegenseite')} hinweis={t('mappentypen.editor.gegenseite-hilfe')}>
+        <select id={id('gegenseite')} value={f.gegenseite ?? ''} onChange={(e) => setze({ gegenseite: e.target.value || undefined })}>
+          <option value="">{t('mappentypen.editor.gegenseite-nicht')}</option>
+          {wahl.map((x) => (
+            <option key={x.key} value={x.key}>
+              {x.label || x.key}
+            </option>
+          ))}
+          {f.gegenseite && !wahl.some((x) => x.key === f.gegenseite) && <option value={f.gegenseite}>{f.gegenseite}</option>}
+        </select>
+      </Feld>
     </div>
   );
 }

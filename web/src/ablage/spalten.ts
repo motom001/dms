@@ -2,6 +2,7 @@ import { feldLabel, typName } from '../../../shared/src/beschriftung';
 import {
   altesTextfeldVon,
   formatiere,
+  gegenseiteText,
   istLeer,
   istSystemspalte,
   SYSTEMSPALTEN,
@@ -26,7 +27,11 @@ export function spaltenName(k: string, typ?: Mappentyp): string {
  * Namen für Zellen: `person` für „angelegt von“, `personen` die Personenliste der Oberfläche (`/api/personen`): Benutzer,
  * deren Benutzer-Mappe die lesende Person lesen darf, dazu Dienst- und Systemkonten (#137, #338, #673).
  */
-export type Namen = { person: (id: string | null) => string; personen: ReadonlyArray<Pick<Person, 'id' | 'name'>> };
+export type Namen = {
+  person: (id: string | null) => string;
+  personen: ReadonlyArray<Pick<Person, 'id' | 'name'>>;
+  /** Für die Gegenseite (#2654). */ istEigen?(id: string): boolean;
+};
 /**
  * Name einer Erwähnung in Listen (#1333), mit derselben Quelle und Regel wie die Mappe selbst (`Formatiert.tsx`):
  * - Steht die Id in der Personenliste, ihr Name – wie `Person` in der Mappe (auch deaktivierte, Dienst- und Systemkonten).
@@ -48,8 +53,8 @@ function erwaehnt(id: string, b: Bezuege[string] | undefined, benutzer: boolean,
   return b.titel || t('ablage.formatiert.erwaehnung.ohne-titel');
 }
 const datumZeit = (iso: string) => new Date(iso).toLocaleString(gebietsschema(), { dateStyle: 'short', timeStyle: 'short' });
-/** Inhalt einer Zelle, formatiert wie in der Mappe. */
-export function zelle(k: string, m: Mappe, typ: Mappentyp | undefined, bezuege: Bezuege, namen: Namen): string {
+/** Inhalt einer Systemspalte (Titel, Mappentyp, angelegt, geändert, Gegenseite); `undefined`, wenn `k` keine ist. */
+function systemzelle(k: string, m: Mappe, typ: Mappentyp | undefined, bezuege: Bezuege, namen: Namen): string | undefined {
   switch (k) {
     case '_titel':
       return titelOder(m.titel);
@@ -63,7 +68,15 @@ export function zelle(k: string, m: Mappe, typ: Mappentyp | undefined, bezuege: 
       return namen.person(m.erstelltVon);
     case '_geaendertVon':
       return namen.person(m.geaendertVon);
+    case '_gegenseite':
+      return gegenseiteText(typ, m.werte, (id) => titelOder(bezuege[id]?.titel), namen.istEigen);
   }
+  return undefined;
+}
+/** Inhalt einer Zelle, formatiert wie in der Mappe. */
+export function zelle(k: string, m: Mappe, typ: Mappentyp | undefined, bezuege: Bezuege, namen: Namen): string {
+  const system = systemzelle(k, m, typ, bezuege, namen);
+  if (system !== undefined) return system;
   const f = typ?.felder.find((x) => x.key === k);
   // Verweis noch leer, alter Text da (#534): bis zur Umwandlung zeigt die Spalte den Text.
   const alt = typ && f ? altesTextfeldVon(typ, f) : undefined;

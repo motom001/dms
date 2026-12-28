@@ -144,10 +144,10 @@ function DokumenteAnfordern({ schliessen }: { schliessen: () => void }) {
             </Feld>
             {neu.passwort && <p className="klein">{t('ablage.anfordern.passwort-getrennt')}</p>}
             <div className={s.knoepfe}>
+              <Knopf onClick={() => setNeu(null)}>{t('ablage.anfordern.weiteren')}</Knopf>
               <Knopf art="haupt" onClick={() => kopieren(neu.url)}>
                 {kopiert ? t('ablage.anfordern.kopiert') : t('ablage.anfordern.kopieren')}
               </Knopf>
-              <Knopf onClick={() => setNeu(null)}>{t('ablage.anfordern.weiteren')}</Knopf>
             </div>
           </div>
         ) : (

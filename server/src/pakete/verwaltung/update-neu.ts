@@ -3,7 +3,16 @@
  */
 import { liesFeldErkennung, liesWiederfinden, wiederfindenVorgabe, type FeldErkennung } from '../../../../shared/src/erkennung';
 import { istDatumsgrenze, istFeldformat } from '../../../../shared/src/feldformate';
-import { type Abschnitt, type Feld, type Mappentyp, type Register } from '../../../../shared/src/model';
+import {
+  bereinigeSortierung,
+  standardliste,
+  type Abschnitt,
+  type Feld,
+  type Mappentyp,
+  type Register,
+  type Sortierung,
+} from '../../../../shared/src/model';
+import type { TypBild } from '../../../../shared/src/typvergleich';
 import { bereinigeAbschnitte } from '../../../../shared/src/darstellung';
 import { ergaenzeBeschriftungen, type AbschnittTeile, type Beschriftungen } from '../../../../shared/src/beschriftung';
 import { istObjekt, type PaketFeld, type PaketTyp } from './format';
@@ -84,6 +93,22 @@ export function vorbelegenNeu(
 }
 
 /**
+ * Gegenseite (#2654) bei einem Update: an vorhandenen Verweisfeldern, solange kein Feld des Typs eine nennt und es das
+ * andere Feld danach gibt – sonst wäre `{gegenseite}` im neuen Titel unbekannt.
+ */
+export function gegenseiteNeu(
+  t: PaketTyp,
+  vorhanden: Pick<Mappentyp, 'felder'>,
+): Array<{ key: string; label: string; gegenseite: string }> {
+  if (vorhanden.felder.some((f) => f.gegenseite)) return [];
+  const danach = new Set([...vorhanden.felder, ...t.felder].filter((f) => f.typ === 'referenz').map((f) => f.key));
+  return t.felder.flatMap((f) => {
+    const g = vorhanden.felder.find((x) => x.key === f.key && x.typ === 'referenz');
+    return g && f.gegenseite && danach.has(f.gegenseite) ? [{ key: g.key, label: g.label, gegenseite: f.gegenseite }] : [];
+  });
+}
+
+/**
  * Angaben am Typ (#937), die das Paket vorgibt und die der Administrator noch nicht eingestellt hat – ebenso „In der
  * allgemeinen Suche zeigen“ (#1220). „Ist Teil einer anderen Mappe“ (#1031) genauso: Ein Update schaltet es ein, wenn
  * das Feld da ist und der Typ eigenständig ist; aus schaltet es nur der Administrator.
@@ -100,6 +125,22 @@ export function typAngabenNeu(
       ? { teilVon: t.gehoertZu }
       : {}),
   };
+}
+
+/**
+ * Sortierung der Trefferliste (#2649), die ein Update übernimmt – oder undefined, wenn sich nichts ändert. Nur, solange
+ * sie noch so ist, wie das Paket sie geschrieben hat (Paketstand): Wer sie eingestellt oder geleert hat, behält sie.
+ */
+export function sortierungNeu(
+  t: Pick<PaketTyp, 'sortierung' | 'felder'>,
+  vorhanden: Pick<Mappentyp, 'felder' | 'trefferlisten' | 'trefferliste'>,
+  stand: Pick<TypBild, 'sortierung'> | undefined,
+): Sortierung[] | undefined {
+  const dazu = t.felder.filter((f) => !vorhanden.felder.some((g) => g.key === f.key)) as unknown as Feld[];
+  const neu = bereinigeSortierung(t.sortierung, [...vorhanden.felder, ...dazu]);
+  const text = (s: Sortierung[] | undefined) => JSON.stringify((s ?? []).map((x) => [x.spalte, x.absteigend]));
+  const jetzt = standardliste(vorhanden).sortierung;
+  return neu.length && text(neu) !== text(jetzt) && text(jetzt) === text(stand?.sortierung) ? neu : undefined;
 }
 
 /**

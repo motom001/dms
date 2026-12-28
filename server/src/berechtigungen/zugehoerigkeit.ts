@@ -1,4 +1,5 @@
 /** Zugehörigkeit zwischen Mappentypen für das WebDAV-Laufwerk (#2576): reine Hilfen ohne Datenbank. */
+import { mitGegenseite } from '../../../shared/src/gegenseite';
 import type { Mappentyp } from '../../../shared/src/model';
 import { verweisartVon } from '../../../shared/src/baum';
 import { jedeMappe, zieleVon } from '../../../shared/src/verweisziele';
@@ -30,7 +31,7 @@ export function titelNennt(typ: Mappentyp | undefined, feldKey: string): boolean
   if (!typ) return false;
   // Ohne eigene Vorlage bildet Ablago den Titel selbst: dann lieber einmal zu viel rechnen.
   if (!typ.titelVorlage) return true;
-  const genannt = teilKennungen(typ.titelVorlage);
+  const genannt = mitGegenseite(typ, teilKennungen(typ.titelVorlage));
   return (
     genannt.includes(feldKey) ||
     typ.felder.some((f) => f.typ === 'zusammengesetzt' && genannt.includes(f.key) && teilKennungen(f.vorlage).includes(feldKey))

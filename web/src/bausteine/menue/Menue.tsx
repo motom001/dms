@@ -17,7 +17,7 @@ import { Knopf, fehlerText, type GefahrRueckfrage, type KnopfGroesse } from '../
 import { hinweis } from '../../rueckfrage';
 import { t } from '../../sprache';
 import type { LoeschAnlass } from '../../../../shared/src/loeschprotokoll';
-import { legeFest } from './lage';
+import { folgeDerSeite, legeFest, naechsterMitAnfang } from './lage';
 import s from './Menue.module.css';
 
 /**
@@ -31,7 +31,7 @@ import s from './Menue.module.css';
  * - Gefährliches steht abgesetzt am Ende, mit Symbol, in Ruhe nicht rot (Leitsatz 4) und **immer mit Rückfrage**
  *   (`gefahr`, Leitsatz 5) – auf Wunsch mit Grund fürs Löschprotokoll (`gefahr.mitGrund`).
  * - Tastatur nach WAI-ARIA (Menü-Knopf): Enter/Leertaste/Pfeil runter öffnen und setzen den Fokus auf den ersten Punkt,
- *   Pfeiltasten, Pos1/Ende wandern, Esc schließt und gibt den Fokus an den Knopf zurück; Klick daneben schließt.
+ *   Pfeiltasten, Pos1/Ende wandern, Buchstaben springen zum nächsten Punkt mit diesem Anfang (#2638), Esc schließt und gibt den Fokus an den Knopf zurück; Klick daneben schließt.
  * - Am Handy (`pointer: coarse`) sind Punkte mindestens 48 px hoch.
  * - Von außen öffnen (#2207): Über `steuerung` öffnet z. B. ein Rechtsklick auf die Zeile dasselbe Menü an der Stelle
  *   des Zeigers; Esc gibt den Fokus wie sonst an den Knopf.
@@ -78,6 +78,9 @@ export interface MenueProps {
 export interface MenueSteuerung {
   oeffnen(punkt?: { x: number; y: number }): void;
 }
+
+/** So lange (ms) gehören getippte Buchstaben zusammen. */
+const TIPP_PAUSE = 700;
 
 const klassen = (...k: Array<string | false | undefined | null>) => k.filter(Boolean).join(' ');
 
@@ -144,11 +147,24 @@ export function Menue({
     [],
   );
 
+  // Getippte Buchstaben (#2638): kurz hintereinander getippte zählen zusammen.
+  const getippt = useRef({ text: '', zeit: 0 });
+  function buchstabe(e: KeyboardEvent<HTMLDivElement>, liste: HTMLElement[], jetzt: number): number {
+    if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey) return -1;
+    const g = getippt.current;
+    getippt.current = { text: (e.timeStamp - g.zeit < TIPP_PAUSE ? g.text : '') + e.key.toLocaleLowerCase(), zeit: e.timeStamp };
+    return naechsterMitAnfang(
+      liste.map((x) => x.querySelector(`.${s.text}`)?.textContent ?? ''),
+      jetzt,
+      getippt.current.text,
+    );
+  }
+
   const eintraege = () => [...(menue.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
   function taste(e: KeyboardEvent<HTMLDivElement>) {
     const liste = eintraege();
     const jetzt = liste.indexOf(document.activeElement as HTMLElement);
-    let ziel = -1;
+    let ziel: number;
     if (e.key === 'ArrowDown') ziel = (jetzt + 1) % liste.length;
     else if (e.key === 'ArrowUp') ziel = (jetzt - 1 + liste.length) % liste.length;
     else if (e.key === 'Home') ziel = 0;
@@ -161,7 +177,7 @@ export function Menue({
     } else if (e.key === 'Tab') {
       setOffen(false);
       return;
-    }
+    } else ziel = buchstabe(e, liste, jetzt);
     if (ziel < 0) return;
     e.preventDefault();
     liste[ziel]?.focus();
@@ -288,11 +304,6 @@ function useMenueLage(
       );
     };
     setze();
-    addEventListener('resize', setze);
-    document.addEventListener('scroll', setze, true);
-    return () => {
-      removeEventListener('resize', setze);
-      document.removeEventListener('scroll', setze, true);
-    };
+    return folgeDerSeite(() => menue.current, setze);
   }, [offen, links]); // eslint-disable-line react-hooks/exhaustive-deps -- Refs sind fest
 }

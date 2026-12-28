@@ -31,6 +31,7 @@ import { retryOnDeadlock } from '@basis-app/postgres';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { Anlaesse } from './anlaesse';
+import { Eigene } from './eigene';
 import { Historie } from './historie';
 import { Loeschprotokoll } from './loeschprotokoll';
 import type { FassungArt, Urheber } from '../../../shared/src/fassungen';
@@ -176,6 +177,8 @@ export class Kern {
   private readonly fassungsQuelle?: () => FassungsAnschluss;
   /** Historie der Mappen schreiben (#57). */
   readonly historie = new Historie(this);
+  /** Wer zu uns gehört (#2654): eigene Organisationen und Personen des Haushalts. */
+  readonly eigene = new Eigene(this);
   /** Löschprotokoll schreiben (#470). */
   readonly loeschprotokoll = new Loeschprotokoll(this);
   /** Anschlusspunkte (#962): was sofort, in derselben Transaktion, zu einer Änderung gehört (`kern/anlaesse.ts`). */
