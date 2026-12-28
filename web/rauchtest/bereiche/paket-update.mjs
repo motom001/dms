@@ -268,7 +268,12 @@ rauchtest(
 
       await s.goto(BASIS + '/werkbank/sichten');
       await s.getByRole('link', { name: /^Fuhrpark/ }).click();
-      await schalter.click();
+      // Löschen bietet zuerst das Abschalten an (#2643).
+      await bearbeitung.getByRole('button', { name: 'Löschen' }).click();
+      const frage = s.getByRole('alertdialog').or(s.getByRole('dialog'));
+      await frage.getByText('Die Ansicht kommt aus dem Paket „Fahrzeug-Probe“.', { exact: false }).waitFor();
+      await frage.getByRole('button', { name: 'Abschalten' }).click();
+      await frage.waitFor({ state: 'detached' });
       await bearbeitung.getByText(/^Abgeschaltet: Die Ansicht und ihre Unteransichten fehlen in der Ablage/).waitFor();
       assert.deepEqual(await axePruefen(s, ['main']), []);
 

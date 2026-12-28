@@ -282,3 +282,11 @@
   fuer: lesen
   ab_version: 0.358.0
   issue: 2598
+# Sortierung an der Trefferliste (#2649): z. B. nach Beginn, neueste zuerst, für alle.
+- schluessel: liste_sortierung
+  bereich: verwalten
+  handbuch: admin/mappentypen/#sortierung-einer-trefferliste
+  fuer: verwalten
+  recht: typen
+  ab_version: naechste
+  issue: 2649

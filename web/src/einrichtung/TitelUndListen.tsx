@@ -13,6 +13,8 @@ import {
   type Mappe,
   type Register,
   type Systemspalte,
+  feldSortierbar,
+  type Sortierung,
   type Trefferliste,
 } from '../../../shared/src/model';
 import { GEGENSEITE, gegenseiteFelder, istGegenseite } from '../../../shared/src/gegenseite';
@@ -196,7 +198,15 @@ export function TrefferlisteEditor({ e, setE, klappe }: { e: Entwurf; setE: (f: 
       ...x,
       trefferlisten: [
         ...x.trefferlisten,
-        { _uid: neueId(), _neu: true, key: eindeutig(schluesselAus(nm), -1), name: nm, spalten: [...vorlage], standard: false },
+        {
+          _uid: neueId(),
+          _neu: true,
+          key: eindeutig(schluesselAus(nm), -1),
+          name: nm,
+          spalten: [...vorlage],
+          sortierung: [],
+          standard: false,
+        },
       ],
     }));
   }
@@ -288,6 +298,7 @@ export function TrefferlisteEditor({ e, setE, klappe }: { e: Entwurf; setE: (f: 
                 </div>
               </div>
               <Spaltenwahl e={e} spalten={l.spalten} name={name} setze={(spalten) => setzeListe(i, { spalten })} />
+              <SortierungWahl e={e} liste={l} setze={(sortierung) => setzeListe(i, { sortierung })} />
               <p className="leise klein">
                 {wo.length
                   ? t('mappentypen.editor.verwendet-in-2', { wo: wo.join(', ') })
@@ -303,6 +314,66 @@ export function TrefferlisteEditor({ e, setE, klappe }: { e: Entwurf; setE: (f: 
         <Knopf onClick={hinzufuegen}>{t('mappentypen.editor.trefferliste-2')}</Knopf>
       </div>
     </Bereich>
+  );
+}
+
+/**
+ * Voreingestellte Sortierung einer Trefferliste (#2649): Feld und Richtung, dazu eines für gleiche Werte. Das Feld muss
+ * keine Spalte sein; angeboten wird nur, wonach sich sortieren lässt. Ohne Einstellung gilt der Titel.
+ */
+function SortierungWahl({ e, liste, setze }: { e: Entwurf; liste: EntwurfListe; setze: (s: Sortierung[]) => void }) {
+  // Schritte über Felder, die es nicht mehr gibt oder die sich nicht mehr sortieren lassen, fallen weg.
+  const [erster = { spalte: '_titel', absteigend: false }, zweiter] = liste.sortierung.filter(
+    (s) => s.spalte.startsWith('_') || e.felder.some((f) => `feld:${f._uid}` === s.spalte && feldSortierbar(f)),
+  );
+  // Ausgeblendete Felder (#655) nicht neu anbieten; ein schon gewähltes bleibt zu sehen.
+  const optionen = (ohne: string[], gewaehlt: string | undefined) => {
+    const system = (Object.keys(SYSTEMSPALTEN) as Systemspalte[])
+      .filter((k) => k !== '_typ')
+      .map((k) => ({ k: k as string, n: SYSTEMSPALTEN[k] as string }));
+    const felder = e.felder
+      .map((f) => ({ f, k: `feld:${f._uid}`, n: f.label || f.key }))
+      .filter((x) => feldSortierbar(x.f) && (!x.f.ausgeblendet || x.k === gewaehlt));
+    return [...system.slice(0, 1), ...felder, ...system.slice(1)]
+      .filter((x) => !ohne.includes(x.k))
+      .map((x) => (
+        <option key={x.k} value={x.k}>
+          {x.n}
+        </option>
+      ));
+  };
+  const richtung = (s: Sortierung, beschriftung: string, neu: (s: Sortierung) => Sortierung[]) => (
+    <Feld beschriftung={beschriftung}>
+      <select value={s.absteigend ? 'ab' : 'auf'} onChange={(ev) => setze(neu({ ...s, absteigend: ev.target.value === 'ab' }))}>
+        <option value="auf">{t('mappentypen.editor.sortierung-auf')}</option>
+        <option value="ab">{t('mappentypen.editor.sortierung-ab')}</option>
+      </select>
+    </Feld>
+  );
+  return (
+    <div className="listensortierung">
+      <Feld beschriftung={t('mappentypen.editor.sortiert-nach')}>
+        <select
+          value={erster.spalte}
+          onChange={(ev) => {
+            const spalte = ev.target.value;
+            setze([{ spalte, absteigend: false }, ...(zweiter && zweiter.spalte !== spalte ? [zweiter] : [])]);
+          }}>
+          {optionen([], erster.spalte)}
+        </select>
+      </Feld>
+      {richtung(erster, t('mappentypen.editor.sortierung-richtung'), (s) => [s, ...(zweiter ? [zweiter] : [])])}
+      <Feld beschriftung={t('mappentypen.editor.sortierung-dann')}>
+        <select
+          value={zweiter?.spalte ?? ''}
+          onChange={(ev) => setze([erster, ...(ev.target.value ? [{ spalte: ev.target.value, absteigend: false }] : [])])}>
+          {/* Nach Titel ordnet Ablago gleiche Werte ohnehin – deshalb ist er hier die Vorgabe. */}
+          <option value="">{SYSTEMSPALTEN._titel}</option>
+          {optionen([erster.spalte, '_titel'], zweiter?.spalte)}
+        </select>
+      </Feld>
+      {zweiter && richtung(zweiter, t('mappentypen.editor.sortierung-richtung-2'), (s) => [erster, s])}
+    </div>
   );
 }
 
@@ -356,7 +427,7 @@ function Spaltenwahl({
       {liste.length > 0 && (
         <ol className="spaltenliste">
           {liste.map((k, i) => (
-            <li key={k} {...zs.eintrag(k)} className={`${i < 3 ? 'kompakt' : ''} ${zs.eintrag(k).className}`}>
+            <li key={k} {...zs.eintrag(k)} className={zs.eintrag(k).className}>
               <Ziehgriff griff={zs.griff(k, name(k))} tasten={{ hoch: () => schiebe(i, -1), runter: () => schiebe(i, 1) }} />
               <span className="nr">{i + 1}</span>
               <span className="nm">

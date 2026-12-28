@@ -114,5 +114,34 @@ export function zeitraumProblem(von: unknown, bis: unknown): string | null {
   return null;
 }
 
+/** Ab so vielen Tagen vor dem Datum gilt eine Aufgabe als bald fällig (#2642). */
+const BALD_TAGE = 7;
+/** Wie dringend eine Mappe in „Zu erledigen“ ist (#2642), von ruhig nach dringend. */
+const AUFGABENSTUFEN = ['ruhig', 'bald', 'ueberfaellig', 'passung'] as const;
+export type Aufgabenstufe = (typeof AUFGABENSTUFEN)[number];
+/** Die dringendste Stufe der offenen Aufgaben einer Mappe und das früheste Datum, um das es geht. */
+export interface Aufgabenlage {
+  stufe: Aufgabenstufe;
+  datum?: string;
+}
+
+/**
+ * Farbe heißt Dringlichkeit (#2642): Eine Aufgabe ohne Datum oder mit einem fernen ist ruhig, eine in den nächsten sieben
+ * Tagen (heute eingeschlossen) bald fällig; rot sind nur das Überfällige und eine Mappe, die nicht mehr zu ihrem Typ passt.
+ */
+export function aufgabenstufe(a: { art: string; datum?: string | null }, heute: string): Aufgabenstufe {
+  if (a.art === 'passung') return 'passung';
+  if (!istTag(a.datum)) return 'ruhig';
+  const tage = tageZwischen(heute, a.datum);
+  return tage < 0 ? 'ueberfaellig' : tage <= BALD_TAGE ? 'bald' : 'ruhig';
+}
+
+/** Mehrere Aufgaben an einer Mappe: Die dringendste zählt, dazu das früheste Datum. */
+export function aufgabenlage(aufgaben: ReadonlyArray<{ art: string; datum?: string | null }>, heute: string): Aufgabenlage {
+  const rang = aufgaben.map((a) => AUFGABENSTUFEN.indexOf(aufgabenstufe(a, heute)));
+  const datum = aufgaben.flatMap((a) => (istTag(a.datum) ? [a.datum] : [])).sort()[0];
+  return { stufe: AUFGABENSTUFEN[Math.max(0, ...rang)], ...(datum ? { datum } : {}) };
+}
+
 /** Überfällig seit … Tagen (0, wenn nicht überfällig). */
 export const ueberfaelligSeit = (datum: string, heute: string) => Math.max(0, tageZwischen(datum, heute));

@@ -3,7 +3,7 @@
  * und Register mit allen Prüfungen, danach die Ansichten. Fehler sammelt der Lauf.
  */
 import { ansichtSymbol } from '../../../../shared/src/ansichtsymbole';
-import { FELDTYPEN, MEHRZAHL_MAX, type Feld } from '../../../../shared/src/model';
+import { bereinigeSortierung, FELDTYPEN, MEHRZAHL_MAX, sortierbar, SORTIERUNG_MAX, type Feld } from '../../../../shared/src/model';
 import { FELDMERKMALE, istFeldmerkmal, istSchreibschutz, SCHREIBSCHUTZ } from '../../../../shared/src/organisation';
 import { type Beschriftungen, type TypTeile } from '../../../../shared/src/beschriftung';
 import { paketArchivFehler, type PaketArchiv } from '../../../../shared/src/archiv';
@@ -66,8 +66,27 @@ function liesTyp(l: LeseLauf, t: Record<string, unknown>, i: number): PaketTyp {
   for (const x of [...felder, ...register] as unknown as Array<Record<string, unknown>>)
     if (x.beschriftungen !== undefined && !istObjekt(x.beschriftungen))
       fehler.push(`${wo}: „${str(x.key)}“: beschriftungen muss ein Objekt „Sprache → Texte“ sein.`);
+  fehler.push(...sortierungFehler(t.sortierung, felder, wo));
   // Dokument übernehmen (#937): Angaben mit falschem Typ übergeht Ablago (wie unbekannte Felder), statt abzulehnen.
   return typAus(t, felder, register, archiv);
+}
+
+/** Sortierung der Trefferliste (#2649): eine Liste mit höchstens zwei Spalten, nach denen sich sortieren lässt. */
+function sortierungFehler(roh: unknown, felder: PaketFeld[], wo: string): string[] {
+  if (roh === undefined || roh === null) return [];
+  if (!Array.isArray(roh) || roh.length > SORTIERUNG_MAX || !roh.every((x) => istObjekt(x) && typeof x.spalte === 'string'))
+    return [`${wo}: sortierung ist eine Liste mit höchstens ${SORTIERUNG_MAX} Einträgen „spalte“ und „absteigend“ (true oder false).`];
+  return (roh as Array<{ spalte: string; absteigend?: unknown }>).flatMap((x) => [
+    ...(x.spalte === '_typ' || !sortierbar(x.spalte, { felder: felder as unknown as Feld[] })
+      ? [`${wo}: sortierung – nach „${x.spalte}“ lässt sich nicht sortieren (kein Feld, ein Verweis oder ein langer Text).`]
+      : []),
+    ...(x.absteigend !== undefined && typeof x.absteigend !== 'boolean' ? [`${wo}: sortierung – absteigend ist true oder false.`] : []),
+  ]);
+}
+
+function sortierungAus(t: Record<string, unknown>, felder: PaketFeld[]): Pick<PaketTyp, 'sortierung'> {
+  const sortierung = bereinigeSortierung(t.sortierung, felder as unknown as Feld[]);
+  return sortierung.length ? { sortierung } : {};
 }
 
 /** Der gelesene Typ aus den Angaben; was nicht passt, fällt still weg. */
@@ -80,6 +99,7 @@ function typAus(t: Record<string, unknown>, felder: PaketFeld[], register: Paket
     felder,
     register,
     trefferliste: Array.isArray(t.trefferliste) ? t.trefferliste.map(str) : undefined,
+    ...sortierungAus(t, felder),
     ...(istObjekt(t.beschriftungen) ? { beschriftungen: t.beschriftungen as Beschriftungen<TypTeile> } : {}),
     ...(typeof t.ausPost === 'boolean' ? { ausPost: t.ausPost } : {}),
     ...(typeof t.erkennbarAn === 'string' && t.erkennbarAn.trim() ? { erkennbarAn: t.erkennbarAn.trim() } : {}),

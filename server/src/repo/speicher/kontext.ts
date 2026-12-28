@@ -122,11 +122,11 @@ function sortierHilfen(z: SpeicherZustand) {
         return v == null || v === '' ? null : String(v).toLowerCase();
     }
   };
-  const vergleiche = (a: Mappe, b: Mappe, so?: SortierungIntern) => {
+  const vergleiche = (a: Mappe, b: Mappe, so?: SortierungIntern): number => {
     if (!so) return 0;
     const x = wertFuer(a, so),
       y = wertFuer(b, so);
-    if (x === y) return 0;
+    if (x === y) return vergleiche(a, b, so.dann);
     if (x === null) return 1;
     if (y === null) return -1;
     const r = x < y ? -1 : 1;

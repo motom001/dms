@@ -1,3 +1,4 @@
+import { emailAnzeige } from '../../../../shared/src/schutzart';
 import { Symbol } from '../../Symbol';
 import { t, tn } from '../../sprache';
 import type { OAuthStatus } from '../../api/betrieb';
@@ -265,7 +266,7 @@ function anmeldeZustand(o: OAuthStatus | null | undefined) {
         {o?.zustand === 'ok' ? (
           t('werkbank.postfaecher.angemeldet-am', {
             zeitpunkt: zeitpunkt(o.angemeldetAm),
-            wert: o.von ? t('werkbank.postfaecher.von', { von: o.von }) : '',
+            wert: emailAnzeige(o.von) ? t('werkbank.postfaecher.von', { von: emailAnzeige(o.von) }) : '',
           })
         ) : o?.zustand === 'abgelaufen' ? (
           <strong>{t('werkbank.postfaecher.abgelaufen-oder-entzogen-bitte')}</strong>

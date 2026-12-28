@@ -289,6 +289,11 @@ export abstract class PaketAblauf extends PaketInstallieren {
   ): Promise<AblaufPlan<Vorschau>['pakete']> {
     const geplant = { typen: new Set<string>(), sichten: new Set<string>() };
     const offizieller = await this.offiziell();
+    const installierte = await this.d.kern.repo.listePakete();
+    const nameVon = (id: string | undefined) =>
+      id &&
+      (teile.find((y) => y.paket.manifest.id === id)?.paket.manifest.name ??
+        [...installierte, ...(offizieller?.pakete ?? [])].find((y) => y.id === id)?.name);
     const pakete: AblaufPlan<Vorschau>['pakete'] = [];
     for (const x of teile) {
       const id = x.paket.manifest.id;
@@ -308,6 +313,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
         const mit = teile.find((y) => y.paket.manifest.id === a.id);
         return mit && !a.installiert ? { ...a, verfuegbar: mit.paket.manifest.version } : a;
       });
+      const ergaenztName = nameVon(x.paket.manifest.ergaenzt?.paket);
       pakete.push({
         schluessel: x.schluessel,
         id,
@@ -316,6 +322,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
         gewaehlt: x.gewaehlt,
         fuer: x.fuer,
         ergaenzt: x.paket.manifest.ergaenzt ?? null,
+        ...(ergaenztName ? { ergaenztName } : {}),
         vorschau,
         einstellungen: await this.offenePflicht(x.paket),
         aktionen: pruefAktionen(x.paket.einstellungen),

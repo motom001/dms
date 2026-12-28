@@ -173,7 +173,7 @@ Zwei Hinweise schließt du stattdessen mit einem eigenen Knopf ab – sie kommen
 | Ist das dein Reverse-Proxy? Anfragen kommen mit der Gateway-Adresse des Docker-Netzes an ([Hinter einem Reverse-Proxy](anmeldeschutz.md#reverse-proxy)) | gelb | `proxy.unbestaetigt` |
 | ABLAGO_TRUST_PROXY nennt ein ganzes Netz statt der Adresse deines Proxys: Anfragen kommen direkt vom Gateway, und das Netz deckt es ab ([Hinter einem Reverse-Proxy](anmeldeschutz.md#reverse-proxy)) | gelb | `proxy.netz` |
 | PUID und PGID fehlen – Datenordner auf einem Ordner des NAS gehören jetzt der Vorgabe 1000:1000 ([Ohne Administratorrechte](aktualisieren.md#ohne-root)) | gelb | `kennung.puid` |
-| Das Passwort ist abgeschaltet – jeder im Netzwerk kommt ohne Anmeldung hinein ([Wie ihr euch anmeldet](anmeldeschutz.md#schutzart)) | gelb | `anmeldung.ohne-passwort` |
+| Das Passwort ist abgeschaltet – jeder im Netzwerk kommt ohne Anmeldung hinein ([Wie du dich anmeldest](anmeldeschutz.md#schutzart)) | gelb | `anmeldung.ohne-passwort` |
 | Speicherplatzlimit erreicht | rot | `speicherplatz.grenze` |
 | Der Speicherplatz wird knapp | gelb | `speicherplatz.knapp` |
 | Wieder genug Platz – Wartung beenden? | gelb | `speicherplatz.wartung-beenden` |
@@ -347,8 +347,8 @@ Ist ein ausgeblendeter Bereich eingerichtet, etwa ein Postfach oder die Anmeldun
 | [Nummernkreise](nummernkreise.md) | Fortlaufende Nummern, z. B. für Rechnungen | ab Selbständig |
 | [Automatisierungen](automatisierungen.md) | Abläufe nach dem Muster Wenn – Und – Dann einrichten: bei einem Ereignis oder Datum Felder setzen oder jemandem eine Aufgabe geben | ab Haushalt |
 | [Automatisierungsvorlagen](automatisierungsvorlagen.md) | Vorlagen für Abläufe an einer Mappe: „Aufgabe vergeben“, „Erinnern“, Wiedervorlage – wann sie laufen, wer die Aufgabe bekommt und was beim Anwenden gefragt wird | ab Haushalt |
-| [Rundgänge](rundgaenge.md) | Wenn ihr im Betrieb eigene Rundgänge schreiben oder Rundgänge ein- und ausschalten wollt – kurze Führungen an der echten Oberfläche. | ab Betrieb |
-| [Tipps](tipps.md) | Wenn du Tipps an eure Arbeitsweise anpassen, eigene schreiben oder einzelne ausschalten willst. | ab Haushalt |
+| [Rundgänge](rundgaenge.md) | Wenn du im Betrieb eigene Rundgänge schreiben oder Rundgänge ein- und ausschalten willst – kurze Führungen an der echten Oberfläche. | ab Betrieb |
+| [Tipps](tipps.md) | Wenn du Tipps an deine Arbeitsweise anpassen, eigene schreiben oder einzelne ausschalten willst. | ab Haushalt |
 | [Pakete](pakete.md) | Fertige Mappentypen und Ansichten installieren | ab Einsteiger |
 | [Demo-Daten](demodaten.md) | Erfundene, stimmige Unterlagen zum Ausprobieren laden und wieder entfernen | ab Einsteiger |
 | [Datenschutz-Auskünfte](datenschutz.md#auskunft-erteilen) | Auskunft nach Art. 15 DSGVO an Kunden, Mieter und Kontakte: anfragen, erzeugen, zustellen, Nachweis | ab Selbständig |

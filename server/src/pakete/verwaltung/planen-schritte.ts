@@ -62,6 +62,7 @@ import {
   erkennungNeu,
   formatNeu,
   neueFelderAuf,
+  sortierungNeu,
   typAngabenNeu,
   gegenseiteNeu,
   vorbelegenNeu,
@@ -431,6 +432,7 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
       abschnitte: abschnitteNeu(paketTyp, vorhanden, (r) => [...(r.felder ?? []), ...neueFelderAuf(paketTyp, vorhanden, r)]).map(
         (r) => r.name,
       ),
+      ...(sortierungNeu(paketTyp, vorhanden, stand) ? { sortierung: true } : {}),
       ...(upd.aenderungen.length ? { aenderungen: upd.aenderungen } : {}),
       ...(upd.entfaellt.length ? { entfaellt: upd.entfaellt } : {}),
       ...(upd.registerEntfaellt.length ? { registerEntfaellt: upd.registerEntfaellt } : {}),

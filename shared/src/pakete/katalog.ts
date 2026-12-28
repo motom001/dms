@@ -342,6 +342,8 @@ export interface PaketAngehalten {
 export interface FehlendeTeile {
   typen: string[];
   sichten: string[];
+  /** Ansichten, die gelöscht sind und mit „So lassen“ wegbleiben sollen (#2643) – kein Mangel, lassen sich wiederherstellen. */
+  weggelassen?: string[];
 }
 
 export interface InstalliertesPaket {
@@ -371,6 +373,8 @@ export interface InstalliertesPaket {
   /** Lokaler Schlüssel → Id des Mappentyps bzw. der Sicht im DMS. */
   typen: Record<string, string>;
   sichten: Record<string, string>;
+  /** Gelöschte Ansichten (Schlüssel), die auf Wunsch wegbleiben (#2643) – auch nach Updates kein Hinweis mehr. */
+  ohneSichten?: string[];
   /**
    * Ansichten des Pakets (#1125) je Schlüssel: Prüfwert, wie das Paket sie zuletzt geschrieben hat, und der Fassung im
    * Paket. Fehlt bei Installationen vor #1125 (dann weiß Ablago nicht, ob der Administrator sie geändert hat).

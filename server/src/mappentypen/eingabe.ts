@@ -7,6 +7,7 @@ import {
   BELIEBIGER_TYP,
   einzigesZiel,
   ERKENNBAR_AN_MAX,
+  bereinigeSortierung,
   MEHRZAHL_MAX,
   FELDTYPEN,
   istHistoriengruppe,
@@ -21,6 +22,7 @@ import {
   type MappentypDaten,
   type Quelle,
   type Register,
+  type Sortierung,
   type Trefferliste,
 } from '../../../shared/src/model';
 import {
@@ -347,6 +349,12 @@ function bereinigeSpalten(e: unknown, felder: Feld[]): string[] {
   );
 }
 
+/** Voreingestellte Sortierung einer Trefferliste (#2649); ohne Schritte keine Angabe. */
+function mitSortierung(roh: unknown, felder: Feld[]): { sortierung?: Sortierung[] } {
+  const sortierung = bereinigeSortierung(roh, felder);
+  return sortierung.length ? { sortierung } : {};
+}
+
 /**
  * Trefferlisten (#75): mindestens eine, Schlüssel eindeutig, genau eine ist Standard.
  * Die ältere Angabe `trefferliste` (nur Spalten) ersetzt – falls angegeben – die Spalten der Standardliste.
@@ -365,6 +373,7 @@ export function bereinigeTrefferlisten(
       key,
       name,
       spalten: bereinigeSpalten(x?.spalten, felder),
+      ...mitSortierung(x?.sortierung, felder),
       ...(x?.standard === true ? { standard: true } : {}),
       ...mitBeschriftungen(bereinigeBeschriftungen<NamensTeile>(x?.beschriftungen, NAMENS_TEILE)),
     });
@@ -527,10 +536,20 @@ const hatErkennbarAnBeschriftung = (b: unknown) =>
     (x) => !!x && typeof x === 'object' && 'erkennbarAn' in x && (x as Record<string, unknown>).erkennbarAn != null,
   );
 
+/** Sortierung je Trefferliste behalten (#2649), wenn die Eingabe keine Angabe dazu macht. */
+function behalteSortierung(neu: Trefferliste[], roh: unknown, alt: Pick<MappentypDaten, 'trefferlisten'>, felder: Feld[]): Trefferliste[] {
+  const liste = (Array.isArray(roh) ? roh : []) as Array<Record<string, unknown> | null>;
+  return neu.map((l) => {
+    const angabe = liste.find((y) => !!y && typeof y === 'object' && text(y.key) === l.key);
+    if (angabe && 'sortierung' in angabe) return l;
+    return { ...l, ...mitSortierung(alt.trefferlisten?.find((y) => y.key === l.key)?.sortierung, felder) };
+  });
+}
+
 /**
  * Beschriftungen behalten (#728): Wer einen Mappentyp ohne die Angabe `beschriftungen` speichert (z. B. ein älteres
  * Programm über die API), löscht damit keine – je Typ, Feld, Register und Trefferliste bleiben dann die bisherigen.
- * Wer sie mitgibt (auch leer oder null), setzt sie neu.
+ * Wer sie mitgibt (auch leer oder null), setzt sie neu. Ebenso die Sortierung einer Trefferliste (#2649).
  */
 export function behalteBeschriftungen(
   roh: unknown,
@@ -560,7 +579,11 @@ export function behalteBeschriftungen(
     ...(hat(r) ? {} : { beschriftungen: alt.beschriftungen }),
     felder,
     register: nachKey(d.register, r.register, alt.register),
-    ...(d.trefferlisten ? { trefferlisten: nachKey(d.trefferlisten, r.trefferlisten, alt.trefferlisten) } : {}),
+    ...(d.trefferlisten
+      ? {
+          trefferlisten: behalteSortierung(nachKey(d.trefferlisten, r.trefferlisten, alt.trefferlisten), r.trefferlisten, alt, d.felder),
+        }
+      : {}),
   };
 }
 
