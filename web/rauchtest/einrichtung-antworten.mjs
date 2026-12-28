@@ -2,7 +2,8 @@
  * Die ganze Einrichtung mit jeder Antwort auf „Wie viel soll Ablago von sich aus tun?“ (#2618). Die übrigen Rauchtests
  * richten Ablago einmal mit den empfohlenen Antworten ein – so blieb unbemerkt, dass „Alles erledigen“ bei „Jetzt
  * einrichten“ scheiterte. Hier bekommt jede Antwort ein eigenes, frisches Ablago (eigene Datenbank, eigene Datenwurzel).
- * Dazu die Rettung: eine in einer älteren Version stecken gebliebene Einrichtung läuft nach dem Update weiter.
+ * Dazu die Rettung: eine in einer älteren Version stecken gebliebene Einrichtung läuft nach dem Update weiter. Und alle
+ * Schritte am Handy, auf Deutsch und Englisch (#2587).
  *
  *   npm run build && node web/rauchtest/einrichtung-antworten.mjs [fehlerordner]
  *
@@ -12,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -58,8 +59,11 @@ async function freierPort() {
   return port;
 }
 
-/** Frisches Ablago mit angebundener, leerer Datenbank; danach die Seite im Browser an `f`. */
-async function mitAblago(name, f) {
+/**
+ * Frisches Ablago mit angebundener, leerer Datenbank; danach die Seite im Browser an `f`. `mitDatenbank: false`: Die
+ * Anbindung fragt der Assistent; `code`: Er fragt auch nach dem Einrichtungscode.
+ */
+async function mitAblago(name, f, { mitDatenbank = true, code = false, geraet = {} } = {}) {
   const dbName = `dms_antworten_${name}_${Date.now()}`;
   await sql(`CREATE DATABASE ${dbName}`);
   const daten = await mkdtemp(join(tmpdir(), 'ablago-antworten-'));
@@ -71,20 +75,23 @@ async function mitAblago(name, f) {
       ...process.env,
       ABLAGO_DATENWURZEL: join(daten, 'daten'),
       ABLAGO_EINGANG: join(daten, 'eingang'),
-      ABLAGO_DATABASE_URL: `postgres://${DB.user}:${encodeURIComponent(DB.password)}@${DB.host}:5432/${dbName}`,
+      ...(mitDatenbank
+        ? { ABLAGO_DATABASE_URL: `postgres://${DB.user}:${encodeURIComponent(DB.password)}@${DB.host}:5432/${dbName}` }
+        : {}),
+      ...(code ? { ABLAGO_EINRICHTUNGSCODE: 'immer' } : {}),
       ABLAGO_VERSION: 'rauchtest',
       ABLAGO_PROZESSE: '1',
       PORT: String(port),
     },
     stdio: 'ignore',
   });
-  const kontext = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'de-DE' });
+  const kontext = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'de-DE', ...geraet });
   const s = await kontext.newPage();
   try {
-    await bereit(basis, ablago);
+    await bereit(basis, ablago, mitDatenbank);
     // Ohne Katalog: Die Pakete sind hier nicht das Thema und sollen nicht aus dem Internet kommen.
     await s.route('**/api/einrichtung/pakete/**', (r) => r.fulfill({ status: 502, json: { fehler: 'Katalog im Test aus' } }));
-    await f(s, basis);
+    await f(s, basis, { dbName, daten: join(daten, 'daten') });
   } catch (e) {
     await mkdir(FEHLERORDNER, { recursive: true });
     await s.screenshot({ path: join(FEHLERORDNER, `einrichtung-antworten-${name}.png`), fullPage: true }).catch(() => {});
@@ -100,12 +107,13 @@ async function mitAblago(name, f) {
   }
 }
 
-async function bereit(basis, ablago) {
+async function bereit(basis, ablago, mitDatenbank) {
   const bis = Date.now() + 90_000;
   while (Date.now() < bis) {
     if (ablago.exitCode !== null) throw new Error(`Ablago ist beendet (Code ${ablago.exitCode}).`);
     const ok = await fetch(`${basis}/api/gesundheit`).then(
-      (r) => r.ok,
+      // Ohne Datenbank meldet Ablago sich, aber nicht gesund.
+      (r) => r.ok || !mitDatenbank,
       () => false,
     );
     if (ok) return;
@@ -137,9 +145,9 @@ async function bisDarf(s, basis) {
   await ueberschrift(s, 'Was darf Ablago?');
 }
 
-/** Pakete überspringen, einen Notfallkontakt eintragen, bis zur Zusammenfassung. */
+/** Nichts aus dem Internet laden, einen Notfallkontakt eintragen, bis zur Zusammenfassung. */
 async function bisZusammenfassung(s) {
-  await s.getByRole('button', { name: 'Überspringen' }).click();
+  await s.getByRole('button', { name: 'Nichts aus dem Internet laden' }).click();
   await ueberschrift(s, 'Optionales');
   const nk = s.locator('#notfallkontakte');
   await nk.getByRole('button', { name: '+ Notfallkontakt' }).click();
@@ -243,3 +251,90 @@ test('Stecken geblieben mit „Alles erledigen“ (#2618): nach dem Update geht 
     await pruefeFertig(s, 'alles');
   }),
 );
+
+/** Schmale Handys: Die Einrichtung passt ohne waagerechtes Rollen, und nichts ragt rechts hinaus (#2587). */
+const HANDYBREITEN = [320, 360, 390];
+async function passtAufsHandy(s, schritt) {
+  for (const width of HANDYBREITEN) {
+    await s.setViewportSize({ width, height: 800 });
+    const { breit, drueber } = await s.evaluate((w) => {
+      const rechts = (el) => el.getBoundingClientRect().right;
+      const sichtbar = [...document.querySelectorAll('.ba-setup *')].filter((el) => !el.closest('.ba-sr, .sr'));
+      return {
+        breit: document.documentElement.scrollWidth,
+        drueber: sichtbar.filter((el) => rechts(el) > w + 0.5).map((el) => `${el.tagName}.${el.className} bis ${Math.round(rechts(el))}`),
+      };
+    }, width);
+    assert.ok(breit <= width, `${schritt}: ${breit} px breit bei ${width} px`);
+    assert.deepEqual(drueber.slice(0, 5), [], `${schritt}: ragt bei ${width} px hinaus`);
+  }
+}
+
+for (const sprache of ['de', 'en']) {
+  const de = sprache === 'de';
+  test(
+    `Einrichtung am Handy auf ${de ? 'Deutsch' : 'Englisch'} (#2587): kein Schritt ist breiter als der Bildschirm`,
+    { timeout: 180_000 },
+    () =>
+      mitAblago(
+        `handy_${sprache}`,
+        async (s, basis, { dbName, daten }) => {
+          const gesehen = [];
+          const titel = s.locator('.ba-setup h1');
+          const pruefe = async () => {
+            gesehen.push(await titel.innerText());
+            await passtAufsHandy(s, gesehen.at(-1));
+          };
+          const haupt = s.locator('.ba-setup__buttons button[type="submit"]');
+          // Weiter und warten, bis der nächste Schritt dasteht.
+          const vor = async (knopf = haupt) => {
+            const bisher = await titel.innerText();
+            await knopf.click();
+            await s.waitForFunction((x) => ![x, undefined].includes(document.querySelector('.ba-setup h1')?.innerText), bisher, {
+              timeout: 90_000,
+            });
+            await pruefe();
+          };
+          await s.goto(basis);
+          await titel.waitFor();
+          await s.locator(`html[lang="${sprache}"]`).waitFor();
+          await pruefe();
+          await vor(); // Einrichtungscode
+          const datei = await readFile(join(daten, 'geheim', 'EINRICHTUNGSCODE'), 'utf8');
+          await s.locator('.ba-setup__code').fill(datei.trim());
+          await vor(); // Datenbank
+          const felder = s.locator('.ba-setup .raster input');
+          for (const [i, wert] of [DB.host, '5432', dbName, DB.user, DB.password].entries()) await felder.nth(i).fill(wert);
+          await s.getByRole('button', { name: de ? 'Verbindung prüfen' : 'Check connection' }).click();
+          const uebernehmen = s.getByRole('button', { name: de ? 'Übernehmen und weiter' : 'Apply and continue' });
+          await uebernehmen.waitFor();
+          await passtAufsHandy(s, 'Datenbank geprüft');
+          await uebernehmen.click();
+          const neu = s.locator('.ba-setup__way').first();
+          await neu.waitFor({ timeout: 90_000 });
+          await pruefe(); // Neu oder Sicherung
+          await vor(neu); // Ablage
+          await s.locator('.ba-setup input[type="text"], .ba-setup input:not([type])').first().fill('Familie Becker');
+          await vor(); // Konto
+          await s.getByLabel('Name', { exact: true }).fill(LENA.name);
+          await s.locator('.ba-setup input[type="email"]').fill(LENA.email);
+          for (const feld of await s.locator('.ba-setup input[type="password"]').all()) await feld.fill(LENA.passwort);
+          await vor(); // Nutzung
+          await s.getByRole('radio').first().check();
+          await vor(); // Was darf Ablago?
+          await vor(); // Im Hintergrund
+          await vor(s.getByRole('button', { name: de ? 'Nichts aus dem Internet laden' : 'Load nothing from the internet' })); // Optionales
+          await vor(); // Zusammenfassung
+          await vor(); // Lauf, dann fertig
+          await s.getByRole('heading', { name: de ? /ist eingerichtet/ : /is set up/ }).waitFor({ timeout: 60_000 });
+          await pruefe();
+          assert.ok(new Set(gesehen).size >= 12, `Alle Schritte gesehen: ${gesehen.join(' · ')}`);
+        },
+        {
+          mitDatenbank: false,
+          code: true,
+          geraet: { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, locale: de ? 'de-DE' : 'en-GB' },
+        },
+      ),
+  );
+}

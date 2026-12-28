@@ -18,7 +18,7 @@ const zeitgeber = globalThis.setTimeout;
 g.setTimeout = (f: () => void, ms = 0) => (ms > 1000 ? zeitgeber(f, ms).unref() : zeitgeber(f, ms));
 
 const { ApiFehler } = await import('../src/api/anfrage');
-const { laufendes, mitFortschritt } = await import('../src/api/fortschritt');
+const { imHintergrund, laufendes, mitFortschritt } = await import('../src/api/fortschritt');
 const { fortschrittText } = await import('../src/werkbank/PaketFortschritt');
 
 const stand = (x: Partial<PaketFortschritt> = {}): PaketFortschritt => ({
@@ -82,6 +82,28 @@ describe('Fortschritt einer Installation (#2622)', () => {
     await assert.rejects(
       mitFortschritt(() => Promise.reject(new ApiFehler(409, 'Rechte')), undefined, 'lauf-0001', 1),
       /Rechte/,
+    );
+  });
+
+  it('im Hintergrund: wartet auf das Ergebnis; ein Fehler kommt an wie auf eine Anfrage', async () => {
+    server(stand(), stand({ laeuft: false, ergebnis: { installiert: [2] } }));
+    const gesehen: number[] = [];
+    const r = await imHintergrund(
+      async () => {},
+      (f) => gesehen.push(f.nr),
+      'lauf-0001',
+      1,
+    );
+    assert.deepEqual([r, gesehen], [{ installiert: [2] }, [5]]);
+    server(stand({ laeuft: false, fehler: { status: 409, meldung: 'Rechte', details: { gruende: ['a'] } } }));
+    await assert.rejects(
+      imHintergrund(async () => {}, undefined, 'lauf-0001', 1),
+      (e) => e instanceof ApiFehler && e.status === 409 && e.gruende[0] === 'a',
+    );
+    server(null);
+    await assert.rejects(
+      imHintergrund(async () => {}, undefined, 'lauf-0001', 1),
+      /antwortet nicht mehr/,
     );
   });
 

@@ -6,6 +6,7 @@ import {
   type Stelle,
   type WeiterAngabe,
 } from '../../../shared/src/kennenlernen';
+import type { Bekannt } from '../../../shared/src/kennenlernen-namen';
 import type { Durchgang, Schritt } from '../../../shared/src/kennenlernen-ablauf';
 import { sprache } from '../../../shared/src/sprache';
 
@@ -44,6 +45,8 @@ export interface FrageProps {
   ich: string;
   wert: Antwort | undefined;
   setze(a: Antwort | undefined, sagt?: string): void;
+  /** Wen Ablago hier vorschlagen kann (#2658); leer heißt einfaches Textfeld. */
+  namen: Bekannt[];
   /** Name der Gruppe, wenn die Frage keinen eigenen Text hat: der Titel der Seite. */
   titel: string;
 }

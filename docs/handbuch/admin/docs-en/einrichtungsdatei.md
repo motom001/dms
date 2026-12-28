@@ -4,7 +4,7 @@ What you put together in the [setup wizard](installation.md#der-einrichtungsassi
 
 ## Saving {#speichern}
 
-In the wizard's [summary](installation.md#zusammenfassung), **Save as file** saves the file `ablago-einrichtung.yaml` to your download folder. It contains the database (host, port, name, user), the name of the Library, your account (name, email address), the use including your organisation, the workbench level, what Ablago may do, the packages including automations switched on and off, and the optional things (address, state, examples, email sending). Short comments explain every section.
+In the wizard's [summary](installation.md#zusammenfassung), **Save as file** saves the file `ablago-einrichtung.yaml` to your download folder. It contains the database (host, port, name, user), the name of the Library, your account (name, email address), the use including your organisation, the workbench level, what Ablago may do, what Ablago can do in the background or the packages you chose yourself including automations switched on and off, and the optional things (address, state, examples, email sending). Short comments explain every section.
 
 !!! info "Not in the file: passwords and key"
     The file contains **no passwords** and **no key**. The wizard asks for passwords when loading. Ablago creates the key anew with every setup, and the [emergency sheet](verschluesselung.md#notfallblatt) remains mandatory. If a file contains a password in plain text anyway, Ablago rejects it.
@@ -79,7 +79,7 @@ optionales:
 [Download the example file](einrichtungsdatei/beispiel.yaml)
 
 - `konto` is the person who sets up: they get "Full administration" and also work in the Library. You invite further people after the setup under Workbench → Users.
-- Without a list `pakete` Ablago chooses the packages in the wizard according to `darf` (see [What may Ablago do?](installation.md#was-darf-ablago)); `pakete: []` means "none". The wizard does not take over a package above the answer in `darf` without asking.
+- Without a list `pakete` Ablago sets up the technical packages that `darf` allows (see [In the background](installation.md#pakete-dazuholen)); `faehigkeiten` adds what is off otherwise: `uebersetzen` (translate), `aehnliche` (similar documents), `archivfassung` (archive version), `nach-aussen` (send e-mails automatically). `pakete: []` means "none". `pakete` and `faehigkeiten` do not go together. The wizard does not take over a package above the answer in `darf` without asking.
 - `optionales.beispiele: true` means: start with an example Library. Examples per package (`beispiele` under `pakete`) count the same.
 - `optionales.hilfe-online: true` switches on [Open help online](installation.md#hilfe-online-offnen) (default off). “Save as file” only writes the key when the switch is on, with a comment about the IP address. The assistant's summary shows the setting under “Optional”, so that nobody gets the online help without being asked.
 - **Older files** are still loaded: the section `administrator` counts as `konto`. Ablago skips a section `erster-benutzer` with a notice – the first user no longer exists in the wizard. When saving, only `konto` is in the file.

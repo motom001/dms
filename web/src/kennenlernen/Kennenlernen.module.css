@@ -76,6 +76,9 @@
 .antworten.dicht { display: flex; flex-wrap: wrap; gap: 8px; }
 .antworten.dicht .antwort { min-height: 44px; padding: 6px 12px; font-weight: 500; }
 .eingabe { max-width: 420px; }
+.namen { --ba-picker-height: 240px; }
+.meinstDu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.meinstDu p { flex: 1 1 100%; margin: 0; }
 /* Felder nebeneinander (`neben`): Straße und Hausnummer, Postleitzahl und Ort. */
 .felder { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: flex-start; max-width: 460px; }
 .felder > .frage { flex: 1 1 160px; min-width: 0; margin-bottom: 12px; }

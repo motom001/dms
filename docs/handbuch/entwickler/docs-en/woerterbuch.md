@@ -54,6 +54,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Feld | `Feld` | Field |
 | Feldart | `Feldtyp`, `FELDTYPEN`, `Feld.typ` | Field kind |
 | Format | `Feld.format`, `Feld.landFeld`, `FELDFORMATE`, `shared/src/feldformate.ts` | Format |
+| Gegenseite | `gegenseite`, `_gegenseite` | Other party |
 | Geplant | `mappen_ablaeufe`, `MappenAblauf` | Planned |
 | Gleich eingeschaltet | `eingeschaltet (Paket)` | Switched on straight away |
 | Gutschrift | `Feld.negativ` | Credit note |
@@ -64,6 +65,7 @@ Ablago's code, interface and manuals use the same German words. This list gives,
 | Hochlade-Link | `hochladeLinks`, `hochlade_links` | Upload link |
 | Im Notfall | `NotfallUebersicht`, `inhalt.notfall`, `/api/mappen/:id/notfall` | In an emergency |
 | Ist Teil einer anderen Mappe | `Mappentyp.teilVon`, `gehoertZu`, `shared/src/teile.ts` | Is part of another folder |
+| Je nach Mappe anders | `abweichungen (Feldabweichung)` | Different per folder |
 | Kachel | `Kachel` | Tile |
 | Kalender verbinden | `kalender_caldav` | Connect calendar |
 | Kann aus Post angelegt werden | `Mappentyp.ausPost` | Can be created from post |

@@ -6,7 +6,7 @@ import type { KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { erlaubteSprachen } from '../../../shared/src/beschriftung';
 import type { Kontoname } from '../../../shared/src/kennenlernen';
 import type { Benutzer } from '../../../shared/src/model';
-import type { KontoVon } from './kennenlernen-anlegen';
+import type { KontoVon } from './kennenlernen-melden';
 import type { InstalliertesPaket } from '../../../shared/src/pakete';
 import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { Fachfehler } from '../grundlagen/fehler';

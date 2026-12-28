@@ -13,6 +13,7 @@ import {
   type Mensch,
   type SeiteAngabe,
   type WeiterAngabe,
+  type Wohin,
   type Zeile,
 } from './kennenlernen';
 import { haushalt } from './kennenlernen-ablauf';
@@ -51,6 +52,8 @@ export interface KennenlernenErgebnis {
   /** Was Ablago je Mappe eingetragen hat: Nur das darf eine spätere Antwort ändern, nie eine Änderung von Hand. */
   werte?: Record<string, Record<string, unknown>>;
   liste: Vorschlag[];
+  /** Je Mappe (Id), was schon als „Bitte vervollständigen“ gemeldet ist (#2657): Es kommt kein zweites Mal. */
+  gemeldet?: Record<string, string[]>;
   /** Weitergegebenes, das bestätigt ist: Erst dann wird jemand gefragt (#2523). */
   weiter?: Record<string, string>;
 }
@@ -98,6 +101,8 @@ export interface KennenlernenAntwort {
 export interface Merkpunkt extends Vorschlag {
   paket: string;
   von?: string;
+  /** Bereich der Werkbank, in dem sich der Punkt erledigen lässt (#2589). */
+  wohin?: Wohin;
 }
 
 export interface Nutzer {
@@ -254,11 +259,13 @@ function ergebnis(v: unknown): KennenlernenErgebnis | undefined {
   );
   const werte = Object.entries(istObj(v.werte) ? v.werte : {}).filter((x): x is [string, Record<string, unknown>] => istObj(x[1]));
   const weiter = kurzeTexte(v.weiter);
+  const gemeldet = Object.entries(istObj(v.gemeldet) ? v.gemeldet : {}).map(([id, l]) => [id, texte(l, SCHLUESSEL_MAX)] as const);
   return {
     mappen: Object.fromEntries(mappen),
     liste,
     ...(werte.length ? { werte: Object.fromEntries(werte) } : {}),
     ...(weiter ? { weiter } : {}),
+    ...(gemeldet.length ? { gemeldet: Object.fromEntries(gemeldet) } : {}),
   };
 }
 

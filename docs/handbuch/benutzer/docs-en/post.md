@@ -22,7 +22,7 @@ Which way suits letters on paper best, phone or scanner, and which scanner setti
 ??? info "File already there? Subject and sender"
     **Does a file already exist?** Before the post is created, Ablago checks every file. If one is already in a folder you may see, it asks: for each file it says where it is (with a link), and you tick **file anyway** or leave it out. **Continue** creates the post with the remaining files, **Cancel** creates nothing at all, a click on the link takes you to the existing folder.
 
-    Ablago takes the subject from the first file name; you can change it at any time. **From** stays empty until you enter the sender – after all, you only captured the letter, you didn't send it (who captured it is shown under "Created" and in the history). The list *New post* then shows "–". The channel is called *Uploaded*. Files over 100 MB or when the storage limit is reached are reported with a reason; the others are filed anyway.
+    Ablago takes the subject from the first file name; you can change it at any time. **From** stays empty until you enter the sender – after all, you only captured the letter, you didn't send it (who captured it is shown under "Created" and in the history). The list *New post* then shows "–" there; the subject comes first. The channel is called *Uploaded*. Files over 100 MB or when the storage limit is reached are reported with a reason; the others are filed anyway.
 
 ??? info "Dropping onto an open folder"
     **On an open folder** with a document tab, the area splits: **Into this folder** puts the files into the tab as before (taken over with *Save folder*), **As new post** makes a new post from them.

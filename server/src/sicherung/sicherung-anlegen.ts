@@ -148,6 +148,8 @@ export abstract class SicherungAnlegen extends SicherungBasis {
       const namen = details.names as string[];
       log.info('Ältere automatische Sicherungen entfernt (Aufbewahrung)', { anzahl: namen.length, namen });
     }
+    if (action === 'backup.retention_failed')
+      log.warn('Ältere Sicherungen bleiben liegen: Der Speicher lässt das Löschen nicht zu', { namen: details.names });
     if (action === 'backup.checked') {
       if (details.ok) log.info('Prüfsumme in Ordnung', { name, von });
       else if (details.decrypt === 'failed') log.error('Die Sicherung lässt sich nicht entschlüsseln', { name, von });

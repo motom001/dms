@@ -836,8 +836,8 @@ seiten:
 | --- | --- |
 | `paket: vertraege` | this package fits |
 | `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | prepare a folder with values; `name` is shown in the proposal, the values should cover all required fields, otherwise it ends up under “Still missing”; the package of the folder type then counts as fitting, too |
-| `fehlt: Mietvertrag` | a paper that is still missing |
-| `naechstes: …` | next step |
+| `fehlt: Mietvertrag` | a paper that is still missing; adding `zu: wohnung` gives the `kennung` of the folder it belongs to |
+| `naechstes: …` | next step; adding `wohin: postfaecher` shows **Open** next to the item, which leads to the *Mailboxes* page of the Workbench (only for people who may see it) |
 | `notiz: …` | Ablago remembers the sentence |
 
 Packages and folder types need not be installed yet, because the questions come first. The texts and values of a consequence may contain `{wert}` (the answer itself, for `haushalt` the first name), `{person}` (whom the page is about) and the key of any question, e.g. `{vermieter}`. If a placeholder is empty, Ablago leaves out the sentence or value. Titles and texts of pages may contain `{name}`, the person’s first name. There are also `{vorname}`, `{nachname}` and `{jahr}` (the current year), and in the consequences of `zeilen` `{zeile}`, `{wer}`, `{anbieter}` and `{nummer}`. These names cannot be keys of questions.
@@ -865,6 +865,25 @@ folgt:
 | `{ vorgabe: "paket:schluessel" }` | a preset |
 
 `kennung` on a folder joins details from several consequences: first “Car”, then name and number plate in the topic. `gleich` names the fields by which Ablago recognises that the folder already exists; otherwise all values count. If it exists, Ablago only fills in empty fields.
+
+**What is missing, per folder** (dms #2657): If the package brings an [automation template](#automatisierungsvorlagen) with the key `vervollstaendigen`, Ablago applies it once per folder after setting up, with everything missing there as `{eingabe}`:
+
+```yaml
+# inhalt/ablaufvorlagen.yaml
+- schluessel: vervollstaendigen
+  name: Bitte vervollständigen
+  wann: { art: sofort }
+  fragen: [empfaenger, text]
+  karten:
+    - { art: aufgabe, als: benachrichtigung, empfaenger: [{ art: frage }], text: "Bitte vervollständigen: {eingabe}" }
+```
+
+- **Folder:** the one from `zu`, otherwise the one in the same `folgt` list, otherwise the one of the page, otherwise the one of the person the page is for. If there is none, the item stays on the start page.
+- **Recipient:** whoever is entered in the folder as `konto`, otherwise whoever is chosen in the row, otherwise whoever answered. Without a user, whoever answered gets it and the text starts with “for …”.
+- **Set up again:** an open note gets the new text, one that was ticked off only comes back for something new.
+- If the template is missing, turned off or does not fit the folder, everything stays on the start page as before.
+
+**Suggesting companies and people** (dms #2658): If an answer goes unchanged into the field `name` of a `basis:organisation` or the field `nachname` of a `basis:person`, the field suggests whom the person may see in the Library and whom they have already named in the conversation. This applies to `eingabe`, `liste` and the provider in `zeilen`; the package does not have to state anything. If the values of the organisation contain a fixed `art`, e.g. `art: Bank`, organisations of that kind come first.
 
 ### Topics in depth { #kennenlernen-themen }
 
