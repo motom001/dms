@@ -46,7 +46,7 @@ Kommt Neues herein, während du eine Ansicht offen hast – etwa Post über den 
 
 Wie die Liste aussieht, hängt von ihrer Breite ab:
 
-- **Schmal:** Jede Mappe ist ein kompakter Eintrag – die erste Angabe fett, zwei weitere darunter. Zeigt die Ansicht verschiedene Mappentypen, steht der Typ klein unter dem Titel.
+- **Schmal:** Jede Mappe ist ein kompakter Eintrag – der Titel fett, darunter bis zu zwei Angaben, die nicht schon im Titel stehen. Zeigt die Ansicht verschiedene Mappentypen, steht der Typ klein unter dem Titel.
 - **Breit:** Die Liste wird zur **Tabelle** mit einer Spalte je Angabe. Die Spalte *Mappentyp* gibt es nur, wenn die Liste verschiedene Mappentypen enthält.
 
 ??? info "Mehr dazu"
