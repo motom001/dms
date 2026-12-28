@@ -25,7 +25,6 @@
   .paketreihe > .wahlhaken-flaeche { inset-inline-start: 0; top: 0; }
 }
 
-.typwahl { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow-y: auto; }
 @media (max-width: 767px) {
   .unterstuetzen { margin-top: 8px; }
 }
@@ -63,9 +62,6 @@
 .vorschaueintrag { min-width: 200px; }
 
 /* ---------- Sichten in der Werkbank (#38, #40, #41) ---------- */
-.typwahl { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-/* Jede Wahl mindestens 24 px hoch (WCAG 2.5.8): Bei vielen Mappentypen lagen zwei Haken in der CI-Schrift zu dicht übereinander. */
-.typwahl .haken { min-height: 24px; align-items: center; }
 .mappensuche { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .mappensuche .wahl { min-width: 12em; }
 .wm-schnell { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -248,7 +244,6 @@
   .ba-wb-nav .ba-sidenav__item { padding-left: 7px; padding-right: 7px; }
 }
 @media (pointer: coarse) {
-  .typwahl .haken { display: flex; align-items: center; min-height: 48px; }
   .farbwahl input[type="color"] { min-height: 48px; }
 }
 /* Beschädigtes Paket (#1551): Lösungen untereinander, je Knopf und ein Satz. */

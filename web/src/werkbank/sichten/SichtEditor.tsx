@@ -18,10 +18,11 @@ import type { SpeicherleisteLoeschen } from '../../bausteine';
 import { SichtBerechtigungen, SichtTestlauf } from '../SichtRechte';
 import { t, tn } from '../../sprache';
 import { gebietsschema } from '../../../../shared/src/sprache';
-import { Bereich, Fassungen, Feld, FeldGruppe, HakenFeld, Knopf, Schalter, useBereiche, type Klappe } from '../../bausteine';
+import { Bereich, Fassungen, Feld, HakenFeld, Knopf, Schalter, useBereiche, type Klappe } from '../../bausteine';
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 import { werkbankApi } from '../../api/werkbank';
 import { paketVonSicht } from '../listensuche';
+import { TypenWahl } from '../TypenWahl';
 import { baumzeilen } from './baum';
 import {
   liveFehler,
@@ -129,7 +130,7 @@ export function SichtEditor({ id, pakete = [] }: { id: string; pakete?: Installi
 
       {grunddaten({ x, d, klappe: klappe('grunddaten'), ausgeschlossen, geschwister, stelle, verschiebe: a.verschiebe })}
 
-      {mappentypen({ x, d, klappe: klappe('mappentypen'), eigeneTypen, untersichten })}
+      <Mappentypen x={x} d={d} pakete={pakete} klappe={klappe('mappentypen')} eigeneTypen={eigeneTypen} untersichten={untersichten} />
 
       <TrefferlistenWahl e={e} setE={setE} typen={wirksam} klappe={klappe('trefferliste')} />
 
@@ -279,22 +280,28 @@ function grunddaten({
 }
 
 /** Mappentypen der Ansicht: alle oder eine Auswahl; Teile (#1031) nur, wenn schon gewählt. */
-function mappentypen({
+function Mappentypen({
   x: { e, setE },
   d,
+  pakete,
   klappe,
   eigeneTypen,
   untersichten,
 }: {
   x: SichtEntwurf;
   d: Daten;
+  pakete: InstalliertesPaket[];
   klappe: Klappe;
   eigeneTypen: Mappentyp[];
   untersichten: number;
 }) {
   const alleTypen = zeigtAlleTypen(e);
-  const setzeTyp = (text: string, an: boolean) =>
-    setE((x) => ({ ...x, typen: an ? [...x.typen, text] : x.typen.filter((y) => y !== text) }));
+  // „Alle Mappentypen“ aus Versehen an- und wieder abgewählt: Die Auswahl davor ist noch da.
+  const [vorher, setVorher] = useState<string[]>([]);
+  const setzeAlle = (an: boolean) => {
+    if (an) setVorher(e.typen);
+    setE((x) => ({ ...x, typen: an ? [ALLE_TYPEN] : vorher }));
+  };
   return (
     <Bereich
       id="mappentypen"
@@ -319,24 +326,20 @@ function mappentypen({
         </>
       }>
       <HakenFeld beschriftung={t('werkbank.sichten.alle-mappentypen-2')} hinweis={t('werkbank.sichten.auch-kuenftige-z-b')}>
-        <input type="checkbox" checked={alleTypen} onChange={(x) => setE((y) => ({ ...y, typen: x.target.checked ? [ALLE_TYPEN] : [] }))} />
+        <input type="checkbox" checked={alleTypen} onChange={(x) => setzeAlle(x.target.checked)} />
       </HakenFeld>
-      <FeldGruppe beschriftung={t('werkbank.sichten.typen-gewaehlt')} beschriftungVerbergen className="typwahl">
-        {/* Teile (#1031) stehen in keiner Ansicht – nur an ihrer übergeordneten Mappe. */}
-        {d.typen
-          .filter((mappentyp) => !istTeiltyp(mappentyp) || e.typen.includes(mappentyp.id))
-          .map((mappentyp) => (
-            <label key={mappentyp.id} className="haken">
-              <input
-                type="checkbox"
-                disabled={alleTypen}
-                checked={alleTypen || e.typen.includes(mappentyp.id)}
-                onChange={(x) => setzeTyp(mappentyp.id, x.target.checked)}
-              />
-              <span>{mappentyp.name}</span>
-            </label>
-          ))}
-      </FeldGruppe>
+      {!alleTypen && (
+        <TypenWahl
+          id="sicht-typen"
+          beschriftung={t('werkbank.sichten.typen-gewaehlt')}
+          // Teile (#1031) stehen in keiner Ansicht – nur an ihrer übergeordneten Mappe.
+          typen={d.typen.filter((mappentyp) => !istTeiltyp(mappentyp) || e.typen.includes(mappentyp.id))}
+          gewaehlt={e.typen}
+          setze={(typen) => setE((x) => ({ ...x, typen }))}
+          pakete={pakete}
+        />
+      )}
+      {(alleTypen || e.typen.length > 1) && <p className="leise klein">{t('werkbank.sichten.mehrere-mappentypen')}</p>}
     </Bereich>
   );
 }
