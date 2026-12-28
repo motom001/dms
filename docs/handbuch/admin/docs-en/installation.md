@@ -13,17 +13,20 @@ Ablago runs – **recommended** – as two containers: the application (`ghcr.io
 
 On the first visit, an assistant guides you through setup in up to twelve steps. Every step has a **?** at the top that opens exactly the matching section here. Steps your installation does not need are left out of the step bar and the count: right after the start the [code](#einrichtungscode), with a database already connected (e.g. in the `dms-komplett` image or with `ABLAGO_DATABASE_URL`) the [database](#datenbank). Then there are ten steps.
 
-**First collect, then set up:** language, code, database and "New or backup" take effect immediately because they are technically necessary. From "Library" onwards the assistant only collects: name of the Library, your account, what you use Ablago for, what Ablago may do, packages and optional items. **Nothing** is created in the process. With **Back** or a click in the step bar you can get to each of these steps at any time. At the end the [summary](#zusammenfassung) shows everything on one page, and only **Set up now** gets going. If you cancel before that or reload the page, no half-finished setup remains. The browser remembers your entries until then, but not passwords.
+**First collect, then set up:** language and country, code, database and "New or backup" take effect immediately because they are technically necessary. From "Library" onwards the assistant only collects: name of the Library, your account, what you use Ablago for, what Ablago may do, what it can do in the background and optional items. **Nothing** is created in the process. With **Back** or a click in the step bar you can get to each of these steps at any time. At the end the [summary](#zusammenfassung) shows everything on one page, and only **Set up now** gets going. If you cancel before that or reload the page, no half-finished setup remains. The browser remembers your entries until then, but not passwords.
 
 **No individual save buttons:** in every step, **Next** takes over everything in the fields, including suggestions you haven't changed (they carry the notice "suggested – taken over with "Next""). Fields left empty stay empty, and there are no hidden defaults. **Back** and **Next** are in the same place at the bottom of every step.
 
 **Load from configuration file:** at the top right, small next to the help, you load a saved setup. Ablago then pre-fills all steps and jumps to the summary, or to the first step that doesn't fit (with the reason). Passwords are never in the file; the assistant asks for them. Structure, schema and example: [Setup as a file](einrichtungsdatei.md).
 
-### Language { #sprache }
+### Language and country { #sprache }
 
-![Language](bilder/einrichtung-sprache.png)
+![Language and country](bilder/einrichtung-sprache.png)
 
-The first step asks in which language Ablago talks to you: **Deutsch** or **English**. Your browser's language is suggested. The choice applies immediately to the assistant and, with **Set up now**, becomes the installation's language and your own. Later you change it under [Workbench → Language and region](sprachen.md), and every person their own under My account.
+The first step asks in which language Ablago talks to you and in which country you live. Both apply to the whole Library and are only asked here.
+
+- **Language:** **Deutsch** or **English**; your browser's language is suggested. The choice applies immediately to the assistant and, with **Set up now**, becomes the installation's language and your own. Later you change it under [Workbench → Language and region](sprachen.md), and every person their own under My account.
+- **Country:** the country your browser names is suggested, otherwise Germany. Just type the name: Ablago finds the country in your language, in English and in the language spoken there, so "Switzerland" also as "Schweiz" or "Suisse". Public holidays, authorities and the questions of the introduction follow from it. You can change it later under [Language and region](region.md).
 
 ### Setup code {#einrichtungscode}
 
@@ -82,7 +85,7 @@ First you choose **how you all sign in**: **With email address and password** (o
 **What will you use Ablago for?** Three answers: **For home**, **For work** or **Both**. The step asks nothing else, and you can change the answer later under **Workbench → [Own organisation](organisation.md#nutzung)**.
 
 - **For work** and **Both** set the attribute [used for work](organisation.md#nutzung): folder types then show their work-related fields, and packages that keep records longer for work use set this up straight away when installed.
-- The answer **helps decide which packages Ablago chooses** ([Packages](#pakete-dazuholen)): for home Basis, Household, Contracts, and Invoices and orders; for work Basis, Contracts, Invoices and orders, Finances, Account assignment, Compliance and Requests for information; for "Both" all of them without Requests for information – as far as they exist in the catalogue and [What may Ablago do?](#was-darf-ablago) allows them.
+- The answer **decides which questions Ablago asks you in the [introduction](https://help.ablago.app/benutzer/aktuell/en/kennenlernen/)**: at home those for the household, for work those for the business, with "Both" both. Folders and packages follow from them.
 - The **level of the Workbench** follows from it too: *Beginner* for home, *Self-employed* for "Both" and *Business* for work. You can change it at any time under [Customising the workbench](uebersicht.md#werkbank-anpassen).
 
 **What you set up later:** you enter your [own organisation](organisation.md) in the Workbench. If you want invented documents to try things out, load them under **Workbench → [Demo data](demodaten.md)**; none come by themselves. Only a [setup file](einrichtungsdatei.md) can bring the level, organisation and demo data along.
@@ -93,41 +96,45 @@ First you choose **how you all sign in**: **With email address and password** (o
 
 Here you decide **once** what Ablago may do – for the whole installation (see [What Ablago may do](was-ablago-darf.md)). The recommended answers are already chosen and suit most people; then **Continue** is enough. Below each question it says what the chosen answer means. **What suits us?** leads to a [guide for deciding](was-ablago-darf.md#was-passt).
 
-With the recommended answers, the packages' permissions count as granted: the [Packages](#pakete-dazuholen) step does not ask about each one again. If you choose other answers, or a setup file brings the Workbench level *Everything*, it shows the permissions one by one.
+For everything Ablago then sets up itself, the permissions within your answer count as granted: the [In the background](#pakete-dazuholen) step does not ask about each one. If you choose the packages yourself there, you see the permissions of every package.
 
 - **Which packages may Ablago use?** *None – only Ablago itself*, *Templates only*, **Also helpers that only work here** (recommended) or *Also helpers that use services on the network*. What comes with Ablago, such as text recognition, runs with every answer.
 - **How much should Ablago do on its own?** *Nothing on its own*, **Recognise and propose** (recommended) or *Do everything, I check afterwards*. With *Do everything* it says below what Ablago then does on its own; **Understood, continue** means you agree to it. If the answer comes from a [configuration file](einrichtungsdatei.md), the wizard still asks this step.
 
 It is saved with **Set up now**, before the packages. If your provider set maximum values in the [setup file](einrichtungsdatei.md), higher answers are greyed out and locked. You can change everything later in the [Workbench overview](uebersicht.md) under **What Ablago may do**. If you change the answer to the first question here, Ablago chooses the packages anew in the next step.
 
-### Adding packages {#pakete-dazuholen}
+### In the background { #pakete-dazuholen }
 
-![Ablago sets up these packages for you](bilder/einrichtung-pakete.png)
+![What should Ablago be able to do in the background?](bilder/einrichtung-pakete.png)
 
-Installation only happens with **Set up now**; here you only see what is coming. Only in this step does Ablago query the [official package catalogue](pakete.md) – before that it opens no connection for it. The request goes to catalog.ablago.app (served by GitHub Pages); only the request itself goes out, no data from your Library.
+**What should Ablago be able to do in the background?** This is only about the technical side. What belongs in your Library, such as household, contracts or the car, Ablago asks after setup in the [introduction](https://help.ablago.app/benutzer/aktuell/en/kennenlernen/), and then fetches the matching packages.
 
-**Country:** at the very top is the country you live in; Germany is preset. Just type the name: Ablago finds the country in your language, in English and in the language spoken there, so "Switzerland" also as "Schweiz" or "Suisse". Authorities, templates and public holidays follow from it. If you change it, Ablago chooses the packages again: in Austria, for example, "Region Österreich" comes instead of "Region Deutschland", and "Ämter & Papiere" comes with its Austrian part. You can change it later under [Language and region](region.md).
+**Always included**, without a question:
 
-**Ablago sets up these packages for you:** Ablago chooses the packages itself – matching [What may Ablago do?](#was-darf-ablago), your answer in the [Use](#nutzung) step and what the catalogue recommends (including text recognition and notifications). The list shows one sentence per package, without ticks. If a package uses services on the network, the destination is named ("Uses services on the network: …"). What the answer to the first question does not allow is listed below under **Not included**, with one sentence of reason – for example "“KI-Assistent” uses services on the network – you have not allowed that." The rules:
+- read text from scans, photos, Word, Excel and e-mails
+- recognise blank pages, barcodes and separator sheets in new post
+- remind you of tasks and deadlines
+- persons, organisations and storage locations (package Basis), plus your country's public holidays and the questions of the introduction, where available
 
-- Ablago only chooses **during setup** and **only from the official, validly signed catalogue**. If the catalogue is not validly signed, it chooses nothing on its own.
-- **Never beyond the first question:** a package above the limit does not get into the choice; the server does not install it either.
-- With German as the language, **Region Deutschland** is included: public holidays of the federal states and hints for advertising in new post. You can deselect it under “Choose yourself”.
-- **No packages from the catalogue are added on their own later**, even if it recommends new ones. For existing installations there is one exception: [Region Deutschland](was-ablago-darf.md#region-deutschland).
-- The list of installed packages and who chose them (Ablago or you) is recorded in the evidence journal (operation, packages).
+**On request**, off at first:
 
-**With "Recommended"** everything is on this one page, below the selection one line each:
+- **Translate letters:** German and English, right on your device. You add more languages later under Workbench → Packages.
+- **Find similar documents:** also searches by meaning and suggests where new post belongs. Needs more computing time.
+- **Create an archive version:** a copy of every document as PDF/A.
+- **Send e-mails automatically:** Ablago can send e-mails and call internet addresses on its own. Data leaves your Library when it does, so this only works if you allow services on the network under [What may Ablago do?](#was-darf-ablago). The switch is your consent. Ablago only sends to targets you enter yourself later.
 
-- **Permissions:** the [permissions](pakete.md#rechte-eines-pakets) of the packages with code lie within the chosen limit and so count as granted. **View permissions** shows them in detail. The evidence journal (Operations, Packages) records that they were granted with the limit.
-- **Automations:** for example "13 reminders and checks are on". **View and change** shows the switches.
+**What is loaded when?** The step itself loads nothing. Only **Set up now** queries the [official package catalogue](pakete.md) and fetches the packages. The request goes to catalog.ablago.app (served by GitHub Pages); only the request itself goes out, no data from your Library. Before that it only happens if you open **Which packages are these?** or **Choose yourself**, and in a country other than Germany in the next step for the regions. **Load nothing from the internet** leaves everything out. If you chose *None* under "What may Ablago do?", Ablago loads nothing in the first place.
 
-**Next** takes over the selection. Only what is really missing still gets its own step: required settings, names in case of conflicts and sensitive permissions with their own tick.
+**The rules:**
 
-**With "Customise"** (or the Workbench level *Everything*) **Next** leads as before to the packages' questions in steps: the permissions of all packages with code, names only in case of conflicts, supplied automations and required settings, then **Take over packages and continue** (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). Examples are already asked about in the [Use](#nutzung) step.
+- Ablago only takes packages from the **official, validly signed catalogue**. If it is not validly signed, Ablago sets up nothing on its own.
+- **Never beyond the first question:** what "What may Ablago do?" does not allow is not installed and is named with the reason.
+- The [permissions](pakete.md#rechte-eines-pakets) of these packages lie within the chosen limit and so count as granted. If a package brings a sensitive permission you did not agree to, Ablago leaves it out. The evidence journal (Operations, Packages) records what was installed, who chose it and that the permissions were granted with the limit.
+- With German as the language, **Region Deutschland** is included: public holidays of the federal states and hints for advertising in new post. In another country its region package comes along.
 
-**Choose yourself** shows the whole catalogue as under Workbench → Packages. What the first question does not allow is greyed out, with the reason in words. **Dependencies come along**, e.g. "Basis" for "Household"; **Further languages?** asks for additional languages of text recognition. **Show Ablago's choice** leads back. **Skip** is possible at any time; you add packages later under **Workbench → [Packages](pakete.md)**.
+**Choose yourself** shows the whole catalogue as under Workbench → Packages. What the first question does not allow is greyed out, with the reason in words. **Dependencies come along**, e.g. "Basis" for "Household"; **Further languages?** asks for additional languages of text recognition. Here you see the permissions and automations of every package one by one (see [Installing several packages in one step](pakete.md#mehrere-pakete-in-einem-schritt-installieren)). **Back to the simple choice** leads back.
 
-If the catalogue can't be reached (no internet), the step says so clearly: then the packages are missing, for instance text recognition. Skip the step and add the packages after setup under **Workbench → Packages**, there also with a **bundle file** that you put together on another device on the catalogue's website (see [Installing packages without internet](pakete.md#pakete-ohne-internet-installieren)).
+**Without internet** setup still finishes; then the packages are missing, for instance text recognition. Add them later under **Workbench → Packages**, there also with a **bundle file** that you put together on another device on the catalogue's website (see [Installing packages without internet](pakete.md#pakete-ohne-internet-installieren)).
 
 ### Optional items {#optionales}
 
@@ -136,7 +143,7 @@ If the catalogue can't be reached (no internet), the step says so clearly: then 
 Five sections of the same structure, without save buttons of their own:
 
 - **Ablago's address**, suggested with the address in the browser. Clear the field if Ablago is not to have a fixed address.
-- **Region:** the state for public holidays, at first *none*. You choose the country in the step [Adding packages](#pakete-dazuholen); for other countries, its regions are listed here if you take its region package along. You set the time zone under [Workbench → Settings → Language and region](region.md).
+- **Region:** the state for public holidays, at first *none*. You chose the country in the [first step](#sprache); for other countries, its regions are listed here if there is a region package for it. You set the time zone under [Workbench → Settings → Language and region](region.md).
 - **Email sending:** only after the tick "Set up email sending now". For [email sending](e-mail-versand.md) your address and password are usually enough with **Help me with it**; the assistant suggests server, user and sender and marks them. If it has to look for the server online, it asks first, unless you allowed **Also on the network**. If you know the technical details, choose **Yes, I’ll enter them**. **Next** takes everything over into the summary. Sending is only set up with **Set up now**. You can test it after setup under **Workbench → Email and address**.
 - **Emergency contacts:** people you trust for an emergency, with name, email and optionally phone and note. They get no access, only a short info email without a link once sending is set up, and appear on the emergency sheet under "Whom to ask?". They are added with **Set up now**; later you manage them under [Workbench → Encryption](verschluesselung.md#notfallkontakte). They are deliberately not in the configuration file – it's third-party data.
 
@@ -146,7 +153,7 @@ Everything can also be set later in the Workbench.
 
 ![Summary](bilder/einrichtung-zusammenfassung.png)
 
-Everything on one page, each section with **Change**: Library, your account (with "Full administration"), use, what Ablago may do (two sentences), packages (with the number of switched-on automations and whether Ablago chose them) and optional items. Passwords are only shown as "set". After **Change**, **Next** leads back to the summary; everything else stays as it was.
+Everything on one page, each section with **Change**: Library, your account (with "Full administration"), use, what Ablago may do (two sentences), what Ablago can do in the background (or your own packages) and optional items. Passwords are only shown as "set". After **Change**, **Next** leads back to the summary; everything else stays as it was.
 
 **Save as file** stores the setup as a [configuration file](einrichtungsdatei.md), without passwords and without the key.
 
