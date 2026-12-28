@@ -97,6 +97,8 @@ jobs:
           done
         env:
           ABLAGO_PROZESSE: '1'
+          # Die Einrichtung in den Videos beginnt lange nach dem Start und zeigt den Weg ohne Code.
+          ABLAGO_EINRICHTUNGSFENSTER: '60'
           # Wie im Image: Der Einrichtungsassistent fragt nicht nach der Datenbank.
           ABLAGO_DATENBANK_VOM_IMAGE: '1'
           ABLAGO_VERSION: ${{ inputs.version || 'video' }}
