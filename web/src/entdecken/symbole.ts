@@ -61,6 +61,7 @@ export const TIPP_SYMBOLE: Readonly<Record<string, string>> = {
   auskunftsanfrage_melden: 'file-user',
   auskunft_benutzer: 'user-check',
   dokumentname_vorschlag: 'file-pen',
+  gegenseite: 'handshake',
 };
 
 export const RUNDGANG_SYMBOLE: Readonly<Record<string, string>> = {

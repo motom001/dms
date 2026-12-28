@@ -205,6 +205,10 @@ export const SYSTEMSPALTEN = {
   _erstelltVon: 'Angelegt von',
   _geaendert: 'Zuletzt geändert',
   _geaendertVon: 'Zuletzt geändert von',
+  /** Die andere Partei (#2654) – nur bei Typen, an denen ein Feld `gegenseite` nennt. */
+  get _gegenseite() {
+    return t('gemeinsam.model.gegenseite');
+  },
 } as const;
 export type Systemspalte = keyof typeof SYSTEMSPALTEN;
 export const istSystemspalte = (k: string): k is Systemspalte => Object.prototype.hasOwnProperty.call(SYSTEMSPALTEN, k);
@@ -242,7 +246,7 @@ export const GEMISCHTE_SPALTEN: Systemspalte[] = ['_titel', '_typ', '_erstelltVo
 
 /** Nach welchen Spalten der Server sortieren kann (Verweise und lange Texte nicht). */
 export function sortierbar(spalte: string, t?: Pick<Mappentyp, 'felder'>): boolean {
-  if (istSystemspalte(spalte)) return true;
+  if (istSystemspalte(spalte)) return spalte !== '_gegenseite';
   const f = t?.felder.find((x) => x.key === spalte);
   return !!f && feldSortierbar(f);
 }

@@ -1,4 +1,5 @@
 /** Hilfen der Ablage-Listen (#1279): Zahlen, Nebenzeile und kompakter Eintrag, Zuordnen aus der Adresse, Exportrecht. */
+import { mitGegenseite } from '../../../../shared/src/gegenseite';
 import { typName } from '../../../../shared/src/beschriftung';
 import {
   auswahlText,
@@ -41,7 +42,7 @@ export function zuordnenAus(q: URLSearchParams) {
 
 /** Nebenzeile eines Listeneintrags: zwei Felder, die nicht schon im Titel stehen. */
 function unterzeile(typ: Mappentyp, m: Mappe, bezuege: Bezuege) {
-  const imTitel = new Set(vorlageFelder(wirksameVorlage(typ)));
+  const imTitel = new Set(mitGegenseite(typ, vorlageFelder(wirksameVorlage(typ))));
   const aus = ausgeblendeteFelder(typ);
   const neben = typ.felder
     .filter((f) => !imTitel.has(f.key) && !aus.has(f.key) && f.typ !== 'langtext' && f.typ !== 'formatiert' && f.typ !== 'passwort')

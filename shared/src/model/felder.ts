@@ -74,6 +74,11 @@ export interface Feld {
    */
   folgtAus?: import('./angaben').FolgtAus;
   /**
+   * Referenzfeld (#2654): Kennung des Verweisfelds mit der anderen Partei – am Aussteller steht hier der Empfänger. Daraus
+   * wird `{gegenseite}` im Titel und die Spalte `_gegenseite` (gegenseite.ts). Höchstens ein Feld je Typ.
+   */
+  gegenseite?: string;
+  /**
    * Referenzfeld (#1037): „beim Auswählen übernehmen“ – Paare „Feld der verwiesenen Mappe (`von`) → Feld dieser Mappe
    * (`nach`)“. Wählt man eine Mappe, schlägt Ablago deren Werte in leeren Feldern vor (vorbelegen.ts); nie überschreiben,
    * nie Passwörter, nie berechnete Felder, nur Werte, die die Person lesen darf. Gleiche Schreibweise im Paketformat.

@@ -3,6 +3,7 @@
  * PDF – mit Stempel, Verkleinern und Archivfassung. Schicht 3 – bekommt den Kern, die Rechteprüfung, Sichten, fehlende
  * Dateien, den Ausgang und die Stempel-Vorlagen. Die Prüfstelle (`mitnehmbar`) ruft er über seinen Anschluss.
  */
+import { gegenseiteIds } from '../../../shared/src/gegenseite';
 import type { Readable } from 'node:stream';
 import { arbeite } from '../arbeit';
 import { type Ausgabe, fuerAusgabe, kannStempeln } from './ausgabe';
@@ -63,7 +64,7 @@ interface ExportLauf {
   mappen: Mappe[];
   typen: Mappentyp[];
   spalten: ReturnType<typeof exportSpalten>;
-  quelle: { typen: Map<string, Mappentyp>; titel: (id: string | null | undefined) => string };
+  quelle: { typen: Map<string, Mappentyp>; titel: (id: string | null | undefined) => string; istEigen(id: string): boolean };
   titel: string;
   datei: string;
 }
@@ -232,6 +233,12 @@ export class AusgangExport {
     return { ids, ausgelassen };
   }
 
+  /** Spalte „Gegenseite“ (#2654): Wer von den Ausstellern und Empfängern gehört zu uns? */
+  private async eigene(typen: ReadonlyMap<string, Mappentyp>, mappen: Mappe[]) {
+    const ids = await this.kern.eigene.unter(mappen.flatMap((m) => gegenseiteIds(typen.get(m.typId), m.werte)));
+    return (id: string) => ids.has(id);
+  }
+
   /** Mappen in Reihenfolge, Spalten, Titel der Verweise nach den Rechten, Titel und Dateiname des Exports. */
   private async bereiteVor(
     x: Record<string, unknown>,
@@ -249,7 +256,11 @@ export class AusgangExport {
       return [...(t ? verweiseVon(t, m.werte).map((v) => v.zielId) : []), m.erstelltVon, m.geaendertVon].filter((v): v is string => !!v);
     });
     const bezuege = await this.maskiereBezuege(z, await this.repo.bezuege([...new Set(verweise)]));
-    const quelle = { typen: z.typen, titel: (id: string | null | undefined) => (id ? bezuege[id]?.titel || NICHT_SICHTBAR : '') };
+    const quelle = {
+      typen: z.typen,
+      titel: (id: string | null | undefined) => (id ? bezuege[id]?.titel || NICHT_SICHTBAR : ''),
+      istEigen: await this.eigene(z.typen, mappen),
+    };
     const titel = sicht?.name ?? (sichtId === 'suche' ? 'Suche' : typen[0]?.name) ?? t('meldungen.dienst.export');
     const datei = `${sichererName(titel, 60)} ${tagIn(new Date())}`; // Tag in der Zone der Region (#1552)
     return { z, mappen, typen, spalten, quelle, titel, datei };

@@ -216,6 +216,8 @@ export interface MappeDetails {
   /** Hinweise von Paketen (#1034). */ hinweise?: import('../../../shared/src/berechnet').PaketHinweis[];
   /** Vorgabe aus einem Paket (#1038). */ vorgabe?: import('../../../shared/src/vorgaben').VorgabeHerkunft;
   /** Geschützte Felder (#995), die diese Person nicht ändern darf. */ schreibschutz?: string[];
+  /** Aussteller mit dem Namen dieser Person, der noch nicht als eigene Organisation gilt (#2654). */
+  eigeneFrage?: { id: string; titel: string; feld: string };
 }
 export interface Hochgeladen {
   dokument: Dokument;

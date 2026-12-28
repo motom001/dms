@@ -2,6 +2,7 @@
  * Eingaben der Mappentypen bereinigen (#1073, aus dienst.ts): nur bekannte Eigenschaften übernehmen – Felder, Register,
  * Trefferlisten, Archivmodus, Beschriftungen; was beim Ändern bleibt, wenn die Eingabe es nicht nennt.
  */
+import { gegenseiteFelder, GEGENSEITE_SPALTE } from '../../../shared/src/gegenseite';
 import {
   BELIEBIGER_TYP,
   einzigesZiel,
@@ -148,6 +149,8 @@ export function bereinigeFeld(e: unknown): Feld {
     ...(typ === 'referenz' && !ziele.includes(BELIEBIGER_TYP) && bereinigeVorbelegen(f.vorbelegen).length
       ? { vorbelegen: bereinigeVorbelegen(f.vorbelegen) }
       : {}),
+    // Gegenseite (#2654): Kennung des Felds mit der anderen Partei; ob es ein Verweis ist, prüft der Mappentyp.
+    ...(typ === 'referenz' && SCHLUESSEL.test(text(f.gegenseite)) ? { gegenseite: text(f.gegenseite) } : {}),
     // Vorschläge in die verknüpfte Mappe (#1717): nur an Verweisfeldern mit genau einem Zieltyp; geprüft im Mappentyp.
     ...(typ === 'referenz' && einzigesZiel({ zielTypen: ziele }) && bereinigeUebernahme(f.uebernehmen)
       ? { uebernehmen: bereinigeUebernahme(f.uebernehmen) }
@@ -340,7 +343,9 @@ export function bereinigeRegister(e: unknown, felder: Feld[]): Register[] {
 /** Nur bekannte Spalten, jede einmal; Spalten entfernter Felder, Passwortfelder und Tabellen (#1030) fallen still weg. */
 function bereinigeSpalten(e: unknown, felder: Feld[]): string[] {
   return [...new Set((Array.isArray(e) ? e : []).map(text))].filter(
-    (k) => (istSystemspalte(k) && k !== '_typ') || felder.some((f) => f.key === k && f.typ !== 'passwort' && f.typ !== 'tabelle'),
+    (k) =>
+      (istSystemspalte(k) && k !== '_typ' && (k !== GEGENSEITE_SPALTE || !!gegenseiteFelder({ felder }))) ||
+      felder.some((f) => f.key === k && f.typ !== 'passwort' && f.typ !== 'tabelle'),
   );
 }
 
