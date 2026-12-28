@@ -32,24 +32,34 @@ const registerText = (r: RegisterEntfallPlan) =>
 /**
  * Update eines vorhandenen Mappentyps (#1658): was sich ändert und was entfällt, je ein Satz; was die Verwaltung geändert
  * hat, bleibt – mit „Trotzdem …“. Felder, die einem anderen Paket gehören oder selbst angelegt sind (#1760), nennt sie
- * nur: Das Update übernimmt daran nichts. „Feld behalten“ gibt es nur aufgeklappt (Kommentar Entwicklung: für Fortgeschrittene).
+ * nur: Das Update übernimmt daran nichts. „Behalten“ gibt es nur aufgeklappt (Kommentar Entwicklung: für Fortgeschrittene).
  */
 export function TypUpdateZeilen({ eintrag, z }: { eintrag: Typ; z: Z }) {
   const [offen, setOffen] = useState(false);
   const aen = eintrag.aenderungen ?? [];
   const weg = eintrag.entfaellt ?? [];
   const fremd = eintrag.fremdeFelder ?? [];
-  const registerWeg = eintrag.registerEntfaellt ?? [];
-  if (!aen.length && !weg.length && !fremd.length && !registerWeg.length) return null;
+  const register = eintrag.registerEntfaellt ?? [];
+  if (!aen.length && !weg.length && !fremd.length && !register.length) return null;
+  // Verknüpfungsregister (#2669) entfallen unverändert von selbst; alle anderen nur auf Wunsch.
+  const registerVonSelbst = register.filter((r) => r.zustand === 'aktualisiert');
+  const registerWeg = register.filter((r) => r.zustand !== 'aktualisiert');
   const neu = aen.filter((a) => a.zustand === 'aktualisiert');
   const entfaellt = weg.filter((e) => e.zustand === 'aktualisiert');
   const bleibt = [...aen.filter((a) => a.zustand !== 'aktualisiert'), ...weg.filter((e) => e.zustand !== 'aktualisiert')];
+  const behaltbar = [
+    ...entfaellt.map((e) => ({ teil: e.teil, text: t('werkbank.pakete.update.behalten', { feld: e.label }) })),
+    ...registerVonSelbst.map((r) => ({ teil: r.teil, text: t('werkbank.pakete.update.register-behalten', { name: r.name }) })),
+  ];
   const kennung = `typ-update-${eintrag.schluessel}`;
   return (
     <div className="stapel klein">
       {neu.length > 0 && <p>{t('werkbank.pakete.update.aendert', { liste: neu.map(teil).join('; ') })}</p>}
       {entfaellt.map((e) => (
         <p key={e.teil}>{entfallText(e)}</p>
+      ))}
+      {registerVonSelbst.map((r) => (
+        <p key={r.teil}>{t('werkbank.pakete.update.verknuepfungen-entfaellt', { name: r.name })}</p>
       ))}
       {fremd.map((f) => (
         <p key={`fremd-${f.key}`} className="leise">
@@ -90,7 +100,7 @@ export function TypUpdateZeilen({ eintrag, z }: { eintrag: Typ; z: Z }) {
           </HakenFeld>
         </div>
       ))}
-      {entfaellt.length > 0 && (
+      {behaltbar.length > 0 && (
         <section className="aufklappbereich">
           <Aufklapper offen={offen} steuert={kennung} umschalten={() => setOffen(!offen)}>
             <span>{t('werkbank.pakete.update.behalten-titel')}</span>
@@ -98,8 +108,8 @@ export function TypUpdateZeilen({ eintrag, z }: { eintrag: Typ; z: Z }) {
           {offen && (
             <div id={kennung} className="aufklappinhalt stapel">
               <p className="leise">{t('werkbank.pakete.update.behalten-text')}</p>
-              {entfaellt.map((e) => (
-                <HakenFeld key={e.teil} beschriftung={t('werkbank.pakete.update.behalten', { feld: e.label })}>
+              {behaltbar.map((e) => (
+                <HakenFeld key={e.teil} beschriftung={e.text}>
                   <input
                     type="checkbox"
                     checked={z.behalten.includes(e.teil)}

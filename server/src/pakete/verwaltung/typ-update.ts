@@ -171,26 +171,35 @@ export function planeTypUpdate(x: TypUpdateEingabe): TypUpdate {
       ...(umwandeln ? [] : registerAenderungen(x, jetzt, weg)),
     ],
     entfaellt,
-    registerEntfaellt: entfallendeRegister(x, weg),
+    registerEntfaellt: entfallendeRegister(x, jetzt, weg),
   };
 }
 
 /**
  * Feldregister, die das Paket geschrieben hat und nicht mehr mitbringt (Folge #1719): Sie bleiben, bis die Verwaltung
  * sie beim Update entfernt (Haken aus). Ihre übrigen Felder – ohne die, die ohnehin entfallen – rücken dann ins erste
- * Feldregister. Dokumente, Verknüpfungen und Historie bietet das Update nie zum Entfernen an.
+ * Feldregister. Verknüpfungsregister (#2669) entfallen von selbst, solange die Verwaltung sie nicht geändert hat und das
+ * Paket noch ein anderes mitbringt. Dokumente und Historie bietet das Update nie zum Entfernen an.
  */
-function entfallendeRegister({ paketTyp, aktuell, stand }: TypUpdateEingabe, weg: Set<string>): RegisterEntfallPlan[] {
+function entfallendeRegister({ paketTyp, aktuell, stand }: TypUpdateEingabe, jetzt: TypBild, weg: Set<string>): RegisterEntfallPlan[] {
   const imPaket = new Set(paketTyp.register.map((r) => r.key));
+  const andereVerknuepfungen = paketTyp.register.some((r) => r.art === 'verknuepfungen');
   return (stand?.register ?? []).flatMap((sr): RegisterEntfallPlan[] => {
     const g = aktuell.register.find((r) => r.key === sr.key);
-    if (!g || g.art !== 'felder' || imPaket.has(sr.key)) return [];
+    if (!g || imPaket.has(sr.key)) return [];
+    const teil = teilKennung(paketTyp.schluessel, `register:${g.key}`);
+    if (g.art === 'verknuepfungen') {
+      if (!andereVerknuepfungen) return [];
+      const j = jetzt.register.find((r) => r.key === g.key);
+      return [{ teil, key: g.key, name: g.name, felder: [], zustand: zustand(j && registerTeil(j), registerTeil(sr)) }];
+    }
+    if (g.art !== 'felder') return [];
     // Ohne ein anderes Feldregister wüssten die übrigen Felder nicht, wohin.
     if (!aktuell.register.some((r) => r.art === 'felder' && r.key !== g.key)) return [];
     const bleiben = (g.felder ?? []).filter((k) => !weg.has(k));
     return [
       {
-        teil: teilKennung(paketTyp.schluessel, `register:${g.key}`),
+        teil,
         key: g.key,
         name: g.name,
         felder: bleiben.map((k) => aktuell.felder.find((f) => f.key === k)?.label ?? k),
@@ -281,6 +290,10 @@ function registerReihenfolge(paket: string[], ist: string[], weg: Set<string>): 
   return [...p, ...ist.filter((k) => !p.includes(k) && !weg.has(k))];
 }
 
+/** Entfernt das Update dieses Register? Verknüpfungsregister unverändert von selbst (#2669), sonst nur auf Wunsch. */
+export const entferntRegister = (r: RegisterEntfallPlan, wahl: { ersetzen: Set<string>; behalten: Set<string> }) =>
+  wahl.ersetzen.has(r.teil) || (r.zustand === 'aktualisiert' && !wahl.behalten.has(r.teil));
+
 /** Soll das Update diesen Teil schreiben? Unverändert, oder geändert bzw. unbekannt und „Trotzdem ersetzen“. */
 export const schreibt = (t: Pick<TeilPlan, 'teil' | 'zustand'>, ersetzen: Set<string>) =>
   t.zustand === 'aktualisiert' || ersetzen.has(t.teil);
@@ -302,7 +315,7 @@ export interface Geschrieben {
   /** Behaltene Felder („Feld behalten“): gehören danach der Verwaltung, fallen aus dem Paketstand. */
   behalten: Set<string>;
   /**
-   * Feldregister, die das Paket nicht mehr mitbringt (Folge #1719) – entfernt oder auf Wunsch der Verwaltung behalten.
+   * Register, die das Paket nicht mehr mitbringt (Folge #1719, #2669) – entfernt oder auf Wunsch der Verwaltung behalten.
    * Beides fällt aus dem Paketstand: Behaltene gehören danach der Verwaltung und werden nicht erneut angeboten.
    */
   registerWeg: Set<string>;
@@ -375,22 +388,27 @@ export function wendeTypUpdateAn(x: {
     felder = felder.filter((f) => !g.entfernt.has(f.key));
     register = register.map((r) => ohneFelder(r, g.entfernt));
   }
-  register = ohneRegister(register, x.plan.registerEntfaellt ?? [], x.wahl.ersetzen, g);
+  register = ohneRegister(register, x.plan.registerEntfaellt ?? [], x.wahl, g);
   return { typ, felder, register, g };
 }
 
 /**
- * Feldregister, die das Paket nicht mehr mitbringt (Folge #1719): nur auf Wunsch entfernen (`ersetzen` hat die Kennung).
- * Ihre übrigen Felder hängen hinten an das erste verbleibende Feldregister – kein Feld verschwindet mit dem Register.
+ * Register, die das Paket nicht mehr mitbringt (Folge #1719, #2669), entfernen – welche, sagt `entferntRegister`. Ihre übrigen Felder hängen hinten an das erste verbleibende Feldregister – kein Feld verschwindet mit dem Register.
  */
-function ohneRegister(register: RegisterEintrag[], plan: RegisterEntfallPlan[], ersetzen: Set<string>, g: Geschrieben): RegisterEintrag[] {
+function ohneRegister(
+  register: RegisterEintrag[],
+  plan: RegisterEntfallPlan[],
+  wahl: { ersetzen: Set<string>; behalten: Set<string> },
+  g: Geschrieben,
+): RegisterEintrag[] {
   for (const r of plan) g.registerWeg.add(r.key);
-  const weg = new Set(plan.filter((r) => ersetzen.has(r.teil)).map((r) => r.key));
+  const weg = new Set(plan.filter((r) => entferntRegister(r, wahl)).map((r) => r.key));
   if (!weg.size) return register;
   const ziel = register.find((r) => r.art === 'felder' && !weg.has(r.key));
-  if (!ziel) return register;
   const vergeben = new Set(register.filter((r) => !weg.has(r.key)).flatMap((r) => r.felder ?? []));
   const rueber = register.filter((r) => weg.has(r.key)).flatMap((r) => (r.felder ?? []).filter((k) => !vergeben.has(k)));
+  // Ohne ein anderes Feldregister wüssten die übrigen Felder nicht, wohin.
+  if (!ziel && rueber.length) return register;
   return register
     .filter((r) => !weg.has(r.key))
     .map((r) => (r === ziel && rueber.length ? { ...r, felder: [...(r.felder ?? []), ...rueber] } : r));

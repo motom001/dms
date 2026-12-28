@@ -499,6 +499,9 @@ export interface EntfallPlan {
 /**
  * Ein Feldregister, das das Paket nicht mehr mitbringt (Folge #1719): Die Verwaltung kann es beim Update entfernen
  * (`typTeileErsetzen`, Haken aus). Seine übrigen Felder rücken dann ins erste Feldregister.
+ *
+ * Verknüpfungsregister (#2669) tragen einen `zustand`: Unverändert (`aktualisiert`) entfernt das Update sie von selbst
+ * (außer „behalten“, `felderBehalten`), geändert bleiben sie und gehen nur auf Wunsch.
  */
 export interface RegisterEntfallPlan {
   /** Kennung `<Typ-Schlüssel>/register:<key>`. */
@@ -507,6 +510,8 @@ export interface RegisterEntfallPlan {
   name: string;
   /** Beschriftungen der Felder, die bleiben und ins erste Feldregister rücken. */
   felder: string[];
+  /** Nur bei Verknüpfungsregistern (#2669). */
+  zustand?: TeilZustand;
 }
 
 /**

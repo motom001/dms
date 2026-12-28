@@ -297,10 +297,12 @@ If the update brings a field with a key you already used yourself in the folder 
 - If folders have values there, the preview says so (““Period” is dropped – the values from 12 folders will then be in their notes”). After the update the value is in the note of each folder, headed “From the update of “Finances” 3.1.0:”, and in its history. The value itself stays on the folder (under “values without field definition”).
 - If the package only renames the field, the values move into the new field (““Period” is now called “Billing period””).
 - With many folders this runs **in the background**, in batches; the interface stays free. Until it is done, the folder type shows “Update of “Finances” is being taken over (412 of 735)”. If Ablago restarts in between, it continues there.
-- If you changed the field, it stays (with **Remove anyway** if you wish). If you want to keep it as your own field, tick it under **For advanced users: keep fields**; the package then no longer looks after it.
+- If you changed the field, it stays (with **Remove anyway** if you wish). If you want to keep it as your own field, tick it under **For advanced users: keep**; the package then no longer looks after it.
 - **Way back:** the version of the folder type before the update is kept under [Versions](fassungen.md). **Restore** brings the field back – with its values; the notes stay for reference.
 
-**Tabs the package no longer brings** stay – unless you remove them. The preview names each one (“The package no longer brings the tab “Warranty” …”) with the checkbox **Remove tab “Warranty”**; it is unticked. If you tick it, the tab goes, and its remaining fields move to the end of the first tab – no field disappears with the tab. If you leave it unticked, the tab stays and belongs to you from then on: the next update does not ask again. This only applies to tabs with fields; documents, links and history always stay.
+**Tabs the package no longer brings** stay – unless you remove them. The preview names each one (“The package no longer brings the tab “Warranty” …”) with the checkbox **Remove tab “Warranty”**; it is unticked. If you tick it, the tab goes, and its remaining fields move to the end of the first tab – no field disappears with the tab. If you leave it unticked, the tab stays and belongs to you from then on: the next update does not ask again. This applies to tabs with fields; documents and history always stay.
+
+**Tabs with links the package no longer brings** are removed by the update itself as long as you have not changed them (“The tab “Bank statements” goes away …”). The links themselves stay, you find them in the tab **Links**. If you changed the tab, for example renamed it, it stays, and you can remove it with the checkbox. To keep an unchanged one, use **For advanced users: keep**.
 
 **The package's views**: under **Views**, the preview says for each existing view what happens:
 

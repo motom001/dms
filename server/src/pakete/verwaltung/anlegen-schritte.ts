@@ -30,7 +30,15 @@ import {
   wiederfindenNeu,
 } from './update-neu';
 import { anzeige, type AnlegeLauf, typEingabe, vorgabeId, ziel, zieltypenIn } from './anlegen-lauf';
-import { fuegeRegisterEin, genutzteOptionen, ohneFremdeFelder, optionenSchreiben, schreibt, wendeTypUpdateAn } from './typ-update';
+import {
+  entferntRegister,
+  fuegeRegisterEin,
+  genutzteOptionen,
+  ohneFremdeFelder,
+  optionenSchreiben,
+  schreibt,
+  wendeTypUpdateAn,
+} from './typ-update';
 import { PaketErgaenzen } from './ergaenzen';
 
 /**
@@ -46,7 +54,7 @@ function vorhandenOhneFremde(l: AnlegeLauf, roh: PaketTyp, p: TypPlan): { vorab:
 const aendertVorhandenes = (p: TypPlan, wahl: AnlegeLauf['typWahl']) =>
   !!p.aenderungen?.some((a) => schreibt(a, wahl.ersetzen)) ||
   !!p.entfaellt?.some((e) => wahl.behalten.has(e.teil) || schreibt(e, wahl.ersetzen)) ||
-  !!p.registerEntfaellt?.some((r) => wahl.ersetzen.has(r.teil));
+  !!p.registerEntfaellt?.some((r) => wahl.behalten.has(r.teil) || entferntRegister(r, wahl));
 
 /** Bringt das Update für einen vorhandenen Typ nichts mit (keine neuen Felder, Register, Angaben …)? */
 const nichtsNeu = (p: TypPlan, berechnetNeu: Map<string, string | null>, wahl: AnlegeLauf['typWahl']) =>

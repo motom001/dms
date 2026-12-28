@@ -103,3 +103,85 @@ describe('Paket-Update: weggefallene Register auf Wunsch entfernen (Folge #1719)
     assert.ok(!(await x.typ()).register.some((r) => r.key === 'garantie'));
   });
 });
+
+/** Verknüpfungsregister (#2669): unverändert entfernt sie das Update von selbst, geändert oder behalten bleiben sie. */
+describe('Paket-Update: weggefallene Verknüpfungsregister (#2669)', () => {
+  const paket = (version: string, register: string[]) =>
+    zipPuffer(
+      Object.entries({
+        'manifest.yaml': `schema: 1\nid: haushalt\nname: Haushalt\nversion: ${version}\nbeschreibung: Test.\nautor: { name: Lena Becker, github: lena-beispiel }\nlizenz: MIT\ndms: ">=0.230.0"\ninhalt:\n  mappentypen: inhalt/mappentypen.yaml\n`,
+        'inhalt/mappentypen.yaml': [
+          '- schluessel: raum',
+          '  name: Raum',
+          '  titelVorlage: "{name}"',
+          '  felder:',
+          '    - { key: name, label: Name, typ: text }',
+          '    - { key: liegt_in, label: Liegt in, typ: referenz, ziel: raum }',
+          '  register:',
+          '    - { key: allgemein, name: Allgemein, art: felder, felder: [name, liegt_in] }',
+          ...register,
+          '    - { key: historie, name: Historie, art: protokoll }',
+          '',
+        ].join('\n'),
+      }).map(([name, inhalt]) => ({ name, daten: Buffer.from(inhalt) })),
+      new Date('2026-01-01T12:00:00Z'),
+    );
+  const ENTHAELT = '    - { key: enthaelt, name: Enthält, art: verknuepfungen, quellen: [{ typ: raum, feld: liegt_in }] }';
+  const V1 = paket('1.0.0', [ENTHAELT]);
+  const NUR_NEU = ['    - { key: verknuepfungen, name: Verknüpfungen, art: verknuepfungen }'];
+  const V2 = paket('2.0.0', NUR_NEU);
+  const V3 = paket('3.0.0', NUR_NEU);
+
+  async function aufbau() {
+    const d = new Dienst(speicherRepo(), speicherDateien(), { einstellungen: speicherEinstellungen() });
+    const p = new Paketverwaltung(d, {
+      version: () => '0.330.0',
+      katalogUrl: 'https://katalog.test/katalog.json',
+      abruf: async () => {
+        throw new Error('ohne Netz');
+      },
+      dienstkonto: async () => '00000000-0000-4000-8000-0000000000de',
+    });
+    const ich = { id: '00000000-0000-4000-8000-0000000000ab', email: 'admin@example.org' };
+    await p.installiere({ upload: (await p.hochladen(V1, ich)).upload, bestaetigt: true }, ich);
+    const typ = async () => (await d.mappentypen.listeTypen()).find((x) => x.schluessel === 'haushalt:raum')!;
+    const update = async (zip: Buffer, wahl: Record<string, unknown> = {}) => {
+      const { vorschau, upload } = await p.hochladen(zip, ich);
+      await p.installiere({ upload, bestaetigt: true, ...wahl }, ich);
+      return vorschau.typen[0].registerEntfaellt;
+    };
+    return { d, typ, update, register: async () => (await typ()).register.map((r) => r.key) };
+  }
+
+  it('unverändert: weg, das neue steht an seiner Stelle; das nächste Update hat nichts mehr zu tun', async () => {
+    const x = await aufbau();
+    assert.deepEqual(await x.update(V2), [
+      { teil: 'raum/register:enthaelt', key: 'enthaelt', name: 'Enthält', felder: [], zustand: 'aktualisiert' },
+    ]);
+    assert.deepEqual(await x.register(), ['allgemein', 'verknuepfungen', 'historie']);
+    assert.equal(await x.update(V3), undefined);
+  });
+
+  it('umbenannt: bleibt und gehört danach der Verwaltung; auf Wunsch geht es weg', async () => {
+    for (const wahl of [{}, { typTeileErsetzen: ['raum/register:enthaelt'] }]) {
+      const x = await aufbau();
+      const t = await x.typ();
+      await x.d.mappentypen.aendereTyp(t.id, {
+        ...t,
+        register: t.register.map((r) => (r.key === 'enthaelt' ? { ...r, name: 'Darin' } : r)),
+      });
+      assert.equal((await x.update(V2, wahl))?.[0].zustand, 'geaendert');
+      assert.equal((await x.register()).includes('enthaelt'), !('typTeileErsetzen' in wahl));
+      assert.equal(await x.update(V3), undefined, 'wird nicht wieder angeboten');
+    }
+  });
+
+  it('behalten: bleibt, auch beim nächsten Update; ohne anderes Verknüpfungsregister im Paket entfällt keins', async () => {
+    const x = await aufbau();
+    assert.equal(await x.update(paket('1.5.0', [])), undefined);
+    assert.ok((await x.register()).includes('enthaelt'));
+    await x.update(V2, { felderBehalten: ['raum/register:enthaelt'] });
+    assert.equal(await x.update(V3), undefined);
+    assert.ok((await x.register()).includes('enthaelt'));
+  });
+});
