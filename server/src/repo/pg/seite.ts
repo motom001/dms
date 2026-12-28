@@ -5,7 +5,7 @@ import type { Ausschnitt } from '../../../../shared/src/model';
 import { falte, normal, suchbegriffe, teilwoerter, type Varianten } from '../../../../shared/src/suche';
 import { telefonMuster, telefonSuchformen } from '../../../../shared/src/telefon';
 import { ausschnittAus } from '../ausschnitt';
-import { istUuid, type RepoTeil, type SeitenAnfrage } from '..';
+import { istUuid, type RepoTeil, type SeitenAnfrage, type SortierungIntern } from '..';
 import type { PgKontext } from './kontext';
 import { GEWICHTE } from './spalten';
 import {
@@ -42,6 +42,42 @@ const titelSql = (sql: Sql, natuerlich: boolean) =>
   natuerlich
     ? sql`regexp_replace(regexp_replace(lower(titel), '([0-9]+)', '000000000000000000000000000000\\1', 'g'), '0*([0-9]{30})', '\\1', 'g')`
     : sql`lower(titel)`;
+
+const personSql = (sql: Sql, spalte: Teil) =>
+  sql`(SELECT lower(coalesce(nullif(b.name, ''), b.email)) FROM benutzer b WHERE b.id = ${spalte})`;
+
+/** Ausdruck je Art der Sortierung; `k` ist der Schlüssel des Felds. */
+const AUSDRUECKE: Record<SortierungIntern['art'], (sql: Sql, k: string) => Teil> = {
+  titel: (sql) => titelSql(sql, false),
+  titelNatuerlich: (sql) => titelSql(sql, true),
+  erstellt: (sql) => sql`erstellt`,
+  geaendert: (sql) => sql`geaendert`,
+  erstelltVon: (sql) => personSql(sql, sql`mappen.erstellt_von`),
+  geaendertVon: (sql) => personSql(sql, sql`mappen.geaendert_von`),
+  typ: (sql) => sql`(SELECT lower(t.name) FROM mappentypen t WHERE t.id = mappen.typ_id)`,
+  // Zahl und Prozent (#1035) als Zahl: Ein gespeichertes null (JSON) stünde sonst vor allen Zahlen statt zuletzt.
+  zahl: (sql, k) => sql`(CASE WHEN jsonb_typeof(werte -> ${k}::text) = 'number' THEN (werte ->> ${k}::text)::numeric END)`,
+  janein: (sql, k) => sql`(werte -> ${k}::text)`,
+  betrag: (sql, k) => sql`((werte -> ${k}::text ->> 'betrag')::numeric)`,
+  zeitraum: (sql, k) => zeitraumTageSql(sql, sql`werte`, k),
+  datum: (sql, k) => sql`(werte ->> ${k}::text)`,
+  text: (sql, k) => sql`lower(werte ->> ${k}::text)`,
+};
+// Leere Werte zuletzt. erstellt und geaendert sind nie leer (NOT NULL), ohne „NULLS LAST“ liest PostgreSQL ihren
+// Index auch rückwärts (#740). Ebenso Titel absteigend: Ein Titel fehlt nur kurz vor dem ersten Berechnen.
+const OHNE_LEERE: ReadonlyArray<SortierungIntern['art']> = ['titel', 'titelNatuerlich', 'erstellt', 'geaendert'];
+
+/** Ein Schritt der Sortierung: Ausdruck und Richtung. */
+function schrittSql(sql: Sql, so: SortierungIntern): Teil {
+  const ausdruck = AUSDRUECKE[so.art](sql, so.key ?? '');
+  if (!so.absteigend) return sql`${ausdruck} ASC NULLS LAST`;
+  return OHNE_LEERE.includes(so.art) ? sql`${ausdruck} DESC` : sql`${ausdruck} DESC NULLS LAST`;
+}
+
+/** Die ganze Reihenfolge (#2649): der erste Schritt, dann der für gleiche Werte; ohne Angabe nach Titel. */
+function reihenfolgeSql(sql: Sql, so: SortierungIntern = { art: 'titel', absteigend: false }): Teil {
+  return so.dann ? sql`${schrittSql(sql, so)}, ${schrittSql(sql, so.dann)}` : schrittSql(sql, so);
+}
 
 /** Nur „Zu erledigen“ (eigene Aufgaben, die der eigenen Rollen und ohne Empfänger, #2244) oder nur Favoriten. */
 function eingangSqlSeite(sql: Sql, o: SeitenAnfrage) {
@@ -147,38 +183,8 @@ function seitenTeileVon(k: PgKontext) {
     const wo = sql`${typ} ${eingang} ${textfilter} ${lesen}`;
     // Ohne Lesefilter (#1265): für die Zahl der verborgenen Zeilen in derselben Abfrage wie die Seite.
     const ohneLesen = sql`${typ} ${eingang} ${textfilter}`;
-    const so = o.sortierung;
-    const k = so?.key ?? '';
-    const ausdruck =
-      !so || so.art === 'titel' || so.art === 'titelNatuerlich'
-        ? titelSql(sql, so?.art === 'titelNatuerlich')
-        : so.art === 'erstellt'
-          ? sql`erstellt`
-          : so.art === 'geaendert'
-            ? sql`geaendert`
-            : so.art === 'erstelltVon'
-              ? sql`(SELECT lower(coalesce(nullif(b.name, ''), b.email)) FROM benutzer b WHERE b.id = mappen.erstellt_von)`
-              : so.art === 'geaendertVon'
-                ? sql`(SELECT lower(coalesce(nullif(b.name, ''), b.email)) FROM benutzer b WHERE b.id = mappen.geaendert_von)`
-                : so.art === 'typ'
-                  ? sql`(SELECT lower(t.name) FROM mappentypen t WHERE t.id = mappen.typ_id)`
-                  : // Zahl und Prozent (#1035) als Zahl: Ein gespeichertes null (JSON) stünde sonst vor allen Zahlen statt zuletzt.
-                    so.art === 'zahl'
-                    ? sql`(CASE WHEN jsonb_typeof(werte -> ${k}::text) = 'number' THEN (werte ->> ${k}::text)::numeric END)`
-                    : so.art === 'janein'
-                      ? sql`(werte -> ${k}::text)`
-                      : so.art === 'betrag'
-                        ? sql`((werte -> ${k}::text ->> 'betrag')::numeric)`
-                        : so.art === 'zeitraum'
-                          ? zeitraumTageSql(sql, sql`werte`, k)
-                          : so.art === 'datum'
-                            ? sql`(werte ->> ${k}::text)`
-                            : sql`lower(werte ->> ${k}::text)`;
-    // Leere Werte zuletzt. erstellt und geaendert sind nie leer (NOT NULL), ohne „NULLS LAST“ liest PostgreSQL ihren
-    // Index auch rückwärts (#740). Ebenso Titel absteigend: Ein Titel fehlt nur kurz vor dem ersten Berechnen.
-    const ohneLeere = !so || ['titel', 'titelNatuerlich', 'erstellt', 'geaendert'].includes(so.art);
-    const richtung = so?.absteigend ? (ohneLeere ? sql`DESC` : sql`DESC NULLS LAST`) : sql`ASC NULLS LAST`;
-    return { wo, ohneLesen, treffer, ausdruck, richtung, tf, enthaelt, schreibweisen, anfragen, v, teilSql };
+    const reihenfolge = reihenfolgeSql(sql, o.sortierung);
+    return { wo, ohneLesen, treffer, reihenfolge, tf, enthaelt, schreibweisen, anfragen, v, teilSql };
   };
 
   return seitenTeile;
@@ -190,7 +196,7 @@ export function pgSeite(k: PgKontext) {
   const seitenTeile = seitenTeileVon(k);
   return {
     async seite(o) {
-      const { wo, ohneLesen, treffer, ausdruck, richtung, tf, enthaelt, schreibweisen, anfragen, v, teilSql } = await seitenTeile(o);
+      const { wo, ohneLesen, treffer, reihenfolge, tf, enthaelt, schreibweisen, anfragen, v, teilSql } = await seitenTeile(o);
       let n: number | undefined;
       let r: postgres.Row[];
       if (o.mitVerborgenen && !treffer && o.zahl === undefined) {
@@ -203,7 +209,7 @@ export function pgSeite(k: PgKontext) {
             SELECT *, count(*) OVER () AS dms_alle, count(*) FILTER (WHERE dms_lesbar) OVER () AS dms_gesamt FROM (
               SELECT ${MAP}, ${lesbar} AS dms_lesbar FROM mappen WHERE haushalt_id = ${haushaltId} ${ohneLesen} OFFSET 0) AS mappen
           ) AS mappen WHERE dms_lesbar
-          ORDER BY ${ausdruck} ${richtung}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
+          ORDER BY ${reihenfolge}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
         // Blatt hinter dem Ende: keine Zeile, die die Zahlen trägt – dann eigens zählen (auch das in einer Abfrage).
         const [z] = r.length
           ? [{ n: Number(r[0].dms_gesamt), alle: Number(r[0].dms_alle) }]
@@ -217,10 +223,10 @@ export function pgSeite(k: PgKontext) {
           ? await sql`
             SELECT * FROM (SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId}
               AND id IN (SELECT id FROM (${treffer}) AS t(id)) ${wo} OFFSET 0) AS mappen
-            ORDER BY ${ausdruck} ${richtung}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`
+            ORDER BY ${reihenfolge}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`
           : await sql`
             SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} ${wo}
-            ORDER BY ${ausdruck} ${richtung}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
+            ORDER BY ${reihenfolge}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
       } else if (treffer) {
         // Mit Suche (#740): erst die Treffer als eine Id-Menge (Mappe, Notizen, Dokumente – je über ihren Index),
         // dann Typ, Bedingungen und Lesefilter, Gesamtzahl und Seite in einer Abfrage. OFFSET 0 hält die Treffer
@@ -228,7 +234,7 @@ export function pgSeite(k: PgKontext) {
         r = await sql`
           SELECT *, count(*) OVER () AS dms_gesamt FROM (SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId}
             AND id IN (SELECT id FROM (${treffer}) AS t(id)) ${wo} OFFSET 0) AS mappen
-          ORDER BY ${ausdruck} ${richtung}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
+          ORDER BY ${reihenfolge}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
         // Blatt hinter dem Ende: keine Zeile, die die Zahl trägt – dann eigens zählen.
         n = r.length ? Number(r[0].dms_gesamt) : o.von === 0 ? 0 : undefined;
         if (n === undefined)
@@ -238,7 +244,7 @@ export function pgSeite(k: PgKontext) {
         // Ohne Suche liefert ein Index die Seite direkt in der richtigen Reihenfolge (#740).
         r = await sql`
           SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} ${wo}
-          ORDER BY ${ausdruck} ${richtung}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
+          ORDER BY ${reihenfolge}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
         // Gezählt wird nur beim ersten Blatt (#740); beim Blättern gilt die Zahl vom ersten Blatt (o.gesamt).
         // Ist die Seite nicht voll, ist die Zahl ohnehin klar.
         if (o.von > 0 && r.length > 0 && r.length < o.anzahl) n = o.von + r.length;
@@ -307,15 +313,15 @@ export function pgTrefferIds(k: PgKontext) {
   const seitenTeile = seitenTeileVon(k);
   return {
     async trefferIds(o) {
-      const { wo, treffer, ausdruck, richtung } = await seitenTeile(o);
+      const { wo, treffer, reihenfolge } = await seitenTeile(o);
       const r = treffer
         ? await sql<{ id: string; dms_gesamt: string }[]>`
           SELECT mappen.id, count(*) OVER () AS dms_gesamt FROM (SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId}
             AND id IN (SELECT id FROM (${treffer}) AS t(id)) ${wo} OFFSET 0) AS mappen
-          ORDER BY ${ausdruck} ${richtung}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`
+          ORDER BY ${reihenfolge}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`
         : await sql<{ id: string }[]>`
           SELECT id FROM mappen WHERE haushalt_id = ${haushaltId} ${wo}
-          ORDER BY ${ausdruck} ${richtung}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
+          ORDER BY ${reihenfolge}, lower(titel), id OFFSET ${o.von} LIMIT ${o.anzahl}`;
       const ids = r.map((z) => z.id);
       if (treffer && r.length) return { gesamt: Number((r[0] as { dms_gesamt: string }).dms_gesamt), ids };
       if (o.von === 0 && r.length < o.anzahl) return { gesamt: r.length, ids };

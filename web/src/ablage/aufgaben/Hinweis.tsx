@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { AUFGABENARTEN, type Aufgabe } from '../../../../shared/src/model';
 import { datumDe } from '../../../../shared/src/fristen';
-import { heuteIn } from '../../../../shared/src/sichten';
 import { aufgabenBeschriftung, ausNotiz } from '../../../../shared/src/mappenansicht';
 import { gebietsschema } from '../../../../shared/src/sprache';
 import { aufgabenApi, zielWert } from '../../api/aufgaben';
@@ -11,8 +10,8 @@ import { useKonto } from '../../konto';
 import { Person } from '../../Person';
 import { rueckfrage } from '../../rueckfrage';
 import { t, tn } from '../../sprache';
-import { Etikett, etikettArt, Knopf } from '../../bausteine';
-import { BenutzerWahl, trotzdemZuweisen, zielName } from './gemeinsam';
+import { Knopf } from '../../bausteine';
+import { BenutzerWahl, FristEtikett, trotzdemZuweisen, zielName } from './gemeinsam';
 
 /** Aufgaben an einer Mappe (#54): offene als Hinweis über der Mappe; eigene erledigen oder weitergeben. */
 const datum = (iso: string) => new Date(iso).toLocaleDateString(gebietsschema(), { dateStyle: 'short' });
@@ -42,11 +41,7 @@ function AufgabenText({ a, meine }: { a: Aufgabe; meine: boolean }) {
         :
       </strong>{' '}
       {a.text}
-      {a.art === 'frist' && a.datum && (
-        <Etikett art={etikettArt(a.datum <= heuteIn() ? 'schlecht' : 'warn')} title={t('ablage.aufgaben.frist')}>
-          {noch(a.datum)}
-        </Etikett>
-      )}
+      {a.art === 'frist' && a.datum && <FristEtikett datum={a.datum} />}
       <span className="leise klein">
         {' '}
         {a.vertretungsweise && `${t('ablage.aufgaben.vertretungsweise', { rolle: a.rolleName ?? '' })} `}
@@ -250,20 +245,6 @@ export function AufgabenHinweis({
       </div>
     </>
   );
-}
-
-/** „noch 12 Tage“, „heute“, „seit 3 Tagen“ bis zur Frist. */
-function noch(iso: string): string {
-  const tage = Math.round((Date.parse(iso) - Date.parse(heuteIn())) / 86_400_000);
-  return tage === 0
-    ? t('ablage.aufgaben.heute')
-    : tage === 1
-      ? t('ablage.aufgaben.morgen')
-      : tage > 0
-        ? t('ablage.aufgaben.noch-tage', { tage })
-        : tage === -1
-          ? t('ablage.aufgaben.seit-gestern')
-          : t('ablage.aufgaben.seit-tagen', { wert: -tage });
 }
 
 /** Wiederkehrende Frist erledigt (#130): „Datum auf … setzen“ – nie automatisch. */

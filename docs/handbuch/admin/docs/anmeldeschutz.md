@@ -4,7 +4,7 @@ Nach zu vielen falschen Passwörtern sperrt Ablago die Anmeldung. Unter **Werkba
 
 --8<-- "ausgeblendet-organisation.md"
 
-<span id="schutzart"></span>Wie streng Ablago beim Anmelden fragt – mit E-Mail-Adresse und Passwort, nur mit Passwort oder ohne –, stellst du unter **Werkbank → Einstellungen → Benutzer** ein (siehe [Wie ihr euch anmeldet](benutzerprofile.md#schutzart)).
+<span id="schutzart"></span>Wie streng Ablago beim Anmelden fragt – mit E-Mail-Adresse und Passwort, nur mit Passwort oder ohne –, stellst du unter **Werkbank → Einstellungen → Benutzer** ein (siehe [Wie du dich anmeldest](benutzerprofile.md#schutzart)).
 
 ## Zwei Sperren
 

@@ -147,6 +147,7 @@ export interface PaketVorschau {
     formate?: string[];
     beschriftungen?: number;
     abschnitte?: string[];
+    sortierung?: boolean;
     umwandeln?: Array<{ feld: string; aus: string; anzahl: number }>;
     /** Update (#1658): Änderungen an Typ, Feldern, Registern je Teil; entfallende Felder. */
     aenderungen?: import('../../../shared/src/pakete').TeilPlan[];
@@ -394,6 +395,9 @@ export const paketeApi = {
   paketFortsetzen: (id: string) => anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/fortsetzen`),
   /** Beschädigtes Paket reparieren (#1551). */
   paketReparieren: (id: string) => anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/reparieren`),
+  /** Gelöschte Ansichten bleiben weg (#2643). */
+  paketAnsichtenWeglassen: (id: string) =>
+    anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/ansichten-weglassen`),
   paketEntfernen: (
     id: string,
     einstellungenBehalten = false,

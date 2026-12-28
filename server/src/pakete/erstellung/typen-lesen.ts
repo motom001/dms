@@ -35,6 +35,7 @@ const TYP = [
   'felder',
   'register',
   'trefferliste',
+  'sortierung',
   'beschriftungen',
   'ausPost',
   'erkennbarAn',

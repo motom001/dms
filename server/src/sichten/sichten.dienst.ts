@@ -4,6 +4,7 @@
  * Rechteprüfung, Mappen, Suche und die übrigen Teile dieses Ordners, nicht den ganzen Dienst.
  */
 import type { TermineAntwort } from '../../../shared/src/fristen';
+import { aufgabenlage, type Aufgabenlage } from '../../../shared/src/kalender';
 import { type Aufgabe, type Mappentyp, MAX_AUSWAHL, POST_STAND, bezugsZiele } from '../../../shared/src/model';
 import { type Bedingung, filterFuer, heuteIn, klauselnFuer, type Sicht } from '../../../shared/src/sichten';
 import { suchbegriffe, type Varianten, vorschlagAus } from '../../../shared/src/suche';
@@ -35,6 +36,7 @@ import {
   type SeitenZiel,
   seitenZiel,
   sortierungAus,
+  vorgabeAus,
   suchTypen,
 } from './seite-schritte';
 import { DEMODATEN_GELADEN } from '../../../shared/src/demodaten-release';
@@ -190,6 +192,7 @@ export class SichtenDienst {
         repo: () => this.repo,
         rechte: this.teile.rechte,
         sortierungAus,
+        vorgabeAus,
         // Ein Dienstkonto eines Pakets kennt nur die Typen, die es lesen darf – fehlt der andere, bleibt die Tabelle leer.
         typen: async (zz) => zz?.typen ?? new Map((await this.repo.listeTypen()).map((x) => [x.id, x] as const)),
       },
@@ -213,7 +216,7 @@ export class SichtenDienst {
       const t = typen.get(m.typId);
       return t ? bezugsZiele(t, m.werte) : [];
     });
-    const aufgaben = q.sicht === 'eingang' ? await this.eingangAufgaben(ich, r.mappen) : {};
+    const aufgaben = q.sicht === 'eingang' ? await this.eingangAufgaben(ich, r.mappen) : null;
     const aehnlich = await this.aehnlicheTreffer(z, p, ziel.erweitert, typen, r.mappen);
     return {
       gesamt: r.gesamt,
@@ -221,7 +224,7 @@ export class SichtenDienst {
       mappen: r.mappen,
       bezuege: await this.maskiereBezuege(z, await this.repo.bezuege(ziele)),
       ...(r.ausschnitte ? { ausschnitte: r.ausschnitte } : {}),
-      ...(q.sicht === 'eingang' ? { aufgaben } : {}),
+      ...(aufgaben ? { aufgaben: aufgaben.texte, aufgabenLage: aufgaben.lage } : {}),
       ...(aehnlich.length ? { aehnlich } : {}),
       ...(unscharf ? { unscharf } : {}),
       ...(await this.persoenlicheMarken(
@@ -344,10 +347,11 @@ export class SichtenDienst {
     );
   }
 
-  /** Eingang (#54): je Mappe, was für mich zu tun ist; automatische Aufgaben an Mappen ohne Leserecht nur mit Hinweis (#798). */
-  private async eingangAufgaben(ich: { id: string; rolle: string }, mappen: SeitenMappe[]): Promise<Record<string, string>> {
-    const aufgaben: Record<string, string> = {};
-    if (!mappen.length) return aufgaben;
+  /** Eingang (#54): je Mappe, was für mich zu tun ist; automatische Aufgaben an Mappen ohne Leserecht nur mit Hinweis (#798) und ohne Datum. Dazu die Lage (#2642): wie dringend es ist. */
+  private async eingangAufgaben(ich: { id: string; rolle: string }, mappen: SeitenMappe[]) {
+    const texte: Record<string, string> = {};
+    const lage: Record<string, Aufgabenlage> = {};
+    if (!mappen.length) return { texte, lage };
     const admin = await this.siehtOhneEmpfaenger(ich);
     const gelesen = await this.repo.offeneAufgaben({
       benutzerId: ich.id,
@@ -356,7 +360,12 @@ export class SichtenDienst {
       mappeIds: mappen.map((m) => m.id),
     });
     const offen = await this.anschluss.mitRollen(ich, admin, gelesen);
-    for (const a of await this.ohneLeserechtText(offen, new Set(mappen.filter((m) => !m.verborgen).map((m) => m.id)), ich.id)) {
+    const lesbar = new Set(mappen.filter((m) => !m.verborgen).map((m) => m.id));
+    for (const id of lesbar) {
+      const hier = offen.filter((a) => a.mappeId === id);
+      if (hier.length) lage[id] = aufgabenlage(hier, heuteIn());
+    }
+    for (const a of await this.ohneLeserechtText(offen, lesbar, ich.id)) {
       // Für eine Rolle (#2244) steht sie vorne: Andere sehen die Aufgabe auch. Nennt der Text sie schon („Post für Buchhaltung“,
       // #2245), genügt das.
       const text =
@@ -366,9 +375,9 @@ export class SichtenDienst {
               text: a.text,
             })
           : a.text;
-      aufgaben[a.mappeId] = aufgaben[a.mappeId] ? `${aufgaben[a.mappeId]} · ${text}` : text;
+      texte[a.mappeId] = texte[a.mappeId] ? `${texte[a.mappeId]} · ${text}` : text;
     }
-    return aufgaben;
+    return { texte, lage };
   }
 
   /**

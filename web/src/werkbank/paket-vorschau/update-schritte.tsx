@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Aufklapper, HakenFeld, Knopf, KnopfLink, Schrittleiste } from '../../bausteine';
+import { useState, type RefObject } from 'react';
+import { Aufklapper, HakenFeld, Knopf, KnopfLink, Knopfleiste, Schrittleiste, useSchrittAnfang } from '../../bausteine';
 import type { PaketVorschau } from '../../api/pakete';
 import { hatGesamt } from '../../../../shared/src/verwaltungsrecht';
 import { Hilfe } from '../../Hilfe';
@@ -39,7 +39,7 @@ function Herkunft({ v, z }: { v: PaketVorschau; z: Z }) {
   return (
     <section className="stapel" aria-label={t('pakete.ablauf.herkunft')}>
       <h3>{t('pakete.ablauf.herkunft')}</h3>
-      <div className="hinweis warn">
+      <div className="hinweis warn" data-fehlt={!ok || undefined}>
         <p>
           {z.bestaetigen
             ? tn('werkbank.pakete.installiere-nur-pakete-deren', {
@@ -96,9 +96,11 @@ function Rechte({ v, z, heikel, letzter }: { v: PaketVorschau; z: Z; heikel: str
               </KnopfLink>
             </div>
           )}
-          <HakenFeld beschriftung={t('pakete.ablauf.heikel.ja')}>
-            <input type="checkbox" checked={z.rechteOk} onChange={(e) => z.setRechteOk(e.target.checked)} />
-          </HakenFeld>
+          <div data-fehlt={!z.rechteOk || undefined}>
+            <HakenFeld beschriftung={t('pakete.ablauf.heikel.ja')}>
+              <input type="checkbox" checked={z.rechteOk} onChange={(e) => z.setRechteOk(e.target.checked)} />
+            </HakenFeld>
+          </div>
         </div>
       ) : (
         <p className="leise">{t('pakete.update.rechte.harmlos')}</p>
@@ -200,8 +202,9 @@ function Aenderungen({ v, z }: { v: PaketVorschau; z: Z }) {
   );
 }
 
-/** Knöpfe unten wie beim Installieren: links „Abbrechen“ bzw. „Zurück“, rechts „Weiter: …“ bzw. „Aktualisieren“. */
-function Knopfleiste(x: {
+/** Knöpfe unten wie beim Installieren: ganz rechts „Weiter: …“ bzw. „Aktualisieren“, davor „Abbrechen“ bzw. „Zurück“. */
+function Knoepfe(x: {
+  bereich: RefObject<HTMLElement | null>;
   z: Z;
   schritte: UpdateSchritt[];
   aktiv: number;
@@ -214,36 +217,27 @@ function Knopfleiste(x: {
   const offen = schritte[aktiv]?.offen ?? [];
   const naechster = schritte[aktiv + 1] as UpdateSchritt | undefined;
   return (
-    <div className="pa-knoepfe">
-      {offen.length > 0 && !z.probleme.length && (
-        <ul className="leise klein">
-          {offen.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
+    <Knopfleiste fehlt={z.probleme.length ? [] : offen} bereich={x.bereich}>
+      {x.zurueck && (
+        <Knopf gesperrt={z.laeuft} onClick={x.zurueck}>
+          {x.zurueckText}
+        </Knopf>
       )}
-      <div className="knoepfe">
-        {x.zurueck && (
-          <Knopf gesperrt={z.laeuft} onClick={x.zurueck}>
-            {x.zurueckText}
-          </Knopf>
-        )}
-        {naechster ? (
-          <Knopf art="haupt" gesperrt={offen.length > 0} onClick={x.weiter}>
-            {t('pakete.ablauf.weiter-zu', { name: naechster.name })}
-          </Knopf>
-        ) : (
-          <Knopf
-            art="haupt"
-            gesperrt={z.gesperrt || schritte.some((s) => s.offen.length)}
-            laeuft={z.laeuft}
-            laeuftText={t('werkbank.pakete.aktualisiere')}
-            onClick={x.los}>
-            {t('werkbank.pakete.aktualisieren')}
-          </Knopf>
-        )}
-      </div>
-    </div>
+      {naechster ? (
+        <Knopf art="haupt" gesperrt={offen.length > 0} onClick={x.weiter}>
+          {t('pakete.ablauf.weiter-zu', { name: naechster.name })}
+        </Knopf>
+      ) : (
+        <Knopf
+          art="haupt"
+          gesperrt={z.gesperrt || schritte.some((s) => s.offen.length)}
+          laeuft={z.laeuft}
+          laeuftText={t('werkbank.pakete.aktualisiere')}
+          onClick={x.los}>
+          {t('werkbank.pakete.aktualisieren')}
+        </Knopf>
+      )}
+    </Knopfleiste>
   );
 }
 
@@ -291,12 +285,7 @@ export function UpdateSchritte({
   const schritte = schritteVon(v, z, heikel);
   const [aktiv, setAktiv] = useState(0);
   const [weitest, setWeitest] = useState(0);
-  // Die Vorschau steht unten auf der Paketseite: beim Öffnen und bei jedem Schritt nach oben holen, damit die Knöpfe
-  // (am unteren Rand festgehalten) nicht über der Schrittleiste liegen.
-  const oben = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    oben.current?.parentElement?.scrollIntoView?.({ block: 'start' });
-  }, [aktiv]);
+  const oben = useSchrittAnfang<HTMLDivElement>(aktiv);
   const jetzt = schritte[Math.min(aktiv, schritte.length - 1)];
   const letzter = aktiv >= schritte.length - 1;
   const offenBis = (i: number) => schritte.slice(0, i).find((s) => s.offen.length);
@@ -320,7 +309,7 @@ export function UpdateSchritte({
     })().finally(() => z.setLaeuft(false));
   };
   return (
-    <div ref={oben} className="stapel pa-fragen">
+    <div ref={oben} tabIndex={-1} className="stapel pa-fragen schrittanfang">
       {schritte.length > 1 && (
         <Schrittleiste
           schritte={schritte.map((x) => x.name)}
@@ -360,7 +349,8 @@ export function UpdateSchritte({
           <p>{z.sicherungFehler}</p>
         </div>
       )}
-      <Knopfleiste
+      <Knoepfe
+        bereich={oben}
         z={z}
         schritte={schritte}
         aktiv={aktiv}

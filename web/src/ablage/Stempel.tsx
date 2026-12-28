@@ -17,7 +17,7 @@ import {
 import { t, tn } from '../sprache';
 import { beispielWerte, PlatzhalterKnoepfe, StempelVorschau } from './StempelVorschau';
 import { dokumenteApi } from '../api/dokumente';
-import { Feld, HakenFeld, Knopf } from '../bausteine';
+import { Feld, HakenFeld, Knopf, Knopfleiste } from '../bausteine';
 import { Hilfe } from '../Hilfe';
 import { VerkleinertWahl } from './VerkleinertWahl';
 import { OriginalEmailWahl } from './Anlagen';
@@ -342,7 +342,8 @@ export function StempelDialog({
               {meldung.text}
             </p>
           )}
-          <div className="knoepfe">
+          <Knopfleiste>
+            <Knopf onClick={schliessen}>{t('ablage.stempel.abbrechen')}</Knopf>
             <Knopf
               art="haupt"
               gesperrt={!!fehler}
@@ -351,8 +352,7 @@ export function StempelDialog({
               onClick={() => void los()}>
               {t('ablage.stempel.herunterladen')}
             </Knopf>
-            <Knopf onClick={schliessen}>{t('ablage.stempel.abbrechen')}</Knopf>
-          </div>
+          </Knopfleiste>
         </div>
       )}
     </div>
