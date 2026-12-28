@@ -167,7 +167,7 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
       );
       assert.ok(html.length > 200, html);
       // #1566: Ablago wählt die Pakete – die Liste kommt erst aus dem Netz.
-      if (ansicht === 'pakete') assert.match(html, /Diese Pakete richtet Ablago für euch ein/, 'Pakete: Ablagos Auswahl');
+      if (ansicht === 'pakete') assert.match(html, /Diese Pakete richtet Ablago für dich ein/, 'Pakete: Ablagos Auswahl');
       if (ansicht === 'darf') {
         // #2385: gleich die beiden Fragen, die empfohlenen Antworten gewählt; keine Wahl davor.
         assert.equal((html.match(/type="radio"/g) ?? []).length, 0);

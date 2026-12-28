@@ -22,7 +22,7 @@ import { kompakt, ohneTypSpalte, zahl } from './hilfen';
 import { loescheAuswahl, type Ergebnis } from './liste-hooks';
 import type { ListeKern } from './liste-kern';
 import { Tabelle } from './Tabelle';
-import { Fundstelle, GeaendertPunkt, Unter, Zeilenhaken } from './teile';
+import { AufgabeInListe, Fundstelle, GeaendertPunkt, Unter, Zeilenhaken } from './teile';
 
 /** Exportieren (#153), „Per E-Mail“ (#151) und „Zuordnen …“ (#1650) für die Auswahl. */
 export function Dialoge({ l }: { l: ListeKern }) {
@@ -319,7 +319,7 @@ function MappenEintrag({ l, m, i }: { l: ListeKern; m: Mappe; i: number }) {
         <Unter text={k.unter} />
         {s.ausschnitte[m.id] && <Fundstelle a={s.ausschnitte[m.id]} />}
         {p.sicht === 'eingang' && s.aufgaben[m.id] ? (
-          <span className="problem">{s.aufgaben[m.id]}</span>
+          <AufgabeInListe text={s.aufgaben[m.id]} lage={s.aufgabenLage[m.id]} />
         ) : (
           m.passt === false && <span className="problem">{p.typ ? t('ablage.ablage.passt-nicht-zur-definition') : m.problem}</span>
         )}
@@ -352,6 +352,7 @@ export function Rumpf({ l }: { l: ListeKern }) {
           bezuege={s.bezuege}
           ausschnitte={s.ausschnitte}
           aufgaben={s.aufgaben}
+          aufgabenLage={s.aufgabenLage}
           favoriten={s.favoriten}
           geaendert={s.geaendert}
           offen={p.offen}

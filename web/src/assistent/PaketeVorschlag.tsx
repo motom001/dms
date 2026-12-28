@@ -11,7 +11,7 @@ import { ersterSatz, vorschlag, zielName, type NichtDabei } from './paketwahl';
 import type { Sammlung } from './sammlung';
 
 /**
- * „Diese Pakete richtet Ablago für euch ein“ (#1566) statt der Paketliste: Ablago wählt nach „Was darf Ablago?“, der
+ * „Diese Pakete richtet Ablago für dich ein“ (#1566) statt der Paketliste: Ablago wählt nach „Was darf Ablago?“, der
  * Nutzung und der Empfehlung im Katalog. Je Paket ein Satz, Ziele im Internet ausdrücklich genannt, ohne Haken. Was die
  * Antwort nicht erlaubt, steht darunter mit einem Satz Grund (#1591). „Weiter“ führt zu den Fragen des Ablaufs (Rechte,
  * Einstellungen, Automatisierungen); „Selbst auswählen“ zeigt den Katalog.

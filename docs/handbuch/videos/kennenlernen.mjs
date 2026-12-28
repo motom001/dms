@@ -34,7 +34,7 @@ export async function vorabEinrichten(h, ablage) {
   await weiter();
   await seite('Was darf Ablago?', 'What may Ablago do?');
   await weiter();
-  await seite('Diese Pakete richtet Ablago für euch ein', 'Ablago sets up these packages for you');
+  await seite('Diese Pakete richtet Ablago für dich ein', 'Ablago sets up these packages for you');
   await s.getByRole('button', { name: t('Selbst auswählen', 'Choose yourself') }).waitFor({ timeout: 120000 });
   const optional = s.getByRole('heading', { name: t('Optionales', 'Optional') });
   const uebernehmen = s.getByRole('button', { name: t(/weiter/i, /continue|next/i) }).last();

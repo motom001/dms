@@ -224,7 +224,7 @@ export const filme = {
     await pause(1200);
     await klick(s.getByRole('button', { name: t('Weiter', 'Continue') }));
     await s
-      .getByRole('heading', { name: t('Diese Pakete richtet Ablago für euch ein', 'Ablago sets up these packages for you') })
+      .getByRole('heading', { name: t('Diese Pakete richtet Ablago für dich ein', 'Ablago sets up these packages for you') })
       .waitFor();
     await schritt(7);
     // Erst warten, bis Ablago den Katalog fragt, dann bis die Vorschläge da sind.

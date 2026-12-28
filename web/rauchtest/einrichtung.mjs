@@ -131,7 +131,7 @@ rauchtest(
       await ablagoWaehltPakete(s);
       // Pakete: ohne Internet nur ein Hinweis – die Rauchtests brauchen keine Pakete. Mit Internet lädt Ablago für die
       // Einordnung die Archive der Pakete mit Code (über 100 MB); bei langsamem Netz dauert das deutlich länger als 30 s.
-      await s.getByRole('heading', { name: 'Diese Pakete richtet Ablago für euch ein' }).waitFor();
+      await s.getByRole('heading', { name: 'Diese Pakete richtet Ablago für dich ein' }).waitFor();
       await s.getByRole('button', { name: 'Überspringen' }).click({ timeout: 75_000 });
       await s.getByRole('heading', { name: 'Optionales' }).waitFor();
       // Notfallkontakt (#1215): „+ Notfallkontakt“ klein, Entfernen leise mit Rückfrage – danach ist die Liste wieder leer.
@@ -272,7 +272,7 @@ async function ablagoWaehltPakete(s) {
       paket('sicherung_webdav', 'Sicherung WebDAV', 'Sicherung an ein WebDAV-Ziel.', true),
     ],
   };
-  const grund = '„Sicherung WebDAV“ nutzt Dienste im Netz – das habt ihr nicht erlaubt.';
+  const grund = '„Sicherung WebDAV“ nutzt Dienste im Netz – das hast du nicht erlaubt.';
   const stufen = {
     signiert: true,
     pakete: [
@@ -326,9 +326,9 @@ async function ablagoWaehltPakete(s) {
       await r.fulfill(antwort);
     });
   try {
-    await s.getByRole('heading', { name: 'Diese Pakete richtet Ablago für euch ein' }).waitFor();
+    await s.getByRole('heading', { name: 'Diese Pakete richtet Ablago für dich ein' }).waitFor();
     await s.getByRole('status').filter({ hasText: 'Einen Moment, du musst nichts tun.' }).waitFor();
-    const liste = s.getByRole('list', { name: 'Diese Pakete richtet Ablago für euch ein' });
+    const liste = s.getByRole('list', { name: 'Diese Pakete richtet Ablago für dich ein' });
     await liste.getByText('Haushalt', { exact: true }).waitFor();
     await s.getByText('Schau die Auswahl kurz an und tippe auf „Weiter“.').waitFor();
     assert.equal(await s.getByText(/^Installiert wird erst mit/).count(), 1, 'Hinweis aufs Installieren einmal, unter der Auswahl');

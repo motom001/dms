@@ -339,7 +339,7 @@ Lass das Fenster offen. Den **Einrichtungscode** brauchst du nur, wenn du späte
 
 4. **Texterkennung prüfen:** Im Schritt **Pakete** wählt Ablago die **Texterkennung** von selbst mit aus – mit „Selbst auswählen“ siehst du den ganzen Katalog. Damit werden gescannte Briefe und Fotos durchsuchbar. Der Pi braucht dafür etwas länger als ein großer PC, das läuft aber im Hintergrund.
 
-    ![Diese Pakete richtet Ablago für euch ein – Schritt Pakete im Einrichtungsassistenten](bilder/einrichtung-pakete.png)
+    ![Diese Pakete richtet Ablago für dich ein – Schritt Pakete im Einrichtungsassistenten](bilder/einrichtung-pakete.png)
 
 5. **Anmelden:** Am Ende meldest du dich mit dem Konto an, das du im Assistenten angelegt hast.
 

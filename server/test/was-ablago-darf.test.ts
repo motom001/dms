@@ -213,7 +213,7 @@ describe('Was Ablago darf (#1562): Installieren und Aktualisieren im Server', ()
     await p.katalog();
     await assert.rejects(
       p.aktualisiere('helfer', { version: '1.1.0', rechteBestaetigt: true }, ICH),
-      nichtErlaubt(/Das Update für „Helfer“ nutzt neu Dienste im Netz – das habt ihr nicht erlaubt/),
+      nichtErlaubt(/Das Update für „Helfer“ nutzt neu Dienste im Netz – das hast du nicht erlaubt/),
     );
     assert.equal((await d.kern.repo.listePakete())[0].version, '1.0.0', 'die alte Fassung bleibt');
   });
@@ -345,7 +345,7 @@ describe('Was Ablago darf senken hält Pakete an (#1563)', () => {
     const jetzt = await d.kern.repo.listePakete();
     assert.deepEqual(jetzt.find((x) => x.id === 'dienst')?.angehalten?.stufe, 'netz');
     assert.equal(jetzt.find((x) => x.id === 'vorlage')?.angehalten, undefined, 'Vorlagen passen weiter');
-    await assert.rejects(p.setzeFort('dienst', ICH), /nutzt Dienste im Netz – das habt ihr nicht erlaubt/);
+    await assert.rejects(p.setzeFort('dienst', ICH), /nutzt Dienste im Netz – das hast du nicht erlaubt/);
     await setzeDarf(einst, { pakete: 'netz' }, k);
     assert.equal(
       (await d.kern.repo.listePakete()).find((x) => x.id === 'dienst')?.angehalten?.grund,
@@ -467,7 +467,7 @@ describe('Was Ablago darf im Einrichtungsassistenten (#1566, #1591)', () => {
     const plan = await p.ablaufPlan({ pakete: ['helfer', 'dienst'] }, { grenze: 'lokal' });
     const dienst = plan.pakete.find((x) => x.id === 'dienst')!;
     assert.ok(dienst.vorschau.fehlercodes.includes('darf'));
-    assert.ok(dienst.vorschau.probleme.some((x) => /„Dienst“ nutzt Dienste im Netz – das habt ihr nicht erlaubt/.test(x)));
+    assert.ok(dienst.vorschau.probleme.some((x) => /„Dienst“ nutzt Dienste im Netz – das hast du nicht erlaubt/.test(x)));
     assert.ok(!plan.pakete.find((x) => x.id === 'helfer')!.vorschau.fehlercodes.includes('darf'));
     assert.ok(!(await p.ablaufPlan({ pakete: ['dienst'] }, { grenze: 'netz' })).pakete[0].vorschau.fehlercodes.includes('darf'));
     assert.equal(await einst.lies('darf'), null, 'Planen leitet keine Werte für eine bestehende Installation ab');
