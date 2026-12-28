@@ -208,6 +208,13 @@ function registerEingabe(l: AnlegeLauf, t: PaketTyp, nurAngelegt: boolean, felde
   }));
 }
 
+/** Trefferliste des Pakets; mit Sortierung (#2649) in der ausführlichen Form, die auch sie trägt. */
+function listeEingabe(t: PaketTyp, offen: Set<string>): Record<string, unknown> {
+  const spalten = t.trefferliste?.filter((k) => !offen.has(k));
+  if (!t.sortierung?.length) return spalten ? { trefferliste: spalten } : {};
+  return { trefferlisten: [{ key: 'standard', name: 'Standard', standard: true, spalten: spalten ?? [], sortierung: t.sortierung }] };
+}
+
 /**
  * Eingabe für einen Mappentyp des Pakets (anlegen bzw. ändern). `nurAngelegt` im ersten Durchgang (#1122): Was auf
  * einen Typ zeigt, den es noch nicht gibt, kommt erst im zweiten – dann ist die Eingabe `unvollstaendig`.
@@ -245,7 +252,7 @@ export function typEingabe(l: AnlegeLauf, t: PaketTyp, nurAngelegt: boolean) {
       titelVorlage: t.titelVorlage ?? '',
       felder,
       register,
-      ...(t.trefferliste ? { trefferliste: t.trefferliste.filter((k) => !offen.has(k)) } : {}),
+      ...listeEingabe(t, offen),
       ...(t.beschriftungen ? { beschriftungen: t.beschriftungen } : {}),
       ...(t.ausPost !== undefined ? { ausPost: t.ausPost } : {}),
       ...(t.erkennbarAn ? { erkennbarAn: t.erkennbarAn } : {}),
@@ -285,6 +292,7 @@ export function typStandNach(l: AnlegeLauf, nachher: Map<string, Mappentyp>): Re
       : {
           ...vorBild,
           ...(g?.typ ? typEigenschaften(jetztBild) : {}),
+          ...(g?.sortierung ? { sortierung: jetztBild.sortierung } : {}),
           felder: [
             ...vorBild.felder.filter((f) => !g?.entfernt.has(f.key) && !g?.behalten.has(f.key)).map(jetztFeld),
             ...jetztBild.felder.filter(

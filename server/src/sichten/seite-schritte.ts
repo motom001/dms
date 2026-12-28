@@ -5,8 +5,24 @@
  */
 import { liesDirektlink } from '../../../shared/src/direktlink';
 import { abfrageAus, liesSuche } from '../../../shared/src/erweitertesuche';
-import { inAllgemeinerSuche, type Mappentyp, sortierbar, type Werte, zieleVon } from '../../../shared/src/model';
-import { auswahlKlausel, filterFuer, klauselnFuer, setzeEigeneWerte, type Sicht, wirksameTypen } from '../../../shared/src/sichten';
+import {
+  inAllgemeinerSuche,
+  type Mappentyp,
+  sortierbar,
+  type Sortierung,
+  standardliste,
+  type Werte,
+  zieleVon,
+} from '../../../shared/src/model';
+import {
+  auswahlKlausel,
+  filterFuer,
+  klauselnFuer,
+  setzeEigeneWerte,
+  type Sicht,
+  spaltenDerSicht,
+  wirksameTypen,
+} from '../../../shared/src/sichten';
 import { istTeiltyp } from '../../../shared/src/teile';
 import { TITEL_NATUERLICH } from '../../../shared/src/auswahlreihenfolge';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -46,6 +62,12 @@ export function sortierungAus(spalte: string, absteigend: boolean, typ?: Mappent
         ? f.typ
         : 'text';
   return { art, key: f.key, absteigend };
+}
+
+/** Voreinstellung einer Trefferliste (#2649) für das Repo; was sich nicht mehr sortieren lässt, fällt weg. */
+export function vorgabeAus(schritte: Sortierung[] | undefined, typ?: Mappentyp): SortierungIntern | undefined {
+  const [erster, zweiter] = (schritte ?? []).flatMap((s) => sortierungAus(s.spalte, s.absteigend, typ) ?? []);
+  return erster && zweiter ? { ...erster, dann: zweiter } : erster;
 }
 
 /** Parameter einer Seite, wie sie aus der Anfrage kommen. */
@@ -123,12 +145,13 @@ export function seitenZiel(q: SeitenQuery, typen: Map<string, Mappentyp>, sichte
     q.sicht === 'suche' ? abfrageAus(liesSuche(new URLSearchParams(text(q.link).slice(0, 8000))), [...typen.values()]) : null;
   if (erweitert?.fehler.length) throw new Fachfehler(422, erweitert.fehler.join(' '));
   const einTyp = einTypAus(q, { nurTyp, sicht, link, erweitert, auswahl }, typen, sichten);
-  const sortierung =
+  const sortierung: SortierungIntern | undefined =
     link && !text(q.sortierung)
       ? link.sortierung
         ? sortierungAus(link.sortierung.spalte, link.sortierung.absteigend, einTyp)
         : undefined
-      : sortierungAus(text(q.sortierung), q.absteigend === 'true' || q.absteigend === true, einTyp);
+      : (sortierungAus(text(q.sortierung), q.absteigend === 'true' || q.absteigend === true, einTyp) ??
+        listenVorgabe({ nurTyp, sicht, erweitert, auswahl }, einTyp, typen, sichten));
   return { nurTyp, auswahl, verborgen, sicht, link, erweitert, sortierung };
 }
 export type SeitenZiel = ReturnType<typeof seitenZiel>;
@@ -160,6 +183,24 @@ function einTypAus(
               return w.length === 1 ? typen.get(w[0]) : undefined;
             })()
           : typen.get(nurTyp ?? String(q.sicht));
+}
+
+/**
+ * Ohne eigene Sortierung gilt die Voreinstellung der Trefferliste (#2649): die der Ansicht, sonst die Standardliste des
+ * einen Mappentyps. Nicht für die Auswahl an Verweisfeldern (eigene Reihenfolge, #1671) und Listen „typ:<id>“.
+ */
+function listenVorgabe(
+  { nurTyp, sicht, erweitert, auswahl }: { nurTyp: string | null; sicht?: Sicht; erweitert: unknown; auswahl: unknown },
+  einTyp: Mappentyp | undefined,
+  typen: Map<string, Mappentyp>,
+  sichten: Sicht[],
+): SortierungIntern | undefined {
+  if (nurTyp || auswahl) return undefined;
+  if (sicht && !erweitert) {
+    const w = wirksameTypen(sichten, sicht.id, typen.keys()).flatMap((id) => typen.get(id) ?? []);
+    return vorgabeAus(spaltenDerSicht(w, sicht.trefferliste).sortierung, einTyp);
+  }
+  return einTyp && vorgabeAus(standardliste(einTyp).sortierung, einTyp);
 }
 
 type Aufloesung = Parameters<typeof filterFuer>[2];

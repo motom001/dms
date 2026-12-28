@@ -3,7 +3,7 @@
  * Statt „irgendwann nach der Installation gespeichert“ zählt nur, was sich wirklich unterscheidet:
  * Felder (hinzugefügt, entfernt, geändert), Register, Beschreibung, Titel.
  */
-import type { Anzeigeregel, Feld, Mappentyp } from './model/basis';
+import { standardliste, type Anzeigeregel, type Feld, type Mappentyp, type Sortierung } from './model/basis';
 import { mitFeldRegeln } from './abweichungen';
 import { t } from './texte';
 
@@ -17,6 +17,8 @@ export interface TypBild {
   /** Mehrzahl (#1446) und „Woran man ihn erkennt“ (#937) – Teil der Typ-Eigenschaften beim Update (#1658); fehlen in älteren Ständen. */
   mehrzahl?: string;
   erkennbarAn?: string;
+  /** Sortierung der Standard-Trefferliste (#2649): So weiß ein Update, ob die Verwaltung sie geändert hat. */
+  sortierung?: Sortierung[];
   felder: Array<{ key: string; label: string; werte: Record<string, unknown> }>;
   register: Array<{ key: string; name: string; werte: Record<string, unknown> }>;
 }
@@ -129,6 +131,7 @@ export function typBild(t: Mappentyp, kennungVon?: (typId: string) => string | u
     const x = { ...f, abweichungen: mitKennung.abweichungen, ...ziele(f) } as unknown as Record<string, unknown>;
     return { key: f.key, label: f.label, werte: sauber(Object.fromEntries(FELD.map((k) => [k, x[k]]))) };
   };
+  const { sortierung } = standardliste(t);
   return {
     name: t.name,
     beschreibung: t.beschreibung ?? '',
@@ -136,6 +139,7 @@ export function typBild(t: Mappentyp, kennungVon?: (typId: string) => string | u
     ...(t.beschriftungen ? { beschriftungen: t.beschriftungen } : {}),
     ...(t.mehrzahl ? { mehrzahl: t.mehrzahl } : {}),
     ...(t.erkennbarAn ? { erkennbarAn: t.erkennbarAn } : {}),
+    ...(sortierung?.length ? { sortierung } : {}),
     felder: t.felder.filter((f) => !f.system).map(feld),
     register: t.register.map((r) => ({
       key: r.key,

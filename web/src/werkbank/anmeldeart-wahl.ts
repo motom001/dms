@@ -1,5 +1,5 @@
 /**
- * Was Werkbank → Anmeldeschutz → Wie ihr euch anmeldet zeigt (#2200) – ohne React, damit es sich prüfen lässt.
+ * Was Werkbank → Anmeldeschutz → Wie du dich anmeldest zeigt (#2200) – ohne React, damit es sich prüfen lässt.
  */
 export type Schutzart = 'passwort' | 'voll' | 'ohne';
 

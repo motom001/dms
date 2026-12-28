@@ -507,6 +507,20 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
               description:
                 'Feldschlüssel oder _titel, _erstellt, _erstelltVon, _geaendert, _geaendertVon, _gegenseite (nur mit einem Feld, das gegenseite nennt)',
             },
+            sortierung: {
+              type: 'array',
+              maxItems: 2,
+              description:
+                'Voreingestellte Sortierung (#2649); der zweite Eintrag ordnet gleiche Werte. Leer = nach Titel; fehlt die Angabe beim Speichern, bleibt die bisherige.',
+              items: {
+                type: 'object',
+                required: ['spalte'],
+                properties: {
+                  spalte: { type: 'string', description: 'Feldschlüssel oder _titel, _erstellt, _erstelltVon, _geaendert, _geaendertVon' },
+                  absteigend: { type: 'boolean' },
+                },
+              },
+            },
             standard: { type: 'boolean' },
           },
         },

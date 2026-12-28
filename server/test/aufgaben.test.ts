@@ -45,6 +45,7 @@ describe('Aufgaben (#54, #56)', () => {
     assert.match(auf.text, /Pflicht/);
     const e = await d.sichten.seite(B, { sicht: 'eingang' });
     assert.match((e as { aufgaben?: Record<string, string> }).aufgaben![a.id], /Passt nicht/);
+    assert.deepEqual((e as { aufgabenLage?: unknown }).aufgabenLage, { [a.id]: { stufe: 'passung' } }, 'rot (#2642)');
     await assert.rejects(d.vertretung.erledigeAufgabe(auf.id, B), status(409));
     await d.mappen.aendereMappe(a.id, { werte: { nr: '1', pflicht: 'ja' } }, B.id);
     assert.equal((await d.sichten.zaehler(B)).eingang, 0);

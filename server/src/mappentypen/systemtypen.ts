@@ -482,7 +482,11 @@ export class Systemtypen {
         for (let n = 2; felder.some((f) => f.key === neu); n++) neu = `${x.key}_alt${n}`;
         felder[i] = { ...felder[i], key: neu };
         for (const r of register) if (r.felder) r.felder = r.felder.map((k) => (k === x.key ? neu : k));
-        trefferlisten = trefferlisten.map((l) => ({ ...l, spalten: l.spalten.map((k) => (k === x.key ? neu : k)) }));
+        trefferlisten = trefferlisten.map((l) => ({
+          ...l,
+          spalten: l.spalten.map((k) => (k === x.key ? neu : k)),
+          ...(l.sortierung ? { sortierung: l.sortierung.map((s) => (s.spalte === x.key ? { ...s, spalte: neu } : s)) } : {}),
+        }));
         titelVorlage = titelVorlage.replace(new RegExp(`\\{${x.key}(?=[|}])`, 'g'), `{${neu}`);
         // Zusammengesetzt (#1050): Vorlagen, die das Feld nennen, ebenso.
         for (const [j, g] of felder.entries())

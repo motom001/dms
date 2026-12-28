@@ -3,7 +3,16 @@
  */
 import { liesFeldErkennung, liesWiederfinden, wiederfindenVorgabe, type FeldErkennung } from '../../../../shared/src/erkennung';
 import { istDatumsgrenze, istFeldformat } from '../../../../shared/src/feldformate';
-import { type Abschnitt, type Feld, type Mappentyp, type Register } from '../../../../shared/src/model';
+import {
+  bereinigeSortierung,
+  standardliste,
+  type Abschnitt,
+  type Feld,
+  type Mappentyp,
+  type Register,
+  type Sortierung,
+} from '../../../../shared/src/model';
+import type { TypBild } from '../../../../shared/src/typvergleich';
 import { bereinigeAbschnitte } from '../../../../shared/src/darstellung';
 import { ergaenzeBeschriftungen, type AbschnittTeile, type Beschriftungen } from '../../../../shared/src/beschriftung';
 import { istObjekt, type PaketFeld, type PaketTyp } from './format';
@@ -124,6 +133,22 @@ export function typAngabenNeu(
       ? { teilVon: t.gehoertZu }
       : {}),
   };
+}
+
+/**
+ * Sortierung der Trefferliste (#2649), die ein Update übernimmt – oder undefined, wenn sich nichts ändert. Nur, solange
+ * sie noch so ist, wie das Paket sie geschrieben hat (Paketstand): Wer sie eingestellt oder geleert hat, behält sie.
+ */
+export function sortierungNeu(
+  t: Pick<PaketTyp, 'sortierung' | 'felder'>,
+  vorhanden: Pick<Mappentyp, 'felder' | 'trefferlisten' | 'trefferliste'>,
+  stand: Pick<TypBild, 'sortierung'> | undefined,
+): Sortierung[] | undefined {
+  const dazu = t.felder.filter((f) => !vorhanden.felder.some((g) => g.key === f.key)) as unknown as Feld[];
+  const neu = bereinigeSortierung(t.sortierung, [...vorhanden.felder, ...dazu]);
+  const text = (s: Sortierung[] | undefined) => JSON.stringify((s ?? []).map((x) => [x.spalte, x.absteigend]));
+  const jetzt = standardliste(vorhanden).sortierung;
+  return neu.length && text(neu) !== text(jetzt) && text(jetzt) === text(stand?.sortierung) ? neu : undefined;
 }
 
 /**

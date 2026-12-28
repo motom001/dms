@@ -285,7 +285,7 @@ for (const sprache of ['de', 'en']) {
             gesehen.push(await titel.innerText());
             await passtAufsHandy(s, gesehen.at(-1));
           };
-          const haupt = s.locator('.ba-setup__buttons button[type="submit"]');
+          const haupt = s.locator('.ba-setup__foot button[type="submit"]');
           // Weiter und warten, bis der nächste Schritt dasteht.
           const vor = async (knopf = haupt) => {
             const bisher = await titel.innerText();

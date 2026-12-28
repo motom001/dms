@@ -1,7 +1,7 @@
 /**
  * Paketformat (motom001/dms-registry): Manifest, Typen, Ansichten, Beispiele, Code, Sprache; Hilfen für Verweise.
  */
-import { type Feld, type Mappentyp, type Register } from '../../../../shared/src/model';
+import { type Feld, type Mappentyp, type Register, type Sortierung } from '../../../../shared/src/model';
 import { type Beschriftungen, type NamensTeile, type TypTeile } from '../../../../shared/src/beschriftung';
 import type { MappenAktion } from '../../../../shared/src/paketaktionen';
 import {
@@ -105,6 +105,11 @@ export interface PaketTyp {
   felder: PaketFeld[];
   register: PaketRegister[];
   trefferliste?: string[];
+  /**
+   * Sortierung der Trefferliste (#2649): `[{ spalte: beginn, absteigend: true }, { spalte: name }]`, höchstens zwei. Ein
+   * Update ersetzt sie nur, solange die Verwaltung sie nicht geändert hat. Ältere Ablago ignorieren sie.
+   */
+  sortierung?: Sortierung[];
   beschriftungen?: Beschriftungen<TypTeile>;
   /** „Kann aus Post angelegt werden“ (#937); fehlt = Vorgabe (an mit Dokumentenregister). Ältere Ablago ignorieren es. */
   ausPost?: boolean;

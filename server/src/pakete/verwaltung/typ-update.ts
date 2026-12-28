@@ -295,6 +295,8 @@ function optionenNach(paket: string[], jetzt: string[], genutzt: Set<string>): s
 /** Was das Update an einem Typ geschrieben hat – für den Paketstand danach (`typStandNach`). */
 export interface Geschrieben {
   typ: boolean;
+  /** Sortierung der Standard-Trefferliste (#2649). */
+  sortierung?: boolean;
   felder: Set<string>;
   register: Set<string>;
   /** Entfernte Felder (sie fallen aus dem Paketstand). */
