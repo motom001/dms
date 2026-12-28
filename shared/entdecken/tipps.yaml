@@ -267,6 +267,14 @@
   recht: typen
   ab_version: naechste
   issue: 2594
+# Titel und Listen nennen die andere Partei (#2654): Empfänger bei eigenen Papieren, sonst Aussteller.
+- schluessel: gegenseite
+  bereich: verwalten
+  handbuch: admin/mappentypen/#gegenseite
+  fuer: verwalten
+  recht: typen
+  ab_version: naechste
+  issue: 2654
 # Passender Dokumentname beim Zuordnen (#2598): Vorschlag aus Datum und Betreffzeile statt „Scan_0001“.
 - schluessel: dokumentname_vorschlag
   bereich: post

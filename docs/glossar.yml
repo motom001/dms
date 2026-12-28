@@ -352,6 +352,13 @@ begriffe:
     nicht_verwenden: [Mandant, Betrieb und Verantwortliche, Impressum]
     verwandt: [Beruflich genutzt]
     code: merkmal eigeneOrganisation
+  - begriff: Gegenseite
+    bereich: ablage
+    beschreibung: Die andere Partei auf einem Papier, also die, die nicht zu uns gehört. Gehört der Aussteller zur eigenen Organisation oder ist er eine Person mit Konto, ist es der Empfänger, sonst der Aussteller. Titel und Trefferlisten können sie nennen (Platzhalter und Spalte „Gegenseite“); der Mappentyp legt fest, in welchen Feldern Aussteller und Empfänger stehen.
+    einsteiger: erklaeren
+    begegnet: admin
+    verwandt: [Eigene Organisation, Titel, Trefferliste]
+    code: gegenseite, _gegenseite
   - begriff: E-Rechnung
     bereich: ablage
     beschreibung: Rechnung als strukturierte Daten (XML) nach EN 16931 – XRechnung (UBL oder CII, als eigene XML-Datei) oder ZUGFeRD/Factur-X (die XML steckt im PDF). „Aus Dokument ausfüllen“ übernimmt Angaben und Positionen direkt aus den Daten; das Original bleibt unverändert. Mit dem Zusatzdienst E-Rechnung prüft Ablago sie („Gültige E-Rechnung“, „E-Rechnung mit 2 Fehlern“) und zeigt sie lesbar an.

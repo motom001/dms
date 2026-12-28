@@ -136,6 +136,7 @@ function pruefeFeld(l: LeseLauf, f: PaketFeld, felder: PaketFeld[], wo: string) 
   fehler.push(...tabellenFehler(f, `${wo}: Feld „${f.key}“`));
   fehler.push(...zusammengesetztFehler(f, felder, `${wo}: Feld „${f.key}“`));
   fehler.push(...musterFehler(f, wo));
+  fehler.push(...gegenseiteFehler(f, felder, wo));
   pruefeAusText(l, f, felder, wo);
 }
 
@@ -162,6 +163,13 @@ function musterFehler(f: PaketFeld, wo: string): string[] {
   if (f.muster === undefined) return [];
   const p = typeof f.muster === 'string' ? musterProblem(f.muster) : 'ungueltig';
   return p ? [`${wo}: Feld „${f.key}“: ${musterText(p)}`] : [];
+}
+
+/** Gegenseite (#2654): Kennung eines anderen Verweisfelds dieses Typs. */
+function gegenseiteFehler(f: PaketFeld, felder: PaketFeld[], wo: string): string[] {
+  if (f.gegenseite === undefined) return [];
+  const passt = f.typ === 'referenz' && f.gegenseite !== f.key && felder.some((x) => x.key === f.gegenseite && x.typ === 'referenz');
+  return passt ? [] : [`${wo}: Feld „${f.key}“: gegenseite nennt ein anderes Verweisfeld (typ: referenz) dieses Mappentyps.`];
 }
 
 /** Text → Verweis (#534): aus_text nennt das bisherige Textfeld; das DMS speichert es als ausText. */

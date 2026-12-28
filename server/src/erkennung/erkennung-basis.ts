@@ -1,6 +1,6 @@
 /** Erkennung (#1278 aus erkennung.ts): Grundklasse – Erkennung per Paket (#511), Text der Post, eigene Organisation und Haushalt. */
 import type { SelbstAbruf } from '../../../shared/src/nachsehen';
-import type { Kern } from '../kern';
+import { eigenlageAus, istEigen, istPersonentyp, MAX_EIGENE, type Kern } from '../kern';
 import type { ZugriffDienst } from '../zugriff';
 import type { MappentypenDienst, KiTypen } from '../mappentypen';
 import type { MappenDienst, MappenEingaben } from '../mappen';
@@ -11,16 +11,7 @@ import type { SucheDienst } from '../suche';
 import type { Repo } from '../repo';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import type { Auftrag, Fortschritt, PhasenPlan } from '../../../shared/src/auftrag';
-import {
-  type ErkennAnbieter,
-  type EngineWahl,
-  log,
-  PAKET_TEXT_MAX,
-  ERKENNEN_MS,
-  type EigeneLage,
-  MAX_EIGENE,
-  MAX_MAPPEN,
-} from './erkennung-hilfen';
+import { type ErkennAnbieter, type EngineWahl, log, PAKET_TEXT_MAX, ERKENNEN_MS, type EigeneLage, MAX_MAPPEN } from './erkennung-hilfen';
 import { hatSchnittstelle, hatNetz } from '../../../shared/src/pakete';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -30,7 +21,6 @@ import {
   schemaFuer,
   ERKENNEN_HINWEIS,
   type EigeneAngaben,
-  artVon,
   eigeneAngaben,
   type Vergleichsmappe,
   merkmalsfelder,
@@ -38,9 +28,9 @@ import {
   ohneBeiblaetter,
   textOhneKopf,
 } from '../../../shared/src/erkennung';
-import { type Mappentyp, type Feld, auswahlText, type Werte, type Mappe, geschuetzteFelder } from '../../../shared/src/model';
+import { type Mappentyp, type Feld, auswahlText, type Mappe, geschuetzteFelder } from '../../../shared/src/model';
 import { liesMerkmale, MERKMALE_EINSTELLUNG } from '../../../shared/src/merkmale';
-import { merkmalFeld, istEigeneOrganisation } from '../../../shared/src/organisation';
+import { merkmalFeld } from '../../../shared/src/organisation';
 import { ohneErkennung } from '../../../shared/src/anlagen';
 import {
   KI_SCHWELLE_EINSTELLUNG,
@@ -280,23 +270,19 @@ export abstract class ErkennungBasis {
     const geburtstage = new Set<string>();
     const btyp = typen.find((x) => x.system === 'benutzer');
     const konten = btyp ? await this.repo().listeMappen(btyp.id, MAX_EIGENE) : [];
-    const kontoNamen = new Set(konten.map((k) => auswahlText(k.werte.name).trim().toLowerCase()).filter((n) => n.includes(' ')));
-    const kontoMails = new Set(konten.map((k) => auswahlText(k.werte.email).trim().toLowerCase()).filter(Boolean));
     // Eigene Organisationen nur bei beruflicher Nutzung (#1170); sonst bleibt die Mappe, zählt aber nicht als eigene.
-    const beruflich = liesMerkmale(await this.einst()?.lies(MERKMALE_EINSTELLUNG)).beruflich;
+    const lage = eigenlageAus(konten, liesMerkmale(await this.einst()?.lies(MERKMALE_EINSTELLUNG)).beruflich);
     for (const typ of typen) {
       if (typ.system) continue;
-      const org = !!merkmalFeld(typ);
-      const person = typ.felder.some((f) => artVon(f) === 'nachname') || typ.felder.some((f) => artVon(f) === 'email' && f.typ === 'text');
-      if (!org && !person) continue;
+      const person = istPersonentyp(typ);
+      if (!merkmalFeld(typ) && !person) continue;
       const mappen = await this.repo().listeMappen(typ.id, MAX_EIGENE);
       // Geburtstage aller Personen (#1890), nicht nur des Haushalts: Kinder und Eltern haben kein Konto.
       if (person) for (const g of geburtstageIn(typ, mappen)) geburtstage.add(g);
       for (const m of mappen) {
-        const e = eigeneAngaben(typ, m);
-        if (istEigen(typ, m, e, { org, beruflich, kontoNamen, kontoMails })) {
+        if (istEigen(typ, m, lage)) {
           ids.add(m.id);
-          angaben.push(e);
+          angaben.push(eigeneAngaben(typ, m));
         }
       }
     }
@@ -355,20 +341,4 @@ function geburtstageIn(typ: Mappentyp, mappen: Mappe[]): string[] {
   return mappen
     .flatMap((m) => felder.map((f) => m.werte[f.key]))
     .filter((w): w is string => typeof w === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w));
-}
-
-/** Ist die Mappe eine eigene (#995, #1043)? Eigene Organisation (nur beruflich) oder Person des Haushalts (Name oder E-Mail eines Kontos). */
-function istEigen(
-  typ: Mappentyp,
-  m: Mappe,
-  e: EigeneAngaben,
-  o: { org: boolean; beruflich: boolean; kontoNamen: Set<string>; kontoMails: Set<string> },
-): boolean {
-  if (o.org && o.beruflich && istEigeneOrganisation(typ, m.werte as Werte)) return true;
-  if (typ.felder.some((f) => artVon(f) === 'nachname') && e.namen.some((n) => o.kontoNamen.has(n.toLowerCase()))) return true;
-  const mails = typ.felder
-    .filter((f) => artVon(f) === 'email')
-    .map((f) => auswahlText(m.werte[f.key]).trim().toLowerCase())
-    .filter(Boolean);
-  return !o.org && mails.some((x) => o.kontoMails.has(x));
 }

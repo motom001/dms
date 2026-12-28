@@ -88,3 +88,23 @@ describe('Zelle eines formatierten Felds mit erwähnten Personen (#1333)', () =>
     assert.equal(zelle('text', mappe(alt), typ, bezuegeP, mit), '@Benutzer (nicht sichtbar) @gelöschter Benutzer @Benutzer');
   });
 });
+
+describe('Spalte „Gegenseite“ (#2654)', () => {
+  const rechnung = {
+    id: 'r',
+    name: 'Rechnung',
+    felder: [
+      { key: 'von', label: 'Von', typ: 'referenz', gegenseite: 'an' },
+      { key: 'an', label: 'An', typ: 'referenz' },
+    ],
+  } as unknown as Mappentyp;
+  const papier = (von: string, an: string) => ({ id: 'm', typId: 'r', titel: 'x', werte: { von, an } }) as unknown as Mappe;
+  const wir = { ...namen, istEigen: (id: string) => id === LESBAR };
+
+  it('bei eigenen Papieren der Empfänger, sonst der Aussteller; Verborgenes ohne Titel', () => {
+    assert.equal(zelle('_gegenseite', papier(OHNE, LESBAR), rechnung, bezuege, wir), 'Ohne Titel');
+    assert.equal(zelle('_gegenseite', papier(LESBAR, OHNE), rechnung, bezuege, wir), 'Ohne Titel');
+    assert.equal(zelle('_gegenseite', papier(LESBAR, LESBAR), rechnung, bezuege, wir), 'Gemeinsamer Vertrag');
+    assert.equal(zelle('_gegenseite', papier(LESBAR, ''), rechnung, bezuege, wir), '');
+  });
+});

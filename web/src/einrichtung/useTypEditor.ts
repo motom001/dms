@@ -3,6 +3,7 @@
  * Felder hinzufügen, verschieben, entfernen und ausblenden, Speichern und Löschen. Die Oberfläche steht in
  * Einrichtung.tsx und ihren Teilen.
  */
+import { istGegenseite } from '../../../shared/src/gegenseite';
 import { useEffect, useMemo, useState } from 'react';
 import { feldVerwendung } from '../../../shared/src/darstellung';
 import { istIndexplatzhalter, pruefeTitelFilter, vorlageFelder, type Feld as FeldDef, type Mappentyp } from '../../../shared/src/model';
@@ -98,8 +99,10 @@ export function useTypZustand(typ?: Mappentyp, vorlage?: Mappentyp) {
   // Fehler, die man schon vor dem Speichern sieht.
   const liveFehler: Partial<Record<TypBereich, boolean>> = {
     titel:
-      vorlageFelder(e.titelVorlage).some((k) => !istIndexplatzhalter(k) && !e.felder.some((f) => f.key === k)) ||
-      pruefeTitelFilter({ felder: e.felder as unknown as FeldDef[], titelVorlage: e.titelVorlage }).length > 0,
+      vorlageFelder(e.titelVorlage).some(
+        (k) =>
+          !istIndexplatzhalter(k) && !istGegenseite({ felder: e.felder as unknown as FeldDef[] }, k) && !e.felder.some((f) => f.key === k),
+      ) || pruefeTitelFilter({ felder: e.felder as unknown as FeldDef[], titelVorlage: e.titelVorlage }).length > 0,
     berechtigungen: e.berechtigungen.regeln.some((r) => !!regelProblem(r, entwurfTyp)),
   };
   const hatFehler = (k: TypBereich) => fehlerOrte.has(k) || !!liveFehler[k];
@@ -111,6 +114,8 @@ export function useTypZustand(typ?: Mappentyp, vorlage?: Mappentyp) {
   };
 }
 export type TypZustand = ReturnType<typeof useTypZustand>;
+
+const ohnePlatzhalter = (vorlage: string, key: string) => vorlage.replace(new RegExp(`\\{${key}(\\|[^{}]*)?\\}`, 'g'), '').trim();
 
 /** Felder hinzufügen, verschieben, entfernen, ändern und ausblenden (#655) – alles nur im Entwurf. */
 export function useFeldAktionen(z: TypZustand) {
@@ -167,8 +172,9 @@ export function useFeldAktionen(z: TypZustand) {
       const y = ohneAnker(x, f._uid);
       return {
         ...y,
-        titelVorlage: y.titelVorlage.replace(new RegExp(`\\{${f.key}(\\|[^{}]*)?\\}`, 'g'), '').trim(),
-        felder: y.felder.filter((g) => g._uid !== f._uid),
+        titelVorlage: ohnePlatzhalter(y.titelVorlage, f.key),
+        // Gegenseite (#2654): Wer das Feld nannte, nennt keins mehr.
+        felder: y.felder.filter((g) => g._uid !== f._uid).map((g) => (g.gegenseite === f.key ? { ...g, gegenseite: undefined } : g)),
       };
     });
     setOffen(null);

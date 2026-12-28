@@ -130,6 +130,8 @@ a.marke:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
 .spalte.mappe { padding-right: max(20px, env(safe-area-inset-right)); padding-left: 24px; }
 /* ---------- Register an der Mappe (Trennblätter) ---------- */
 .blatt.mitregistern { padding-top: 0; gap: 14px; }
+/* Die erste Hinweiszeile klebt nicht am Rand der Karte (#2654). */
+.blatt.mitregistern > .hinweis:first-child { margin-top: 14px; }
 
 /* Erweiterte Suche (#199, #426): Formular oben in der Mitte, Treffer darunter. Präfix sm-, sz-. */
 .spalte.liste.suchmitte { container: suchmitte / inline-size; }

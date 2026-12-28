@@ -17,6 +17,7 @@ import {
   type Sortierung,
   type Trefferliste,
 } from '../../../shared/src/model';
+import { GEGENSEITE, gegenseiteFelder, istGegenseite } from '../../../shared/src/gegenseite';
 import { FILTER } from '../../../shared/src/titelfilter';
 import { wirksameTypen } from '../../../shared/src/sichten';
 import { mappenApi, type Bezuege } from '../api/mappen';
@@ -51,7 +52,9 @@ export function TitelEditor({ e, setze, klappe }: { e: Entwurf; setze: (v: strin
   }, [e.id, d.stand]); // eslint-disable-line react-hooks/exhaustive-deps -- Beispiele nur bei anderem Typ oder neuem Stand laden
   const felder = e.felder as unknown as FeldDef[];
   const v = e.titelVorlage;
-  const unbekannt = vorlageFelder(v).filter((k) => !istIndexplatzhalter(k) && !felder.some((f) => f.key === k));
+  const unbekannt = vorlageFelder(v).filter(
+    (k) => !istIndexplatzhalter(k) && !istGegenseite({ felder }, k) && !felder.some((f) => f.key === k),
+  );
   const filterFehler = pruefeTitelFilter({ felder, titelVorlage: v });
   const beispiel = mappen.find((m) => m.id === beispielId);
   const werte = beispiel ? beispiel.werte : beispielWerte(felder);
@@ -61,6 +64,7 @@ export function TitelEditor({ e, setze, klappe }: { e: Entwurf; setze: (v: strin
     werte,
     (id) => (id === 'beispiel' ? t('mappentypen.editor.verwiesene-mappe') : titelOder(bezuege[id]?.titel)),
     beispiel ?? { erstellt: jetzt, geaendert: jetzt },
+    d.istEigen,
   );
   const automatisch = wirksameVorlage({ felder, titelVorlage: '' });
 
@@ -98,14 +102,19 @@ export function TitelEditor({ e, setze, klappe }: { e: Entwurf; setze: (v: strin
           },
           {
             name: t('mappentypen.editor.platzhalter-allgemein'),
-            eintraege: Object.entries(INDEXPLATZHALTER).map(([k, name]) => ({
-              key: k,
-              text: name,
-              titel: t('mappentypen.editor.indexwert-datum-an-dem', {
-                k,
-                wert: k === 'angelegt' ? t('mappentypen.editor.angelegt') : t('mappentypen.editor.zuletzt-geaendert'),
-              }),
-            })),
+            eintraege: [
+              ...(istGegenseite({ felder }, GEGENSEITE)
+                ? [{ key: GEGENSEITE, text: SYSTEMSPALTEN._gegenseite, titel: t('mappentypen.editor.gegenseite-platzhalter') }]
+                : []),
+              ...Object.entries(INDEXPLATZHALTER).map(([k, name]) => ({
+                key: k,
+                text: name,
+                titel: t('mappentypen.editor.indexwert-datum-an-dem', {
+                  k,
+                  wert: k === 'angelegt' ? t('mappentypen.editor.angelegt') : t('mappentypen.editor.zuletzt-geaendert'),
+                }),
+              })),
+            ],
           },
         ]}
       />
@@ -395,7 +404,9 @@ function Spaltenwahl({
           !e.register.some((r) => r.ausgeblendet && r.key === f._register),
       )
       .map((f) => ({ k: `feld:${f._uid}`, n: f.label || f.key })),
-    ...(Object.keys(SYSTEMSPALTEN) as Systemspalte[]).filter((k) => k !== '_typ').map((k) => ({ k, n: SYSTEMSPALTEN[k] })),
+    ...(Object.keys(SYSTEMSPALTEN) as Systemspalte[])
+      .filter((k) => k !== '_typ' && (k !== '_gegenseite' || !!gegenseiteFelder({ felder: e.felder as unknown as FeldDef[] })))
+      .map((k) => ({ k, n: SYSTEMSPALTEN[k] })),
   ].filter((x) => !liste.includes(x.k));
   const [ansage, setAnsage] = useState('');
   const schiebe = (i: number, r: number) => {

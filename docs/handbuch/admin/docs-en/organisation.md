@@ -53,6 +53,8 @@ The attribute decides who appears as controller on requests and in the deletion 
 - In addition anyone with a role you release under **Which roles may set “own organisation”** – provided they may edit the organisation anyway. The field is a reference field with multiple selection as in folders: search a role, pick it, take it out again with “Remove”. Anyone who administers Ablago may always do this; you create new roles via **Manage roles** ([Users and roles](benutzer.md)).
 - Everyone else sees the field read-only. Through the [interface](api.md), from packages and automations the answer is **403** – administration rights never apply through an API key.
 
+If you enter yourself as the issuer and your organisation is not yet marked as own, Ablago asks once in that folder: “Is … your own organisation?” Only someone who may set the attribute sees the question. After “No” it does not come back for this organisation.
+
 Every change to the attribute, the controller or the data protection officer is written to the **system log** (module data protection), shown as a **note** at the top of the page (with “Acknowledged”) and – with email sending set up – mailed to everyone who manages the area. The choice “applies to requests” and the released roles are logged as well.
 
 ## What Ablago reads – and what not
@@ -80,6 +82,7 @@ The Workbench lists this under **Where Ablago uses these details**; places with 
 | [Deletion concept](loeschkonzept.md): controller, data protection contact | refers here |
 | Recognition: sender of incoming post | the own organisation is **never** the sender – even if its letterhead is in the text |
 | Folder types with [Show if …](mappentypen.md#anzeigen-wenn) “refers to an own organisation” (e.g. outgoing invoice) | refers here |
+| Titles and lists with [Other party](mappentypen.md#gegenseite) (e.g. invoices) | refers here: your own papers show the recipient there; when the attribute changes, the titles follow |
 | Sender name for sending email ([Operation](installation.md#e-mail-und-adresse)) | deliberately stays separate – Ablago’s technical sender, also without a business |
 | Cover sheets of exports and requests: name of the installation | deliberately stays separate (name of the Library); the controller comes from here |
 | [Letter from template](https://help.ablago.app/benutzer/aktuell/en/versenden/#brief-aus-vorlage): letterhead | refers here – when the letter is not for a particular person (*Customer* field empty); only name, address, phone, email |

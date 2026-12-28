@@ -21,5 +21,6 @@ export {
   type TypAngelegt,
   type TypGeaendert,
 } from './anlaesse';
+export { eigenlageAus, istEigen, istPersonentyp, MAX_EIGENE } from './eigene';
 export { ABO_ARTEN, Historie } from './historie';
 export { dokInfo, Loeschprotokoll, versionInfo, type Anlass, type ProtokollMappe, type ProtokollTeil } from './loeschprotokoll';

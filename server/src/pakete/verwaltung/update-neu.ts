@@ -93,6 +93,22 @@ export function vorbelegenNeu(
 }
 
 /**
+ * Gegenseite (#2654) bei einem Update: an vorhandenen Verweisfeldern, solange kein Feld des Typs eine nennt und es das
+ * andere Feld danach gibt – sonst wäre `{gegenseite}` im neuen Titel unbekannt.
+ */
+export function gegenseiteNeu(
+  t: PaketTyp,
+  vorhanden: Pick<Mappentyp, 'felder'>,
+): Array<{ key: string; label: string; gegenseite: string }> {
+  if (vorhanden.felder.some((f) => f.gegenseite)) return [];
+  const danach = new Set([...vorhanden.felder, ...t.felder].filter((f) => f.typ === 'referenz').map((f) => f.key));
+  return t.felder.flatMap((f) => {
+    const g = vorhanden.felder.find((x) => x.key === f.key && x.typ === 'referenz');
+    return g && f.gegenseite && danach.has(f.gegenseite) ? [{ key: g.key, label: g.label, gegenseite: f.gegenseite }] : [];
+  });
+}
+
+/**
  * Angaben am Typ (#937), die das Paket vorgibt und die der Administrator noch nicht eingestellt hat – ebenso „In der
  * allgemeinen Suche zeigen“ (#1220). „Ist Teil einer anderen Mappe“ (#1031) genauso: Ein Update schaltet es ein, wenn
  * das Feld da ist und der Typ eigenständig ist; aus schaltet es nur der Administrator.

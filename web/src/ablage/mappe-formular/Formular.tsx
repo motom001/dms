@@ -9,6 +9,7 @@ import { geheZu, loeseWache } from '../../ort';
 import { t } from '../../sprache';
 import { AusDokumentErgebnisse, AusDokumentLeiste } from './AusDokumentTeile';
 import { ErgaenzungAnbieten } from './ErgaenzungAnbieten';
+import { EigeneFrage } from './EigeneFrage';
 import { feldHinweise } from './hinweise';
 import { springeZu } from './Pruefliste';
 import { verknuepfungsGruppen } from './hilfen';
@@ -152,6 +153,7 @@ function Kopfzeilen({ z, zeige }: { z: Kern; zeige(k: string): void }) {
         />
       )}
       {mappe && <PaketHinweisZeile hinweise={details?.hinweise ?? []} />}
+      {mappe && details?.eigeneFrage && <EigeneFrage frage={details.eigeneFrage} neuLaden={z.p.neuLaden} />}
       {mappe && details?.vorgabe && <VorgabeZeile paketName={details.vorgabe.paketName} />}
     </>
   );

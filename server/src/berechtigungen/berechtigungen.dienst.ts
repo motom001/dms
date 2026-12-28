@@ -3,6 +3,7 @@
  * speichern und prüfen, „niemand kann lesen“, Regel kopieren, Testlauf, WebDAV-Laufwerk. Schicht 2 – bekommt den Kern
  * und die Rechteprüfung, nicht den ganzen Dienst.
  */
+import { gegenseiteIds } from '../../../shared/src/gegenseite';
 import { type Benutzer, type Mappe, type Mappentyp, titelAus, verweiseVon } from '../../../shared/src/model';
 import { verweisartVon } from '../../../shared/src/baum';
 import type { Aufloesung } from '../../../shared/src/sichten';
@@ -316,11 +317,18 @@ export class BerechtigungenDienst {
     if (!kuerzbar.length) return [...erg.values()];
     const mappen = await this.repo.holeMappen(kuerzbar);
     const titel = await this.repo.titelVon(mappen.flatMap((x) => verweiseVon(z.typen.get(x.typId)!, x.werte).map((v) => v.zielId)));
+    const eigen = await this.kern.eigene.unter(mappen.flatMap((x) => gegenseiteIds(z.typen.get(x.typId), x.werte)));
     for (const x of mappen) {
       const kind = erg.get(x.id)!;
       const wert = x.werte[kind.feldKey];
       const uebrig = Array.isArray(wert) ? wert.filter((id) => id !== m.mappe.id) : null;
-      const ohne = titelAus(z.typen.get(x.typId), { ...x.werte, [kind.feldKey]: uebrig }, (id) => titel.get(id) ?? '', x);
+      const ohne = titelAus(
+        z.typen.get(x.typId),
+        { ...x.werte, [kind.feldKey]: uebrig },
+        (id) => titel.get(id) ?? '',
+        x,
+        (id) => eigen.has(id),
+      );
       if (ohne) kind.name = ohne;
     }
     return [...erg.values()];
