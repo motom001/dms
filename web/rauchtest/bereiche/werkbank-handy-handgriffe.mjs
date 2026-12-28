@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
 import { api, BASIS, JONAS, LENA, rauchtest, schemaWechseln, sitzung, verwalten, WERKBANK_BEREICHE } from '../hilfen.mjs';
+import { laufAttrappe } from '../paketattrappe.mjs';
 import { axePruefen, seiteRuhig, tippflaechenPruefen } from '../muster.mjs';
 
 /** Lena im Verwaltungsmodus über die Schnittstelle (für Vorbereitungen, nicht für die geprüften Handgriffe). */
@@ -405,7 +406,8 @@ async function katalogAttrappe(s) {
       },
     }),
   );
-  await s.route('**/api/werkbank/pakete/ablauf/installieren', (r) => {
+  const lauf = await laufAttrappe(s);
+  await s.route('**/api/werkbank/pakete/ablauf/starten', (r) => {
     z.antworten = r.request().postDataJSON();
     z.installiert.push({
       id: 'haushalt',
@@ -425,14 +427,13 @@ async function katalogAttrappe(s) {
       sichten: {},
       abhaengigkeiten: {},
     });
-    return r.fulfill({
-      json: {
-        installiert: [{ id: 'haushalt', name: 'Haushalt', version: '1.2.0', einstellungen: 'keine' }],
-        fehlgeschlagen: [],
-        fehler: null,
-        nichtInstalliert: [],
-      },
+    lauf.fertig(z.antworten.lauf, {
+      installiert: [{ id: 'haushalt', name: 'Haushalt', version: '1.2.0', einstellungen: 'keine' }],
+      fehlgeschlagen: [],
+      fehler: null,
+      nichtInstalliert: [],
     });
+    return r.fulfill({ json: { lauf: z.antworten.lauf } });
   });
   await s.route('**/api/werkbank/pakete/*/umwandlungen', (r) => r.fulfill({ json: { felder: [], vorgaenge: [] } }));
   return z;
@@ -554,6 +555,33 @@ rauchtest(
     await seite.getByRole('button', { name: 'Entfernen' }).waitFor();
     await seiteRuhig(s);
     await keineRolleUndTippflaechen(s, 'Fertig');
+  },
+);
+
+rauchtest(
+  'Handy: Installation ging ohne offene Seite weiter – Stand, dann das Ergebnis, bis es gesehen ist (#2646)',
+  { handy: true, als: LENA },
+  async (s) => {
+    await katalogAttrappe(s);
+    const lauf = await laufAttrappe(s);
+    lauf.laeuft('lauf-0001', 'Haushalt');
+    await s.goto(BASIS + '/ablage/start');
+    await verwalten(s);
+    await s.goto(BASIS + '/werkbank/pakete');
+    const stand = s.getByRole('region', { name: 'Elemente' }).getByRole('region', { name: 'Fortschritt der Installation' });
+    await stand.getByText('Paket 1 von 1: Haushalt wird installiert.').waitFor();
+    lauf.fertig('lauf-0001', {
+      installiert: [{ id: 'haushalt', name: 'Haushalt', version: '1.2.0', einstellungen: 'keine' }],
+      fehlgeschlagen: [],
+      fehler: null,
+      nichtInstalliert: [],
+    });
+    await stand.getByText('Installiert: Haushalt 1.2.0.').waitFor();
+    await s.reload();
+    await stand.getByText('Installiert: Haushalt 1.2.0.').waitFor();
+    await keineRolleUndTippflaechen(s, 'Ergebnis');
+    await stand.getByRole('button', { name: 'Weiter' }).click();
+    await stand.waitFor({ state: 'detached' });
   },
 );
 
