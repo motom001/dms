@@ -32,4 +32,5 @@ export { erkennbarMit } from './typ-zusatz';
 export { liesFortschritt, mitFortschritt, vergissErgebnis, type Fortschritt } from './fortschritt';
 /** Installation im Hintergrund (#2646). */
 export { starteLauf } from './installationslauf';
+export { machbar } from './machbar';
 export { Archivspeicher } from './archivspeicher';

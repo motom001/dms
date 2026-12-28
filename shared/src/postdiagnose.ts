@@ -8,8 +8,9 @@
  * keine Inhalte. Der Bericht zum Weitergeben (`berichtText`) nennt je Post nur ihre zufällige Kennung, damit man über einen
  * Brief reden kann (#1879), und eigene Mappentypen nur nummeriert, weil ihre Namen Persönliches verraten können.
  */
+import type { MeldePaket } from './anliegen';
 import type { Weg } from './klassifizierung';
-import type { Katalog } from './pakete';
+import type { Katalog, KatalogDarf } from './pakete';
 
 /** Schlüssel der Einstellung mit dem letzten Ergebnis. */
 export const DIAGNOSE_EINSTELLUNG = 'postdiagnose_ergebnis';
@@ -96,6 +97,16 @@ export function katalogTypen(k: Pick<Katalog, 'pakete'>, installiert: ReadonlySe
     }
   }
   return aus;
+}
+
+/** Was von einem Paket des offiziellen Katalogs gemerkt bleibt; `code` und `braucht` fehlen bis zum ersten Abruf nach #2656. */
+export interface GemerktesPaket extends MeldePaket {
+  ersetzt?: string[];
+  code?: boolean;
+  symbol?: string;
+  kuerzel?: string;
+  darf?: KatalogDarf;
+  braucht?: string[];
 }
 
 /** Eine geprüfte Post – nur Kennungen, Zahlen und Gründe. */
