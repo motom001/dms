@@ -52,17 +52,11 @@ const aendertVorhandenes = (p: TypPlan, wahl: AnlegeLauf['typWahl']) =>
 /** Bringt das Update für einen vorhandenen Typ nichts mit (keine neuen Felder, Register, Angaben …)? */
 const nichtsNeu = (p: TypPlan, berechnetNeu: Map<string, string | null>, wahl: AnlegeLauf['typWahl']) =>
   !aendertVorhandenes(p, wahl) &&
-  !p.neueFelder.length &&
-  !p.neueRegister.length &&
-  !p.erkennung?.length &&
-  !p.wiederfinden?.length &&
-  !p.vorbelegen?.length &&
-  !p.gegenseite?.length &&
-  !p.abweichungen?.length &&
+  [p.neueFelder, p.neueRegister, p.erkennung, p.wiederfinden, p.vorbelegen, p.gegenseite, p.abweichungen, p.formate, p.abschnitte].every(
+    (liste) => !liste?.length,
+  ) &&
   !p.typAngaben &&
-  !p.formate?.length &&
   !p.beschriftungen &&
-  !p.abschnitte?.length &&
   !p.sortierung &&
   !berechnetNeu.size;
 
