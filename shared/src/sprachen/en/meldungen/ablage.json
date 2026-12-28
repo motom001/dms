@@ -49,6 +49,7 @@
   "entdecken.kennenlernen-mehr": "The package now wants more than you confirmed. Please take another look at it.",
   "entdecken.kennenlernen-recht": "You may no longer install packages. Please ask someone who manages packages.",
   "entdecken.kennenlernen-keine": "Under “What Ablago may do”, no packages are added.",
+  "entdecken.themen-fehlen": "Choose at least one topic.",
   "entdecken.kennenlernen-abgeben": "In a business your answer goes back as a suggestion. Please reload the page.",
   "entdecken.kennenlernen-fuer": "for {name}: {was}",
   "berechnet.nur-paket_one": "{felder} is calculated by the package {paket} – only the package changes the value.",

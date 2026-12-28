@@ -11,7 +11,13 @@ import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
 import type { Schutzart } from '../../../shared/src/schutzart';
-import type { KennenlernenAntwortMitLauf, KennenlernenLauf, KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
+import type {
+  KennenlernenAntwortMitLauf,
+  KennenlernenLauf,
+  KennenlernenPakete,
+  Thema,
+  ThemenAngebot,
+} from '../../../shared/src/kennenlernen-pakete';
 import { anfrage, sendeDatei, stilleAnfrage } from './anfrage';
 import type { ProfilbildRegeln, ProfilbildStand } from '../../../shared/src/profilbild';
 
@@ -548,6 +554,9 @@ export const kontoApi = {
   kennenlernenPakete: (paket: string) => anfrage<KennenlernenPakete>('GET', `/api/kennenlernen/${encodeURIComponent(paket)}/pakete`),
   kennenlernenStarten: (paket: string, zugestimmt: string[]) =>
     anfrage<{ lauf: string }>('POST', `/api/werkbank/pakete/kennenlernen/${encodeURIComponent(paket)}`, { zugestimmt }),
+  themen: () => anfrage<ThemenAngebot>('GET', '/api/kennenlernen/themen'),
+  themenStarten: (themen: Thema[], zugestimmt: string[]) =>
+    anfrage<{ lauf: string }>('POST', '/api/werkbank/pakete/themen', { themen, zugestimmt }),
   kennenlernenLauf: () => stilleAnfrage<KennenlernenLauf | null>('/api/kennenlernen/lauf'),
   kennenlernenLaufGesehen: () => anfrage<null>('POST', '/api/kennenlernen/lauf/gesehen'),
   kennenlernenEntfernen: (paket: string, schluessel: string, von?: string) =>

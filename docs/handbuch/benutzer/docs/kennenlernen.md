@@ -64,6 +64,13 @@ Pakete holt nur, wer sie [verwalten darf](https://help.ablago.app/admin/aktuell/
 !!! example "Aus dem Gespräch wird eine Ablage"
     Lena erzählt, dass die Familie zur Miete wohnt und dass sie ein Fahrrad hat, samt Marke und Rahmennummer. Nach **So einrichten** gibt es eine Mappe für die Wohnung und eine für das Rad. Unter **Zu erledigen** steht an der Wohnung, dass der Mietvertrag noch fehlt. Legt Lena die Rechnung für das Rad ab, gehört sie in die Mappe, die schon wartet.
 
+## Ohne Gespräch: Themen ankreuzen { #themenkarte }
+
+Hast du **Lieber allein umsehen** oder gleich am Anfang **Später** gewählt, oder gibt es für dein Land noch keine Fragen, steht auf der Startseite **Worum soll sich Ablago kümmern?**. Kreuz an, was du ablegen möchtest, zum Beispiel **Auto und Motorrad** oder **Gesundheit**. Darunter erscheinen die Pakete, die dafür nötig sind, und **So einrichten** holt sie im Hintergrund. Mappen legst du danach selbst an.
+
+- Mit **Doch kurz kennenlernen** beginnt das Gespräch, wenn es eins für dich gibt. Mit **Ausblenden** verschwindet die Karte.
+- Die Karte sieht nur, wer Pakete [verwalten darf](https://help.ablago.app/admin/aktuell/pakete/), und nur, solange noch kein Paket mit Mappentypen installiert ist.
+
 ## Mehr weiß … { #weitergeben }
 
 Manches weiß jemand anders besser, zum Beispiel, wann sein Motorrad zur HU muss. Bei solchen Fragen steht **Mehr weiß …** mit den Namen aus dem Haushalt, im Betrieb mit den Benutzern. Tippe auf einen Namen, und Ablago fragt dort statt bei dir.

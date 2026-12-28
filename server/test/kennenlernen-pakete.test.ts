@@ -63,6 +63,7 @@ interface Fall {
   bekannt?: string[];
   grenze?: PaketeGrenze;
   konto?: Benutzer | null;
+  beruflich?: boolean;
   scheitert?: Error;
   ohne?: string[];
 }
@@ -134,6 +135,7 @@ function aufbau(fall: Fall = {}, einst = speicherEinstellungen()) {
     },
     grenze: async () => fall.grenze ?? 'lokal',
     benutzer: async (id) => (id === LENA.id && fall.konto !== null ? (fall.konto ?? LENA) : undefined),
+    beruflich: async () => !!fall.beruflich,
     jetzt: () => jetzt,
     einstellungen: () => einst,
     kurzzustand: () => kurz,
@@ -304,5 +306,31 @@ describe('Ohne Internet macht Ablago von selbst weiter (#2639)', () => {
       assert.match((await x.d.lauf(LENA))?.fehler ?? '', grund);
       assert.equal(x.anfragen(), vorher);
     }
+  });
+});
+
+describe('Themen auf der Startseite statt des Gesprächs (#2637)', () => {
+  it('bietet an, was zur Nutzung passt, und nur denen, die Pakete verwalten', async () => {
+    const zuhause = await aufbau().d.themen(LENA);
+    assert.ok(zuhause.themen.includes('wohnen') && !zuhause.themen.includes('vermietung'));
+    const betrieb = await aufbau({ beruflich: true }).d.themen(LENA);
+    assert.ok(betrieb.themen.includes('vermietung') && !betrieb.themen.includes('wohnen'));
+    const beides = await aufbau({ beruflich: true, installierte: ['kennenlernen_privat_de'] }).d.themen(LENA);
+    assert.ok(beides.themen.includes('vermietung') && beides.themen.includes('wohnen'));
+    assert.deepEqual((await aufbau().d.themen({ ...LENA, rolle: 'benutzer', verwaltung: [] } as unknown as Benutzer)).themen, []);
+    assert.deepEqual((await aufbau({ grenze: 'keine' }).d.themen(LENA)).themen, []);
+  });
+
+  it('holt die Pakete der gewählten Themen, ohne Mappen anzulegen, und wartet ohne Internet genauso', async () => {
+    const { d, installiert, ende, fall, spaeter } = aufbau({ ohneKatalog: true });
+    await assert.rejects(d.starteThemen(LENA, VON, ['gibt-es-nicht'], []), /Thema/);
+    await d.starteThemen(LENA, VON, ['vertraege', 'gesundheit'], []);
+    assert.equal((await ende())?.zustand, 'wartet');
+    fall.ohneKatalog = false;
+    spaeter(5);
+    await d.versucheWartende();
+    const x = await ende();
+    assert.deepEqual([x?.zustand, x?.paket, x?.ergebnis?.eingerichtet.mappen], ['fertig', '', []]);
+    assert.deepEqual(installiert[0].pakete, ['vertraege', 'rechnung_bestellung', 'gesundheit']);
   });
 });

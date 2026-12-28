@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { kennenlernText, type GespraechStand, type Kennenlernen as Fragen } from '../../../shared/src/kennenlernen';
 import { Durchgang } from '../../../shared/src/kennenlernen-ablauf';
 import { folgenAus } from '../../../shared/src/kennenlernen-folgen';
-import { mitPaketen, type KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
+import { mitPaketen, paketeFuer, type KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
 import { vorschlaege, type KennenlernenEingerichtet, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { kontoApi } from '../api/konto';
@@ -10,10 +10,10 @@ import { HakenFeld, Knopf } from '../bausteine';
 import { useDaten } from '../daten';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
-import { verwaltungBeginnen } from '../verwaltungsmodus';
+import { imVerwaltungsmodus } from '../verwaltungsmodus';
 import { Eingerichtet, Laeuft } from './Fertig';
 import { mitAnbieternIm, VorgeschlageneMappen } from './Mappen';
-import { noetigePakete, Pakete } from './Pakete';
+import { fuerMappen, noetigePakete, Pakete } from './Pakete';
 import { laufVorbei, pausiere, richteEin, richteImHintergrundEin, schalteUm, schliesseKennenlernen, useKennenlernen } from './stand';
 import { mitNamen } from './texte';
 import { weitergegebenes, WeitergegebenListe } from './Weiter';
@@ -116,7 +116,7 @@ function Liste({ x, fragen, stand, ich, dank, titel }: ListeProps) {
             />
           ))}
           <WeitergegebenListe liste={gefragt} />
-          {x.pakete.wissen && <Pakete folgen={x.folgen} ohne={ohne} {...x.pakete} wissen={x.pakete.wissen} />}
+          {x.pakete.wissen && <Pakete fuer={fuerMappen(x.folgen, ohne)} {...x.pakete} wissen={x.pakete.wissen} />}
         </section>
       ) : (
         <p>{t('entdecken.kennenlernen.vorschlag.leer')}</p>
@@ -161,7 +161,8 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
   const [wissen, setWissen] = useState<KennenlernenPakete | null>(null);
   const [zugestimmt, setZugestimmt] = useState<string[]>([]);
   const folgen = folgenAus(fragen, g, sprache());
-  const noetig = noetigePakete(folgen, stand.ohne ?? [], wissen, zugestimmt);
+  const ids = paketeFuer(folgen, stand.ohne);
+  const noetig = noetigePakete(ids, wissen, zugestimmt);
   const paket = gespraech?.paket ?? '';
 
   const frage = useCallback(async () => {
@@ -178,16 +179,10 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
     setLaeuft(true);
     try {
       const x = wissen ?? (await frage());
-      const { kommen } = noetigePakete(folgen, stand.ohne ?? [], x, zugestimmt);
+      const { kommen } = noetigePakete(ids, x, zugestimmt);
       if (kommen.length && x.darf) {
-        const begonnen = !verwaltungsmodus?.aktiv;
-        if (begonnen && !(await verwaltungBeginnen())) return;
-        try {
-          await richteImHintergrundEin(zugestimmt);
-          setBegonnen(true);
-        } finally {
-          if (begonnen) await kontoApi.verwaltungBeenden();
-        }
+        if (!(await imVerwaltungsmodus(!!verwaltungsmodus?.aktiv, () => richteImHintergrundEin(zugestimmt)))) return;
+        setBegonnen(true);
       } else {
         const e = await richteEin();
         await d.neuLaden();

@@ -7,7 +7,7 @@ import {
   type KennenlernenEingerichtet,
   type KennenlernenStand,
 } from '../../../shared/src/kennenlernen-stand';
-import type { KennenlernenAntwortMitLauf } from '../../../shared/src/kennenlernen-pakete';
+import type { KennenlernenAntwortMitLauf, Thema } from '../../../shared/src/kennenlernen-pakete';
 import { ApiFehler } from '../api/anfrage';
 import { kontoApi } from '../api/konto';
 
@@ -186,6 +186,13 @@ export async function richteImHintergrundEin(zugestimmt: string[]) {
   await kontoApi.kennenlernenStarten(g.paket, zugestimmt);
   // Wie nach dem Einrichten im Fenster: Schließen heißt ab jetzt „fertig“, nicht „später weiter“.
   setze({ lauf: { paket: g.paket, zustand: 'laeuft' }, gespraech: { ...g, stand: { ...g.stand, zustand: 'fertig' } } });
+  void begleiteLauf();
+}
+
+/** Die Pakete zu gewählten Themen, ohne Gespräch (#2637). */
+export async function starteThemen(themen: Thema[], zugestimmt: string[]) {
+  await kontoApi.themenStarten(themen, zugestimmt);
+  setze({ lauf: { paket: '', zustand: 'laeuft' } });
   void begleiteLauf();
 }
 

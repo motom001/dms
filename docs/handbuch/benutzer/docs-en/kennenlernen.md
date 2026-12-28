@@ -64,6 +64,13 @@ Only people who may [manage packages](https://help.ablago.app/admin/aktuell/en/p
 !!! example "A conversation becomes a Library"
     Lena says that the family rents their home and that she has a bicycle, with its make and frame number. After **Set it up** there is a folder for the home and one for the bicycle. Under **To do**, the folder for the home says that the rental agreement is still missing. When Lena files the invoice for the bicycle, the folder it belongs to is already waiting.
 
+## Without the conversation: tick topics { #themenkarte }
+
+If you chose **I’d rather look around on my own** or **Later** right at the start, or if there are no questions for your country yet, the start page shows **What should Ablago take care of?**. Tick what you want to file, for example **Car and motorcycle** or **Health**. The packages needed for it appear below, and **Set it up** fetches them in the background. You then create the folders yourself.
+
+- **Get to know each other after all** starts the conversation if there is one for you. **Hide** removes the card.
+- Only people who may [manage packages](https://help.ablago.app/admin/aktuell/en/pakete/) see the card, and only as long as no package with folder types is installed.
+
 ## Who knows more? { #weitergeben }
 
 Some things someone else knows better, for example when their motorbike is due for inspection. Such questions show **Who knows more?** with the names from your household, or in a business with the users. Tap a name, and Ablago asks that person instead of you.

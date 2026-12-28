@@ -36,8 +36,32 @@ export interface KennenlernenPakete {
   typen: Record<string, string>;
 }
 
+/** Themen für alle ohne Gespräch (#2637): welche Pakete sie brauchen und für wen sie gedacht sind; ohne `fuer` für beide. */
+export const THEMEN = {
+  wohnen: { pakete: ['haus'], fuer: 'privat' },
+  fahrzeuge: { pakete: ['fahrzeuge'] },
+  vertraege: { pakete: ['vertraege', 'rechnung_bestellung'] },
+  gesundheit: { pakete: ['gesundheit'], fuer: 'privat' },
+  aemter: { pakete: ['aemter'], fuer: 'privat' },
+  finanzen: { pakete: ['finanzen'] },
+  haushalt: { pakete: ['haushalt'], fuer: 'privat' },
+  vermietung: { pakete: ['vermietung'], fuer: 'beruflich' },
+  datenschutz: { pakete: ['auskunft', 'compliance'], fuer: 'beruflich' },
+} as const satisfies Record<string, { pakete: readonly string[]; fuer?: 'privat' | 'beruflich' }>;
+export type Thema = keyof typeof THEMEN;
+
+export const istThema = (x: unknown): x is Thema => typeof x === 'string' && Object.hasOwn(THEMEN, x);
+export const paketeDerThemen = (themen: readonly Thema[]): string[] => [...new Set(themen.flatMap((x) => [...THEMEN[x].pakete]))];
+
+/** Antwort von `GET /api/kennenlernen/themen`: `themen` ist leer, wenn es nichts anzubieten gibt. */
+export interface ThemenAngebot {
+  themen: Thema[];
+  wissen: KennenlernenPakete;
+}
+
 /** Antwort von `GET /api/kennenlernen/lauf`: was für diese Person gerade im Hintergrund entsteht oder entstanden ist. */
 export interface KennenlernenLauf {
+  /** Paket mit den Fragen; leer, wenn nur Themen gewählt wurden (#2637). */
   paket: string;
   /** `wartet`: Der Katalog war nicht zu erreichen, Ablago versucht es von selbst wieder (#2639). */
   zustand: 'laeuft' | 'wartet' | 'fertig' | 'abgebrochen';

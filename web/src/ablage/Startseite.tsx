@@ -1,4 +1,3 @@
-import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { datumDe, type Termin } from '../../../shared/src/fristen';
 import type { StartKachel } from '../../../shared/src/startkacheln';
@@ -23,6 +22,7 @@ import { KennenlernenAngebot } from '../kennenlernen/Drumherum';
 import { KennenlernenLaufHinweis } from '../kennenlernen/Fertig';
 import { GefragtHinweis } from '../kennenlernen/Gefragt';
 import { KennenlernenMerkliste } from '../kennenlernen/Merkliste';
+import { ThemenKarte, useThemenAngebot } from '../kennenlernen/ThemenKarte';
 import { MappeKachel, SichtListeKachel, SichtZahlKachel } from './StartKacheln';
 import { StartRaster, type KachelZusatz } from './StartRaster';
 
@@ -237,7 +237,6 @@ function ErsterBrief({ kamera, waehlen }: { kamera: boolean; waehlen: () => void
 
 export function Startseite({ offen, breit = false }: { offen?: string; breit?: boolean }) {
   const d = useDaten();
-  const { ich } = useKonto();
   const handbuch = useHandbuch();
   const ort = useOrt();
   // Anpassen-Modus (#2142, #2206): auch über „?anpassen“ (Rundgang, Handbuch); der Knopf steht im Kopf.
@@ -279,6 +278,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
     }
   };
 
+  const themen = useThemenAngebot();
   // „Zum Nachsehen“ (#1568): ein Hinweis, solange Ablago etwas von sich aus übernommen hat, das noch niemand angesehen hat.
   const nachsehen = useNachsehenAnzahl();
   const postTyp = d.typen.find((mappentyp) => mappentyp.system === 'post');
@@ -312,7 +312,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
         )}
         <GefragtHinweis />
         <KennenlernenLaufHinweis />
-        <KennenlernenAngebot />
+        {themen.angebot ? <ThemenKarte angebot={themen.angebot} /> : <KennenlernenAngebot />}
         <KennenlernenMerkliste />
         {nachsehen > 0 && (
           <div className="hinweis nachsehen-hinweis" role="status">
@@ -340,7 +340,7 @@ export function Startseite({ offen, breit = false }: { offen?: string; breit?: b
         {daten?.leer ? (
           <Einstiege
             waehlen={() => datei.current?.click()}
-            verwalten={ich.rolle === 'admin' || darfVerwalten(ich)}
+            verwalten={themen.sonstPakete}
             handbuch={handbuch('benutzer', 'erste-schritte/')}
           />
         ) : (
