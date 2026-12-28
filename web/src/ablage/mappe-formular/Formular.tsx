@@ -164,12 +164,14 @@ function Kopfzeilen({ z, zeige }: { z: Kern; zeige(k: string): void }) {
   );
 }
 
-/** Meldung der Speicherleiste: Ergebnis des Speicherns, „nur lesen“ oder was mit der Post geschieht (#936). */
-function speicherMeldung(z: Kern): { art: 'schlecht' | 'info'; text: string } | undefined {
+/** Meldung der Speicherleiste: Ergebnis des Speicherns, „nur lesen“, was für die Ansicht fehlt (#2651) und was mit der Post geschieht (#936). */
+function speicherMeldung(z: Kern): { art: 'schlecht' | 'warn' | 'info'; text: string } | undefined {
   if (z.meldung) return { art: z.fehler ? 'schlecht' : 'info', text: z.meldung };
   if (z.nurLesen) return { art: 'info', text: t('ablage.mappeformular.nur-lesen-bearbeiten-darfst') };
-  if (!z.p.mappe && z.aufloesenHinweis) return { art: 'info', text: z.aufloesenHinweis };
-  return undefined;
+  if (z.p.mappe) return undefined;
+  const ansicht = z.p.ansichtHinweis?.(z.werteJetzt, z.bekannt);
+  const text = [ansicht, z.aufloesenHinweis].filter(Boolean).join(' ');
+  return text ? { art: ansicht ? 'warn' : 'info', text } : undefined;
 }
 
 /** Neue Mappe → „Entwurf verwerfen“ zurück zur Liste (im Fenster: schließen); sonst zurück auf den gespeicherten Stand. */

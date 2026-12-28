@@ -22,7 +22,7 @@ import { NICHT_SICHTBAR, type ZugriffDienst } from '../zugriff';
 import { ABRUF_ART, type Abrufweg, type Dokument, type Mappe, type Mappentyp, verweiseVon } from '../../../shared/src/model';
 import { tagIn, zeitzone } from '../../../shared/src/region';
 import { alleSichtRechte } from '../../../shared/src/sichtrechte';
-import type { Sicht } from '../../../shared/src/sichten';
+import { mitEintrag, type Sicht } from '../../../shared/src/sichten';
 import { type GeltenderStempel, wunschAus } from '../../../shared/src/stempel';
 import type { AusgangDienst } from './ausgang.dienst';
 import { belegDateinamen, belegIds, belegKopf, belegOrdner, belegZeile } from './belege';
@@ -196,7 +196,7 @@ export class AusgangExport {
 
   /** Die gewählte Ansicht – mit Recht R und E; eine verborgene Ansicht mit der Id ihres Mappentyps gilt als keine. */
   private async sichtFuer(id: string, z: Zugriff): Promise<Sicht | undefined> {
-    const alle = await this.repo.listeSichten();
+    const alle = mitEintrag(await this.repo.listeSichten(), id, z.typen);
     let sicht = alle.find((s) => s.id === id);
     if (sicht && !z.admin) {
       const r = alleSichtRechte(alle, z.wer, false).get(sicht.id);

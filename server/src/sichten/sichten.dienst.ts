@@ -6,7 +6,7 @@
 import type { TermineAntwort } from '../../../shared/src/fristen';
 import { aufgabenlage, type Aufgabenlage } from '../../../shared/src/kalender';
 import { type Aufgabe, type Mappentyp, MAX_AUSWAHL, POST_STAND, bezugsZiele } from '../../../shared/src/model';
-import { type Bedingung, filterFuer, heuteIn, klauselnFuer, type Sicht } from '../../../shared/src/sichten';
+import { type Bedingung, filterFuer, heuteIn, klauselnFuer, mitEintrag, type Sicht, type Sichteintrag } from '../../../shared/src/sichten';
 import { suchbegriffe, type Varianten, vorschlagAus } from '../../../shared/src/suche';
 import { ABO_ARTEN, type Kern, type Zugriff } from '../kern';
 import type { MappenDienst } from '../mappen';
@@ -26,6 +26,7 @@ import { NICHT_SICHTBAR, type ZugriffDienst } from '../zugriff';
 import { gekuerzt } from '../mappentypen';
 import type { Systemsichten } from './systemsichten';
 import type { SichtenVerwaltung } from './verwalten';
+import { Sichteintraege } from './eintraege';
 import { gruppenZaehlung } from './gruppenzahlen';
 import { tabellenSeite } from './tabelle';
 import {
@@ -114,6 +115,8 @@ export class SichtenDienst {
   private readonly trefferFavSpeicher: Zaehlerspeicher<number>;
   /** Zähler-Endpunkt (#625): „neue Post für mich bzw. ohne Für“ je Benutzer und Rechte, wie die Zahlen der Ansichten. */
   private readonly neuePostSpeicher: Zaehlerspeicher<number>;
+  /** Einträge dynamischer Ansichten (#2652). */
+  private readonly eintraegeJeWert: Sichteintraege;
 
   constructor(
     private readonly kern: Kern,
@@ -127,6 +130,10 @@ export class SichtenDienst {
     this.trefferSpeicher = new Zaehlerspeicher<number>(staende.mappenstand);
     this.trefferFavSpeicher = new Zaehlerspeicher<number>(staende.stand);
     this.neuePostSpeicher = new Zaehlerspeicher<number>(staende.stand);
+    this.eintraegeJeWert = new Sichteintraege(
+      { repo: () => this.repo, rechte: () => this.teile.rechte, gueltigkeit: () => this.gueltigkeit() },
+      staende.stand,
+    );
   }
 
   private get repo(): Repo {
@@ -244,9 +251,10 @@ export class SichtenDienst {
     // Mappentypen und Auflösung (Rollen, heute) hat der Zugriff schon gelesen (#615); ein Dienstkonto kennt nur seine Typen.
     const typen = z?.typen && !z.paket ? z.typen : new Map((await this.repo.listeTypen()).map((t) => [t.id, t] as const));
     const aufloesung = () => (z?.a && z.ich?.id === ich.id ? Promise.resolve(z.a) : this.aufloesung(ich.id));
-    const sichten = await this.repo.listeSichten();
     // Meldungen zu Links und Suchen nennen Felder und Auswahlwerte (#2605): nur von Typen, deren Aufbau die Person kennt.
     const bekannt = z ? new Map([...typen].map(([id, x]) => [id, gekuerzt(x, z)] as const)) : typen;
+    // Ein Eintrag einer dynamischen Ansicht (#2652) kommt als eigene Ansicht dazu.
+    const sichten = mitEintrag(await this.repo.listeSichten(), q.sicht, bekannt);
     const ziel = seitenZiel(q, bekannt, sichten, () => this.verborgeneSichten(sichten, z));
     // Unscharfe Suche (#356): Varianten (gleichbedeutende Wörter, ohne Bindestrich) für Suche und Volltextfilter.
     const textfilter = ziel.erweitert?.volltext ?? undefined;
@@ -651,6 +659,17 @@ export class SichtenDienst {
           }
         : {}),
     };
+  }
+
+  /** Einträge der dynamischen Ansichten (#2652), die die Person sieht: je Ansicht die Werte mit Titel und Zahl. */
+  async eintraege(ich: { id: string }, z?: Zugriff): Promise<Record<string, Sichteintrag[]>> {
+    const sichten = await this.repo.listeSichten();
+    if (!sichten.some((s) => s.jeFeld)) return {};
+    const alle = z?.typen && !z.paket ? z.typen : new Map((await this.repo.listeTypen()).map((x) => [x.id, x] as const));
+    // Kennt die Person den Aufbau eines Typs nicht (#2605), teilt sich dessen Ansicht für sie auch nicht auf.
+    const typen = z ? new Map([...alle].map(([id, x]) => [id, gekuerzt(x, z)] as const)) : alle;
+    const aufloesung = z?.a && z.ich?.id === ich.id ? z.a : await this.aufloesung(ich.id);
+    return this.eintraegeJeWert.alle({ sichten, verborgen: this.verborgeneSichten(sichten, z), typen, aufloesung }, z);
   }
 
   /**

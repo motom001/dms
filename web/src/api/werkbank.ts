@@ -8,7 +8,7 @@ import type { UebersetzenEinstellung } from '../../../shared/src/uebersetzung';
 import type { Mappentyp, Wert } from '../../../shared/src/model';
 import type { Abweichung } from '../../../shared/src/erkennung';
 import type { Formate } from '../../../shared/src/region';
-import type { Feldbedingung, Sicht, SichtDaten } from '../../../shared/src/sichten';
+import type { Feldbedingung, Sicht, SichtDaten, Sichteintrag } from '../../../shared/src/sichten';
 import type { Ergebnis, Regelwerk } from '../../../shared/src/rechte';
 import type { PlanOrganisation } from '../../../shared/src/einrichtungsplan';
 import type { WerkbankAnsicht } from '../../../shared/src/werkbankansicht';
@@ -240,6 +240,8 @@ export const werkbankApi = {
   designLogoEntfernen: (id: string) => anfrage<Design>('DELETE', `/api/designs/${id}/logo`),
   designStandard: (id: string) => anfrage<{ designs: Design[]; standard: string | null }>('PUT', '/api/designs-standard', { id }),
   sichten: () => anfrage<Zaehler>('GET', '/api/sichten'),
+  /** Einträge dynamischer Ansichten (#2652), je Id der Ansicht. */
+  sichtEintraege: () => anfrage<Record<string, Sichteintrag[]>>('GET', '/api/sichten/eintraege'),
   /** Ohne Zählen (#512): Papierkorb-Tage und „Neue Post“ – vor den Zahlen. */
   sichtenRahmen: () =>
     anfrage<Pick<Zaehler, 'papierkorbTage' | 'neuePost' | 'favoritenSicht' | 'merkmale' | 'eigeneOrganisationen' | 'eigene' | 'demodaten'>>(

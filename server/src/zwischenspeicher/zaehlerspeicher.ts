@@ -256,6 +256,7 @@ export const OHNE_FOLGEN = new Set<string>([
   'setzeZaehlerstand',
   // Zahlen in einem Lauf und der Haushaltsstand selbst (#742).
   'zaehleBestand',
+  'zaehleJeWert',
   'zaehlePersoenlich',
   'haushaltsstand',
   'erhoeheHaushaltsstand',

@@ -1,4 +1,4 @@
-import { kinderVon, mitNachkommen, type Sicht } from './sichten';
+import { istEintrag, kinderVon, mitNachkommen, type Sicht } from './sichten';
 import { t } from './texte';
 
 /**
@@ -96,10 +96,12 @@ export function ansichtAbschnitte(
     const gehe = (s: Sicht, tiefe: number) => {
       if (weg.has(s.id) || fest.has(s.id)) return;
       eintraege.push({ sicht: s, tiefe });
-      for (const k of kinderVon(sichten, s.id)) gehe(k, tiefe + 1);
+      // Einträge dynamischer Ansichten (#2652) haben keine Unteransichten – bei vielen spart das die Suche danach.
+      if (!istEintrag(s)) for (const k of kinderVon(sichten, s.id)) gehe(k, tiefe + 1);
     };
     gehe(wurzel, 0);
-    if (eintraege.length > 1) gruppen.push({ schluessel: wurzel.id, name: wurzel.name, eintraege });
+    // Eine dynamische Ansicht (#2652) ist immer eine Gruppe: Der Server zählt sie ohne ihre Einträge.
+    if (eintraege.length > 1 || (wurzel.jeFeld && eintraege.length)) gruppen.push({ schluessel: wurzel.id, name: wurzel.name, eintraege });
     else weitere.push(...eintraege);
   }
   if (weitere.length)

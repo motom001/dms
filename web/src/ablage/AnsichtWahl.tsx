@@ -7,8 +7,9 @@ import {
   EINSTELLUNG_ZULETZT,
   merkeZuletzt,
   umschalten,
+  type WahlEintrag,
 } from '../../../shared/src/ansichtwahl';
-import type { Sicht } from '../../../shared/src/sichten';
+import { gekuerzt, istEintrag, type Sicht } from '../../../shared/src/sichten';
 import { useAblageSichten } from './ablage-sichten';
 import { useDaten } from '../daten';
 import { Link } from '../ort';
@@ -85,6 +86,25 @@ function Zeile({
   );
 }
 
+/** Dynamische Ansichten (#2652) mit vielen Einträgen: die ersten, dahinter eine Zeile „Alle … anzeigen“. */
+function mitKuerzung(eintraege: WahlEintrag[], ganz: string[], aktiv?: string): Array<WahlEintrag | { mehr: number; ansicht: string }> {
+  const ansichten = new Set(eintraege.flatMap((e) => (istEintrag(e.sicht) ? [e.sicht.elternId!] : [])));
+  let erg: ReturnType<typeof mitKuerzung> = eintraege;
+  for (const ansicht of ansichten) {
+    const alle = eintraege.map((e) => e.sicht).filter((s) => istEintrag(s) && s.elternId === ansicht);
+    const g = gekuerzt(alle, ganz.includes(ansicht), aktiv);
+    if (!g.mehr) continue;
+    const weg = new Set(alle.filter((s) => !g.kinder.includes(s)).map((s) => s.id));
+    const letzter = g.kinder[g.kinder.length - 1].id;
+    erg = erg.flatMap((e) => {
+      if ('mehr' in e) return [e];
+      if (weg.has(e.sicht.id)) return [];
+      return e.sicht.id === letzter ? [e, { mehr: g.mehr!, ansicht }] : [e];
+    });
+  }
+  return erg;
+}
+
 export function AnsichtWahl({
   aktiv,
   aktuell,
@@ -101,6 +121,8 @@ export function AnsichtWahl({
   const [suche, setSuche] = useState('');
   const [verwalten, setVerwalten] = useState(false);
   const [aufgeklappt, setAufgeklappt] = useState<Set<string>>(new Set());
+  // Gruppen, die alle Einträge einer dynamischen Ansicht (#2652) zeigen.
+  const [ganz, setGanz] = useState<string[]>([]);
   const angeheftet = d.einstellungen[EINSTELLUNG_ANGEHEFTET];
   const ausgeblendet = d.einstellungen[EINSTELLUNG_AUSGEBLENDET];
   const zuletzt = d.einstellungen[EINSTELLUNG_ZULETZT];
@@ -179,10 +201,12 @@ export function AnsichtWahl({
                     {sichten
                       .filter(
                         (s) =>
-                          !suche ||
-                          s.name
-                            .toLocaleLowerCase(t('ablage.ansichtwahl.de-de'))
-                            .includes(suche.toLocaleLowerCase(t('ablage.ansichtwahl.de-de'))),
+                          // Ausgeblendet wird die dynamische Ansicht (#2652), nicht ein einzelner Eintrag.
+                          !istEintrag(s) &&
+                          (!suche ||
+                            s.name
+                              .toLocaleLowerCase(t('ablage.ansichtwahl.de-de'))
+                              .includes(suche.toLocaleLowerCase(t('ablage.ansichtwahl.de-de')))),
                       )
                       .map((s) => (
                         <li key={s.id} className="aw-zeile">
@@ -269,16 +293,24 @@ export function AnsichtWahl({
                       </Knopf>
                       {auf && (
                         <ul className="aw-liste">
-                          {g.eintraege.map((e) => (
-                            <Zeile
-                              key={e.sicht.id}
-                              s={e.sicht}
-                              tiefe={e.tiefe}
-                              aktiv={aktiv}
-                              angeheftet={anIds.has(e.sicht.id)}
-                              anheften={anheften}
-                            />
-                          ))}
+                          {mitKuerzung(g.eintraege, ganz, aktiv).map((e) =>
+                            'mehr' in e ? (
+                              <li key={`mehr:${e.ansicht}`} className="aw-zeile">
+                                <Knopf onClick={() => setGanz((x) => [...x, e.ansicht])}>
+                                  {t('ablage.ansichtwahl.alle-anzeigen', { anzahl: e.mehr })}
+                                </Knopf>
+                              </li>
+                            ) : (
+                              <Zeile
+                                key={e.sicht.id}
+                                s={e.sicht}
+                                tiefe={e.tiefe}
+                                aktiv={aktiv}
+                                angeheftet={anIds.has(e.sicht.id)}
+                                anheften={anheften}
+                              />
+                            ),
+                          )}
                         </ul>
                       )}
                     </div>

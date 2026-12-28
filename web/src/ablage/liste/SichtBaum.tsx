@@ -1,8 +1,8 @@
 /** Verwaltete Sichten als Baum (#38; #1279 eigene Datei). */
 import type { CSSProperties } from 'react';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { sichtName } from '../../../../shared/src/beschriftung';
-import { kinderVon, mitNachkommen, type Sicht } from '../../../../shared/src/sichten';
+import { gekuerzt, istEintrag, kinderVon, mitNachkommen, type Sicht } from '../../../../shared/src/sichten';
 import { useDaten } from '../../daten';
 import { useKonto } from '../../konto';
 import { Link } from '../../ort';
@@ -57,61 +57,75 @@ export function SichtBaum({ aktiv, ohne = [] }: { aktiv?: string; ohne?: string[
   // Zugeklappt über der gewählten Sicht (#1495): der äußerste zugeklappte Vorfahr steht für sie und ist markiert.
   const steht = vorfahren.find((id) => zu.has(id));
 
-  const zeilen: Array<{ s: Sicht; tiefe: number; kinder: boolean; offen: boolean }> = [];
+  // Dynamische Ansichten (#2652) mit vielen Werten: erst die ersten, auf Wunsch alle – bis zum nächsten Laden der Seite.
+  const [ganz, setGanz] = useState<string[]>([]);
+  const zeilen: Array<{ s: Sicht; tiefe: number; kinder: boolean; offen: boolean; mehr?: number }> = [];
   const gehe = (eltern: string | null, tiefe: number) => {
-    for (const s of kinderVon(sichten, eltern)) {
+    const g = gekuerzt(kinderVon(sichten, eltern), !eltern || ganz.includes(eltern), aktiv);
+    for (const s of g.kinder) {
       if (ohne.includes(s.id)) continue;
-      const kinder = kinderVon(sichten, s.id).length > 0;
+      const kinder = !istEintrag(s) && kinderVon(sichten, s.id).length > 0;
       if (!s.typen.length && !kinder) continue;
       const offen = kinder && !zu.has(s.id);
       zeilen.push({ s, tiefe, kinder, offen });
       if (offen) gehe(s.id, tiefe + 1);
     }
+    if (g.mehr) zeilen[zeilen.length - 1].mehr = g.mehr;
   };
   gehe(null, 0);
 
   return (
     <>
-      {zeilen.map(({ s, tiefe, kinder, offen }) => {
+      {zeilen.map(({ s, tiefe, kinder, offen, mehr }) => {
         const n = d.zaehler.sichten?.[s.id];
         const unter = kinder ? mitNachkommen(sichten, s.id).length - 1 : 0;
         return (
-          <div key={s.id} className="sichtzeile" style={{ '--tiefe': tiefe } as CSSProperties}>
-            {/* Aufklapper (#1212): 28 × 28 px, Lucide-Pfeil dreht sich; ohne Unteransichten bleibt der Platz frei. */}
-            {kinder ? (
-              <Knopf
-                art="eigen"
-                className="aufklapper"
-                aria-expanded={offen}
-                title={
-                  offen ? t('ablage.ablage.unteransichten-zuklappen') : t('ablage.ablage.unteransichten-aufklappen', { anzahl: unter })
-                }
-                nurSymbol={`${sichtName(s)} ${offen ? t('ablage.ablage.zuklappen') : t('ablage.ablage.aufklappen')}`}
-                onClick={() => umschalten(s.id)}>
-                <Symbol name="pfeil-rechts" />
-              </Knopf>
-            ) : (
-              <span className="aufklapper-platz" aria-hidden="true" />
-            )}
-            <Link
-              to={`/ablage/${s.id}`}
-              className={`sicht ${aktiv === s.id || steht === s.id ? 'an' : ''}${tiefe === 0 ? ' oben' : ''}`}
-              title={s.beschreibung || undefined}>
-              <span className="nm">
-                {s.symbol && (
-                  <>
-                    <AnsichtSymbol name={s.symbol} className="fest-sym" />{' '}
-                  </>
-                )}
-                {sichtName(s)}
-              </span>
-              {!d.zahlenDa || d.zahlVeraltet('sicht', s.id) ? (
-                <ZahlWarte />
+          <Fragment key={s.id}>
+            <div className="sichtzeile" style={{ '--tiefe': tiefe } as CSSProperties}>
+              {/* Aufklapper (#1212): 28 × 28 px, Lucide-Pfeil dreht sich; ohne Unteransichten bleibt der Platz frei. */}
+              {kinder ? (
+                <Knopf
+                  art="eigen"
+                  className="aufklapper"
+                  aria-expanded={offen}
+                  title={
+                    offen ? t('ablage.ablage.unteransichten-zuklappen') : t('ablage.ablage.unteransichten-aufklappen', { anzahl: unter })
+                  }
+                  nurSymbol={`${sichtName(s)} ${offen ? t('ablage.ablage.zuklappen') : t('ablage.ablage.aufklappen')}`}
+                  onClick={() => umschalten(s.id)}>
+                  <Symbol name="pfeil-rechts" />
+                </Knopf>
               ) : (
-                n !== undefined && <Zahl wert={n} art={s.id === d.zaehler.neuePost ? 'wartet' : 'menge'} />
+                <span className="aufklapper-platz" aria-hidden="true" />
               )}
-            </Link>
-          </div>
+              <Link
+                to={`/ablage/${s.id}`}
+                className={`sicht ${aktiv === s.id || steht === s.id ? 'an' : ''}${tiefe === 0 ? ' oben' : ''}`}
+                title={s.beschreibung || undefined}>
+                <span className="nm">
+                  {s.symbol && (
+                    <>
+                      <AnsichtSymbol name={s.symbol} className="fest-sym" />{' '}
+                    </>
+                  )}
+                  {sichtName(s)}
+                </span>
+                {!d.zahlenDa || d.zahlVeraltet('sicht', s.id) ? (
+                  <ZahlWarte />
+                ) : (
+                  n !== undefined && <Zahl wert={n} art={s.id === d.zaehler.neuePost ? 'wartet' : 'menge'} />
+                )}
+              </Link>
+            </div>
+            {mehr && (
+              <div className="sichtzeile" style={{ '--tiefe': tiefe } as CSSProperties}>
+                <span className="aufklapper-platz" aria-hidden="true" />
+                <Knopf groesse="klein" onClick={() => setGanz((x) => [...x, s.elternId!])}>
+                  {t('ablage.ansichtwahl.alle-anzeigen', { anzahl: mehr })}
+                </Knopf>
+              </div>
+            )}
+          </Fragment>
         );
       })}
     </>

@@ -536,7 +536,8 @@ if (url) {
       const { pgKontoRepo } = await import('../src/konten/konto-repo');
       const db = await eigeneDatenbank('ablaufvorlagen_umstellung', { migrieren: false });
       // Stand vor 105. Die Tabelle der Fassungen (#1006) und die Spalten in_suche (#1220), mehrzahl (#1446),
-      // aufbewahrung (#2594) und land (#2641) kommen dazu, weil der heutige Code sie beim Anlegen von Typ und Mappe schreibt.
+      // aufbewahrung (#2594), land (#2641) und vorbelegung (#2651, #2652) kommen dazu, weil der heutige Code sie beim Anlegen
+      // von Typ, Ansicht und Mappe schreibt.
       const vorher = mkdtempSync(join(tmpdir(), 'migrationen-'));
       try {
         for (const f of readdirSync(MIGRATIONEN).filter(
@@ -547,7 +548,9 @@ if (url) {
               x.endsWith('_typ_in_suche.sql') ||
               x.endsWith('_typ_mehrzahl.sql') ||
               x.endsWith('_aufbewahrung_an_der_mappe.sql') ||
-              x.endsWith('_land_an_der_mappe.sql')),
+              x.endsWith('_land_an_der_mappe.sql') ||
+              x.endsWith('_ansicht_neue_mappe.sql') ||
+              x.endsWith('_ansicht_je_feld.sql')),
         ))
           copyFileSync(join(MIGRATIONEN, f), join(vorher, f));
         await migriere(db.sql, vorher, () => {});

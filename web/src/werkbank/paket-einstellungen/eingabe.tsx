@@ -10,6 +10,7 @@ import {
 import { Mehrfachauswahl } from '../../ablage/Mehrfachauswahl';
 import { DatumEingabe, Etikett, Feld, FeldGruppe, type FeldProps, HakenFeld, Knopf } from '../../bausteine';
 import type { PaketEinstellungenStand } from '../../api/pakete';
+import { HakenWahl } from '../../HakenWahl';
 import { t } from '../../sprache';
 
 /**
@@ -122,18 +123,15 @@ export function Eingabe({
   if (f.typ === 'mehrfachauswahl') {
     const l = Array.isArray(wert) ? wert.map(String) : [];
     return (
-      <FeldGruppe beschriftung={name} optional={optional} hinweis={f.hilfe} fehler={meldung}>
-        {(f.optionen ?? []).map((o) => (
-          <label key={o} className="haken klein">
-            <input
-              type="checkbox"
-              checked={l.includes(o)}
-              onChange={(e) => setze(e.target.checked ? [...l, o] : l.filter((x) => x !== o))}
-            />
-            <span>{optionName(f, o)}</span>
-          </label>
-        ))}
-      </FeldGruppe>
+      <HakenWahl
+        beschriftung={name}
+        optional={optional}
+        hinweis={f.hilfe}
+        fehler={meldung}
+        optionen={(f.optionen ?? []).map((o) => ({ id: o, label: optionName(f, o) }))}
+        gewaehlt={l}
+        setze={setze}
+      />
     );
   }
   if (f.typ === 'geheim' && !!wert && typeof wert === 'object' && !geheimNeu)

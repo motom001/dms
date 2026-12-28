@@ -3,8 +3,8 @@
  * Fassung im Paket, solange sie noch so ist, wie das Paket sie geschrieben hat. Was der Administrator geändert hat,
  * bleibt – mit Hinweis in der Vorschau und der Wahl, sie trotzdem zu ersetzen.
  *
- * Der Stand zählt, was eine Ansicht zeigt: Name, Beschreibung, Elternsicht, Mappentypen, Bedingungen, Trefferliste und
- * Symbol. Nicht dazu gehören Reihenfolge (Verschieben im Baum), Rechte an der Ansicht (#148, Sache des Administrators;
+ * Der Stand zählt, was eine Ansicht zeigt: Name, Beschreibung, Elternsicht, Mappentypen, Bedingungen, Trefferliste,
+ * Symbol, Werte einer neuen Mappe (#2651) und das Feld einer dynamischen Ansicht (#2652). Nicht dazu gehören Reihenfolge (Verschieben im Baum), Rechte an der Ansicht (#148, Sache des Administrators;
  * sie bleiben beim Ersetzen) und Beschriftungen (die ergänzen auch Sprachpakete).
  *
  * Ein Umbau (#1041) leitet Ansichten auf den Zieltyp um – das ist keine Änderung des Administrators: Der Stand zieht mit
@@ -15,7 +15,12 @@ import type { SichtDaten } from '../../../shared/src/sichten';
 import { pruefwert } from './vorgaben';
 
 /** Was an einer Ansicht zählt (siehe oben). */
-function sichtBild(s: Pick<SichtDaten, 'name' | 'beschreibung' | 'elternId' | 'typen' | 'bedingungen' | 'trefferliste' | 'symbol'>) {
+function sichtBild(
+  s: Pick<
+    SichtDaten,
+    'name' | 'beschreibung' | 'elternId' | 'typen' | 'bedingungen' | 'trefferliste' | 'symbol' | 'vorbelegung' | 'jeFeld'
+  >,
+) {
   return {
     name: s.name,
     beschreibung: s.beschreibung ?? '',
@@ -24,6 +29,9 @@ function sichtBild(s: Pick<SichtDaten, 'name' | 'beschreibung' | 'elternId' | 't
     bedingungen: s.bedingungen,
     trefferliste: s.trefferliste ?? null,
     symbol: s.symbol ?? null,
+    // Nur wenn es welche gibt (#2651): Der Prüfwert vorhandener Ansichten bleibt, wie er war.
+    ...(s.vorbelegung ? { vorbelegung: s.vorbelegung } : {}),
+    ...(s.jeFeld ? { jeFeld: s.jeFeld } : {}),
   };
 }
 

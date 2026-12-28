@@ -184,6 +184,16 @@ export interface RepoMappen {
   /** Anzahl Mappen je Klauselliste (eine je Sicht), in derselben Reihenfolge. */
   zaehleKlauseln(liste: Klausel[][], lesen?: Lesefilter | null): Promise<number[]>;
   /**
+   * Dynamische Ansicht (#2652): Zahl der Mappen je Wert eines Auswahl- oder Verweisfelds, die meisten zuerst, höchstens
+   * `grenze` Werte. Eine Mappe mit mehreren Werten zählt bei jedem; leere Felder kommen nicht vor.
+   */
+  zaehleJeWert(
+    klauseln: Klausel[],
+    feld: string,
+    lesen: Lesefilter | null,
+    grenze: number,
+  ): Promise<Array<{ wert: string; anzahl: number }>>;
+  /**
    * Zahlen der Ablage in **einem** Lauf über alle Mappen (#742): je Typ (davon unpassend, Demo) und je Klauselliste
    * (eine je Sicht, gleiche Reihenfolge). Hängt nur von den Klauseln und vom Lesefilter ab, nicht von der Person.
    */
