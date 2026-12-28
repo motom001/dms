@@ -102,7 +102,7 @@
   "bereich.region.name": "Sprache und Region",
   "bereich.region.wann": "Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn; dazu die erlaubten Sprachen",
   "bereich.anmeldeschutz.name": "Anmeldeschutz",
-  "bereich.anmeldeschutz.wann": "Zwei-Faktor vorschreiben, Anmeldung über einen Anbieter, gesperrte Adressen",
+  "bereich.anmeldeschutz.wann": "Abmelden nach Ruhezeit, Zwei-Faktor vorschreiben, Anmeldung über einen Anbieter, gesperrte Adressen",
   "bereich.designs.name": "Designs",
   "bereich.designs.wann": "Logo, Farben und eigenes CSS",
   "bereich.anbindung.name": "Datenbank-Anbindung",
