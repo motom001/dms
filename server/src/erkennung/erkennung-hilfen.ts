@@ -214,8 +214,6 @@ export function ausstellerAus(a: Angaben, er?: ERechnung | null): Aussteller | n
     };
   return a.briefkopf?.zeile && a.briefkopf.name ? { name: a.briefkopf.name, fundstelle: a.briefkopf.fundstelle } : null;
 }
-/** Höchstens so viele Mappen je Typ beim Suchen eigener Mappen. */
-export const MAX_EIGENE = 2000;
 
 export const MAX_ABSENDER = 5;
 export const MAX_ZIELE = 8;

@@ -8,6 +8,7 @@
  * - Ausblenden: Ein ausgeblendetes Feld (oder ein Feld auf einem ausgeblendeten Register) fehlt in Formular und
  *   Mappenansicht und steht nicht zur Auswahl für neue Spalten und Bedingungen. Seine Werte bleiben gespeichert.
  */
+import { mitGegenseite } from './gegenseite';
 import {
   ABSCHNITT_TITEL_MAX,
   trefferlistenVon,
@@ -160,9 +161,10 @@ export function feldVerwendung(
   const f = typ.felder.find((x) => x.key === key);
   if (!f) return [];
   const aus: string[] = [];
-  if (vorlageFelder(typ.titelVorlage ?? '').includes(key)) aus.push(t('gemeinsam.darstellung.verwendung.titel'));
+  if (mitGegenseite(typ, vorlageFelder(typ.titelVorlage ?? '')).includes(key)) aus.push(t('gemeinsam.darstellung.verwendung.titel'));
   for (const l of trefferlistenVon(typ))
-    if (l.spalten.includes(key)) aus.push(t('gemeinsam.darstellung.verwendung.trefferliste', { name: listenName(l) }));
+    if (l.spalten.includes(key) || l.sortierung?.some((s) => s.spalte === key))
+      aus.push(t('gemeinsam.darstellung.verwendung.trefferliste', { name: listenName(l) }));
   for (const s of sichten) {
     if (!s.typen.includes(typ.id)) continue;
     if (s.bedingungen.some((b) => (b.art === 'feld' || b.art === 'frist') && b.feld === key))

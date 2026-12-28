@@ -44,8 +44,8 @@ export function sichtLage(d: Daten, sicht: string) {
   const wahl = verwaltet
     ? spaltenDerSicht(sichtTypen, verwaltet.trefferliste)
     : typ
-      ? { key: 'standard', spalten: standardliste(typ).spalten }
-      : { key: null, spalten: GEMISCHTE_SPALTEN };
+      ? { key: 'standard', spalten: standardliste(typ).spalten, sortierung: standardliste(typ).sortierung }
+      : { key: null, spalten: GEMISCHTE_SPALTEN, sortierung: undefined };
   return { verwaltet, typ, typListe, sichtTypen, wahl };
 }
 

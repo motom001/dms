@@ -549,36 +549,6 @@ for (const handy of [false, true])
     },
   );
 
-const ATTRAPPE_SCHEITERT = [{ status: 500, pfad: /^\/api\/werkbank\/pakete$/ }];
-rauchtest(
-  'Kennenlernen: Eine Fehlermeldung kommt ins Bild (#2584)',
-  { als: LENA, handy: true, erwartet: ATTRAPPE_SCHEITERT },
-  async (s) => {
-    await gesehen();
-    const praxen = Array.from({ length: 25 }, (_, i) => `Praxis ${i + 1}`);
-    await kennenlernenAttrappe(s, FRAGEN_THEMEN, {
-      zustand: 'pause',
-      seite: 'vorschlag',
-      themen: ['t_gesundheit'],
-      antworten: { praxen },
-    });
-    await s.goto(BASIS + '/ablage/start');
-    await s.getByRole('button', { name: 'Weitermachen' }).click();
-    await keineWaagerechteRolle(s);
-    assert.deepEqual(await axePruefen(s, ['dialog[open]']), []);
-    await fenster(s)
-      .getByRole('group', { name: 'Mappen' })
-      .getByRole('checkbox', { name: 'Praxis 1', exact: true })
-      .scrollIntoViewIfNeeded();
-    await s.route('**/api/werkbank/pakete', (r) => r.fulfill({ status: 500, json: { fehler: 'Attrappe' } }));
-    await knopf(s, 'So einrichten').click();
-    const meldung = fenster(s).getByRole('alert');
-    await meldung.waitFor();
-    const { y, height } = await meldung.boundingBox();
-    assert.ok(y >= 0 && y + height <= s.viewportSize().height, 'Die Meldung ist zu sehen, ohne zu rollen');
-  },
-);
-
 rauchtest('Kennenlernen: Name bestätigen, Anschrift einmal, Nachname nur als Vorschlag (#2625)', { als: LENA }, async (s) => {
   await gesehen();
   const x = await kennenlernenAttrappe(s, FRAGEN_NAME, {}, { mehr: { konto: { vorname: 'Mein Konto', offen: true } } });

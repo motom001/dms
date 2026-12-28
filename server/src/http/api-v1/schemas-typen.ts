@@ -300,6 +300,11 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
           'Nur bei typ=tabelle (#1030): Die Tabelle zeigt die Mappen vom Typ typId, die über das Verweisfeld feldKey hierher verweisen, mit den Spalten der Trefferliste trefferliste des anderen Typs (fehlt = Standard; Passwortfelder nie). neu beschriftet „+ Neu“ unter der Tabelle (höchstens 40 Zeichen, sonst „+ <Typname>“; andere Sprachen unter beschriftungen.<sprache>.neu). Eine Tabelle hat keinen eigenen Wert: nicht in werte, nicht im Export, nicht in Bedingungen, Spalten oder der Titel-Vorlage; nie Pflicht. Ihre Zeilen liefert GET /mappen/{id}/tabelle/{feld}.',
         properties: { typId: uuid, feldKey: { type: 'string' }, trefferliste: { type: 'string' }, neu: { type: 'string', maxLength: 40 } },
       },
+      gegenseite: {
+        type: 'string',
+        description:
+          'Bei typ=referenz (#2654): Schlüssel des Verweisfelds mit der anderen Partei – am Aussteller steht hier der Empfänger. Höchstens an einem Feld je Mappentyp. Damit gibt es in titelVorlage den Platzhalter {gegenseite} und in Trefferlisten die Spalte _gegenseite: der Aussteller, wenn er nicht zu uns gehört, sonst der Empfänger (leer ohne Empfänger; gehören beide zu uns, der Aussteller). Zu uns gehören eigene Organisationen (bei beruflicher Nutzung) und Personen mit einem Konto.',
+      },
       merkmal: {
         type: 'string',
         enum: ['eigeneOrganisation'],
@@ -480,7 +485,22 @@ export const SCHEMAS_TYPEN: Record<string, Schema> = {
             spalten: {
               type: 'array',
               items: { type: 'string' },
-              description: 'Feldschlüssel oder _titel, _erstellt, _erstelltVon, _geaendert, _geaendertVon',
+              description:
+                'Feldschlüssel oder _titel, _erstellt, _erstelltVon, _geaendert, _geaendertVon, _gegenseite (nur mit einem Feld, das gegenseite nennt)',
+            },
+            sortierung: {
+              type: 'array',
+              maxItems: 2,
+              description:
+                'Voreingestellte Sortierung (#2649); der zweite Eintrag ordnet gleiche Werte. Leer = nach Titel; fehlt die Angabe beim Speichern, bleibt die bisherige.',
+              items: {
+                type: 'object',
+                required: ['spalte'],
+                properties: {
+                  spalte: { type: 'string', description: 'Feldschlüssel oder _titel, _erstellt, _erstelltVon, _geaendert, _geaendertVon' },
+                  absteigend: { type: 'boolean' },
+                },
+              },
             },
             standard: { type: 'boolean' },
           },

@@ -36,6 +36,7 @@ import {
   type SeitenZiel,
   seitenZiel,
   sortierungAus,
+  vorgabeAus,
   suchTypen,
 } from './seite-schritte';
 import { DEMODATEN_GELADEN } from '../../../shared/src/demodaten-release';
@@ -191,6 +192,7 @@ export class SichtenDienst {
         repo: () => this.repo,
         rechte: this.teile.rechte,
         sortierungAus,
+        vorgabeAus,
         // Ein Dienstkonto eines Pakets kennt nur die Typen, die es lesen darf – fehlt der andere, bleibt die Tabelle leer.
         typen: async (zz) => zz?.typen ?? new Map((await this.repo.listeTypen()).map((x) => [x.id, x] as const)),
       },
@@ -662,6 +664,8 @@ export class SichtenDienst {
       favoritenSicht: await this.favoritenSicht(),
       merkmale: await this.kern.merkmale(),
       eigeneOrganisationen: (await this.kern.eigeneOrganisationen()).map((x) => x.id),
+      // Gegenseite (#2654): eigene Organisationen und Personen des Haushalts für Vorschau und Listen, nur die Ids.
+      eigene: await this.kern.eigene.alle(),
       demodaten: await this.mitDemodaten(),
     };
   }

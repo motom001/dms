@@ -74,7 +74,7 @@ export function fuegeRegisterEin<R extends { key: string }>(
 
 export const TYP_UPDATE = ['titelVorlage', 'beschreibung', 'mehrzahl', 'erkennbarAn'] as const;
 /** Angaben, die frühere Updates nur ergänzt haben (leer → gesetzt) – das ist keine Änderung der Verwaltung. */
-const ERGAENZT = new Set(['erkennung', 'vorbelegen', 'format', 'min', 'max', 'minLen', 'maxLen', 'beschriftungen']);
+const ERGAENZT = new Set(['erkennung', 'vorbelegen', 'gegenseite', 'format', 'min', 'max', 'minLen', 'maxLen', 'beschriftungen']);
 
 /** Kennung eines Teils für „Trotzdem ersetzen“ bzw. „Feld behalten“: `<Typ-Schlüssel im Paket>/typ|feld:<key>|register:<key>`. */
 const teilKennung = (typ: string, teil: string) => `${typ}/${teil}`;
@@ -284,6 +284,8 @@ function optionenNach(paket: string[], jetzt: string[], genutzt: Set<string>): s
 /** Was das Update an einem Typ geschrieben hat – für den Paketstand danach (`typStandNach`). */
 export interface Geschrieben {
   typ: boolean;
+  /** Sortierung der Standard-Trefferliste (#2649). */
+  sortierung?: boolean;
   felder: Set<string>;
   register: Set<string>;
   /** Entfernte Felder (sie fallen aus dem Paketstand). */

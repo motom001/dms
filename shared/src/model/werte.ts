@@ -17,6 +17,7 @@ import { ibanGruppen } from '../feldformate';
 import { nummernbereichText } from '../nummernbereich';
 import { telefonanzeige } from '../telefon-anzeige';
 import { genauText, ohneTag } from '../monatsdatum';
+import { gegenseiteFelder, gegenseiteVon, istGegenseite, type IstEigen } from '../gegenseite';
 
 /** Platzhalter `{feld}` bzw. `{feld|filter…}` (#170). */
 const PLATZHALTER = PLATZHALTER_MIT_FILTERN;
@@ -71,25 +72,42 @@ export function verweisAusText(t: Pick<Mappentyp, 'felder'>, f: Feld): Feld | un
 /**
  * Titel einer Mappe aus der Vorlage; Platzhalter werden formatiert eingesetzt. Deaktivierte Benutzer behalten
  * ihren Namen (#663) – „deaktiviert“ ist ein Zustand (`aktiv`), den die Oberfläche durchgestrichen zeigt.
+ * `istEigen` sagt für `{gegenseite}` (#2654), welche Mappen zu uns gehören; ohne sie gilt der Aussteller.
  */
 export function titelAus(
   t: (Pick<Mappentyp, 'felder' | 'titelVorlage'> & Pick<Partial<Mappentyp>, 'system'>) | undefined,
   werte: Werte,
   titelVon: (id: string) => string = (id) => id,
   index: Indexwerte = {},
+  istEigen?: IstEigen,
 ): string {
   if (!t) return '';
-  return titelAusVorlage(t, werte, titelVon, index);
+  const vorlage = wirksameVorlage(t);
+  const zusatz: Record<string, Zusatzwert> = vorlageFelder(vorlage).some((k) => istGegenseite(t, k))
+    ? { gegenseite: gegenseiteWert(t, werte, titelVon, istEigen) }
+    : {};
+  return setzeEinGezaehlt(vorlage, t, werte, { titelVon, index, zusatz }).text;
 }
 
-function titelAusVorlage(
-  t: Pick<Mappentyp, 'felder' | 'titelVorlage'>,
+/** Text der Gegenseite (#2654) für Titel und Trefferlisten; leer, wenn es keine gibt. */
+export function gegenseiteText(
+  t: Pick<Mappentyp, 'felder'> | undefined,
   werte: Werte,
   titelVon: (id: string) => string,
-  index: Indexwerte,
+  istEigen?: IstEigen,
 ): string {
-  return setzeEin(wirksameVorlage(t), t, werte, titelVon, index);
+  const g = gegenseiteVon(t, werte, istEigen);
+  if (g) return g.ids.map(titelVon).join(', ');
+  // Aussteller noch als alter Text (#534): bis zur Umwandlung zählt der Text.
+  const aussteller = gegenseiteFelder(t)?.aussteller;
+  const alt = aussteller && istLeer(werte[aussteller.key]) ? altesTextfeldVon(t!, aussteller) : undefined;
+  return alt ? formatiere(alt, werte[alt.key], titelVon) : '';
 }
+
+const gegenseiteWert = (...a: Parameters<typeof gegenseiteText>): Zusatzwert => {
+  const text = gegenseiteText(...a);
+  return { text, roh: text, art: 'referenz' };
+};
 
 /**
  * Text eines zusammengesetzten Felds (#1050) für eine Person: die Vorlage mit den formatierten Werten, Verweise mit dem
@@ -251,7 +269,7 @@ function isoTag(zeitstempel: string): string {
 export function pruefeTitelFilter(t: Pick<Mappentyp, 'felder' | 'titelVorlage'>): string[] {
   const m: string[] = [];
   for (const x of (t.titelVorlage ?? '').matchAll(PLATZHALTER)) {
-    const art = istIndexplatzhalter(x[1]) ? 'datum' : t.felder.find((f) => f.key === x[1])?.typ;
+    const art = istIndexplatzhalter(x[1]) ? 'datum' : istGegenseite(t, x[1]) ? 'referenz' : t.felder.find((f) => f.key === x[1])?.typ;
     m.push(...pruefeFilter(x[1], x[2] ?? '', art));
   }
   return m;

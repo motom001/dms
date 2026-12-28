@@ -2,7 +2,14 @@
  * Mappentypen ins Paket (#1278, Schritt 6a; vorher Teil von `baue`): Auswahl, Kennungen, Felder, Register und
  * Anzeige-Bedingungen.
  */
-import { standardliste, trefferlistenVon, type Feld, type Mappentyp, type Register } from '../../../../shared/src/model';
+import {
+  bereinigeSortierung,
+  standardliste,
+  trefferlistenVon,
+  type Feld,
+  type Mappentyp,
+  type Register,
+} from '../../../../shared/src/model';
 import { kreisImStandard } from '../../../../shared/src/nummernkreis';
 import { type InstalliertesPaket } from '../../../../shared/src/pakete';
 import { SCHLUESSEL, SCHLUESSEL_MAX } from '../../../../shared/src/kennungen';
@@ -237,6 +244,8 @@ export function typInsPaket(l: BauLauf, mappentyp: Mappentyp) {
     felder,
     register,
     ...ohneLeere({ trefferliste: liste.spalten.length ? liste.spalten : undefined }),
+    // Sortierung (#2649): ältere Ablago ignorieren sie. Nur nach Feldern, die ins Paket kommen.
+    ...ohneLeere({ sortierung: bereinigeSortierung(liste.sortierung, eigeneFelder) }),
     // Beschriftungen je Sprache (#728) – an Feldern stecken sie schon in den Feldangaben.
     ...ohneLeere({ beschriftungen: mappentyp.beschriftungen }),
     // Dokument übernehmen (#937): nur, was eingestellt ist; ältere Ablago ignorieren es.

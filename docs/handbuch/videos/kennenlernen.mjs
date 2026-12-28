@@ -21,6 +21,11 @@ export async function vorabEinrichten(h, ablage) {
   const weiter = () => knopf('Weiter', 'Continue').click();
   await s.goto(`${h.basis}/`);
   await seite('Sprache', 'Language');
+  // Beide Haushalte wohnen in Deutschland; der englische Browser schlägt sonst das Vereinigte Königreich vor (#2635).
+  const land = s.locator('#einrichtung-land');
+  await land.click();
+  await land.fill(t('Deutschland', 'Germany'));
+  await s.getByRole('option', { name: t(/^Deutschland/, /^Germany/) }).click();
   await weiter();
   await s.getByRole('button', { name: t(/^Neu einrichten/, /^Set up new/) }).click();
   await s.getByLabel(t(/Name deiner Ablage/, /Name of your library/)).fill(t(...a.name));
@@ -70,7 +75,11 @@ function gespraech(h) {
   const { s, t, pause } = h;
   const d = s.getByRole('dialog', { name: t('Kennenlernen', 'Getting to know you') });
   const knopf = (de, en) => d.getByRole('button', { name: t(de, en), exact: true }).first();
-  const feld = (de, en) => d.getByRole('textbox', { name: t(de, en), exact: true }).first();
+  // Kennt Ablago schon Namen, schlägt das Feld sie vor und ist ein Auswahlfeld (#2658).
+  const feld = (de, en) => {
+    const o = { name: t(de, en), exact: true };
+    return d.getByRole('textbox', o).or(d.getByRole('combobox', o)).first();
+  };
   return {
     d,
     knopf,
@@ -90,17 +99,13 @@ function gespraech(h) {
     async thema(de, en) {
       await h.klick(d.getByRole('button', { name: new RegExp(`^${t(de, en)}: `) }));
     },
-    /** „So einrichten“: die Pakete dazu bestätigen und warten, bis die Mappen da sind. */
+    /** „So einrichten“: Pakete und Mappen kommen mit einem Klick; warten, bis alles steht. */
     async richteEin() {
       await h.klick(knopf('So einrichten', 'Set it up'));
-      const installieren = d.getByRole('button', { name: t(/installieren$/, /^Install/) }).last();
       const fertig = knopf('Zu meiner Ablage', 'To my library');
-      await installieren.or(fertig).first().waitFor({ timeout: 60000 });
-      if (await installieren.isVisible()) {
-        await pause(3000);
-        await h.klick(installieren);
-      }
-      await fertig.waitFor({ timeout: 180000 });
+      await d
+        .getByRole('heading', { name: t(/^(Fertig, alles|Fast fertig)/, /^(Done, everything|Almost done)/) })
+        .waitFor({ timeout: 180000 });
       await pause(3500);
       await h.klick(fertig);
     },
@@ -194,7 +199,7 @@ export const filme = {
     await klick(g.knopf('Weiter', 'Next'));
     await klick(g.knopf('Fertig für heute', 'Done for today'));
 
-    await g.seite(/schon für dich vorbereiten/, /can prepare for you/);
+    await g.seite(/bereite ich für dich vor/, /will prepare this for you/);
     await schritt(7);
     await pause(4000);
     await g.richteEin();
@@ -260,7 +265,7 @@ export const filme = {
     await klick(g.knopf('Weiter', 'Next'));
     await klick(g.knopf('Fertig für heute', 'Done for today'));
 
-    await g.seite(/schon für euch vorbereiten/, /can prepare for you/);
+    await g.seite(/bereite ich für euch vor/, /will prepare this for you/);
     await schritt(7);
     await pause(4000);
     await g.richteEin();

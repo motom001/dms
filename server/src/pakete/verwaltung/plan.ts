@@ -37,6 +37,8 @@ export interface TypPlan {
   wiederfinden?: string[];
   /** Bei Update (#1037): vorhandene Verweisfelder, die jetzt „beim Auswählen übernehmen“ (nur wo noch nichts eingestellt ist). */
   vorbelegen?: string[];
+  /** Bei Update (#2654): Verweisfelder, die neu eine Gegenseite nennen. */
+  gegenseite?: string[];
   /** Bei Update (#937): Das Paket gibt „Kann aus Post angelegt werden“ bzw. „Woran man ihn erkennt“ vor, wo noch nichts eingestellt ist. */
   typAngaben?: boolean;
   /** Bei Update (#534): Verweisfelder mit aus_text und wie viele Angaben im alten Textfeld danach umgewandelt werden können. */
@@ -47,6 +49,8 @@ export interface TypPlan {
   beschriftungen?: number;
   /** Bei Update (#890): Feldregister, die Abschnitte bekommen (nur, wo noch keine sind). */
   abschnitte?: string[];
+  /** Bei Update (#2649): Das Paket gibt der Trefferliste eine (neue) Sortierung – nur, wenn die Verwaltung sie nicht geändert hat. */
+  sortierung?: boolean;
   /** Bei Update (#1658): was sich an Typ-Eigenschaften, Feldern und Registern ändert bzw. bleibt (Prüfwert je Teil). */
   aenderungen?: TeilPlan[];
   /** Bei Update (#1658): Felder, die das Paket nicht mehr mitbringt – mit der Zahl der Mappen mit Wert. */
