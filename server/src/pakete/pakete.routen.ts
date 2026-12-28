@@ -57,7 +57,7 @@ async function mitArchivNeu<V extends { paket: { id: string }; archivNeuAb: stri
 }
 
 export function paketeRouten(k: RoutenKontext): Route[] {
-  return [...angebotsRouten(k), ...katalogRouten(k), ...erstellenRouten(k), ...installierenRouten(k)];
+  return [...angebotsRouten(k), ...katalogRouten(k), ...erstellenRouten(k), ...installierenRouten(k), ...ansichtenRouten(k)];
 }
 
 /** Ergänzungen an ihrer Stelle anbieten (#2403): sehen und darum bitten dürfen alle, „Nicht mehr anbieten“ die Verwaltenden. */
@@ -274,6 +274,18 @@ async function aktualisieren(k: RoutenKontext, a: Anfrage, mitRecht: <T extends 
   }
 }
 
+/** Gelöschte Ansichten bleiben weg („So lassen“, #2643). */
+function ansichtenRouten({ pakete, wer }: RoutenKontext): Route[] {
+  return [
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/:id/ansichten-weglassen',
+      zugang: 'admin',
+      handler: async (a) => ok(await pakete.mitSperre(() => pakete.lasseSichtenWeg(a.params.id, wer(a)))),
+    },
+  ];
+}
+
 /** Hochladen, Vorschau, Installieren, Ablauf (#405), Updates und Paket-Läufer (#338). */
 function installierenRouten(k: RoutenKontext): Route[] {
   const { x, dienst, pakete, wer } = k;
@@ -372,13 +384,6 @@ function installierenRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/pakete/:id/reparieren',
       zugang: 'admin',
       handler: async (a) => ok(await pakete.mitSperre(() => pakete.repariere(a.params.id, wer(a)))),
-    },
-    // Gelöschte Ansichten bleiben weg („So lassen“, #2643).
-    {
-      methode: 'POST',
-      pfad: '/api/werkbank/pakete/:id/ansichten-weglassen',
-      zugang: 'admin',
-      handler: async (a) => ok(await pakete.mitSperre(() => pakete.lasseSichtenWeg(a.params.id, wer(a)))),
     },
     {
       methode: 'POST',
