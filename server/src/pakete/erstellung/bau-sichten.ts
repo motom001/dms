@@ -166,6 +166,7 @@ function sichtInsPaket(l: BauLauf, s: Sicht, eigene: Sicht[]) {
       bedingungen,
       symbol: s.symbol || undefined,
       vorbelegung: sichtVorbelegungFuersPaket(l, s),
+      je_feld: s.jeFeld || undefined,
     }),
   };
 }

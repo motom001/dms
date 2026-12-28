@@ -125,6 +125,7 @@ export function sichtGegenstand(a: GegenstaendeAnschluss): Gegenstand {
         beschriftungen: s.beschriftungen ?? null,
         trefferliste: s.trefferliste ?? null,
         vorbelegung: s.vorbelegung ?? null,
+        jeFeld: s.jeFeld ?? null,
         stand: jetzt?.geaendert,
       });
     },

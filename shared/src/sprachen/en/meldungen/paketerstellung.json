@@ -154,6 +154,7 @@
   "paketerstellung.tabelle-liste": "{wo}: the table shows another results list of “{name}” – only the default results list goes into the package; there the table shows its columns.",
   "paketerstellung.teile": "Is part of another folder",
   "paketerstellung.sicht-vorbelegung": "Values for new folders in views",
+  "paketerstellung.sicht-je-feld": "Dynamic views",
   "paketerstellung.archiv": "Archive mode on the folder type",
   "paketerstellung.archiv-ohne-stichtag": "“{name}”: The reference date field of the archive mode doesn’t come along – in the package the creation date counts.",
   "paketerstellung.organisation": "Own organisation (attribute, write protection, display condition)",

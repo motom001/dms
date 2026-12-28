@@ -112,6 +112,13 @@ function favoritenUndZaehlerRouten(k: RoutenKontext): Route[] {
       // Nur die eigene Oberfläche (#1878): nach eigener Änderung „veraltet“ mit Zeichen statt Zahl, gezählt im Hintergrund.
       handler: async (a) => ok(await dienst.sichten.zaehler(ich(a), await zg(a), { eigeneImHintergrund: true })),
     },
+    // Dynamische Ansichten (#2652): je Ansicht die Werte mit lesbaren Mappen. Nur für die eigene Oberfläche.
+    {
+      methode: 'GET',
+      pfad: '/api/sichten/eintraege',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await dienst.sichten.eintraege(ich(a), await zg(a))),
+    },
     // Stand der Ablage (#919): ein Fingerabdruck ohne Inhalt; die Oberfläche lädt Startseite und Zähler nur bei Änderung.
     // Nur für die eigene Oberfläche (nicht in /api/v1); zählt nicht als Aktivität (`still`).
     {

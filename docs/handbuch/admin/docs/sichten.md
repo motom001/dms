@@ -40,6 +40,18 @@ Die Ansicht zeigt Mappen der gewählten Mappentypen, sofern sie alle Bedingungen
 - Zeigt eine Ansicht (mit Unteransichten) **genau einen** Mappentyp, verhält sich die Liste wie gewohnt: Trefferliste des Mappentyps, Sortieren nach seinen Feldern und **+ Neu**. Den Knopf gibt es nur, wenn der Benutzer das Recht **C** (Anlegen) am Mappentyp ([Berechtigungen](berechtigungen.md)) **und** an der Ansicht ([Berechtigungen](#berechtigungen)) hat. In Ansichten mit Post heißt er **+ Post**.
 - Zeigt sie **mehrere** Mappentypen, gibt es kein **+ Neu**; sortieren lässt sich nach den Systemspalten.
 
+### Einträge je Feldwert (dynamische Ansicht) { #je-feld }
+
+Statt für jede Vertragsart eine eigene Ansicht einzurichten, wählst du bei **Einträge je Feld** ein Auswahl- oder Verweisfeld, etwa *Sparte* oder *Vertragspartner*. In der Ablage steht dann unter der Ansicht je Wert ein Eintrag mit der Zahl seiner Mappen.
+
+- **Von selbst:** Ein neuer Wert erscheint, sobald es die erste Mappe dazu gibt, und verschwindet mit der letzten. Mappen ohne Wert stehen nur in der Ansicht selbst.
+- **Reihenfolge:** Auswahlwerte stehen wie am Feld, Verweise nach Titel. Kann ein Feld mehrere Werte haben, steht die Mappe unter jedem.
+- **Alles andere kommt von der Ansicht:** Bedingungen, Trefferliste und Berechtigungen gelten auch für die Einträge. Die Ansicht lässt sich wie jede andere umbenennen, verschieben und abschalten.
+- **Berechtigungen:** Jeder sieht nur Einträge zu Mappen, die er lesen darf. Bei einem Verweis muss er auch die Mappe lesen dürfen, auf die er zeigt.
+- **Viele Werte:** Zuerst stehen zehn Einträge da, **Alle … anzeigen** zeigt den Rest, höchstens 1.000. Das Feld **Ansicht suchen** findet auch Einträge.
+
+Das geht mit genau einem Mappentyp und auf einer Ebene. Ein Klick auf **+** in einem Eintrag füllt seinen Wert in der [neuen Mappe](#neue-mappe) schon aus.
+
 ## Trefferliste
 
 Welche Spalten die Liste zeigt, wählst du unter **Trefferliste**. Ein Mappentyp kann [mehrere Trefferlisten](mappentypen.md#trefferlisten) haben, eine davon ist Standard.

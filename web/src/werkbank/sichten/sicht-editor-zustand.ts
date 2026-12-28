@@ -36,6 +36,7 @@ const leer = (): SichtDaten => ({
   berechtigungen: null,
   symbol: null,
   vorbelegung: null,
+  jeFeld: null,
 });
 const datenVon = (s: Sicht): SichtDaten => ({
   name: s.name,
@@ -48,6 +49,7 @@ const datenVon = (s: Sicht): SichtDaten => ({
   berechtigungen: s.berechtigungen ?? null,
   symbol: s.symbol ?? null,
   vorbelegung: s.vorbelegung ?? null,
+  jeFeld: s.jeFeld ?? null,
   beschriftungen: s.beschriftungen ?? null,
 });
 

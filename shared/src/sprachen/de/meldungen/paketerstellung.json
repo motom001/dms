@@ -154,6 +154,7 @@
   "paketerstellung.tabelle-liste": "{wo}: Die Tabelle zeigt eine andere Trefferliste von „{name}“ – ins Paket kommt nur die Standard-Trefferliste, die Tabelle zeigt dort deren Spalten.",
   "paketerstellung.teile": "Ist Teil einer anderen Mappe",
   "paketerstellung.sicht-vorbelegung": "Werte für neue Mappen an Ansichten",
+  "paketerstellung.sicht-je-feld": "Dynamische Ansichten",
   "paketerstellung.archiv": "Archivmodus am Mappentyp",
   "paketerstellung.archiv-ohne-stichtag": "„{name}“: Das Stichtag-Feld des Archivmodus kommt nicht mit – im Paket zählt das Anlagedatum.",
   "paketerstellung.organisation": "Eigene Organisation (Merkmal, Schreibschutz, Anzeige-Bedingung)",

@@ -262,6 +262,27 @@ function faelle(pg: boolean) {
         assert.equal(nochmal.vorschau.sichten.find((s) => s.schluessel === 'strom')?.zustand, 'gleich');
       });
 
+      it('Update macht aus einer unveränderten Ansicht unter derselben Kennung eine dynamische; eine geänderte bleibt (#2652)', async () => {
+        const { d, p, installiere, sichtVon } = await aufbau();
+        const v1 = '- { schluessel: arten, name: Vertragsarten, typen: [vertragsart] }\n';
+        const v2 = '- { schluessel: arten, name: Verträge je Art, typen: [vertrag], je_feld: art }\n';
+        const { paket } = await installiere(vertraege('1.0.0', v1));
+        const typId = async (k: string) => (await d.mappentypen.listeTypen()).find((x) => x.schluessel === k)!.id;
+        const hoch = async (version: string, sichten: string) => {
+          const h = await p.hochladen(zip(vertraege(version, sichten)), ICH);
+          await p.installiere({ upload: h.upload, bestaetigt: true }, ICH);
+          return h.vorschau.sichten.find((s) => s.schluessel === 'arten')?.zustand;
+        };
+        assert.equal(await hoch('1.1.0', v2), 'aktualisiert');
+        const neu = await sichtVon(paket.sichten.arten);
+        assert.deepEqual([neu.jeFeld, neu.typen], ['art', [await typId('vertraege:vertrag')]]);
+        assert.equal(await hoch('1.1.1', v2), 'gleich');
+        // Die Verwaltung nimmt das Feld weg: Das ist eine Änderung, ein Update lässt sie stehen.
+        await d.sichtenVerwaltung.aendereSicht(neu.id, { ...neu, jeFeld: null });
+        assert.equal(await hoch('1.2.0', v2.replace('Verträge je Art', 'Je Vertragsart')), 'geaendert');
+        assert.equal((await sichtVon(neu.id)).jeFeld ?? null, null);
+      });
+
       it('„Paket erstellen“ nimmt die Werte mit: Vorgaben mit Kennung, eigene Mappen nur als Hinweis', async () => {
         const { d, installiere, vorgabe } = await aufbau();
         await installiere(vertraege('1.0.0', STROM));
@@ -273,6 +294,7 @@ function faelle(pg: boolean) {
         const a = await v.legeSichtAn({
           name: 'Mieten',
           typen: [vt.id],
+          jeFeld: 'art',
           vorbelegung: { art: (await vorgabe('vertraege', 'miete')).id, bezeichnung: 'Wohnung' },
         });
         const b = await v.legeSichtAn({ name: 'Eigene Art', typen: [vt.id], vorbelegung: { art: eigene.id } });
@@ -295,7 +317,12 @@ function faelle(pg: boolean) {
         assert.ok(pr.hinweise.some((h) => /Eigene Art/.test(h) && /„art“/.test(h)));
         const dateien = liesZip((await e.exportiere(eingabe, ICH)).daten);
         const datei = [...dateien.keys()].find((n) => n.endsWith('inhalt/sichten.yaml'))!;
-        const sichten = parse(dateien.get(datei)!.toString('utf8')) as Array<{ name: string; vorbelegung?: unknown }>;
+        const sichten = parse(dateien.get(datei)!.toString('utf8')) as Array<{ name: string; vorbelegung?: unknown; je_feld?: string }>;
+        // Dynamische Ansicht (#2652): das Feld geht mit.
+        assert.deepEqual(
+          sichten.map((s) => s.je_feld),
+          ['art', undefined],
+        );
         assert.deepEqual(
           sichten.map((s) => [s.name, s.vorbelegung]),
           [

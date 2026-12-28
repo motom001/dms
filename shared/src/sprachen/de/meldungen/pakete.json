@@ -54,6 +54,8 @@
   "pakete.sichten-oben-ungueltig": "sichten[{wert}]: oben ist true oder false.",
   "pakete.sichten-vorbelegung": "sichten[{wert}]: vorbelegung nennt je Feld einen Wert, z. B. art: Miete.",
   "pakete.sichten-vorbelegung-feld": "{wo}: Das Feld „{feld}“ gibt es am Mappentyp der Ansicht nicht, oder es lässt sich nicht ausfüllen.",
+  "pakete.sichten-je-feld": "sichten[{wert}]: je_feld nennt ein Feld des Mappentyps, z. B. je_feld: art. Die Ansicht hat dafür genau einen Mappentyp.",
+  "pakete.sichten-je-feld-feld": "sichten „{schluessel}“: je_feld „{feld}“ ist am Mappentyp der Ansicht kein Auswahl- oder Verweisfeld.",
   "pakete.sichten-fremde-typen-ungueltige": "sichten[{wert}]: fremde_typen[{wert2}]: ungültige Kennung „{k}“.",
   "pakete.beispiele-ungueltiger-schluessel": "beispiele[{wert}]: ungültiger Schlüssel „{str}“.",
   "pakete.beispiele-schluessel-doppelt": "beispiele: Schlüssel „{s}“ doppelt.",

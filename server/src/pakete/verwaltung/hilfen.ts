@@ -80,6 +80,7 @@ export function sichtAusPaket(
     trefferliste: s.trefferliste ?? null,
     symbol: s.symbol ?? null,
     vorbelegung: bereinigeSichtVorbelegung(werteMitVorgaben(s.vorbelegung ?? {}, eigene, x.vorgabeId)),
+    jeFeld: s.jeFeld ?? null,
   };
 }
 

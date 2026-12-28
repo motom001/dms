@@ -117,12 +117,25 @@ function pruefeBeispielVerweise(l: LeseLauf, beispiele: PaketBeispiel[]) {
   }
 }
 
-/** Vorbelegte Felder, die es an den eigenen Typen der Ansicht nicht gibt oder die nie einen Wert mitbringen (#2651). */
-function sichtVorbelegungFehler(l: LeseLauf, s: PaketSicht, typen: PaketTyp[], wo: string): string[] {
+/** Die Mappentypen der Ansicht, wenn alle aus diesem Paket sind; Typen anderer Pakete kennt das Lesen nicht (null). */
+function eigeneSichtTypen(l: LeseLauf, s: PaketSicht, typen: PaketTyp[]): PaketTyp[] | null {
   const vw = (s.typen ?? []).map((x) => (x.startsWith(`${l.id}:`) ? x.slice(l.id.length + 1) : x));
   const eigene = typen.filter((x) => vw.includes(x.schluessel));
-  // Typen anderer Pakete kennt das Lesen nicht – was es dort nicht gibt, fällt beim Anlegen einer Mappe weg.
-  if (!eigene.length || eigene.length < vw.length) return [];
+  return !eigene.length || eigene.length < vw.length ? null : eigene;
+}
+
+/** Dynamische Ansicht (#2652): Das Feld ist eine Auswahl oder ein Verweis am Mappentyp. */
+function sichtJeFeldFehler(l: LeseLauf, s: PaketSicht, typen: PaketTyp[]): string[] {
+  const eigene = s.jeFeld ? eigeneSichtTypen(l, s, typen) : null;
+  const passt = eigene?.every((x) => x.felder.some((f) => f.key === s.jeFeld && (f.typ === 'auswahl' || f.typ === 'referenz')));
+  return !eigene || passt ? [] : [t('meldungen.pakete.sichten-je-feld-feld', { schluessel: s.schluessel, feld: s.jeFeld! })];
+}
+
+/** Vorbelegte Felder, die es an den eigenen Typen der Ansicht nicht gibt oder die nie einen Wert mitbringen (#2651). */
+function sichtVorbelegungFehler(l: LeseLauf, s: PaketSicht, typen: PaketTyp[], wo: string): string[] {
+  // Was es am Typ eines anderen Pakets nicht gibt, fällt beim Anlegen einer Mappe weg.
+  const eigene = eigeneSichtTypen(l, s, typen);
+  if (!eigene) return [];
   return Object.keys(s.vorbelegung ?? {}).flatMap((k) =>
     eigene.some((x) => x.felder.some((f) => f.key === k && f.typ !== 'passwort' && f.typ !== 'tabelle' && !f.berechnet))
       ? []
@@ -156,6 +169,7 @@ export function liesVorgabenUndUmbau(l: LeseLauf, typen: PaketTyp[], beispiele: 
   for (const s of sichten) {
     const wo = `sichten „${s.schluessel}“, vorbelegung`;
     fehler.push(
+      ...sichtJeFeldFehler(l, s, typen),
       ...sichtVorbelegungFehler(l, s, typen, wo),
       ...vorgabeVerweisFehler(vorgabeWerte(s.vorbelegung ?? {}), wo, vt.vorgaben, vk),
     );

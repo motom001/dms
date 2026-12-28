@@ -2,7 +2,7 @@
 import { sichtBeschreibung, sichtName, typBeschreibung, typName } from '../../../../shared/src/beschriftung';
 import type { Linkergebnis } from '../../../../shared/src/direktlink';
 import { darfErstellen, darfPostAnlegen, type Mappentyp, type Sortierung } from '../../../../shared/src/model';
-import type { Sicht } from '../../../../shared/src/sichten';
+import { teileEintragId, type Sicht } from '../../../../shared/src/sichten';
 import { istTeiltyp } from '../../../../shared/src/teile';
 import { darfBereich } from '../../../../shared/src/verwaltungsrecht';
 import { useDaten } from '../../daten';
@@ -146,7 +146,10 @@ function bearbeitenVon(
   typ: MitteProps['typ'],
 ): ListeProps['bearbeiten'] {
   const darf = (bereich: 'sichten' | 'typen') => ich.rolle === 'admin' || darfBereich(ich, bereich);
-  if (verwaltet) return darf('sichten') ? { ziel: `/werkbank/sichten/${verwaltet.id}`, art: 'ansicht' } : undefined;
+  if (verwaltet)
+    return darf('sichten')
+      ? { ziel: `/werkbank/sichten/${teileEintragId(verwaltet.id)?.sichtId ?? verwaltet.id}`, art: 'ansicht' }
+      : undefined;
   return typ && darf('typen') ? { ziel: `/werkbank/typen/${typ.id}`, art: 'mappentyp' } : undefined;
 }
 

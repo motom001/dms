@@ -1556,6 +1556,7 @@
   "fassungen.bedingungen-geaendert": "Bedingungen geändert",
   "fassungen.sicht-liste": "Trefferliste geändert",
   "fassungen.sicht-vorbelegung": "Werte für neue Mappen geändert",
+  "fassungen.sicht-je-feld": "Einträge je Feldwert geändert",
   "fassungen.symbol": "Symbol geändert",
   "fassungen.muster": "Muster „{alt}“ → „{neu}“",
   "fassungen.start": "Startwert {alt} → {neu}",

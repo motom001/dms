@@ -2,7 +2,9 @@ import { istTeiltyp } from '../../../../shared/src/teile';
 import { SprachText } from '../../einrichtung/Beschriftung';
 import { useState } from 'react';
 import type { Mappentyp } from '../../../../shared/src/model';
+import { feldLabel } from '../../../../shared/src/beschriftung';
 import {
+  jeFeldVon,
   kinderVon,
   mitNachkommen,
   typenDerSicht,
@@ -36,6 +38,7 @@ import {
 import { SymbolWahl } from './SymbolWahl';
 import { TrefferlistenWahl } from './TrefferlistenWahl';
 import { Bedingungen } from './Bedingungen';
+import { JeFeldWahl } from './JeFeldWahl';
 import { NeueMappeWerte } from './NeueMappeWerte';
 
 type Daten = ReturnType<typeof useDaten>;
@@ -299,12 +302,16 @@ function Mappentypen({
   untersichten: number;
 }) {
   const alleTypen = zeigtAlleTypen(e);
+  const jeFeld = jeFeldVon(e, new Map(eigeneTypen.map((x) => [x.id, x] as const)));
   // „Alle Mappentypen“ aus Versehen an- und wieder abgewählt: Die Auswahl davor ist noch da.
   const [vorher, setVorher] = useState<string[]>([]);
   const setzeAlle = (an: boolean) => {
     if (an) setVorher(e.typen);
     setE((x) => ({ ...x, typen: an ? [ALLE_TYPEN] : vorher }));
   };
+  // Das Feld gehört zum einen Mappentyp (#2652): Mit einem anderen gilt es nicht mehr.
+  const setzeTypen = (typen: string[]) =>
+    setE((x) => ({ ...x, typen, jeFeld: typen.length === 1 && typen[0] === x.typen[0] ? x.jeFeld : null }));
   return (
     <Bereich
       id="mappentypen"
@@ -314,9 +321,11 @@ function Mappentypen({
       kurz={
         alleTypen
           ? t('werkbank.sichten.alle-mappentypen')
-          : eigeneTypen.length
-            ? `${eigeneTypen.length}: ${eigeneTypen.map((mappentyp) => mappentyp.name).join(', ')}`
-            : t('werkbank.sichten.nur-zum-gruppieren')
+          : jeFeld
+            ? t('werkbank.sichten.je-feld.kurz', { name: eigeneTypen[0].name, feld: feldLabel(jeFeld) })
+            : eigeneTypen.length
+              ? `${eigeneTypen.length}: ${eigeneTypen.map((mappentyp) => mappentyp.name).join(', ')}`
+              : t('werkbank.sichten.nur-zum-gruppieren')
       }
       beschreibung={
         <>
@@ -338,10 +347,11 @@ function Mappentypen({
           // Teile (#1031) stehen in keiner Ansicht – nur an ihrer übergeordneten Mappe.
           typen={d.typen.filter((mappentyp) => !istTeiltyp(mappentyp) || e.typen.includes(mappentyp.id))}
           gewaehlt={e.typen}
-          setze={(typen) => setE((x) => ({ ...x, typen }))}
+          setze={setzeTypen}
           pakete={pakete}
         />
       )}
+      {!alleTypen && eigeneTypen.length === 1 && <JeFeldWahl e={e} setE={setE} typ={eigeneTypen[0]} />}
       {(alleTypen || e.typen.length > 1) && <p className="leise klein">{t('werkbank.sichten.mehrere-mappentypen')}</p>}
     </Bereich>
   );

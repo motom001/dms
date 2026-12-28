@@ -171,6 +171,7 @@
   "ansichtwahl.de-de": "en-GB",
   "ansichtwahl.fertig": "Done",
   "ansichtwahl.keine-ansicht-heisst-so": "No view has that name.",
+  "ansichtwahl.alle-anzeigen": "Show all {anzahl}",
   "ansichtwahl.meine-ansichten": "My views",
   "ansichtwahl.zuletzt-benutzt": "Recently used",
   "ansichtwahl.ausgeblendet": " ({ausgeblendet} hidden)",

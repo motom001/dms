@@ -248,6 +248,79 @@ rauchtest('Ansicht füllt eine neue Mappe aus und sagt, was für die Ansicht feh
   await api('DELETE', `/api/sichten/definitionen/${ansicht.id}`, { cookie });
 });
 
+/** Dynamische Ansicht (#2652): je Wert mit Mappen ein Eintrag im Baum; viele sind gekürzt, „+“ füllt den Wert aus. */
+rauchtest('Dynamische Ansicht: Einträge je Wert, Liste, neue Mappe und Auswahl am Handy (#2652)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  const optionen = ['Bohrer/Schrauber', ...Array.from({ length: 13 }, (_, i) => `Sorte ${i + 1}`), 'Leere Sorte'];
+  const typ = (
+    await api('POST', '/api/typen', {
+      cookie,
+      body: {
+        name: 'Leihgerät',
+        titelVorlage: '{name}',
+        felder: [
+          { key: 'name', label: 'Name', typ: 'text', pflicht: true },
+          { key: 'sorte', label: 'Sorte', typ: 'auswahl', optionen },
+        ],
+        register: [{ key: 'daten', name: 'Daten', art: 'felder', felder: ['name', 'sorte'] }],
+      },
+    })
+  ).daten;
+  for (const [i, sorte] of [optionen[0], ...optionen.slice(0, 14)].entries())
+    await api('POST', '/api/mappen', { cookie, body: { typId: typ.id, werte: { name: `Leihgerät ${i + 1}`, sorte } } });
+  const ansicht = (await api('POST', '/api/sichten/definitionen', { cookie, body: { name: 'Rauchtest Leihgeräte', typen: [typ.id] } }))
+    .daten;
+
+  // Werkbank: das Feld wählen.
+  await s.goto(BASIS + `/werkbank/sichten/${ansicht.id}#mappentypen`);
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByRole('combobox', { name: 'Einträge je Feld' }).selectOption({ label: 'Sorte' });
+  await bearbeitung.getByRole('button', { name: 'Ansicht speichern' }).click();
+  await bearbeitung.getByRole('button', { name: 'Ansicht speichern', disabled: true }).waitFor();
+  assert.deepEqual(await axePruefen(s, ['main']), []);
+
+  // Ablage: je Wert mit Mappen ein Eintrag mit Zahl, erst zehn, dann alle; ein Wert ohne Mappen fehlt.
+  await s.goto(BASIS + `/ablage/${ansicht.id}`);
+  const baum = s.getByRole('complementary', { name: 'Ansichten' });
+  await baum.getByRole('link', { name: /^Bohrer\/Schrauber\s*2$/ }).waitFor();
+  assert.equal(await baum.getByRole('link', { name: /^Sorte 13/ }).count(), 0, 'mehr als zehn Einträge ungekürzt');
+  await baum.getByRole('button', { name: 'Alle 14 anzeigen' }).click();
+  await baum.getByRole('link', { name: /^Sorte 13\s*1$/ }).waitFor();
+  assert.equal(await baum.getByRole('link', { name: /^Leere Sorte/ }).count(), 0, 'Eintrag ohne Mappen');
+
+  // Ein Eintrag ist eine Liste: seine Mappen, und eine neue beginnt mit seinem Wert.
+  await baum.getByRole('link', { name: /^Bohrer\/Schrauber/ }).click();
+  const liste = s.getByRole('region', { name: 'Mappen' });
+  await liste.getByRole('heading', { name: 'Bohrer/Schrauber' }).waitFor();
+  await liste.getByText('2 × Leihgerät', { exact: true }).waitFor();
+  await liste.getByRole('link', { name: '+ Leihgerät' }).click();
+  const sorte = s.locator('[data-anker="mappe.feld:sorte"]').getByRole('combobox');
+  await sorte.waitFor();
+  assert.match(await sorte.evaluate((x) => x.value || x.textContent), /Bohrer\/Schrauber/);
+  await s.locator('[data-anker="mappe.feld:name"]').getByRole('textbox').fill('Leihgerät neu');
+  await s.getByRole('button', { name: 'Mappe speichern' }).click();
+  await baum.getByRole('link', { name: /^Bohrer\/Schrauber\s*3$/ }).waitFor();
+
+  // Neu geladen gilt die Adresse weiter; die Suche über dem Baum findet Einträge.
+  await s.goto(BASIS + `/ablage/${ansicht.id}~${encodeURIComponent(optionen[0])}`);
+  await liste.getByText('3 × Leihgerät', { exact: true }).waitFor();
+  await baum.getByRole('searchbox', { name: 'Ansicht suchen' }).fill('Sorte 13');
+  await baum.getByRole('link', { name: /^Sorte 13/ }).waitFor();
+
+  // Handy: die Ansicht ist eine Gruppe mit denselben Einträgen.
+  await s.setViewportSize({ width: 390, height: 844 });
+  await s.goto(BASIS + `/ablage/${ansicht.id}~${encodeURIComponent(optionen[0])}`);
+  await s.getByRole('button', { name: /^Ansicht\s*Bohrer\/Schrauber/ }).click();
+  const blatt = s.getByRole('dialog', { name: 'Ansicht wählen' });
+  await blatt.getByRole('button', { name: 'Alle 14 anzeigen' }).click();
+  await blatt.getByRole('link', { name: /^Sorte 13/ }).click();
+  await liste.getByRole('heading', { name: 'Sorte 13' }).waitFor();
+  await api('DELETE', `/api/sichten/definitionen/${ansicht.id}`, { cookie });
+});
+
 rauchtest('Listenansicht: „⋯“ im Kopf, Anzahl mit Typ, Auswahlleiste, Spalte „Mappentyp“ (#1285)', { als: LENA }, async (s) => {
   const { verwaltung, geraet, haus, sicht } = await listenDaten();
   const liste = s.getByRole('region', { name: 'Mappen' });

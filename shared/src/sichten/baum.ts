@@ -44,6 +44,8 @@ export interface SichtDaten {
   symbol?: string | null;
   /** Neue Mappe (#2651): Feld → Wert, mit dem eine hier angelegte Mappe beginnt; null/fehlt = nur die Bedingungen. */
   vorbelegung?: Werte | null;
+  /** Dynamische Ansicht (#2652): Feld, nach dem sie je Wert einen Eintrag zeigt; null/fehlt = keine Einträge. */
+  jeFeld?: string | null;
   /** Name und Beschreibung in weiteren Sprachen (#728); fehlt etwas, gilt der Ausgangstext. */
   beschriftungen?: import('../model/basis').Beschriftungen<import('../model/basis').TypTeile> | null;
 }

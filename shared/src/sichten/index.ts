@@ -17,6 +17,7 @@ export * from './bereinigen';
 export * from './trefferlisten';
 export * from './auswahlfilter';
 export * from './vorbelegung';
+export * from './je-feld';
 /**
  * Platzhalter in `typen` (#725): die Ansicht zeigt Mappen aller Mappentypen, auch künftiger – etwa „Favoriten“
  * mit der Bedingung „ist mein Favorit“. Gespeichert, exportiert und in Paketen steht er so, wie er ist.

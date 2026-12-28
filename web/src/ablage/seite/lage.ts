@@ -32,7 +32,7 @@ export function sichtLage(d: Daten, sicht: string) {
   const typListe = !verwaltet && typ ? t('ablage.typliste.titel', { name: typName(typ) }) : undefined;
   const sichtTypen = verwaltet
     ? wirksameTypen(
-        d.sichten,
+        d.sichtenMitEintraegen(verwaltet.id),
         verwaltet.id,
         d.typen.map((mappentyp) => mappentyp.id),
       )

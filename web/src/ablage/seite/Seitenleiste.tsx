@@ -193,7 +193,9 @@ export function Seitenleiste({
           baum={
             <SichtBaum
               aktiv={sicht}
-              ohne={[neuePost, favSicht].filter((x): x is Sicht => !!x && !kinderVon(d.sichten, x.id).length).map((x) => x.id)}
+              ohne={[neuePost, favSicht]
+                .filter((x): x is Sicht => !!x && !kinderVon(d.sichtenMitEintraegen(), x.id).length)
+                .map((x) => x.id)}
             />
           }
         />

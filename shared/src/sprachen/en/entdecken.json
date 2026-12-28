@@ -255,6 +255,8 @@
   "tipp.ruhezeit.titel": "Sign out after inactivity",
   "tipp.frist-aufheben": "Period too long or set by mistake? On the folder you can lift it with “Lift period” – with your password and a short reason.",
   "tipp.frist-aufheben.titel": "Lift a retention period",
+  "tipp.dynamische-ansicht": "Contracts by kind or by partner? Choose “Entries per field” in the view – new values appear by themselves, empty ones stay out of the way.",
+  "tipp.dynamische-ansicht.titel": "Views that split up by themselves",
   "tipp.ansicht-neue-mappe": "When you create a folder in a view, what the view asks for is already filled in. You set further values in the view under “New folder”.",
   "tipp.ansicht-neue-mappe.titel": "New folders already prepared",
   "tipp.liste-sortierung": "Newest contracts on top? In the result list of a folder type you set how the list is sorted for everyone.",

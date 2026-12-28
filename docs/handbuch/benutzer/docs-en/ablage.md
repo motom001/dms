@@ -28,6 +28,7 @@ On the phone, instead of the list there is a button with the current view, e.g. 
     - **Views can have sub-views.** An arrow ▸ in front shows this; a click on it expands or collapses them – also when a view inside is currently selected; the collapsed view is then marked as selected. Opening a sub-view expands its group. Your device remembers what is collapsed.
     - **A view with sub-views shows everything together:** *Finances*, for example, shows all open invoices *and* this year's payments.
     - **Some views filter:** *Open invoices* only shows invoices that are not yet paid. Ablago recalculates values like "today" or "yourself" every time it is opened – so a view *Notice within the next 12 months* is always up to date.
+    - **Some views split up by themselves:** Under *Insurance by line* there is one entry per line as soon as there are folders for it. You open it like a view, and **+** already fills in the line. If there are many, **Show all …** shows the rest.
     - **If a view shows several folder types**, *Title* and *Folder type* are in front, and there is no button for creating. You then create new folders in the view of the individual folder type.
 
     Which views exist is set by whoever administers Ablago. If you'd like one, let them know.

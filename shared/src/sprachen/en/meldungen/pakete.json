@@ -54,6 +54,8 @@
   "pakete.sichten-oben-ungueltig": "sichten[{wert}]: oben is true or false.",
   "pakete.sichten-vorbelegung": "sichten[{wert}]: vorbelegung gives one value for each field, for example art: Miete.",
   "pakete.sichten-vorbelegung-feld": "{wo}: The folder type of the view has no field \"{feld}\", or the field cannot be filled in.",
+  "pakete.sichten-je-feld": "sichten[{wert}]: je_feld names a field of the folder type, for example je_feld: art. The view needs exactly one folder type for it.",
+  "pakete.sichten-je-feld-feld": "sichten “{schluessel}”: je_feld “{feld}” is not a selection or link field of the view’s folder type.",
   "pakete.sichten-fremde-typen-ungueltige": "sichten[{wert}]: fremde_typen[{wert2}]: invalid key “{k}”.",
   "pakete.beispiele-ungueltiger-schluessel": "beispiele[{wert}]: invalid key “{str}”.",
   "pakete.beispiele-schluessel-doppelt": "beispiele: key “{s}” twice.",

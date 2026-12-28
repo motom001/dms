@@ -10,7 +10,7 @@ import { DMS_DATUM_JAHR_AB, DMS_DATUM_MONAT_AB } from '../../../../shared/src/mo
 import { DMS_VORBELEGEN_AB } from '../../../../shared/src/vorbelegen';
 import { DMS_ABWEICHUNGEN_AB } from '../../../../shared/src/abweichungen';
 import { DMS_GEGENSEITE_AB } from '../../../../shared/src/gegenseite';
-import { DMS_SICHT_VORBELEGUNG_AB } from '../../../../shared/src/sichten';
+import { DMS_SICHT_JE_FELD_AB, DMS_SICHT_VORBELEGUNG_AB } from '../../../../shared/src/sichten';
 import { DMS_TEILE_AB } from '../../../../shared/src/teile';
 import { DMS_ARCHIV_PAKET_AB } from '../../../../shared/src/archiv';
 import { DMS_ZUSAMMENGESETZT_AB } from '../../../../shared/src/zusammengesetzt';
@@ -54,6 +54,7 @@ export const MINDEST_FUNKTIONEN = {
   gegenseite: { ab: DMS_GEGENSEITE_AB, grund: t('meldungen.paketerstellung.gegenseite') },
   abweichungen: { ab: DMS_ABWEICHUNGEN_AB, grund: t('meldungen.paketerstellung.abweichungen') },
   sichtVorbelegung: { ab: DMS_SICHT_VORBELEGUNG_AB, grund: t('meldungen.paketerstellung.sicht-vorbelegung') },
+  sichtJeFeld: { ab: DMS_SICHT_JE_FELD_AB, grund: t('meldungen.paketerstellung.sicht-je-feld') },
   teile: { ab: DMS_TEILE_AB, grund: t('meldungen.paketerstellung.teile') },
   zusammengesetzt: { ab: DMS_ZUSAMMENGESETZT_AB, grund: t('meldungen.paketerstellung.zusammengesetzt') },
   vorgaben: { ab: DMS_VORGABEN_AB, grund: t('meldungen.paketerstellung.vorgaben') },

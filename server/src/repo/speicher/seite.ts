@@ -190,6 +190,19 @@ export function speicherKlauseln(sp: SpeicherKontext) {
     async zaehleKlauseln(liste, lesen) {
       return liste.map((k) => [...mappen.values()].filter((m) => inSicht(m, k, zaehl) && lesbar(lesen ?? null, m, zaehl)).length);
     },
+    async zaehleJeWert(klauseln, feld, lesen, grenze) {
+      const n = new Map<string, number>();
+      for (const m of mappen.values()) {
+        if (!inSicht(m, klauseln, zaehl) || !lesbar(lesen, m, zaehl)) continue;
+        const w = m.werte[feld];
+        for (const x of new Set((Array.isArray(w) ? w : [w]).filter((y): y is string => typeof y === 'string' && y !== '')))
+          n.set(x, (n.get(x) ?? 0) + 1);
+      }
+      return [...n]
+        .map(([wert, anzahl]) => ({ wert, anzahl }))
+        .sort((a, b) => b.anzahl - a.anzahl || (a.wert < b.wert ? -1 : 1))
+        .slice(0, grenze);
+    },
     async lesbare(ids, lesen) {
       return new Set(ids.filter((id) => mappen.has(id) && lesbar(lesen, mappen.get(id)!, zaehl)));
     },

@@ -75,6 +75,8 @@ export function genutzteFunktionen(x: {
   if (JSON.stringify(paketTypen).includes('"art":"vorgabe"')) genutzt.push('vorgaben');
   // Werte für neue Mappen an Ansichten (#2651): Ältere Ablago übergehen sie.
   if (paketSichten.some((s) => 'vorbelegung' in s)) genutzt.push('sichtVorbelegung');
+  // Dynamische Ansichten (#2652): Ältere Ablago zeigen sie ohne Einträge.
+  if (paketSichten.some((s) => 'je_feld' in s)) genutzt.push('sichtJeFeld');
   return genutzt;
 }
 

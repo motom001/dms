@@ -1,5 +1,6 @@
 /** Ansichten der Ablage-Seitenleiste (#2001): ohne Benutzer und Rollen, solange niemand Benutzer verwaltet. */
 import { ohneAbgeschaltete, ohneVerwaltungsAnsichten } from '../../../shared/src/ansichtwahl';
+import { istEintrag, teileEintragId } from '../../../shared/src/sichten';
 import { darfSeite } from '../../../shared/src/werkbankansicht';
 import { useDaten } from '../daten';
 import { useKonto } from '../konto';
@@ -12,6 +13,10 @@ import { useKonto } from '../konto';
 export function useAblageSichten(aktiv?: string) {
   const d = useDaten();
   const { verwaltungsmodus: m } = useKonto();
-  const sichten = ohneAbgeschaltete(d.sichten, aktiv);
-  return m.darf && m.aktiv && darfSeite(m.bereiche, 'benutzer') ? sichten : ohneVerwaltungsAnsichten(sichten, d.typen, aktiv);
+  // Ein Eintrag einer dynamischen Ansicht (#2652) steht und fällt mit seiner Ansicht.
+  const offen = teileEintragId(aktiv)?.sichtId ?? aktiv;
+  const an = ohneAbgeschaltete(d.sichten, offen);
+  const sichten = m.darf && m.aktiv && darfSeite(m.bereiche, 'benutzer') ? an : ohneVerwaltungsAnsichten(an, d.typen, offen);
+  const da = new Set(sichten.map((s) => s.id));
+  return [...sichten, ...d.sichtenMitEintraegen(aktiv).filter((s) => istEintrag(s) && da.has(s.elternId!))];
 }

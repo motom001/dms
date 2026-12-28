@@ -58,7 +58,7 @@ export function useAnsichtWerte(typ: Mappentyp, ansicht: Sicht | undefined) {
   const d = useDaten();
   const { ich } = useKonto();
   // Einmal beim Öffnen: Ändert sich die Ansicht währenddessen, bleibt das Formular, wie es ist.
-  const [werte] = useState(() => (ansicht ? sichtVorbelegung(d.sichten, ansicht.id, typ, lage()) : {}));
+  const [werte] = useState(() => (ansicht ? sichtVorbelegung(d.sichtenMitEintraegen(ansicht.id), ansicht.id, typ, lage()) : {}));
   const [ids] = useState(() => [...new Set(Object.values(vorbelegteVerweise(typ, werte)).flat())]);
   const [da, setDa] = useState<Bezuege | null>(ids.length ? null : {});
   function lage() {
@@ -87,7 +87,10 @@ export function useAnsichtWerte(typ: Mappentyp, ansicht: Sicht | undefined) {
   const hinweis = (jetzt: Werte, bekannt: Bezuege) => {
     if (!ansicht) return '';
     const kennt = (id: string) => bekannt[id] ?? da[id];
-    const fehlt = fehltFuerSicht(d.sichten, ansicht.id, typ, jetzt, { ...lage(), typVon: (id) => kennt(id)?.typId || undefined });
+    const fehlt = fehltFuerSicht(d.sichtenMitEintraegen(ansicht.id), ansicht.id, typ, jetzt, {
+      ...lage(),
+      typVon: (id) => kennt(id)?.typId || undefined,
+    });
     if (!fehlt.length) return '';
     const felder = fehltText(
       fehlt,

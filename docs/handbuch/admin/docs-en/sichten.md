@@ -40,6 +40,18 @@ The view shows folders of the chosen folder types, provided they meet all condit
 - If a view (with subviews) shows **exactly one** folder type, the list behaves as usual: the folder type's result list, sorting by its fields and **+ New**. The button only exists if the user has the permission **C** (create) on the folder type ([permissions](berechtigungen.md)) **and** on the view ([permissions](#berechtigungen)). In views with post it is called **+ Post**.
 - If it shows **several** folder types, there is no **+ New**; sorting is possible by the system columns.
 
+### Entries per field value (dynamic view) { #je-feld }
+
+Instead of setting up a view for each kind of contract, choose a selection or link field at **Entries per field**, for example *Line of insurance* or *Contract partner*. The Library then shows one entry per value under the view, with the number of its folders.
+
+- **By itself:** A new value appears as soon as there is a first folder for it, and disappears with the last one. Folders without a value are only in the view itself.
+- **Order:** Selection values are in the order of the field, links by title. If a field can have several values, the folder is under each of them.
+- **Everything else comes from the view:** Conditions, result list and permissions apply to the entries too. The view can be renamed, moved and switched off like any other.
+- **Permissions:** Everyone only sees entries for folders they may read. With a link they must also be allowed to read the folder it points to.
+- **Many values:** Ten entries are shown at first, **Show all …** shows the rest, at most 1,000. The field **Search view** also finds entries.
+
+This works with exactly one folder type and on one level. A click on **+** in an entry already fills in its value in the [new folder](#neue-mappe).
+
 ## Result list {#trefferliste}
 
 Which columns the list shows you choose under **Result list**. A folder type can have [several result lists](mappentypen.md#trefferlisten), one of which is the default.

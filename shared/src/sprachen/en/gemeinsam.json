@@ -1556,6 +1556,7 @@
   "fassungen.bedingungen-geaendert": "Conditions changed",
   "fassungen.sicht-liste": "Results list changed",
   "fassungen.sicht-vorbelegung": "Values for new folders changed",
+  "fassungen.sicht-je-feld": "Entries per field value changed",
   "fassungen.symbol": "Icon changed",
   "fassungen.muster": "Pattern “{alt}” → “{neu}”",
   "fassungen.start": "Start value {alt} → {neu}",

@@ -174,6 +174,12 @@ export const SCHEMAS_BEARBEITEN: Record<string, Schema> = {
         description:
           'Neue Mappe (#2651): Feld → Wert (Form wie werte der Mappe), mit dem eine in der Ansicht angelegte Mappe in der Oberfläche beginnt; dazu kommt, was die Bedingungen eindeutig festlegen. Beim Anlegen über die Schnittstelle gilt es nicht.',
       },
+      jeFeld: {
+        type: 'string',
+        nullable: true,
+        description:
+          'Dynamische Ansicht (#2652): Kennung eines Auswahl- oder Verweisfelds des einen Mappentyps; die Ablage zeigt darunter je Wert mit Mappen einen Eintrag. null = keine Einträge.',
+      },
       rechte: {
         type: 'object',
         readOnly: true,

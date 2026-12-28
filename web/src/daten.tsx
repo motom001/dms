@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { type Mappentyp, type Pruefergebnis, type Werte } from '../../shared/src/model';
 import { pruefeMitAnzeige } from '../../shared/src/anzeige';
-import { wirksameTypen, type Sicht } from '../../shared/src/sichten';
+import { teileEintragId, wirksameTypen, type Sicht } from '../../shared/src/sichten';
+import { useAnsichtEintraege } from './ansicht-eintraege';
 import { aufgabenApi, type EmpfaengerRolle } from './api/aufgaben';
 import { kontoApi, type Person } from './api/konto';
 import { beiEigenerAenderung } from './api/anfrage';
@@ -22,7 +23,10 @@ interface Daten {
   typen: Mappentyp[];
   /** Verwaltete Sichten der Ablage (#38). */
   sichten: Sicht[];
+  /** Eine Ansicht oder ein Eintrag einer dynamischen Ansicht (#2652). */
   sicht(id: string | undefined): Sicht | undefined;
+  /** Alle Ansichten mit den Einträgen dynamischer Ansichten (#2652) – für die Ablage; mit `id` ist dieser Eintrag immer dabei. */
+  sichtenMitEintraegen(id?: string): Sicht[];
   /** Der eine Mappentyp, den eine Sicht (samt Untersichten) zeigt – oder für eine Typ-Id dieser Typ. Sonst undefined. */
   typDerSicht(id: string | undefined): Mappentyp | undefined;
   zaehler: Zaehler;
@@ -244,26 +248,28 @@ export function DatenProvider({ children }: { children: ReactNode }) {
     setFrisch((n) => n + 1);
   }, [zahlenAuffrischen]);
 
+  const eintraege = useAnsichtEintraege(sichten, typen, zaehler.sichten);
   const wert = useMemo<Daten>(() => {
     const typNachId = new Map<string, Mappentyp>(typen.map((mappentyp) => [mappentyp.id, mappentyp] as const));
     const eigene = new Set(zaehler.eigene);
-    const sichtNachId = new Map<string, Sicht>(sichten.map((s) => [s.id, s] as const));
     return {
       typen,
       sichten,
-      zaehler,
+      zaehler: { ...zaehler, sichten: zaehler.sichten && { ...zaehler.sichten, ...eintraege.zahlen } },
       zahlenDa,
       zahlVeraltet: (art, id) => {
         const v = zaehler.veraltet;
         if (!v) return false;
         if (art === 'typ') return v.typen;
-        return !!id && (art === 'sicht' ? v.sichten : v.gruppen).includes(id);
+        // Ein Eintrag (#2652) ist so alt wie seine Ansicht.
+        return !!id && (art === 'sicht' ? v.sichten : v.gruppen).includes(teileEintragId(id)?.sichtId ?? id);
       },
-      sicht: (id) => (id ? sichtNachId.get(id) : undefined),
+      sicht: eintraege.sicht,
+      sichtenMitEintraegen: eintraege.mitSicht,
       typDerSicht: (id) => {
         if (!id || id === 'eingang' || id === 'favoriten') return undefined;
-        if (!sichtNachId.has(id)) return typNachId.get(id);
-        const w = wirksameTypen(sichten, id, typNachId.keys());
+        if (!eintraege.sicht(id)) return typNachId.get(id);
+        const w = wirksameTypen(eintraege.mitSicht(id), id, typNachId.keys());
         return w.length === 1 ? typNachId.get(w[0]) : undefined;
       },
       geladen,
@@ -297,6 +303,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
   }, [
     typen,
     sichten,
+    eintraege,
     zaehler,
     zahlenDa,
     personen,

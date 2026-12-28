@@ -396,6 +396,7 @@ export const alsSicht = (r: Zeile): Sicht => ({
   berechtigungen: (r.berechtigungen as Sicht['berechtigungen']) ?? null,
   symbol: (r.symbol as string | null) ?? null,
   ...(r.vorbelegung ? { vorbelegung: r.vorbelegung as Sicht['vorbelegung'] } : {}),
+  ...(r.je_feld ? { jeFeld: r.je_feld as string } : {}),
   ...(r.beschriftungen ? { beschriftungen: r.beschriftungen as Sicht['beschriftungen'] } : {}),
   ...(r.aus ? { aus: true as const } : {}),
   erstellt: iso(r.erstellt),
