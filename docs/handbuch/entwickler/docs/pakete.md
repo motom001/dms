@@ -859,7 +859,7 @@ Ablago prüft die Datei beim Installieren und Aktualisieren gegen die eigenen Ma
 
 ## Kennenlernen { #kennenlernen }
 
-Beim Einstieg stellt Ablago ein paar Fragen und bereitet danach passend vor (dms #2518). Die Fragen bringt ein Paket als reine Daten mit, je Land und Nutzung eines: `inhalt/kennenlernen.yaml` – ab **Ablago 0.357.0** (`DMS_KENNENLERNEN_AB` in `shared/src/kennenlernen.ts`, dms #2519), ohne Code. Das Gespräch selbst führt Ablago. Ältere Ablago übergehen `inhalt.kennenlernen`; Pakete damit verlangen `dms: ">=0.357.0"`.
+Beim Einstieg stellt Ablago ein paar Fragen und bereitet danach passend vor (dms #2518). Die Fragen bringt ein Paket als reine Daten mit, je Land und Nutzung eines (`kennenlernen_privat_de`), für alle übrigen Länder `kennenlernen_privat_welt` und `kennenlernen_beruflich_welt` ohne Regeln eines Landes (#2677): `inhalt/kennenlernen.yaml` – ab **Ablago 0.357.0** (`DMS_KENNENLERNEN_AB` in `shared/src/kennenlernen.ts`, dms #2519), ohne Code. Das Gespräch selbst führt Ablago. Ältere Ablago übergehen `inhalt.kennenlernen`; Pakete damit verlangen `dms: ">=0.357.0"`.
 
 ```yaml
 # inhalt/kennenlernen.yaml
