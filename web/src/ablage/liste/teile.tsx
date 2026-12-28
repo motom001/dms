@@ -6,6 +6,8 @@ import { useDaten } from '../../daten';
 import { titelOder } from '../../seiten';
 import { t } from '../../sprache';
 import { Wahlhaken } from '../../bausteine';
+import type { Aufgabenlage } from '../../../../shared/src/kalender';
+import { FristEtikett } from '../aufgaben/gemeinsam';
 
 /** Favorit = Abo (#422): Punkt vor geänderten Favoriten und eigenen Mappen – wie „ungelesen“ im E-Mail-Programm. */
 export function GeaendertPunkt() {
@@ -21,6 +23,25 @@ export const Unter = ({ text }: { text: string }) => (text ? <span className="un
 
 export function Zeilenhaken({ an, titel, waehle }: { an: boolean; titel: string; waehle(an: boolean, bereich: boolean): void }) {
   return <Wahlhaken an={an} beschriftung={t('ablage.ablage.auswaehlen', { titel })} setze={waehle} />;
+}
+
+/**
+ * „Zu erledigen“ in der Liste (#2642): was zu tun ist, in ruhiger Schrift; die Dringlichkeit steht als Etikett in Worten
+ * dahinter. Rot ist nur der Text einer Mappe, die nicht mehr zu ihrem Typ passt.
+ */
+export function AufgabeInListe({ text, lage, problem }: { text?: string; lage?: Aufgabenlage; problem?: string | null }) {
+  if (!text) return problem ? <span className="problem">{problem}</span> : null;
+  return (
+    <span className={lage?.stufe === 'passung' ? 'problem' : 'aufgabe'}>
+      {text}
+      {lage?.datum && (
+        <>
+          {' '}
+          <FristEtikett datum={lage.datum} />
+        </>
+      )}
+    </span>
+  );
 }
 
 /** Fundstelle im Volltext (#45): Dokumentname und Ausschnitt, Treffer hervorgehoben (ohne HTML vom Server). */

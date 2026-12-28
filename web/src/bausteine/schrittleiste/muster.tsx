@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { t } from '../../sprache';
+import { Knopf } from '../knopf/Knopf';
+import { Knopfleiste } from './Knopfleiste';
 import { Schrittleiste } from './Schrittleiste';
 import s from '../muster.module.css';
 
@@ -30,6 +32,14 @@ export function SchrittleisteMuster() {
           klick={(i) => (i < aktiv ? () => setAktiv(i) : null)}
           gesperrt={(i) => (i > aktiv ? t('oberflaeche.muster.schrittleiste.grund') : null)}
         />
+        <Knopfleiste fehlt={[t('oberflaeche.muster.schrittleiste.grund')]}>
+          <Knopf gesperrt={aktiv === 0} onClick={() => setAktiv(aktiv - 1)}>
+            {t('oberflaeche.muster.schrittleiste.zurueck')}
+          </Knopf>
+          <Knopf art="haupt" gesperrt>
+            {t('oberflaeche.muster.schrittleiste.weiter')}
+          </Knopf>
+        </Knopfleiste>
       </Karte>
       <Karte zustand="anfang" titel={t('oberflaeche.muster.schrittleiste.anfang')}>
         <Schrittleiste schritte={schritte} aktiv={0} gesperrt={() => t('oberflaeche.muster.schrittleiste.grund')} />

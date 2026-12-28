@@ -17,6 +17,7 @@ import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { Fachfehler } from '../src/grundlagen/fehler';
 import { liesZip, Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { dmsOptionen, mindestversion, Paketerstellung } from '../src/pakete/erstellung/index';
+import { DMS_GEGENSEITE_AB } from '../../shared/src/gegenseite';
 import { speicherRepo } from '../src/repo/speicher';
 import { zipPuffer } from '../src/formate/zip';
 import { basisMitAblageort, frueherAblageort } from './hilfen';
@@ -604,6 +605,10 @@ describe('Paket selbst erstellen (#374)', () => {
       'Feldformate und Datumsgrenzen (ab 0.121.0)',
       'Erkennung an Feldern („Aus Dokument ausfüllen“) (ab 0.113.0)',
     ]);
+    assert.deepEqual(mindestversion(['gegenseite']), {
+      version: DMS_GEGENSEITE_AB,
+      gruende: [`Gegenseite an Verweisfeldern (ab ${DMS_GEGENSEITE_AB})`],
+    });
     const opt = dmsOptionen('0.121.0', '0.159.2');
     assert.equal(opt[0], '>=0.121.0');
     assert.equal(opt.at(-1), '>=0.159.0');

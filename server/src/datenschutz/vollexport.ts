@@ -2,6 +2,7 @@
  * Datenquellen für Vollexport (#254) und persönlichen Export (#255, #683; #1078 aus dienst.ts). Das Format schreibt
  * vollexport.ts. Schicht 3 – Anschluss wie `DatenschutzDienst` (anschluss.ts), von den Teilen nur, was es braucht.
  */
+import { gegenseiteIds } from '../../../shared/src/gegenseite';
 import { exportSpalten, mappenPdf } from '../export/export';
 import type { Kern, Zugriff } from '../kern';
 import type { Repo } from '../repo';
@@ -129,7 +130,12 @@ export class VollexportQuellen {
           for (const id of fehlt) bezugCache.set(id, sichtbar ? sichtbar[id] : neu.get(id));
         }
         const b = new Map([...new Set(ids)].map((id) => [id, bezugCache.get(id)] as const));
-        const quelle = { typen: new Map([[typ.id, typ]]), titel: (id: string | null | undefined) => (id ? (b.get(id)?.titel ?? '') : '') };
+        const eigen = await this.kern.eigene.unter(mappen.flatMap((m) => gegenseiteIds(typ, m.werte)));
+        const quelle = {
+          typen: new Map([[typ.id, typ]]),
+          titel: (id: string | null | undefined) => (id ? (b.get(id)?.titel ?? '') : ''),
+          istEigen: (id: string) => eigen.has(id),
+        };
         return mappenPdf(
           titel,
           mappen.map((m) => ({ mappe: m, typ, dokumente: [], inhalt: async () => Buffer.alloc(0) })),

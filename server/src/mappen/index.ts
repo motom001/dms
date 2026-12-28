@@ -24,6 +24,7 @@ export {
   pruefeSchreibschutz,
   type SchreibschutzAbgelehnt,
 } from './schreibschutz';
+export { traegtNamen } from './eigene-frage';
 export { MappenHinweise } from './hinweise';
 export { ablageortVorschlaege } from './ablageorte';
 export { mitGekuerztenVerweisen } from './verknuepfungen';

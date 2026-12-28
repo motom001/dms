@@ -213,6 +213,8 @@
   "ablauf.ergaenzungen.zu_one": "There is {anzahl} add-on for it – choose the package first.",
   "ablauf.ergaenzungen.zu_other": "There are {anzahl} add-ons for it – choose the package first.",
   "ablauf.pruefe": "Checking …",
+  "ablauf.kommen-dazu_one": "{anzahl} package is added because your selection needs it.",
+  "ablauf.kommen-dazu_other": "{anzahl} packages are added because your selection needs them.",
   "ablauf.weiter_one": "Continue with {anzahl} package …",
   "ablauf.weiter_other": "Continue with {anzahl} packages …",
   "ablauf.sammel.gleich": "already installed ({version})",

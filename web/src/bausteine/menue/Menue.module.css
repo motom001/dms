@@ -7,6 +7,8 @@
 .liste.links { right: auto; left: 0; }
 /* Mit Höchsthöhe rollt die Liste selbst; die Punkte bleiben so hoch, wie sie sind. */
 .liste > * { flex: none; }
+/* Offenes Menü in der Kopfzeile (#2638): die Kopfzeile kommt nach vorn, sonst läge die Speicherleiste über der Liste. */
+:global(.kopf):has(.liste) { z-index: var(--ebene-menue); }
 .gruppe { margin: 6px 10px 2px; font-size: calc(11.5px * var(--skala, 1)); font-weight: 600; color: var(--leise); }
 .punkt { display: grid; grid-template-columns: 1.1em minmax(0, 1fr); align-items: center; gap: 2px 8px; width: 100%; min-height: 32px; text-align: left; background: none; border: 0; padding: 7px 10px; border-radius: 6px; font: inherit; font-weight: 400; color: inherit; cursor: pointer; }
 .punkt:hover, .punkt:focus-visible { background: var(--senke); outline: none; }
@@ -25,6 +27,7 @@
 }
 /* Am Handy (schmal): das Menü als Blatt von unten über die volle Breite, dahinter ein Schleier. */
 @media (max-width: 600px) {
+  :global(.kopf):has(.liste) { z-index: calc(var(--ebene-blatt) + 1); }
   .schleier { display: block; position: fixed; inset: 0; z-index: var(--ebene-blatt); background: var(--schleier); }
   .liste { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: calc(var(--ebene-blatt) + 1); min-width: 0; max-width: none; max-height: 80vh; overflow-y: auto; border-radius: 14px 14px 0 0; padding: 10px max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   .punkt { font-size: 16px; }

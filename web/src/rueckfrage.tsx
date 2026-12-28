@@ -27,6 +27,8 @@ export interface Rueckfrage {
   nein?: string;
   /** Bestätigungsknopf rot gefüllt, Fokus zuerst auf dem sicheren Knopf. */
   gefahr?: boolean;
+  /** Ein milderer Weg statt der Bestätigung (#2643), z. B. „Abschalten“ statt „Löschen“: eigener Knopf, schließt das Fenster. */
+  stattdessen?: { text: string; tu(): void | Promise<unknown> };
   /** Nur für sehr Gefährliches: dieses Wort muss eingetippt werden. */
   bestaetigeMit?: string;
 }

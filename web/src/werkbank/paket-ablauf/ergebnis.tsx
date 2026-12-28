@@ -1,5 +1,5 @@
 import type { AblaufErgebnis } from '../../../../shared/src/pakete';
-import { Knopf } from '../../bausteine';
+import { Knopf, Knopfleiste } from '../../bausteine';
 import { Link } from '../../ort';
 import { t } from '../../sprache';
 import { GleichPruefen } from './gleich-pruefen';
@@ -71,11 +71,11 @@ export function AblaufErgebnisAnsicht({ e, weiter }: { e: AblaufErgebnis; weiter
         </p>
       )}
       {!e.installiert.length && !e.fehler && !e.nichtInstalliert.length && <p className="leise">{t('pakete.ablauf.ergebnis.nichts')}</p>}
-      <div className="knoepfe">
+      <Knopfleiste>
         <Knopf art="haupt" onClick={weiter}>
           {t('pakete.ablauf.ergebnis.weiter')}
         </Knopf>
-      </div>
+      </Knopfleiste>
     </div>
   );
 }

@@ -62,6 +62,8 @@ interface Daten {
   rollen: EmpfaengerRolle[];
   /** Prüft Werte gegen die Definition (wie der Server; eindeutige Werte prüft nur der Server). */
   pruefe(mappentyp: Mappentyp, werte: Werte, typVon: (mappeId: string) => string | undefined): Pruefergebnis;
+  /** Gehört die Mappe zu uns (#2654)? Eigene Organisationen und Personen mit einem Konto. */
+  istEigen(id: string): boolean;
   /** Persönliche Einstellungen (vom Server, für alle Geräte). */
   einstellungen: Record<string, unknown>;
   setzeEinstellung(schluessel: string, wert: unknown): void;
@@ -244,6 +246,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
 
   const wert = useMemo<Daten>(() => {
     const typNachId = new Map<string, Mappentyp>(typen.map((mappentyp) => [mappentyp.id, mappentyp] as const));
+    const eigene = new Set(zaehler.eigene);
     const sichtNachId = new Map<string, Sicht>(sichten.map((s) => [s.id, s] as const));
     return {
       typen,
@@ -281,6 +284,7 @@ export function DatenProvider({ children }: { children: ReactNode }) {
       personen,
       rollen,
       person: (id) => (id ? (personen.find((p) => p.id === id)?.name ?? t('oberflaeche.daten.geloeschter-benutzer')) : 'unbekannt'),
+      istEigen: (id) => eigene.has(id),
       // Anzeige-Bedingungen (#1033): wie der Server – was nicht zu sehen ist, ist nicht Pflicht.
       pruefe: (mappentyp, werte, typVon) =>
         pruefeMitAnzeige(mappentyp, werte, {

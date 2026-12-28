@@ -205,6 +205,10 @@ export const SYSTEMSPALTEN = {
   _erstelltVon: 'Angelegt von',
   _geaendert: 'Zuletzt geändert',
   _geaendertVon: 'Zuletzt geändert von',
+  /** Die andere Partei (#2654) – nur bei Typen, an denen ein Feld `gegenseite` nennt. */
+  get _gegenseite() {
+    return t('gemeinsam.model.gegenseite');
+  },
 } as const;
 export type Systemspalte = keyof typeof SYSTEMSPALTEN;
 export const istSystemspalte = (k: string): k is Systemspalte => Object.prototype.hasOwnProperty.call(SYSTEMSPALTEN, k);
@@ -216,6 +220,11 @@ export interface Trefferliste {
   name: string;
   /** Spalten in ihrer Reihenfolge: Feldschlüssel oder Systemspalten (_titel, _erstellt, …). Leer = einfache Liste. */
   spalten: string[];
+  /**
+   * Voreingestellte Sortierung (#2649): höchstens {@link SORTIERUNG_MAX} Schritte, der zweite ordnet gleiche Werte des
+   * ersten. Fehlt = nach Titel. Die eigene Sortierung einer Person geht vor.
+   */
+  sortierung?: Sortierung[];
   standard?: boolean;
   /** Name in weiteren Sprachen (#728). */
   beschriftungen?: Beschriftungen<NamensTeile>;
@@ -237,13 +246,32 @@ export const GEMISCHTE_SPALTEN: Systemspalte[] = ['_titel', '_typ', '_erstelltVo
 
 /** Nach welchen Spalten der Server sortieren kann (Verweise und lange Texte nicht). */
 export function sortierbar(spalte: string, t?: Pick<Mappentyp, 'felder'>): boolean {
-  if (istSystemspalte(spalte)) return true;
+  if (istSystemspalte(spalte)) return spalte !== '_gegenseite';
   const f = t?.felder.find((x) => x.key === spalte);
-  return !!f && f.typ !== 'referenz' && f.typ !== 'langtext' && f.typ !== 'formatiert' && f.typ !== 'passwort' && f.typ !== 'tabelle';
+  return !!f && feldSortierbar(f);
 }
+/** Kann der Server nach einem Feld dieser Art sortieren? */
+export const feldSortierbar = (f: Pick<Feld, 'typ'>): boolean =>
+  f.typ !== 'referenz' && f.typ !== 'langtext' && f.typ !== 'formatiert' && f.typ !== 'passwort' && f.typ !== 'tabelle';
 export interface Sortierung {
   spalte: string;
   absteigend: boolean;
+}
+/** So viele Schritte hat die Voreinstellung einer Trefferliste (#2649): das Feld und eines für gleiche Werte. */
+export const SORTIERUNG_MAX = 2;
+/**
+ * Voreingestellte Sortierung aus einer Eingabe (#2649): nur Spalten, nach denen sich sortieren lässt, jede einmal. Was
+ * nicht (mehr) passt, fällt still weg; „nach Titel, aufsteigend“ allein ist ohnehin die Vorgabe und steht nicht da.
+ */
+export function bereinigeSortierung(roh: unknown, felder: Feld[]): Sortierung[] {
+  const aus: Sortierung[] = [];
+  for (const x of Array.isArray(roh) ? (roh as unknown[]) : []) {
+    const { spalte, absteigend } = (x && typeof x === 'object' ? x : {}) as Partial<Record<keyof Sortierung, unknown>>;
+    if (typeof spalte !== 'string' || spalte === '_typ' || !sortierbar(spalte, { felder }) || aus.some((y) => y.spalte === spalte))
+      continue;
+    aus.push({ spalte, absteigend: absteigend === true });
+  }
+  return aus.length === 1 && aus[0].spalte === '_titel' && !aus[0].absteigend ? [] : aus.slice(0, SORTIERUNG_MAX);
 }
 /** Die Gruppen, die ein Register „Historie“ zeigt: seine Einstellung, sonst die Vorauswahl. */
 export const historiengruppenVon = (r: Pick<Register, 'zeigt'> | undefined): Historiengruppe[] => [...(r?.zeigt ?? HISTORIE_VORAUSWAHL)];

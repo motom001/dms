@@ -22,6 +22,8 @@ export {
   type Paketablage,
   type PaketQuelleEintrag,
 } from './pakete.einstellungen';
+/** Wer bei einem Paket etwas getan hat, als Name (#2643). */
+export { paketMitNamen, werText } from './wer';
 /** Vorgaben (#1038): Paketformat, Vorschau, Anlegen; Text-Vorlagen prüfen. */
 export {
   anzeigeMitVorgaben,

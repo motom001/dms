@@ -4,6 +4,8 @@ import { describe, it } from 'node:test';
 import { feiertageZwischen } from '../../shared/src/feiertage';
 import { folgetermine } from '../../shared/src/fristen';
 import {
+  aufgabenlage,
+  aufgabenstufe,
   blaettere,
   istTag,
   jahresZeitraum,
@@ -72,5 +74,31 @@ describe('Kalender (#528)', () => {
       '2027-01-06': 'Heilige Drei Könige',
     });
     assert.deepEqual(feiertageZwischen('2026-12-20', '2027-01-07', null), {});
+  });
+});
+
+describe('Dringlichkeit in „Zu erledigen“ (#2642)', () => {
+  const heute = '2026-12-28';
+  const stufe = (art: string, datum?: string | null) => aufgabenstufe({ art, datum }, heute);
+
+  it('ohne Datum oder weit weg ist es ruhig, in den nächsten sieben Tagen bald, danach überfällig', () => {
+    assert.equal(stufe('manuell'), 'ruhig');
+    assert.equal(stufe('erinnerung', null), 'ruhig');
+    assert.equal(stufe('frist', '2027-01-05'), 'ruhig');
+    assert.equal(stufe('frist', '2027-01-04'), 'bald');
+    assert.equal(stufe('frist', heute), 'bald', 'heute ist noch nicht überfällig');
+    assert.equal(stufe('frist', '2026-12-27'), 'ueberfaellig');
+  });
+
+  it('mehrere Aufgaben: die dringendste Stufe und das früheste Datum', () => {
+    assert.deepEqual(aufgabenlage([{ art: 'manuell' }], heute), { stufe: 'ruhig' });
+    assert.deepEqual(
+      aufgabenlage([{ art: 'frist', datum: '2027-03-01' }, { art: 'manuell' }, { art: 'frist', datum: '2026-12-30' }], heute),
+      { stufe: 'bald', datum: '2026-12-30' },
+    );
+    assert.deepEqual(aufgabenlage([{ art: 'passung' }, { art: 'frist', datum: '2026-12-01' }], heute), {
+      stufe: 'passung',
+      datum: '2026-12-01',
+    });
   });
 });

@@ -62,7 +62,9 @@ import {
   erkennungNeu,
   formatNeu,
   neueFelderAuf,
+  sortierungNeu,
   typAngabenNeu,
+  gegenseiteNeu,
   vorbelegenNeu,
   wiederfindenNeu,
 } from './update-neu';
@@ -422,6 +424,7 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
       erkennung: erkennungNeu(paketTyp, vorhanden).map((f) => f.label),
       wiederfinden: wiederfindenNeu(paketTyp, vorhanden).map((f) => f.label),
       vorbelegen: vorbelegenNeu(paketTyp, vorhanden).map((f) => f.label),
+      gegenseite: gegenseiteNeu(paketTyp, vorhanden).map((f) => f.label),
       typAngaben: Object.keys(typAngabenNeu(paketTyp, vorhanden)).length > 0,
       umwandeln: await this.umwandelbar(l, paketTyp),
       formate: formatNeu(paketTyp, vorhanden).map((f) => f.label),
@@ -429,6 +432,7 @@ export abstract class PaketPlanSchritte extends PaketVorschauTeile {
       abschnitte: abschnitteNeu(paketTyp, vorhanden, (r) => [...(r.felder ?? []), ...neueFelderAuf(paketTyp, vorhanden, r)]).map(
         (r) => r.name,
       ),
+      ...(sortierungNeu(paketTyp, vorhanden, stand) ? { sortierung: true } : {}),
       ...(upd.aenderungen.length ? { aenderungen: upd.aenderungen } : {}),
       ...(upd.entfaellt.length ? { entfaellt: upd.entfaellt } : {}),
       ...(upd.registerEntfaellt.length ? { registerEntfaellt: upd.registerEntfaellt } : {}),

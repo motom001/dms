@@ -1,6 +1,8 @@
-/** Gemeinsames der Aufgaben (#1279): Person wählen, Probe aus der Werkbank (#1176), Zuweisen trotz fehlendem Leserecht (#798). */
+/** Gemeinsames der Aufgaben (#1279): Person wählen, Probe aus der Werkbank (#1176), Zuweisen trotz fehlendem Leserecht (#798), Etikett der Frist (#130). */
 import { Symbol } from '../../Symbol';
-import { Feld } from '../../bausteine';
+import { Etikett, Feld } from '../../bausteine';
+import { aufgabenstufe } from '../../../../shared/src/kalender';
+import { heuteIn } from '../../../../shared/src/sichten';
 import { rolleAus, rollenWert } from '../../api/aufgaben';
 import { mappenApi } from '../../api/mappen';
 import { nameMitAbwesenheit, useDaten } from '../../daten';
@@ -116,4 +118,26 @@ export async function trotzdemZuweisen(mappeId: string, an: string, name: string
     ja: t('mappen.aufgabe.zuweisen.trotzdem'),
     nein: t('mappen.aufgabe.zuweisen.abbrechen'),
   });
+}
+
+/** „noch 12 Tage“, „heute“, „überfällig seit 3 Tagen“ bis zur Frist. */
+function noch(iso: string): string {
+  const tage = Math.round((Date.parse(iso) - Date.parse(heuteIn())) / 86_400_000);
+  return tage === 0
+    ? t('ablage.aufgaben.heute')
+    : tage === 1
+      ? t('ablage.aufgaben.morgen')
+      : tage > 0
+        ? t('ablage.aufgaben.noch-tage', { tage })
+        : t('termine.ueberfaellig', { anzahl: -tage });
+}
+
+/** Bis wann (#130), mit Farbe nach Dringlichkeit (#2642): grau, bald gelb, überfällig rot – der Text sagt es immer dazu. */
+export function FristEtikett({ datum }: { datum: string }) {
+  const stufe = aufgabenstufe({ art: 'frist', datum }, heuteIn());
+  return (
+    <Etikett art={stufe === 'ueberfaellig' ? 'schlecht' : stufe === 'bald' ? 'warn' : 'leise'} title={t('ablage.aufgaben.frist')}>
+      {noch(datum)}
+    </Etikett>
+  );
 }

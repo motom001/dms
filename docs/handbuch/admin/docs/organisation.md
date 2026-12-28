@@ -53,6 +53,8 @@ Das Merkmal entscheidet, wer auf Auskünften und im Löschkonzept als Verantwort
 - Zusätzlich jede Person mit einer Rolle, die du unter **Welche Rollen „eigene Organisation“ setzen dürfen** freigibst – sofern sie die Organisation ohnehin bearbeiten darf. Das Feld ist ein Verweisfeld mit Mehrfachauswahl wie in den Mappen: Rolle suchen, wählen, mit „Entfernen“ wieder herausnehmen. Wer Ablago verwaltet, darf das immer; neue Rollen legst du über **Rollen verwalten** an ([Benutzer und Rollen](benutzer.md)).
 - Alle anderen sehen das Feld nur lesbar. Über die [Schnittstelle](api.md), aus Paketen und Automatisierungen kommt **403** – Verwaltungsrechte gelten über einen API-Schlüssel nie.
 
+Trägst du dich selbst als Aussteller ein und deine Organisation ist noch nicht als eigene gekennzeichnet, fragt Ablago in dieser Mappe einmal: „Ist … eure eigene Organisation?“ Die Frage sieht nur, wer das Merkmal setzen darf. Nach „Nein“ kommt sie für diese Organisation nicht wieder.
+
 Jede Änderung am Merkmal, am Verantwortlichen oder am Datenschutzbeauftragten steht im **Systemprotokoll** (Modul Datenschutz), als **Notiz** oben auf der Seite (mit „Zur Kenntnis genommen“) und – mit eingerichtetem E-Mail-Versand – als Mail an alle, die den Bereich verwalten. Auch die Wahl „gilt für Auskünfte“ und die freigegebenen Rollen stehen im Systemprotokoll.
 
 ## Was Ablago liest – und was nicht
@@ -80,6 +82,7 @@ Die Werkbank listet das unter **Wo Ablago diese Angaben verwendet**; Stellen mit
 | [Löschkonzept](loeschkonzept.md): Verantwortlicher, Ansprechpartner Datenschutz | verweist hierher |
 | Erkennung: Absender eingehender Post | die eigene Organisation ist **nie** Absender – auch wenn ihr Briefkopf im Text steht |
 | Mappentypen mit [Anzeigen, wenn …](mappentypen.md#anzeigen-wenn) „zeigt auf eine eigene Organisation“ (z. B. Ausgangsrechnung) | verweist hierher |
+| Titel und Listen mit [Gegenseite](mappentypen.md#gegenseite) (z. B. Rechnungen) | verweist hierher: Bei eigenen Papieren steht dort der Empfänger; ändert sich das Merkmal, ziehen die Titel nach |
 | Absendername beim E-Mail-Versand ([Betrieb](installation.md#e-mail-und-adresse)) | bleibt bewusst eigen – technischer Absender von Ablago, auch ohne Betrieb |
 | Deckblätter von Exporten und Auskünften: Name der Installation | bleibt bewusst eigen (Name der Ablage); der Verantwortliche kommt von hier |
 | [Brief aus Vorlage](https://help.ablago.app/benutzer/aktuell/versenden/#brief-aus-vorlage): Briefkopf | verweist hierher – wenn der Brief nicht für eine bestimmte Person ist (Feld *Kunde* leer); nur Name, Anschrift, Telefon, E-Mail |

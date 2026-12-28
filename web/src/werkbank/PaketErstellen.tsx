@@ -1,3 +1,4 @@
+import { useSchrittAnfang } from '../bausteine';
 import { t } from '../sprache';
 import { Kopf } from './Kopf';
 import { AngabenSchritt } from './paket-erstellen/angaben';
@@ -16,6 +17,7 @@ export { ERSTELLEN, SELBST } from './paket-erstellen/schritte';
 export function PaketErstellen({ onErstellt }: { onErstellt?: () => void } = {}) {
   const z = usePaketErstellen(onErstellt);
   const { stand, e, schritt, fehler } = z;
+  const anfang = useSchrittAnfang<HTMLDivElement>(schritt);
   if (fehler && !stand)
     return (
       <div className="leer">
@@ -32,7 +34,7 @@ export function PaketErstellen({ onErstellt }: { onErstellt?: () => void } = {})
   const auswahlProbleme = p?.probleme.filter((x) => !istAngabe(x)) ?? [];
   const angabeProbleme = p?.probleme.filter(istAngabe) ?? [];
   return (
-    <div className="einspaltig">
+    <div ref={anfang} tabIndex={-1} className="einspaltig schrittanfang">
       <Kopf
         titel={t('werkbank.paketerstellen.paket-erstellen')}
         ueber={t('werkbank.paketerstellen.werkbank-pakete')}

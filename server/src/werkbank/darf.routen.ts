@@ -11,6 +11,7 @@ import type { Darf, PaketStufe } from '../../../shared/src/darf';
 import {
   EMPFOHLENE_PAKETE,
   fehlendeTeile,
+  istBeschaedigt,
   hatSchnittstelle,
   type InstalliertesPaket,
   type PaketAngehalten,
@@ -101,7 +102,7 @@ export async function darfUebersicht(dienst: Dienst) {
     darfNeu: darf.herkunft === 'update' && !gesehen,
     umstieg: darf.herkunft === 'update',
     empfohlenFehlt: EMPFOHLENE_PAKETE.filter((id) => (id === 'texterkennung' ? !texterkennung : !ids.has(id))),
-    // Beschädigte Pakete (#1551): eigene Mappentypen oder Ansichten fehlen.
+    // Beschädigte Pakete (#1551): eigene Mappentypen fehlen.
     beschaedigt: await beschaedigtePakete(dienst, alle),
     // Angehaltene Pakete (#1563) mit dem Grund in Worten – unter „Hinweise“ in der Übersicht.
     angehalten: alle.flatMap((p) => (p.angehalten ? [{ id: p.id, name: p.name, grund: angehaltenGrund(p.name, p.angehalten) }] : [])),
@@ -119,11 +120,11 @@ async function paketeMitFehlern(dienst: Dienst, alle: InstalliertesPaket[]) {
   });
 }
 
-/** Pakete, deren Bestand nicht zur installierten Version passt (#1551). */
+/** Pakete, denen ein eigener Mappentyp fehlt (#1551); eine gelöschte Ansicht zählt nicht (#2643). */
 async function beschaedigtePakete(dienst: Dienst, alle: InstalliertesPaket[]) {
   const typIds = new Set((await dienst.mappentypen.listeTypen()).map((x) => x.id));
   const sichtIds = new Set((await dienst.sichtenVerwaltung.listeSichten()).map((x) => x.id));
-  return alle.flatMap((p) => (fehlendeTeile(p, typIds, sichtIds) ? [{ id: p.id, name: p.name }] : []));
+  return alle.flatMap((p) => (istBeschaedigt(fehlendeTeile(p, typIds, sichtIds)) ? [{ id: p.id, name: p.name }] : []));
 }
 
 /** Warum ein Paket angehalten ist, in Worten (#1563). */

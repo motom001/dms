@@ -12,7 +12,11 @@ import { liesAnsicht, OHNE_EINSTELLUNG, vorlageFuer } from '../../../shared/src/
 import { liesMerkmale, MERKMALE, MERKMALE_EINSTELLUNG, type Merkmale } from '../../../shared/src/merkmale';
 
 export class WerkbankDienst {
-  constructor(private readonly kern: Kern) {}
+  constructor(
+    private readonly kern: Kern,
+    /** Wer zu uns gehört, hat sich geändert (#2654): Titel mit der Gegenseite neu berechnen. */
+    private readonly eigeneGeaendert: () => Promise<void> = async () => {},
+  ) {}
 
   private get einstellungen() {
     return this.kern.einstellungen;
@@ -56,6 +60,8 @@ export class WerkbankDienst {
     await this.einstellungen.schreibe(MERKMALE_EINSTELLUNG, Object.keys(an).length ? an : null);
     if (JSON.stringify(alt) === JSON.stringify(neu)) return neu;
     protokoll.modul('werkbank').info('Merkmale der Ablage geändert', { vorher: alt, nachher: neu, von });
+    // Eigene Organisationen zählen nur bei „beruflich genutzt“ (#1170).
+    if (alt.beruflich !== neu.beruflich) await this.kern.nachDerAntwort(this.eigeneGeaendert);
     // Vorgabe der Werkbank-Vorlage (#1032, #987): Steht sie noch unverändert auf der Vorgabe des alten Merkmals, folgt sie.
     const ansicht = liesAnsicht(await this.einstellungen.lies('werkbank_ansicht'));
     if (

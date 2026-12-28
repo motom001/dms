@@ -283,6 +283,12 @@ function faelle(pg: boolean) {
           plan.pakete.map((x) => x.ergaenzt?.paket ?? null),
           [null, 'grund', 'grund'],
         );
+        const name = plan.pakete[0].name;
+        assert.deepEqual(
+          plan.pakete.map((x) => x.ergaenztName ?? null),
+          [null, name, name],
+          'mit Namen, nicht mit Kennung (#2643)',
+        );
         assert.equal(plan.rechte.bestaetigen, true);
         assert.deepEqual(plan.probleme, []);
         assert.equal(plan.pakete[1].vorschau.abhaengigkeiten[0].verfuegbar, '1.0.0', 'die Abhängigkeit kommt im selben Ablauf');
