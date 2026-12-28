@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
 import type { PaketFortschritt } from '../../shared/src/pakete';
+import { Fachfehler } from '../src/grundlagen/fehler';
 import { speicherDateien } from '../src/dateien/dateispeicher';
 import { Dienst } from '../src/dienst/dienst';
 import { speicherEinstellungen } from '../src/einstellungen/einstellungen';
 import { zipPuffer } from '../src/formate/zip';
-import { Archivspeicher, liesFortschritt, mitFortschritt } from '../src/pakete/verwaltung/index';
+import { Archivspeicher, liesFortschritt, mitFortschritt, starteLauf, vergissErgebnis } from '../src/pakete/verwaltung/index';
 import { Paketverwaltung } from '../src/pakete/verwaltung/index';
 import { speicherRepo } from '../src/repo/speicher';
 import { speicherKurzzustand } from '../src/zwischenspeicher/kurzzustand';
@@ -165,5 +166,77 @@ describe('Fortschritt einer Installation (#2622)', () => {
     assert.deepEqual([s?.phase, s?.nr, s?.anzahl, s?.fertig, s?.sekunden], ['unterlagen', 3, 93, 2, 5]);
     t.mock.timers.tick(31_000);
     assert.equal(await liesFortschritt(k), null);
+  });
+});
+
+describe('Installation im Hintergrund (#2646)', () => {
+  /** Sperre wie in ablago.ts: Ist sie belegt, scheitert die zweite Anfrage gleich. */
+  function sperre() {
+    let belegt = false;
+    return async <T>(f: () => Promise<T>): Promise<T> => {
+      if (belegt) throw new Fachfehler(409, 'belegt');
+      belegt = true;
+      try {
+        return await f();
+      } finally {
+        belegt = false;
+      }
+    };
+  }
+  /** Bis der Lauf zu Ende ist, wie ihn die Oberfläche abfragt. */
+  async function ende(k: ReturnType<typeof speicherKurzzustand>) {
+    for (;;) {
+      const s = await liesFortschritt(k);
+      if (!s?.laeuft) return s;
+      await kurz(5);
+    }
+  }
+  const o = (k: ReturnType<typeof speicherKurzzustand>, mitSperre = sperre()) =>
+    ({ kurz: k, mitSperre, art: 'pakete', lauf: 'lauf-0004' }) as const;
+
+  it('antwortet, solange noch installiert wird; das Ergebnis liegt bereit, bis es gesehen ist', async () => {
+    const { d, p } = aufbau(() => 20);
+    const r = await starteLauf(o(d.kurzzustand), (f) => p.ablaufInstallieren({ pakete: IDS }, ICH, f));
+    assert.deepEqual(r, { lauf: 'lauf-0004' });
+    assert.equal((await liesFortschritt(d.kurzzustand))?.laeuft, true, 'der Stand ist mit der Antwort schon zu lesen');
+    const s = await ende(d.kurzzustand);
+    assert.deepEqual(
+      (s!.ergebnis as { installiert: Array<{ id: string }> }).installiert.map((x) => x.id),
+      IDS,
+    );
+    await vergissErgebnis(d.kurzzustand, 'ein-anderer');
+    assert.ok(await liesFortschritt(d.kurzzustand));
+    await vergissErgebnis(d.kurzzustand, 'lauf-0004');
+    assert.equal(await liesFortschritt(d.kurzzustand), null);
+  });
+
+  it('eine zweite wird abgelehnt und stört den Stand der ersten nicht', async () => {
+    const k = speicherKurzzustand();
+    const mitSperre = sperre();
+    let fertig = () => {};
+    await starteLauf(o(k, mitSperre), () => new Promise<void>((ok) => (fertig = ok)));
+    await assert.rejects(
+      starteLauf({ ...o(k, mitSperre), lauf: 'lauf-0005' }, async () => assert.fail('darf nicht laufen')),
+      /belegt/,
+    );
+    assert.equal((await liesFortschritt(k))?.lauf, 'lauf-0004');
+    await vergissErgebnis(k, 'lauf-0004');
+    assert.ok(await liesFortschritt(k), 'ein laufender Stand lässt sich nicht wegräumen');
+    fertig();
+    await ende(k);
+  });
+
+  it('fehlt eine Bestätigung, liegt der Grund bereit; ein Absturz verrät nichts Inneres', async () => {
+    const k = speicherKurzzustand();
+    await starteLauf(o(k), async () => {
+      throw new Fachfehler(409, 'Rechte bestätigen', { rechteStand: 'neu' });
+    });
+    assert.deepEqual((await ende(k))?.fehler, { status: 409, meldung: 'Rechte bestätigen', details: { rechteStand: 'neu' } });
+    await starteLauf(o(k), async () => {
+      throw new Error('geheimer Pfad');
+    });
+    const f = (await ende(k))?.fehler;
+    assert.equal(f?.status, 500);
+    assert.doesNotMatch(JSON.stringify(f), /geheim/);
   });
 });

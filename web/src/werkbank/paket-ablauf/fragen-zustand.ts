@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import {
   vorausgewaehlt,
   type AblaufEingabe,
@@ -8,6 +8,7 @@ import {
   type PaketFortschritt,
 } from '../../../../shared/src/pakete';
 import { ApiFehler } from '../../api/anfrage';
+import { gesehen, neuerLauf } from '../../api/fortschritt';
 import { paketeApi, type PaketVorschau } from '../../api/pakete';
 import { PaketApiKontext, type PaketVorgabe, type PaketWahl } from './kontext';
 
@@ -123,6 +124,14 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
   const [meldung, setMeldung] = useState<{ text: string; gruende?: string[] }>();
   const [laeuft, setLaeuft] = useState(false);
   const [fortschritt, setFortschritt] = useState<PaketFortschritt | null>(null);
+  // Ist das Fenster zu, sieht hier niemand das Ergebnis (#2646): Dann zeigt es die Paketseite.
+  const offen = useRef(true);
+  useEffect(() => {
+    offen.current = true;
+    return () => {
+      offen.current = false;
+    };
+  }, []);
 
   const mitCode = pk.filter((p) => p.vorschau.laeufer);
   const adressen = e.mitEinstellungen
@@ -192,6 +201,7 @@ export function useFragen({ plan, vorgabe, eingabe }: { plan: Plan; vorgabe?: Pa
     neueSichten,
     updates,
     antworten,
+    offen,
   };
 }
 export type FragenZustand = ReturnType<typeof useFragen>;
@@ -226,8 +236,9 @@ export async function installiere(
   z.setLaeuft(true);
   z.setMeldung(undefined);
   z.setFehler({});
+  const lauf = neuerLauf();
   try {
-    const e = await paketeApi.paketAblaufInstallieren(z.antworten(extra), z.setFortschritt);
+    const e = await paketeApi.paketAblaufInstallieren({ ...z.antworten(extra), lauf }, z.setFortschritt);
     x.fertig(e);
   } catch (f) {
     const d =
@@ -243,6 +254,7 @@ export async function installiere(
       }
     }
   } finally {
+    if (z.offen.current) void gesehen(lauf);
     z.setFortschritt(null);
     z.setLaeuft(false);
   }
