@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Etikett, etikettArt, FeldGruppe, Knopf } from '../../bausteine';
+import { Etikett, etikettArt, FeldGruppe, Knopf, Knopfleiste } from '../../bausteine';
 import {
   auswahlMitAbhaengigkeiten,
   dmsPasst,
@@ -394,6 +394,8 @@ export function Auswahl({
   const b = baum(quelle, liste, nur, kategorie, wahl);
   const imPlan = (id: string) => aufgeloest.pakete.find((p) => p.id === id);
   const name = (id: string) => liste.find((k) => k.id === id)?.name ?? quelle.installiert.find((x) => x.id === id)?.name ?? id;
+  // Nicht gewählt, aber gebraucht: Der Knopf zählt sie mit.
+  const dazu = aufgeloest.pakete.filter((p) => !wahl.includes(p.schluessel)).length;
   const schalten = (s: string, an: boolean) => setWahl(an ? [...wahl, s] : wahl.filter((x) => x !== s));
   return (
     <div className="stapel">
@@ -433,7 +435,8 @@ export function Auswahl({
       )}
       <AblaufMeldung m={meldung} />
       <p className="leise klein">{t('pakete.ablauf.auswahl.hinweis')}</p>
-      <div className="knoepfe">
+      <Knopfleiste hinweis={dazu > 0 && <p>{t('pakete.ablauf.kommen-dazu', { anzahl: dazu })}</p>}>
+        {aktionen}
         <Knopf
           art="haupt"
           gesperrt={!aufgeloest.pakete.length || aufgeloest.probleme.length > 0}
@@ -442,8 +445,7 @@ export function Auswahl({
           onClick={pruefen}>
           {weiterText ?? t('pakete.ablauf.weiter', { anzahl: aufgeloest.pakete.length })}
         </Knopf>
-        {aktionen}
-      </div>
+      </Knopfleiste>
     </div>
   );
 }

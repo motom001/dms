@@ -17,7 +17,7 @@ import { Aktionsleiste, Dialoge, ErgebnisHinweis, Rumpf, Unscharf } from './list
 
 /**
  * „⋯“ im Kopf der Ansicht (#1212, #1285): „Alle n exportieren …“ und „Ansicht bearbeiten“ bzw. in der Liste eines
- * Mappentyps „Mappentyp bearbeiten“ (Weg in die Werkbank, nur mit Recht).
+ * Mappentyps „Mappentyp bearbeiten“ (Weg in die Werkbank, nur mit Recht); mit eigener Sortierung der Weg zurück (#2649).
  */
 function MehrMenue({ l }: { l: ListeKern }) {
   const { p, s } = l;
@@ -32,6 +32,9 @@ function MehrMenue({ l }: { l: ListeKern }) {
         l.setExportOffen('alle');
       },
     });
+  // Eigene Sortierung (#2649): zurück zur Voreinstellung der Trefferliste bzw. nach Titel.
+  if (l.sortierung && !p.sortierungFest)
+    punkte.push({ key: 'sortierung', inhalt: t('ablage.liste.sortierung-zurueck'), tu: () => l.setzeSortierung(null) });
   if (p.bearbeiten) {
     const { ziel, art } = p.bearbeiten;
     const inhalt = art === 'mappentyp' ? t('ablage.liste.mappentyp-bearbeiten') : t('ablage.liste.ansicht-bearbeiten');
@@ -101,15 +104,9 @@ function ListenZahl({ l }: { l: ListeKern }) {
     <p className="listenzahl leise klein" aria-live="polite">
       {anzahlText}
       {s.mappen.length < (l.zahl ?? s.gesamt ?? 0) ? t('ablage.ablage.geladen', { zahl: zahl(s.mappen.length) }) : ''}
-      {/* Sortiert wird über die Spaltenköpfe (#1212). Ist anders sortiert als nach Titel, steht das hier mit dem Weg zurück. */}
+      {/* Sortiert wird über die Spaltenköpfe (#1212). Eine eigene Sortierung steht hier; zurück geht es über „⋯“ (#2649). */}
       {sortierung && !p.sortierungFest && (
-        <>
-          {' '}
-          {t('ablage.ablage.sortiert-nach', { spaltenName: spaltenName(sortierung.spalte, p.typ), wert: '' })}{' '}
-          <Knopf groesse="klein" onClick={() => l.setzeSortierung(null)}>
-            {t('ablage.ablage.nach-titel-sortieren')}
-          </Knopf>
-        </>
+        <> {t('ablage.ablage.sortiert-nach', { spaltenName: spaltenName(sortierung.spalte, p.typ), wert: '' })}</>
       )}
       {l.geaenderteHier.length > 0 && (
         <span className="listenzahl-geaendert">

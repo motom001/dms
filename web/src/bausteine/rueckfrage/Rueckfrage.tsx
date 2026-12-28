@@ -76,6 +76,15 @@ function Inhalt({
             {r.nein ?? t('oberflaeche.rueckfrage.abbrechen')}
           </Knopf>
         )}
+        {r.stattdessen && (
+          <Knopf
+            onClick={async () => {
+              await r.stattdessen!.tu();
+              schliesse(false);
+            }}>
+            {r.stattdessen.text}
+          </Knopf>
+        )}
         <BestaetigenKnopf ref={ja} gefahr={r.gefahr && !r.nurHinweis} gesperrt={!passt}>
           {r.ja}
         </BestaetigenKnopf>

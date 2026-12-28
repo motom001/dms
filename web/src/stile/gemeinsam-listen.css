@@ -6,6 +6,8 @@
 .wer.an { background: var(--akzent-zart); color: var(--akzent); }
 .klein { font-size: calc(12.5px * var(--skala, 1)); }
 .stapel { display: flex; flex-direction: column; gap: 12px; }
+/* Beim Schrittwechsel beginnt hier der Fokus (#2644); sichtbar ist er am ersten Bedienelement, nicht um den ganzen Schritt. */
+.schrittanfang:focus { outline: none; }
 .einspaltig, .einspaltig > .ba-backup { display: flex; flex-direction: column; gap: 14px; }
 /* Die Seite „Sicherung“ aus @basis-app/workbench: Abstände der Bereiche wie auf jeder Seite, nicht die eigenen. */
 .einspaltig > .ba-backup { padding-bottom: 0; }
@@ -48,6 +50,8 @@
 .eintrag .titel { font-weight: 600; overflow-wrap: anywhere; }
 .eintrag .unter { font-size: calc(12.5px * var(--skala, 1)); color: var(--leise); overflow-wrap: anywhere; }
 .eintrag .problem { font-size: calc(12px * var(--skala, 1)); color: var(--warn); }
+/* „Zu erledigen“ (#2642): ruhige Schrift, die Farbe trägt nur das Etikett mit der Frist. */
+.eintrag .aufgabe { font-size: calc(12px * var(--skala, 1)); color: var(--leise); overflow-wrap: anywhere; }
 .leerliste { padding: 12px 2px; }
 /* Leerfläche „Wähle in der Liste …“ (#1271): ruhige Fläche ohne Strichrand – gestrichelt heißt „für dich gesperrt“ (Leitsatz 6). */
 .platzhalter { flex: 1; display: grid; place-items: center; color: var(--leise); text-align: center; background: var(--senke); border-radius: var(--r); min-height: 200px; }
@@ -118,7 +122,8 @@
 .trefferliste tbody tr.unpassend td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .trefferliste td a { color: inherit; font-weight: 600; text-decoration: none; }
 .trefferliste td a:hover { text-decoration: underline; }
-.trefferliste .problemzelle { color: var(--warn); white-space: normal; }
+.trefferliste .aufgabenzelle { white-space: normal; }
+.trefferliste .aufgabenzelle .problem { color: var(--schlecht); }
 .trefferliste tr.nachladen { cursor: default; }
 .trefferliste tr.nachladen td { text-align: center; }
 

@@ -210,7 +210,7 @@ for (const [name, geraet] of GERAETE)
     assert.equal(await s.locator('.uebersicht > *').first().getAttribute('id'), 'was-ablago-darf');
     // Neue Installation: die empfohlenen Antworten, als zwei Sätze, ohne Stufennummern.
     const satz = (await karte.locator('p').first().textContent()).trim();
-    assert.equal(satz, 'Ablago nutzt auch Helfer mit eigenem Code, die nur hier arbeiten. Von sich aus erkennt Ablago und legt euch vor.');
+    assert.equal(satz, 'Ablago nutzt auch Helfer mit eigenem Code, die nur hier arbeiten. Von sich aus erkennt Ablago und legt dir vor.');
     assert.doesNotMatch(await karte.textContent(), /Stufe|\d/);
     await karte.getByRole('button', { name: 'Ändern …' }).click();
     const pakete = karte.getByRole('group', { name: 'Welche Pakete darf Ablago nutzen?' });
@@ -263,7 +263,7 @@ rauchtest(
     const karte = s.getByRole('region', { name: 'Was Ablago darf' });
     await karte.getByRole('button', { name: 'Ändern …' }).click();
     await karte.getByRole('radio', { name: 'Alles erledigen' }).click();
-    await karte.getByText('Unter „Zum Nachsehen“ seht ihr alles', { exact: false }).waitFor();
+    await karte.getByText('Unter „Zum Nachsehen“ siehst du alles', { exact: false }).waitFor();
     // #2389: Die Folge steht vor der Wahl da und passt zur ersten Antwort.
     await karte.getByRole('radio', { name: 'Nur Vorlagen' }).click();
     await karte.getByText('Fehlt für einen Brief ein Paket mit Vorlagen', { exact: false }).waitFor();
@@ -273,12 +273,12 @@ rauchtest(
     const liste = karte.getByRole('alert').filter({ hasText: 'Das ändert dann direkt' });
     await liste.getByText('Ablago selbst: ordnet Post zu, füllt leere Felder und legt Mappen an', { exact: false }).waitFor();
     await karte.getByRole('button', { name: 'Verstanden und speichern' }).click();
-    await karte.getByText('Von sich aus erledigt Ablago alles, ihr prüft danach.').waitFor();
+    await karte.getByText('Von sich aus erledigt Ablago alles, du prüfst danach.').waitFor();
     // Zurück auf die Vorgabe für die übrigen Tests: Senken fragt nichts.
     await karte.getByRole('button', { name: 'Ändern …' }).click();
     await karte.getByRole('radio', { name: /^Vorlegen/ }).click();
     await karte.getByRole('button', { name: 'Speichern' }).click();
-    await karte.getByText('Von sich aus erkennt Ablago und legt euch vor.').waitFor();
+    await karte.getByText('Von sich aus erkennt Ablago und legt dir vor.').waitFor();
   },
 );
 

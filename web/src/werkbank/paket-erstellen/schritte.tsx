@@ -1,6 +1,6 @@
 import type { ErstellenStand, PaketEntwurf, PaketPruefung } from '../../../../shared/src/paketerstellung';
 import { gebietsschema } from '../../../../shared/src/sprache';
-import { Knopf, KnopfLink, Schrittleiste as SchrittleisteBaustein } from '../../bausteine';
+import { Knopf, Knopfleiste, KnopfLink, Schrittleiste as SchrittleisteBaustein } from '../../bausteine';
 import { t, tn } from '../../sprache';
 import { groesse, type ErstellenZustand } from './zustand';
 
@@ -237,40 +237,35 @@ function Inhalt({ p }: { p: PaketPruefung }) {
 export function Leiste({ z }: { z: ErstellenZustand }) {
   const { schritt, setSchritt, prueft, frage, sendet } = z;
   const p = z.pruefung;
+  const stand = prueft
+    ? t('werkbank.paketerstellen.pruefe')
+    : p &&
+      (p.einspielbar
+        ? t('werkbank.paketerstellen.bereit-zum-erstellen')
+        : t('werkbank.paketerstellen.punkte-offen', { anzahl: p.probleme.length }));
   return (
-    <div className="speicherleiste">
+    <Knopfleiste hinweis={stand && <span role="status">{stand}</span>}>
       <KnopfLink to="/werkbank/pakete">{t('werkbank.paketerstellen.abbrechen')}</KnopfLink>
-      <span className="status" role="status">
-        {prueft
-          ? t('werkbank.paketerstellen.pruefe')
-          : p
-            ? p.einspielbar
-              ? t('werkbank.paketerstellen.bereit-zum-erstellen')
-              : t('werkbank.paketerstellen.punkte-offen', { anzahl: p.probleme.length })
-            : ''}
-      </span>
-      <div className="knoepfe">
-        {schritt > 0 && <Knopf onClick={() => setSchritt(schritt - 1)}>{t('werkbank.paketerstellen.zurueck')}</Knopf>}
-        {schritt < SCHRITTE.length - 1 ? (
-          <Knopf art="haupt" gesperrt={schritt === 0 && frage} onClick={() => setSchritt(schritt + 1)}>
-            {t('werkbank.paketerstellen.weiter')}
+      {schritt > 0 && <Knopf onClick={() => setSchritt(schritt - 1)}>{t('werkbank.paketerstellen.zurueck')}</Knopf>}
+      {schritt < SCHRITTE.length - 1 ? (
+        <Knopf art="haupt" gesperrt={schritt === 0 && frage} onClick={() => setSchritt(schritt + 1)}>
+          {t('werkbank.paketerstellen.weiter')}
+        </Knopf>
+      ) : (
+        <>
+          <Knopf gesperrt={sendet || prueft || !p?.einspielbar} onClick={() => void z.erstellen(true)}>
+            {t('pakete.erstellen.mitZip')}
           </Knopf>
-        ) : (
-          <>
-            <Knopf gesperrt={sendet || prueft || !p?.einspielbar} onClick={() => void z.erstellen(true)}>
-              {t('pakete.erstellen.mitZip')}
-            </Knopf>
-            <Knopf
-              art="haupt"
-              gesperrt={prueft || !p?.einspielbar}
-              laeuft={sendet}
-              laeuftText={t('werkbank.paketerstellen.erstelle')}
-              onClick={() => void z.erstellen(false)}>
-              {t('pakete.erstellen.knopf')}
-            </Knopf>
-          </>
-        )}
-      </div>
-    </div>
+          <Knopf
+            art="haupt"
+            gesperrt={prueft || !p?.einspielbar}
+            laeuft={sendet}
+            laeuftText={t('werkbank.paketerstellen.erstelle')}
+            onClick={() => void z.erstellen(false)}>
+            {t('pakete.erstellen.knopf')}
+          </Knopf>
+        </>
+      )}
+    </Knopfleiste>
   );
 }

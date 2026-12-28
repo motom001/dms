@@ -15,7 +15,7 @@ import { FassungWahl, hatArchivfassung, type Fassung } from './FassungWahl';
 import { t, tn } from '../sprache';
 import { gruppiere } from '../../../shared/src/anlagen';
 import { AnlageMarke, OriginalEmailWahl } from './Anlagen';
-import { Feld, FeldGruppe, HakenFeld, Knopf, KnopfLink } from '../bausteine';
+import { Feld, FeldGruppe, HakenFeld, Knopf, Knopfleiste, KnopfLink } from '../bausteine';
 
 /**
  * Mehrere Mappen per E-Mail (#151): eine E-Mail, je Mappe ihre Angaben als PDF und – wählbar – ihre
@@ -325,7 +325,7 @@ export function EmailMehrere({ ids, fertig }: { ids: string[]; fertig(meldung?: 
             </p>
           )}
           {stempelProblem && <p className="leise klein">{stempelProblem}</p>}
-          <div className="knoepfe">
+          <Knopfleiste>
             <Knopf onClick={() => fertig()}>{t('ablage.emailmehrere.abbrechen')}</Knopf>
             <Knopf
               art="haupt"
@@ -342,7 +342,7 @@ export function EmailMehrere({ ids, fertig }: { ids: string[]; fertig(meldung?: 
               laeuftText={t('ablage.emailmehrere.wird-verschickt')}>
               {t('ablage.emailmehrere.senden')}
             </Knopf>
-          </div>
+          </Knopfleiste>
         </form>
       )}
     </section>

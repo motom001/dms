@@ -7,7 +7,7 @@
  * beschädigte Pakete und Paket-Updates (mit Vorschau unter Werkbank → Pakete).
  */
 import type { NachholArt, NachholErgebnis, NachholPunkt } from '../../../shared/src/nachholen';
-import { EMPFOHLENE_PAKETE, fehlendeTeile, type InstalliertesPaket } from '../../../shared/src/pakete';
+import { EMPFOHLENE_PAKETE, fehlendeTeile, istBeschaedigt, type InstalliertesPaket } from '../../../shared/src/pakete';
 import type { Kern } from '../kern';
 import { Fachfehler } from '../grundlagen/fehler';
 import { bedarfLage, darfStand, entferntePakete, REGIONSPAKET, regionspaketLage, ueberGrenze } from '../pakete/index';
@@ -52,7 +52,7 @@ async function fortzusetzen(k: NachholKontext): Promise<InstalliertesPaket[]> {
 async function zuReparieren(k: NachholKontext): Promise<InstalliertesPaket[]> {
   const typen = new Set((await k.dienst.mappentypen.listeTypen()).map((x) => x.id));
   const sichten = new Set((await k.dienst.sichtenVerwaltung.listeSichten()).map((x) => x.id));
-  return (await installierte(k)).filter((p) => p.herkunft.art === 'katalog' && fehlendeTeile(p, typen, sichten));
+  return (await installierte(k)).filter((p) => p.herkunft.art === 'katalog' && istBeschaedigt(fehlendeTeile(p, typen, sichten)));
 }
 
 /** Empfohlene Pakete, die fehlen: das beigelegte Regionspaket – und, wenn Ablago Pakete selbst holen darf, die aus dem Katalog. */
