@@ -55,8 +55,8 @@ export type Wohin = (typeof WOHIN)[number];
 export type Folge = { wenn?: Bedingung[]; beschriftungen?: Uebersetzung } & (
   | { paket: string }
   | { mappe: MappenAngabe }
-  /** Papier, das noch fehlt („Fehlt noch“). */
-  | { fehlt: string }
+  /** Papier, das noch fehlt („Fehlt noch“). `zu` (#2657): Kennung der Mappe, zu der es gehört; sonst die daneben. */
+  | { fehlt: string; zu?: string }
   /** Nächster Schritt („Als Nächstes“), mit `wohin` samt Knopf dorthin. */
   | { naechstes: string; wohin?: Wohin }
   | { notiz: string }

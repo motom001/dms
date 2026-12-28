@@ -911,7 +911,7 @@ seiten:
 | --- | --- |
 | `paket: vertraege` | Dieses Paket passt |
 | `mappe: { typ: "haus:immobilie", name: Unser Haus, werte: { … } }` | Mappe mit Werten vorbereiten; `name` steht im Vorschlag, die Werte nennen am besten alle Pflichtfelder, sonst landet sie unter „Fehlt noch“; das Paket des Mappentyps gilt damit auch als passend |
-| `fehlt: Mietvertrag` | Papier, das noch fehlt |
+| `fehlt: Mietvertrag` | Papier, das noch fehlt; `zu: wohnung` dazu nennt die `kennung` der Mappe, zu der es gehört |
 | `naechstes: …` | nächster Schritt; `wohin: postfaecher` dazu zeigt **Öffnen** neben dem Punkt und führt zur Seite *Postfächer* der Werkbank (nur für Leute, die sie sehen dürfen) |
 | `notiz: …` | Ablago merkt sich den Satz |
 
@@ -940,6 +940,23 @@ folgt:
 | `{ vorgabe: "paket:schluessel" }` | eine Vorgabe |
 
 `kennung` an einer Mappe verbindet Angaben aus mehreren Folgen: erst „Auto“, im Thema dann Name und Kennzeichen. `gleich` nennt die Felder, an denen Ablago erkennt, ob es die Mappe schon gibt; sonst zählen alle Werte. Gibt es sie, ergänzt Ablago nur leere Felder.
+
+**Was fehlt, je Mappe** (dms #2657): Bringt das Paket eine [Automatisierungsvorlage](#automatisierungsvorlagen) mit dem Schlüssel `vervollstaendigen` mit, wendet Ablago sie nach dem Einrichten einmal je Mappe an, mit allem, was dort fehlt, als `{eingabe}`:
+
+```yaml
+# inhalt/ablaufvorlagen.yaml
+- schluessel: vervollstaendigen
+  name: Bitte vervollständigen
+  wann: { art: sofort }
+  fragen: [empfaenger, text]
+  karten:
+    - { art: aufgabe, als: benachrichtigung, empfaenger: [{ art: frage }], text: "Bitte vervollständigen: {eingabe}" }
+```
+
+- **Mappe:** die aus `zu`, sonst die in derselben Liste `folgt`, sonst die der Seite, sonst die der Person, für die die Seite gilt. Gibt es keine davon, bleibt der Punkt auf der Startseite.
+- **Empfänger:** wer an der Mappe als `konto` steht, sonst wer in der Zeile gewählt ist, sonst wer geantwortet hat. Ohne Benutzer bekommt es, wer geantwortet hat, und der Text beginnt mit „für …“.
+- **Noch einmal eingerichtet:** Ein offener Hinweis bekommt den neuen Text, ein abgehakter kommt nur für Neues wieder.
+- Fehlt die Vorlage, ist sie abgeschaltet oder passt sie nicht zur Mappe, steht alles wie bisher auf der Startseite.
 
 ### Themen zum Vertiefen { #kennenlernen-themen }
 

@@ -125,7 +125,7 @@ export class KennenlernenDienst {
       async (ergebnis) => {
         stand = await this.speichere(b, paket, { ...stand, ergebnis });
       },
-      { kontoVon: kontenSuche(b, wer.ich, stand.konten, await this.o.nutzer()) },
+      { paket, antwortet: b.id, kontoVon: kontenSuche(b, wer.ich, stand.konten, await this.o.nutzer()) },
     );
     // Erst jetzt wird gefragt, wer mehr weiß (#2523).
     aus.ergebnis.weiter = weiter;

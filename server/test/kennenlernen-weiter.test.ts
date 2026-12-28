@@ -202,6 +202,7 @@ describe('Weitergeben: fragen, antworten, bestätigen (#2523)', () => {
         return m;
       },
       aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
+      wendeAn: async () => new Set(),
       benenne: async () => undefined,
       nutzer: async () => lage.nutzer,
       rechte: async (b) => ({
