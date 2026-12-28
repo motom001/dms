@@ -412,11 +412,13 @@ Ein Paket mit Code lässt sich **anhalten**, statt es zu entfernen – von Hand 
 
 ## Beschädigtes Paket { #beschaedigt }
 
-Fehlen einem installierten Paket eigene Mappentypen oder Ansichten derselben Version – etwa nach einem früher abgebrochenen Entfernen –, zeigt die [Übersicht](uebersicht.md) „… ist nicht vollständig“, und auf der Seite des Pakets stehen **Lösungen**, je mit einem Satz:
+Fehlt einem installierten Paket ein eigener Mappentyp – etwa nach einem früher abgebrochenen Entfernen –, zeigt die [Übersicht](uebersicht.md) „… ist nicht vollständig“, und auf der Seite des Pakets stehen **Lösungen**, je mit einem Satz:
 
 - **Reparieren** legt die fehlenden Teile derselben Version neu an; vorhandene Mappen, Mappentypen und Einstellungen bleiben. Das läuft ganz oder gar nicht: Scheitert es, ist nichts verändert. Für ein hochgeladenes Paket lädst du dieselbe Version noch einmal hoch.
 - **Neu installieren** entfernt das Paket und führt in den gewohnten Ablauf **Installieren** derselben Version – nur, solange es in seinen Mappentypen keine eigenen Mappen gibt.
 - **Ganz entfernen** ist das gewohnte [Entfernen](#entfernen).
+
+**Gelöschte Ansicht:** Hast du eine Ansicht des Pakets gelöscht, ist das kein Schaden. Auf der Seite des Pakets steht ruhig, welche es ist, mit **Wiederherstellen** und **So lassen**. Nach „So lassen“ bleibt sie weg, auch nach Updates. Brauchst du eine Ansicht nur gerade nicht, schalte sie besser unter **Ansichten** mit **Aktiv** ab; beim Löschen bietet Ablago das an.
 
 Auch **Installieren und Aktualisieren** laufen ganz oder gar nicht: Scheitert es mittendrin, ist die Ablage wie vorher, und ein zweiter Versuch gelingt ohne Namenskonflikt.
 

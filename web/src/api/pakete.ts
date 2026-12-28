@@ -393,6 +393,9 @@ export const paketeApi = {
   paketFortsetzen: (id: string) => anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/fortsetzen`),
   /** Beschädigtes Paket reparieren (#1551). */
   paketReparieren: (id: string) => anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/reparieren`),
+  /** Gelöschte Ansichten bleiben weg (#2643). */
+  paketAnsichtenWeglassen: (id: string) =>
+    anfrage<InstalliertesPaket>('POST', `/api/werkbank/pakete/${encodeURIComponent(id)}/ansichten-weglassen`),
   paketEntfernen: (
     id: string,
     einstellungenBehalten = false,

@@ -160,7 +160,7 @@ Nach dem Erhöhen zeigt die Karte, was **neu möglich** ist, und fragt: **Soll A
 | Punkt | Wann er dasteht |
 | --- | --- |
 | **Angehaltene Pakete fortsetzen** | Sie waren angehalten, weil sie nicht erlaubt waren, und sind es jetzt. |
-| **Beschädigte Pakete reparieren** | Einem Paket aus dem Katalog fehlen Mappentypen oder Ansichten. |
+| **Beschädigte Pakete reparieren** | Einem Paket aus dem Katalog fehlt ein Mappentyp. |
 | **Empfohlene Pakete installieren** | Sie fehlen, und Ablago darf [Pakete selbst holen](#fehlende-pakete). [Region Deutschland](#region-deutschland) steht auch bei „Erkennen und vorlegen“ da. |
 | **Dokumente mit Fehler noch einmal lesen** | Die Texterkennung ist an ihnen gescheitert. |
 | **Briefe in Neue Post durchgehen** | Sie sind noch nicht zugeordnet. Je nach Antwort ordnet Ablago zu oder legt nur vor. |

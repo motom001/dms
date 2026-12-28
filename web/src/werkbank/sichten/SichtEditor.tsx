@@ -37,6 +37,11 @@ import { Bedingungen } from './Bedingungen';
 
 type Daten = ReturnType<typeof useDaten>;
 
+async function schalteAnsicht(d: Daten, id: string, an: boolean) {
+  await werkbankApi.sichtSchalten(id, an);
+  await d.neuLaden();
+}
+
 /** Ansicht aus einem Paket (#2314): abschalten statt löschen – wirkt sofort und übersteht Updates. */
 function AktivSchalter({ sicht, pakete }: { sicht: Sicht; pakete: InstalliertesPaket[] }) {
   const d = useDaten();
@@ -46,10 +51,7 @@ function AktivSchalter({ sicht, pakete }: { sicht: Sicht; pakete: InstalliertesP
       an={!sicht.aus}
       beschriftung={t('werkbank.sichten.aktiv')}
       hinweis={sicht.aus ? t('werkbank.sichten.aus-text') : undefined}
-      setze={async (an) => {
-        await werkbankApi.sichtSchalten(sicht.id, an);
-        await d.neuLaden();
-      }}
+      setze={(an) => schalteAnsicht(d, sicht.id, an)}
     />
   );
 }
@@ -96,6 +98,8 @@ export function SichtEditor({ id, pakete = [] }: { id: string; pakete?: Installi
       </div>
     );
 
+  const paketId = vorhanden && paketVonSicht(vorhanden, pakete);
+  const ausPaket = pakete.find((p) => p.id === paketId);
   const a = sichtAktionen(x, { id, d, b, setFehlerOrte, geschwister, stelle });
 
   return (
@@ -159,10 +163,19 @@ export function SichtEditor({ id, pakete = [] }: { id: string; pakete?: Installi
                 text: t('werkbank.sichten.ansicht-loeschen-2'),
                 rueckfrage: {
                   titel: t('werkbank.sichten.ansicht-loeschen', { name: vorhanden!.name }),
-                  text: t('werkbank.sichten.mappen-werden-nicht-geloescht', {
-                    hinweis: untersichten ? t('werkbank.sichten.ihre-unteransichten-ruecken-eine', { anzahl: untersichten }) : '',
-                  }),
+                  text: [
+                    t('werkbank.sichten.mappen-werden-nicht-geloescht', {
+                      hinweis: untersichten ? t('werkbank.sichten.ihre-unteransichten-ruecken-eine', { anzahl: untersichten }) : '',
+                    }),
+                    ausPaket && !vorhanden!.aus ? t('werkbank.sichten.lieber-abschalten', { paket: ausPaket.name }) : '',
+                  ]
+                    .filter(Boolean)
+                    .join('\n\n'),
                   ja: t('werkbank.sichten.loeschen'),
+                  // Aus einem Paket (#2643): Abschalten genügt meist und übersteht Updates.
+                  ...(ausPaket && !vorhanden!.aus
+                    ? { stattdessen: { text: t('werkbank.sichten.abschalten'), tu: () => schalteAnsicht(d, id, false) } }
+                    : {}),
                 },
                 onClick: a.loeschen,
               }

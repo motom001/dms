@@ -437,12 +437,7 @@ function ReihenEintrag({ p, pk }: { p: AblaufPaketV; pk: AblaufPaketV[] }) {
       {p.vorschau.paket.herausgeber ? ` · ${p.vorschau.paket.herausgeber}` : ''}
       {p.vorschau.update ? ` (${t('pakete.ablauf.update', { version: p.vorschau.installiert ?? '' })})` : ''}
       {!p.gewaehlt && p.fuer.length > 0 && <span className="leise"> – {fuerText(p, pk)}</span>}
-      {p.ergaenzt && (
-        <span className="leise">
-          {' '}
-          – {t('pakete.ablauf.ergaenzt', { name: pk.find((x) => x.id === p.ergaenzt!.paket)?.name ?? p.ergaenzt.paket })}
-        </span>
-      )}
+      {p.ergaenzt && <span className="leise"> – {t('pakete.ablauf.ergaenzt', { name: p.ergaenztName ?? p.ergaenzt.paket })}</span>}
       <FremderHerausgeber wer={p.vorschau.paket.herausgeber} />
       {/* Was mitkommt (#1047) je Paket zum Aufklappen. */}
       <MitkommtAufklappen m={p.vorschau.mitkommt} />

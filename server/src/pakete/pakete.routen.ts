@@ -14,6 +14,7 @@ import { extern } from '../system/externmessung';
 import { mitZielen } from '../system/extern-ziele';
 import { nachweis } from '../protokoll/nachweisjournal';
 import { darfBereich, hatGesamt } from '../../../shared/src/verwaltungsrecht';
+import { paketMitNamen, werText } from './wer';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Anfrage, Route } from '../http/routen-typen';
 import type { ProbeQuelle } from './verwaltung/einstellungen';
@@ -117,15 +118,18 @@ function katalogRouten(k: RoutenKontext): Route[] {
       methode: 'GET',
       pfad: '/api/werkbank/pakete',
       zugang: 'admin',
-      handler: async () =>
-        ok({
-          installiert: await pakete.installierte(),
+      handler: async () => {
+        // Namen statt Adressen (#2643): Konten ohne E-Mail haben nur eine Platzhalter-Adresse.
+        const name = werText(await k.konten.listeBenutzer());
+        return ok({
+          installiert: (await pakete.installierte()).map((p) => paketMitNamen(p, name)),
           katalogUrl: pakete.katalogUrl,
-          quellen: await pakete.quellen(),
+          quellen: (await pakete.quellen()).map((q) => ({ ...q, von: name(q.von) })),
           dms: eigeneVersion(),
           // Land der Ablage (#2435): Pakete für andere Länder stehen in der Oberfläche weiter unten.
           land: await pakete.land(),
-        }),
+        });
+      },
     },
     {
       methode: 'POST',
@@ -197,13 +201,19 @@ function erstellenRouten(k: RoutenKontext): Route[] {
       methode: 'GET',
       pfad: '/api/werkbank/pakete/selbst',
       zugang: 'admin',
-      handler: async () => ok(await paketerstellung.selbstErstellt()),
+      handler: async () => {
+        const name = werText(await k.konten.listeBenutzer());
+        return ok((await paketerstellung.selbstErstellt()).map((p) => ({ ...p, von: name(p.von) })));
+      },
     },
     {
       methode: 'GET',
       pfad: '/api/werkbank/pakete/selbst/:id',
       zugang: 'admin',
-      handler: async (a) => ok(await paketerstellung.selbstErstelltDetail(a.params.id)),
+      handler: async (a) => {
+        const d = await paketerstellung.selbstErstelltDetail(a.params.id);
+        return ok({ ...d, von: werText(await k.konten.listeBenutzer())(d.von) });
+      },
     },
     {
       methode: 'GET',
@@ -363,6 +373,13 @@ function installierenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await pakete.mitSperre(() => pakete.repariere(a.params.id, wer(a)))),
     },
+    // Gelöschte Ansichten bleiben weg („So lassen“, #2643).
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/:id/ansichten-weglassen',
+      zugang: 'admin',
+      handler: async (a) => ok(await pakete.mitSperre(() => pakete.lasseSichtenWeg(a.params.id, wer(a)))),
+    },
     {
       methode: 'POST',
       pfad: '/api/werkbank/pakete/:id/aktualisieren',
@@ -477,7 +494,11 @@ export function paketeEinstellungenRouten(k: RoutenKontext): Route[] {
       methode: 'GET',
       pfad: '/api/werkbank/pakete/:id/verlauf',
       zugang: 'admin',
-      handler: async (a) => ok(await pakete.verlauf(a.params.id, a.query, await zg(a))),
+      handler: async (a) => {
+        const name = werText(await k.konten.listeBenutzer());
+        const v = await pakete.verlauf(a.params.id, a.query, await zg(a));
+        return ok({ ...v, eintraege: v.eintraege.map((e) => ({ ...e, wer: name(e.wer) })) });
+      },
     },
     // Ausprobieren (#1004): Probedatei als Base64 mit den noch nicht gespeicherten Einstellungen; nichts wird gespeichert.
     {

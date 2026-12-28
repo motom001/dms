@@ -228,6 +228,7 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
       aktualisiertVon: alt ? von.email : null,
       typen: typMap,
       sichten: sichtMap,
+      ...(alt?.ohneSichten?.length ? { ohneSichten: alt.ohneSichten } : {}),
       abhaengigkeiten: m.abhaengigkeiten,
       // Ansichten mit Prüfwert (#1125): ein späteres Update ersetzt nur, was noch so ist.
       sichtStand: sichtStandNach({
