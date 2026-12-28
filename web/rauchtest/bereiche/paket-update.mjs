@@ -365,7 +365,7 @@ rauchtest(
       await s.goto(mappe);
       await s.getByRole('heading', { name: `R-1 – ${LENA.name} Fotografie` }).waitFor();
       const frage = s.getByRole('group', { name: 'Eigene Organisation' });
-      await frage.getByText(`Ist ${LENA.name} Fotografie eure eigene Organisation?`).waitFor();
+      await frage.getByText(`Ist ${LENA.name} Fotografie deine eigene Organisation?`).waitFor();
       assert.deepEqual(await axePruefen(s, ['[data-anker="mappe.eigene-frage"]']), []);
       await frage.getByRole('button', { name: 'Ja, das sind wir' }).click();
       await s.getByRole('heading', { name: 'R-1 – Musterwerk GmbH' }).waitFor();
