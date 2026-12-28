@@ -8,6 +8,7 @@
  * „zeigt auf Mappe vom Typ …“ die Kennung `paket:schluessel` stehen – sie passt zu keiner Mappe, die Bedingung trifft nie
  * zu (shared/src/anzeige.ts, wartetAufPaket). Kommt das Paket, setzt `optionaleInAnzeige` die Id ein.
  */
+import { mitFeldRegeln } from '../../../shared/src/abweichungen';
 import { zielErlaubt, type Anzeigeregel, type Feld, type Mappentyp, type Register } from '../../../shared/src/model';
 
 type FeldZiele = { key: string; zielOptional?: string[] };
@@ -94,6 +95,21 @@ export function optionaleInAnzeige(a: Anzeigeregel | undefined, felder: Feld[], 
   return anders ? { ...a, bedingungen } : a;
 }
 
+/**
+ * Regeln eines Paketfelds („Anzeigen, wenn …“ und Abweichungen, #2655) für die Eingabe des Mappentyps: `fn` setzt Ids ein;
+ * undefined = wartet noch, die Angabe kommt später.
+ */
+export function mitRegelnAusPaket(
+  f: { anzeigen?: unknown; abweichungen?: unknown },
+  fn: (r: unknown) => unknown,
+): { anzeigen?: unknown; abweichungen?: unknown[] } {
+  const abweichungen = (Array.isArray(f.abweichungen) ? (f.abweichungen as unknown[]) : []).filter(istObjekt).flatMap((a) => {
+    const wenn = fn(a.wenn);
+    return wenn ? [{ ...a, wenn }] : [];
+  });
+  return { ...(f.anzeigen ? { anzeigen: fn(f.anzeigen) } : {}), ...(Array.isArray(f.abweichungen) ? { abweichungen } : {}) };
+}
+
 /** Felder und Abschnitte eines Typs mit `optionaleInAnzeige`; null = nichts geändert. */
 export function optionaleInTyp(
   typ: Pick<Mappentyp, 'felder' | 'register'>,
@@ -101,10 +117,9 @@ export function optionaleInTyp(
 ): Pick<Mappentyp, 'felder' | 'register'> | null {
   let anders = false;
   const felder = typ.felder.map((f) => {
-    const a = optionaleInAnzeige(f.anzeigen, typ.felder, kennung);
-    if (a === f.anzeigen) return f;
-    anders = true;
-    return { ...f, anzeigen: a };
+    const neu = mitFeldRegeln<Anzeigeregel, Feld>(f, (r) => optionaleInAnzeige(r, typ.felder, kennung)!);
+    if (neu !== f) anders = true;
+    return neu;
   });
   const register = typ.register.map((r) => {
     if (!r.abschnitte?.some((x) => x.anzeigen)) return r;

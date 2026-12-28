@@ -194,6 +194,7 @@ export const HILFE = {
   // Eigene Organisation (#995).
   'werkbank.organisation': admin('organisation/', 'Eigene Organisation'),
   // Anzeigen, wenn … (#1033) am Feld und am Abschnitt.
+  'mappentyp.abweichungen': admin('mappentypen/', 'Je nach Mappe anders', 'abweichungen'),
   'mappentyp.anzeigen': admin('mappentypen/', 'Anzeigen, wenn …', 'anzeigen-wenn'),
   'mappentyp.berechnet': admin('mappentypen/', 'Berechnete Felder', 'berechnete-felder'),
   'werkbank.sprachen': admin('sprachen/', 'Sprachen'),

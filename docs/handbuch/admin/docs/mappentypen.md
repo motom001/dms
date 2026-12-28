@@ -196,6 +196,18 @@ Jede Bedingung lässt sich umkehren (**trifft nicht zu**); bei mehreren wählst 
 
 Im Editor trägt ein Feld bzw. Abschnitt mit Bedingung ein Auge und den Satz „nur bei …“ – so wunderst du dich nicht, warum ein Feld in einer Mappe fehlt. Bedingungen, die nicht (mehr) passen – etwa weil ihr Feld entfernt wurde –, zeigt der Editor rot; gespeichert wird erst, wenn sie stimmen. Pakete bringen die Einstellung mit (`anzeigen` am Feld und am Abschnitt); „zeigt auf eine bestimmte Mappe“ geht in Paketen erst, wenn sie mitgelieferte Mappen fest benennen können – bis dahin lässt **Paket erstellen** solche Bedingungen mit Hinweis weg.
 
+### Je nach Mappe anders { #abweichungen }
+
+Ein Mappentyp für alle Verträge, und trotzdem steht beim Mietvertrag *Vermieter* und *Mieter* statt *Anbieter* und *Kunde*: Unter **Je nach Mappe anders** gibst du einem Feld für bestimmte Mappen andere Angaben. **+ Anderer Name oder Platz** legt einen Eintrag an:
+
+- **Gilt, wenn …** – dieselben Bedingungen wie bei [Anzeigen, wenn …](#anzeigen-wenn), hier auch auf das eigene Feld. Ohne Bedingung wird der Eintrag nicht gespeichert.
+- **Heißt dann** und **Hilfetext dann** – mit Beschriftungen je Sprache. Fehlt eine Übersetzung, gilt der Name aus dem Eintrag, nicht der allgemeine.
+- **Platz im Formular** – ganz oben im ersten Feldregister, nach der Nummer geordnet. So steht auch ein Feld aus einem zugeklappten Abschnitt vorn, wenn es gerade wichtig ist.
+- **Dann ein Pflichtfeld** – der Server prüft es beim Speichern genauso, auch über die [Schnittstelle](api.md). Vorhandene Mappen, denen die Angabe fehlt, bekommen die [Aufgabe](aufgaben.md) „Passt nicht“.
+- **Dann nicht zeigen** – das Feld fällt aus dem Formular weg, solange die Bedingung zutrifft. Steht schon etwas darin, bleibt es gespeichert, und die Mappe sagt es wie bei [Anzeigen, wenn …](#anzeigen-wenn).
+
+Das Formular ändert sich sofort beim Ausfüllen. Treffen mehrere Einträge zu, gilt je Angabe der erste. **Kennung und Wert bleiben gleich:** Suche, Listen, Export, Titel-Vorlage und Schnittstelle nennen das Feld überall mit seinem allgemeinen Namen, denn dort stehen Mappen verschiedener Art untereinander. Im Editor trägt das Feld den Vermerk „heißt auch …“.
+
 ### Berechnete Felder { #berechnete-felder }
 
 Manche Pakete rechnen selbst aus, was sich aus den Angaben ergibt – das Paket *Verträge* etwa *Kündigen bis*, *Status* oder *Pro Monat*. Solche Felder bringt das Paket in seinem Mappentyp als **berechnet** mit (im Paketformat `berechnet: true`).
@@ -360,8 +372,8 @@ Manche Verweise ergeben sich aus einem anderen: Eine Niederlassung gehört zu ge
 
 Rechnungen, Aufträge und Lieferscheine gibt es in zwei Richtungen: Mal ist die andere Partei der Aussteller, bei deinen eigenen Papieren der Empfänger. Damit Titel und Listen trotzdem immer die andere Partei nennen, wählst du beim Feld mit dem **Aussteller** unter **Gegenseite steht in** das Verweisfeld mit dem **Empfänger**.
 
-- Gehört der Aussteller zu euch, ist der **Empfänger** die Gegenseite, sonst der **Aussteller**. Gehören beide zu euch, bleibt es beim Aussteller.
-- Zu euch gehören die [eigene Organisation](organisation.md) und die Personen, die in Ablago ein Konto haben (gleicher Name oder gleiche E-Mail-Adresse).
+- Gehört der Aussteller zu dir, ist der **Empfänger** die Gegenseite, sonst der **Aussteller**. Gehören beide zu dir, bleibt es beim Aussteller.
+- Zu dir gehören die [eigene Organisation](organisation.md) und die Personen, die in Ablago ein Konto haben (gleicher Name oder gleiche E-Mail-Adresse).
 - Ist die Gegenseite leer, fällt sie im Titel samt ihrem Trenner weg.
 - Im Titel gibt es dafür den Platzhalter **Gegenseite** (`{gegenseite}`), in Trefferlisten die Spalte **Gegenseite**. Nach ihr lässt sich nicht sortieren.
 - Setzt oder entfernt jemand das Merkmal *Eigene Organisation*, bekommen vorhandene Mappen den passenden Titel von selbst.

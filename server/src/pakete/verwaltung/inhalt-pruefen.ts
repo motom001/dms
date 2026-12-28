@@ -3,6 +3,7 @@
  */
 import { parse as yamlLesen } from 'yaml';
 import { ZIELTYPEN_MAX, type Feld } from '../../../../shared/src/model';
+import { abweichungenEingabeFehler } from '../../../../shared/src/abweichungen-eingabe';
 import { anzeigeEingabeFehler } from '../../../../shared/src/anzeige';
 import { TABELLE_NEU_MAX } from '../../../../shared/src/tabelle';
 import { zusammengesetztProbleme } from '../../../../shared/src/zusammengesetzt';
@@ -335,17 +336,29 @@ export function teilFehler(x: PaketTyp, typen: PaketTyp[], wo: string, paketId: 
  */
 export function anzeigenFehler(felder: PaketFeld[], register: PaketRegister[], wo: string): string[] {
   const anzeigen = [
-    ...felder.map((f) => ({ key: f.key, a: (f as unknown as Record<string, unknown>).anzeigen })),
+    ...felder.map((f) => ({ key: f.key, a: (f as unknown as Record<string, unknown>).anzeigen, wenn: false })),
     ...register.flatMap((r) =>
-      (Array.isArray(r.abschnitte) ? r.abschnitte : []).filter(istObjekt).map((x) => ({ key: `${r.key}.${str(x.vor)}`, a: x.anzeigen })),
+      (Array.isArray(r.abschnitte) ? r.abschnitte : [])
+        .filter(istObjekt)
+        .map((x) => ({ key: `${r.key}.${str(x.vor)}`, a: x.anzeigen, wenn: false })),
+    ),
+    ...felder.flatMap((f) =>
+      (Array.isArray(f.abweichungen) ? (f.abweichungen as unknown[]) : [])
+        .filter(istObjekt)
+        .map((x) => ({ key: f.key, a: x.wenn, wenn: true })),
     ),
   ];
-  return anzeigen.flatMap(({ key, a }) => [
-    ...anzeigeEingabeFehler(a, ['vorgabe']).map((grund) => `${wo}: „${key}“: anzeigen, ${grund}`),
-    ...(istObjekt(a) && Array.isArray(a.bedingungen) ? a.bedingungen.filter(istObjekt) : [])
-      .filter((b) => b.art === 'verweistyp' && str(b.typ) && !TYPVERWEIS.test(str(b.typ)))
-      .map((b) => `${wo}: „${key}“: anzeigen nennt den Mappentyp „${str(b.typ)}“ ungültig.`),
-  ]);
+  const abweichungen = felder.flatMap((f) =>
+    abweichungenEingabeFehler(f.abweichungen, ['vorgabe']).map((grund) => `${wo}: „${f.key}“: abweichungen, ${grund}`),
+  );
+  return anzeigen
+    .flatMap(({ key, a, wenn }) => [
+      ...(wenn ? [] : anzeigeEingabeFehler(a, ['vorgabe'])).map((grund) => `${wo}: „${key}“: anzeigen, ${grund}`),
+      ...(istObjekt(a) && Array.isArray(a.bedingungen) ? a.bedingungen.filter(istObjekt) : [])
+        .filter((b) => b.art === 'verweistyp' && str(b.typ) && !TYPVERWEIS.test(str(b.typ)))
+        .map((b) => `${wo}: „${key}“: ${wenn ? 'abweichungen' : 'anzeigen'} nennt den Mappentyp „${str(b.typ)}“ ungültig.`),
+    ])
+    .concat(abweichungen);
 }
 
 /** Bedingungen einer Ansicht im Paket (#1108): falsch Geschriebenes ist ein Fehler, statt beim Anlegen still wegzufallen. */

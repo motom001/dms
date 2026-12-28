@@ -25,6 +25,8 @@ export interface TypTeile {
 }
 
 /** Bezeichnung, Hilfetext und Beschriftung der Optionen (fester Wert → Text) eines Felds. */
+/** Abweichung eines Felds (#2655). */
+export type AbweichungsTeile = Pick<FeldTeile, 'label' | 'hilfe'>;
 export interface FeldTeile {
   label?: string;
   hilfe?: string;

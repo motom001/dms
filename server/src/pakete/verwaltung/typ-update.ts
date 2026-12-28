@@ -74,7 +74,18 @@ export function fuegeRegisterEin<R extends { key: string }>(
 
 export const TYP_UPDATE = ['titelVorlage', 'beschreibung', 'mehrzahl', 'erkennbarAn'] as const;
 /** Angaben, die frühere Updates nur ergänzt haben (leer → gesetzt) – das ist keine Änderung der Verwaltung. */
-const ERGAENZT = new Set(['erkennung', 'vorbelegen', 'gegenseite', 'format', 'min', 'max', 'minLen', 'maxLen', 'beschriftungen']);
+const ERGAENZT = new Set([
+  'erkennung',
+  'vorbelegen',
+  'gegenseite',
+  'abweichungen',
+  'format',
+  'min',
+  'max',
+  'minLen',
+  'maxLen',
+  'beschriftungen',
+]);
 
 /** Kennung eines Teils für „Trotzdem ersetzen“ bzw. „Feld behalten“: `<Typ-Schlüssel im Paket>/typ|feld:<key>|register:<key>`. */
 const teilKennung = (typ: string, teil: string) => `${typ}/${teil}`;
