@@ -500,7 +500,7 @@ rauchtest(
 );
 
 rauchtest(
-  'Handy: Paket aus dem Katalog installieren – Schritte Rechte und Automatisierungen, fertig (#1291, #1515)',
+  'Handy: Paket aus dem Katalog installieren – Übersicht mit Rechten und Automatisierungen, fertig (#1291, #2646)',
   { handy: true, als: LENA },
   async (s) => {
     const z = await katalogAttrappe(s);
@@ -522,15 +522,14 @@ rauchtest(
     await seite.getByText('neueste', { exact: true }).waitFor();
     assert.equal(await seite.getByRole('combobox', { name: 'Version' }).count(), 0, 'keine Versionsauswahl vorab');
     await seite.getByRole('button', { name: 'Installieren …' }).click();
-    // Nichts zu wählen: gleich die Schritte (#1515) – Leiste „Rechte · Automatisierungen“, Knopf nennt den nächsten.
-    const leiste = seite.getByRole('list', { name: 'Schritt 1 von 2: Rechte' });
-    await leiste.waitFor();
-    const rechte = seite.getByRole('region', { name: 'Rechte der Pakete mit Code' });
+    // Rechte dabei: genau eine Übersicht (#2646), keine Schrittleiste.
+    const rechte = seite.getByRole('region', { name: 'Das wird installiert' }).last();
     await rechte.getByText('Arbeitet mit den Dokumenten in den Mappen.').waitFor();
     await rechte.getByText('Schickt Daten an api.example.org.').waitFor();
-    const weiter = seite.getByRole('button', { name: 'Weiter: Automatisierungen' });
+    assert.equal(await seite.getByRole('list', { name: /^Schritt \d von/ }).count(), 0, 'eine Übersicht statt mehrerer Schritte');
+    const los = seite.getByRole('button', { name: '1 Paket installieren' });
     // Knopfleiste (#2644): unten fest, darunter nichts, der Hauptknopf ganz rechts; „Dorthin“ springt zum fehlenden Haken.
-    const lage = await weiter.evaluate((b) => {
+    const lage = await los.evaluate((b) => {
       const kasten = (e) => e.getBoundingClientRect();
       const fenster = kasten(b.closest('dialog'));
       const andere = [...b.parentElement.children].filter((x) => x !== b).map((x) => kasten(x).right);
@@ -539,14 +538,13 @@ rauchtest(
     assert.ok(Math.abs(lage.unten) <= 2 && lage.rechts, `Knopfleiste unten, Hauptknopf rechts: ${JSON.stringify(lage)}`);
     await seite.getByRole('button', { name: 'Dorthin' }).click();
     assert.equal(await s.evaluate(() => document.activeElement?.getAttribute('type')), 'checkbox', '„Dorthin“ setzt den Fokus');
-    assert.ok((await weiter.isDisabled()) || (await weiter.getAttribute('aria-disabled')) === 'true', 'ohne Haken gesperrt');
-    await keineRolleUndTippflaechen(s, 'Rechte');
+    assert.ok((await los.isDisabled()) || (await los.getAttribute('aria-disabled')) === 'true', 'ohne Haken gesperrt');
+    await keineRolleUndTippflaechen(s, 'Übersicht');
     await rechte.getByRole('checkbox', { name: 'Ich erlaube das.' }).check();
-    await weiter.click();
-    await seite.getByRole('list', { name: 'Schritt 2 von 2: Automatisierungen' }).waitFor();
+    await seite.getByRole('button', { name: 'Ansehen und ändern' }).click();
     await seite.getByText('An Fristen erinnern').waitFor();
-    const los = seite.getByRole('button', { name: '1 Paket installieren' });
-    await keineRolleUndTippflaechen(s, 'Automatisierungen');
+    await seite.getByRole('button', { name: 'Einzelheiten' }).click();
+    await keineRolleUndTippflaechen(s, 'Einzelheiten');
     await los.click();
     await seite.getByText('Installiert: Haushalt 1.2.0.').waitFor();
     assert.equal(z.antworten?.rechteStand, 'rauchtest', 'Die Rechte sind bestätigt mitgeschickt');

@@ -232,6 +232,8 @@
   "pakete.mehrere.aufheben": "Clear",
   "pakete.mehrere.installieren_one": "Install {anzahl} package …",
   "pakete.mehrere.installieren_other": "Install {anzahl} packages …",
+  "pakete.mehrere.installieren-groesse_one": "Install {anzahl} package … ({groesse})",
+  "pakete.mehrere.installieren-groesse_other": "Install {anzahl} packages … ({groesse})",
   "pakete.mehrere.fenster_one": "Install {anzahl} package",
   "pakete.mehrere.fenster_other": "Install {anzahl} packages",
   "pakete.mehrere.erst-waehlen": "First tick the packages you want to install under “Available”.",

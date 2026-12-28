@@ -17,7 +17,7 @@ import { t } from '../../sprache';
  * Sätzen: feste Texte je Art des Rechts, nie Text des Paketautors (Punkt 4).
  */
 
-type SchrittSchluessel = 'herkunft' | 'rechte' | 'namen' | 'beispiele' | 'automatisierungen' | 'einstellungen';
+type SchrittSchluessel = 'uebersicht' | 'herkunft' | 'rechte' | 'namen' | 'beispiele' | 'automatisierungen' | 'einstellungen';
 export interface AblaufSchritt {
   schluessel: SchrittSchluessel;
   name: string;
@@ -74,6 +74,61 @@ export function ablaufSchritte(e: SchrittEingabe): AblaufSchritt[] {
     });
   return s;
 }
+
+/**
+ * Installieren ohne Umwege (#2646): Eigene Schritte haben nur Entscheidungen, ohne die es nicht geht – Herkunft, Namen,
+ * Pflicht-Einstellungen. Zuletzt eine Übersicht mit den Rechten; Beispiele und Automatisierungen stehen dort zum Ändern.
+ */
+export function schritteMitUebersicht(e: SchrittEingabe): AblaufSchritt[] {
+  const eigene: SchrittSchluessel[] = ['herkunft', 'namen', 'einstellungen'];
+  return [
+    ...ablaufSchritte(e).filter((s) => eigene.includes(s.schluessel)),
+    {
+      schluessel: 'uebersicht',
+      name: t('pakete.ablauf.schritt.uebersicht'),
+      offen: e.heikel && !e.heikelOk ? [t('pakete.ablauf.fehlt.heikel')] : [],
+    },
+  ];
+}
+
+/** Was ein Plan von der Person braucht (Ausschnitt, damit der Test ohne die ganze Vorschau auskommt). */
+export interface PlanFragen {
+  probleme: string[];
+  ausgelassen?: unknown[];
+  herkunftBestaetigen: boolean;
+  rechte: { bestaetigen: boolean };
+  pakete: ReadonlyArray<{
+    einstellungen: unknown[];
+    vorschau: {
+      probleme: string[];
+      laeufer?: { bestaetigen: boolean } | null;
+      herausgeberBestaetigen?: string | null;
+      dienste?: { gesundheit?: string } | null;
+      typen: ReadonlyArray<{ konflikt: string | null }>;
+      sichten: ReadonlyArray<{ konflikt: string | null }>;
+    };
+  }>;
+}
+
+/**
+ * Gibt es nichts zu entscheiden (#2646)? Dann beginnt „Installieren“ sofort. Rechte überspringt das nie: Will auch nur ein
+ * Paket welche, kommt die Übersicht.
+ */
+export const nichtsZuEntscheiden = (p: PlanFragen): boolean =>
+  p.pakete.length > 0 &&
+  !p.probleme.length &&
+  !p.ausgelassen?.length &&
+  !p.herkunftBestaetigen &&
+  !p.rechte.bestaetigen &&
+  p.pakete.every(
+    ({ einstellungen, vorschau: v }) =>
+      !einstellungen.length &&
+      !v.probleme.length &&
+      !v.laeufer?.bestaetigen &&
+      !v.herausgeberBestaetigen &&
+      !v.dienste?.gesundheit &&
+      ![...v.typen, ...v.sichten].some((x) => x.konflikt),
+  );
 
 // ---------------------------------------------------------------------------------------------------------------
 // Kurzfassung der Rechte
@@ -142,6 +197,35 @@ export function kurzfassung(punkte: readonly RechtePunkt[]): Kurzfassung {
   const ende = [t('pakete.ablauf.kurz.sonst'), t('pakete.ablauf.kurz.ohne-netz')];
   saetze.sort((a, b) => ende.indexOf(a) - ende.indexOf(b));
   return { saetze, heikel };
+}
+
+/** Ein Satz und die Pakete, für die er gilt. */
+export interface SatzVon {
+  satz: string;
+  namen: string[];
+}
+/** Gleiche Sätze mehrerer Pakete zusammengefasst, in der Reihenfolge des ersten Vorkommens. */
+export function zusammengefasst(l: ReadonlyArray<{ name: string; saetze: readonly string[] }>): SatzVon[] {
+  const erg = new Map<string, string[]>();
+  for (const { name, saetze } of l) for (const s of saetze) erg.set(s, [...new Set([...(erg.get(s) ?? []), name])]);
+  return [...erg].map(([satz, namen]) => ({ satz, namen }));
+}
+
+/**
+ * Rechte mehrerer Pakete für die Übersicht (#2646): was Mappen und Dokumente liest oder ändert, je Satz einmal mit den
+ * Paketen; alles andere in einer Zeile. Heikles steht getrennt darüber (heikleSaetze in fragen.tsx).
+ */
+export function uebersichtRechte(l: ReadonlyArray<{ name: string; rechte: readonly RechtePunkt[] }>) {
+  const alle = l.map((p) => ({ name: p.name, saetze: kurzfassung(p.rechte).saetze }));
+  const ohneNetz = t('pakete.ablauf.kurz.ohne-netz');
+  const inhalte = [t('pakete.ablauf.kurz.lesen'), t('pakete.ablauf.kurz.schreiben'), t('pakete.ablauf.kurz.dokumente')];
+  const saetze = zusammengefasst(alle);
+  return {
+    inhalte: saetze.filter((x) => inhalte.includes(x.satz)),
+    sonst: saetze.filter((x) => !inhalte.includes(x.satz) && x.satz !== ohneNetz).map((x) => x.satz),
+    /** Keines der Pakete kommt ins Internet. */
+    ohneNetz: alle.length > 0 && alle.every((p) => p.saetze.includes(ohneNetz)),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

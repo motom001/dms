@@ -374,7 +374,7 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     assert.equal(inDieAblage({ nutzung: null }), false, 'ohne Antwort wie bisher');
   });
 
-  it('Pakete in Schritten (#1515): Leiste, erster Schritt Herkunft und „Weiter: Rechte“ zeichnen ohne Konto', () => {
+  it('Pakete in Schritten (#1515): Leiste, erster Schritt Herkunft und „Weiter: Einstellungen“ zeichnen ohne Konto', () => {
     const html = zeichne(
       h(
         PaketApiKontext.Provider,
@@ -386,9 +386,8 @@ describe('Einrichtungsassistent ohne KontoProvider (#881)', () => {
     assert.match(html, /class="hilfesymbol"/, 'Hilfe bei der Herkunft');
     assert.match(html, /class="ba-steps"/, 'Schrittleiste');
     assert.match(html, /aria-current="step"/);
-    assert.match(html, /Rechte/);
-    assert.match(html, /Einstellungen/);
-    assert.match(html, /Weiter: Rechte/, 'Knopf nennt den nächsten Schritt');
+    assert.match(html, /Übersicht/, 'zuletzt die Übersicht mit den Rechten (#2646)');
+    assert.match(html, /Weiter: Einstellungen/, 'Knopf nennt den nächsten Schritt');
     assert.doesNotMatch(html, /pa-einstellungen/, 'Einstellungen erst in ihrem Schritt');
   });
 

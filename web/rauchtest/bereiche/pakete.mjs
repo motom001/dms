@@ -228,11 +228,11 @@ rauchtest(
     await haken('Fahrzeuge').click();
     // Stellt sich erst beim Planen heraus, dass etwas nicht erlaubt ist, geht es ohne dieses weiter.
     z.nichtErlaubt = { fahrzeuge: GRUND_KBA };
-    await elemente.getByRole('link', { name: '2 Pakete installieren …' }).click();
+    await elemente.getByRole('link', { name: '2 Pakete installieren … (4 KB)' }).click();
     const fenster = s.getByRole('dialog');
     await fenster.getByText(GRUND_KBA).waitFor();
     await fenster.getByRole('button', { name: 'Ohne diese installieren' }).click();
-    await fenster.getByRole('button', { name: /^1 Paket installieren/ }).click();
+    // Danach ist nichts mehr zu entscheiden (#2646): Es beginnt sofort.
     await fenster.getByRole('button', { name: 'Weiter', exact: true }).click();
     assert.deepEqual(z.anfragen.at(-1).pakete, ['haushalt']);
   },
@@ -441,17 +441,16 @@ rauchtest('Pakete: mehrere anhaken und in einem Durchgang installieren (#2486)',
   assert.ok(await haken('Haushalt').isChecked());
   assert.ok(!(await haken('Verträge').isChecked()));
   const leiste = elemente.getByRole('region', { name: 'Ausgewählte Pakete' });
-  await leiste.getByRole('link', { name: '3 Pakete installieren …' }).waitFor();
-  await leiste.getByRole('link', { name: '3 Pakete installieren …' }).click();
-  // Großes Fenster: Es gibt nichts mehr zu wählen, also geht es ohne „Weiter mit 3 …“ gleich zu einem Knopf für alle.
+  await elemente.getByRole('link', { name: /^Haushalt.*2 KB/ }).waitFor();
+  await leiste.getByRole('link', { name: '3 Pakete installieren … (6 KB)' }).click();
+  // Keine Rechte, keine Einstellungen, keine vergebenen Namen: Das Installieren beginnt sofort (#2646).
   const fenster = s.getByRole('dialog');
   await fenster.getByRole('heading', { name: /^3 Pakete installieren/ }).waitFor();
-  await fenster.getByRole('button', { name: /^3 Pakete installieren/ }).click();
   await fenster.getByText(/Das Archiv lässt sich nicht laden/).waitFor();
   assert.deepEqual(z.anfragen.at(-1).pakete.toSorted(), ['haushalt', 'texterkennung.fra', 'trennblatt']);
   await fenster.getByRole('button', { name: 'Weiter', exact: true }).click();
   // Was nicht geklappt hat, bleibt angehakt.
-  await leiste.getByRole('link', { name: '1 Paket installieren …' }).waitFor();
+  await leiste.getByRole('link', { name: '1 Paket installieren … (2 KB)' }).waitFor();
   assert.ok(await haken('Trennblatt').isChecked());
 });
 
@@ -480,10 +479,7 @@ rauchtest('Paketseite: Installieren geht gleich los, Ergänzungen wählst du in 
   const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
   await bearbeitung.getByRole('link', { name: 'Weitere Funktionen (1)' }).waitFor();
   await bearbeitung.getByRole('button', { name: 'Installieren …' }).click();
-  const fenster = s.getByRole('dialog');
-  await fenster.getByRole('button', { name: /^1 Paket installieren/ }).waitFor();
-  await fenster.getByRole('button', { name: 'Abbrechen' }).click();
-  await fenster.waitFor({ state: 'detached' });
+  await bearbeitung.getByText('Installiert: Fahrzeuge 1.0.0.').waitFor();
 });
 
 rauchtest('Pakete: „Alle empfohlenen installieren“ öffnet die Liste vorangehakt (#2486)', { als: LENA }, async (s) => {
@@ -492,7 +488,7 @@ rauchtest('Pakete: „Alle empfohlenen installieren“ öffnet die Liste vorange
   await s.goto(BASIS + '/werkbank/pakete?auswahl=empfohlen');
   const elemente = s.getByRole('region', { name: 'Elemente' });
   const leiste = elemente.getByRole('region', { name: 'Ausgewählte Pakete' });
-  await leiste.getByRole('link', { name: '5 Pakete installieren …' }).waitFor();
+  await leiste.getByRole('link', { name: '5 Pakete installieren … (10 KB)' }).waitFor();
   assert.equal(new URL(s.url()).search, '', 'danach die gewöhnliche Adresse');
   // Ans Ende gerollt: sonst schneidet die klebende Leiste irgendwo in der Liste einen Haken an, und axe misst den Rest.
   await elemente.getByRole('region', { name: 'Sprachen', exact: true }).locator('.eintrag').last().scrollIntoViewIfNeeded();

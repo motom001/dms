@@ -142,11 +142,16 @@ export abstract class PaketAblauf extends PaketInstallieren {
   }
 
   /**
-   * Gilt die Bestätigung der Rechte, obwohl der Stand ein anderer ist (#2646)? Nur, wenn die Person genau den Plan aus
-   * dem Katalog bestätigt hat und jetzt nichts dazukommt: Lässt sich ein Paket nicht laden, fallen seine Rechte weg – für
-   * die übrigen gilt die Bestätigung weiter.
+   * Hat die Person genau diese Rechte erlaubt? Ist der Stand ein anderer (#2646), gilt die Bestätigung nur, wenn sie zum
+   * Plan aus dem Katalog gehört und jetzt nichts dazukommt: Lässt sich ein Paket nicht laden, fallen seine Rechte weg –
+   * für die übrigen gilt die Bestätigung weiter.
    */
-  protected async deckenBestaetigte(e: AblaufEingabe & { rechteStand?: unknown }, jetzt: RechteEintrag[]): Promise<boolean> {
+  protected async rechteErlaubt(
+    e: AblaufEingabe & { rechteStand?: unknown },
+    rechte: AblaufPlan<Vorschau>['rechte'],
+    jetzt: RechteEintrag[],
+  ): Promise<boolean> {
+    if (!rechte.bestaetigen || e.rechteStand === rechte.stand) return true;
     if (typeof e.rechteStand !== 'string' || !Array.isArray(e.pakete)) return false;
     const { plan, zuBestaetigen } = await this.ablaufIntern(e, {}, {}, {}, { nurKatalog: true });
     if (plan.rechte.stand !== e.rechteStand) return false;
@@ -349,6 +354,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
         version: x.paket.manifest.version,
         gewaehlt: x.gewaehlt,
         fuer: x.fuer,
+        ...(x.v ? { groesse: x.v.groesse } : {}),
         ergaenzt: x.paket.manifest.ergaenzt ?? null,
         vorschau,
         einstellungen: await this.offenePflicht(x.paket),

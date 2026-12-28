@@ -39,14 +39,19 @@ GitHub counts how often a release file is downloaded; the numbers in the catalog
 
 1. Choose a package in the tab **Available**. The version is shown as text, e.g. "1.1.4 · latest"; you only pick an older one if you want to, with **Other version**.
 2. Click **Install …**. The process opens in a **large window** over the page, like a setup assistant; **✕**, **Esc** or **Cancel** close it without installing anything. If the package has **add-ons**, a link on its page such as **Weitere Sprachen (10)** leads to them in the list; tick them there together with the package, then everything comes [in one run](#mehrere-pakete-auswaehlen).
-3. Ablago now asks **step by step** only what this package needs. At the top is the way, e.g. "① Permissions › ② Automations", at the bottom always in the same place **Back** and the button naming the next step ("Next: Automations"):
-    - **permissions** for packages with code: in simple sentences what the package does ("Reads folders.", "Does not go on the internet."), everything in detail under **All permissions in detail** (see [A package's permissions](#rechte-eines-pakets)). With **Next** or **Install** you allow them. Only what is sensitive needs a tick of its own, **I allow this.**: sending data to the internet, handing content to a service on the net, reading parts of the setup or records, working with backups
+3. **Nothing to decide?** Then installing starts at once. If a package wants permissions, needs settings or a name is already taken, Ablago shows an **overview** first. There are steps of their own before it only for what it can't do without; then the way is at the top, and at the bottom always in the same place **Back** and the button naming the next step:
     - **names** that already exist: if there is already a folder type or a view (at the top level) with the same name, Ablago suggests another, e.g. "Organisation (Basis)". Everything else gets the name from the package, without asking. Who already has the name (a package, created yourself, a package earlier in the run) is listed before **Install** under **Names already in use**; if a conversion takes over the existing type, that is not a conflict
-    - **sample folders** – only if you set the tick; if they bring **example documents**, their number and size are shown (see [Examples](#beispiele))
-    - **automations** that come along: which ones should run right away
     - **settings** without which a package doesn't run – or **Fill in later** (see [Settings](#einstellungen))
-4. The last step shows the **summary**: which packages in which order, how many folder types and views, examples, packages with code. Below that the package's notes, e.g. whether it brings **synonyms** for the search (word lists, see [Search](suche.md#gleichbedeutende-worter)) or uses folder types from Ablago.
-5. Click **Install**. If a package needs no question, that is the only step.
+4. The **overview** shows what will be installed and how much Ablago downloads for it, and sums up the permissions (see [A package's permissions](#rechte-eines-pakets)):
+    - what goes **to the internet** and anything else that is sensitive: handing content to a service on the net, reading parts of the setup or records, working with backups. This needs a tick of its own, **I allow this.**
+    - what reads or changes **folders and documents**. Equal permissions of several packages are listed once, with the names of the packages
+    - everything else in **one line**
+    - **automations** that come along: how many are on; **View and change** shows the switches
+    - **sample folders** – only if you set the tick; if they bring **example documents**, their number and size are shown (see [Examples](#beispiele))
+    - under **Details** the versions, every single permission, what will be created, and the package's notes, e.g. whether it uses folder types from Ablago
+5. Click **Install**. With it you allow the permissions shown. Only now does Ablago download the packages.
+
+Permissions, settings and size are in the signed catalogue. When installing, Ablago compares them with the archive: if it says something else, Ablago doesn't install the package. Only for older versions and catalogues without these details does it download the archive for the overview already.
 
 Before creating anything, Ablago checks:
 
@@ -74,14 +79,13 @@ Whether a package with its dependencies, text recognition with three languages o
 1. **Selection:** the packages as tiles like in the catalogue – with icon, short description and download size; at the top you can filter by **category** (what you have already chosen stays visible). The selection looks the same in the setup assistant. What a package needs comes along automatically and is marked "comes along – needed by …" – **also packages with code**. A package's **add-ons** (packages that extend it, e.g. the additional languages of text recognition) appear as ticks directly below it as soon as you choose the package; every add-on stays a package of its own with its own version and its own update.
 2. **Every question once, with an exception per package** – each in a step of its own, and only the steps that are needed:
     - **Origin** (only outside the official catalogue or without a valid signature, or when a package names a publisher for the first time): one tick for all.
-    - **Permissions:** per package with code, in simple sentences what it does, everything in detail to expand. You allow them with **Next**; anything sensitive (network, content to services, setup, records, backups) needs **one** tick of its own for all. Every package still only gets its **own** permissions and its own service account.
     - **Names:** only folder types and views whose name is already taken.
-    - **Sample folders:** one tick for all packages with examples; under **Deselect per package** you take out individual ones.
     - **Settings:** the required fields of all packages, one box per package. A service address is never preset – **Take over example** enters the package's example, and you confirm the addresses with a tick. With **Fill in later** the package is still installed but shows **Settings needed**, and the [Workbench overview](uebersicht.md) shows you the task "… still needs settings" until you have filled them in.
-    - **Automations:** which of the bundled ones run right away.
-3. **Summary** in the last step and **one** button "Install … packages".
+3. **Overview** and **one** button "Install … packages": the permissions of all packages in simple sentences, equal ones summed up; anything sensitive (network, content to services, setup, records, backups) needs **one** tick for all. Every package still only gets its **own** permissions and its own service account. Below that the bundled **automations** and the **sample folders**: one tick for all, under **Deselect per package** you take out individual ones.
 
-Ablago checks everything **before the first package**: origin, permissions, names, settings and service addresses. If anything is missing, it installs **nothing**. Then it proceeds package by package, dependencies first. If a package still fails (e.g. an invalid example), **this package is completely undone**; the others continue to be installed. Only packages that need the failed one drop out, with a reason. If a package can't be loaded at all (e.g. no connection), Ablago shows this before installing, with **Try again** – you can still install the others. At the end the result names what is installed and what isn't, each with a reason; you add what is missing later under **Workbench → Packages**.
+From the list **Available**, installing starts at once if none of the packages needs permissions, settings or another name. The list shows the size next to each package, and the button the sum with everything that comes along.
+
+Ablago checks everything **before the first package**: origin, permissions, names, settings and service addresses. If anything is missing, it installs **nothing**. Then it proceeds package by package, dependencies first. If a package still fails (e.g. an invalid example), **this package is completely undone**; the others continue to be installed. Only packages that need the failed one drop out, with a reason. If a package can't be loaded (e.g. no connection) or its archive says something else than the catalogue, Ablago skips only that one and what needs it. At the end the result names what is installed and what isn't, each with a reason; you add what is missing later under **Workbench → Packages**.
 
 **Goes on without the page:** Ablago installs on the server. You can leave the page, reload it or close the browser as soon as it says **Package … of …**. **Workbench → Packages** shows how far it is and then the result, until you click **Continue** (for one day at most). While one installation is running, no second one starts.
 

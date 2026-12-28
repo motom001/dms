@@ -529,7 +529,7 @@ export class Paketverwaltung extends PaketEntfernen {
     const namen = namenKarte(e.namen),
       sichtNamen = namenKarte(e.sichtNamen);
     const { plan, teile, zuBestaetigen } = await this.ablaufIntern(e, namen, sichtNamen, {}, { fortschritt });
-    const rechteOk = !plan.rechte.bestaetigen || e.rechteStand === plan.rechte.stand || (await this.deckenBestaetigte(e, zuBestaetigen));
+    const rechteOk = await this.rechteErlaubt(e, plan.rechte, zuBestaetigen);
     this.pruefeAblaufFreigaben(plan, teile, { ...e, rechteOk });
     const { spaeter, zuSpeichern } = await this.ablaufEinstellungen(plan, teile, e);
     const beispiele = new Set(Array.isArray(e.beispiele) ? e.beispiele.map(String) : []);

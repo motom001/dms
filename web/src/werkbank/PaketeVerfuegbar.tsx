@@ -9,12 +9,14 @@ import { t } from '../sprache';
 import { Herausgeber } from './PaketVorschau';
 import { AnderesLand } from './PaketDienst';
 import { AlleWaehlen } from './pakete/mehrere';
+import { groesseText } from './pakete/groesse';
 import { DARF_ERLAUBEN } from './pakete/pfade';
 import { PlakettenWarnungen } from './pakete/plaketten';
 import {
   eineGruppe,
   ergaenzungenZu,
   gegliedert,
+  groesseVon,
   kurzName,
   passtNicht,
   verfuegbare,
@@ -217,6 +219,7 @@ function Zeile({
   const an = offen === e.p.id && quelleOffen === (e.offiziell ? null : e.url);
   const dms = z.stand?.dms ?? '';
   const unpassend = passtNicht(e, dms);
+  const groesse = groesseVon(e, dms);
   const haupt = !kurz && e.art === 'ergaenzung' && e.haupt ? hauptName(e.haupt) : null;
   const Huelle = e.offiziell ? MitHaken : OhneHaken;
   return (
@@ -225,9 +228,7 @@ function Zeile({
         to={`/werkbank/pakete/${e.p.id}${e.offiziell ? '' : `?quelle=${encodeURIComponent(e.url)}`}`}
         className={`eintrag werk ${an ? 'an' : ''}`}>
         <ZeileTitel e={e} titel={kurz ? kurzName(e.p.name) : titel} haupt={haupt} land={z.stand?.land} />
-        <span className="unter">
-          {e.p.aktuell} · {e.p.beschreibung}
-        </span>
+        <span className="unter">{[e.p.aktuell, groesse > 0 && groesseText(groesse), e.p.beschreibung].filter(Boolean).join(' · ')}</span>
         {unpassend && <span className="unter">{t('pakete.ablauf.dms', { dms: e.p.versionen[0]?.dms ?? '', version: dms })}</span>}
         {funde && <Fundstellen funde={funde} />}
       </Link>

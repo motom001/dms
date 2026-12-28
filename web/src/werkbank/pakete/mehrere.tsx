@@ -10,7 +10,8 @@ import { Kopf } from '../Kopf';
 import { PaketAblauf } from '../PaketAblauf';
 import type { PaketeZustand } from '../paketeZustand';
 import { MEHRERE } from './pfade';
-import { empfohlene, gewaehlte, verfuegbare, waehlbar, type Verfuegbar } from './verfuegbar';
+import { groesseText } from './groesse';
+import { empfohlene, gewaehlte, ladeGroesse, verfuegbare, waehlbar, type Verfuegbar } from './verfuegbar';
 
 /**
  * Mehrere Pakete aus „Verfügbar“ auf einmal installieren (#2486): Haken je Paket, eine Leiste mit der Anzahl und
@@ -83,6 +84,7 @@ export function AlleWaehlen({ z, liste, ohneErgaenzungen }: { z: PaketeZustand; 
 /** Leiste unten an der Liste, sobald etwas gewählt ist; sie bleibt beim Rollen zu sehen. */
 export function PaketAuswahlleiste({ z }: { z: PaketeZustand }) {
   const anzahl = gewaehlte(z).length;
+  const groesse = ladeGroesse(z);
   return (
     <>
       <span className="sr" role="status">
@@ -95,7 +97,9 @@ export function PaketAuswahlleiste({ z }: { z: PaketeZustand }) {
           </Knopf>
           <span className="luecke" />
           <KnopfLink to={`/werkbank/pakete/${MEHRERE}`} art="haupt" groesse="klein" anker="werkbank.pakete.mehrere">
-            {t('werkbank.pakete.mehrere.installieren', { anzahl })}
+            {groesse
+              ? t('werkbank.pakete.mehrere.installieren-groesse', { anzahl, groesse: groesseText(groesse) })
+              : t('werkbank.pakete.mehrere.installieren', { anzahl })}
           </KnopfLink>
         </div>
       )}

@@ -2,8 +2,10 @@ import {
   auswahlMitAbhaengigkeiten,
   dmsPasst,
   empfehlungen,
+  mitLaenderteilen,
   paketArt,
   passtZumLand,
+  vergleicheVersion,
   type KatalogPaket,
   type KatalogStufe,
   type PaketArt,
@@ -71,6 +73,22 @@ export function nichtErlaubteAus(z: Stand, stufen: readonly KatalogStufe[]): Rec
         return id ? [[e.p.id, gruende.get(id)!]] : [];
       }),
   );
+}
+
+/** Größe des Archivs, das zu diesem Ablago passt (#2646) – die neueste passende Version, sonst nichts. */
+export const groesseVon = (e: Verfuegbar, dms: string): number =>
+  [...e.p.versionen].sort((a, b) => vergleicheVersion(b.version, a.version)).find((v) => dmsPasst(dms, v.dms))?.groesse ?? 0;
+
+/** Was das Installieren der Auswahl lädt (#2646): alle gewählten Pakete mit allem, was sie brauchen. */
+export function ladeGroesse(z: Stand & PaketeAuswahl): number {
+  const katalog = z.kataloge?.liste.find((k) => k.offiziell)?.katalog;
+  const ids = gewaehlte(z).map((e) => e.p.id);
+  if (!katalog || !z.stand || !ids.length) return 0;
+  const { dms, installiert, land } = z.stand;
+  const { pakete } = mitLaenderteilen(katalog, auswahlMitAbhaengigkeiten(katalog, ids, dms, installiert), { dms, installiert, land });
+  const groesse = (id: string, version: string) =>
+    katalog.pakete.find((p) => p.id === id)?.versionen.find((v) => v.version === version)?.groesse ?? 0;
+  return pakete.reduce((n, p) => n + groesse(p.id, p.version), 0);
 }
 
 /** Die Ergänzungen eines Pakets, die noch zu haben sind (#2645) – nach dem Paket, nicht nach einem Suchwort. */

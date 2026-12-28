@@ -50,7 +50,7 @@ export function PaketAblauf({
   sofort?: boolean | 'immer';
   /**
    * Ohne eigene Auswahl (#2645): Angehakt ist schon in „Verfügbar“, hier geht es gleich an die Fragen. Statt „Zurück zur
-   * Auswahl“ schließt „Abbrechen“ das Fenster.
+   * Auswahl“ schließt „Abbrechen“ das Fenster. Gibt es nichts zu entscheiden, beginnt das Installieren sofort (#2646).
    */
   ohneAuswahl?(): void;
   /** Nicht wählbar, mit Grund (Einrichtungsassistent nach „Was Ablago darf“, #1566). */
@@ -120,6 +120,7 @@ export function PaketAblauf({
       eingabe={eingabe}
       zurueck={ohneAuswahl ?? (() => setPlan(null))}
       zurueckText={ohneAuswahl && t('werkbank.pakete.abbrechen')}
+      gleichLos={!!ohneAuswahl}
       ohne={(ids) => {
         const rest = wahl.filter((s) => !ids.includes(liste.find((k) => k.schluessel === s)?.id ?? s));
         setWahl(rest);
