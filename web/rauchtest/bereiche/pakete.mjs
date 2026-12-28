@@ -258,21 +258,23 @@ rauchtest('Pakete: Update in Schritten – ein Haken nur bei neuen heiklen Recht
   await elemente.getByRole('link', { name: /^Basis.*1\.7\.0/ }).click();
   await bearbeitung.getByRole('button', { name: 'Auf 1.7.0 aktualisieren …' }).click();
   const vorschau = bearbeitung.getByRole('region', { name: 'Vorschau' });
+  // Die Knöpfe stehen im Fuß des Fensters (#2644), nicht in der Vorschau.
+  const fenster = bearbeitung.getByRole('dialog');
   await vorschau.getByText('Schickt Daten an api.example.org.').waitFor();
   assert.equal(await vorschau.getByRole('checkbox').count(), 1);
-  const weiter = vorschau.getByRole('button', { name: 'Weiter: Was sich ändert' });
+  const weiter = fenster.getByRole('button', { name: 'Weiter: Was sich ändert' });
   assert.ok(await weiter.isDisabled());
   await vorschau.getByRole('checkbox', { name: 'Ich erlaube das.' }).check();
   await weiter.click();
-  await vorschau.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
+  await fenster.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
   await bearbeitung.getByText('Basis ist jetzt auf Version 1.7.0.').waitFor();
   // Nur harmlose Rechte geändert: Schritt „Rechte“ ohne Haken; weiter heißt erlauben.
   await elemente.getByRole('link', { name: /^Verträge.*1\.2\.0/ }).click();
   await bearbeitung.getByRole('button', { name: 'Auf 1.2.0 aktualisieren …' }).click();
   await vorschau.getByText('Legt Mappen an und ändert sie.').waitFor();
   assert.equal(await vorschau.getByRole('checkbox').count(), 0);
-  await vorschau.getByRole('button', { name: 'Weiter: Was sich ändert' }).click();
-  await vorschau.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
+  await fenster.getByRole('button', { name: 'Weiter: Was sich ändert' }).click();
+  await fenster.getByRole('button', { name: 'Aktualisieren', exact: true }).click();
   await bearbeitung.getByText('Verträge ist jetzt auf Version 1.2.0.').waitFor();
   assert.deepEqual(
     z.anfragen.map((a) => [a.id, a.rechteBestaetigt]),
