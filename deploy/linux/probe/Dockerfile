@@ -4,7 +4,7 @@
 # probe.sh baut mit --target debian-13 bzw. ubuntu-24.04. Dependabot (Ökosystem docker, dieser Ordner) hebt die Digests.
 # Beide Stufen sind gleich; ein weiteres System bekommt eine eigene Stufe mit denselben Zeilen.
 
-FROM debian:13@sha256:a6a49c76a9f57125e5351d1fabd20e68b6ee5a0d4a2346dc95e793f240f081c9 AS debian-13
+FROM debian:13@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c AS debian-13
 ENV container=docker DEBIAN_FRONTEND=noninteractive
 # policy-rc.d der Docker-Images verbietet das Starten von Diensten – auf einem echten Rechner gibt es sie nicht.
 RUN apt-get update && apt-get install -y --no-install-recommends systemd systemd-sysv dbus ca-certificates \
