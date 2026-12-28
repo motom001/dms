@@ -360,7 +360,7 @@ Manche Verweise ergeben sich aus einem anderen: Eine Niederlassung gehört zu ge
 
 Rechnungen, Aufträge und Lieferscheine gibt es in zwei Richtungen: Mal ist die andere Partei der Aussteller, bei deinen eigenen Papieren der Empfänger. Damit Titel und Listen trotzdem immer die andere Partei nennen, wählst du beim Feld mit dem **Aussteller** unter **Gegenseite steht in** das Verweisfeld mit dem **Empfänger**.
 
-- Gehört der Aussteller zu euch, ist der **Empfänger** die Gegenseite, sonst der **Aussteller**. Gehören beide zu euch, bleibt es beim Aussteller.
+- Gehört der Aussteller zu dir, ist der **Empfänger** die Gegenseite, sonst der **Aussteller**. Gehören beide zu dir, bleibt es beim Aussteller.
 - Zu euch gehören die [eigene Organisation](organisation.md) und die Personen, die in Ablago ein Konto haben (gleicher Name oder gleiche E-Mail-Adresse).
 - Ist die Gegenseite leer, fällt sie im Titel samt ihrem Trenner weg.
 - Im Titel gibt es dafür den Platzhalter **Gegenseite** (`{gegenseite}`), in Trefferlisten die Spalte **Gegenseite**. Nach ihr lässt sich nicht sortieren.
