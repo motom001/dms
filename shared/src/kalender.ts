@@ -115,9 +115,9 @@ export function zeitraumProblem(von: unknown, bis: unknown): string | null {
 }
 
 /** Ab so vielen Tagen vor dem Datum gilt eine Aufgabe als bald fällig (#2642). */
-export const BALD_TAGE = 7;
+const BALD_TAGE = 7;
 /** Wie dringend eine Mappe in „Zu erledigen“ ist (#2642), von ruhig nach dringend. */
-export const AUFGABENSTUFEN = ['ruhig', 'bald', 'ueberfaellig', 'passung'] as const;
+const AUFGABENSTUFEN = ['ruhig', 'bald', 'ueberfaellig', 'passung'] as const;
 export type Aufgabenstufe = (typeof AUFGABENSTUFEN)[number];
 /** Die dringendste Stufe der offenen Aufgaben einer Mappe und das früheste Datum, um das es geht. */
 export interface Aufgabenlage {

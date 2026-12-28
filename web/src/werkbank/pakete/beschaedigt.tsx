@@ -8,7 +8,7 @@ import { istBeschaedigt, type FehlendeTeile, type InstalliertesPaket } from '../
 import type { DetailZustand } from './detail-zustand';
 
 /** Was fehlt, mit Art und Name (#2643): „der Mappentyp „Vertrag““, nie der Schlüssel, solange das Paket den Namen nennt. */
-export function fehlendeNamen(p: Pick<InstalliertesPaket, 'mitkommt'>, f: Pick<FehlendeTeile, 'typen' | 'sichten'>): string[] {
+function fehlendeNamen(p: Pick<InstalliertesPaket, 'mitkommt'>, f: Pick<FehlendeTeile, 'typen' | 'sichten'>): string[] {
   const name = (liste: Array<{ schluessel: string; name: string }> | undefined, k: string) =>
     liste?.find((e) => e.schluessel === k)?.name ?? k;
   return [
