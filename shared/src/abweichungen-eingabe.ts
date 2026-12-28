@@ -17,7 +17,7 @@ export function bereinigeAbweichungen(roh: unknown): Feldabweichung[] | undefine
     if (!istObjekt(x) || !wenn) return [];
     const label = ausgangAus(x.beschriftungen, 'label', text(x.label));
     const hilfe = ausgangAus(x.beschriftungen, 'hilfe', text(x.hilfe));
-    if (!label && !hilfe && x.pflicht !== true && !istPlatz(x.oben)) return [];
+    if (!label && !hilfe && x.pflicht !== true && x.verbergen !== true && !istPlatz(x.oben)) return [];
     const b = bereinigeBeschriftungen<AbweichungsTeile>(x.beschriftungen, [
       ...(label ? ['label' as const] : []),
       ...(hilfe ? ['hilfe' as const] : []),
@@ -29,6 +29,7 @@ export function bereinigeAbweichungen(roh: unknown): Feldabweichung[] | undefine
         ...(hilfe ? { hilfe } : {}),
         ...(istPlatz(x.oben) ? { oben: x.oben } : {}),
         ...(x.pflicht === true ? { pflicht: true } : {}),
+        ...(x.verbergen === true ? { verbergen: true } : {}),
         ...(b ? { beschriftungen: b } : {}),
       },
     ];
@@ -48,8 +49,9 @@ export function abweichungenEingabeFehler(roh: unknown, weitere: string[] = []):
         ? [t('gemeinsam.abweichungen.wenn')]
         : anzeigeEingabeFehler(x.wenn, weitere);
     if (x.oben !== undefined && !istPlatz(x.oben)) fehler.push(t('gemeinsam.abweichungen.oben', { max: OBEN_MAX }));
-    if (x.pflicht !== undefined && typeof x.pflicht !== 'boolean') fehler.push(t('gemeinsam.abweichungen.pflicht'));
-    if (!text(x.label) && !text(x.hilfe) && x.oben === undefined && x.pflicht !== true)
+    for (const k of ['pflicht', 'verbergen'] as const)
+      if (x[k] !== undefined && typeof x[k] !== 'boolean') fehler.push(t('gemeinsam.abweichungen.ja-nein', { angabe: k }));
+    if (!text(x.label) && !text(x.hilfe) && x.oben === undefined && x.pflicht !== true && x.verbergen !== true)
       fehler.push(t('gemeinsam.abweichungen.ohne-wirkung'));
     return fehler.map(stelle);
   });

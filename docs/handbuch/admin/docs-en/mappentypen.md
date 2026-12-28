@@ -204,6 +204,7 @@ One folder type for all contracts, and a rental contract still says *Landlord* a
 - **Is then called** and **Help text then** – with labels per language. If a translation is missing, the name from the entry applies, not the general one.
 - **Place in the form** – at the very top of the first field tab, ordered by number. That way even a field from a folded section comes first when it matters.
 - **Then a required field** – the server checks it the same way when saving, also through the [API](api.md). Existing folders without the value get the [task](aufgaben.md) “Doesn’t fit”.
+- **Then don’t show** – the field drops out of the form as long as the condition applies. A value that is already there stays stored, and the folder says so as with [Show if …](#anzeigen-wenn).
 
 The form changes immediately while filling in. If several entries apply, the first one counts for each detail. **Key and value stay the same:** search, lists, export, title template and API use the general name of the field everywhere, because folders of different kinds stand there together. In the editor the field carries the note “also called …”.
 

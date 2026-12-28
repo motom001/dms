@@ -77,6 +77,16 @@ describe('Abweichungen am Feld (#2655)', () => {
     assert.deepEqual(Object.keys(pruefeMitAnzeige(t, { art: 'Miete' }, ctx).felder), []);
   });
 
+  it('verbergen: nicht zu sehen, nicht Pflicht und nicht oben; ein Wert bleibt gemeldet', () => {
+    const t = typ({ kunde: [{ verbergen: true, oben: 1 }] });
+    t.felder[2].pflicht = true;
+    assert.deepEqual([...anzeigestand(typBeiWerten(t, { art: 'Miete' }), { art: 'Miete' }).verborgen], ['kunde']);
+    assert.deepEqual([...anzeigestand(typBeiWerten(t, { art: 'Strom' }), { art: 'Strom' }).verborgen], []);
+    assert.deepEqual(Object.keys(pruefeMitAnzeige(t, { art: 'Miete' }, ctx).felder), []);
+    assert.deepEqual(Object.keys(pruefeMitAnzeige(t, { art: 'Strom' }, ctx).felder), ['kunde']);
+    assert.deepEqual(bereinigeAbweichungen([{ wenn: beiMiete, verbergen: true }]), [{ wenn: beiMiete, verbergen: true }]);
+  });
+
   it('mehrere treffen zu: je Angabe die erste; eine Regel ohne gültige Bedingung trifft nie zu', () => {
     const t = typ({ kunde: [{ label: 'Mieter' }, { label: 'Bewohner', hilfe: 'Wer dort wohnt' }] });
     const k = typBeiWerten(t, { art: 'Miete' }).felder.find((f) => f.key === 'kunde')!;
