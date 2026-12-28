@@ -5,6 +5,7 @@ import { sprache } from '../../../shared/src/sprache';
 import { Feld, Knopf } from '../bausteine';
 import { t } from '../sprache';
 import { DatumFrage, ListeFrage, PersonenFrage, ZeilenFrage } from './FragenListen';
+import { NamensEingabe } from './NamensEingabe';
 import { benenneMichUm } from './stand';
 import s from './Kennenlernen.module.css';
 import { mitNamen, type FrageProps } from './texte';
@@ -35,16 +36,16 @@ function AuswahlFrage({ f, wert, setze, titel, ich, stelle }: FrageProps) {
   );
 }
 
-const EingabeFrage = ({ f, wert, setze, titel, ich, stelle }: FrageProps) => (
-  <Feld beschriftung={mitNamen(kennenlernText(f, 'text', sprache()), ich, stelle) || titel} className={s.eingabe}>
-    <input
-      value={typeof wert === 'string' ? wert : ''}
-      placeholder={kennenlernText(f, 'beispiel', sprache())}
-      autoComplete="off"
-      maxLength={300}
-      onChange={(e) => setze(e.target.value)}
-    />
-  </Feld>
+const EingabeFrage = ({ f, wert, setze, titel, ich, stelle, namen }: FrageProps) => (
+  <NamensEingabe
+    beschriftung={mitNamen(kennenlernText(f, 'text', sprache()), ich, stelle) || titel}
+    className={s.eingabe}
+    wert={typeof wert === 'string' ? wert : ''}
+    setze={setze}
+    beispiel={kennenlernText(f, 'beispiel', sprache())}
+    max={300}
+    namen={namen}
+  />
 );
 
 /** Der eigene Name (#2625), vorbelegt mit dem des Kontos. Nennt die Person sich um, ziehen ihre Antworten nach. */
