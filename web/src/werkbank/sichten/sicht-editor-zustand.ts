@@ -17,6 +17,7 @@ export const SICHT_BEREICHE = [
   ['mappentypen', t('mappentypen.bereich.mappentypen')],
   ['trefferliste', t('mappentypen.bereich.trefferliste')],
   ['bedingungen', t('mappentypen.bereich.bedingungen')],
+  ['neue-mappe', t('mappentypen.bereich.neue-mappe')],
   ['berechtigungen', t('mappentypen.bereich.berechtigungen')],
   ['testlauf', t('mappentypen.bereich.testlauf')],
   // Fassungen (#1006): erst nach dem Anlegen.
@@ -34,6 +35,7 @@ const leer = (): SichtDaten => ({
   trefferliste: null,
   berechtigungen: null,
   symbol: null,
+  vorbelegung: null,
 });
 const datenVon = (s: Sicht): SichtDaten => ({
   name: s.name,
@@ -45,6 +47,7 @@ const datenVon = (s: Sicht): SichtDaten => ({
   trefferliste: s.trefferliste ?? null,
   berechtigungen: s.berechtigungen ?? null,
   symbol: s.symbol ?? null,
+  vorbelegung: s.vorbelegung ?? null,
   beschriftungen: s.beschriftungen ?? null,
 });
 

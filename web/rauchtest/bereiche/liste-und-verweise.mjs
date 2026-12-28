@@ -194,6 +194,60 @@ rauchtest('Ansicht: Mappentypen suchen, wählen und entfernen, nur mit der Tasta
   assert.deepEqual(neu.typen, [typen.find((x) => x.name === 'Rechnung').id]);
 });
 
+/** Neue Mappe aus einer Ansicht (#2651): Bedingungen und eigene Werte füllen aus; was fehlt, steht vor dem Speichern da. */
+rauchtest('Ansicht füllt eine neue Mappe aus und sagt, was für die Ansicht fehlt (#2651)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  const typen = (await api('GET', '/api/typen', { cookie })).daten;
+  const [partner, rechnung] = ['Vertragspartner', 'Rechnung'].map((n) => typen.find((x) => x.name === n));
+  const legeAn = async (typId, werte) => (await api('POST', '/api/mappen', { cookie, body: { typId, werte } })).daten;
+  const aussteller = await legeAn(partner.id, { name: 'Rauchtest Vorbelegt GmbH' });
+  const ansicht = (
+    await api('POST', '/api/sichten/definitionen', {
+      cookie,
+      body: {
+        name: 'Rauchtest Vorbelegung',
+        typen: [rechnung.id],
+        bedingungen: [
+          { art: 'feld', feld: 'aussteller', op: 'zeigtAuf', wert: { art: 'fest', wert: [aussteller.id] } },
+          { art: 'feld', feld: 'rechnungsdatum', op: 'nichtLeer' },
+        ],
+      },
+    })
+  ).daten;
+
+  // Werkbank: „Aussteller“ kommt schon aus den Bedingungen, dazu eine eigene Rechnungsnummer.
+  await s.goto(BASIS + `/werkbank/sichten/${ansicht.id}#neue-mappe`);
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByText('weil die Bedingungen es festlegen: Aussteller.').waitFor();
+  await bearbeitung.getByRole('combobox', { name: 'Feld ausfüllen' }).selectOption({ label: 'Rechnungsnummer' });
+  await bearbeitung.getByRole('textbox', { name: /^Rechnungsnummer/ }).fill('RV-');
+  assert.deepEqual(await axePruefen(s, ['main']), []);
+  await bearbeitung.getByRole('button', { name: 'Ansicht speichern' }).click();
+  await bearbeitung.getByRole('button', { name: 'Ansicht speichern', disabled: true }).waitFor();
+
+  // Ablage: beides steht schon da und lässt sich ändern; das leere Datum meldet sich vor dem Speichern.
+  await s.goto(BASIS + `/ablage/${ansicht.id}/neu`);
+  const nummer = s.locator('[data-anker="mappe.feld:rechnungsnummer"]').getByRole('textbox');
+  await nummer.waitFor();
+  assert.equal(await nummer.inputValue(), 'RV-');
+  await s.locator('[data-anker="mappe.feld:aussteller"]').getByRole('link', { name: 'Rauchtest Vorbelegt GmbH' }).waitFor();
+  const fehlt = s.getByText(/^Erscheint so nicht in „Rauchtest Vorbelegung“\. Es fehlt: /);
+  await fehlt.waitFor();
+  await nummer.fill('RV-1');
+
+  // Den Aussteller gibt es nicht mehr: Das Feld bleibt leer statt ein Fehler zu sein, und der Hinweis nennt es.
+  await api('DELETE', `/api/mappen/${aussteller.id}`, { cookie });
+  s.once('dialog', (d) => void d.accept());
+  await s.goto(BASIS + `/ablage/${ansicht.id}/neu`);
+  await s.getByText(/^Erscheint so nicht in .*Aussteller/).waitFor();
+  assert.equal(await s.locator('[data-anker="mappe.feld:aussteller"]').getByRole('link').count(), 0);
+  assert.equal(await nummer.inputValue(), 'RV-');
+  await api('DELETE', `/api/sichten/definitionen/${ansicht.id}`, { cookie });
+});
+
 rauchtest('Listenansicht: „⋯“ im Kopf, Anzahl mit Typ, Auswahlleiste, Spalte „Mappentyp“ (#1285)', { als: LENA }, async (s) => {
   const { verwaltung, geraet, haus, sicht } = await listenDaten();
   const liste = s.getByRole('region', { name: 'Mappen' });

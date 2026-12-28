@@ -205,6 +205,15 @@ function pruefeSichtEltern(l: LeseLauf, s: Record<string, unknown>, i: number): 
   return fe;
 }
 
+/** Neue Mappe aus der Ansicht (#2651): Feld → Wert. Ob es die Felder gibt, prüft `sichtVorbelegungFehler`. */
+function liesSichtVorbelegung(l: LeseLauf, s: Record<string, unknown>, i: number): Pick<PaketSicht, 'vorbelegung'> {
+  if (s.vorbelegung === undefined || s.vorbelegung === null) return {};
+  if (istObjekt(s.vorbelegung) && Object.keys(s.vorbelegung).every((k) => SCHLUESSEL.test(k)))
+    return Object.keys(s.vorbelegung).length ? { vorbelegung: s.vorbelegung } : {};
+  l.fehler.push(t('meldungen.pakete.sichten-vorbelegung', { wert: i + 1 }));
+  return {};
+}
+
 /** Alle Ansichten: Kennung, Name, Bedingungen, fremde Typen und Symbol. */
 export function liesSichten(l: LeseLauf): PaketSicht[] {
   const { fehler } = l;
@@ -234,6 +243,7 @@ export function liesSichten(l: LeseLauf): PaketSicht[] {
         : {}),
       // Symbol (#428): unbekannte Namen (Paket für eine neuere Version) heißen „ohne Symbol“, kein Fehler.
       symbol: ansichtSymbol(s.symbol) ?? undefined,
+      ...liesSichtVorbelegung(l, s, i),
       bedingungen: Array.isArray(s.bedingungen)
         ? s.bedingungen.filter(istObjekt).map((b) => ({ feld: str(b.feld), operator: str(b.operator), wert: b.wert }))
         : [],

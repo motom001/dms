@@ -178,6 +178,7 @@ export interface SpeicherleisteProps {
   loeschen?: SpeicherleisteLoeschen;
   /** Weitere Knöpfe rechts, vor „Verwerfen“ (z. B. „Als Standard festlegen“). */
   weitere?: ReactNode;
+  /** `schlecht` und `warn` stehen auch am Handy da, anderes blendet die schmale Leiste aus. */
   meldung?: { art: string; text: string };
   /** Eigene Beschriftung des Hauptknopfs (selten; sonst „<Gegenstand> anlegen/speichern“). */
   haupttext?: string;
@@ -256,7 +257,7 @@ export function Speicherleiste({
           <span className={s.loeschtext}>{loeschen.text}</span>
         </Knopf>
       )}
-      <span className={`status ${meldung?.art === 'schlecht' ? 'schlecht' : ''}`} role="status">
+      <span className={`status ${meldung?.art === 'schlecht' || meldung?.art === 'warn' ? meldung.art : ''}`} role="status">
         {meldung?.text ?? k.status}
       </span>
       {!nurLesen && (

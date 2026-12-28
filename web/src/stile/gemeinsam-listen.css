@@ -133,6 +133,11 @@
 .bedingungszeile { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .bedingungszeile select, .bedingungszeile input { width: auto; max-width: 100%; }
 .bedingungszeile > :is([data-knopf="link"], [data-knopf="eigen"]) { margin-left: auto; }
+/* Neue Mappe einer Ansicht (#2651): je Zeile ein Feld wie an der Mappe, daneben „nicht ausfüllen“. */
+.wertliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 34rem; }
+.wertliste > li { display: flex; align-items: flex-end; gap: 6px; }
+.wertliste-dazu { max-width: 34rem; }
+.wertliste > li > .feld { flex: 1 1 auto; min-width: 0; }
 .wertgruppe { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .wertgruppe.umbruch { flex-basis: 100%; }
 input.kurz { width: 7em; }

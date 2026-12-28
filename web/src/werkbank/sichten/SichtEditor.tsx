@@ -36,6 +36,7 @@ import {
 import { SymbolWahl } from './SymbolWahl';
 import { TrefferlistenWahl } from './TrefferlistenWahl';
 import { Bedingungen } from './Bedingungen';
+import { NeueMappeWerte } from './NeueMappeWerte';
 
 type Daten = ReturnType<typeof useDaten>;
 
@@ -135,6 +136,8 @@ export function SichtEditor({ id, pakete = [] }: { id: string; pakete?: Installi
       <TrefferlistenWahl e={e} setE={setE} typen={wirksam} klappe={klappe('trefferliste')} />
 
       <Bedingungen e={e} setE={setE} typen={eigeneTypen} klappe={klappe('bedingungen')} />
+
+      <NeueMappeWerte e={e} setE={setE} typen={wirksam} klappe={klappe('neue-mappe')} />
 
       <SichtBerechtigungen e={e} setE={setE} alle={d.sichten.filter((s) => !ausgeschlossen.has(s.id))} klappe={klappe('berechtigungen')} />
 

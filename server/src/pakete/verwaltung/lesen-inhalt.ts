@@ -117,12 +117,25 @@ function pruefeBeispielVerweise(l: LeseLauf, beispiele: PaketBeispiel[]) {
   }
 }
 
+/** Vorbelegte Felder, die es an den eigenen Typen der Ansicht nicht gibt oder die nie einen Wert mitbringen (#2651). */
+function sichtVorbelegungFehler(l: LeseLauf, s: PaketSicht, typen: PaketTyp[], wo: string): string[] {
+  const vw = (s.typen ?? []).map((x) => (x.startsWith(`${l.id}:`) ? x.slice(l.id.length + 1) : x));
+  const eigene = typen.filter((x) => vw.includes(x.schluessel));
+  // Typen anderer Pakete kennt das Lesen nicht – was es dort nicht gibt, fällt beim Anlegen einer Mappe weg.
+  if (!eigene.length || eigene.length < vw.length) return [];
+  return Object.keys(s.vorbelegung ?? {}).flatMap((k) =>
+    eigene.some((x) => x.felder.some((f) => f.key === k && f.typ !== 'passwort' && f.typ !== 'tabelle' && !f.berechnet))
+      ? []
+      : [t('meldungen.pakete.sichten-vorbelegung-feld', { wo, feld: k })],
+  );
+}
+
 /**
  * Vorgaben (#1038) und Umbau (#1041), danach die Verweise auf Vorgaben aus Beispielen und aus „Anzeigen, wenn …“.
  * Vorgaben: feste Kennung, eigene Typen oder Typen von Abhängigkeiten; Ergänzungen nur mit Vorlagen. Umbau: Schritte im
  * Manifest; Ziele sind eigene Typen oder Typen einer Abhängigkeit.
  */
-export function liesVorgabenUndUmbau(l: LeseLauf, typen: PaketTyp[], beispiele: PaketBeispiel[]) {
+export function liesVorgabenUndUmbau(l: LeseLauf, typen: PaketTyp[], beispiele: PaketBeispiel[], sichten: PaketSicht[]) {
   const { fehler, abh, m } = l;
   const vt = liesVorgaben(liste(l, 'vorgaben'), { id: l.id, abh, typen, dateien: l.dateien }, fehler, `${VORLAGE_MAX / KB} KB`);
   const umbau = liesUmbau(m.umbau, { id: l.id, abh, typen }, fehler);
@@ -138,6 +151,14 @@ export function liesVorgabenUndUmbau(l: LeseLauf, typen: PaketTyp[], beispiele: 
       if (!b.verweise.length) fehler.push(t('meldungen.pakete.vorgaben.bedingung-leer', { wo, feld: b.feld }));
       fehler.push(...vorgabeVerweisFehler(b.verweise, wo, vt.vorgaben, vk));
     }
+  }
+  // Neue Mappe aus einer Ansicht (#2651): Felder der eigenen Typen und Verweise auf Vorgaben.
+  for (const s of sichten) {
+    const wo = `sichten „${s.schluessel}“, vorbelegung`;
+    fehler.push(
+      ...sichtVorbelegungFehler(l, s, typen, wo),
+      ...vorgabeVerweisFehler(vorgabeWerte(s.vorbelegung ?? {}), wo, vt.vorgaben, vk),
+    );
   }
   return { vt, umbau };
 }

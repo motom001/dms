@@ -681,6 +681,8 @@
   "eigene-frage.ja": "Yes, that’s us",
   "eigene-frage.nein": "No",
   "mappeformular.neue-mappe": "New folder",
+  "mappeformular.aus-ansicht": "Already filled in from “{ansicht}”: {felder}.",
+  "mappeformular.nicht-in-ansicht": "Will not show up in “{ansicht}” like this. Missing: {felder}.",
   "mappeformular.ihre-dokumente-kommen-hierher_one": ", its document comes here",
   "mappeformular.ihre-dokumente-kommen-hierher_other": ", its {anzahl} documents come here",
   "mappeformular.nach-dem-speichern-wird": "After saving, the post is assigned to this folder{wert}.",

@@ -15,6 +15,7 @@
  */
 import { buffer as alsPuffer } from 'node:stream/consumers';
 import { parse } from 'yaml';
+import { istUuid } from '../../repo';
 import { werkbankAus, WERKBANK_EINSTELLUNG } from '../../entdecken/entdecken-werkbank';
 import type { Automatisierung } from '../../../../shared/src/automatisierung';
 import { feldRegeln } from '../../../../shared/src/abweichungen';
@@ -239,9 +240,10 @@ export class Paketerstellung {
       }
     }
     // Vorgaben (#1038), auf die Anzeige-Bedingungen „zeigt auf“ zeigen: Id → feste Kennung.
+    const sichten = await this.d.sichtenVerwaltung.listeSichten();
     const gezeigt = [
-      ...new Set(
-        typen
+      ...new Set([
+        ...typen
           .flatMap((x) => [
             ...x.felder.flatMap((f) => feldRegeln<Anzeigeregel>(f)),
             ...x.register.flatMap((r) => (r.abschnitte ?? []).map((a) => a.anzeigen)),
@@ -252,7 +254,14 @@ export class Paketerstellung {
               ? b.bedingung.wert.wert.map(String)
               : [],
           ),
-      ),
+        // Werte einer neuen Mappe an Ansichten (#2651).
+        ...sichten.flatMap((x) =>
+          Object.values(x.vorbelegung ?? {})
+            .flatMap((w) => (Array.isArray(w) ? w : [w]))
+            .map(String)
+            .filter(istUuid),
+        ),
+      ]),
     ];
     const vorgaben = new Map(
       (gezeigt.length ? await this.d.kern.repo.holeMappen(gezeigt) : []).filter((m) => m.vorgabe).map((m) => [m.id, m.vorgabe!] as const),
@@ -263,7 +272,7 @@ export class Paketerstellung {
       ...(summe > ARCHIV_MAX ? { dokumenteZuGross: summe } : {}),
       vorgaben,
       typen,
-      sichten: await this.d.sichtenVerwaltung.listeSichten(),
+      sichten,
       pakete: await this.d.kern.repo.listePakete(),
       dmsTypen: await this.dmsTypen(),
       mappen,

@@ -6,7 +6,7 @@ You maintain views under **Workbench → Views**. On the left is the tree, on th
 
 ![A view with a condition in the workbench](bilder/werkbank-sichten.png)
 
-As with the [Folder type](mappentypen.md#aufbau-des-editors), the editor is divided into areas: **Basics → folder types → Result list → Conditions → Permissions → Test run → Versions** ([who changed what](fassungen.md)). Every area can be collapsed and then shows a short summary, e.g. the parent view, the folder types or "inherits from "House" · 1 own rule". A new view is fully expanded, an existing one starts collapsed; your device remembers what you expand. The jump bar at the top leads to every area and marks areas with errors.
+As with the [Folder type](mappentypen.md#aufbau-des-editors), the editor is divided into areas: **Basics → folder types → Result list → Conditions → New folder → Permissions → Test run → Versions** ([who changed what](fassungen.md)). Every area can be collapsed and then shows a short summary, e.g. the parent view, the folder types or "inherits from "House" · 1 own rule". A new view is fully expanded, an existing one starts collapsed; your device remembers what you expand. The jump bar at the top leads to every area and marks areas with errors.
 
 **Tip and tour:** Under **Discover Ablago** there is the tour **Create your own view**. It opens an empty form and, using “Open invoices” as an example, shows name and place, folder type, a condition (“Paid on” is empty) and creating the view; only what you save yourself is saved. The new view is seen by everyone its [permissions](#berechtigungen) allow. Anyone who may administer Ablago is offered it now and then as tip of the day. Anyone who may not administer views reads a sentence about whom to ask instead of the steps.
 
@@ -112,6 +112,17 @@ Below the condition you see what is wrong and what helps:
 - **The comparison doesn't fit the field kind:** Ablago names the field kind and the possible comparisons. If it is clear what was meant, a button changes the condition, for example **Change to "Important yes"**.
 
 Ablago also corrects such clear cases in views by itself: when installing and updating packages and at startup.
+
+## New folder { #neue-mappe }
+
+Anyone who creates a folder in a view gets a form that already fits the view. This works in views that have the button for creating, that is with exactly one folder type.
+
+- **By itself:** A condition that asks for exactly one value fills in the field, for example "Issuer points to Stadtwerke Musterstadt", "Paid no", "Date equals today" or "Responsible is me". Conditions with several possible values (*one of*, *greater*, *between*) fill in nothing.
+- **Your own values:** Under **New folder** you choose further fields at **Fill in field** and enter their value. It takes precedence when a condition fills in the same field. **✕** takes a field out again. Passwords, tables and calculated fields can't be chosen.
+
+Every value can be changed when creating. Anyone who may not read a folder that a link points to gets the field empty. The values only apply to new folders; existing ones don't change. If a view only groups, its single subview with this folder type counts.
+
+If a condition asks for something the folder doesn't have yet, a note next to the save button says what is missing for the view. Saving works all the same.
 
 ## Permissions {#berechtigungen}
 

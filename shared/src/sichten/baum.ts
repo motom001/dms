@@ -1,6 +1,6 @@
 /** Sichten (#1278 aus sichten.ts): Sichten als Baum und ihre Mappentypen. */
 import type { Bedingung } from './bedingungen';
-import type { RegelBedingung, Wirkung } from '../model/basis';
+import type { RegelBedingung, Werte, Wirkung } from '../model/basis';
 import { ALLE_TYPEN } from '../kennungen';
 
 /* ---------- Berechtigungen an einer Sicht (#148) – nur die Form; ausgewertet in sichtrechte.ts ---------- */
@@ -42,6 +42,8 @@ export interface SichtDaten {
   berechtigungen?: SichtRegelwerk | null;
   /** Symbol (#428): Lucide-Name aus `ANSICHT_SYMBOLE` (ansichtsymbole.ts); null/fehlt = ohne Symbol. */
   symbol?: string | null;
+  /** Neue Mappe (#2651): Feld → Wert, mit dem eine hier angelegte Mappe beginnt; null/fehlt = nur die Bedingungen. */
+  vorbelegung?: Werte | null;
   /** Name und Beschreibung in weiteren Sprachen (#728); fehlt etwas, gilt der Ausgangstext. */
   beschriftungen?: import('../model/basis').Beschriftungen<import('../model/basis').TypTeile> | null;
 }

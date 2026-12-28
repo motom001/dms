@@ -255,6 +255,8 @@
   "tipp.ruhezeit.titel": "Abmelden nach Ruhezeit",
   "tipp.frist-aufheben": "Frist zu lang oder aus Versehen? An der Mappe hebst du sie mit „Frist aufheben“ auf – mit Passwort und kurzer Begründung.",
   "tipp.frist-aufheben.titel": "Aufbewahrungsfrist aufheben",
+  "tipp.ansicht-neue-mappe": "Legst du in einer Ansicht eine Mappe an, ist schon ausgefüllt, was die Ansicht verlangt. Weitere Werte stellst du an der Ansicht unter „Neue Mappe“ ein.",
+  "tipp.ansicht-neue-mappe.titel": "Neue Mappen fertig vorbereitet",
   "tipp.liste-sortierung": "Neueste Verträge oben? An der Trefferliste eines Mappentyps stellst du ein, wonach die Liste für alle sortiert ist.",
   "tipp.liste-sortierung.titel": "Listen passend sortieren",
   "tipp.laufwerk.titel": "Ablage als Laufwerk einbinden",

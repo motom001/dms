@@ -124,6 +124,7 @@ export function sichtGegenstand(a: GegenstaendeAnschluss): Gegenstand {
         symbol: s.symbol ?? null,
         beschriftungen: s.beschriftungen ?? null,
         trefferliste: s.trefferliste ?? null,
+        vorbelegung: s.vorbelegung ?? null,
         stand: jetzt?.geaendert,
       });
     },

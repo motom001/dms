@@ -47,6 +47,7 @@ export const TIPP_SYMBOLE: Readonly<Record<string, string>> = {
   laufwerk_aufbau: 'network',
   frist_aufheben: 'calendar-clock',
   ruhezeit: 'timer',
+  ansicht_neue_mappe: 'clipboard-list',
   liste_sortierung: 'list-checks',
   rundgang: 'map',
   pakete: 'boxes',
