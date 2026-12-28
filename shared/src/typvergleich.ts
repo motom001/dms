@@ -4,6 +4,7 @@
  * Felder (hinzugefügt, entfernt, geändert), Register, Beschreibung, Titel.
  */
 import { standardliste, type Anzeigeregel, type Feld, type Mappentyp, type Sortierung } from './model/basis';
+import { mitFeldRegeln } from './abweichungen';
 import { t } from './texte';
 
 /** Was vom Mappentyp verglichen wird – ohne Ids anderer Typen (Verweisziele bleiben als Id, die bleibt im selben DMS gleich). */
@@ -47,6 +48,7 @@ const FELD = [
   'auswahlFilter',
   'folgtAus',
   'gegenseite',
+  'abweichungen',
   'ausDatum',
   'auswahlReihenfolge',
   'vorbelegen',
@@ -83,6 +85,7 @@ const NAMEN: Record<string, string> = {
   auswahlFilter: 'Auswahlfilter',
   folgtAus: t('gemeinsam.typvergleich.folgt-aus'),
   gegenseite: t('gemeinsam.model.gegenseite'),
+  abweichungen: t('gemeinsam.typvergleich.abweichungen'),
   ausDatum: t('gemeinsam.typvergleich.aus-datum'),
   auswahlReihenfolge: t('gemeinsam.typvergleich.auswahl-reihenfolge'),
   vorbelegen: t('gemeinsam.typvergleich.vorbelegen'),
@@ -124,7 +127,8 @@ export function typBild(t: Mappentyp, kennungVon?: (typId: string) => string | u
     return fest.length === 1 ? { zielTyp: fest[0], zielTypen: undefined } : { zielTyp: undefined, zielTypen: fest };
   };
   const feld = (f: Feld) => {
-    const x = { ...f, ...ziele(f) } as unknown as Record<string, unknown>;
+    const mitKennung = mitFeldRegeln<Anzeigeregel, Feld>(f, (r) => optionaleAlsKennung(r, t, kennungVon));
+    const x = { ...f, abweichungen: mitKennung.abweichungen, ...ziele(f) } as unknown as Record<string, unknown>;
     return { key: f.key, label: f.label, werte: sauber(Object.fromEntries(FELD.map((k) => [k, x[k]]))) };
   };
   const { sortierung } = standardliste(t);

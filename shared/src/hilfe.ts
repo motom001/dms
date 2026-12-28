@@ -194,6 +194,7 @@ export const HILFE = {
   // Eigene Organisation (#995).
   'werkbank.organisation': admin('organisation/', 'Eigene Organisation'),
   // Anzeigen, wenn … (#1033) am Feld und am Abschnitt.
+  'mappentyp.abweichungen': admin('mappentypen/', 'Je nach Mappe anders', 'abweichungen'),
   'mappentyp.anzeigen': admin('mappentypen/', 'Anzeigen, wenn …', 'anzeigen-wenn'),
   'mappentyp.berechnet': admin('mappentypen/', 'Berechnete Felder', 'berechnete-felder'),
   'werkbank.sprachen': admin('sprachen/', 'Sprachen'),
@@ -262,6 +263,7 @@ export const HILFE = {
   'sicherung.ort': admin('sicherung/', 'Speicherort', 'speicherort'),
   'werkbank.notfallzugang': admin('anmeldeschutz/', 'Notfallzugang', 'notfallzugang'),
   // „Das ist mein Proxy“ (#2599).
+  'werkbank.anmeldeschutz.ruhezeit': admin('anmeldeschutz/', 'Abmelden nach Ruhezeit', 'ruhezeit'),
   'werkbank.anmeldeschutz.proxy': admin('anmeldeschutz/', 'Hinter einem Reverse-Proxy', 'reverse-proxy'),
   'sicherung.extern': admin('sicherung-ausser-haus/', 'Sicherung außer Haus'),
   'sicherung.probe': admin('wiederherstellen/', 'Probe-Wiederherstellung', 'probe-wiederherstellung'),

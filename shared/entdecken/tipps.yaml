@@ -267,6 +267,14 @@
   recht: typen
   ab_version: naechste
   issue: 2594
+# Feldnamen je Art (#2655): „Vermieter“ statt „Anbieter“, wenn es ein Mietvertrag ist.
+- schluessel: feldname_je_art
+  bereich: verwalten
+  handbuch: admin/mappentypen/#abweichungen
+  fuer: verwalten
+  recht: typen
+  ab_version: naechste
+  issue: 2655
 # Titel und Listen nennen die andere Partei (#2654): Empfänger bei eigenen Papieren, sonst Aussteller.
 - schluessel: gegenseite
   bereich: verwalten
@@ -282,6 +290,14 @@
   fuer: lesen
   ab_version: 0.358.0
   issue: 2598
+# Abmelden nach Ruhezeit (#2604): ein Wert für alle, Vorgabe 30 Tage.
+- schluessel: ruhezeit
+  bereich: verwalten
+  handbuch: admin/anmeldeschutz/#ruhezeit
+  fuer: verwalten
+  recht: anmeldeschutz
+  ab_version: naechste
+  issue: 2604
 # Sortierung an der Trefferliste (#2649): z. B. nach Beginn, neueste zuerst, für alle.
 - schluessel: liste_sortierung
   bereich: verwalten

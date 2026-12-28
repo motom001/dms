@@ -5,7 +5,7 @@
  */
 import { vonAussenFuellbar } from '../../../shared/src/berechnet';
 import { ausgeblendeteFelder } from '../../../shared/src/darstellung';
-import { anzeigestand, hatAnzeige, hatEigeneOrganisationBedingung, pruefeMitAnzeige } from '../../../shared/src/anzeige';
+import { anzeigestand, hatAnzeige, hatEigeneOrganisationBedingung, pruefeMitAnzeige, typBeiWerten } from '../../../shared/src/anzeige';
 import { leseProzent, leseZeitraum } from '../../../shared/src/feldarten';
 import { wertfelder } from '../../../shared/src/tabelle';
 import { gleicheFormateAn, hatVorgaben, pruefeFormate, unpassendeAngaben } from '../../../shared/src/feldformate';
@@ -188,6 +188,8 @@ export class MappenEingaben {
     const typVon = (id: string) => typen.get(id);
     const eigeneOrganisation = await this.eigeneOrganisation(typ);
     const p = pruefeMitAnzeige(typ, werte, { typVon, doppelt: (k) => doppelt.get(k), merkmale, eigeneOrganisation });
+    // Abweichungen (#2655): Platz und Namen, wie die Person sie im Formular sieht.
+    const hier = typBeiWerten(typ, werte, { merkmale, typVon, eigeneOrganisation });
     // Formate und Datumsgrenzen (#535): beim Bearbeiten nur, was sich ändert – der Bestand bleibt gültig.
     // Archivnummern am Ablageort (#2283): Kreis, Grenzen und Überschneidung mit anderen Ablageorten.
     const formate = {
@@ -199,12 +201,12 @@ export class MappenEingaben {
     // Ausgeblendete Felder (#655, #1033): Was dort unverändert steht, hält das Speichern nicht auf – sehen kann es hier keiner.
     if (alt) {
       const aus = ausgeblendeteFelder(typ);
-      if (hatAnzeige(typ)) for (const k of anzeigestand(typ, werte, { merkmale, typVon, eigeneOrganisation }).verborgen) aus.add(k);
+      if (hatAnzeige(hier)) for (const k of anzeigestand(hier, werte, { merkmale, typVon, eigeneOrganisation }).verborgen) aus.add(k);
       for (const k of Object.keys(p.felder))
         if (aus.has(k) && JSON.stringify(werte[k] ?? null) === JSON.stringify(alt[k] ?? null)) delete p.felder[k];
     }
     if (!istOk(p)) {
-      const namen = Object.keys(p.felder).map((k) => typ.felder.find((f) => f.key === k)?.label ?? k);
+      const namen = Object.keys(p.felder).map((k) => hier.felder.find((f) => f.key === k)?.label ?? k);
       throw new Fachfehler(
         422,
         namen.length

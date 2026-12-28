@@ -63,6 +63,10 @@ See also: [App password](#app-kennwort), [Sync](#abgleich).
 <a id="standardwert"></a>**Default value** (*Standardwert*) · ~ with explanation · administration  
 The prefilled value of a field when creating a folder, also with placeholders such as a number sequence.
 
+<a id="je-nach-mappe-anders"></a>**Different per folder** (*Je nach Mappe anders*) · ~ with explanation · administration  
+Setting on a field of a folder type – under a condition the field has another name or help text in the form, stands at the very top or is required, e.g. "Landlord" instead of "Provider" for contract type Rent. Lists, search, export and API use its general name everywhere.  
+See also: [Show if …](#anzeigen-wenn), [Condition](#bedingung), [Folder type](#mappentyp).
+
 <a id="ablago-entdecken"></a>**Discover Ablago** (*Ablago entdecken*) · ✓ everyday word · everyone  
 Large window with everything else Ablago can do – topics on the left, tips in the middle, the card of the chosen tip or tour on the right. Opens from the assistant under “Tips”; tips you already know stay visible there.  
 See also: [Tour](#rundgang), [Tip](#tipp).
@@ -832,6 +836,10 @@ The code from the container's log that unlocks the setup.
 <a id="einrichtungsassistent"></a>**Setup wizard** (*Einrichtungsassistent*) · ✓ everyday word · administration  
 The steps when Ablago is started for the first time.  
 See also: [Setup code](#einrichtungscode).
+
+<a id="abmelden-nach-ruhezeit"></a>**Sign out after inactivity** (*Abmelden nach Ruhezeit*) · ~ with explanation · administration  
+Setting under Sign-in protection for how many days without use until Ablago signs out. One value for all accounts and devices, 30 days by default. Access with a key is not affected.  
+See also: [Where you're signed in](#wo-du-angemeldet-bist).
 
 <a id="speicherplatz"></a>**Storage space** (*Speicherplatz*) · ✓ everyday word · administration  
 How full the data folders are, with thresholds for warnings (under system health).  

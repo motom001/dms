@@ -110,6 +110,10 @@ Siehe auch: [Feld](#feld), [Feldart](#feldart).
 Ein kurzer Satz, den ein Paket an eine Mappe setzt, z. B. „Die Positionen ergeben 118,40 €, die Rechnung sagt 120,80 €“. Er steht gelb in der Hinweiszeile über den Registern, immer mit dem Namen des Pakets, und hindert das Speichern nie.  
 Siehe auch: [Berechnetes Feld](#berechnetes-feld), [Paket](#paket).
 
+<a id="je-nach-mappe-anders"></a>**Je nach Mappe anders** · ~ mit Erklärung · Verwaltung  
+Einstellung an einem Feld eines Mappentyps – unter einer Bedingung heißt das Feld im Formular anders, hat einen anderen Hilfetext, steht ganz oben oder ist Pflicht, z. B. „Vermieter“ statt „Anbieter“ bei Vertragsart Miete. Listen, Suche, Export und Schnittstelle nennen es überall mit dem allgemeinen Namen.  
+Siehe auch: [Anzeigen, wenn …](#anzeigen-wenn), [Bedingung](#bedingung), [Mappentyp](#mappentyp).
+
 <a id="kalender-verbinden"></a>**Kalender verbinden** · ✓ Alltagswort · alle  
 Jede Person trägt unter Mein Konto → Schnittstellen → Kalender Adresse, Benutzername und App-Kennwort ihres eigenen Kalenders ein (etwa Nextcloud oder iCloud). Danach schreibt Ablago Fristen, Erinnerungen und Aufgaben, die sie sehen darf, als ganztägige Termine hinein; Titel nur, wenn sie es einschaltet. Trennen entfernt die Einträge wieder. Gibt es nur mit dem Paket „Kalender (CalDAV)“.  
 Siehe auch: [App-Kennwort](#app-kennwort), [Abgleich](#abgleich).
@@ -736,6 +740,10 @@ Siehe auch: [Werkbank](#werkbank).
 
 ## Betrieb und Sicherheit
 
+<a id="abmelden-nach-ruhezeit"></a>**Abmelden nach Ruhezeit** · ~ mit Erklärung · Verwaltung  
+Einstellung unter Anmeldeschutz, nach wie vielen Tagen ohne Nutzung Ablago abmeldet. Ein Wert für alle Konten und Geräte, Vorgabe 30 Tage. Zugänge mit einem Schlüssel betrifft er nicht.  
+Siehe auch: [Wo du angemeldet bist](#wo-du-angemeldet-bist).
+
 <a id="api"></a>**API** · ✗ Fachwort · Fortgeschrittene  
 Die Schnittstelle, über die Programme mit Ablago arbeiten. Zugang mit einem persönlichen API-Schlüssel.
 
@@ -943,6 +951,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Ablage | Haushalt (für die Installation), Mandant (in der Oberfläche) | `mandant, haushalt_id` |
 | Ablageort | – | `basis:ablageort` |
 | Ablago | Ablago DMS, ABLAGO, „das DMS“ für das eigene Programm | – |
+| Abmelden nach Ruhezeit | Sitzungs-Timeout, Auto-Logout | `ruhezeit` |
 | Abwesenheit | – | `Abwesenheit` |
 | Administrator | Admin (in der Oberfläche), Administrator (für eine Person mit Verwaltungsrecht) | – |
 | Allgemeine Suche | – | `inSuche, inAllgemeinerSuche` |
@@ -1008,6 +1017,7 @@ Wer Oberfläche, Handbuch, Hilfetexte oder Release-Notizen schreibt, verwendet d
 | Hochlade-Link | Upload-Link, Freigabelink | `hochladeLinks, hochlade_links` |
 | Im Notfall | Notfallblatt (dafür), Vorsorge-Übersicht | `NotfallUebersicht, inhalt.notfall, /api/mappen/:id/notfall` |
 | Ist Teil einer anderen Mappe | Untertyp, Untermappentyp, Vererbung | `Mappentyp.teilVon, gehoertZu, shared/src/teile.ts` |
+| Je nach Mappe anders | – | `abweichungen (Feldabweichung)` |
 | Kachel | Widget, Karte (für die Kachel) | `Kachel` |
 | Kalender verbinden | Kalender abonnieren, iCal-Link, Kalender-Feed | `kalender_caldav` |
 | Kann aus Post angelegt werden | – | `Mappentyp.ausPost` |

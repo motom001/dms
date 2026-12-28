@@ -15,7 +15,8 @@ import type { Mailer } from '../mail/mail';
 import type { Benutzerspiegel } from '../mappentypen';
 import type { Benutzer, Abwesenheit } from '../../../shared/src/model';
 import { hashePasswort, hashVeraltet, istWarteschlangeVoll, pruefePasswort } from '../anmeldung/passwort';
-import { log, SCHUTZART_SCHLUESSEL } from './hilfen';
+import { log, RUHEZEIT_SCHLUESSEL, SCHUTZART_SCHLUESSEL, SITZUNG_TAGE, TAG, VERTRETUNG_TAGE } from './hilfen';
+import { istRuhezeit, RUHEZEIT_VORGABE } from '../../../shared/src/ruhezeit';
 import { type Einstellungen, speicherEinstellungen } from '../einstellungen/einstellungen';
 import { istSchutzart, type Schutzart } from '../../../shared/src/schutzart';
 import { Profilbilder } from './profilbilder';
@@ -75,6 +76,20 @@ export abstract class KontenBasis {
     const w = await this.schutzSpeicher.lies(SCHUTZART_SCHLUESSEL);
     this.schutzartZuletzt = istSchutzart(w) ? w : 'voll';
     return this.schutzartZuletzt;
+  }
+  /** Abmelden nach Ruhezeit (#2604), ein Wert für alle: Tage seit der letzten Nutzung. */
+  async ruhezeit(): Promise<number> {
+    const w = await this.schutzSpeicher.lies(RUHEZEIT_SCHLUESSEL);
+    return istRuhezeit(w) ? w : RUHEZEIT_VORGABE;
+  }
+  protected async schreibeRuhezeit(tage: number) {
+    await this.schutzSpeicher.schreibe(RUHEZEIT_SCHLUESSEL, tage);
+    // Gilt auch für die laufenden Anmeldungen, gerechnet ab ihrer letzten Nutzung.
+    await this.repo.setzeRuhezeitDerSitzungen(tage, { sitzung: SITZUNG_TAGE, vertretung: VERTRETUNG_TAGE });
+  }
+  /** Wann eine jetzt benutzte Sitzung endet: nach der Ruhezeit, spätestens am Höchstalter seit der Anmeldung. */
+  protected sitzungsAblauf(ruhezeit: number, vertretung: boolean, erstellt = Date.now()): Date {
+    return new Date(Math.min(Date.now() + ruhezeit * TAG, erstellt + (vertretung ? VERTRETUNG_TAGE : SITZUNG_TAGE) * TAG));
   }
   /** Profilbilder (#431): Bilder der Personen und Regeln der Verwaltung, in denselben Einstellungen der Installation. */
   private bilderTeil?: Profilbilder;

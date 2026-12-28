@@ -46,6 +46,7 @@ export const TIPP_SYMBOLE: Readonly<Record<string, string>> = {
   laufwerk: 'hard-drive',
   laufwerk_aufbau: 'network',
   frist_aufheben: 'calendar-clock',
+  ruhezeit: 'timer',
   liste_sortierung: 'list-checks',
   rundgang: 'map',
   pakete: 'boxes',
@@ -62,6 +63,7 @@ export const TIPP_SYMBOLE: Readonly<Record<string, string>> = {
   auskunft_benutzer: 'user-check',
   dokumentname_vorschlag: 'file-pen',
   gegenseite: 'handshake',
+  feldname_je_art: 'receipt-text',
 };
 
 export const RUNDGANG_SYMBOLE: Readonly<Record<string, string>> = {

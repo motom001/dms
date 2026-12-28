@@ -108,6 +108,17 @@ Ablago doesn't distinguish whether a request comes from your network or from the
 
 A single page can be limited the same way. If emergency access should not be reachable from the internet, block the paths `/notfall` and `/api/notfall` at the proxy.
 
+## Sign out after inactivity { #ruhezeit }
+
+Anyone who does not use Ablago for 30 days has to sign in again. Under *Sign out after inactivity* you set this number, from 1 to 365 days.
+
+- **One value for everyone:** it is the same for every account and every device, wherever they are.
+- **It counts from the last use.** If you use Ablago regularly, you stay signed in, but for one year at most. An open tab alone doesn't count.
+- **Works right away:** if you shorten the time, the sign-in ends on devices that have been unused for longer. To extend it, Ablago asks for your password again.
+- **Not affected:** access with its own key, such as apps, the drive and automations.
+
+If several people use the same computer, each of them signs out when they are done. Sign out a lost device right away instead of waiting ([Where you're signed in](https://help.ablago.app/benutzer/aktuell/en/profil/)).
+
 ## Two-factor sign-in {#zwei-faktor-anmeldung}
 
 Every user can set up two-factor sign-in with an authenticator app under **My account → Security → Two-factor sign-in** (click your name at the top right) (TOTP, 6 digits, 30 seconds) and gets ten recovery codes with it. What this looks like for users is described in the [User manual](https://help.ablago.app/benutzer/aktuell/en/profil/#zwei-faktor-anmeldung).

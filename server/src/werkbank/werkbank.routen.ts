@@ -10,6 +10,7 @@ import { t } from '../sprache/sprache';
 import { darfBereich, darfVerwalten, hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { eigeneVersion, uebersicht } from '../system/system';
 import { neuigkeitenGelesen, neuigkeitenHinweis } from '../system/neuigkeiten';
+import { adressStand } from './adresse';
 import { NEUIGKEITEN_HINWEIS } from '../../../shared/src/neuigkeiten';
 import { werkzeugAbschirmung } from '../prozesse/hintergrund';
 import { gegenstellenBeobachtung } from '../http/gateway';
@@ -444,7 +445,7 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
     mail: !!x.betrieb?.mailer(),
     // Ablago am PC nur für diesen Windows-Benutzer (#2484): Versand, Adresse und zweite Person braucht es hier nicht.
     nurHier: x.pc?.stufe === 1,
-    adresse: x.betrieb ? !!x.betrieb.ansicht().adresse : true,
+    ...adressStand(x.betrieb && (x.betrieb.ansicht().adresse ?? null), x.pc?.stufe === 1),
     texterkennung: x.texterkennung ? await sicher(() => x.texterkennung!.zaehler()) : null,
     // #1550: Abbrüche wegen der Zeitgrenze in den letzten 24 Stunden, sobald sie sich häufen (sonst 0).
     texterkennungZeitgrenze: x.texterkennung ? ((await sicher(() => x.texterkennung!.zeitgrenzeHaeufung())) ?? 0) : 0,

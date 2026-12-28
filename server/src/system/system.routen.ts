@@ -253,6 +253,19 @@ export function systemRouten(k: RoutenKontext): Route[] {
         return ok(await anmeldeschutzStand(konten, a.ip));
       },
     },
+    // Abmelden nach Ruhezeit (#2604): ein Wert für alle; Verlängern nur mit frischer Anmeldung.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/anmeldeschutz/ruhezeit',
+      zugang: 'admin',
+      handler: async () => ok({ tage: await konten.ruhezeit() }),
+    },
+    {
+      methode: 'PUT',
+      pfad: '/api/werkbank/anmeldeschutz/ruhezeit',
+      zugang: 'admin',
+      handler: async (a) => ok(await konten.setzeRuhezeit(ich(a), b(a).tage, () => verlangeFrisch(konten, a, 'anmeldeschutz'))),
+    },
     // Aktive Sperren (#1481), wahlweise nur die eines Kontos (Werkbank → Benutzer → Person).
     {
       methode: 'GET',
