@@ -763,7 +763,7 @@ Ablago checks the file when installing and updating against the package’s own 
 
 ## Getting to know you { #kennenlernen }
 
-When someone starts, Ablago asks a few questions and then prepares things to match (dms #2518). A package brings the questions as plain data, one per country and kind of use: `inhalt/kennenlernen.yaml` – from **Ablago 0.357.0** (`DMS_KENNENLERNEN_AB` in `shared/src/kennenlernen.ts`, dms #2519), without code. Ablago itself leads the conversation. Older versions of Ablago skip `inhalt.kennenlernen`; packages with it require `dms: ">=0.357.0"`.
+When someone starts, Ablago asks a few questions and then prepares things to match (dms #2518). A package brings the questions as plain data, one per country and kind of use (`kennenlernen_privat_de`), and for all other countries `kennenlernen_privat_welt` and `kennenlernen_beruflich_welt` without the rules of a single country (#2677): `inhalt/kennenlernen.yaml` – from **Ablago 0.357.0** (`DMS_KENNENLERNEN_AB` in `shared/src/kennenlernen.ts`, dms #2519), without code. Ablago itself leads the conversation. Older versions of Ablago skip `inhalt.kennenlernen`; packages with it require `dms: ">=0.357.0"`.
 
 ```yaml
 # inhalt/kennenlernen.yaml
