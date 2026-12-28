@@ -322,8 +322,8 @@ for (const sprache of ['de', 'en']) {
           await vor(); // Nutzung
           await s.getByRole('radio').first().check();
           await vor(); // Was darf Ablago?
-          await vor(); // Pakete
-          await vor(s.getByRole('button', { name: de ? 'Überspringen' : 'Skip' })); // Optionales
+          await vor(); // Im Hintergrund
+          await vor(s.getByRole('button', { name: de ? 'Nichts aus dem Internet laden' : 'Load nothing from the internet' })); // Optionales
           await vor(); // Zusammenfassung
           await vor(); // Lauf, dann fertig
           await s.getByRole('heading', { name: de ? /ist eingerichtet/ : /is set up/ }).waitFor({ timeout: 60_000 });
