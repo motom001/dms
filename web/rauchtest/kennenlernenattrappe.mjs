@@ -337,6 +337,44 @@ export const GEFRAGT = {
   selbst: true,
 };
 
+/** Fragen nach Firmen (#2658): Schornsteinfeger, Versicherung und der Anbieter je Vertrag. */
+export const FRAGEN_NAMEN = {
+  ...FRAGEN_PRIVAT,
+  seiten: [
+    {
+      schluessel: 'feger',
+      teil: 'alle',
+      titel: 'Wer kehrt den Schornstein?',
+      wozu: 'Dann erkenne ich den Bescheid.',
+      fragen: [
+        {
+          schluessel: 'feger',
+          art: 'eingabe',
+          text: 'Schornsteinfeger',
+          beispiel: 'z. B. Kaminkehrerei Ahorn',
+          folgt: [{ mappe: { typ: 'basis:organisation', name: '{wert}', gleich: ['name'], werte: { name: '{wert}', art: 'Handwerker' } } }],
+        },
+      ],
+    },
+    {
+      schluessel: 'police',
+      teil: 'alle',
+      titel: 'Wo ist das Auto versichert?',
+      wozu: 'Dann finde ich die Rechnung dazu.',
+      fragen: [
+        {
+          schluessel: 'police',
+          art: 'eingabe',
+          text: 'Versichert bei',
+          folgt: [
+            { mappe: { typ: 'basis:organisation', name: '{wert}', gleich: ['name'], werte: { name: '{wert}', art: 'Versicherung' } } },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 /** Ein Gespräch wie vom Server: `stand` ist, was gemerkt ist; `gemerkt` zählt die Aufrufe zum Merken. `mehr`: weitere Angaben der Antwort. */
 export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) {
   const x = { stand: { zustand: 'neu', antworten: {}, andere: {}, ...stand }, gemerkt: 0, scheitert: false, liste: [], ...antwort };
@@ -356,6 +394,8 @@ export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) 
     x.stand = r.request().postDataJSON();
     return r.fulfill({ json: x.stand });
   });
+  // Firmen und Personen zum Vorschlagen (#2658) aus `x.bekannte`.
+  await s.route('**/api/kennenlernen/bekannte', (r) => r.fulfill({ json: x.bekannte ?? [] }));
   // Einrichten (#2521): Mappen aus `x.eingerichtet`, die Merkliste aus `x.merkliste`.
   await s.route('**/api/kennenlernen/probe-fragen/einrichten', (r) => {
     const ergebnis = { mappen: {}, liste: x.merkliste ?? [] };

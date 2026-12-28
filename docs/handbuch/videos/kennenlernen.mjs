@@ -75,7 +75,11 @@ function gespraech(h) {
   const { s, t, pause } = h;
   const d = s.getByRole('dialog', { name: t('Kennenlernen', 'Getting to know you') });
   const knopf = (de, en) => d.getByRole('button', { name: t(de, en), exact: true }).first();
-  const feld = (de, en) => d.getByRole('textbox', { name: t(de, en), exact: true }).first();
+  // Kennt Ablago schon Namen, schlägt das Feld sie vor und ist ein Auswahlfeld (#2658).
+  const feld = (de, en) => {
+    const o = { name: t(de, en), exact: true };
+    return d.getByRole('textbox', o).or(d.getByRole('combobox', o)).first();
+  };
   return {
     d,
     knopf,
