@@ -445,7 +445,7 @@ async function uebersichtDaten(k: RoutenKontext, wer: Benutzer) {
     mail: !!x.betrieb?.mailer(),
     // Ablago am PC nur für diesen Windows-Benutzer (#2484): Versand, Adresse und zweite Person braucht es hier nicht.
     nurHier: x.pc?.stufe === 1,
-    ...adressStand(x),
+    ...adressStand(x.betrieb && (x.betrieb.ansicht().adresse ?? null), x.pc?.stufe === 1),
     texterkennung: x.texterkennung ? await sicher(() => x.texterkennung!.zaehler()) : null,
     // #1550: Abbrüche wegen der Zeitgrenze in den letzten 24 Stunden, sobald sie sich häufen (sonst 0).
     texterkennungZeitgrenze: x.texterkennung ? ((await sicher(() => x.texterkennung!.zeitgrenzeHaeufung())) ?? 0) : 0,
