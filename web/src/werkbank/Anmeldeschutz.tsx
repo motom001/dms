@@ -21,6 +21,7 @@ import { gebietsschema } from '../../../shared/src/sprache';
 import { NOTFALLBLATT_SEITE } from '../../../shared/src/werkbankansicht';
 import { Kopf } from './Kopf';
 import { EigenerProxy } from './EigenerProxy';
+import { Ruhezeit } from './Ruhezeit';
 import { SperrListe, sperrWer } from './GesperrteAnmeldungen';
 
 /** Werkbank → Anmeldeschutz (#240): Fehlversuche je Konto und je IP, gesperrte Anmeldungen (#1481), Ausnahmen. */
@@ -167,6 +168,7 @@ export function AnmeldeschutzPanel({ z }: { z: AnmeldeschutzZustand }) {
         <Speicherleiste ent={ent} gegenstand={t('werkbank.anmeldeschutz.anmeldeschutz')} sendet={sendet} />
       </form>
       <EigenerProxy />
+      <Ruhezeit />
       <ZweifaktorPflichtBlatt />
       <PasskeyPflichtBlatt />
       <AnbieterBlatt />

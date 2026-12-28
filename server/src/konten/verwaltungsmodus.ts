@@ -273,7 +273,7 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
   }
 
   /** Benutzer und Sitzung zum Schlüssel, oder undefined, wenn sie ungültig, abgelaufen oder der Benutzer deaktiviert ist. */
-  async anmeldungZu(schluessel?: string, o: { still?: boolean } = {}): Promise<{ benutzer: Benutzer; sitzung: SitzungIntern } | undefined> {
+  async anmeldungZu(schluessel?: string, o: { aktiv?: boolean } = {}): Promise<{ benutzer: Benutzer; sitzung: SitzungIntern } | undefined> {
     if (!schluessel) return undefined;
     const hash = hasheSchluessel(schluessel);
     // Sitzung und Person in einer Abfrage (#741), nie aus einem Zwischenspeicher: Sperren, Abmelden und Löschen
@@ -290,8 +290,9 @@ export abstract class KontenVerwaltungsmodus extends KontenPasskeys {
     if (!s || s.ablauf.getTime() < Date.now()) return undefined;
     // Systemkonten (#673) haben nie eine Sitzung – auch eine untergeschobene gilt nicht.
     if (!b || !b.aktiv || b.art === 'system') return undefined;
-    // Abfragen im Hintergrund (#919, `still`) zählen nicht als Aktivität: „zuletzt aktiv“ bleibt, wie es war.
-    if (!o.still && Date.now() - s.zuletztAktiv.getTime() > BERUEHREN_MS) await this.repo.beruehreSitzung(hash);
+    // Nur wer Ablago wirklich benutzt, setzt „zuletzt aktiv“ und schiebt das Ende hinaus (#919, #2604).
+    if (o.aktiv && Date.now() - s.zuletztAktiv.getTime() > BERUEHREN_MS)
+      await this.repo.beruehreSitzung(hash, this.sitzungsAblauf(await this.ruhezeit(), !!s.vertretungId, s.erstellt?.getTime()));
     // Überlastschutz (#1870): diese Sitzung zählt in diesem Prozess wieder als angemeldet.
     bekannteAnmeldungen.merke(schluessel);
     // Schutzart (#1963) für die synchronen Prüfungen dieser Anfrage (frische Anmeldung) frisch lesen.

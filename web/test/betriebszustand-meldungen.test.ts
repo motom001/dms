@@ -80,6 +80,7 @@ const voll = (x: Record<string, unknown> = {}) =>
     speicherplatz: { zustand: 'grenze', ordner: [], wartungBeenden: true },
     proxyUnbestaetigt: { adresse: '192.0.2.1', zuletzt: '2026-11-30T10:00:00.000Z' },
     trustProxyNetz: { netz: '192.0.2.0/24', adresse: '192.0.2.1', zuletzt: '2026-11-30T10:00:00.000Z' },
+    adresseOhneHttps: 'http://dms.example.org',
     kennungHinweis: { ordner: ['/data'], benutzer: 1000, gruppe: 1000 },
     automatisierungen: {
       angehalten: [{ id: 'a1', name: 'A' }],

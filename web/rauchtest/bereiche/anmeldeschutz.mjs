@@ -76,3 +76,25 @@ rauchtest(
     assert.ok(await sitzung(JONAS));
   },
 );
+
+rauchtest('Anmeldeschutz: Abmelden nach Ruhezeit in Tagen – Vorgabe, Grenzen, speichern, axe (#2604)', { als: LENA }, async (s) => {
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/anmeldeschutz');
+  const blatt = s.locator('#ruhezeit');
+  const tage = blatt.getByRole('spinbutton', { name: 'Abmelden nach Tagen ohne Nutzung' });
+  await tage.waitFor();
+  assert.equal(await tage.inputValue(), '30');
+  const speichern = blatt.getByRole('button', { name: 'Ruhezeit speichern' });
+  for (const falsch of ['0', '366', '1.5', '']) {
+    await tage.fill(falsch);
+    assert.equal(await speichern.isDisabled(), true, `„${falsch}“ lässt sich nicht speichern`);
+  }
+  for (const wert of ['14', '30']) {
+    await tage.fill(wert);
+    await speichern.click();
+    await blatt.getByText('Gespeichert.').waitFor();
+    assert.equal((await s.evaluate(() => fetch('/api/werkbank/anmeldeschutz/ruhezeit').then((r) => r.json()))).tage, Number(wert));
+  }
+  await axeHellDunkel(s, '#ruhezeit');
+});
