@@ -65,7 +65,13 @@ const stufen = (grenze: (typeof PAKETE_GRENZEN)[number]): KatalogStufe[] =>
       adressen: [],
     };
   });
-const o = { nutzung: 'privat' as const, sprache: 'de', darf: 'lokal' as const, faehigkeiten: [] };
+const o = {
+  nutzung: 'privat' as const,
+  sprache: 'de',
+  darf: 'lokal' as const,
+  faehigkeiten: [],
+  katalog: [{ id: 'kennenlernen_privat_de' }],
+};
 
 type Plan = Parameters<typeof technikEingabe>[0];
 /** Plan wie vom Server: `probleme` und `rechte` je Paket, `fuer` bei Abhängigkeiten. */
@@ -115,11 +121,9 @@ describe('Die Einrichtung bringt nur die Technik mit (#2635)', () => {
     const je = (x: object) => technischePakete({ ...o, ...x }).filter((id) => /^(region|kennenlernen)_/.test(id));
     assert.deepEqual(je({}), ['region_de', 'kennenlernen_privat_de']);
     assert.deepEqual(je({ sprache: 'en' }), ['kennenlernen_privat_de']);
-    assert.deepEqual(je({ sprache: 'en', land: 'AT', nutzung: 'beides' }), [
-      'region_at',
-      'kennenlernen_privat_at',
-      'kennenlernen_beruflich_at',
-    ]);
+    // Ohne eigene Fragen eines Landes die für jedes Land (#2677).
+    const oesterreich = { sprache: 'en', land: 'AT', nutzung: 'beides', katalog: [{ id: 'kennenlernen_beruflich_at' }] };
+    assert.deepEqual(je(oesterreich), ['region_at', 'kennenlernen_privat_welt', 'kennenlernen_beruflich_at']);
   });
 
   it('plant nur, was der Katalog kennt, und lässt mit Grund weg, was die Antwort nicht erlaubt', async () => {
