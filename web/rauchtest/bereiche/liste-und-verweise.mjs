@@ -405,3 +405,68 @@ rauchtest('Handy: Verweisfeld mit offener Liste und ✕ (#1288)', { handy: true,
   assert.deepEqual(funde, [], 'axe meldet Verstöße am Verweisfeld (Handy)');
   await keineWaagerechteRolle(s);
 });
+
+/* ---------- #2653: Register „Verknüpfungen“ ---------- */
+
+/** Ein Motorrad mit einem Vertrag, zwölf Belegen und mehreren Mappentypen, zu denen es noch nichts gibt. */
+let fahrzeugDaten = null;
+async function fahrzeug() {
+  if (fahrzeugDaten) return fahrzeugDaten;
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  const lege = async (pfad, body) => (await api('POST', pfad, { cookie, body })).daten;
+  const name = { key: 'name', label: 'Name', typ: 'text', pflicht: true };
+  const ziel = await lege('/api/typen', { name: 'Motorrad', schluessel: 'rauchtest_motorrad', titelVorlage: '{name}', felder: [name] });
+  const typ = async (n) =>
+    lege('/api/typen', {
+      name: n,
+      titelVorlage: '{name}',
+      felder: [name, { key: 'fahrzeug', label: 'Fahrzeug', typ: 'referenz', zielTypen: [ziel.id] }],
+    });
+  const beleg = await typ('Werkstattbeleg');
+  const schutzbrief = await typ('Schutzbrief');
+  for (const n of ['Gutachten', 'Hauptuntersuchung', 'Fahrzeugbescheid', 'Rückruf', 'Fahrzeugpapiere']) await typ(n);
+  const motorrad = await lege('/api/mappen', { typId: ziel.id, werte: { name: 'Beispielrad 700' } });
+  for (let i = 1; i <= 12; i++)
+    await lege('/api/mappen', { typId: beleg.id, werte: { name: `Inspektion ${2014 + i}`, fahrzeug: motorrad.id } });
+  await lege('/api/mappen', { typId: schutzbrief.id, werte: { name: 'Schutzbrief – Musterclub', fahrzeug: motorrad.id } });
+  return (fahrzeugDaten = { pfad: `/ablage/${ziel.id}/${motorrad.id}`, motorrad });
+}
+
+/** Die Mappe mit offenem Register „Verknüpfungen“; gibt die Fläche des Registers zurück. */
+async function oeffneVerknuepfungen(s) {
+  const { pfad } = await fahrzeug();
+  await s.goto(BASIS + pfad);
+  await s.getByRole('tab', { name: /^Verknüpfungen/ }).click();
+  await s.getByRole('heading', { name: 'Noch nicht gefüllt' }).waitFor();
+  return s.getByRole('tabpanel', { name: /^Verknüpfungen/ });
+}
+
+rauchtest('Register „Verknüpfungen“: Gefülltes oben, Leeres als Knöpfe, „Mehr anzeigen“, klappen (#2653)', { als: LENA }, async (s) => {
+  const flaeche = await oeffneVerknuepfungen(s);
+  // Die Gruppe mit dem neuesten Eintrag zuerst, je Gruppe höchstens zehn.
+  const koepfe = flaeche.locator('button[data-aufklapper]');
+  assert.deepEqual(await koepfe.allTextContents(), ['Schutzbrief 1', 'Werkstattbeleg 12']);
+  const belege = flaeche.getByRole('link', { name: /^Inspektion/ });
+  assert.equal(await belege.count(), 10);
+  assert.equal(await belege.first().textContent(), 'Inspektion 2026', 'neueste zuerst');
+  await flaeche.getByRole('button', { name: 'Mehr anzeigen (2)' }).click();
+  await flaeche.getByRole('link', { name: 'Inspektion 2015' }).waitFor();
+  assert.equal(await belege.count(), 12);
+  assert.equal(await flaeche.getByRole('button', { name: /^Mehr anzeigen/ }).count(), 0);
+  await koepfe.nth(1).click();
+  assert.equal(await belege.first().isVisible(), false, 'zugeklappt');
+  // Leere Mappentypen: ohne Aufklappen sichtbar, der Klick legt schon verknüpft an.
+  const neu = flaeche.getByRole('link', { name: '+ Gutachten', exact: true });
+  await neu.click();
+  await s.getByRole('link', { name: 'Beispielrad 700' }).first().waitFor();
+  assert.match(new URL(s.url()).search, /verweis=fahrzeug/);
+});
+
+rauchtest('Handy: Register „Verknüpfungen“ ohne waagerechtes Rollen, axe (#2653)', { handy: true, als: LENA }, async (s) => {
+  const flaeche = await oeffneVerknuepfungen(s);
+  await flaeche.getByRole('link', { name: '+ Gutachten', exact: true }).waitFor();
+  assert.deepEqual(await tippflaechenPruefen(s, ['[role="tabpanel"]']), [], 'Zu kleine Tippflächen');
+  assert.deepEqual(await axePruefen(s, ['[role="tabpanel"]']), [], 'axe meldet Verstöße im Register');
+  await keineWaagerechteRolle(s);
+});

@@ -396,7 +396,7 @@ export function pgVerweise(k: PgKontext) {
     async rueckverweise(zielId) {
       if (!istUuid(zielId)) return [];
       const r = await sql`
-        SELECT v.quelle_id, v.feld_key, m.typ_id, m.titel
+        SELECT v.quelle_id, v.feld_key, m.typ_id, m.titel, m.erstellt
         FROM verweise v JOIN mappen m ON m.id = v.quelle_id
         WHERE v.ziel_id = ${zielId} AND v.haushalt_id = ${haushaltId}
         ORDER BY lower(m.titel), m.id`;
@@ -405,6 +405,7 @@ export function pgVerweise(k: PgKontext) {
         quelleTypId: z.typ_id as string,
         feldKey: z.feld_key as string,
         titel: (z.titel as string | null) ?? '',
+        erstellt: iso(z.erstellt),
       }));
     },
     async kantenVon(ids) {

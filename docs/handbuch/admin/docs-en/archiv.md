@@ -55,7 +55,7 @@ Archive mode was on by mistake, or ten years were too many? Whoever has full adm
 Both require a fresh sign-in with your password and a **reason**. Who, when, why, the old and the new period are recorded permanently in the [deletion log](datenschutz.md#loschprotokoll). Ablago doesn't ask for a second person. If someone else should always be involved, make that a rule, for example in the [procedure documentation](verfahrensdokumentation.md), and look at the deletion log now and then.
 
 !!! info "Where the lock ends"
-    The lock applies to everything that goes through Ablago. Whoever manages the server itself can also reach the database and files, and an older backup brings back an older state. Only a copy in a place the same person can't change helps against that, see [Backup](sicherung.md).
+    The lock applies to everything that goes through Ablago. Whoever manages the server itself can also reach the database and files, and an older backup brings back an older state. Only a copy in a place the same person can't change helps against that, see [Copies nobody can delete](sicherung.md#schreibgeschuetzt).
 
 <a id="nach-der-frist-darf-weg"></a>
 

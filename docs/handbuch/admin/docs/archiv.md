@@ -55,7 +55,7 @@ Der Archivmodus war aus Versehen an, oder zehn Jahre waren zu viel? Wer die gesa
 Beides verlangt eine frische Anmeldung mit Passwort und eine **Begründung**. Wer, wann, warum, die alte und die neue Frist stehen dauerhaft im [Löschprotokoll](datenschutz.md#loschprotokoll). Eine zweite Person fragt Ablago nicht. Soll bei euch immer jemand mitentscheiden, legt das als Regel fest, etwa in der [Verfahrensdokumentation](verfahrensdokumentation.md), und seht ab und zu ins Löschprotokoll.
 
 !!! info "Wo die Sperre endet"
-    Die Sperre gilt für alles, was über Ablago läuft. Wer den Server selbst verwaltet, kommt auch an Datenbank und Dateien heran, und eine ältere Sicherung bringt einen älteren Stand zurück. Dagegen hilft nur eine Kopie an einem Ort, den dieselbe Person nicht ändern kann, siehe [Sicherung](sicherung.md).
+    Die Sperre gilt für alles, was über Ablago läuft. Wer den Server selbst verwaltet, kommt auch an Datenbank und Dateien heran, und eine ältere Sicherung bringt einen älteren Stand zurück. Dagegen hilft nur eine Kopie an einem Ort, den dieselbe Person nicht ändern kann, siehe [Kopien, die niemand löschen kann](sicherung.md#schreibgeschuetzt).
 
 <a id="nach-der-frist-darf-weg"></a>
 
