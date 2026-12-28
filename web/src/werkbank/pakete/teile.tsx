@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { Knopf } from '../../bausteine';
 import {
-  ergaenzungenVon,
   rechtePunkte,
   rechteZeilen,
   herkunftText,
@@ -9,7 +7,6 @@ import {
   sammelSeiteMitVersion,
   type AblaufErgebnis,
   type InstalliertesPaket,
-  type Katalog,
   type KatalogVersion,
 } from '../../../../shared/src/pakete';
 import { mitkommtVon } from '../../../../shared/src/mitkommt';
@@ -19,17 +16,17 @@ import { ApiFehler } from '../../api/anfrage';
 import { paketeApi, type BeispielBehalten } from '../../api/pakete';
 import { useDaten } from '../../daten';
 import { Hilfe } from '../../Hilfe';
-import { geheZu } from '../../ort';
+import { geheZu, Link } from '../../ort';
 import { rueckfrage } from '../../rueckfrage';
 import { t as tx, t, tn } from '../../sprache';
 import { Symbol } from '../../Symbol';
 import { Kopf } from '../Kopf';
-import { PaketAblauf } from '../PaketAblauf';
 import { SammeldateiAnsicht, SammeldateiWahl } from '../PaketeDazuholen';
 import type { PaketeZustand } from '../paketeZustand';
 import { MitkommtInhalt, type MitkommtZiel } from '../PaketMitkommt';
 import { alsMeldung, Herausgeber, MeldungBox, VorschauBlock, type Meldung } from '../PaketVorschau';
-import { NEU } from './pfade';
+import { ERGAENZUNGEN_ZU, NEU } from './pfade';
+import { eineGruppe, ergaenzungenZu } from './verfuegbar';
 
 /**
  * Teile der Seite „Pakete“ (#1279 aus Pakete.tsx gezogen): Entfernen mit Rückfragen, Sammeldatei und hochgeladenes
@@ -305,77 +302,19 @@ export function fertigText(e: AblaufErgebnis) {
 }
 
 /**
- * Ergänzungen eines installierten Pakets nachträglich (#405), z. B. weitere Sprachen der Texterkennung: Häkchen, dann
- * derselbe Ablauf wie beim Installieren.
+ * Ergänzungen eines Pakets (#405, #2645), z. B. weitere Sprachen der Texterkennung: nur ein Link in die Liste
+ * „Verfügbar“, auf dieses Paket gefiltert – angehakt und installiert wird an einer Stelle.
  */
-export function ErgaenzungenBlock({
-  z,
-  inst,
-  katalog,
-  quelle,
-}: {
-  z: PaketeZustand;
-  inst: InstalliertesPaket;
-  katalog: Katalog;
-  quelle?: string;
-}) {
-  const d = useDaten();
-  const [offen, setOffen] = useState(false);
-  const [meldung, setMeldung] = useState<Meldung>();
-  const stand = z.stand!;
-  const erg = ergaenzungenVon(katalog, inst.id, stand.dms, stand.installiert);
-  if (!erg.length && !meldung && !offen) return null;
-  const gruppen = [...new Set(erg.map((x) => x.gruppe ?? tx('pakete.ablauf.ergaenzungen')))];
+export function ErgaenzungenLink({ z, id }: { z: PaketeZustand; id: string }) {
+  const liste = ergaenzungenZu(z, id);
+  if (!liste.length) return null;
+  const name = eineGruppe(liste) ?? tx('pakete.ablauf.ergaenzungen');
   return (
-    <section className="blatt stapel" aria-label={t('werkbank.pakete.dazu.passend')}>
-      {/* „Dazu passend“ (#1048): Ergänzungen beim Hauptpaket, z. B. Zusatzsprachen der Texterkennung. */}
-      <h2 className="h3">
-        {t('werkbank.pakete.dazu.passend')} <Hilfe ort="werkbank.pakete.ablauf" />
-      </h2>
-      <p className="leise klein">{gruppen.join(', ')}</p>
-      <MeldungBox m={meldung} />
-      {!offen ? (
-        <>
-          {erg.length > 0 && (
-            <p className="leise">
-              {tx('pakete.ablauf.nachtraeglich', {
-                anzahl: erg.length,
-                namen: erg
-                  .slice(0, 4)
-                  .map((x) => (x.name.includes(' – ') ? x.name.slice(x.name.lastIndexOf(' – ') + 3) : x.name))
-                  .join(', '),
-              })}
-            </p>
-          )}
-          {erg.length > 0 && (
-            <div className="knoepfe">
-              <Knopf
-                onClick={() => {
-                  setMeldung(undefined);
-                  setOffen(true);
-                }}>
-                {tx('pakete.ablauf.nachtraeglich.knopf')}
-              </Knopf>
-            </div>
-          )}
-        </>
-      ) : (
-        <PaketAblauf
-          quelle={{ art: 'katalog', katalog, quelle, dms: stand.dms, installiert: stand.installiert, land: stand.land }}
-          start={[]}
-          nur={[inst.id]}
-          aktionen={<Knopf onClick={() => setOffen(false)}>{t('werkbank.pakete.abbrechen')}</Knopf>}
-          geaendert={() => {
-            void z.laden();
-            void d.neuLaden();
-          }}
-          fertig={(e) => {
-            setOffen(false);
-            if (e.installiert.length) setMeldung({ art: 'gut', text: fertigText(e) });
-          }}
-        />
-      )}
-    </section>
+    <p data-anker="werkbank.pakete.ergaenzungen">
+      <Link to={ERGAENZUNGEN_ZU(id)} className="verweis">
+        {t('werkbank.pakete.dazu.link', { name, anzahl: liste.length })}
+      </Link>
+    </p>
   );
 }
 

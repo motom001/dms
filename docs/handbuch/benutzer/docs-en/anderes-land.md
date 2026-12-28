@@ -27,7 +27,7 @@ Packages teach Ablago what exists in a country: authorities, common letters, pub
 
 - **For the country you have set** there is usually nothing to do. When you install "Ämter & Papiere" (authorities and papers), the part for your country comes along by itself.
 - **If you changed the country later,** you find under **Language and region** what is still missing and what is made for another country. You can remove the latter if you get no post from there.
-- **For a second country**, open the package "Ämter & Papiere" and add that country's part under **Goes with it**. Your own country stays as it is.
+- **For a second country**, tick that country's part with "Ämter & Papiere" under **Workbench → Packages → Available**. Your own country stays as it is.
 - **Public holidays** always apply only to the country you have set.
 
 Packages for other countries come at the end of the list and carry a label such as "For: Austria". You can always install them.

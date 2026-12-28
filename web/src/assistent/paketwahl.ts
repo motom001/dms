@@ -35,9 +35,12 @@ import { kurzfassung } from '../werkbank/paket-ablauf/schritte';
 const regionspakete = (kennung: string, land: string = REGION_STANDARD.land): string[] =>
   land !== REGION_STANDARD.land || kennung.split('-')[0] === 'de' ? [regionspaketId(land)] : [];
 
-/** Fragen zum Kennenlernen (#2521) je Nutzung und Land; ein Land ohne solches Paket fällt still weg. */
-const kennenlernPakete = (nutzung: Nutzung | null | undefined, land: string = REGION_STANDARD.land): string[] =>
-  (nutzung === 'beides' ? ['privat', 'beruflich'] : nutzung ? [nutzung] : []).map((n) => `kennenlernen_${n}_${land.toLowerCase()}`);
+/** Fragen zum Kennenlernen (#2521) je Nutzung: die des Landes, sonst die für jedes Land (#2677). */
+const kennenlernPakete = (nutzung: Nutzung | null, land: string = REGION_STANDARD.land, katalog: ReadonlyArray<{ id: string }>): string[] =>
+  (nutzung === 'beides' ? ['privat', 'beruflich'] : nutzung ? [nutzung] : []).map((n) => {
+    const eigenes = `kennenlernen_${n}_${land.toLowerCase()}`;
+    return katalog.some((p) => p.id === eigenes) ? eigenes : `kennenlernen_${n}_welt`;
+  });
 
 /** Alles, was die Einrichtung von selbst mitbringt; was der Katalog nicht kennt, fällt beim Planen weg. */
 export const technischePakete = (o: {
@@ -46,10 +49,11 @@ export const technischePakete = (o: {
   land?: string;
   darf: PaketeGrenze;
   faehigkeiten: readonly Faehigkeit[];
+  katalog: ReadonlyArray<{ id: string }>;
 }): string[] => [
   PAKET_ORGANISATION,
   ...regionspakete(o.sprache, o.land),
-  ...kennenlernPakete(o.nutzung, o.land),
+  ...kennenlernPakete(o.nutzung, o.land, o.katalog),
   ...TECHNIK_IMMER,
   ...(erlaubt(o.darf, 'lokal') ? TECHNIK_HELFER : []),
   ...o.faehigkeiten.map((f) => FAEHIGKEIT_PAKET[f]),

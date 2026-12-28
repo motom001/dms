@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { t } from '../../sprache';
-import { Knopf } from '../../bausteine';
+import { Knopf, KnopfLink } from '../../bausteine';
 import { HilfeVerweis } from '../../Hilfe';
 import { betriebApi } from '../../api/betrieb';
 import { ApiFehler } from '../../api/anfrage';
@@ -15,6 +15,8 @@ import {
   type Darf,
   type DarfStand,
 } from '../../../../shared/src/darf';
+import { useOrt } from '../../ort';
+import { ZURUECK_VON_DARF } from '../pakete/pfade';
 import type { UebersichtZustand } from './zustand';
 import { DarfFrage } from './DarfFrage';
 import { Feinabstimmung } from './Feinabstimmung';
@@ -45,7 +47,9 @@ export function WasAblagoDarf({ u }: { u: UebersichtZustand }) {
 
 function DarfKarte({ d, u }: { d: DarfStand; u: UebersichtZustand }) {
   const { ich } = useKonto();
-  const [offen, setOffen] = useState(false);
+  // Aus „Verfügbar“ mit „Erlauben …“ gekommen (#2645): gleich zum Ändern offen, danach zurück zur Liste.
+  const ausPaketen = useOrt().suche.get('zurueck') === 'pakete';
+  const [offen, setOffen] = useState(ausPaketen && hatGesamt(ich));
   // Gerade gelockert (`alt`: die Antworten davor) oder „Nachsehen, was zu tun ist“ geklickt (#2487).
   const [nachholen, setNachholen] = useState<{ alt?: Darf } | null>(null);
   return (
@@ -53,6 +57,13 @@ function DarfKarte({ d, u }: { d: DarfStand; u: UebersichtZustand }) {
       <h2 id="was-ablago-darf-titel" className="h3">
         {t('werkbank.darf.titel')}
       </h2>
+      {ausPaketen && !offen && (
+        <div className="knoepfe">
+          <KnopfLink to={ZURUECK_VON_DARF} art="haupt" groesse="klein">
+            {t('werkbank.darf.zurueck-pakete')}
+          </KnopfLink>
+        </div>
+      )}
       {offen ? (
         <DarfAendern
           d={d}

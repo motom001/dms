@@ -11,7 +11,11 @@ import {
   dienstSaetze,
   kurzfassung,
   neueHeikle,
+  nichtsZuEntscheiden,
+  schritteMitUebersicht,
+  uebersichtRechte,
   updateSchritte,
+  type PlanFragen,
   type SchrittEingabe,
   type UpdateEingabe,
 } from '../src/werkbank/paket-ablauf/schritte';
@@ -73,6 +77,75 @@ describe('Schritte des Ablaufs (#1515)', () => {
     const e = ablaufSchritte({ ...leer, einstellungen: 2, offenePflicht: ['Strom'], adressen: 1 })[0];
     assert.equal(e.offen.length, 2);
     assert.match(e.offen[0], /Strom/);
+  });
+});
+
+describe('Installieren ohne Umwege (#2646)', () => {
+  const plan = (paket: Partial<PlanFragen['pakete'][number]['vorschau']> = {}, x: Partial<PlanFragen> = {}): PlanFragen => ({
+    probleme: [],
+    herkunftBestaetigen: false,
+    rechte: { bestaetigen: false },
+    pakete: [{ einstellungen: [], vorschau: { probleme: [], typen: [], sichten: [], ...paket } }],
+    ...x,
+  });
+
+  it('ohne Rechte, Einstellungen und Namen gibt es nichts zu entscheiden', () => {
+    assert.ok(nichtsZuEntscheiden(plan()));
+    assert.ok(nichtsZuEntscheiden(plan({ laeufer: { bestaetigen: false }, typen: [{ konflikt: null }] })));
+  });
+
+  it('Rechte überspringt es nie – auch nicht, wenn nur eine der beiden Angaben sie nennt', () => {
+    assert.ok(!nichtsZuEntscheiden(plan({}, { rechte: { bestaetigen: true } })));
+    assert.ok(!nichtsZuEntscheiden(plan({ laeufer: { bestaetigen: true } })));
+  });
+
+  it('Namen, Einstellungen, Herkunft, Herausgeber, Probleme und Ausgelassenes zeigen die Übersicht', () => {
+    for (const p of [
+      plan({ typen: [{ konflikt: 'gibt es schon' }] }),
+      plan({ sichten: [{ konflikt: 'gibt es schon' }] }),
+      plan({ probleme: ['geht nicht'] }),
+      plan({ herausgeberBestaetigen: 'org.example' }),
+      plan({}, { herkunftBestaetigen: true }),
+      plan({}, { probleme: ['geht nicht'] }),
+      plan({}, { ausgelassen: [{}] }),
+      plan({}, { pakete: [] }),
+      plan({}, { pakete: [{ einstellungen: [{}], vorschau: plan().pakete[0].vorschau }] }),
+    ])
+      assert.ok(!nichtsZuEntscheiden(p));
+  });
+
+  it('eigene Schritte nur für Herkunft, Namen und Einstellungen; zuletzt die Übersicht, Heikles braucht den Haken', () => {
+    const alles = {
+      ...leer,
+      herkunftBestaetigen: true,
+      mitCode: 2,
+      namenOffen: false,
+      beispiele: 1,
+      automatisierungen: 2,
+      einstellungen: 1,
+    };
+    assert.deepEqual(
+      schritteMitUebersicht(alles).map((x) => x.schluessel),
+      ['herkunft', 'namen', 'einstellungen', 'uebersicht'],
+    );
+    assert.deepEqual(schritteMitUebersicht({ ...leer, mitCode: 1 })[0].offen, []);
+    assert.equal(schritteMitUebersicht({ ...leer, mitCode: 1, heikel: 1 })[0].offen.length, 1);
+    assert.deepEqual(schritteMitUebersicht({ ...leer, mitCode: 1, heikel: 1, heikelOk: true })[0].offen, []);
+  });
+
+  it('gleiche Rechte stehen einmal da, mit den Paketen; „kommt nicht ins Internet“ nur, wenn es für alle gilt', () => {
+    const haus = [punkt('pakete.recht.netz', { ziele: [] })];
+    const a = { name: 'A', rechte: [...haus, punkt('pakete.recht.lesen'), punkt('pakete.zeitplan')] };
+    const b = { name: 'B', rechte: [...haus, punkt('pakete.recht.lesen'), punkt('pakete.recht.dokumente')] };
+    const r = uebersichtRechte([a, b]);
+    assert.deepEqual(
+      r.inhalte.map((x) => x.namen),
+      [['A', 'B'], ['B']],
+    );
+    assert.equal(r.sonst.length, 1);
+    assert.ok(r.ohneNetz);
+    const netz = { name: 'C', rechte: [punkt('pakete.recht.netz', { ziele: ['api.example.org'] })] };
+    assert.ok(!uebersichtRechte([a, netz]).ohneNetz);
   });
 });
 

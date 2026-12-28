@@ -172,6 +172,8 @@ export interface AblaufPaket<V> {
   /** Selbst gewählt; sonst kommt es als Abhängigkeit mit (fuer: Ids der Pakete, die es brauchen). */
   gewaehlt: boolean;
   fuer: string[];
+  /** Größe des Archivs in Bytes (#2646); fehlt bei hochgeladenen Paketen und älteren Servern. */
+  groesse?: number;
   ergaenzt: Ergaenzung | null;
   /** Name des ergänzten Pakets (#2643): aus demselben Ablauf, den installierten oder dem Katalog. */
   ergaenztName?: string;

@@ -38,6 +38,7 @@ import type { StempelTyp } from '../../../shared/src/stempel';
 import { teileKennung } from '../../../shared/src/kennungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Kern, Zugriff } from '../kern';
+import { darfAnlegen, gekuerzt } from './nur-name';
 import { protokoll } from '../protokoll/protokoll';
 import { istUuid, KonfigurationVeraltet, type Repo } from '../repo';
 import { t } from '../sprache/sprache';
@@ -133,7 +134,10 @@ export class MappentypenDienst {
     return this.repo.listeTypen();
   }
 
-  /** Mappentypen für einen Benutzer: Administratoren mit Regeln, alle anderen ohne – dafür „darf anlegen“ (#126). */
+  /**
+   * Mappentypen für einen Benutzer: Administratoren mit Regeln, alle anderen ohne – dafür „darf anlegen“ (#126). Typen, deren
+   * Mappen man weder lesen noch anlegen darf, kommen nur mit ihrem Namen (#2605): Verweise und Überschriften nennen ihn.
+   */
   async typenFuer(z: Zugriff) {
     // Berechnete Felder (#1034): je Paket Name und ob es noch rechnet – für „berechnet von …“ bzw. „nicht mehr berechnet“.
     const roh = [...z.typen.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
@@ -149,11 +153,7 @@ export class MappentypenDienst {
         const herkunft = feldHerkunft(x, pakete);
         return herkunft ? { ...x, herkunft } : x;
       });
-    return typen.map(({ berechtigungen, ...t }) => ({
-      ...t,
-      berechtigungen: null,
-      darfAnlegen: rechteUebersicht({ ...t, berechtigungen }, z.wer, z.a).C !== 'nie',
-    }));
+    return typen.map((t) => ({ ...gekuerzt(t, z), berechtigungen: null, darfAnlegen: darfAnlegen(t, z) }));
   }
 
   /** Profil (#126): je Mappentyp, welche Rechte man hat – „immer“, „nie“ oder „je nach Mappe“. */

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
 import { BASIS, LENA, rauchtest, schemaWechseln, verwalten, WERKBANK_BEREICHE } from '../hilfen.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
-import { installiertesPaket, katalogPaket, paketeAttrappe, updateVorschau } from '../paketattrappe.mjs';
+import { installiertesPaket, katalogPaket, PAKETE_DAZU, paketeAttrappe, updateVorschau } from '../paketattrappe.mjs';
 
 /* ---------- Werkbank → Pakete ohne Internet: Katalog und Pakete als Attrappe (#1167, #1168, #1047, #1048) ---------- */
 
@@ -130,70 +130,49 @@ rauchtest('Paketseite: Was mitkommt, Kurzanleitung nach der Installation, „neu
   assert.equal(await vorschau.getByRole('listitem').filter({ hasText: 'Mietvertrag endet' }).getByText('neu in dieser Version').count(), 0);
 });
 
-/** Pakete dazuholen (#1048): Empfehlungsliste im Katalog, zwei Sprachen, Zusatzsprachen der installierten Texterkennung. */
-const PAKETE_DAZU = {
-  installiert: [installiertesPaket('basis', 'Basis', '1.7.0'), installiertesPaket('texterkennung', 'Texterkennung', '2.0.0')],
-  empfohlen: ['basis', 'haushalt', 'texterkennung', 'benachrichtigungen', 'vertraege', 'rechnungen', 'trennblatt', 'sicherung_webdav'],
-  katalog: [
-    katalogPaket('basis', 'Basis', ['1.7.0']),
-    katalogPaket('haushalt', 'Haushalt', ['1.2.0']),
-    katalogPaket('vertraege', 'Verträge', ['1.1.0']),
-    katalogPaket('trennblatt', 'Trennblatt', ['1.0.0']),
-    katalogPaket('fahrzeuge', 'Fahrzeuge', ['1.1.0']),
-    katalogPaket('texterkennung', 'Texterkennung', ['2.0.0']),
-    katalogPaket('sprache_fr', 'Französisch', ['1.0.0'], { kuerzel: 'FR' }, { sprache: { kennung: 'fr', maschinell: true } }),
-    katalogPaket('sprache_es', 'Spanisch', ['1.0.0'], { kuerzel: 'ES' }, { sprache: { kennung: 'es', maschinell: true } }),
-    katalogPaket(
-      'texterkennung.fra',
-      'Texterkennung – Zusatzsprache Französisch',
-      ['1.0.0'],
-      {},
-      { ergaenzt: { paket: 'texterkennung', gruppe: 'Weitere Sprachen' }, abhaengigkeiten: { texterkennung: '>=2.0.0' } },
-    ),
-  ],
-};
-
 rauchtest(
-  'Pakete dazuholen: empfohlen zuerst, Sprachen über den Filter, Ergänzungen beim Hauptpaket, Suche (#1048)',
+  'Pakete dazuholen: alles in einer Liste, Ergänzungen nach ihrem Paket gefiltert, die Zahl stimmt (#1048, #2645)',
   { als: LENA },
   async (s) => {
     await paketeAttrappe(s, PAKETE_DAZU);
     const elemente = await zuDenPaketen(s);
     await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
     await reiter(elemente, 'Verfügbar');
+    const zeilen = (ort) => ort.locator('.eintrag.werk .titel');
     const namen = async (region) =>
-      (await elemente.getByRole('region', { name: region }).locator('.eintrag .titel').allInnerTexts()).map((x) =>
-        x.split(' · ')[0].trim(),
-      );
+      (await zeilen(elemente.getByRole('region', { name: region, exact: true })).allInnerTexts()).map((x) => x.split(' · ')[0].trim());
     // Der Katalog kommt nach dem Klick: erst auslesen, wenn die Empfehlungen stehen.
     for (const region of ['Für dich empfohlen', 'Weitere Pakete'])
-      await elemente.getByRole('region', { name: region }).locator('.eintrag .titel').first().waitFor();
+      await zeilen(elemente.getByRole('region', { name: region }))
+        .first()
+        .waitFor();
     assert.deepEqual(await namen('Für dich empfohlen'), ['Haushalt', 'Verträge', 'Trennblatt']);
     assert.deepEqual(await namen('Weitere Pakete'), ['Fahrzeuge']);
-    await elemente.getByText(/Ergänzungen wie die Zusatzsprachen/).waitFor();
-    // Sprachen nur über den Filter.
-    await elemente.getByRole('radio', { name: 'Sprachen (2)' }).click();
-    assert.deepEqual(
-      (await elemente.getByRole('list', { name: 'Sprachen' }).locator('.eintrag .titel').allInnerTexts()).map((x) =>
-        x.split(' · ')[0].trim(),
-      ),
-      ['Französisch', 'Spanisch'],
-    );
-    await elemente.getByRole('radio', { name: 'Pakete' }).click();
+    assert.deepEqual(await namen('Ergänzungen zu Texterkennung'), ['Zusatzsprache Französisch']);
+    assert.deepEqual(await namen('Sprachen'), ['Französisch', 'Spanisch']);
+    // Die Zahl am Reiter ist die Zahl der Einträge in der Liste.
+    const zahl = Number((await elemente.getByRole('tab', { name: /^Verfügbar/ }).innerText()).replace(/\D/g, ''));
+    assert.equal(await zeilen(elemente.getByRole('tabpanel')).count(), zahl);
     // Die Suche findet alles – auch Sprachen und Ergänzungen.
-    await elemente.getByRole('searchbox', { name: 'Verfügbare Pakete durchsuchen' }).fill('franz');
+    const suche = elemente.getByRole('searchbox', { name: 'Verfügbare Pakete durchsuchen' });
+    await suche.fill('franz');
     const treffer = elemente.getByRole('list', { name: 'Gefundene Pakete' });
     await treffer.getByRole('link', { name: /^Texterkennung – Zusatzsprache Französisch/ }).waitFor();
     await treffer.getByRole('link', { name: /^Französisch/ }).waitFor();
-    // Beim installierten Hauptpaket: „Dazu passend“.
+    await suche.fill('');
+    // Beim installierten Hauptpaket nur ein Link; er zeigt „Verfügbar“ mit den Ergänzungen genau dieses Pakets.
     await reiter(elemente, 'Installiert');
     await elemente
       .getByRole('link', { name: /^Texterkennung/ })
       .first()
       .click();
-    const passend = s.getByRole('region', { name: 'Bearbeitung' }).getByRole('region', { name: 'Dazu passend' });
-    await passend.getByText('Weitere Sprachen').waitFor();
-    await passend.getByText(/Zusatzsprache Französisch/).waitFor();
+    await s.getByRole('region', { name: 'Bearbeitung' }).getByRole('link', { name: 'Weitere Sprachen (1)' }).click();
+    await elemente.getByText('Nur die Ergänzungen zu „Texterkennung“: 1 Eintrag').waitFor();
+    assert.equal(new URL(s.url()).search, '', 'danach die gewöhnliche Adresse');
+    assert.deepEqual(await namen('Weitere Sprachen'), ['Zusatzsprache Französisch']);
+    assert.equal(await zeilen(elemente.getByRole('tabpanel')).count(), 1);
+    await elemente.getByRole('button', { name: 'Alle anzeigen' }).click();
+    await elemente.getByRole('region', { name: 'Weitere Pakete' }).waitFor();
   },
 );
 
@@ -400,45 +379,17 @@ rauchtest('Pakete: mehrere anhaken und in einem Durchgang installieren (#2486)',
   assert.ok(await haken('Haushalt').isChecked());
   assert.ok(!(await haken('Verträge').isChecked()));
   const leiste = elemente.getByRole('region', { name: 'Ausgewählte Pakete' });
-  await leiste.getByRole('link', { name: '3 Pakete installieren …' }).waitFor();
-  await leiste.getByRole('link', { name: '3 Pakete installieren …' }).click();
-  // Großes Fenster: Es gibt nichts mehr zu wählen, also geht es ohne „Weiter mit 3 …“ gleich zu einem Knopf für alle.
+  await elemente.getByRole('link', { name: /^Haushalt.*2 KB/ }).waitFor();
+  await leiste.getByRole('link', { name: '3 Pakete installieren … (6 KB)' }).click();
+  // Keine Rechte, keine Einstellungen, keine vergebenen Namen: Das Installieren beginnt sofort (#2646).
   const fenster = s.getByRole('dialog');
   await fenster.getByRole('heading', { name: /^3 Pakete installieren/ }).waitFor();
-  await fenster.getByRole('button', { name: /^3 Pakete installieren/ }).click();
   await fenster.getByText(/Das Archiv lässt sich nicht laden/).waitFor();
   assert.deepEqual(z.anfragen.at(-1).pakete.toSorted(), ['haushalt', 'texterkennung.fra', 'trennblatt']);
   await fenster.getByRole('button', { name: 'Weiter', exact: true }).click();
   // Was nicht geklappt hat, bleibt angehakt.
-  await leiste.getByRole('link', { name: '1 Paket installieren …' }).waitFor();
+  await leiste.getByRole('link', { name: '1 Paket installieren … (2 KB)' }).waitFor();
   assert.ok(await haken('Trennblatt').isChecked());
-});
-
-rauchtest('Paketseite: Gibt es Ergänzungen, wählst du sie vor dem Installieren (#1515, #2521)', { als: LENA }, async (s) => {
-  await paketeAttrappe(s, {
-    installiert: [installiertesPaket('vertraege', 'Verträge', '1.0.0')],
-    katalog: [
-      katalogPaket('vertraege', 'Verträge', ['1.0.0']),
-      katalogPaket('fahrzeuge', 'Fahrzeuge', ['1.0.0']),
-      katalogPaket('fahrzeuge_kba', 'Rückrufe', ['1.0.0'], {}, { ergaenzt: { paket: 'fahrzeuge', gruppe: 'Weitere Funktionen' } }),
-      katalogPaket('haushalt', 'Haushalt', ['1.0.0']),
-    ],
-  });
-  const elemente = await zuDenPaketen(s);
-  await elemente.getByRole('button', { name: 'Nach neuen Versionen suchen' }).click();
-  await reiter(elemente, 'Verfügbar');
-  const oeffnen = async (name) => {
-    await elemente.getByRole('link', { name }).first().click();
-    await s.getByRole('region', { name: 'Bearbeitung' }).getByRole('button', { name: 'Installieren …' }).click();
-    return s.getByRole('dialog');
-  };
-  const mitErgaenzung = await oeffnen(/^Fahrzeuge/);
-  await mitErgaenzung.getByText('Weitere Funktionen').first().waitFor();
-  await mitErgaenzung.getByRole('button', { name: 'Weiter mit 1 Paket …' }).waitFor();
-  await mitErgaenzung.getByRole('button', { name: 'Abbrechen' }).click();
-  // Ohne Ergänzung gibt es nichts zu wählen: gleich zu den Schritten.
-  const ohne = await oeffnen(/^Haushalt/);
-  await ohne.getByRole('button', { name: /^1 Paket installieren/ }).waitFor();
 });
 
 rauchtest('Pakete: „Alle empfohlenen installieren“ öffnet die Liste vorangehakt (#2486)', { als: LENA }, async (s) => {
@@ -447,8 +398,13 @@ rauchtest('Pakete: „Alle empfohlenen installieren“ öffnet die Liste vorange
   await s.goto(BASIS + '/werkbank/pakete?auswahl=empfohlen');
   const elemente = s.getByRole('region', { name: 'Elemente' });
   const leiste = elemente.getByRole('region', { name: 'Ausgewählte Pakete' });
-  await leiste.getByRole('link', { name: '5 Pakete installieren …' }).waitFor();
+  await leiste.getByRole('link', { name: '5 Pakete installieren … (10 KB)' }).waitFor();
   assert.equal(new URL(s.url()).search, '', 'danach die gewöhnliche Adresse');
+  // Ans Ende gerollt: sonst schneidet die klebende Leiste irgendwo in der Liste einen Haken an, und axe misst den Rest.
+  await elemente.getByRole('region', { name: 'Sprachen', exact: true }).locator('.eintrag').last().scrollIntoViewIfNeeded();
+  await elemente.getByRole('region', { name: 'Sprachen', exact: true }).hover();
+  await s.mouse.wheel(0, 5000);
+  await s.waitForTimeout(300); // fertig gerollt
   for (const schema of ['light', 'dark']) {
     await schemaWechseln(s, schema);
     assert.deepEqual(await axePruefen(s, WERKBANK_BEREICHE), [], `axe ${schema}`);
@@ -469,8 +425,7 @@ async function paketSeiten(s, verwaltet = false) {
       name: 'Liste: Sprachen',
       weg: async () => {
         await reiter(elemente, 'Verfügbar');
-        await elemente.getByRole('radio', { name: /^Sprachen/ }).click();
-        await elemente.getByRole('list', { name: 'Sprachen' }).waitFor();
+        await elemente.getByRole('region', { name: 'Sprachen', exact: true }).waitFor();
       },
     },
   ];

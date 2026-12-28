@@ -27,6 +27,7 @@ import { darfBereich, hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { paketMitNamen, werText } from './wer';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Anfrage, Route } from '../http/routen-typen';
+import { darfStand } from './darf';
 import type { ProbeQuelle } from './verwaltung/einstellungen';
 
 /**
@@ -121,6 +122,13 @@ function katalogRouten(k: RoutenKontext): Route[] {
       pfad: '/api/werkbank/pakete/uebernahme',
       zugang: 'admin',
       handler: async () => ok(await k.dienst.updateWerte.stand()),
+    },
+    // „Was Ablago darf“ (#2645): welche Pakete des offiziellen Katalogs erlaubt sind – die Liste sagt es vor dem Anhaken.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/pakete/stufen',
+      zugang: 'admin',
+      handler: async () => ok(await pakete.katalogStufen((await darfStand(k.dienst.kern.einstellungen)).pakete)),
     },
     /* ---------- Nummernkreise (#171) ---------- */
     // Paketverwaltung (#188, #189): Kataloge nur auf Knopfdruck; weitere Quellen und Hochladen in der erweiterten Ansicht.
