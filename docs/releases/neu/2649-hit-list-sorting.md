@@ -8,6 +8,6 @@ art: minor
 
 - **Zurück zur Voreinstellung über „⋯“** (#2649): Wer selbst sortiert, behält seine Reihenfolge. Der Weg zurück steht jetzt im Menü „⋯“ der Liste statt neben der Zahl der Mappen.
 
-## Technik
+## Für Entwickler
 
 - **`sortierung` am Mappentyp** (#2649): Ein Paket kann die Sortierung seiner Trefferliste mitbringen. Ein Update ändert sie nur, solange niemand sie selbst eingestellt hat.
