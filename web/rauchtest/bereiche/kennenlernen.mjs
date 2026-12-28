@@ -677,7 +677,7 @@ rauchtest('Kennenlernen: Wer Pakete nicht installieren darf, liest das vor dem K
   assert.equal(x.gestartet, undefined);
 });
 
-const ATTRAPPE_SCHEITERT = [{ status: 500, pfad: /^\/api\/kennenlernen\/probe-fragen\/einrichten$/ }];
+const ATTRAPPE_SCHEITERT = [{ status: 500, pfad: /^\/api\/werkbank\/pakete\/kennenlernen\/probe-fragen$/ }];
 rauchtest(
   'Kennenlernen: Eine Fehlermeldung kommt ins Bild (#2584)',
   { als: LENA, handy: true, erwartet: ATTRAPPE_SCHEITERT },
@@ -698,7 +698,7 @@ rauchtest(
       .getByRole('group', { name: 'Mappen 25' })
       .getByRole('checkbox', { name: 'Praxis 1', exact: true })
       .scrollIntoViewIfNeeded();
-    await s.route('**/api/kennenlernen/probe-fragen/einrichten', (r) => r.fulfill({ status: 500, json: { fehler: 'Attrappe' } }));
+    await s.route('**/api/werkbank/pakete/kennenlernen/probe-fragen', (r) => r.fulfill({ status: 500, json: { fehler: 'Attrappe' } }));
     await knopf(s, 'So einrichten').click();
     const meldung = fenster(s).getByRole('alert');
     await meldung.waitFor();

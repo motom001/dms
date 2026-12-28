@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { kennenlernText, type GespraechStand, type Kennenlernen as Fragen } from '../../../shared/src/kennenlernen';
 import { Durchgang } from '../../../shared/src/kennenlernen-ablauf';
 import { folgenAus } from '../../../shared/src/kennenlernen-folgen';
-import type { KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
+import { mitPaketen, type KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
 import { vorschlaege, type KennenlernenEingerichtet, type KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import { sprache } from '../../../shared/src/sprache';
 import { kontoApi } from '../api/konto';
@@ -12,7 +12,7 @@ import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { verwaltungBeginnen } from '../verwaltungsmodus';
 import { Eingerichtet, Laeuft } from './Fertig';
-import { VorgeschlageneMappen } from './Mappen';
+import { mitAnbieternIm, VorgeschlageneMappen } from './Mappen';
 import { noetigePakete, Pakete } from './Pakete';
 import { laufVorbei, pausiere, richteEin, richteImHintergrundEin, schalteUm, schliesseKennenlernen, useKennenlernen } from './stand';
 import { mitNamen } from './texte';
@@ -106,7 +106,12 @@ function Liste({ x, fragen, stand, ich, dank, titel }: ListeProps) {
           {schonDa.length > 0 && <p>{t('entdecken.kennenlernen.vorschlag.schon-da', { liste: schonDa.map((v) => v.text).join(', ') })}</p>}
           <VorgeschlageneMappen folgen={x.folgen} da={schonDa.map((v) => v.schluessel)} ohne={ohne} wissen={x.pakete.wissen} />
           {ARTEN.filter((art) => art !== 'mappe').map((art) => (
-            <Gruppe key={art} art={art} liste={alle.filter((v) => v.art === art)} ohne={ohne} />
+            <Gruppe
+              key={art}
+              art={art}
+              liste={alle.filter((v) => v.art === art).map((v) => ({ ...v, text: mitAnbieternIm(v.text, x.folgen) }))}
+              ohne={ohne}
+            />
           ))}
           <WeitergegebenListe liste={gefragt} />
           {x.pakete.wissen && <Pakete folgen={x.folgen} ohne={ohne} {...x.pakete} wissen={x.pakete.wissen} />}
@@ -182,7 +187,7 @@ function useEinrichten(fragen: Fragen, stand: KennenlernenStand, g: GespraechSta
       } else {
         const e = await richteEin();
         await d.neuLaden();
-        setErgebnis(e);
+        setErgebnis(e && mitPaketen(e, x.pakete));
       }
       await aktualisieren();
     } catch (f) {

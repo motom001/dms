@@ -3,7 +3,6 @@ import { typName } from '../../../shared/src/beschriftung';
 import { beiWem, type Folgen } from '../../../shared/src/kennenlernen-folgen';
 import type { KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
 import type { EingerichteteMappe } from '../../../shared/src/kennenlernen-stand';
-import { TypSymbol } from '../ablage/TypMarke';
 import { HakenFeld } from '../bausteine';
 import { useDaten } from '../daten';
 import { Link } from '../ort';
@@ -15,7 +14,17 @@ import s from './Kennenlernen.module.css';
 /** Mappen nach Mappentyp (#2656), im Vorschlag und danach: Fünf Verträge stehen unter „Vertrag“, jeder mit seinem Anbieter. */
 
 /** „Handy (2)“ heißt mit Anbieter nur „Handy“: Der Anbieter unterscheidet sie schon. */
-const kurz = (name: string, bei?: string) => (bei ? name.replace(/ \(\d+\)$/, '') : name);
+export const kurz = (name: string, bei?: string) => (bei ? name.replace(/ \(\d+\)$/, '') : name);
+
+/** „Vertrag Handy (2)“ heißt „Vertrag Handy (Birke Mobil)“. */
+export function mitAnbieternIm(text: string, f: Folgen): string {
+  for (const m of f.mappen) {
+    const bei = beiWem(f, m);
+    const name = kurz(m.name, bei);
+    if (name !== m.name && text.includes(m.name)) return text.replace(m.name, `${name} (${bei})`);
+  }
+  return text;
+}
 
 const mitAnbieter = (name: string, bei?: string) => (bei && bei !== name ? `${kurz(name, bei)} · ${bei}` : name);
 
@@ -77,13 +86,13 @@ export function VorgeschlageneMappen({ folgen, da, ohne, wissen }: Vorgeschlagen
 export function EingerichteteMappen({ mappen, geoeffnet }: { mappen: EingerichteteMappe[]; geoeffnet(): void }) {
   const d = useDaten();
   return nachTyp(mappen).map(([typ, liste]) => {
-    const { typId } = liste[0];
+    const { typId, aus } = liste[0];
     const da = d.typ(typId);
     return (
       <div key={typ} className={s.typgruppe}>
         <h4 className={s.typ}>
           <Kopf
-            symbol={<TypSymbol typId={typId} />}
+            symbol={aus && <PaketSymbol {...aus} />}
             name={da ? typName(da) : t('entdecken.kennenlernen.art.mappe')}
             anzahl={liste.length}
           />

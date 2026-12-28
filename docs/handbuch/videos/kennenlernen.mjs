@@ -90,17 +90,13 @@ function gespraech(h) {
     async thema(de, en) {
       await h.klick(d.getByRole('button', { name: new RegExp(`^${t(de, en)}: `) }));
     },
-    /** „So einrichten“: die Pakete dazu bestätigen und warten, bis die Mappen da sind. */
+    /** „So einrichten“: Pakete und Mappen kommen mit einem Klick; warten, bis alles steht. */
     async richteEin() {
       await h.klick(knopf('So einrichten', 'Set it up'));
-      const installieren = d.getByRole('button', { name: t(/installieren$/, /^Install/) }).last();
       const fertig = knopf('Zu meiner Ablage', 'To my library');
-      await installieren.or(fertig).first().waitFor({ timeout: 60000 });
-      if (await installieren.isVisible()) {
-        await pause(3000);
-        await h.klick(installieren);
-      }
-      await fertig.waitFor({ timeout: 180000 });
+      await d
+        .getByRole('heading', { name: t(/^(Fertig, alles|Fast fertig)/, /^(Done, everything|Almost done)/) })
+        .waitFor({ timeout: 180000 });
       await pause(3500);
       await h.klick(fertig);
     },

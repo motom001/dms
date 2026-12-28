@@ -9,6 +9,7 @@ import { typName } from '../../../shared/src/beschriftung';
 import { erlaubt, type PaketeGrenze } from '../../../shared/src/darf';
 import {
   genannte,
+  mitPaketen,
   paketeFuer,
   type KennenlernenLauf,
   type KennenlernenLaufErgebnis,
@@ -165,7 +166,7 @@ export class KennenlernenPaketeDienst {
       nicht.push(...e.nichtInstalliert.map(({ id, name, grund }) => ({ id, name, grund })));
     }
     const eingerichtet = await this.o.kennenlernen.einrichten(b, o.paket);
-    return { paket: o.paket, installiert, nicht, eingerichtet: mitGrund(eingerichtet, nicht) };
+    return { paket: o.paket, installiert, nicht, eingerichtet: mitGrund(mitPaketen(eingerichtet, wissen.pakete), nicht) };
   }
 
   /** Was gerade für die Person läuft oder fertig ist und auf sie wartet. */

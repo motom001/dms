@@ -83,6 +83,18 @@ export function mitGebrauchten(ids: readonly string[], wissen: readonly PaketAus
   return [...aus.values()];
 }
 
+/** Ergänzt an jeder Mappe das Paket, aus dem ihr Mappentyp kommt, soweit es bekannt ist. */
+export const mitPaketen = (
+  e: KennenlernenEingerichtet,
+  wissen: ReadonlyArray<Pick<PaketAuskunft, 'id' | 'name' | 'symbol' | 'kuerzel'>>,
+): KennenlernenEingerichtet => ({
+  ...e,
+  mappen: e.mappen.map((m) => {
+    const p = wissen.find((x) => x.id === paketVon(m.typ));
+    return p ? { ...m, aus: { name: p.name, symbol: p.symbol, kuerzel: p.kuerzel } } : m;
+  }),
+});
+
 /** Alle Pakete und Mappentypen, die in Fragen vorkommen. */
 export function genannte(fragen: unknown): { pakete: string[]; typen: string[] } {
   const pakete = new Set<string>();

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { Folgen } from '../../../shared/src/kennenlernen-folgen';
+import { beiWem, type Folgen } from '../../../shared/src/kennenlernen-folgen';
 import { mitGebrauchten, paketeFuer, type KennenlernenPakete, type PaketAuskunft } from '../../../shared/src/kennenlernen-pakete';
 import { ersterSatz } from '../assistent/paketwahl';
 import { Aufklapper, HakenFeld } from '../bausteine';
@@ -7,6 +7,7 @@ import { Link } from '../ort';
 import { t } from '../sprache';
 import { Symbol } from '../Symbol';
 import { PaketSymbol } from '../werkbank/PaketSymbol';
+import { kurz } from './Mappen';
 import { pausiere } from './stand';
 import { aufzaehlung } from './texte';
 import s from './Kennenlernen.module.css';
@@ -38,7 +39,9 @@ const FUER_MAX = 3;
 
 /** Wofür das Paket kommt: die gewählten Mappen daraus, sonst die Antwort, sonst das Paket, das es braucht. */
 function wofuer(p: PaketAuskunft, f: Folgen, ohne: string[], alle: PaketAuskunft[]): string {
-  const mappen = f.mappen.filter((m) => m.typ.startsWith(`${p.id}:`) && !ohne.includes(m.schluessel)).map((m) => m.name);
+  const mappen = f.mappen
+    .filter((m) => m.typ.startsWith(`${p.id}:`) && !ohne.includes(m.schluessel))
+    .map((m) => kurz(m.name, beiWem(f, m)));
   const gruende = mappen.length ? mappen : (f.wegen[p.id] ?? alle.filter((x) => x.braucht.includes(p.id)).map((x) => x.name));
   const namen = [...new Set(gruende)];
   const mehr = namen.length - FUER_MAX;

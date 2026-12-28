@@ -159,6 +159,8 @@ export interface EingerichteteMappe {
   typId: string;
   /** Bei wem ein Vertrag läuft ({@link beiWem}). */
   bei?: string;
+  /** Paket, aus dem ihr Mappentyp kommt: Name und Symbol, wenn der Katalog sie nennt. */
+  aus?: { name: string; symbol?: string; kuerzel?: string };
 }
 
 /** Antwort von `POST /api/kennenlernen/:paket/einrichten`. */

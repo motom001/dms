@@ -87,7 +87,7 @@ function aufbau(fall: Fall = {}) {
       },
     },
     pakete: {
-      mitSperre: (f) => f(),
+      mitSperre: <T>(f: () => Promise<T>) => f(),
       ablaufPlan: async ({ pakete = [] }) => {
         if (fall.ohneKatalog) throw new Fachfehler(502, 'Der Katalog ist nicht zu erreichen.');
         return {
@@ -111,7 +111,7 @@ function aufbau(fall: Fall = {}) {
           nichtInstalliert: [],
         };
       },
-    } as KennenlernenPaketeOptionen['pakete'],
+    } as unknown as KennenlernenPaketeOptionen['pakete'],
     installierte: async () => [...da].map((id) => ({ id, name: id, version: '1.0.0', typen: {} }) as unknown as InstalliertesPaket),
     typen: async () => [],
     katalog: {

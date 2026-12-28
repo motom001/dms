@@ -118,15 +118,17 @@
 .pakete > p { margin: 0 0 12px; }
 .pakete .vertrauen, .pakete .paketliste { margin: 0; padding: 0; list-style: none; }
 .vertrauen li { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
-.vertrauen svg { flex: none; color: var(--gut); }
+.vertrauen svg { flex: none; color: var(--gruen); }
 .paketliste > li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--linie); }
 .paketliste > li > div { flex: 1 1 0; min-width: 0; }
+.paketliste [data-aufklapper] { margin-inline-start: -16px; }
 .paketliste p { margin: 2px 0; font-size: calc(15px * var(--skala, 1)); }
 .paketmehr { margin: 8px 0 4px; padding: 10px 14px; border-radius: 10px; background: var(--senke); }
 .paketmehr h4 { margin: 0; font-size: calc(15px * var(--skala, 1)); }
 
 /* Startseite: was aus dem Gespräch noch offen ist. */
 .merkliste { margin-bottom: 18px; padding: 16px 18px; border: 1px solid var(--linie); border-radius: 12px; background: var(--flaeche); }
+.merkliste .gemerkt { max-width: none; padding: 0; border: 0; }
 .merkliste h2 { margin: 0; font-size: calc(18px * var(--skala, 1)); }
 .merkliste h3 { margin: 12px 0 2px; font-size: calc(14px * var(--skala, 1)); color: var(--leise); }
 .merkliste ul { margin: 0; padding: 0; list-style: none; }
