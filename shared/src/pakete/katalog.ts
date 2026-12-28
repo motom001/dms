@@ -68,6 +68,26 @@ export interface KatalogVersion {
   bedarf?: KatalogBedarf;
   /** Anbieter und Kosten des Dienstes im Internet (#2431); fehlt in älteren Katalogen und bei Paketen ohne Dienst. */
   dienst?: PaketDienst;
+  /** Fragen vor dem Installieren (#2646); fehlt in älteren Katalogen, bei älteren Versionen und bei Regionspaketen. */
+  fragen?: KatalogFragen;
+}
+
+/**
+ * Was Ablago vor dem Installieren fragt und zeigt (#2646), roh aus Manifest und Inhalten der Version: Damit plant es,
+ * ohne das Archiv zu laden. Beim Installieren muss das Archiv genau dazu passen.
+ */
+export interface KatalogFragen {
+  /** Das Archiv enthält ein gebautes Modul – es läuft Code. */
+  modul?: boolean;
+  /** Abschnitt `code` des Manifests: Rechte, Ziele im Internet, Einstellungen, Aktionen. */
+  code?: Record<string, unknown>;
+  mappenaktionen?: unknown[];
+  automatisierungen?: unknown[];
+  /** Felder je Mappentyp, nur was Sätze wie „berechnet das Feld …“ brauchen. */
+  felder?: Record<string, Array<{ key: string; label: string; berechnet?: boolean; ziel?: string | string[] }>>;
+  /** Je Ansicht die Elternansicht; ohne steht sie auf der obersten Ebene. */
+  eltern?: Record<string, string>;
+  beispieldokumente?: { anzahl: number; bytes: number };
 }
 
 /** Ein Paket, das an einer Stelle hilft (#2403), mit dem, was der Katalog über es sagt. */

@@ -528,8 +528,9 @@ export class Paketverwaltung extends PaketEntfernen {
   async ablaufInstallieren(e: AblaufInstallation, von: Handelnder, fortschritt?: Fortschritt): Promise<AblaufErgebnis> {
     const namen = namenKarte(e.namen),
       sichtNamen = namenKarte(e.sichtNamen);
-    const { plan, teile } = await this.ablaufIntern(e, namen, sichtNamen, {}, fortschritt);
-    this.pruefeAblaufFreigaben(plan, teile, e);
+    const { plan, teile, zuBestaetigen } = await this.ablaufIntern(e, namen, sichtNamen, {}, { fortschritt });
+    const rechteOk = !plan.rechte.bestaetigen || e.rechteStand === plan.rechte.stand || (await this.deckenBestaetigte(e, zuBestaetigen));
+    this.pruefeAblaufFreigaben(plan, teile, { ...e, rechteOk });
     const { spaeter, zuSpeichern } = await this.ablaufEinstellungen(plan, teile, e);
     const beispiele = new Set(Array.isArray(e.beispiele) ? e.beispiele.map(String) : []);
     const ein =
@@ -586,7 +587,7 @@ export class Paketverwaltung extends PaketEntfernen {
    * Vor dem Installieren (#405): keine Probleme, keine Namenskonflikte (#1123), Herkunft, erstmals ein Herausgeber
    * (Sicherheit C) und genau die gesehenen Rechte bestätigt – sonst wird nichts installiert.
    */
-  private pruefeAblaufFreigaben(plan: AblaufPlanIntern, teile: AblaufTeileIntern, e: AblaufInstallation) {
+  private pruefeAblaufFreigaben(plan: AblaufPlanIntern, teile: AblaufTeileIntern, e: AblaufInstallation & { rechteOk: boolean }) {
     if (plan.probleme.length) throw new Fachfehler(409, plan.probleme[0], { gruende: plan.probleme });
     // Namen zuerst (#1123), wie beim einzelnen Paket.
     const konflikte = plan.pakete.flatMap((p) => p.vorschau.namenskonflikte.map((x) => `${p.name}: ${x}`));
@@ -611,7 +612,7 @@ export class Paketverwaltung extends PaketEntfernen {
         { herausgeber: erstmals.map((p) => ({ id: p.id, name: p.name, herausgeber: p.vorschau.herausgeberBestaetigen })) },
       );
     }
-    if (plan.rechte.bestaetigen && e.rechteStand !== plan.rechte.stand) {
+    if (!e.rechteOk) {
       const rechte = plan.pakete
         .filter((p) => p.vorschau.laeufer?.bestaetigen)
         .flatMap((p) => rechteZeilen(p.vorschau.laeufer!.rechte).map((z) => `${p.name}: ${z}`));
