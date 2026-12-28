@@ -19,6 +19,7 @@ With permissions you decide per folder type **who may create, read, edit and del
 
 - **Taking along needs E:** downloading, sharing, sending by email, exporting and the [WebDAV drive](webdav.md) require, besides reading, the permission **E** (export), which you give on the [views](sichten.md#berechtigungen). In short: **R means viewing, E means taking along.** Saving while viewing can never be prevented entirely (browser, screenshot) – E just doesn't make it easy.
 - **Without reading, nothing works except creating.** Whoever may not read a folder may not edit, delete it or see its passwords either – no matter what the rules otherwise say.
+- **Neither reading nor creating:** whoever may never read or create anything in a folder type only gets its name – no fields, tabs or lists. Links and selection fields keep working.
 - **System rules** apply to everyone, also in administration mode, and can't be changed: user folders only come about and disappear via user management (no C, no D). In the default row these permissions are therefore locked. For *Post*, C governs who may create new post via **+ Post** or the interface; Ablago always creates sent e-mails.
 - **System fields** of users (system role, roles, active) still only change in user management and in one's own profile.
 - **Archive mode:** if it is switched on on the folder type, folders and documents can't be deleted until the end of their retention period – not even with the permission **D** and not even in administration mode. See [Archive mode](archiv.md).
