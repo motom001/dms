@@ -7,6 +7,8 @@ import {
   type KennenlernenEingerichtet,
   type KennenlernenStand,
 } from '../../../shared/src/kennenlernen-stand';
+import type { KennenlernenAntwortMitLauf } from '../../../shared/src/kennenlernen-pakete';
+import { ApiFehler } from '../api/anfrage';
 import { kontoApi } from '../api/konto';
 
 /**
@@ -15,7 +17,7 @@ import { kontoApi } from '../api/konto';
  * nächste alles mit. Dasselbe Fenster führt auch durch Fragen, die jemand weitergegeben hat (#2523).
  */
 type Gespraech = NonNullable<KennenlernenAntwort['gespraech']>;
-interface Ansicht extends KennenlernenAntwort {
+interface Ansicht extends KennenlernenAntwortMitLauf {
   /** Schon gefragt, ob es ein Gespräch gibt? Bis dahin startet kein Rundgang. */
   geladen: boolean;
   offen: boolean;
@@ -50,7 +52,10 @@ export function useKennenlernen(aus = false): Ansicht {
   useEffect(() => {
     if (aus || ansicht.geladen) return;
     laden ??= kontoApi.kennenlernen().then(
-      (a) => setze({ ...a, geladen: true }),
+      (a) => {
+        setze({ ...a, geladen: true });
+        if (a.lauf?.zustand === 'laeuft') void begleiteLauf();
+      },
       () => setze({ geladen: true }),
     );
   }, [aus]);
@@ -119,6 +124,68 @@ export async function richteEin(): Promise<KennenlernenEingerichtet | null> {
   // Das Gespräch bleibt offen stehen; neu ist, was auf der Startseite steht.
   setze({ ...(await kontoApi.kennenlernen()), gespraech: { ...g, stand } });
   return x;
+}
+
+/* ---------- „So einrichten“ im Hintergrund (#2656) ---------- */
+
+const TAKT_MS = 1000;
+/** So lange ohne Antwort des Servers (Neustart, kein Netz), bis die Anzeige aufgibt; der Lauf geht weiter. */
+const OHNE_ANTWORT_MAX = 300;
+let begleitet = false;
+
+/** Fragt den Stand ab, bis der Lauf endet; danach ist auch die Startseite neu. */
+async function begleiteLauf() {
+  if (begleitet) return;
+  begleitet = true;
+  let ohneAntwort = 0;
+  while (ohneAntwort < OHNE_ANTWORT_MAX) {
+    await new Promise((r) => setTimeout(r, TAKT_MS));
+    try {
+      const lauf = await kontoApi.kennenlernenLauf();
+      ohneAntwort = 0;
+      if (lauf?.zustand === 'laeuft') {
+        setze({ lauf });
+        continue;
+      }
+      const neu = await kontoApi.kennenlernen();
+      // Solange das Fenster offen ist, bleibt sein Gespräch stehen; neu ist nur, was eingerichtet ist.
+      const g = ansicht.gespraech;
+      const ergebnis = neu.gespraech?.paket === g?.paket ? neu.gespraech?.stand.ergebnis : undefined;
+      const fertig = g && { ...g, stand: { ...g.stand, ...(ergebnis ? { ergebnis } : {}) } };
+      setze({ ...neu, lauf, ...(ansicht.offen ? { gespraech: fertig } : {}) });
+      break;
+    } catch (e) {
+      if (e instanceof ApiFehler && (e.status === 401 || e.status === 403)) break;
+      ohneAntwort++;
+    }
+  }
+  begleitet = false;
+}
+
+/** Holt Pakete und legt Mappen an, auch wenn das Fenster zugeht. Vorher muss alles gemerkt sein. */
+export async function richteImHintergrundEin(zugestimmt: string[]) {
+  const g = ansicht.gespraech;
+  if (!g) return;
+  await schreibt;
+  await kontoApi.kennenlernenStarten(g.paket, zugestimmt);
+  // Wie nach dem Einrichten im Fenster: Schließen heißt ab jetzt „fertig“, nicht „später weiter“.
+  setze({ lauf: { paket: g.paket, zustand: 'laeuft' }, gespraech: { ...g, stand: { ...g.stand, zustand: 'fertig' } } });
+  void begleiteLauf();
+}
+
+/** Das Ergebnis ist gesehen und räumt sich weg. */
+export function laufVorbei() {
+  if (!ansicht.lauf || ansicht.lauf.zustand === 'laeuft') return;
+  setze({ lauf: null });
+  // Klappt es nicht, steht es beim nächsten Laden noch einmal da.
+  kontoApi.kennenlernenLaufGesehen().catch(() => undefined);
+}
+
+/** Einen Vorschlag an- oder abwählen. */
+export function schalteUm(schluessel: string, an: boolean) {
+  const stand = ansicht.fremd ? ansicht.gefragt?.stand : ansicht.gespraech?.stand;
+  const ohne = (stand?.ohne ?? []).filter((x) => x !== schluessel);
+  merke({ ohne: an ? ohne : [...ohne, schluessel] });
 }
 
 export async function entferne(paket: string, schluessel: string, von?: string) {

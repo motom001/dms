@@ -45,11 +45,19 @@ After the short questions Ablago offers to keep talking in peace if the package 
 
 ## The proposal { #vorschlag }
 
-At the end Ablago shows a **proposal**: which folders it would create, which papers are probably still missing and what comes next. Every item has a tick that you can remove. Nothing is created until you choose **Set it up**:
+At the end you see **I will prepare this for you**: which folders Ablago would create, grouped by kind, which papers are probably still missing and what comes next. Every item has a tick that you can remove.
 
-1. If a folder needs a package that is not there yet, Ablago first shows which one it would like to add. You can skip that.
+Below are the **packages needed for this**: what each one gives you and which folders it is for. Open one to see what it may do and where it comes from. If you remove the tick of the only folder that needs a package, the package disappears too.
+
+Nothing is created until you choose **Set it up**, and then one click does it all:
+
+1. Ablago adds the packages that are still missing. You can close the window meanwhile, it carries on in the background. The start page shows how far it is and, afterwards, what was created.
 2. Then Ablago creates the folders. If a folder is already there, it uses that one and only fills in what is still empty.
 3. If something does not work, the reason is shown. The item then goes on your list. If just one detail does not fit, such as a mistyped IBAN, the folder is created without it.
+
+If a package wants to send data to the internet, Ablago asks about it separately and names the address. Without your tick it stays out, and everything else is still created. If you ruled out a package under **What Ablago may do**, it is listed with the reason.
+
+Only people who may [manage packages](https://help.ablago.app/admin/aktuell/en/pakete/) can add them. If you may not, Ablago says so before you click. It then creates what is already possible.
 
 !!! example "A conversation becomes a Library"
     Lena says that the family rents their home and that she has a bicycle, with its make and frame number. After **Set it up** there is a folder for the home and one for the bicycle. Under **To do**, the folder for the home says that the rental agreement is still missing. When Lena files the invoice for the bicycle, the folder it belongs to is already waiting.

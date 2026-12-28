@@ -5,17 +5,13 @@ import type { GemerktesPasswort } from '../../../shared/src/entsperren';
 import type { UebersetzenAngebot } from '../../../shared/src/uebersetzung';
 import type { Abwesenheit, Benutzer, Rolle, Sitzung, Vertretung } from '../../../shared/src/model';
 import type { Recht } from '../../../shared/src/rechte';
-import type {
-  GefragtStand,
-  KennenlernenAntwort,
-  KennenlernenEingerichtet,
-  KennenlernenStand,
-} from '../../../shared/src/kennenlernen-stand';
+import type { GefragtStand, KennenlernenEingerichtet, KennenlernenStand } from '../../../shared/src/kennenlernen-stand';
 import type { Bekannt } from '../../../shared/src/kennenlernen-namen';
 import type { EntdeckenStand } from '../../../shared/src/entdecken';
 import type { Verwaltungsstand } from '../../../shared/src/verwaltungsrecht';
 import type { Formate } from '../../../shared/src/region';
 import type { Schutzart } from '../../../shared/src/schutzart';
+import type { KennenlernenAntwortMitLauf, KennenlernenLauf, KennenlernenPakete } from '../../../shared/src/kennenlernen-pakete';
 import { anfrage, sendeDatei, stilleAnfrage } from './anfrage';
 import type { ProfilbildRegeln, ProfilbildStand } from '../../../shared/src/profilbild';
 
@@ -541,13 +537,19 @@ export const kontoApi = {
   // Ablago entdecken (#831, #832): Rundgänge, Tipps, Tipp des Tages; gesehen/ausgeblendet je Person.
   entdecken: () => anfrage<EntdeckenStand>('GET', '/api/entdecken'),
   // Kennenlernen (#2520): Fragen aus einem Paket und was die Person bisher geantwortet hat.
-  kennenlernen: () => anfrage<KennenlernenAntwort>('GET', '/api/kennenlernen'),
+  kennenlernen: () => anfrage<KennenlernenAntwortMitLauf>('GET', '/api/kennenlernen'),
   /** Organisationen und Personen, die das Gespräch vorschlägt (#2658). */
   kennenlernenBekannte: () => anfrage<Bekannt[]>('GET', '/api/kennenlernen/bekannte'),
   kennenlernenMerken: (paket: string, stand: KennenlernenStand) =>
     anfrage<null>('PUT', `/api/kennenlernen/${encodeURIComponent(paket)}`, stand),
   kennenlernenEinrichten: (paket: string) =>
     anfrage<KennenlernenEingerichtet>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/einrichten`),
+  // Pakete dafür und „So einrichten“ im Hintergrund (#2656).
+  kennenlernenPakete: (paket: string) => anfrage<KennenlernenPakete>('GET', `/api/kennenlernen/${encodeURIComponent(paket)}/pakete`),
+  kennenlernenStarten: (paket: string, zugestimmt: string[]) =>
+    anfrage<{ lauf: string }>('POST', `/api/werkbank/pakete/kennenlernen/${encodeURIComponent(paket)}`, { zugestimmt }),
+  kennenlernenLauf: () => stilleAnfrage<KennenlernenLauf | null>('/api/kennenlernen/lauf'),
+  kennenlernenLaufGesehen: () => anfrage<null>('POST', '/api/kennenlernen/lauf/gesehen'),
   kennenlernenEntfernen: (paket: string, schluessel: string, von?: string) =>
     anfrage<null>('POST', `/api/kennenlernen/${encodeURIComponent(paket)}/entfernen`, { schluessel, von }),
   // Weitergegebene Fragen (#2523): `von` hat gefragt, `an` hat geantwortet.

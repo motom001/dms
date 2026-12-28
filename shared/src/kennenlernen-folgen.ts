@@ -33,6 +33,12 @@ export interface KontoWert {
 /** Mappen, auf die ein Wert verweist. */
 export const verweise = (w: FolgeWert): string[] => (typeof w === 'object' && 'auf' in w ? [w.auf].flat() : []);
 
+/** Name der Organisation, auf die eine Mappe zeigt: „Vodafone“ beim Vertrag „Handy“. */
+export function beiWem(f: Folgen, m: FolgeMappe): string | undefined {
+  const auf = Object.values(m.werte).flatMap(verweise);
+  return f.mappen.find((x) => x.typ === 'basis:organisation' && auf.includes(x.schluessel))?.name;
+}
+
 export interface FolgeMappe {
   /** Bleibt gleich, auch wenn sich Werte ändern, sofern das Paket eine Kennung nennt. */
   schluessel: string;
@@ -45,6 +51,8 @@ export interface FolgeMappe {
 /** Was aus den Antworten folgt, ohne Doppelte und in der Reihenfolge des Gesprächs. */
 export interface Folgen {
   pakete: string[];
+  /** Pakete, die eine Antwort selbst nennt (#2656), mit diesen Antworten. */
+  wegen: Record<string, string[]>;
   mappen: FolgeMappe[];
   fehlt: string[];
   naechstes: string[];
@@ -122,6 +130,7 @@ class Sammler {
   /** Mappen, von denen jemand anderes mehr weiß (#2523): Sie entstehen aus dessen Antworten. */
   private readonly fremd = new Set<string>();
   private readonly texte = { pakete: [] as string[], fehlt: [] as string[], naechstes: [] as string[], notizen: [] as string[] };
+  private readonly wegen: Record<string, string[]> = {};
   private readonly offen: Array<OffenePunkte & { zu?: string; stelle: Stelle }> = [];
 
   constructor(
@@ -142,7 +151,7 @@ class Sammler {
       const gibtEs = [...new Set(alle)].filter((m) => da.has(m));
       return gibtEs.length || x.fehlt ? [{ ...x, mappen: gibtEs }] : [];
     });
-    return { ...this.texte, mappen, offen };
+    return { ...this.texte, wegen: this.wegen, mappen, offen };
   }
 
   private dazu(liste: string[], text: string | null) {
@@ -217,8 +226,10 @@ class Sammler {
   private nimm(f: Folge, lage: Lage, mappen: string[]) {
     const x = this.texte;
     const text = (feld: string) => einsetzen(kennenlernText(f, feld as keyof Folge, this.sprache), this.platz(lage));
-    if ('paket' in f) this.dazu(x.pakete, f.paket);
-    else if ('mappe' in f) return;
+    if ('paket' in f) {
+      this.dazu(x.pakete, f.paket);
+      this.dazu((this.wegen[f.paket] ??= []), lage.wert);
+    } else if ('mappe' in f) return;
     else if ('fehlt' in f) this.fehlt(text('fehlt'), lage, { mappen, zu: f.zu });
     else if ('naechstes' in f) this.dazu(x.naechstes, text('naechstes'));
     else this.dazu(x.notizen, text('notiz'));

@@ -379,7 +379,14 @@ export const FRAGEN_NAMEN = {
 export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) {
   const x = { stand: { zustand: 'neu', antworten: {}, andere: {}, ...stand }, gemerkt: 0, scheitert: false, liste: [], ...antwort };
   await s.route('**/api/kennenlernen', (r) =>
-    r.fulfill({ json: { gespraech: fragen && { paket: 'probe-fragen', fragen, stand: x.stand }, liste: x.liste, ...x.mehr } }),
+    r.fulfill({
+      json: {
+        gespraech: fragen && { paket: 'probe-fragen', fragen, stand: x.stand },
+        liste: x.liste,
+        lauf: x.lauf ?? undefined,
+        ...x.mehr,
+      },
+    }),
   );
   await s.route('**/api/kennenlernen/probe-fragen', (r) => {
     if (x.scheitert) return r.fulfill({ status: 500, json: { fehler: 'Attrappe' } });
@@ -395,6 +402,20 @@ export async function kennenlernenAttrappe(s, fragen, stand = {}, antwort = {}) 
     x.liste = ergebnis.liste.map((v) => ({ ...v, paket: 'probe-fragen' }));
     x.stand = { ...x.stand, zustand: 'fertig', ergebnis };
     return r.fulfill({ json: { mappen: x.eingerichtet ?? [], offen: x.offen ?? [], ergebnis } });
+  });
+  // Pakete dafür und das Einrichten im Hintergrund (#2656): `x.pakete` sagt, was fehlt; der Test stellt `x.lauf` weiter.
+  await s.route('**/api/kennenlernen/probe-fragen/pakete', (r) =>
+    r.fulfill({ json: { darf: true, grenze: 'lokal', pakete: [], typen: {}, ...x.pakete } }),
+  );
+  await s.route('**/api/werkbank/pakete/kennenlernen/probe-fragen', (r) => {
+    x.gestartet = r.request().postDataJSON();
+    x.lauf = { paket: 'probe-fragen', zustand: 'laeuft' };
+    return r.fulfill({ json: { lauf: 'probe' } });
+  });
+  await s.route('**/api/kennenlernen/lauf', (r) => r.fulfill({ json: x.lauf ?? null }));
+  await s.route('**/api/kennenlernen/lauf/gesehen', (r) => {
+    x.lauf = null;
+    return r.fulfill({ json: null });
   });
   await s.route('**/api/kennenlernen/probe-fragen/entfernen', (r) => {
     x.liste = x.liste.filter((v) => v.schluessel !== r.request().postDataJSON().schluessel);

@@ -150,9 +150,22 @@ export interface Gefragt {
   selbst: boolean;
 }
 
+/** Eine Mappe, die es nach dem Einrichten gibt. */
+export interface EingerichteteMappe {
+  id: string;
+  text: string;
+  /** Kennung ihres Mappentyps (`paket:schluessel`) und seine Id in dieser Ablage. */
+  typ: string;
+  typId: string;
+  /** Bei wem ein Vertrag läuft ({@link beiWem}). */
+  bei?: string;
+  /** Paket, aus dem ihr Mappentyp kommt: Name und Symbol, wenn der Katalog sie nennt. */
+  aus?: { name: string; symbol?: string; kuerzel?: string };
+}
+
 /** Antwort von `POST /api/kennenlernen/:paket/einrichten`. */
 export interface KennenlernenEingerichtet {
-  mappen: Array<{ id: string; text: string }>;
+  mappen: EingerichteteMappe[];
   /** Mappen, die nicht entstehen konnten, mit Grund (Pflichtfeld offen, Paket fehlt, kein Recht). */
   /** `paket`: Es fehlt nur dieses Paket. */
   offen: Array<{ text: string; grund: string; paket?: string }>;

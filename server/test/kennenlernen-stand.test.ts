@@ -171,7 +171,7 @@ describe('Kennenlernen: einrichten (#2521)', () => {
     assert.equal(mappen.length, 0);
     const [a, b] = await Promise.all([d.einrichten(LENA, 'zuhause'), d.einrichten(LENA, 'zuhause')]);
     assert.equal(mappen.length, 1);
-    assert.deepEqual(a.mappen, [{ id: 'm1', text: 'Auto' }]);
+    assert.deepEqual(a.mappen, [{ id: 'm1', text: 'Auto', typ: 'haus:ding', typId: 'typ-ding' }]);
     assert.deepEqual(b.mappen, a.mappen);
     const { liste, gespraech } = await d.stand(LENA);
     assert.deepEqual(
