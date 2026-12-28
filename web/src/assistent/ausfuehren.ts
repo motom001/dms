@@ -1,15 +1,17 @@
-import { SETUP_SKIPPED, type SetupRunStatus, type SetupStage } from '@basis-app/ui';
+import { SETUP_SKIPPED, type SetupRunStatus, type SetupStage, type SetupStageProgress } from '@basis-app/ui';
 import { ApiFehler, setzeEinrichtungscode } from '../api/anfrage';
 import { betriebApi } from '../api/betrieb';
 import { einrichtungApi } from '../api/einrichtung';
+import { laufendes, neuerLauf, type Melder } from '../api/fortschritt';
 import { kontoApi } from '../api/konto';
 import { paketeApi } from '../api/pakete';
 import { werkbankApi } from '../api/werkbank';
 import { t } from '../sprache';
 import { vorlageZurNutzung, type Sammelschritt } from '../../../shared/src/einrichtungsplan';
-import { regionspaketId } from '../../../shared/src/pakete';
+import { regionspaketId, type AblaufErgebnis } from '../../../shared/src/pakete';
 import { sprache } from '../../../shared/src/sprache';
-import { DEMODATEN_START } from '../../../shared/src/demodaten-release';
+import { DEMODATEN_START, type DemodatenLadenErgebnis } from '../../../shared/src/demodaten-release';
+import { fortschrittText } from '../werkbank/PaketFortschritt';
 import { darfUnbestaetigt, mitBeispielablage, type Abschlussstand, type Antworten, type Geheim } from './sammlung';
 
 /**
@@ -43,7 +45,13 @@ interface Zugriff {
 /** Ohne Paket-Version: „texterkennung@1.2.0“ → „texterkennung“. */
 const ohneVersion = (id: string) => id.split('@')[0];
 
-type Stufen = ReadonlyArray<SetupStage<Sammelschritt, Stufe>>;
+type Stufen = ReadonlyArray<SetupStage<Sammelschritt, Stufe, Antworten>>;
+
+/** Der Stand vom Server als Zeile und Balken unter der Stufe (#2622). */
+const alsMelder =
+  (melde: (p: SetupStageProgress) => void): Melder =>
+  (f) =>
+    melde({ text: fortschrittText(f), ...(f.von ? { value: f.fertig, max: f.von } : {}) });
 
 /** Ablage, Schlüssel und die Einstellungen von Ablago selbst. */
 const grundstufen = (z: Zugriff): Stufen => [
@@ -96,6 +104,7 @@ const grundstufen = (z: Zugriff): Stufen => [
   {
     id: 'adresse',
     steps: ['optional'],
+    chosen: (a) => !!a.sammlung.optional.adresse.trim(),
     async run() {
       const a = z.antworten().sammlung.optional.adresse.trim();
       if (!a) return SETUP_SKIPPED;
@@ -105,6 +114,7 @@ const grundstufen = (z: Zugriff): Stufen => [
   {
     id: 'region',
     steps: ['optional'],
+    chosen: (a) => !!(a.sammlung.optional.bundesland || a.sammlung.optional.land),
     async run() {
       const { bundesland, land } = z.antworten().sammlung.optional;
       if (!bundesland && !land) return SETUP_SKIPPED;
@@ -116,6 +126,7 @@ const grundstufen = (z: Zugriff): Stufen => [
   // „Hilfe online öffnen“ (#1783): nur aus der Konfigurationsdatei; aus ist die Vorgabe, dann nichts zu tun.
   {
     id: 'hilfe',
+    chosen: (a) => !!a.sammlung.optional.hilfeOnline,
     async run() {
       if (!z.antworten().sammlung.optional.hilfeOnline) return SETUP_SKIPPED;
       await betriebApi.hilfeOnlineSpeichern(true);
@@ -139,6 +150,7 @@ const grundstufen = (z: Zugriff): Stufen => [
   {
     id: 'darf',
     steps: ['darf'],
+    chosen: (a) => !!Object.keys(a.sammlung.darf ?? {}).length,
     async run() {
       const s = z.antworten().sammlung;
       const d = s.darf;
@@ -150,11 +162,21 @@ const grundstufen = (z: Zugriff): Stufen => [
   },
 ];
 
+/** Ergebnis merken, Region setzen, die ihr Paket braucht, und nennen, was fehlt. */
+async function nachPaketen(z: Zugriff, e: AblaufErgebnis): Promise<string | void> {
+  z.setzeAbschluss({ pakete: e });
+  const { land, bundesland } = z.antworten().sammlung.optional;
+  if (land && bundesland && e.installiert.some((p) => p.id === regionspaketId(land))) await werkbankApi.regionSetzen({ bundesland });
+  const nicht = [...e.fehlgeschlagen.map((f) => f.name), ...e.nichtInstalliert.map((f) => f.name)];
+  if (nicht.length) return t('einrichtung.lauf.pakete.teil', { namen: nicht.join(', ') });
+}
+
 /** Alles Weitere: Versand, Kontakte, Pakete und was sie brauchen. */
 const weitereStufen = (z: Zugriff): Stufen => [
   {
     id: 'mail',
     steps: ['optional'],
+    chosen: (a) => !!a.sammlung.optional.mail,
     async run() {
       const m = z.antworten().sammlung.optional.mail;
       if (!m) return SETUP_SKIPPED;
@@ -178,6 +200,7 @@ const weitereStufen = (z: Zugriff): Stufen => [
   {
     id: 'notfallkontakte',
     steps: ['optional'],
+    chosen: (a) => !!a.sammlung.optional.notfallkontakte?.length,
     async run() {
       const liste = z.antworten().sammlung.optional.notfallkontakte ?? [];
       if (!liste.length) return SETUP_SKIPPED;
@@ -190,31 +213,36 @@ const weitereStufen = (z: Zugriff): Stufen => [
   {
     id: 'pakete',
     steps: ['pakete', 'darf'],
-    async run() {
+    chosen: (a) => !!a.sammlung.pakete?.eingabe.pakete?.length,
+    async run(melde) {
       const s = z.antworten().sammlung;
       const w = s.pakete;
       if (!w || !w.eingabe.pakete?.length) return SETUP_SKIPPED;
+      // Seite neu geladen, während der Server installiert: auf ihn warten, statt noch einmal anzufangen.
+      let e = await laufendes<AblaufErgebnis>('pakete', alsMelder(melde), z.antworten().abschluss.paketlauf);
+      if (e) return nachPaketen(z, e);
       if (w.mitEinstellungen && !z.geheim().paketEinstellungen) throw new Error(t('einrichtung.lauf.pakete.einstellungen'));
       const installiert = new Set((await paketeApi.pakete()).installiert.map((p) => p.id));
       const rest = w.eingabe.pakete.filter((id) => !installiert.has(ohneVersion(id)));
       if (!rest.length) return;
-      let e;
+      const lauf = neuerLauf();
+      z.setzeAbschluss({ paketlauf: lauf });
       try {
-        e = await paketeApi.paketAblaufInstallieren({
-          ...w.eingabe,
-          pakete: rest,
-          einstellungen: z.geheim().paketEinstellungen ?? {},
-          ...(s.paketeAuswahl ? { einrichtung: s.paketeAuswahl } : {}),
-        });
+        e = await paketeApi.paketAblaufInstallieren(
+          {
+            ...w.eingabe,
+            lauf,
+            pakete: rest,
+            einstellungen: z.geheim().paketEinstellungen ?? {},
+            ...(s.paketeAuswahl ? { einrichtung: s.paketeAuswahl } : {}),
+          },
+          alsMelder(melde),
+        );
       } catch (f) {
         if (!(f instanceof ApiFehler) || f.status >= 500) throw f;
         return t('einrichtung.lauf.pakete.keins', { grund: meldungEinmal(f) });
       }
-      z.setzeAbschluss({ pakete: e });
-      const { land, bundesland } = s.optional;
-      if (land && bundesland && e.installiert.some((p) => p.id === regionspaketId(land))) await werkbankApi.regionSetzen({ bundesland });
-      const nicht = [...e.fehlgeschlagen.map((f) => f.name), ...e.nichtInstalliert.map((f) => f.name)];
-      if (nicht.length) return t('einrichtung.lauf.pakete.teil', { namen: nicht.join(', ') });
+      return nachPaketen(z, e);
     },
   },
   // „Deine Organisation“ (#1045, #995): nach den Paketen, weil Basis den Mappentyp mitbringt. Gibt es schon eine eigene
@@ -223,6 +251,7 @@ const weitereStufen = (z: Zugriff): Stufen => [
   {
     id: 'organisation',
     steps: ['nutzung', 'darf', 'pakete'],
+    chosen: (a) => !!a.sammlung.organisation && !!a.sammlung.optional.beruflich,
     async run() {
       const s = z.antworten().sammlung;
       if (!s.organisation || !s.optional.beruflich) return SETUP_SKIPPED;
@@ -238,12 +267,17 @@ const weitereStufen = (z: Zugriff): Stufen => [
   {
     id: 'beispielablage',
     steps: ['nutzung'],
-    async run() {
+    chosen: (a) => mitBeispielablage(a.sammlung),
+    async run(melde) {
       const s = z.antworten().sammlung;
       if (!mitBeispielablage(s)) return SETUP_SKIPPED;
       try {
-        const plan = await werkbankApi.demodatenPlan([DEMODATEN_START]);
-        const r = await werkbankApi.demodatenLaden([DEMODATEN_START], plan.rechteStand);
+        let r = await laufendes<DemodatenLadenErgebnis>('demodaten', alsMelder(melde));
+        r ??= await werkbankApi.demodatenLaden(
+          [DEMODATEN_START],
+          (await werkbankApi.demodatenPlan([DEMODATEN_START])).rechteStand,
+          alsMelder(melde),
+        );
         if (r.hinweise.length) return r.hinweise.join(' · ');
       } catch (e) {
         if (!(e instanceof ApiFehler)) throw e;

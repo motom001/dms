@@ -41,11 +41,15 @@ import { Fachfehler } from '../../grundlagen/fehler';
 import { t } from '../../sprache/sprache';
 import { paketEinstellungen } from '../index';
 import { type Manifest, type Paket } from './format';
+import type { Fortschritt } from './fortschritt';
 import { meldungen, offiziellBelegt, sammelKennungen } from './hilfen';
 import { log } from './optionen';
 import { mitPruefung, type Vorschau } from './plan';
 import { SAMMEL_PAKETE_MAX } from './sammeldatei';
 import { PaketInstallieren } from './installieren';
+
+/** So viele Archive lädt Ablago höchstens zugleich. */
+const LADEN_ZUGLEICH = 4;
 
 /** Ein Paket im Ablauf (#405): aus einer Sammeldatei (upload) oder aus einem Katalog (v, katalog). */
 interface AblaufTeil {
@@ -90,6 +94,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     namen: Record<string, Record<string, string>> = {},
     sichtNamen: Record<string, Record<string, string>> = {},
     einrichtung: AusEinrichtung = {},
+    fortschritt?: Fortschritt,
   ) {
     const installierte = await this.d.kern.repo.listePakete();
     const dms = this.o.version();
@@ -98,7 +103,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     const uploads = Array.isArray(e.uploads) ? [...new Set(e.uploads.map(String))] : [];
     const { teile, herkunft } = uploads.length
       ? await this.teileAusUploads(uploads, installierte, probleme)
-      : await this.teileAusKatalog(e, { installierte, dms, land: einrichtung.land }, probleme, ausgelassen);
+      : await this.teileAusKatalog(e, { installierte, dms, land: einrichtung.land, fortschritt }, probleme, ausgelassen);
     const pakete = await this.planeTeile(teile, namen, sichtNamen, einrichtung);
     // Ein Haken für alle Rechte: gilt nur für genau die Rechte, die der Administrator gesehen hat.
     const zuBestaetigen = pakete
@@ -177,7 +182,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
    */
   private async teileAusKatalog(
     e: AblaufEingabe,
-    { installierte, dms, land }: { installierte: Installierte; dms: string; land?: string },
+    { installierte, dms, land, fortschritt }: { installierte: Installierte; dms: string; land?: string; fortschritt?: Fortschritt },
     probleme: string[],
     ausgelassen: AblaufAusgelassen[],
   ): Promise<AblaufTeile> {
@@ -210,23 +215,35 @@ export abstract class PaketAblauf extends PaketInstallieren {
     );
     const mit = mitLaenderteilen(katalog, aus, { dms, installiert: installierte, land: land ?? (await this.land()) });
     probleme.push(...mit.probleme);
-    const teile = await this.ladeKatalogTeile(mit.pakete, katalog, url, pruefung, ausgelassen);
+    const teile = await this.ladeKatalogTeile(mit.pakete, { katalog, url, pruefung }, ausgelassen, fortschritt);
     return { teile, herkunft: pruefung };
   }
 
   /** Die Pakete aus dem Katalog laden; was sich nicht laden lässt, fällt mit Grund weg – und was es braucht (#646). */
   private async ladeKatalogTeile(
     auswahl: ReturnType<typeof auswahlMitAbhaengigkeiten>['pakete'],
-    katalog: Katalog,
-    url: string,
-    pruefung: HerkunftPruefung,
+    { katalog, url, pruefung }: { katalog: Katalog; url: string; pruefung: HerkunftPruefung },
     ausgelassen: AblaufAusgelassen[],
+    fortschritt?: Fortschritt,
   ): Promise<AblaufTeil[]> {
     const teile: AblaufTeil[] = [];
     const nichtLadbar: string[] = [];
-    for (const a of auswahl) {
+    fortschritt?.ladeAlle(auswahl.length);
+    // Mehrere zugleich (#2622); die Reihenfolge der Installation bleibt die der Auswahl.
+    const geladen = await mitHoechstens(auswahl, LADEN_ZUGLEICH, async (a) => {
+      fortschritt?.ladeBeginnt(a.id, katalog.pakete.find((x) => x.id === a.id)?.name ?? a.id);
       try {
-        const { paket, v } = await this.lade(a.id, a.version, url);
+        return await this.lade(a.id, a.version, url);
+      } catch (f) {
+        return { fehler: f as Error };
+      } finally {
+        fortschritt?.ladeFertig(a.id);
+      }
+    });
+    for (const [i, a] of auswahl.entries()) {
+      const g = geladen[i];
+      if (!('fehler' in g)) {
+        const { paket, v } = g;
         teile.push({
           schluessel: a.id,
           paket,
@@ -237,11 +254,11 @@ export abstract class PaketAblauf extends PaketInstallieren {
           fuer: a.fuer,
           pruefung,
         });
-      } catch (f) {
+      } else {
         const kp = katalog.pakete.find((x) => x.id === a.id);
         nichtLadbar.push(a.id);
-        ausgelassen.push({ id: a.id, name: kp?.name ?? a.id, version: a.version, grund: (f as Error).message });
-        log.warn('Ablauf: Paket lässt sich nicht laden', { paket: a.id, version: a.version, fehler: meldungen(f) });
+        ausgelassen.push({ id: a.id, name: kp?.name ?? a.id, version: a.version, grund: g.fehler.message });
+        log.warn('Ablauf: Paket lässt sich nicht laden', { paket: a.id, version: a.version, fehler: meldungen(g.fehler) });
       }
     }
     if (!nichtLadbar.length) return teile;
@@ -318,7 +335,7 @@ export abstract class PaketAblauf extends PaketInstallieren {
     const installierte = await this.d.kern.repo.listePakete();
     const { katalog, url, pruefung } = await this.aktuellerKatalog();
     const dms = this.o.version();
-    const pakete = await mitHoechstens(katalog.pakete, 4, async (kp): Promise<KatalogStufe> => {
+    const pakete = await mitHoechstens(katalog.pakete, LADEN_ZUGLEICH, async (kp): Promise<KatalogStufe> => {
       const v =
         [...kp.versionen].sort((a, b) => vergleicheVersion(b.version, a.version)).find((x) => dmsPasst(dms, x.dms)) ?? kp.versionen[0];
       const ohne = { id: kp.id, netz: [], adressen: [] };

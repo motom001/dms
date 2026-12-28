@@ -89,14 +89,31 @@ rauchtest('Werkbank → Demo-Daten: Persona wählen, Pakete vorher genannt, lade
   assert.ok(await s.getByRole('checkbox', { name: 'Handyvertrag' }).isDisabled(), 'In der Persona enthalten');
   await s.getByText('Dieses Paket kommt mit: Verträge.').waitFor();
   let gesendet = null;
-  await s.route('**/api/werkbank/demodaten/laden', (r) => {
+  // Solange die Antwort aussteht, kommt der Stand vom Server (#2622).
+  let weiter = () => {};
+  const gesehen = new Promise((ok) => (weiter = ok));
+  await s.route('**/api/werkbank/pakete/ablauf/fortschritt', (r) =>
+    r.fulfill({
+      json: gesendet && {
+        ...{ lauf: gesendet.lauf, art: 'demodaten', laeuft: true, phase: 'unterlagen' },
+        ...{ nr: 3, anzahl: 93, name: null, fertig: 2, von: 93, sekunden: 0 },
+      },
+    }),
+  );
+  await s.route('**/api/werkbank/demodaten/laden', async (r) => {
     gesendet = r.request().postDataJSON();
+    await gesehen;
     stand.geladen = [{ id: 'lena', titel: 'Lena', tag: DEMO_VERZEICHNIS.tag, zeit: new Date().toISOString(), mappen: 12, post: 3 }];
     return r.fulfill({ json: { pakete: ['vertraege'], mappen: 12, post: 3, hinweise: [] } });
   });
   await laden.click();
+  await s.getByText('Unterlage 3 von 93 wird abgelegt.').waitFor();
+  assert.equal(await s.getByRole('progressbar', { name: 'Fortschritt der Installation' }).getAttribute('value'), '2');
+  weiter();
   await s.getByText('12 Mappen und 3 Post geladen. 1 Paket kam mit.').waitFor();
-  assert.deepEqual(gesendet, { ids: ['lena'], rechteStand: 'stand-1' }, 'Nur die Persona, mit dem Stand des gezeigten Plans');
+  const { lauf, ...ohneLauf } = gesendet;
+  assert.match(lauf, /^\w{24}$/);
+  assert.deepEqual(ohneLauf, { ids: ['lena'], rechteStand: 'stand-1' }, 'Nur die Persona, mit dem Stand des gezeigten Plans');
   await s.getByRole('heading', { name: /^Geladen/, level: 2 }).waitFor();
   await s.getByRole('button', { name: 'Demo-Daten entfernen' }).waitFor();
   // Quelle und Lizenz an einer Stelle; die Beispiel-E-Mail liegt der Oberfläche bei.

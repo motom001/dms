@@ -37,7 +37,15 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { DEMODATEN_ENTPACKT, DEMODATEN_ZIP_MAX, MB } from '../grundlagen/grenzen';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
-import { beispielWerte, holeDaten, istBeispielVerweis, liesZip, type Handelnder, type Paketverwaltung } from '../pakete/verwaltung/index';
+import {
+  beispielWerte,
+  holeDaten,
+  istBeispielVerweis,
+  liesZip,
+  type Fortschritt,
+  type Handelnder,
+  type Paketverwaltung,
+} from '../pakete/verwaltung/index';
 import { vorgabeMappen } from '../pakete/index';
 import { liesSatz, mimeVon, type Satz, type SatzDokument, type SatzMappe } from './demodaten-satz';
 
@@ -242,7 +250,12 @@ export class Demodaten {
    * ihm wird geladen; die Oberfläche schickt die Datei dafür ein zweites Mal (nichts bleibt im Speicher, auch bei
    * mehreren Prozessen). Kennt das Verzeichnis die Prüfsumme, gilt dessen Eintrag (Titel, Herkunft).
    */
-  async datei(zip: Buffer, rechteStand: string | undefined, von: Handelnder & { name?: string }): Promise<DemodatenDateiErgebnis> {
+  async datei(
+    zip: Buffer,
+    rechteStand: string | undefined,
+    von: Handelnder & { name?: string },
+    fortschritt?: Fortschritt,
+  ): Promise<DemodatenDateiErgebnis> {
     if (!zip.length) throw new Fachfehler(422, t('meldungen.routen.die-datei-ist-leer'));
     const satz = liesSatz(liesZip(zip, DEMODATEN_ENTPACKT));
     const summe = sha256(zip);
@@ -270,20 +283,21 @@ export class Demodaten {
           ...(await this.paketPlan(this.noetig([eintrag]))),
         },
       };
-    return { ergebnis: await this.lade([auftrag], rechteStand, von) };
+    return { ergebnis: await this.lade([auftrag], rechteStand, von, fortschritt) };
   }
 
   /**
    * Laden aus dem Verzeichnis (`ids`). `rechteStand` bestätigt die Pakete, die der Plan zeigte; hat sich der Plan
    * seitdem geändert, kommt 409 und die Oberfläche zeigt ihn neu.
    */
-  async laden(eingabe: unknown, von: Handelnder & { name?: string }): Promise<DemodatenLadenErgebnis> {
+  async laden(eingabe: unknown, von: Handelnder & { name?: string }, fortschritt?: Fortschritt): Promise<DemodatenLadenErgebnis> {
     const e = istObjekt(eingabe) ? eingabe : {};
     const { v, liste } = await this.eintraege(e.ids);
     return this.lade(
       liste.map((x) => ({ eintrag: x, satz: () => this.holeSatz(v, x), tag: v.tag })),
       typeof e.rechteStand === 'string' ? e.rechteStand : '',
       von,
+      fortschritt,
     );
   }
 
@@ -291,6 +305,7 @@ export class Demodaten {
     auftraege: Array<{ eintrag: DemodatenEintrag; satz: () => Promise<Satz>; tag: string }>,
     rechteStand: string,
     von: Handelnder & { name?: string },
+    fortschritt?: Fortschritt,
   ): Promise<DemodatenLadenErgebnis> {
     const plan = await this.paketPlan(this.noetig(auftraege.map((a) => a.eintrag)));
     if (plan.pakete.length && rechteStand !== plan.rechteStand) throw new Fachfehler(409, t('meldungen.demodaten.plan-neu'), { plan });
@@ -301,6 +316,7 @@ export class Demodaten {
         // Pflicht-Einstellungen kommen später (Hinweis in der Übersicht), wie beim Prüfstand.
         { pakete: ids, rechteStand: plan.rechteStand ?? undefined, spaeter: ids, beispiele: [] },
         von,
+        fortschritt,
       );
       erg.pakete = r.installiert.map((p) => p.id);
       for (const f of [...r.fehlgeschlagen, ...r.nichtInstalliert])
@@ -313,6 +329,7 @@ export class Demodaten {
         von,
         hinweise: erg.hinweise,
         ohne: new Set(plan.nicht.map((n) => n.id)),
+        fortschritt,
       });
       erg.mappen += g.mappen.length;
       erg.post += g.post.length;
@@ -358,19 +375,16 @@ export class Demodaten {
     satz: Satz,
     eintrag: DemodatenEintrag,
     tag: string,
-    {
-      frueher,
-      von,
-      hinweise,
-      ohne,
-    }: {
+    o: {
       frueher: Geladen[];
       von: Handelnder & { name?: string };
       hinweise: string[];
       /** Pakete, die sich nicht installieren ließen – ihre fehlenden Mappentypen nennt schon der Plan. */
       ohne: ReadonlySet<string>;
+      fortschritt?: Fortschritt;
     },
   ): Promise<Geladen> {
+    const { frueher, von, hinweise, ohne, fortschritt } = o;
     const installierte = await this.d.kern.repo.listePakete();
     const typVon = this.typen(installierte, await this.d.mappentypen.listeTypen());
     const ids = new Map<string, string>();
@@ -452,7 +466,7 @@ export class Demodaten {
         hinweise.push(`${n.feld.label}: ${(f as Error).message.slice(0, 160)}`);
       }
     }
-    const post = await this.legeDokumenteAb(satz, { ids, neu: new Set(neu), typVon }, von, hinweise);
+    const post = await this.legeDokumenteAb(satz, { ids, neu: new Set(neu), typVon, fortschritt }, von, hinweise);
     return {
       id: eintrag.id,
       titel: eintrag.titel,
@@ -508,7 +522,7 @@ export class Demodaten {
    */
   private async legeDokumenteAb(
     satz: Satz,
-    m: { ids: Map<string, string>; neu: ReadonlySet<string>; typVon: (kennung: string) => Mappentyp | null },
+    m: { ids: Map<string, string>; neu: ReadonlySet<string>; typVon: (kennung: string) => Mappentyp | null; fortschritt?: Fortschritt },
     von: Handelnder & { name?: string },
     hinweise: string[],
   ): Promise<Geladen['post']> {
@@ -525,7 +539,8 @@ export class Demodaten {
     const erledigt = new Set(werbung.slice(0, -1));
     const loesungen = { ...((await this.einstellungen.lies(DEMODATEN_LOESUNGEN)) as Record<string, string> | null) };
     const erg: Geladen['post'] = [];
-    for (const dok of dokumente) {
+    for (const [i, dok] of dokumente.entries()) {
+      m.fortschritt?.unterlage(i + 1, dokumente.length);
       try {
         const ziel = alsPost.has(dok) ? null : zielVon(dok);
         if (ziel) {

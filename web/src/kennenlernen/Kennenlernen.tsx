@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import {
   antwortSchluessel,
   kennenlernText,
@@ -65,6 +65,23 @@ function bilder(d: Durchgang): BildName[] {
   return [...aus];
 }
 
+/** Kommt ein Tipp so schnell nach dem vorigen, war es ein doppelter. */
+const DOPPELT_MS = 400;
+
+/**
+ * Ein Doppelklick auf „Weiter“ blättert eine Seite weiter, nicht zwei (#2589): Der zweite Klick träfe sonst schon den
+ * Knopf der nächsten Seite. Mit dem Finger zählt die Zeit, weil nicht jeder Browser doppelte Tipps als `detail` meldet.
+ */
+function useOhneDoppelte() {
+  const zuletzt = useRef(-DOPPELT_MS);
+  return (e: MouseEvent<HTMLElement>) => {
+    if (!(e.target as Element).closest(`.${s.fuss}, .${s.wege}`)) return;
+    const schnell = (e.nativeEvent as PointerEvent).pointerType === 'touch' && e.timeStamp - zuletzt.current < DOPPELT_MS;
+    zuletzt.current = e.timeStamp;
+    if (e.detail > 1 || schnell) e.stopPropagation();
+  };
+}
+
 type TitelRef = React.RefObject<HTMLHeadingElement | null>;
 
 interface GespraechProps {
@@ -94,6 +111,7 @@ function Gespraech({ fragen, stand, fehler, anfang, gefragt }: GespraechProps) {
   const [spiel, setSpiel] = useState(x.wo === null);
   const beruflich = fragen.fuer === 'beruflich';
   const auftritt = x.wo === null;
+  const ohneDoppelte = useOhneDoppelte();
 
   useEffect(() => {
     if (dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -110,6 +128,7 @@ function Gespraech({ fragen, stand, fehler, anfang, gefragt }: GespraechProps) {
       {...(auftritt ? { 'data-gross': '', ...(spiel ? { 'data-spiel': '' } : {}) } : { 'data-gespraech': '' })}
       // Ein Klick überspringt den Auftritt; für die Tastatur sind die Knöpfe von Anfang an da.
       onClick={() => setSpiel(false)}
+      onClickCapture={ohneDoppelte}
       onCancel={(e) => {
         e.preventDefault();
         pausiere();

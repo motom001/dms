@@ -157,6 +157,7 @@ If the error came with an update, the file `aktualisierungen.log` in the backup 
 | Ablago cannot write to one of its folders. | Since Ablago runs without administrator rights, its user must be allowed to write to `/data`. Ablago already runs as the owner of the folders; if they belong to different users, a folder is mounted read-only, or root in the container may not change anything (`root_squash`), it cannot fix this by itself. The start page and the container log name who owns which folder and give the fix as ready-made lines (`PUID`/`PGID` or `chown` on the NAS), see [Without administrator rights](aktualisieren.md#ohne-root). |
 | The database comes from another major version of PostgreSQL (dms-komplett only). | Set the image back to the version the database was created with; switch via backup and restore. |
 | The database could not be created or was stopped (dms-komplett only). | Usually the storage is full or the container has too little memory. Free up space and restart; the lines in the container log give the reason. |
+| The database comes from a newer version of Ablago. | A restart doesn't help. Stay on the newer version by its number, or go [back step by step](aktualisieren.md#zurueck). |
 
 ## Typical problems {#typische-probleme}
 

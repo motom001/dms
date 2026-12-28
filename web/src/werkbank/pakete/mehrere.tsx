@@ -1,3 +1,4 @@
+import { LaufendeInstallation } from '../PaketFortschritt';
 import { useEffect, useRef, useState } from 'react';
 import { EMPFOHLENE_PAKETE } from '../../../../shared/src/pakete';
 import { Fenster, Knopf, KnopfLink } from '../../bausteine';
@@ -96,6 +97,7 @@ export function MehrereInstallieren({ z }: { z: PaketeZustand }) {
     return (
       <div className="einspaltig">
         {kopf}
+        <LaufendeInstallation art="pakete" fertig={() => void z.laden()} />
         <p className="leise">{t('werkbank.pakete.mehrere.erst-waehlen')}</p>
         <div className="knoepfe">
           <KnopfLink to="/werkbank/pakete">{t('werkbank.pakete.alle.zurueck')}</KnopfLink>

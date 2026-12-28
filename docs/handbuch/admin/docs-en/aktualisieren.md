@@ -40,7 +40,7 @@ In dms-komplett a small pre-start shows the page from the very first moment, eve
 - `/api/gesundheit` reports `503` with `"zustand": "startet"` until the end, then `200` with `"zustand": "laeuft"`. The image's health check, a NAS or a reverse proxy thus only see the container as ready when Ablago is. It also checks the database: if it doesn't answer or no connection is free, it reports `503` with `"zustand": "datenbank"` (see [Ablago doesn't load or stays black](was-ist-passiert.md#laedt-nicht)).
 - **If something goes wrong at start-up**, the same page says "Ablago could not start" with the reason in plain language, e.g. which migration step failed, below it **What you can do** and the pointer to the container log and [Troubleshooting](fehlersuche.md#start-datenbank). `/api/gesundheit` then reports `"zustand": "fehler"`. After a few minutes Ablago exits so that Docker restarts the container and tries again.
 - **If the database is unreachable or blocked** (connection refused, lock, storage full, too many connections), the page says exactly that and the way out, e.g. restarting the container or the database's container. In dms-komplett this also applies to errors before Ablago itself runs: permissions of the database folder, another major version of PostgreSQL, the database can't be created or was stopped. The overview is under [Troubleshooting](fehlersuche.md#start-datenbank).
-- **If the database comes from a newer version** (lock against going back), the page says so too and stays there – a restart doesn't help. Set the image back to the newer version.
+- **If the database comes from a newer version** (lock against going back), the page says so too and stays there – a restart doesn't help. It names both ways: stay on the newer version or [go back to the previous one](#zurueck).
 - Ablago only does the first reconciliation of deadlines in the background after the start; the address doesn't wait for it.
 
 During the restart, Ablago is briefly unreachable or not yet ready. Open pages then show "Ablago can't be reached right now" at the top and ask again at growing intervals (2 to 30 seconds) until it answers again. Entries stay; nothing is saved automatically. If another version runs afterwards, the bar asks you to reload the page – otherwise the browser keeps working with the old interface against the new server. This is recognised via `/api/gesundheit`, which returns, besides `ok`, an identifier of the running build (a hash of version, commit and build time, so that no version is visible without signing in).
@@ -67,6 +67,47 @@ Ablago writes the same to the file **`aktualisierungen.log`** in the backup fold
 ```
 
 The file contains no names of people and nothing from your folders. The times are in UTC.
+
+### Going back to the previous version { #zurueck }
+
+An older version doesn't start on a database that a newer one has already set up. The way back therefore needs an **empty database** and the **backup from before the update**. Everything added since that backup is missing afterwards.
+
+Have ready:
+
+- the **backup** from before the update; in the backup folder you recognise it by date and time,
+- the **number of the previous version**; it is in `aktualisierungen.log` in the same folder ([update history](#verlauf)),
+- the [emergency sheet](verschluesselung.md#notfallblatt), in case the key is no longer in the folder `geheim`.
+
+**With containers (NAS, Docker):**
+
+1. If the newer version still runs, back up once more first. That way new entries aren't lost if you want to move forward again after all.
+2. Stop the project.
+3. **Rename** the database folder (`postgres`), e.g. to `postgres-newer`, and create an empty folder with the old name. The folders `files`, `geheim` and `sicherung` stay as they are. If the database is in a Docker volume, enter a new name for the volume in the Compose file.
+4. In the Compose file, enter the previous number for the image, e.g. `ghcr.io/motom001/dms:0.356.0` (for dms-komplett `ghcr.io/motom001/dms-komplett:0.356.0`), not `:stabil`.
+5. Start the project and open Ablago in the browser. The setup assistant appears. Choose **Restore from a backup** and restore the backup ([all steps](wiederherstellen.md#neues-nas-alte-sicherung)).
+6. Sign in and check briefly (folders, documents, **Workbench → System status**). Delete the renamed folder only once everything runs.
+
+**With the Linux package** (`0.356.0` stands for the previous number):
+
+1. If the newer version still runs, back up once more first.
+2. Stop Ablago and set the database and its connection aside:
+   ```sh
+   sudo systemctl stop ablago
+   sudo runuser -u postgres -- psql -c 'ALTER DATABASE ablago RENAME TO ablago_newer'
+   sudo mv /var/lib/ablago/geheim/datenbank.json /var/lib/ablago/geheim/datenbank-newer.json
+   ```
+3. Install the previous version, set up an empty database and start:
+   ```sh
+   sudo apt install --allow-downgrades ablago=0.356.0
+   sudo ablago datenbank-einrichten
+   sudo systemctl restart ablago
+   ```
+   The package repository keeps the last three versions. Older ones are available as a file with their [release](https://github.com/motom001/dms/releases).
+4. Open Ablago in the browser, choose **Restore from a backup** and restore the backup.
+5. So that the next `apt upgrade` doesn't bring the newer version straight back: `sudo apt-mark hold ablago`. Later, `sudo apt-mark unhold ablago` lifts this.
+6. Sign in and check briefly. Once everything runs, `sudo runuser -u postgres -- dropdb ablago_newer` deletes the database you set aside.
+
+If Ablago uses your own database on another server, create an empty one there and enter it in the assistant.
 
 ### Which image tag? { #image-tag }
 
@@ -103,7 +144,7 @@ With two containers, PostgreSQL gets its security updates through its own image 
     The maintainer then sets `:stabil` back to the previous version (workflow *:stabil zurücksetzen*, which also works forwards) and holds back the faulty version so that the next run doesn't pick it again. What happened is in the [Releases](https://github.com/motom001/dms/releases).
 
     - **Not yet updated:** on the next update you get the previous, proven version.
-    - **Already updated:** stay on the newer version and wait for the fix – enter the fixed number in the tag for that (e.g. `:0.160.0`). An older version doesn't start on your database: Ablago notices that a newer version has already set up the database and stops with a notice instead of overlooking new data. The only way back is the backup from before the update (see [Backing up](#sichern)).
+    - **Already updated:** stay on the newer version and wait for the fix – enter the fixed number in the tag for that (e.g. `:0.160.0`). An older version doesn't start on your database: Ablago notices that a newer version has already set up the database and stops with a notice instead of overlooking new data. The only way back is the backup from before the update, [step by step](#zurueck).
     - **Newly set up from 0.158.3:** such libraries and their backups can't be opened with versions up to 0.158.2 – not via a backup either.
 
     If the container starts with *This database comes from a newer version of Ablago*, the tag contains an older version than last time – or `:stabil` was set back. Enter the number used last.

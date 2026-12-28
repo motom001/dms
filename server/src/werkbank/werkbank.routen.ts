@@ -19,6 +19,7 @@ import { kennungHinweisJetzt } from '../einrichtung/dienstbenutzer';
 import { werkbankZahlen } from './werkbankzahlen';
 import { auskuenfteIn } from '../datenschutz/auskunft';
 import { BeispielAblage } from '../beispiele/beispielablage';
+import { mitFortschritt, type Fortschritt } from '../pakete/verwaltung/index';
 import { Demodaten, demodatenZahl } from '../beispiele/demodaten';
 import { akzeptanzAufheben, akzeptierteMeldungen, meldungAkzeptieren } from './meldungen';
 import { ueberfluessigeVariablen } from '../../../shared/src/umgebungsvariablen';
@@ -133,7 +134,11 @@ function beispielRouten(k: RoutenKontext): Route[] {
       methode: 'POST',
       pfad: '/api/werkbank/demodaten/laden',
       zugang: 'admin',
-      handler: async (a) => ok(await pakete.mitSperre(() => demodaten.laden(a.body, wer(a)))),
+      handler: async (a) => {
+        const { lauf } = (a.body ?? {}) as { lauf?: unknown };
+        const laden = (f?: Fortschritt) => demodaten.laden(a.body, wer(a), f);
+        return ok(await pakete.mitSperre(() => mitFortschritt(dienst.kurzzustand, 'demodaten', lauf, laden)));
+      },
     },
     // Ohne Internet: die ZIP selbst hochladen – erst der Plan, mit ?rechteStand=… wird geladen.
     {
@@ -147,7 +152,9 @@ function beispielRouten(k: RoutenKontext): Route[] {
         return ok(
           stand === undefined
             ? await demodaten.datei(zip, undefined, wer(a))
-            : await pakete.mitSperre(() => demodaten.datei(zip, stand, wer(a))),
+            : await pakete.mitSperre(() =>
+                mitFortschritt(dienst.kurzzustand, 'demodaten', a.query.lauf, (f) => demodaten.datei(zip, stand, wer(a), f)),
+              ),
         );
       },
     },

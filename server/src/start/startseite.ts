@@ -59,6 +59,7 @@ export async function oeffneStartseite(bisher: Bisher) {
     proxy: cfg.proxy.trust,
     einbetten: cfg.einbetten,
     komplett: env.ABLAGO_VARIANTE === 'komplett',
+    linux: env.ABLAGO_VARIANTE === 'linux',
     vorgaenger,
     // Sekunden seit 1970 (date +%s in start.sh).
     seit: Number(env.ABLAGO_VORSTART_SEIT) * 1000 || undefined,

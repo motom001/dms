@@ -17,7 +17,9 @@ import { after, describe, it } from 'node:test';
 import Fastify from 'fastify';
 import { istAusfall } from '../../shared/src/erreichbarkeit';
 import { NeuereDatenbankFehler } from '../src/datenbank/db';
+import { startseiteHtml, type Startfehler } from '../src/einrichtung/startfehler';
 import { sanftesEnde, startfehlerAus, Startmodus } from '../src/einrichtung/startmodus';
+import { mitSprache } from '../src/sprache/sprache';
 
 const URL_DB = process.env.TEST_DATABASE_URL;
 const SERVER = fileURLToPath(new URL('..', import.meta.url));
@@ -179,11 +181,35 @@ describe('Startseite (#802)', () => {
       s.fehler(new NeuereDatenbankFehler(['069_neu.sql', '070_neuer.sql']));
       const text = await (await fetch(basis)).text();
       assert.match(text, /neueren Version von Ablago \(2 unbekannte Migrationen, zuletzt 070_neuer\.sql\)/);
-      assert.match(text, /Stelle das Image wieder auf die neuere Version/);
+      // Beide Wege (#2590): weiter mit der neueren Version über ihre Nummer, zurück über leere Datenbank und Sicherung.
+      assert.match(text, /Trage ihre Nummer als Tag des Images ein .*nicht :stabil/);
+      assert.match(text, /Sicherung von vor dem Update.*Ordner der Datenbank um.*Aus einer Sicherung wiederherstellen/);
+      assert.match(text, /aktualisieren\/#zurueck"/);
       assert.ok(!text.includes('beendet sich in einigen Minuten'));
     } finally {
       await s.schliesse();
     }
+  });
+
+  it('Linux-Paket (#2590): kein Fehler spricht von Image oder Container', () => {
+    const faelle: Startfehler[] = [
+      { art: 'neuere-datenbank', unbekannt: ['070_neuer.sql'] },
+      { art: 'migration', nr: 1, von: 2, datei: '070_neuer.sql', code: '23505' },
+      { art: 'allgemein', schritt: 'titel' },
+      ...(['abgewiesen', 'sperre', 'platte', 'verbindungen', 'zu-alt'] as const).map((grund) => ({ art: 'datenbank' as const, grund })),
+    ];
+    for (const sprache of ['de', 'en'] as const)
+      for (const fehler of faelle) {
+        const seite = mitSprache(sprache, () =>
+          startseiteHtml(
+            { zustand: 'fehler', schritt: 'datenbank', nr: null, von: null, menge: null, seit: 0, fehler },
+            { dauer: '1 s', neuLadenS: 3, komplett: false, linux: true, sprache },
+          ),
+        );
+        const text = seite.slice(seite.indexOf('<main>')).replace(/<a .*<\/a>/, '');
+        assert.doesNotMatch(text, /container|image|docker|start\.fehler/i, `${sprache} ${JSON.stringify(fehler)}`);
+        assert.match(text, /journalctl -u ablago/);
+      }
   });
 
   it('allgemeiner Fehler nennt nur den Schritt; unsichere Kennungen gehen nicht nach außen', () => {

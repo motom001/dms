@@ -157,6 +157,7 @@ Kam der Fehler mit einem Update, zeigt die Datei `aktualisierungen.log` im Ordne
 | Ablago kann nicht in einen seiner Ordner schreiben. | Seit Ablago ohne Administratorrechte läuft, muss sein Benutzer in `/data` schreiben dürfen. Ablago läuft schon als Besitzer der Ordner; gehören sie verschiedenen Benutzern, ist ein Ordner schreibgeschützt eingebunden oder darf root im Container nichts ändern (`root_squash`), geht es nicht von selbst. Die Startseite und das Container-Log nennen, wem welcher Ordner gehört, und die Abhilfe als fertige Zeilen (`PUID`/`PGID` oder `chown` auf dem NAS), siehe [Ohne Administratorrechte](aktualisieren.md#ohne-root). |
 | Die Datenbank stammt von einer anderen Hauptversion von PostgreSQL (nur dms-komplett). | Image auf die Version zurückstellen, mit der die Datenbank angelegt wurde; Umstieg über Sicherung und Wiederherstellung. |
 | Die Datenbank ließ sich nicht anlegen bzw. wurde beendet (nur dms-komplett). | Meist ist der Speicher voll oder der Container hat zu wenig Arbeitsspeicher. Platz schaffen und neu starten; die Zeilen im Container-Log nennen den Grund. |
+| Die Datenbank stammt von einer neueren Version von Ablago. | Ein Neustart hilft nicht. Weiter mit der neueren Version über ihre Nummer, oder [Schritt für Schritt zurück](aktualisieren.md#zurueck). |
 
 ## Typische Probleme
 

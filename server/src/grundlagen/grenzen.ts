@@ -311,3 +311,10 @@ export const HILFE_BILDER_DATEI_MAX = 50 * MB;
 export const TAR_KOPF_MAX = 64 * KB;
 /** Einträge im Archiv (heute gut 2 500). */
 export const HILFE_BILDER_EINTRAEGE_MAX = 50_000;
+
+/* ---------- Paket-Archive im Arbeitsspeicher (#2622) ---------- */
+
+/** So viel merkt sich Ablago zwischen Plan und Installation höchstens; das am längsten Gemerkte geht zuerst. */
+export const PAKETARCHIVE_GEMERKT_MAX = 64 * MB;
+/** Größere Archive werden nicht gemerkt, sondern noch einmal geladen. */
+export const PAKETARCHIV_GEMERKT_MAX = 16 * MB;

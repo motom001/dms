@@ -25,6 +25,7 @@ export { DMS_UEBERSETZEN_AB };
 export * from './bedarf';
 export * from './katalog';
 export * from './dienst';
+export * from './fortschritt';
 export * from './laender';
 export * from './typzusatz';
 export * from './versionen';
