@@ -43,7 +43,8 @@ import { mitBeschriftungen, mitSystemBeschriftung } from './eingabe';
 
 /** Post (#192): Beschreibung und Spalten der Standard-Trefferliste. */
 const POST_BESCHREIBUNG = t('meldungen.dienst.alles-was-in-ablago');
-const POST_SPALTEN = ['datum', 'stand', 'kanal', 'von'];
+/** Vorn, worum es geht (#2588): Am Handy zeigt die Liste nur die ersten drei. */
+const POST_SPALTEN = ['betreff', 'von', 'datum', 'stand', 'kanal'];
 
 const alsListe = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? [v] : []);
 

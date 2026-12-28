@@ -70,7 +70,7 @@ Your start page lists under **What I ask others** what is still open and what ha
 
 ## Afterwards on the start page { #startseite }
 
-The start page shows **From our conversation**: what is still missing and what comes next. **Done** or **I don’t have it** removes an item.
+The start page shows **From our conversation**: what is still missing and what comes next. Next to a missing paper, **File it** lets you file it right away. If a step has its own page in Ablago, **Open** takes you there. **Done** or **I don’t have it** removes an item.
 
 Afterwards Ablago asks whether it should show you where everything is. The [tour](entdecken.md#rundgang) starts only with **Yes, show me**.
 
