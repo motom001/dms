@@ -17,7 +17,7 @@ import { type Archiv, type Feld, type Mappentyp, type MappentypDaten, type Regis
 import type { InstalliertesPaket } from '../../../../shared/src/pakete';
 import type { TypenAenderung } from '../../../../shared/src/typendatei';
 import { t } from '../../sprache/sprache';
-import { anzeigeMitVorgaben, anzeigeTypIds } from '../index';
+import { anzeigeMitVorgaben, anzeigeTypIds, mitRegelnAusPaket } from '../index';
 import { istObjekt, type PaketFeld, type PaketTyp, paketZiele, str } from '../verwaltung/format';
 import { wiederfindenAus } from '../verwaltung/update-neu';
 import { bereinigeFeld } from '../../mappentypen/index';
@@ -119,7 +119,7 @@ function eingabeVon(pt: PaketTyp, id: string, a: Aufloeser): Eingabe {
         }
       : {}),
     ...(opt?.length ? { zielOptional: opt } : {}),
-    ...(f.anzeigen ? { anzeigen: a.anzeige(f.anzeigen, pt.felder) } : {}),
+    ...mitRegelnAusPaket(f, (r) => a.anzeige(r, pt.felder)),
     ...(f.typ === 'tabelle' && q
       ? { quelle: { typId: a.ziel(str(q.typ)) ?? '', feldKey: str(q.feld), ...(q.neu ? { neu: str(q.neu) } : {}) } }
       : {}),

@@ -267,6 +267,14 @@
   recht: typen
   ab_version: naechste
   issue: 2594
+# Feldnamen je Art (#2655): „Vermieter“ statt „Anbieter“, wenn es ein Mietvertrag ist.
+- schluessel: feldname_je_art
+  bereich: verwalten
+  handbuch: admin/mappentypen/#abweichungen
+  fuer: verwalten
+  recht: typen
+  ab_version: naechste
+  issue: 2655
 # Titel und Listen nennen die andere Partei (#2654): Empfänger bei eigenen Papieren, sonst Aussteller.
 - schluessel: gegenseite
   bereich: verwalten

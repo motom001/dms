@@ -17,6 +17,8 @@ import { buffer as alsPuffer } from 'node:stream/consumers';
 import { parse } from 'yaml';
 import { werkbankAus, WERKBANK_EINSTELLUNG } from '../../entdecken/entdecken-werkbank';
 import type { Automatisierung } from '../../../../shared/src/automatisierung';
+import { feldRegeln } from '../../../../shared/src/abweichungen';
+import type { Anzeigeregel } from '../../../../shared/src/model';
 import { inMB, vergleicheVersion, type InstalliertesPaket } from '../../../../shared/src/pakete';
 import {
   LIZENZ_VORGABE,
@@ -240,7 +242,10 @@ export class Paketerstellung {
     const gezeigt = [
       ...new Set(
         typen
-          .flatMap((x) => [...x.felder.map((f) => f.anzeigen), ...x.register.flatMap((r) => (r.abschnitte ?? []).map((a) => a.anzeigen))])
+          .flatMap((x) => [
+            ...x.felder.flatMap((f) => feldRegeln<Anzeigeregel>(f)),
+            ...x.register.flatMap((r) => (r.abschnitte ?? []).map((a) => a.anzeigen)),
+          ])
           .flatMap((r) => r?.bedingungen ?? [])
           .flatMap((b) =>
             b.art === 'feld' && b.bedingung.op === 'zeigtAuf' && b.bedingung.wert?.art === 'fest' && Array.isArray(b.bedingung.wert.wert)

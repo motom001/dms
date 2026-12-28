@@ -2,7 +2,7 @@
  * Felder (#1278, vorher `shared/src/model.ts`): das Feld selbst und seine Anzeigeregeln. Feldarten und Verweisarten
  * stehen in feldtypen.ts, die Angaben, die ein Fachbereich am Feld auswertet, in angaben.ts (#1278, Schritt 5).
  */
-import type { Beschriftungen, FeldTeile } from './beschriftungen';
+import type { AbweichungsTeile, Beschriftungen, FeldTeile } from './beschriftungen';
 import type { Feldtyp, Verweisart } from './feldtypen';
 
 export interface Feld {
@@ -140,6 +140,11 @@ export interface Feld {
    */
   anzeigen?: Anzeigeregel;
   /**
+   * Je nach Mappe anders (#2655, abweichungen.ts): unter einer Bedingung anderer Name, Hilfetext, Platz oben oder Pflicht.
+   * Nur in Formular und Prüfung der Mappe; Listen, Suche, Export und Schnittstelle nennen das Feld überall gleich.
+   */
+  abweichungen?: Feldabweichung[];
+  /**
    * Berechnet (#1034): Id des Pakets, dessen Code den Wert schreibt (im Paketformat `berechnet: true` am Feld eines Typs,
    * den das Paket mitbringt). In der Oberfläche nur lesbar; jeder andere Schreiber bekommt 400 mit dem Paketnamen.
    * Setzen kann es nur die Paketverwaltung, entfernen („Feld wieder freigeben“) der Administrator. Nie Pflicht.
@@ -183,6 +188,20 @@ export type Anzeigebedingung = { nicht?: boolean } &
     | { art: 'eigeneOrganisation'; feld: string }
   );
 /** „Anzeigen, wenn …“ (#1033): alle Bedingungen oder eine davon. */
+/** Abweichung eines Felds unter einer Bedingung (#2655); mindestens eine Angabe außer `wenn`. */
+export interface Feldabweichung {
+  wenn: Anzeigeregel;
+  /** Andere Bezeichnung bzw. anderer Hilfetext; weitere Sprachen in `beschriftungen`. */
+  label?: string;
+  hilfe?: string;
+  /** Platz am Anfang des ersten Feldregisters: 1 steht vor 2. */
+  oben?: number;
+  pflicht?: true;
+  /** Dann nicht zeigen – wie „Anzeigen, wenn …“, nur umgekehrt; ein Wert bleibt gespeichert. */
+  verbergen?: true;
+  beschriftungen?: Beschriftungen<AbweichungsTeile>;
+}
+
 export interface Anzeigeregel {
   /** alle: jede Bedingung muss zutreffen; eine: mindestens eine. */
   modus: 'alle' | 'eine';

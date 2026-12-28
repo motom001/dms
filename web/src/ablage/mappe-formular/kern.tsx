@@ -27,7 +27,7 @@ import { useKonto } from '../../konto';
 import { useUngespeichert } from '../../ort';
 import { t } from '../../sprache';
 import { ausRoh, werteAusRoh, type RohWerte } from '../../werte';
-import { anzeigeImFormular, hatWert as mitWert } from '../anzeige';
+import { anzeigeImFormular, typImFormular, hatWert as mitWert } from '../anzeige';
 import { useBruecke } from '../bruecke';
 import type { NeueDatei } from '../Dokumente';
 import { berechnetGesperrt, mitVerknuepftenFrage, registerVon, schreibschutzGesperrt, zusammengesetztGesperrt } from './hilfen';
@@ -300,27 +300,31 @@ function useAbschnitte(typ: Mappentyp, start: RohWerte, d: Daten, a: ReturnType<
  * Alles, was die Teile des Formulars teilen: Rechte, Werte, Vorschläge, Bezüge, Anzeige und Abschnitte – Hooks in der
  * Reihenfolge, in der das Formular sie vor der Aufteilung (#1279) hatte.
  */
-export function useFormularKern(p: FormularProps) {
-  const { typ, mappe, details, imFenster } = p;
+export function useFormularKern(eingabe: FormularProps) {
+  const { typ: allgemein, mappe, details, imFenster } = eingabe;
   const d = useDaten();
   const { ich } = useKonto();
   // Register des Typs plus System-Register „Notizen“ vor der Historie (#427).
-  const register = mitNotizen(registerVon(typ));
-  const r = rechteLage(p, d, ich);
+  const r = rechteLage(eingabe, d, ich);
   // „Mit verknüpften Mappen löschen …“ (#424) ist ein schwerer Eingriff: Gefahr mit eigener Rückfrage, danach wie
   // bisher das Lösch-Fenster mit der Auswahl (#1210, Wunsch Thomas).
   const sperreErklaerung = useLoeschsperre(
     r.loeschSperre,
-    p.mitVerknuepften && (
-      <Knopf art="gefahr" groesse="klein" symbol="geloescht" onClick={p.mitVerknuepften} rueckfrage={mitVerknuepftenFrage(mappe?.titel)}>
+    eingabe.mitVerknuepften && (
+      <Knopf
+        art="gefahr"
+        groesse="klein"
+        symbol="geloescht"
+        onClick={eingabe.mitVerknuepften}
+        rueckfrage={mitVerknuepftenFrage(mappe?.titel)}>
         {t('ablage.mappeformular.mit-verknuepften-mappen-loeschen')}
       </Knopf>
     ),
   );
-  const w = useWerte(p, register, ich);
+  const w = useWerte(eingabe, mitNotizen(registerVon(allgemein)), ich);
   const bruecke = useBruecke();
   // Auf der Seite „Dokument übernehmen“ (#934) steht „Aus Dokument ausfüllen“ nicht – das Dokument ist schon da.
-  const knopf = r.nurLesen || bruecke || imFenster ? null : ausDokumentKnopf(typ);
+  const knopf = r.nurLesen || bruecke || imFenster ? null : ausDokumentKnopf(allgemein);
   const ad = useAusDokument();
   // Vorschläge in die verknüpfte Mappe (#1717): Vorschau und Haken, angewendet nach dem Speichern.
   // Vorschläge in die verknüpfte Mappe (#1717, uebernahme.tsx): je Verweisfeld die Vorschau, je „Verweisfeld:Zielfeld“ ob angehakt.
@@ -328,6 +332,14 @@ export function useFormularKern(p: FormularProps) {
   const [ueAn, setUeAn] = useState<Record<string, boolean>>({});
   const ue = { ueVorschau, setUeVorschau, ueAn, setUeAn };
   const b = useBekannt(details, w.roh);
+  // Abweichungen (#2655): Ab hier gilt der Typ, wie ihn diese Mappe zeigt – Namen, Platz und Pflicht sofort beim Ausfüllen.
+  const { merkmale, eigeneOrganisationen: eigene } = d.zaehler;
+  const typ = useMemo(
+    () => typImFormular(allgemein, w.roh, { merkmale, eigene, bekannt: b.bekannt }),
+    [allgemein, w.roh, merkmale, eigene, b.bekannt],
+  );
+  const p = typ === allgemein ? eingabe : { ...eingabe, typ };
+  const register = mitNotizen(registerVon(typ));
   const ae = useAenderungen(p, w, { ...ad, ueAn: ue.ueAn });
   // Speicherleiste (#1211): Reiter und Fläche gehören über diese Id zusammen.
   const registerId = `mappe-${useId().replace(/:/g, '')}`;
