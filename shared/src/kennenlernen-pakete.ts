@@ -39,11 +39,14 @@ export interface KennenlernenPakete {
 /** Antwort von `GET /api/kennenlernen/lauf`: was für diese Person gerade im Hintergrund entsteht oder entstanden ist. */
 export interface KennenlernenLauf {
   paket: string;
-  zustand: 'laeuft' | 'fertig' | 'abgebrochen';
+  /** `wartet`: Der Katalog war nicht zu erreichen, Ablago versucht es von selbst wieder (#2639). */
+  zustand: 'laeuft' | 'wartet' | 'fertig' | 'abgebrochen';
   fortschritt?: PaketFortschritt;
   ergebnis?: KennenlernenLaufErgebnis;
   /** Warum es abbrach. */
   fehler?: string;
+  /** Wann Ablago es wieder versucht. */
+  naechster?: string;
 }
 
 /** Antwort von `GET /api/kennenlernen`, mit dem, was gerade läuft. */
@@ -55,6 +58,8 @@ export interface KennenlernenLaufErgebnis {
   installiert: AblaufErgebnis['installiert'];
   /** Pakete, die nicht kamen, mit Grund. */
   nicht: Array<{ id: string; name: string; grund: string }>;
+  /** Pakete, die noch kommen, sobald der Katalog zu erreichen ist (#2639). */
+  warten?: string[];
   eingerichtet: KennenlernenEingerichtet;
 }
 

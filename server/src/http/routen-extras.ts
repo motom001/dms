@@ -53,6 +53,8 @@ export interface RoutenExtras {
   /** Mehrere Prozesse (#745): Verbund dieses Prozesses und die Einstellung ABLAGO_PROZESSE. */
   verbund?: Verbund;
   prozessEinstellung?: ProzessEinstellung;
+  /** Wiederkehrendes aus den Routen (#2639): nur im Leiter, unter Sperre, nicht während Wartung. Fehlt es, läuft nichts von selbst. */
+  imTakt?: (name: string, ms: number, f: () => Promise<unknown>) => void;
   /** Fotos vom Handy bis „Fertig“ (#490); Standard: Arbeitsordner im Temp-Verzeichnis. */
   fotostapel?: Fotostapel;
   messung?: Messung;

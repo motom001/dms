@@ -47,6 +47,12 @@ function unpassend(f: unknown, werte: Record<string, unknown>): string[] {
   return !p?.allgemein?.length && felder.every((k) => k in werte) ? felder : [];
 }
 
+/** Bei wem ein Vertrag läuft, als Angabe der Mappe. */
+const anbieter = (f: Folgen, m: FolgeMappe): { bei?: string } => {
+  const bei = beiWem(f, m);
+  return bei ? { bei } : {};
+};
+
 type Gesetzt = Record<string, Record<string, unknown>>;
 
 /** Die gewählten Mappen, jede nach denen, auf die sie verweist. */
@@ -103,6 +109,7 @@ export class KennenlernenAnleger {
     const fehlt: OffenePunkte[] = [];
     for (const v of verweiseZuerst(folgen, new Set(alle.map((x) => x.schluessel)))) {
       const pakete = await this.o.pakete();
+      const bei = anbieter(folgen, v);
       try {
         const neu = this.aufgeloest(v.werte, mappen, pakete, kontoVon);
         const lege = (angaben: Record<string, unknown>) =>
@@ -117,19 +124,23 @@ export class KennenlernenAnleger {
           return id;
         });
         werte[v.schluessel] = neu;
-        const bei = beiWem(folgen, v);
         aus.mappen.push({
           id: mappen[v.schluessel],
           text: v.name,
           typ: v.typ,
           typId: typIdVon(v.typ, pakete) ?? '',
-          ...(bei ? { bei } : {}),
+          ...bei,
         });
         await merke({ ...alt, mappen, werte, liste: alt?.liste ?? [] });
       } catch (f) {
         if (!(f instanceof Fachfehler)) throw f;
         const paket = v.typ.split(':')[0];
-        aus.offen.push({ text: v.name, grund: f.message, ...(pakete.some((p) => p.id === paket) ? {} : { paket }) });
+        aus.offen.push({
+          text: v.name,
+          grund: f.message,
+          ...bei,
+          ...(pakete.some((p) => p.id === paket) ? {} : { paket }),
+        });
         // Bleibt auf der Startseite stehen, damit nichts verloren geht.
         aus.ergebnis.liste.splice(aus.offen.length - 1, 0, { schluessel: v.schluessel, art: 'fehlt', text: v.name });
       }

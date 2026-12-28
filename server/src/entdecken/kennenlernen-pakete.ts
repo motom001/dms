@@ -2,9 +2,12 @@
  * Pakete nach dem Kennenlernen (#2656): was die Zusammenfassung über sie sagt, und „So einrichten“ im Hintergrund –
  * fehlende Pakete holen, danach die Mappen anlegen. Je Person merkt sich Ablago den Lauf und sein Ergebnis, bis sie es
  * gesehen hat; das Fenster darf dabei zugehen.
+ *
+ * Ohne Internet (#2639) wartet der Lauf mit dem, was die Person bestätigt hat, und Ablago versucht es mit wachsenden Pausen
+ * wieder, auch nach einem Neustart. Kommen die Pakete aus einer Sammeldatei, entstehen die Mappen ebenso.
  */
 import { randomUUID } from 'node:crypto';
-import { darfStufe, codeAusDarf, rechnerVon, type InstalliertesPaket } from '../../../shared/src/pakete';
+import { darfStufe, codeAusDarf, rechnerVon, type InstalliertesPaket, type PaketFortschritt } from '../../../shared/src/pakete';
 import { typName } from '../../../shared/src/beschriftung';
 import { erlaubt, type PaketeGrenze } from '../../../shared/src/darf';
 import {
@@ -23,16 +26,47 @@ import type { KennenlernenEingerichtet } from '../../../shared/src/kennenlernen-
 import type { Benutzer, Mappentyp } from '../../../shared/src/model';
 import { darfBereich } from '../../../shared/src/verwaltungsrecht';
 import type { Einstellungen } from '../einstellungen/einstellungen';
-import { liesFortschritt, machbar, starteLauf, type Fortschritt, type Handelnder, type Paketverwaltung } from '../pakete/verwaltung/index';
+import {
+  liesFortschritt,
+  machbar,
+  starteLauf,
+  type Fortschritt,
+  type Handelnder,
+  type Machbar,
+  type Paketverwaltung,
+} from '../pakete/verwaltung/index';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import type { Kurzzustand } from '../zwischenspeicher/kurzzustand';
 
 const LAEUFE = 'kennenlernen_laeufe';
 
+/** Pause nach dem ersten vergeblichen Versuch; jede weitere ist doppelt so lang. */
+const PAUSE_MS = 5 * 60_000;
+const PAUSE_MAX_MS = 6 * 60 * 60_000;
+
+/** Was die Zusammenfassung über ein Paket sagte, als die Person zustimmte. Mehr als das kommt nicht ohne neue Frage. */
+interface Bestaetigt {
+  code?: boolean;
+  /** Ziele im Internet, denen sie eigens zugestimmt hat. */
+  netz: string[];
+}
+
+interface Wunsch {
+  von: Handelnder;
+  bestaetigt: Record<string, Bestaetigt>;
+}
+
+interface Wartend extends Wunsch {
+  versuche: number;
+  /** Nächster Versuch, ISO. */
+  am: string;
+}
+
 interface GemerkterLauf {
   lauf: string;
   paket: string;
+  wartet?: Wartend;
   ergebnis?: KennenlernenLaufErgebnis;
   fehler?: string;
 }
@@ -49,6 +83,9 @@ export interface KennenlernenPaketeOptionen {
   /** Der zuletzt abgerufene offizielle Katalog, soweit gemerkt. */
   katalog: { katalogPakete(): Promise<{ pakete: GemerktesPaket[]; typen: KatalogTyp[] }> };
   grenze(): Promise<PaketeGrenze>;
+  /** Das Konto mit seinen heutigen Rechten; ohne, wenn es das nicht mehr gibt oder es aus ist. */
+  benutzer(id: string): Promise<Benutzer | undefined>;
+  jetzt?(): number;
   einstellungen(): Einstellungen;
   kurzzustand(): Kurzzustand;
 }
@@ -113,17 +150,26 @@ export class KennenlernenPaketeDienst {
    */
   async starte(b: Benutzer, von: Handelnder, paket: string, zugestimmt: readonly string[]): Promise<{ lauf: string }> {
     // Fehlt das Gespräch, soll es gar nicht erst anfangen.
-    await this.o.kennenlernen.fragen(b, paket);
+    const { pakete } = await this.auskunft(b, paket);
+    const bestaetigt = Object.fromEntries(
+      pakete.map((p) => [p.id, { code: p.code, netz: zugestimmt.includes(p.id) ? p.netz : [] } satisfies Bestaetigt]),
+    );
+    return this.laufe(b, paket, { von, bestaetigt });
+  }
+
+  /** `wartet`: wie es weitergeht, wenn auch dieser Versuch scheitert oder ein Neustart ihn unterbricht. */
+  private async laufe(b: Benutzer, paket: string, wunsch: Wunsch, wartet?: Wartend): Promise<{ lauf: string }> {
     const lauf = randomUUID();
     let gemerkt = () => {};
     const steht = new Promise<void>((r) => (gemerkt = r));
     const begonnen = await starteLauf(
       { kurz: this.o.kurzzustand(), mitSperre: this.o.pakete.mitSperre.bind(this.o.pakete), art: 'kennenlernen', lauf },
       async (fortschritt) => {
-        await this.merke(b, { lauf, paket }).finally(gemerkt);
+        await this.merke(b, { lauf, paket, wartet }).finally(gemerkt);
         try {
-          const ergebnis = await this.richteEin(b, { von, paket, zugestimmt, fortschritt });
-          await this.merke(b, { lauf, paket, ergebnis });
+          const ergebnis = await this.richteEin(b, { ...wunsch, paket, fortschritt });
+          const weiter = ergebnis.warten ? (wartet ?? { ...wunsch, versuche: 1, am: this.nach(1) }) : undefined;
+          await this.merke(b, { lauf, paket, ergebnis, wartet: weiter });
         } catch (f) {
           await this.merke(b, { lauf, paket, fehler: f instanceof Fachfehler ? f.message : t('pakete.lauf.abgebrochen') });
           throw f;
@@ -135,29 +181,34 @@ export class KennenlernenPaketeDienst {
     return begonnen;
   }
 
-  private async richteEin(
-    b: Benutzer,
-    o: { von: Handelnder; paket: string; zugestimmt: readonly string[]; fortschritt: Fortschritt },
-  ): Promise<KennenlernenLaufErgebnis> {
+  private async richteEin(b: Benutzer, o: Wunsch & { paket: string; fortschritt: Fortschritt }): Promise<KennenlernenLaufErgebnis> {
     const { folgen, ohne } = await this.o.kennenlernen.folgen(b, o.paket);
     const da = new Set((await this.o.installierte()).map((p) => p.id));
-    const plan = await machbar(this.o.pakete, {
-      ids: paketeFuer(folgen, ohne),
-      da,
-      sperre: ({ id, vorschau }) => {
-        if (vorschau.pruefung?.bestaetigen) return t('meldungen.entdecken.kennenlernen-ungeprueft');
-        const ziele = vorschau.laeufer?.rechte.some((r) => r.ziele?.length);
-        return ziele && !o.zugestimmt.includes(id) ? t('meldungen.entdecken.kennenlernen-internet') : undefined;
-      },
-    });
+    const ids = paketeFuer(folgen, ohne);
+    // Ohne Erlaubnis für Pakete geht auch keine Anfrage hinaus.
+    const keine = (await this.o.grenze()) === 'keine';
+    const plan: Machbar = keine
+      ? ohnePakete(ids.filter((id) => !da.has(id)))
+      : await machbar(this.o.pakete, {
+          ids,
+          da,
+          sperre: ({ id, vorschau }) => {
+            if (vorschau.pruefung?.bestaetigen) return t('meldungen.entdecken.kennenlernen-ungeprueft');
+            const { code, netz = [] } = o.bestaetigt[id] ?? {};
+            const ziele = (vorschau.laeufer?.rechte ?? []).flatMap((r) => r.ziele ?? []);
+            if (ziele.some((z) => !netz.includes(z) && !netz.includes(rechnerVon(z))))
+              return t(netz.length ? 'meldungen.entdecken.kennenlernen-mehr' : 'meldungen.entdecken.kennenlernen-internet');
+            return code === false && vorschau.laeufer ? t('meldungen.entdecken.kennenlernen-mehr') : undefined;
+          },
+        });
     const wissen = await this.o.katalog.katalogPakete();
     const nicht = plan.nicht.map((x) => ({ ...x, name: wissen.pakete.find((p) => p.id === x.id)?.name ?? x.id }));
     let installiert: KennenlernenLaufErgebnis['installiert'] = [];
     if (plan.pakete.length) {
-      const ids = plan.pakete.map((p) => p.id);
+      const kommen = plan.pakete.map((p) => p.id);
       const e = await this.o.pakete.ablaufInstallieren(
         // Was ein Paket noch wissen will, fragt danach die Übersicht der Werkbank.
-        { pakete: ids, rechteStand: plan.rechteStand ?? undefined, rechteMitGrenze: true, spaeter: ids, beispiele: [] },
+        { pakete: kommen, rechteStand: plan.rechteStand ?? undefined, rechteMitGrenze: true, spaeter: kommen, beispiele: [] },
         o.von,
         o.fortschritt,
       );
@@ -165,22 +216,83 @@ export class KennenlernenPaketeDienst {
       nicht.push(...e.fehlgeschlagen.map(({ id, name, meldung }) => ({ id, name, grund: meldung })));
       nicht.push(...e.nichtInstalliert.map(({ id, name, grund }) => ({ id, name, grund })));
     }
-    const eingerichtet = await this.o.kennenlernen.einrichten(b, o.paket);
-    return { paket: o.paket, installiert, nicht, eingerichtet: mitGrund(mitPaketen(eingerichtet, wissen.pakete), nicht) };
+    const eingerichtet = mitPaketen(await this.o.kennenlernen.einrichten(b, o.paket), wissen.pakete);
+    const ergebnis = { paket: o.paket, installiert, nicht, eingerichtet: mitGrund(eingerichtet, nicht) };
+    return plan.ohneKatalog ? { ...ergebnis, warten: nicht.map((x) => x.id) } : ergebnis;
+  }
+
+  /* ---------- Ohne Internet: von selbst weiter (#2639) ---------- */
+
+  private readonly jetzt = () => this.o.jetzt?.() ?? Date.now();
+
+  private nach(versuche: number): string {
+    return new Date(this.jetzt() + Math.min(PAUSE_MS * 2 ** (versuche - 1), PAUSE_MAX_MS)).toISOString();
+  }
+
+  /** Im Takt aufgerufen: macht weiter, wo etwas wartet und an der Reihe ist. */
+  async versucheWartende(): Promise<void> {
+    for (const [id, x] of Object.entries(await this.laeufe())) {
+      if (!x.wartet || (await this.fortschritt(x))?.laeuft) continue;
+      await this.versuche(id, x, x.wartet).catch((f: unknown) => {
+        if (!(f instanceof Fachfehler)) throw f;
+        // Gerade installiert jemand anderes: beim nächsten Mal. Sonst fehlt etwas, etwa das Gespräch.
+        return f.status === 409 ? undefined : this.warteNicht({ id }, x, f.message);
+      });
+    }
+  }
+
+  private async versuche(id: string, x: GemerkterLauf, wartet: Wartend): Promise<void> {
+    const b = await this.o.benutzer(id);
+    if (!b) return this.merke({ id }, null);
+    if (!darfBereich(b, 'pakete')) return this.warteNicht(b, x, t('meldungen.entdecken.kennenlernen-recht'));
+    const fehlt = await this.fehlende(b, x);
+    if (fehlt.length) {
+      if ((await this.o.grenze()) === 'keine') return this.warteNicht(b, x, t('meldungen.entdecken.kennenlernen-keine'));
+      if (Date.parse(wartet.am) > this.jetzt()) return;
+      const versuche = wartet.versuche + 1;
+      wartet = { ...wartet, versuche, am: this.nach(versuche) };
+      if (!(await this.erreichbar(fehlt[0]))) return this.merke(b, { ...x, wartet });
+    }
+    await this.laufe(b, x.paket, wartet, wartet);
+  }
+
+  private warteNicht(b: Pick<Benutzer, 'id'>, { lauf, paket }: GemerkterLauf, fehler: string): Promise<void> {
+    return this.merke(b, { lauf, paket, fehler });
+  }
+
+  /** Was noch zu holen ist; leer, wenn die Pakete inzwischen auf anderem Weg da sind. */
+  private async fehlende(b: Benutzer, { paket, ergebnis }: GemerkterLauf): Promise<string[]> {
+    const da = new Set((await this.o.installierte()).map((p) => p.id));
+    const { folgen, ohne } = await this.o.kennenlernen.folgen(b, paket);
+    return (ergebnis?.warten ?? paketeFuer(folgen, ohne)).filter((id) => !da.has(id));
+  }
+
+  private erreichbar(id: string): Promise<boolean> {
+    return this.o.pakete.ablaufPlan({ pakete: [id] }).then(
+      () => true,
+      () => false,
+    );
+  }
+
+  private async fortschritt({ lauf }: GemerkterLauf): Promise<PaketFortschritt | null> {
+    const f = await liesFortschritt(this.o.kurzzustand());
+    return f?.lauf === lauf ? f : null;
   }
 
   /** Was gerade für die Person läuft oder fertig ist und auf sie wartet. */
   async lauf(b: Benutzer): Promise<KennenlernenLauf | null> {
     const x = (await this.laeufe())[b.id];
     if (!x) return null;
-    const { paket, lauf, ergebnis, fehler } = x;
+    const { paket, ergebnis, fehler, wartet } = x;
+    const fortschritt = ergebnis || fehler ? null : await this.fortschritt(x);
+    if (fortschritt) return { paket, zustand: 'laeuft', fortschritt };
+    if (wartet) return { paket, zustand: 'wartet', ergebnis, naechster: wartet.am };
     if (ergebnis) return { paket, zustand: 'fertig', ergebnis };
     if (fehler) return { paket, zustand: 'abgebrochen', fehler };
-    const fortschritt = await liesFortschritt(this.o.kurzzustand());
-    if (fortschritt?.lauf === lauf) return { paket, zustand: 'laeuft', fortschritt };
     return { paket, zustand: 'abgebrochen', fehler: t('pakete.lauf.abgebrochen') };
   }
 
+  /** Räumt das Ergebnis weg; was wartet, hört damit auf zu warten. */
   async gesehen(b: Benutzer): Promise<void> {
     if ((await this.lauf(b))?.zustand !== 'laeuft') await this.merke(b, null);
   }
@@ -189,11 +301,17 @@ export class KennenlernenPaketeDienst {
     return ((await this.o.einstellungen().lies(LAEUFE)) ?? {}) as Record<string, GemerkterLauf>;
   }
 
-  private async merke(b: Benutzer, x: GemerkterLauf | null): Promise<void> {
+  private async merke(b: Pick<Benutzer, 'id'>, x: GemerkterLauf | null): Promise<void> {
     const { [b.id]: _alt, ...andere } = await this.laeufe();
     await this.o.einstellungen().schreibe(LAEUFE, x ? { ...andere, [b.id]: x } : andere);
   }
 }
+
+const ohnePakete = (ids: string[]): Machbar => ({
+  pakete: [],
+  nicht: ids.map((id) => ({ id, grund: t('meldungen.entdecken.kennenlernen-keine') })),
+  rechteStand: null,
+});
 
 /** Warum eine Mappe fehlt: nicht „das Paket fehlt“, sondern weshalb es nicht kam. */
 const mitGrund = (e: KennenlernenEingerichtet, nicht: KennenlernenLaufErgebnis['nicht']): KennenlernenEingerichtet => ({

@@ -26,7 +26,7 @@ export function mitAnbieternIm(text: string, f: Folgen): string {
   return text;
 }
 
-const mitAnbieter = (name: string, bei?: string) => (bei && bei !== name ? `${kurz(name, bei)} · ${bei}` : name);
+export const mitAnbieter = (name: string, bei?: string) => (bei && bei !== name ? `${kurz(name, bei)} · ${bei}` : name);
 
 function nachTyp<T extends { typ: string }>(liste: readonly T[]): Array<[string, T[]]> {
   const aus = new Map<string, T[]>();

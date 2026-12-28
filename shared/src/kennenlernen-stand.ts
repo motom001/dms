@@ -166,9 +166,11 @@ export interface EingerichteteMappe {
 /** Antwort von `POST /api/kennenlernen/:paket/einrichten`. */
 export interface KennenlernenEingerichtet {
   mappen: EingerichteteMappe[];
-  /** Mappen, die nicht entstehen konnten, mit Grund (Pflichtfeld offen, Paket fehlt, kein Recht). */
-  /** `paket`: Es fehlt nur dieses Paket. */
-  offen: Array<{ text: string; grund: string; paket?: string }>;
+  /**
+   * Mappen, die nicht entstehen konnten, mit Grund (Pflichtfeld offen, Paket fehlt, kein Recht). `paket`: Es fehlt nur
+   * dieses Paket; `bei` wie an {@link EingerichteteMappe}.
+   */
+  offen: Array<{ text: string; grund: string; paket?: string; bei?: string }>;
   ergebnis: KennenlernenErgebnis;
 }
 

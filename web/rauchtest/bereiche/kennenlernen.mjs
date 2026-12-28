@@ -661,6 +661,60 @@ for (const handy of [false, true])
     },
   );
 
+rauchtest('Kennenlernen: Ohne Internet wartet Ablago von selbst, bis jemand es lässt (#2639)', { als: LENA, handy: true }, async (s) => {
+  await gesehen();
+  const x = await kennenlernenAttrappe(
+    s,
+    MIT_VERTRAEGEN,
+    { zustand: 'pause', seite: 'vorschlag', themen: ['t_gesundheit'], antworten: { praxen: ['Praxis Ahorn'], weitere: ['handy'] } },
+    { pakete: FEHLENDE },
+  );
+  await s.goto(BASIS + '/ablage/start');
+  await s.getByRole('button', { name: 'Weitermachen' }).click();
+  await knopf(s, 'So einrichten').click();
+  await frage(s, 'Ich richte alles ein …');
+  const grund = 'Der Katalog lässt sich nicht abrufen.';
+  x.lauf = {
+    paket: 'probe-fragen',
+    zustand: 'wartet',
+    naechster: '2027-01-01T08:05:00.000Z',
+    ergebnis: {
+      paket: 'probe-fragen',
+      installiert: [],
+      nicht: [
+        { id: 'vertraege', name: 'Verträge', grund },
+        { id: 'gesundheit', name: 'Gesundheit', grund },
+      ],
+      warten: ['vertraege', 'gesundheit'],
+      eingerichtet: {
+        mappen: [],
+        offen: [
+          { text: 'Handy (2)', grund, paket: 'vertraege', bei: 'Birke Mobil' },
+          { text: 'Praxis Ahorn', grund, paket: 'gesundheit' },
+        ],
+        ergebnis: { mappen: {}, liste: [] },
+      },
+    },
+  };
+  await frage(s, 'Fast fertig, der Rest kommt von selbst.');
+  await fenster(s).getByText('Handy · Birke Mobil und Praxis Ahorn').waitFor();
+  assert.equal(await fenster(s).getByText(grund).count(), 0, 'derselbe Grund steht nicht an jeder Mappe');
+  await keineWaagerechteRolle(s);
+  assert.deepEqual(await axePruefen(s, ['dialog[open]']), []);
+  await knopf(s, 'Zu meiner Ablage').click();
+  await fenster(s).waitFor({ state: 'detached' });
+  // Das Fenster zu schließen lässt nicht aufhören, auch nicht das Neuladen.
+  await s.reload();
+  const hinweis = s.getByRole('region', { name: 'Kennenlernen', exact: true });
+  await hinweis.getByRole('heading', { name: 'Fast fertig, der Rest kommt von selbst.' }).waitFor();
+  const datei = hinweis.getByRole('link', { name: 'Nicht warten: Pakete aus einer Datei nehmen' });
+  assert.equal(await datei.getAttribute('href'), '/werkbank/pakete/~sammeldatei');
+  assert.deepEqual(await axePruefen(s, ['main']), []);
+  await hinweis.getByRole('button', { name: 'Nicht mehr warten' }).click();
+  await hinweis.waitFor({ state: 'detached' });
+  assert.equal(x.lauf, null);
+});
+
 rauchtest('Kennenlernen: Wer Pakete nicht installieren darf, liest das vor dem Klick (#2656)', { als: LENA }, async (s) => {
   await gesehen();
   const x = await kennenlernenAttrappe(

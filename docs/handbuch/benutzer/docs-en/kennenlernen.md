@@ -53,6 +53,8 @@ Nothing is created until you choose **Set it up**, and then one click does it al
 2. Then Ablago creates the folders. If a folder is already there, it uses that one and only fills in what is still empty.
 3. If something does not work, the reason is shown. The item then goes on your list. If just one detail does not fit, such as a mistyped IBAN, the folder is created without it.
 
+If there is **no internet** right now, Ablago creates what is already possible and tries again by itself for the rest, first after five minutes, then at growing intervals. This also survives a restart. The start page shows what is still to come; **Stop waiting** ends it. You can also take the packages [from a file](https://help.ablago.app/admin/aktuell/en/pakete/#pakete-ohne-internet-installieren), the folders are then created shortly after. If a package now wants more than you confirmed, it does not simply arrive; Ablago asks you again.
+
 If a package wants to send data to the internet, Ablago asks about it separately and names the address. Without your tick it stays out, and everything else is still created. If you ruled out a package under **What Ablago may do**, it is listed with the reason.
 
 Only people who may [manage packages](https://help.ablago.app/admin/aktuell/en/pakete/) can add them. If you may not, Ablago says so before you click. It then creates what is already possible.
