@@ -224,6 +224,7 @@
   "dienst.gespeichert-diese-mappe-kannst": "Gespeichert. Diese Mappe kannst du jetzt nicht mehr sehen.",
   "dienst.gespeichert-diese-mappe-kannst-2": "Gespeichert. Diese Mappe kannst du jetzt nicht mehr bearbeiten.",
   "dienst.laesst-sich-hier-nicht": "„{wert}“ lässt sich hier nicht ändern. {grund}",
+  "dienst.land": "Land",
   "dienst.aufbewahren-bis": "Aufbewahren bis",
   "dienst.frist-laeuft-noch-nicht": "Frist läuft noch nicht (beginnt mit „{feld}“)",
   "dienst.systemrollen-lassen-sich-nicht": "Systemrollen lassen sich nicht löschen.",

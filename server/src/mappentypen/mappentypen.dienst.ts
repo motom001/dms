@@ -58,6 +58,8 @@ import {
 } from './eingabe';
 import { optionalesZielWieder } from './optionale-ziele';
 import { typProbleme } from './pruefung';
+import { laenderJeTyp } from '../../../shared/src/laenderteile';
+import { liesRegion } from '../../../shared/src/region';
 import { folgtDarf, liesZuordnenStand, ZUORDNEN_ALLE, ZUORDNEN_EINSTELLUNG, zuordnenWert } from './zuordnen-typen';
 
 /** Was die Mappentypen außer dem Kern brauchen – vom Dienst hereingereicht, bis es eigene Module dafür gibt. */
@@ -140,10 +142,12 @@ export class MappentypenDienst {
     // Berechnete Felder (#1034): je Paket Name und ob es noch rechnet – für „berechnet von …“ bzw. „nicht mehr berechnet“.
     const roh = [...z.typen.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
     // Herkunft je Feld (#1760) nur für Administratoren – sie brauchen die Pakete ohnehin.
-    const pakete = z.admin || roh.some((x) => berechneteFelder(x).length) ? await this.repo.listePakete() : [];
+    const pakete = await this.repo.listePakete();
+    const laender = laenderJeTyp(pakete, liesRegion(await this.einstellungen?.lies('region')).land);
     const typen = (await this.mitStempel(roh))
       .map(mitAltemZiel)
-      .map((x) => (berechneteFelder(x).length ? { ...x, berechnung: berechnungVon(x, pakete) } : x));
+      .map((x) => (berechneteFelder(x).length ? { ...x, berechnung: berechnungVon(x, pakete) } : x))
+      .map((x) => (laender.has(x.id) ? { ...x, laender: laender.get(x.id) } : x));
     if (z.admin)
       return typen.map((x) => {
         const herkunft = feldHerkunft(x, pakete);

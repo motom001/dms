@@ -135,6 +135,41 @@ for (const handy of [false, true])
     },
   );
 
+rauchtest(
+  'Kennenlernen: Ein anderes Land an einer Mappe holt den Teil dieses Landes dazu (#2641)',
+  { als: LENA, handy: true },
+  async (s) => {
+    await gesehen();
+    const teil = { id: 'vertraege.at', name: 'Verträge Österreich', code: false, netz: [], braucht: ['vertraege'] };
+    const x = await kennenlernenAttrappe(
+      s,
+      MIT_VERTRAEGEN,
+      { zustand: 'pause', seite: 'vorschlag', themen: ['t_gesundheit'], antworten: { praxen: ['Praxis Ahorn'], weitere: ['handy'] } },
+      { pakete: { ...FEHLENDE, pakete: [...FEHLENDE.pakete, { ...teil, laenderteil: { zu: 'vertraege', laender: ['AT'] } }] } },
+    );
+    await s.goto(BASIS + '/ablage/start');
+    await s.getByRole('button', { name: 'Weitermachen' }).click();
+    await fenster(s).getByRole('heading', { name: '3 Pakete, die dafür nötig sind' }).waitFor();
+    // Zugeklappt, und nur Mappen, zu denen es den Teil eines anderen Landes gibt.
+    const land = fenster(s).getByRole('combobox', { name: 'Handy · Ahorn Mobil' });
+    assert.equal(await land.isVisible(), false);
+    await knopf(s, 'Ist etwas davon in einem anderen Land?').click();
+    assert.equal(await fenster(s).getByRole('combobox').count(), 2);
+    assert.deepEqual(await land.locator('option').allTextContents(), ['Deutschland', 'Österreich']);
+    await land.selectOption('AT');
+    await fenster(s).getByRole('heading', { name: '4 Pakete, die dafür nötig sind' }).waitFor();
+    const paket = fenster(s)
+      .getByRole('listitem')
+      .filter({ has: s.getByRole('button', { name: teil.name, exact: true }) });
+    await paket.getByText('Für: Handy').waitFor();
+    assert.deepEqual(await axePruefen(s, ['dialog[open]']), []);
+    await tippflaechenPruefen(s, 'dialog');
+    await knopf(s, 'So einrichten').click();
+    await frage(s, 'Ich richte alles ein …');
+    assert.deepEqual(Object.values(x.stand.laender), ['AT']);
+  },
+);
+
 rauchtest('Kennenlernen: Ohne Internet wartet Ablago von selbst, bis jemand es lässt (#2639)', { als: LENA, handy: true }, async (s) => {
   await gesehen();
   const x = await kennenlernenAttrappe(

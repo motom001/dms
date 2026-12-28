@@ -219,6 +219,12 @@ export function schalteUm(schluessel: string, an: boolean) {
   merke({ ohne: an ? ohne : [...ohne, schluessel] });
 }
 
+/** Das Land einer vorgeschlagenen Mappe (#2641); `null`: das der Ablage. */
+export function setzeLand(schluessel: string, land: string | null) {
+  const { [schluessel]: _alt, ...andere } = ansicht.gespraech?.stand.laender ?? {};
+  merke({ laender: land ? { ...andere, [schluessel]: land } : andere });
+}
+
 export async function entferne(paket: string, schluessel: string, von?: string) {
   await kontoApi.kennenlernenEntfernen(paket, schluessel, von);
   setze({ liste: ansicht.liste.filter((x) => x.paket !== paket || x.von !== von || x.schluessel !== schluessel) });

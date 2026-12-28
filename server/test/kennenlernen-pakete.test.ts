@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Kennenlernen } from '../../shared/src/kennenlernen';
 import type { Folgen } from '../../shared/src/kennenlernen-folgen';
-import { genannte, mitGebrauchten, paketeFuer, type PaketAuskunft } from '../../shared/src/kennenlernen-pakete';
+import {
+  andereLaender,
+  genannte,
+  mitGebrauchten,
+  paketeFuer,
+  paketeMitTeilen,
+  type PaketAuskunft,
+} from '../../shared/src/kennenlernen-pakete';
 import type { PaketeGrenze } from '../../shared/src/darf';
 import type { Benutzer } from '../../shared/src/model';
 import type { AblaufInstallation, InstalliertesPaket } from '../../shared/src/pakete';
@@ -45,6 +52,16 @@ describe('Pakete nach dem Kennenlernen: welche nötig sind (#2656)', () => {
       mitGebrauchten(['auto', 'vertraege'], wissen).map((x) => x.id),
       ['auto', 'vertraege', 'basis'],
     );
+  });
+
+  it('holt zu einer Mappe aus einem anderen Land den Teil dieses Landes (#2641)', () => {
+    const teil = (id: string, land: string) => ({ id, laenderteil: { zu: 'auto', laender: [land] } });
+    const wissen: Array<Pick<PaketAuskunft, 'id' | 'laenderteil'>> = [{ id: 'auto' }, teil('auto.de', 'DE'), teil('auto.at', 'AT')];
+    assert.deepEqual(andereLaender('auto:auto', wissen, 'DE'), ['AT']);
+    assert.deepEqual(andereLaender('vertraege:vertrag', wissen, 'DE'), []);
+    const laender = { [AUTO]: 'AT' };
+    assert.deepEqual(paketeMitTeilen(FOLGEN, { laender }, wissen), ['auto', 'vertraege', 'steuer', 'auto.at']);
+    assert.deepEqual(paketeMitTeilen(FOLGEN, { laender, ohne: [AUTO] }, wissen), ['vertraege', 'steuer'], 'abgewählt: kein Teil');
   });
 
   it('findet Pakete und Mappentypen überall in den Fragen', () => {
@@ -133,6 +150,7 @@ function aufbau(fall: Fall = {}, einst = speicherEinstellungen()) {
         typen: [{ paket: 'auto', schluessel: 'auto', name: 'Fahrzeug' }],
       }),
     },
+    land: async () => 'DE',
     grenze: async () => fall.grenze ?? 'lokal',
     benutzer: async (id) => (id === LENA.id && fall.konto !== null ? (fall.konto ?? LENA) : undefined),
     beruflich: async () => !!fall.beruflich,

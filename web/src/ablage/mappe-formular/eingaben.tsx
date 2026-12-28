@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { feldLabel, optionText } from '../../../../shared/src/beschriftung';
+import { landname } from '../../../../shared/src/laender';
+import { eigeneOptionen } from '../../../../shared/src/laenderteile';
 import { eingabemodus, formatFehler } from '../../../../shared/src/feldformate';
 import { betragZahl, leseZahl, zieleVon, type Feld as FeldDef, type Mappentyp, type Wert, type Werte } from '../../../../shared/src/model';
 import type { Bezuege } from '../../api/mappen';
@@ -188,13 +190,15 @@ function betragEingabe({ roh, setze }: FeldEingabeProps, { rahmen, unter }: Rahm
 }
 
 function auswahlEingabe({ feld: f, roh, setze }: FeldEingabeProps, { rahmen, unter }: Rahmen) {
-  const optionen = f.optionen ?? [];
+  // Werte aus dem Teil eines anderen Landes (#2641) stehen für sich dahinter.
+  const optionen = eigeneOptionen(f);
+  const fremd = f.fremd ?? [];
   if (f.mehrfach) {
     const gewaehlt = (roh as string[]) ?? [];
     return (
       <FeldGruppe {...rahmen}>
         <div className="auswahlliste">
-          {optionen.map((o) => (
+          {[...optionen, ...fremd.flatMap((x) => x.optionen)].map((o) => (
             <label key={o} className="haken">
               <input
                 type="checkbox"
@@ -222,7 +226,16 @@ function auswahlEingabe({ feld: f, roh, setze }: FeldEingabeProps, { rahmen, unt
                 {optionText(f, o)}
               </option>
             ))}
-            {r && !optionen.includes(r) && <option value={r}>{r}</option>}
+            {fremd.map((x) => (
+              <optgroup key={x.laender.join()} label={x.laender.map((l) => landname(l)).join(', ')}>
+                {x.optionen.map((o) => (
+                  <option key={o} value={o}>
+                    {optionText(f, o)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+            {r && !f.optionen?.includes(r) && <option value={r}>{r}</option>}
           </select>
           {unter}
         </>

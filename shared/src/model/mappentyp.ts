@@ -181,6 +181,8 @@ export interface Mappentyp extends MappentypDaten {
    * bei Typen, für die kein Paket einen Paketstand hat (eigene Typen, Installationen vor #653).
    */
   herkunft?: Record<string, import('../feldherkunft').FeldHerkunft>;
+  /** Installierte Länderteile (#2641), nur beim Lesen ergänzt; fehlt ohne. */
+  laender?: import('./angaben').TypLaender;
 }
 
 /* ---------- Systemmappentypen: Benutzer und Rollen (#26, #27) ---------- */

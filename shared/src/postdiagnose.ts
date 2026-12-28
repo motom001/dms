@@ -107,6 +107,7 @@ export interface GemerktesPaket extends MeldePaket {
   kuerzel?: string;
   darf?: KatalogDarf;
   braucht?: string[];
+  laenderteil?: import('./kennenlernen-pakete').LaenderteilAngabe;
 }
 
 /** Eine geprüfte Post – nur Kennungen, Zahlen und Gründe. */

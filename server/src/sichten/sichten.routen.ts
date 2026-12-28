@@ -89,6 +89,13 @@ function favoritenUndZaehlerRouten(k: RoutenKontext): Route[] {
       zugang: 'angemeldet',
       handler: async (a) => ok(await dienst.mappen.setzeFavorit(ich(a), a.params.id, false)),
     },
+    // Land einer Mappe (#2641); das Recht prüft der Dienst.
+    {
+      methode: 'PUT',
+      pfad: '/api/mappen/:id/land',
+      zugang: 'angemeldet',
+      handler: async (a) => ok(await dienst.mappen.setzeLand(await zg(a), a.params.id, b(a).land, ich(a).id)),
+    },
     // Favorit = Abo (#422): je Favorit benachrichtigen an/aus; Mappen als gesehen markieren (Hervorhebung, „Geändert“).
     {
       methode: 'PUT',

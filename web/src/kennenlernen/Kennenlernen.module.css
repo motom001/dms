@@ -117,6 +117,8 @@ p + .gemerkt, .gemerkt + .gemerkt { margin-top: 12px; }
 .anzahl { padding: 0 7px; border-radius: 10px; background: var(--senke); color: var(--leise); font-size: calc(13px * var(--skala, 1)); font-weight: 400; }
 .typgruppe { margin-top: 10px; }
 .typgruppe li { min-height: 32px; }
+.laender { margin-top: 12px; }
+.laender [id] > * + * { margin-top: 10px; }
 .pakete { margin-top: 18px; }
 .pakete > p { margin: 0 0 12px; }
 .pakete .vertrauen, .pakete .paketliste { margin: 0; padding: 0; list-style: none; }

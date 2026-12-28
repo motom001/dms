@@ -49,6 +49,8 @@ Am Ende steht **Das bereite ich für dich vor**: welche Mappen Ablago anlegen w�
 
 Darunter stehen die **Pakete, die dafür nötig sind**: was jedes bringt und für welche Mappen es kommt. Klappst du eins auf, siehst du, was es darf und woher es stammt. Nimmst du den Haken einer Mappe heraus, die als einzige ein Paket braucht, verschwindet auch das Paket.
 
+Ist etwas davon **in einem anderen Land**, etwa ein in Österreich zugelassenes Motorrad, klappst du die Frage danach auf und wählst das Land an der Mappe. Ablago holt den passenden Teil dazu und zeigt dessen Hinweise nur dort. Die Frage steht nur da, wenn es für eine deiner Mappen einen solchen Teil gibt. Ändern lässt sich das Land später [an der Mappe](anderes-land.md#zwei-laender).
+
 Erst mit **So einrichten** entsteht etwas, dann alles mit einem Klick:
 
 1. Ablago holt die Pakete, die noch fehlen. Du kannst das Fenster dabei schließen, es geht im Hintergrund weiter. Auf der Startseite steht, wie weit es ist, und danach, was entstanden ist.

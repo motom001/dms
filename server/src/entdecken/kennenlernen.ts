@@ -35,6 +35,8 @@ export type KennenlernenOptionen = AnlegerOptionen &
   WeiterOptionen & {
     /** Trägt den bestätigten Namen am eigenen Konto ein. */
     benenne(b: Benutzer, name: string): Promise<unknown>;
+    /** Trägt das Land einer Mappe ein (#2641). */
+    setzeLand(b: Benutzer, mappe: string, land: string): Promise<unknown>;
   };
 
 /** Bis #2625 hing die eigene Mappe „Person“ am Vornamen des Kontos; jetzt nicht mehr, damit er sich ändern darf. */
@@ -124,9 +126,9 @@ export class KennenlernenDienst {
   }
 
   /** Was aus den gemerkten Antworten folgt und was davon abgewählt ist (#2656). */
-  async folgen(b: Benutzer, paket: string): Promise<{ folgen: Folgen; ohne: string[] }> {
+  async folgen(b: Benutzer, paket: string): Promise<{ folgen: Folgen } & Pick<KennenlernenStand, 'ohne' | 'laender'>> {
     const { folgen, stand } = await this.gerechnet(b, paket);
-    return { folgen, ohne: stand.ohne ?? [] };
+    return { folgen, ohne: stand.ohne, laender: stand.laender };
   }
 
   private async gerechnet(b: Benutzer, paket: string) {
@@ -153,6 +155,11 @@ export class KennenlernenDienst {
       },
       { paket, antwortet: b.id, kontoVon: kontenSuche(b, wer.ich, stand.konten, await this.o.nutzer()) },
     );
+    // Nur an neuen Mappen (#2641): Später zählt, was an der Mappe steht.
+    for (const [schluessel, land] of Object.entries(gemerkt.laender ?? {})) {
+      const id = aus.ergebnis.mappen[schluessel];
+      if (id && !gemerkt.ergebnis?.mappen[schluessel]) await this.o.setzeLand(b, id, land);
+    }
     // Erst jetzt wird gefragt, wer mehr weiß (#2523).
     aus.ergebnis.weiter = weiter;
     await this.speichere(b, paket, { ...stand, zustand: 'fertig', ergebnis: aus.ergebnis });

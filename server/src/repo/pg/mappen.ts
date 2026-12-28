@@ -298,6 +298,10 @@ export function pgSystemmappen(k: PgKontext) {
       if (!istUuid(id)) return;
       await sql`UPDATE mappen SET vorgabe = ${kennung} WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
     },
+    async setzeMappenland(id, land) {
+      if (!istUuid(id)) return;
+      await sql`UPDATE mappen SET land = ${land} WHERE haushalt_id = ${haushaltId} AND id = ${id}`;
+    },
     async mappenMitVorgabe(praefix) {
       return (await sql`SELECT ${MAP} FROM mappen WHERE haushalt_id = ${haushaltId} AND left(vorgabe, ${praefix.length}) = ${praefix}`).map(
         alsMappe,

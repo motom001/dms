@@ -3,9 +3,15 @@
  * aus dem zuletzt abgerufenen offiziellen Katalog.
  */
 import type { PaketeGrenze } from './darf';
-import { vorschlaege, type KennenlernenAntwort, type KennenlernenEingerichtet } from './kennenlernen-stand';
+import { vorschlaege, type KennenlernenAntwort, type KennenlernenEingerichtet, type KennenlernenStand } from './kennenlernen-stand';
 import type { Folgen } from './kennenlernen-folgen';
 import type { AblaufErgebnis, PaketFortschritt } from './pakete';
+
+/** Teil eines Pakets für bestimmte Länder (#2641), z. B. „Fahrzeuge Österreich“ zu „fahrzeuge“. */
+export interface LaenderteilAngabe {
+  zu: string;
+  laender: string[];
+}
 
 /** Was die Zusammenfassung über ein Paket sagt. Fehlt `code`, kennt Ablago es noch nicht genauer. */
 export interface PaketAuskunft {
@@ -22,6 +28,7 @@ export interface PaketAuskunft {
   netz: string[];
   /** Pakete, die es braucht. */
   braucht: string[];
+  laenderteil?: LaenderteilAngabe;
   /** Warum es nach „Was Ablago darf“ nicht kommt. */
   gesperrt?: string;
 }
@@ -31,6 +38,8 @@ export interface KennenlernenPakete {
   /** Darf die Person Pakete installieren? */
   darf: boolean;
   grenze: PaketeGrenze;
+  /** Land der Ablage. */
+  land: string;
   pakete: PaketAuskunft[];
   /** Namen der Mappentypen: `paket:schluessel` → Name, auch bevor das Paket da ist. */
   typen: Record<string, string>;
@@ -96,6 +105,27 @@ export function paketeFuer(f: Folgen, ohne: readonly string[] = []): string[] {
   const [an, aus] = [mit(true), mit(false)];
   return f.pakete.filter((p) => an.has(p) || !aus.has(p));
 }
+
+type MitTeil = Pick<PaketAuskunft, 'laenderteil'>;
+const teilVon = (p: MitTeil, typ: string) => (p.laenderteil?.zu === paketVon(typ) ? p.laenderteil.laender : []);
+
+/** Länder, für die es zu einem Mappentyp einen eigenen Teil gibt, außer dem der Ablage (#2641). */
+export const andereLaender = (typ: string, pakete: readonly MitTeil[], ablage: string): string[] =>
+  [...new Set(pakete.flatMap((p) => teilVon(p, typ)))].filter((land) => land !== ablage);
+
+/** Gewählte Mappen, für die dieser Länderteil kommt. `laender`: Mappe → anderes Land. */
+export const mappenDesTeils = (
+  p: MitTeil,
+  f: Pick<Folgen, 'mappen'>,
+  { ohne = [], laender = {} }: Pick<KennenlernenStand, 'ohne' | 'laender'>,
+): Folgen['mappen'] => f.mappen.filter((m) => !ohne.includes(m.schluessel) && teilVon(p, m.typ).includes(laender[m.schluessel]));
+
+/** {@link paketeFuer} und die Länderteile zu Mappen aus einem anderen Land. */
+export const paketeMitTeilen = (
+  f: Folgen,
+  stand: Pick<KennenlernenStand, 'ohne' | 'laender'>,
+  wissen: ReadonlyArray<Pick<PaketAuskunft, 'id' | 'laenderteil'>>,
+): string[] => [...paketeFuer(f, stand.ohne), ...wissen.filter((p) => mappenDesTeils(p, f, stand).length).map((p) => p.id)];
 
 /** Dieselben Pakete und alles, was sie brauchen und noch fehlt; Gebrauchtes steht hinter dem, das es braucht. */
 export function mitGebrauchten(ids: readonly string[], wissen: readonly PaketAuskunft[]): PaketAuskunft[] {

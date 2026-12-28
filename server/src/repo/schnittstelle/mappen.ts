@@ -101,6 +101,8 @@ export interface RepoMappen {
   setzeSystemKennung(id: string, kennung: string | null): Promise<void>;
   /** Vorgaben aus Paketen (#1038): feste Kennung an einer Mappe setzen oder (null) entfernen. */
   setzeVorgabe(id: string, kennung: string | null): Promise<void>;
+  /** Land einer Mappe (#2641); null = das der Ablage. */
+  setzeMappenland(id: string, land: string | null): Promise<void>;
   /** Mappen mit einer Vorgabe-Kennung, die so beginnt (z. B. `paket:vertraege:`) – nicht die im Papierkorb. */
   mappenMitVorgabe(praefix: string): Promise<Mappe[]>;
   /**

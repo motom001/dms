@@ -14,6 +14,8 @@ export interface Feld {
   /** Wert darf je Mappentyp nur einmal vorkommen (Text, Zahl, Zusammengesetzt – dort die Kombination, #1050). */
   eindeutig?: boolean;
   hilfe?: string;
+  /** Nur in der Anzeige (#2641): Auswahlwerte aus den Teilen anderer Länder; sie stehen in `optionen`. Nie gespeichert. */
+  fremd?: Array<{ laender: string[]; optionen: string[] }>;
   standard?: string | boolean | null;
   minLen?: number | null;
   maxLen?: number | null;

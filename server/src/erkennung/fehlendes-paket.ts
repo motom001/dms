@@ -92,7 +92,7 @@ export class FehlendePakete {
     // Zum Melden (#2494): alle Pakete mit ihrer Beschreibung; frühere Kennungen, damit ein alter Verweis gilt.
     // Fürs Kennenlernen (#2656): ob Code dabei ist, was er darf und was das Paket braucht.
     const pakete = k.pakete.map((p): GemerktesPaket => {
-      const { code, darf, abhaengigkeiten = {} } = p.versionen[0] ?? {};
+      const { code, darf, ergaenzt, abhaengigkeiten = {} } = p.versionen[0] ?? {};
       const braucht = Object.keys(abhaengigkeiten);
       return {
         ...alsMeldePaket(p),
@@ -102,6 +102,7 @@ export class FehlendePakete {
         ...(p.kuerzel ? { kuerzel: p.kuerzel } : {}),
         ...(darf ? { darf } : {}),
         ...(braucht.length ? { braucht } : {}),
+        ...(ergaenzt && p.laender?.length && !code ? { laenderteil: { zu: ergaenzt.paket, laender: p.laender } } : {}),
       };
     });
     const zeit = new Date().toISOString();

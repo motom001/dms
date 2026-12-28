@@ -195,6 +195,7 @@ describe('Weitergeben: fragen, antworten, bestätigen (#2523)', () => {
         ] as unknown as InstalliertesPaket[],
       felder: async () => [],
       mappen: async (typId) => mappen.filter((m) => m.typId === typId),
+      setzeLand: async () => undefined,
       legeAn: async (b, typId, werte) => {
         if (!lage.darfAnlegen.includes(b.id)) throw new Fachfehler(403, 'darfst du nicht');
         const m = { id: `m${mappen.length + 1}`, typId, werte, erstelltVon: b.id } as unknown as Mappe;

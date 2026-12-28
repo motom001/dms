@@ -25,6 +25,8 @@ import {
 import { kreisVon } from '../../../shared/src/nummernkreis';
 import { rollenkennungAus } from '../../../shared/src/rollen';
 import { gebietsschema } from '../../../shared/src/sprache';
+import { istLand, landname } from '../../../shared/src/laender';
+import { liesRegion } from '../../../shared/src/region';
 import { fremdeVorgabe, teileVorgabe, type VorgabeHerkunft } from '../../../shared/src/vorgaben';
 import { setzeZusammengesetzte } from '../../../shared/src/zusammengesetzt';
 import { isDeadlock } from '@basis-app/postgres';
@@ -401,6 +403,24 @@ export class MappenDienst {
     const m = typeof mappe === 'string' ? await this.repo.holeMappe(mappe) : mappe;
     if (fremdeVorgabe(m, z.paket.id))
       throw new Fachfehler(403, t('meldungen.dienst.vorgabe-fremdes-paket', { titel: m?.titel || m?.id || '' }));
+  }
+
+  /** Land einer Mappe (#2641), z. B. am Motorrad, das in Österreich zugelassen ist; leer oder das der Ablage = wie die Ablage. */
+  async setzeLand(z: Zugriff, id: string, eingabe: unknown, benutzerId: string | null): Promise<{ land: string | null }> {
+    if (eingabe && !istLand(eingabe)) throw new Fachfehler(422, t('meldungen.region.unbekanntes-land'));
+    const ablage = liesRegion(await this.kern.einstellungen?.lies('region')).land;
+    const land = eingabe && eingabe !== ablage ? (eingabe as string) : null;
+    return this.inTransaktion(async () => {
+      const m = await this.pruefeRecht(z, id, 'U');
+      await this.pruefeFremdeVorgabe(z, m);
+      const alt = m.land ?? null;
+      if (alt === land) return { land };
+      await this.repo.setzeMappenland(id, land);
+      await this.notiere(id, benutzerId, 'geaendert', {
+        aenderungen: [{ feld: '_land', label: t('meldungen.dienst.land'), alt: landname(alt ?? ablage), neu: landname(land ?? ablage) }],
+      });
+      return { land };
+    });
   }
 
   /* ---------- Favoriten (#62) ---------- */

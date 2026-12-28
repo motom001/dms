@@ -479,6 +479,8 @@
   "themen.datenschutz": "Data protection and records",
   "themen.kennenlernen": "Get to know each other after all",
   "themen.fertig": "You can now create folders for it: with “+ New” or right when you file a letter.",
+  "kennenlernen.laender": "Is any of it in another country?",
+  "kennenlernen.laender.text": "Different rules apply there. I fetch the matching ones and show them only on these folders.",
   "kennenlernen.laeuft.text": "You can close this window, I carry on. The home page shows how far I am.",
   "kennenlernen.eingerichtet.pakete": "Installed for this: {liste}",
   "kennenlernen.eingerichtet.pakete.nicht": "These packages did not arrive",

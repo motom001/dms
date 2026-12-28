@@ -49,6 +49,8 @@ At the end you see **I will prepare this for you**: which folders Ablago would c
 
 Below are the **packages needed for this**: what each one gives you and which folders it is for. Open one to see what it may do and where it comes from. If you remove the tick of the only folder that needs a package, the package disappears too.
 
+If any of it is **in another country**, for example a motorcycle registered in Austria, open the question about it and choose the country at the folder. Ablago fetches the matching part and shows its hints only there. The question only appears if there is such a part for one of your folders. You can change the country later [at the folder](anderes-land.md#zwei-laender).
+
 Nothing is created until you choose **Set it up**, and then one click does it all:
 
 1. Ablago adds the packages that are still missing. You can close the window meanwhile, it carries on in the background. The start page shows how far it is and, afterwards, what was created.

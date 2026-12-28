@@ -693,6 +693,8 @@
   "mappeformular.mit-verknuepften.text": "Das ist ein großer Eingriff: Mit der Mappe können auch Verträge, Rechnungen und ihre Dokumente gehen. Im nächsten Schritt siehst du alles, was daran hängt, und wählst aus – gelöscht wird erst, wenn du dort bestätigst.",
   "mappeformular.mit-verknuepften.ja": "Weiter zur Auswahl",
   "mappeformular.diese-mappe-samt-allen": "Diese Mappe samt allen Mappen, die zu ihr gehören – nach einer Vorschau als Baum",
+  "mappeformular.land": "Land",
+  "mappeformular.land.titel": "Bestimmt, welche Hinweise du hier siehst. Deine Angaben bleiben, wie sie sind.",
   "mappeformular.angelegt": "Angelegt",
   "mappeformular.von": "{zeit} von",
   "mappeformular.zuletzt-geaendert": "Zuletzt geändert",

@@ -70,6 +70,7 @@ const aufbau = (name: string, andere: Benutzer[] = []) => {
       ] as unknown as InstalliertesPaket[],
     felder: async () => [],
     mappen: async (typId) => mappen.filter((m) => m.typId === typId),
+    setzeLand: async () => undefined,
     legeAn: async (_b, typId, werte) => {
       const m = { id: `m${mappen.length}`, typId, werte: { ...werte } } as unknown as Mappe;
       mappen.push(m);

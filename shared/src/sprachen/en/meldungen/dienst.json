@@ -224,6 +224,7 @@
   "dienst.gespeichert-diese-mappe-kannst": "Saved. You can no longer see this folder now.",
   "dienst.gespeichert-diese-mappe-kannst-2": "Saved. You can no longer edit this folder now.",
   "dienst.laesst-sich-hier-nicht": "“{wert}” can’t be changed here. {grund}",
+  "dienst.land": "Country",
   "dienst.aufbewahren-bis": "Keep until",
   "dienst.frist-laeuft-noch-nicht": "Period not running yet (starts with “{feld}”)",
   "dienst.systemrollen-lassen-sich-nicht": "System roles can’t be deleted.",

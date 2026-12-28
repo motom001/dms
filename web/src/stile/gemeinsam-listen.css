@@ -64,6 +64,7 @@
 .index div { display: flex; gap: 6px; }
 .index dt { font-weight: 600; }
 .index dd { margin: 0; }
+.index > div:has(select) { align-items: center; }
 /* Im Kopf der Mappe steht die Person mitten in leiser Schrift: unterstrichen, damit der Verweis nicht nur an der Farbe
    hängt (axe link-in-text-block, #1211). */
 .index dd a.person { text-decoration: underline; text-underline-offset: 2px; }
