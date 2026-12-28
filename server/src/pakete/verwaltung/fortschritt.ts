@@ -3,7 +3,7 @@
  * ihn jeder Prozess (`Kurzzustand`). Es läuft höchstens eine Installation zugleich (`PaketOptionen.sperre`), also gibt es
  * auch nur einen Stand. Bricht der Prozess ab, verfällt er nach `LEBT_MS` von selbst.
  */
-import { LAUF_KENNUNG, type PaketFortschritt } from '../../../../shared/src/pakete';
+import { LAUF_KENNUNG, type LaufFehler, type PaketFortschritt } from '../../../../shared/src/pakete';
 import { leise } from '../../protokoll/protokoll';
 import type { Kurzzustand } from '../../zwischenspeicher/kurzzustand';
 
@@ -28,6 +28,7 @@ export class Fortschritt {
     private readonly kurz: Kurzzustand,
     art: PaketFortschritt['art'],
     lauf: string,
+    private readonly ergebnisMs = ERGEBNIS_MS,
   ) {
     this.stand = { lauf, art, laeuft: true, phase: 'pruefen', nr: 0, anzahl: 0, name: null, fertig: 0, von: 0, seit: Date.now() };
     this.melde();
@@ -41,11 +42,16 @@ export class Fortschritt {
     this.schreibt ??= (async () => {
       while (this.offen) {
         this.offen = false;
-        const bis = Date.now() + (this.stand.laeuft ? LEBT_MS : ERGEBNIS_MS);
+        const bis = Date.now() + (this.stand.laeuft ? LEBT_MS : this.ergebnisMs);
         await this.kurz.setze(ART, SCHLUESSEL, this.stand, bis).catch(leise('Fortschritt der Pakete'));
       }
       this.schreibt = null;
     })();
+  }
+
+  /** Wartet, bis der neueste Stand zu lesen ist. */
+  async geschrieben() {
+    await this.schreibt;
   }
 
   private setze(x: Partial<Stand>) {
@@ -95,6 +101,19 @@ export class Fortschritt {
     await this.schreibt;
     if (ergebnis === undefined) await this.kurz.loesche(ART, SCHLUESSEL).catch(leise('Fortschritt der Pakete'));
   }
+
+  /** Im Hintergrund gescheitert (#2646): Der Grund liegt so lange bereit wie sonst das Ergebnis. */
+  async gescheitert(fehler: LaufFehler) {
+    clearInterval(this.takt);
+    this.setze({ laeuft: false, name: null, fehler });
+    await this.schreibt;
+  }
+}
+
+/** Das Ergebnis dieses Laufs ist gesehen (#2646): weg damit, damit es niemand noch einmal gezeigt bekommt. */
+export async function vergissErgebnis(kurz: Kurzzustand, lauf: unknown): Promise<void> {
+  const stand = await liesFortschritt(kurz);
+  if (stand && !stand.laeuft && stand.lauf === lauf) await kurz.loesche(ART, SCHLUESSEL);
 }
 
 /** `f` mit einem Fortschritt ausführen, den `liesFortschritt` zeigt; ohne gültige Kennung aus der Oberfläche ohne Anzeige. */

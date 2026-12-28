@@ -20,11 +20,12 @@ import { t as tx, t, tn } from '../../sprache';
 import { Symbol } from '../../Symbol';
 import { HerkunftZeile } from '../Herkunft';
 import { ERSTELLEN, SELBST } from '../PaketErstellen';
+import { LaufendeInstallation } from '../PaketFortschritt';
 import { PaketeVerfuegbar } from '../PaketeVerfuegbar';
 import type { PaketeZustand } from '../paketeZustand';
 import { Herausgeber } from '../PaketVorschau';
 import { PaketAuswahlleiste, useEmpfohleneWaehlen } from './mehrere';
-import { ALLE, datum, SAMMEL, UPLOAD } from './pfade';
+import { ALLE, datum, MEHRERE, SAMMEL, UPLOAD } from './pfade';
 import { verfuegbare } from './verfuegbar';
 import { MitgeliefertListe } from '../mitgeliefert/liste';
 import { NeueErgaenzungen, useNeueErgaenzungen, VonSelbstInstalliert } from './neue-ergaenzungen';
@@ -297,6 +298,9 @@ export function PaketeListe({ z, offen, mitgeliefert }: { z: PaketeZustand; offe
           <p>{z.fehler}</p>
         </div>
       )}
+      {/* Läuft oder lief eine Installation ohne offenes Fenster (#2646)? Bei jedem Seitenwechsel neu nachsehen; die Seite für
+          mehrere Pakete zeigt es selbst. */}
+      {offen !== MEHRERE && <LaufendeInstallation key={offen} art="pakete" fertig={() => void z.laden()} />}
       <VonSelbstInstalliert n={ergaenzungen} />
       <NeueErgaenzungen n={ergaenzungen} />
       {/* Drei Reiter mit Anzahl, in jeder App gleich (#2208, nach basis-app #416). */}

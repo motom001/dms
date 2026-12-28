@@ -1,9 +1,19 @@
 /**
  * Pakete (#960: aus routen.ts): Paketverwaltung, Paket erstellen, Läufer, Paket-Einstellungen und Umwandlungen.
  */
-import { liesFortschritt, mitFortschritt } from './verwaltung/fortschritt';
-import { ARCHIV_MAX, SAMMEL_MAX, type InstallierenEingabe, type UmbauEingabe } from './verwaltung/index';
-import { archivNeuBeimUpdate, type AblaufEingabe, type AblaufInstallation } from '../../../shared/src/pakete';
+import { randomUUID } from 'node:crypto';
+import {
+  ARCHIV_MAX,
+  type Fortschritt,
+  type InstallierenEingabe,
+  liesFortschritt,
+  mitFortschritt,
+  SAMMEL_MAX,
+  starteLauf,
+  type UmbauEingabe,
+  vergissErgebnis,
+} from './verwaltung/index';
+import { archivNeuBeimUpdate, LAUF_KENNUNG, type AblaufEingabe, type AblaufInstallation } from '../../../shared/src/pakete';
 import { eigeneVersion } from '../system/system';
 import { Fachfehler } from '../grundlagen/fehler';
 import { KOERPER_SPIELRAUM, PROBE_KOERPER_MAX } from '../grundlagen/grenzen';
@@ -286,9 +296,78 @@ function ansichtenRouten({ pakete, wer }: RoutenKontext): Route[] {
   ];
 }
 
+/** Mehrere Pakete in einem Ablauf (#405): planen, installieren – auch im Hintergrund (#2646) – und den Stand lesen. */
+function ablaufRouten(k: RoutenKontext): Route[] {
+  const { x, dienst, pakete, wer } = k;
+  /** Die Installation selbst, gleich ob eine Anfrage darauf wartet oder sie im Hintergrund läuft (#2646). */
+  const installiereAblauf = async (a: Anfrage, e: AblaufInstallation, fortschritt?: Fortschritt) => {
+    const erg = await pakete.ablaufInstallieren(e, wer(a), fortschritt);
+    // Einrichtungsassistent (#1566): Welche Pakete gewählt wurden – von Ablago oder selbst –, steht im Nachweis-Journal.
+    if ((e.einrichtung === 'ablago' || e.einrichtung === 'selbst') && x.einrichtung && (await x.einrichtung.stand()).offen)
+      void nachweis('betrieb.paket', {
+        aktion: 'einrichtung',
+        auswahl: e.einrichtung,
+        rechte: e.rechteMitGrenze ? 'grenze' : 'einzeln',
+        pakete: erg.installiert.map((p) => `${p.id}@${p.version}`).join(', ') || '–',
+        nicht: [...erg.fehlgeschlagen, ...erg.nichtInstalliert].map((p) => p.id).join(', ') || '–',
+        von: wer(a).email,
+      });
+    return erg;
+  };
+  return [
+    // Mehrere Pakete in einem Ablauf (#405): Plan (nichts wird gespeichert) und Installation mit allen Antworten.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/ablauf/plan',
+      zugang: 'admin',
+      lesend: true,
+      handler: async (a) => ok(await pakete.ablaufPlan((a.body ?? {}) as AblaufEingabe)),
+    },
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/ablauf/installieren',
+      zugang: 'admin',
+      handler: async (a) => {
+        const e = (a.body ?? {}) as AblaufInstallation;
+        return ok(await pakete.mitSperre(() => mitFortschritt(dienst.kurzzustand, 'pakete', e.lauf, (f) => installiereAblauf(a, e, f))));
+      },
+    },
+    // Dasselbe im Hintergrund (#2646): antwortet, sobald die Installation läuft. Stand und Ergebnis nennt `ablauf/fortschritt`.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/ablauf/starten',
+      zugang: 'admin',
+      handler: async (a) => {
+        const e = (a.body ?? {}) as AblaufInstallation;
+        const lauf = typeof e.lauf === 'string' && LAUF_KENNUNG.test(e.lauf) ? e.lauf : randomUUID();
+        const o = { kurz: dienst.kurzzustand, mitSperre: pakete.mitSperre.bind(pakete), art: 'pakete', lauf } as const;
+        return ok(await starteLauf(o, (f) => installiereAblauf(a, e, f)));
+      },
+    },
+    // Das Ergebnis ist gesehen (#2646): nicht noch einmal zeigen.
+    {
+      methode: 'POST',
+      pfad: '/api/werkbank/pakete/ablauf/gesehen',
+      zugang: 'admin',
+      handler: async (a) => {
+        await vergissErgebnis(dienst.kurzzustand, (a.body as { lauf?: unknown } | undefined)?.lauf);
+        return ok({ ok: true });
+      },
+    },
+    // Wie weit eine laufende Installation ist (#2622); null, wenn keine läuft. Wird oft abgefragt und zählt nicht als Aktivität.
+    {
+      methode: 'GET',
+      pfad: '/api/werkbank/pakete/ablauf/fortschritt',
+      zugang: 'admin',
+      still: true,
+      handler: async () => ok(await liesFortschritt(dienst.kurzzustand)),
+    },
+  ];
+}
+
 /** Hochladen, Vorschau, Installieren, Ablauf (#405), Updates und Paket-Läufer (#338). */
 function installierenRouten(k: RoutenKontext): Route[] {
-  const { x, dienst, pakete, wer } = k;
+  const { x, pakete, wer } = k;
   // Umbau (#1041): Ob die Person „Gesamte Verwaltung“ hat, setzt der Server – nie die Anfrage.
   const mitRecht = <T extends object>(a: Anfrage): T => ({ ...((a.body ?? {}) as T), gesamteVerwaltung: hatGesamt(a.benutzer) });
   return [
@@ -326,44 +405,7 @@ function installierenRouten(k: RoutenKontext): Route[] {
       zugang: 'admin',
       handler: async (a) => ok(await pakete.mitSperre(() => pakete.installiereRegionspaket(wer(a)))),
     },
-    // Mehrere Pakete in einem Ablauf (#405): Plan (nichts wird gespeichert) und Installation mit allen Antworten.
-    {
-      methode: 'POST',
-      pfad: '/api/werkbank/pakete/ablauf/plan',
-      zugang: 'admin',
-      lesend: true,
-      handler: async (a) => ok(await pakete.ablaufPlan((a.body ?? {}) as AblaufEingabe)),
-    },
-    {
-      methode: 'POST',
-      pfad: '/api/werkbank/pakete/ablauf/installieren',
-      zugang: 'admin',
-      handler: async (a) => {
-        const e = (a.body ?? {}) as AblaufInstallation;
-        const erg = await pakete.mitSperre(() =>
-          mitFortschritt(dienst.kurzzustand, 'pakete', e.lauf, (f) => pakete.ablaufInstallieren(e, wer(a), f)),
-        );
-        // Einrichtungsassistent (#1566): Welche Pakete gewählt wurden – von Ablago oder selbst –, steht im Nachweis-Journal.
-        if ((e.einrichtung === 'ablago' || e.einrichtung === 'selbst') && x.einrichtung && (await x.einrichtung.stand()).offen)
-          void nachweis('betrieb.paket', {
-            aktion: 'einrichtung',
-            auswahl: e.einrichtung,
-            rechte: e.rechteMitGrenze ? 'grenze' : 'einzeln',
-            pakete: erg.installiert.map((p) => `${p.id}@${p.version}`).join(', ') || '–',
-            nicht: [...erg.fehlgeschlagen, ...erg.nichtInstalliert].map((p) => p.id).join(', ') || '–',
-            von: wer(a).email,
-          });
-        return ok(erg);
-      },
-    },
-    // Wie weit eine laufende Installation ist (#2622); null, wenn keine läuft. Wird oft abgefragt und zählt nicht als Aktivität.
-    {
-      methode: 'GET',
-      pfad: '/api/werkbank/pakete/ablauf/fortschritt',
-      zugang: 'admin',
-      still: true,
-      handler: async () => ok(await liesFortschritt(dienst.kurzzustand)),
-    },
+    ...ablaufRouten(k),
     { methode: 'POST', pfad: '/api/werkbank/pakete/updates', zugang: 'admin', handler: async () => ok(await pakete.updates()) },
     // Anhalten und Fortsetzen (#1563): Fortsetzen nur, wenn „Was Ablago darf“ das Paket erlaubt.
     {
