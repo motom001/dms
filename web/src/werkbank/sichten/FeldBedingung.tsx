@@ -12,9 +12,10 @@ import {
   type WertAngabe,
 } from '../../../../shared/src/sichten';
 import { useDaten } from '../../daten';
+import { HakenWahl } from '../../HakenWahl';
 import { MappenSuche } from '../MappenSuche';
 import { t } from '../../sprache';
-import { DatumEingabe, Feld, FeldGruppe, ZeitraumEingabe, type ZeitraumRoh } from '../../bausteine';
+import { DatumEingabe, Feld, ZeitraumEingabe, type ZeitraumRoh } from '../../bausteine';
 import type { Zeitraumeinheit } from '../../../../shared/src/feldarten';
 
 /* ---------- Vergleich und Wert einer Feldbedingung (Ansichten, Auswahlfilter, Automatisierungen, Berechtigungen) ---------- */
@@ -118,18 +119,16 @@ function ZieltypWahl({ feld, w, setze }: { feld: Bedingungsfeld; w?: WertAngabe;
   const gewaehlt = w?.art === 'fest' && Array.isArray(w.wert) ? w.wert : [];
   const ziele = feld.feld ? zieleVon(feld.feld) : [];
   return (
-    <FeldGruppe beschriftung={t('werkbank.sichten.zieltypen')} className="wertgruppe umbruch">
-      {[...new Set([...ziele, ...gewaehlt])].map((id) => (
-        <label key={id} className="haken klein">
-          <input
-            type="checkbox"
-            checked={gewaehlt.includes(id)}
-            onChange={(x) => setze({ art: 'fest', wert: x.target.checked ? [...gewaehlt, id] : gewaehlt.filter((y) => y !== id) })}
-          />
-          <span>{d.typ(id) ? typName(d.typ(id)!) : t('werkbank.sichten.typ-fehlt')}</span>
-        </label>
-      ))}
-    </FeldGruppe>
+    <HakenWahl
+      beschriftung={t('werkbank.sichten.zieltypen')}
+      className="wertgruppe umbruch"
+      optionen={[...new Set([...ziele, ...gewaehlt])].map((id) => ({
+        id,
+        label: d.typ(id) ? typName(d.typ(id)!) : t('werkbank.sichten.typ-fehlt'),
+      }))}
+      gewaehlt={gewaehlt}
+      setze={(wert) => setze({ art: 'fest', wert })}
+    />
   );
 }
 
@@ -261,18 +260,14 @@ function Zeitraum({ w, setze }: { w?: WertAngabe; setze: (w: WertAngabe) => void
 function Auswahl({ feld, w, setze }: { feld: Bedingungsfeld; w?: WertAngabe; setze: (w: WertAngabe) => void }) {
   const gewaehlt = w?.art === 'fest' && Array.isArray(w.wert) ? w.wert : [];
   return (
-    <FeldGruppe beschriftung={t('werkbank.sichten.wert')} beschriftungVerbergen className="wertgruppe umbruch">
-      {(feld.feld?.optionen ?? []).map((o) => (
-        <label key={o} className="haken klein">
-          <input
-            type="checkbox"
-            checked={gewaehlt.includes(o)}
-            onChange={(x) => setze({ art: 'fest', wert: x.target.checked ? [...gewaehlt, o] : gewaehlt.filter((y) => y !== o) })}
-          />
-          <span>{feld.feld ? optionText(feld.feld, o) : o}</span>
-        </label>
-      ))}
-    </FeldGruppe>
+    <HakenWahl
+      beschriftung={t('werkbank.sichten.wert')}
+      beschriftungVerbergen
+      className="wertgruppe umbruch"
+      optionen={(feld.feld?.optionen ?? []).map((o) => ({ id: o, label: feld.feld ? optionText(feld.feld, o) : o }))}
+      gewaehlt={gewaehlt}
+      setze={(wert) => setze({ art: 'fest', wert })}
+    />
   );
 }
 

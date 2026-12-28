@@ -33,10 +33,10 @@ Subviews move along. A view can't be dragged into its own subview. The new order
 
 ## Folder types {#mappentypen}
 
-The view shows folders of the ticked folder types, provided they meet all conditions. In addition, it **always** shows the folders of its subviews – each with its own conditions, without duplicates.
+The view shows folders of the chosen folder types, provided they meet all conditions. Use the search field to add a folder type; the suggestions are grouped by package, and you can search for the name of a package too. Chosen ones are listed below with their icon, **✕** takes one out again. In addition, it **always** shows the folders of its subviews – each with its own conditions, without duplicates.
 
 - A view **without a folder type** only serves for grouping, for instance *Finance* above *Open invoices* and *Payments this year*.
-- **All folder types** (tick above the list) shows folders of all folder types, including those added later. This is how the supplied view **Favourites** is built: all folder types and the condition *is my favourite*. It is created once at the start; if you delete it, it doesn't come back (users' favourites stay). In packages this is written `typen: ["*"]`.
+- **All folder types** (tick above the search field, which then disappears) shows folders of all folder types, including those added later. This is how the supplied view **Favourites** is built: all folder types and the condition *is my favourite*. It is created once at the start; if you delete it, it doesn't come back (users' favourites stay). In packages this is written `typen: ["*"]`.
 - If a view (with subviews) shows **exactly one** folder type, the list behaves as usual: the folder type's result list, sorting by its fields and **+ New**. The button only exists if the user has the permission **C** (create) on the folder type ([permissions](berechtigungen.md)) **and** on the view ([permissions](#berechtigungen)). In views with post it is called **+ Post**.
 - If it shows **several** folder types, there is no **+ New**; sorting is possible by the system columns.
 

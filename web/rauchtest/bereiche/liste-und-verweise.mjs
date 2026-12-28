@@ -150,6 +150,45 @@ rauchtest('Trefferliste: Sortierung einstellen, selbst umsortieren und zurück (
   await keineWaagerechteRolle(s);
 });
 
+/** Mappentypen einer Ansicht (#2650): Suchfeld statt vieler Haken, ganz mit der Tastatur. */
+rauchtest('Ansicht: Mappentypen suchen, wählen und entfernen, nur mit der Tastatur (#2650)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + '/werkbank/sichten/neu#mappentypen');
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByRole('textbox', { name: /^Name/ }).fill('Rauchtest-Auswahl');
+  const suche = bearbeitung.getByRole('combobox', { name: 'Mappentypen der Ansicht' });
+  const gewaehlt = bearbeitung.getByRole('list', { name: 'Mappentypen der Ansicht' });
+  const hinweis = bearbeitung.getByText(/^Bei mehreren Mappentypen gibt es kein „\+ Neu“/);
+  await suche.focus();
+  await s.getByRole('listbox', { name: 'Mappentypen der Ansicht' }).getByRole('group').first().waitFor();
+  await s.keyboard.type('Rechn');
+  await s.keyboard.press('ArrowDown');
+  await s.keyboard.press('Enter');
+  await gewaehlt.getByText('Rechnung', { exact: true }).waitFor();
+  assert.equal(await hinweis.count(), 0, 'Hinweis zu „+ Neu“ erst ab dem zweiten Mappentyp');
+  await s.keyboard.type('Zahl');
+  await s.keyboard.press('Enter');
+  await gewaehlt.getByText('Zahlung', { exact: true }).waitFor();
+  await hinweis.waitFor();
+  assert.deepEqual(await axePruefen(s, ['main']), []);
+  // „Alle Mappentypen“: Das Feld verschwindet; wieder abgewählt ist die Auswahl noch da.
+  const alle = bearbeitung.getByRole('checkbox', { name: /^Alle Mappentypen/ });
+  await alle.check();
+  assert.equal(await suche.count(), 0, 'Suchfeld bei „Alle Mappentypen“');
+  await alle.uncheck();
+  await gewaehlt.getByRole('button', { name: '„Zahlung“ entfernen' }).focus();
+  await s.keyboard.press('Enter');
+  await hinweis.waitFor({ state: 'detached' });
+  await bearbeitung.getByRole('button', { name: 'Ansicht anlegen' }).click();
+  await s.waitForURL(/\/werkbank\/sichten\/[0-9a-f-]{36}/);
+  const typen = (await api('GET', '/api/typen', { cookie })).daten;
+  const sichten = (await api('GET', '/api/sichten/definitionen', { cookie })).daten;
+  const neu = sichten.find((x) => x.name === 'Rauchtest-Auswahl');
+  assert.deepEqual(neu.typen, [typen.find((x) => x.name === 'Rechnung').id]);
+});
+
 rauchtest('Listenansicht: „⋯“ im Kopf, Anzahl mit Typ, Auswahlleiste, Spalte „Mappentyp“ (#1285)', { als: LENA }, async (s) => {
   const { verwaltung, geraet, haus, sicht } = await listenDaten();
   const liste = s.getByRole('region', { name: 'Mappen' });
