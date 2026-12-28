@@ -46,6 +46,8 @@ export interface FormularProps {
   zuordnen?: ZuordnenNachher;
   /** Fenster „+ … anlegen“ (#935): nach dem Speichern die neue Mappe zurückgeben statt die Seite zu wechseln; „Abbrechen“ schließt. */
   imFenster?: { gespeichert(m: Mappe): void; abbrechen(): void };
+  /** Neue Mappe aus einer Ansicht (#2651): sagt vor dem Speichern, was fehlt, damit sie dort erscheint ('' = nichts). */
+  ansichtHinweis?: (werte: Werte, bekannt: Bezuege) => string;
   /** Eigene Beschriftung des Hauptknopfs, z. B. „Speichern und zurück zu „Rechnung““ auf einer Ebene der Neuen Post (#1596). */
   haupttext?: string;
   /** Seite „Dokument übernehmen“ (#934): Vorschläge aus dem Dokument, eingetragen wie bei „Aus Dokument ausfüllen“. */

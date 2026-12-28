@@ -21,7 +21,8 @@ import { Symbol } from '../../Symbol';
 import { neueId, vorratName } from '../automatisierungen/hilfen';
 import { kartenSymbol } from '../automatisierungen/katalog';
 import { eingabeWert, HakenListe, satz, TextEingabe, wahlWert, zitat, type Option, type Teil } from '../automatisierungen/saetze/satz';
-import { DatumFrage, datumGrund, TypenWahl, WannEditor } from './EditorTeile';
+import { TypenWahl } from '../TypenWahl';
+import { DatumFrage, datumGrund, WannEditor } from './EditorTeile';
 import type { Entwurf } from './zustand';
 
 /**
@@ -90,7 +91,16 @@ function wennSatz(e: Entwurf, setE: (e: Entwurf) => void, typen: Mappentyp[]): T
       label: t('automatisierung.vorlage.ui.typen'),
       text: e.typen.map((id) => typen.find((x) => x.id === id)?.name ?? id).join(', ') || t('automatisierung.satz.beliebig'),
       breit: true,
-      eingabe: () => <TypenWahl typen={typen} gewaehlt={e.typen} setze={(x) => setE({ ...e, typen: x })} />,
+      eingabe: () => (
+        <TypenWahl
+          id="vorlage-typen"
+          beschriftung={t('automatisierung.vorlage.ui.typen')}
+          typen={typen}
+          gewaehlt={e.typen}
+          setze={(x) => setE({ ...e, typen: x })}
+          darunter={!e.typen.length && <p className="leise klein">{t('automatisierung.vorlage.ui.typen.text')}</p>}
+        />
+      ),
     }),
     wann: eingabeWert({
       id: 'wann',

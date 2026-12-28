@@ -7,6 +7,7 @@ import { pruefePaketTexte } from '../../../../shared/src/entdecken-paket';
 import { type Mappentyp } from '../../../../shared/src/model';
 import { VERSION, vergleicheVersion, type InstalliertesPaket, type Katalog, type KatalogVersion } from '../../../../shared/src/pakete';
 import { type Sicht } from '../../../../shared/src/sichten';
+import { vorgabeVerweis } from '../../../../shared/src/vorgaben';
 import type { PaketeGrenze } from '../../../../shared/src/darf';
 import { t } from '../../sprache/sprache';
 import { sichtFassung, sichtZustand } from '../index';
@@ -218,6 +219,10 @@ function vorhandeneSicht(l: PlanLauf, s: PaketSicht, vorhanden: Sicht | undefine
               b.art === 'feld' && b.op === 'zeigtAufTyp' && b.wert?.art === 'fest' && Array.isArray(b.wert.wert)
                 ? { ...b, wert: { art: 'fest', wert: b.wert.wert.map((vw) => typIdJetzt(str(vw))).filter((x): x is string => !!x) } }
                 : b,
+            vorgabeId: (vw) => {
+              const v = vorgabeVerweis(vw, ich.id);
+              return (v.paket === ich.id ? ich : installierte.find((y) => y.id === v.paket))?.vorgaben?.[v.schluessel]?.mappe ?? null;
+            },
             alleTypen: typen,
           }),
         }

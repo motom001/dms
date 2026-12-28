@@ -10,7 +10,7 @@ import { anzeigeVorgaben, paketEinstellungen, setzePaketEinstellungen, type Vorg
 import { nimmEinstellungenZurueck, type UmbauLage } from '../index';
 import { sichtStandNach } from '../index';
 import { mitkommtVon } from '../index';
-import { vorgabeVerweis } from '../../../../shared/src/vorgaben';
+import { vorgabeVerweis, vorgabeWerte } from '../../../../shared/src/vorgaben';
 import { log } from './optionen';
 import { type LegeAuftrag } from './plan';
 import { type AnlegeLauf, ergaenzungAngaben, herausgeberAngaben, mitgeliefertAngaben, typStandNach, vorgabeId, ziel } from './anlegen-lauf';
@@ -103,12 +103,13 @@ export abstract class PaketAnlegen extends PaketAnlegenSchritte {
     // Vorgaben (#1038): Ihre Ids stehen vor den Typen fest – Anzeige-Bedingungen „zeigt auf die Vorgabe …“ nennen sie schon.
     const vorgabenJetzt = await this.vorgabenLage(paket, alt);
     const fremdeVorgaben = new Map<string, string | null>();
-    for (const ty of paket.typen) {
-      for (const vw of anzeigeVorgaben(ty).flatMap((b) => b.verweise)) {
-        if (vorgabeVerweis(vw, m.id).paket !== m.id && !fremdeVorgaben.has(vw))
-          fremdeVorgaben.set(vw, (await this.vorgabeMappe(vw, m.id))?.id ?? null);
-      }
-    }
+    // Ebenso die Werte einer neuen Mappe an Ansichten (#2651).
+    const verweise = [
+      ...paket.typen.flatMap((ty) => anzeigeVorgaben(ty).flatMap((b) => b.verweise)),
+      ...paket.sichten.flatMap((s) => vorgabeWerte(s.vorbelegung ?? {})),
+    ];
+    for (const vw of new Set(verweise))
+      if (vorgabeVerweis(vw, m.id).paket !== m.id) fremdeVorgaben.set(vw, (await this.vorgabeMappe(vw, m.id))?.id ?? null);
     const vorgabenErg: VorgabenErgebnis = {
       vorgaben: {},
       ergaenzungen: [],

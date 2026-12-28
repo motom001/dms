@@ -6,7 +6,7 @@ Ansichten pflegst du unter **Werkbank → Ansichten**. Links steht der Baum, rec
 
 ![Eine Ansicht mit Bedingung in der Werkbank](bilder/werkbank-sichten.png)
 
-Der Editor ist wie beim [Mappentyp](mappentypen.md#aufbau-des-editors) in Bereiche gegliedert: **Grunddaten → Mappentypen → Trefferliste → Bedingungen → Berechtigungen → Testlauf → Fassungen** ([wer hat was geändert](fassungen.md)). Jeder Bereich lässt sich einklappen und zeigt dann eine Kurzinfo, z. B. die Elternansicht, die Mappentypen oder „erbt von „Haus“ · 1 eigene Regel“. Eine neue Ansicht ist ganz aufgeklappt, eine bestehende startet eingeklappt; dein Gerät merkt sich, was du aufklappst. Die Sprungleiste oben führt zu jedem Bereich und markiert Bereiche mit Fehler.
+Der Editor ist wie beim [Mappentyp](mappentypen.md#aufbau-des-editors) in Bereiche gegliedert: **Grunddaten → Mappentypen → Trefferliste → Bedingungen → Neue Mappe → Berechtigungen → Testlauf → Fassungen** ([wer hat was geändert](fassungen.md)). Jeder Bereich lässt sich einklappen und zeigt dann eine Kurzinfo, z. B. die Elternansicht, die Mappentypen oder „erbt von „Haus“ · 1 eigene Regel“. Eine neue Ansicht ist ganz aufgeklappt, eine bestehende startet eingeklappt; dein Gerät merkt sich, was du aufklappst. Die Sprungleiste oben führt zu jedem Bereich und markiert Bereiche mit Fehler.
 
 **Tipp und Rundgang:** Unter **Ablago entdecken** gibt es den Rundgang **Eigene Ansicht anlegen**. Er öffnet ein leeres Formular und zeigt am Beispiel „Offene Rechnungen“ Name und Platz, Mappentyp, eine Bedingung („Bezahlt am“ ist leer) und **Ansicht anlegen**; gespeichert wird nur, was du selbst speicherst. Die neue Ansicht sehen alle, die sie laut [Berechtigungen](#berechtigungen) sehen dürfen. Wer Ablago verwalten darf, bekommt ihn ab und zu als Tipp des Tages angeboten. Wer keine Ansichten verwalten darf, liest statt der Schritte einen Satz, wen er fragen kann.
 
@@ -33,12 +33,24 @@ Unteransichten wandern mit. Eine Ansicht lässt sich nicht in ihre eigene Untera
 
 ## Mappentypen
 
-Die Ansicht zeigt Mappen der angehakten Mappentypen, sofern sie alle Bedingungen erfüllen. Dazu kommen **immer** die Mappen ihrer Unteransichten – jede mit ihren eigenen Bedingungen, ohne Doppelte.
+Die Ansicht zeigt Mappen der gewählten Mappentypen, sofern sie alle Bedingungen erfüllen. Mit dem Suchfeld fügst du einen Mappentyp hinzu; die Vorschläge stehen nach Paket gruppiert, und auch der Name eines Pakets lässt sich suchen. Gewählte stehen darunter mit Symbol, **✕** nimmt einen wieder heraus. Dazu kommen **immer** die Mappen ihrer Unteransichten – jede mit ihren eigenen Bedingungen, ohne Doppelte.
 
 - Eine Ansicht **ohne Mappentyp** dient nur zum Gruppieren, etwa *Finanzen* über *Offene Rechnungen* und *Zahlungen dieses Jahr*.
-- **Alle Mappentypen** (Haken über der Liste) zeigt Mappen aller Mappentypen, auch solcher, die später dazukommen. So ist die mitgelieferte Ansicht **Favoriten** gebaut: alle Mappentypen und die Bedingung *ist mein Favorit*. Sie entsteht einmal beim Start; löschst du sie, kommt sie nicht wieder (die Favoriten der Benutzer bleiben). In Paketen steht dafür `typen: ["*"]`.
+- **Alle Mappentypen** (Haken über dem Suchfeld, das dann verschwindet) zeigt Mappen aller Mappentypen, auch solcher, die später dazukommen. So ist die mitgelieferte Ansicht **Favoriten** gebaut: alle Mappentypen und die Bedingung *ist mein Favorit*. Sie entsteht einmal beim Start; löschst du sie, kommt sie nicht wieder (die Favoriten der Benutzer bleiben). In Paketen steht dafür `typen: ["*"]`.
 - Zeigt eine Ansicht (mit Unteransichten) **genau einen** Mappentyp, verhält sich die Liste wie gewohnt: Trefferliste des Mappentyps, Sortieren nach seinen Feldern und **+ Neu**. Den Knopf gibt es nur, wenn der Benutzer das Recht **C** (Anlegen) am Mappentyp ([Berechtigungen](berechtigungen.md)) **und** an der Ansicht ([Berechtigungen](#berechtigungen)) hat. In Ansichten mit Post heißt er **+ Post**.
 - Zeigt sie **mehrere** Mappentypen, gibt es kein **+ Neu**; sortieren lässt sich nach den Systemspalten.
+
+### Einträge je Feldwert (dynamische Ansicht) { #je-feld }
+
+Statt für jede Vertragsart eine eigene Ansicht einzurichten, wählst du bei **Einträge je Feld** ein Auswahl- oder Verweisfeld, etwa *Sparte* oder *Vertragspartner*. In der Ablage steht dann unter der Ansicht je Wert ein Eintrag mit der Zahl seiner Mappen.
+
+- **Von selbst:** Ein neuer Wert erscheint, sobald es die erste Mappe dazu gibt, und verschwindet mit der letzten. Mappen ohne Wert stehen nur in der Ansicht selbst.
+- **Reihenfolge:** Auswahlwerte stehen wie am Feld, Verweise nach Titel. Kann ein Feld mehrere Werte haben, steht die Mappe unter jedem.
+- **Alles andere kommt von der Ansicht:** Bedingungen, Trefferliste und Berechtigungen gelten auch für die Einträge. Die Ansicht lässt sich wie jede andere umbenennen, verschieben und abschalten.
+- **Berechtigungen:** Jeder sieht nur Einträge zu Mappen, die er lesen darf. Bei einem Verweis muss er auch die Mappe lesen dürfen, auf die er zeigt.
+- **Viele Werte:** Zuerst stehen zehn Einträge da, **Alle … anzeigen** zeigt den Rest, höchstens 1.000. Das Feld **Ansicht suchen** findet auch Einträge.
+
+Das geht mit genau einem Mappentyp und auf einer Ebene. Ein Klick auf **+** in einem Eintrag füllt seinen Wert in der [neuen Mappe](#neue-mappe) schon aus.
 
 ## Trefferliste
 
@@ -112,6 +124,17 @@ Unter der Bedingung steht, was los ist und was hilft:
 - **Der Vergleich passt nicht zur Feldart:** Ablago nennt die Feldart und die möglichen Vergleiche. Ist eindeutig, was gemeint war, stellt ein Knopf die Bedingung um, etwa **Auf „Wichtig ja“ umstellen**.
 
 Solche eindeutigen Fälle berichtigt Ablago in Ansichten auch selbst: beim Installieren und Aktualisieren von Paketen und beim Start.
+
+## Neue Mappe { #neue-mappe }
+
+Wer in einer Ansicht eine Mappe anlegt, bekommt ein Formular, das schon zur Ansicht passt. Das geht in Ansichten, in denen es den Knopf zum Anlegen gibt, also mit genau einem Mappentyp.
+
+- **Von selbst:** Eine Bedingung, die genau einen Wert verlangt, füllt das Feld aus, etwa „Aussteller zeigt auf Stadtwerke Musterstadt“, „Bezahlt nein“, „Datum gleich heute“ oder „Verantwortlich bin ich“. Bedingungen mit mehreren möglichen Werten (*einer von*, *größer*, *zwischen*) füllen nichts aus.
+- **Eigene Werte:** Unter **Neue Mappe** wählst du bei **Feld ausfüllen** weitere Felder und trägst ihren Wert ein. Er geht vor, wenn eine Bedingung dasselbe Feld ausfüllt. **✕** nimmt ein Feld wieder heraus. Passwörter, Tabellen und berechnete Felder stehen nicht zur Wahl.
+
+Beim Anlegen lässt sich jeder Wert ändern. Wer eine Mappe nicht lesen darf, auf die ein Verweis zeigt, bekommt das Feld leer. Die Werte gelten nur für neue Mappen; vorhandene ändern sich nicht. Gruppiert eine Ansicht nur, zählt ihre einzige Unteransicht mit diesem Mappentyp.
+
+Verlangt eine Bedingung etwas, das die Mappe noch nicht hat, steht beim Speichern dabei, was für die Ansicht fehlt. Speichern geht trotzdem.
 
 ## Berechtigungen
 

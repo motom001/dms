@@ -310,7 +310,10 @@ async function leiteUm(d: UmbauDienst, g: GeplanterSchritt, neuId: string, umben
           ? { ...b, feld: feld(b.feld) }
           : b,
     );
-    const neu = await repo.aendereSicht(s.id, { ...s, typen: [...new Set(s.typen.map((x) => (x === altId ? neuId : x)))], bedingungen });
+    // Auch die Werte einer neuen Mappe (#2651) und das Feld einer dynamischen Ansicht (#2652) ziehen mit um.
+    const vorbelegung = s.vorbelegung && Object.fromEntries(Object.entries(s.vorbelegung).map(([k, w]) => [feld(k), w]));
+    const typen = [...new Set(s.typen.map((x) => (x === altId ? neuId : x)))];
+    const neu = await repo.aendereSicht(s.id, { ...s, typen, bedingungen, vorbelegung, jeFeld: s.jeFeld && feld(s.jeFeld) });
     merkeSichtAenderung(sichten, s.id, sichtPruefwert(s), sichtPruefwert(neu));
   }
   for (const a of g.plan.ansichten.filter((x) => x.felder.length))
