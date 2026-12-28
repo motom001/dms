@@ -162,7 +162,8 @@ export function feldVerwendung(
   const aus: string[] = [];
   if (vorlageFelder(typ.titelVorlage ?? '').includes(key)) aus.push(t('gemeinsam.darstellung.verwendung.titel'));
   for (const l of trefferlistenVon(typ))
-    if (l.spalten.includes(key)) aus.push(t('gemeinsam.darstellung.verwendung.trefferliste', { name: listenName(l) }));
+    if (l.spalten.includes(key) || l.sortierung?.some((s) => s.spalte === key))
+      aus.push(t('gemeinsam.darstellung.verwendung.trefferliste', { name: listenName(l) }));
   for (const s of sichten) {
     if (!s.typen.includes(typ.id)) continue;
     if (s.bedingungen.some((b) => (b.art === 'feld' || b.art === 'frist') && b.feld === key))

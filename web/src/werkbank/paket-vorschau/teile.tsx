@@ -133,6 +133,7 @@ function typAenderung(eintrag: Typ): string {
     mitListe(eintrag.formate, (felder) => tx('felder.paket.formate', { felder })),
     eintrag.beschriftungen ? t('werkbank.pakete.beschriftungen', { anzahl: eintrag.beschriftungen }) : '',
     mitListe(eintrag.abschnitte, (map) => t('werkbank.pakete.abschnitte', { map })),
+    eintrag.sortierung ? t('werkbank.pakete.sortierung') : '',
   ].filter(Boolean);
   // Änderungen an Vorhandenem (#1658) stehen darunter in eigenen Zeilen.
   if (

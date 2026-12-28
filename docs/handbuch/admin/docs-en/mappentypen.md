@@ -481,6 +481,15 @@ A **result list** decides which details appear as columns in a list, and in whic
 
 If a result list has no columns, the Library shows the title and two more fields.
 
+### Sorting of a result list { #sortierung-einer-trefferliste }
+
+Below the columns, **Sorted by** and **Direction** set how the list is ordered when nobody has sorted it themselves, e.g. by *Start*, *descending*: the newest on top. **For equal values by** names a second field. Without a setting the title applies, and folders without a value are always at the end.
+
+- The field doesn't have to be a column. Links, long texts, passwords and tables can't be sorted by; they are missing from the choice.
+- The sorting applies to wide and narrow lists, in every view with this result list and when exporting all folders. If a view shows several folder types, it only applies if all of them sort the same way by *Title*, *Created* or *Last changed*.
+- Anyone who sorts in the Library themselves keeps their order. **⋯** → **Back to the default sorting** goes back.
+- Packages can bring the sorting along. If you have changed it, an update leaves it as it is.
+
 A folder type can have **several** result lists, e.g. *Standard* with all details and *Short* with title, amount and *paid*. With **+ Result list** you create another one (it starts with the columns of the default list).
 
 - Every list has a **name** and a fixed **key**; [views](sichten.md#trefferliste) and links tabs choose the list by it.

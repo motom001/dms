@@ -559,6 +559,7 @@
   "pakete.sprache.erlauben": "After installing, you allow the language under Workbench → Language and region.",
   "pakete.sprache.entfernen": "Remove anyway",
   "pakete.abschnitte": "Sections in {map}",
+  "pakete.sortierung": "result list: sorting",
   "paketeinstellungen.eintrag-loeschen.frage": "Delete {eintrag} {wert}?",
   "paketeinstellungen.eintrag-loeschen.text": "The entry is removed from the list; it is only saved with the button below.",
   "paketeinstellungen.geheim-loeschen.frage": "Delete the stored value for “{name}”?",

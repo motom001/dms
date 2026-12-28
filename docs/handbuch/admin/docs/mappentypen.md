@@ -481,6 +481,15 @@ Eine **Trefferliste** legt fest, welche Angaben in einer Liste als Spalten ersch
 
 Hat eine Trefferliste keine Spalten, zeigt die Ablage den Titel und zwei weitere Felder.
 
+### Sortierung einer Trefferliste { #sortierung-einer-trefferliste }
+
+Unter den Spalten stellst du mit **Sortiert nach** und **Richtung** ein, wie die Liste ohne eigene Sortierung steht, z. B. nach *Beginn*, *absteigend*: das Neueste oben. **Bei gleichen Werten nach** nennt ein zweites Feld. Ohne Einstellung gilt der Titel, und Mappen ohne Wert stehen immer am Ende.
+
+- Das Feld muss keine Spalte sein. Nach Verweisen, langen Texten, Passwörtern und Tabellen lässt sich nicht sortieren; sie fehlen in der Auswahl.
+- Die Sortierung gilt breit und schmal, in jeder Ansicht mit dieser Trefferliste und beim Export aller Mappen. Zeigt eine Ansicht mehrere Mappentypen, gilt sie nur, wenn alle gleich nach *Titel*, *Angelegt* oder *Zuletzt geändert* sortieren.
+- Wer in der Ablage selbst sortiert, behält seine Reihenfolge. **⋯** → **Sortierung zurück zur Voreinstellung** führt zurück.
+- Pakete können die Sortierung mitbringen. Hast du sie geändert, lässt ein Update sie so.
+
 Ein Mappentyp kann **mehrere** Trefferlisten haben, z. B. *Standard* mit allen Angaben und *Kurz* mit Titel, Betrag und *bezahlt*. Mit **+ Trefferliste** legst du eine weitere an (sie beginnt mit den Spalten der Standardliste).
 
 - Jede Liste hat einen **Namen** und eine feste **Kennung**; über sie wählen [Ansichten](sichten.md#trefferliste) und Verknüpfungsregister die Liste.

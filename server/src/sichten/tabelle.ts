@@ -10,9 +10,9 @@
  * Verborgene Zeilen (#1208): Damit niemand eine Summe für falsch hält, kommt dazu nur die **Anzahl** der Zeilen, die die
  * Person nicht lesen darf (`verborgen`) – keine Titel, Werte, Ids oder Lücken. Auch sie nur mit Leserecht an der Mappe.
  */
-import { bezugsZiele, trefferlistenVon, type Mappe, type MappenBezug, type Mappentyp } from '../../../shared/src/model';
+import { bezugsZiele, trefferlistenVon, type Mappe, type MappenBezug, type Mappentyp, type Sortierung } from '../../../shared/src/model';
 import type { Klausel } from '../../../shared/src/sichten';
-import { TABELLE_SEITE, tabellenSpalten } from '../../../shared/src/tabelle';
+import { TABELLE_SEITE, tabellenListe, tabellenSpalten } from '../../../shared/src/tabelle';
 import { teileVon } from '../../../shared/src/zusammengesetzt';
 import { Fachfehler } from '../grundlagen/fehler';
 import type { Repo, SortierungIntern } from '../repo';
@@ -42,11 +42,12 @@ export interface TabellenTeile {
   rechte: Pick<ZugriffDienst, 'pruefeRecht' | 'maskiereBezuege'>;
   typen: (z?: Zugriff) => Promise<Map<string, Mappentyp>>;
   sortierungAus: (spalte: string, absteigend: boolean, typ?: Mappentyp) => SortierungIntern | undefined;
+  vorgabeAus: (schritte: Sortierung[] | undefined, typ?: Mappentyp) => SortierungIntern | undefined;
 }
 
 /**
  * Eine Seite der Tabelle `feldKey` an der Mappe `id`. `q.von` blättert (je {@link TABELLE_SEITE} Zeilen), `q.sortierung`
- * und `q.absteigend` sortieren wie in der Trefferliste des anderen Typs (ohne: nach Titel).
+ * und `q.absteigend` sortieren wie in der Trefferliste des anderen Typs (ohne: nach deren Voreinstellung, sonst nach Titel).
  */
 export async function tabellenSeite(
   teile: TabellenTeile,
@@ -66,7 +67,10 @@ export async function tabellenSeite(
   if (!quelltyp) return { typId: f.quelle.typId, spalten: ['_titel'], gesamt: 0, verborgen: 0, von: 0, mappen: [], bezuege: {} };
   const spalten = tabellenSpalten(quelltyp, f.quelle.trefferliste, trefferlistenVon);
   const von = Math.max(0, Math.floor(Number(q.von) || 0));
-  const sortierung = teile.sortierungAus(text(q.sortierung), q.absteigend === 'true' || q.absteigend === true, quelltyp);
+  // Ohne eigene Sortierung die Voreinstellung der gezeigten Trefferliste (#2649).
+  const sortierung =
+    teile.sortierungAus(text(q.sortierung), q.absteigend === 'true' || q.absteigend === true, quelltyp) ??
+    teile.vorgabeAus(tabellenListe(quelltyp, f.quelle.trefferliste, trefferlistenVon).sortierung, quelltyp);
   const repo = teile.repo();
   const klauseln: Klausel[] = [
     { typen: [quelltyp.id], filter: [{ art: 'feld', key: f.quelle.feldKey, feldart: 'referenz', op: 'zeigtAuf', a: [mappe.id] }] },

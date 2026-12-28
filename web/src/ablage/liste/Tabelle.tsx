@@ -31,7 +31,8 @@ export function Tabelle(p: {
   favoriten: Set<string>;
   geaendert?: Set<string>;
   offen?: string;
-  sortierung: Sortierung | null;
+  /** Wonach die Liste steht (eigene Sortierung, sonst Voreinstellung bzw. Titel). */
+  aktiv: Sortierung;
   sortiere(spalte: string): void;
   ende?: (el: HTMLElement | null) => void;
   nachladen: ReactNode;
@@ -41,7 +42,7 @@ export function Tabelle(p: {
   const geladen = p.mappen.filter((m) => !m.verborgen);
   const alleGeladen = !!p.wahl && geladen.length > 0 && geladen.every((m) => p.wahl!.gewaehlt.has(m.id));
   const einige = !!p.wahl && !alleGeladen && geladen.some((m) => p.wahl!.gewaehlt.has(m.id));
-  const aktiv = p.sortierung ?? { spalte: '_titel', absteigend: false };
+  const { aktiv } = p;
   const rechts = (k: string) => rechtsbuendig(p.spaltenTyp?.felder.find((x) => x.key === k)?.typ);
   // Datum, Ja/Nein und Zeitstempel nicht umbrechen; Texte dürfen umbrechen, damit die Tabelle in die Liste passt.
   const kurz = (k: string) => {
