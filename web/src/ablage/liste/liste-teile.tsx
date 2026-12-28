@@ -356,7 +356,7 @@ export function Rumpf({ l }: { l: ListeKern }) {
           geaendert={s.geaendert}
           offen={p.offen}
           wahl={wahl}
-          sortierung={l.sortierung}
+          aktiv={l.aktiv}
           sortiere={l.sortiere}
           ende={nachladen ? setzeEnde : undefined}
           nachladen={nachladen}
