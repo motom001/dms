@@ -2,7 +2,7 @@
 
 **Werkbank → Einstellungen → Benutzer** legt an einer Stelle fest, was für **alle** Benutzer gilt. Einzelne Personen und ihre Rollen verwaltest du unter **Benutzer und Sicherheit → [Benutzer](benutzer.md)**.
 
-Die Seite hat vier Abschnitte: [Was Benutzer selbst dürfen](#benutzer-duerfen), [Profil](#profil), [Aufgaben ohne Empfänger](#aufgaben-ohne-empfanger) und [Wie ihr euch anmeldet](#schutzart). Wer nur einzelne Bereiche verwaltet, sieht die Abschnitte, für die sein [Verwaltungsrecht](verwalten.md) schon bisher galt: *Benutzerprofile* den Abschnitt „Profil“, *Benutzer* die übrigen.
+Die Seite hat vier Abschnitte: [Was Benutzer selbst dürfen](#benutzer-duerfen), [Profil](#profil), [Aufgaben ohne Empfänger](#aufgaben-ohne-empfanger) und [Wie du dich anmeldest](#schutzart). Wer nur einzelne Bereiche verwaltet, sieht die Abschnitte, für die sein [Verwaltungsrecht](verwalten.md) schon bisher galt: *Benutzerprofile* den Abschnitt „Profil“, *Benutzer* die übrigen.
 
 ## Was Benutzer selbst dürfen { #benutzer-duerfen }
 
@@ -48,9 +48,9 @@ Manche Aufgaben haben keinen einzelnen Empfänger: Aufgaben ohne Empfänger, Pos
 - Ablago schreibt den Personen, die den passenden Bereich verwalten (mit „Gesamte Verwaltung“: alles), **höchstens einmal am Tag** (ab 7 Uhr) eine E-Mail, wenn etwas Neues dazugekommen ist. Was ohnehin sofort eine eigene E-Mail schickt – Sicherung fehlgeschlagen oder zu alt, Speicherplatz, Notfallzugang –, kommt darin nicht noch einmal als neu. Ohne eingerichteten [E-Mail-Versand](installation.md#e-mail-und-adresse) entfällt die E-Mail.
 - Wer den Bereich verwaltet, sieht außerhalb des Verwaltungsmodus oben den Hinweis **„Für die Verwaltung liegt etwas an.“** mit dem Knopf **Ablago verwalten**. Der Hinweis nennt nie, was anliegt, und verschwindet, sobald nichts mehr offen ist.
 
-## Wie ihr euch anmeldet { #schutzart }
+## Wie du dich anmeldest { #schutzart }
 
-Im Abschnitt **Wie ihr euch anmeldet** legt fest, wer „Gesamte Verwaltung“ hat, wie streng Ablago beim Anmelden fragt. Unter **Mein Konto → Konto → Anmeldung** sieht jede Person nur, was gilt, mit einem Link hierher. Das gilt für alle Konten und in jeder Variante (Docker, NAS, Linux, Windows). Beim Einrichten wählt man es im Schritt [Dein Konto](installation.md#dein-konto).
+Im Abschnitt **Wie du dich anmeldest** legt fest, wer „Gesamte Verwaltung“ hat, wie streng Ablago beim Anmelden fragt. Unter **Mein Konto → Konto → Anmeldung** sieht jede Person nur, was gilt, mit einem Link hierher. Das gilt für alle Konten und in jeder Variante (Docker, NAS, Linux, Windows). Beim Einrichten wählt man es im Schritt [Dein Konto](installation.md#dein-konto).
 
 | Schutzart | Anmeldeseite | Vor dem Verwalten |
 |---|---|---|

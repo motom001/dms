@@ -1,7 +1,7 @@
 /** Mitte der Ablage (#1279 eigene Datei): Suche, Link, Start, Zuletzt, Papierkorb, Zu erledigen, Favoriten, Ansicht oder Typ. */
 import { sichtBeschreibung, sichtName, typBeschreibung, typName } from '../../../../shared/src/beschriftung';
 import type { Linkergebnis } from '../../../../shared/src/direktlink';
-import { darfErstellen, darfPostAnlegen, type Mappentyp } from '../../../../shared/src/model';
+import { darfErstellen, darfPostAnlegen, type Mappentyp, type Sortierung } from '../../../../shared/src/model';
 import type { Sicht } from '../../../../shared/src/sichten';
 import { istTeiltyp } from '../../../../shared/src/teile';
 import { darfBereich } from '../../../../shared/src/verwaltungsrecht';
@@ -34,7 +34,7 @@ export interface MitteProps {
   typ: Mappentyp | undefined;
   typListe: string | undefined;
   sichtTypen: Mappentyp[];
-  wahl: { key: string | null; spalten: string[] };
+  wahl: { key: string | null; spalten: string[]; sortierung?: Sortierung[] };
 }
 
 /** Sprechender Link (#98): Trefferliste – oder warum er sich nicht lesen lässt. */
@@ -119,6 +119,7 @@ function typMitte(
       typ={typ}
       spaltenTyp={typ ?? sichtTypen[0]}
       spalten={wahl.spalten}
+      vorgabe={wahl.sortierung}
       listenSpalten={wahl.key ? wahl.spalten : []}
       titel={verwaltet ? sichtName(verwaltet) : typListe!}
       bereich={verwaltet ? sichtName(verwaltet) : typ ? typName(typ) : undefined}

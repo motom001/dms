@@ -1,0 +1,117 @@
+/**
+ * Pakete nach dem Kennenlernen (#2656): welche die gewählten Mappen brauchen und was Ablago ohne Abruf über sie weiß –
+ * aus dem zuletzt abgerufenen offiziellen Katalog.
+ */
+import type { PaketeGrenze } from './darf';
+import { vorschlaege, type KennenlernenAntwort, type KennenlernenEingerichtet } from './kennenlernen-stand';
+import type { Folgen } from './kennenlernen-folgen';
+import type { AblaufErgebnis, PaketFortschritt } from './pakete';
+
+/** Was die Zusammenfassung über ein Paket sagt. Fehlt `code`, kennt Ablago es noch nicht genauer. */
+export interface PaketAuskunft {
+  id: string;
+  name: string;
+  beschreibung?: string;
+  symbol?: string;
+  kuerzel?: string;
+  /** Schon installiert. */
+  da?: boolean;
+  /** Bringt eigenen Code mit; ohne sind es nur Vorlagen. */
+  code?: boolean;
+  /** Rechner im Internet, mit denen es spricht. Nicht leer: Die Person stimmt eigens zu. */
+  netz: string[];
+  /** Pakete, die es braucht. */
+  braucht: string[];
+  /** Warum es nach „Was Ablago darf“ nicht kommt. */
+  gesperrt?: string;
+}
+
+/** Antwort von `GET /api/kennenlernen/:paket/pakete`. */
+export interface KennenlernenPakete {
+  /** Darf die Person Pakete installieren? */
+  darf: boolean;
+  grenze: PaketeGrenze;
+  pakete: PaketAuskunft[];
+  /** Namen der Mappentypen: `paket:schluessel` → Name, auch bevor das Paket da ist. */
+  typen: Record<string, string>;
+}
+
+/** Antwort von `GET /api/kennenlernen/lauf`: was für diese Person gerade im Hintergrund entsteht oder entstanden ist. */
+export interface KennenlernenLauf {
+  paket: string;
+  zustand: 'laeuft' | 'fertig' | 'abgebrochen';
+  fortschritt?: PaketFortschritt;
+  ergebnis?: KennenlernenLaufErgebnis;
+  /** Warum es abbrach. */
+  fehler?: string;
+}
+
+/** Antwort von `GET /api/kennenlernen`, mit dem, was gerade läuft. */
+export type KennenlernenAntwortMitLauf = KennenlernenAntwort & { lauf?: KennenlernenLauf | null };
+
+/** Was nach „So einrichten“ im Hintergrund herauskam. */
+export interface KennenlernenLaufErgebnis {
+  paket: string;
+  installiert: AblaufErgebnis['installiert'];
+  /** Pakete, die nicht kamen, mit Grund. */
+  nicht: Array<{ id: string; name: string; grund: string }>;
+  eingerichtet: KennenlernenEingerichtet;
+}
+
+const paketVon = (typ: string) => typ.split(':')[0];
+
+/** Pakete für die gewählten Mappen. Wovon alle Mappen abgewählt sind, das fällt weg; was ohne Mappe genannt ist, bleibt. */
+export function paketeFuer(f: Folgen, ohne: readonly string[] = []): string[] {
+  const gewaehlt = new Set(vorschlaege(f).flatMap((v) => (v.art === 'mappe' && !ohne.includes(v.schluessel) ? [v.schluessel] : [])));
+  const mit = (an: boolean) => new Set(f.mappen.filter((m) => gewaehlt.has(m.schluessel) === an).map((m) => paketVon(m.typ)));
+  const [an, aus] = [mit(true), mit(false)];
+  return f.pakete.filter((p) => an.has(p) || !aus.has(p));
+}
+
+/** Dieselben Pakete und alles, was sie brauchen und noch fehlt; Gebrauchtes steht hinter dem, das es braucht. */
+export function mitGebrauchten(ids: readonly string[], wissen: readonly PaketAuskunft[]): PaketAuskunft[] {
+  const aus = new Map<string, PaketAuskunft>();
+  const nimm = (id: string) => {
+    if (aus.has(id)) return;
+    const p = wissen.find((x) => x.id === id) ?? { id, name: id, netz: [], braucht: [] };
+    if (p.da) return;
+    aus.set(id, p);
+  };
+  ids.forEach(nimm);
+  // Eine Map läuft über Einträge, die unterwegs dazukommen.
+  for (const p of aus.values()) p.braucht.forEach(nimm);
+  return [...aus.values()];
+}
+
+/** Ergänzt an jeder Mappe das Paket, aus dem ihr Mappentyp kommt, soweit es bekannt ist. */
+export const mitPaketen = (
+  e: KennenlernenEingerichtet,
+  wissen: ReadonlyArray<Pick<PaketAuskunft, 'id' | 'name' | 'symbol' | 'kuerzel'>>,
+): KennenlernenEingerichtet => ({
+  ...e,
+  mappen: e.mappen.map((m) => {
+    const p = wissen.find((x) => x.id === paketVon(m.typ));
+    return p ? { ...m, aus: { name: p.name, symbol: p.symbol, kuerzel: p.kuerzel } } : m;
+  }),
+});
+
+/** Alle Pakete und Mappentypen, die in Fragen vorkommen. */
+export function genannte(fragen: unknown): { pakete: string[]; typen: string[] } {
+  const pakete = new Set<string>();
+  const typen = new Set<string>();
+  const lauf = (x: unknown): void => {
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x)) return x.forEach(lauf);
+    const { paket, typ } = x as { paket?: unknown; typ?: unknown };
+    if (typeof paket === 'string') pakete.add(paket);
+    if (typeof typ === 'string' && typ.includes(':')) {
+      typen.add(typ);
+      pakete.add(paketVon(typ));
+    }
+    Object.values(x).forEach(lauf);
+  };
+  lauf(fragen);
+  // Personen aus dem Haushalt bekommen immer eine Mappe.
+  typen.add('basis:person');
+  return { pakete: [...pakete.add('basis')], typen: [...typen] };
+}

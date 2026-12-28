@@ -1,4 +1,4 @@
-import { Etikett, Feld, HakenFeld, Knopf } from '../../bausteine';
+import { Etikett, Feld, HakenFeld, Knopf, Knopfleiste } from '../../bausteine';
 import { inMB, legtEtwasAn } from '../../../../shared/src/pakete';
 import { istKernVorlage, kernVorlage } from '../../../../shared/src/ablaufvorlagen';
 import type { PaketVorschau } from '../../api/pakete';
@@ -135,6 +135,7 @@ function typAenderung(eintrag: Typ): string {
     mitListe(eintrag.formate, (felder) => tx('felder.paket.formate', { felder })),
     eintrag.beschriftungen ? t('werkbank.pakete.beschriftungen', { anzahl: eintrag.beschriftungen }) : '',
     mitListe(eintrag.abschnitte, (map) => t('werkbank.pakete.abschnitte', { map })),
+    eintrag.sortierung ? t('werkbank.pakete.sortierung') : '',
   ].filter(Boolean);
   // Änderungen an Vorhandenem (#1658) stehen darunter in eigenen Zeilen.
   if (
@@ -378,7 +379,8 @@ export function VorschauKnoepfe({
   abbrechenText: string;
 }) {
   return (
-    <div className="knoepfe">
+    <Knopfleiste>
+      {abbrechen && <Knopf onClick={abbrechen}>{abbrechenText}</Knopf>}
       <Knopf
         art="haupt"
         gesperrt={z.gesperrt}
@@ -394,7 +396,6 @@ export function VorschauKnoepfe({
         }}>
         {v.update ? t('werkbank.pakete.aktualisieren') : t('werkbank.pakete.installieren-2')}
       </Knopf>
-      {abbrechen && <Knopf onClick={abbrechen}>{abbrechenText}</Knopf>}
-    </div>
+    </Knopfleiste>
   );
 }

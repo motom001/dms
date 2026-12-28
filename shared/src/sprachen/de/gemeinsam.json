@@ -1520,6 +1520,7 @@
   "fassungen.spalte-hinzugefuegt": "Trefferliste „{liste}“: Spalte „{spalte}“ hinzugefügt",
   "fassungen.spalte-entfernt": "Trefferliste „{liste}“: Spalte „{spalte}“ entfernt",
   "fassungen.spalten-reihenfolge": "Trefferliste „{liste}“: Reihenfolge der Spalten geändert",
+  "fassungen.liste-sortierung": "Trefferliste „{name}“: Sortierung geändert",
   "fassungen.liste-standard": "„{name}“ ist jetzt die Standard-Trefferliste",
   "fassungen.liste-beschriftungen": "Trefferliste „{name}“: Beschriftungen in anderen Sprachen geändert",
   "fassungen.kennung": "Kennung {alt} → {neu}",

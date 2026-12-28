@@ -4,6 +4,7 @@
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import { eigeneVersion } from '../system/system';
+import { paketMitNamen, werText } from '../pakete/index';
 import { ok, b, ich } from '../http/routen-hilfen';
 import type { RoutenKontext } from '../http/routen-kontext';
 import type { Route } from '../http/routen-typen';
@@ -95,7 +96,11 @@ export function einrichtungPaketeRouten(k: RoutenKontext): Route[] {
       zugang: 'offen',
       handler: async (a) => {
         await einrichtungZugang(a);
-        return ok({ installiert: await pakete.installierte(), dms: eigeneVersion(), land: await pakete.land() });
+        return ok({
+          installiert: (await pakete.installierte()).map((p) => paketMitNamen(p, werText([]))),
+          dms: eigeneVersion(),
+          land: await pakete.land(),
+        });
       },
     },
     {

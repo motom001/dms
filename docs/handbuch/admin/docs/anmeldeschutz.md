@@ -4,7 +4,7 @@ Nach zu vielen falschen Passwörtern sperrt Ablago die Anmeldung. Unter **Werkba
 
 --8<-- "ausgeblendet-organisation.md"
 
-<span id="schutzart"></span>Wie streng Ablago beim Anmelden fragt – mit E-Mail-Adresse und Passwort, nur mit Passwort oder ohne –, stellst du unter **Werkbank → Einstellungen → Benutzer** ein (siehe [Wie ihr euch anmeldet](benutzerprofile.md#schutzart)).
+<span id="schutzart"></span>Wie streng Ablago beim Anmelden fragt – mit E-Mail-Adresse und Passwort, nur mit Passwort oder ohne –, stellst du unter **Werkbank → Einstellungen → Benutzer** ein (siehe [Wie du dich anmeldest](benutzerprofile.md#schutzart)).
 
 ## Zwei Sperren
 
@@ -109,6 +109,17 @@ Ablago unterscheidet nicht, ob eine Anfrage aus deinem Netz oder aus dem Interne
 - **Aus dem Internet, aber nur für bestimmte Adressen:** Begrenze die Adressen in der Firewall oder im Reverse-Proxy (bei nginx mit `allow` und `deny`, im Nginx Proxy Manager als *Access List*).
 
 So lässt sich auch eine einzelne Seite begrenzen. Soll der Notfallzugang nicht aus dem Internet erreichbar sein, sperrst du am Proxy die Pfade `/notfall` und `/api/notfall`.
+
+## Abmelden nach Ruhezeit { #ruhezeit }
+
+Wer Ablago 30 Tage lang nicht benutzt, muss sich neu anmelden. Unter *Abmelden nach Ruhezeit* stellst du diese Zahl ein, von 1 bis 365 Tagen.
+
+- **Ein Wert für alle:** Er gilt für jedes Konto und jedes Gerät gleich, egal von wo.
+- **Gezählt wird ab der letzten Nutzung.** Wer Ablago regelmäßig benutzt, bleibt angemeldet, höchstens aber ein Jahr. Ein offener Tab allein zählt nicht.
+- **Sofort wirksam:** Kürzt du die Zeit, endet die Anmeldung auf Geräten, die schon länger unbenutzt sind. Zum Verlängern fragt Ablago noch einmal nach deinem Passwort.
+- **Nicht betroffen:** Zugänge mit eigenem Schlüssel, etwa Apps, das Laufwerk und Automatisierungen.
+
+Nutzen mehrere Personen denselben Rechner, meldet sich jede am Ende selbst ab. Ein verlorenes Gerät meldest du sofort ab, statt die Ruhezeit abzuwarten ([Wo du angemeldet bist](https://help.ablago.app/benutzer/aktuell/profil/)).
 
 ## Zwei-Faktor-Anmeldung
 

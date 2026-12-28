@@ -12,7 +12,7 @@ export interface LaufFehler {
 export interface PaketFortschritt {
   /** Kennung aus der Anfrage, die ihn begonnen hat. */
   lauf: string;
-  art: 'pakete' | 'demodaten';
+  art: 'pakete' | 'demodaten' | 'kennenlernen';
   laeuft: boolean;
   phase: 'pruefen' | 'laden' | 'installieren' | 'unterlagen';
   /** „Paket `nr` von `anzahl`“ bzw. „Unterlage `nr` von `anzahl`“. */

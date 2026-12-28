@@ -280,7 +280,12 @@ rauchtest(
 
       await s.goto(BASIS + '/werkbank/sichten');
       await s.getByRole('link', { name: /^Fuhrpark/ }).click();
-      await schalter.click();
+      // Löschen bietet zuerst das Abschalten an (#2643).
+      await bearbeitung.getByRole('button', { name: 'Löschen' }).click();
+      const frage = s.getByRole('alertdialog').or(s.getByRole('dialog'));
+      await frage.getByText('Die Ansicht kommt aus dem Paket „Fahrzeug-Probe“.', { exact: false }).waitFor();
+      await frage.getByRole('button', { name: 'Abschalten' }).click();
+      await frage.waitFor({ state: 'detached' });
       await bearbeitung.getByText(/^Abgeschaltet: Die Ansicht und ihre Unteransichten fehlen in der Ablage/).waitFor();
       assert.deepEqual(await axePruefen(s, ['main']), []);
 
@@ -372,7 +377,7 @@ rauchtest(
       await s.goto(mappe);
       await s.getByRole('heading', { name: `R-1 – ${LENA.name} Fotografie` }).waitFor();
       const frage = s.getByRole('group', { name: 'Eigene Organisation' });
-      await frage.getByText(`Ist ${LENA.name} Fotografie eure eigene Organisation?`).waitFor();
+      await frage.getByText(`Ist ${LENA.name} Fotografie deine eigene Organisation?`).waitFor();
       assert.deepEqual(await axePruefen(s, ['[data-anker="mappe.eigene-frage"]']), []);
       await frage.getByRole('button', { name: 'Ja, das sind wir' }).click();
       await s.getByRole('heading', { name: 'R-1 – Musterwerk GmbH' }).waitFor();

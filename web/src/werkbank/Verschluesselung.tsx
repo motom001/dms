@@ -1,3 +1,4 @@
+import { emailAnzeige } from '../../../shared/src/schutzart';
 import { useState } from 'react';
 import { betriebApi, type Notfallblattstand } from '../api/betrieb';
 import { useKonto } from '../konto';
@@ -117,7 +118,7 @@ export function Notfallblatt({
         <p className="leise klein">
           {t('werkbank.sicherung.zuletzt-heruntergeladen', {
             zeit: zeit(stand.am),
-            wert: stand.von ? t('werkbank.sicherung.von-2', { von: stand.von }) : '',
+            wert: emailAnzeige(stand.von) ? t('werkbank.sicherung.von-2', { von: emailAnzeige(stand.von) }) : '',
           })}
         </p>
       )}

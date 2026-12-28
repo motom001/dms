@@ -59,16 +59,20 @@ export function Link({
   children,
   title,
   anker,
+  onClick,
 }: {
   to: string;
   className?: string;
   children: ReactNode;
   title?: string;
   anker?: string;
+  /** Läuft, bevor die Seite wechselt, etwa um ein Fenster zu schließen. */
+  onClick?: () => void;
 }) {
   const klick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    onClick?.();
     geheZu(to);
   };
   const aktiv = location.pathname === to;

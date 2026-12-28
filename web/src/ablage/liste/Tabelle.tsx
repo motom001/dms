@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { rechtsbuendig } from '../../../../shared/src/feldarten';
 import { sortierbar, type Ausschnitt, type Mappe, type Mappentyp, type Sortierung } from '../../../../shared/src/model';
+import type { Aufgabenlage } from '../../../../shared/src/kalender';
 import type { Bezuege } from '../../api/mappen';
 import { useDaten } from '../../daten';
 import { geheZu, Link } from '../../ort';
@@ -14,7 +15,7 @@ import { spaltenName, zelle } from '../spalten';
 import { Stern } from '../Stern';
 import type { Auswahl } from './auswahl';
 import { absenderFehlt } from './hilfen';
-import { Fundstelle, GeaendertPunkt, Zeilenhaken } from './teile';
+import { AufgabeInListe, Fundstelle, GeaendertPunkt, Zeilenhaken } from './teile';
 
 export function Tabelle(p: {
   sicht: string;
@@ -26,10 +27,12 @@ export function Tabelle(p: {
   bezuege: Bezuege;
   ausschnitte?: Record<string, Ausschnitt>;
   aufgaben?: Record<string, string>;
+  aufgabenLage?: Record<string, Aufgabenlage>;
   favoriten: Set<string>;
   geaendert?: Set<string>;
   offen?: string;
-  sortierung: Sortierung | null;
+  /** Wonach die Liste steht (eigene Sortierung, sonst Voreinstellung bzw. Titel). */
+  aktiv: Sortierung;
   sortiere(spalte: string): void;
   ende?: (el: HTMLElement | null) => void;
   nachladen: ReactNode;
@@ -39,7 +42,7 @@ export function Tabelle(p: {
   const geladen = p.mappen.filter((m) => !m.verborgen);
   const alleGeladen = !!p.wahl && geladen.length > 0 && geladen.every((m) => p.wahl!.gewaehlt.has(m.id));
   const einige = !!p.wahl && !alleGeladen && geladen.some((m) => p.wahl!.gewaehlt.has(m.id));
-  const aktiv = p.sortierung ?? { spalte: '_titel', absteigend: false };
+  const { aktiv } = p;
   const rechts = (k: string) => rechtsbuendig(p.spaltenTyp?.felder.find((x) => x.key === k)?.typ);
   // Datum, Ja/Nein und Zeitstempel nicht umbrechen; Texte dürfen umbrechen, damit die Tabelle in die Liste passt.
   const kurz = (k: string) => {
@@ -141,7 +144,11 @@ export function Tabelle(p: {
                     </td>
                   );
                 })}
-                {p.sicht === 'eingang' && <td className="problemzelle">{p.aufgaben?.[m.id] ?? m.problem}</td>}
+                {p.sicht === 'eingang' && (
+                  <td className="aufgabenzelle">
+                    <AufgabeInListe text={p.aufgaben?.[m.id]} lage={p.aufgabenLage?.[m.id]} problem={m.problem} />
+                  </td>
+                )}
               </tr>
             );
           })}

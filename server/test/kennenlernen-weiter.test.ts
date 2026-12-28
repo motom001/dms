@@ -256,7 +256,7 @@ describe('Weitergeben: fragen, antworten, bestätigen (#2523)', () => {
     assert.deepEqual(await zustaende(), ['offen']);
     await erzaehle();
     const e = await d.weiter.einrichten(JONAS, 'zuhause', 'lena', false);
-    assert.deepEqual(e.mappen, [{ id: 'm1', text: 'Rotes Rad' }]);
+    assert.deepEqual(e.mappen, [{ id: 'm1', text: 'Rotes Rad', typ: 'haushalt:ding', typId: 't-ding' }]);
     assert.equal((mappen[0] as unknown as { erstelltVon: string }).erstelltVon, 'jonas');
     const { weiter } = await d.stand(LENA);
     assert.deepEqual([weiter?.[0].zustand, weiter?.[0].mappen], ['erzaehlt', [{ id: 'm1', text: 'Rotes Rad' }]]);

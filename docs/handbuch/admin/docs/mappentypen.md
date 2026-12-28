@@ -372,8 +372,8 @@ Manche Verweise ergeben sich aus einem anderen: Eine Niederlassung gehört zu ge
 
 Rechnungen, Aufträge und Lieferscheine gibt es in zwei Richtungen: Mal ist die andere Partei der Aussteller, bei deinen eigenen Papieren der Empfänger. Damit Titel und Listen trotzdem immer die andere Partei nennen, wählst du beim Feld mit dem **Aussteller** unter **Gegenseite steht in** das Verweisfeld mit dem **Empfänger**.
 
-- Gehört der Aussteller zu euch, ist der **Empfänger** die Gegenseite, sonst der **Aussteller**. Gehören beide zu euch, bleibt es beim Aussteller.
-- Zu euch gehören die [eigene Organisation](organisation.md) und die Personen, die in Ablago ein Konto haben (gleicher Name oder gleiche E-Mail-Adresse).
+- Gehört der Aussteller zu dir, ist der **Empfänger** die Gegenseite, sonst der **Aussteller**. Gehören beide zu dir, bleibt es beim Aussteller.
+- Zu dir gehören die [eigene Organisation](organisation.md) und die Personen, die in Ablago ein Konto haben (gleicher Name oder gleiche E-Mail-Adresse).
 - Ist die Gegenseite leer, fällt sie im Titel samt ihrem Trenner weg.
 - Im Titel gibt es dafür den Platzhalter **Gegenseite** (`{gegenseite}`), in Trefferlisten die Spalte **Gegenseite**. Nach ihr lässt sich nicht sortieren.
 - Setzt oder entfernt jemand das Merkmal *Eigene Organisation*, bekommen vorhandene Mappen den passenden Titel von selbst.
@@ -504,6 +504,15 @@ Eine **Trefferliste** legt fest, welche Angaben in einer Liste als Spalten ersch
 - Ist sie **schmal**, steht im kompakten Eintrag immer der **Titel** der Mappe fett. Darunter folgen die ersten zwei Spalten, die etwas Neues sagen: Was schon im Titel steht, leere Werte und Ja/Nein-Felder lässt Ablago aus.
 
 Hat eine Trefferliste keine Spalten, zeigt die Ablage den Titel und zwei weitere Felder.
+
+### Sortierung einer Trefferliste { #sortierung-einer-trefferliste }
+
+Unter den Spalten stellst du mit **Sortiert nach** und **Richtung** ein, wie die Liste ohne eigene Sortierung steht, z. B. nach *Beginn*, *absteigend*: das Neueste oben. **Bei gleichen Werten nach** nennt ein zweites Feld. Ohne Einstellung gilt der Titel, und Mappen ohne Wert stehen immer am Ende.
+
+- Das Feld muss keine Spalte sein. Nach Verweisen, langen Texten, Passwörtern und Tabellen lässt sich nicht sortieren; sie fehlen in der Auswahl.
+- Die Sortierung gilt breit und schmal, in jeder Ansicht mit dieser Trefferliste und beim Export aller Mappen. Zeigt eine Ansicht mehrere Mappentypen, gilt sie nur, wenn alle gleich nach *Titel*, *Angelegt* oder *Zuletzt geändert* sortieren.
+- Wer in der Ablage selbst sortiert, behält seine Reihenfolge. **⋯** → **Sortierung zurück zur Voreinstellung** führt zurück.
+- Pakete können die Sortierung mitbringen. Hast du sie geändert, lässt ein Update sie so.
 
 Ein Mappentyp kann **mehrere** Trefferlisten haben, z. B. *Standard* mit allen Angaben und *Kurz* mit Titel, Betrag und *bezahlt*. Mit **+ Trefferliste** legst du eine weitere an (sie beginnt mit den Spalten der Standardliste).
 

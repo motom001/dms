@@ -2,7 +2,7 @@
  * Schritte beim Anlegen bzw. Ergänzen eines Pakets (#1278, Schritt 6a; vorher Teil von `legeIntern`): neue Typen,
  * Update vorhandener Typen, Ansichten, Vorgaben und Umbau. Die Reihenfolge bestimmt `legeIntern` in `anlegen.ts`.
  */
-import { type Feld, type Mappentyp, type Register } from '../../../../shared/src/model';
+import { trefferlistenVon, type Feld, type Mappentyp, type Register } from '../../../../shared/src/model';
 import { type Anzeigeregel } from '../../../../shared/src/anzeige';
 import { typKennung } from '../../../../shared/src/kennungen';
 import { kinderVon, type Sicht } from '../../../../shared/src/sichten';
@@ -23,6 +23,7 @@ import {
   erkennungNeu,
   formatNeu,
   neueFelderAuf,
+  sortierungNeu,
   typAngabenNeu,
   abweichungenNeu,
   gegenseiteNeu,
@@ -59,17 +60,12 @@ const aendertVorhandenes = (p: TypPlan, wahl: AnlegeLauf['typWahl']) =>
 /** Bringt das Update für einen vorhandenen Typ nichts mit (keine neuen Felder, Register, Angaben …)? */
 const nichtsNeu = (p: TypPlan, berechnetNeu: Map<string, string | null>, wahl: AnlegeLauf['typWahl']) =>
   !aendertVorhandenes(p, wahl) &&
-  !p.neueFelder.length &&
-  !p.neueRegister.length &&
-  !p.erkennung?.length &&
-  !p.wiederfinden?.length &&
-  !p.vorbelegen?.length &&
-  !p.gegenseite?.length &&
-  !p.abweichungen?.length &&
+  [p.neueFelder, p.neueRegister, p.erkennung, p.wiederfinden, p.vorbelegen, p.gegenseite, p.abweichungen, p.formate, p.abschnitte].every(
+    (liste) => !liste?.length,
+  ) &&
   !p.typAngaben &&
-  !p.formate?.length &&
   !p.beschriftungen &&
-  !p.abschnitte?.length &&
+  !p.sortierung &&
   !berechnetNeu.size;
 
 /** Ersetzt das Update eine vorhandene Ansicht (#1125): aktualisiert, oder geändert bzw. unbekannt und so gewünscht. */
@@ -251,6 +247,9 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
       register: register as unknown as Parameters<typeof wendeTypUpdateAn>[0]['register'],
       genutzt: await genutzteOptionen(paketTyp, aktuell, () => this.d.mappen.listeMappen(aktuell.id), optionenSchreiben(p, l.typWahl)),
     });
+    // Sortierung der Trefferliste (#2649): nur, solange die Verwaltung sie nicht geändert hat.
+    const sortierung = sortierungNeu(paketTyp, aktuell, l.a.alt?.typStand?.[aktuell.id]);
+    if (sortierung) upd.g.sortierung = true;
     geaendert.push(aktuell);
     // Rückweg (#1006): Die Fassung vor dem Update ist festgehalten – „Wiederherstellen“ holt ein entferntes Feld zurück.
     if (upd.g.entfernt.size) await this.d.fassungen.halte('typ', aktuell.id);
@@ -264,6 +263,7 @@ export abstract class PaketAnlegenSchritte extends PaketErgaenzen {
           register: upd.register,
           beschriftungen: besch.typ.beschriftungen ?? null,
           ...(besch.typ.mehrzahl ? { mehrzahl: besch.typ.mehrzahl } : {}),
+          ...(sortierung ? { trefferlisten: trefferlistenVon(aktuell).map((x) => (x.standard ? { ...x, sortierung } : x)) } : {}),
           ...upd.typ,
         },
         m.id,

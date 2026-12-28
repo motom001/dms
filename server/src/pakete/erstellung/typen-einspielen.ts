@@ -145,7 +145,13 @@ function eingabeVon(pt: PaketTyp, id: string, a: Aufloeser): Eingabe {
     titelVorlage: pt.titelVorlage ?? '',
     felder,
     register,
-    ...(pt.trefferliste ? { trefferliste: pt.trefferliste } : {}),
+    ...(pt.sortierung
+      ? {
+          trefferlisten: [{ key: 'standard', name: 'Standard', standard: true, spalten: pt.trefferliste ?? [], sortierung: pt.sortierung }],
+        }
+      : pt.trefferliste
+        ? { trefferliste: pt.trefferliste }
+        : {}),
     ...(pt.beschriftungen ? { beschriftungen: pt.beschriftungen } : {}),
     ...(pt.ausPost !== undefined ? { ausPost: pt.ausPost } : {}),
     ...(pt.erkennbarAn ? { erkennbarAn: pt.erkennbarAn } : {}),

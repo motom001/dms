@@ -18,6 +18,7 @@ import { t } from '../sprache';
 import { useEntwurf } from '../Speicherleiste';
 import { useTypNeben } from '../werkbank/Berechtigungen';
 import {
+  alsSchluessel,
   entwurfAus,
   ERST_BEIM_SPEICHERN,
   kopieVon,
@@ -192,7 +193,8 @@ export function useFeldAktionen(z: TypZustand) {
           key: l.key,
           name: l.name,
           beschriftungen: l.beschriftungen,
-          spalten: l.spalten.map((k) => (k.startsWith('feld:') ? (e.felder.find((f) => `feld:${f._uid}` === k)?.key ?? k) : k)),
+          spalten: l.spalten.map((k) => alsSchluessel(e.felder, k)),
+          sortierung: l.sortierung.map((s) => ({ ...s, spalte: alsSchluessel(e.felder, s.spalte) })),
         })),
       },
       key,

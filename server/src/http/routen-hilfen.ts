@@ -326,6 +326,7 @@ const UEBERSICHT_BEREICHE: Record<string, { bereich: Bereichskennung | Bereichsk
   tresor: { bereich: 'verschluesselung', leer: null },
   mail: { bereich: 'betrieb', leer: true },
   adresse: { bereich: 'betrieb', leer: true },
+  adresseOhneHttps: { bereich: 'betrieb', leer: null },
   texterkennung: { bereich: 'texterkennung', leer: null },
   texterkennungPaket: { bereich: 'texterkennung', leer: true },
   // Häufige Abbrüche der Texterkennung wegen der Zeitgrenze (#1550).

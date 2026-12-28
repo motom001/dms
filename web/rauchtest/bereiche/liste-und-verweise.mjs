@@ -76,6 +76,80 @@ rauchtest('Schmale Liste: der Titel steht oben, darunter nur Neues (#2648)', { h
   await keineWaagerechteRolle(s);
 });
 
+/** Sortierung an der Trefferliste (#2649): in der Werkbank einstellen, gilt breit und schmal; die eigene geht vor. */
+rauchtest('Trefferliste: Sortierung einstellen, selbst umsortieren und zurück (#2649)', { als: LENA }, async (s) => {
+  const cookie = await sitzung(LENA);
+  await api('POST', '/api/konto/verwaltung', { cookie, body: { passwort: LENA.passwort } });
+  const typ = (
+    await api('POST', '/api/typen', {
+      cookie,
+      body: {
+        name: 'Gartenarbeit',
+        schluessel: 'rauchtest_gartenarbeit',
+        titelVorlage: '{name}',
+        felder: [
+          { key: 'name', label: 'Name', typ: 'text' },
+          { key: 'beginn', label: 'Beginn', typ: 'datum' },
+        ],
+        trefferlisten: [{ key: 'standard', name: 'Standard', standard: true, spalten: ['name', 'beginn'] }],
+      },
+    })
+  ).daten;
+  for (const [name, beginn] of [
+    ['Aussaat', '2026-03-01'],
+    ['Ernte', '2026-09-01'],
+    ['Hecke schneiden', '2026-06-01'],
+  ])
+    await api('POST', '/api/mappen', { cookie, body: { typId: typ.id, werte: { name, beginn } } });
+  await s.goto(BASIS + '/ablage/start');
+  await verwalten(s);
+  await s.goto(BASIS + `/werkbank/typen/${typ.id}#trefferlisten`);
+  const bearbeitung = s.getByRole('region', { name: 'Bearbeitung' });
+  await bearbeitung.getByLabel('Sortiert nach').selectOption({ label: 'Beginn' });
+  await bearbeitung.getByLabel('Richtung', { exact: true }).selectOption('ab');
+  await bearbeitung.getByRole('button', { name: 'Mappentyp speichern' }).click();
+  await bearbeitung.getByText('Mappentyp gespeichert.').waitFor();
+  const gelesen = (await api('GET', '/api/typen', { cookie })).daten.find((x) => x.id === typ.id);
+  assert.deepEqual(gelesen.trefferlisten[0].sortierung, [{ spalte: 'beginn', absteigend: true }]);
+  await s.getByRole('button', { name: 'Verwaltung beenden' }).click();
+  await s.getByRole('region', { name: 'Du verwaltest gerade Ablago.' }).waitFor({ state: 'detached' });
+
+  const liste = s.getByRole('region', { name: 'Mappen' });
+  const reihenfolge = async (erwartet, was) => {
+    const jetzt = async () => {
+      const text = await liste.innerText();
+      return ['Aussaat', 'Ernte', 'Hecke schneiden'].sort((a, b) => text.indexOf(a) - text.indexOf(b)).join(', ');
+    };
+    await liste.getByText('Aussaat').first().waitFor();
+    for (let i = 0; i < 50 && (await jetzt()) !== erwartet; i++) await s.waitForTimeout(100);
+    assert.equal(await jetzt(), erwartet, was);
+  };
+  await s.goto(BASIS + `/ablage/${typ.id}`);
+  // Breit: Mappe rechts einklappen – dann ist die Liste eine Tabelle mit Spaltenköpfen.
+  await s.getByRole('separator', { name: /^Mappe einklappen/ }).click();
+  const kopf = liste.getByRole('columnheader', { name: /Beginn/ });
+  await kopf.waitFor();
+  assert.equal(await kopf.getAttribute('aria-sort'), 'descending', 'der Pfeil zeigt die Voreinstellung');
+  await reihenfolge('Ernte, Hecke schneiden, Aussaat', 'breit nach Beginn, neueste oben');
+  // Ohne eigene Sortierung bietet „⋯“ keinen Weg zurück an.
+  const zurueck = s.getByRole('menuitem', { name: 'Sortierung zurück zur Voreinstellung' });
+  const mehr = liste.getByRole('button', { name: /^Weitere Aktionen/ });
+  await mehr.click();
+  await s.getByRole('menuitem', { name: /exportieren/ }).waitFor();
+  assert.equal(await zurueck.count(), 0);
+  await s.keyboard.press('Escape');
+  await kopf.getByRole('button').click();
+  await reihenfolge('Aussaat, Hecke schneiden, Ernte', 'eigene Sortierung geht vor');
+  // Schmal dieselbe Reihenfolge; zurück geht es dort auch ohne Spaltenköpfe.
+  await s.setViewportSize({ width: 390, height: 844 });
+  await s.reload();
+  await reihenfolge('Aussaat, Hecke schneiden, Ernte', 'schmal wie breit');
+  await mehr.click();
+  await zurueck.click();
+  await reihenfolge('Ernte, Hecke schneiden, Aussaat', 'zurück zur Voreinstellung');
+  await keineWaagerechteRolle(s);
+});
+
 rauchtest('Listenansicht: „⋯“ im Kopf, Anzahl mit Typ, Auswahlleiste, Spalte „Mappentyp“ (#1285)', { als: LENA }, async (s) => {
   const { verwaltung, geraet, haus, sicht } = await listenDaten();
   const liste = s.getByRole('region', { name: 'Mappen' });

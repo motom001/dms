@@ -7,7 +7,7 @@ import type { Stufe } from '../../../shared/src/verkleinern';
 import type { Sortierung } from '../../../shared/src/model';
 import { FassungWahl, type Fassung } from './FassungWahl';
 import { t } from '../sprache';
-import { FeldGruppe, HakenFeld, Knopf } from '../bausteine';
+import { FeldGruppe, HakenFeld, Knopf, Knopfleiste } from '../bausteine';
 import { gebietsschema } from '../../../shared/src/sprache';
 
 /**
@@ -155,8 +155,11 @@ export function ExportDialog({
       )}
       <p className="leise klein">{t('ablage.export.passwoerter-werden-nie-exportiert')}</p>
       {fehler && <p className="fehlertext klein">{fehler}</p>}
-      <div className="knoepfe">
+      <Knopfleiste>
         {/* Gesperrt aus einem Grund (Leitsatz 6): der Grund am Knopf, nicht nur im Tooltip. */}
+        <Knopf groesse="klein" onClick={() => fertig()}>
+          {t('ablage.export.abbrechen')}
+        </Knopf>
         <Knopf
           art="haupt"
           groesse="klein"
@@ -166,10 +169,7 @@ export function ExportDialog({
           onClick={() => void los()}>
           {t('ablage.export.mappen-exportieren', { anzahl: n, n: n.toLocaleString(gebietsschema()) })}
         </Knopf>
-        <Knopf groesse="klein" onClick={() => fertig()}>
-          {t('ablage.export.abbrechen')}
-        </Knopf>
-      </div>
+      </Knopfleiste>
     </div>
   );
 }

@@ -70,7 +70,7 @@
   "bereich.benutzerregeln.name": "Einstellungen → Benutzer",
   "bereich.benutzerregeln.leiste": "Benutzer",
   "bereich.benutzerregeln.wann": "was für alle Benutzer gilt: was sie selbst dürfen, Profil, Aufgaben ohne Empfänger, eigener Export und die Anmeldeart",
-  "bereich.benutzerregeln.auch": "Was Benutzer selbst dürfen|Meine Daten exportieren|Eigener Export|Aufgaben ohne Empfänger|Anmeldeart|Wie ihr euch anmeldet|Nur mit Passwort",
+  "bereich.benutzerregeln.auch": "Was Benutzer selbst dürfen|Meine Daten exportieren|Eigener Export|Aufgaben ohne Empfänger|Anmeldeart|Wie du dich anmeldest|Nur mit Passwort",
   "bereich.verschluesselung.name": "Verschlüsselung",
   "bereich.verschluesselung.wann": "den Schlüssel für Passwörter und Sicherungen",
   "bereich.verschluesselung.auch": "Notfallblatt|Notfallcode|Notfallkontakte",
@@ -102,7 +102,7 @@
   "bereich.region.name": "Sprache und Region",
   "bereich.region.wann": "Land, Bundesland, Zeitzone und Formate – für Feiertage, „heute“, Uhrzeiten, Datum, Zahlen, Telefonnummern und den Wochenbeginn; dazu die erlaubten Sprachen",
   "bereich.anmeldeschutz.name": "Anmeldeschutz",
-  "bereich.anmeldeschutz.wann": "Zwei-Faktor vorschreiben, Anmeldung über einen Anbieter, gesperrte Adressen",
+  "bereich.anmeldeschutz.wann": "Abmelden nach Ruhezeit, Zwei-Faktor vorschreiben, Anmeldung über einen Anbieter, gesperrte Adressen",
   "bereich.designs.name": "Designs",
   "bereich.designs.wann": "Logo, Farben und eigenes CSS",
   "bereich.anbindung.name": "Datenbank-Anbindung",
@@ -327,7 +327,7 @@
   "bereich.ablaufvorlagen.wann": "Vorlagen für Abläufe an einer Mappe: „Aufgabe vergeben“, „Erinnern“, Wiedervorlage – wann sie laufen, wer die Aufgabe bekommt und was beim Anwenden gefragt wird",
   "bereich.ablaufvorlagen.leiste": "Vorlagen für Automatisierungen",
   "bereich.rundgaenge.name": "Rundgänge",
-  "bereich.rundgaenge.wann": "Wenn ihr im Betrieb eigene Rundgänge schreiben oder Rundgänge ein- und ausschalten wollt – kurze Führungen an der echten Oberfläche.",
+  "bereich.rundgaenge.wann": "Wenn du im Betrieb eigene Rundgänge schreiben oder Rundgänge ein- und ausschalten willst – kurze Führungen an der echten Oberfläche.",
   "bereich.tipps.name": "Tipps",
-  "bereich.tipps.wann": "Wenn du Tipps an eure Arbeitsweise anpassen, eigene schreiben oder einzelne ausschalten willst."
+  "bereich.tipps.wann": "Wenn du Tipps an deine Arbeitsweise anpassen, eigene schreiben oder einzelne ausschalten willst."
 }
