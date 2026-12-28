@@ -310,7 +310,7 @@ Ablago spricht selbst nur HTTP und verwaltet keine Zertifikate. Das übernimmt d
 
 Für Let's Encrypt braucht es eine eigene Domain, die auf deinen Anschluss zeigt. Soll Ablago nur zu Hause erreichbar sein, reicht HTTP im Heimnetz.
 
-Nutzt ihr das [WebDAV-Laufwerk](webdav.md), braucht es **HTTPS** auch zu Hause (Windows verlangt es), und der Proxy muss die WebDAV-Methoden wie `PROPFIND` und `LOCK` durchlassen – siehe [Hinter einem Reverse-Proxy](webdav.md#hinter-einem-reverse-proxy).
+Nutzt du das [WebDAV-Laufwerk](webdav.md), braucht es **HTTPS** auch zu Hause (Windows verlangt es), und der Proxy muss die WebDAV-Methoden wie `PROPFIND` und `LOCK` durchlassen – siehe [Hinter einem Reverse-Proxy](webdav.md#hinter-einem-reverse-proxy).
 
 ### Komprimierung { #komprimierung }
 

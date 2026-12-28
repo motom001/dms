@@ -30,7 +30,7 @@ const FEHLENDE = {
     { id: 'vertraege', name: 'Verträge', beschreibung: 'Laufzeiten und Kündigung.', code: true, netz: [], braucht: ['basis', 'boerse'] },
     { id: 'basis', name: 'Basis', code: false, netz: [], braucht: ['probe'] },
     { id: 'boerse', name: 'Kurse', code: true, netz: ['kurse.example.org'], braucht: [] },
-    { id: 'probe', name: 'Nicht erlaubt', code: true, netz: [], braucht: [], gesperrt: '„Nicht erlaubt“ habt ihr nicht erlaubt.' },
+    { id: 'probe', name: 'Nicht erlaubt', code: true, netz: [], braucht: [], gesperrt: '„Nicht erlaubt“ hast du nicht erlaubt.' },
   ],
 };
 const VERTRAG = (wert, anbieter) => ({
@@ -80,7 +80,7 @@ for (const handy of [false, true])
       await paket('Verträge').getByText('Für: Handy').waitFor();
       await paket('Verträge').getByRole('button', { name: 'Verträge' }).click();
       await paket('Verträge').getByText('Der läuft nur hier und hat keinen Zugriff aufs Internet.').waitFor();
-      await paket('Nicht erlaubt').getByText('habt ihr nicht erlaubt').waitFor();
+      await paket('Nicht erlaubt').getByText('hast du nicht erlaubt').waitFor();
       // Wer ins Internet will, wartet auf ein eigenes Ja.
       const ja = fenster(s).getByRole('checkbox', { name: 'Kurse darf Daten an kurse.example.org schicken' });
       assert.equal(await ja.isChecked(), false);
