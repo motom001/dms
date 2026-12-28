@@ -314,12 +314,14 @@ export async function pruefeZugang(
   if (r.methode !== 'GET' && kopf('x-dms') !== '1') throw new Fachfehler(403, t('meldungen.routen.anfrage-ohne-kennung-der'));
   type Sitzung = { benutzer?: Benutzer; sitzungsDaten?: SitzungIntern; verwaltungsmodus?: boolean };
   const sitzung = async (): Promise<Sitzung> => {
-    const anmeldung = await konten.anmeldungZu(a.sitzung, { still: r.still });
+    // Aktivität = jede ändernde Anfrage oder eine, die die Oberfläche nach einer Eingabe als „aktiv“ kennzeichnet –
+    // Abfragen, die ein offener Tab von selbst stellt, nie (#919, `still`). Nur sie hält die Anmeldung (#2604).
+    const eingabe = kopf('x-dms-aktiv') === '1';
+    const benutzt = !r.still && ((r.methode !== 'GET' && !r.lesend) || eingabe);
+    const anmeldung = await konten.anmeldungZu(a.sitzung, { aktiv: benutzt });
     if (!anmeldung?.benutzer) return {};
-    // Verwaltungsmodus (#819): Zustand der Sitzung auf dem Server. Aktivität = jede ändernde Anfrage oder eine, die die
-    // Oberfläche nach einer Eingabe als „aktiv“ kennzeichnet – Abfragen im Hintergrund (#919, `still`) nie.
-    const aktiv =
-      !r.still && ((r.methode !== 'GET' && !r.lesend && !r.pfad.startsWith('/api/konto/verwaltung')) || kopf('x-dms-aktiv') === '1');
+    // Verwaltungsmodus (#819): Zustand der Sitzung auf dem Server; ihn zu beginnen oder zu beenden, verlängert ihn nicht.
+    const aktiv = benutzt && (eingabe || !r.pfad.startsWith('/api/konto/verwaltung'));
     const verwaltungsmodus = await konten.modusPruefen(anmeldung.benutzer, a.sitzung, anmeldung.sitzung, aktiv);
     return {
       benutzer: { ...anmeldung.benutzer, rolle: verwaltungsmodus ? ('admin' as const) : ('mitglied' as const) },

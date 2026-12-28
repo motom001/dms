@@ -14,7 +14,7 @@ An invitation is valid for 7 days and works only once. If it has expired, ask wh
 
 ![Sign-in](bilder/anmelden.png)
 
-Sign in with your email address and your password. The sign-in lasts **30 days** on this device – or until you sign out.
+Sign in with your email address and your password. You stay signed in on this device until you sign out or don't use Ablago for **30 days**. Your administrators can change this time.
 
 After several wrong attempts, Ablago waits briefly before allowing another one – this protects your account against passwords being tried out.
 

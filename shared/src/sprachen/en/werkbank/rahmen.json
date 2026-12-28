@@ -102,7 +102,7 @@
   "bereich.region.name": "Language and region",
   "bereich.region.wann": "country, federal state, time zone and formats – for public holidays, “today”, times, dates, numbers, phone numbers and the first day of the week; plus the allowed languages",
   "bereich.anmeldeschutz.name": "Sign-in protection",
-  "bereich.anmeldeschutz.wann": "require two-factor, sign-in through a provider, locked addresses",
+  "bereich.anmeldeschutz.wann": "sign out after inactivity, require two-factor, sign-in through a provider, locked addresses",
   "bereich.designs.name": "Themes",
   "bereich.designs.wann": "logo, colours and custom CSS",
   "bereich.anbindung.name": "Database connection",

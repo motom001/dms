@@ -35,6 +35,8 @@
   "uebersicht.proxy.knopf": "Zum Anmeldeschutz",
   "uebersicht.proxy-netz": "ABLAGO_TRUST_PROXY nennt ein ganzes Netz ({netz}) statt der Adresse deines Proxys.",
   "uebersicht.proxy-netz.text": "Anfragen kommen direkt vom Gateway {adresse} (zuletzt {datum}), und das Netz deckt es ab. Trage nur die Adresse deines Proxys ein, z. B. {adresse} – ein ganzes Netz glaubt auch Anfragen, die nur über das Gateway kommen.",
+  "uebersicht.adresse-ohne-https": "Deine Ablago-Adresse ist ohne HTTPS.",
+  "uebersicht.adresse-ohne-https.text": "{adresse} überträgt Passwörter und Dokumente unverschlüsselt. Richte HTTPS ein, zum Beispiel mit einem Reverse-Proxy, und trage die Adresse mit https:// ein.",
   "uebersicht.genug-platz": "genug Platz",
   "uebersicht.notfallzugang-ist-aktiv": "Notfallzugang „{name}“ ist aktiv.",
   "uebersicht.er-entstand-ueber-eine": "{b} Er entstand über eine RESCUE-Datei am {datum}. Gib ihm einen richtigen Namen oder deaktiviere ihn – warst du das nicht, sofort deaktivieren.",
