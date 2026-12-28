@@ -16,6 +16,7 @@ import { HilfeVerweis } from '../Hilfe';
 import { useKonto } from '../konto';
 import { t } from '../sprache';
 import { Frage } from './Fragen';
+import { MeinstDu } from './NamensEingabe';
 import { GefragtEnde, Wohin } from './Gefragt';
 import { ANFANG, ort, useGespraech, type Lauf } from './gespraech';
 import { NochEine, Seitenmappe } from './Mappenseite';
@@ -270,6 +271,7 @@ function Blatt({ x, jetzt, name, konto, stand, titelRef, gefragt }: BlattProps) 
         offen={x.offenerName}
         setzeOffen={x.setzeOffen}
         konto={konto}
+        namen={x.namen(f)}
       />
     );
   };
@@ -312,6 +314,7 @@ function Blatt({ x, jetzt, name, konto, stand, titelRef, gefragt }: BlattProps) 
           fragen
         )}
         {x.nachfrage && <p role="alert">{x.nachfrage}</p>}
+        {x.doppelt && <MeinstDu key={x.doppelt.name} {...x.doppelt} />}
         {!an && !gefragt && <MehrWeiss jetzt={jetzt} d={x.d} stand={stand} />}
         {seite.mehr && <NochEine jetzt={jetzt} mehr={seite.mehr} stand={stand} />}
         {seite.andere && !person && erwachsene.length > 0 && <FuerAndere seite={seite.schluessel} leute={erwachsene} stand={stand} />}

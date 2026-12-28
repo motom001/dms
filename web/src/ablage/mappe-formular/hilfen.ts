@@ -1,6 +1,7 @@
-import { feldLabel } from '../../../../shared/src/beschriftung';
+import { feldLabel, typName } from '../../../../shared/src/beschriftung';
 import { sichtbareRegister } from '../../../../shared/src/darstellung';
 import {
+  darfErstellen,
   standardRegister,
   trefferlistenVon,
   zielErlaubt,
@@ -101,6 +102,8 @@ export function verknuepfungsGruppen(
   details?: MappeDetails | null,
 ) {
   const gewaehlt = register.quellen ?? [];
+  const trefferVon = (typ: string, feld: string): Rueckverweis[] =>
+    mappe && details ? details.rueckverweise.filter((r) => r.quelleTypId === typ && r.feldKey === feld) : [];
   return d.typen.flatMap((mappentyp) =>
     mappentyp.felder
       .filter((f) => f.typ === 'referenz' && zielErlaubt(f, typId))
@@ -108,16 +111,35 @@ export function verknuepfungsGruppen(
       .map((f) => ({
         t: mappentyp,
         f,
+        // Die neuesten zuerst (#2653); mit `verweiszahlen` nennt der Server nur sie und die Zahl aller.
+        treffer: trefferVon(mappentyp.id, f.key).sort((a, b) => (b.erstellt ?? '').localeCompare(a.erstellt ?? '')),
+        anzahl:
+          mappe && details?.verweiszahlen
+            ? (details.verweiszahlen.find((x) => x.typId === mappentyp.id && x.feldKey === f.key)?.anzahl ?? 0)
+            : trefferVon(mappentyp.id, f.key).length,
         // Trefferliste dieser Quelle (#75); fehlt sie (mehr), einfache Liste.
         liste: trefferlistenVon(mappentyp).find(
           (l) => l.key === gewaehlt.find((q) => q.typId === mappentyp.id && q.feldKey === f.key)?.trefferliste,
         ),
-        treffer:
-          !mappe || !details
-            ? ([] as Rueckverweis[])
-            : details.rueckverweise.filter((r) => r.quelleTypId === mappentyp.id && r.feldKey === f.key),
       })),
   );
+}
+export type VerknuepfungsGruppe = ReturnType<typeof verknuepfungsGruppen>[number];
+
+/**
+ * Aufbau des Registers „Verknüpfungen“ (#2653): Gefülltes oben, die Gruppe mit dem neuesten Eintrag zuerst; darunter die
+ * leeren Gruppen, in denen man etwas anlegen kann, nach Namen. Was leer ist und sich hier nicht anlegen lässt (z. B.
+ * Post), fehlt. `mitFeld`: Der Mappentyp kommt mehrfach vor – dann gehört das Verweisfeld zum Namen.
+ */
+export function ordneGruppen(gruppen: VerknuepfungsGruppe[]) {
+  const mitFeld = (g: VerknuepfungsGruppe) => gruppen.some((x) => x !== g && x.t.id === g.t.id);
+  const alle = gruppen.map((g) => ({ ...g, mitFeld: mitFeld(g) }));
+  const neueste = (g: VerknuepfungsGruppe) => g.treffer[0]?.erstellt ?? '';
+  const name = (g: VerknuepfungsGruppe) => `${typName(g.t)} ${feldLabel(g.f)}`;
+  return {
+    gefuellt: alle.filter((g) => g.anzahl > 0).sort((a, b) => neueste(b).localeCompare(neueste(a))),
+    leer: alle.filter((g) => !g.anzahl && darfErstellen(g.t)).sort((a, b) => name(a).localeCompare(name(b), gebietsschema())),
+  };
 }
 
 /** Gründe je unpassender Mappe aus den Konflikten der gespeicherten Mappe (#887). */

@@ -7,7 +7,15 @@
 import assert from 'node:assert/strict';
 import '../einrichtung.mjs';
 import { BASIS, JONAS, keineWaagerechteRolle, LENA, rauchtest, rundgaengeGesehen, schemaWechseln, sitzung } from '../hilfen.mjs';
-import { FRAGEN_BERUFLICH, FRAGEN_NAME, FRAGEN_PRIVAT, FRAGEN_THEMEN, GEFRAGT, kennenlernenAttrappe } from '../kennenlernenattrappe.mjs';
+import {
+  FRAGEN_BERUFLICH,
+  FRAGEN_NAME,
+  FRAGEN_NAMEN,
+  FRAGEN_PRIVAT,
+  FRAGEN_THEMEN,
+  GEFRAGT,
+  kennenlernenAttrappe,
+} from '../kennenlernenattrappe.mjs';
 import { axePruefen, tippflaechenPruefen } from '../muster.mjs';
 
 const fenster = (s) => s.getByRole('dialog', { name: 'Kennenlernen' });
@@ -611,4 +619,52 @@ rauchtest('Kennenlernen: Name bestätigen, Anschrift einmal, Nachname nur als Vo
   const { antworten } = x.stand;
   assert.deepEqual(antworten.leute, [{ name: 'Tom', art: 'erwachsen', nachname: 'Beispiel' }]);
   assert.deepEqual([antworten.anrede, antworten.mein_vorname, antworten.ort], [['frau'], 'Leni', 'Ahornfeld']);
+});
+
+rauchtest('Kennenlernen: Firmen vorschlagen, die Ablago schon kennt (#2658)', { als: LENA }, async (s) => {
+  await gesehen();
+  const x = await kennenlernenAttrappe(
+    s,
+    FRAGEN_NAMEN,
+    {},
+    {
+      bekannte: [
+        { typ: 'basis:organisation', name: 'Ahorn Versicherung AG', art: ['Versicherung'] },
+        { typ: 'basis:organisation', name: 'Kaminkehrerei Ahorn', art: ['Handwerker'] },
+        { typ: 'basis:person', name: 'Hanna Ahorn' },
+      ],
+    },
+  );
+  await s.goto(BASIS + '/ablage/start');
+  await knopf(s, 'Ja, gern').click();
+  await frage(s, 'Wer kehrt den Schornstein?');
+  const feger = fenster(s).getByRole('combobox', { name: 'Schornsteinfeger' });
+  const zeilen = fenster(s).getByRole('option');
+  await feger.click();
+  // Handwerker zuerst; Personen passen hier nicht.
+  assert.deepEqual(await zeilen.allInnerTexts(), ['Kaminkehrerei Ahorn', 'Ahorn Versicherung AG']);
+  await feger.pressSequentially('ahorn');
+  assert.deepEqual(await zeilen.allInnerTexts(), ['Kaminkehrerei Ahorn', 'Ahorn Versicherung AG', '„ahorn“ neu anlegen']);
+  assert.deepEqual(await axePruefen(s, ['dialog']), []);
+  await zeilen.filter({ hasText: 'Kaminkehrerei' }).click();
+  assert.equal(await feger.inputValue(), 'Kaminkehrerei Ahorn');
+  // Esc schließt erst die Liste, dann macht es Pause; der Name bleibt.
+  await feger.press('ArrowDown');
+  await feger.press('Escape');
+  await feger.press('Escape');
+  await fenster(s).waitFor({ state: 'detached' });
+  assert.equal(x.stand.antworten.feger, 'Kaminkehrerei Ahorn');
+  await s.getByRole('button', { name: 'Weitermachen' }).click();
+  await knopf(s, 'Weiter').click();
+
+  // Fast derselbe Name: Ablago fragt einmal nach.
+  await frage(s, 'Wo ist das Auto versichert?');
+  const police = fenster(s).getByRole('combobox', { name: 'Versichert bei' });
+  await police.fill('Ahorn Versicherungen');
+  await knopf(s, 'Weiter').click();
+  await fenster(s).getByRole('alert').getByText('Meinst du „Ahorn Versicherung AG“?').waitFor();
+  assert.deepEqual(await axePruefen(s, ['dialog']), []);
+  await knopf(s, 'Ja, genau').click();
+  await frage(s, 'Danke, Lena! Jetzt habe ich einen ersten Eindruck.');
+  assert.equal(x.stand.antworten.police, 'Ahorn Versicherung AG');
 });
