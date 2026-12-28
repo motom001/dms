@@ -50,6 +50,8 @@ export interface StartmodusOptionen {
   vorgaenger?: number | null;
   /** dms-komplett: Auswege ohne eigenen Datenbank-Container. */
   komplett?: boolean;
+  /** Linux-Paket (#2590): Auswege ohne Image und Container. */
+  linux?: boolean;
   /** Vorstart (#1250): Port mit SO_REUSEPORT öffnen, damit Ablago ihn ohne Lücke übernehmen kann. */
   teilen?: boolean;
   /** Vorstart (#1250): ohne Kennung des Stands in /api/gesundheit (er kennt den Zufallswert der Installation nicht). */
@@ -151,6 +153,7 @@ export class Startmodus {
         dauer: this.dauer(),
         neuLadenS: this.o.neuLadenS ?? 3,
         komplett: !!this.o.komplett,
+        linux: !!this.o.linux,
         sprache,
         kennung: this.kennung(),
       }),

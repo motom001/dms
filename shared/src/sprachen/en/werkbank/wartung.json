@@ -249,7 +249,7 @@
   "technik.erneut-pruefen": "Check again",
   "technik.jetzt-pruefen": "Check now",
   "technik.wird-nicht-mehr-unterstuetzt": "{wert} is no longer supported.",
-  "technik.eine-neuere-ablago-version": "A newer Ablago version is available.",
+  "technik.eine-neuere-ablago-version": "A newer Ablago version is available. Create a backup before updating: it is your way back.",
   "technik.fuer-gibt-es-ein": "There is an update for {wert}.",
   "technik.fuer-dich-ist-nichts": "There’s nothing for you to do.",
   "technik.komponente": "Component",
