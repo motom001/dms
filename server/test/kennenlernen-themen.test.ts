@@ -362,6 +362,7 @@ describe('Kennenlernen: aus Themen einrichten (#2522)', () => {
         return m;
       },
       aendere: async (_b, id, werte) => Object.assign(mappen.find((m) => m.id === id)!.werte, werte),
+      wendeAn: async () => new Set(),
       benenne: async () => undefined,
       nutzer: async () => [],
       rechte: async () => ({ lesen: new Set(), anlegen: new Set() }),
