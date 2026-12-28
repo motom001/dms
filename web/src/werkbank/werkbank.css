@@ -182,9 +182,12 @@
 .wb-einleitung[data-offen] { flex-direction: column; align-items: flex-start; }
 .wb-einleitung-mehr { flex: none; }
 @media (pointer: coarse) {
-  /* Bereiche am Handy und Tablet (#1204): Treffer der Suche, „Projekt unterstützen“ und das Handbuch mit 44 px. */
+  /* Bereiche am Handy und Tablet (#1204): Treffer der Suche, „Projekt unterstützen“, das Handbuch, ausgeblendete Bereiche (#2610) mit 44 px. */
   .wbs .sicht { min-height: 44px; }
   .unterstuetzen { min-height: 44px; align-content: center; }
+  .ba-wb-hidden { gap: 0; }
+  .ba-wb-hidden > * { min-height: 44px; }
+  .ba-wb-hidden .verweis { display: inline-flex; align-items: center; }
 }
 /* Fehlermeldungen (#70) */
 .fehlerbilder { display: flex; flex-wrap: wrap; gap: 12px; }
