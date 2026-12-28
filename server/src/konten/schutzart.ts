@@ -7,6 +7,7 @@ import { KENNWORTHINWEIS, pruefeHinweis, pruefePasswortRegeln, sicherheitslog } 
 import type { Benutzer } from '../../../shared/src/model';
 import { hatGesamt } from '../../../shared/src/verwaltungsrecht';
 import { hatEchteEmail, type Schutzart } from '../../../shared/src/schutzart';
+import { istRuhezeit } from '../../../shared/src/ruhezeit';
 import { hashePasswort } from '../anmeldung/passwort';
 import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
@@ -55,6 +56,19 @@ export abstract class KontenSchutzart extends KontenAnmeldung {
       void nachweis('zugang.rechte', { was: 'schutzart', vorher, nachher: ziel, von: ich.email });
     }
     return this.schutzartStand(ich);
+  }
+
+  /** Abmelden nach Ruhezeit ändern (#2604). `frisch` prüft beim Verlängern die frische Anmeldung, wie bei den Sperren. */
+  async setzeRuhezeit(ich: Benutzer, tage: unknown, frisch: () => void): Promise<{ tage: number }> {
+    if (!istRuhezeit(tage)) throw new Fachfehler(422, t('anmeldung.ruhezeit.fehler.unbekannt'));
+    const vorher = await this.ruhezeit();
+    if (vorher !== tage) {
+      if (tage > vorher) frisch();
+      await this.schreibeRuhezeit(tage);
+      sicherheitslog.warn('Abmelden nach Ruhezeit geändert', { vorher, nachher: tage, von: ich.email });
+      void nachweis('zugang.rechte', { was: 'ruhezeit', vorher, nachher: tage, von: ich.email });
+    }
+    return { tage };
   }
 
   /**

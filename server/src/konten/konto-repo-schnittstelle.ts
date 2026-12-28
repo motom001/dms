@@ -136,8 +136,10 @@ export interface KontoRepo {
    * Systemkonto), sonst undefined. Nie aus einem Zwischenspeicher. Liest den Haushaltsstand für die Anfrage mit.
    */
   holeAnmeldung?(hash: string): Promise<{ sitzung: SitzungIntern; benutzer: Benutzer } | undefined>;
-  /** Letzte Aktivität auf jetzt setzen. */
-  beruehreSitzung(hash: string): Promise<void>;
+  /** Gerade benutzt: „zuletzt aktiv“ auf jetzt, dazu das neue Ende (#2604). */
+  beruehreSitzung(hash: string, ablauf: Date): Promise<void>;
+  /** Ende aller Sitzungen neu: letzte Nutzung + Ruhezeit, höchstens so viele Tage nach der Anmeldung (#2604). */
+  setzeRuhezeitDerSitzungen(tage: number, hoechstens: { sitzung: number; vertretung: number }): Promise<void>;
   /** Verwaltungsmodus der Sitzung ändern (#819); nur die angegebenen Felder. */
   setzeSitzungsVerwaltung(hash: string, d: Partial<SitzungsVerwaltung>): Promise<void>;
   /** Modus, Tagesmerker und frische Anmeldung in allen Sitzungen des Benutzers aufheben (#819: Rechteentzug, Zwei-Faktor). */

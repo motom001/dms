@@ -614,6 +614,9 @@ export const kontoApi = {
     ),
   anmeldeschutz: () => anfrage<AnmeldeschutzStand>('GET', '/api/werkbank/anmeldeschutz'),
   anmeldeschutzSetzen: (e: Partial<SperrEinstellung>) => anfrage<AnmeldeschutzStand>('PUT', '/api/werkbank/anmeldeschutz', e),
+  /** Abmelden nach Ruhezeit (#2604): ein Wert für alle, in Tagen. */
+  ruhezeit: () => anfrage<{ tage: number }>('GET', '/api/werkbank/anmeldeschutz/ruhezeit'),
+  ruhezeitSetzen: (tage: number) => anfrage<{ tage: number }>('PUT', '/api/werkbank/anmeldeschutz/ruhezeit', { tage }),
   notfallzugang: () => anfrage<NotfallzugangStand>('GET', '/api/werkbank/anmeldeschutz/notfallzugang'),
   proxy: () => anfrage<ProxyStand>('GET', '/api/werkbank/anmeldeschutz/proxy'),
   proxyBestaetigen: (adresse: string) => anfrage<ProxyStand>('POST', '/api/werkbank/anmeldeschutz/proxy', { adresse }),

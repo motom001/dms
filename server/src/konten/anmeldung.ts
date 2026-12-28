@@ -15,8 +15,6 @@ import {
   ZWEITER_SCHRITT,
   type ZweiterSchritt,
   ZWEITER_SCHRITT_MS,
-  SITZUNG_TAGE,
-  TAG,
   pruefeHinweis,
   ohneEmailAdresse,
   KENNWORTHINWEIS,
@@ -475,7 +473,8 @@ export abstract class KontenAnmeldung extends KontenBasis {
   protected async neueSitzung(benutzerId: string, info: Geraet & { voll?: boolean }, vertretungId: string | null = null) {
     const schluessel = neuerSchluessel();
     // Eine vertretene Sitzung (#43) ist nie eine Anmeldung mit allen Faktoren (#819).
-    await this.repo.legeSitzungAn(hasheSchluessel(schluessel), benutzerId, new Date(Date.now() + SITZUNG_TAGE * TAG), {
+    const ablauf = this.sitzungsAblauf(await this.ruhezeit(), !!vertretungId);
+    await this.repo.legeSitzungAn(hasheSchluessel(schluessel), benutzerId, ablauf, {
       ...info,
       vertretungId,
       voll: !!info.voll && !vertretungId,

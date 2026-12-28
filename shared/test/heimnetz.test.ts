@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { HEIMNETZ_ENDUNGEN, HEIMNETZ_ENDUNGEN_HINWEIS, heimnetzName, imHeimnetz, rechnername } from '../../shared/src/heimnetz';
+import { HEIMNETZ_ENDUNGEN, HEIMNETZ_ENDUNGEN_HINWEIS, heimnetzName, imHeimnetz, ohneHttps, rechnername } from '../../shared/src/heimnetz';
 
 describe('Heimnetz-Erkennung an einer Stelle (#595)', () => {
   it('home.arpa (RFC 8375) gehört zu den Endungen, die Hinweis-Liste enthält die strenge', () => {
@@ -65,6 +65,22 @@ describe('Heimnetz-Erkennung an einer Stelle (#595)', () => {
       assert.equal(imHeimnetz(a, 'hinweis'), true, a);
     for (const a of ['https://dms.example.org', 'https://home.arpa.example.org', 'https://203.0.113.7', 'https://[2001:db8::1]'])
       assert.equal(imHeimnetz(a, 'hinweis'), false, a);
+  });
+
+  it('Adresse ohne HTTPS (#2604): nur http:// mit einem Namen, der im Internet steht', () => {
+    assert.equal(ohneHttps('http://dms.example.org'), 'http://dms.example.org');
+    assert.equal(ohneHttps('http://203.0.113.7:3000'), 'http://203.0.113.7:3000');
+    for (const a of [
+      'https://dms.example.org',
+      'http://nas',
+      'http://dms.fritz.box',
+      'http://192.168.1.5:3000',
+      '',
+      'http://',
+      null,
+      undefined,
+    ])
+      assert.equal(ohneHttps(a), null, String(a));
   });
 
   it('Rechnername: klein, ohne Klammern; ungültig ergibt null', () => {
