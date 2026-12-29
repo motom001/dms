@@ -221,6 +221,9 @@ n=$(docker exec "$NAME" psql -h /run/postgresql -U dms -d dms -tAc "SELECT (SELE
 n=$(sudo find "$arbeit/files/$satz_ablage" -type f | wc -l)
 [ "$n" = 7 ] || fehler "fester Satz: $n Dateien statt 7"
 [ "$(sudo cat "$arbeit/geheim/dms.schluessel")" = "$satz_schluessel" ] || fehler "fester Satz: Schlüsseldatei passt nicht"
-[ -z "$(sudo find "$arbeit/files" "$arbeit/geheim" ! -uid 1000 | head -1)" ] || fehler "fester Satz: nicht alles gehört Ablago"
+# Ablago läuft als Besitzer des eingebundenen Ordners (#1466); ihm gehört auch alles, was eingespielt wurde.
+benutzer=$(sudo stat -c %u "$arbeit/files")
+n=$(sudo find "$arbeit/files" "$arbeit/geheim" ! -uid "$benutzer" -printf '%p (%u)\n' | head -3)
+if [ -n "$n" ] || [ "$benutzer" = 0 ]; then fehler "fester Satz: gehört nicht Benutzer $benutzer: $n"; fi
 echo "::endgroup::"
 echo "::notice title=Update-Test::$alt → $neu: Migrationen, Daten, Probe-Wiederherstellung und Sicherung aus 0.357.0 in Ordnung"
