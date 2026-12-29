@@ -142,7 +142,6 @@
   "oidc.der-anbieter-hat-die-2": "The provider refused the sign-in: {wert}",
   "oidc.der-anbieter-hat-keinen": "The provider delivered no code.",
   "oidc.das-client-secret-ist": "The client secret can’t be read with the current key. Please enter it again in the Workbench.",
-  "oidc.http": "HTTP {status}",
   "oidc.der-anbieter-hat-den": "The provider didn’t redeem the code: {wert}",
   "tresor.wechseln-geht-nur-mit": "Changing only works with a matching key. See the state under Workbench → Encryption.",
   "tresor.der-schluessel-wird-gerade": "The key is being changed right now.",
