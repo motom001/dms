@@ -265,7 +265,7 @@
   handbuch: admin/archiv/#frist-aufheben
   fuer: verwalten
   recht: typen
-  ab_version: naechste
+  ab_version: 0.359.0
   issue: 2594
 # Feldnamen je Art (#2655): „Vermieter“ statt „Anbieter“, wenn es ein Mietvertrag ist.
 - schluessel: feldname_je_art
@@ -273,7 +273,7 @@
   handbuch: admin/mappentypen/#abweichungen
   fuer: verwalten
   recht: typen
-  ab_version: naechste
+  ab_version: 0.359.0
   issue: 2655
 # Titel und Listen nennen die andere Partei (#2654): Empfänger bei eigenen Papieren, sonst Aussteller.
 - schluessel: gegenseite
@@ -281,7 +281,7 @@
   handbuch: admin/mappentypen/#gegenseite
   fuer: verwalten
   recht: typen
-  ab_version: naechste
+  ab_version: 0.359.0
   issue: 2654
 # Passender Dokumentname beim Zuordnen (#2598): Vorschlag aus Datum und Betreffzeile statt „Scan_0001“.
 - schluessel: dokumentname_vorschlag
@@ -296,7 +296,7 @@
   handbuch: admin/anmeldeschutz/#ruhezeit
   fuer: verwalten
   recht: anmeldeschutz
-  ab_version: naechste
+  ab_version: 0.359.0
   issue: 2604
 # Sortierung an der Trefferliste (#2649): z. B. nach Beginn, neueste zuerst, für alle.
 - schluessel: dynamische_ansicht
@@ -304,19 +304,19 @@
   handbuch: admin/sichten/#je-feld
   fuer: verwalten
   recht: sichten
-  ab_version: naechste
+  ab_version: 0.359.0
   issue: 2652
 - schluessel: ansicht_neue_mappe
   bereich: verwalten
   handbuch: admin/sichten/#neue-mappe
   fuer: verwalten
   recht: sichten
-  ab_version: naechste
+  ab_version: 0.359.0
   issue: 2651
 - schluessel: liste_sortierung
   bereich: verwalten
   handbuch: admin/mappentypen/#sortierung-einer-trefferliste
   fuer: verwalten
   recht: typen
-  ab_version: naechste
+  ab_version: 0.359.0
   issue: 2649
