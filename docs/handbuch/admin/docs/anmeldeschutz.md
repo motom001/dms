@@ -61,7 +61,7 @@ Anzeigen und Entsperren gehen mit dem Verwaltungsrecht für *Anmeldeschutz* im [
 
 ## Ausnahmen
 
-Unter **Nie sperren** stehen Adressen oder Netze, die nie gesperrt werden, z. B. dein Heimnetz `192.168.0.0/16` oder das Firmennetz. Mehrere durch Komma getrennt, höchstens 50. Läuft Ablago hinter einem Reverse-Proxy, gelten die Ausnahmen für die Geräte dahinter erst, wenn du den [Proxy bestätigt](#reverse-proxy) hast.
+Unter **Nie sperren** stehen Adressen oder Netze, die nie gesperrt werden, z. B. dein Heimnetz `192.168.0.0/16` oder das Firmennetz, auch IPv6 wie `2001:db8:1::/48`. Mehrere durch Komma getrennt, höchstens 50. Läuft Ablago hinter einem Reverse-Proxy, gelten die Ausnahmen für die Geräte dahinter erst, wenn du den [Proxy bestätigt](#reverse-proxy) hast.
 
 ## Ausgesperrt?
 

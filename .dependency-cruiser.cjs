@@ -300,6 +300,7 @@ const OHNE_TUER = {
   zeitplan: 'zeitplan|streuung',
   zwischenspeicher: namen(`
     kurzzustand
+    kurzzustand-basis
     lesespeicher
     zaehlerspeicher
     zwischenspeicher
@@ -332,6 +333,7 @@ const BASIS = namen(`
   protokoll/protokoll
   sprache/sprache
   zwischenspeicher/kurzzustand
+  zwischenspeicher/kurzzustand-basis
   zwischenspeicher/lesespeicher
   zwischenspeicher/zaehlerspeicher
 `);

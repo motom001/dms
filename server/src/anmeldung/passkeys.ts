@@ -1,21 +1,20 @@
 import { randomUUID } from 'node:crypto';
 import {
-  generateAuthenticationOptions,
-  generateRegistrationOptions,
-  verifyAuthenticationResponse,
-  verifyRegistrationResponse,
-} from '@simplewebauthn/server';
-import type {
-  AuthenticationResponseJSON,
-  PublicKeyCredentialCreationOptionsJSON,
-  PublicKeyCredentialRequestOptionsJSON,
-  RegistrationResponseJSON,
-} from '@simplewebauthn/server';
+  accountFromAnswer,
+  cleanPasskeyName,
+  PasskeyCeremony,
+  type PasskeyChallenge,
+  type PasskeyKey,
+  type PasskeyReason,
+  PasskeyRefused,
+  type PasskeyWarning,
+  type RelyingParty,
+  relyingParty as relyingPartyVon,
+} from '@basis-app/server/sign-in';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
-import { PASSKEY_ANTWORT_MAX, PASSKEY_OPTIONEN_GESAMT, PASSKEY_OPTIONEN_JE_ADRESSE } from '../grundlagen/grenzen';
-import { hashe, speicherKurzzustand, type Kurzzustand } from '../zwischenspeicher/kurzzustand';
-import { neuerSchluessel } from './passwort';
+import { speicherKurzzustand, type Kurzzustand } from '../zwischenspeicher/kurzzustand';
+import { alsShortState } from '../zwischenspeicher/kurzzustand-basis';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import { RollenPflicht, type Pflicht, type PflichtPerson } from './zweifaktor';
@@ -25,8 +24,8 @@ export { PASSKEY_NAME_MAX, PASSKEYS_HOECHSTENS };
 
 /**
  * Passkeys (#811, WebAuthn): Anmeldung mit Fingerabdruck, Gesicht oder Geräte-PIN – als eigener Weg, als zweiter Faktor
- * und für die erneute Anmeldung im Verwaltungsmodus. Die Kryptografie (CBOR, COSE-Schlüssel, Signaturen) prüft die
- * Bibliothek `@simplewebauthn/server`; hier liegt, was Ablago dazu festlegt:
+ * und für die erneute Anmeldung im Verwaltungsmodus. Herausforderungen und Antworten der Geräte prüft basis-app
+ * (`PasskeyCeremony`, darunter die Bibliothek `@simplewebauthn/server`); hier liegt, was Ablago dazu festlegt:
  *
  * - **Gebunden an die Adresse:** RP-ID und erwarteter Origin kommen aus der Adresse von Ablago (Werkbank → Betrieb,
  *   sonst die Adresse der Anfrage). Nur über HTTPS mit einem Namen (keine IP-Adresse) oder auf `localhost`. Jeder
@@ -45,57 +44,21 @@ export { PASSKEY_NAME_MAX, PASSKEYS_HOECHSTENS };
 /** Jeder Eintrag mit der Kennzeichnung „Sicherheit“ (#2317). */
 const log = protokoll.sicherheit('konto');
 
-/** Wie lange eine Herausforderung gilt. */
-const HERAUSFORDERUNG_MS = 5 * 60_000;
-
-const NEU = 'passkey-neu';
-/** Herausforderungen mit bekanntem Konto (zweiter Schritt, Bestätigungen) – ohne Grenze je Adresse. */
-const ANMELDUNG = 'passkey-anmeldung';
-/** Herausforderungen für die Anmeldung ohne E-Mail-Adresse – offen für jeden, darum begrenzt (Durchsicht Sicherheit). */
-const ANMELDUNG_OFFEN = 'passkey-anmeldung-offen';
-/** Zähler offener Herausforderungen je Adressbereich (IPv4-Adresse bzw. IPv6-/64). */
-const JE_ADRESSE = 'passkey-optionen-adresse';
-
-/** Adressbereich für die Grenze je Adresse: IPv4 wie sie ist (auch ::ffff:1.2.3.4), IPv6 die ersten 64 Bit. */
-export function adressbereich(ip: string): string {
-  const a = ip
-    .trim()
-    .toLowerCase()
-    .replace(/^::ffff:(?=\d+\.)/, '');
-  if (!a.includes(':')) return a;
-  const [vorne, hinten = ''] = a.split('::');
-  const v = vorne ? vorne.split(':') : [];
-  const h = hinten ? hinten.split(':') : [];
-  const voll = a.includes('::') ? [...v, ...Array(Math.max(0, 8 - v.length - h.length)).fill('0'), ...h] : v;
-  return `${voll
-    .slice(0, 4)
-    .map((x) => x.replace(/^0+(?=.)/, ''))
-    .join(':')}::/64`;
-}
-
-/** Relying Party: für wen der Passkey gilt. */
-export interface RelyingParty {
-  rpId: string;
-  origin: string;
-  name: string;
-}
+/** Namen im Kurzzustand: Herausforderungen und Zähler. */
+const ARTEN = {
+  'passkeys.new': 'passkey-neu',
+  'passkeys.bound': 'passkey-anmeldung',
+  'passkeys.open': 'passkey-anmeldung-offen',
+  'passkeys.per-address': 'passkey-optionen-adresse',
+  'passkeys.open-total': 'passkey-optionen-gesamt',
+};
 
 /**
  * RP aus einer Adresse wie `https://ablago.example.org` oder `http://localhost:8080`. null, wenn Passkeys dort nicht
  * gehen: ohne HTTPS (außer `localhost`) oder mit einer IP-Adresse (eine RP-ID muss ein Name sein).
  */
 export function relyingParty(adresse: string, name = 'Ablago'): RelyingParty | null {
-  let u: URL;
-  try {
-    u = new URL(adresse);
-  } catch {
-    return null;
-  }
-  const host = u.hostname.toLowerCase();
-  const lokal = host === 'localhost' || host.endsWith('.localhost');
-  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && lokal)) return null;
-  if (/^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[')) return null;
-  return { rpId: host, origin: u.origin, name: name || 'Ablago' };
+  return relyingPartyVon(adresse, name || 'Ablago');
 }
 
 /** So liegt ein Passkey in den Einstellungen – nur Öffentliches. */
@@ -133,14 +96,22 @@ export interface PasskeyAnsicht {
 /** Wozu eine Anmelde-Herausforderung ausgegeben wurde. */
 /** Wofür: Anmelden, zweiter Schritt, erneute Anmeldung (#819) oder Bestätigung für „Passwörter für Dokumente“ (#827). */
 export type PasskeyZweck = 'anmelden' | 'zweiter-schritt' | 'bestaetigen' | 'dokumentpasswoerter';
-interface Herausforderung {
-  challenge: string;
-  rpId: string;
-  origin: string;
-  zweck: PasskeyZweck;
-  benutzerId: string | null;
-  bezug: string | null;
+/** Ein Passkey, wie basis-app ihn prüft, dazu der gelesene Stand für den Vergleich beim Speichern. */
+interface Gefunden extends PasskeyKey {
+  nr: string;
+  stand: Gespeichert & { roh: unknown };
 }
+const alsKey = (e: Eintrag) => ({
+  credentialId: e.id,
+  publicKey: e.oeffentlich,
+  counter: e.zaehler,
+  name: e.name,
+  rpId: e.rpId,
+  transports: e.transports,
+});
+
+/** Optionen für `navigator.credentials.create()`. */
+type PasskeyOptionen = Awaited<ReturnType<PasskeyCeremony['beginRegistration']>>;
 
 /** Was eine geprüfte Anmeldung liefert. */
 export interface PasskeyTreffer {
@@ -151,24 +122,25 @@ export interface PasskeyTreffer {
 }
 
 const istUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
-/** Name ohne Steuerzeichen, Leerraum zusammengefasst, gekürzt; leer = `ersatz`. */
-const nameAus = (v: unknown, ersatz: string) => {
-  const roh = [...(typeof v === 'string' ? v : '')].map((c) => (c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? ' ' : c)).join('');
-  const s = roh.replace(/\s+/g, ' ').trim().slice(0, PASSKEY_NAME_MAX);
-  return s || ersatz;
+/** Warum basis-app eine Antwort oder Optionen ablehnt – als Antwort von Ablago. */
+const ABLEHNUNG: Partial<Record<PasskeyReason, () => Fachfehler>> = {
+  'too-large': () => new Fachfehler(413, t('anmeldung.passkey.fehler.antwort')),
+  'busy-address': () => new Fachfehler(429, t('anmeldung.passkey.fehler.viele-adresse')),
+  busy: () => new Fachfehler(429, t('anmeldung.passkey.fehler.viele')),
+  'none-here': () => new Fachfehler(409, t('anmeldung.passkey.fehler.keiner')),
+  invalid: () => new Fachfehler(422, t('anmeldung.passkey.fehler.ungueltig')),
+  // Allgemeine Ablehnung – den Grund schreibt nur das Protokoll.
+  wrong: () => new Fachfehler(401, t('anmeldung.passkey.fehler.falsch')),
 };
-/** Allgemeine Ablehnung – den Grund schreibt nur das Protokoll. */
-const falsch = () => new Fachfehler(401, t('anmeldung.passkey.fehler.falsch'));
-const groesse = (x: unknown) => {
-  try {
-    return JSON.stringify(x ?? null).length;
-  } catch {
-    return Infinity;
-  }
+/** `abgelaufen`: Status einer unbekannten oder verbrauchten Herausforderung (409 beim Hinzufügen, 401 beim Anmelden). */
+const abgelehnt = (abgelaufen: number) => (e: unknown) => {
+  if (!(e instanceof PasskeyRefused)) throw e;
+  if (e.reason === 'expired') throw new Fachfehler(abgelaufen, t('anmeldung.passkey.fehler.abgelaufen'));
+  throw ABLEHNUNG[e.reason]?.() ?? e;
 };
 
 export class Passkeys {
-  private zustand: Kurzzustand;
+  private zeremonie: PasskeyCeremony<Gefunden, PasskeyZweck>;
   /** Passkey für alle bzw. je Rolle vorschreiben (wie die Zwei-Faktor-Anmeldung, #242). */
   readonly vorschrift: RollenPflicht;
 
@@ -191,7 +163,15 @@ export class Passkeys {
     this.jetzt = o.jetzt ?? Date.now;
     this.name = o.name ?? (async () => 'Ablago');
     this.gepflegt = o.gepflegt ?? adresse;
-    this.zustand = o.zustand ?? speicherKurzzustand(this.jetzt);
+    this.zeremonie = new PasskeyCeremony<Gefunden, PasskeyZweck>({
+      short: alsShortState(o.zustand ?? speicherKurzzustand(this.jetzt), ARTEN),
+      clock: this.jetzt,
+      records: {
+        find: (id, benutzerId) => this.finde(id, benutzerId),
+        use: (p, zaehler, wann) => this.merkeBenutzung(p, zaehler, wann),
+      },
+      warn: (w) => this.warne(w),
+    });
     this.vorschrift = new RollenPflicht(speicher, 'passkey_pflicht', 'Pflicht zum Passkey geändert', this.jetzt);
   }
 
@@ -298,68 +278,37 @@ export class Passkeys {
   /* ---------- Hinzufügen ---------- */
 
   /** Schritt 1: Optionen für `navigator.credentials.create()`; die Herausforderung gilt 5 Minuten und einmal. */
-  async beginneRegistrierung(b: { id: string; email: string; name: string }): Promise<PublicKeyCredentialCreationOptionsJSON> {
+  async beginneRegistrierung(b: { id: string; email: string; name: string }): Promise<PasskeyOptionen> {
     const rp = await this.rpMitName();
     const g = await this.lies(b.id);
     if (g.liste.length >= PASSKEYS_HOECHSTENS)
       throw new Fachfehler(409, t('anmeldung.passkey.fehler.zu-viele', { anzahl: PASSKEYS_HOECHSTENS }));
-    const optionen = await generateRegistrationOptions({
-      rpName: rp.name,
-      rpID: rp.rpId,
-      userName: b.email,
-      userDisplayName: b.name || b.email,
-      // Kennung für das Gerät: die Konto-Id (zufällig, keine E-Mail-Adresse) – so findet die Anmeldung ohne E-Mail das Konto.
-      userID: new TextEncoder().encode(b.id),
-      attestationType: 'none',
-      excludeCredentials: this.passende(g, rp).map((e) => ({ id: e.id, transports: e.transports })),
-      authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' },
-    });
-    await this.zustand.setze(
-      NEU,
-      b.id,
-      { challenge: optionen.challenge, rpId: rp.rpId, origin: rp.origin },
-      this.jetzt() + HERAUSFORDERUNG_MS,
-    );
-    return optionen;
+    return this.zeremonie.beginRegistration(rp, b, g.liste.map(alsKey));
   }
 
   /** Schritt 2: Antwort des Geräts prüfen und speichern. Die Herausforderung ist danach verbraucht – auch bei Fehlern. */
   async bestaetigeRegistrierung(b: { id: string; email: string }, antwort: unknown, name: unknown): Promise<PasskeyAnsicht> {
-    if (groesse(antwort) > PASSKEY_ANTWORT_MAX) throw new Fachfehler(413, t('anmeldung.passkey.fehler.antwort'));
-    const h = (await this.zustand.nimm(NEU, b.id))?.wert as { challenge: string; rpId: string; origin: string } | undefined;
-    if (!h) throw new Fachfehler(409, t('anmeldung.passkey.fehler.abgelaufen'));
-    let info;
-    try {
-      const r = await verifyRegistrationResponse({
-        response: antwort as RegistrationResponseJSON,
-        expectedChallenge: h.challenge,
-        expectedOrigin: h.origin,
-        expectedRPID: h.rpId,
-        requireUserPresence: true,
-        requireUserVerification: true,
-      });
-      if (!r.verified) throw new Error('nicht bestätigt');
-      info = r.registrationInfo;
-    } catch (e) {
-      log.warn('Passkey nicht hinzugefügt: Antwort des Geräts ungültig', { benutzer: b.email, grund: (e as Error).message.slice(0, 200) });
-      throw new Fachfehler(422, t('anmeldung.passkey.fehler.ungueltig'));
-    }
+    const neu = await this.zeremonie.finishRegistration(b.id, antwort).catch((e) => {
+      if (e instanceof PasskeyRefused && e.reason === 'invalid')
+        log.warn('Passkey nicht hinzugefügt: Antwort des Geräts ungültig', { benutzer: b.email, grund: e.detail });
+      return abgelehnt(409)(e);
+    });
     for (let i = 0; i < 3; i++) {
       const g = await this.lies(b.id);
-      if (g.liste.some((e) => e.id === info.credential.id)) throw new Fachfehler(409, t('anmeldung.passkey.fehler.doppelt'));
+      if (g.liste.some((e) => e.id === neu.credentialId)) throw new Fachfehler(409, t('anmeldung.passkey.fehler.doppelt'));
       if (g.liste.length >= PASSKEYS_HOECHSTENS)
         throw new Fachfehler(409, t('anmeldung.passkey.fehler.zu-viele', { anzahl: PASSKEYS_HOECHSTENS }));
       const e: Eintrag = {
         nr: randomUUID(),
-        id: info.credential.id,
-        oeffentlich: Buffer.from(info.credential.publicKey).toString('base64url'),
-        zaehler: info.credential.counter,
-        name: nameAus(name, t('anmeldung.passkey.name.standard', { nr: g.liste.length + 1 })),
-        rpId: h.rpId,
+        id: neu.credentialId,
+        oeffentlich: neu.publicKey,
+        zaehler: neu.counter,
+        name: cleanPasskeyName(name, t('anmeldung.passkey.name.standard', { nr: g.liste.length + 1 })),
+        rpId: neu.rpId,
         erstellt: new Date(this.jetzt()).toISOString(),
         zuletzt: null,
-        transports: (info.credential.transports ?? []).filter((x) => typeof x === 'string').slice(0, 8),
-        mehrgeraete: info.credentialDeviceType === 'multiDevice',
+        transports: neu.transports,
+        mehrgeraete: neu.multiDevice,
       };
       if (await this.ersetze(b.id, g, { liste: [...g.liste, e] })) {
         log.info('Passkey hinzugefügt', { benutzer: b.email, name: e.name, mehrgeraete: e.mehrgeraete });
@@ -376,7 +325,7 @@ export class Passkeys {
       const g = await this.lies(b.id);
       const e = g.liste.find((x) => x.nr === nr);
       if (!e) throw new Fachfehler(404, t('anmeldung.passkey.fehler.unbekannt'));
-      const neu = nameAus(name, e.name);
+      const neu = cleanPasskeyName(name, e.name);
       if (await this.ersetze(b.id, g, { liste: g.liste.map((x) => (x.nr === nr ? { ...x, name: neu } : x)) })) {
         log.info('Passkey umbenannt', { benutzer: b.email, vorher: e.name, nachher: neu });
         return this.liste(b.id);
@@ -420,31 +369,15 @@ export class Passkeys {
     benutzerId: string | null = null,
     bezug: string | null = null,
     ip = '',
-  ): Promise<{ kennung: string; optionen: PublicKeyCredentialRequestOptionsJSON }> {
+  ): Promise<{ kennung: string; optionen: PasskeyChallenge['options'] }> {
     const rp = await this.rpMitName();
-    const offen = zweck === 'anmelden';
-    // Nur die offene Anmeldung zählt (Durchsicht Sicherheit): je Adressbereich höchstens PASSKEY_OPTIONEN_JE_ADRESSE in
-    // 5 Minuten – 429 nur für diese Adresse; dazu eine deutlich höhere Notbremse für alle zusammen.
-    if (offen) {
-      const { anzahl } = await this.zustand.zaehle(JE_ADRESSE, adressbereich(ip), HERAUSFORDERUNG_MS);
-      if (anzahl > PASSKEY_OPTIONEN_JE_ADRESSE) throw new Fachfehler(429, t('anmeldung.passkey.fehler.viele-adresse'));
-      if ((await this.zustand.anzahl(ANMELDUNG_OFFEN)) >= PASSKEY_OPTIONEN_GESAMT)
-        throw new Fachfehler(429, t('anmeldung.passkey.fehler.viele'));
-    }
-    let allow: Array<{ id: string; transports?: string[] }> | undefined;
-    if (benutzerId) {
-      allow = this.passende(await this.lies(benutzerId), rp).map((e) => ({ id: e.id, transports: e.transports }));
-      if (!allow.length) throw new Fachfehler(409, t('anmeldung.passkey.fehler.keiner'));
-    }
-    const optionen = await generateAuthenticationOptions({ rpID: rp.rpId, allowCredentials: allow, userVerification: 'required' });
-    const kennung = neuerSchluessel();
-    await this.zustand.setze(
-      offen ? ANMELDUNG_OFFEN : ANMELDUNG,
-      hashe(kennung),
-      { challenge: optionen.challenge, rpId: rp.rpId, origin: rp.origin, zweck, benutzerId, bezug } satisfies Herausforderung,
-      this.jetzt() + HERAUSFORDERUNG_MS,
-    );
-    return { kennung, optionen };
+    // Nur die offene Anmeldung ist je Adressbereich und insgesamt begrenzt (Durchsicht Sicherheit).
+    const { challenge, options } = await (
+      benutzerId
+        ? this.zeremonie.begin(rp, { purpose: zweck, accountId: benutzerId, bound: bezug }, (await this.lies(benutzerId)).liste.map(alsKey))
+        : this.zeremonie.beginOpen(rp, zweck, ip)
+    ).catch(abgelehnt(401));
+    return { kennung: challenge, optionen: options };
   }
 
   /**
@@ -456,12 +389,9 @@ export class Passkeys {
     kennung: unknown,
     antwort: unknown,
   ): Promise<{ benutzerId: string | null; zweck: PasskeyZweck | null; bezug: string | null }> {
-    const k = typeof kennung === 'string' && kennung ? hashe(kennung) : '';
-    const h = k
-      ? (((await this.zustand.lies(ANMELDUNG, k)) ?? (await this.zustand.lies(ANMELDUNG_OFFEN, k)))?.wert as Herausforderung | undefined)
-      : undefined;
-    if (h?.benutzerId) return { benutzerId: h.benutzerId, zweck: h.zweck, bezug: h.bezug };
-    return { benutzerId: benutzerAusAntwort(antwort), zweck: h?.zweck ?? null, bezug: h?.bezug ?? null };
+    const h = await this.zeremonie.peek(kennung);
+    if (h?.accountId) return { benutzerId: h.accountId, zweck: h.purpose, bezug: h.bound };
+    return { benutzerId: benutzerAusAntwort(antwort), zweck: h?.purpose ?? null, bezug: h?.bound ?? null };
   }
 
   /**
@@ -474,86 +404,52 @@ export class Passkeys {
     antwort: unknown,
     erwartet: { zweck: PasskeyZweck; benutzerId?: string },
   ): Promise<PasskeyTreffer> {
-    if (groesse(antwort) > PASSKEY_ANTWORT_MAX) throw new Fachfehler(413, t('anmeldung.passkey.fehler.antwort'));
-    const k = typeof kennung === 'string' && kennung ? hashe(kennung) : '';
-    const h = k
-      ? (((await this.zustand.nimm(ANMELDUNG, k)) ?? (await this.zustand.nimm(ANMELDUNG_OFFEN, k)))?.wert as Herausforderung | undefined)
-      : undefined;
-    if (!h) throw new Fachfehler(401, t('anmeldung.passkey.fehler.abgelaufen'));
-    if (h.zweck !== erwartet.zweck || (erwartet.benutzerId && h.benutzerId !== erwartet.benutzerId)) throw falsch();
-    const a = antwort as AuthenticationResponseJSON | null;
-    const credId = a && typeof a === 'object' && typeof a.id === 'string' ? a.id : '';
-    const benutzerId = h.benutzerId ?? benutzerAusAntwort(antwort);
-    if (!credId || !benutzerId) throw falsch();
-    const g = await this.lies(benutzerId);
-    const e = g.liste.find((x) => x.id === credId && x.rpId === h.rpId);
-    if (!e) {
-      log.warn('Anmeldung mit Passkey abgelehnt: Passkey unbekannt', { zweck: h.zweck });
-      throw falsch();
-    }
-    const neuerZaehler = await this.signatur(a!, h, e);
-    await this.merkeBenutzung(benutzerId, g, e, neuerZaehler, h.zweck);
-    return { benutzerId, name: e.name, zweck: h.zweck, bezug: h.bezug };
+    const { accountId, passkey, bound } = await this.zeremonie
+      .check(
+        { challenge: typeof kennung === 'string' ? kennung : '', response: antwort },
+        { purpose: erwartet.zweck, ...(erwartet.benutzerId && { accountId: erwartet.benutzerId }) },
+      )
+      .catch(abgelehnt(401));
+    return { benutzerId: accountId, name: passkey.name, zweck: erwartet.zweck, bezug: bound };
   }
 
-  /** Signatur, Origin, RP-ID, Nutzer-Verifizierung und Zähler prüfen (Bibliothek); liefert den neuen Zähler. */
-  private async signatur(a: AuthenticationResponseJSON, h: Herausforderung, e: Eintrag): Promise<number> {
-    try {
-      const r = await verifyAuthenticationResponse({
-        response: a,
-        expectedChallenge: h.challenge,
-        expectedOrigin: h.origin,
-        expectedRPID: h.rpId,
-        requireUserVerification: true,
-        credential: { id: e.id, publicKey: Buffer.from(e.oeffentlich, 'base64url'), counter: e.zaehler, transports: e.transports },
-      });
-      if (!r.verified) throw new Error('nicht bestätigt');
-      return r.authenticationInfo.newCounter;
-    } catch (x) {
-      const m = (x as Error).message;
-      if (/counter/i.test(m))
-        log.warn('Passkey abgelehnt: Zähler nicht gestiegen – womöglich kopiert', { passkey: e.name, zweck: h.zweck });
-      else
-        log.warn('Anmeldung mit Passkey abgelehnt', { passkey: e.name, zweck: h.zweck, grund: m.replace(/"[^"]*"/g, '…').slice(0, 200) });
-      throw falsch();
-    }
+  /** Passkey suchen: nur unter dem Konto der Herausforderung oder dem, das das Gerät nennt. */
+  private async finde(id: string, genannt: string | null): Promise<Gefunden | null> {
+    if (!genannt || !istUuid(genannt)) return null;
+    const benutzerId = genannt.toLowerCase();
+    const stand = await this.lies(benutzerId);
+    const e = stand.liste.find((x) => x.id === id);
+    return e ? { ...alsKey(e), accountId: benutzerId, nr: e.nr, stand } : null;
+  }
+
+  /** Abgelehnte Antworten im Protokoll – ohne Kennungen, Schlüssel und Herausforderungen. */
+  private warne(w: PasskeyWarning<PasskeyZweck>) {
+    const wo = { ...(w.name !== null && { passkey: w.name }), zweck: w.purpose };
+    if (w.kind === 'unknown') log.warn('Anmeldung mit Passkey abgelehnt: Passkey unbekannt', wo);
+    else if (w.kind === 'counter') log.warn('Passkey abgelehnt: Zähler nicht gestiegen – womöglich kopiert', wo);
+    else log.warn('Anmeldung mit Passkey abgelehnt', { ...wo, grund: w.reason });
   }
 
   /**
    * Zähler und „zuletzt benutzt“ speichern – nur mit Vergleich: Holt ein anderer Prozess denselben Zähler, verliert einer.
-   * Ist der Zähler inzwischen nicht mehr kleiner als der neue, war es eine Wiederholung oder eine Kopie.
+   * Ist der Zähler inzwischen nicht mehr kleiner als der neue, war es eine Wiederholung oder eine Kopie: false.
    */
-  private async merkeBenutzung(
-    benutzerId: string,
-    g: Gespeichert & { roh: unknown },
-    e: Eintrag,
-    neuerZaehler: number,
-    zweck: PasskeyZweck,
-  ) {
-    const jetzt = new Date(this.jetzt()).toISOString();
+  private async merkeBenutzung(p: Gefunden, neuerZaehler: number, wann: number): Promise<boolean> {
+    const zuletzt = new Date(wann).toISOString();
     for (let i = 0; i < 3; i++) {
-      const akt = i === 0 ? g : await this.lies(benutzerId);
-      const x = akt.liste.find((y) => y.nr === e.nr);
-      if (!x) throw falsch();
-      if ((neuerZaehler > 0 || x.zaehler > 0) && neuerZaehler <= x.zaehler) {
-        log.warn('Passkey abgelehnt: Zähler nicht gestiegen – womöglich kopiert', { passkey: e.name, zweck });
-        throw falsch();
-      }
-      if (
-        await this.ersetze(benutzerId, akt, {
-          liste: akt.liste.map((y) => (y.nr === e.nr ? { ...y, zaehler: neuerZaehler, zuletzt: jetzt } : y)),
-        })
-      )
-        return;
+      const akt = i === 0 ? p.stand : await this.lies(p.accountId);
+      const x = akt.liste.find((y) => y.nr === p.nr);
+      if (!x) return false;
+      if ((neuerZaehler > 0 || x.zaehler > 0) && neuerZaehler <= x.zaehler) return false;
+      const liste = akt.liste.map((y) => (y.nr === p.nr ? { ...y, zaehler: neuerZaehler, zuletzt } : y));
+      if (await this.ersetze(p.accountId, akt, { liste })) return true;
     }
-    throw falsch();
+    return false;
   }
 }
 
-/** Konto-Id aus `response.userHandle` (base64url der UTF-8-Bytes der Id) – nur, wenn es eine Id sein kann. */
+/** Konto-Id aus der Antwort des Geräts – nur, wenn es eine Id sein kann. */
 export function benutzerAusAntwort(antwort: unknown): string | null {
-  const r = (antwort as { response?: { userHandle?: unknown } } | null)?.response;
-  if (!r || typeof r.userHandle !== 'string' || r.userHandle.length > 200) return null;
-  const s = Buffer.from(r.userHandle, 'base64url').toString('utf8');
-  return istUuid(s) ? s.toLowerCase() : null;
+  const id = accountFromAnswer(antwort);
+  return id && istUuid(id) ? id.toLowerCase() : null;
 }

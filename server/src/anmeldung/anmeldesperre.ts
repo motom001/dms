@@ -1,10 +1,25 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { BlockList, isIP } from 'node:net';
+import {
+  ACCOUNT_OVERALL,
+  addressKey,
+  type Attempt,
+  Blocked,
+  type BlockEvent,
+  type BlockKind,
+  checkExceptions,
+  type GuardEntries,
+  type GuardSettings,
+  ipv6Net64,
+  Refused,
+  SignInGuard,
+  weaker,
+} from '@basis-app/server/sign-in';
+import { createHash } from 'node:crypto';
 import { heuteIn } from '../../../shared/src/sichten';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { speicherEinstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
 import { speicherKurzzustand, type Kurzzustand } from '../zwischenspeicher/kurzzustand';
+import { alsShortState } from '../zwischenspeicher/kurzzustand-basis';
 import { kontext, protokoll } from '../protokoll/protokoll';
 import { fehlanmeldung, nachweis } from '../protokoll/nachweisjournal';
 import { kuerzeIp } from '../datenschutz/abruf';
@@ -15,7 +30,8 @@ import { zeitText } from '../../../shared/src/region';
  * Anmeldeschutz (#240): nach zu vielen Fehlversuchen sperren – je E-Mail-Adresse und IP (wie bisher)
  * und zusätzlich je IP über alle Adressen, wahlweise dauerhaft bis zum Entsperren. Werte in der
  * Werkbank einstellbar, Zähler und Sperren in der Datenbank (überstehen einen Neustart und gelten seit #744 für alle
- * Prozesse), Ausnahmen für eigene Netze.
+ * Prozesse), Ausnahmen für eigene Netze. Gezählt und gesperrt wird mit basis-app (`SignInGuard`); hier liegen die
+ * Einstellung, die Einträge im Kurzzustand, Texte, Protokoll, Nachweise und Meldungen von Ablago.
  *
  * Mails (#368): Angriffsversuche aus dem Internet sind normal, darum im Standard keine Mail. Eingeschaltet
  * kommt höchstens eine Sammelmeldung am Tag (über die Sperren des Vortags), wahlweise zusätzlich sofort
@@ -122,8 +138,10 @@ export interface Versuch {
   konto: number;
   ip: number;
   ausgenommen: boolean;
-  gesamt?: number;
+  gesamt: number;
 }
+const ausAttempt = (a: Attempt): Versuch => ({ konto: a.pair, ip: a.address, ausgenommen: a.excepted, gesamt: a.overall });
+const alsAttempt = (v: Versuch): Attempt => ({ pair: v.konto, address: v.ip, excepted: v.ausgenommen, overall: v.gesamt });
 
 export interface IpSperre {
   ip: string;
@@ -160,65 +178,42 @@ const MIN = 60_000;
 /** Adresse bzw. /64-Netz für den Nachweis gekürzt (IPv4 /24, IPv6 /48), wie bei Fehlanmeldungen. */
 const netzKurz = (a: string) => kuerzeIp(a.replace(/\/\d+$/, ''));
 
-/** IPv4 in IPv6 (::ffff:1.2.3.4) wie IPv4 behandeln. */
-const ohneMapping = (ip: string) => ip.replace(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i, '$1').trim();
-
-/** Erste 64 Bit einer IPv6-Adresse als `a:b:c:d::/64` (ohne führende Nullen), sonst null. */
-export function ipv6Netz64(ip: string): string | null {
-  const a = ip.split('%')[0];
-  if (isIP(a) !== 6) return null;
-  const [links, rechts] = a.includes('::') ? a.split('::') : [a, undefined];
-  const l = links ? links.split(':') : [];
-  const r = rechts ? rechts.split(':') : [];
-  // Eingebettetes IPv4 am Ende zählt als zwei Gruppen; für die ersten 64 Bit ohne Belang.
-  const fehlt = 8 - l.length - r.length - (r.at(-1)?.includes('.') || l.at(-1)?.includes('.') ? 1 : 0);
-  const gruppen = rechts === undefined ? l : [...l, ...Array<string>(Math.max(0, fehlt)).fill('0'), ...r];
-  return `${gruppen
-    .slice(0, 4)
-    .map((g) => (parseInt(g, 16) || 0).toString(16))
-    .join(':')}::/64`;
-}
-
-/**
- * Schlüssel einer Adresse für Zähler und Sperren: IPv4 wie sie ist, IPv6 je /64 (#1295). Ein Anschluss bekommt meist
- * ein ganzes /64 und könnte sonst mit jeder Anfrage eine neue Adresse nehmen. Schon gekürzte Angaben (`…/64`, aus der
- * Liste gesperrter Adressen) bleiben, wie sie sind.
- */
-const norm = (ip: string) => {
-  const a = ohneMapping(ip);
-  return a.endsWith('/64') ? a : (ipv6Netz64(a) ?? a);
-};
+/** Schlüssel einer Adresse für Zähler und Sperren: IPv4 wie sie ist, IPv6 je /64 (#1295). */
+const norm = addressKey;
+export { ipv6Net64 as ipv6Netz64 };
 
 /**
  * Bremse je Konto (#1295), unabhängig von der Adresse: Kommen von vielen Adressen zusammen so viele Fehlversuche für
  * dasselbe Konto, nimmt Ablago für dieses Konto bis zum Ende des Fensters keine Passwörter mehr an (außer aus den
  * Ausnahmen). Gezählt je E-Mail-Adresse, ob es das Konto gibt oder nicht – die Antwort verrät also nichts.
  */
-export const KONTO_GESAMT = { versuche: 30, minuten: 60 } as const;
+export const KONTO_GESAMT = { versuche: ACCOUNT_OVERALL.attempts, minuten: ACCOUNT_OVERALL.minutes };
 
 /** Ausnahmen prüfen: einzelne Adressen oder Netze wie 192.168.0.0/16. */
 export function pruefeAusnahmen(liste: unknown): string[] {
-  const roh = Array.isArray(liste) ? liste : String(liste ?? '').split(/[\s,;]+/);
-  const aus = roh.map((x) => String(x).trim()).filter(Boolean);
-  const schlecht = aus.filter((x) => {
-    const [a, p] = x.split('/');
-    const f = isIP(a);
-    return !f || (p !== undefined && !(Number.isInteger(Number(p)) && Number(p) >= 0 && Number(p) <= (f === 4 ? 32 : 128)));
-  });
-  if (schlecht.length) throw new Fachfehler(422, t('meldungen.anmeldesperre.ausnahmen-ist-keine-ip', { schlecht: schlecht.join(', ') }));
-  return aus.slice(0, 50);
+  try {
+    return checkExceptions(liste);
+  } catch (e) {
+    if (!(e instanceof Refused)) throw e;
+    throw new Fachfehler(422, t('meldungen.anmeldesperre.ausnahmen-ist-keine-ip', { schlecht: e.message.replace(/^exceptions: /, '') }));
+  }
 }
 
-function liste(ausnahmen: string[]) {
-  const b = new BlockList();
-  for (const x of ausnahmen) {
-    const [a, p] = x.split('/');
-    const typ = isIP(a) === 6 ? 'ipv6' : 'ipv4';
-    if (p !== undefined) b.addSubnet(a, Number(p), typ);
-    else b.addAddress(a, typ);
-  }
-  return b;
-}
+/** Die Einstellung, wie basis-app sie kennt, und zurück. */
+const alsGuard = (e: SperrEinstellung): GuardSettings => ({
+  account: { attempts: e.konto.versuche, minutes: e.konto.minuten },
+  address: { attempts: e.ip.versuche, minutes: e.ip.minuten },
+  exceptions: e.ausnahmen,
+  dailyDigest: e.mail,
+  notifyAccountBlock: e.mailKonto,
+});
+const ausGuard = (g: GuardSettings): SperrEinstellung => ({
+  konto: { versuche: g.account.attempts, minuten: g.account.minutes },
+  ip: { versuche: g.address.attempts, minuten: g.address.minutes },
+  ausnahmen: g.exceptions,
+  mail: g.dailyDigest,
+  mailKonto: g.notifyAccountBlock,
+});
 
 export function pruefeSperrEinstellung(x: unknown, alt: SperrEinstellung): SperrEinstellung {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
@@ -247,16 +242,7 @@ export function pruefeSperrEinstellung(x: unknown, alt: SperrEinstellung): Sperr
  * Verschärfen und Entsperren gehen ohne.
  */
 export function schwaecher(alt: SperrEinstellung, neu: SperrEinstellung): boolean {
-  const dauer = (m: number) => (m === 0 ? Infinity : m);
-  const lockerer = (a: Grenze, n: Grenze) => n.versuche > a.versuche || dauer(n.minuten) < dauer(a.minuten);
-  const bisher = new Set(alt.ausnahmen);
-  return (
-    lockerer(alt.konto, neu.konto) ||
-    lockerer(alt.ip, neu.ip) ||
-    neu.ausnahmen.some((x) => !bisher.has(x)) ||
-    (alt.mail && !neu.mail) ||
-    (alt.mailKonto && !neu.mailKonto)
-  );
+  return weaker(alsGuard(alt), alsGuard(neu));
 }
 
 /** Arten im Kurzzustand (#744). Schlüssel der Konten: „IP|E-Mail“, damit Entsperren einer IP alle ihre Konten trifft. */
@@ -274,21 +260,68 @@ const FEHLVERSUCHE_AUFFAELLIG = 3;
 const SOFORT = 'anmeldung-sofortmeldung';
 /** Beginn der Sperre je Konto (#1481), nur für die Anzeige; das Fenster selbst sagt nur, wann es endet. */
 const KONTO_GESAMT_SEIT = 'anmeldung-konto-gesamt-seit';
-/** Vorgemerkte Sperren für die Sammelmeldung: so lange, falls die Automatisierung länger nicht meldet. */
-const MELDUNG_TAGE = 14;
-/** Einstellung höchstens so lange gemerkt – Änderungen aus einem anderen Prozess gelten danach auch hier. */
-const EINSTELLUNG_MS = 10_000;
 const TAG_MS = 24 * 60 * MIN;
+
+/** So liegen Zähler, Sperren und vorgemerkte Meldungen im Kurzzustand – unverändert seit #744 und #1481. */
+const EINTRAEGE: GuardEntries = {
+  kinds: {
+    pair: KONTO,
+    overall: KONTO_GESAMT_ART,
+    overallSince: KONTO_GESAMT_SEIT,
+    address: IP_ZAEHLER,
+    addressBlock: IP_SPERRE,
+    report: MELDUNG,
+  },
+  addressBlock: {
+    write: ({ since, attempts, email }) => ({
+      seit: new Date(since).toISOString(),
+      grund: t('meldungen.anmeldesperre.fehlgeschlagene-anmeldungen-zuletzt', {
+        m: attempts,
+        wert: email || t('meldungen.anmeldesperre.ohne-e-mail-adresse'),
+      }),
+      versuche: attempts,
+    }),
+    read: (wert) => {
+      const w = (wert ?? {}) as { seit?: string; versuche?: number };
+      return { since: w.seit ? Date.parse(w.seit) : null, attempts: typeof w.versuche === 'number' ? w.versuche : null };
+    },
+  },
+  overallSince: {
+    write: (since) => ({ seit: new Date(since).toISOString() }),
+    read: (wert) => {
+      const seit = (wert as { seit?: string } | null)?.seit;
+      return seit ? Date.parse(seit) : null;
+    },
+  },
+  report: {
+    write: (r) => ({ tag: r.day, art: r.kind === 'address' ? 'ip' : 'konto', wer: r.who, versuche: r.attempts }) satisfies Meldung,
+    read: (wert) => {
+      const m = wert as Meldung;
+      return { day: m.tag, kind: m.art === 'ip' ? 'address' : 'account', who: m.wer, attempts: m.versuche };
+    },
+  },
+};
+const ART: Record<BlockKind, SperrArt> = { account: 'konto', pair: 'konto-ip', address: 'ip' };
+
+/** Hat Ablago oder ein genannter Proxy die Adresse selbst gesehen (#2599)? Eine bloß gemeldete zählt nicht als Ausnahme. */
+function selbstGesehen(ip: string): boolean {
+  const gesehen = kontext.getStore()?.gesehen;
+  return gesehen === undefined || (gesehen !== null && ohneMapping(gesehen) === ohneMapping(ip));
+}
+/** IPv4 in IPv6 (::ffff:1.2.3.4) wie IPv4 behandeln. */
+const ohneMapping = (ip: string) =>
+  ip
+    .replace(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i, '$1')
+    .trim()
+    .toLowerCase();
 
 /**
  * Seit #744 liegen Zähler, Sperren und Meldungen im Kurzzustand (Datenbank): Mit mehreren Prozessen oder Servern zählt
  * jeder Fehlversuch für alle, und gezählt wird atomar (keine parallelen Anfragen an der Sperre vorbei).
  */
 export class Anmeldesperre {
-  private geladen = 0;
-  private e: SperrEinstellung = SPERRE_STANDARD;
   private mailGewaehlt = false;
-  private ausnahmen = liste([]);
+  private guard: SignInGuard;
   private zustand: Kurzzustand;
 
   /** Wird ein bestehendes Konto gesperrt, meldet der Start das als Ereignis (#670). */
@@ -301,56 +334,54 @@ export class Anmeldesperre {
     zustand?: Kurzzustand,
   ) {
     this.zustand = zustand ?? speicherKurzzustand(jetzt);
-  }
-
-  private async lade() {
-    if (this.geladen && this.jetzt() - this.geladen < EINSTELLUNG_MS) return;
-    ({ e: this.e, mailGewaehlt: this.mailGewaehlt } = leseSperrEinstellung(await this.speicher.lies('anmeldesperre')));
-    this.ausnahmen = liste(this.e.ausnahmen);
-    this.geladen = this.jetzt();
-  }
-
-  private ausgenommen(ip: string) {
-    // Ausnahmen gelten für die Adresse selbst, nicht für ihr /64.
-    const a = ohneMapping(ip);
-    // Nur, wenn Ablago oder ein genannter Proxy die Adresse selbst gesehen hat (#2599); eine bloß gemeldete zählt nicht.
-    const gesehen = kontext.getStore()?.gesehen;
-    if (gesehen !== undefined && (gesehen === null || norm(gesehen) !== norm(a))) return false;
-    const f = isIP(a);
-    return !!f && this.ausnahmen.check(a, f === 6 ? 'ipv6' : 'ipv4');
+    this.guard = new SignInGuard(
+      {
+        short: alsShortState(this.zustand),
+        settings: {
+          get: async <T>() => {
+            const { e, mailGewaehlt } = leseSperrEinstellung(await this.speicher.lies('anmeldesperre'));
+            this.mailGewaehlt = mailGewaehlt;
+            return alsGuard(e) as T;
+          },
+          // Gespeichert wird in `speichere`, mit den Prüfungen und Texten von Ablago.
+          set: async () => undefined,
+        },
+        accounts: { findByEmail: async () => null },
+      },
+      // Protokoll und Nachweise schreibt Ablago selbst, in seinen Worten.
+      { record: async () => undefined },
+      jetzt,
+      { blocked: (x) => this.gesperrtVermerken(x) },
+      { entries: EINTRAEGE, seen: selbstGesehen, day: (ms) => heuteIn(new Date(ms)) },
+    );
   }
 
   async einstellung(): Promise<SperrEinstellung> {
-    await this.lade();
-    return this.e;
+    return ausGuard(await this.guard.settings());
   }
   /** `frisch`: wirft, wenn die Anmeldung nicht frisch ist – nur aufgerufen, wenn die Änderung den Schutz abschwächt. */
   async speichere(x: unknown, von: string, frisch?: () => void): Promise<SperrEinstellung> {
-    this.geladen = 0;
-    await this.lade();
-    const vorher = this.e.mail;
-    const neu = pruefeSperrEinstellung(x, this.e);
-    if (frisch && schwaecher(this.e, neu)) frisch();
-    this.e = neu;
-    this.ausnahmen = liste(this.e.ausnahmen);
+    this.guard.forget();
+    const alt = await this.einstellung();
+    const e = pruefeSperrEinstellung(x, alt);
+    if (frisch && schwaecher(alt, e)) frisch();
     // Nur ein umgelegter Schalter zählt als eigene Wahl; wer den Standard bloß mitspeichert, behält den Standard (#368).
-    if (this.e.mail !== vorher) this.mailGewaehlt = true;
-    const wert: GespeicherteEinstellung = this.mailGewaehlt ? { ...this.e, mailGewaehlt: true } : { ...this.e };
-    await this.speicher.schreibe('anmeldesperre', wert);
-    this.geladen = this.jetzt();
-    if (!this.e.mail) {
+    const gewaehlt = this.mailGewaehlt || e.mail !== alt.mail;
+    await this.speicher.schreibe('anmeldesperre', (gewaehlt ? { ...e, mailGewaehlt: true } : e) satisfies GespeicherteEinstellung);
+    this.guard.forget();
+    if (!e.mail) {
       await this.speicher.schreibe('anmeldesperre_meldung', null);
       await this.zustand.loesche(MELDUNG);
     }
     sicherheitslog.info('Anmeldeschutz eingestellt', {
       von,
-      konto: `${this.e.konto.versuche}×/${this.e.konto.minuten} min`,
-      ip: `${this.e.ip.versuche}×/${this.e.ip.minuten || 'dauerhaft'}`,
-      ausnahmen: this.e.ausnahmen.join(' ') || '–',
-      mail: this.e.mail ? 'täglich' : 'aus',
-      mailKonto: this.e.mailKonto ? 'sofort' : 'aus',
+      konto: `${e.konto.versuche}×/${e.konto.minuten} min`,
+      ip: `${e.ip.versuche}×/${e.ip.minuten || 'dauerhaft'}`,
+      ausnahmen: e.ausnahmen.join(' ') || '–',
+      mail: e.mail ? 'täglich' : 'aus',
+      mailKonto: e.mailKonto ? 'sofort' : 'aus',
     });
-    return this.e;
+    return e;
   }
 
   /** Gerade gesperrte IPs (abgelaufene fallen heraus). */
@@ -366,8 +397,7 @@ export class Anmeldesperre {
   async entsperre(ip: string, von: string): Promise<boolean> {
     const a = norm(ip);
     const war = (await this.zustand.loesche(IP_SPERRE, a)) > 0;
-    await this.zustand.loesche(IP_ZAEHLER, a);
-    await this.zustand.loesche(KONTO, `${a}|`, { praefix: true });
+    await this.guard.unlockAddress(a, von);
     if (war) {
       sicherheitslog.info('IP-Adresse entsperrt', { ip: a, von });
       void nachweis('zugang.entsperrt', { art: 'ip', netz: netzKurz(a), von });
@@ -381,47 +411,17 @@ export class Anmeldesperre {
    * (danach zählt nichts mehr, bis sie endet).
    */
   async aktiveSperren(): Promise<AktiveSperre[]> {
-    await this.lade();
     const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
-    const konto: AktiveSperre[] = [];
-    const seit = new Map((await this.zustand.liste(KONTO_GESAMT_SEIT)).map((x) => [x.schluessel, (x.wert as { seit?: string })?.seit]));
-    for (const x of await this.zustand.liste(KONTO_GESAMT_ART))
-      if (x.anzahl >= KONTO_GESAMT.versuche)
-        konto.push({
-          art: 'konto',
-          email: x.schluessel,
-          ip: null,
-          versuche: x.anzahl,
-          seit: seit.get(x.schluessel) ?? null,
-          bis: iso(x.bis),
-        });
-    const kontoIp: AktiveSperre[] = [];
-    for (const x of await this.zustand.liste(KONTO)) {
-      if (x.anzahl < this.e.konto.versuche || x.bis === null) continue;
-      const i = x.schluessel.indexOf('|');
-      kontoIp.push({
-        art: 'konto-ip',
-        email: x.schluessel.slice(i + 1),
-        ip: x.schluessel.slice(0, i),
-        versuche: x.anzahl,
-        seit: iso(x.bis - this.e.konto.minuten * MIN),
-        bis: iso(x.bis),
-      });
-    }
-    const ip: AktiveSperre[] = (await this.zustand.liste(IP_SPERRE)).map((x) => {
-      const w = (x.wert ?? {}) as { seit?: string; grund?: string; versuche?: number };
-      return {
-        art: 'ip',
-        email: null,
-        ip: x.schluessel,
-        versuche: typeof w.versuche === 'number' ? w.versuche : null,
-        seit: w.seit ?? null,
-        bis: iso(x.bis),
-        grund: w.grund ?? '',
-      };
-    });
-    const nachSeit = (a: AktiveSperre, b: AktiveSperre) => (a.seit ?? '').localeCompare(b.seit ?? '');
-    return [...konto.sort(nachSeit), ...kontoIp.sort(nachSeit), ...ip.sort(nachSeit)];
+    const gruende = new Map((await this.gesperrt()).map((x) => [x.ip, x.grund]));
+    return (await this.guard.active()).map((x) => ({
+      art: ART[x.kind],
+      email: x.email,
+      ip: x.address,
+      versuche: x.attempts,
+      seit: iso(x.since),
+      bis: iso(x.until),
+      ...(x.kind === 'address' ? { grund: gruende.get(x.address ?? '') ?? '' } : {}),
+    }));
   }
 
   /**
@@ -429,21 +429,15 @@ export class Anmeldesperre {
    * `bekannt`: Die Adresse gehört zu einem Konto – nur dann steht sie im Nachweis (wie bei Fehlanmeldungen).
    */
   async entsperreKonto(email: string, von: string, bekannt: boolean): Promise<boolean> {
-    if (!email) return false;
-    let n = (await this.zustand.loesche(KONTO_GESAMT_ART, email)) > 0 ? 1 : 0;
-    await this.zustand.loesche(KONTO_GESAMT_SEIT, email);
-    for (const x of await this.zustand.liste(KONTO))
-      if (x.schluessel.slice(x.schluessel.indexOf('|') + 1) === email) n += await this.zustand.loesche(KONTO, x.schluessel);
-    if (n) this.entsperrtVermerken('konto', email, null, von, bekannt);
-    return n > 0;
+    const war = await this.guard.unlockAccount(email, von);
+    if (war) this.entsperrtVermerken('konto', email, null, von, bekannt);
+    return war;
   }
 
   /** Eine Sperre je E-Mail-Adresse und IP aufheben (#1481). */
   async entsperreKontoIp(email: string, ip: string, von: string, bekannt: boolean): Promise<boolean> {
-    const a = norm(ip);
-    if (!email || !a) return false;
-    const war = (await this.zustand.loesche(KONTO, `${a}|${email}`)) > 0;
-    if (war) this.entsperrtVermerken('konto-ip', email, a, von, bekannt);
+    const war = await this.guard.unlockPair(email, ip, von);
+    if (war) this.entsperrtVermerken('konto-ip', email, norm(ip), von, bekannt);
     return war;
   }
 
@@ -460,32 +454,21 @@ export class Anmeldesperre {
 
   /** Vor der Anmeldung: wirft 429, wenn IP oder Konto gesperrt sind. */
   async pruefe(email: string, ip: string, o: { kontoBremse?: boolean } = {}) {
-    await this.lade();
-    const a = norm(ip);
-    if (this.ausgenommen(a)) return;
-    const zahl = this.jetzt();
-    const s = await this.zustand.lies(IP_SPERRE, a);
-    if (s)
-      throw new Fachfehler(
-        429,
-        s.bis !== null
-          ? t('meldungen.anmeldesperre.von-dieser-adresse-kamen', {
-              wert: zeitText(new Date(s.bis), { timeStyle: 'short', dateStyle: 'short' }),
-            })
-          : t('meldungen.anmeldesperre.von-dieser-adresse-kamen-2'),
-      );
-    const k = await this.zustand.lies(KONTO, `${a}|${email}`);
-    if (k && k.anzahl >= this.e.konto.versuche && k.bis !== null) {
-      const min = Math.max(1, Math.ceil((k.bis - zahl) / MIN));
-      throw new Fachfehler(429, t('meldungen.anmeldesperre.zu-viele-fehlversuche-bitte', { anzahl: min }));
-    }
-    const g = email && o.kontoBremse !== false ? await this.zustand.lies(KONTO_GESAMT_ART, email) : null;
-    if (g && g.anzahl >= KONTO_GESAMT.versuche) throw this.gebremst(g.bis);
+    await this.guard.check(email, ip, { account: o.kontoBremse }).catch((e) => this.abgewiesen(e));
   }
 
-  private gebremst(bis: number | null) {
-    const min = Math.max(1, Math.ceil(((bis ?? this.jetzt() + KONTO_GESAMT.minuten * MIN) - this.jetzt()) / MIN));
-    return new Fachfehler(429, t('meldungen.anmeldesperre.konto-gebremst', { anzahl: min }));
+  /** Eine Sperre als Antwort von Ablago (429); `minutes` ist null nur bei einer dauerhaft gesperrten Adresse. */
+  private abgewiesen(e: unknown): never {
+    if (!(e instanceof Blocked)) throw e;
+    const text = () => {
+      if (e.kind === 'pair') return t('meldungen.anmeldesperre.zu-viele-fehlversuche-bitte', { anzahl: e.minutes ?? 1 });
+      if (e.kind === 'account') return t('meldungen.anmeldesperre.konto-gebremst', { anzahl: e.minutes ?? KONTO_GESAMT.minuten });
+      if (e.until === null) return t('meldungen.anmeldesperre.von-dieser-adresse-kamen-2');
+      return t('meldungen.anmeldesperre.von-dieser-adresse-kamen', {
+        wert: zeitText(new Date(e.until), { timeStyle: 'short', dateStyle: 'short' }),
+      });
+    };
+    throw new Fachfehler(429, text());
   }
 
   /**
@@ -495,39 +478,18 @@ export class Anmeldesperre {
    * `fehlschlag(…, versuch)` (zählt dann nicht noch einmal, sperrt aber wie bisher).
    */
   async versuch(email: string, ip: string): Promise<Versuch> {
-    await this.pruefe(email, ip);
-    const a = norm(ip);
-    if (this.ausgenommen(a)) return { konto: 0, ip: 0, ausgenommen: true };
-    const { anzahl: n, bis } = await this.zustand.zaehle(KONTO, `${a}|${email}`, this.e.konto.minuten * MIN, { gleitend: true });
-    const { anzahl: m } = await this.zustand.zaehle(IP_ZAEHLER, a, (this.e.ip.minuten || 60) * MIN);
-    if (n > this.e.konto.versuche || m > this.e.ip.versuche) {
-      const min = Math.max(1, Math.ceil(((bis ?? this.jetzt()) - this.jetzt()) / MIN));
-      throw new Fachfehler(
-        429,
-        t('meldungen.anmeldesperre.zu-viele-fehlversuche-bitte', { anzahl: n > this.e.konto.versuche ? min : this.e.ip.minuten || 60 }),
-      );
+    try {
+      return ausAttempt(await this.guard.attempt(email, ip));
+    } catch (e) {
+      // Zu viele zugleich, aber noch keine Sperre der Adresse angelegt: der Text nennt nur die Wartezeit.
+      if (e instanceof Blocked && e.kind === 'address' && !(await this.zustand.lies(IP_SPERRE, norm(ip))))
+        throw new Fachfehler(429, t('meldungen.anmeldesperre.zu-viele-fehlversuche-bitte', { anzahl: e.minutes ?? 60 }));
+      return this.abgewiesen(e);
     }
-    // Je Konto über alle Adressen (#1295), festes Fenster.
-    const g = email ? await this.zustand.zaehle(KONTO_GESAMT_ART, email, KONTO_GESAMT.minuten * MIN) : { anzahl: 0, bis: null };
-    if (g.anzahl > KONTO_GESAMT.versuche) throw this.gebremst(g.bis);
-    return { konto: n, ip: m, ausgenommen: false, gesamt: g.anzahl };
   }
 
   private heute() {
     return heuteIn(new Date(this.jetzt()));
-  }
-
-  /** Sperre für die tägliche Sammelmeldung vormerken – immer; ob gemeldet wird, entscheidet die Automatisierung (#678). */
-  private async vormerken(m: Omit<Meldung, 'tag'>) {
-    const t = this.jetzt();
-    const tag = this.heute();
-    // Je Sperre ein eigener Eintrag: Zwei Prozesse überschreiben sich so nie gegenseitig die Liste.
-    await this.zustand.setze(
-      MELDUNG,
-      `${tag}|${String(t).padStart(15, '0')}|${randomUUID()}`,
-      { tag, ...m } satisfies Meldung,
-      t + MELDUNG_TAGE * TAG_MS,
-    );
   }
 
   /**
@@ -535,7 +497,6 @@ export class Anmeldesperre {
    * Liefert true, wenn eine Mail verschickt wurde.
    */
   async meldeTaeglich(trocken = false): Promise<boolean> {
-    await this.lade();
     if (!this.anAdmins) return false;
     const heute = this.heute();
     const alt = (await this.speicher.lies('anmeldesperre_meldung')) as Meldestand | null;
@@ -566,76 +527,39 @@ export class Anmeldesperre {
    * gehört zu einem bestehenden Benutzerkonto (nur dann kommt die Sofortmeldung, #368).
    */
   async fehlschlag(email: string, ip: string, bekannt = false, v?: Versuch) {
-    await this.lade();
-    const a = norm(ip);
     // Nachweise (#1053): jede Fehlanmeldung, auch aus Ausnahmen – Konto nur, wenn es das Konto gibt; Adresse gekürzt.
-    void fehlanmeldung(email, a, bekannt);
-    if (v?.ausgenommen || this.ausgenommen(a)) return;
-    const zahl = this.jetzt();
-    // Atomar gezählt (#744): Jeder Fehlversuch schiebt das Ende der Kontosperre hinaus (wie bisher). Mit `versuch`
-    // (#956) ist er schon gezählt.
-    const n = v ? v.konto : (await this.zustand.zaehle(KONTO, `${a}|${email}`, this.e.konto.minuten * MIN, { gleitend: true })).anzahl;
-    if (n === this.e.konto.versuche) {
-      sicherheitslog.warn('Anmeldung gesperrt (Konto und IP)', { email, ip: a, versuche: n, minuten: this.e.konto.minuten });
-      if (bekannt) await this.kontoGesperrt(email, a, n);
-    }
-    await this.kontoBremse(email, a, bekannt, v);
-    // Je IP über alle Adressen; das Zählfenster ist die Sperrdauer (bei „dauerhaft“ eine Stunde), festes Fenster.
-    const fenster = (this.e.ip.minuten || 60) * MIN;
-    const m = v ? v.ip : (await this.zustand.zaehle(IP_ZAEHLER, a, fenster)).anzahl;
-    if (m < this.e.ip.versuche) return;
-    const grund = t('meldungen.anmeldesperre.fehlgeschlagene-anmeldungen-zuletzt', {
-      m,
-      wert: email || t('meldungen.anmeldesperre.ohne-e-mail-adresse'),
-    });
-    // Nur einer legt die Sperre an (auch bei gleichzeitigen Anfragen in mehreren Prozessen).
-    if (
-      !(await this.zustand.belege(IP_SPERRE, a, this.e.ip.minuten ? this.e.ip.minuten * MIN : null, {
-        seit: new Date(zahl).toISOString(),
-        grund,
-        versuche: m,
-      }))
-    )
+    void fehlanmeldung(email, norm(ip), bekannt);
+    await this.guard.failure(email, ip, bekannt, v && alsAttempt(v));
+  }
+
+  /** Eine Sperre hat begonnen: Protokoll und, bei einem bestehenden Konto, das Ereignis „Benutzerkonto gesperrt“ (#670). */
+  private async gesperrtVermerken(x: BlockEvent) {
+    const bis = x.until === null ? null : new Date(x.until).toISOString();
+    if (x.email === null) {
+      sicherheitslog.warn('IP-Adresse gesperrt', { ip: x.address, versuche: x.attempts, bis: bis ?? 'bis entsperrt' });
       return;
-    await this.zustand.loesche(IP_ZAEHLER, a);
-    sicherheitslog.warn('IP-Adresse gesperrt', {
-      ip: a,
-      versuche: m,
-      bis: this.e.ip.minuten ? new Date(zahl + this.e.ip.minuten * MIN).toISOString() : 'bis entsperrt',
-    });
-    await this.vormerken({ art: 'ip', wer: a, versuche: m });
-  }
-
-  /** Bremse je Konto (#1295): mitzählen (falls nicht schon mit `versuch`) und einmal melden, wenn die Grenze erreicht ist. */
-  private async kontoBremse(email: string, a: string, bekannt: boolean, v?: Versuch) {
-    if (!email) return;
-    const g = v ? (v.gesamt ?? 0) : (await this.zustand.zaehle(KONTO_GESAMT_ART, email, KONTO_GESAMT.minuten * MIN)).anzahl;
-    if (g !== KONTO_GESAMT.versuche) return;
-    // Nur für die Anzeige (#1481): wann die Sperre begann. Das Fenster endet spätestens eine Stunde danach.
-    await this.zustand.setze(
-      KONTO_GESAMT_SEIT,
-      email,
-      { seit: new Date(this.jetzt()).toISOString() },
-      this.jetzt() + KONTO_GESAMT.minuten * MIN,
-    );
-    sicherheitslog.warn('Anmeldung für ein Konto gebremst (Fehlversuche von mehreren Adressen)', {
-      email,
-      versuche: g,
-      minuten: KONTO_GESAMT.minuten,
-    });
-    if (bekannt) await this.kontoGesperrt(email, a, g);
-  }
-
-  /** Ein bestehendes Konto wurde gesperrt: vormerken und – falls gewünscht – sofort melden, je Konto höchstens einmal am Tag. */
-  private async kontoGesperrt(email: string, ip: string, versuche: number) {
-    await this.vormerken({ art: 'konto', wer: email, versuche });
-    // Ereigniskatalog (#670): „Benutzerkonto gesperrt“ – jede Sperre, unabhängig von der Sofortmeldung.
+    }
+    const { konto } = await this.einstellung();
+    if (x.kind === 'pair')
+      sicherheitslog.warn('Anmeldung gesperrt (Konto und IP)', {
+        email: x.email,
+        ip: x.address,
+        versuche: x.attempts,
+        minuten: konto.minuten,
+      });
+    else
+      sicherheitslog.warn('Anmeldung für ein Konto gebremst (Fehlversuche von mehreren Adressen)', {
+        email: x.email,
+        versuche: x.attempts,
+        minuten: KONTO_GESAMT.minuten,
+      });
+    if (!x.known) return;
+    // Jede Sperre, unabhängig von der Sofortmeldung; die macht seit #678 die Automatisierung „Kontosperre melden“.
     try {
-      await this.beiKontosperre?.({ email, ip, versuche, bis: new Date(this.jetzt() + this.e.konto.minuten * MIN).toISOString() });
+      await this.beiKontosperre?.({ email: x.email, ip: x.address, versuche: x.attempts, bis: bis ?? '' });
     } catch (e) {
       log.warn('Ereignis zur Kontosperre nicht gespeichert', { fehler: (e as Error).message });
     }
-    // Die Sofortmeldung macht seit #678 die Automatisierung „Kontosperre melden“ (Paket „Benachrichtigungen“).
   }
 
   /**
@@ -643,15 +567,15 @@ export class Anmeldesperre {
    * höchstens einmal am Tag. Liefert false, wenn heute zu diesem Konto schon gemeldet wurde oder niemand da ist.
    */
   async kontoMelden(email: string, ip: string, versuche: number, trocken = false): Promise<boolean> {
-    await this.lade();
     if (!this.anAdmins) return false;
     const heute = this.heute();
     const schluessel = `${heute}|${email}`;
     if (trocken) return !(await this.zustand.lies(SOFORT, schluessel));
     if (!(await this.zustand.belege(SOFORT, schluessel, 2 * TAG_MS))) return false;
+    const { konto } = await this.einstellung();
     await this.anAdmins(
       () => t('meldungen.anmeldesperre.ablago-benutzerkonto-nach'),
-      () => t('meldungen.anmeldesperre.fuer-kamen-von-falsche', { anzahl: this.e.konto.minuten, email, ip, versuche }),
+      () => t('meldungen.anmeldesperre.fuer-kamen-von-falsche', { anzahl: konto.minuten, email, ip, versuche }),
     );
     return true;
   }
@@ -661,11 +585,7 @@ export class Anmeldesperre {
    * 503). Anders als `erfolg` löscht das keine Zähler – es nimmt nur genau diesen einen Versuch zurück.
    */
   async zurueck(email: string, ip: string, v: Versuch) {
-    if (v.ausgenommen) return;
-    const a = norm(ip);
-    await this.zustand.erhoehe(KONTO, `${a}|${email}`, -1);
-    await this.zustand.erhoehe(IP_ZAEHLER, a, -1);
-    if (email && v.gesamt) await this.zustand.erhoehe(KONTO_GESAMT_ART, email, -1);
+    await this.guard.undo(email, ip, alsAttempt(v));
   }
 
   /**
@@ -691,11 +611,7 @@ export class Anmeldesperre {
 
   /** Nach erfolgreicher Anmeldung: Zähler für Konto und IP zurücksetzen. */
   async erfolg(email: string, ip: string, v?: Versuch) {
-    const a = norm(ip);
-    await this.zustand.loesche(KONTO, `${a}|${email}`);
-    await this.zustand.loesche(IP_ZAEHLER, a);
-    // Die Bremse je Konto bleibt (sonst setzte jede eigene Anmeldung den Zähler eines Angreifers zurück); nur der eben
-    // mit `versuch` vorab gezählte Versuch (#956) zählt nicht. Ohne `v` (z. B. WebDAV) wurde nichts vorab gezählt.
-    if (email && v?.gesamt) await this.zustand.erhoehe(KONTO_GESAMT_ART, email, -1);
+    // Auch aus einer Ausnahme: Zähler von vorher räumt die geglückte Anmeldung weg.
+    await this.guard.success(email, ip, v && !v.ausgenommen ? alsAttempt(v) : undefined);
   }
 }
