@@ -18,7 +18,9 @@ import { Tresor, leiteAb, schluesselAusText } from '../src/geheimnisse/tresor';
 import { liesZipVerzeichnis, ZipFehler } from '../src/formate/zip-huelle';
 import { zipHuelle, type HuellenDatei } from './hilfen-zip-huelle-0357';
 import { crc32, crcEnde, zipPuffer } from '../src/formate/zip';
-import { liesKopf, liesSicherung, sha256Von, ZWECK } from '../src/sicherung/sicherungsformat';
+import { ZWECK } from '../src/sicherung/sicherungsformat';
+import { liesKopf, sha256Von } from '../src/sicherung/sicherung-lesen';
+import { liesSicherung } from './hilfen-sicherung-0357';
 import { huellenDateiname } from '../../shared/src/sicherungshuelle';
 
 const HAUSHALT = '00000000-0000-4000-8000-000000000001';
@@ -286,7 +288,7 @@ describe('Einspielen aus der ZIP (#1721)', () => {
     const ort = await n.s.fundort(x.name);
     assert.equal(typeof ort, 'object');
     assert.equal(await sha256Von(ort), x.meta.sha256);
-    assert.equal((await liesKopf(ort)).kopf.fingerabdruck, x.meta.verschluesselung.fingerabdruck);
+    assert.equal((await liesKopf(ort)).fingerprint, x.meta.verschluesselung.fingerabdruck);
     const it = liesSicherung(ort, leiteAb(schluesselAusText(x.tresor.alsText()!)!, ZWECK))[Symbol.asyncIterator]();
     const erst = await it.next();
     await it.return?.(undefined);

@@ -251,8 +251,6 @@ export const WERKZEUG_RAHMEN_MAX = 4 * MB;
 export const STUECK_MAX = 8 * MB;
 /** Die .json neben einer Sicherung beim Hochladen im Browser (#2270): schlanke oder volle Metadaten. */
 export const SICHERUNG_JSON_MAX = 1 * MB;
-/** Kopf einer Sicherungsdatei. */
-export const SICHERUNGSKOPF_MAX = 64 * KB;
 /** Frei bleiben muss mindestens so viel über dem, was ein Export oder eine Wiederherstellung braucht. */
 export const PLATZ_RESERVE = 50 * MB;
 /** Reserve fürs System (#745, Grundlage der Halde je Prozess); Halde je weiterem Prozess mindestens (in MB). */

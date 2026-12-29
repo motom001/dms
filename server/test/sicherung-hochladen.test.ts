@@ -24,7 +24,7 @@ async function neu() {
 }
 /** Eine Datei, die wie eine Sicherung beginnt (Kopf mit Format 1), danach Zufall. */
 function sicherung(groesse: number) {
-  const kopf = Buffer.from(JSON.stringify({ format: 1 }));
+  const kopf = Buffer.from(JSON.stringify({ format: 1, verfahren: 'AES-256-GCM', fingerabdruck: 'ABCD-EFGH-IJKL-MNOP', nonce: 'AAAAAAAAAAAAAAAA' }));
   const laenge = Buffer.alloc(4);
   laenge.writeUInt32BE(kopf.length);
   const anfang = Buffer.concat([MAGIE, laenge, kopf]);

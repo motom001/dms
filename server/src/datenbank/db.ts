@@ -132,7 +132,7 @@ export class NeuereDatenbankFehler extends Error {
 }
 
 /** Seit der ersten Version so in jeder Installation – nie umbenennen. */
-const MIGRATIONSTABELLE = { name: 'schema_migrationen', file: 'name', ranAt: 'ausgefuehrt' };
+export const MIGRATIONSTABELLE = { name: 'schema_migrationen', file: 'name', ranAt: 'ausgefuehrt' };
 
 /**
  * Alle noch nicht ausgeführten SQL-Dateien aus `verzeichnis`, zusammen in einer Transaktion. `fortschritt` (#802) bekommt

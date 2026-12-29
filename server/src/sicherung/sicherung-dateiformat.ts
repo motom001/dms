@@ -1,7 +1,7 @@
 /**
  * Dateiformat der Sicherungen von Ablago für den Baustein aus basis-app (#2556). Der Aufbau ist derselbe; Ablago behält
  * seine Namen – in der Datei (`.dms-sicherung`), in ihren Einträgen und in `<name>.json` daneben. So bleiben Sicherungen
- * alter und neuer Versionen austauschbar. Dieselben Dateien liest beim Wiederherstellen `sicherungsformat.ts`.
+ * alter und neuer Versionen austauschbar. Damit liest auch das Wiederherstellen.
  *
  * Der Baustein kennt Quellen mit Einträgen; bei Ablago sind das `datenbank` (Eintrag T je Tabelle) und `dateien`
  * (Eintrag D je Datei).

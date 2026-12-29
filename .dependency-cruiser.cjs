@@ -252,6 +252,7 @@ const OHNE_TUER = {
     sicherung-hilfen
     sicherung-hochladen
     sicherung-huelle
+    sicherung-lesen
     sicherungsformat
     wiederherstellung
     wiederherstellung-ausfuehren

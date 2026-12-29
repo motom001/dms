@@ -6,8 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { gzipSync } from 'node:zlib';
-import { ABLEITUNG, FORMAT, liesKopf, liesSicherung, MAGIE, sammle, sha256Von } from '../src/sicherung/sicherungsformat';
-import { schreibeSicherung, type Eintrag } from './hilfen-sicherung-0357';
+import { readBackup } from '@basis-app/server/backup';
+import { alsFachfehler } from '../src/sicherung/sicherung-baustein';
+import { ABLAGO_FORMAT } from '../src/sicherung/sicherung-dateiformat';
+import { liesKopf, sha256Von } from '../src/sicherung/sicherung-lesen';
+import { ABLEITUNG, FORMAT, MAGIE } from '../src/sicherung/sicherungsformat';
+import { liesSicherung, sammle, schreibeSicherung, type Eintrag } from './hilfen-sicherung-0357';
 
 async function* beispiel(gross: Buffer): AsyncGenerator<Eintrag> {
   yield { art: 'M', kopf: { format: 1, tabellen: ['a'] } };
@@ -17,8 +21,24 @@ async function* beispiel(gross: Buffer): AsyncGenerator<Eintrag> {
   yield { art: 'E', kopf: { tabellen: 1, dateien: 2 } };
 }
 
+type Gelesen = { art: string; kopf: Record<string, unknown>; daten: Buffer };
+/** Mit dem Baustein aus basis-app gelesen, unter den Namen von Ablago; der Leser von 0.357.0 kommt zum selben Ergebnis. */
 async function allesLesen(pfad: string, k: Buffer) {
-  const erg: Array<{ art: string; kopf: Record<string, unknown>; daten: Buffer }> = [];
+  const erg: Gelesen[] = [];
+  try {
+    for await (const e of readBackup(pfad, k, undefined, ABLAGO_FORMAT)) {
+      const { kind, head } = ABLAGO_FORMAT.entry!.write(e);
+      erg.push({ art: kind, kopf: JSON.parse(JSON.stringify(head)) as Gelesen['kopf'], daten: await sammle(e.data) });
+    }
+  } catch (e) {
+    throw alsFachfehler(e);
+  }
+  const frueher = await allesLesen0357(pfad, k);
+  assert.deepEqual(erg.slice(1), frueher.slice(1));
+  return erg;
+}
+async function allesLesen0357(pfad: string, k: Buffer) {
+  const erg: Gelesen[] = [];
   for await (const e of liesSicherung(pfad, k)) erg.push({ art: e.art, kopf: e.kopf, daten: await sammle(e.daten) });
   return erg;
 }
@@ -41,7 +61,7 @@ describe('Sicherungsformat (#103)', () => {
     const dir = await mkdtemp(join(tmpdir(), 'dms-format-'));
     const k = randomBytes(32);
     await schreibeSicherung(join(dir, 'neu.dms-sicherung'), k, 'NEU', beispiel(Buffer.from('x')));
-    assert.equal((await liesKopf(join(dir, 'neu.dms-sicherung'))).kopf.ableitung, ABLEITUNG);
+    assert.equal((await liesKopf(join(dir, 'neu.dms-sicherung'))).derivation, ABLEITUNG);
     assert.equal(ABLEITUNG, 'HKDF-SHA256 „dms-sicherung“ aus dem Schlüssel der Werkbank', 'wie bisher auf Deutsch');
     for (const alt of ['HKDF-SHA256 „dms-sicherung“ aus dem Schlüssel der Werkbank', 'HKDF-SHA256 “dms-sicherung” from the Workbench key']) {
       const pfad = join(dir, `alt-${alt.length}.dms-sicherung`);
@@ -58,7 +78,7 @@ describe('Sicherungsformat (#103)', () => {
     const g = await schreibeSicherung(pfad, k, 'ABCD-EFGH-IJKL-MNOP', beispiel(gross));
     assert.equal(g.sha256, await sha256Von(pfad));
     assert.equal((await readFile(pfad)).subarray(0, 16).toString('latin1'), 'DMS-SICHERUNG 1\n');
-    assert.equal((await liesKopf(pfad)).kopf.fingerabdruck, 'ABCD-EFGH-IJKL-MNOP');
+    assert.equal((await liesKopf(pfad)).fingerprint, 'ABCD-EFGH-IJKL-MNOP');
     const e = await allesLesen(pfad, k);
     assert.deepEqual(e.map((x) => x.art), ['M', 'T', 'D', 'D', 'E']);
     assert.equal(e[1].daten.toString(), '1\n2\n');

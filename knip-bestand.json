@@ -1101,11 +1101,6 @@
       "ANREDE_STANDARD"
     ]
   },
-  "shared/src/ansichtwahl.ts": {
-    "types": [
-      "WahlEintrag"
-    ]
-  },
   "shared/src/anzeige.ts": {
     "exports": [
       "abschnittFelder",
@@ -1303,7 +1298,6 @@
       "beschreibeNummernkreis",
       "beschreibePaketEinstellungen",
       "beschreibePostfach",
-      "beschreibeSicht",
       "beschreibeStempel"
     ],
     "types": [
@@ -1653,11 +1647,6 @@
       "SCHWELLE_PROZENT"
     ]
   },
-  "shared/src/tabelle.ts": {
-    "exports": [
-      "tabellenListe"
-    ]
-  },
   "shared/src/teile.ts": {
     "exports": [
       "teilFeld"
@@ -1870,7 +1859,6 @@
       "TabelleZeile",
       "UmschalterProps",
       "UmschalterWahl",
-      "Vorschlag",
       "WahlhakenProps",
       "ZeitraumEingabeProps"
     ]

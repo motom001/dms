@@ -1,6 +1,5 @@
 /** Wiederherstellung (#1278 aus wiederherstellung.ts): Typen, Schema-Namen und Hilfen ohne die Klasse. */
-import postgres from 'postgres';
-import { normalize, sep } from 'node:path';
+import type postgres from 'postgres';
 import { protokoll } from '../protokoll/protokoll';
 import { t } from '../sprache/sprache';
 import type { Metadaten, Sicherung } from './sicherung';
@@ -96,12 +95,6 @@ export interface WiederherstellungsQuellen {
   anAdmins?: (betreff: import('../mail/mail').MailText, text: import('../mail/mail').MailText) => Promise<void>;
   jetzt?: () => Date;
 }
-
-/** Spaltenwerte eines Satzes; null = nicht gefunden. */
-export const istSicherer = (pfad: string) => {
-  const n = normalize(pfad);
-  return !!pfad && !n.startsWith('..') && !n.startsWith(sep) && !n.includes(`..${sep}`) && !/^[a-zA-Z]:/.test(n);
-};
 
 /** Versionen vergleichen: „0.20.0“ < „0.21.0“. */
 export function vergleicheVersion(a: string, b: string): number {

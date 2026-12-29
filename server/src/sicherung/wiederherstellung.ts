@@ -1,6 +1,9 @@
 /**
  * Wiederherstellen einer Sicherung (#107) und Probe-Wiederherstellung (#109).
  *
+ * Lesen, Einspielen und Umschalten macht der Baustein aus basis-app (#2701); Ablago gibt ihm seine Quellen
+ * (wiederherstellung-einspielen.ts), prüft und sagt, was geschieht.
+ *
  * Sicher umschalten: Die Datenbank entsteht in einem eigenen, leeren Schema (aus den Migrationen,
  * die die Sicherung kannte), die Dateien in einem Ordner daneben. Erst wenn alles gelesen, geprüft
  * (GCM-Tag, Prüfwort, Anzahl) und auf den heutigen Stand migriert ist, tauscht eine einzige
@@ -220,8 +223,9 @@ export class Wiederherstellung extends WiederherstellungAusfuehren {
         .catch((e) => log.warn('Altes Schema nicht entfernt', { schema: r.nspname, fehler: (e as Error).message }));
       log.info('Bereich einer früheren Wiederherstellung entfernt', { schema: r.nspname });
     }
-    for (const n of await readdir(this.q.dateiWurzel).catch(() => [] as string[])) {
-      if (n.startsWith('.wiederherstellung-')) await rm(join(this.q.dateiWurzel, n), { recursive: true, force: true });
-    }
+    // `.restore-` legt der Baustein aus basis-app an (die Probe im Sicherungsordner), `.wiederherstellung-` Versionen davor.
+    for (const ordner of [this.q.dateiWurzel, this.q.sicherung.ordner])
+      for (const n of await readdir(ordner).catch(() => [] as string[]))
+        if (/^\.(?:restore|wiederherstellung)-/.test(n)) await rm(join(ordner, n), { recursive: true, force: true });
   }
 }

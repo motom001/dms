@@ -22,7 +22,7 @@ import { rename, rm } from '../grundlagen/dateisystem';
 import { Fachfehler } from '../grundlagen/fehler';
 import { SICHERUNG_JSON_MAX, STUECK_MAX } from '../grundlagen/grenzen';
 import { t } from '../sprache/sprache';
-import { liesKopf, sha256Von } from './sicherungsformat';
+import { liesKopf, sha256Von } from './sicherung-lesen';
 import { log } from './sicherung-hilfen';
 import { leise } from '../protokoll/protokoll';
 
