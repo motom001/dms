@@ -217,7 +217,7 @@ starte "$NEU"; warte
 im_assistenten_einspielen "$satz_name" "$satz_schluessel"
 [ "$(curl -fsS "$U/api/konto/status" | jq -r '.einrichtungNoetig')" = false ] || fehler "nach dem Einspielen des festen Satzes uneingerichtet"
 n=$(docker exec "$NAME" psql -h /run/postgresql -U dms -d dms -tAc "SELECT (SELECT count(*) FROM mappen WHERE werte->>'name' = 'Router') || ' ' || (SELECT count(*) FROM dokumente)")
-[ "$n" = "1 3" ] || fehler "fester Satz: Mappe „Router“ und Dokumente $n statt 1 3"
+[ "$n" = "1 3" ] || fehler "fester Satz: Mappe Router und Dokumente $n statt 1 3"
 n=$(sudo find "$arbeit/files/$satz_ablage" -type f | wc -l)
 [ "$n" = 7 ] || fehler "fester Satz: $n Dateien statt 7"
 [ "$(sudo cat "$arbeit/geheim/dms.schluessel")" = "$satz_schluessel" ] || fehler "fester Satz: Schlüsseldatei passt nicht"
