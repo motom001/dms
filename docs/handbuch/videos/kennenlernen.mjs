@@ -95,6 +95,23 @@ function gespraech(h) {
       await pause(500);
       await h.klick(knopf('Weiter', 'Next'));
     },
+    /**
+     * Die erste Seite „Wie heißt du?“ (dms-registry#455): Den Namen kennt Ablago vom Konto, die Anrede ist ein Klick.
+     * Die Anschrift fragt es nur zu Hause.
+     */
+    async stelleVor(anschrift = []) {
+      await this.seite('Wie heißt du?', 'What is your name?');
+      await h.klick(knopf('Frau', 'Ms'));
+      const felder = [
+        ['Straße', 'Street'],
+        ['Hausnummer', 'House number'],
+        ['Postleitzahl', 'Postcode'],
+        ['Ort', 'Town'],
+      ];
+      for (const [i, wert] of anschrift.entries()) await h.tippe(feld(...felder[i]), wert);
+      await pause(1000);
+      await h.klick(knopf('Weiter', 'Next'));
+    },
     /** Ein Thema aus der Übersicht öffnen. */
     async thema(de, en) {
       await h.klick(d.getByRole('button', { name: new RegExp(`^${t(de, en)}: `) }));
@@ -141,6 +158,7 @@ async function ersterBrief(h, { papier, grund, ziel, reiter }) {
   await pause(4000);
 }
 
+const ANSCHRIFT = ['Lindenstraße', '23', '34569', 'Ahornfeld'];
 const TOM = 'Tom';
 const RAD = 'Vento Trek 9';
 const SAEGE = 'Formatkreissäge FK 3200';
@@ -158,8 +176,9 @@ export const filme = {
     await pause(7000);
     await klick(g.knopf('Ja, gern', 'Yes, please'));
 
-    await g.seite(/Haushalt/, /household/);
     await schritt(2);
+    await g.stelleVor(ANSCHRIFT);
+    await g.seite(/Haushalt/, /household/);
     await tippe(g.feld('Wer noch?', 'Who else?'), TOM);
     await klick(g.knopf('Erwachsen', 'Adult'));
     await tippe(g.feld('Wer noch?', 'Who else?'), JONAS);
@@ -211,7 +230,7 @@ export const filme = {
       papier: 'lena/l10-fahrrad/02-rechnung-neues-rad.pdf',
       grund: s.getByText(/VT9-25-104417/).first(),
       ziel: RAD,
-      reiter: /^(Rechnungen|Invoices)/,
+      reiter: /^(Verknüpfungen|Links)/,
     });
   },
 
@@ -225,8 +244,9 @@ export const filme = {
     await pause(7000);
     await klick(g.knopf('Ja, bitte', 'Yes, please'));
 
-    await g.seite('Was macht ihr?', 'What do you do?');
     await schritt(2);
+    await g.stelleVor();
+    await g.seite('Was macht ihr?', 'What do you do?');
     await g.antworte(['Handwerk', 'Trades']);
     await g.seite(/Betrieb aufgestellt/, /business set up/);
     await g.antworte(['GmbH oder UG', 'GmbH or UG (limited company)']);
