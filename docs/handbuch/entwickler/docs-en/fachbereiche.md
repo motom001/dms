@@ -319,17 +319,31 @@ Besides people (`benutzer.art = 'person'`) there are two kinds of accounts that 
 - **Workbench:** system accounts are never `admin`; which Workbench actions a card allows is up to the card itself (#677).
 - **Interface:** Workbench → Users, section "System accounts" (`GET /api/benutzer/systemkonten`, whoever administers Ablago only).
 
+## Checks at sign-in { #anmeldepruefungen }
+
+The rules come from `@basis-app/server/sign-in`, so that a fix reaches every app of the family ([#2703](https://github.com/motom001/dms/issues/2703)). Ablago keeps accounts, tables, texts, log and records; the files in `server/src/anmeldung/` connect the two:
+
+| File | from basis-app | in Ablago |
+|---|---|---|
+| `passwort.ts` | computing and checking scrypt, queue | parameters for tests, answer 503 |
+| `zweifaktor.ts` | codes, recovery codes, requirement per role | settings `zweifaktor_<account>`, `zweifaktor_pflicht` |
+| `passkeys.ts` | challenges, the devices' answers | settings `passkeys_<account>`, limits per person |
+| `oidc.ts` | conversation with the provider, ID token | setting, who the person is, profile picture |
+| `anmeldesperre.ts` | counting, blocking, unlocking | setting, notices, records |
+
+`zwischenspeicher/kurzzustand-basis.ts` hands the short-lived state to basis-app and keeps Ablago's names. What is stored has the same form as before; `server/test/anmeldung-bestand.test.ts` pins it. Change it only with a way for what exists and for older versions.
+
 ## Passkeys (#811) { #passkeys }
 
-Sign-in with WebAuthn – as a way of its own, as a second factor and for signing in again (#819). The cryptography (CBOR, COSE keys, signatures, counters) is verified by `@simplewebauthn/server` in a pinned version ([dependencies](abhaengigkeiten.md#abhaengigkeiten)); in the browser Ablago uses the built-in `navigator.credentials` interface without a library (`web/src/passkey.ts`).
+Sign-in with WebAuthn – as a way of its own, as a second factor and for signing in again (#819). The cryptography (CBOR, COSE keys, signatures, counters) is verified by `@simplewebauthn/server` through [basis-app](#anmeldepruefungen); in the browser Ablago uses the built-in `navigator.credentials` interface without a library (`web/src/passkey.ts`).
 
 - **Where:** `server/src/anmeldung/passkeys.ts` (class `Passkeys`, next to `zweifaktor.ts`), connected to `Konten` with `verbindePasskeys` like two-factor sign-in. The requirement per role uses the same `RollenPflicht` as two-factor sign-in (keys `passkey_pflicht`, `passkey_pflicht_seit`). Routes in `anmeldung/anmeldung.routen.ts`.
 - **RP ID and origin** from `betrieb.adresseFuerLinks()` (maintained address, otherwise the request's): only `https://` with a name or `http://localhost` (`relyingParty`). Each passkey remembers its RP ID; if it does not match the current address, it does not count (`passt: false` in the list).
-- **Challenge** in the [short-lived state](server.md#kurzzustand): when adding, per account (`passkey-neu`); when signing in, under the hash of a random identifier (`passkey-anmeldung`), with purpose (`anmelden`, `zweiter-schritt`, `bestaetigen`, `dokumentpasswoerter`) and – except when signing in without an email address – the account. 5 minutes; `nimm` redeems it once, also on errors. At most 2000 open.
+- **Challenge** in the [short-lived state](server.md#kurzzustand): when adding, per account (`passkey-neu`); when signing in, under the hash of a random identifier (`passkey-anmeldung`), with purpose (`anmelden`, `zweiter-schritt`, `bestaetigen`, `dokumentpasswoerter`) and – except when signing in without an email address – the account. 5 minutes; `nimm` redeems it once, also on errors.
 - **Verification:** `userVerification: 'required'` when creating and signing in, attestation `none`, origin and RP ID from the challenge, counter must increase (otherwise warning "possibly copied"). The counter is saved with `Einstellungen.tausche`.
 - **Stored** in the settings under `passkeys_<account>`: `{ liste: [{ nr, id, oeffentlich, zaehler, name, rpId, erstellt, zuletzt, transports, mehrgeraete }] }` – only public data, hence part of the backup and unchanged by `ohneGeheimnisse`. `nr` is Ablago's own identifier for routes and interface; the authenticator's identifier only leaves the server in `allowCredentials`/`excludeCredentials`. The `userID` when creating is the account id (not an email address); signing in without an email address finds the account by it.
 - **Decisions only by the maintained address** (security review): `pflichtRp()`/`fuerPflicht()` read `betrieb.gepflegteAdresse()`, never the request's address. The passkey requirement can only be switched on with a maintained HTTPS address (409); if it goes missing later, the requirement keeps applying, closed. If the requirement is on and the person has passkeys but none for the maintained address, or the request comes via another address, `zweiteWege` requires the code or answers 409.
-- **Limits:** challenges without an account (`passkey-anmeldung-offen`) per address range (`adressbereich`: IPv4 or IPv6 /64) at most `PASSKEY_OPTIONEN_JE_ADRESSE` in 5 minutes (counter `passkey-optionen-adresse`), plus the emergency brake `PASSKEY_OPTIONEN_GESAMT` (`grenzen.ts`); second step and confirmations (`passkey-anmeldung`) do not count.
+- **Limits:** challenges without an account (`passkey-anmeldung-offen`) per address range (IPv4 or IPv6 /64) at most 20 in 5 minutes (counter `passkey-optionen-adresse`), plus the emergency brake of 20,000 for everyone together (`passkey-optionen-gesamt`); second step and confirmations (`passkey-anmeldung`) do not count.
 - **Requirements:** a passkey for the maintained address also fulfils the two-factor requirement (`Zweifaktor.alternative`, connected by `Konten`); `zweiteWege` then requires it when signing in with a password, and `passkeyNoetig` blocks removing the last one. The passkey requirement stays separate.
 - **Purposes:** `bestaetigen` for administration mode and sensitive actions, `dokumentpasswoerter` for "passwords for documents" (`POST …/passkeys/bestaetigen/optionen` with `{ fuer: 'dokumentpasswoerter' }`, then `POST /api/konto/dokument-passwoerter/bestaetigen` with `{ passkey }`) – a challenge is only valid for its purpose.
 - **Sign-in protection:** `Konten.anmeldenMitPasskey` counts beforehand with `sperre.versuch` (email of the named account, otherwise empty, and IP); a failure with `fehlschlag`, a success resets – as with the password (#956).

@@ -59,7 +59,7 @@ Showing and unlocking need the management permission for *Sign-in protection* in
 
 ## Exceptions {#ausnahmen}
 
-Under **Never lock** are addresses or networks that are never blocked, e.g. your home network `192.168.0.0/16` or the company network. Several separated by commas, at most 50. If Ablago runs behind a reverse proxy, the exceptions only apply to the devices behind it once you have [confirmed the proxy](#reverse-proxy).
+Under **Never lock** are addresses or networks that are never blocked, e.g. your home network `192.168.0.0/16` or the company network, IPv6 such as `2001:db8:1::/48` too. Several separated by commas, at most 50. If Ablago runs behind a reverse proxy, the exceptions only apply to the devices behind it once you have [confirmed the proxy](#reverse-proxy).
 
 ## Locked out? {#ausgesperrt}
 

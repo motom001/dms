@@ -142,7 +142,6 @@
   "oidc.der-anbieter-hat-die-2": "Der Anbieter hat die Anmeldung abgelehnt: {wert}",
   "oidc.der-anbieter-hat-keinen": "Der Anbieter hat keinen Code geliefert.",
   "oidc.das-client-secret-ist": "Das Client-Secret ist mit dem aktuellen Schlüssel nicht lesbar. Bitte in der Werkbank neu eintragen.",
-  "oidc.http": "HTTP {status}",
   "oidc.der-anbieter-hat-den": "Der Anbieter hat den Code nicht eingelöst: {wert}",
   "tresor.wechseln-geht-nur-mit": "Wechseln geht nur mit einem passenden Schlüssel. Siehe den Zustand unter Werkbank → Verschlüsselung.",
   "tresor.der-schluessel-wird-gerade": "Der Schlüssel wird gerade gewechselt.",

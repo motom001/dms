@@ -9,8 +9,7 @@
   },
   "server/src/anmeldung/passkeys.ts": {
     "exports": [
-      "PASSKEY_NAME_MAX",
-      "adressbereich"
+      "PASSKEY_NAME_MAX"
     ]
   },
   "server/src/arbeit/index.ts": {
@@ -1070,9 +1069,6 @@
   "server/src/zwischenspeicher/kurzzustand.ts": {
     "exports": [
       "SPERRE_KLASSE"
-    ],
-    "types": [
-      "KurzEintrag"
     ]
   },
   "server/src/zwischenspeicher/lesespeicher.ts": {

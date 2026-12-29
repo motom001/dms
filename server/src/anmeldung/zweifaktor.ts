@@ -1,5 +1,16 @@
+import {
+  base32,
+  checkSecondFactor,
+  fromBase32,
+  hashRecoveryCode,
+  matchStep,
+  newRecoveryCodes,
+  otpauthUri,
+  type RequirementGroup,
+  RoleRequirement,
+} from '@basis-app/server/sign-in';
+import { randomBytes } from 'node:crypto';
 import { darfVerwalten } from '../../../shared/src/verwaltungsrecht';
-import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import type { Rolle } from '../../../shared/src/model';
 import type { Einstellungen } from '../einstellungen/einstellungen';
 import { Fachfehler } from '../grundlagen/fehler';
@@ -9,58 +20,13 @@ import { t } from '../sprache/sprache';
 
 /**
  * Zwei-Faktor-Anmeldung (#242): TOTP (Authenticator-App, RFC 6238) und Wiederherstellungscodes.
+ * Die Regeln (Codes, Zeitschritte, Pflicht je Rolle) kommen aus basis-app; hier liegt, wo Ablago alles speichert.
  * Das Geheimnis liegt verschlüsselt mit dem Schlüssel des DMS in den Einstellungen – damit auch in
  * der Sicherung, und ein Schlüsselwechsel schlüsselt es mit um. Wiederherstellungscodes nur als Prüfwert.
  */
 
-const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-export function base32(b: Buffer): string {
-  let bits = 0,
-    wert = 0,
-    aus = '';
-  for (const byte of b) {
-    wert = (wert << 8) | byte;
-    bits += 8;
-    while (bits >= 5) {
-      aus += B32[(wert >>> (bits - 5)) & 31];
-      bits -= 5;
-    }
-  }
-  if (bits > 0) aus += B32[(wert << (5 - bits)) & 31];
-  return aus;
-}
-export function ausBase32(s: string): Buffer {
-  const t = s.toUpperCase().replace(/[^A-Z2-7]/g, '');
-  let bits = 0,
-    wert = 0;
-  const aus: number[] = [];
-  for (const c of t) {
-    wert = (wert << 5) | B32.indexOf(c);
-    bits += 5;
-    if (bits >= 8) {
-      aus.push((wert >>> (bits - 8)) & 255);
-      bits -= 8;
-    }
-  }
-  return Buffer.from(aus);
-}
+export { base32, fromBase32 as ausBase32, totp } from '@basis-app/server/sign-in';
 
-/** Sechsstelliger Code für einen Zeitschritt (30 Sekunden, HMAC-SHA1). */
-export function totp(geheimnis: Buffer, schritt: number): string {
-  const z = Buffer.alloc(8);
-  z.writeBigUInt64BE(BigInt(schritt));
-  const h = createHmac('sha1', geheimnis).update(z).digest();
-  const o = h[h.length - 1] & 15;
-  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
-  return String(n % 1_000_000).padStart(6, '0');
-}
-
-const SCHRITT_MS = 30_000;
-const hash = (s: string) =>
-  createHash('sha256')
-    .update(s.toUpperCase().replace(/[^A-Z0-9]/g, ''))
-    .digest('hex');
-const gleich = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 /** Jeder Eintrag mit der Kennzeichnung „Sicherheit“ (#2317). */
 const log = protokoll.sicherheit('konto');
 
@@ -81,17 +47,44 @@ export type Pflicht = Record<Rolle, boolean>;
 export type PflichtPerson = { id: string; verwaltung?: string[]; art?: string };
 export const pflichtRolle = (b: PflichtPerson): Rolle => (darfVerwalten(b) ? 'admin' : 'mitglied');
 
+const GRUPPE: Record<Rolle, RequirementGroup> = { admin: 'admin', mitglied: 'person' };
+const LAGE = { ok: 'ok', pending: 'ausstehend', missing: 'fehlt' } as const;
+
 /**
  * Eine Anmeldeart je Rolle vorschreiben (#242, #416, seit #811 auch für Passkeys): Schalter je Rolle unter `schluessel`,
  * seit wann je Rolle unter `<schluessel>_seit`. Die Pflicht gilt erst für Sitzungen, die nach dem Einschalten beginnen.
  */
 export class RollenPflicht {
+  private regel: RoleRequirement;
+
   constructor(
     private speicher: Einstellungen,
     private schluessel: string,
     private logText: string,
-    private jetzt: () => number = Date.now,
-  ) {}
+    jetzt: () => number = Date.now,
+  ) {
+    this.regel = new RoleRequirement(
+      {
+        required: async () => {
+          const { admin, mitglied } = await this.pflicht();
+          return { admin, person: mitglied };
+        },
+        since: async () => {
+          const s = await this.seit();
+          return { ...(s.admin && { admin: Date.parse(s.admin) }), ...(s.mitglied && { person: Date.parse(s.mitglied) }) };
+        },
+        save: async (pflicht, seit) => {
+          const iso = (ms: number) => new Date(ms).toISOString();
+          await this.speicher.schreibe(`${this.schluessel}_seit`, {
+            ...(seit.admin !== undefined && { admin: iso(seit.admin) }),
+            ...(seit.person !== undefined && { mitglied: iso(seit.person) }),
+          });
+          await this.speicher.schreibe(this.schluessel, { admin: pflicht.admin, mitglied: pflicht.person } satisfies Pflicht);
+        },
+      },
+      jetzt,
+    );
+  }
 
   async pflicht(): Promise<Pflicht> {
     return { admin: false, mitglied: false, ...(((await this.speicher.lies(this.schluessel)) as Partial<Pflicht> | null) ?? {}) };
@@ -102,20 +95,12 @@ export class RollenPflicht {
   }
   async setze(x: unknown, von: string): Promise<Pflicht> {
     const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
-    const alt = await this.pflicht();
-    const neu: Pflicht = {
-      admin: o.admin === undefined ? alt.admin : o.admin === true,
-      mitglied: o.mitglied === undefined ? alt.mitglied : o.mitglied === true,
-    };
     // #416: Die Pflicht gilt erst für Sitzungen, die nach dem Einschalten beginnen – laufende arbeiten weiter.
-    const seit = await this.seit();
-    const jetzt = new Date(this.jetzt()).toISOString();
-    for (const r of ['admin', 'mitglied'] as const) {
-      if (neu[r] && !alt[r]) seit[r] = jetzt;
-      if (!neu[r]) delete seit[r];
-    }
-    await this.speicher.schreibe(`${this.schluessel}_seit`, seit);
-    await this.speicher.schreibe(this.schluessel, neu);
+    const { after } = await this.regel.set({
+      ...(o.admin !== undefined && { admin: o.admin === true }),
+      ...(o.mitglied !== undefined && { person: o.mitglied === true }),
+    });
+    const neu: Pflicht = { admin: after.admin, mitglied: after.person };
     log.info(this.logText, { von, ...neu });
     return neu;
   }
@@ -125,10 +110,8 @@ export class RollenPflicht {
     sitzungSeit: Date | undefined,
     eingerichtet: () => Promise<boolean>,
   ): Promise<'ok' | 'ausstehend' | 'fehlt'> {
-    if (!(await this.pflicht())[pflichtRolle(b)] || (await eingerichtet())) return 'ok';
-    const ab = (await this.seit())[pflichtRolle(b)];
-    if (sitzungSeit && ab && sitzungSeit.getTime() < Date.parse(ab)) return 'ausstehend';
-    return 'fehlt';
+    const lage = await this.regel.state(GRUPPE[pflichtRolle(b)], sitzungSeit?.getTime(), eingerichtet);
+    return LAGE[lage];
   }
 }
 
@@ -213,13 +196,10 @@ export class Zweifaktor {
   /** Einrichten, Schritt 1: neues Geheimnis (noch nicht gespeichert) und Adresse für den QR-Code. */
   async beginne(b: { id: string; email: string }, aussteller = 'Ablago') {
     const geheimnis = randomBytes(20);
+    const uri = otpauthUri(geheimnis, aussteller, b.email);
     const g = base32(geheimnis);
     await this.zustand.setze(ENTWURF, b.id, this.verschluessele(g), this.jetzt() + ENTWURF_MS);
-    const label = encodeURIComponent(`${aussteller}:${b.email}`);
-    return {
-      geheimnis: g.replace(/(.{4})/g, '$1 ').trim(),
-      uri: `otpauth://totp/${label}?secret=${g}&issuer=${encodeURIComponent(aussteller)}&algorithm=SHA1&digits=6&period=30`,
-    };
+    return { geheimnis: g.replace(/(.{4})/g, '$1 ').trim(), uri };
   }
 
   /** Einrichten, Schritt 2: Code aus der App bestätigt das Geheimnis; liefert die Wiederherstellungscodes (einmalig). */
@@ -228,57 +208,49 @@ export class Zweifaktor {
     const e = await this.zustand.lies(ENTWURF, id);
     const klar = typeof e?.wert === 'string' ? this.entschluessele(e.wert) : null;
     if (!klar) throw neu();
-    const schritt = this.passt(ausBase32(klar), String(code ?? ''), -1);
+    const schritt = matchStep(fromBase32(klar), String(code ?? ''), this.jetzt(), null);
     if (schritt === null) throw new Fachfehler(422, t('meldungen.zweifaktor.der-code-stimmt-nicht'));
     // Einmal einlösbar: Zwei gleichzeitige Bestätigungen legen nicht zweimal Wiederherstellungscodes an.
     if (!(await this.zustand.nimm(ENTWURF, id))) throw neu();
-    const codes = neueCodes();
+    const codes = newRecoveryCodes();
     await this.schreibe(id, {
       geheimnis: this.verschluessele(klar),
       seit: new Date(this.jetzt()).toISOString(),
       letzterSchritt: schritt,
-      codes: codes.map(hash),
+      codes: codes.map(hashRecoveryCode),
     });
     log.info('Zwei-Faktor-Anmeldung eingerichtet', { benutzer: id, von });
     return codes;
-  }
-
-  /** Zeitschritt, wenn der Code passt (±1 Schritt, nicht schon benutzt), sonst null. */
-  private passt(geheimnis: Buffer, code: string, letzter: number): number | null {
-    const c = code.replace(/\s/g, '');
-    if (!/^\d{6}$/.test(c)) return null;
-    const jetzt = Math.floor(this.jetzt() / SCHRITT_MS);
-    for (const s of [jetzt, jetzt - 1, jetzt + 1]) if (s > letzter && gleich(totp(geheimnis, s), c)) return s;
-    return null;
   }
 
   /** Code bei der Anmeldung: TOTP oder Wiederherstellungscode (wird verbraucht). */
   async pruefe(id: string, code: unknown): Promise<'totp' | 'wiederherstellung' | null> {
     const g = await this.lies(id);
     if (!g) return null;
-    const c = String(code ?? '').trim();
     const klar = this.entschluessele(g.geheimnis);
-    if (klar) {
-      const s = this.passt(ausBase32(klar), c, g.letzterSchritt);
-      if (s !== null) return (await this.ersetze(id, g, { ...g, letzterSchritt: s })) ? 'totp' : null;
-    }
-    const h = hash(c);
-    const i = g.codes.findIndex((x) => x && gleich(x, h));
-    if (i >= 0 && c.replace(/[^A-Za-z0-9]/g, '').length >= 8) {
-      const codes = [...g.codes];
-      codes[i] = '';
-      if (!(await this.ersetze(id, g, { ...g, codes }))) return null;
-      log.warn('Mit Wiederherstellungscode angemeldet', { benutzer: id, uebrig: codes.filter(Boolean).length });
-      return 'wiederherstellung';
-    }
-    return null;
+    const wie = await checkSecondFactor(
+      {
+        secret: klar ? fromBase32(klar) : null,
+        lastStep: g.letzterSchritt,
+        useStep: (schritt) => this.ersetze(id, g, { ...g, letzterSchritt: schritt }),
+        useRecoveryCode: async (h) => {
+          const codes = g.codes.map((x) => (x === h ? '' : x));
+          if (!g.codes.includes(h) || !(await this.ersetze(id, g, { ...g, codes }))) return false;
+          log.warn('Mit Wiederherstellungscode angemeldet', { benutzer: id, uebrig: codes.filter(Boolean).length });
+          return true;
+        },
+      },
+      String(code ?? ''),
+      this.jetzt(),
+    );
+    return wie === 'recovery' ? 'wiederherstellung' : wie;
   }
 
   async neueCodes(id: string, von: string): Promise<string[]> {
     const g = await this.lies(id);
     if (!g) throw new Fachfehler(409, t('meldungen.zweifaktor.die-zwei-faktor-anmeldung'));
-    const codes = neueCodes();
-    await this.schreibe(id, { ...g, codes: codes.map(hash) });
+    const codes = newRecoveryCodes();
+    await this.schreibe(id, { ...g, codes: codes.map(hashRecoveryCode) });
     log.info('Neue Wiederherstellungscodes', { benutzer: id, von });
     return codes;
   }
@@ -289,13 +261,4 @@ export class Zweifaktor {
     log.warn('Zwei-Faktor-Anmeldung entfernt', { benutzer: id, von });
     return true;
   }
-}
-
-/** Zehn Einmalcodes wie „K7PX-3MNA-Q9“ (ohne verwechselbare Zeichen). */
-function neueCodes(): string[] {
-  const z = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  return Array.from({ length: 10 }, () => {
-    const s = Array.from({ length: 10 }, () => z[randomInt(z.length)]).join('');
-    return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 10)}`;
-  });
 }

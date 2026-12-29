@@ -13,11 +13,10 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 | --- | --- | --- | ---: |
 | `@basis-app/packages` | Gemeinsame Adressprüfung der App-Familie aus basis-app: welche Netzadressen ein Aufruf erreichen darf, mit der Public Suffix List (#2444). Dazu Signaturprüfung, Download und Archiv-Leser der Paketverwaltung (#2498) und Prüfung, Worker und eigener Prozess des Paket-Läufers (#2499, #2513). | Apache-2.0 | 0 |
 | `@basis-app/postgres` | Gemeinsame Anbindung an PostgreSQL aus basis-app: Verbindungen und ihre Aufteilung auf die Prozesse, Sperren zwischen Prozessen, Gesundheitsprüfung, Migrationen und die Prüfung der Zugangsdaten (#2555). | Apache-2.0 | 0 |
-| `@basis-app/server` | Gemeinsamer Sicherungsteil der App-Familie aus basis-app: schreibt und prüft die Sicherungen, räumt nach der Aufbewahrung auf und packt die ZIP zum Herunterladen (#2556). | Apache-2.0 | 43 |
+| `@basis-app/server` | Gemeinsamer Serverteil der App-Familie aus basis-app: schreibt, prüft und spielt Sicherungen ein (#2556), liest die Einrichtungsdatei und prüft Anmeldungen: Passwort, zweiter Faktor, Passkeys, Anbieter und Anmeldeschutz (#2703). | Apache-2.0 | 44 |
 | `@basis-app/workbench` | Gemeinsamer Rahmen der Werkbank aus basis-app, zuerst die Liste der Bereiche: Gruppen, Stufen, Rechte zum Öffnen, Wege und Reihenfolge (#2544); dazu die Navigation und die Schritte am Handy (#2548), die Hinweise der Übersicht und „Werkbank anpassen“ (#2550). | Apache-2.0 | 2 |
 | `@kenjiuno/msgreader` | Outlook-Nachrichten (.msg) in Text und Anhänge zerlegen, die man aus Outlook in „Neue Post“ zieht (#1884); nur im Arbeiter-Faden. | Apache-2.0 | 3 |
 | `@pdf-lib/fontkit` | Eigene Schriften (Noto Sans) als Teilmenge in PDFs einbetten. | MIT | 1 |
-| `@simplewebauthn/server` | Passkeys prüfen (WebAuthn: CBOR, COSE-Schlüssel, Signaturen, Zähler). | MIT | 23 |
 | `fastify` | HTTP-Server: Routen, Prüfung der Anfragen, Antworten. | MIT | 46 |
 | `imapflow` | Post aus Postfächern über IMAP abholen. | MIT | 23 |
 | `libphonenumber-js` | Telefonnummern lesen und einheitlich zeigen: Länge der Ortsvorwahlen je Land (nur die kleinen Daten „min“, #1609). | MIT | 0 |
@@ -29,8 +28,8 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 
 <!-- mitgebracht:anfang -->
 
-??? note "@basis-app/server bringt 43 Pakete mit"
-    @basis-app/rules, @hexagon/base64, @levischuck/tiny-cbor, @modelcontextprotocol/core, @modelcontextprotocol/server, @node-rs/argon2, @node-rs/argon2-android-arm-eabi, @node-rs/argon2-android-arm64, @node-rs/argon2-darwin-arm64, @node-rs/argon2-darwin-x64, @node-rs/argon2-freebsd-x64, @node-rs/argon2-linux-arm-gnueabihf, @node-rs/argon2-linux-arm64-gnu, @node-rs/argon2-linux-arm64-musl, @node-rs/argon2-linux-x64-gnu, @node-rs/argon2-linux-x64-musl, @node-rs/argon2-win32-arm64-msvc, @node-rs/argon2-win32-ia32-msvc, @node-rs/argon2-win32-x64-msvc, @opentelemetry/api, @peculiar/asn1-android, @peculiar/asn1-asym-key, @peculiar/asn1-cms, @peculiar/asn1-csr, @peculiar/asn1-ecc, @peculiar/asn1-pfx, @peculiar/asn1-pkcs8, @peculiar/asn1-pkcs9, @peculiar/asn1-rsa, @peculiar/asn1-schema, @peculiar/asn1-x509, @peculiar/asn1-x509-attr, @peculiar/asn1-x509-post-quantum, @peculiar/utils, @peculiar/x509, asn1js, pvtsutils, pvutils, reflect-metadata, tslib, tsyringe, uqr, zod
+??? note "@basis-app/server bringt 44 Pakete mit"
+    @basis-app/rules, @hexagon/base64, @levischuck/tiny-cbor, @modelcontextprotocol/core, @modelcontextprotocol/server, @node-rs/argon2, @node-rs/argon2-android-arm-eabi, @node-rs/argon2-android-arm64, @node-rs/argon2-darwin-arm64, @node-rs/argon2-darwin-x64, @node-rs/argon2-freebsd-x64, @node-rs/argon2-linux-arm-gnueabihf, @node-rs/argon2-linux-arm64-gnu, @node-rs/argon2-linux-arm64-musl, @node-rs/argon2-linux-x64-gnu, @node-rs/argon2-linux-x64-musl, @node-rs/argon2-win32-arm64-msvc, @node-rs/argon2-win32-ia32-msvc, @node-rs/argon2-win32-x64-msvc, @opentelemetry/api, @peculiar/asn1-android, @peculiar/asn1-asym-key, @peculiar/asn1-cms, @peculiar/asn1-csr, @peculiar/asn1-ecc, @peculiar/asn1-pfx, @peculiar/asn1-pkcs8, @peculiar/asn1-pkcs9, @peculiar/asn1-rsa, @peculiar/asn1-schema, @peculiar/asn1-x509, @peculiar/asn1-x509-attr, @peculiar/asn1-x509-post-quantum, @peculiar/utils, @peculiar/x509, @simplewebauthn/server, asn1js, pvtsutils, pvutils, reflect-metadata, tslib, tsyringe, uqr, zod
 
 ??? note "@basis-app/workbench bringt 2 Pakete mit"
     @basis-app/ui, react
@@ -40,9 +39,6 @@ Ablago bindet nur wenige Pakete **direkt** ein (**Ebene 1**). Was diese brauchen
 
 ??? note "@pdf-lib/fontkit bringt 1 Paket mit"
     pako
-
-??? note "@simplewebauthn/server bringt 23 Pakete mit"
-    @hexagon/base64, @levischuck/tiny-cbor, @peculiar/asn1-android, @peculiar/asn1-asym-key, @peculiar/asn1-cms, @peculiar/asn1-csr, @peculiar/asn1-ecc, @peculiar/asn1-pfx, @peculiar/asn1-pkcs8, @peculiar/asn1-pkcs9, @peculiar/asn1-rsa, @peculiar/asn1-schema, @peculiar/asn1-x509, @peculiar/asn1-x509-attr, @peculiar/asn1-x509-post-quantum, @peculiar/utils, @peculiar/x509, asn1js, pvtsutils, pvutils, reflect-metadata, tslib, tsyringe
 
 ??? note "fastify bringt 46 Pakete mit"
     @fastify/ajv-compiler, @fastify/deepmerge, @fastify/error, @fastify/fast-json-stringify-compiler, @fastify/forwarded, @fastify/merge-json-schemas, @fastify/proxy-addr, @pinojs/redact, abstract-logging, ajv, ajv-formats, atomic-sleep, avvio, cookie, dequal, fast-decode-uri-component, fast-deep-equal, fast-json-stringify, fast-querystring, fast-uri, fastq, find-my-way, ipaddr.js, json-schema-ref-resolver, json-schema-traverse, light-my-request, on-exit-leak-free, pino, pino-abstract-transport, pino-std-serializers, process-warning, quick-format-unescaped, real-require, require-from-string, ret, reusify, rfdc, safe-regex2, safe-stable-stringify, secure-json-parse, semver, set-cookie-parser, sonic-boom, split2, thread-stream, toad-cache

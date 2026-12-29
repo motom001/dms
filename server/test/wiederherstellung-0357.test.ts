@@ -5,81 +5,26 @@
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { after, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type postgres from 'postgres';
-import { pgEinstellungen } from '../src/einstellungen/einstellungen';
-import { entschluesseleMit, Tresor } from '../src/geheimnisse/tresor';
-import { pgDatenquelle } from '../src/sicherung/datenbankabzug';
-import { Sicherung } from '../src/sicherung/sicherung';
-import { Wiederherstellung } from '../src/sicherung/wiederherstellung';
+import { entschluesseleMit } from '../src/geheimnisse/tresor';
 import type { WiederherstellungsQuellen } from '../src/sicherung/wiederherstellung-hilfen';
-import { eigeneDatenbank, MIGRATIONEN } from './hilfe-db';
+import { frischesAblago, HIER, warteAufLauf as warte } from './hilfen-frisches-ablago';
 
 const url = process.env.TEST_DATABASE_URL;
 const SATZ = fileURLToPath(new URL('./daten/sicherung-0357', import.meta.url));
 const NAME = '2026-12-24_0200-manuell';
-/** Die Ablage in der Sicherung und die des neuen Systems. */
+/** Die Ablage in der Sicherung. */
 const DAMALS = '00000000-0000-4000-8000-000000000357';
-const HIER = '00000000-0000-4000-8000-000000000001';
 /** Ausgedacht, nur für diesen Satz. */
 const schluessel = createHash('sha256').update('Testsicherung aus Ablago 0.357.0').digest();
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
 describe('Sicherung aus 0.357.0 zurückspielen (#2701)', { skip: url ? false : 'TEST_DATABASE_URL nicht gesetzt' }, () => {
-  const wurzeln: string[] = [];
-  after(async () => {
-    for (const w of wurzeln) await rm(w, { recursive: true, force: true });
-  });
-
-  /** Ein frisches Ablago mit dem Satz im Sicherungsordner. */
-  async function frisch(mehr: Partial<WiederherstellungsQuellen> = {}) {
-    const { sql, url: adresse } = await eigeneDatenbank('wh357', { jeTest: true });
-    const wurzel = await mkdtemp(join(tmpdir(), 'dms-wh357-'));
-    wurzeln.push(wurzel);
-    await cp(SATZ, join(wurzel, 'sicherung'), { recursive: true });
-    await mkdir(join(wurzel, 'files'));
-    const einstellungen = pgEinstellungen(sql, HIER);
-    const tresor = new Tresor(einstellungen, join(wurzel, 'geheim', 'dms.schluessel'), () => null);
-    await tresor.laden();
-    const sicherung = new Sicherung(join(wurzel, 'sicherung'), join(wurzel, 'files'), HIER, {
-      tresor,
-      einstellungen,
-      daten: pgDatenquelle(sql),
-      mountinfo: '/gibt-es-nicht',
-      umgebung: async () => ({ dms: '9.0.0', node: process.versions.node, system: 'Linux', architektur: 'x64' }),
-    });
-    const mandanten: string[] = [];
-    const w = new Wiederherstellung({
-      url: adresse,
-      sql,
-      migrationen: MIGRATIONEN,
-      dateiWurzel: join(wurzel, 'files'),
-      sicherung,
-      tresor,
-      laufzeit: async () => ({
-        dms: '9.0.0',
-        postgres: '18.0',
-        architektur: 'x64',
-        haushaltId: HIER,
-        migrationen: (await readdir(MIGRATIONEN)).filter((f) => f.endsWith('.sql')).sort(),
-      }),
-      wartungAktiv: () => false,
-      einrichtungNoetig: async () => true,
-      neustart: () => {},
-      mandantUebernehmen: async (id) => void mandanten.push(id),
-      ...mehr,
-    });
-    sicherung.sperre = () => w.laeuft();
-    return { sql, wurzel, tresor, sicherung, w, mandanten };
-  }
-  const warte = async (w: Wiederherstellung) => {
-    for (let i = 0; i < 3000 && w.aktuellerLauf()?.status === 'laeuft'; i++) await new Promise((r) => setTimeout(r, 20));
-    return w.aktuellerLauf()!;
-  };
+  const frisch = (mehr?: Partial<WiederherstellungsQuellen>) => frischesAblago(SATZ, 'wh357', mehr);
   const schemas = async (sql: postgres.Sql, art: string) =>
     (await sql`SELECT nspname FROM pg_namespace WHERE nspname LIKE ${`${art}%`}`).map((r) => String(r.nspname));
   const alleDateien = async (ordner: string) =>

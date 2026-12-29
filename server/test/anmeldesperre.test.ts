@@ -31,6 +31,17 @@ describe('Anmeldeschutz (#240)', () => {
     await s.pruefe('a@x.example', '1.2.3.4');
   });
 
+  it('Ausnahmen gelten auch für IPv6-Adressen und -Netze', async () => {
+    const s = new Anmeldesperre();
+    await s.speichere({ ausnahmen: ['2001:db8:1::/48', '2001:db8:2::5'] }, 'test');
+    for (const [ip, ausgenommen] of [
+      ['2001:db8:1::7', true],
+      ['2001:db8:2::5', true],
+      ['2001:db8:2::6', false],
+    ] as const)
+      assert.equal((await s.versuch('a@x.example', ip)).ausgenommen, ausgenommen, ip);
+  });
+
   it('sperrt eine IP über alle Adressen, auch dauerhaft; Entsperren; übersteht einen Neustart', async () => {
     const speicher = speicherEinstellungen();
     // Die Sperren liegen seit #744 im Kurzzustand (Datenbank) – ein Neustart behält ihn.

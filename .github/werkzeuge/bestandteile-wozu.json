@@ -145,12 +145,6 @@
       "wozu": "E-Mails über SMTP senden (Einladungen, Hinweise, Mappen versenden).",
       "en": "Sending e-mails via SMTP (invitations, notices, sending folders)."
     },
-    "@simplewebauthn/server": {
-      "einsatz": "Betrieb",
-      "teil": "Server",
-      "wozu": "Passkeys prüfen (WebAuthn: CBOR, COSE-Schlüssel, Signaturen, Zähler).",
-      "en": "Verifying passkeys (WebAuthn: CBOR, COSE keys, signatures, counters)."
-    },
     "yaml": {
       "einsatz": "Betrieb",
       "teil": "Server",
@@ -202,8 +196,8 @@
     "@basis-app/server": {
       "einsatz": "Betrieb",
       "teil": "Server",
-      "wozu": "Gemeinsamer Sicherungsteil der App-Familie aus basis-app: schreibt und prüft die Sicherungen, räumt nach der Aufbewahrung auf und packt die ZIP zum Herunterladen (#2556).",
-      "en": "Shared backup part of the app family from basis-app: writes and checks the backups, applies the retention and packs the ZIP for downloads (#2556)."
+      "wozu": "Gemeinsamer Serverteil der App-Familie aus basis-app: schreibt, prüft und spielt Sicherungen ein (#2556), liest die Einrichtungsdatei und prüft Anmeldungen: Passwort, zweiter Faktor, Passkeys, Anbieter und Anmeldeschutz (#2703).",
+      "en": "Shared server part of the app family from basis-app: writes, checks and restores backups (#2556), reads the setup file and checks sign-ins: password, second factor, passkeys, provider and sign-in protection (#2703)."
     },
     "@basis-app/ui": {
       "einsatz": "Betrieb",

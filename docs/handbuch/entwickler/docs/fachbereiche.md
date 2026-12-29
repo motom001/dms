@@ -318,17 +318,31 @@ Neben Menschen (`benutzer.art = 'person'`) gibt es zwei Arten von Konten, die si
 - **Werkbank:** Systemkonten sind nie `admin`; welche Werkbank-Aktionen eine Karte darf, entscheidet die Karte selbst (#677).
 - **Oberfläche:** Werkbank → Benutzer, Abschnitt „Systemkonten“ (`GET /api/benutzer/systemkonten`, nur für die Verwaltung).
 
+## Prüfungen bei der Anmeldung { #anmeldepruefungen }
+
+Die Regeln kommen aus `@basis-app/server/sign-in`, damit eine Korrektur alle Apps der Familie erreicht ([#2703](https://github.com/motom001/dms/issues/2703)). Ablago behält Konten, Tabellen, Texte, Protokoll und Nachweise; die Dateien in `server/src/anmeldung/` verbinden beides:
+
+| Datei | aus basis-app | in Ablago |
+|---|---|---|
+| `passwort.ts` | scrypt rechnen und prüfen, Warteschlange | Parameter für Tests, Antwort 503 |
+| `zweifaktor.ts` | Codes, Wiederherstellungscodes, Pflicht je Rolle | Einstellungen `zweifaktor_<Konto>`, `zweifaktor_pflicht` |
+| `passkeys.ts` | Herausforderungen, Antworten der Geräte | Einstellungen `passkeys_<Konto>`, Grenzen je Person |
+| `oidc.ts` | Gespräch mit dem Anbieter, ID-Token | Einstellung, wer die Person ist, Profilbild |
+| `anmeldesperre.ts` | zählen, sperren, entsperren | Einstellung, Meldungen, Nachweise |
+
+`zwischenspeicher/kurzzustand-basis.ts` reicht den Kurzzustand an basis-app weiter und behält Ablagos Namen. Was gespeichert ist, hat dieselbe Form wie vorher; `server/test/anmeldung-bestand.test.ts` hält sie fest. Ändere sie nur mit einem Weg für den Bestand und für ältere Versionen.
+
 ## Passkeys (#811) { #passkeys }
 
-Anmeldung mit WebAuthn – als eigener Weg, als zweiter Faktor und für die erneute Anmeldung (#819). Die Kryptografie (CBOR, COSE-Schlüssel, Signaturen, Zähler) prüft `@simplewebauthn/server` in fester Version ([Abhängigkeiten](abhaengigkeiten.md#abhaengigkeiten)); im Browser nimmt Ablago die eingebaute Schnittstelle `navigator.credentials` ohne Bibliothek (`web/src/passkey.ts`).
+Anmeldung mit WebAuthn – als eigener Weg, als zweiter Faktor und für die erneute Anmeldung (#819). Die Kryptografie (CBOR, COSE-Schlüssel, Signaturen, Zähler) prüft `@simplewebauthn/server` über [basis-app](#anmeldepruefungen); im Browser nimmt Ablago die eingebaute Schnittstelle `navigator.credentials` ohne Bibliothek (`web/src/passkey.ts`).
 
 - **Wo:** `server/src/anmeldung/passkeys.ts` (Klasse `Passkeys`, neben `zweifaktor.ts`), angebunden an `Konten` mit `verbindePasskeys` wie die Zwei-Faktor-Anmeldung. Die Pflicht je Rolle nutzt dieselbe `RollenPflicht` wie die Zwei-Faktor-Anmeldung (Schlüssel `passkey_pflicht`, `passkey_pflicht_seit`). Routen in `anmeldung/anmeldung.routen.ts`.
 - **RP-ID und Origin** aus `betrieb.adresseFuerLinks()` (gepflegte Adresse, sonst die der Anfrage): nur `https://` mit einem Namen oder `http://localhost` (`relyingParty`). Jeder Passkey merkt sich seine RP-ID; passt sie nicht zur aktuellen Adresse, gilt er nicht (`passt: false` in der Liste).
-- **Herausforderung** im [Kurzzustand](server.md#kurzzustand): beim Hinzufügen je Konto (`passkey-neu`), beim Anmelden unter dem Hash einer zufälligen Kennung (`passkey-anmeldung`), mit Zweck (`anmelden`, `zweiter-schritt`, `bestaetigen`, `dokumentpasswoerter`) und – außer beim Anmelden ohne E-Mail-Adresse – dem Konto. 5 Minuten, `nimm` löst sie einmal ein, auch bei Fehlern. Höchstens 2000 offene.
+- **Herausforderung** im [Kurzzustand](server.md#kurzzustand): beim Hinzufügen je Konto (`passkey-neu`), beim Anmelden unter dem Hash einer zufälligen Kennung (`passkey-anmeldung`), mit Zweck (`anmelden`, `zweiter-schritt`, `bestaetigen`, `dokumentpasswoerter`) und – außer beim Anmelden ohne E-Mail-Adresse – dem Konto. 5 Minuten, `nimm` löst sie einmal ein, auch bei Fehlern.
 - **Prüfung:** `userVerification: 'required'` beim Anlegen und Anmelden, Attestation `none`, Origin und RP-ID aus der Herausforderung, Zähler muss steigen (sonst Warnung „womöglich kopiert“). Der Zähler wird mit `Einstellungen.tausche` gespeichert.
 - **Gespeichert** in den Einstellungen unter `passkeys_<Konto>`: `{ liste: [{ nr, id, oeffentlich, zaehler, name, rpId, erstellt, zuletzt, transports, mehrgeraete }] }` – nur Öffentliches, darum Teil der Sicherung und unverändert durch `ohneGeheimnisse`. `nr` ist Ablagos eigene Kennung für Routen und Oberfläche; die Kennung des Authenticators verlässt den Server nur in `allowCredentials`/`excludeCredentials`. `userID` beim Anlegen ist die Konto-Id (keine E-Mail-Adresse); daran findet die Anmeldung ohne E-Mail-Adresse das Konto.
 - **Entscheidungen nur nach der gepflegten Adresse** (Sicherheitsdurchsicht): `pflichtRp()`/`fuerPflicht()` lesen `betrieb.gepflegteAdresse()`, nie die Adresse der Anfrage. Die Passkey-Pflicht lässt sich nur mit gepflegter HTTPS-Adresse einschalten (409); fehlt sie später, gilt die Pflicht geschlossen weiter. Ist die Pflicht an und die Person hat Passkeys, aber keinen für die gepflegte Adresse bzw. läuft die Anfrage über eine andere, verlangt `zweiteWege` den Code oder antwortet 409.
-- **Grenzen:** Herausforderungen ohne Konto (`passkey-anmeldung-offen`) je Adressbereich (`adressbereich`: IPv4 bzw. IPv6-/64) höchstens `PASSKEY_OPTIONEN_JE_ADRESSE` in 5 Minuten (Zähler `passkey-optionen-adresse`), dazu die Notbremse `PASSKEY_OPTIONEN_GESAMT` (`grenzen.ts`); zweiter Schritt und Bestätigungen (`passkey-anmeldung`) zählen nicht mit.
+- **Grenzen:** Herausforderungen ohne Konto (`passkey-anmeldung-offen`) je Adressbereich (IPv4 bzw. IPv6-/64) höchstens 20 in 5 Minuten (Zähler `passkey-optionen-adresse`), dazu die Notbremse von 20.000 für alle zusammen (`passkey-optionen-gesamt`); zweiter Schritt und Bestätigungen (`passkey-anmeldung`) zählen nicht mit.
 - **Pflichten:** Ein Passkey für die gepflegte Adresse erfüllt auch die Zwei-Faktor-Pflicht (`Zweifaktor.alternative`, verbunden von `Konten`); dann verlangt `zweiteWege` ihn beim Anmelden mit Passwort, und `passkeyNoetig` sperrt das Entfernen des letzten. Die Passkey-Pflicht bleibt eigenständig.
 - **Zwecke:** `bestaetigen` für Verwaltungsmodus und heikle Handlungen, `dokumentpasswoerter` für „Passwörter für Dokumente“ (`POST …/passkeys/bestaetigen/optionen` mit `{ fuer: 'dokumentpasswoerter' }`, dann `POST /api/konto/dokument-passwoerter/bestaetigen` mit `{ passkey }`) – eine Herausforderung gilt nur für ihren Zweck.
 - **Anmeldeschutz:** `Konten.anmeldenMitPasskey` zählt vorab mit `sperre.versuch` (E-Mail des genannten Kontos, sonst leer, und IP), ein Fehlschlag mit `fehlschlag`, ein Erfolg setzt zurück – wie beim Passwort (#956).

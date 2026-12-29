@@ -10,11 +10,8 @@
     }
   },
   "server/src/anmeldung/oidc.ts": {
-    "ablago/fehler-nicht-verschlucken": {
-      "count": 3
-    },
     "complexity": {
-      "count": 3
+      "count": 1
     }
   },
   "server/src/arbeit/pool.ts": {

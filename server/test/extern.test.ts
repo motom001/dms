@@ -671,7 +671,8 @@ async function durchAlleDienste(person: string) {
       text: async () => '',
     });
     const oidc = new Oidc({ einstellungen: speicherEinstellungen(), verschluessele: (k2) => k2, entschluessele: (w) => w, abruf });
-    await (oidc as unknown as { discovery(a: string, f: boolean): Promise<unknown> }).discovery('https://login.example.org', true);
+    await oidc.speichere({ aktiv: true, aussteller: 'https://login.example.org', clientId: 'dms' }, 'admin');
+    await oidc.abmeldeUrl('https://ablago.example.org/');
 
     return { timing, strom };
   } finally {
