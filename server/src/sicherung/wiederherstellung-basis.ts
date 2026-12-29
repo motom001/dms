@@ -12,8 +12,8 @@ import { Fachfehler } from '../grundlagen/fehler';
 import { t } from '../sprache/sprache';
 import type { Eintragsliste, SchlankeMetadaten, Metadaten } from './sicherung';
 import { WOZU_MAX } from './sicherung-hilfen';
-import { schluesselAusText, fingerabdruck, leiteAb } from '../geheimnisse/tresor';
-import { liesKopf, liesSicherung, ZWECK } from './sicherungsformat';
+import { schluesselAusText, fingerabdruck } from '../geheimnisse/tresor';
+import { liesInhaltsangabe, liesKopf } from './sicherung-lesen';
 import { PLATZ_RESERVE, GB } from '../grundlagen/grenzen';
 import { platzbedarf } from './sicherung-huelle';
 
@@ -23,9 +23,11 @@ export abstract class WiederherstellungBasis {
   protected abstract lauf: Wiederherstellungslauf | null;
   protected abstract belegt: boolean;
   protected abstract jetzt: () => Date;
+  /** Wie weit der Baustein aus basis-app beim Lesen ist. */
+  protected fortschritt: (() => Pick<Wiederherstellungslauf, 'bytes' | 'gesamt'>) | null = null;
 
   aktuellerLauf(): Wiederherstellungslauf | null {
-    return this.lauf ? structuredClone(this.lauf) : null;
+    return this.lauf ? { ...structuredClone(this.lauf), ...this.fortschritt?.() } : null;
   }
   laeuft() {
     return this.belegt || this.lauf?.status === 'laeuft' || this.lauf?.status === 'neustart';
@@ -198,8 +200,8 @@ export abstract class WiederherstellungBasis {
         t('meldungen.wiederherstellung.der-schluessel-dieser-installation', { fingerabdruck: m.verschluesselung.fingerabdruck }),
       );
     try {
-      const { kopf } = await liesKopf(await this.q.sicherung.fundort(name));
-      if (kopf.fingerabdruck !== m.verschluesselung.fingerabdruck)
+      const kopf = await liesKopf(await this.q.sicherung.fundort(name));
+      if (kopf.fingerprint !== m.verschluesselung.fingerabdruck)
         probleme.push(t('meldungen.wiederherstellung.sicherungsdatei-und-metadaten-passen'));
     } catch (e) {
       probleme.push((e as Error).message);
@@ -265,10 +267,7 @@ export abstract class WiederherstellungBasis {
         }),
       };
     try {
-      const it = liesSicherung(await this.q.sicherung.fundort(e.name), leiteAb(k, ZWECK))[Symbol.asyncIterator]();
-      const erst = await it.next();
-      await it.return?.(undefined);
-      const kopf = (erst.done ? null : erst.value.art === 'M' ? erst.value.kopf : null) as {
+      const kopf = (await liesInhaltsangabe(await this.q.sicherung.fundort(e.name), k)) as {
         erstellt?: unknown;
         haushaltId?: unknown;
         migrationen?: unknown;
@@ -276,8 +275,7 @@ export abstract class WiederherstellungBasis {
         ohneInhalt?: unknown;
         zaehler?: Record<string, unknown>;
         wozu?: unknown;
-      } | null;
-      if (!kopf) throw new Error('Die Sicherung beginnt nicht mit der Inhaltsangabe – die Datei ist beschädigt.');
+      };
       const migrationen = Array.isArray(kopf.migrationen) ? kopf.migrationen.map(String) : [];
       const ohne = new Set(Array.isArray(kopf.ohneInhalt) ? kopf.ohneInhalt.map(String) : []);
       const tabellen = Array.isArray(kopf.tabellen)
@@ -322,9 +320,7 @@ export abstract class WiederherstellungBasis {
    */
   private async schlankAusKopf(e: Eintragsliste): Promise<SchlankeMetadaten> {
     const datei = `${e.name}.dms-sicherung`;
-    const { kopf } = await liesKopf(await this.q.sicherung.fundort(e.name)).catch((x: Error) => {
-      throw new Fachfehler(422, x.message);
-    });
+    const kopf = await liesKopf(await this.q.sicherung.fundort(e.name));
     return {
       format: kopf.format,
       schlank: true,
@@ -332,7 +328,7 @@ export abstract class WiederherstellungBasis {
       groesse: e.bytes,
       sha256: '',
       beginn: '',
-      verschluesselung: { verfahren: String(kopf.verfahren ?? ''), fingerabdruck: String(kopf.fingerabdruck ?? '') },
+      verschluesselung: { verfahren: kopf.method, fingerabdruck: kopf.fingerprint },
     };
   }
 
@@ -350,6 +346,7 @@ export abstract class WiederherstellungBasis {
   }
 
   protected neuerLauf(art: Wiederherstellungslauf['art'], sicherung: string, von: string, schritte: string[]): Wiederherstellungslauf {
+    this.fortschritt = null;
     this.lauf = {
       art,
       sicherung,

@@ -1,51 +1,55 @@
 /**
- * Wiederherstellung, Einspielen (#1278, Schritt 6b-2; vorher Teil von `fuehreAus`): Stand eines Laufs, Schema der
- * Sicherung anlegen, Tabellen und Dateien aus der entschlüsselten Sicherung einspielen, Fassungen abgleichen, Zähler
- * der Sequenzen und Statistik nachziehen.
+ * Wiederherstellung, Einspielen (#1278, #2701): Ablagos Quellen für den Baustein aus basis-app. Er liest die Sicherung
+ * und reicht jeden Eintrag gleich weiter: Tabellen in ein eigenes Schema (`postgresSource`), Dateien in einen Ordner
+ * neben den jetzigen. Erst wenn alles geprüft ist, kommen zuerst die Dateien und die Schlüsseldatei an ihren Platz und
+ * als Letztes die Datenbank. Scheitert etwas, nimmt der Baustein zurück, was schon an seinem Platz ist.
  */
 import { createHash, type Hash } from 'node:crypto';
-import { join, dirname } from 'node:path';
-import postgres from 'postgres';
-import type { Writable } from 'node:stream';
-import { readFile, mkdir, rm } from 'node:fs/promises';
-import { once } from 'node:events';
 import { createWriteStream } from 'node:fs';
-import {
-  type Wiederherstellungslauf,
-  type Abgleich,
-  type Schrittstatus,
-  type WiederherstellungsQuellen,
-  istSicherer,
-  log,
-} from './wiederherstellung-hilfen';
-import type { Metadaten } from './sicherung';
-import { t } from '../sprache/sprache';
-import { liesSicherung, ZWECK, type Gelesen, type Ort } from './sicherungsformat';
-import { bezeichner, type Tabelle, OHNE_INHALT } from './datenbankabzug';
-import { leiteAb } from '../geheimnisse/tresor';
-import { FASSUNG_PFAD } from '../dateien/dateiumwandlung';
+import { mkdir, rm } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import type postgres from 'postgres';
+import { postgresSource } from '@basis-app/postgres';
+import { Backups, memoryBackupSettings, type BackupListEntry, type BackupSource, type ReceivedItem } from '@basis-app/server/backup';
 import { ARCHIV_PFAD } from '../dateien/archivfassung';
+import { FASSUNG_PFAD } from '../dateien/dateiumwandlung';
+import { MIGRATIONSTABELLE } from '../datenbank/db';
 import { STATISTIK_SPALTEN } from '../repo/pg';
+import { t } from '../sprache/sprache';
+import { OHNE_INHALT } from './datenbankabzug';
+import { ABLAGO_FORMAT, DATEIEN, DATENBANK } from './sicherung-dateiformat';
+import { alsStelle, type Ort } from './sicherungsformat';
+import type { Metadaten } from './sicherung';
+import {
+  type Abgleich,
+  type Abschluss,
+  ALT,
+  BEHALTEN,
+  log,
+  type Schrittstatus,
+  STAGING,
+  type Wiederherstellungslauf,
+  type WiederherstellungsQuellen,
+} from './wiederherstellung-hilfen';
 
-/** Stand eines Laufs: was alle Schritte brauchen und was beim Abbruch aufzuräumen ist. */
+/** Stand eines Laufs: was alle Schritte brauchen. */
 export interface WhStand {
   q: WiederherstellungsQuellen;
   lauf: Wiederherstellungslauf;
   a: Abgleich;
   m: Metadaten;
   probe: boolean;
-  stempel: string;
+  /** Schlüssel der Sicherung. */
+  schluessel: Buffer;
   /** Schema der Sicherung, bis zum Umschalten. */
   schema: string;
-  /** Ordner der Dateien, bis zum Übernehmen. */
-  staging: string;
-  /** Verbindung ins neue Schema. */
-  neu: postgres.Sql | null;
-  /** Offener Strom (COPY oder Datei), beim Abbruch zu schließen. */
-  w: Writable | null;
-  schluesselZurueck: (() => Promise<void>) | null;
   /** Das alte Schema bleibt nach dem Umschalten eine Weile (ohne Sicherung des jetzigen Stands). */
   behalten: boolean;
+  abschluss: Abschluss | null;
+  /** Alles geprüft; danach räumt die Probe nur noch auf. */
+  geprueft: boolean;
   /** Name des laufenden Schritts. */
   aktuell: string | null;
   /** Schritt beginnen (läuft). */
@@ -61,12 +65,6 @@ export interface Eingespielt {
   tabellen: number;
   dateien: number;
   stichprobe: number;
-  iDatei: number;
-  endeTabellen: number | null;
-  dateienEnde: number | null;
-  /** Ohne Anzahl (schlanke Metadaten, #585) jede Datei prüfen. */
-  jede: number;
-  zaehlerSicherung: Record<string, number> | null;
   // Umgewandelte Fassungen (#577, seit 0.140.1 in der Sicherung): Prüfwert des Inhalts und der in den Angaben.
   fassungIst: Map<string, string>;
   fassungSoll: Map<string, string>;
@@ -75,52 +73,94 @@ export interface Eingespielt {
   archivSoll: Map<string, string>;
   archivOriginal: Set<string>;
 }
+export const nichtsEingespielt = (): Eingespielt => ({
+  tabellen: 0,
+  dateien: 0,
+  stichprobe: 0,
+  fassungIst: new Map(),
+  fassungSoll: new Map(),
+  archivIst: new Map(),
+  archivSoll: new Map(),
+  archivOriginal: new Set(),
+});
 
-/** Schema anlegen, auf den Stand der Sicherung bringen (genau ihre Migrationen) und leeren; Ordner für die Dateien. */
-export async function legeSchemaAn(st: WhStand) {
-  const { q, m, schema } = st;
-  await q.sql.unsafe(`CREATE SCHEMA ${bezeichner(schema)}`);
-  st.neu = postgres(q.url, { max: 1, onnotice: () => {}, infer: true, connection: { search_path: schema } });
-  const neu = st.neu;
-  await neu.unsafe(`SET search_path TO ${bezeichner(schema)}`);
-  // Schema auf den Stand der Sicherung bringen: genau ihre Migrationen.
-  await neu.begin(async (tx) => {
-    await tx`CREATE TABLE schema_migrationen (name text PRIMARY KEY, ausgefuehrt timestamptz NOT NULL DEFAULT now())`;
-    for (const datei of m.migrationen) {
-      await tx.unsafe(await readFile(join(q.migrationen, datei), 'utf8'));
-      await tx`INSERT INTO schema_migrationen (name) VALUES (${datei})`;
-    }
-  });
-  // Was die Migrationen selbst angelegt haben (z. B. den Mandanten), kommt aus der Sicherung.
-  const leeren = (await neu`SELECT tablename FROM pg_tables WHERE schemaname = ${schema} AND tablename <> 'schema_migrationen'`).map((r) =>
-    bezeichner(r.tablename as string),
-  );
-  if (leeren.length) await neu.unsafe(`TRUNCATE ${leeren.join(', ')} CASCADE`);
-  if (!st.probe) await mkdir(st.staging, { recursive: true });
+/** Was die Klasse Wiederherstellung an den Übergängen prüft und tut. */
+export interface Uebergaenge {
+  /** Alles gelesen, die Datei ist echt: Fassungen, dann Prüfwort. `ordner`: die Dateien bis zum Übernehmen. */
+  gelesen(ordner: string): Promise<void>;
+  /** Das Schema ist gefüllt und auf dem heutigen Stand; `neu` ist die Verbindung dorthin. */
+  aufStand(neu: postgres.Sql): Promise<void>;
+  /** Dateien aus ihrem Ordner übernehmen und die Schlüsseldatei ablegen; liefert, wie sie zurückkommt. */
+  uebernimm(ordner: string): Promise<() => Promise<void>>;
+  /** Unmittelbar vor und nach dem Tausch der Schemas. */
+  vorUmschalten(): Promise<void>;
+  nachUmschalten(): Promise<void>;
 }
 
-/** Eine Tabelle per COPY ins neue Schema; Tabellen ohne Inhalt übergehen. */
-async function spieleTabelle(st: WhStand, e: Gelesen, z: Eingespielt) {
-  const tabelle2 = { name: String(e.kopf.tabelle), spalten: (e.kopf.spalten as string[]).map(String) } as Tabelle;
-  if (OHNE_INHALT.has(tabelle2.name)) {
-    // Übergehen: bis zum Ende lesen.
-    while (!(await e.daten.next()).done);
-    return;
-  }
-  st.melde(
-    t('meldungen.wiederherstellung.entschluesseln-und-einspielen'),
-    'laeuft',
-    t('meldungen.wiederherstellung.tabelle', { name: tabelle2.name }),
-  );
-  const w = await st
-    .neu!.unsafe(`COPY ${bezeichner(st.schema)}.${bezeichner(tabelle2.name)} (${tabelle2.spalten.map(bezeichner).join(', ')}) FROM STDIN`)
-    .writable();
-  st.w = w;
-  for await (const c of e.daten) if (!w.write(c)) await once(w, 'drain');
-  w.end();
-  await once(w, 'finish');
-  st.w = null;
-  z.tabellen++;
+const einspielen = () => t('meldungen.wiederherstellung.entschluesseln-und-einspielen');
+const anzahl = () => t('meldungen.wiederherstellung.anzahl-mappen-dokumente-benutzer');
+
+/** Die Datenbank: ein eigenes Schema aus den Migrationen, die die Sicherung kannte; umgeschaltet wird in einer Transaktion. */
+function datenbankQuelle(st: WhStand, z: Eingespielt, u: Uebergaenge, dateienOrdner: () => string): BackupSource {
+  const { q, m } = st;
+  const quelle = postgresSource({
+    name: DATENBANK,
+    sql: q.sql,
+    url: q.url,
+    migrations: { folder: q.migrationen, table: MIGRATIONSTABELLE },
+    withoutRows: [...OHNE_INHALT],
+    countTables: ['mappen', 'dokumente', 'benutzer'],
+    analyzeColumns: Object.fromEntries(Object.entries(STATISTIK_SPALTEN).map(([k, v]) => [k, v.split(',').map((x) => x.trim())])),
+    schemaNames: { restored: STAGING, previous: st.behalten ? BEHALTEN : ALT },
+    onStep(schritt, { schema, table = '' }) {
+      st.schema = schema;
+      if (schritt === 'rows' && !OHNE_INHALT.has(table)) {
+        z.tabellen++;
+        st.melde(einspielen(), 'laeuft', t('meldungen.wiederherstellung.tabelle', { name: table }));
+      }
+      if (schritt === 'counts') st.schritt(anzahl());
+      if (schritt === 'migrate') {
+        const { mappen, dokumente, benutzer } = m.anzahl;
+        st.ok(t('meldungen.wiederherstellung.mappen-dokumente-benutzer', { mappen, dokumente, benutzer }));
+        st.schritt(t('meldungen.wiederherstellung.auf-den-heutigen-stand'));
+      }
+    },
+    check: (neu) => u.aufStand(neu),
+    now: () => (q.jetzt?.() ?? new Date()).getTime(),
+  });
+  return {
+    ...quelle,
+    async receive(daten) {
+      st.ok(m.sha256 ? 'unverändert' : t('meldungen.wiederherstellung.ohne-pruefsumme'));
+      st.schritt(einspielen());
+      // `info` stammt aus der Inhaltsangabe in der Sicherung, die Metadaten daneben kann jeder ändern.
+      if (daten.info.haushaltId !== m.haushaltId) throw new Error('Inhalt und Metadaten der Sicherung passen nicht zusammen (Ablage-Id).');
+      return quelle.receive(daten);
+    },
+    async verify(daten) {
+      await u.gelesen(dateienOrdner());
+      // Fehlt eine Tabelle, ist das Einspielen gescheitert.
+      st.aktuell = einspielen();
+      return quelle.verify(daten);
+    },
+    async restore(daten) {
+      await u.vorUmschalten();
+      const griff = await quelle.restore(daten);
+      try {
+        await u.nachUmschalten();
+      } catch (e) {
+        await griff.undo();
+        throw e;
+      }
+      // Der bisherige Stand bleibt bis zum Neustart liegen (`raeumeAuf`): Bis dahin fragen ihn andere vielleicht noch ab.
+      return { undo: griff.undo, commit: () => griff.commit(true) };
+    },
+    async discard(daten) {
+      if (st.probe && st.geprueft) st.schritt(t('meldungen.wiederherstellung.aufraeumen'));
+      await quelle.discard(daten);
+      if (st.probe && st.geprueft) st.ok();
+    },
+  };
 }
 
 /** Prüfwert aus den Angaben (.json) einer Fassung oder Archivfassung merken. */
@@ -152,33 +192,29 @@ interface DateiPruefung {
  * Inhalt einer Datei lesen, Prüfwerte mitrechnen und – außer bei der Probe – in den Ordner der Wiederherstellung
  * schreiben. Streamen statt puffern: auch große Dokumente brauchen kaum Arbeitsspeicher.
  */
-async function kopiereDatei(st: WhStand, e: Gelesen, rel: string, p: DateiPruefung) {
-  const { h, hf, angaben } = p;
-  let ausgabe: Writable | null = null;
-  if (!st.probe) {
-    const ziel = join(st.staging, st.m.haushaltId, ...rel.split('/'));
-    await mkdir(dirname(ziel), { recursive: true });
-    ausgabe = createWriteStream(ziel, { flags: 'wx', flush: true });
-    st.w = ausgabe;
+async function kopiereDatei(ziel: string | null, daten: AsyncIterable<Buffer>, { h, hf, angaben }: DateiPruefung) {
+  const mitgelesen = async function* () {
+    for await (const c of daten) {
+      h?.update(c);
+      hf?.update(c);
+      if (angaben && angaben.length < 64) angaben.push(c);
+      yield c;
+    }
+  };
+  if (!ziel) {
+    for await (const _ of mitgelesen()) {
+      /* nur prüfen */
+    }
+    return;
   }
-  for await (const c of e.daten) {
-    h?.update(c);
-    hf?.update(c);
-    if (angaben && angaben.length < 64) angaben.push(c);
-    if (ausgabe && !ausgabe.write(c)) await once(ausgabe, 'drain');
-  }
-  if (ausgabe) {
-    ausgabe.end();
-    await once(ausgabe, 'close');
-    st.w = null;
-  }
+  await mkdir(dirname(ziel), { recursive: true });
+  await pipeline(Readable.from(mitgelesen(), { objectMode: false }), createWriteStream(ziel, { flags: 'wx', flush: true }));
 }
 
 /** Eine Datei in den Ordner der Wiederherstellung (bei der Probe nirgendwohin); Stichprobe der Prüfwerte. */
-async function spieleDatei(st: WhStand, e: Gelesen, z: Eingespielt) {
-  const rel = String(e.kopf.pfad);
-  if (!istSicherer(rel)) throw new Error(`Ungültiger Dateipfad in der Sicherung: ${rel}`);
-  const pruefen = z.iDatei++ % z.jede === 0;
+async function spieleDatei(st: WhStand, ordner: string, { path: rel, data }: ReceivedItem, z: Eingespielt) {
+  // Ohne Anzahl (schlanke Metadaten, #585) jede Datei prüfen.
+  const pruefen = z.dateien++ % Math.max(1, Math.ceil(st.m.anzahl.dateien / 20)) === 0;
   const name = rel.split('/').pop()!;
   const fassung = FASSUNG_PFAD.exec(rel) ?? ARCHIV_PFAD.exec(rel);
   const istArchiv = !!fassung && rel.startsWith('archivfassungen/');
@@ -186,52 +222,69 @@ async function spieleDatei(st: WhStand, e: Gelesen, z: Eingespielt) {
   // Fassungen und Archivfassungen immer ganz prüfen: Inhalt gegen den Prüfwert in ihren Angaben (.json).
   const hf = fassung?.[2] === 'fassung' ? createHash('sha256') : null;
   const angaben: Buffer[] | null = fassung?.[2] === 'json' ? [] : null;
-  await kopiereDatei(st, e, rel, { h, hf, angaben });
+  await kopiereDatei(st.probe ? null : join(ordner, ...rel.split('/')), data, { h, hf, angaben });
   if (h) {
     if (h.digest('hex') !== name) throw new Error(`Die Datei ${rel} in der Sicherung ist beschädigt (Prüfwert stimmt nicht).`);
     z.stichprobe++;
   }
   if (hf) (istArchiv ? z.archivIst : z.fassungIst).set(fassung![1], hf.digest('hex'));
   if (angaben) merkeAngaben(z, angaben, fassung![1], istArchiv);
-  z.dateien++;
 }
 
-/** Die Sicherung entschlüsseln und Eintrag für Eintrag einspielen; erst am Ende ist der GCM-Prüfwert geprüft. */
-export async function liesEin(st: WhStand, pfad: Ort, k: Buffer): Promise<Eingespielt> {
-  const { lauf, m } = st;
-  const z: Eingespielt = {
-    tabellen: 0,
-    dateien: 0,
-    stichprobe: 0,
-    iDatei: 0,
-    endeTabellen: null,
-    dateienEnde: null,
-    jede: Math.max(1, Math.ceil(m.anzahl.dateien / 20)),
-    zaehlerSicherung: null,
-    fassungIst: new Map(),
-    fassungSoll: new Map(),
-    archivIst: new Map(),
-    archivSoll: new Map(),
-    archivOriginal: new Set(),
+/** Die Dateien der Ablage; sie kommen zu denen dazu, die schon da sind. */
+function dateienQuelle(st: WhStand, z: Eingespielt, u: Uebergaenge, merkeOrdner: (ordner: string) => void): BackupSource {
+  return {
+    name: DATEIEN,
+    path: join(st.q.dateiWurzel, st.m.haushaltId),
+    size: async () => st.m.groessen.dateienBytes,
+    dump: () => Promise.reject(new Error('Sichern macht sicherung-baustein.ts.')),
+    async receive({ dir }) {
+      merkeOrdner(dir);
+      if (!st.probe) await mkdir(dir, { recursive: true });
+      return (eintrag) => spieleDatei(st, dir, eintrag, z);
+    },
+    async restore({ dir }) {
+      return { undo: await u.uebernimm(dir), commit: async () => null };
+    },
   };
-  lauf.bytes = 0;
-  for await (const e of liesSicherung(pfad, leiteAb(k, ZWECK), (n) => {
-    lauf.bytes = n;
-  })) {
-    if (e.art === 'M') {
-      if (e.kopf.haushaltId !== m.haushaltId) throw new Error('Inhalt und Metadaten der Sicherung passen nicht zusammen (Ablage-Id).');
-      z.zaehlerSicherung = (e.kopf.zaehler as Record<string, number>) ?? null;
-    } else if (e.art === 'T') await spieleTabelle(st, e, z);
-    else if (e.art === 'D') await spieleDatei(st, e, z);
-    else if (e.art === 'E') {
-      z.endeTabellen = Number(e.kopf.tabellen);
-      z.dateienEnde = Number(e.kopf.dateien);
-    }
+}
+
+/** Der Baustein aus basis-app für genau diese eine Sicherung; Zugang, Abgleich und Meldungen bleiben bei Ablago. */
+export class Einspielung extends Backups {
+  constructor(
+    private st: WhStand,
+    private ort: Ort,
+    z: Eingespielt,
+    u: Uebergaenge,
+  ) {
+    let ordner = '';
+    super({
+      folder: st.q.sicherung.ordner,
+      format: ABLAGO_FORMAT,
+      sources: [datenbankQuelle(st, z, u, () => ordner), dateienQuelle(st, z, u, (dir) => (ordner = dir))],
+      settings: memoryBackupSettings(),
+      backupKey: async () => st.schluessel,
+      emergencySheetDownloaded: async () => true,
+      // Beides macht Ablago selbst: das Ergebnis der Probe merken und die Angaben zu den Sicherungen übernehmen.
+      saveTestResult: async () => {},
+      carriesNotes: true,
+    });
   }
-  // Erst hier ist der GCM-Prüfwert geprüft: Die Datei ist echt und vollständig.
-  if (z.endeTabellen === null || z.tabellen !== z.endeTabellen || z.tabellen !== m.anzahl.tabellen)
-    throw new Error(`Die Sicherung ist unvollständig: ${z.tabellen} Tabellen eingespielt, erwartet ${m.anzahl.tabellen}.`);
-  return z;
+
+  /** Nur die gewählte Sicherung, mit den Metadaten aus dem Abgleich (auch aus der Sicherung selbst gelesen, #585, #1611). */
+  override async restorable(): Promise<BackupListEntry[]> {
+    const { a, m } = this.st;
+    const stelle = alsStelle(this.ort);
+    return [
+      {
+        name: a.name,
+        metadata: ABLAGO_FORMAT.metadata!.read({ ...m }),
+        bytes: m.groessen.sicherungBytes,
+        fingerprint: m.verschluesselung.fingerabdruck,
+        ...(typeof stelle === 'string' ? {} : { zip: { file: stelle.path, location: stelle } }),
+      },
+    ];
+  }
 }
 
 /**
@@ -239,39 +292,38 @@ export async function liesEin(st: WhStand, pfad: Ort, k: Buffer): Promise<Einges
  * nicht mit: Das Paket wandelt die Datei dann neu um (wie bei einer Sicherung ohne Fassungen). Danach die Meldung des
  * Schritts.
  */
-export async function pruefeFassungen(st: WhStand, z: Eingespielt) {
-  const { probe, staging, m } = st;
-  let fassungen = 0;
-  let fassungenOhne = 0;
-  for (const sha of new Set([...z.fassungIst.keys(), ...z.fassungSoll.keys()])) {
-    if (z.fassungIst.has(sha) && z.fassungIst.get(sha) === z.fassungSoll.get(sha)) {
-      fassungen++;
-      continue;
+export async function pruefeFassungen(st: WhStand, z: Eingespielt, ordner: string) {
+  const zaehle = async (art: 'fassungen' | 'archivfassungen', namen: Set<string>, passt: (sha: string) => boolean, warnung: string) => {
+    let gut = 0;
+    let ohne = 0;
+    for (const sha of namen) {
+      if (passt(sha)) {
+        gut++;
+        continue;
+      }
+      ohne++;
+      log.warn(warnung, { datei: sha });
+      if (!st.probe)
+        for (const endung of ['json', 'fassung']) await rm(join(ordner, art, sha.slice(0, 2), `${sha}.${endung}`), { force: true });
     }
-    fassungenOhne++;
-    log.warn('Umgewandelte Fassung in der Sicherung unvollständig – nicht übernommen', { datei: sha });
-    if (!probe)
-      for (const endung of ['json', 'fassung'])
-        await rm(join(staging, m.haushaltId, 'fassungen', sha.slice(0, 2), `${sha}.${endung}`), { force: true });
-  }
-  let archiv = 0;
-  let archivOhne = 0;
-  for (const sha of new Set([...z.archivIst.keys(), ...z.archivSoll.keys()])) {
-    // „Original ist schon PDF/A“: nur Angaben, ihr Prüfwert ist der des Originals.
-    if (z.archivOriginal.has(sha) && !z.archivIst.has(sha) && z.archivSoll.get(sha) === sha) {
-      archiv++;
-      continue;
-    }
-    if (z.archivIst.has(sha) && z.archivIst.get(sha) === z.archivSoll.get(sha)) {
-      archiv++;
-      continue;
-    }
-    archivOhne++;
-    log.warn('Archivfassung in der Sicherung unvollständig – nicht übernommen', { datei: sha });
-    if (!probe)
-      for (const endung of ['json', 'fassung'])
-        await rm(join(staging, m.haushaltId, 'archivfassungen', sha.slice(0, 2), `${sha}.${endung}`), { force: true });
-  }
+    return [gut, ohne] as const;
+  };
+  const [fassungen, fassungenOhne] = await zaehle(
+    'fassungen',
+    new Set([...z.fassungIst.keys(), ...z.fassungSoll.keys()]),
+    (sha) => z.fassungIst.has(sha) && z.fassungIst.get(sha) === z.fassungSoll.get(sha),
+    'Umgewandelte Fassung in der Sicherung unvollständig – nicht übernommen',
+  );
+  const [archiv, archivOhne] = await zaehle(
+    'archivfassungen',
+    new Set([...z.archivIst.keys(), ...z.archivSoll.keys()]),
+    (sha) =>
+      z.archivIst.has(sha)
+        ? z.archivIst.get(sha) === z.archivSoll.get(sha)
+        : // „Original ist schon PDF/A“: nur Angaben, ihr Prüfwert ist der des Originals.
+          z.archivOriginal.has(sha) && z.archivSoll.get(sha) === sha,
+    'Archivfassung in der Sicherung unvollständig – nicht übernommen',
+  );
   st.ok(
     t('meldungen.wiederherstellung.tabellen-dateien', {
       tabellen: z.tabellen,
@@ -283,25 +335,4 @@ export async function pruefeFassungen(st: WhStand, z: Eingespielt) {
       wert5: z.stichprobe ? t('meldungen.wiederherstellung.pruefwerte-von-dateien-nachgerechnet', { stichprobe: z.stichprobe }) : '',
     }),
   );
-}
-
-/** Zähler der Sequenzen nachziehen; Statistik der eingespielten Tabellen (#367). */
-export async function zieheNach(st: WhStand) {
-  const neu = st.neu!;
-  const { schema } = st;
-  for (const r of await neu`SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = ${schema} AND column_default LIKE 'nextval(%'`) {
-    const t = `${bezeichner(schema)}.${bezeichner(r.table_name as string)}`;
-    await neu.unsafe(
-      `SELECT setval(pg_get_serial_sequence('${t.replace(/'/g, "''")}', '${String(r.column_name).replace(/'/g, "''")}'), coalesce((SELECT max(${bezeichner(r.column_name as string)}) FROM ${t}), 0) + 1, false)`,
-    );
-  }
-  // Statistik der eingespielten Tabellen (#367): COPY füllt sie, ANALYZE erst macht sie dem Planer bekannt.
-  try {
-    for (const r of await neu`SELECT table_name FROM information_schema.tables WHERE table_schema = ${schema} AND table_type = 'BASE TABLE'`) {
-      const spalten = STATISTIK_SPALTEN[r.table_name as string];
-      await neu.unsafe(`ANALYZE ${bezeichner(schema)}.${bezeichner(r.table_name as string)}${spalten ? ` (${spalten})` : ''}`);
-    }
-  } catch {
-    /* nur Leistung: der Autovacuum-Dienst holt es später nach */
-  }
 }

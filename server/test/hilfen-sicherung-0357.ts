@@ -1,13 +1,24 @@
 /**
- * Sicherungen schreiben, wie Ablago es bis 0.357.0 selbst tat (#103): Solche Dateien müssen für immer lesbar bleiben –
- * beim Wiederherstellen und für den Baustein aus basis-app, der sie seitdem schreibt (#2556).
+ * Sicherungen schreiben und lesen, wie Ablago es bis 0.357.0 selbst tat (#103): Solche Dateien müssen für immer lesbar
+ * bleiben, und was der Baustein aus basis-app seitdem schreibt (#2556), muss eine ältere Version lesen können.
  */
-import { createCipheriv, createHash, randomBytes } from 'node:crypto';
-import { open } from 'node:fs/promises';
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { open, stat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
-import { createGzip } from 'node:zlib';
+import { createGunzip, createGzip } from 'node:zlib';
 import { crc32, crcEnde } from '../src/formate/zip';
-import { ABLEITUNG, FORMAT, MAGIE, type Art, type Dateikopf } from '../src/sicherung/sicherungsformat';
+import { ABLEITUNG, FORMAT, MAGIE, type Ort } from '../src/sicherung/sicherungsformat';
+
+export interface Dateikopf {
+  format: number;
+  verfahren: string;
+  ableitung: string;
+  kompression: string;
+  fingerabdruck: string;
+  nonce: string;
+}
+export type Art = 'M' | 'T' | 'D' | 'E';
 
 const STUECK = 1024 * 1024;
 export interface Eintrag {
@@ -114,4 +125,156 @@ export async function schreibeSicherung(
     await datei.close();
   }
   return { bytes, sha256: hash.digest('hex'), crc32: crcEnde(crc) };
+}
+
+/* ---------- Lesen ---------- */
+
+const bereich = async (o: Ort) => (typeof o === 'string' ? { pfad: o, start: 0, groesse: (await stat(o)).size } : o);
+
+/** Liest nur den unverschlüsselten Kopf (Fingerabdruck), ohne Schlüssel. */
+export async function liesKopf(ort: Ort): Promise<{ kopf: Dateikopf; vorspann: Buffer }> {
+  const b = await bereich(ort);
+  const f = await open(b.pfad, 'r');
+  try {
+    const anfang = Buffer.alloc(MAGIE.length + 4);
+    const { bytesRead } = await f.read(anfang, 0, Math.min(anfang.length, b.groesse), b.start);
+    if (bytesRead < anfang.length || !anfang.subarray(0, MAGIE.length).equals(MAGIE))
+      throw new Error('Das ist keine Sicherungsdatei von Ablago (oder ein unbekanntes Format).');
+    const laenge = anfang.readUInt32BE(MAGIE.length);
+    if (laenge > 64 * 1024 || anfang.length + laenge > b.groesse) throw new Error('Der Kopf der Sicherungsdatei ist beschädigt.');
+    const kopfBytes = Buffer.alloc(laenge);
+    await f.read(kopfBytes, 0, laenge, b.start + anfang.length);
+    const kopf = JSON.parse(kopfBytes.toString('utf8')) as Dateikopf;
+    if (kopf.format !== FORMAT)
+      throw new Error(`Die Sicherung hat das Format ${kopf.format}; dieser Installation kennt Format ${FORMAT}. Aktualisiere Ablago.`);
+    return { kopf, vorspann: Buffer.concat([anfang, kopfBytes]) };
+  } finally {
+    await f.close();
+  }
+}
+
+/** Liest genau so viele Bytes aus einem Strom, wie verlangt. */
+class Byteleser {
+  private puffer: Buffer[] = [];
+  private vorrat = 0;
+  constructor(private quelle: AsyncIterator<Buffer>) {}
+  async lies(n: number): Promise<Buffer> {
+    while (this.vorrat < n) {
+      const { value, done } = await this.quelle.next();
+      if (done) throw new Error('Die Sicherungsdatei endet unerwartet (unvollständig oder beschädigt).');
+      const b = Buffer.isBuffer(value) ? value : Buffer.from(value as Uint8Array);
+      this.puffer.push(b);
+      this.vorrat += b.length;
+    }
+    const alles = this.puffer.length === 1 ? this.puffer[0] : Buffer.concat(this.puffer);
+    this.puffer = alles.length > n ? [alles.subarray(n)] : [];
+    this.vorrat = alles.length - n;
+    return alles.subarray(0, n);
+  }
+  async ende(): Promise<boolean> {
+    if (this.vorrat) return false;
+    const { value, done } = await this.quelle.next();
+    if (done) return true;
+    const b = Buffer.isBuffer(value) ? value : Buffer.from(value as Uint8Array);
+    if (b.length) {
+      this.puffer.push(b);
+      this.vorrat += b.length;
+    }
+    return !b.length ? this.ende() : false;
+  }
+}
+
+export interface Gelesen {
+  art: Art;
+  kopf: Record<string, unknown>;
+  daten: AsyncGenerator<Buffer>;
+}
+
+/**
+ * Liest eine Sicherung Eintrag für Eintrag. Jeder Eintrag muss vollständig gelesen (oder mit
+ * `ueberspringe` übersprungen) sein, bevor der nächste kommt. Ob die Datei echt ist, steht erst
+ * fest, wenn alles gelesen ist (GCM-Tag) – bis dahin darf nichts endgültig übernommen werden.
+ * Bei falschem Schlüssel oder veränderter Datei wirft das Lesen spätestens am Ende.
+ */
+export async function* liesSicherung(
+  ort: Ort,
+  schluessel: Buffer,
+  fortschritt: (bytes: number) => void = () => {},
+): AsyncGenerator<Gelesen> {
+  const b = await bereich(ort);
+  const { vorspann, kopf } = await liesKopf(b);
+  const groesse = b.groesse;
+  if (groesse < vorspann.length + 16) throw new Error('Die Sicherungsdatei ist unvollständig.');
+  const tag = Buffer.alloc(16);
+  const f = await open(b.pfad, 'r');
+  try {
+    await f.read(tag, 0, 16, b.start + groesse - 16);
+  } finally {
+    await f.close();
+  }
+  const decipher = createDecipheriv('aes-256-gcm', schluessel, Buffer.from(kopf.nonce, 'base64url'));
+  decipher.setAAD(vorspann);
+  decipher.setAuthTag(tag);
+  let gelesen = vorspann.length;
+  const geheim = createReadStream(b.pfad, { start: b.start + vorspann.length, end: b.start + groesse - 17 });
+  geheim.on('data', (c) => {
+    gelesen += (c as Buffer).length;
+    fortschritt(gelesen);
+  });
+  const gunzip = createGunzip();
+  geheim.pipe(decipher).pipe(gunzip);
+  const fehler = (e: Error) => gunzip.destroy(e);
+  geheim.on('error', fehler);
+  decipher.on('error', (e) =>
+    gunzip.destroy(
+      new Error(
+        /auth/i.test(e.message)
+          ? 'Die Sicherung ließ sich nicht entschlüsseln: falscher Schlüssel oder die Datei wurde verändert.'
+          : e.message,
+      ),
+    ),
+  );
+  const leser = new Byteleser(gunzip[Symbol.asyncIterator]());
+  try {
+    for (;;) {
+      const art = (await leser.lies(1)).toString('latin1') as Art;
+      if (!['M', 'T', 'D', 'E'].includes(art)) throw new Error('Die Sicherungsdatei ist beschädigt (unbekannter Eintrag).');
+      const k = JSON.parse((await leser.lies((await leser.lies(4)).readUInt32BE())).toString('utf8')) as Record<string, unknown>;
+      let fertig = false;
+      const daten = (async function* () {
+        for (;;) {
+          const n = (await leser.lies(4)).readUInt32BE();
+          if (!n) {
+            fertig = true;
+            return;
+          }
+          yield await leser.lies(n);
+        }
+      })();
+      yield { art, kopf: k, daten };
+      if (!fertig)
+        for await (const _ of daten) {
+          /* Rest überspringen */
+        }
+      if (art === 'E') break;
+    }
+    if (!(await leser.ende())) throw new Error('Nach dem Ende der Sicherung folgen noch Daten – die Datei ist beschädigt.');
+  } catch (e) {
+    geheim.destroy();
+    const z = e as NodeJS.ErrnoException;
+    if (typeof z.code === 'string' && z.code.startsWith('Z_'))
+      throw new Error('Die Sicherung ließ sich nicht entschlüsseln: falscher Schlüssel oder die Datei wurde verändert.', { cause: e });
+    throw e;
+  } finally {
+    // Auch wenn nur der Anfang gelesen wird (Inhaltsangabe, #585): Datei schließen.
+    if (!geheim.destroyed) geheim.destroy();
+    if (!gunzip.destroyed) gunzip.destroy();
+  }
+}
+
+/** Alle Bytes eines Eintrags einsammeln (für kleine Einträge wie die Inhaltsangabe). */
+export async function sammle(daten: AsyncIterable<Buffer>): Promise<Buffer> {
+  const teile: Buffer[] = [];
+  for await (const c of daten) teile.push(c);
+  return Buffer.concat(teile);
 }

@@ -7,6 +7,8 @@
 #      geschrieben) gehören jetzt Ablago, mit Meldung im Protokoll, und Ablago läuft nicht als root; ab #1466: Kam der
 #      alte Stand schon ohne root (0.299.0), bleibt alles, wie es war
 #   4. Probe-Wiederherstellung der alten Sicherung mit der neuen Version gelingt
+#   5. der feste Satz aus 0.357.0 (server/test/daten/sicherung-0357, #2701) lässt sich in einem frischen Container im
+#      Assistenten einspielen: Mappen, Dateien und Schlüssel sind da
 #   Bringt das neue Image eine andere Hauptversion von PostgreSQL mit (#1464: 17 → 18), startet es mit dem alten
 #   Datenbank-Ordner nicht, sondern zeigt die Startseite mit Grund und Weg. Dann geht der Test den Weg von dort: Ordner
 #   umbenennen, leeren anlegen, neues Image starten, die Sicherung aus Schritt 1 im Assistenten einspielen.
@@ -58,6 +60,31 @@ version() { docker exec "$NAME" dms status --json | jq -r '.dms.version // "?"';
 # Hauptversion von PostgreSQL im Image (dms-komplett).
 pg_haupt() { docker run --rm --entrypoint postgres "$1" --version | sed -n 's/.* \([0-9][0-9]*\)\..*/\1/p'; }
 seite() { command curl -sS --connect-timeout 2 --max-time 5 -H 'accept-language: de' "$U/" 2>/dev/null || true; }
+# Eine Sicherung im Assistenten eines frischen Ablago einspielen: <Name> <Schlüssel, falls er gebraucht wird>.
+im_assistenten_einspielen() {
+  local sicherung=$1 vorhanden=$2 code lauf schluessel=""
+  [ "$(curl -fsS "$U/api/konto/status" | jq -r '.einrichtungNoetig')" = true ] || fehler "leere Datenbank, aber nicht im Assistenten"
+  code=$(sudo cat "$arbeit/geheim/EINRICHTUNGSCODE")
+  wh() { curl -fsS -H 'x-dms: 1' -H "x-einrichtungscode: $code" -H 'content-type: application/json' "$@"; }
+  wh "$U/api/wiederherstellung/sicherungen" | jq -e --arg n "$sicherung" '.liste | any(.name == $n)' >/dev/null || fehler "Sicherung $sicherung im Assistenten nicht zu sehen"
+  if [ "$(wh -X POST "$U/api/wiederherstellung/abgleich" -d "{\"name\":\"$sicherung\"}" | jq -r '.schluesselNoetig')" = true ]; then
+    schluessel=$vorhanden
+  fi
+  wh -X POST "$U/api/wiederherstellung/abgleich" -d "$(jq -nc --arg n "$sicherung" --arg s "$schluessel" '{name: $n} + (if $s == "" then {} else {schluessel: $s} end)')" \
+    | jq -e '.probleme == []' >/dev/null || fehler "Abgleich der Sicherung meldet Probleme"
+  wh -X POST "$U/api/wiederherstellung/start" -d "$(jq -nc --arg n "$sicherung" --arg s "$schluessel" '{name: $n} + (if $s == "" then {} else {schluessel: $s} end)')" >/dev/null \
+    || fehler "Wiederherstellung starten"
+  for _ in $(seq 1 150); do
+    lauf=$(curl -sS "$U/api/wiederherstellung/status" 2>/dev/null | jq -r '.lauf.status // .status // empty' 2>/dev/null || true)
+    [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" = true ] || break
+    [ "$lauf" = fehler ] && fehler "Wiederherstellung: $(curl -sS "$U/api/wiederherstellung/status" | jq -c .)"
+    sleep 2
+  done
+  # Nach dem Umschalten beendet sich Ablago (im Betrieb startet Docker es neu); hier startet der Test den Container.
+  for _ in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" = false ] && break; sleep 1; done
+  [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" = false ] || fehler "Ablago hat sich nach der Wiederherstellung nicht beendet"
+  docker start "$NAME" >/dev/null; warte
+}
 # Neue Hauptversion von PostgreSQL (#1464): Startseite statt Abbruch, dann der Umzug, wie ihn die Seite beschreibt.
 umzug_ueber_sicherung() {
   echo "PostgreSQL $pg_alt → $pg_neu: Startseite und Umzug über die Sicherung"
@@ -75,28 +102,7 @@ umzug_ueber_sicherung() {
   # Wie auf der Startseite: Ordner umbenennen (nicht löschen), leeren anlegen, neue Version starten.
   sudo mv "$arbeit/postgres" "$arbeit/postgres-$pg_alt"; mkdir -p "$arbeit/postgres"
   starte "$NEU"; warte
-  [ "$(curl -fsS "$U/api/konto/status" | jq -r '.einrichtungNoetig')" = true ] || fehler "leere Datenbank, aber nicht im Assistenten"
-  local code lauf schluessel=""
-  code=$(sudo cat "$arbeit/geheim/EINRICHTUNGSCODE")
-  wh() { curl -fsS -H 'x-dms: 1' -H "x-einrichtungscode: $code" -H 'content-type: application/json' "$@"; }
-  wh "$U/api/wiederherstellung/sicherungen" | jq -e --arg n "$sicherung" '.liste | any(.name == $n)' >/dev/null || fehler "Sicherung $sicherung im Assistenten nicht zu sehen"
-  if [ "$(wh -X POST "$U/api/wiederherstellung/abgleich" -d "{\"name\":\"$sicherung\"}" | jq -r '.schluesselNoetig')" = true ]; then
-    schluessel=$(sudo cat "$arbeit/geheim/dms.schluessel")
-  fi
-  wh -X POST "$U/api/wiederherstellung/abgleich" -d "$(jq -nc --arg n "$sicherung" --arg s "$schluessel" '{name: $n} + (if $s == "" then {} else {schluessel: $s} end)')" \
-    | jq -e '.probleme == []' >/dev/null || fehler "Abgleich der Sicherung meldet Probleme"
-  wh -X POST "$U/api/wiederherstellung/start" -d "$(jq -nc --arg n "$sicherung" --arg s "$schluessel" '{name: $n} + (if $s == "" then {} else {schluessel: $s} end)')" >/dev/null \
-    || fehler "Wiederherstellung starten"
-  for _ in $(seq 1 150); do
-    lauf=$(curl -sS "$U/api/wiederherstellung/status" 2>/dev/null | jq -r '.lauf.status // .status // empty' 2>/dev/null || true)
-    [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" = true ] || break
-    [ "$lauf" = fehler ] && fehler "Wiederherstellung: $(curl -sS "$U/api/wiederherstellung/status" | jq -c .)"
-    sleep 2
-  done
-  # Nach dem Umschalten beendet sich Ablago (im Betrieb startet Docker es neu); hier startet der Test den Container.
-  for _ in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" = false ] && break; sleep 1; done
-  [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" = false ] || fehler "Ablago hat sich nach der Wiederherstellung nicht beendet"
-  docker start "$NAME" >/dev/null; warte
+  im_assistenten_einspielen "$sicherung" "$(sudo cat "$arbeit/geheim/dms.schluessel")"
   [ "$(sudo cat "$arbeit/postgres/daten/PG_VERSION")" = "$pg_neu" ] || fehler "neue Datenbank nicht mit PostgreSQL $pg_neu"
   [ "$(sudo cat "$arbeit/postgres-$pg_alt/daten/PG_VERSION")" = "$pg_alt" ] || fehler "alter Datenbank-Ordner nicht mehr da"
 }
@@ -197,4 +203,24 @@ for _ in $(seq 1 150); do
 done
 [ "$p" = fertig ] || { api "$U/api/werkbank/sicherung/probe" | jq -c '.schritte' | sed 's/^/::error::/'; fehler "Probe-Wiederherstellung: $p"; }
 echo "::endgroup::"
-echo "::notice title=Update-Test::$alt → $neu: Migrationen, Daten und Probe-Wiederherstellung in Ordnung"
+echo "::group::4. Fester Satz aus 0.357.0 im frischen Container"
+satz=$(cd "$(dirname "$0")/../../server/test/daten/sicherung-0357" && pwd)
+satz_name=2026-12-24_0200-manuell
+satz_ablage=00000000-0000-4000-8000-000000000357
+# Der Schlüssel des Satzes ist ausgedacht und steht genauso im Test (server/test/wiederherstellung-0357.test.ts).
+satz_schluessel=$(printf %s 'Testsicherung aus Ablago 0.357.0' | openssl dgst -sha256 -binary | base64 -w0 | tr '+/' '-_' | tr -d '=')
+docker rm -f "$NAME" >/dev/null
+arbeit_alt=$arbeit; arbeit=$(mktemp -d)
+sudo rm -rf "$arbeit_alt"
+mkdir -p "$arbeit/sicherung"; cp "$satz/$satz_name".* "$arbeit/sicherung/"
+starte "$NEU"; warte
+im_assistenten_einspielen "$satz_name" "$satz_schluessel"
+[ "$(curl -fsS "$U/api/konto/status" | jq -r '.einrichtungNoetig')" = false ] || fehler "nach dem Einspielen des festen Satzes uneingerichtet"
+n=$(docker exec "$NAME" psql -h /run/postgresql -U dms -d dms -tAc "SELECT (SELECT count(*) FROM mappen WHERE werte->>'name' = 'Router') || ' ' || (SELECT count(*) FROM dokumente)")
+[ "$n" = "1 3" ] || fehler "fester Satz: Mappe „Router“ und Dokumente $n statt 1 3"
+n=$(sudo find "$arbeit/files/$satz_ablage" -type f | wc -l)
+[ "$n" = 7 ] || fehler "fester Satz: $n Dateien statt 7"
+[ "$(sudo cat "$arbeit/geheim/dms.schluessel")" = "$satz_schluessel" ] || fehler "fester Satz: Schlüsseldatei passt nicht"
+[ -z "$(sudo find "$arbeit/files" "$arbeit/geheim" ! -uid 1000 | head -1)" ] || fehler "fester Satz: nicht alles gehört Ablago"
+echo "::endgroup::"
+echo "::notice title=Update-Test::$alt → $neu: Migrationen, Daten, Probe-Wiederherstellung und Sicherung aus 0.357.0 in Ordnung"

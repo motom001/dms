@@ -13,8 +13,8 @@ import { Tresor } from '../src/geheimnisse/tresor';
 import type { Datenquelle } from '../src/sicherung/datenbankabzug';
 import { liesZipVerzeichnis } from '../src/formate/zip-huelle';
 import { Sicherung, type Metadaten } from '../src/sicherung/sicherung';
-import { liesKopf, liesSicherung, sammle, ZWECK } from '../src/sicherung/sicherungsformat';
-import { schreibeSicherung, type Eintrag } from './hilfen-sicherung-0357';
+import { ZWECK } from '../src/sicherung/sicherungsformat';
+import { liesKopf, liesSicherung, sammle, schreibeSicherung, type Eintrag } from './hilfen-sicherung-0357';
 
 const HAUSHALT = '00000000-0000-4000-8000-000000000001';
 const ordner: string[] = [];
