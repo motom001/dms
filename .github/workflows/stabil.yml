@@ -21,6 +21,7 @@ name: ":stabil befördern"
 #    (dringende Fehlerbehebung): genau diese Version, ohne Ruhezeit und ohne Fehlerprüfung.
 # Zurückrollen in beide Richtungen bleibt beim Workflow „:stabil zurücksetzen“.
 # Dazu bekommt das Image ghcr.io/<owner>/ablago (#1480) den Versions-Tag – nur hier, nie beim Zurücksetzen.
+# Handstart mit nur_ablago: allein dieser Tag, :stabil bleibt (einmalig für einen Katalog, der schon weiter ist).
 
 on:
   schedule:
@@ -36,6 +37,10 @@ on:
     inputs:
       vorziehen:
         description: 'Version jetzt vorziehen: „neueste“ oder eine Nummer wie 0.358.0. Leer: normaler Lauf.'
+        required: false
+        type: string
+      nur_ablago:
+        description: 'Nur das Image ablago um diese Version ergänzen (z. B. 0.359.0), ohne :stabil zu ändern (#1480).'
         required: false
         type: string
   workflow_call:
@@ -99,9 +104,19 @@ jobs:
         env:
           SOFORT: ${{ inputs.version }}
           WUNSCH: ${{ github.event_name == 'workflow_dispatch' && inputs.vorziehen || '' }}
+          NUR_ABLAGO: ${{ github.event_name == 'workflow_dispatch' && inputs.nur_ablago || '' }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -o pipefail
+          # Nur den Tag im Image ablago (#1480): Ein Katalog, der schon weiter ist als :stabil, steigt so ohne Rückschritt
+          # auf ablago um. Eigene Ausgabe, damit das Linux-Paketlager die Version nicht für stabil hält.
+          if [ -n "$NUR_ABLAGO" ]; then
+            [ -z "$WUNSCH" ] || { echo "::error::Bitte nur eins angeben: vorziehen oder nur_ablago"; exit 1; }
+            [[ "$NUR_ABLAGO" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::nur_ablago: Version X.Y.Z erwartet"; exit 1; }
+            gh api "repos/$REPO/releases/tags/v$NUR_ABLAGO" -q .tag_name || { echo "::error::Release v$NUR_ABLAGO fehlt"; exit 1; }
+            echo "nur_ablago=$NUR_ABLAGO" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Bisher stabil: das Release „Latest“ (setzen dieser Workflow und „:stabil zurücksetzen“).
           bisher=$(gh api "repos/$REPO/releases/latest" -q .tag_name 2>/dev/null || true); bisher="${bisher#v}"
           [[ "$bisher" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || bisher=""
@@ -256,9 +271,9 @@ jobs:
       # Aktualisierung (Renovate bei TrueNAS) sehen dort nur beförderte Versionen. Bewusst ohne :latest und :stabil; beim
       # Zurücksetzen von :stabil entsteht hier kein Tag (stabil-zuruecksetzen.yml), ein schon veröffentlichter bleibt.
       - name: Stabiles Image ablago:<version>
-        if: steps.auswahl.outputs.ablago
+        if: steps.auswahl.outputs.ablago || steps.auswahl.outputs.nur_ablago
         env:
-          VERSION: ${{ steps.auswahl.outputs.ablago }}
+          VERSION: ${{ steps.auswahl.outputs.ablago || steps.auswahl.outputs.nur_ablago }}
         run: |
           set -o pipefail
           quelle="ghcr.io/$OWNER/dms:$VERSION"
