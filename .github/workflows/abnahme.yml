@@ -25,7 +25,7 @@
 #       permissions:
 #         contents: read
 #         issues: write
-#       uses: motom001/dms/.github/workflows/abnahme.yml@main
+#       uses: motom001/dms/.github/workflows/abnahme.yml@<Commit> # <Version, z. B. v0.360.0>
 name: Abnahme
 
 on:
@@ -69,10 +69,17 @@ jobs:
       NUMMER: ${{ github.event.issue.number }}
       BEFEHL: ${{ github.event_name == 'issue_comment' && 'antwort' || github.event.action == 'labeled' && 'fragen' || github.event.action == 'closed' && 'geschlossen' || 'frist' }}
     steps:
+      # Das Werkzeug kommt aus demselben Commit wie dieser Workflow: Wer ihn mit festem Commit aufruft, bekommt auch das
+      # Werkzeug in dieser Fassung, nie den Stand von main.
+      - name: Commit des Workflows
+        env:
+          SHA: ${{ job.workflow_sha }}
+        run: |
+          [ -n "$SHA" ] || { echo "::error::job.workflow_sha ist leer; das Werkzeug lässt sich nicht festlegen."; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: motom001/dms
-          ref: main
+          ref: ${{ job.workflow_sha }}
           sparse-checkout: .github/werkzeuge
           persist-credentials: false
       - name: Öffnen, fragen, auswerten oder Frist prüfen
