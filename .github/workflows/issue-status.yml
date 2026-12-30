@@ -20,7 +20,7 @@
 #         actions: write
 #         issues: write
 #         pull-requests: write
-#       uses: motom001/dms/.github/workflows/issue-status.yml@main
+#       uses: motom001/dms/.github/workflows/issue-status.yml@<Commit> # <Version, z. B. v0.360.0>
 name: Issue-Status
 
 on:
