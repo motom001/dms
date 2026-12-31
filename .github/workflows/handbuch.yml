@@ -46,6 +46,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Entwurf oder nicht, frisch bei GitHub gefragt: Das Ereignis kann veraltet sein. Folgt „bereit zur Prüfung“ kurz auf einen
+  # Push, kommt der Lauf des Pushs manchmal als zweiter an, bricht den vollen Lauf ab und hält den PR noch für einen
+  # Entwurf (#2708). Danach richten sich „bilder“ und „bauen“. Läuft auch beim Release, damit dort kein Vorgänger übersprungen ist.
+  # Ohne Antwort gilt „kein Entwurf“: lieber einmal zu viel prüfen.
+  entwurf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      entwurf: ${{ steps.status.outputs.entwurf }}
+    steps:
+      - name: Status des Pull Requests
+        id: status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMMER: ${{ github.event.pull_request.number }}
+          EREIGNIS: ${{ github.event.pull_request.draft }}
+        run: |
+          entwurf=false
+          if [ -n "$NUMMER" ]; then
+            for versuch in 1 2 3; do
+              entwurf=$(gh api "repos/$REPO/pulls/$NUMMER" --jq .draft) && break
+              entwurf=false
+              if [ "$versuch" = 3 ]; then echo "::warning title=Entwurf::Status nicht lesbar – der volle Lauf startet"; else sleep 5; fi
+            done
+          fi
+          echo "Entwurf: $entwurf (im Ereignis: ${EREIGNIS:-kein Pull Request})"
+          echo "entwurf=$entwurf" >> "$GITHUB_OUTPUT"
+
   # Bildschirmfotos und Prüfungen mit laufendem Ablago (#905): je Teil ein eigener Rechner mit frischem Ablago.
   #   de    – Bildschirmfotos auf Deutsch nach bilder/ (mit openapi.json und den README-Bildern)
   #   en    – Bildschirmfotos auf Englisch nach bilder/en/ (#730)
@@ -53,7 +82,8 @@ jobs:
   #   pakete – Bilder für den Paketkatalog: die Vorlagen-Pakete aus dem veröffentlichten Katalog mit ihren Beispielen
   bilder:
     name: bilder (${{ matrix.teil }})
-    if: github.event.pull_request.draft != true
+    needs: entwurf
+    if: ${{ !cancelled() && needs.entwurf.outputs.entwurf != 'true' }}
     # ubuntu-24.04 fest (11.11.2026): ubuntu-latest ist jetzt 26.04, dort startet WebKit von Playwright 1.64.1 nicht
     # (libicudata.so.74 fehlt, install-deps hilft nicht). Zurück auf latest, sobald Playwright 26.04 unterstützt.
     runs-on: ubuntu-24.04
@@ -292,8 +322,8 @@ jobs:
   # Pflicht-Prüfung im Ruleset „main schützen“ – der Name „bauen“ bleibt. „bauen“ läuft immer (ein übersprungener
   # Job zählt bei GitHub als bestanden) und scheitert als Erstes, wenn ein Teil von „bilder“ nicht durchlief.
   bauen:
-    needs: bilder
-    if: ${{ !cancelled() && github.event.pull_request.draft != true }}
+    needs: [entwurf, bilder]
+    if: ${{ !cancelled() && needs.entwurf.outputs.entwurf != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
