@@ -25,6 +25,36 @@ permissions:
   contents: read
 
 jobs:
+  # Entwurf oder nicht, frisch bei GitHub gefragt: Das Ereignis kann veraltet sein. Folgt „bereit zur Prüfung“ kurz auf einen
+  # Push, kommt der Lauf des Pushs manchmal als zweiter an, bricht den vollen Lauf ab und hält den PR noch für einen
+  # Entwurf (#2708). Danach richten sich „rauchtests“, „image-probe“ und „pruefen“.
+  # Ohne Antwort gilt „kein Entwurf“: lieber einmal zu viel prüfen.
+  entwurf:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      entwurf: ${{ steps.status.outputs.entwurf }}
+    steps:
+      - name: Status des Pull Requests
+        id: status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMMER: ${{ github.event.pull_request.number }}
+          EREIGNIS: ${{ github.event.pull_request.draft }}
+        run: |
+          entwurf=false
+          if [ -n "$NUMMER" ]; then
+            for versuch in 1 2 3; do
+              entwurf=$(gh api "repos/$REPO/pulls/$NUMMER" --jq .draft) && break
+              entwurf=false
+              if [ "$versuch" = 3 ]; then echo "::warning title=Entwurf::Status nicht lesbar – der volle Lauf startet"; else sleep 5; fi
+            done
+          fi
+          echo "Entwurf: $entwurf (im Ereignis: ${EREIGNIS:-kein Pull Request})"
+          echo "entwurf=$entwurf" >> "$GITHUB_OUTPUT"
+
   # Schnelle Regeln zuerst (#1777): Release-Schnipsel, Bestandslisten, Formatierung der geänderten Dateien, Reihenfolge
   # der Rauchtest-Bereiche – in rund einer Minute, damit ein PR nicht erst nach 25 Minuten an einer Formsache scheitert.
   # Dasselbe Skript wie lokal `npm run pruefen`. Läuft parallel zu den anderen Jobs; „pruefen“ wartet auch auf ihn.
@@ -158,7 +188,9 @@ jobs:
   # Was nur einmal nötig ist (Sicherheitslücken, Typen, Tests ohne Browser, Produktivbau), macht die Gruppe „ablauf“.
   rauchtests:
     name: rauchtests (${{ matrix.gruppe }})
-    if: github.event.pull_request.draft != true && !(github.ref_type == 'tag' && github.actor == 'ablago-version[bot]')
+    needs: entwurf
+    # !cancelled(): „entwurf“ läuft nur im Pull Request; auf main gilt übersprungen als „kein Entwurf“.
+    if: ${{ !cancelled() && needs.entwurf.outputs.entwurf != 'true' && !(github.ref_type == 'tag' && github.actor == 'ablago-version[bot]') }}
     runs-on: ubuntu-latest
     # Eine Gruppe braucht mit Bau und Einrichtung rund 9 bis 11 Minuten; der Rest ist Luft für einen langsamen Runner.
     timeout-minutes: 30
@@ -481,7 +513,7 @@ jobs:
   # auf ihn. Grün nur, wenn die Regeln (#1777), alle Teile der Tests und die Rauchtests (auch mit zwei Prozessen) grün sind.
   pruefen:
     runs-on: ubuntu-latest
-    needs: [regeln, tests, rauchtests, rauchtests-zwei-prozesse]
+    needs: [entwurf, regeln, tests, rauchtests, rauchtests-zwei-prozesse]
     # Den Tag v* legt die App „Ablago Version“ im Release an (release.yml); der Push dieses Tags startet
     # diesen Workflow noch einmal. Images und Tests gibt es dann schon: dieser Lauf bleibt leer (auch in tests,
     # rauchtests, rauchtests-zwei-prozesse, stil, katalog-pakete). Ein von Hand gepushter Tag baut wie bisher.
@@ -495,7 +527,7 @@ jobs:
           RAUCHTESTS: ${{ needs.rauchtests.result }}
           ZWEI: ${{ needs.rauchtests-zwei-prozesse.result }}
           # Im Entwurf laufen die vollen Rauchtests nicht (CI-Entlastung 12/2026); übersprungen gilt nur dort.
-          ENTWURF: ${{ github.event.pull_request.draft == true }}
+          ENTWURF: ${{ needs.entwurf.outputs.entwurf == 'true' }}
         run: |
           echo "regeln: $REGELN · tests: $TESTS · rauchtests: $RAUCHTESTS · zwei Prozesse: $ZWEI · Entwurf: $ENTWURF"
           { [ "$REGELN" = success ] || [ "$REGELN" = skipped ]; } && [ "$TESTS" = success ] && [ "$ZWEI" = success ] &&
@@ -645,7 +677,8 @@ jobs:
   # falsche Paketnamen und Probleme mit arm64 vor dem Merge auf.
   # Im Entwurf nicht (CI-Entlastung 12/2026): „bereit zur Prüfung“ startet die Probe.
   image-probe:
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft != true
+    needs: entwurf
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.entwurf.outputs.entwurf != 'true' }}
     strategy:
       fail-fast: false
       matrix:
