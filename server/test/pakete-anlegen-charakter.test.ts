@@ -167,7 +167,10 @@ async function stand(d: Dienst) {
     .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g, 'ZEIT')
     .replace(/"[0-9a-f]{64}"/g, '"PRUEFWERT"')
     // Aufbewahrungsfristen hängen am heutigen Jahr: relativ festhalten, sonst kippt der Test zum Jahreswechsel.
-    .replace(/"bis":"(\d{4})-(\d{2}-\d{2})"/g, (_, j: string, rest: string) => `"bis":"JAHR+${Number(j) - new Date().getFullYear()}-${rest}"`);
+    .replace(
+      /"bis":"(\d{4})-(\d{2}-\d{2})"/g,
+      (_, j: string, rest: string) => `"bis":"JAHR+${Number(j) - new Date().getFullYear()}-${rest}"`,
+    );
   return JSON.parse(text) as Record<string, unknown>;
 }
 
