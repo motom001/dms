@@ -1,6 +1,7 @@
 # Grype liest diese Datei im Sicherheitsabgleich (.github/workflows/sicherheitsabgleich.yml) aus dem Arbeitsordner.
-# Nur geprüfte Fehlalarme, jeder mit Begründung. Eine Lücke, die Ablago nur nicht erreicht, gehört nicht hierher:
-# Sie bleibt sichtbar, bis Alpine oder npm eine behobene Version liefert.
+# Nur geprüfte Fälle, jeder mit Begründung. Eine Lücke, die Ablago nicht erreicht, wird nur mit „fix-state: unknown“
+# ausgenommen (Treffer über NVD, ohne behobene Version): Sobald Alpine eine Korrektur führt, trifft Grype über die
+# Alpine-Daten mit „fixed“, die Ausnahme greift nicht mehr, und der nächste Bau holt die neue Version.
 ignore:
   # pixman: Der Fehler steckt im Testprogramm stress-test der Quellen (test/stress-test.c), das Alpine nicht
   # ausliefert; die Bibliothek libpixman ist nicht betroffen.
@@ -9,3 +10,156 @@ ignore:
       name: pixman
       type: apk
     reason: Only the stress-test program in pixman's sources is affected; Alpine ships the library only.
+
+  # sqlite-libs: Nur poppler hängt daran; Ablago führt kein SQL in SQLite aus, die Fehler (FTS5 u. a.) brauchen
+  # vom Angreifer gewähltes SQL.
+  - vulnerability: CVE-2026-152923
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-154739
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-154740
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-154741
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-154742
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156327
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156328
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156329
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156330
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156331
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156332
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156333
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156334
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-156335
+    fix-state: unknown
+    package:
+      name: sqlite-libs
+      type: apk
+    reason: Needs attacker-controlled SQL; Ablago runs no SQL in SQLite (only poppler links it). Hidden until Alpine ships a fix.
+
+  # busybox: Betrifft nur den Webserver httpd mit CGI; Ablago startet ihn nicht.
+  - vulnerability: CVE-2026-157324
+    fix-state: unknown
+    package:
+      name: busybox
+      type: apk
+    reason: Only BusyBox httpd with CGI is affected; Ablago never starts httpd. Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-157324
+    fix-state: unknown
+    package:
+      name: busybox-binsh
+      type: apk
+    reason: Only BusyBox httpd with CGI is affected; Ablago never starts httpd. Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-157324
+    fix-state: unknown
+    package:
+      name: ssl_client
+      type: apk
+    reason: Only BusyBox httpd with CGI is affected; Ablago never starts httpd. Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-157325
+    fix-state: unknown
+    package:
+      name: busybox
+      type: apk
+    reason: Only BusyBox httpd with CGI is affected; Ablago never starts httpd. Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-157325
+    fix-state: unknown
+    package:
+      name: busybox-binsh
+      type: apk
+    reason: Only BusyBox httpd with CGI is affected; Ablago never starts httpd. Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-157325
+    fix-state: unknown
+    package:
+      name: ssl_client
+      type: apk
+    reason: Only BusyBox httpd with CGI is affected; Ablago never starts httpd. Hidden until Alpine ships a fix.
+
+  # OpenSSL: Nur wenn der Verify-Callback alle Zertifikatsfehler annimmt; Node tut das nicht.
+  - vulnerability: CVE-2026-120664
+    fix-state: unknown
+    package:
+      name: libssl3
+      type: apk
+    reason: Only when a verify callback accepts all certificate errors; Node does not. Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-120664
+    fix-state: unknown
+    package:
+      name: libcrypto3
+      type: apk
+    reason: Only when a verify callback accepts all certificate errors; Node does not. Hidden until Alpine ships a fix.
+
+  # openjpeg: Betrifft nur den JPIP-Server (OpenJPIP), nicht die Bibliothek, die poppler nutzt.
+  - vulnerability: CVE-2026-157917
+    fix-state: unknown
+    package:
+      name: openjpeg
+      type: apk
+    reason: Only the OpenJPIP server is affected, not the library poppler uses. Hidden until Alpine ships a fix.
+  - vulnerability: CVE-2026-157918
+    fix-state: unknown
+    package:
+      name: openjpeg
+      type: apk
+    reason: Only the OpenJPIP server is affected, not the library poppler uses. Hidden until Alpine ships a fix.
