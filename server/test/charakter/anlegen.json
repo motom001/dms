@@ -3653,7 +3653,7 @@
           "aufbewahrung": {
             "jahre": 6,
             "stichtag": null,
-            "bis": "2032-12-31"
+            "bis": "JAHR+6-12-31"
           },
           "titel": "Erster"
         }
@@ -5054,7 +5054,7 @@
           "aufbewahrung": {
             "jahre": 6,
             "stichtag": null,
-            "bis": "2032-12-31"
+            "bis": "JAHR+6-12-31"
           },
           "titel": "Erster"
         }
@@ -6594,7 +6594,7 @@
           "aufbewahrung": {
             "jahre": 6,
             "stichtag": null,
-            "bis": "2032-12-31"
+            "bis": "JAHR+6-12-31"
           },
           "titel": "Erster"
         }
